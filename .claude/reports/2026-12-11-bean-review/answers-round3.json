@@ -1,0 +1,17 @@
+{
+ "C-D02": {
+  "verdict": "opt-1",
+  "note": "Bean in chat: yes to all 3",
+  "at": "2026-12-12"
+ },
+ "C-D03": {
+  "verdict": "opt-2",
+  "note": "Bean in chat: yes to all 3",
+  "at": "2026-12-12"
+ },
+ "C-EC223": {
+  "verdict": "opt-1",
+  "note": "Bean in chat: yes, but there isn't an all brands page, so it most likely just needs to go to the shop page since you can filter by brand there.",
+  "at": "2026-12-12"
+ }
+}

@@ -419,10 +419,8 @@
   "verdict": "fixed",
   "note": "It's the same in everything aside from size",
   "words": "Another ugly looking arrow instead of the draft's arrow - different sizes too, also border is yellow instead of black again.",
-  "outcome": "open",
-  "current": "Help arrow: right in everything except its size.",
-  "cluster": "icons",
-  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: the Help page arrow ring is 48px with a 20px glyph on both sides"
  },
  "MM-091": {
   "verdict": "still",
@@ -479,21 +477,15 @@
   "verdict": "cant-tell",
   "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
   "words": "Basket item number bg colour should be yellow.",
-  "outcome": "open",
-  "current": "Basket item number bg colour should be yellow.",
-  "by": "You could not check this before: the basket now works on the copy (fixed 11 December), so please look again.",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: the basket heading badge is the draft's yellow (249,207,110)"
  },
  "MM-129": {
   "verdict": "cant-tell",
   "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
   "words": "Need to make sure vertical gaps aren't missing e.g. between gift tickbox and items in basket.",
-  "outcome": "open",
-  "current": "Need to make sure vertical gaps aren't missing e.g. between gift tickbox and items in basket.",
-  "by": "You could not check this before: the basket now works on the copy (fixed 11 December), so please look again.",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed",
+  "by": "Bean agreed 12 December: the gift box sits 16px under the basket items in the draft and the clone at 1440, 768 and 375 (sgs/gift-order margin since 95a70166f)"
  },
  "MM-131": {
   "verdict": "cant-tell",
@@ -509,11 +501,8 @@
   "verdict": "cant-tell",
   "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
   "words": "Basket gift option: the tick should sit centred against its two lines of text, as in the draft.",
-  "outcome": "open",
-  "current": "Basket gift option: the tick should sit centred against its two lines of text, as in the draft.",
-  "by": "You could not check this before: the basket now works on the copy (fixed 11 December), so please look again.",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: the gift tick is centred on its label"
  },
  "MM-133": {
   "verdict": "cant-tell",
@@ -529,11 +518,8 @@
   "verdict": "cant-tell",
   "note": "Clone doesn't allow me to add anything to basket. Keeps saying everything is out of stock",
   "words": "Need vertical gaps between sections.",
-  "outcome": "open",
-  "current": "Need vertical gaps between sections.",
-  "by": "You could not check this before: the basket now works on the copy (fixed 11 December), so please look again.",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed-not-a-fault",
+  "by": "Bean agreed 12 December: the step boxes are 22px apart in the draft and the clone at 1440, 768 and 375; the register's '22 to 0' came from a checker row for the home page"
  },
  "MM-136": {
   "verdict": "cant-tell",
@@ -1120,10 +1106,8 @@
   "verdict": "still",
   "note": "",
   "words": "The clone has taken placeholder text and added it to the items even though it's supposed to be placeholder in the draft for logo…",
-  "outcome": "open",
-  "current": "The clone has taken placeholder text and added it to the items even though it's supposed to be placeholder in the draft for logo…",
-  "cluster": "data",
-  "clusterTitle": "Site data and catalogue"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: the brand strip shows the draft's five placeholder slots, which Bean's placeholder ruling covers"
  },
  "IN-067": {
   "verdict": "still",
@@ -1290,10 +1274,8 @@
   "verdict": "cant-tell",
   "note": "I can check later when all the other issues are fixed. The pipeline's accuracy checking tool can also pick up any differences here if they exist but it's not important for now. The majority of issues are already listed and I'm hoping that any that exist here get fixed indirectly through the fixes we're making.",
   "words": "I couldn't really check for many specific differences on these pages, especially across different screen widths/breakpoints but I…",
-  "outcome": "parked",
-  "by": "Bean will check these pages once the other fixes land; the checker items for them are listed meanwhile",
-  "cluster": "layout",
-  "clusterTitle": "Layout, alignment and spacing"
+  "outcome": "closed",
+  "by": "Bean, 11 December: closed; the checker's items IN-122 to IN-183 now cover the inner pages Bean could not check"
  },
  "IN-102": {
   "verdict": "fixed",
@@ -1584,6 +1566,7 @@
   "words": "The nav drawer's menu items don't have any animation when they should have a staggered reveal animation.",
   "outcome": "open",
   "current": "Nav drawer: the small menu and the bottom contact buttons animate in together; the draft staggers them one after another.",
+  "by": "Cause found 12 December: the drawer's items borrow the page's scroll-reveal animation (fill-motion-element.mjs::pickEntrance and matchByPose take the nearest pose, 460ms against the draft's 500ms, 350ms delay against 360ms), and nothing triggers a reveal when a drawer opens. Fix: refuse a borrowed animation whose numbers disagree with the draft, and add an open trigger for a container inside a drawer.",
   "cluster": "motion",
   "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
  },
@@ -1597,10 +1580,8 @@
   "verdict": "still",
   "note": "Skips where the draft switches to 3 items and then switches to 2 items at a similar breakpoint to the draft. I think its ignoring the custom breakpoint and the 2 item breakpoint is rounded to the closest device breakpoint.",
   "words": "The product grid's items per line responsiveness breakpoints are totally different.",
-  "outcome": "open",
-  "current": "Shop grid: the clone skips the draft's 3-per-row step, and its 2-per-row switch is rounded to a device breakpoint instead of the draft's own width.",
-  "cluster": "layout",
-  "clusterTitle": "Layout, alignment and spacing"
+  "outcome": "closed",
+  "by": "Bean agreed 12 December: the shop grid shows the draft's 2, 3 and 4 columns at the same widths from 375 to 1600px (fixed by 112dfb4b6)"
  },
  "EC-096": {
   "verdict": "fixed",
@@ -1989,6 +1970,7 @@
   "words": "The close button x is too big in the clone.",
   "outcome": "open",
   "current": "The close button x is too big in the clone.",
+  "by": "Cause found 12 December: the shop filter's close icon is not a part the pipeline knows (no entry in part-locators.json), so its size and stroke are never written. Fix: register the part and write its size and stroke from the draft (shares the stroke measure with R099). Bean: fix it, because a gap this small today can be a large one on the next site.",
   "cluster": "icons",
   "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
  },
@@ -2509,10 +2491,8 @@
   "verdict": "cant-tell",
   "note": "Not sure of the exact height matching, think this'd be easier for you but they are pretty close.",
   "words": "(lens flow difference)",
-  "outcome": "open",
-  "current": "Lens flow: the draft's option tags ('Easiest', 'Most people pick this') are missing from the option cards.",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: both option tags show, as in the draft"
  },
  "EC-LF-11": {
   "verdict": "none",
@@ -2539,10 +2519,8 @@
   "verdict": "cant-tell",
   "note": "Not sure if this is possible or if we chose to have this be a feature by default or if we can remove the continue button on the non-final stage screens.",
   "words": "(lens flow difference)",
-  "outcome": "open",
-  "current": "Lens flow: the clone shows a Continue button on steps 1 to 4; the draft's first three steps have none and move on as soon as you pick (Bean, 11 December: advance on pick, as the draft does).",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: the lens flow advances on pick as the draft does, with Continue only after Back"
  },
  "EC-LF-15": {
   "verdict": "fixed",
@@ -2560,19 +2538,15 @@
   "verdict": "cant-tell",
   "note": "Not sure what it's talking about tbh",
   "words": "(lens flow difference)",
-  "outcome": "open",
-  "current": "Lens flow, last step at 375px: the clone adds a 'Buy now' button the draft does not have (it runs past the screen edge) and puts Back on its own row; the draft has Back and 'Add to bag' on one row.",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: the last step at 375px shows Back and Add to bag only, as in the draft"
  },
  "EC-LF-18": {
   "verdict": "cant-tell",
   "note": "",
   "words": "(lens flow difference)",
-  "outcome": "open",
-  "current": "Lens flow: the step headings use the full question ('What will you use them for?') where the draft shows short names ('What they're for', 'How thin', 'Finish').",
-  "cluster": "shop-looks",
-  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+  "outcome": "closed",
+  "by": "Claude checked, Bean agreed 11 December: the short step name shows with the long question as the heading, as in the draft"
  },
  "EC-LF-19": {
   "verdict": "fixed",
@@ -2684,7 +2658,7 @@
   "id": "EC-223",
   "page": "Eye Care: Footer",
   "section": "Shop links",
-  "current": "Footer, All brands link: in the draft it opens the brands mega panel at every width; on the clone it is plain text that links nowhere (Bean, 11 December: match the draft at every width).",
+  "current": "Footer, All brands link: on the clone it is plain text that links nowhere. Bean, 12 December: make it a normal link to the shop page (there is no all-brands page; the shop filters by brand), the same address the header's Brands item uses, instead of opening the brands panel as the draft does.",
   "widths": [
    1024,
    768,
@@ -2726,7 +2700,7 @@
    768,
    375
   ],
-  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "clone": "http://localhost:8141/checkout/order-received/6593/",
   "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
   "by": "Opening the link shows an empty order: WooCommerce shows a guest order only to the browser that placed it, so the empty page says nothing about this item. Judge it from the checker's pictures below, or place a test order and judge the page that follows.",
   "shots": [
@@ -2757,7 +2731,7 @@
   "widths": [
    1440
   ],
-  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "clone": "http://localhost:8141/checkout/order-received/6593/",
   "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
   "by": "Opening the link shows an empty order: WooCommerce shows a guest order only to the browser that placed it, so the empty page says nothing about this item. Judge it from the checker's pictures below, or place a test order and judge the page that follows.",
   "shots": [
@@ -2790,7 +2764,7 @@
    768,
    375
   ],
-  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "clone": "http://localhost:8141/checkout/order-received/6593/",
   "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
   "by": "Opening the link shows an empty order: WooCommerce shows a guest order only to the browser that placed it, so the empty page says nothing about this item. Judge it from the checker's pictures below, or place a test order and judge the page that follows.",
   "shots": [
@@ -2823,7 +2797,7 @@
    768,
    375
   ],
-  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "clone": "http://localhost:8141/checkout/order-received/6593/",
   "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
   "by": "Opening the link shows an empty order: WooCommerce shows a guest order only to the browser that placed it, so the empty page says nothing about this item. Judge it from the checker's pictures below, or place a test order and judge the page that follows.",
   "shots": [
@@ -2856,7 +2830,7 @@
    768,
    375
   ],
-  "clone": "http://localhost:8141/checkout/order-received/6593/?key=(order key removed)",
+  "clone": "http://localhost:8141/checkout/order-received/6593/",
   "draft": "http://127.0.0.1:5390/Confirmation.dc.html",
   "by": "Opening the link shows an empty order: WooCommerce shows a guest order only to the browser that placed it, so the empty page says nothing about this item. Judge it from the checker's pictures below, or place a test order and judge the page that follows.",
   "shots": [
@@ -4242,7 +4216,7 @@
    768,
    375
   ],
-  "clone": "http://localhost:8189/checkout/order-received/1086/?key=(order key removed)",
+  "clone": "http://localhost:8189/checkout/order-received/1086/",
   "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=done",
   "by": "Opening the link shows an empty order: WooCommerce shows a guest order only to the browser that placed it, so the empty page says nothing about this item. Judge it from the checker's pictures below, or place a test order and judge the page that follows. The tick's pop-in and the button's hover were measured by the checker; pictures cannot show movement.",
   "shots": [
@@ -4274,7 +4248,7 @@
    1440,
    768
   ],
-  "clone": "http://localhost:8189/checkout/order-received/1086/?key=(order key removed)",
+  "clone": "http://localhost:8189/checkout/order-received/1086/",
   "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=done",
   "by": "Opening the link shows an empty order: WooCommerce shows a guest order only to the browser that placed it, so the empty page says nothing about this item. Judge it from the checker's pictures below, or place a test order and judge the page that follows. The tick's pop-in and the button's hover were measured by the checker; pictures cannot show movement.",
   "shots": [
@@ -4328,5 +4302,687 @@
   "by": "Found by the second-opinion panel on 11 December and widened by Bean the same day (weight, colour, hover and current-page states).",
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing"
+ },
+ "EC-224": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-224",
+  "page": "Eye Care: checkout, 375 and 1440",
+  "section": "",
+  "current": "Eye Care checkout, 375 and 1440: the small legal line ('By proceeding with your purchase you agree...') prints at 15px where the draft's small print under the pay button is 12.5px.",
+  "widths": [
+   375,
+   1440
+  ],
+  "clone": "http://localhost:8189/checkout/",
+  "draft": "",
+  "fix": "R120",
+  "from": "NEW-014",
+  "shots": [],
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-225": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-225",
+  "page": "Eye Care: clone only, not a framework fault",
+  "section": "",
+  "current": "Eye Care clone only, not a framework fault: the brand filter on /shop/ lists two test brands, 'CR calibration brand' and 'CR calibration brand two' (one product each). The draft has real brands only. What I suggest: set the one test product ('CR calibration product') to Private, not Draft, because a Private product still opens for a logged-in admin so calibration runs keep working, and both test brands then drop out of the filter. Do it on the test site copy just before it is shown or pushed; no code changes.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8189/shop/",
+  "draft": "",
+  "fix": "R097",
+  "from": "NEW-018",
+  "shots": [],
+  "cluster": "data",
+  "clusterTitle": "Site data and catalogue"
+ },
+ "EC-226": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-226",
+  "page": "Eye Care: Brands menu, 1440",
+  "section": "",
+  "current": "Eye Care Brands menu, 1440: the 'All 40 brands' name list starts 12px further right in the clone than the draft (draft names at x52, clone at x64; the grid above starts at 52 in both). The list's empty 16px icon box is what pushes the names in.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8189/,",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html,",
+  "fix": "R052",
+  "from": "NEW-057",
+  "shots": [],
+  "cluster": "mega",
+  "clusterTitle": "Mega menus"
+ },
+ "EC-227": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-227",
+  "page": "Eye Care: home hero, 1440",
+  "section": "",
+  "current": "Eye Care home hero, 1440: the draft's photo starts 7% zoomed in and eases back over 3 seconds; the clone's photo never zooms (only a short fade-in runs).",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8189/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html",
+  "fix": "R174",
+  "from": "NEW-078",
+  "shots": [],
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "EC-228": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-228",
+  "page": "Eye Care: Sunglasses menu, 1440",
+  "section": "",
+  "current": "Eye Care Sunglasses menu, 1440: in the draft, clicking 'Round' (or a shape or Polarised shortcut) opens the shop filtered to that shape (draft shows 'Round, 3 frames'); in the clone those shortcuts all go to the plain shop with every frame.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8189/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html",
+  "fix": "R147",
+  "from": "NEW-106",
+  "shots": [],
+  "cluster": "links",
+  "clusterTitle": "Links and pop-ups that go nowhere"
+ },
+ "EC-229": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-229",
+  "page": "Eye Care: phone menu",
+  "section": "",
+  "current": "Eye Care phone menu: the draft's 'Brands' item opens the shop's 'All brands' view; the clone's 'Brands' item links to the plain /shop/ page (headed as the normal shop).",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8189/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html,",
+  "fix": "R147",
+  "from": "NEW-107",
+  "shots": [],
+  "cluster": "links",
+  "clusterTitle": "Links and pop-ups that go nowhere"
+ },
+ "EC-230": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-230",
+  "page": "Eye Care: account page, signed in",
+  "section": "",
+  "current": "Eye Care account page, signed in: the clone still prints the signed-out heading 'YOUR ACCOUNT / Sign in or create an account / You don't need an account to order...' above the dashboard; the draft's signed-in page says 'MY ACCOUNT / Hello, Aisha' with no sign-in message. Measured from the 11 Dec signed-in capture; I did not sign in again because that writes a session.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8189/my-account/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html,",
+  "fix": "R164",
+  "from": "NEW-110",
+  "shots": [],
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-231": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-231",
+  "page": "Eye Care: phone and tablet menu",
+  "section": "",
+  "current": "Eye Care phone and tablet menu: the draft's close X sits 24px in from the right and 20px down from the top (x307 y20 at 375); the clone's sits in the top-right corner (x331 y0). The wordmark moves the same way (draft x24 y28, clone x0 y8 at 768), so the whole menu header lacks 24px side and 20px top padding.",
+  "widths": [
+   375,
+   768
+  ],
+  "clone": "http://localhost:8189/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html",
+  "fix": "R144",
+  "from": "NEW-116",
+  "shots": [],
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "EC-232": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-232",
+  "page": "Eye Care: phone menu, closing",
+  "section": "",
+  "current": "Eye Care phone menu, closing: the draft's menu vanishes at once; the clone fades out over about a third of a second while its links fade up to half a second. The open already matches in length; only the close differs.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8189/,",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html,",
+  "fix": "R180",
+  "from": "NEW-148",
+  "shots": [],
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "EC-233": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-233",
+  "page": "Eye Care: sign-in page, signed out",
+  "section": "",
+  "current": "Eye Care sign-in page, signed out: the clone's email and password fields stop at 430px wide where the draft's fill the column (409px at 1440, 574px at 768, 289 against 283 at 375), so at 768 the clone's form is 144px narrower; at 1440 it also starts at x256 against the draft's x267 and sits about 29px higher. The hand-built site matches the draft.",
+  "widths": [
+   375,
+   768,
+   1440
+  ],
+  "clone": "http://localhost:8189/my-account/",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html,",
+  "fix": "R172",
+  "from": "NEW-158",
+  "shots": [],
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "EC-234": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-234",
+  "page": "Eye Care: phone menu, opening",
+  "section": "",
+  "current": "Eye Care phone menu, opening: the clone fades in both the panel and the panel's body (two 300ms fades stacked); the draft fades in one layer (300ms) and then staggers the links. The stacked fades make the open look slower and softer than the draft's.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8189/,",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html,",
+  "fix": "R187",
+  "from": "NEW-168",
+  "shots": [],
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-184": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-184",
+  "page": "Indus: Apply, Contact step, 'Home postcode'",
+  "section": "",
+  "current": "Indus Apply, Contact step, 'Home postcode': the draft prints a small grey 'Optional' beside the label (14px, medium weight, #8793A0) when the field is not needed; the clone prints no 'Optional'.",
+  "widths": [
+   1440,
+   375
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "fix": "R126",
+  "from": "NEW-034",
+  "shots": [],
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-185": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-185",
+  "page": "Indus: Apply, 1440",
+  "section": "",
+  "current": "Indus Apply, 1440: the draft's choice tiles ('Restaurant or takeaway', 'Wholesaler or cash & carry' ...) have bold 16px words and are 159 to 224px wide; the clone's words are 13px medium and the tiles 132 to 183px wide.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/apply/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
+  "fix": "R008",
+  "from": "NEW-080",
+  "shots": [],
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "IN-186": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-186",
+  "page": "Indus: About, 1440",
+  "section": "",
+  "current": "Indus About, 1440: the draft's timeline starts its first card 143px from the screen edge (140px side padding) and its counter row 100px in; the clone's first card sits at 1px, flush to the left edge, because the root has no side padding.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/about/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/about",
+  "fix": "R067",
+  "from": "NEW-149",
+  "shots": [],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-187": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-187",
+  "page": "Indus: About, 768 and 375",
+  "section": "",
+  "current": "Indus About, 768 and 375: the draft outlines the year number in blue (1.5px); the clone outlines it in gold (2px).",
+  "widths": [
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/about/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/about",
+  "fix": "R067",
+  "from": "NEW-152",
+  "shots": [],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-188": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-188",
+  "page": "Indus: About, 1440",
+  "section": "",
+  "current": "Indus About, 1440: the draft leaves about 36px between the counter row and the cards (row ends at 219px, track starts at 255px, cards 48px below the row); the clone leaves none, so the counter row sits directly on top of the cards.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/about/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/about",
+  "fix": "R067",
+  "from": "NEW-154",
+  "shots": [],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "IN-189": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-189",
+  "page": "Indus: About, 1440",
+  "section": "",
+  "current": "Indus About, 1440: the draft's '01 / 05' counter shows the card nearest the middle of the screen (the draft's own code); the clone's counter follows how far you have scrolled, so mid-scroll it can name a different card (measured once: counter 02 / 05 while the card nearest the centre was the fourth).",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8179/about/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/about",
+  "fix": "R067",
+  "from": "NEW-157",
+  "shots": [],
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "IN-190": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-190",
+  "page": "Indus: bullet lists (brands, careers, catalogue, delivery, food service, footer, manufacturing, retail, sustainability and others)",
+  "section": "",
+  "current": "Indus bullet lists (brands, careers, catalogue, delivery, food service, footer, manufacturing, retail, sustainability and others): the draft's list sits flush with the content edge with the text 20px in from it; the clone adds 23.75px of left padding, so the text starts 14px further right at 1440 (134 against 120) and 9px at 375 (49 against 40), and the list is 23px narrower.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/food-service/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/food-service",
+  "fix": "R017",
+  "from": "NEW-164",
+  "shots": [],
+  "cluster": "icons",
+  "clusterTitle": "Icons and glyphs: the FAQ +/x, arrow circles, chevrons, close and social icons"
+ },
+ "IN-191": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-191",
+  "page": "Indus: Careers and Catalogue, 1440 and 375",
+  "section": "",
+  "current": "Indus Careers and Catalogue, 1440 and 375: the draft's consent line reads 'I agree to Indus Foods contacting me about this enquiry.'; the clone prints the block's default 'I agree to the Terms & Conditions'.",
+  "widths": [
+   1440,
+   375
+  ],
+  "clone": "http://localhost:8179/careers/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
+  "fix": "R204",
+  "from": "NEW-167",
+  "shots": [],
+  "cluster": "forms",
+  "clusterTitle": "Forms: fields, consent, required marks, errors and buttons"
+ },
+ "MM-167": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-167",
+  "page": "Mama's: product page, phone menu",
+  "section": "",
+  "current": "Mama's product page, phone menu: the clone highlights 'Subscribe & save' as the page you are on; the draft highlights 'Shop all'.",
+  "widths": [
+   375,
+   1440
+  ],
+  "clone": "http://localhost:8141/product/zookies/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html?id=zookies",
+  "fix": "R103",
+  "from": "NEW-009",
+  "shots": [],
+  "by": "Bean, 12 December: each product page marks the draft's own current menu item, written from the draft through a per-page setting (Shop on Zookies, Gifts on the other products, Subscribe & save on the subscribe page).",
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "MM-168": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-168",
+  "page": "Mama's: footer, 1440",
+  "section": "",
+  "current": "Mama's footer, 1440: the whole top row (heading, button, link columns and logo) sits 40px further in from the left than the draft (the heading starts at 140px against 100px). The footer's inner box adds its side padding twice. Picture: draft left, clone right.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8141/",
+  "draft": "http://127.0.0.1:5390/Home.dc.html,",
+  "fix": "R013",
+  "from": "NEW-026",
+  "shots": [
+   {
+    "label": "r3-NEW-026.png",
+    "url": "/shots/r3-NEW-026.png"
+   }
+  ],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-169": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-169",
+  "page": "Mama's: home, contact and gifts, mostly at 375",
+  "section": "",
+  "current": "Mama's home, contact and gifts, mostly at 375: several gaps are about double the draft's (heading to link 24px against 12px, the reviews header to its rating line 32px against 18px, the Instagram header 24px against 12px), the footer link rows are closer (20px against 32px), and at 1440 the Trustpilot items sit 10px apart against 20px.",
+  "widths": [
+   1440
+  ],
+  "clone": "",
+  "draft": "",
+  "fix": "R005",
+  "from": "NEW-043",
+  "shots": [],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-170": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-170",
+  "page": "Mama's: home, 1440",
+  "section": "",
+  "current": "Mama's home, 1440: the draft's four trust badges (clock, house, tick, lorry) are spread across the page centre with clear gaps in a taller band; the clone's run left-aligned, touching each other, in a shorter band.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8141/",
+  "draft": "http://127.0.0.1:5390/Home.dc.html",
+  "fix": "R053",
+  "from": "NEW-047",
+  "shots": [
+   {
+    "label": "r3-NEW-047-draft.png",
+    "url": "/shots/r3-NEW-047-draft.png"
+   },
+   {
+    "label": "r3-NEW-047-clone.png",
+    "url": "/shots/r3-NEW-047-clone.png"
+   }
+  ],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-171": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-171",
+  "page": "Mama's: phone menu, 375",
+  "section": "",
+  "current": "Mama's phone menu, 375: the draft's 'Sign in' and 'Create account' buttons sit side by side and fill the width (140px each); the clone stacks them, narrow (55px and 112px wide).",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8141/,",
+  "draft": "http://127.0.0.1:5390/Home.dc.html,",
+  "fix": "R025",
+  "from": "NEW-061",
+  "shots": [],
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "MM-172": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-172",
+  "page": "Mama's: checkout, 375",
+  "section": "",
+  "current": "Mama's checkout, 375: the draft's top bar says 'Secure' on phones; the clone keeps the long 'Secure checkout'. (At 1440 the draft says 'Secure checkout' at the far right, which is MM-133.)",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8141/checkout/",
+  "draft": "http://127.0.0.1:5390/Checkout.dc.html",
+  "fix": "R163",
+  "from": "NEW-098",
+  "shots": [],
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-173": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-173",
+  "page": "Mama's: footer, all widths",
+  "section": "",
+  "current": "Mama's footer, all widths: the draft's round logo is tilted about 8 degrees to the left, and its three footer photo cards are tilted too; the clone's are straight.",
+  "widths": [
+   375,
+   768,
+   1440
+  ],
+  "clone": "http://localhost:8141/",
+  "draft": "http://127.0.0.1:5390/Home.dc.html",
+  "fix": "R176",
+  "from": "NEW-139",
+  "shots": [],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-174": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-174",
+  "page": "Mama's: basket drawer, Checkout button, hover",
+  "section": "",
+  "current": "Mama's basket drawer, Checkout button, hover: the draft turns it cocoa (#3A2A22) with cream text (#FFFAF0); the clone turns it yellow (#F9CF6E). The resting look (pink, cocoa text) matches. The draft side was measured live; the clone side is read from its stylesheet because the drawer would not open headlessly.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/",
+  "draft": "http://127.0.0.1:5390/Product.dc.html,",
+  "fix": "R012",
+  "from": "NEW-160",
+  "shots": [],
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-175": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-175",
+  "page": "Mama's: phone menu, hover on a row",
+  "section": "",
+  "current": "Mama's phone menu, hover on a row: in the draft the row's text slides 8px to the right and turns red; in the clone the text only turns red.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8141/",
+  "draft": "http://127.0.0.1:5390/Home.dc.html,",
+  "fix": "R145",
+  "from": "NEW-162",
+  "shots": [],
+  "cluster": "hover",
+  "clusterTitle": "Hover and selected states on the wrong element"
+ },
+ "MM-176": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-176",
+  "page": "Mama's: phone menu",
+  "section": "",
+  "current": "Mama's phone menu: the draft's last row (Contact) has no dashed line under it; the clone draws one.",
+  "widths": [
+   375
+  ],
+  "clone": "http://localhost:8141/",
+  "draft": "http://127.0.0.1:5390/Home.dc.html,",
+  "fix": "R145",
+  "from": "NEW-163",
+  "shots": [],
+  "cluster": "chrome",
+  "clusterTitle": "Header and drawer: rows, widths, breakpoints"
+ },
+ "MM-177": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-177",
+  "page": "Mama's: Contact, Gifts, Help, Product and footer, 1440",
+  "section": "",
+  "current": "Mama's Contact, Gifts, Help, Product and footer, 1440: 13 sub-headings (for example 'Send a message', 'How gifting works', 'Delivery', 'You might also like', '@mamasmunches') are drawn with tight letter spacing, about -0.6 to -0.8px, where the draft has normal spacing; the big page headings are also about 0.25px tighter than the draft's.",
+  "widths": [
+   1440
+  ],
+  "clone": "http://localhost:8141/gifts/",
+  "draft": "http://127.0.0.1:5390/Gifts.dc.html",
+  "fix": "R203",
+  "from": "NEW-165",
+  "shots": [],
+  "cluster": "layout",
+  "clusterTitle": "Layout, alignment and spacing"
+ },
+ "MM-178": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-178",
+  "page": "Mama's: home, reviews slider",
+  "section": "",
+  "current": "Mama's home, reviews slider: the draft shows each review's headline ('Works like magic', 'Healthy and filling', 'Sweet, soft, addictive') and the date 'June 2026'; the clone shows neither.",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "clone": "http://localhost:8141/",
+  "draft": "http://127.0.0.1:5390/Home.dc.html",
+  "fix": "R205",
+  "from": "NEW-166",
+  "shots": [],
+  "cluster": "structure",
+  "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)"
+ },
+ "IN-192": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "IN-192",
+  "page": "Indus: About, 768 and 375",
+  "section": "",
+  "current": "Indus About, 768 and 375: the draft's swipe cards are fully solid and full size; the clone's are very slightly faded and shrunk (opacity 0.942, scale 0.992), a leftover from one scroll moment of the desktop animation. Small, but real.",
+  "widths": [
+   768,
+   375
+  ],
+  "clone": "http://localhost:8179/about/",
+  "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/about",
+  "fix": "R190",
+  "from": "NEW-151",
+  "shots": [],
+  "cluster": "motion",
+  "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax"
+ },
+ "EC-235": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-235",
+  "page": "Eye Care: Signed-in account page",
+  "section": "",
+  "current": "Signed-in account page: the draft draws each address as a white card with a 1px #E6E1DA border and 22px padding, and caps the details form at 640px; the clone draws the address with no frame and no padding.",
+  "widths": [
+   1440,
+   375
+  ],
+  "clone": "",
+  "draft": "",
+  "fix": "R172",
+  "from": "NEW-159",
+  "shots": [],
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
+ },
+ "MM-179": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "MM-179",
+  "page": "Mama's: Signed-in account page",
+  "section": "",
+  "current": "Signed-in account page: the draft gives the default address a 6px hard shadow (#3A2A22); the clone has none.",
+  "widths": [
+   1440,
+   375
+  ],
+  "clone": "",
+  "draft": "",
+  "fix": "R172",
+  "from": "NEW-159",
+  "shots": [],
+  "cluster": "shop-looks",
+  "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards"
  }
 }

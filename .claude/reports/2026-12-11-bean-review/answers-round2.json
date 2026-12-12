@@ -1,0 +1,267 @@
+{
+ "D-04": {
+  "verdict": "unsure",
+  "note": "How does the live site do it?",
+  "at": "2026-12-12T01:13:51+00:00"
+ },
+ "D-05": {
+  "verdict": "",
+  "note": "How does the live site do it? Couldn't we technically make up for it with padding or is that too complex for the Deterministic logic?",
+  "at": "2026-12-12T01:18:59+00:00"
+ },
+ "D-06": {
+  "verdict": "unsure",
+  "note": "I'm very confused with how you explained it. I genuinely don't understand",
+  "at": "2026-12-12T01:20:41+00:00"
+ },
+ "D-15": {
+  "verdict": "",
+  "note": "The hand built site was built quickly which could be why stuff isn't built and is replaced with Custom CSS instead. in some cases the custom CSS was a temporary measure. Your job is to tell me whether each case is worth converting into framework code or not and doing it based on its own merit. Is this worth it or not and please use this mentality to rethink all of the custom CSS decisions you made in case you were swayed away from making a decision.",
+  "at": "2026-12-12T01:24:45+00:00"
+ },
+ "D-20": {
+  "verdict": "unsure",
+  "note": "What button/icon are you actually talking about? I have looked and have no idea what in the indus footer this point applies to.",
+  "at": "2026-12-12T01:27:29+00:00"
+ },
+ "MM-129": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:28:48+00:00"
+ },
+ "MM-134": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:28:55+00:00"
+ },
+ "EC-095": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:29:32+00:00"
+ },
+ "EC-092": {
+  "verdict": "other",
+  "note": "Don't get why we wouldn't just fix it. If it can be off by this little, what stops a bigger difference in a later site?",
+  "at": "2026-12-12T01:30:54+00:00"
+ },
+ "EC-013": {
+  "verdict": "other",
+  "note": "I want to fix it, not for this cases specific visibility but to plug the gap that caused it and that could cause bigger issues later",
+  "at": "2026-12-12T01:32:19+00:00"
+ },
+ "EC-221": {
+  "verdict": "other",
+  "note": "I want to fix it, not for this cases specific visibility but to plug the gap that caused it and that could cause bigger issues later",
+  "at": "2026-12-12T01:33:55+00:00"
+ },
+ "NEW-001": {
+  "verdict": "agree",
+  "note": "Whats the actual name it's supposed to have?",
+  "at": "2026-12-12T01:34:36+00:00"
+ },
+ "NEW-002": {
+  "verdict": "agree",
+  "note": "Does this actually happen anywhere in any of the clones?",
+  "at": "2026-12-12T01:35:14+00:00"
+ },
+ "NEW-003": {
+  "verdict": "other",
+  "note": "They're just placeholders in this case.",
+  "at": "2026-12-12T01:38:54+00:00"
+ },
+ "NEW-004": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:39:44+00:00"
+ },
+ "NEW-005": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:40:30+00:00"
+ },
+ "NEW-006": {
+  "verdict": "agree",
+  "note": "Fold it into the other fix so it isnt its own point.",
+  "at": "2026-12-12T01:41:27+00:00"
+ },
+ "NEW-007": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:42:00+00:00"
+ },
+ "NEW-008": {
+  "verdict": "unsure",
+  "note": "I'm confused, what's this even supposed to fix or prevent?",
+  "at": "2026-12-12T01:42:48+00:00"
+ },
+ "NEW-009": {
+  "verdict": "unsure",
+  "note": "Not sure what this is saying it'll fix and how?",
+  "at": "2026-12-12T01:44:01+00:00"
+ },
+ "NEW-010": {
+  "verdict": "unsure",
+  "note": "What do you think is better or do both work just as well so we need the flexibility to choose.?",
+  "at": "2026-12-12T01:47:12+00:00"
+ },
+ "NEW-011": {
+  "verdict": "agree",
+  "note": "Match how the test site does it",
+  "at": "2026-12-12T01:48:07+00:00"
+ },
+ "NEW-012": {
+  "verdict": "agree",
+  "note": "Why do we even have this type of submit button anyway? ",
+  "at": "2026-12-12T01:50:10+00:00"
+ },
+ "NEW-013": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:50:25+00:00"
+ },
+ "NEW-014": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:50:34+00:00"
+ },
+ "NEW-015": {
+  "verdict": "unsure",
+  "note": "Tbh, I'm not sure how useful this feature/function could be anyway. Is this ever really a feature anyone uses? I think this link was originally added to the footer for the future when there was more than just one product type so we could have glasses and sunglasses alongside eachother in the shop frame and filtering by brand might open a shop page with all the brand logos at the top. Or I could be wrong and that this feature is useful. You tell me",
+  "at": "2026-12-12T01:55:20+00:00"
+ },
+ "NEW-016": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:55:37+00:00"
+ },
+ "NEW-017": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T01:56:03+00:00"
+ },
+ "NEW-018": {
+  "verdict": "unsure",
+  "note": "What do you want to do with it, set them to draft or private?",
+  "at": "2026-12-12T01:57:40+00:00"
+ },
+ "NEW-019": {
+  "verdict": "agree",
+  "note": "Not sure what this means or does but it sounds l",
+  "at": "2026-12-12T01:59:18+00:00"
+ },
+ "NEW-020": {
+  "verdict": "unsure",
+  "note": "What are you suggesting here?",
+  "at": "2026-12-12T02:00:13+00:00"
+ },
+ "NEW-021": {
+  "verdict": "agree",
+  "note": "What are you suggesting here?",
+  "at": "2026-12-12T02:02:50+00:00"
+ },
+ "NEW-022": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T02:02:47+00:00"
+ },
+ "NEW-023": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T02:02:56+00:00"
+ },
+ "NEW-024": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T02:03:05+00:00"
+ },
+ "NEW-025": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T02:03:23+00:00"
+ },
+ "NEW-026": {
+  "verdict": "agree",
+  "note": "Didnt see this, could you share s screenshot as evidence first?",
+  "at": "2026-12-12T02:04:29+00:00"
+ },
+ "NEW-027": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T02:04:37+00:00"
+ },
+ "NEW-028": {
+  "verdict": "agree",
+  "note": "",
+  "at": "2026-12-12T02:04:53+00:00"
+ },
+ "NEW-029": {
+  "verdict": "unsure",
+  "note": "What is this even talking about?",
+  "at": "2026-12-12T02:06:30+00:00"
+ },
+ "D-01": {
+  "verdict": "opt-1",
+  "note": "",
+  "at": "2026-12-12T03:17:37+00:00"
+ },
+ "D-02": {
+  "verdict": "opt-1",
+  "note": "Should be like via the current state functionality because those products are seen as children/subpages under the shop or gift page.",
+  "at": "2026-12-12T03:19:48+00:00"
+ },
+ "D-03": {
+  "verdict": "unsure",
+  "note": "Is there any reason aside from it not exactly matching the draft that we should pick option 1?",
+  "at": "2026-12-12T03:20:25+00:00"
+ },
+ "D-07": {
+  "verdict": "opt-1",
+  "note": "",
+  "at": "2026-12-12T03:20:39+00:00"
+ },
+ "D-08": {
+  "verdict": "opt-1",
+  "note": "Isn't there a way to code/draw the setting of the visuals into the design and have the numbers and amount of stars shown be something that's dynamic based on if there are and how many reviews there are but have it invisible until there is a review for it to be visible?",
+  "at": "2026-12-12T03:23:23+00:00"
+ },
+ "D-09": {
+  "verdict": "unsure",
+  "note": "The strip's names are placeholders for images. We cant rely on that. Why can't we do it so we just pull the link from each one like its another piece of content in each slider item?",
+  "at": "2026-12-12T03:30:18+00:00"
+ },
+ "D-10": {
+  "verdict": "opt-1",
+  "note": "",
+  "at": "2026-12-12T03:30:54+00:00"
+ },
+ "D-11": {
+  "verdict": "opt-1",
+  "note": "",
+  "at": "2026-12-12T03:31:39+00:00"
+ },
+ "D-12": {
+  "verdict": "opt-2",
+  "note": "How do those other 4 issues relate to this?",
+  "at": "2026-12-12T03:33:21+00:00"
+ },
+ "D-14": {
+  "verdict": "opt-1",
+  "note": "",
+  "at": "2026-12-12T03:34:27+00:00"
+ },
+ "D-16": {
+  "verdict": "opt-1",
+  "note": "",
+  "at": "2026-12-12T03:38:12+00:00"
+ },
+ "D-18": {
+  "verdict": "opt-1",
+  "note": "Subscriptions is not yet available so miss that, same with bake date. I think frame only was added on yhe test site in another way which I'm happy with.",
+  "at": "2026-12-12T03:40:06+00:00"
+ },
+ "D-19": {
+  "verdict": "opt-2",
+  "note": "Why would claude design build it that way if it's not as good? Are you sure that it looks worse? I'm happy with your decision but I feel like hardcoding a cloning result should always be the last resort so I just want to make sure that this is definitely better and should be the rule from now. Personally, I think you might be wrong and the reason the clone's fits is because of how tiny the text is anyway so it doesn't take up that much space.",
+  "at": "2026-12-12T03:44:11+00:00"
+ }
+}
