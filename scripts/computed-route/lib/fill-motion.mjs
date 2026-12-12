@@ -131,13 +131,14 @@ export function drawnKeys( inventory, rootComponent = null ) {
 // `isBehaviour( r )`; `drawn`: the template keys of the elements the surface's skeleton inventory holds. With no inventory
 // (`drawn` null) nothing is adopted: each behaviour that would have been is returned in `refused` ({ key, at, records }), for
 // the caller to raise as a row.
-export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour, drawn, refused = [] } ) {
+export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour, drawn, refused = [], backgroundOf = new Map() } ) {
 	const parentOf = ( key ) => template?.elements?.[ key ]?.parent ?? null;
 	for ( const [ key, list ] of [ ...byElement ] ) {
 		if ( targetKeys.has( key ) || ( drawn && ! drawn.has( key ) ) ) {
 			continue;
 		}
-		let up = parentOf( key );
+		// A wrapper of the block's own background media (the block draws the draft's image as its background) is that background's.
+		let up = backgroundOf.get( key ) ?? parentOf( key );
 		while ( up && ! targetKeys.has( up ) ) {
 			up = parentOf( up );
 		}
@@ -149,6 +150,25 @@ export function adoptDrawnBehaviours( byElement, { targetKeys, template, isBehav
 		}
 	}
 	return byElement;
+}
+
+// The template elements that wrap an element the block draws as its own background media: for each target whose slot lies
+// inside the block's `background` part (partForSlot), its template ancestors up to the nearest target that are no target
+// themselves, mapped to that target's element key ({ ancestor key -> background target key }).
+export function backgroundWrappers( { nodes, mdb, template, targetKeys, keyOf } ) {
+	const out = new Map();
+	for ( const n of nodes ) {
+		const parts = mdb.targetsOf( n.name );
+		for ( const t of n.targets ) {
+			const key = t.slot && 'background' === partForSlot( n.name, t.slot, parts ) ? keyOf( t.finder ) : null;
+			let up = key ? template?.elements?.[ key ]?.parent ?? null : null;
+			while ( up && ! targetKeys.has( up ) ) {
+				out.has( up ) || out.set( up, key );
+				up = template.elements?.[ up ]?.parent ?? null;
+			}
+		}
+	}
+	return out;
 }
 
 // The declared part a slot finder's element is: the part whose class (its declared `css_element` selector, else
@@ -165,8 +185,16 @@ export function partForSlot( block, slotFinder, targets, home = null ) {
 	const classes = new Set( [ ...last.matchAll( /\.([A-Za-z0-9_-]+)/g ) ].map( ( m ) => m[ 1 ] ) );
 	const slug = block.replace( /^sgs\//, '' );
 	const hit = targets.find( ( t ) => 'part' === t.kind && classes.has( String( t.cssElement || '' ).startsWith( '.' ) ? t.cssElement.slice( 1 ) : `sgs-${ slug }__${ t.cssElement }` ) );
-	if ( hit || ! home ) {
-		return hit ? hit.target : null;
+	if ( hit ) {
+		return hit.target;
+	}
+	// An element inside the block's background media (its image, the stack holding it) is the background part's: any compound
+	// of the slot path carries the `background` part's class.
+	const bg = targets.find( ( t ) => 'part' === t.kind && 'background' === t.target );
+	const bgClass = bg && String( bg.cssElement || '' ).startsWith( '.' ) ? bg.cssElement.slice( 1 ) : null;
+	const inside = bgClass && sel.match( /\.[A-Za-z0-9_-]+/g )?.some( ( c ) => c.slice( 1 ) === bgClass ) ? bg.target : null;
+	if ( ! home ) {
+		return inside;
 	}
 	// A home that names one copy of a repeated element by position (an :nth-of-type or :nth-child step) answers only for a
 	// slot whose last compound carries the part's own base class (its name less any `-N` copy suffix): a bar's slot carries
@@ -178,7 +206,7 @@ export function partForSlot( block, slotFinder, targets, home = null ) {
 	};
 	const positional = /:nth-(?:of-type|child)\(/.test( sel );
 	const homed = targets.filter( ( t ) => 'part' === t.kind && ( ! positional || classes.has( base( t ) ) ) && home( t.cssElement ) === sel );
-	return 1 === homed.length ? homed[ 0 ].target : null;
+	return 1 === homed.length ? homed[ 0 ].target : inside;
 }
 
 
@@ -326,7 +354,8 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 	rehomeParts( split.parts, { targetKeys, template } );
 	const refused = [];
 	const drawn = drawnKeys( inventory, rootComponent );
-	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused } );
+	const backgroundOf = backgroundWrappers( { nodes, mdb, template, targetKeys, keyOf: ( finder ) => elementKey( finder, rootComponent ) } );
+	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused, backgroundOf } );
 	refused.forEach( ( x ) => x.records.forEach( ( r ) => out.unmapped.push( { node: '', block: '', slot: '', property: 'motion', value: r.id, reason: `${ r.id } acts on ${ x.key }, which no block of this surface draws as its own element; the block at ${ x.at } would hold it, but no skeleton inventory says the surface draws ${ x.key }, so it is not adopted` } ) ) );
 	// A list entrance with a per-item delay is the stagger of the block holding the items, so the items do not also take it.
 	const staggers = staggerPlans( { records, template, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ) } );

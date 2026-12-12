@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "\tadoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused } );\n",
+		"find": "\tadoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused, backgroundOf } );\n",
 		"replace": "",
 		"why": "a behaviour on an element the block draws would never reach the block"
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "while ( up && ! targetKeys.has( up ) ) {",
-		"replace": "while ( false ) {",
+		"find": "while ( up && ! targetKeys.has( up ) ) {\n\t\t\tup = parentOf( up );",
+		"replace": "while ( false ) {\n\t\t\tup = parentOf( up );",
 		"why": "only the direct parent would be tried"
 	},
 	{

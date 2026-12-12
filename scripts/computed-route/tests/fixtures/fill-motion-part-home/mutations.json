@@ -1,6 +1,6 @@
 [
-	{"file":"lib/fill-motion.mjs","find":"return 1 === homed.length ? homed[ 0 ].target : null;","replace":"return homed.length ? homed[ 0 ].target : null;","why":"ambiguous home takes first"},
-	{"file":"lib/fill-motion.mjs","find":"if ( hit || ! home ) {","replace":"if ( true ) {","why":"home never used"},
+	{"file":"lib/fill-motion.mjs","find":"return 1 === homed.length ? homed[ 0 ].target : inside;","replace":"return homed.length ? homed[ 0 ].target : inside;","why":"ambiguous home takes first"},
+	{"file":"lib/fill-motion.mjs","find":"if ( ! home ) {","replace":"if ( true ) {","why":"home never used"},
 	{"file":"lib/fill-part-pairing.mjs","find":"partHome( db, block, cal, element, null, String )","replace":"partHome( db, block, cal, element, null )","why":"exact uses loose key"},
 	{"file":"lib/fill-motion.mjs","find":"( ! positional || classes.has( base( t ) ) )","replace":"true","why":"a link calibrated as the item part's home is the item part"},
 	{"file":"lib/fill-motion.mjs","find":"+$/, '' );","replace":"+$/, '-' );","why":"a bar's slot lacks its -N class, so bars find no part"},
