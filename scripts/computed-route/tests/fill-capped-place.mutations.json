@@ -48,7 +48,7 @@
 		"why": "a box pushed to the end is not read"
 	},
 	{
-		"file": "lib/fill-capped-place.mjs",
+		"file": "lib/cap-centres.mjs",
 		"find": " && ( c.effects || [] ).some( ( e ) => /^\\|margin(?:-inline)?$/.test( String( e ) ) )",
 		"replace": "",
 		"why": "a cap that centres nothing is answered too"
