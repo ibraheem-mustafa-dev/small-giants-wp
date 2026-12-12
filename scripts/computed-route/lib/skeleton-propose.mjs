@@ -16,6 +16,7 @@ import { shownAt } from './fill-width-gate.mjs';
 import { collapsePoint, childSlots, unitSlots, slideSlots, trailSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
+import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
@@ -195,6 +196,16 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		panel && 'client decision' !== overrides( x, m.words( x ) )?.source && cls.classify( panel.track, null ).candidates[ 0 ]?.block === R.pinnedPanelRow.block && panelRows.set( x.key, panel );
 	} );
 	const panelOfTrack = new Map( [ ...panelRows.values() ].map( ( p ) => [ p.track.key, p ] ) );
+	// The layer and ring of a pointer-tracked image reveal, by template key (lib/skeleton-peek-layer.mjs, `rules.cursorRevealLayer`): the card's cursor-field effect draws them.
+	const reveals = R.cursorRevealLayer ? peekReveals( { records: animations?.records || [], factRecord } ) : new Map();
+	const revealHost = ( x, host ) => {
+		for ( let up = m.byKey[ x.parentKey ]; up; up = m.byKey[ up.parentKey ] ) {
+			if ( tplOf( up ) === host ) {
+				return up;
+			}
+		}
+		return null;
+	};
 
 	function buildNode( e, parentBlock ) {
 		// The header row of a pinned track (its counter, bar and hint) is drawn by the track's block (rules.pinnedPanelRow).
@@ -203,6 +214,15 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const why = R.pinnedPanelRow.reason;
 			record( e, { action: 'absorbed', reason: `drawn by ${ R.pinnedPanelRow.block }: ${ why }`, source: 'rule pinnedPanelRow', rule: 'pinnedPanelRow', confidence: 1, candidates: [], into: panel.track.key } );
 			absorbSubtree( e, { block: R.pinnedPanelRow.block, key: panel.track.key }, why, 'pinnedPanelRow' );
+			return null;
+		}
+		// The layer and ring of a card's pointer-tracked image reveal are drawn by the card's cursor-field effect (rules.cursorRevealLayer).
+		const reveal = reveals.get( tplOf( e ) );
+		const card = reveal && 'client decision' !== overrides( e, m.words( e ) )?.source ? revealHost( e, reveal.host ) : null;
+		if ( card ) {
+			const why = R.cursorRevealLayer.reason;
+			record( e, { action: 'absorbed', reason: `drawn by the cursor field of ${ card.key }: ${ why }`, source: 'rule cursorRevealLayer', rule: 'cursorRevealLayer', confidence: 1, candidates: [], into: card.key } );
+			absorbSubtree( e, { block: 'the card whose cursor field draws it', key: card.key }, why, 'cursorRevealLayer' );
 			return null;
 		}
 		// A bare wrapper whose children are exactly one list: the list block is that wrapper (unless the client decided it, or

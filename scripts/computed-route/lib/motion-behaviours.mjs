@@ -30,6 +30,7 @@ import { hiddenStartOf } from './motion-reveal.mjs';
 import { effectElementStyle, colourOf, largerSideFactor } from './motion-effect-element.mjs';
 import { templateKey } from './fact-key.mjs';
 import { cssEquivalentOf } from './effect-css-equivalent.mjs';
+import { peekParts } from './motion-peek-parts.mjs';
 import { fromPointer, tiltOf, tiltGlareHostOf, tiltResetOf } from './motion-tilt.mjs';
 
 // The attribute selector of the template element a record's script finds its target by (`[data-mag]`), or null.
@@ -149,8 +150,23 @@ function circleConsumer( names, css ) {
 	return null;
 }
 
+// The radius the draft's `:hover` rule on the card sets the reveal to: a rule whose selector names the card's hook and `:hover`
+// and sets `--pr` in px, in the draft's CSS text.
+function hoverRadiusIn( css, hook ) {
+	const rule = new RegExp( `[^{}]*${ hook.replace( /[[\]]/g, '\\$&' ) }[^{}]*:hover[^{}]*\\{[^}]*--pr\\s*:\\s*${ NUMBER }px`, 'i' );
+	for ( const text of css || [] ) {
+		const m = rule.exec( text );
+		if ( m ) {
+			return number( m[ 1 ] );
+		}
+	}
+	return null;
+}
+
 // A pointer handler that writes only the pointer's position into custom properties, which a clip-path or mask circle
-// in the draft's CSS consumes: a pointer-tracked reveal, the cursor field's image reveal.
+// in the draft's CSS consumes: a pointer-tracked reveal, the cursor field's image reveal. Where the template holds the
+// card's own pieces (lib/motion-peek-parts.mjs), the ring's size, width, colour, shadow and lag are values too, and the
+// layer's image is named as a value no stage here can write (its attachment comes from the media map): an `unread` row.
 function peekOf( r, ctx ) {
 	const list = props( r );
 	const names = list.flatMap( ( q ) => String( q.property ).split( /\s*\/\s*/ ) ).filter( ( n ) => /^--/.test( n ) );
@@ -162,9 +178,14 @@ function peekOf( r, ctx ) {
 	if ( ! use ) {
 		return null;
 	}
-	const hover = number( new RegExp( `--pr\\s*:\\s*${ NUMBER }px` ).exec( words( r.notes, use.text ) )?.[ 1 ] );
-	return { effect: 'cursor-field', panel: 'effects', trigger: 'hover', values: compact( {
+	const hook = hostOf( r );
+	const hover = number( new RegExp( `--pr\\s*:\\s*${ NUMBER }px` ).exec( words( r.notes, use.text ) )?.[ 1 ] ) ?? ( hook ? hoverRadiusIn( ctx.css, hook ) : null );
+	const hostKeys = hook && ctx.template ? [ ...( hostsFromTemplate( ctx.template, [ hook ] ).get( hook ) || [] ) ] : [];
+	const parts = hostKeys.map( ( host ) => peekParts( { host, template: ctx.template } ) ).find( Boolean ) ?? null;
+	const image = parts?.image ? { field: 'image', reason: `the reveal's image is the draft's image ${ parts.image.id ?? parts.image.key } inside the layer ${ parts.layer }; the effect's Image setting takes its attachment, which the media map names and this stage does not read` } : null;
+	return { effect: 'cursor-field', panel: 'effects', trigger: 'hover', ...( image ? { unread: [ image ] } : {} ), values: compact( {
 		field: 'image-reveal', radius: use.radiusRest, hoverRadius: hover, radiusDuration: use.duration, radiusEasing: use.easing, ring: /\bring\b/i.test( words( r.notes ) ) ? true : null,
+		...( parts?.ringValues || {} ),
 	} ) };
 }
 
@@ -379,7 +400,8 @@ export function recogniseBehaviour( record, ctx = {} ) {
 			return done( r, { kind: 'unmapped', reason: e.unmapped } );
 		}
 		if ( e ) {
-			return done( r, { kind: 'effect', effects: [ e ], coverage: 'sheen' === e.effect ? [ 'css-function:skewx' ] : 'cursor-field' === e.effect ? [ 'css-function:circle' ] : [] } );
+			const { unread, ...effect } = e;
+		return done( r, { kind: 'effect', effects: [ effect ], ...( unread ? { unread } : {} ), coverage: 'sheen' === e.effect ? [ 'css-function:skewx' ] : 'cursor-field' === e.effect ? [ 'css-function:circle' ] : [] } );
 		}
 	}
 	if ( peekDragOf( r ) ) {

@@ -1,0 +1,2454 @@
+{
+ "records": [
+  {
+   "id": "J-01",
+   "name": "js-style-write in drag on ref.current",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Home",
+    "template_tpl_id": null,
+    "selector": "ref.current",
+    "selection_rule": "a node reached from ref",
+    "description": "written element: ref.current"
+   },
+   "source": {
+    "file": "Home.dc.html",
+    "function": "drag",
+    "ref": null,
+    "line": 288,
+    "code": "t.style.scrollSnapType = 'none'"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "a value renderVals passes to the template as gd (\u2192 drag) (and 1 more: a value renderVals passes to the template as rd (\u2192 drag))"
+   },
+   "properties": [
+    {
+     "property": "scroll-snap-type",
+     "from": null,
+     "to": "none"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-02",
+   "name": "js-style-write in drag on ref.current",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Home",
+    "template_tpl_id": null,
+    "selector": "ref.current",
+    "selection_rule": "a node reached from ref",
+    "description": "written element: ref.current"
+   },
+   "source": {
+    "file": "Home.dc.html",
+    "function": "drag",
+    "ref": null,
+    "line": 288,
+    "code": "t.style.scrollBehavior = 'auto'"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "a value renderVals passes to the template as gd (\u2192 drag) (and 1 more: a value renderVals passes to the template as rd (\u2192 drag))"
+   },
+   "properties": [
+    {
+     "property": "scroll-behavior",
+     "from": null,
+     "to": "auto"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-04",
+   "name": "js-style-write in drag on d.t",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Home",
+    "template_tpl_id": null,
+    "selector": "d.t",
+    "selection_rule": "a node reached from this.dr = { t, x: e.clientX, sl: t.scrollLeft, moved: false }",
+    "description": "written element: d.t"
+   },
+   "source": {
+    "file": "Home.dc.html",
+    "function": "drag",
+    "ref": null,
+    "line": 290,
+    "code": "t.style.scrollBehavior = 'smooth'"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "a value renderVals passes to the template as gd (\u2192 drag) (and 1 more: a value renderVals passes to the template as rd (\u2192 drag))"
+   },
+   "properties": [
+    {
+     "property": "scroll-behavior",
+     "from": null,
+     "to": "smooth"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-06",
+   "name": "js-style-write in drag on d.t",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Home",
+    "template_tpl_id": null,
+    "selector": "d.t",
+    "selection_rule": "a node reached from this.dr = { t, x: e.clientX, sl: t.scrollLeft, moved: false }",
+    "description": "written element: d.t"
+   },
+   "source": {
+    "file": "Home.dc.html",
+    "function": "drag",
+    "ref": null,
+    "line": 290,
+    "code": "t.style.scrollSnapType = 'x mandatory'"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "a value renderVals passes to the template as gd (\u2192 drag) (and 1 more: a value renderVals passes to the template as rd (\u2192 drag))"
+   },
+   "properties": [
+    {
+     "property": "scroll-snap-type",
+     "from": null,
+     "to": "x mandatory"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 350,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-11",
+   "name": "js-style-write in trust on e.currentTarget",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Home",
+    "template_tpl_id": null,
+    "selector": "e.currentTarget",
+    "selection_rule": "the event or observer entry target e.currentTarget, resolved at runtime",
+    "description": "written element: e.currentTarget"
+   },
+   "source": {
+    "file": "Home.dc.html",
+    "function": "trust",
+    "ref": null,
+    "line": 408,
+    "code": "e.currentTarget.style.animationPlayState = s"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "a value renderVals passes to the template as trustBar (\u2192 trust)"
+   },
+   "properties": [
+    {
+     "property": "animation-play-state",
+     "from": null,
+     "to": null,
+     "formula": "s"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-12",
+   "name": "js-style-write in componentDidUpdate on document.body",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "SiteHeader",
+    "template_tpl_id": null,
+    "selector": "document.body",
+    "selection_rule": "a node reached from document",
+    "description": "written element: document.body"
+   },
+   "source": {
+    "file": "SiteHeader.dc.html",
+    "function": "componentDidUpdate",
+    "ref": null,
+    "line": 209,
+    "code": "document.body.style.overflow = (s.nav || s.basket) ? 'hidden' : ''"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "componentDidUpdate"
+   },
+   "properties": [
+    {
+     "property": "overflow",
+     "from": null,
+     "to": null,
+     "formula": "(s.nav || s.basket) ? 'hidden' : ''"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  }
+ ],
+ "elements": {
+  "Home/6": {
+   "key": "Home/6",
+   "tag": "div",
+   "attrs": {
+    "ref": "{{ rootRef }}",
+    "data-screen-label": "Home"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/12": {
+   "key": "Home/12",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/11",
+   "parentChain": [
+    "Home/11",
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "transform",
+      "rotate(-2deg)"
+     ]
+    ]
+   }
+  },
+  "Home/13": {
+   "key": "Home/13",
+   "tag": "span",
+   "attrs": {
+    "data-twinkle": ""
+   },
+   "parent": "Home/12",
+   "parentChain": [
+    "Home/12",
+    "Home/11",
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/14": {
+   "key": "Home/14",
+   "tag": "h1",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/11",
+   "parentChain": [
+    "Home/11",
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/19": {
+   "key": "Home/19",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/11",
+   "parentChain": [
+    "Home/11",
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/20": {
+   "key": "Home/20",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/11",
+   "parentChain": [
+    "Home/11",
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/24": {
+   "key": "Home/24",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/11",
+   "parentChain": [
+    "Home/11",
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/28": {
+   "key": "Home/28",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/10",
+   "parentChain": [
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ]
+    ]
+   }
+  },
+  "Home/38": {
+   "key": "Home/38",
+   "tag": "div",
+   "attrs": {
+    "data-float": ""
+   },
+   "parent": "Home/28",
+   "parentChain": [
+    "Home/28",
+    "Home/10",
+    "Home/9",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "absolute"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(12deg)"
+     ],
+     [
+      "box-shadow",
+      "rgb(58, 42, 34) 4px 4px 0px"
+     ]
+    ]
+   }
+  },
+  "Home/45": {
+   "key": "Home/45",
+   "tag": "h2",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/44",
+   "parentChain": [
+    "Home/44",
+    "Home/43",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/47": {
+   "key": "Home/47",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "#build"
+   },
+   "parent": "Home/46",
+   "parentChain": [
+    "Home/46",
+    "Home/44",
+    "Home/43",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Home/55": {
+   "key": "Home/55",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "#gifts"
+   },
+   "parent": "Home/46",
+   "parentChain": [
+    "Home/46",
+    "Home/44",
+    "Home/43",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Home/64": {
+   "key": "Home/64",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/63",
+   "parentChain": [
+    "Home/63",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ]
+    ]
+   }
+  },
+  "Home/126": {
+   "key": "Home/126",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/125",
+   "parentChain": [
+    "Home/125",
+    "Home/124",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/134": {
+   "key": "Home/134",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "{{ t.href }}"
+   },
+   "parent": "Home/133",
+   "parentChain": [
+    "Home/133",
+    "Home/132",
+    "Home/125",
+    "Home/124",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.35s, 0.35s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Home/153": {
+   "key": "Home/153",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/152",
+   "parentChain": [
+    "Home/152",
+    "Home/125",
+    "Home/124",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(-1deg)"
+     ],
+     [
+      "box-shadow",
+      "rgb(58, 42, 34) 6px 6px 0px"
+     ]
+    ]
+   }
+  },
+  "Home/157": {
+   "key": "Home/157",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "Product.dc.html?id=giftcard"
+   },
+   "parent": "Home/152",
+   "parentChain": [
+    "Home/152",
+    "Home/125",
+    "Home/124",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Home/164": {
+   "key": "Home/164",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/163",
+   "parentChain": [
+    "Home/163",
+    "Home/162",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(-1deg)"
+     ],
+     [
+      "box-shadow",
+      "rgb(58, 42, 34) 8px 8px 0px"
+     ]
+    ]
+   }
+  },
+  "Home/190": {
+   "key": "Home/190",
+   "tag": "h2",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/189",
+   "parentChain": [
+    "Home/189",
+    "Home/163",
+    "Home/162",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/191": {
+   "key": "Home/191",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/189",
+   "parentChain": [
+    "Home/189",
+    "Home/163",
+    "Home/162",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/192": {
+   "key": "Home/192",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/189",
+   "parentChain": [
+    "Home/189",
+    "Home/163",
+    "Home/162",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "dashed"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ]
+    ]
+   }
+  },
+  "Home/196": {
+   "key": "Home/196",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/195",
+   "parentChain": [
+    "Home/195",
+    "Home/194",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(-2.5deg)"
+     ],
+     [
+      "box-shadow",
+      "rgb(58, 42, 34) 8px 8px 0px"
+     ],
+     [
+      "width",
+      "100%"
+     ],
+     [
+      "transition-duration",
+      "0.45s"
+     ],
+     [
+      "transition-property",
+      "transform"
+     ]
+    ]
+   }
+  },
+  "Home/202": {
+   "key": "Home/202",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/201",
+   "parentChain": [
+    "Home/201",
+    "Home/195",
+    "Home/194",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/203": {
+   "key": "Home/203",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/201",
+   "parentChain": [
+    "Home/201",
+    "Home/195",
+    "Home/194",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/204": {
+   "key": "Home/204",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/201",
+   "parentChain": [
+    "Home/201",
+    "Home/195",
+    "Home/194",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/205": {
+   "key": "Home/205",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/201",
+   "parentChain": [
+    "Home/201",
+    "Home/195",
+    "Home/194",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/206": {
+   "key": "Home/206",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/201",
+   "parentChain": [
+    "Home/201",
+    "Home/195",
+    "Home/194",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/210": {
+   "key": "Home/210",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/209",
+   "parentChain": [
+    "Home/209",
+    "Home/208",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/238": {
+   "key": "Home/238",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/237",
+   "parentChain": [
+    "Home/237",
+    "Home/236",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Home/243": {
+   "key": "Home/243",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Home/237",
+   "parentChain": [
+    "Home/237",
+    "Home/236",
+    "Home/8",
+    "Home/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "SiteHeader/61": {
+   "key": "SiteHeader/61",
+   "tag": "div",
+   "attrs": {
+    "data-dstagger": ""
+   },
+   "parent": "SiteHeader/60",
+   "parentChain": [
+    "SiteHeader/60",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "SiteHeader/63": {
+   "key": "SiteHeader/63",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Shop.dc.html"
+   },
+   "parent": "SiteHeader/62",
+   "parentChain": [
+    "SiteHeader/62",
+    "SiteHeader/60",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/68": {
+   "key": "SiteHeader/68",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Gifts.dc.html"
+   },
+   "parent": "SiteHeader/62",
+   "parentChain": [
+    "SiteHeader/62",
+    "SiteHeader/60",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/74": {
+   "key": "SiteHeader/74",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Shop.dc.html",
+    "aria-current": "{{ cur.shop }}"
+   },
+   "parent": "SiteHeader/73",
+   "parentChain": [
+    "SiteHeader/73",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "transition-duration",
+      "0.25s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "padding, color"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/76": {
+   "key": "SiteHeader/76",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Product.dc.html?id=zookies"
+   },
+   "parent": "SiteHeader/73",
+   "parentChain": [
+    "SiteHeader/73",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "transition-duration",
+      "0.25s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "padding, color"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/78": {
+   "key": "SiteHeader/78",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Product.dc.html?id=trial"
+   },
+   "parent": "SiteHeader/73",
+   "parentChain": [
+    "SiteHeader/73",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "transition-duration",
+      "0.25s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "padding, color"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/80": {
+   "key": "SiteHeader/80",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Gifts.dc.html",
+    "aria-current": "{{ cur.gifts }}"
+   },
+   "parent": "SiteHeader/73",
+   "parentChain": [
+    "SiteHeader/73",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "transition-duration",
+      "0.25s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "padding, color"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/82": {
+   "key": "SiteHeader/82",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Product.dc.html?id=zookies&sub=1",
+    "aria-current": "{{ cur.sub }}"
+   },
+   "parent": "SiteHeader/73",
+   "parentChain": [
+    "SiteHeader/73",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "transition-duration",
+      "0.25s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "padding, color"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/84": {
+   "key": "SiteHeader/84",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Help.dc.html",
+    "aria-current": "{{ cur.help }}"
+   },
+   "parent": "SiteHeader/73",
+   "parentChain": [
+    "SiteHeader/73",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "transition-duration",
+      "0.25s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "padding, color"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/86": {
+   "key": "SiteHeader/86",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "Contact.dc.html",
+    "aria-current": "{{ cur.contact }}"
+   },
+   "parent": "SiteHeader/73",
+   "parentChain": [
+    "SiteHeader/73",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "transition-duration",
+      "0.25s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "padding, color"
+     ]
+    ]
+   }
+  },
+  "SiteHeader/89": {
+   "key": "SiteHeader/89",
+   "tag": "div",
+   "attrs": {
+    "data-dstagger": ""
+   },
+   "parent": "SiteHeader/88",
+   "parentChain": [
+    "SiteHeader/88",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "SiteHeader/104": {
+   "key": "SiteHeader/104",
+   "tag": "div",
+   "attrs": {
+    "data-dstagger": ""
+   },
+   "parent": "SiteHeader/88",
+   "parentChain": [
+    "SiteHeader/88",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "SiteHeader/123": {
+   "key": "SiteHeader/123",
+   "tag": "a",
+   "attrs": {
+    "data-dstagger": "",
+    "href": "https://uk.trustpilot.com/review/mamasmunches.com"
+   },
+   "parent": "SiteHeader/88",
+   "parentChain": [
+    "SiteHeader/88",
+    "SiteHeader/56",
+    "SiteHeader/4"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "dashed"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.2s, 0.2s"
+     ],
+     [
+      "transition-property",
+      "background, transform"
+     ]
+    ]
+   }
+  },
+  "Account/6": {
+   "key": "Account/6",
+   "tag": "div",
+   "attrs": {
+    "data-screen-label": "My account"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Basket/6": {
+   "key": "Basket/6",
+   "tag": "div",
+   "attrs": {
+    "data-screen-label": "Basket"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Checkout/6": {
+   "key": "Checkout/6",
+   "tag": "div",
+   "attrs": {
+    "data-screen-label": "Checkout"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Confirmation/6": {
+   "key": "Confirmation/6",
+   "tag": "div",
+   "attrs": {
+    "data-screen-label": "Order confirmed"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Contact/6": {
+   "key": "Contact/6",
+   "tag": "div",
+   "attrs": {
+    "ref": "{{ rootRef }}",
+    "data-screen-label": "Contact"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Contact/12": {
+   "key": "Contact/12",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Contact/11",
+   "parentChain": [
+    "Contact/11",
+    "Contact/10",
+    "Contact/9",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "transform",
+      "rotate(-2deg)"
+     ]
+    ]
+   }
+  },
+  "Contact/13": {
+   "key": "Contact/13",
+   "tag": "h1",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Contact/11",
+   "parentChain": [
+    "Contact/11",
+    "Contact/10",
+    "Contact/9",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Contact/14": {
+   "key": "Contact/14",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Contact/11",
+   "parentChain": [
+    "Contact/11",
+    "Contact/10",
+    "Contact/9",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Contact/15": {
+   "key": "Contact/15",
+   "tag": "img",
+   "attrs": {
+    "data-reveal": "",
+    "src": "assets/logo-round.png",
+    "alt": ""
+   },
+   "parent": "Contact/10",
+   "parentChain": [
+    "Contact/10",
+    "Contact/9",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "transform",
+      "rotate(-8deg)"
+     ],
+     [
+      "transition-duration",
+      "0.6s"
+     ],
+     [
+      "transition-property",
+      "transform"
+     ]
+    ]
+   }
+  },
+  "Contact/19": {
+   "key": "Contact/19",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "#whatsapp",
+    "id": "whatsapp"
+   },
+   "parent": "Contact/18",
+   "parentChain": [
+    "Contact/18",
+    "Contact/17",
+    "Contact/16",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(-1deg)"
+     ],
+     [
+      "transition-duration",
+      "0.35s, 0.35s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Contact/26": {
+   "key": "Contact/26",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "https://www.instagram.com/mamasmunches/"
+   },
+   "parent": "Contact/18",
+   "parentChain": [
+    "Contact/18",
+    "Contact/17",
+    "Contact/16",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(1deg)"
+     ],
+     [
+      "transition-duration",
+      "0.35s, 0.35s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Contact/34": {
+   "key": "Contact/34",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "mailto:Zainab@mamasmunches.com"
+   },
+   "parent": "Contact/18",
+   "parentChain": [
+    "Contact/18",
+    "Contact/17",
+    "Contact/16",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(-0.6deg)"
+     ],
+     [
+      "transition-duration",
+      "0.35s, 0.35s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Contact/42": {
+   "key": "Contact/42",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Contact/41",
+   "parentChain": [
+    "Contact/41",
+    "Contact/17",
+    "Contact/16",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "box-shadow",
+      "rgb(58, 42, 34) 8px 8px 0px"
+     ]
+    ]
+   }
+  },
+  "Contact/75": {
+   "key": "Contact/75",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Contact/74",
+   "parentChain": [
+    "Contact/74",
+    "Contact/41",
+    "Contact/17",
+    "Contact/16",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Contact/87": {
+   "key": "Contact/87",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Contact/74",
+   "parentChain": [
+    "Contact/74",
+    "Contact/41",
+    "Contact/17",
+    "Contact/16",
+    "Contact/8",
+    "Contact/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "dashed"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ]
+    ]
+   }
+  },
+  "Gifts/6": {
+   "key": "Gifts/6",
+   "tag": "div",
+   "attrs": {
+    "ref": "{{ rootRef }}",
+    "data-screen-label": "Gifts"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/12": {
+   "key": "Gifts/12",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/11",
+   "parentChain": [
+    "Gifts/11",
+    "Gifts/10",
+    "Gifts/9",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "transform",
+      "rotate(-2deg)"
+     ]
+    ]
+   }
+  },
+  "Gifts/13": {
+   "key": "Gifts/13",
+   "tag": "h1",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/11",
+   "parentChain": [
+    "Gifts/11",
+    "Gifts/10",
+    "Gifts/9",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/14": {
+   "key": "Gifts/14",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/11",
+   "parentChain": [
+    "Gifts/11",
+    "Gifts/10",
+    "Gifts/9",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/15": {
+   "key": "Gifts/15",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/11",
+   "parentChain": [
+    "Gifts/11",
+    "Gifts/10",
+    "Gifts/9",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "box-shadow",
+      "rgb(58, 42, 34) 6px 6px 0px"
+     ]
+    ]
+   }
+  },
+  "Gifts/25": {
+   "key": "Gifts/25",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/10",
+   "parentChain": [
+    "Gifts/10",
+    "Gifts/9",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ]
+    ]
+   }
+  },
+  "Gifts/46": {
+   "key": "Gifts/46",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/45",
+   "parentChain": [
+    "Gifts/45",
+    "Gifts/44",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/47": {
+   "key": "Gifts/47",
+   "tag": "h2",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/45",
+   "parentChain": [
+    "Gifts/45",
+    "Gifts/44",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/50": {
+   "key": "Gifts/50",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/49",
+   "parentChain": [
+    "Gifts/49",
+    "Gifts/48",
+    "Gifts/45",
+    "Gifts/44",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.35s, 0.35s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Gifts/57": {
+   "key": "Gifts/57",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/56",
+   "parentChain": [
+    "Gifts/56",
+    "Gifts/55",
+    "Gifts/54",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/58": {
+   "key": "Gifts/58",
+   "tag": "h2",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/56",
+   "parentChain": [
+    "Gifts/56",
+    "Gifts/55",
+    "Gifts/54",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/59": {
+   "key": "Gifts/59",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/56",
+   "parentChain": [
+    "Gifts/56",
+    "Gifts/55",
+    "Gifts/54",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Gifts/66": {
+   "key": "Gifts/66",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Gifts/55",
+   "parentChain": [
+    "Gifts/55",
+    "Gifts/54",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transform",
+      "rotate(-2deg)"
+     ],
+     [
+      "box-shadow",
+      "rgb(58, 42, 34) 10px 10px 0px"
+     ]
+    ]
+   }
+  },
+  "Gifts/73": {
+   "key": "Gifts/73",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "Product.dc.html?id=giftcard"
+   },
+   "parent": "Gifts/72",
+   "parentChain": [
+    "Gifts/72",
+    "Gifts/8",
+    "Gifts/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Help/6": {
+   "key": "Help/6",
+   "tag": "div",
+   "attrs": {
+    "data-screen-label": "Help"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Product/5": {
+   "key": "Product/5",
+   "tag": "div",
+   "attrs": {
+    "ref": "{{ rootRef }}",
+    "data-screen-label": "Product"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Product/124": {
+   "key": "Product/124",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Product/123",
+   "parentChain": [
+    "Product/123",
+    "Product/8",
+    "Product/7",
+    "Product/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Product/125": {
+   "key": "Product/125",
+   "tag": "h2",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Product/123",
+   "parentChain": [
+    "Product/123",
+    "Product/8",
+    "Product/7",
+    "Product/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Product/128": {
+   "key": "Product/128",
+   "tag": "article",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Product/127",
+   "parentChain": [
+    "Product/127",
+    "Product/126",
+    "Product/123",
+    "Product/8",
+    "Product/7",
+    "Product/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.35s, 0.35s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Product/135": {
+   "key": "Product/135",
+   "tag": "h2",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Product/134",
+   "parentChain": [
+    "Product/134",
+    "Product/8",
+    "Product/7",
+    "Product/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Shop/6": {
+   "key": "Shop/6",
+   "tag": "div",
+   "attrs": {
+    "ref": "{{ rootRef }}",
+    "data-screen-label": "Shop"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  },
+  "Shop/12": {
+   "key": "Shop/12",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Shop/11",
+   "parentChain": [
+    "Shop/11",
+    "Shop/10",
+    "Shop/9",
+    "Shop/8",
+    "Shop/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "transform",
+      "rotate(-2deg)"
+     ]
+    ]
+   }
+  },
+  "Shop/13": {
+   "key": "Shop/13",
+   "tag": "h1",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Shop/11",
+   "parentChain": [
+    "Shop/11",
+    "Shop/10",
+    "Shop/9",
+    "Shop/8",
+    "Shop/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Shop/14": {
+   "key": "Shop/14",
+   "tag": "p",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Shop/11",
+   "parentChain": [
+    "Shop/11",
+    "Shop/10",
+    "Shop/9",
+    "Shop/8",
+    "Shop/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Shop/15": {
+   "key": "Shop/15",
+   "tag": "label",
+   "attrs": {
+    "data-reveal": ""
+   },
+   "parent": "Shop/10",
+   "parentChain": [
+    "Shop/10",
+    "Shop/9",
+    "Shop/8",
+    "Shop/6"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Shop/33": {
+   "key": "Shop/33",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "Home.dc.html#build"
+   },
+   "parent": "Shop/32",
+   "parentChain": [
+    "Shop/32",
+    "Shop/26",
+    "Shop/25",
+    "Shop/8",
+    "Shop/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Shop/39": {
+   "key": "Shop/39",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "Product.dc.html?id=zookies&sub=1"
+   },
+   "parent": "Shop/32",
+   "parentChain": [
+    "Shop/32",
+    "Shop/26",
+    "Shop/25",
+    "Shop/8",
+    "Shop/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Shop/45": {
+   "key": "Shop/45",
+   "tag": "a",
+   "attrs": {
+    "data-reveal": "",
+    "href": "Gifts.dc.html"
+   },
+   "parent": "Shop/26",
+   "parentChain": [
+    "Shop/26",
+    "Shop/25",
+    "Shop/8",
+    "Shop/6"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "2px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(58, 42, 34)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.3s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "SignIn/6": {
+   "key": "SignIn/6",
+   "tag": "div",
+   "attrs": {
+    "data-screen-label": "Sign in"
+   },
+   "parent": null,
+   "parentChain": [],
+   "style": {
+    "static": []
+   }
+  }
+ }
+}

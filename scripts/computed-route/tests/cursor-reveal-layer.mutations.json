@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const card = reveal && 'client decision' !== overrides( e, m.words( e ) )?.source ? revealHost( e, reveal.host ) : null;",
+		"replace": "const card = null;",
+		"why": "the layer and ring stay in-flow blocks of the card"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const card = reveal && 'client decision' !== overrides( e, m.words( e ) )?.source ? revealHost( e, reveal.host ) : null;",
+		"replace": "const card = reveal ? revealHost( e, reveal.host ) : null;",
+		"why": "a client's own decision for the layer no longer keeps it"
+	},
+	{
+		"file": "lib/skeleton-peek-layer.mjs",
+		"find": "\t\t\tparts.ring && out.set( parts.ring, { host, role: 'ring', image: null } );",
+		"replace": "",
+		"why": "the ring stays a block beside the absorbed layer"
+	},
+	{
+		"file": "lib/skeleton-peek-layer.mjs",
+		"find": "if ( 'effect' !== b?.kind || ! b.effects.some( ( e ) => 'cursor-field' === e.effect && 'image-reveal' === e.values?.field ) ) {",
+		"replace": "if ( 'effect' !== b?.kind ) {",
+		"why": "any recognised effect naming the card's hook (a magnet) makes its layer a reveal piece"
+	},
+	{
+		"file": "lib/motion-peek-parts.mjs",
+		"find": "const isCircleClip = ( e ) => /^(?:circle|ellipse)\\(/i.test(",
+		"replace": "const isCircleClip = ( e ) => /^(?:square)\\(/i.test(",
+		"why": "no layer is ever found"
+	},
+	{
+		"file": "lib/motion-peek-parts.mjs",
+		"find": "ringShadow: 'none' === shadow || '' === shadow ? null : true, ringLag: lag",
+		"replace": "ringShadow: null, ringLag: null",
+		"why": "the ring's shadow and lag are not written"
+	},
+	{
+		"file": "lib/motion-peek-parts.mjs",
+		"find": "ringSize: size, ringWidth: width,",
+		"replace": "ringSize: width, ringWidth: size,",
+		"why": "the ring's size and border width are swapped"
+	},
+	{
+		"file": "lib/motion-peek-parts.mjs",
+		"find": "ringColour: colour?.hex ?? null,",
+		"replace": "ringColour: null,",
+		"why": "the ring's colour is not written"
+	},
+	{
+		"file": "lib/motion-behaviours.mjs",
+		"find": " ?? ( hook ? hoverRadiusIn( ctx.css, hook ) : null );",
+		"replace": " ?? null;",
+		"why": "the hover radius the card's :hover rule sets is not read"
+	},
+	{
+		"file": "lib/motion-behaviours.mjs",
+		"find": "const image = parts?.image ? {",
+		"replace": "const image = false ? {",
+		"why": "the layer's image is neither written nor named as unread"
+	}
+]

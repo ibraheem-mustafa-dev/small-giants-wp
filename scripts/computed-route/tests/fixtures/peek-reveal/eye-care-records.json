@@ -1,0 +1,1664 @@
+{
+ "records": [
+  {
+   "id": "J-01",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2578,
+    "code": "el.style.opacity = String(e)"
+   },
+   "trigger": {
+    "type": "scroll-into-view",
+    "detail": "IntersectionObserver callback via show"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": null,
+     "formula": "String(e)"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-02",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2578,
+    "code": "el.style.opacity = String(e)"
+   },
+   "trigger": {
+    "type": "mount",
+    "detail": "componentDidMount via reveals via show"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": null,
+     "formula": "String(e)"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-03",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2578,
+    "code": "el.style.opacity = String(e)"
+   },
+   "trigger": {
+    "type": "press",
+    "detail": "onClick on Eye Care Birmingham:852 (go) via reveals via show"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": null,
+     "formula": "String(e)"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-04",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2578,
+    "code": "el.style.opacity = String(e)"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "componentDidUpdate via reveals via show"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": null,
+     "formula": "String(e)"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-05",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2579,
+    "code": "el.style.transform = 'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+   },
+   "trigger": {
+    "type": "scroll-into-view",
+    "detail": "IntersectionObserver callback via show"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": null,
+     "formula": "'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-06",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2579,
+    "code": "el.style.transform = 'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+   },
+   "trigger": {
+    "type": "mount",
+    "detail": "componentDidMount via reveals via show"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": null,
+     "formula": "'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-07",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2579,
+    "code": "el.style.transform = 'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+   },
+   "trigger": {
+    "type": "press",
+    "detail": "onClick on Eye Care Birmingham:852 (go) via reveals via show"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": null,
+     "formula": "'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-08",
+   "name": "js-style-write in show on el",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "el",
+    "selection_rule": "parameter el of show",
+    "description": "written element: el"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "show",
+    "ref": null,
+    "line": 2579,
+    "code": "el.style.transform = 'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "componentDidUpdate via reveals via show"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": null,
+     "formula": "'translateY(' + (26 * (1 - e)).toFixed(2) + 'px)'"
+    }
+   ],
+   "duration_ms": 460,
+   "delay_ms": 0,
+   "stagger": {
+    "ms": 70,
+    "cap_ms": 490,
+    "base_ms": 0,
+    "basis": "item index (i), capped at 7"
+   },
+   "easing": "easeOutCubic",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "reveals calls show past its guard: returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-09",
+   "name": "js-style-write in reveals on [data-reveal]:not([data-rv])",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": [
+     "129",
+     "136",
+     "140",
+     "147",
+     "152",
+     "159",
+     "171",
+     "174",
+     "216",
+     "218",
+     "233",
+     "236",
+     "324",
+     "414",
+     "500",
+     "526",
+     "535",
+     "543",
+     "554",
+     "572",
+     "581"
+    ],
+    "selector": "[data-reveal]:not([data-rv])",
+    "selection_rule": "matched on the last compound of [data-reveal]:not([data-rv])",
+    "description": "written element: [data-reveal]:not([data-rv])"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "reveals",
+    "ref": null,
+    "line": 2610,
+    "code": "el.style.opacity = '0'"
+   },
+   "trigger": {
+    "type": "mount",
+    "detail": "componentDidMount via reveals"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": "0"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-10",
+   "name": "js-style-write in reveals on [data-reveal]:not([data-rv])",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": [
+     "129",
+     "136",
+     "140",
+     "147",
+     "152",
+     "159",
+     "171",
+     "174",
+     "216",
+     "218",
+     "233",
+     "236",
+     "324",
+     "414",
+     "500",
+     "526",
+     "535",
+     "543",
+     "554",
+     "572",
+     "581"
+    ],
+    "selector": "[data-reveal]:not([data-rv])",
+    "selection_rule": "matched on the last compound of [data-reveal]:not([data-rv])",
+    "description": "written element: [data-reveal]:not([data-rv])"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "reveals",
+    "ref": null,
+    "line": 2610,
+    "code": "el.style.opacity = '0'"
+   },
+   "trigger": {
+    "type": "press",
+    "detail": "onClick on Eye Care Birmingham:852 (go) via reveals"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": "0"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-11",
+   "name": "js-style-write in reveals on [data-reveal]:not([data-rv])",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": [
+     "129",
+     "136",
+     "140",
+     "147",
+     "152",
+     "159",
+     "171",
+     "174",
+     "216",
+     "218",
+     "233",
+     "236",
+     "324",
+     "414",
+     "500",
+     "526",
+     "535",
+     "543",
+     "554",
+     "572",
+     "581"
+    ],
+    "selector": "[data-reveal]:not([data-rv])",
+    "selection_rule": "matched on the last compound of [data-reveal]:not([data-rv])",
+    "description": "written element: [data-reveal]:not([data-rv])"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "reveals",
+    "ref": null,
+    "line": 2610,
+    "code": "el.style.opacity = '0'"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "componentDidUpdate via reveals"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": "0"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-12",
+   "name": "js-style-write in reveals on [data-reveal]:not([data-rv])",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": [
+     "129",
+     "136",
+     "140",
+     "147",
+     "152",
+     "159",
+     "171",
+     "174",
+     "216",
+     "218",
+     "233",
+     "236",
+     "324",
+     "414",
+     "500",
+     "526",
+     "535",
+     "543",
+     "554",
+     "572",
+     "581"
+    ],
+    "selector": "[data-reveal]:not([data-rv])",
+    "selection_rule": "matched on the last compound of [data-reveal]:not([data-rv])",
+    "description": "written element: [data-reveal]:not([data-rv])"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "reveals",
+    "ref": null,
+    "line": 2611,
+    "code": "el.style.transform = 'translateY(26px)'"
+   },
+   "trigger": {
+    "type": "mount",
+    "detail": "componentDidMount via reveals"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": "translateY(26px)"
+    }
+   ],
+   "duration_ms": 400,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": "ease",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-13",
+   "name": "js-style-write in reveals on [data-reveal]:not([data-rv])",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": [
+     "129",
+     "136",
+     "140",
+     "147",
+     "152",
+     "159",
+     "171",
+     "174",
+     "216",
+     "218",
+     "233",
+     "236",
+     "324",
+     "414",
+     "500",
+     "526",
+     "535",
+     "543",
+     "554",
+     "572",
+     "581"
+    ],
+    "selector": "[data-reveal]:not([data-rv])",
+    "selection_rule": "matched on the last compound of [data-reveal]:not([data-rv])",
+    "description": "written element: [data-reveal]:not([data-rv])"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "reveals",
+    "ref": null,
+    "line": 2611,
+    "code": "el.style.transform = 'translateY(26px)'"
+   },
+   "trigger": {
+    "type": "press",
+    "detail": "onClick on Eye Care Birmingham:852 (go) via reveals"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": "translateY(26px)"
+    }
+   ],
+   "duration_ms": 400,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": "ease",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-14",
+   "name": "js-style-write in reveals on [data-reveal]:not([data-rv])",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": [
+     "129",
+     "136",
+     "140",
+     "147",
+     "152",
+     "159",
+     "171",
+     "174",
+     "216",
+     "218",
+     "233",
+     "236",
+     "324",
+     "414",
+     "500",
+     "526",
+     "535",
+     "543",
+     "554",
+     "572",
+     "581"
+    ],
+    "selector": "[data-reveal]:not([data-rv])",
+    "selection_rule": "matched on the last compound of [data-reveal]:not([data-rv])",
+    "description": "written element: [data-reveal]:not([data-rv])"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "reveals",
+    "ref": null,
+    "line": 2611,
+    "code": "el.style.transform = 'translateY(26px)'"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "componentDidUpdate via reveals"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": "translateY(26px)"
+    }
+   ],
+   "duration_ms": 400,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": "ease",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "returns early under !window.IntersectionObserver || this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-15",
+   "name": "js-style-write in parallax on ref heroRef",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": "113",
+    "selector": "ref heroRef",
+    "description": "written element: ref heroRef"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "parallax",
+    "ref": "heroRef",
+    "line": 2619,
+    "code": "el.style.transform = 'translate3d(0,' + y * 0.18 + 'px,0)'"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._onWin) via parallax"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": null,
+     "formula": "'translate3d(0,' + y * 0.18 + 'px,0)'"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "skip",
+    "detail": "returns early under this.rm"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-16",
+   "name": "js-style-write in lockScroll on document.documentElement",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "document.documentElement",
+    "selection_rule": "a node reached from document",
+    "description": "written element: document.documentElement"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "lockScroll",
+    "ref": null,
+    "line": 2624,
+    "code": "document.documentElement.style.overflow = lock ? 'hidden' : ''"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "componentDidUpdate via lockScroll"
+   },
+   "properties": [
+    {
+     "property": "overflow",
+     "from": null,
+     "to": null,
+     "formula": "lock ? 'hidden' : ''"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "final-state",
+    "detail": "still written; its CSS transition is forced to about zero by the reduced-motion rule"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-17",
+   "name": "js-style-write in componentWillUnmount on document.documentElement",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Eye Care Birmingham",
+    "template_tpl_id": null,
+    "selector": "document.documentElement",
+    "selection_rule": "a node reached from document",
+    "description": "written element: document.documentElement"
+   },
+   "source": {
+    "file": "Eye Care Birmingham.dc.html",
+    "function": "componentWillUnmount",
+    "ref": null,
+    "line": 2661,
+    "code": "document.documentElement.style.overflow = ''"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "componentWillUnmount (unmount)"
+   },
+   "properties": [
+    {
+     "property": "overflow",
+     "from": null,
+     "to": ""
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "final-state",
+    "detail": "still written; its CSS transition is forced to about zero by the reduced-motion rule"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  }
+ ],
+ "elements": {
+  "Eye Care Birmingham/4": {
+   "key": "Eye Care Birmingham/4",
+   "tag": "script",
+   "attrs": {
+    "type": "application/json",
+    "data-sgs-manifest": ""
+   },
+   "parent": "Eye Care Birmingham/0",
+   "parentChain": [
+    "Eye Care Birmingham/0"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/111": {
+   "key": "Eye Care Birmingham/111",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-home",
+    "data-screen-label": "Home"
+   },
+   "parent": "Eye Care Birmingham/110",
+   "parentChain": [
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/129": {
+   "key": "Eye Care Birmingham/129",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/128",
+   "parentChain": [
+    "Eye Care Birmingham/128",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/136": {
+   "key": "Eye Care Birmingham/136",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/135",
+   "parentChain": [
+    "Eye Care Birmingham/135",
+    "Eye Care Birmingham/134",
+    "Eye Care Birmingham/128",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/140": {
+   "key": "Eye Care Birmingham/140",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/139",
+   "parentChain": [
+    "Eye Care Birmingham/139",
+    "Eye Care Birmingham/138",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/147": {
+   "key": "Eye Care Birmingham/147",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/146",
+   "parentChain": [
+    "Eye Care Birmingham/146",
+    "Eye Care Birmingham/145",
+    "Eye Care Birmingham/139",
+    "Eye Care Birmingham/138",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/152": {
+   "key": "Eye Care Birmingham/152",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/151",
+   "parentChain": [
+    "Eye Care Birmingham/151",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/159": {
+   "key": "Eye Care Birmingham/159",
+   "tag": "button",
+   "attrs": {
+    "data-reveal": "1",
+    "onClick": "{{ s.go }}"
+   },
+   "parent": "Eye Care Birmingham/158",
+   "parentChain": [
+    "Eye Care Birmingham/158",
+    "Eye Care Birmingham/157",
+    "Eye Care Birmingham/151",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "1px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(230, 225, 218)"
+     ],
+     [
+      "transition-duration",
+      "0.3s, 0.4s, 0.4s"
+     ],
+     [
+      "transition-property",
+      "border-color, transform, box-shadow"
+     ]
+    ]
+   }
+  },
+  "Eye Care Birmingham/171": {
+   "key": "Eye Care Birmingham/171",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/170",
+   "parentChain": [
+    "Eye Care Birmingham/170",
+    "Eye Care Birmingham/169",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/174": {
+   "key": "Eye Care Birmingham/174",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/170",
+   "parentChain": [
+    "Eye Care Birmingham/170",
+    "Eye Care Birmingham/169",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "1px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(218, 220, 224)"
+     ]
+    ]
+   }
+  },
+  "Eye Care Birmingham/216": {
+   "key": "Eye Care Birmingham/216",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/215",
+   "parentChain": [
+    "Eye Care Birmingham/215",
+    "Eye Care Birmingham/214",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ]
+    ]
+   }
+  },
+  "Eye Care Birmingham/218": {
+   "key": "Eye Care Birmingham/218",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/215",
+   "parentChain": [
+    "Eye Care Birmingham/215",
+    "Eye Care Birmingham/214",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/233": {
+   "key": "Eye Care Birmingham/233",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/232",
+   "parentChain": [
+    "Eye Care Birmingham/232",
+    "Eye Care Birmingham/231",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "1px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(208, 200, 186)"
+     ]
+    ]
+   }
+  },
+  "Eye Care Birmingham/236": {
+   "key": "Eye Care Birmingham/236",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/232",
+   "parentChain": [
+    "Eye Care Birmingham/232",
+    "Eye Care Birmingham/231",
+    "Eye Care Birmingham/111",
+    "Eye Care Birmingham/110",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/246": {
+   "key": "Eye Care Birmingham/246",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-shop",
+    "data-screen-label": "Shop"
+   },
+   "parent": "Eye Care Birmingham/245",
+   "parentChain": [
+    "Eye Care Birmingham/245",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/324": {
+   "key": "Eye Care Birmingham/324",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/323",
+   "parentChain": [
+    "Eye Care Birmingham/323",
+    "Eye Care Birmingham/322",
+    "Eye Care Birmingham/321",
+    "Eye Care Birmingham/267",
+    "Eye Care Birmingham/246",
+    "Eye Care Birmingham/245",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/333": {
+   "key": "Eye Care Birmingham/333",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-product",
+    "data-screen-label": "Product"
+   },
+   "parent": "Eye Care Birmingham/332",
+   "parentChain": [
+    "Eye Care Birmingham/332",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/414": {
+   "key": "Eye Care Birmingham/414",
+   "tag": "section",
+   "attrs": {
+    "class": "sgs-product-tabs",
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/333",
+   "parentChain": [
+    "Eye Care Birmingham/333",
+    "Eye Care Birmingham/332",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/500": {
+   "key": "Eye Care Birmingham/500",
+   "tag": "section",
+   "attrs": {
+    "class": "sgs-product-reviews",
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/499",
+   "parentChain": [
+    "Eye Care Birmingham/499",
+    "Eye Care Birmingham/333",
+    "Eye Care Birmingham/332",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "1px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(230, 225, 218)"
+     ]
+    ]
+   }
+  },
+  "Eye Care Birmingham/526": {
+   "key": "Eye Care Birmingham/526",
+   "tag": "section",
+   "attrs": {
+    "class": "sgs-product-no-reviews",
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/525",
+   "parentChain": [
+    "Eye Care Birmingham/525",
+    "Eye Care Birmingham/333",
+    "Eye Care Birmingham/332",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "1px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(230, 225, 218)"
+     ]
+    ]
+   }
+  },
+  "Eye Care Birmingham/535": {
+   "key": "Eye Care Birmingham/535",
+   "tag": "section",
+   "attrs": {
+    "class": "sgs-product-more-from-brand",
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/534",
+   "parentChain": [
+    "Eye Care Birmingham/534",
+    "Eye Care Birmingham/333",
+    "Eye Care Birmingham/332",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/543": {
+   "key": "Eye Care Birmingham/543",
+   "tag": "section",
+   "attrs": {
+    "class": "sgs-product-similar",
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/333",
+   "parentChain": [
+    "Eye Care Birmingham/333",
+    "Eye Care Birmingham/332",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/550": {
+   "key": "Eye Care Birmingham/550",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-lenses",
+    "data-screen-label": "Lenses"
+   },
+   "parent": "Eye Care Birmingham/549",
+   "parentChain": [
+    "Eye Care Birmingham/549",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/554": {
+   "key": "Eye Care Birmingham/554",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/550",
+   "parentChain": [
+    "Eye Care Birmingham/550",
+    "Eye Care Birmingham/549",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": [
+     [
+      "border-top-width",
+      "1px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(230, 225, 218)"
+     ]
+    ]
+   }
+  },
+  "Eye Care Birmingham/572": {
+   "key": "Eye Care Birmingham/572",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/571",
+   "parentChain": [
+    "Eye Care Birmingham/571",
+    "Eye Care Birmingham/550",
+    "Eye Care Birmingham/549",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/581": {
+   "key": "Eye Care Birmingham/581",
+   "tag": "div",
+   "attrs": {
+    "data-reveal": "1"
+   },
+   "parent": "Eye Care Birmingham/571",
+   "parentChain": [
+    "Eye Care Birmingham/571",
+    "Eye Care Birmingham/550",
+    "Eye Care Birmingham/549",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/599": {
+   "key": "Eye Care Birmingham/599",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-about",
+    "data-screen-label": "About"
+   },
+   "parent": "Eye Care Birmingham/598",
+   "parentChain": [
+    "Eye Care Birmingham/598",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/626": {
+   "key": "Eye Care Birmingham/626",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-help",
+    "data-screen-label": "Help"
+   },
+   "parent": "Eye Care Birmingham/625",
+   "parentChain": [
+    "Eye Care Birmingham/625",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/660": {
+   "key": "Eye Care Birmingham/660",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-contact",
+    "data-screen-label": "Contact"
+   },
+   "parent": "Eye Care Birmingham/659",
+   "parentChain": [
+    "Eye Care Birmingham/659",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/737": {
+   "key": "Eye Care Birmingham/737",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-checkout",
+    "data-screen-label": "Checkout"
+   },
+   "parent": "Eye Care Birmingham/736",
+   "parentChain": [
+    "Eye Care Birmingham/736",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/843": {
+   "key": "Eye Care Birmingham/843",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-order-confirmed",
+    "data-screen-label": "Order confirmed"
+   },
+   "parent": "Eye Care Birmingham/842",
+   "parentChain": [
+    "Eye Care Birmingham/842",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/854": {
+   "key": "Eye Care Birmingham/854",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-signin",
+    "data-screen-label": "Sign in"
+   },
+   "parent": "Eye Care Birmingham/853",
+   "parentChain": [
+    "Eye Care Birmingham/853",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Eye Care Birmingham/917": {
+   "key": "Eye Care Birmingham/917",
+   "tag": "main",
+   "attrs": {
+    "class": "sgs-page-account",
+    "data-screen-label": "My account"
+   },
+   "parent": "Eye Care Birmingham/916",
+   "parentChain": [
+    "Eye Care Birmingham/916",
+    "Eye Care Birmingham/6",
+    "Eye Care Birmingham/5"
+   ],
+   "style": {
+    "static": []
+   }
+  }
+ }
+}

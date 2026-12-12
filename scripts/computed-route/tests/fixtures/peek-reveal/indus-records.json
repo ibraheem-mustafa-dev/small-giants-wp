@@ -1,0 +1,648 @@
+{
+ "records": [
+  {
+   "id": "J-40",
+   "name": "js-style-write in bindMotion on e.target.closest && e.target.closest('[data-peek]')",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": null,
+    "selector": "e.target.closest && e.target.closest('[data-peek]')",
+    "selection_rule": "resolved at runtime",
+    "description": "written element: e.target.closest && e.target.closest('[data-peek]')"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "bindMotion",
+    "ref": null,
+    "line": 1352,
+    "code": "pk.style.setProperty('--pr', '150%')"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "dragenter listener on document"
+   },
+   "properties": [
+    {
+     "property": "--pr",
+     "from": null,
+     "to": "150%"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-43",
+   "name": "js-style-write in bindMotion on e.target.closest && e.target.closest('[data-peek]')",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": null,
+    "selector": "e.target.closest && e.target.closest('[data-peek]')",
+    "selection_rule": "resolved at runtime",
+    "description": "written element: e.target.closest && e.target.closest('[data-peek]')"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "bindMotion",
+    "ref": null,
+    "line": 1358,
+    "code": "pk.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px')"
+   },
+   "trigger": {
+    "type": "pointer-move",
+    "detail": "pointermove listener on document"
+   },
+   "properties": [
+    {
+     "property": "--mx",
+     "from": null,
+     "to": null,
+     "formula": "(e.clientX - r.left).toFixed(0) + 'px'"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-44",
+   "name": "js-style-write in bindMotion on e.target.closest && e.target.closest('[data-peek]')",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": null,
+    "selector": "e.target.closest && e.target.closest('[data-peek]')",
+    "selection_rule": "resolved at runtime",
+    "description": "written element: e.target.closest && e.target.closest('[data-peek]')"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "bindMotion",
+    "ref": null,
+    "line": 1358,
+    "code": "pk.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px')"
+   },
+   "trigger": {
+    "type": "pointer-move",
+    "detail": "pointermove listener on document"
+   },
+   "properties": [
+    {
+     "property": "--my",
+     "from": null,
+     "to": null,
+     "formula": "(e.clientY - r.top).toFixed(0) + 'px'"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  }
+ ],
+ "elements": {
+  "Indus Foods Website v2/481": {
+   "key": "Indus Foods Website v2/481",
+   "tag": "a",
+   "attrs": {
+    "href": "{{ c.href }}",
+    "data-peek": "{{ c.peekAttr }}"
+   },
+   "parent": "Indus Foods Website v2/480",
+   "parentChain": [
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "border-top-width",
+      "1px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgba(30, 42, 60, 0.11)"
+     ],
+     [
+      "transition-duration",
+      "0.35s, 0.35s, 0.35s"
+     ],
+     [
+      "transition-property",
+      "transform, box-shadow, border-color"
+     ]
+    ]
+   }
+  },
+  "Indus Foods Website v2/482": {
+   "key": "Indus Foods Website v2/482",
+   "tag": "sc-if",
+   "attrs": {
+    "value": "{{ c.hasImg }}",
+    "hint-placeholder-val": "{{ false }}"
+   },
+   "parent": "Indus Foods Website v2/481",
+   "parentChain": [
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/483": {
+   "key": "Indus Foods Website v2/483",
+   "tag": "div",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/482",
+   "parentChain": [
+    "Indus Foods Website v2/482",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/484": {
+   "key": "Indus Foods Website v2/484",
+   "tag": "image-slot",
+   "attrs": {
+    "id": "{{ c.img }}",
+    "shape": "rect",
+    "placeholder": "{{ c.imgLabel }}"
+   },
+   "parent": "Indus Foods Website v2/483",
+   "parentChain": [
+    "Indus Foods Website v2/483",
+    "Indus Foods Website v2/482",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/485": {
+   "key": "Indus Foods Website v2/485",
+   "tag": "div",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/481",
+   "parentChain": [
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "relative"
+     ],
+     [
+      "z-index",
+      "2"
+     ]
+    ]
+   }
+  },
+  "Indus Foods Website v2/486": {
+   "key": "Indus Foods Website v2/486",
+   "tag": "div",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/485",
+   "parentChain": [
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/487": {
+   "key": "Indus Foods Website v2/487",
+   "tag": "span",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/486",
+   "parentChain": [
+    "Indus Foods Website v2/486",
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/488": {
+   "key": "Indus Foods Website v2/488",
+   "tag": "sc-if",
+   "attrs": {
+    "value": "{{ c.hasTag }}",
+    "hint-placeholder-val": "{{ false }}"
+   },
+   "parent": "Indus Foods Website v2/486",
+   "parentChain": [
+    "Indus Foods Website v2/486",
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/489": {
+   "key": "Indus Foods Website v2/489",
+   "tag": "span",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/488",
+   "parentChain": [
+    "Indus Foods Website v2/488",
+    "Indus Foods Website v2/486",
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/490": {
+   "key": "Indus Foods Website v2/490",
+   "tag": "div",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/485",
+   "parentChain": [
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/491": {
+   "key": "Indus Foods Website v2/491",
+   "tag": "div",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/485",
+   "parentChain": [
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/492": {
+   "key": "Indus Foods Website v2/492",
+   "tag": "sc-if",
+   "attrs": {
+    "value": "{{ c.hasHref }}",
+    "hint-placeholder-val": "{{ false }}"
+   },
+   "parent": "Indus Foods Website v2/485",
+   "parentChain": [
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/493": {
+   "key": "Indus Foods Website v2/493",
+   "tag": "span",
+   "attrs": {},
+   "parent": "Indus Foods Website v2/492",
+   "parentChain": [
+    "Indus Foods Website v2/492",
+    "Indus Foods Website v2/485",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/494": {
+   "key": "Indus Foods Website v2/494",
+   "tag": "sc-if",
+   "attrs": {
+    "value": "{{ c.hasPeek }}",
+    "hint-placeholder-val": "{{ false }}"
+   },
+   "parent": "Indus Foods Website v2/481",
+   "parentChain": [
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/495": {
+   "key": "Indus Foods Website v2/495",
+   "tag": "span",
+   "attrs": {
+    "data-peek-layer": ""
+   },
+   "parent": "Indus Foods Website v2/494",
+   "parentChain": [
+    "Indus Foods Website v2/494",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "absolute"
+     ],
+     [
+      "top",
+      "0px"
+     ],
+     [
+      "left",
+      "0px"
+     ],
+     [
+      "z-index",
+      "0"
+     ],
+     [
+      "clip-path",
+      "circle(0px at 50% 50%)"
+     ],
+     [
+      "transition-duration",
+      "0.4s"
+     ],
+     [
+      "transition-property",
+      "clip-path"
+     ]
+    ]
+   }
+  },
+  "Indus Foods Website v2/496": {
+   "key": "Indus Foods Website v2/496",
+   "tag": "image-slot",
+   "attrs": {
+    "id": "{{ c.peekImg }}",
+    "shape": "rect",
+    "placeholder": "{{ c.peekLabel }}"
+   },
+   "parent": "Indus Foods Website v2/495",
+   "parentChain": [
+    "Indus Foods Website v2/495",
+    "Indus Foods Website v2/494",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": []
+   }
+  },
+  "Indus Foods Website v2/497": {
+   "key": "Indus Foods Website v2/497",
+   "tag": "span",
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "parent": "Indus Foods Website v2/494",
+   "parentChain": [
+    "Indus Foods Website v2/494",
+    "Indus Foods Website v2/481",
+    "Indus Foods Website v2/480",
+    "Indus Foods Website v2/479",
+    "Indus Foods Website v2/478",
+    "Indus Foods Website v2/345",
+    "Indus Foods Website v2/344",
+    "Indus Foods Website v2/343",
+    "Indus Foods Website v2/201",
+    "Indus Foods Website v2/8"
+   ],
+   "style": {
+    "static": [
+     [
+      "position",
+      "absolute"
+     ],
+     [
+      "z-index",
+      "1"
+     ],
+     [
+      "left",
+      "50%"
+     ],
+     [
+      "top",
+      "50%"
+     ],
+     [
+      "width",
+      "180px"
+     ],
+     [
+      "height",
+      "180px"
+     ],
+     [
+      "border-top-width",
+      "3px"
+     ],
+     [
+      "border-top-style",
+      "solid"
+     ],
+     [
+      "border-top-color",
+      "rgb(255, 255, 255)"
+     ],
+     [
+      "box-shadow",
+      "rgba(20, 40, 60, 0.45) 0px 12px 30px -8px"
+     ],
+     [
+      "transform",
+      "scale(0)"
+     ],
+     [
+      "transition-duration",
+      "0.4s, 0.4s, 0.4s"
+     ],
+     [
+      "transition-property",
+      "transform, left, top"
+     ]
+    ]
+   }
+  }
+ }
+}
