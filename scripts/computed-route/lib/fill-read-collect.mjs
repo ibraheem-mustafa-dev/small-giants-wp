@@ -406,6 +406,21 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 			kept.forEach( ( [ p, v, pri ] ) => ( v ? from.style.setProperty( p, v, pri ) : from.style.removeProperty( p ) ) );
 			snap.svg = { markup: new XMLSerializer().serializeToString( copy ), position, followsColour };
 		}
+		// The stroke of the one svg this element is or holds: its first stroked drawing element's computed stroke width (user units), the
+		// svg's drawn width and its viewBox's width, and whether the stroke is set not to scale (vector-effect: non-scaling-stroke). The
+		// width the line paints on screen is `strokeRendered` of these (lib/fill-caret-stroke.mjs). null when there is no one svg, no
+		// stroked drawing element or no viewBox.
+		snap.stroke = null;
+		if ( 1 === svgs.length ) {
+			const [ icon ] = svgs;
+			const vb = icon.viewBox?.baseVal;
+			const ib = icon.getBoundingClientRect();
+			const line = [ icon, ...icon.querySelectorAll( '*' ) ].find( ( o ) => /^(?:path|circle|ellipse|rect|line|polyline|polygon)$/.test( o.localName ) && 'none' !== getComputedStyle( o ).stroke && parseFloat( getComputedStyle( o ).strokeWidth ) > 0 );
+			if ( line && vb && vb.width > 0 && vb.height > 0 && ib.width > 0 && ib.height > 0 ) {
+				const cs = getComputedStyle( line );
+				snap.stroke = { width: parseFloat( cs.strokeWidth ), viewBox: [ vb.width, vb.height ], size: [ ib.width, ib.height ], nonScaling: 'non-scaling-stroke' === cs.vectorEffect };
+			}
+		}
 		// The intrinsic ratio of the image or SVG this element is, or of the one it wraps: an image's natural size, else its
 		// width and height attributes, else an SVG's viewBox. A wrapper is media only when that image is its only rendered
 		// content (no words, no other element) and fills its box; a button or card holding one icon is not media. null when

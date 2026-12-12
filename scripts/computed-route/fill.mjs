@@ -58,6 +58,7 @@ import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { megaAlignWrites } from './lib/fill-mega-align.mjs';
 import { HOST_FILE, hostSurfaceKey, savedHostPaint, hostPaintFor } from './lib/fill-host-paint.mjs';
 import { burgerTriggerWrites } from './lib/fill-burger-trigger.mjs';
+import { caretStrokeWrites } from './lib/fill-caret-stroke.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { motionWrites } from './lib/fill-motion.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
@@ -510,6 +511,10 @@ export async function fillSurface( o ) {
 		} } );
 		result.writes.push( ...triggerFace.writes );
 		result.notes.push( ...triggerFace.notes );
+		// A menu caret's line width in the pixels it paints at, from the draft caret's stroke and its svg's scale (lib/fill-caret-stroke.mjs).
+		const caretStroke = caretStrokeWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
+		result.writes.push( ...caretStroke.writes );
+		result.notes.push( ...caretStroke.notes );
 		// The render's resting turn of an element (a still tilt, a tilt the draft sets by a template value) is its motion target's
 		// hover state restRotate, with the pivot as restOrigin, a repeated part's or a loop card's the list its copies' turns repeat
 		// (lib/fill-rest-rotate.mjs); motionSettled below settles its transform row.
