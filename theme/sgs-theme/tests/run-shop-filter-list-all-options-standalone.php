@@ -72,7 +72,7 @@ namespace SGS\Theme {
 		echo ( $ok ? 'PASS ' : 'FAIL ' ) . $label . "\n";
 	};
 
-	// WooCommerce's checkbox list as the Eye Care clone prints it: 16 brands, 15 printed, the button for the 16th.
+	// WooCommerce's checkbox list as a clone of a shop draft prints it: 16 brands, 15 printed, the button for the 16th.
 	$list = static function ( string $context ): string {
 		return '<div data-block-name="woocommerce/product-filter-checkbox-list" class="wp-block-woocommerce-product-filter-checkbox-list" data-wp-interactive="woocommerce/product-filter-checkbox-list" data-wp-context="' . $context . '">'
 			. '<div class="wc-block-product-filter-checkbox-list__items"><div class="wc-block-product-filter-checkbox-list__item">Superdry</div></div>'
