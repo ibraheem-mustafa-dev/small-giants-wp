@@ -65,6 +65,11 @@
 			"block": "(extensions)",
 			"attr": "sgsSummaryFillBorder",
 			"reason": "Saved in local-mamas (a copy of the live shop): 14 pages and templates carry it. It stays as it is; splitting it would orphan that content.  Readers to move together when it is split into the group shape (width box, style, colour, Hover): the same generated table and table.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
+		},
+		{
+			"block": "(extensions)",
+			"attr": "sgsCouponApplyBorder",
+			"reason": "New on 13 December 2026 with the coupon Apply row (R215), off by default, so no saved content carries it: nothing is orphaned by keeping the one object. Readers to move together when it is split into the group shape (width box, style, colour, Hover): the extension attribute is generated from includes/woocommerce/commerce-look/selectors.json (row coupon_apply, column border) into src/blocks/extensions/commerce-look/attributes-table.generated.js (scripts/generate-commerce-look-table.js) and painted by includes/woocommerce/commerce-look/table.php through sgs_border_element_decls and sgs_tiered_border_specs, the same way as its sibling rows' composite border objects above; its tests are tests/php/CommerceLookCouponApplyTest.php. A per-device {width,style,colour} object painted by sgs_tiered_border_specs and edited by TierBorderControl."
 		}
 	],
 	"render_path": [
