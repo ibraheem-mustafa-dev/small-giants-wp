@@ -925,6 +925,7 @@
 					"sameAs": "total-row"
 				},
 				"totals-item": {
+					"_comment": "The summary's rows before the last one (Subtotal, Delivery, ...): the last row is the Total, which total-row, total-label and total-value read, so the row look is the rows the Total does not share (resolved by position, Bean D-07).",
 					"from": "summary",
 					"match": {
 						"childText": [
@@ -937,7 +938,8 @@
 							"tr",
 							"dl"
 						]
-					}
+					},
+					"pick": "allButLast"
 				},
 				"coupon-section": {
 					"sameAs": "couponRow"

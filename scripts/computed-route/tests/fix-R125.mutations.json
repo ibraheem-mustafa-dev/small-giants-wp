@@ -1,0 +1,8 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"pick\": \"allButLast\"\n\t\t\t\t},\n\t\t\t\t\"coupon-section\"",
+		"replace": "\"pick\": \"all\"\n\t\t\t\t},\n\t\t\t\t\"coupon-section\"",
+		"why": "the row look is read from the rows before the Total, not the Total too"
+	}
+]
