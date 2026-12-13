@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/skeleton-write-units.mjs",
-		"find": "rows ? markerAttrs( slug, rows ) : ( enumOf( slug, 'markerType' ) || [] ).includes( 'none' ) ? { markerType: 'none' } : {}",
-		"replace": "( enumOf( slug, 'markerType' ) || [] ).includes( 'none' ) ? { markerType: 'none' } : {}",
+		"find": "rows ? markerAttrs( slug, rows ) : ! drawsIcons && ( enumOf( slug, 'markerType' ) || [] ).includes( 'none' ) ? { markerType: 'none' } : {}",
+		"replace": "! drawsIcons && ( enumOf( slug, 'markerType' ) || [] ).includes( 'none' ) ? { markerType: 'none' } : {}",
 		"why": "rows list takes the link list's marker none"
 	},
 	{

@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/skeleton-write-units.mjs",
-		"find": "const markers = markerSlotsOf( slug, els.filter( ( l ) => ! removedBy( l ) ) );",
-		"replace": "const markers = markerSlotsOf( slug, els );",
+		"find": "const markers = markerSlotsOf( slug, els.filter( ( l ) => ! removedBy( l ) ), host ?? first );",
+		"replace": "const markers = markerSlotsOf( slug, els, host ?? first );",
 		"why": "a removed row counts as an item copy"
 	}
 ]
