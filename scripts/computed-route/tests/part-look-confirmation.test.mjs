@@ -20,7 +20,7 @@ const LOC = JSON.parse( fs.readFileSync( path.join( DATA, 'part-locators.json' )
 // two spans, "{{ variant }}" a div holding one span.
 const LINE = ( name, options, amount ) => `<div style="display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center"><div style="width:56px;height:56px;border-radius:12px;border:2px solid rgb(58, 42, 34);background-image:url(a.jpg)"></div><div style="min-width:0"><div style="font-weight:700;font-size:15px">${ name.replace( /^(\d+) × (.*)$/, '<span>$1</span> × <span>$2</span>' ) }</div><div style="font-size:13px;color:rgb(94, 74, 61)"><span>${ options }</span></div></div><b><span>${ amount }</span></b></div>`;
 const CARD = ( lines ) => `<div style="background:rgb(255, 250, 240);border:2px solid rgb(58, 42, 34);border-radius:26px;padding:22px;display:flex;flex-direction:column;gap:12px"><div style="font-size:22px">What's coming</div>${ lines }<div style="display:flex;justify-content:space-between;padding-top:12px;border-top:2px dashed rgba(58, 42, 34, 0.3)"><b>Paid</b><span style="font-size:26px">£21.50</span></div></div>`;
-const NAMES = [ 'row', 'list', 'itemName', 'itemMeta', 'itemPrice', 'totals', 'total' ];
+const NAMES = [ 'row', 'list', 'itemName', 'itemMeta', 'itemPrice', 'totals', 'total', 'totalValue' ];
 
 let browser;
 let page;
@@ -50,8 +50,10 @@ test( 'MUST FAIL: the confirmation surface names sgs/order-items on the order co
 
 test( 'MUST FAIL: the order lines card\'s parts are found and paired with the order items settings: name, options, price, the row gap, the totals row and the total', async () => {
 	const got = await read( CARD( LINE( '1 × Zookies · 20 pack', 'Classic oat · milk choc chips', '£21.50' ) ) );
-	assert.deepEqual( NAMES.map( ( n ) => ( got[ n ] || [] ).length ), [ 1, 1, 1, 1, 1, 1, 1 ] );
-	assert.deepEqual( [ got.itemName[ 0 ].text, got.itemMeta[ 0 ].text, got.itemPrice[ 0 ].text, got.total[ 0 ].text ], [ '1 × Zookies · 20 pack', 'Classic oat · milk choc chips', '£21.50', '£21.50' ] );
+	assert.deepEqual( NAMES.map( ( n ) => ( got[ n ] || [] ).length ), [ 1, 1, 1, 1, 1, 1, 1, 1 ] );
+	assert.deepEqual( [ got.itemName[ 0 ].text, got.itemMeta[ 0 ].text, got.itemPrice[ 0 ].text, got.totalValue[ 0 ].text ], [ '1 × Zookies · 20 pack', 'Classic oat · milk choc chips', '£21.50', '£21.50' ] );
+	// The total part is the row (label and amount); its amount is the totalValue part (R116).
+	assert.equal( got.total[ 0 ].text, 'Paid£21.50' );
 	assert.equal( got.totals[ 0 ].text, 'Paid£21.50' );
 	const { rows, names } = blockRows( 'sgs/order-items' );
 	const reads = Object.fromEntries( [ ...NAMES, 'name', 'meta', 'price' ].map( ( n ) => [ n, wide( got[ n ] ?? got[ { name: 'itemName', meta: 'itemMeta', price: 'itemPrice' }[ n ] ] ) ] ) );
@@ -75,8 +77,8 @@ test( 'negative controls: a card of two lines reads each line, a totals row is n
 	const control = await read( CARD( LINE( '1 × Zookies', 'Classic', '£21.50' ).replace( '<b>', '<button>Remove</button><b>' ) ), [ 'row' ] );
 	assert.equal( ( control.row || [] ).length, 0 );
 	// With a delivery row before it, the totals row is the last one, the paid row.
-	const rows = await read( CARD( LINE( '1 × Zookies', 'Classic', '£21.50' ) ).replace( '<div style="display:flex;justify-content:space-between;padding-top:12px', '<div style="display:flex"><span>Delivery</span><span>£3.00</span></div><div style="display:flex;justify-content:space-between;padding-top:12px' ), [ 'totals', 'total' ] );
-	assert.deepEqual( [ rows.totals[ 0 ].text, rows.total[ 0 ].text ], [ 'Paid£21.50', '£21.50' ] );
+	const rows = await read( CARD( LINE( '1 × Zookies', 'Classic', '£21.50' ) ).replace( '<div style="display:flex;justify-content:space-between;padding-top:12px', '<div style="display:flex"><span>Delivery</span><span>£3.00</span></div><div style="display:flex;justify-content:space-between;padding-top:12px' ), [ 'totals', 'total', 'totalValue' ] );
+	assert.deepEqual( [ rows.totals[ 0 ].text, rows.total[ 0 ].text, rows.totalValue[ 0 ].text ], [ 'Paid£21.50', 'Paid£21.50', '£21.50' ] );
 	const none = await read( '<div><p>Thanks</p><p>We have your order</p></div>' );
-	assert.deepEqual( NAMES.map( ( n ) => ( none[ n ] || [] ).length ), [ 0, 0, 0, 0, 0, 0, 0 ] );
+	assert.deepEqual( NAMES.map( ( n ) => ( none[ n ] || [] ).length ), [ 0, 0, 0, 0, 0, 0, 0, 0 ] );
 } );

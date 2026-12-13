@@ -4599,6 +4599,9 @@
 					"pick": "last"
 				},
 				"total": {
+					"sameAs": "totals"
+				},
+				"totalValue": {
 					"from": "card",
 					"match": {
 						"childText": [
