@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/site-build-note-look.mjs",
+		"find": "if ( ! link || ! ( rows || [] ).some(",
+		"replace": "if ( false || ! ( rows || [] ).some(",
+		"why": "no link in the note writes no link height"
+	},
+	{
+		"file": "lib/site-build-note-look.mjs",
+		"find": "|| ! ( rows || [] ).some( ( r ) => LINK_MIN_HEIGHT === r.attr_name )",
+		"replace": "|| false",
+		"why": "a block without the setting is not written"
+	},
+	{
+		"file": "lib/site-build-note-look.mjs",
+		"find": "WIDTHS.filter( ( w ) => link.visible?.[ w ] )",
+		"replace": "WIDTHS",
+		"why": "a link hidden at a width is not read there"
+	},
+	{
+		"file": "lib/site-build-note-look.mjs",
+		"find": "( stated.length ? stated : drawn )",
+		"replace": "drawn",
+		"why": "the minimum height the draft states wins over its box"
+	},
+	{
+		"file": "lib/site-build-note-look.mjs",
+		"find": "Math.min( least, n )",
+		"replace": "Math.max( least, n )",
+		"why": "the one-line (smallest) height, not the wrapped one"
+	},
+	{
+		"file": "lib/site-build-note-look.mjs",
+		"find": "{ desktop: `${ Math.round( height * 10 ) / 10 }px` }",
+		"replace": "{ desktop: `${ Math.round( height * 10 ) / 10 }` }",
+		"why": "the height is a px length"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "...( a && null !== url ? { linkLook: {",
+		"replace": "...( false ? { linkLook: {",
+		"why": "the note carries its link's look"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "...( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook } ).attrs : {} )",
+		"replace": "",
+		"why": "the placed note takes its link's height"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "linkLook: { box: el( a )?.box,",
+		"replace": "linkLook: { box: undefined,",
+		"why": "the link's drawn box is read"
+	}
+]

@@ -78,7 +78,7 @@ test( 'MUST FAIL: Mama\'s from-blank checkout gets its four numbered titles, the
 	const fields = order( p, WC.fields );
 	assert.equal( fields[ fields.indexOf( WC.contact ) + 1 ], GIFT, 'the gift step follows the details step, as drawn' );
 	assert.deepEqual( fields.slice( -3 ), [ NOTE, WC.actions, WC.terms ], 'the allergen note above the button, the terms line below it' );
-	assert.deepEqual( p.tree.find( ( b ) => b.name === NOTE && b.parent === WC.fields ).attrs, { text: 'Contains oats (gluten), eggs, milk and fenugreek unless you chose the vegan base. Made in a kitchen that handles tree nuts.', linkLabel: 'Full allergen info', linkUrl: '/help/#allergens' } );
+	assert.deepEqual( p.tree.find( ( b ) => b.name === NOTE && b.parent === WC.fields ).attrs, { text: 'Contains oats (gluten), eggs, milk and fenugreek unless you chose the vegan base. Made in a kitchen that handles tree nuts.', linkLabel: 'Full allergen info', linkUrl: '/help/#allergens', commerceNoteLinkMinHeight: { desktop: '17px' } } );
 	assert.deepEqual( attrsOf( p, WC.actions ), { placeOrderButtonLabel: 'Pay', className: 'is-style-with-price', priceSeparator: '' } );
 	assert.equal( attrsOf( p, WC.terms ).text, 'By placing your order you agree to our <a href="/help/#legal">terms</a>.' );
 	assert.equal( checkout.sgsCheckoutStrings.summaryTitle, 'Your order' );

@@ -2,13 +2,13 @@
 	{
 		"file": "lib/site-build-checkout-content.mjs",
 		"find": "...( noteRows ? noteLookAttrs( { block: NOTE, rows: noteRows.rows, names: noteRows.names, element: n.look } ).attrs : {} )",
-		"replace": "",
+		"replace": "...{}",
 		"why": "a placed note takes only its words and link, as before"
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "look: { key: n.key, tag, words: rendered( n ), resolved, visible } };",
-		"replace": "look: { key: n.key, tag, words: rendered( n ) } };",
+		"find": "look: { key: n.key, tag, words: rendered( n ), resolved, visible }, ...( a",
+		"replace": "look: { key: n.key, tag, words: rendered( n ) }, ...( a",
 		"why": "the draft line's resolved style is not carried to the plan"
 	},
 	{

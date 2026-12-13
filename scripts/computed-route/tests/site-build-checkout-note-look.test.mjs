@@ -128,7 +128,7 @@ test( 'control: only the note\'s text look is written, never colour, spacing or 
 	const { plan } = planFor( MM, 'mamas' );
 	const off = planFor( MM, 'mamas', { rows: null } ).plan;
 	for ( const ins of plan.inserts.filter( ( i ) => NOTE === i.block ) ) {
-		assert.ok( Object.keys( ins.attrs ).every( ( k ) => [ 'text', 'linkLabel', 'linkUrl' ].includes( k ) || /^commerceNote(FontSize|FontSizeUnit|FontWeight|LineHeight|LineHeightUnit|LetterSpacing|LetterSpacingUnit|TextTransform|TextAlign|FontStyle)$/.test( k ) ), Object.keys( ins.attrs ).join() );
+		assert.ok( Object.keys( ins.attrs ).every( ( k ) => [ 'text', 'linkLabel', 'linkUrl' ].includes( k ) || /^commerceNote(FontSize|FontSizeUnit|FontWeight|LineHeight|LineHeightUnit|LetterSpacing|LetterSpacingUnit|TextTransform|TextAlign|FontStyle|LinkMinHeight)$/.test( k ) ), Object.keys( ins.attrs ).join() );
 	}
 	assert.deepEqual( { ...plan, inserts: plan.inserts.filter( ( i ) => NOTE !== i.block ) }, { ...off, inserts: off.inserts.filter( ( i ) => NOTE !== i.block ) } );
 } );

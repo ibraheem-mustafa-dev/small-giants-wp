@@ -40,7 +40,7 @@ import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf } from './shop-parts-logic.mjs';
 import { cutTo } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
-import { noteLookAttrs } from './site-build-note-look.mjs';
+import { noteLinkAttrs, noteLookAttrs } from './site-build-note-look.mjs';
 import { blockRows } from './part-look-run.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
 import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent, wrapBlocks } from './checkout-content-markup.mjs';
@@ -263,7 +263,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const url = a ? safeLink( link( href, el( a ) ) ) : null;
 		a && null === url && gaps.push( `note ${ n.key }: its link "${ href }" goes to no page of the site, so the note is written without it` );
 		const { resolved, visible, tag } = el( n ) ?? {};
-		return { key: n.key, text: words( n ), ...( a && null !== url ? { linkLabel: words( a ), linkUrl: url } : {} ), look: { key: n.key, tag, words: rendered( n ), resolved, visible } };
+		return { key: n.key, text: words( n ), ...( a && null !== url ? { linkLabel: words( a ), linkUrl: url } : {} ), look: { key: n.key, tag, words: rendered( n ), resolved, visible }, ...( a && null !== url ? { linkLook: { box: el( a )?.box, resolved: el( a )?.resolved, visible: el( a )?.visible } } : {} ) };
 	};
 	const notesBefore = outer.filter( ( n ) => ! afterPay( n ) && ! steps.some( ( s ) => s === n || inside( n, ( a ) => a === s ) ) ).map( noteOf );
 	const after = outer.filter( afterPay );
@@ -432,7 +432,7 @@ export function planCheckoutContent( draft, { noteRows = null } = {} ) {
 		inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: WC.fields, anchor: before ? before.blocks[ before.blocks.length - 1 ] : next?.blocks[ 0 ] ?? null, before: ! before, why: `the gift step ${ draft.gift.key }` } );
 	}
 	// A note's words and link, and the text look its draft line has (size, weight, line height, spacing, case, style, alignment per device).
-	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ), ...( noteRows ? noteLookAttrs( { block: NOTE, rows: noteRows.rows, names: noteRows.names, element: n.look } ).attrs : {} ) } );
+	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ), ...( noteRows ? noteLookAttrs( { block: NOTE, rows: noteRows.rows, names: noteRows.names, element: n.look } ).attrs : {} ), ...( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook } ).attrs : {} ) } );
 	draft.notesBefore.forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) );
 	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) );
 	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.totals, anchor: null, before: false, why: 'the summary\'s line carrying an instalment amount' } );
