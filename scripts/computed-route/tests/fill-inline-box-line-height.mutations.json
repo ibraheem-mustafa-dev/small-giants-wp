@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-normal-keywords.mjs",
+		"find": "'inline' !== String( s?.styles?.display ?? '' ).trim() || ",
+		"replace": "",
+		"why": "an inline-block or block element is rewritten too"
+	},
+	{
+		"file": "lib/fill-normal-keywords.mjs",
+		"find": "1 !== s?.textLines || ",
+		"replace": "",
+		"why": "an inline box wrapping over several lines is pinned to its multi-line height"
+	},
+	{
+		"file": "lib/fill-normal-keywords.mjs",
+		"find": "! ( frame > 0 ) || ",
+		"replace": "",
+		"why": "an inline element with no vertical frame is rewritten to its box height"
+	},
+	{
+		"file": "lib/fill-normal-keywords.mjs",
+		"find": "const content = Math.round( ( h - frame ) * 100 ) / 100;",
+		"replace": "const content = h;",
+		"why": "the frame is not taken off the box height, so the pill is taller than the draft's"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "const box = '' === target.slot ? inlineBoxLineHeight( prop, draft, { snaps } ) : null;",
+		"replace": "const box = null;",
+		"why": "the element pass never asks for the inline box's line height"
+	}
+]

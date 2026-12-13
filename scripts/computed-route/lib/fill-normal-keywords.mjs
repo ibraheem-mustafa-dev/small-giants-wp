@@ -53,3 +53,35 @@ export function normalKeywords( prop, draft, { snaps = {}, base = () => undefine
 	}
 	return { draft: out, declared, changed };
 }
+
+// An inline box (`display: inline`) with its own vertical padding or border, a count badge drawn as a pill beside a heading: it
+// paints a box one font content area tall plus its frame, whatever its line-height says, while the block that stands for it paints
+// a block-level paragraph whose line-height IS the box (a line height of 1 on a 27.2px badge reads 27.2px in the draft and paints
+// 27.2px plus the frame there, a flatter pill than the draft's). The line height that paints the draft's box is its measured height
+// less its vertical padding and border, written as that length with its unitless declared form (the ratio to the element's font size
+// at that width). A width is left as read where the element is not inline, has no vertical frame, holds more than one line (its box
+// spans the lines) or has no measured box, or where the draft's line height already paints that box. Returns the same shape as
+// normalKeywords.
+export function inlineBoxLineHeight( prop, draft, { snaps = {} } = {} ) {
+	const out = { ...draft };
+	const declared = {};
+	const changed = [];
+	if ( 'line-height' !== prop ) {
+		return { draft, declared, changed };
+	}
+	for ( const [ w, v ] of Object.entries( draft ) ) {
+		const s = snaps[ w ];
+		const h = Number( s?.rect?.h );
+		const len = ( p ) => parseFloat( s?.styles?.[ p ] ) || 0;
+		const frame = len( 'padding-top' ) + len( 'padding-bottom' ) + len( 'border-top-width' ) + len( 'border-bottom-width' );
+		const content = Math.round( ( h - frame ) * 100 ) / 100;
+		if ( 'inline' !== String( s?.styles?.display ?? '' ).trim() || 1 !== s?.textLines || ! ( frame > 0 ) || ! ( content > 0 ) || Math.abs( parseFloat( v ) - content ) < 0.5 ) {
+			continue;
+		}
+		out[ w ] = `${ content }px`;
+		const font = len( 'font-size' );
+		font > 0 && ( declared[ w ] = String( Math.round( ( content / font ) * 1000 ) / 1000 ) );
+		changed.push( { width: Number( w ), from: v, to: out[ w ] } );
+	}
+	return { draft: out, declared, changed };
+}

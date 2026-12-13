@@ -19,7 +19,7 @@ import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
 import { tokenWrites } from './fill-token-ref.mjs';
 import { wordsReach } from './fill-text-home.mjs';
-import { normalKeywords } from './fill-normal-keywords.mjs';
+import { normalKeywords, inlineBoxLineHeight } from './fill-normal-keywords.mjs';
 import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
 import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersTo } from './fill-shared-element.mjs';
@@ -415,6 +415,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			const nk = normalKeywords( prop, draft, { snaps, base: ( w ) => base( slot, w ) } );
 			draft = nk.draft;
 			normalDeclared = nk.declared;
+			// An inline box with a frame of its own paints its content area plus the frame (lib/fill-normal-keywords.mjs::inlineBoxLineHeight).
+			const box = '' === target.slot ? inlineBoxLineHeight( prop, draft, { snaps } ) : null;
+			if ( box?.changed.length ) {
+				draft = box.draft;
+				normalDeclared = { ...normalDeclared, ...box.declared };
+			}
 		}
 		const fluid = fluidSamples( st, target, layer, prop );
 		const alternates = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes );

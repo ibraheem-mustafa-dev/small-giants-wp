@@ -1,0 +1,170 @@
+[
+ {
+  "client": "mamas",
+  "surface": "cart",
+  "key": "Root/12#0",
+  "tag": "span",
+  "words": "2",
+  "widths": {
+   "375": {
+    "display": "inline",
+    "styles": {
+     "font-size": "17.6px",
+     "line-height": "17.6px",
+     "padding-top": "4px",
+     "padding-bottom": "4px",
+     "border-top-width": "2px",
+     "border-bottom-width": "2px"
+    },
+    "box": {
+     "x": 279.5,
+     "y": 162.2,
+     "w": 37.8,
+     "h": 32
+    }
+   },
+   "768": {
+    "display": "inline",
+    "styles": {
+     "font-size": "21.6px",
+     "line-height": "21.6px",
+     "padding-top": "4px",
+     "padding-bottom": "4px",
+     "border-top-width": "2px",
+     "border-bottom-width": "2px"
+    },
+    "box": {
+     "x": 350.5,
+     "y": 177.7,
+     "w": 40,
+     "h": 37
+    }
+   },
+   "1440": {
+    "display": "inline",
+    "styles": {
+     "font-size": "27.2px",
+     "line-height": "27.2px",
+     "padding-top": "4px",
+     "padding-bottom": "4px",
+     "border-top-width": "2px",
+     "border-bottom-width": "2px"
+    },
+    "box": {
+     "x": 501.1,
+     "y": 214.4,
+     "w": 43.1,
+     "h": 44
+    }
+   }
+  }
+ },
+ {
+  "client": "indus",
+  "surface": "careers",
+  "key": "Root/558#0",
+  "tag": "span",
+  "words": "*",
+  "widths": {
+   "375": {
+    "display": "inline",
+    "styles": {
+     "font-size": "13.5px",
+     "line-height": "20.925px",
+     "padding-top": "0px",
+     "padding-bottom": "0px"
+    },
+    "box": {
+     "x": 103.3,
+     "y": 4404.4,
+     "w": 8.9,
+     "h": 19
+    }
+   },
+   "768": {
+    "display": "inline",
+    "styles": {
+     "font-size": "13.5px",
+     "line-height": "20.925px",
+     "padding-top": "0px",
+     "padding-bottom": "0px"
+    },
+    "box": {
+     "x": 131.3,
+     "y": 3912.2,
+     "w": 8.9,
+     "h": 19
+    }
+   },
+   "1440": {
+    "display": "inline",
+    "styles": {
+     "font-size": "13.5px",
+     "line-height": "20.925px",
+     "padding-top": "0px",
+     "padding-bottom": "0px"
+    },
+    "box": {
+     "x": 199.3,
+     "y": 3238,
+     "w": 8.9,
+     "h": 19
+    }
+   }
+  }
+ },
+ {
+  "client": "eye",
+  "surface": "contact",
+  "key": "Root/671#0",
+  "tag": "a",
+  "words": "0121 729 8233",
+  "widths": {
+   "375": {
+    "display": "inline",
+    "styles": {
+     "font-size": "15px",
+     "line-height": "22.5px",
+     "padding-top": "0px",
+     "padding-bottom": "0px"
+    },
+    "box": {
+     "x": 20,
+     "y": 494.3,
+     "w": 91.3,
+     "h": 19
+    }
+   },
+   "768": {
+    "display": "inline",
+    "styles": {
+     "font-size": "15px",
+     "line-height": "22.5px",
+     "padding-top": "0px",
+     "padding-bottom": "0px"
+    },
+    "box": {
+     "x": 52,
+     "y": 493.4,
+     "w": 91.3,
+     "h": 19
+    }
+   },
+   "1440": {
+    "display": "inline",
+    "styles": {
+     "font-size": "15px",
+     "line-height": "22.5px",
+     "padding-top": "0px",
+     "padding-bottom": "0px"
+    },
+    "box": {
+     "x": 222,
+     "y": 518.2,
+     "w": 91.3,
+     "h": 19
+    }
+   }
+  }
+ }
+]
