@@ -31,20 +31,24 @@
  * A used width is REQUIRED alongside the containment above: without one this block and every descendant measure width:0.
  *
  * `contain: inline-size` forces this element's own intrinsic (min/max-content) inline size to 0. In block flow, in a
- * column flex container and in a grid track that is harmless: `width:auto` stretches the box to the container, and a
- * negative side margin (a bleeding track, which Fill writes) widens it by that much. But as a FLEX ITEM of a row container
- * (what `sgs/container` renders for its default `layout:"flex"`), `flex-basis:auto` resolves against the zeroed max-content
- * contribution, and flex-grow:0 never grows it back, so the block would lay out at 0px. `min-width:100%` gives that case a
- * floor of the container's width and is inert in the other three, where the stretched box is already at least that wide.
- * A `width:100%` here instead would pin the box to the container's width and cancel every negative side margin.
- * Deliberately NOT `flex:1` or `flex-basis:100%`: both act on the MAIN axis, so in a `layout:"stack"` (column) container
- * they would change this block's HEIGHT. flex-shrink stays at its initial 1, so siblings in a row still fit.
+ * column flex container and in a grid track that is harmless: the box stretches to the container. But as a FLEX ITEM of a
+ * row container (what `sgs/container` renders for its default `layout:"flex"`), `flex-basis:auto` resolves against the
+ * zeroed max-content contribution, and flex-grow:0 never grows it back, so the block would lay out at 0px. A definite
+ * width gives that case a basis.
+ *
+ * The width is the container's width less the box's own margins (`stretch`, or `-webkit-fill-available` where only that
+ * is known), so a negative side margin (a bleeding track, which Fill writes) widens the box by that much, and a Max width
+ * setting still caps it, where `min-width:100%` would override max-width. `width:100%` stays as the fallback for a browser
+ * that knows neither keyword; it ignores the margins. Deliberately NOT `flex:1` or `flex-basis:100%`: both act on the MAIN
+ * axis, so in a `layout:"stack"` (column) container they would change this block's HEIGHT. flex-shrink stays at its
+ * initial 1, so siblings in a row still fit.
  */
 .sgs-testimonial-slider {
 	position: relative;
 	contain: inline-size;
-	width: auto;
-	min-width: 100%;
+	width: 100%;
+	width: -webkit-fill-available;
+	width: stretch;
 }
 
 /* ===== Track — transform-based carousel viewport ===== */
