@@ -50,14 +50,14 @@ test( 'MUST FAIL: the background position is the focal place and the declared lo
 	assert.deepEqual( reads.declared[ 1440 ][ '0:' ], { width: '100%' } );
 } );
 
-test( 'a size no fit draws stays on the root, reported as before', () => {
-	const reads = readsOf( box( '62%' ) );
+test( 'a size no fit and no width draws (two percentages) stays on the root, reported as before', () => {
+	const reads = readsOf( box( '50% 60%' ) );
 	pictureBoxReads( reads, nodesOf(), calFor );
 	const part = reads.widths[ 1440 ][ '0:.sgs-media-el' ].styles;
 	const root = reads.widths[ 1440 ][ '0:' ].styles;
 	assert.equal( part[ 'object-fit' ], undefined, 'MUST FAIL on 8272cd48f: the box\'s own object-fit (fill) is no fit of the picture, so it is not read' );
 	assert.equal( part[ 'background-size' ], undefined );
-	assert.equal( root[ 'background-size' ], '62%' );
+	assert.equal( root[ 'background-size' ], '50% 60%' );
 	assert.equal( root[ 'background-repeat' ], 'no-repeat' );
 	assert.equal( root[ 'background-image' ], undefined, 'the picture itself is the Source' );
 } );

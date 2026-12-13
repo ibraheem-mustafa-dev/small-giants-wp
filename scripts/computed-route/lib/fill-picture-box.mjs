@@ -10,18 +10,24 @@
 //     same place (both properties place the picture in its box by the same rules).
 //   - The background longhands that describe the picture (its image, size, position, and its repeat when the picture covers
 //     the box) leave the root's read: the block draws the picture at the part, so no background setting answers them.
-//   - A size no fit draws (a percentage or a length) and the repeat beside it stay in the root's read, so they are reported
-//     as before; the part's read carries no background longhand.
+//   - A size no fit draws: a picture drawn at a width (`background-size: 62%`, `100px auto`), once, centred across, in a box with no
+//     padding of its own, is the picture contained inside side padding that leaves exactly that width (`pictureSize`): the part reads
+//     object-fit contain and padding-left and padding-right of half of what the box holds beyond the picture, and the root's read
+//     loses the size and the repeat. Contain fits inside the padded box at its width, so the picture is as wide as the draft's wherever
+//     its height fits the box (a picture taller than the box at that width is cropped by a background, shrunk by contain).
+//   - Any other size (two lengths, a repeated or off-centre picture, one wider than its box) and the repeat beside it stay in the
+//     root's read, so they are reported as before; the part's read carries no background longhand.
 //   - The box's own object-fit and an `auto` aspect-ratio are no look of the picture (a box that is no replaced element draws
 //     nothing with object-fit, and its auto ratio means "sized by its box", where a picture's means "its file's"): the part's
 //     read drops them, so a size no fit draws writes no fit and the picture keeps the block's ratio.
 // Never a block name or a slot name: the part comes from the calibration. Mutates reads.widths, reads.declared and the nodes'
-// targets in place; returns one entry per node changed ({ index, slot, fits: { width: object-fit } }).
+// targets in place; returns one entry per node changed ({ index, slot, fits: { width: object-fit }, sizes?: { width: side padding in px } }).
 import { READ_WIDTHS } from './fill-read.mjs';
 import { paintedProps } from './css-families.mjs';
 
 const SINGLE_URL = /^url\(\s*(["']?)([^"')]+)\1\s*\)$/;
 const PICTURE_TAGS = new Set( [ 'img' ] );
+const PADDING = [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ];
 const BG_LOOK = [ 'background-image', 'background-size', 'background-position-x', 'background-position-y', 'background-position' ];
 
 // The object-fit that draws a picture the way a background-size does, or null when no fit does.
@@ -34,6 +40,23 @@ export function fitOfBackgroundSize( size ) {
 		return 'fill';
 	}
 	return 'auto' === v || 'auto auto' === v ? 'none' : null;
+}
+
+// The picture's own drawn width read from a background (`background-size: 62%` or `100px auto`: one width, a height of auto), as the
+// contain fit and side padding that draw it the same way, or null: { fit: 'contain', padX } with padX in px. The picture must sit once
+// (no-repeat), centred across (an x of 50%), in a box that pads nothing itself (the part copies the root's padding), and be narrower than
+// the box (a wider one is cropped by a background and cannot be padded). The box is the exact border box the read holds (snap.rect.w).
+export function pictureSize( snap ) {
+	const t = String( snap?.styles?.[ 'background-size' ] ?? '' ).trim().toLowerCase().split( /\s+/ );
+	const m = /^(\d*\.?\d+)(%|px)$/.exec( t[ 0 ] );
+	const boxW = snap?.rect?.w;
+	if ( ! m || t.length > 2 || ( 2 === t.length && 'auto' !== t[ 1 ] ) || ! ( boxW > 0 ) ) {
+		return null;
+	}
+	const drawn = '%' === m[ 2 ] ? ( parseFloat( m[ 1 ] ) / 100 ) * boxW : parseFloat( m[ 1 ] );
+	const still = 'no-repeat' === String( snap.styles[ 'background-repeat' ] ?? '' ).trim() && '50%' === String( snap.styles[ 'background-position-x' ] ?? '' ).trim();
+	const padded = PADDING.some( ( p ) => 0 !== parseFloat( snap.styles[ p ] ?? 0 ) );
+	return still && ! padded && drawn > 0 && drawn < boxW ? { fit: 'contain', padX: +( ( boxW - drawn ) / 2 ).toFixed( 2 ) } : null;
 }
 
 // The block's one replaced-picture part that a calibrated resting setting paints object-fit on, or null.
@@ -53,7 +76,7 @@ export function paintsOwnPicture( snap ) {
 }
 
 // The part's read of the same element: the root's read with the picture's look as object-fit and object-position.
-function asPicture( snap, fit ) {
+function asPicture( snap, fit, size ) {
 	const styles = { ...snap.styles };
 	[ ...BG_LOOK, 'background-repeat' ].forEach( ( p ) => delete styles[ p ] );
 	const x = snap.styles[ 'background-position-x' ];
@@ -61,27 +84,28 @@ function asPicture( snap, fit ) {
 	fit ? ( styles[ 'object-fit' ] = fit ) : delete styles[ 'object-fit' ];
 	undefined !== x && undefined !== y && ( styles[ 'object-position' ] = `${ x } ${ y }` );
 	/^auto$/i.test( String( styles[ 'aspect-ratio' ] ?? '' ).trim() ) && delete styles[ 'aspect-ratio' ];
+	size && ( styles[ 'padding-left' ] = styles[ 'padding-right' ] = `${ size.padX }px` );
 	return { ...snap, styles };
 }
 
 // The root's read once the part holds the picture: the background longhands the part's settings answer are gone.
-function withoutPicture( styles, fit ) {
+function withoutPicture( styles, fit, sized ) {
 	const out = { ...styles };
 	[ 'background-image', 'background-position-x', 'background-position-y', 'background-position' ].forEach( ( p ) => delete out[ p ] );
 	if ( fit ) {
 		delete out[ 'background-size' ];
-		( 'cover' === fit || 'fill' === fit ) && delete out[ 'background-repeat' ];
+		( 'cover' === fit || 'fill' === fit || sized ) && delete out[ 'background-repeat' ];
 	}
 	return out;
 }
 
 // The same, for the author-declared longhands of one read (lib/fill-declared.mjs), when the draft declared any.
-function declaredAs( declared, fit, own ) {
+function declaredAs( declared, fit, own, sized ) {
 	if ( ! declared ) {
 		return declared;
 	}
 	if ( own ) {
-		return withoutPicture( declared, fit );
+		return withoutPicture( declared, fit, sized );
 	}
 	const out = { ...declared };
 	[ ...BG_LOOK, 'background-repeat' ].forEach( ( p ) => delete out[ p ] );
@@ -116,6 +140,7 @@ export function pictureBoxReads( reads, nodes, calFor ) {
 		}
 		const id = `${ rec.index }:${ slot }`;
 		const fits = {};
+		const sizes = {};
 		for ( const w of READ_WIDTHS ) {
 			const snap = reads.widths?.[ w ]?.[ root.id ];
 			if ( ! snap ) {
@@ -125,19 +150,21 @@ export function pictureBoxReads( reads, nodes, calFor ) {
 				reads.widths[ w ][ id ] = snap.missing ? { missing: true } : snap;
 				continue;
 			}
-			const fit = fitOfBackgroundSize( snap.styles[ 'background-size' ] );
+			const size = pictureSize( snap );
+			const fit = size ? size.fit : fitOfBackgroundSize( snap.styles[ 'background-size' ] );
 			fits[ w ] = fit;
-			reads.widths[ w ][ id ] = asPicture( snap, fit );
-			reads.widths[ w ][ root.id ] = { ...snap, styles: withoutPicture( snap.styles, fit ) };
+			size && ( sizes[ w ] = size.padX );
+			reads.widths[ w ][ id ] = asPicture( snap, fit, size );
+			reads.widths[ w ][ root.id ] = { ...snap, styles: withoutPicture( snap.styles, fit, !! size ) };
 			const declared = reads.declared?.[ w ]?.[ root.id ];
 			if ( declared ) {
-				reads.declared[ w ][ id ] = declaredAs( declared, fit, false );
-				reads.declared[ w ][ root.id ] = declaredAs( declared, fit, true );
+				reads.declared[ w ][ id ] = declaredAs( declared, fit, false, !! size );
+				reads.declared[ w ][ root.id ] = declaredAs( declared, fit, true, !! size );
 			}
 		}
 		held && rec.targets.splice( rec.targets.indexOf( held ), 1 );
 		rec.targets.push( { id, index: rec.index, slot, finder: root.finder, scoped: true, state: null } );
-		changed.push( { index: rec.index, slot, fits } );
+		changed.push( Object.keys( sizes ).length ? { index: rec.index, slot, fits, sizes } : { index: rec.index, slot, fits } );
 	}
 	return changed;
 }

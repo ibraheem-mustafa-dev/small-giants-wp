@@ -16,5 +16,95 @@
 		"find": "\t\theld && rec.targets.splice( rec.targets.indexOf( held ), 1 );\n",
 		"replace": "",
 		"why": "the replaced derived target stays beside the picture target"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "if ( ! m || t.length > 2 || ( 2 === t.length && 'auto' !== t[ 1 ] ) || ! ( boxW > 0 ) ) {",
+		"replace": "if ( ! m || t.length > 2 || ! ( boxW > 0 ) ) {",
+		"why": "a size with a second length (two sizes) is read as one width"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "const drawn = '%' === m[ 2 ] ? ( parseFloat( m[ 1 ] ) / 100 ) * boxW : parseFloat( m[ 1 ] );",
+		"replace": "const drawn = parseFloat( m[ 1 ] );",
+		"why": "a percentage is a share of the frame, not px"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "const drawn = '%' === m[ 2 ] ? ( parseFloat( m[ 1 ] ) / 100 ) * boxW : parseFloat( m[ 1 ] );",
+		"replace": "const drawn = '%' === m[ 2 ] ? parseFloat( m[ 1 ] ) * boxW : parseFloat( m[ 1 ] );",
+		"why": "a percentage is divided by 100"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "'no-repeat' === String( snap.styles[ 'background-repeat' ] ?? '' ).trim() && ",
+		"replace": "true && ",
+		"why": "a repeated picture is not one picture"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "&& '50%' === String( snap.styles[ 'background-position-x' ] ?? '' ).trim();",
+		"replace": "&& true;",
+		"why": "an off-centre picture cannot be centred by symmetric padding"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "const padded = PADDING.some( ( p ) => 0 !== parseFloat( snap.styles[ p ] ?? 0 ) );",
+		"replace": "const padded = false;",
+		"why": "a box with padding of its own is not padded again"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "drawn > 0 && drawn < boxW ? {",
+		"replace": "drawn > 0 ? {",
+		"why": "a picture wider than its frame has no side padding"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "padX: +( ( boxW - drawn ) / 2 ).toFixed( 2 ) }",
+		"replace": "padX: +( boxW - drawn ).toFixed( 2 ) }",
+		"why": "the padding is half the room on each side"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "size && ( styles[ 'padding-left' ] = styles[ 'padding-right' ] = `${ size.padX }px` );",
+		"replace": "",
+		"why": "the part reads the side padding"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "size && ( styles[ 'padding-left' ] = styles[ 'padding-right' ] = `${ size.padX }px` );",
+		"replace": "size && ( styles[ 'padding-left' ] = `${ size.padX }px` );",
+		"why": "both sides pad"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "( 'cover' === fit || 'fill' === fit || sized ) && delete out[ 'background-repeat' ];",
+		"replace": "( 'cover' === fit || 'fill' === fit ) && delete out[ 'background-repeat' ];",
+		"why": "the root read drops the repeat of a sized picture"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "const fit = size ? size.fit : fitOfBackgroundSize( snap.styles[ 'background-size' ] );",
+		"replace": "const fit = fitOfBackgroundSize( snap.styles[ 'background-size' ] );",
+		"why": "a sized picture is contained"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "size && ( sizes[ w ] = size.padX );",
+		"replace": "",
+		"why": "the size read is reported per width"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "changed.push( Object.keys( sizes ).length ? { index: rec.index, slot, fits, sizes } : { index: rec.index, slot, fits } );",
+		"replace": "changed.push( { index: rec.index, slot, fits } );",
+		"why": "the changed entry reports the sizes"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "reads.widths[ w ][ root.id ] = { ...snap, styles: withoutPicture( snap.styles, fit, !! size ) };",
+		"replace": "reads.widths[ w ][ root.id ] = { ...snap, styles: withoutPicture( snap.styles, fit ) };",
+		"why": "the root read drops the repeat of a sized picture (call)"
 	}
 ]
