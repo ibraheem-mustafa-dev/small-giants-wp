@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/resolve-shorthand.mjs",
-		"find": "const narrow = rows.filter( ( r ) => ! wide.includes( r ) && extras( r ).length === 0 );",
+		"find": "const narrow = rows.filter( ( r ) => ! wide.includes( r ) && ( sideOfBox( r ) || extras( r ).length === 0 ) );",
 		"replace": "const narrow = rows.filter( ( r ) => ! wide.includes( r ) );",
 		"why": "a setting of another axis counts as the property's longhand setting"
 	},
@@ -46,5 +46,11 @@
 		"find": "widths.filter( ( w ) => undefined !== siblings[ q ]?.[ w ] ).map(",
 		"replace": "widths.map(",
 		"why": "an unread width counts as a disagreement"
+	},
+	{
+		"file": "lib/resolve-shorthand.mjs",
+		"find": "const sideOfBox = ( r ) => !! r.box_family;",
+		"replace": "const sideOfBox = ( r ) => false;",
+		"why": "a box-object setting is no longhand for one side, so the item padding box and the caret gap stay tied"
 	}
 ]

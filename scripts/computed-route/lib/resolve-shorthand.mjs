@@ -6,6 +6,8 @@
 //   - every one the draft states agrees, and at least one is stated: one setting holds the whole box (the draft's 24px gap in
 //     both directions is `gap`, not `gap` and `rowGap`), so the shorthand settings stay;
 //   - none stated: nothing decides and the tie stays.
+// A box-object setting is a longhand for one side of its box (sideOfBox): the draft's 15px left padding on a link whose gap is 6px is
+// the item padding box, not the caret gap that also paints padding-inline and gap.
 // Never a setting or property name: the rows' css_property and the CSS shorthand tables (lib/css-families.mjs) decide.
 
 import { longhandsOf, canonicalName } from './css-families.mjs';
@@ -18,8 +20,11 @@ export function shorthandTie( rows, { prop, perWidth, siblings = {}, equal, list
 	const own = new Set( longhandsOf( prop ) );
 	const reach = ( r ) => new Set( listed( r.css_property ).flatMap( ( p ) => longhandsOf( canonicalName( p ) ) ) );
 	const extras = ( r ) => [ ...reach( r ) ].filter( ( q ) => ! own.has( q ) );
-	const wide = rows.filter( ( r ) => reach( r ).size > 0 && [ ...own ].every( ( q ) => reach( r ).has( q ) ) && extras( r ).length );
-	const narrow = rows.filter( ( r ) => ! wide.includes( r ) && extras( r ).length === 0 );
+	// A box-object family setting (`box_family`: a {top,right,bottom,left} object per tier, `itemPadding`) holds each side of the
+	// property on its own, so it is a longhand setting whatever the shorthand its css_property names.
+	const sideOfBox = ( r ) => !! r.box_family;
+	const wide = rows.filter( ( r ) => ! sideOfBox( r ) && reach( r ).size > 0 && [ ...own ].every( ( q ) => reach( r ).has( q ) ) && extras( r ).length );
+	const narrow = rows.filter( ( r ) => ! wide.includes( r ) && ( sideOfBox( r ) || extras( r ).length === 0 ) );
 	if ( ! wide.length || ! narrow.length || wide.length + narrow.length !== rows.length ) {
 		return rows;
 	}

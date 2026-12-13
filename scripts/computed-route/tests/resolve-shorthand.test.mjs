@@ -63,3 +63,32 @@ test( 'one shorthand setting the draft contradicts does not drop another it does
 	const ids = shorthandTie( rows, { prop: 'padding-top', perWidth: at( '9px' ), siblings: { 'padding-bottom': at( '9px' ), 'padding-left': at( '0px' ) }, equal: same, listed: listedProperties } ).map( ( r ) => r.attr_name );
 	assert.deepEqual( ids, [ 'blockPad' ] );
 } );
+
+const rowBox = ( attr, css_property, box_family = null ) => ( { attr_name: attr, css_property, box_family } );
+const sideTie = ( rows, siblings, prop = 'padding-left' ) => shorthandTie( rows, { prop, perWidth: at( '15px' ), siblings, equal: same, listed: listedProperties } ).map( ( r ) => r.attr_name );
+const NAV = [ rowBox( 'itemPadding', 'padding', 'itemPadding' ), rowBox( 'submenuCaretGap', 'gap,padding-inline' ) ];
+
+test( 'a nav link\'s 15px side padding beside a 6px gap is the item padding box, not the caret gap that paints padding-inline and gap', () => {
+	assert.deepEqual( sideTie( NAV, { 'column-gap': at( '6px' ), 'padding-right': at( '15px' ) } ), [ 'itemPadding' ] );
+	assert.deepEqual( sideTie( NAV, { 'column-gap': at( '6px' ) }, 'padding-right' ), [ 'itemPadding' ] );
+} );
+
+test( 'negative control: a box-object setting is a longhand only for one side: for the whole shorthand it stays wide, and without a box family nothing changes', () => {
+	assert.deepEqual( sideTie( NAV, { 'column-gap': at( '6px' ) }, 'padding' ), NAV.map( ( r ) => r.attr_name ) );
+	assert.deepEqual( sideTie( [ rowBox( 'itemPadding', 'padding' ), rowBox( 'submenuCaretGap', 'gap,padding-inline' ) ], { 'column-gap': at( '6px' ) } ), [ 'itemPadding', 'submenuCaretGap' ] );
+	assert.deepEqual( sideTie( NAV, {} ), [ 'itemPadding', 'submenuCaretGap' ], 'a gap the draft does not state decides nothing' );
+} );
+
+const LINK = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(1) > .sgs-nav-bar-menu__link';
+const navCalibration = { settings: {
+	itemPadding: { slot: LINK, slots: [ LINK ], property: 'padding', state: null, effects: [] },
+	submenuCaretGap: { slot: LINK, slots: [ LINK ], property: 'padding-inline', state: null, effects: [] },
+} };
+
+test( 'resolve: Indus\'s 15px link side padding with the 6px label-to-caret gap is written to itemPadding on sgs/nav-bar-menu', () => {
+	for ( const prop of [ 'padding-left', 'padding-right' ] ) {
+		const r = resolve( { block: 'sgs/nav-bar-menu', slot: LINK, prop, perWidth: at( '15px' ), siblings: { 'column-gap': at( '6px' ), 'padding-left': at( '15px' ), 'padding-right': at( '15px' ) } }, { db, snapshot, calibration: navCalibration } );
+		assert.equal( r.gap, undefined, r.detail );
+		assert.deepEqual( r.writes.map( ( w ) => w.attr ), [ 'itemPadding' ] );
+	}
+} );
