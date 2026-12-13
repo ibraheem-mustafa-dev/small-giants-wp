@@ -411,7 +411,7 @@ final class Sgs_Band_Padding_Folder {
 	 * @param int                            $total   Number of named blocks the parser found.
 	 * @return string|null Null when the comment count differs from the parsed block count.
 	 */
-	private static function patch_comments( string $content, array $patches, int $total ): ?string {
+	public static function patch_comments( string $content, array $patches, int $total ): ?string {
 		$count  = 0;
 		$result = preg_replace_callback(
 			'/<!--\s+wp:([a-z][a-z0-9_-]*(?:\/[a-z][a-z0-9_-]*)?)(\s+\{.*?\})?(\s*\/)?\s*-->/s',

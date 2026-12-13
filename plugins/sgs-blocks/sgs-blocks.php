@@ -781,6 +781,14 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-panel-hint-migrate-command.php';
 	\WP_CLI::add_command( 'sgs panel-hint-migrate', Sgs_Panel_Hint_Migrate_Command::class );
 
+	// Stored close-button settings of sgs/cart and the shop filter panel moved onto the standard names (closeIconSize, closeIconStrokeWidth, closeSize).
+	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-close-standard-migrate-command.php';
+	\WP_CLI::add_command( 'sgs close-standard-migrate', Sgs_Close_Standard_Migrate_Command::class );
+
+	// sgs/icon-list's stored `gap` and `rowGap` folded into the shared per-device gap shape.
+	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-icon-list-gap-migrate-command.php';
+	\WP_CLI::add_command( 'sgs icon-list-gap-migrate', Sgs_Icon_List_Gap_Migrate_Command::class );
+
 	// The one-time copy of a site's saved shop Customizer values onto the shop template's blocks (shop plan Task 3).
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-shop-settings-migrate-command.php';
 	\WP_CLI::add_command( 'sgs shop-settings-migrate', Sgs_Shop_Settings_Migrate_Command::class );
