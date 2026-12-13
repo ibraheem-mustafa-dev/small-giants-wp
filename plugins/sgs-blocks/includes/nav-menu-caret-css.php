@@ -55,11 +55,7 @@ if ( ! function_exists( 'sgs_nav_menu_caret_css' ) ) {
 
 		// Line width — a rendered length: the glyph's strokes keep their pixel width whatever the glyph's viewBox
 		// and size, so the width set is the width painted. Unset keeps the glyph's own stroke.
-		$stroke = sgs_css_single_length_value( $attributes['submenuCaretStrokeWidth'] ?? '' );
-		if ( '' !== $stroke ) {
-			$css .= $caret_svg_sel . '{stroke-width:' . $stroke . ';}';
-			$css .= $caret_svg_sel . ' *{stroke-width:inherit;vector-effect:non-scaling-stroke;}';
-		}
+		$css .= implode( '', sgs_painted_stroke_width_rules( $caret_svg_sel, $attributes['submenuCaretStrokeWidth'] ?? '' ) );
 
 		// Gap from the label — on `.{bem}__link`, which the caret's label
 		// span is a flex sibling of (also covers the mega trigger, which
