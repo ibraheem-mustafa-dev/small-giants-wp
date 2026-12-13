@@ -181,8 +181,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "label: same ? said.html : text,",
-		"replace": "label: text,",
+		"find": "label: same ? said.html : words,",
+		"replace": "label: words,",
 		"why": "the label's words are read out of order"
 	},
 	{
