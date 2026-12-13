@@ -2039,6 +2039,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 	width: var(--sgs-filter-box-size, var(--sgs-checkbox-size));
 	height: var(--sgs-filter-box-size, var(--sgs-checkbox-size));
 	min-width: var(--sgs-filter-box-size, var(--sgs-checkbox-size));
+	min-height: var(--sgs-filter-box-size, var(--sgs-checkbox-size));
 	border: 0;
 	border-radius: 0;
 	background: none;
@@ -2069,8 +2070,11 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 }
 
 /* WooCommerce renders its OWN check mark (an unstyled near-black SVG) as a sibling of the input; the themed tick below
- * (or the native one, on a site that opted in) is the only one shown. */
-.sgs-shop-filters .wc-block-product-filter-checkbox-list__mark {
+ * (or the native one, on a site that opted in) is the only one shown. WooCommerce shows it again on a ticked box with
+ * `input[type=checkbox].wc-block-product-filter-checkbox-list__input:checked + .…__mark` (specificity 0,4,1), so the
+ * hiding rule names the same input and state to out-rank it. */
+.sgs-shop-filters .wc-block-product-filter-checkbox-list__mark,
+.sgs-shop-filters.sgs-shop-filters input[type="checkbox"].wc-block-product-filter-checkbox-list__input:checked + .wc-block-product-filter-checkbox-list__mark {
 	display: none;
 }
 

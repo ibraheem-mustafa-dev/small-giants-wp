@@ -6,7 +6,7 @@
  *   - with no `choiceControls` token (absent, empty object, no recognised key, blank value) the stylesheet is not
  *     enqueued and the body class is not added;
  *   - with a token the stylesheet is enqueued and the body class is added;
- *   - the stylesheet's three properties resolve to the token values, and to 22px, 10px and the palette accent without one;
+ *   - the stylesheet's three properties resolve to the token values, and to 22px, 10px and the text colour without one;
  *   - the block and WooCommerce rules that drew tick boxes before the look keep a fallback gated on the body class.
  *
  * Self-contained: no WordPress installation required.
@@ -193,7 +193,8 @@ namespace {
 			$none = array();
 			$this->assertSame( '22px', $this->resolve( $css, '--sgs-checkbox-size', $none, $preset ) );
 			$this->assertSame( '10px', $this->resolve( $css, '--sgs-checkbox-gap', $none, $preset ) );
-			$this->assertSame( '#aa5500', $this->resolve( $css, '--sgs-checkbox-accent', $none, $preset ) );
+			// The palette's accent is not the default: it can fall under the 3:1 a ticked box needs on white (Indus's gold is 1.68:1).
+			$this->assertSame( 'currentColor', $this->resolve( $css, '--sgs-checkbox-accent', $none, $preset ) );
 
 			$set = array(
 				'--wp--custom--choice-controls--size'   => '26px',

@@ -615,6 +615,10 @@
           "extension-width": "1px"
         }
       },
+      "choiceControls": {
+        "size": "16px",
+        "accent": "#141414"
+      },
       "colourRoles": {
         "primary": "ink",
         "primary-text": "paper",
