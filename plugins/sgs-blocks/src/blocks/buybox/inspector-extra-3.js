@@ -266,6 +266,15 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 							showWritingMode: true,
 						},
 						{
+							key: 'galleryTag',
+							label: __( 'Photo tag', 'sgs-blocks' ),
+							prefix: 'galleryTag',
+							fontSizePresets: true,
+							showFontFamily: true,
+							showTransform: true,
+							showLetterSpacing: true,
+						},
+						{
 							key: 'pickSummary',
 							label: __( 'Pick a set summary', 'sgs-blocks' ),
 							prefix: 'pickSummary',

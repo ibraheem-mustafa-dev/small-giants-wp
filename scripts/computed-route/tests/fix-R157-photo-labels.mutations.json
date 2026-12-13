@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "`${ dy < 0.5 ? 'top' : 'bottom' }-${ dx < 0.5 ? 'left' : 'right' }`",
+		"replace": "`${ dy < 0.5 ? 'bottom' : 'top' }-${ dx < 0.5 ? 'left' : 'right' }`",
+		"why": "the top and bottom corners are swapped"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "`${ dy < 0.5 ? 'top' : 'bottom' }-${ dx < 0.5 ? 'left' : 'right' }`",
+		"replace": "`${ dy < 0.5 ? 'top' : 'bottom' }-${ dx < 0.5 ? 'right' : 'left' }`",
+		"why": "the left and right corners are swapped"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "corners.includes( null ) || corners.some",
+		"replace": "corners.some",
+		"why": "a label in the middle of the photo is written as a corner"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "return dx < 0.4 || dx > 0.6 ? ( dy < 0.4 || dy > 0.6 ?",
+		"replace": "return true ? ( true ?",
+		"why": "every position counts as a corner"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "( i.box.y + i.box.h / 2 - frame.box.y ) / frame.box.h",
+		"replace": "( i.box.y + i.box.h / 2 ) / frame.box.h",
+		"why": "the label's place is not taken from the photo's top edge"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"ownText\": true,\n\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\"position\"",
+		"replace": "\"ownText\": false,\n\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\"position\"",
+		"why": "the tag is found as a wrapper with no words of its own"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"div\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"ownText\": true",
+		"replace": "\"span\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"ownText\": true",
+		"why": "the tag is looked for among spans, where the badge is"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"galleryTagPosition\",",
+		"replace": "\"setting\": \"galleryTagPositionX\",",
+		"why": "the tag's corner rule names a setting the block lacks"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"galleryTagText\",",
+		"replace": "\"setting\": \"galleryTagTextX\",",
+		"why": "the tag's words are not written"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"setting\": \"galleryStickerPosition\",",
+		"replace": "\"setting\": \"galleryStickerPositionX\",",
+		"why": "the badge's corner is not written"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "( i.box.x + i.box.w / 2 - frame.box.x ) / frame.box.w",
+		"replace": "( i.box.x + i.box.w / 2 ) / frame.box.w",
+		"why": "the label's place is not taken from the photo's left edge"
+	}
+]

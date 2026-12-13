@@ -1721,6 +1721,16 @@ export function BuyboxCanvasMock( {
 								{ attributes.galleryStickerText }
 							</span>
 						) }
+						{ attributes.galleryTagText && (
+							<span
+								className={ `sgs-buybox__gallery-tag sgs-buybox__gallery-tag--${ stickerCorner(
+									attributes,
+									'galleryTag'
+								) }` }
+							>
+								{ attributes.galleryTagText }
+							</span>
+						) }
 					</div>
 					<div
 						className="product-card__thumbs"

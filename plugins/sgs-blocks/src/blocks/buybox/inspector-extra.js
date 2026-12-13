@@ -608,5 +608,19 @@ export function getBuyboxExtraColourRows( { attributes, setAttributes } ) {
 			attributes,
 			setAttributes,
 		} ),
+		fillRow( {
+			key: 'gallery-tag-background',
+			label: __( 'Photo tag fill', 'sgs-blocks' ),
+			attrs: { base: 'galleryTagBackgroundColour' },
+			attributes,
+			setAttributes,
+		} ),
+		textRow( {
+			key: 'gallery-tag-text',
+			label: __( 'Photo tag text', 'sgs-blocks' ),
+			attrs: { base: 'galleryTagTextColour' },
+			attributes,
+			setAttributes,
+		} ),
 	];
 }

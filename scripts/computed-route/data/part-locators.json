@@ -2896,6 +2896,20 @@
 					},
 					"pick": "first"
 				},
+				"gallery-tag": {
+					"from": "galleryFrame",
+					"match": {
+						"tag": [
+							"div"
+						],
+						"ownText": true,
+						"text": "words",
+						"position": [
+							"absolute"
+						]
+					},
+					"pick": "first"
+				},
 				"add-to-cart": {
 					"from": "page",
 					"match": {

@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { PanelBody, TextControl, ToggleControl } from '@wordpress/components';
 import {
 	NumberControl,
@@ -27,87 +27,93 @@ const CORNERS = [
 ];
 
 /**
- * Settings-tab panel for the photo sticker (gallery-sticker.php). The sticker's fill and text colours sit in the Colours
- * panel (inspector-extra.js); its type controls sit in the Typography panel. The add-to-cart button's shadow is in the
- * button kit's panel (components/BuiltinButtonPanel.js, prefix addToCart).
+ * Settings-tab panel for one label over the main photo (gallery-sticker.php): the photo sticker (prefix gallerySticker,
+ * words typed or taken from each product) or the photo tag (prefix galleryTag, typed words). The label's fill and text
+ * colours sit in the Colours panel (inspector-extra.js); its type controls sit in the Typography panel.
  *
  * @param {Object}   o
  * @param {Object}   o.attributes    The block's attributes.
  * @param {Function} o.setAttributes The block's setAttributes.
- * @return {JSX.Element} The panels.
+ * @param {string}   o.prefix        Settings prefix: gallerySticker or galleryTag.
+ * @param {string}   o.title         Panel title.
+ * @param {string}   o.noun          What the label is called in a control label ("Sticker", "Tag").
+ * @param {boolean}  o.fromProduct   Whether the words may come from each product's own card badge.
+ * @return {JSX.Element} The panel.
  */
-export function BuyboxStickerPanels( { attributes, setAttributes } ) {
-	const {
-		galleryStickerText,
-		galleryStickerSource,
-		galleryStickerPosition,
-		galleryStickerOffsetX,
-		galleryStickerOffsetY,
-		galleryStickerBorderWidth,
-		galleryStickerBorderStyle,
-		galleryStickerBackgroundColour,
-		galleryStickerShape,
-		galleryStickerRadius,
-		galleryStickerRotation,
-		galleryStickerPadding,
-		galleryStickerDecorative,
-	} = attributes;
+function PhotoLabelPanel( {
+	attributes,
+	setAttributes,
+	prefix,
+	title,
+	noun,
+	fromProduct,
+} ) {
+	const get = ( suffix ) => attributes[ `${ prefix }${ suffix }` ];
+	const labelText = get( 'Text' );
+	const labelSource = fromProduct ? get( 'Source' ) : 'typed';
+	const labelPosition = get( 'Position' );
+	const labelOffsetX = get( 'OffsetX' );
+	const labelOffsetY = get( 'OffsetY' );
+	const labelBorderWidth = get( 'BorderWidth' );
+	const labelBorderStyle = get( 'BorderStyle' );
+	const labelBackgroundColour = get( 'BackgroundColour' );
+	const labelShape = get( 'Shape' );
+	const labelRadius = get( 'Radius' );
+	const labelRotation = get( 'Rotation' );
+	const labelPadding = get( 'Padding' );
+	const labelDecorative = get( 'Decorative' );
+	const write = ( suffix, value ) =>
+		setAttributes( { [ `${ prefix }${ suffix }` ]: value } );
 
 	return (
 		<>
-			<PanelBody
-				title={ __( 'Photo sticker', 'sgs-blocks' ) }
-				initialOpen={ false }
-			>
-				<ToggleGroupControl
-					label={ __( 'Sticker words from', 'sgs-blocks' ) }
-					value={ galleryStickerSource || 'typed' }
-					onChange={ ( val ) =>
-						setAttributes( { galleryStickerSource: val } )
-					}
-					help={ __(
-						"Each product: the product's own card badge (set on the product's Card tab); a product without one shows no sticker.",
-						'sgs-blocks'
-					) }
-					isBlock
-					__nextHasNoMarginBottom
-					__next40pxDefaultSize
-				>
-					<ToggleGroupControlOption
-						value="typed"
-						label={ __( 'Typed here', 'sgs-blocks' ) }
-					/>
-					<ToggleGroupControlOption
-						value="product"
-						label={ __( 'Each product', 'sgs-blocks' ) }
-					/>
-				</ToggleGroupControl>
-				{ 'product' !== galleryStickerSource && (
-					<TextControl
-						label={ __( 'Sticker text', 'sgs-blocks' ) }
-						value={ galleryStickerText || '' }
-						onChange={ ( val ) =>
-							setAttributes( { galleryStickerText: val } )
-						}
+			<PanelBody title={ title } initialOpen={ false }>
+				{ fromProduct && (
+					<ToggleGroupControl
+						label={ __( 'Sticker words from', 'sgs-blocks' ) }
+						value={ labelSource || 'typed' }
+						onChange={ ( val ) => write( 'Source', val ) }
 						help={ __(
-							'Printed on the main photo, so it stays with the photo while the gallery is pinned. Empty = no sticker.',
+							"Each product: the product's own card badge (set on the product's Card tab); a product without one shows no sticker.",
+							'sgs-blocks'
+						) }
+						isBlock
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					>
+						<ToggleGroupControlOption
+							value="typed"
+							label={ __( 'Typed here', 'sgs-blocks' ) }
+						/>
+						<ToggleGroupControlOption
+							value="product"
+							label={ __( 'Each product', 'sgs-blocks' ) }
+						/>
+					</ToggleGroupControl>
+				) }
+				{ 'product' !== labelSource && (
+					<TextControl
+						label={ sprintf(
+							/* translators: %s: the label's name. */
+							__( '%s text', 'sgs-blocks' ),
+							noun
+						) }
+						value={ labelText || '' }
+						onChange={ ( val ) => write( 'Text', val ) }
+						help={ __(
+							'Printed on the main photo, so it stays with the photo while the gallery is pinned. Empty = nothing printed.',
 							'sgs-blocks'
 						) }
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
 				) }
-				{ ( !! galleryStickerText ||
-					'product' === galleryStickerSource ) && (
+				{ ( !! labelText || 'product' === labelSource ) && (
 					<>
 						<ToggleGroupControl
 							label={ __( 'Corner', 'sgs-blocks' ) }
-							value={ galleryStickerPosition || 'bottom-right' }
-							onChange={ ( val ) =>
-								setAttributes( {
-									galleryStickerPosition: val,
-								} )
-							}
+							value={ labelPosition || 'bottom-right' }
+							onChange={ ( val ) => write( 'Position', val ) }
 							isBlock
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
@@ -125,11 +131,9 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 								'Distance from the side edge',
 								'sgs-blocks'
 							) }
-							value={ galleryStickerOffsetX || '' }
+							value={ labelOffsetX || '' }
 							onChange={ ( val ) =>
-								setAttributes( {
-									galleryStickerOffsetX: val ?? '',
-								} )
+								write( 'OffsetX', val ?? '' )
 							}
 							help={ __( 'Empty = 14px.', 'sgs-blocks' ) }
 							presets={ false }
@@ -139,21 +143,17 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 								'Distance from the top or bottom edge',
 								'sgs-blocks'
 							) }
-							value={ galleryStickerOffsetY || '' }
+							value={ labelOffsetY || '' }
 							onChange={ ( val ) =>
-								setAttributes( {
-									galleryStickerOffsetY: val ?? '',
-								} )
+								write( 'OffsetY', val ?? '' )
 							}
 							help={ __( 'Empty = 14px.', 'sgs-blocks' ) }
 							presets={ false }
 						/>
 						<ToggleGroupControl
 							label={ __( 'Shape', 'sgs-blocks' ) }
-							value={ galleryStickerShape || 'rounded' }
-							onChange={ ( val ) =>
-								setAttributes( { galleryStickerShape: val } )
-							}
+							value={ labelShape || 'rounded' }
+							onChange={ ( val ) => write( 'Shape', val ) }
 							isBlock
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
@@ -174,15 +174,12 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 						<NumberControl
 							__next40pxDefaultSize
 							label={ __( 'Tilt (degrees)', 'sgs-blocks' ) }
-							value={ galleryStickerRotation || '' }
+							value={ labelRotation || '' }
 							step={ 1 }
 							min={ -180 }
 							max={ 180 }
 							onChange={ ( val ) =>
-								setAttributes( {
-									galleryStickerRotation:
-										parseFloat( val ) || 0,
-								} )
+								write( 'Rotation', parseFloat( val ) || 0 )
 							}
 							help={ __(
 								'Negative tilts left. 0 = upright.',
@@ -190,60 +187,57 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 							) }
 						/>
 						<SgsBoxControl
-							label={ __( 'Sticker padding', 'sgs-blocks' ) }
-							values={ galleryStickerPadding ?? {} }
+							label={ sprintf(
+								/* translators: %s: the label's name. */
+								__( '%s padding', 'sgs-blocks' ),
+								noun
+							) }
+							values={ labelPadding ?? {} }
 							defaults={ spacingDefaultsFor(
 								'sgs/buybox',
-								'galleryStickerPadding'
+								`${ prefix }Padding`
 							) }
 							presets
-							onChange={ ( next ) =>
-								setAttributes( { galleryStickerPadding: next } )
-							}
+							onChange={ ( next ) => write( 'Padding', next ) }
 						/>
 						<SgsBorderControl
-							label={ __( 'Sticker border width', 'sgs-blocks' ) }
-							widthValues={ borderWidthBox(
-								galleryStickerBorderWidth
+							label={ sprintf(
+								/* translators: %s: the label's name. */
+								__( '%s border width', 'sgs-blocks' ),
+								noun
 							) }
+							widthValues={ borderWidthBox( labelBorderWidth ) }
 							onWidthChange={ ( next ) =>
-								setAttributes( {
-									galleryStickerBorderWidth: next,
-								} )
+								write( 'BorderWidth', next )
 							}
-							styleValue={ galleryStickerBorderStyle }
+							styleValue={ labelBorderStyle }
 							onStyleChange={ ( val ) =>
-								setAttributes( {
-									galleryStickerBorderStyle: val,
-								} )
+								write( 'BorderStyle', val )
 							}
 							styleOptions={ ALL_BORDER_STYLES }
-							contrastAgainst={
-								galleryStickerBackgroundColour || ''
-							}
-							colourLabel={ __(
-								'Sticker border colour',
-								'sgs-blocks'
+							contrastAgainst={ labelBackgroundColour || '' }
+							colourLabel={ sprintf(
+								/* translators: %s: the label's name. */
+								__( '%s border colour', 'sgs-blocks' ),
+								noun
 							) }
 							colourStates={ borderColourStates( {
 								attributes,
 								setAttributes,
 								names: {
-									colour: 'galleryStickerBorderColour',
-									hover: 'galleryStickerBorderColourHover',
+									colour: `${ prefix }BorderColour`,
+									hover: `${ prefix }BorderColourHover`,
 								},
 							} ) }
 							radiusLabel={ __( 'Corner radius', 'sgs-blocks' ) }
-							radiusValues={ borderRadiusTiers(
-								galleryStickerRadius
-							) }
+							radiusValues={ borderRadiusTiers( labelRadius ) }
 							onRadiusChange={ borderRadiusWriter(
 								attributes,
 								setAttributes,
-								'galleryStickerRadius'
+								`${ prefix }Radius`
 							) }
 							disabledRows={
-								'rounded' === ( galleryStickerShape || 'rounded' )
+								'rounded' === ( labelShape || 'rounded' )
 									? {}
 									: {
 											radius: __(
@@ -258,17 +252,44 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 								'Decorative (hide from screen readers)',
 								'sgs-blocks'
 							) }
-							checked={ false !== galleryStickerDecorative }
-							onChange={ ( val ) =>
-								setAttributes( {
-									galleryStickerDecorative: val,
-								} )
-							}
+							checked={ false !== labelDecorative }
+							onChange={ ( val ) => write( 'Decorative', val ) }
 							__nextHasNoMarginBottom
 						/>
 					</>
 				) }
 			</PanelBody>
+		</>
+	);
+}
+
+/**
+ * The settings-tab panels for the labels over the main photo: the photo sticker and the photo tag.
+ *
+ * @param {Object}   o
+ * @param {Object}   o.attributes    The block's attributes.
+ * @param {Function} o.setAttributes The block's setAttributes.
+ * @return {JSX.Element} The panels.
+ */
+export function BuyboxStickerPanels( { attributes, setAttributes } ) {
+	return (
+		<>
+			<PhotoLabelPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				prefix="gallerySticker"
+				title={ __( 'Photo sticker', 'sgs-blocks' ) }
+				noun={ __( 'Sticker', 'sgs-blocks' ) }
+				fromProduct
+			/>
+			<PhotoLabelPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				prefix="galleryTag"
+				title={ __( 'Photo tag', 'sgs-blocks' ) }
+				noun={ __( 'Tag', 'sgs-blocks' ) }
+				fromProduct={ false }
+			/>
 		</>
 	);
 }

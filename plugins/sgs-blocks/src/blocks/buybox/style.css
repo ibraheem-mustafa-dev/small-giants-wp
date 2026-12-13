@@ -823,11 +823,12 @@
 	left: 18px;
 }
 
-/* ── Photo sticker (galleryStickerText) ────────────────────────
+/* ── Photo sticker (galleryStickerText) and photo tag (galleryTagText: the same look, a second label) ────────────────────────
    Sits inside the photo box so it stays on the photo while the gallery column is pinned. The corner picks the
    inset sides (14px by default); the block's sticker settings paint everything else. The type default sits at
    zero specificity so the sticker's typography controls win. */
-.sgs-buybox .sgs-buybox__gallery-sticker {
+.sgs-buybox .sgs-buybox__gallery-sticker,
+.sgs-buybox .sgs-buybox__gallery-tag {
 	position: absolute;
 	z-index: 1;
 	background: var(--wp--preset--color--text, #141414);
@@ -837,27 +838,31 @@
 	pointer-events: none;
 }
 
-:where(.sgs-buybox .sgs-buybox__gallery-sticker) {
+:where(.sgs-buybox .sgs-buybox__gallery-sticker, .sgs-buybox .sgs-buybox__gallery-tag) {
 	font-size: 12px;
 	line-height: 1.2;
 }
 
-.sgs-buybox .sgs-buybox__gallery-sticker--top-right {
+.sgs-buybox .sgs-buybox__gallery-sticker--top-right,
+.sgs-buybox .sgs-buybox__gallery-tag--top-right {
 	top: 14px;
 	right: 14px;
 }
 
-.sgs-buybox .sgs-buybox__gallery-sticker--top-left {
+.sgs-buybox .sgs-buybox__gallery-sticker--top-left,
+.sgs-buybox .sgs-buybox__gallery-tag--top-left {
 	top: 14px;
 	left: 14px;
 }
 
-.sgs-buybox .sgs-buybox__gallery-sticker--bottom-right {
+.sgs-buybox .sgs-buybox__gallery-sticker--bottom-right,
+.sgs-buybox .sgs-buybox__gallery-tag--bottom-right {
 	bottom: 14px;
 	right: 14px;
 }
 
-.sgs-buybox .sgs-buybox__gallery-sticker--bottom-left {
+.sgs-buybox .sgs-buybox__gallery-sticker--bottom-left,
+.sgs-buybox .sgs-buybox__gallery-tag--bottom-left {
 	bottom: 14px;
 	left: 14px;
 }

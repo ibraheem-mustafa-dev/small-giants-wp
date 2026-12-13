@@ -122,6 +122,22 @@ describe( 'buy box border panels', () => {
 		] );
 	} );
 
+	test( 'the photo tag is a second border control that reads and writes the galleryTag settings only', () => {
+		const written = [];
+		const [ , tag ] = calls( BuyboxStickerPanels, {
+			attributes: { galleryStickerText: 'New', galleryTagText: 'baked with love', galleryTagShape: 'rounded', galleryTagRadius: '9px', galleryTagBorderColourHover: 'x' },
+			setAttributes: ( patch ) => written.push( patch ),
+		} );
+		expect( tag.radiusValues.base ).toBe( '9px' );
+		tag.colourStates[ 1 ].onChange( 'y' );
+		tag.onRadiusChange( 'tablet', { topLeft: '2px' } );
+		expect( written ).toEqual( [
+			{ galleryTagBorderColourHover: 'y' },
+			{ galleryTagRadius: { desktop: '9px', tablet: { topLeft: '2px' } } },
+		] );
+		Object.keys( BUYBOX ).filter( ( n ) => n.startsWith( 'galleryTag' ) ).forEach( ( n ) => expect( BUYBOX[ 'gallerySticker' + n.slice( 10 ) ] ).toBeDefined() );
+	} );
+
 	test( 'the pill and tag sticker shapes grey the corner row out', () => {
 		[ 'pill', 'tag' ].forEach( ( shape ) => {
 			const [ call ] = calls( BuyboxStickerPanels, { attributes: { galleryStickerText: 'New', galleryStickerShape: shape }, setAttributes: noop } );

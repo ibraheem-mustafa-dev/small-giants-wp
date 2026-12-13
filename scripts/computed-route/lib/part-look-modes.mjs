@@ -56,6 +56,9 @@
 //   from.line               a part marked by a line on one edge (an inset box-shadow offset on one axis): `value`, else nothing
 //   from.ownMargins         { part }: the part the draft draws as a plain block (neither flex nor grid) at every width: its lines are spaced by
 //                           margins of their own, so `value` (a zero gap) is written; a flex or grid part is read by the gap pairing instead
+//   from.corner             { part, within }: the corner of the `within` box (`top-left`, `top-right`, `bottom-left`, `bottom-right`) the part's
+//                           centre sits in, read at every width the part is drawn inside it; a centre not near a corner, or copies that
+//                           disagree, is a gap
 //   from.fills              { part, against }: the part as wide (within 1px) as the widest of `against`: `value`, else nothing
 //   from.sameLook           { part, other: { surface, part }, props }: the part shares those computed values with a part another surface
 //                           of the same run read (`others`, the surface's reads): `value`, else nothing; that surface unread is a gap
@@ -479,6 +482,26 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				continue;
 			}
 			evidence = `the draft's ${ part } is a plain block (display ${ [ ...new Set( seen.map( ( i ) => i.styles.display ) ) ].join( ', ' ) }), so its lines space themselves by margins of their own`;
+		} else if ( rule.from?.corner ) {
+			// The corner of the `within` box a part sits on, from where the part's centre falls in it at the widest width that draws it
+			// (`top-left` ... `bottom-right`); a part whose centre is not in one quarter of the box, or whose copies disagree, is a gap.
+			const { part, within } = rule.from.corner;
+			const seen = WIDTHS.map( ( w ) => ( reads[ part ]?.[ w ] || [] ).filter( drawn ).map( ( i ) => ( { i, frame: ( reads[ within ]?.[ w ] || [] ).filter( drawn ).find( ( f ) => String( i.key ).startsWith( `${ f.key }>` ) ) } ) ).filter( ( c ) => c.frame ) ).flat();
+			if ( ! seen.length ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			const corners = seen.map( ( { i, frame } ) => {
+				const dx = ( i.box.x + i.box.w / 2 - frame.box.x ) / frame.box.w;
+				const dy = ( i.box.y + i.box.h / 2 - frame.box.y ) / frame.box.h;
+				return dx < 0.4 || dx > 0.6 ? ( dy < 0.4 || dy > 0.6 ? `${ dy < 0.5 ? 'top' : 'bottom' }-${ dx < 0.5 ? 'left' : 'right' }` : null ) : null;
+			} );
+			if ( corners.includes( null ) || corners.some( ( c ) => c !== corners[ 0 ] ) ) {
+				gap( 'the part is not in one corner of its box at every width', `${ part } in ${ within }: ${ JSON.stringify( [ ...new Set( corners ) ] ) }` );
+				continue;
+			}
+			value = corners[ 0 ];
+			evidence = `the draft's ${ part } sits in the ${ value } corner of its ${ within } (${ seen.length } read)`;
 		} else if ( rule.from?.fills ) {
 			const own = instances( reads, rule.from.fills.part )[ 0 ]?.box?.w;
 			const widths = instances( reads, rule.from.fills.against ).map( ( i ) => i.box?.w ).filter( ( w ) => w > 0 );

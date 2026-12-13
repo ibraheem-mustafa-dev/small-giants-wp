@@ -419,6 +419,44 @@
 					]
 				},
 				{
+					"setting": "galleryTagText",
+					"from": {
+						"text": "gallery-tag"
+					},
+					"whenFound": "gallery-tag",
+					"note": "the words of the tag the draft draws on the product photo"
+				},
+				{
+					"setting": "galleryTagPosition",
+					"from": {
+						"corner": {
+							"part": "gallery-tag",
+							"within": "main-photo-frame"
+						}
+					},
+					"whenFound": "gallery-tag",
+					"note": "the corner of the photo that label sits in"
+				},
+				{
+					"setting": "galleryStickerText",
+					"from": {
+						"text": "gallery-sticker"
+					},
+					"whenFound": "gallery-sticker",
+					"note": "the words of the badge the draft draws on the product photo"
+				},
+				{
+					"setting": "galleryStickerPosition",
+					"from": {
+						"corner": {
+							"part": "gallery-sticker",
+							"within": "main-photo-frame"
+						}
+					},
+					"whenFound": "gallery-sticker",
+					"note": "the corner of the photo that label sits in"
+				},
+				{
 					"setting": "cartActionsLayout",
 					"from": {
 						"arranged": {

@@ -17,14 +17,15 @@ const SAFE_LENGTH = /^[\w.%() ,-]+$/;
 const UNSAFE = /[;{}<>]/;
 
 /**
- * The sticker's corner, defaulting to bottom right.
+ * The corner of a photo label, defaulting to bottom right.
  *
  * @param {Object} attributes Block attributes.
+ * @param {string} prefix     Settings prefix: gallerySticker or galleryTag.
  * @return {string} One of the four corners.
  */
-export function stickerCorner( attributes ) {
-	return CORNERS.includes( attributes.galleryStickerPosition )
-		? attributes.galleryStickerPosition
+export function stickerCorner( attributes, prefix = 'gallerySticker' ) {
+	return CORNERS.includes( attributes[ `${ prefix }Position` ] )
+		? attributes[ `${ prefix }Position` ]
 		: 'bottom-right';
 }
 
@@ -57,30 +58,70 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
 	if ( cartShadow && ! UNSAFE.test( cartShadow ) ) {
 		css += `${ root } .buybox__add-to-cart{box-shadow:${ cartShadow };}`;
 	}
-	if ( ! attributes.galleryStickerText ) {
-		return css;
+	if ( attributes.galleryStickerText ) {
+		css += photoLabelPreviewCss(
+			attributes,
+			'gallerySticker',
+			root,
+			palette,
+			tier
+		);
 	}
-	const sel = `${ root } .sgs-buybox__gallery-sticker`;
+	if ( attributes.galleryTagText ) {
+		css += photoLabelPreviewCss(
+			attributes,
+			'galleryTag',
+			root,
+			palette,
+			tier
+		);
+	}
+	return css;
+}
+
+/**
+ * Preview CSS for one label over the photo: the sticker or the tag.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} prefix     Settings prefix: gallerySticker or galleryTag.
+ * @param {string} root       Scoped root selector of the editor instance.
+ * @param {Array}  palette    Theme colour palette.
+ * @param {string} tier       Previewed tier.
+ * @return {string} CSS text.
+ */
+function photoLabelPreviewCss( attributes, prefix, root, palette, tier ) {
+	const colourOf = ( value ) => {
+		const resolved = value
+			? resolveColourToken( value, palette ) || value
+			: '';
+		return resolved && ! UNSAFE.test( resolved ) ? resolved : '';
+	};
+	let css = '';
+	const sel = `${ root } .${
+		'galleryTag' === prefix
+			? 'sgs-buybox__gallery-tag'
+			: 'sgs-buybox__gallery-sticker'
+	}`;
 	const decls = [];
-	const fill = colourOf( attributes.galleryStickerBackgroundColour );
+	const fill = colourOf( attributes[ `${ prefix }BackgroundColour` ] );
 	if ( fill ) {
 		decls.push( `background:${ fill }` );
 	}
-	const ink = colourOf( attributes.galleryStickerTextColour );
+	const ink = colourOf( attributes[ `${ prefix }TextColour` ] );
 	if ( ink ) {
 		decls.push( `color:${ ink }` );
 	}
-	const shape = attributes.galleryStickerShape || 'rounded';
+	const shape = attributes[ `${ prefix }Shape` ] || 'rounded';
 	if ( 'pill' === shape ) {
 		decls.push( 'border-radius:999px' );
 	} else if ( 'tag' === shape ) {
 		decls.push( 'clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)' );
 	} else {
 		decls.push(
-			...borderRadiusDecls( attributes.galleryStickerRadius, tier )
+			...borderRadiusDecls( attributes[ `${ prefix }Radius` ], tier )
 		);
 	}
-	const rotation = Number( attributes.galleryStickerRotation ) || 0;
+	const rotation = Number( attributes[ `${ prefix }Rotation` ] ) || 0;
 	if ( 0 !== rotation ) {
 		decls.push(
 			`transform:rotate(${ Math.max(
@@ -89,37 +130,41 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
 			) }deg)`
 		);
 	}
-	const corner = stickerCorner( attributes );
-	if ( length( attributes.galleryStickerOffsetY ) ) {
+	const corner = stickerCorner( attributes, prefix );
+	if ( length( attributes[ `${ prefix }OffsetY` ] ) ) {
 		decls.push(
 			`${ corner.startsWith( 'top' ) ? 'top' : 'bottom' }:${ length(
-				attributes.galleryStickerOffsetY
+				attributes[ `${ prefix }OffsetY` ]
 			) }`
 		);
 	}
-	if ( length( attributes.galleryStickerOffsetX ) ) {
+	if ( length( attributes[ `${ prefix }OffsetX` ] ) ) {
 		decls.push(
 			`${ corner.endsWith( 'left' ) ? 'left' : 'right' }:${ length(
-				attributes.galleryStickerOffsetX
+				attributes[ `${ prefix }OffsetX` ]
 			) }`
 		);
 	}
-	const width = attributes.galleryStickerBorderWidth || {};
+	const width = attributes[ `${ prefix }BorderWidth` ] || {};
 	const box = width.desktop || width;
 	const sides = [ 'top', 'right', 'bottom', 'left' ].map( ( side ) =>
 		length( box[ side ] )
 	);
 	if ( sides.some( Boolean ) ) {
 		decls.push(
-			`border-style:${ attributes.galleryStickerBorderStyle || 'solid' }`,
+			`border-style:${
+				attributes[ `${ prefix }BorderStyle` ] || 'solid'
+			}`,
 			`border-width:${ sides.map( ( side ) => side || '0' ).join( ' ' ) }`
 		);
-		const borderColour = colourOf( attributes.galleryStickerBorderColour );
+		const borderColour = colourOf(
+			attributes[ `${ prefix }BorderColour` ]
+		);
 		if ( borderColour ) {
 			decls.push( `border-color:${ borderColour }` );
 		}
 	}
-	const padding = attributes.galleryStickerPadding || {};
+	const padding = attributes[ `${ prefix }Padding` ] || {};
 	[ 'top', 'right', 'bottom', 'left' ].forEach( ( side ) => {
 		if ( length( padding[ side ] ) ) {
 			decls.push( `padding-${ side }:${ length( padding[ side ] ) }` );
@@ -128,7 +173,5 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
 	if ( decls.length ) {
 		css += `${ sel }{${ decls.join( ';' ) };}`;
 	}
-	return (
-		css + typographyPreviewCss( attributes, 'gallerySticker', sel, tier )
-	);
+	return css + typographyPreviewCss( attributes, prefix, sel, tier );
 }

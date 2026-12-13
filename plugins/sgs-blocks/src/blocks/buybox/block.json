@@ -57,6 +57,12 @@
 					"right": "12px",
 					"bottom": "var(--wp--preset--spacing--20)",
 					"left": "12px"
+				},
+				"galleryTagPadding": {
+					"top": "var(--wp--preset--spacing--20)",
+					"right": "12px",
+					"bottom": "var(--wp--preset--spacing--20)",
+					"left": "12px"
 				}
 			},
 			"motion": {
@@ -794,6 +800,38 @@
 						}
 					},
 					"_note": "The sticker over the main photo (.sgs-buybox__gallery-sticker, gallery-sticker.php). The text, corner and shape are layout settings, not paint: galleryStickerText, galleryStickerPosition, galleryStickerShape, galleryStickerDecorative. Offsets print on the side the corner names (top or bottom, left or right). Typography prints under the gallerySticker prefix."
+				},
+				"gallery-tag": {
+					"selector": ".sgs-buybox__gallery-tag",
+					"label": "Photo tag",
+					"order": 17,
+					"motion": false,
+					"clusters": [
+						"text",
+						"fill",
+						"layout"
+					],
+					"prefix": "galleryTag",
+					"attrMap": {
+						"css:background-color": "galleryTagBackgroundColour",
+						"css:color": "galleryTagTextColour",
+						"css:border-width": "galleryTagBorderWidth",
+						"css:border-style": "galleryTagBorderStyle",
+						"css:border-color": "galleryTagBorderColour",
+						"css:border-radius": "galleryTagRadius",
+						"css:transform": "galleryTagRotation",
+						"css:top": "galleryTagOffsetY",
+						"css:right": "galleryTagOffsetX",
+						"css:padding": "galleryTagPadding"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:border-color": "galleryTagBorderColourHover"
+							}
+						}
+					},
+					"_note": "The second label over the main photo (.sgs-buybox__gallery-tag, gallery-sticker.php, the same builders as the photo sticker): a draft that draws a pill badge in one corner and a tilted tag in another has a place for each. The text, corner and shape are layout settings, not paint: galleryTagText, galleryTagPosition, galleryTagShape, galleryTagDecorative. Typography prints under the galleryTag prefix."
 				},
 				"stock": {
 					"text": true,
@@ -4397,6 +4435,155 @@
 				"vertical-lr"
 			],
 			"default": ""
+		},
+		"galleryTagText": {
+			"type": "string",
+			"default": "",
+			"description": "A short phrase (for example \"baked with love\") printed on a corner of the main photo, as a second label beside the photo sticker. Empty = no tag."
+		},
+		"galleryTagPosition": {
+			"type": "string",
+			"enum": [
+				"top-left",
+				"top-right",
+				"bottom-left",
+				"bottom-right"
+			],
+			"default": "bottom-right",
+			"description": "Which corner of the main photo the tag sits on."
+		},
+		"galleryTagOffsetX": {
+			"type": "string",
+			"default": "",
+			"description": "Distance from the photo's side edge, as a CSS length. Empty = 14px."
+		},
+		"galleryTagOffsetY": {
+			"type": "string",
+			"default": "",
+			"description": "Distance from the photo's top or bottom edge, as a CSS length. Empty = 14px."
+		},
+		"galleryTagBackgroundColour": {
+			"type": "string",
+			"default": "",
+			"description": "Fill of the tag (palette slug or colour). Empty keeps the stylesheet's text-colour fill."
+		},
+		"galleryTagTextColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the tag (palette slug or colour). Empty keeps the stylesheet's inverse text colour."
+		},
+		"galleryTagBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Border width of the tag, a {top, right, bottom, left} box of CSS lengths, or per-device {desktop, tablet, mobile} boxes. Empty = no border."
+		},
+		"galleryTagBorderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "solid",
+			"description": "Border style of the tag. Read only when a width is set."
+		},
+		"galleryTagBorderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of the tag (palette slug or colour)."
+		},
+		"galleryTagBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": ""
+		},
+		"galleryTagShape": {
+			"type": "string",
+			"enum": [
+				"rounded",
+				"pill",
+				"tag"
+			],
+			"default": "rounded",
+			"description": "The tag's outline: rounded corners (see galleryTagRadius), a pill, or a tag with a notched end."
+		},
+		"galleryTagRadius": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Corner radius of the rounded shape as a CSS length. Empty = square corners."
+		},
+		"galleryTagRotation": {
+			"type": "number",
+			"default": 0,
+			"description": "Tilt of the tag in degrees (negative tilts left). 0 = upright."
+		},
+		"galleryTagPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Padding of the tag, a {top, right, bottom, left} box. An unset side keeps the stylesheet's 8px 12px."
+		},
+		"galleryTagDecorative": {
+			"type": "boolean",
+			"default": true,
+			"description": "On = the tag is hidden from screen readers (decoration). Off = it is read as text."
+		},
+		"galleryTagFontSize": {
+			"type": "object",
+			"default": {}
+		},
+		"galleryTagFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"galleryTagFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryTagFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryTagFontStyle": {
+			"type": "string",
+			"enum": [
+				"",
+				"normal",
+				"italic"
+			],
+			"default": ""
+		},
+		"galleryTagTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"galleryTagLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"galleryTagLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"galleryTagLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"galleryTagLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
 		},
 		"mainLoading": {"type":"string","_generated":"media-atoms"},
 		"mainFit": {"type":"object","_generated":"media-atoms"},

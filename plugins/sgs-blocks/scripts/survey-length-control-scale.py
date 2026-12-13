@@ -119,6 +119,7 @@ GENERIC_FILES = {
     'blocks/timeline/card-device-controls.js': ('spacing', "the timeline's per-device card gap and image height (TierLengthItem): box lengths"),
     'components/button-kit/BuiltinButtonPanelBody.js': ('spacing', "the built-in button kit's size and minimum height: box lengths, each attribute name built from the registry as prefix + base"),
     'components/carousel-dots/CarouselDotsPanelBody.js': ('spacing', "the carousel dots kit's dot size, current dot width, gap, border width and radius: box lengths, each attribute name built from the registry as prefix + base"),
+    'blocks/buybox/inspector-sticker.js': ('spacing', "the photo sticker's and photo tag's distances from the photo's edges: box lengths, each attribute name built from the panel's prefix (gallerySticker or galleryTag) and OffsetX or OffsetY"),
     'blocks/account/CellPanels.js': ('spacing', "the account block's gap, margin, padding-side, width, min-height, radius and rule-width rows: box lengths, each row named in the file's row tables"),
     'blocks/extensions/shop-settings/panels.js': ('mixed-loop', "the shop settings table's length rows (includes/woocommerce/shop-settings/settings.json): each row's scale is chosen from its `role` column, typography rows on the font-size scale and every other row on spacing, so the mount must pass the scale on as an expression"),
 }
