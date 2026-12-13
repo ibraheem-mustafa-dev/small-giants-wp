@@ -269,6 +269,9 @@ function sgs_shop_set_filters_css( array $attrs, string $scope ): string {
 	$root = ':root:has(.' . SGS_SHOP_SET_MARKER . '.' . $scope . ')';
 	$css  = sgs_shop_set_var_tiers( $root, '--sgs-filter-close-size', $attrs['sgsShopCloseIconSize'] ?? null );
 	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-heading-size', $attrs['sgsShopHeadingSize'] ?? null );
+	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-y', $attrs['sgsShopHeaderPaddingBlock'] ?? null );
+	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-x', $attrs['sgsShopHeaderPaddingInline'] ?? null );
+	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-sheet-border-width', $attrs['sgsShopDrawerFrameWidth'] ?? null );
 	$stroke = $attrs['sgsShopCloseIconStroke'] ?? null;
 	if ( is_numeric( $stroke ) && (float) $stroke >= 0.5 && (float) $stroke <= 6 ) {
 		$css .= sgs_shop_set_rule( $root, array( '--sgs-filter-close-stroke:' . (float) $stroke ) );

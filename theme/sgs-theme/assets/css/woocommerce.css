@@ -2438,7 +2438,7 @@ body:not(.sgs-shop-filters-plain) .sgs-shop-filters .wc-block-product-filters__o
    preset (theme.json settings.custom.buttonPresets). */
 body.sgs-shop-filters-plain .sgs-shop-filters:modal .sgs-shop-filters__header {
 	margin: 0 -20px;
-	padding: 16px 20px;
+	padding: var(--sgs-filter-header-pad-y, 16px) var(--sgs-filter-header-pad-x, 20px);
 	border-bottom: 1px solid var(--sgs-filter-line, var(--wp--preset--color--border));
 }
 
@@ -2484,6 +2484,10 @@ body.sgs-shop-filters-plain .sgs-shop-filters:modal {
 	--sgs-sheet-pad-x: 20px;
 	padding-inline: var(--sgs-sheet-pad-x);
 	padding-top: 0;
+
+	/* The frame's thickness is the product filters block's "Drawer frame thickness" setting; unset keeps the panel rule's 1px. At 0 the
+	   header, and the close button in it, start at the drawer's edge instead of 1px in. */
+	border-width: var(--sgs-filter-sheet-border-width, 1px);
 }
 
 /* Plain option counts: a right-aligned grey number, without WooCommerce's

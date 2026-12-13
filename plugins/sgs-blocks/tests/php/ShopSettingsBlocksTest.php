@@ -220,6 +220,33 @@ namespace {
 			$this->assertSame( '', $this->css( 'woocommerce/product-filters', array( 'sgsShopCloseIconStroke' => '9' ) ) );
 		}
 
+		public function test_filters_set_the_plain_drawer_header_padding_on_the_page_root(): void {
+			$css  = $this->css(
+				'woocommerce/product-filters',
+				array(
+					'sgsShopHeaderPaddingBlock'  => array( 'desktop' => '20px' ),
+					'sgsShopHeaderPaddingInline' => array( 'desktop' => '24px', 'mobile' => '1rem' ),
+				)
+			);
+			$root = ':root:has(.sgs-shop-set.' . self::SCOPE . ')';
+			$this->assertStringContainsString( $root . '{--sgs-filter-header-pad-y:20px;}', $css );
+			$this->assertStringContainsString( $root . '{--sgs-filter-header-pad-x:24px;}', $css );
+			$this->assertStringContainsString( $root . '{--sgs-filter-sheet-border-width:0px;}', $this->css( 'woocommerce/product-filters', array( 'sgsShopDrawerFrameWidth' => array( 'desktop' => '0px' ) ) ), 'a frame thickness of 0 prints on the page root' );
+			$this->assertMatchesRegularExpression( '/@media[^{]*\{' . preg_quote( $root, '/' ) . '\{--sgs-filter-header-pad-x:1rem;\}\}/', $css, 'the mobile value prints in its own query' );
+			$this->assertStringNotContainsString( 'pad-y:20px;}@media', $css, 'a device that sets nothing prints nothing of its own' );
+		}
+
+		public function test_control_the_header_padding_prints_nothing_unset_or_unsafe_and_the_other_filter_settings_still_print(): void {
+			$this->assertSame( '', $this->css( 'woocommerce/product-filters', array() ), 'unset: the theme keeps 16px 20px' );
+			foreach ( array( '10px;}body{x:y', 'expression(1)', '' ) as $bad ) {
+				$css = $this->css( 'woocommerce/product-filters', array( 'sgsShopHeaderPaddingBlock' => array( 'desktop' => $bad ), 'sgsShopHeaderPaddingInline' => array( 'desktop' => $bad ) ) );
+				$this->assertSame( '', $css, 'value "' . $bad . '" prints nothing' );
+			}
+			$css = $this->css( 'woocommerce/product-filters', array( 'sgsShopHeadingSize' => array( 'desktop' => '1.25rem' ) ) );
+			$this->assertStringContainsString( '--sgs-filter-heading-size:1.25rem', $css );
+			$this->assertStringNotContainsString( 'header-pad', $css, 'control: the heading size does not touch the header padding' );
+		}
+
 		public function test_checkbox_list_keeps_the_themes_floors(): void {
 			$css = $this->css(
 				'woocommerce/product-filter-checkbox-list',
