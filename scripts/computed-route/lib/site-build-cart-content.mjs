@@ -12,6 +12,14 @@
 //     lines loop, before them where it draws it before. Its words are the buy box gift's (lib/template-piece-gift.mjs::switchWords,
 //     with the gift piece's `find.settings` of data/template-pieces.json: basketLabel, basketHelp, messagePlaceholder,
 //     messageLimit). No such switch, or two, places none, and two are a gap.
+//   - the empty state: the basket draft's box shown when the basket holds no line (an `<sc-if>` beside the one holding the order
+//     lines loop, itself holding no loop and no field, with words and a link or button) replaces the stock content of
+//     `woocommerce/empty-cart-block` (WooCommerce's "Your cart is empty" pattern, spacer and New in store row), so an empty basket
+//     shows the draft's heading, line and buttons. The heading is the box's `h1`-`h6`, else its one line of words in a larger
+//     font than the rest; the other lines are text, each link or button a button (a link is written only to a site address; a
+//     button the draft answers with a script has no address, so it is placed without one and noted). The block's content is
+//     replaced only while it is still WooCommerce's stock; a client's own content there is kept and noted. The box's picture
+//     and look are not carried here.
 // Found from the structure, never from the words. The look is part-look's (data/part-locators.json surface `cart-gift`). A block
 // the page already holds is not placed twice, and a page with no Cart block (a classic shortcode basket) gets nothing.
 // `site-build.mjs --cart-content [--apply]` runs it alone (`--content <file>` plans against a saved page instead of the site); a
@@ -22,7 +30,9 @@ import { fileURLToPath } from 'node:url';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf } from './shop-parts-logic.mjs';
 import { ancestors, below, switchWords } from './template-piece-gift.mjs';
-import { GIFT, applyCheckoutPlan, outlineContent, readWooArtefacts, readWooPage, writeWooPage } from './site-build-checkout-content.mjs';
+import { GIFT, applyCheckoutPlan, outlineContent, readWooArtefacts, readWooPage, safeLink, writeWooPage } from './site-build-checkout-content.mjs';
+import { blocksOf, newBlock, parseContent, serializeContent } from './checkout-content-markup.mjs';
+import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 
@@ -30,7 +40,9 @@ export const CART = {
 	cart: 'woocommerce/cart',
 	items: 'woocommerce/cart-items-block',
 	lines: 'woocommerce/cart-line-items-block',
+	empty: 'woocommerce/empty-cart-block',
 };
+export const EMPTY_PARTS = { container: 'sgs/container', heading: 'sgs/heading', text: 'sgs/text', button: 'sgs/button' };
 // The basket page as the step reads and writes it: no marker (the step only adds blocks, and never adds one twice) and no option.
 export const CART_PAGE = { option: 'woocommerce_cart_page_id', marker: null, options: [] };
 
@@ -66,15 +78,65 @@ export function sideOfLines( box ) {
 	return null;
 }
 
-// What the basket draft draws that WooCommerce's Cart blocks do not: { gift: { key, attrs, side } | null, gaps }. `inventory` is the
+
+const squash = ( t ) => String( t ?? '' ).replace( /\s+/g, ' ' ).trim();
+const wordsOf = ( el ) => squash( ( el.children || [] ).map( ( c ) => ( c.tag ? wordsOf( c ) : c.text ) ).join( ' ' ) );
+const ownWords = ( el ) => squash( ( el.children || [] ).filter( ( x ) => ! x.tag ).map( ( x ) => x.text ).join( ' ' ) );
+const sizeOf = ( el ) => Number( /font-size:\s*([\d.]+)px/i.exec( el.attrs?.style ?? '' )?.[ 1 ] ?? 0 );
+const HEADING_TAG = /^h[1-6]$/;
+const holdsLoop = ( n ) => 'sc-for' === n.tag || [ ...below( n ) ].some( ( c ) => 'sc-for' === c.tag );
+
+// The box the basket draft shows when the basket is empty: { key, heading: { text, level } | null, lines: [ text ], buttons: [ { label,
+// url | null } ] } or null. It is an `<sc-if>` beside another `<sc-if>` that holds the order lines loop, holding no loop and no
+// field itself, with words and at least one link or button. Two such boxes name none (a gap). `link( href )` resolves a draft link to
+// a site address (null when it goes to none).
+export function emptyBasket( { all, link = () => null, gaps = [] } ) {
+	const found = all.filter( ( box ) => 'sc-if' === box.tag && ! holdsLoop( box ) && box.parent
+		&& ( box.parent.children || [] ).some( ( sib ) => sib !== box && 'sc-if' === sib.tag && holdsLoop( sib ) )
+		&& ! [ ...below( box ) ].some( ( c ) => [ 'input', 'textarea', 'select' ].includes( c.tag ) )
+		&& [ ...below( box ) ].some( ( c ) => 'a' === c.tag || 'button' === c.tag )
+		&& wordsOf( box ) );
+	if ( found.length > 1 ) {
+		gaps.push( `${ found.length } boxes of the basket draft show beside the order lines, so none is placed as the empty state` );
+	}
+	if ( 1 !== found.length ) {
+		return null;
+	}
+	const box = found[ 0 ];
+	const inside = [ ...below( box ) ];
+	const controls = inside.filter( ( c ) => ( 'a' === c.tag || 'button' === c.tag ) && ! ancestors( c ).some( ( a ) => a !== c && ( 'a' === a.tag || 'button' === a.tag ) ) );
+	const leaves = inside.filter( ( c ) => ! [ 'a', 'button', 'img', 'svg', 'sc-if', 'sc-for' ].includes( c.tag ) && ownWords( c ) && ! ancestors( c ).some( ( a ) => controls.includes( a ) ) );
+	const live = ( t ) => /\{\{/.test( t );
+	leaves.filter( ( l ) => live( ownWords( l ) ) ).forEach( ( l ) => gaps.push( `the empty basket's line "${ ownWords( l ) }" is a live value, so it is not written` ) );
+	const shown = leaves.filter( ( l ) => ! live( ownWords( l ) ) );
+	const tagged = shown.find( ( l ) => HEADING_TAG.test( l.tag ) );
+	const biggest = [ ...shown ].sort( ( a, b ) => sizeOf( b ) - sizeOf( a ) );
+	const title = tagged ?? ( shown.length > 1 && sizeOf( biggest[ 0 ] ) > sizeOf( biggest[ 1 ] ) ? biggest[ 0 ] : null );
+	const buttons = controls.filter( ( c ) => wordsOf( c ) && ! live( wordsOf( c ) ) ).map( ( c ) => {
+		const href = 'a' === c.tag ? c.attrs?.href ?? '' : '';
+		const url = href ? safeLink( link( href, null ) ) : null;
+		const label = wordsOf( c );
+		null === url && gaps.push( href ? `the empty basket's button "${ label }" links to "${ href }", which goes to no page of the site, so it is placed without a link` : `the empty basket's button "${ label }" runs a script in the draft (no link), so it is placed without one: point it in the editor` );
+		return { label, url };
+	} );
+	return {
+		key: `Root/${ box.tpl }`,
+		heading: title ? { text: ownWords( title ), level: HEADING_TAG.test( title.tag ) ? title.tag : 'h2' } : null,
+		lines: shown.filter( ( l ) => l !== title ).map( ownWords ),
+		buttons,
+	};
+}
+
+// What the basket draft draws that WooCommerce's Cart blocks do not: { gift: { key, attrs, side } | null, empty: emptyBasket() | null, gaps }. `inventory` is the
 // cart surface's skeleton inventory (which elements are shown), `source` the draft file, `settings` giftSettings().
-export function cartDraft( { inventory, source = null, settings = giftSettings() } ) {
+export function cartDraft( { inventory, source = null, settings = giftSettings(), link = () => null } ) {
 	const gaps = [];
 	if ( ! inventory || ! source ) {
-		return { gift: null, gaps };
+		return { gift: null, empty: null, gaps };
 	}
 	const template = parseTemplate( source );
 	const all = [ ...below( template ) ];
+	const empty = emptyBasket( { all, link, gaps } );
 	const byTpl = new Map( all.filter( ( el ) => null !== el.tpl ).map( ( el ) => [ el.tpl, el ] ) );
 	const ticks = ( inventory.elements || [] )
 		.filter( ( e ) => 'Root' === e.template && 'input' === e.tag && shownAnywhere( e ) )
@@ -98,25 +160,74 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 		gaps.push( `${ switches.length } tick boxes each show a note box (${ switches.map( ( s ) => s.tick.key ).join( ', ' ) }), so none is placed as the gift switch` );
 	}
 	if ( 1 !== switches.length ) {
-		return { gift: null, gaps };
+		return { gift: null, empty, gaps };
 	}
 	const { tick, area, box } = switches[ 0 ];
 	const words = switchWords( { tick: tick.el, area, L: logicOf( source ), settings } );
 	words.notes.forEach( ( n ) => gaps.push( `the gift switch ${ tick.key }: ${ n }` ) );
 	const side = sideOfLines( box );
 	side || gaps.push( `the gift switch ${ tick.key } sits beside no loop of order lines, so it goes after WooCommerce's line items` );
-	return { gift: { key: tick.key, attrs: words.attributes, side: side || 'after' }, gaps };
+	return { gift: { key: tick.key, attrs: words.attributes, side: side || 'after' }, empty, gaps };
 }
 
 // The plan from what the basket draft draws, in the checkout step's shape (lib/site-build-checkout-content.mjs::applyCheckoutPlan).
 export function planCartContent( draft ) {
 	const inserts = [];
 	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, why: `the gift switch ${ draft.gift.key }` } );
-	return { sets: [], removes: [], moves: [], inserts, options: [] };
+	const replaces = [];
+	if ( draft.empty ) {
+		const { heading, lines, buttons } = draft.empty;
+		const centred = { textAlign: { desktop: 'center' } };
+		const parts = [
+			...( heading ? [ { name: EMPTY_PARTS.heading, attrs: { content: heading.text, level: heading.level, ...centred } } ] : [] ),
+			...lines.map( ( text ) => ( { name: EMPTY_PARTS.text, attrs: { text, ...centred } } ) ),
+			...buttons.map( ( b ) => ( { name: EMPTY_PARTS.button, attrs: { label: b.label, ...( b.url ? { url: b.url } : {} ) } } ) ),
+		];
+		replaces.push( { block: CART.empty, blocks: [ { name: EMPTY_PARTS.container, attrs: { layout: 'stack' }, children: parts } ], why: `the empty state ${ draft.empty.key }` } );
+	}
+	return { sets: [], removes: [], moves: [], inserts, options: [], replaces };
 }
 
-// The plan applied to the basket page's markup: { content, changes, notes, missing? }.
-export const applyCartPlan = ( text, plan ) => applyCheckoutPlan( text, plan, { root: CART.cart } );
+// What WooCommerce's default empty-cart block holds: its message and New in store patterns, its spacer and its New in store product row.
+const STOCK_EMPTY = ( b ) => ( 'core/pattern' === b.name && /^woocommerce\/cart-(?:empty-message|new-in-store-message)$/.test( b.attrs?.slug ?? '' ) ) || 'core/spacer' === b.name || 'woocommerce/product-new' === b.name;
+const blockTree = ( { name, attrs, children = [] } ) => {
+	const b = newBlock( name, attrs );
+	children.forEach( ( c, i ) => b.inner.push( ...( i ? [ '\n\n' ] : [] ), blockTree( c ) ) );
+	return b;
+};
+
+// The plan applied to the basket page's markup: { content, changes, notes, missing? }. An empty-cart block still holding only
+// WooCommerce's stock content has it replaced; one the client edited is kept and noted.
+export function applyCartPlan( text, plan ) {
+	const result = applyCheckoutPlan( text, plan, { root: CART.cart } );
+	if ( result.missing || ! ( plan.replaces || [] ).length ) {
+		return result;
+	}
+	const tree = parseContent( result.content );
+	let done = false;
+	for ( const r of plan.replaces ) {
+		const hit = blocksOf( tree ).find( ( x ) => x.block.name === r.block )?.block;
+		if ( ! hit ) {
+			result.notes.push( `${ r.block }: the page holds no such block, so ${ r.why } is not placed` );
+			continue;
+		}
+		const kids = hit.inner.filter( ( x ) => 'string' !== typeof x );
+		if ( kids.some( ( b ) => EMPTY_PARTS.container === b.name ) ) {
+			continue;
+		}
+		if ( ! kids.length || ! kids.every( STOCK_EMPTY ) ) {
+			kids.length && result.notes.push( `${ r.block }: the page holds content other than WooCommerce's stock, kept (${ r.why })` );
+			continue;
+		}
+		const strings = hit.inner.filter( ( x ) => 'string' === typeof x );
+		const [ open, close ] = [ strings[ 0 ], strings.length > 1 ? strings[ strings.length - 1 ] : '' ];
+		hit.inner = [ open, ...r.blocks.flatMap( ( b, i ) => [ ...( i ? [ '\n\n' ] : [] ), blockTree( b ) ] ), close ].filter( ( x ) => '' !== x );
+		hit.changed = true;
+		result.changes.push( `${ r.block } stock content replaced by ${ r.blocks.map( ( b ) => b.name ).join( ', ' ) } (${ r.why })` );
+		done = true;
+	}
+	return done ? { ...result, content: serializeContent( tree ) } : result;
+}
 
 // The draft read and the plan for a client: { draft, plan } or { why } when there is nothing to read.
 export function cartPlanFor( { repo, client } ) {
@@ -130,7 +241,12 @@ export function cartPlanFor( { repo, client } ) {
 	if ( ! a.inventory ) {
 		return { why: `no inventory at sites/${ client }/build/skeleton/${ a.key }.inventory.json` };
 	}
-	const draft = cartDraft( { inventory: a.inventory, source: a.source } );
+	const ctx = draftLinksFor( { repo, client } );
+	const link = ( href ) => {
+		const r = resolveDraftLink( href, ctx, { file: a.file } );
+		return 'address' === r.kind || 'external' === r.kind ? r.value : null;
+	};
+	const draft = cartDraft( { inventory: a.inventory, source: a.source, link } );
 	return { draft, plan: planCartContent( draft ) };
 }
 
@@ -144,7 +260,7 @@ export function runCartContent( { repo, client, runPhp = null, apply = false, co
 	}
 	const { draft, plan } = got;
 	draft.gaps.forEach( ( g ) => log( `note: ${ g }` ) );
-	if ( ! plan.inserts.length ) {
+	if ( ! plan.inserts.length && ! plan.replaces.length ) {
 		log( 'cart content: nothing to do (the basket draft draws no part WooCommerce\'s Cart blocks lack)' );
 		return 0;
 	}

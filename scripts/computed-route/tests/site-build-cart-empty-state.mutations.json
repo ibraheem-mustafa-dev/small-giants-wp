@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "! holdsLoop( box ) && box.parent",
+		"replace": "box.parent",
+		"why": "a box that holds the order lines loop is not the empty state"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "&& ! [ ...below( box ) ].some( ( c ) => [ 'input', 'textarea', 'select' ].includes( c.tag ) )",
+		"replace": "",
+		"why": "a box with a field is a form, not the empty state"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "( box.parent.children || [] ).some( ( sib ) => sib !== box && 'sc-if' === sib.tag && holdsLoop( sib ) )",
+		"replace": "true",
+		"why": "the empty state sits beside the box holding the order lines"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "if ( found.length > 1 ) {",
+		"replace": "if ( false ) {",
+		"why": "two candidate boxes are a gap"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "const title = tagged ?? ( shown.length > 1 && sizeOf( biggest[ 0 ] ) > sizeOf( biggest[ 1 ] ) ? biggest[ 0 ] : null );",
+		"replace": "const title = tagged ?? biggest[ 0 ] ?? null;",
+		"why": "the heading is the strictly larger line, never a tie's first"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "const url = href ? safeLink( link( href, null ) ) : null;",
+		"replace": "const url = href || null;",
+		"why": "a link is written only to a site address"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "if ( ! kids.length || ! kids.every( STOCK_EMPTY ) ) {",
+		"replace": "if ( ! kids.length ) {",
+		"why": "a client's own content in the block is kept"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "if ( kids.some( ( b ) => EMPTY_PARTS.container === b.name ) ) {\n\t\t\tcontinue;\n\t\t}",
+		"replace": "",
+		"why": "a block already replaced is not a note on a second run"
+	}
+]

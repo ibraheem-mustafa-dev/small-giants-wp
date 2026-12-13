@@ -45,8 +45,8 @@ const column = ( inner ) => `<main><div class="grid"><div class="column">${ inne
 test( 'MUST FAIL: Mama\'s basket gets its gift switch: one sgs/gift-order in the Cart block\'s items column, right after WooCommerce\'s line items, with the draft\'s words and note length', () => {
 	const got = cartPlanFor( { repo: REPO, client: MM } );
 	assert.ok( got.draft, got.why );
-	assert.deepEqual( got.draft.gaps, [] );
-	const r = applyCartPlan( DEFAULT, got.plan );
+	assert.deepEqual( got.draft.gaps, [ 'the empty basket\'s button "Add a Taster Trio · £5" runs a script in the draft (no link), so it is placed without one: point it in the editor' ], 'the one gap is the empty state\'s script-driven button (tests/site-build-cart-empty-state.test.mjs)' );
+	const r = applyCartPlan( DEFAULT, { ...got.plan, replaces: [] } );
 	const tree = treeOf( r.content );
 	const gifts = tree.filter( ( b ) => b.name === GIFT );
 	assert.equal( gifts.length, 1, 'one gift block on the basket page' );
@@ -58,7 +58,7 @@ test( 'MUST FAIL: Mama\'s basket gets its gift switch: one sgs/gift-order in the
 } );
 
 test( 'every block the step does not touch is written back byte for byte, and a second run places nothing more', () => {
-	const { plan } = cartPlanFor( { repo: REPO, client: MM } );
+	const plan = { ...cartPlanFor( { repo: REPO, client: MM } ).plan, replaces: [] };
 	const r = applyCartPlan( DEFAULT, plan );
 	const tree = parseContent( r.content );
 	const hit = blocksOf( tree ).find( ( x ) => x.block.name === GIFT );
