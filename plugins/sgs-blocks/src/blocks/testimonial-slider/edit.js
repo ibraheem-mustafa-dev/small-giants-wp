@@ -934,7 +934,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				 */ }
 				{ arrowsInHeader && (
 					<div
-						className="sgs-testimonial-slider__arrows"
+						className="sgs-carousel-arrows sgs-testimonial-slider__arrows"
 						aria-hidden="true"
 					>
 						{ [

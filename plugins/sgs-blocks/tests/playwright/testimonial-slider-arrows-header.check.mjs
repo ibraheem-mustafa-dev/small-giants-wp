@@ -16,14 +16,21 @@ const pluginRoot = path.resolve( here, '..', '..' );
 const require = createRequire( path.join( pluginRoot, 'package.json' ) );
 const pw = require( 'playwright' );
 
-const css = readFileSync( path.join( pluginRoot, 'src/blocks/testimonial-slider/style.css' ), 'utf8' );
+// The block's own style.css imports the carousel package's arrows row (src/shared/carousel/arrows-row.css); a static page has no
+// CSS build, so the import line is replaced by the file's text.
+const importLine = '@import "../../shared/carousel/arrows-row.css";';
+const own = readFileSync( path.join( pluginRoot, 'src/blocks/testimonial-slider/style.css' ), 'utf8' );
+if ( ! own.includes( importLine ) ) {
+	throw new Error( 'testimonial-slider/style.css no longer imports the carousel package arrows row' );
+}
+const css = own.replace( importLine, readFileSync( path.join( pluginRoot, 'src/shared/carousel/arrows-row.css' ), 'utf8' ) );
 const arrow = ( dir ) => `<button class="sgs-testimonial-slider__arrow sgs-testimonial-slider__arrow--${ dir }" type="button"></button>`;
 const track = '<div class="sgs-testimonial-slider__track"><div class="sgs-testimonial-slider__list"><div class="sgs-testimonial-slider__slide"><div style="height:80px"></div></div></div></div>';
 const html = `<!doctype html><style>${ css }
-body{margin:0}.host{width:1200px;margin:100px 0 0 40px}.gap .sgs-testimonial-slider>.sgs-testimonial-slider__arrows{margin-bottom:38px}</style>
+body{margin:0}.host{width:1200px;margin:100px 0 0 40px}.gap .sgs-testimonial-slider>.sgs-carousel-arrows{margin-bottom:38px}</style>
 <div class="host"><div id="beside" class="sgs-testimonial-slider"><div class="sgs-testimonial-slider__stage">${ arrow( 'prev' ) }${ track }${ arrow( 'next' ) }</div></div></div>
-<div class="host"><div id="header" class="sgs-testimonial-slider"><div class="sgs-testimonial-slider__arrows">${ arrow( 'prev' ) }${ arrow( 'next' ) }</div><div class="sgs-testimonial-slider__stage">${ track }</div></div></div>
-<div class="host gap"><div id="gap" class="sgs-testimonial-slider"><div class="sgs-testimonial-slider__arrows">${ arrow( 'prev' ) }${ arrow( 'next' ) }</div><div class="sgs-testimonial-slider__stage">${ track }</div></div></div>`;
+<div class="host"><div id="header" class="sgs-testimonial-slider"><div class="sgs-carousel-arrows sgs-testimonial-slider__arrows">${ arrow( 'prev' ) }${ arrow( 'next' ) }</div><div class="sgs-testimonial-slider__stage">${ track }</div></div></div>
+<div class="host gap"><div id="gap" class="sgs-testimonial-slider"><div class="sgs-carousel-arrows sgs-testimonial-slider__arrows">${ arrow( 'prev' ) }${ arrow( 'next' ) }</div><div class="sgs-testimonial-slider__stage">${ track }</div></div></div>`;
 
 const browser = await pw.chromium.launch();
 const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );

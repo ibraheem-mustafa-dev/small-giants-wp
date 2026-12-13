@@ -56,7 +56,7 @@ final class TestimonialSliderArrowPlacementTest extends TestCase {
 	public function test_header_puts_both_arrows_in_a_row_before_the_stage_and_none_beside_the_track(): void {
 		$html = $this->render_slider( array( 'showArrows' => true, 'arrowPlacement' => 'header' ) );
 
-		$this->assertSame( 1, preg_match( '/<div class="sgs-testimonial-slider__arrows"><button[^>]*arrow--prev.*?<\/button><button[^>]*arrow--next.*?<\/button><\/div><div class="sgs-testimonial-slider__stage"><div class="sgs-testimonial-slider__track"/s', $html ), 'the arrows row comes before the stage, which holds the track alone: ' . $html );
+		$this->assertSame( 1, preg_match( '/<div class="sgs-carousel-arrows sgs-testimonial-slider__arrows"><button[^>]*arrow--prev.*?<\/button><button[^>]*arrow--next.*?<\/button><\/div><div class="sgs-testimonial-slider__stage"><div class="sgs-testimonial-slider__track"/s', $html ), 'the arrows row comes before the stage, which holds the track alone: ' . $html );
 		$this->assertSame( 1, substr_count( $html, 'arrow--prev"' ), 'one previous arrow' );
 		$this->assertSame( 1, substr_count( $html, 'arrow--next"' ), 'one next arrow' );
 	}
@@ -79,7 +79,7 @@ final class TestimonialSliderArrowPlacementTest extends TestCase {
 		$header = $this->render_slider( array( 'showArrows' => true, 'arrowPlacement' => 'header', 'arrowHeaderGap' => '38px' ) );
 		$beside = $this->render_slider( array( 'showArrows' => true, 'arrowHeaderGap' => '38px' ) );
 
-		$this->assertSame( 1, preg_match( '/\.sgs-testimonial-slider-[0-9a-f]{8}\.wp-block-sgs-testimonial-slider>\.sgs-testimonial-slider__arrows\{margin-bottom:38px;?\}/', $header ), 'the row\'s gap above the track: ' . $header );
+		$this->assertSame( 1, preg_match( '/\.sgs-testimonial-slider-[0-9a-f]{8}\.wp-block-sgs-testimonial-slider>\.sgs-carousel-arrows\{margin-bottom:38px;?\}/', $header ), 'the row\'s gap above the track: ' . $header );
 		$this->assertStringNotContainsString( '38px', $beside, 'a slider that keeps the arrows beside the track prints no gap rule' );
 		$this->assertStringNotContainsString( 'style="', $header );
 	}

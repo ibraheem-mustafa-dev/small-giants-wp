@@ -532,6 +532,7 @@ if ( 'carousel' === $layout ) {
 			'active' => '.sgs-post-grid__dot--active',
 		)
 	);
+	$responsive_css .= sgs_carousel_arrows_header_css( $attributes, $root_sel );
 }
 
 // Every value reaching $responsive_css is pre-sanitised (sgs_css_length_value() /

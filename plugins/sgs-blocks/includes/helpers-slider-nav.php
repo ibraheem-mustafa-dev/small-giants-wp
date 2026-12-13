@@ -29,6 +29,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/helpers-carousel-arrows.php';
+
 if ( ! function_exists( 'sgs_slider_nav_placements' ) ) {
 	/**
 	 * The arrow placements, the first being the default.
@@ -176,6 +178,8 @@ if ( ! function_exists( 'sgs_slider_nav_render' ) ) {
 	 *     @type array    $prev_directives Interactivity directives on the previous button.
 	 *     @type array    $next_directives Interactivity directives on the next button.
 	 *     @type array    $dot_directives  Interactivity directives on every dot.
+	 *     @type array    $attributes      The block's attributes: its `arrowPlacement` (the button kit's `placement` group) lifts both
+	 *                                     arrows into the carousel package's header row, the first child of the wrapper.
 	 * }
 	 * @return string
 	 */
@@ -198,6 +202,9 @@ if ( ! function_exists( 'sgs_slider_nav_render' ) ) {
 				(array) ( $args['dot_directives'] ?? array() )
 			)
 			: '';
+		$lift = sgs_carousel_arrows_row( (array) ( $args['attributes'] ?? array() ), $prev, $next );
+		$prev = $lift['prev'];
+		$next = $lift['next'];
 		$rail = (string) ( $args['rail_html'] ?? '' );
 		$lead = (string) ( $args['lead_html'] ?? '' );
 
@@ -213,7 +220,7 @@ if ( ! function_exists( 'sgs_slider_nav_render' ) ) {
 		if ( ! $arrows ) {
 			$classes[] = 'sgs-slider-nav--no-arrows';
 		}
-		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '">' . $inner . $dots . '</div>';
+		return '<div class="' . esc_attr( implode( ' ', $classes ) ) . '">' . $lift['row'] . $inner . $dots . '</div>';
 	}
 }
 

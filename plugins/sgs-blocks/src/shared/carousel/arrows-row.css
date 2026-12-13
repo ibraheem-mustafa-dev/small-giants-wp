@@ -1,0 +1,37 @@
+/**
+ * The carousel package's arrows row: the previous and next arrows in one row above the track, at the slider's end edge, where a
+ * section header draws them beside its heading (`arrowPlacement: header`, `arrowHeaderGap`).
+ *
+ * Pairs with `includes/helpers-carousel-arrows.php` (`sgs_carousel_arrows_row()` prints `.sgs-carousel-arrows`,
+ * `sgs_carousel_arrows_header_css()` prints the gap rule) and the button kit's `placement` group. A source partial, imported with
+ * `@import` by each carousel block's own `style.css` (every block's compiled CSS stays self-contained), not a separately
+ * enqueued stylesheet.
+ *
+ * The row is out of flow, so the slider keeps its height. It is placed against the element it is printed in (the block root, or
+ * the slider element that wraps the track), which this file makes positioned when it holds a row and sets no position of its
+ * own. `arrowHeaderGap` sets the row's distance above the track (a scoped rule on the row); the margin below applies when it is
+ * empty.
+ */
+.sgs-carousel-arrows {
+	position: absolute;
+	inset-inline-end: 0;
+	bottom: 100%;
+	z-index: 1;
+	display: flex;
+	gap: var(--wp--preset--spacing--20, 8px);
+	margin-bottom: var(--wp--preset--spacing--30, 16px);
+}
+
+/* Zero specificity: any position the host already sets (sticky, absolute) keeps winning. */
+:where(:has(> .sgs-carousel-arrows)) {
+	position: relative;
+}
+
+/* A block that places its arrows beside the track (absolute, centred on the track's edge, or a grid cell) keeps them in the row's
+   flow here. A block whose arrows also carry a transform undoes it for its own arrow class in its own stylesheet, so a block that
+   scales its arrows on hover (a transform of its own) keeps that. */
+.sgs-carousel-arrows > button {
+	position: relative;
+	inset: auto;
+	margin-block: 0;
+}

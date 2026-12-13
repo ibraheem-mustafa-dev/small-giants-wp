@@ -97,11 +97,19 @@ export function validateRegistry( registry ) {
 			if ( row.value_shape && 'box_only' !== row.tier_shape ) {
 				problems.push( `base "${ row.base }": value_shape on a row that is not box_only` );
 			}
+			if ( undefined !== row.part && ( 'string' !== typeof row.part || ! PART_NAME_RE.test( row.part ) ) ) {
+				problems.push( `base "${ row.base }": part must be a kebab-case or lowerCamelCase element name (${ JSON.stringify( row.part ) })` );
+			}
 		}
 	}
 	const defaults = registry.defaultGroups;
 	if ( ! Array.isArray( defaults ) || defaults.some( ( g ) => ! groups[ g ] ) ) {
 		problems.push( 'defaultGroups must name groups that exist' );
+	}
+	for ( const [ group, prefix ] of Object.entries( registry.groupPrefixes || {} ) ) {
+		if ( ! groups[ group ] || ! PREFIX_RE.test( prefix ) ) {
+			problems.push( `groupPrefixes names the group "${ group }" for prefix "${ prefix }": the group must exist and the prefix be lowerCamelCase` );
+		}
 	}
 	for ( const p of registry.existingPresetAttrs || [] ) {
 		if ( ! p.block || ! p.attr ) {
@@ -165,6 +173,12 @@ export function declaredButtons( block, registry ) {
 		const unknown = Array.isArray( groups ) ? groups.filter( ( g ) => ! registry.groups[ g ] ) : [ '(groups is not an array)' ];
 		if ( unknown.length || ! groups.length ) {
 			problems.push( `${ at } names unknown or no groups: ${ unknown.join( ', ' ) || 'empty list' }; known: ${ Object.keys( registry.groups ).join( ', ' ) }` );
+		}
+		for ( const group of Array.isArray( groups ) ? groups : [] ) {
+			const only = registry.groupPrefixes?.[ group ];
+			if ( only && entry?.prefix !== only ) {
+				problems.push( `${ at } names the "${ group }" group, which is only for a button with prefix "${ only }" (${ JSON.stringify( entry?.prefix ) })` );
+			}
 		}
 		checkShowWhen( entry, at, block?.attributes, problems );
 		return { prefix: entry?.prefix, part: entry?.part, label: entry?.label, groups, elements: entry?.elements || [] };
@@ -268,7 +282,7 @@ export function generatedAttributes( block, registry, ownDefs, report ) {
 					kept = true;
 					report?.kept.push( `${ block.name } ${ name }` );
 				}
-				out.push( { name, def: { type: row.type, _generated: GENERATED_MARK }, row, part: button.part, prefix: button.prefix, kept } );
+				out.push( { name, def: { type: row.type, _generated: GENERATED_MARK }, row, part: row.part || button.part, prefix: button.prefix, kept } );
 			}
 		}
 	}

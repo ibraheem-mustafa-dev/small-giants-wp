@@ -11,6 +11,8 @@
  * AND AJAX-loaded content.
  */
 
+@import "../../shared/carousel/arrows-row.css";
+
 /* ==========================================================================
    CSS custom property defaults
    ========================================================================== */
@@ -746,6 +748,12 @@
 
 .sgs-post-grid__carousel-prev {
 	left: -22px;
+}
+
+/* In the carousel package's header row (arrowPlacement: header) the arrows sit in the row's flow, not centred on the track's edge. */
+.sgs-carousel-arrows > .sgs-post-grid__carousel-prev,
+.sgs-carousel-arrows > .sgs-post-grid__carousel-next {
+	transform: none;
 }
 
 .sgs-post-grid__carousel-next {

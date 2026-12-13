@@ -30,6 +30,7 @@ import { ResponsiveBoxControls,
 	SgsBorderControl,
 	resolveColourToken,
 	DesignTokenPicker,
+	CarouselArrowPlacementItems,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import WrittenReviewsPanel from './components/WrittenReviewsPanel';
@@ -415,6 +416,8 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								autoplaySpeed: 5000,
 								pauseButton: false,
 								showArrows: true,
+								arrowPlacement: undefined,
+								arrowHeaderGap: undefined,
 								dragToScroll: false,
 								dragMomentum: true,
 								loopCarousel: false,
@@ -478,6 +481,12 @@ export default function Edit( { attributes, setAttributes, name } ) {
 								onChange={ ( value ) => setAttributes( { showArrows: value } ) }
 							/>
 						</ToolsPanelItem>
+						{ showArrows && (
+							<CarouselArrowPlacementItems
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+							/>
+						) }
 
 						{ /*
 						 * Draggable + Inertia opt-in (Spec 38 FR-38-13),

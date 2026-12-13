@@ -374,7 +374,7 @@ $slider_scoped_css .= sgs_carousel_controls_css(
 );
 // The arrows row's distance above the track (header placement only), printed through the shared carousel arrows helper: a slider
 // that keeps its arrows beside the track prints none.
-$slider_scoped_css .= sgs_carousel_arrows_header_css( $attributes, $root_sel, 'sgs-testimonial-slider__arrows' );
+$slider_scoped_css .= sgs_carousel_arrows_header_css( $attributes, $root_sel );
 $track_style_attr   = '';
 
 // ── Unique prefix for slide/dot IDs ────────────────────────────────────────
@@ -535,9 +535,9 @@ if ( ! empty( $schema_items ) ) {
  * arrows row above the track.
  * Controls bar sits beneath the full-width card row, centred.
  */
-// Header placement: the two arrows are one row before the stage (absolutely placed above the track by style.css), so the stage
+// Header placement: the two arrows are one row before the stage (the carousel package's `.sgs-carousel-arrows` places it above the track), so the stage
 // holds the track alone; with the arrows off there is no row (includes/helpers-carousel-arrows.php).
-$arrows          = sgs_carousel_arrows_row( $attributes, 'sgs-testimonial-slider__arrows', $arrow_prev_html, $arrow_next_html );
+$arrows          = sgs_carousel_arrows_row( $attributes, $arrow_prev_html, $arrow_next_html, 'sgs-testimonial-slider__arrows' );
 $arrows_row      = $arrows['row'];
 $arrow_prev_html = $arrows['prev'];
 $arrow_next_html = $arrows['next'];

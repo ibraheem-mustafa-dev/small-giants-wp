@@ -2,8 +2,10 @@
  * Where a carousel's previous and next arrows sit: the two inspector items for `arrowPlacement` and `arrowHeaderGap`.
  *
  * Beside the track is the default; the header row puts both arrows in one row above the track at the slider's end edge so the
- * cards run the full width. A block that declares the two attributes mounts this inside its own arrows `ToolsPanel` (beside
- * `CarouselControls`) and prints the row through `includes/helpers-carousel-arrows.php`.
+ * cards run the full width. Neither setting stores a default (unset is beside the track). A block whose arrow button declares the
+ * button kit's `placement` group gets both attributes generated, mounts this inside its own arrows `ToolsPanel` (beside
+ * `CarouselControls`) and prints the row through `includes/helpers-carousel-arrows.php`; `scripts/check-carousel-package.py`
+ * fails a block that does one without the other.
  *
  * @package
  */
@@ -29,21 +31,21 @@ export default function CarouselArrowPlacementItems( { attributes, setAttributes
 				hasValue={ () => 'header' === arrowPlacement }
 				onDeselect={ () =>
 					setAttributes( {
-						arrowPlacement: 'beside',
-						arrowHeaderGap: '',
+						arrowPlacement: undefined,
+						arrowHeaderGap: undefined,
 					} )
 				}
 			>
 				<SelectControl
 					label={ __( 'Arrow placement', 'sgs-blocks' ) }
 					help={ __(
-						'Beside the track keeps the arrows either side of the cards. In the header row puts both in a row above the track, at the end of the slider, so the cards run the full width.',
+						'Block default keeps the arrows where this block draws them (beside or below the cards). In the header row puts both in a row above the track, at the end of the slider, so the cards run the full width.',
 						'sgs-blocks'
 					) }
 					value={ arrowPlacement || 'beside' }
 					options={ [
 						{
-							label: __( 'Beside the track', 'sgs-blocks' ),
+							label: __( 'Block default', 'sgs-blocks' ),
 							value: 'beside',
 						},
 						{
@@ -62,7 +64,9 @@ export default function CarouselArrowPlacementItems( { attributes, setAttributes
 				<ToolsPanelItem
 					label={ __( 'Gap above the track', 'sgs-blocks' ) }
 					hasValue={ () => !! arrowHeaderGap }
-					onDeselect={ () => setAttributes( { arrowHeaderGap: '' } ) }
+					onDeselect={ () =>
+						setAttributes( { arrowHeaderGap: undefined } )
+					}
 				>
 					<SgsLengthControl
 						label={ __( 'Gap above the track', 'sgs-blocks' ) }
@@ -72,7 +76,9 @@ export default function CarouselArrowPlacementItems( { attributes, setAttributes
 						) }
 						value={ arrowHeaderGap || '' }
 						onChange={ ( val ) =>
-							setAttributes( { arrowHeaderGap: val || '' } )
+							setAttributes( {
+								arrowHeaderGap: val || undefined,
+							} )
 						}
 						presets={ false }
 					/>

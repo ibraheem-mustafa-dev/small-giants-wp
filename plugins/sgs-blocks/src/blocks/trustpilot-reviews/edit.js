@@ -15,6 +15,7 @@ import {
 	SgsBorderControl,
 	resolveColourToken,
 	SsrPreviewGuard,
+	CarouselArrowPlacementItems,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import ContainerWrapperControls from '../container/components/ContainerWrapperControls';
@@ -705,6 +706,8 @@ export default function Edit( { attributes, setAttributes } ) {
 						resetAll={ () =>
 							setAttributes( {
 								showArrows: true,
+								arrowPlacement: undefined,
+								arrowHeaderGap: undefined,
 								showDots: false,
 								autoplay: false,
 								autoplaySpeed: 5000,
@@ -732,6 +735,12 @@ export default function Edit( { attributes, setAttributes } ) {
 								}
 							/>
 						</ToolsPanelItem>
+						{ showArrows && (
+							<CarouselArrowPlacementItems
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+							/>
+						) }
 						<ToolsPanelItem
 							label={ __( 'Show dots', 'sgs-blocks' ) }
 							hasValue={ () => showDots !== false }

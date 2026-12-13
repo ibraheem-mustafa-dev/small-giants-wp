@@ -327,10 +327,14 @@ $gr_rail_html = (string) ob_get_clean();
 
 if ( $gr_nav_enabled ) {
 	sgs_slider_nav_enqueue_style();
+	// The arrows' header row (arrowPlacement, the button kit's `placement` group) is the slider element's first child; its gap is a
+	// scoped rule on that element (includes/helpers-carousel-arrows.php).
+	$gr_responsive_css .= sgs_carousel_arrows_header_css( $attributes, $gr_root_sel . ' .sgs-google-reviews__slider' );
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped inside sgs_slider_nav_render() or above (rail, footnote).
 	echo sgs_slider_nav_render(
 		array(
 			'block'           => 'sgs-google-reviews',
+			'attributes'      => $attributes,
 			'placement'       => $gr_nav_position,
 			'pagination'      => $gr_pagination,
 			'show_arrows'     => (bool) $show_arrows,

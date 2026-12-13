@@ -25,6 +25,8 @@
  * @package SGS\Blocks
  */
 
+@import "../../shared/carousel/arrows-row.css";
+
 /* Semantic error colour for API failure notice */
 :root {
 	--sgs-reviews-error: #d00;

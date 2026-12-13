@@ -14,6 +14,20 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// --- Carousel arrows: beside the track they print with the carousel controls below; in the header row (arrowPlacement, the button
+// kit's `placement` group) both lift into one row, the root's first child, at the end of its top edge
+// (includes/helpers-carousel-arrows.php).
+$sgs_pg_arrow_prev = '';
+$sgs_pg_arrow_next = '';
+if ( 'carousel' === $layout && $carousel_show_arrows ) {
+	$sgs_pg_arrow_prev = '<button type="button" class="sgs-post-grid__carousel-prev" aria-label="' . esc_attr__( 'Previous', 'sgs-blocks' ) . '">&#8249;</button>';
+	$sgs_pg_arrow_next = '<button type="button" class="sgs-post-grid__carousel-next" aria-label="' . esc_attr__( 'Next', 'sgs-blocks' ) . '">&#8250;</button>';
+}
+$sgs_pg_arrows     = sgs_carousel_arrows_row( $attributes, $sgs_pg_arrow_prev, $sgs_pg_arrow_next );
+$sgs_pg_arrow_prev = $sgs_pg_arrows['prev'];
+$sgs_pg_arrow_next = $sgs_pg_arrows['next'];
+echo $sgs_pg_arrows['row']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes its own output; the arrows are built above from escaped parts.
+
 // --- Accessible live region for screen reader announcements.
 echo '<div class="sgs-post-grid__live-region screen-reader-text" aria-live="polite" aria-atomic="true"></div>';
 
@@ -141,10 +155,7 @@ echo '</div>';
 
 // --- Carousel controls.
 if ( 'carousel' === $layout ) {
-	if ( $carousel_show_arrows ) {
-		echo '<button type="button" class="sgs-post-grid__carousel-prev" aria-label="' . esc_attr__( 'Previous', 'sgs-blocks' ) . '">&#8249;</button>';
-		echo '<button type="button" class="sgs-post-grid__carousel-next" aria-label="' . esc_attr__( 'Next', 'sgs-blocks' ) . '">&#8250;</button>';
-	}
+	echo $sgs_pg_arrow_prev . $sgs_pg_arrow_next; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above from escaped parts.
 	if ( $carousel_show_dots ) {
 		echo '<div class="sgs-post-grid__carousel-dots" role="tablist" aria-label="' . esc_attr__( 'Carousel navigation', 'sgs-blocks' ) . '"></div>';
 	}

@@ -5,6 +5,8 @@
  * theme.json tokens drive only layout spacing, not brand visual identity.
  */
 
+@import "../../shared/carousel/arrows-row.css";
+
 .wp-block-sgs-trustpilot-reviews {
 	/* Trustpilot brand colours are fixed (locked visual identity).
 	   Text colour + font-family inherit from the site's theme so cards
@@ -371,6 +373,11 @@
 
 .sgs-trustpilot-reviews__arrow--next {
 	right: 0;
+}
+
+/* In the carousel package's header row (arrowPlacement: header) the arrows sit in the row's flow, not centred on the viewport's edge. */
+.sgs-carousel-arrows > .sgs-trustpilot-reviews__arrow {
+	transform: none;
 }
 
 /* Mobile: hide arrows; touch users swipe the carousel naturally.

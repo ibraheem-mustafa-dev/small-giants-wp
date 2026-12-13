@@ -27,6 +27,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-container-wrapper.php';
 require_once __DIR__ . '/woocommerce-reviews.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-motion-pause.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-carousel-arrows.php';
 
 // CSS length/unit sanitiser — for free-text attrs concatenated into raw CSS
 // declarations inside this block's scoped <style> tag. Mirrors sgs/hero.
@@ -447,7 +448,34 @@ if ( $is_carousel && $sgs_tp_loop_carousel ) {
 // Build interior HTML
 // ───────────────────────────────────────────────────────────────────────────
 
+// The two arrows, built once: beside the track they print where they always did (the viewport, either side of the track); in the
+// header row (arrowPlacement, the button kit's `placement` group) both lift into one row before the header, at the end of the
+// block's top edge (includes/helpers-carousel-arrows.php).
+$tp_arrow_prev = '';
+$tp_arrow_next = '';
+if ( $is_carousel && $show_arrows ) {
+	ob_start();
+	?>
+		<button class="sgs-trustpilot-reviews__arrow sgs-trustpilot-reviews__arrow--prev" type="button" aria-label="<?php esc_attr_e( 'Previous review', 'sgs-blocks' ); ?>">
+			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z"/></svg>
+		</button>
+	<?php
+	$tp_arrow_prev = (string) ob_get_clean();
+	ob_start();
+	?>
+		<button class="sgs-trustpilot-reviews__arrow sgs-trustpilot-reviews__arrow--next" type="button" aria-label="<?php esc_attr_e( 'Next review', 'sgs-blocks' ); ?>">
+			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M8.6 7.4 10 6l6 6-6 6-1.4-1.4 4.6-4.6z"/></svg>
+		</button>
+	<?php
+	$tp_arrow_next = (string) ob_get_clean();
+}
+$tp_arrows     = sgs_carousel_arrows_row( $attributes, $tp_arrow_prev, $tp_arrow_next );
+$tp_arrow_prev = $tp_arrows['prev'];
+$tp_arrow_next = $tp_arrows['next'];
+
 ob_start();
+
+echo $tp_arrows['row']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes its own output; the arrows are built above from literal markup.
 
 if ( $woo_editor_preview ) :
 	?>
@@ -536,11 +564,7 @@ endif;
 
 <div class="sgs-trustpilot-reviews__viewport">
 
-	<?php if ( $is_carousel && $show_arrows ) : ?>
-		<button class="sgs-trustpilot-reviews__arrow sgs-trustpilot-reviews__arrow--prev" type="button" aria-label="<?php esc_attr_e( 'Previous review', 'sgs-blocks' ); ?>">
-			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z"/></svg>
-		</button>
-	<?php endif; ?>
+	<?php echo $tp_arrow_prev; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal markup built above. ?>
 
 	<div
 		class="sgs-trustpilot-reviews__track"
@@ -618,11 +642,7 @@ endif;
 		?>
 	</div>
 
-	<?php if ( $is_carousel && $show_arrows ) : ?>
-		<button class="sgs-trustpilot-reviews__arrow sgs-trustpilot-reviews__arrow--next" type="button" aria-label="<?php esc_attr_e( 'Next review', 'sgs-blocks' ); ?>">
-			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M8.6 7.4 10 6l6 6-6 6-1.4-1.4 4.6-4.6z"/></svg>
-		</button>
-	<?php endif; ?>
+	<?php echo $tp_arrow_next; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal markup built above. ?>
 
 </div>
 
@@ -760,6 +780,7 @@ if ( $is_carousel ) {
 			'active' => '.sgs-trustpilot-reviews__dot.is-active',
 		)
 	);
+	$tp_responsive_css .= sgs_carousel_arrows_header_css( $attributes, $tp_root_sel );
 }
 
 // $tp_responsive_css is pre-sanitised via sgs_css_length_value() / sgs_css_keyword_sanitise()

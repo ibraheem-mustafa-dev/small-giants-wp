@@ -24,7 +24,7 @@
 				}
 			},
 			"enabledExtensions": [ "childSizing" ],
-			"builtinButtons": [ { "prefix": "arrow", "showWhen": [ { "attr": "variant", "op": "equals", "value": "slider", "default": "slider" }, { "any": [ { "attr": "showArrows", "op": "on", "default": true }, { "all": [ { "attr": "autoplay", "op": "on", "default": false }, { "attr": "pauseButton", "op": "on" } ] } ] } ], "part": "arrow", "label": "Slider arrows and pause button", "groups": [ "colour", "gradient", "border", "size" ], "elements": [ "pause" ] } ],
+			"builtinButtons": [ { "prefix": "arrow", "showWhen": [ { "attr": "variant", "op": "equals", "value": "slider", "default": "slider" }, { "any": [ { "attr": "showArrows", "op": "on", "default": true }, { "all": [ { "attr": "autoplay", "op": "on", "default": false }, { "attr": "pauseButton", "op": "on" } ] } ] } ], "part": "arrow", "label": "Slider arrows and pause button", "groups": [ "colour", "gradient", "border", "size", "placement" ], "elements": [ "pause" ] } ],
 			"motion": true,
 			"collection": true,
 			"arrayContentLift": true,
@@ -184,6 +184,22 @@
 					"_note": "The prev/next slider-arrow button (.sgs-google-reviews__arrow). Added 2026-09-03 alongside the hover-colour + gradient migration off a hardcoded style.css :hover rule -- render.php calls sgs_button_element_style_css() with prefix 'arrow', which reads exactly this attrMap shape by $prefix.'Suffix' concatenation. arrowColourTextGradient/arrowColourTextHoverGradient added 2026-09-04 (helpers-button-style.php D942/D956 gate) -- keyed css:color-gradient, distinct from the fill's css:background-image, since render.php now passes bg_layer=true (with bg_layer_positioned=true, as .sgs-google-reviews__arrow already carries its own position:absolute in style.css) so this element's background paints on a separate ::after layer instead of this selector, freeing the text for a gradient sibling.",
 					"absentIn": [ "grid", "no-header" ],
 					"absentWhy": "Arrows print only for the slider variant with more than one review."
+				},
+				"arrows-row": {
+					"motion": false,
+					"selector": ".sgs-carousel-arrows",
+					"label": "Arrows row (header placement)",
+					"order": 26,
+					"layer": "OUTER",
+					"clusters": [
+						"layout"
+					],
+					"attrMap": {
+						"css:margin-bottom": "arrowHeaderGap"
+					},
+					"_note": "The carousel package's `.sgs-carousel-arrows` row (src/shared/carousel/arrows-row.css), the first child of `.sgs-google-reviews__slider`, printed only when arrowPlacement is header: beside the rail the arrows are not wrapped in a row. arrowHeaderGap is its distance above the slider (margin-bottom, a scoped rule from render-interior.php through sgs_carousel_arrows_header_css()). Its gap between the two arrows and its end-edge position are fixed by the package's stylesheet.",
+					"absentIn": [ "grid", "no-header" ],
+					"absentWhy": "The row prints only for the slider variant with more than one review, and only when arrowPlacement is header."
 				},
 				"write-review": {
 					"text": true,
@@ -2963,7 +2979,9 @@
 		"breakdownRowTextStrokeColourHover": {
 			"type": "string",
 			"default": ""
-		}
+		},
+		"arrowPlacement": {"type":"string","_generated":"button-kit"},
+		"arrowHeaderGap": {"type":"string","_generated":"button-kit"}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

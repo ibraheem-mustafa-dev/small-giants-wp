@@ -6,6 +6,7 @@ import { __ } from '@wordpress/i18n';
 import { RangeControl, ToggleControl } from '@wordpress/components';
 import { ToolsPanel, ToolsPanelItem } from '../../../components/primitives';
 import ScrollbarStyleControl from '../../../components/ScrollbarStyleControl';
+import CarouselArrowPlacementItems from '../../../components/CarouselArrowPlacement';
 
 export default function CarouselPanel( { attributes, setAttributes, set } ) {
 	const {
@@ -26,6 +27,8 @@ export default function CarouselPanel( { attributes, setAttributes, set } ) {
 			resetAll={ () =>
 				setAttributes( {
 					carouselShowArrows: true,
+					arrowPlacement: undefined,
+					arrowHeaderGap: undefined,
 					carouselShowDots: true,
 					carouselAutoplay: false,
 					carouselPauseButton: false,
@@ -52,6 +55,12 @@ export default function CarouselPanel( { attributes, setAttributes, set } ) {
 					__nextHasNoMarginBottom
 				/>
 			</ToolsPanelItem>
+			{ carouselShowArrows && (
+				<CarouselArrowPlacementItems
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+			) }
 			<ToolsPanelItem
 				label={ __( 'Show dots', 'sgs-blocks' ) }
 				hasValue={ () => carouselShowDots !== true }

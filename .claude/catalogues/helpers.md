@@ -219,8 +219,8 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_carousel_arrows_in_header` | `function sgs_carousel_arrows_in_header( array $attributes ): bool` | Whether the arrows sit in the header row. | no markup |
-| `sgs_carousel_arrows_header_css` | `function sgs_carousel_arrows_header_css( array $attributes, string $root_sel, string $row_class ): string` | The arrows row's distance above the track (header placement only): one scoped rule on the row, '' for a carousel that keeps its arrows… | no markup |
-| `sgs_carousel_arrows_row` | `function sgs_carousel_arrows_row( array $attributes, string $row_class, string $prev_html, string $next_html…` | The arrows row, and the two arrows left for beside the track. | tags div |
+| `sgs_carousel_arrows_header_css` | `function sgs_carousel_arrows_header_css( array $attributes, string $host_sel ): string` | The arrows row's distance above the track (header placement only): one scoped rule on the row, '' for a carousel that keeps its arrows… | no markup |
+| `sgs_carousel_arrows_row` | `function sgs_carousel_arrows_row( array $attributes, string $prev_html, string $next_html, string…` | The arrows row, and the two arrows left for beside the track. | tags div |
 
 #### `includes/helpers-carousel-dots.php` — 4 function(s)
 

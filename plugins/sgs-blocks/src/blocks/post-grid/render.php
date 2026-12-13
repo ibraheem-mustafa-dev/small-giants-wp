@@ -33,6 +33,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-container-wrapper.php'
 // the sibling grid blocks and keeps this new line phpcs-clean.
 require_once dirname( __DIR__, 3 ) . '/includes/class-grid-pagination.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-motion-pause.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-carousel-arrows.php';
 
 // CSS length/unit sanitiser — for free-text style-engine values concatenated
 // into raw CSS declarations inside this block's scoped <style> tag. Strips

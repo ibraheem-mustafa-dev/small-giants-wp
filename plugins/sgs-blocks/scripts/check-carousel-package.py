@@ -7,12 +7,18 @@ THE PACKAGE (Task 11, track W3): arrows and the pause button are the button kit 
 `includes/helpers-carousel-dots.php::sgs_carousel_controls_css`; the front-end behaviour (arrow and dot clicks, keyboard,
 loop, autoplay with the shared pause runtime) is `src/shared/carousel/index.js::createCarousel`.
 
-THREE RULES, one finding each per block:
+FOUR RULES, one finding each per block:
   KITS    a block whose own source (anything in its folder that is not a view script) names a carousel arrow or dot class
           (`__arrow`, `__dot`, `__dots`, `carousel-prev`, `carousel-next`, `carousel-dots`) declares BOTH kits.
   ATTRS   a block that holds arrow or dot look attributes (`arrow<Colour|Size|Border...>`, `dot<Colour|Size...>`) declares the
           kit that owns that prefix, so the attribute set comes from the one registry.
   VIEW    a block view script that scrolls a track and drives arrows or dots imports `shared/carousel`.
+  PLACEMENT  where the arrows sit (`arrowPlacement`, `arrowHeaderGap`: beside the track, or in one row above it) is the button
+          kit's `placement` group, `includes/helpers-carousel-arrows.php` and `src/components/CarouselArrowPlacement.js`, never
+          a block's own: a carousel block's PHP names neither setting, its block.json holds neither as its own attribute (the
+          kit generates them, `_generated: button-kit`), and a block that declares the group prints the row and its gap through
+          the helper (`sgs_carousel_arrows_row()` or the slider navigation that calls it, `sgs_carousel_arrows_header_css()`)
+          and mounts `CarouselArrowPlacementItems` in its editor.
 
 NAMED EXCLUSIONS (EXCLUDED below, each with its reason, printed by --survey): a block is excluded only by an entry there, never
 by a silent filter.
@@ -40,10 +46,11 @@ BLOCKS = Path(__file__).resolve().parent.parent / "src" / "blocks"
 
 # block slug -> { rule -> reason }: the rules a block is let off, each with why. "*" names every rule. The first three blocks keep
 # their own carousel code (not part of the W3 move). google-reviews moved its view and its arrows; its dots wait for the dots kit to
-# paint a gradient and a resting colour on the current dot too (see the reason).
+# paint a gradient and a resting colour on the current dot too (see the reason). testimonial-slider's arrows, dots and arrow
+# placement are the package's; only its view script is its own.
 EXCLUDED = {
     "gallery": {"*": "own 467-line view script and its own carousel modes (swipe row, masonry); not part of the W3 move"},
-    "testimonial-slider": {"*": "own 631-line view script (slide stage, peek, bleed); not part of the W3 move"},
+    "testimonial-slider": {"VIEW": "own transform-based view script (slide stage, peek, bleed, looping clones); not part of the W3 move"},
     "container": {"*": "scroll-row arrows and dots are `shared/scroll-row-controls` and `class-sgs-container-wrapper.php`; not part of the W3 move"},
     "google-reviews": {
         "KITS": "the dots keep their own colour panel and CSS: dotColour and dotColourHover take a gradient and also paint the current dot, which the dots kit does not do yet",
@@ -57,6 +64,8 @@ ATTR_DOT_RE = re.compile(r"^dot(Colour|Size|Active|Gap|Border|Radius)")
 CAROUSEL_ATTR_RE = re.compile(r"^(showArrows|showDots|carouselShow(Arrows|Dots)|scrollArrows|scrollDots)$")
 SCROLL_RE = re.compile(r"scrollBy|scrollTo\(|scrollIntoView")
 CONTROL_RE = re.compile(r"\b(prev|next)\b|__arrow|__dot|carousel-prev|carousel-next|\bdots?\b", re.IGNORECASE)
+PLACEMENT_ATTR_RE = re.compile(r"^arrow(Placement|HeaderGap)$")
+PLACEMENT_PHP_RE = re.compile(r"""['"]arrow(?:Placement|HeaderGap)['"]""")  # the key read, not a comment naming it
 IMPORT_RE = re.compile(r"""from\s+['"][./]*(?:shared/)?carousel(?:/index(?:\.js)?)?['"]""")
 
 
@@ -86,6 +95,39 @@ def own_source_files(block_dir: Path) -> list[Path]:
     for p in block_dir.rglob("*"):
         if p.is_file() and p.suffix in (".php", ".js", ".css") and not p.name.startswith("view") and "node_modules" not in p.parts:
             out.append(p)
+    return out
+
+
+def arrow_groups(block: dict) -> list[str]:
+    sgs = (block.get("supports") or {}).get("sgs") or {}
+    for b in sgs.get("builtinButtons") or []:
+        if isinstance(b, dict) and b.get("prefix") == "arrow":
+            return list(b.get("groups") or [])
+    return []
+
+
+def placement_findings(block_dir: Path, block: dict) -> list[str]:
+    """The PLACEMENT rule: the arrows' placement is the package's, never a block's own."""
+    out = []
+    attrs = block.get("attributes") or {}
+    own = sorted(a for a, d in attrs.items() if PLACEMENT_ATTR_RE.match(a) and (d or {}).get("_generated") != "button-kit")
+    if own:
+        out.append("PLACEMENT: block.json holds its own %s; declare the `placement` group on the arrow button so the kit generates it" % ", ".join(own))
+    php_text = ""
+    reading = []
+    for p in sorted(block_dir.rglob("*.php")):
+        text = read(p)
+        php_text += text
+        if PLACEMENT_PHP_RE.search(text):
+            reading.append(p.name)
+    if reading:
+        out.append("PLACEMENT: %s read the arrow placement themselves; call sgs_carousel_arrows_row() and sgs_carousel_arrows_header_css() (includes/helpers-carousel-arrows.php)" % ", ".join(reading))
+    if "placement" in arrow_groups(block):
+        if "sgs_carousel_arrows_header_css(" not in php_text or not ("sgs_carousel_arrows_row(" in php_text or "sgs_slider_nav_render(" in php_text):
+            out.append("PLACEMENT: declares the placement group but its PHP does not print the row and its gap through includes/helpers-carousel-arrows.php")
+        editor = "".join(read(p) for p in sorted(block_dir.rglob("*.js")) if not p.name.startswith("view"))
+        if "CarouselArrowPlacementItems" not in editor:
+            out.append("PLACEMENT: declares the placement group but its editor does not mount CarouselArrowPlacementItems")
     return out
 
 
@@ -121,6 +163,7 @@ def inspect(blocks_dir: Path) -> list[dict]:
             findings.append("ATTRS: dot attributes (%s) without supports.sgs.carouselDots" % ", ".join(dot_attrs[:3]))
         for name in hand_views:
             findings.append("VIEW: %s drives arrows or dots without importing shared/carousel" % name)
+        findings.extend(placement_findings(block_dir, block))
         status = "OK"
         reason = ""
         if findings:
@@ -171,17 +214,19 @@ def self_test() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="carousel-pkg-"))
     failures = []
     try:
-        def make(slug, kits, markup=True, view=None, attrs=None):
+        def make(slug, kits, markup=True, view=None, attrs=None, groups=None, php=None, editor=None):
             d = tmp / slug
             d.mkdir()
             sgs = {}
             if kits:
-                sgs = {"builtinButtons": [{"prefix": "arrow"}], "carouselDots": {"prefix": "dot"}}
+                sgs = {"builtinButtons": [{"prefix": "arrow", "groups": groups or ["colour"]}], "carouselDots": {"prefix": "dot"}}
             attributes = {"showArrows": {"type": "boolean"}}
             attributes.update(attrs or {})
             (d / "block.json").write_text(json.dumps({"supports": {"sgs": sgs}, "attributes": attributes}), encoding="utf-8")
             if markup:
-                (d / "render.php").write_text("<button class='x__arrow'></button>", encoding="utf-8")
+                (d / "render.php").write_text("<button class='x__arrow'></button>" + (php or ""), encoding="utf-8")
+            if editor:
+                (d / "edit.js").write_text(editor, encoding="utf-8")
             if view:
                 (d / "view.js").write_text(view, encoding="utf-8")
         hand = "const next=1; track.scrollBy({left:1}); const dots = 1;"
@@ -192,9 +237,20 @@ def self_test() -> int:
         make("gallery", False)
         make("attrs-only", False, markup=False, attrs={"arrowColourText": {"type": "string"}})
         make("not-a-carousel", False, markup=True, attrs={})
+        wired = "sgs_carousel_arrows_row(); sgs_carousel_arrows_header_css();"
+        make("placement-wired", True, groups=["colour", "placement"], php=wired, editor="<CarouselArrowPlacementItems />",
+             attrs={"arrowPlacement": {"type": "string", "_generated": "button-kit"}})
+        make("placement-unprinted", True, groups=["colour", "placement"], editor="<CarouselArrowPlacementItems />")
+        make("placement-no-editor", True, groups=["colour", "placement"], php=wired)
+        make("placement-own-php", True, php="$a = $attributes['arrowPlacement'];")
+        make("placement-own-attr", True, attrs={"arrowHeaderGap": {"type": "string", "default": ""}})
+        make("placement-slider-nav", True, groups=["colour", "placement"], editor="<CarouselArrowPlacementItems />",
+             php="sgs_carousel_arrows_header_css(); sgs_slider_nav_render();")
         (tmp / "not-a-carousel" / "block.json").write_text(json.dumps({"attributes": {"dotColour": {"type": "string"}}}), encoding="utf-8")
         got = {r["block"]: r["status"] for r in inspect(tmp)}
-        want = {"hand-view": "FINDING", "pkg-view": "OK", "undeclared": "FINDING", "declared": "OK", "gallery": "EXCLUDED", "attrs-only": "FINDING"}
+        want = {"hand-view": "FINDING", "pkg-view": "OK", "undeclared": "FINDING", "declared": "OK", "gallery": "EXCLUDED", "attrs-only": "FINDING",
+                "placement-wired": "OK", "placement-unprinted": "FINDING", "placement-no-editor": "FINDING", "placement-own-php": "FINDING",
+                "placement-own-attr": "FINDING", "placement-slider-nav": "OK"}
         got.pop("not-a-carousel", None) if "not-a-carousel" not in got else failures.append("not-a-carousel was treated as a carousel")
         for slug, status in want.items():
             if got.get(slug) != status:
@@ -204,7 +260,7 @@ def self_test() -> int:
     if failures:
         print("self-test FAILED:\n  " + "\n  ".join(failures))
         return 1
-    print("self-test passed (7 cases)")
+    print("self-test passed (13 cases)")
     return 0
 
 
