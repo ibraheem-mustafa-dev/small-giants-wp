@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "pseudoProps, { textOthers: [ ...others, ...pinned ] } ] );",
-		"replace": "pseudoProps, { textOthers: pinned } ] );",
+		"find": "pseudoProps, { textOthers: [ ...others, ...pinned, ...symbols ] } ] );",
+		"replace": "pseudoProps, { textOthers: [ ...pinned, ...symbols ] } ] );",
 		"why": "another node's text would give this node its look again"
 	},
 	{

@@ -56,7 +56,14 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 			const p = resolve( x.finder );
 			return !! p && p !== el && el.contains( p ) && [ 'absolute', 'fixed' ].includes( getComputedStyle( p ).position );
 		} ).map( ( x ) => x.finder ) : [];
-		const snap = collect( [ j.finder, props, resolveSrc, null, null, null, paintSrc, pseudoProps, { textOthers: [ ...others, ...pinned ] } ] );
+		// A read element inside this one that holds only a symbol (a tick, a plus, an arrow character: no letter or digit) beside words in
+		// this element is that element's own text, so the element's text look is its words' and never the symbol's (a trust list's
+		// 12px tick before its 14.5px words gave the whole row 12px). An element whose only text is symbols keeps them.
+		const symbols = el && /[\p{L}\p{N}]/u.test( el.textContent ) ? jobs.filter( ( x ) => x !== j && ! x.stampOnly ).filter( ( x ) => {
+			const p = resolve( x.finder );
+			return !! p && p !== el && el.contains( p ) && /\S/.test( p.textContent ) && ! /[\p{L}\p{N}]/u.test( p.textContent );
+		} ).map( ( x ) => x.finder ) : [];
+		const snap = collect( [ j.finder, props, resolveSrc, null, null, null, paintSrc, pseudoProps, { textOthers: [ ...others, ...pinned, ...symbols ] } ] );
 		if ( ! el || snap.missing ) {
 			out[ j.id ] = { missing: true };
 			continue;

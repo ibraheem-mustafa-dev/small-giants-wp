@@ -1,0 +1,4 @@
+[
+	{"file": "lib/fill-text-home.mjs", "find": "if ( here.some( ( s ) => 'string' === typeof s.words && '' !== s.words.trim() && ! /[\\p{L}\\p{N}]/u.test( s.words ) ) ) {", "replace": "if ( false ) {", "why": "a symbol-only part stands for the words"},
+	{"file": "lib/fill-text-home.mjs", "find": "'string' === typeof s.words && '' !== s.words.trim() && ! /[\\p{L}\\p{N}]/u.test( s.words )", "replace": "'string' === typeof s.words && ! /[\\p{L}]/u.test( s.words )", "why": "a digit is judged as a symbol"}
+]

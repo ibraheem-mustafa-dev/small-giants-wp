@@ -62,6 +62,10 @@ export function wordsReach( { cal, attr, prop, target, targets, readAt, widths }
 	const reach = new Set( ( c?.reaches ?? [] ).map( LOOSE ) );
 	const reads = ( t ) => widths.map( ( w ) => readAt( t.id, w ) ).filter( ( s ) => s && ! s.missing );
 	const here = reads( target );
+	// A part whose text is symbols only (a tick, a plus: no letter or digit) holds no words, so it never stands for the words a setting shows.
+	if ( here.some( ( s ) => 'string' === typeof s.words && '' !== s.words.trim() && ! /[\p{L}\p{N}]/u.test( s.words ) ) ) {
+		return false;
+	}
 	// A setting on the block's root reaches the words of the blocks inside it too, which no read of this node covers.
 	if ( ! c || ( c.slots || [ c.slot ] ).includes( '' ) || ! reach.has( LOOSE( target.slot ) ) || ! here.length || ! here.every( ( s ) => s.textLines ) ) {
 		return false;

@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-read-collect.mjs",
-		"find": "pseudoProps, { textOthers: [ ...others, ...pinned ] } ] );",
-		"replace": "pseudoProps, { textOthers: others } ] );",
+		"find": "pseudoProps, { textOthers: [ ...others, ...pinned, ...symbols ] } ] );",
+		"replace": "pseudoProps, { textOthers: [ ...others, ...symbols ] } ] );",
 		"why": "the read before the fix: the pinned count would be the hidden-label element's first text again"
 	},
 	{

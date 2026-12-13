@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "{ textOthers: [ ...others, ...pinned, ...symbols ] }",
+		"replace": "{ textOthers: [ ...others, ...pinned ] }",
+		"why": "a symbol-only part's text is still the row's first text"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "return !! p && p !== el && el.contains( p ) && /\\S/.test( p.textContent ) && ! /[\\p{L}\\p{N}]/u.test( p.textContent );",
+		"replace": "return !! p && p !== el && el.contains( p ) && /\\S/.test( p.textContent );",
+		"why": "a part holding a letter or digit (a step number) is skipped as if it were a symbol"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "const symbols = el && /[\\p{L}\\p{N}]/u.test( el.textContent ) ?",
+		"replace": "const symbols = el ?",
+		"why": "an element whose only text is the symbol loses it"
+	}
+]
