@@ -158,9 +158,9 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 
 		// The prefix and the setting names are literals in each call (the border and wiring gates read them from the source), so each
 		// label has its own.
-		$round  = 'pill' === $shape || 'tag' === $shape;
-		$border = 'galleryTag' === $key
-			? sgs_border_element_decls(
+		$round = 'pill' === $shape || 'tag' === $shape;
+		if ( 'galleryTag' === $key ) {
+			$border = sgs_border_element_decls(
 				$attributes,
 				'galleryTag',
 				$sticker_sel,
@@ -171,8 +171,9 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 					),
 					'radius' => $round ? false : 'galleryTagRadius',
 				)
-			)
-			: sgs_border_element_decls(
+			);
+		} else {
+			$border = sgs_border_element_decls(
 				$attributes,
 				'gallerySticker',
 				$sticker_sel,
@@ -184,6 +185,7 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 					'radius' => $round ? false : 'galleryStickerRadius',
 				)
 			);
+		}
 		$decls  = array_merge( $border['base'], $decls );
 		$css    = '';
 		if ( ! empty( $decls ) ) {
