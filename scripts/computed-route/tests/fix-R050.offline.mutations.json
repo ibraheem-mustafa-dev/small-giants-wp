@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "const own = ownCopyKey( key, base, parentOf );",
+		"replace": "const own = null;",
+		"why": "a loop copy's part is paired with the representative's element again"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "k !== base && copylessKey( k ) === copylessKey( base ) && ( sibling = k );",
+		"replace": "k !== base && true && ( sibling = k );",
+		"why": "any ancestor counts as the representative copy"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "return within( base )[ within( sibling ).indexOf( key ) ];",
+		"replace": "return within( base )[ 0 ];",
+		"why": "a copy's part is always its first element of that kind"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "if ( undefined === own ) {",
+		"replace": "if ( false ) {",
+		"why": "a copy that draws no such element is paired with the representative's"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "own && ( key = own );",
+		"replace": "",
+		"why": "the own copy's element is found and then not used"
+	}
+]

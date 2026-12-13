@@ -8,6 +8,7 @@
 //   only while its own words are rendered (variantScope). Unscoped, the variant's pair compares the draft element with
 //   a hidden block at every width the default shows, and the default's at every width the variant shows.
 import { childrenOutside } from './identity.mjs';
+import { copylessKey } from './fact-key.mjs';
 
 // The selector, document-wide, for the element a tpl key names inside its own import host (an element inside a deeper
 // host is excluded), or null when a selector cannot name it alone: a copy past the first in its chain (querySelector
@@ -66,6 +67,27 @@ function inside( key, outer, parentOf ) {
 	return false;
 }
 
+// A loop's copies read their parts through one representative copy (lib/skeleton-propose.mjs::partsOf, onePerLoop): each copy's
+// draftSlots name the representative's header, eyebrow, title and icon, whichever copy the node is. The walker pairs the node's own
+// parts, so a slot finder that lands in a sibling copy of the node's own template is rewritten to the same part of the node's own
+// copy: the element holding the same place among the descendants of that kind (copylessKey) in the sibling copy and in the node's.
+// Without it every copy but the representative's pairs its part with the representative's element, the text of the node's own part is
+// no pair's, and Solve writes that part's look (an eyebrow's colour and size) onto the node's root (Mama's Help FAQ items 3 to 12).
+// Returns the finder's own-copy key, null when the slot is not in a sibling copy (a part the draft draws outside the block), or
+// undefined when the node's own copy draws no such element.
+function ownCopyKey( key, base, parentOf ) {
+	let sibling = null;
+	for ( let k = parentOf.get( key ); k && ! sibling; k = parentOf.get( k ) ) {
+		k !== base && copylessKey( k ) === copylessKey( base ) && ( sibling = k );
+	}
+	if ( ! sibling ) {
+		return null;
+	}
+	const kind = copylessKey( key );
+	const within = ( outer ) => [ ...parentOf.keys() ].filter( ( k ) => copylessKey( k ) === kind && inside( k, outer, parentOf ) );
+	return within( base )[ within( sibling ).indexOf( key ) ];
+}
+
 // The parts a block renders inside itself whose draft elements the draft draws outside the block's own element (a
 // navigation's burger the draft places in another row): the block's pair cannot reach them on the draft, and the draft
 // element's nearest paired ancestor would count it as its own part. Each pairs on its own: the skeleton's draft element
@@ -81,8 +103,18 @@ export function outsideSlotPairs( node, ref, parentOf ) {
 	const seen = new Set( [ base ] );
 	const found = [];
 	for ( const [ slot, f ] of Object.entries( node.draftSlots || {} ) ) {
-		const key = keyOf( f );
-		if ( ! key || seen.has( key ) ) {
+		let key = keyOf( f );
+		if ( ! key ) {
+			continue;
+		}
+		const own = ownCopyKey( key, base, parentOf );
+		if ( undefined === own ) {
+			seen.has( key ) || left.push( { ref, why: `slot ${ slot } is read through another copy of its loop and this copy draws no such element` } );
+			seen.add( key );
+			continue;
+		}
+		own && ( key = own );
+		if ( seen.has( key ) ) {
 			continue;
 		}
 		seen.add( key );
