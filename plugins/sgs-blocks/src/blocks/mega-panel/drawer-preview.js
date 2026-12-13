@@ -33,6 +33,7 @@ import {
 	drawerCardTagPreviewCss,
 	drawerCardDescPreviewCss,
 	drawerHoverPreviewCss,
+	drawerCardShadowPreviewCss,
 } from './drawer-preview-extras';
 
 const SAFE_LENGTH_RE = /^[-\w.\s%(),+*/]+$/;
@@ -167,6 +168,7 @@ function drawerPreviewBaseCss( scope, v ) {
 	css += drawerShellPreviewCss( scope, row, v );
 	css += drawerTilePreviewCss( scope, v );
 	css += drawerTrailingPreviewCss( row, v );
+	css += drawerCardShadowPreviewCss( aside, v );
 	css += drawerHoverPreviewCss( row, aside, v );
 
 	// Aside position and card.

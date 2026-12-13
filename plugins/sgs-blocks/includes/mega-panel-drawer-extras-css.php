@@ -528,11 +528,34 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_tile_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_mega_panel_drawer_card_shadow' ) ) {
+	/**
+	 * The drawer aside card's own shadow, resting and hover (`drawerCardShadow`, `drawerCardShadowColour`,
+	 * `drawerCardShadowHover`, `drawerCardShadowColourHover`): the shared shadow assembler, so a preset slug or a layered
+	 * shape paints like every other SGS shadow. Unset prints nothing; the shared aside's own shadow is not touched.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return array{normal: string[], hover: string[]} The declarations for rest and for hover.
+	 */
+	function sgs_mega_panel_drawer_card_shadow( array $attributes ): array {
+		return sgs_shadow_decls(
+			$attributes,
+			array(
+				'base'         => 'drawerCardShadow',
+				'colour'       => 'drawerCardShadowColour',
+				'hover'        => 'drawerCardShadowHover',
+				'hover_colour' => 'drawerCardShadowColourHover',
+			),
+			'sgs/mega-panel'
+		);
+	}
+}
+
 if ( ! function_exists( 'sgs_mega_panel_drawer_hover_css' ) ) {
 	/**
 	 * The drawer copy's own hover: the link row's text group slides toward the inline end
 	 * (the number, a sibling of the text group, stays put), the trailing arrow takes a hover
-	 * colour at full opacity, and the aside card lifts, tilts and nudges its link icon.
+	 * colour at full opacity, and the aside card lifts, tilts, takes its hover shadow and nudges its link icon.
 	 * Mouse hover is skipped on touch devices; keyboard focus (focus-visible) inside the row or card applies
 	 * the same state. Reduced motion shows no movement.
 	 *
@@ -552,7 +575,8 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_hover_css' ) ) {
 		$nudge   = $int( 'drawerCardLinkShiftHover', 0, 40 );
 		$arrow   = 'arrow' === ( $attributes['drawerLinkTrailingIcon'] ?? '' ) ? sgs_colour_value( (string) ( $attributes['drawerLinkTrailingColourHover'] ?? '' ) ) : '';
 		$tilt    = $lift > 0 || 0.0 !== $rotate;
-		if ( 0 === $shift && '' === $arrow && ! $tilt && 0 === $nudge ) {
+		$glow    = sgs_mega_panel_drawer_card_shadow( $attributes )['hover'];
+		if ( 0 === $shift && '' === $arrow && ! $tilt && 0 === $nudge && ! $glow ) {
 			return '';
 		}
 
@@ -589,9 +613,15 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_hover_css' ) ) {
 			$state( $row_sel, array( ' > .sgs-container__inner::after' ), 'background-color:' . $arrow . ';opacity:1' );
 			$calm[] = $row_sel . ' > .sgs-container__inner::after';
 		}
-		if ( $tilt ) {
-			$css  .= $aside_sel . '{transition:transform ' . $time . ',rotate ' . $time . ';}';
-			$state( $aside_sel, array( '' ), ( $lift > 0 ? 'transform:translateY(-' . $lift . 'px);' : '' ) . ( 0.0 !== $rotate ? 'rotate:' . $rotate . 'deg;' : '' ) );
+		if ( $tilt || $glow ) {
+			// One rule per state, so the lift, the tilt and the shadow share one transition list.
+			$moves = array_merge( $tilt ? array( 'transform', 'rotate' ) : array(), $glow ? array( 'box-shadow' ) : array() );
+			$css  .= $aside_sel . '{transition:' . implode( ',', array_map( static fn( string $p ): string => $p . ' ' . $time, $moves ) ) . ';}';
+			$state(
+				$aside_sel,
+				array( '' ),
+				( $lift > 0 ? 'transform:translateY(-' . $lift . 'px);' : '' ) . ( 0.0 !== $rotate ? 'rotate:' . $rotate . 'deg;' : '' ) . ( $glow ? implode( ';', $glow ) . ';' : '' )
+			);
 			$calm[] = $aside_sel;
 		}
 		if ( $nudge > 0 ) {

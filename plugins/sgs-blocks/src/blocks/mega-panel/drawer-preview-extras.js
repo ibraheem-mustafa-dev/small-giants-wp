@@ -378,6 +378,21 @@ const clampNumber = ( value, min, max ) =>
 		: 0;
 
 /**
+ * The aside card's resting shadow in the drawer, twin of `sgs_mega_panel_drawer_card_shadow()`'s resting half.
+ *
+ * @param {string} aside Aside card selector.
+ * @param {Object} v     Enumerated drawer attributes.
+ * @return {string} CSS, or ''.
+ */
+export function drawerCardShadowPreviewCss( aside, v ) {
+	const shadow = resolveShadowPreviewComposed(
+		v.drawerCardShadow,
+		v.drawerCardShadowColour
+	);
+	return shadow ? `${ aside }{box-shadow:${ shadow };}` : '';
+}
+
+/**
  * The drawer's own hover (row text slide, trailing arrow colour, card lift, tilt and link nudge), twin of
  * `sgs_mega_panel_drawer_hover_css()`. The theme-token easings fall back to `ease` on the canvas.
  *
@@ -396,7 +411,13 @@ export function drawerHoverPreviewCss( row, aside, v ) {
 			? v.drawerLinkTrailingColourHover
 			: '';
 	const arrow = arrowRaw ? colourVar( arrowRaw ) || arrowRaw : '';
-	if ( ! shift && ! lift && ! rotate && ! nudge && ! arrow ) {
+	const glow = v.drawerCardShadowHover || v.drawerCardShadowColourHover
+		? resolveShadowPreviewComposed(
+				v.drawerCardShadowHover || v.drawerCardShadow,
+				v.drawerCardShadowColourHover || v.drawerCardShadowColour
+		  )
+		: '';
+	if ( ! shift && ! lift && ! rotate && ! nudge && ! arrow && ! glow ) {
 		return '';
 	}
 	const ms = clampNumber( v.drawerHoverDuration ?? 300, 0, 3000 );
@@ -413,10 +434,18 @@ export function drawerHoverPreviewCss( row, aside, v ) {
 	if ( arrow ) {
 		css += `${ row } > .sgs-container__inner::after{transition:background-color ${ time },opacity ${ time };}${ row }:hover > .sgs-container__inner::after{background-color:${ arrow };opacity:1;}`;
 	}
-	if ( lift || rotate ) {
-		css += `${ aside }{transition:transform ${ time },rotate ${ time };}${ aside }:hover{${
+	if ( lift || rotate || glow ) {
+		const moves = [
+			...( lift || rotate ? [ 'transform', 'rotate' ] : [] ),
+			...( glow ? [ 'box-shadow' ] : [] ),
+		];
+		css += `${ aside }{transition:${ moves
+			.map( ( prop ) => `${ prop } ${ time }` )
+			.join( ',' ) };}${ aside }:hover{${
 			lift ? `transform:translateY(-${ lift }px);` : ''
-		}${ rotate ? `rotate:${ rotate }deg;` : '' }}`;
+		}${ rotate ? `rotate:${ rotate }deg;` : '' }${
+			glow ? `box-shadow:${ glow };` : ''
+		}}`;
 	}
 	if ( nudge ) {
 		css += `${ cardSlotSel(

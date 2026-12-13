@@ -974,6 +974,11 @@ if ( $sgs_mm_in_drawer ) {
 	);
 	$sgs_dv_card_decls = implode( '', array_map( static fn( string $d ): string => $d . ';', $sgs_dv_card_vars ) )
 		. $sgs_dv_fill_consume( $sgs_dv_card_vars, 'sgs-mm-drawer-card-bg' );
+	// The card's own resting shadow (its hover shadow prints with the hover rules below).
+	$sgs_dv_card_shadow = sgs_mega_panel_drawer_card_shadow( $attributes )['normal'];
+	if ( $sgs_dv_card_shadow ) {
+		$sgs_dv_card_decls .= implode( ';', $sgs_dv_card_shadow ) . ';';
+	}
 	$sgs_dv_card_space = $sgs_dv_len( 'drawerCardSpacing' );
 	if ( '' !== $sgs_dv_card_space ) {
 		$sgs_dv_card_decls .= ( $sgs_dv_order_first ? 'margin-bottom:' : 'margin-top:' ) . $sgs_dv_card_space . ';';

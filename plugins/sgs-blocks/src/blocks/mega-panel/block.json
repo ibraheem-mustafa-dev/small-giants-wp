@@ -230,13 +230,17 @@
 						"css:gap": "drawerCardGap",
 						"css:aspect-ratio": "drawerCardMediaRatio",
 						"css:height": "drawerCardMediaHeight",
-						"css:margin-block": "drawerCardSpacing"
+						"css:margin-block": "drawerCardSpacing",
+						"css:box-shadow": "drawerCardShadow",
+						"css:box-shadow-color": "drawerCardShadowColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
 								"css:border-color": "drawerCardBorderColourHover",
 								"css:border-color-gradient": "drawerCardBorderColourHoverGradient",
+								"css:box-shadow": "drawerCardShadowHover",
+								"css:box-shadow-color": "drawerCardShadowColourHover",
 								"css:transform": "drawerCardHoverLift",
 								"css:rotate": "drawerCardHoverRotate"
 							},
@@ -886,6 +890,26 @@
 			"type": "number",
 			"default": 0,
 			"description": "In the drawer: pixels (0 to 60) the link row's label and description slide toward the inline end while the row is hovered or keyboard-focused. The row's number does not move. 0 is off."
+		},
+		"drawerCardShadow": {
+			"type": "string",
+			"default": "",
+			"description": "In the drawer: the aside card's resting shadow (ShadowControl shape, or a preset slug). '' emits nothing; the shared aside's own shadow (asideShadow) is not used by the drawer card."
+		},
+		"drawerCardShadowColour": {
+			"type": "string",
+			"default": "",
+			"description": "Shadow colour for drawerCardShadow."
+		},
+		"drawerCardShadowHover": {
+			"type": "string",
+			"default": "",
+			"description": "In the drawer: the aside card's shadow while hovered or keyboard-focused, in place of the resting shape; colour comes from drawerCardShadowColourHover, else drawerCardShadowColour. '' keeps the resting shadow."
+		},
+		"drawerCardShadowColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Shadow colour for drawerCardShadowHover."
 		},
 		"drawerCardHoverLift": {
 			"type": "number",

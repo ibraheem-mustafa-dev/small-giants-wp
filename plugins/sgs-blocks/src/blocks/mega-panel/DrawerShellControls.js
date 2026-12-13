@@ -1,6 +1,6 @@
 /**
  * SGS Mega Panel — "In the drawer" extras: the drawer copy's card shell
- * (radius, padding, shadow), the link-row radius and the aside card layout.
+ * (radius, padding, shadow), the link-row radius and the aside card layout and shadow.
  * Mounted inside edit.js's "In the drawer" panel; the link-row fill is a row
  * in the block's Styles-tab colour panel (`section-colour-rows.js`). Render
  * side: `includes/mega-panel-drawer-extras-css.php`; canvas twin:
@@ -17,6 +17,7 @@ import {
 	SgsBoxControl,
 	SgsLengthControl,
 	ShadowControl,
+	shadowAttrKeys,
 	DesignTokenPicker,
 } from '../../components';
 import {
@@ -92,6 +93,15 @@ export default function DrawerShellControls( { attributes, setAttributes } ) {
 					base: 'drawerShellShadow',
 					colour: 'drawerShellShadowColour',
 				} }
+			/>
+			<ShadowControl
+				label={ __( 'Side card shadow in the drawer', 'sgs-blocks' ) }
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				attrNames={ shadowAttrKeys( 'drawerCardShadow', {
+					hover: true,
+					hoverColour: true,
+				} ) }
 			/>
 			<SgsBorderControl
 				showWidth={ false }
