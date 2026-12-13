@@ -5,9 +5,11 @@
 //     it, where <name> is the brand's slug or the `<name>` of its Site Info key (X's slug is x and its key is
 //     socials.twitter, so x.com and twitter.com both match). The label must sit directly before the last label, so
 //     `instagram.com.evil.example` and `notinstagram.com` are not Instagram.
-// Gaps by design: short links (wa.me, youtu.be, g.page) and a country second-level domain (instagram.co.uk) are not
-// derivable from the registry and are not claimed; a brand with no siteInfoKey, or with no scheme or domain rule
-// (address), owns nothing.
+//   - the registry's `aliases` (wa, fb, ig, insta, yt) are the brand's short-link names, so they count as the same
+//     second-level label: wa.me is WhatsApp's, fb.me Facebook's, ig.me Instagram's.
+// Gaps by design: a short link whose name is no alias (youtu.be, g.page) and a country second-level domain
+// (instagram.co.uk) are not claimed; a brand with no siteInfoKey, or with no scheme or domain rule (address), owns
+// nothing.
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -95,6 +97,7 @@ export function brandOwnsAddress( brand, address ) {
 	if ( ! domains.length ) {
 		return false;
 	}
+	domains.push( ...( brand.aliases || [] ).map( ( a ) => String( a ).toLowerCase() ) );
 	let url;
 	try {
 		url = new URL( href );

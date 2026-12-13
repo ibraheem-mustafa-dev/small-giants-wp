@@ -12,9 +12,6 @@ const ABBREVIATIONS = JSON.parse( fs.readFileSync( new URL( '../data/address-abb
 export const DAYS = [ 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday' ];
 // Hosts that stand for no real business: the reserved example domains and the reserved test and local names.
 const PLACEHOLDER_HOST = /(^|\.)(example\.(com|org|net)|test|localhost|invalid)$/i;
-// WhatsApp's short-link host: the brand registry derives hosts from slugs and so does not claim wa.me (its own
-// documented gap); WhatsApp publishes wa.me as its click-to-chat host.
-const SHORT_HOSTS = { 'wa.me': 'whatsapp' };
 export const POSTCODE = /\b(GIR ?0AA|[A-PR-UWYZ][A-HK-Y]?\d[A-Z\d]? ?\d[ABD-HJLNP-UW-Z]{2})\b/i;
 
 const bad = ( reason, normalised = null ) => ( { valid: false, normalised, reason } );
@@ -87,7 +84,7 @@ export function emailShape( raw ) {
 // The social brands of the registry (a siteInfoKey `socials.<name>`).
 export const socialBrands = () => brandRegistry().filter( ( b ) => /^socials\./.test( b.siteInfoKey || '' ) );
 
-// The Site Info key a social address belongs to, or null: a registry-owned host, or WhatsApp's wa.me.
+// The Site Info key a social address belongs to, or null: a host the registry owns (its short links such as wa.me included).
 export function socialKey( href ) {
 	let host;
 	try {
@@ -99,8 +96,7 @@ export function socialKey( href ) {
 	if ( ! host ) {
 		return null;
 	}
-	const short = SHORT_HOSTS[ host ];
-	const brand = socialBrands().find( ( b ) => ( short ? b.slug === short : brandOwnsAddress( b, href ) ) );
+	const brand = socialBrands().find( ( b ) => brandOwnsAddress( b, href ) );
 	return brand?.siteInfoKey ?? null;
 }
 
