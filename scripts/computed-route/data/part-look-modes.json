@@ -511,10 +511,10 @@
 					"note": "the options of an axis with no swatch (the size boxes) drawn with a border are the picker's outlined look, drawn with neither border nor fill its ghost look; a box drawn by a fill alone is a look this cannot tell from outlined, so it writes nothing. The look Fill writes from the options row's display (tile) is replaced, since a tile is the swatch axes' look"
 				},
 				{
-					"setting": "pickerSubLabelMetaKey",
+					"setting": "pickerSubLabelSource",
+					"value": "product-meta",
 					"whenFound": "pick-sub-label",
-					"evidencePart": "pick-sub-label",
-					"gap": "the draft draws a second caption line under each option that differs for each product (a frame's lens, bridge and arm lengths), and the setting names a term-meta key, which holds one value for a term across the whole shop, so no key can say it: the buy box needs the second line read from the product's own variation data"
+					"note": "the draft draws a second caption line under each option (a frame's lens, bridge and arm lengths) that differs for each product, which a term-meta key (one value for a term across the whole shop) cannot hold: the picker reads each option's line from the product's own meta by the option's slug (`_sgs_opt_<attribute>_<option>_caption`), which the catalogue step writes from the draft's loop copies (lib/catalogue-texts.mjs::optionOf)"
 				},
 				{
 					"setting": "stockLineHairlineMargin",

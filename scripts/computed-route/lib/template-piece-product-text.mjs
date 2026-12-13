@@ -22,6 +22,9 @@ export function place( ctx, piece ) {
 	for ( const row of rows ) {
 		const at = nodes.find( ( r ) => refKey( r.node ) === row.key );
 		const element = elements.get( row.key );
+		if ( row.option ) {
+			continue;
+		}
 		if ( 'partial' === row.kind ) {
 			notes.push( `${ key }: the text at ${ row.key } is drawn at some products only, so it is left as the draft draws it` );
 			continue;

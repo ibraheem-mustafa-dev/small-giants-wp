@@ -34,8 +34,8 @@
     "dropped": { "type": "array", "items": { "type": "string" }, "description": "Draft ids Bean dropped in the intake review (a catalogue row marked drop): the site build makes nothing for them and links to them keep the product-data handover." },
     "texts": {
       "type": "object",
-      "description": "The product page's texts that differ product to product and that no catalogue field holds (lib/catalogue-texts.mjs): per product meta key (`_sgs_pt_<element>`, bound by the page's product-field blocks), its draft element and each draft id's text as the draft shows it. Written by the site run's inventory of the product page; the site build writes each product's text as that meta.",
-      "propertyNames": { "pattern": "^_sgs_pt_[a-z0-9_]+$" },
+      "description": "The product page's texts that differ product to product and that no catalogue field holds (lib/catalogue-texts.mjs): per product meta key (`_sgs_pt_<element>`, bound by the page's product-field blocks, or `_sgs_opt_<attribute>_<option>_caption`, an option's second line read by the option picker), its draft element and each draft id's text as the draft shows it. Written by the site run's inventory of the product page; the site build writes each product's text as that meta.",
+      "propertyNames": { "pattern": "^_sgs_(pt|opt)_[a-z0-9_]+$" },
       "additionalProperties": {
         "type": "object",
         "required": ["element", "values"],

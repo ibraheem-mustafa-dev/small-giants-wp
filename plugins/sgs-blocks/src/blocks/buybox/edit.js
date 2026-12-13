@@ -96,6 +96,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		backgroundColour,
 		backgroundColourGradient,
 		pickerSubLabelMetaKey,
+		pickerSubLabelSource,
 	} = attributes;
 
 	const colourRows = [
@@ -315,6 +316,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'Heading shown above the email form when a variation is out of stock.',
 							'sgs-blocks'
 						) }
+					/>
+					<SelectControl
+						label={ __( 'Second caption line comes from', 'sgs-blocks' ) }
+						value={ pickerSubLabelSource || 'term-meta' }
+						options={ [
+							{
+								label: __( 'The attribute term', 'sgs-blocks' ),
+								value: 'term-meta',
+							},
+							{
+								label: __( 'The product', 'sgs-blocks' ),
+								value: 'product-meta',
+							},
+						] }
+						onChange={ ( val ) =>
+							setAttributes( {
+								pickerSubLabelSource:
+									'product-meta' === val ? val : undefined,
+							} )
+						}
+						help={ __(
+							'“The product” reads each product’s own caption for each option (a frame size’s measurements differ per product). “The attribute term” uses the term-meta key below. Forwarded to every picker on this box.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
 					/>
 					<TextControl
 						label={ __( 'Term-meta key', 'sgs-blocks' ) }

@@ -44,3 +44,51 @@ if ( ! function_exists( 'sgs_option_picker_resolve_sub_label' ) ) {
 		return sanitize_text_field( (string) $raw );
 	}
 }
+
+if ( ! function_exists( 'sgs_option_picker_product_caption_key' ) ) {
+	/**
+	 * The product meta key that holds one option's second line: `_sgs_opt_<attribute>_<option>_caption`.
+	 *
+	 * The key is built from the option's identity (the attribute's slug without its `pa_` prefix and the option's
+	 * slug), never from the option's place in the list, so filtering, sorting or hiding an option cannot move a
+	 * caption onto another option. Each part is lower-cased with every run of other characters read as one `_`
+	 * (lib/catalogue-option-captions.mjs::captionMetaKey in the cloning route builds the same key).
+	 *
+	 * @param string $taxonomy Attribute taxonomy or slug (`pa_size` or `size`).
+	 * @param string $option   The option's slug.
+	 * @return string The key, or '' when either part is empty once normalised.
+	 */
+	function sgs_option_picker_product_caption_key( $taxonomy, $option ) {
+		$norm = static function ( $part ) {
+			return trim( (string) preg_replace( '/[^a-z0-9]+/', '_', strtolower( (string) $part ) ), '_' );
+		};
+		$attribute = $norm( preg_replace( '/^pa_/', '', strtolower( (string) $taxonomy ) ) );
+		$option    = $norm( $option );
+		return '' === $attribute || '' === $option ? '' : '_sgs_opt_' . $attribute . '_' . $option . '_caption';
+	}
+}
+
+if ( ! function_exists( 'sgs_option_picker_resolve_product_sub_label' ) ) {
+	/**
+	 * The second line of one option read from the product's own meta (`subLabelSource` = `product-meta`): for a
+	 * caption that differs per product and per option, such as a frame size's measurements.
+	 *
+	 * Returns '' when there is no product, no key or no scalar value, so the caller renders no second line.
+	 *
+	 * @param int    $product_id The product the picker belongs to.
+	 * @param string $taxonomy   The picker's attribute taxonomy (`pa_size`).
+	 * @param string $option     The option's slug.
+	 * @return string Sanitised caption text, or ''.
+	 */
+	function sgs_option_picker_resolve_product_sub_label( $product_id, $taxonomy, $option ) {
+		$key = sgs_option_picker_product_caption_key( $taxonomy, $option );
+		if ( (int) $product_id <= 0 || '' === $key ) {
+			return '';
+		}
+		$raw = get_post_meta( (int) $product_id, $key, true );
+		if ( ! is_string( $raw ) && ! is_numeric( $raw ) ) {
+			return '';
+		}
+		return sanitize_text_field( (string) $raw );
+	}
+}

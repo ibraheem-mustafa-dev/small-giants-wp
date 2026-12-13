@@ -2099,6 +2099,14 @@
 			"default": "",
 			"description": "Term-meta key forwarded to every option picker as its subLabelMetaKey — a second caption line under each option (e.g. a frame size's eye/bridge/temple measurement). Empty = no second line."
 		},
+		"pickerSubLabelSource": {
+			"type": "string",
+			"enum": [
+				"term-meta",
+				"product-meta"
+			],
+			"description": "Forwarded to every option picker as its subLabelSource. Unset or term-meta (default) = the second caption line comes from the term-meta key above. product-meta = from the product's own meta, by each option's slug, for a caption that differs per product and per size."
+		},
 		"pickerShowSelectedTick": {
 			"type": "boolean",
 			"default": false,

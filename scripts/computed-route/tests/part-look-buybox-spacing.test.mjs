@@ -13,7 +13,7 @@ import { attributeAxes, evaluateModes } from '../lib/part-look-modes.mjs';
 
 const DATA = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data' );
 const MODES = JSON.parse( fs.readFileSync( path.join( DATA, 'part-look-modes.json' ), 'utf8' ) ).blocks[ 'sgs/buybox' ].rules;
-const ROWS = [ 'stockLineHairlineMargin', 'pickerSwatchStyle', 'pickerStyle', 'configColGap', 'pickerSubLabelMetaKey', 'pickerLabelLinkText', 'pickerLabelLinkAxis', 'pickerLabelLinkUrl' ].map( ( attr_name ) => ( { attr_name } ) );
+const ROWS = [ 'stockLineHairlineMargin', 'pickerSwatchStyle', 'pickerStyle', 'configColGap', 'pickerSubLabelSource', 'pickerLabelLinkText', 'pickerLabelLinkAxis', 'pickerLabelLinkUrl' ].map( ( attr_name ) => ( { attr_name } ) );
 const AXES = [ { taxonomy: 'pa_size', label: 'Size' }, { taxonomy: 'pa_colour', label: 'Colour' } ];
 const run = ( reads, extra = {} ) => evaluateModes( { block: 'sgs/buybox', rules: MODES, rows: ROWS, reads, axes: AXES, opens: [ { kind: 'modal', slug: 'modal-size-guide' }, { kind: 'flow', slug: 'a-flow', buyBox: true } ], ...extra } );
 const written = ( r ) => Object.fromEntries( r.writes.map( ( w ) => [ w.attr, w.value ] ) );
@@ -93,14 +93,14 @@ test( 'MUST FAIL: the column gap stays the block\'s own where the pickers\' marg
 	assert.equal( written( run( { 'config-col': COL( 'block' ) }, { written: new Set( [ 'cartActionsGap' ] ) } ) ).configColGap, undefined );
 } );
 
-test( 'MUST FAIL: a second caption line under each option is a gap that says why no term-meta key holds it; none drawn, no gap', () => {
+test( 'MUST FAIL: a second caption line under each option switches the picker to read each product\'s own captions; none drawn, nothing written', () => {
 	const r = run( { 'pick-sub-label': one( [ { key: 'x', text: '55□14 130' } ] ) } );
-	assert.equal( written( r ).pickerSubLabelMetaKey, undefined );
-	const g = r.gaps.find( ( x ) => 'pickerSubLabelMetaKey' === x.setting );
-	assert.match( g.what, /one value for a term across the whole shop/ );
-	assert.match( g.evidence, /55□14 130/ );
-	assert.equal( run( {} ).gaps.some( ( x ) => 'pickerSubLabelMetaKey' === x.setting ), false );
-	assert.deepEqual( run( {} ).settings.pickerSubLabelMetaKey, { code: 'notDrawn' } );
+	assert.equal( written( r ).pickerSubLabelSource, 'product-meta' );
+	assert.match( r.writes.find( ( w ) => 'pickerSubLabelSource' === w.attr ).evidence, /the draft draws pick-sub-label/ );
+	assert.equal( written( r ).pickerSubLabelMetaKey, undefined, 'no term-meta key can say a caption that differs per product' );
+	assert.equal( r.gaps.some( ( x ) => /^pickerSubLabel/.test( x.setting ) ), false );
+	assert.equal( written( run( {} ) ).pickerSubLabelSource, undefined );
+	assert.deepEqual( run( {} ).settings.pickerSubLabelSource, { code: 'notDrawn' } );
 } );
 
 // The Size row: a label row holding its label words and the size-guide link.

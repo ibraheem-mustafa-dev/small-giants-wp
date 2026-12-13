@@ -860,6 +860,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
+					<SelectControl
+						label={ __( 'Sub-label comes from', 'sgs-blocks' ) }
+						help={ __(
+							'The second line under each option’s label. “The attribute term” uses the term-meta key below (one value per term for the whole shop). “The product” reads each product’s own caption for each option, for words that differ per product, such as a frame size’s measurements. WooCommerce attribute pickers only; the words are invisible in the editor, so check the frontend after saving.',
+							'sgs-blocks'
+						) }
+						value={ attributes.subLabelSource || 'term-meta' }
+						options={ [
+							{
+								label: __( 'The attribute term', 'sgs-blocks' ),
+								value: 'term-meta',
+							},
+							{
+								label: __( 'The product', 'sgs-blocks' ),
+								value: 'product-meta',
+							},
+						] }
+						onChange={ ( val ) =>
+							setAttributes( {
+								subLabelSource:
+									'product-meta' === val ? val : undefined,
+							} )
+						}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
 					<TextControl
 						label={ __( 'Sub-label term-meta key', 'sgs-blocks' ) }
 						help={ __(

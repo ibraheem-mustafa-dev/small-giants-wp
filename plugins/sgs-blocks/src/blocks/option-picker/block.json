@@ -232,6 +232,9 @@
 			}
 		}
 	},
+	"usesContext": [
+		"postId"
+	],
 	"selectors": {
 		"root": ".sgs-option-picker",
 		"typography": ".sgs-option-picker__pill"
@@ -361,6 +364,14 @@
 			"type": "string",
 			"default": "",
 			"description": "Optional term-meta key (on the picker's resolved WooCommerce attribute taxonomy term) shown as a second caption line under each option's label, e.g. a frame size's eye/bridge/temple measurement. '' (default) = off, no second line, byte-identical to the current markup."
+		},
+		"subLabelSource": {
+			"type": "string",
+			"enum": [
+				"term-meta",
+				"product-meta"
+			],
+			"description": "Where the second caption line under each option comes from. Unset or term-meta (default) = the term-meta field named by subLabelMetaKey, one value per term for the whole shop. product-meta = the product's own meta `_sgs_opt_<attribute>_<option>_caption`, found by the option's own slug, for a caption that differs per product and per option (a frame size's measurements). WC-bound pickers only. Unset prints nothing new."
 		},
 		"requireChoice": {
 			"type": "boolean",

@@ -124,7 +124,7 @@ if ( ! function_exists( 'sgs_buybox_guided_picker' ) ) {
 	 * the taxonomy name.
 	 *
 	 * @param array $group          Group descriptor.
-	 * @param array $picker_forward {swatch_style, plain_style, sub_label_key, show_tick, band_axis, band_scale}.
+	 * @param array $picker_forward {swatch_style, plain_style, sub_label_key, sub_label_source, show_tick, band_axis, band_scale}.
 	 * @return string Fully-rendered, escaped block markup.
 	 */
 	function sgs_buybox_guided_picker( array $group, array $picker_forward ): string {
@@ -163,6 +163,9 @@ if ( ! function_exists( 'sgs_buybox_guided_picker' ) ) {
 		}
 		if ( '' !== $picker_forward['sub_label_key'] ) {
 			$attrs['subLabelMetaKey'] = $picker_forward['sub_label_key'];
+		}
+		if ( '' !== ( $picker_forward['sub_label_source'] ?? '' ) ) {
+			$attrs['subLabelSource'] = $picker_forward['sub_label_source'];
 		}
 
 		return (string) render_block(

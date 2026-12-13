@@ -38,6 +38,7 @@ export async function readProductTexts( { page, stateKey, products, states, read
 	const current = ( await readDraftState( page, { component, key: stateKey } ) )[ 0 ];
 	await snapshotDraftState( page, SLOT );
 	const reads = {};
+	const elements = new Map();
 	try {
 		for ( const st of stateSet( states, component, stateKey ) ) {
 			const perId = [];
@@ -46,7 +47,9 @@ export async function readProductTexts( { page, stateKey, products, states, read
 					throw new Error( `the key ${ stateKey } cannot be set on ${ component }` );
 				}
 				await settleAnimations( page, { floor: 250, cap: 2500 } );
-				perId.push( new Map( ( await read() ).filter( ( r ) => 'string' === typeof r.words && r.words.trim() ).map( ( r ) => [ `${ r.key }`, r.words ] ) ) );
+				const records = ( await read() ).filter( ( r ) => 'string' === typeof r.words && r.words.trim() );
+				records.forEach( ( r ) => elements.has( r.key ) || elements.set( r.key, { parentKey: r.parentKey ?? null, words: r.words } ) );
+				perId.push( new Map( records.map( ( r ) => [ `${ r.key }`, r.words ] ) ) );
 			}
 			for ( const key of new Set( perId.flatMap( ( m ) => [ ...m.keys() ] ) ) ) {
 				const texts = perId.map( ( m ) => m.get( key ) ?? null );
@@ -57,7 +60,7 @@ export async function readProductTexts( { page, stateKey, products, states, read
 		await restoreDraftState( page, SLOT );
 		await settleAnimations( page, { floor: 120, cap: 2500 } );
 	}
-	const rows = classifyTexts( { ids, reads, products } );
+	const rows = classifyTexts( { ids, reads, products, elements } );
 	log( `product texts: ${ Object.keys( reads ).length } texts read at ${ ids.length } products, ${ rows.filter( ( r ) => 'bound' === r.kind ).length } printed by a catalogue field, ${ rows.filter( ( r ) => 'meta' === r.kind ).length } of their own, ${ rows.filter( ( r ) => 'partial' === r.kind ).length } at some products only` );
 	return { stateKey, component, ids, rows };
 }

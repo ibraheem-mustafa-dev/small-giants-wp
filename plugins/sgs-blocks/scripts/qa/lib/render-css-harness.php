@@ -50,6 +50,7 @@
  *       map: every declared part resolved by the real Sgs_Motion_Targets::resolve. The
  *       motion part render-path gate, scripts/check-motion-part-render-paths.py, reads it.)
  *   --product-file product.json   a minimal WooCommerce product (wc-product-stub.php)
+ *   --wc-attributes               WooCommerce's attribute-taxonomy lookups (wc_get_attribute_taxonomy_names, get_term_by, get_term_meta, WP_Term) over --taxonomies-file
  *   --manifest-file manifest.json a variable product's Product_Manifest, read through build()'s cache (manifest-stub.php)
  *   --post-file post.json         the global post get_post() returns (an object: ID, post_type, ...), or a list of
  *                                 them: the posts every WP_Query returns, each the current post while its child renders
@@ -620,6 +621,50 @@ if ( isset( $args['taxonomies-file'] ) ) {
 		harness_fail( 'invalid JSON for taxonomies-file: ' . json_last_error_msg() );
 	}
 	$GLOBALS['sgs_qa_taxonomies'] = $taxonomy_tree;
+}
+// --wc-attributes: WooCommerce's attribute-taxonomy lookups over the --taxonomies-file registry, for a block that binds to a
+// product attribute (sgs/option-picker's swatch and second-line lookups). Opt-in per render: declaring them globally would send
+// every render that passes a taxonomies file down the attribute path. A term's meta is `meta` (key => value) in the registry's row.
+if ( isset( $args['wc-attributes'] ) ) {
+	if ( ! class_exists( 'WP_Term', false ) ) {
+		class WP_Term { // phpcs:ignore Generic.Files.OneObjectStructurePerFile.MultipleFound -- opt-in stand-in for core's class.
+			public $term_id = 0;
+			public $slug    = '';
+			public $name    = '';
+			public $meta    = array();
+		}
+	}
+	if ( ! function_exists( 'wc_get_attribute_taxonomy_names' ) ) {
+		function wc_get_attribute_taxonomy_names() { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- opt-in stand-in.
+			return array_values( array_filter( array_keys( (array) ( $GLOBALS['sgs_qa_taxonomies'] ?? array() ) ), static fn( $name ) => 0 === strpos( (string) $name, 'pa_' ) ) );
+		}
+	}
+	if ( ! function_exists( 'get_term_by' ) ) {
+		function get_term_by( $field, $value, $taxonomy = '' ) { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- opt-in stand-in.
+			foreach ( (array) ( $GLOBALS['sgs_qa_taxonomies'][ $taxonomy ]['terms'] ?? array() ) as $row ) {
+				if ( 'slug' === $field && (string) ( $row['slug'] ?? '' ) === (string) $value ) {
+					$term = new WP_Term();
+					foreach ( (array) $row as $k => $v ) {
+						$term->$k = $v;
+					}
+					return $term;
+				}
+			}
+			return false;
+		}
+	}
+	if ( ! function_exists( 'get_term_meta' ) ) {
+		function get_term_meta( $term_id, $key = '', $single = false ) { // phpcs:ignore Universal.Files.SeparateFunctionsFromOO.Mixed -- opt-in stand-in.
+			foreach ( (array) ( $GLOBALS['sgs_qa_taxonomies'] ?? array() ) as $tax ) {
+				foreach ( (array) ( $tax['terms'] ?? array() ) as $row ) {
+					if ( (int) ( $row['term_id'] ?? 0 ) === (int) $term_id && array_key_exists( $key, (array) ( $row['meta'] ?? array() ) ) ) {
+						return $single ? $row['meta'][ $key ] : array( $row['meta'][ $key ] );
+					}
+				}
+			}
+			return $single ? '' : array();
+		}
+	}
 }
 // --stub-woocommerce: declares an empty `WooCommerce` class so a block that returns early on
 // `class_exists( 'WooCommerce' )` reaches its CSS code. No WC() function or commerce data is created, so the

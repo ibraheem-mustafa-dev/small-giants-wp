@@ -7,10 +7,50 @@
 //   - at every product, a text no field holds: bound to a product meta the site build writes per product, `meta`;
 //   - missing at some product (a branch only some products draw): `partial`, never bound, reported.
 // The meta keys and values go into catalogue.json's `texts` (`withTexts`), and `textsOf` gives one product's.
+// A text that is the second line under an option of a product attribute (a size's measurements: the element sits beside the element
+// that prints the option's own words, which are an option of a catalogue attribute) is the option's, and its meta key is built from the
+// option's identity, `_sgs_opt_<attribute>_<option>_caption`, not from the draft's element number: the number changes when the draft is
+// exported again, and the option picker (`subLabelSource` product-meta) finds the caption by the option's own slug. Such a text drawn at
+// only some products (a product without that size) is still written for the products that draw it.
 const norm = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 
 // The product meta key for a draft element: `Root/432#2` gives `_sgs_pt_432_2`.
 export const metaKeyOf = ( elementKey ) => `_sgs_pt_${ String( elementKey ).replace( /^[^/]*\//, '' ).replace( /[^a-z0-9]+/gi, '_' ).replace( /^_+|_+$/g, '' ).toLowerCase() }`;
+
+// The part of a meta key that names an attribute or an option: lower case, every run of other characters one `_`
+// (plugins/sgs-blocks/src/blocks/option-picker/sub-label-support.php::sgs_option_picker_product_caption_key builds the same).
+const part = ( s ) => String( s ?? '' ).toLowerCase().replace( /[^a-z0-9]+/g, '_' ).replace( /^_+|_+$/g, '' );
+
+// The product meta key holding one option's caption: `_sgs_opt_size_s_caption` for the attribute `size` (or `pa_size`) and the option `S`.
+export const captionMetaKey = ( attribute, option ) => {
+	const a = part( String( attribute ?? '' ).replace( /^pa_/i, '' ) );
+	const o = part( option );
+	return a && o ? `_sgs_opt_${ a }_${ o }_caption` : '';
+};
+
+// The option a caption element belongs to: { attribute (slug), value (the option's term) } when the element's siblings include exactly one
+// whose words are an option of one catalogue attribute, else null. `elements` is a Map of inventory key to { parentKey, words }.
+export function optionOf( { key, elements, products } ) {
+	const el = elements?.get( key );
+	if ( ! el ) {
+		return null;
+	}
+	const found = new Map();
+	for ( const [ k, s ] of elements ) {
+		if ( k === key || s.parentKey !== el.parentKey || ! norm( s.words ) ) {
+			continue;
+		}
+		for ( const p of products ) {
+			for ( const a of p.attributes || [] ) {
+				for ( const o of a.options || [] ) {
+					const hit = [ o.value, o.term ].some( ( w ) => w && norm( w ).toLowerCase() === norm( s.words ).toLowerCase() );
+					hit && found.set( `${ a.slug }|${ o.term ?? o.value }`, { attribute: a.slug, value: o.term ?? o.value } );
+				}
+			}
+		}
+	}
+	return 1 === found.size && captionMetaKey( [ ...found.values() ][ 0 ].attribute, [ ...found.values() ][ 0 ].value ) ? [ ...found.values() ][ 0 ] : null;
+}
 
 // The texts the catalogue's own fields print for a product: [ { key, text } ], `key` the `sgs-product/field` key that prints it.
 export function renderings( product ) {
@@ -27,12 +67,18 @@ export function renderings( product ) {
 
 // reads: { [elementKey]: [ text per id, null where the element is not drawn ] }, in the order of `ids` (draft ids).
 // Returns the rows of the texts that are not the same at every product: { key, kind: 'bound' | 'meta' | 'partial', field?, meta?, values: { [id]: text } }.
-export function classifyTexts( { ids, reads, products } ) {
+export function classifyTexts( { ids, reads, products, elements = null } ) {
 	const byId = new Map( products.map( ( p ) => [ String( p.draftId ), p ] ) );
 	const shown = ids.map( ( id ) => ( { id: String( id ), say: new Map( renderings( byId.get( String( id) ) || {} ).map( ( r ) => [ r.key, r.text ] ) ) } ) );
 	const rows = [];
 	for ( const [ key, texts ] of Object.entries( reads ) ) {
 		const values = Object.fromEntries( ids.map( ( id, i ) => [ String( id ), texts[ i ] ] ) );
+		const option = elements ? optionOf( { key, elements, products } ) : null;
+		if ( option && texts.some( ( t ) => null !== t && undefined !== t ) ) {
+			const drawn = texts.filter( ( t ) => null !== t && undefined !== t ).map( norm );
+			drawn.length > 1 && new Set( drawn ).size > 1 && rows.push( { key, kind: 'meta', meta: captionMetaKey( option.attribute, option.value ), option, values: Object.fromEntries( Object.entries( values ).filter( ( [ , t ] ) => null !== t && undefined !== t ) ) } );
+			continue;
+		}
 		if ( texts.some( ( t ) => null === t || undefined === t ) ) {
 			rows.push( { key, kind: 'partial', values } );
 			continue;

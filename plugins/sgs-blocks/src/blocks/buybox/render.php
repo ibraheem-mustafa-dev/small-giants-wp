@@ -1341,6 +1341,7 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 	$buybox_picker_plain_style    = sanitize_key( (string) ( $attributes['pickerStyle'] ?? '' ) );
 	$buybox_picker_plain_style    = in_array( $buybox_picker_plain_style, $buybox_allowed_picker_styles, true ) ? $buybox_picker_plain_style : '';
 	$buybox_picker_sub_label_key  = sanitize_key( (string) ( $attributes['pickerSubLabelMetaKey'] ?? '' ) );
+	$buybox_picker_sub_label_from = 'product-meta' === ( $attributes['pickerSubLabelSource'] ?? '' ) ? 'product-meta' : '';
 	$buybox_picker_show_tick      = array_key_exists( 'pickerShowSelectedTick', $attributes ) ? (bool) $attributes['pickerShowSelectedTick'] : false;
 
 	// Axes that always show their picker (single-variant
@@ -1386,17 +1387,18 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 		echo sgs_buybox_guided_render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_buybox_guided_render() escapes every value it interpolates.
 			$buybox_guided_groups,
 			array(
-				'swatch_style'  => $buybox_picker_swatch_style,
-				'plain_style'   => $buybox_picker_plain_style,
-				'sub_label_key' => $buybox_picker_sub_label_key,
-				'show_tick'     => $buybox_picker_show_tick,
+				'swatch_style'     => $buybox_picker_swatch_style,
+				'plain_style'      => $buybox_picker_plain_style,
+				'sub_label_key'    => $buybox_picker_sub_label_key,
+				'sub_label_source' => $buybox_picker_sub_label_from,
+				'show_tick'        => $buybox_picker_show_tick,
 				// The band axis and scale travel with the other forwarded
 				// overrides so a guided tile shows the same letter the
 				// standard tile and the bag line show. Without them the
 				// guided path printed the raw measurement while the bag
 				// printed the letter — two surfaces of one number disagreeing.
-				'band_axis'     => $buybox_band_axis,
-				'band_scale'    => $buybox_band_scale,
+				'band_axis'        => $buybox_band_axis,
+				'band_scale'       => $buybox_band_scale,
 			),
 			(bool) ( $attributes['guidedAutoAdvance'] ?? true ),
 			array(
@@ -1508,6 +1510,9 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 			}
 			if ( '' !== $buybox_picker_sub_label_key ) {
 				$buybox_picker_attrs['subLabelMetaKey'] = $buybox_picker_sub_label_key;
+			}
+			if ( '' !== $buybox_picker_sub_label_from ) {
+				$buybox_picker_attrs['subLabelSource'] = $buybox_picker_sub_label_from;
 			}
 
 			// This specific axis gets the label-row LINK instead of

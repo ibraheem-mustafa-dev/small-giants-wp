@@ -109,6 +109,7 @@ $default_selected     = $attributes['defaultSelected'] ?? '';
 $content_impact       = $attributes['contentImpact'] ?? array();
 $type_key             = $attributes['typeKey'] ?? '';
 $sub_label_meta_key   = isset( $attributes['subLabelMetaKey'] ) ? sanitize_key( (string) $attributes['subLabelMetaKey'] ) : '';
+$sub_label_source     = 'product-meta' === ( $attributes['subLabelSource'] ?? '' ) ? 'product-meta' : 'term-meta';
 $show_term_details    = array_key_exists( 'showTermDetails', $attributes ) ? (bool) $attributes['showTermDetails'] : true;
 $pill_style           = $attributes['pillStyle'] ?? 'outlined';
 // Validated once, up front, so the 'tile' image-size lookup (§8) and the
@@ -748,10 +749,21 @@ if ( '' !== $type_key && function_exists( 'wc_get_attribute_taxonomy_names' ) ) 
 
 $swatch_map       = array();
 $sub_label_map    = array();
+// The product the picker belongs to: the block context's post (a picker the buy box renders carries the page's), else the current post.
+$sub_label_product_id = 'product-meta' === $sub_label_source ? ( (int) ( $block->context['postId'] ?? 0 ) ?: (int) get_the_ID() ) : 0;
 $term_details_map = array();
 
 if ( '' !== $swatch_taxonomy ) {
 	foreach ( $valid_items as $item ) {
+		// Per-option sub-label from the PRODUCT's own meta, keyed by the option's slug (sub-label-support.php): the
+		// caption can differ per product, so it is read whether or not the option has a term of its own.
+		if ( 'product-meta' === $sub_label_source ) {
+			$sub_label_text = sgs_option_picker_resolve_product_sub_label( $sub_label_product_id, $swatch_taxonomy, $item['key'] );
+			if ( '' !== $sub_label_text ) {
+				$sub_label_map[ $item['key'] ] = $sub_label_text;
+			}
+		}
+
 		$attr_term = get_term_by( 'slug', $item['key'], $swatch_taxonomy );
 		if ( ! $attr_term instanceof \WP_Term ) {
 			continue;
@@ -760,7 +772,7 @@ if ( '' !== $swatch_taxonomy ) {
 		// Per-option sub-label -- generic client-chosen term-meta key, resolved
 		// off the SAME already-fetched term (no extra taxonomy query). Empty
 		// key/meta/value = no second line (sub-label-support.php).
-		if ( '' !== $sub_label_meta_key ) {
+		if ( 'term-meta' === $sub_label_source && '' !== $sub_label_meta_key ) {
 			$sub_label_text = sgs_option_picker_resolve_sub_label( $attr_term, $sub_label_meta_key );
 			if ( '' !== $sub_label_text ) {
 				$sub_label_map[ $item['key'] ] = $sub_label_text;
