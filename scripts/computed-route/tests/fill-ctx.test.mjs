@@ -142,6 +142,7 @@ test( 'MUST FAIL: a nowrap flex item its content holds at its width is read as o
 	assert.equal( ( await roomy( phone( 'white-space:nowrap' ), 'display:flex;flex-direction:column;align-items:flex-start;width:600px' ) ).held, undefined, 'a column is not held by width' );
 	assert.equal( ( await roomy( '<a class="logo" style="white-space:nowrap"><span style="display:inline-block;width:40px;height:10px"></span></a>' ) ).held, undefined, 'an item with no text is not held' );
 	assert.equal( ( await roomy( '<svg class="logo" width="40" height="40" style="white-space:nowrap"><title>Logo</title></svg>' ) ).held, undefined, 'a replaced element is not held by its title' );
+	assert.equal( ( await roomy( '<video class="logo" width="40" height="40" style="white-space:nowrap">fallback text</video>' ) ).held, undefined, 'a replaced element is not held by its fallback text' );
 	assert.equal( ( await roomy( phone( 'white-space:nowrap;flex:1 1 auto' ) ) ).shrink, '1', 'a nowrap item grown past its content can shrink' );
 	assert.equal( ( await roomy( phone( 'white-space:nowrap;width:300px' ) ) ).shrink, '1', 'a nowrap item with a wider declared width can shrink to its content' );
 	assert.equal( ( await roomy( phone( 'white-space:nowrap' ) ) ).held, true, 'the same nowrap item in a roomy row is held' );
@@ -153,6 +154,46 @@ test( 'MUST FAIL: a nowrap flex item its content holds at its width is read as o
 	applyFlexItems( widths, jobs, { '0:': { shrink: '0', w: 126, h: 40, depth: 0, held: true } } );
 	assert.equal( widths[ '0:' ].styles[ 'flex-shrink' ], '0' );
 	assert.deepEqual( widths[ '0:' ].flexItem, { w: 126, h: 40, depth: 0, held: true } );
+} );
+
+// The min-content probe leaves the draft as it found it: a longhand set inline survives it, and restoring the item's own transition
+// does not start one from the probe's value (which read a wrong flex-shrink 0 on an item that can shrink).
+test( 'MUST FAIL: the flex-shrink probe restores the item\'s whole inline style and starts no transition', async () => {
+	const row = ( style ) => `<div style="display:flex;width:600px"><a class="logo" style="${ style }">0121 729 8233</a></div>`;
+	const read = async ( style, after ) => {
+		const { page } = await launch( row( style ) );
+		try {
+			const items = await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] );
+			return { items, after: await page.evaluate( after ), attr: await page.evaluate( () => document.querySelector( '.logo' ).getAttribute( 'style' ) ) };
+		} finally {
+			await page.close();
+		}
+	};
+	const longhands = await read( 'white-space:nowrap;flex-grow:1;transition-duration:1s', () => { const s = document.querySelector( '.logo' ).style; return [ s.flexGrow, s.transitionDuration, s.flex ]; } );
+	assert.deepEqual( longhands.after, [ '1', '1s', '' ], 'a longhand set inline is still set' );
+	const none = await read( 'white-space:nowrap', () => null );
+	assert.equal( none.attr, 'white-space:nowrap', 'an item with no probe left keeps its own style attribute' );
+	const plain = await launch( '<style>.logo{white-space:nowrap}</style><div style="display:flex;width:600px"><a class="logo">0121 729 8233</a></div>' );
+	assert.equal( ( await plain.page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] ) )[ '0:' ].held, true, 'the probe ran' );
+	assert.equal( await plain.page.evaluate( () => document.querySelector( '.logo' ).hasAttribute( 'style' ) ), false, 'an item with no style attribute has none after the read' );
+	await plain.page.close();
+	// A non-held nowrap item (declared 300px, can shrink to its content) with a live transition reads the same shrink as without one.
+	const still = await read( 'white-space:nowrap;width:300px', () => null );
+	const moving = await read( 'white-space:nowrap;width:300px;transition:all 1s', () => null );
+	assert.equal( still.items[ '0:' ].shrink, '1' );
+	assert.equal( moving.items[ '0:' ].shrink, '1', 'a transition on the item does not turn the probe into a flex-shrink 0 read' );
+	assert.equal( moving.items[ '0:' ].held, undefined );
+	// A held item with a transition is still held, and its transition is back.
+	const heldMoving = await read( 'white-space:nowrap;transition:all 1s', () => document.querySelector( '.logo' ).style.transition );
+	assert.equal( heldMoving.items[ '0:' ].held, true );
+	assert.match( heldMoving.after, /1s/ );
+} );
+
+test( 'MUST FAIL: a nowrap item that clips its overflow (used minimum 0) is not read as held', async () => {
+	const own = async ( style ) => ( await itemsFor( `<a class="logo" style="${ style }">0121 729 8233</a>` ) )[ '0:' ];
+	assert.equal( ( await own( 'white-space:nowrap;overflow:hidden' ) ).held, undefined );
+	assert.equal( ( await own( 'white-space:nowrap;overflow-x:clip' ) ).held, undefined );
+	assert.equal( ( await own( 'white-space:nowrap' ) ).held, true, 'control: the same item with visible overflow is held' );
 } );
 
 // A logo in a flex row whose draft flex item does not shrink at `zeroAt`; calibration says the block's root shrinks. width:

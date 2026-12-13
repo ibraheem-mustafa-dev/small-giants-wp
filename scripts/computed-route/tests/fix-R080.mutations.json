@@ -31,21 +31,9 @@
 	},
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "/^(IMG|SVG|VIDEO|CANVAS|PICTURE|IFRAME)$/i.test( item.tagName )",
-		"replace": "false",
-		"why": "a replaced element is held"
-	},
-	{
-		"file": "lib/fill-read.mjs",
 		"find": "return Math.abs( probe - r.width ) < 0.5;",
 		"replace": "return true;",
 		"why": "every nowrap item is held whatever its width"
-	},
-	{
-		"file": "lib/fill-read.mjs",
-		"find": "keep.forEach( ( [ p, v, pr ] ) => ( v ? item.style.setProperty( p, v, pr ) : item.style.removeProperty( p ) ) );",
-		"replace": "",
-		"why": "the probe styles stay on the draft"
 	},
 	{
 		"file": "lib/fill-read.mjs",
@@ -64,5 +52,35 @@
 		"find": "snap.flexItem = { w: item.w, h: item.h, depth: item.depth, ...( item.held ? { held: true } : {} ) };",
 		"replace": "snap.flexItem = { w: item.w, h: item.h, depth: item.depth };",
 		"why": "the held flag does not travel with the box"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "null === orig ? item.removeAttribute( 'style' ) : item.setAttribute( 'style', orig );",
+		"replace": "item.style.removeProperty( 'flex' );",
+		"why": "only the flex shorthand is taken back, so an inline longhand is lost and the probe's flex stays"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "void getComputedStyle( item ).flexShrink;\n\t\t\t\t",
+		"replace": "",
+		"why": "the item's own transition is restored with the flex, so a transition runs from the probe's value"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "item.setAttribute( 'style', `${ orig ?? '' };transition:none !important` );",
+		"replace": "item.setAttribute( 'style', orig ?? '' );",
+		"why": "the transition is not held off while the flex is restored"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "'visible' !== cs.overflowX || ",
+		"replace": "",
+		"why": "an item that clips its overflow (used minimum 0) is held"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "null === orig ? item.removeAttribute( 'style' ) : item.setAttribute( 'style', orig );\n\t\t\t}",
+		"replace": "item.setAttribute( 'style', orig ?? '' );\n\t\t\t}",
+		"why": "an item with no style attribute is left with an empty one"
 	}
 ]
