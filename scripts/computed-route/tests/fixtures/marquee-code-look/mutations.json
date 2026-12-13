@@ -1,12 +1,11 @@
 [
-	{ "file": "lib/skeleton-rules.mjs", "find": "const plain = words && ( bare || ( I.plain && read.every( ( x ) => x.box ) ) ) ? { [ ( bare || I.plain ).setting ]: ( bare || I.plain ).value } : {};", "replace": "const plain = {};", "why": "word-only items would keep the block's default icon circle" },
-	{ "file": "lib/skeleton-rules.mjs", "find": "const words = read.every( ( x ) => ! x.svg );", "replace": "const words = true;", "why": "items that draw an icon would lose it to the word-only style" },
-	{ "file": "lib/skeleton-rules.mjs", "find": "...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );", "replace": "...glyph } );", "why": "the first item's element would never be read for the items' look" },
-	{ "file": "lib/skeleton-rules.mjs", "find": "const glyph = I.marksNote && 1 === marks.length && '' !== marks[ 0 ] ?", "replace": "const glyph = I.marksNote && marks.length ?", "why": "differing glyphs or none would be named as one separator" },
-	{ "file": "lib/skeleton-classify.mjs", "find": "...( r.codeItem ? { codeItem: r.codeItem } : {} ), ", "replace": "", "why": "the item path would not reach the proposer" },
-	{ "file": "lib/skeleton-classify.mjs", "find": "...( r.glyphNote ? { glyphNote: r.glyphNote } : {} ),", "replace": "", "why": "the separator note would not reach the row" },
-	{ "file": "lib/skeleton-propose.mjs", "find": "codeSlots && Object.assign( slots, codeSlots.slots );", "replace": "", "why": "the code-built item's slots would not be given" },
-	{ "file": "lib/skeleton-part-slots.mjs", "find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] = finder )", "replace": "'string' === typeof slot && '' !== slot ? ( out.slots[ slot ] = finder )", "why": "a pseudo-element slot would be given a finder, which skeletonProblems refuses" },
-	{ "file": "lib/skeleton-part-slots.mjs", "find": "reduce( ( x, i ) => ( x ? x.children[ i ] : null ), root ) || null", "replace": "reduce( ( x, i ) => x.children[ i ], root )", "why": "a draft with fewer elements than the path would throw instead of reading nothing" },
-	{ "file": "lib/skeleton-facts.mjs", "find": "...( ci.slots || [] ), ", "replace": "", "why": "a look setting the block lacks would pass the decisions check" }
+	{"file": "lib/skeleton-rules.mjs", "find": "const plain = words && ( bare || ( I.plain && read.every( ( x ) => x.box ) ) ) ? { [ ( bare || I.plain ).setting ]: ( bare || I.plain ).value } : {};", "replace": "const plain = {};", "why": "word-only items would keep the block's default icon circle"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const words = read.every( ( x ) => ! x.svg );", "replace": "const words = true;", "why": "items that draw an icon would lose it to the word-only style"},
+	{"file": "lib/skeleton-rules.mjs", "find": "...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ", "replace": "", "why": "the first item's element would never be read for the items' look"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const separator = I.separator && words && 1 === marks.length && '' !== marks[ 0 ] ?", "replace": "const separator = I.separator && words && marks.length ?", "why": "differing glyphs or none would be written as one separator"},
+	{"file": "lib/skeleton-classify.mjs", "find": "...( r.codeItem ? { codeItem: r.codeItem } : {} ), ", "replace": "", "why": "the item path would not reach the proposer"},
+	{"file": "lib/skeleton-propose.mjs", "find": "codeSlots && Object.assign( slots, codeSlots.slots );", "replace": "", "why": "the code-built item's slots would not be given"},
+	{"file": "lib/skeleton-part-slots.mjs", "find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] = finder )", "replace": "'string' === typeof slot && '' !== slot ? ( out.slots[ slot ] = finder )", "why": "a pseudo-element slot would be given a finder, which skeletonProblems refuses"},
+	{"file": "lib/skeleton-part-slots.mjs", "find": "reduce( ( x, i ) => ( x ? x.children[ i ] : null ), root ) || null", "replace": "reduce( ( x, i ) => x.children[ i ], root )", "why": "a draft with fewer elements than the path would throw instead of reading nothing"},
+	{"file": "lib/skeleton-facts.mjs", "find": "...( ci.slots || [] ), ", "replace": "", "why": "a look setting the block lacks would pass the decisions check"}
 ]

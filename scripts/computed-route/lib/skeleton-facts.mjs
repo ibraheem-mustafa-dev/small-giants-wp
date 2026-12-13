@@ -149,7 +149,7 @@ export function decisionsProblems( facts ) {
 	// A rule's item look settings (`itemSlots`) are settings of its own block.
 	Object.entries( r ).filter( ( [ , x ] ) => Array.isArray( x?.itemSlots ) ).forEach( ( [ id, x ] ) => x.itemSlots.filter( ( a ) => ! facts.attr( x.block ?? x.logoBlock, a ) ).forEach( ( a ) => problems.push( `rules.${ id }.itemSlots names ${ a }, which ${ x.block ?? x.logoBlock } does not have` ) ) );
 	const ci = r.marqueeCodeItems?.items;
-	if ( ci && ( ! facts.attr( r.marqueeCodeItems.block, ci.setting ) || [ ...( ci.clear || [] ), ...( ci.slots || [] ), ...( ci.plain ? [ ci.plain.setting ] : [] ), ...( ci.icons ? [ ci.icons.setting, ...( ci.icons.slots || [] ) ] : [] ), ...( ci.boxedIcons ? [ ci.boxedIcons.setting, ...( ci.boxedIcons.slots || [] ) ] : [] ) ].some( ( a ) => ! facts.attr( r.marqueeCodeItems.block, a ) ) ) ) {
+	if ( ci && ( ! facts.attr( r.marqueeCodeItems.block, ci.setting ) || [ ...( ci.clear || [] ), ...( ci.slots || [] ), ...( ci.plain ? [ ci.plain.setting ] : [] ), ...( ci.icons ? [ ci.icons.setting, ...( ci.icons.slots || [] ) ] : [] ), ...( ci.boxedIcons ? [ ci.boxedIcons.setting, ...( ci.boxedIcons.slots || [] ) ] : [] ), ...( ci.separator ? [ ci.separator.setting ] : [] ) ].some( ( a ) => ! facts.attr( r.marqueeCodeItems.block, a ) ) ) ) {
 		problems.push( `rules.marqueeCodeItems.items must name an items setting and cleared settings ${ r.marqueeCodeItems.block } has` );
 	}
 	// The values the code-built items' styles write are values of their settings in the framework database.

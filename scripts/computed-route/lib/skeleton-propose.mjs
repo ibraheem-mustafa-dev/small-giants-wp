@@ -23,7 +23,7 @@ import { attrsFor } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
-import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
+import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemPartSlot, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
 import { scIfFields } from './form-scif-fields.mjs';
@@ -430,6 +430,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const holder = r.firstItem ? itemHolder( m, m.byKey[ r.firstItem ], e ) : null;
 		const codeSlots = r.codeItem ? codeItemSlots( { at: r.codeItem, settings: R[ r.rule ]?.items?.slots, calibrated: calSettings( block ) } ) : r.firstItem && m.byKey[ r.firstItem ] && R[ r.rule ]?.itemSlots ? itemSlots( { finder: finder( m.byKey[ r.firstItem ] ), settings: R[ r.rule ].itemSlots, calibrated: calSettings( block ), container: holder ? finder( holder ) : null } ) : null;
 		codeSlots && Object.assign( slots, codeSlots.slots );
+		// The glyph a code-built strip repeats between its items is read at the block's separator part, at the first item's glyph element.
+		const separatorSlot = r.separatorAt && R[ r.rule ]?.items?.separator?.part && db ? codeItemPartSlot( { db, block, cal: { settings: calSettings( block ) }, part: R[ r.rule ].items.separator.part, at: r.separatorAt } ) : null;
+		separatorSlot && Object.assign( slots, separatorSlot.slots );
 		// A first item that is also the block's text part (a strip of text links: `rules.<rule>.textItems.part`) is read at that part's
 		// slots too (lib/skeleton-part-slots.mjs::partElementSlots).
 		const textPart = r.itemPart && r.firstItem && m.byKey[ r.firstItem ] && db ? partElementSlots( { db, block, part: r.itemPart, finder: finder( m.byKey[ r.firstItem ] ), calibrated: calSettings( block ) } ) : null;
@@ -471,7 +474,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// The trust bar's separator glyph is the draft element of the block's separator part (rules.headerStripBar.separator).
 		r.separator && R[ r.rule ]?.separator?.part && m.byKey[ r.separator ] && ( row.separator = r.separator, partPending.push( { e: m.byKey[ r.separator ], into: e.key, part: R[ r.rule ].separator.part } ) );
 		r.mediaFrame && R.heroInner?.part && framePending.push( { node, row, block, frame: m.byKey[ r.mediaFrame ], part: R.heroInner.part } );
-		const codeNotes = [ ...( codeSlots?.notes || [] ), ...( self?.notes || [] ), ...( r.glyphNote ? [ r.glyphNote ] : [] ) ];
+		const codeNotes = [ ...( codeSlots?.notes || [] ), ...( separatorSlot?.notes || [] ), ...( self?.notes || [] ) ];
 		codeNotes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...codeNotes ] );
 		if ( Object.keys( slots ).length ) {
 			node.draftSlots = slots;

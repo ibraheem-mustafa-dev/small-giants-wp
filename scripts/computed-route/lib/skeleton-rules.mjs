@@ -1846,7 +1846,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// each its words and its icon as the icon writer keeps it; with none read, the items are handed over. Items with no
 			// icon take a word-only style (`items.plain` or `items.bareWords`, below), and the first item's element is where Fill reads the
 			// items' look (`codeItem`, its child-index path from the strip: lib/skeleton-propose.mjs gives it the draftSlots of
-			// `items.slots`). A glyph drawn beside every item's words (a separator) has no setting: the row names it (`glyphNote`).
+			// `items.slots`). One glyph drawn beside every word-only item is the strip's separator (`items.separator`), read at the first item's glyph element (`separatorAt`).
 			const I = R.marqueeCodeItems.items;
 			const read = I && ( e.codeItems || [] ).length >= 2 ? e.codeItems : null;
 			const items = read ? read.map( ( x ) => {
@@ -1872,8 +1872,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const boxedStyle = I.boxedIcons && read.every( ( x ) => x.svg && x.boxed ) ? { [ I.boxedIcons.setting ]: I.boxedIcons.value } : {};
 			const mode = { ...iconStyle, ...boxedStyle };
 			const marks = [ ...new Set( read.map( ( x ) => x.marks || '' ) ) ];
-			const glyph = I.marksNote && 1 === marks.length && '' !== marks[ 0 ] ? { glyphNote: `${ I.marksNote }: the draft draws "${ marks[ 0 ] }" beside every item's words` } : {};
-			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...mode, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain }, absorb: true, drawsWords: true, ...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ...( Object.keys( mode ).length ? { iconMode: mode } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...glyph } );
+			const separator = I.separator && words && 1 === marks.length && '' !== marks[ 0 ] ? { [ I.separator.setting ]: marks[ 0 ] } : {};
+			const separatorAt = Object.keys( separator ).length && Array.isArray( read[ 0 ].at ) && Number.isInteger( read[ 0 ].marksAt ) ? [ ...read[ 0 ].at, read[ 0 ].marksAt ] : null;
+			return v( 'marqueeCodeItems', { block: R.marqueeCodeItems.block, attributes: { [ I.setting ]: items.map( ( x ) => ( { ...x, ...noIcon } ) ), ...mode, ...Object.fromEntries( ( I.clear || [] ).map( ( a ) => [ a, '' ] ) ), ...plain, ...separator }, absorb: true, drawsWords: true, ...( Object.keys( plain ).length || Object.keys( boxedStyle ).length ? { decided: { ...plain, ...boxedStyle } } : {} ), ...( Object.keys( mode ).length ? { iconMode: mode } : {} ), ...( Array.isArray( read[ 0 ].at ) ? { codeItem: read[ 0 ].at } : {} ), ...( separatorAt ? { separatorAt } : {} ) } );
 		},
 		( { e, kidsB } ) => {
 			if ( ! loops( e ) || ! kidsB.length ) {

@@ -1,0 +1,10 @@
+[
+	{"file": "data/skeleton-decisions.json", "find": ", \"separator\": { \"setting\": \"textBadgeSeparator\", \"part\": \"separator\" } },\n\t\t\t\"itemsReason\"", "replace": " },\n\t\t\t\"itemsReason\"", "why": "the rule has no separator entry again"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const separator = I.separator && words && 1 === marks.length && '' !== marks[ 0 ] ?", "replace": "const separator = I.separator && words && marks.length ?", "why": "differing glyphs or none are written as one separator"},
+	{"file": "lib/skeleton-rules.mjs", "find": "const separator = I.separator && words && 1 === marks.length", "replace": "const separator = I.separator && 1 === marks.length", "why": "items that draw an icon print a separator too"},
+	{"file": "lib/skeleton-rules.mjs", "find": "Number.isInteger( read[ 0 ].marksAt ) ? [ ...read[ 0 ].at, read[ 0 ].marksAt ] : null;", "replace": "true ? [ ...read[ 0 ].at, 0 ] : null;", "why": "the glyph path is guessed when the inventory read no glyph element"},
+	{"file": "lib/skeleton-classify.mjs", "find": "...( r.separatorAt ? { separatorAt: r.separatorAt } : {} ),", "replace": "", "why": "the separator glyph's path does not reach the proposer"},
+	{"file": "lib/skeleton-propose.mjs", "find": "separatorSlot && Object.assign( slots, separatorSlot.slots );", "replace": "", "why": "the separator part's finder is never given"},
+	{"file": "lib/skeleton-part-slots.mjs", "find": "( x && x.children ? x.children[ i ] : null ), root ) || null` };\n\treturn out;\n}\n\n// The draft element that holds", "replace": "x.children[ i ], root )` };\n\treturn out;\n}\n\n// The draft element that holds", "why": "a draft with fewer elements than the path throws instead of reading nothing"},
+	{"file": "lib/skeleton-facts.mjs", "find": "...( ci.separator ? [ ci.separator.setting ] : [] ) ]", "replace": "]", "why": "a separator setting the block lacks passes the decisions check"}
+]

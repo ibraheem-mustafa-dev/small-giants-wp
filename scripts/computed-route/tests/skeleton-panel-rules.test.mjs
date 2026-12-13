@@ -381,7 +381,7 @@ test( 'a code-built marquee with fewer than two items read keeps the handover, a
 	assert.ok( decisionsProblems( f ).some( ( p ) => /rules\.marqueeCodeItems\.items must name/.test( p ) ) );
 } );
 
-test( 'MUST FAIL: a code-built marquee reads its items’ look at the first item’s element (the item and label slots), takes a word-only style when no item has an icon, and names a separator glyph no setting holds', () => {
+test( 'MUST FAIL: a code-built marquee reads its items’ look at the first item’s element (the item and label slots), takes a word-only style when no item has an icon, and writes the one glyph beside every item as the separator setting', () => {
 	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'Baked fresh Handmade', codeItems } ) ] );
 	const motion = new Set( [ 'Root/2' ] );
 	const CAL = { itemGap: { slot: '.sgs-trust-bar__badge:nth-of-type(1)' }, labelFontSize: { slot: '.sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__label' } };
@@ -397,13 +397,13 @@ test( 'MUST FAIL: a code-built marquee reads its items’ look at the first item
 	const leaf = { children: [] };
 	assert.equal( walk( { children: [ { children: [ leaf ] } ] } ), leaf );
 	assert.equal( walk( { children: [] } ), null );
-	assert.ok( rows( r )[ 1 ].slotNotes.some( ( n ) => /no separator setting.*"✦"/.test( n ) ) );
+	assert.equal( node.attributes.textBadgeSeparator, '✦', 'the glyph every item repeats is the separator the strip prints' );
 	const bad = facts();
 	bad.decisions.rules.marqueeCodeItems.items = { ...bad.decisions.rules.marqueeCodeItems.items, slots: [ 'noSuchLook' ] };
 	assert.ok( decisionsProblems( bad ).some( ( p ) => /rules\.marqueeCodeItems\.items must name/.test( p ) ), 'a look setting the block lacks is a decisions problem' );
 } );
 
-test( 'NEGATIVE: items that draw an icon keep the block’s icon style, differing glyphs or none give no separator note, and an item path that is no index list gives no slots', () => {
+test( 'NEGATIVE: items that draw an icon keep the block’s icon style, differing glyphs or none give no separator, and an item path that is no index list gives no slots', () => {
 	const STAR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>';
 	const strip = ( codeItems ) => N( 'section', {}, [ N( 'div', { style: 'overflow-x:hidden', hole: 'trustBar', words: 'A B', codeItems } ) ] );
 	const motion = new Set( [ 'Root/2' ] );
@@ -412,9 +412,9 @@ test( 'NEGATIVE: items that draw an icon keep the block’s icon style, differin
 	const node = JSON.parse( JSON.stringify( icons.skeleton ) )[ 0 ].innerBlocks[ 0 ];
 	assert.equal( node.attributes.badgeStyle, undefined, 'an item with an icon keeps the icon style' );
 	assert.deepEqual( Object.keys( node.draftSlots ), [ '.sgs-trust-bar__badge:nth-of-type(1)' ], 'a pseudo-element slot is never given' );
-	assert.ok( ! ( rows( icons )[ 1 ].slotNotes || [] ).some( ( n ) => /separator/.test( n ) ), 'no glyph, no separator note' );
+	assert.equal( node.attributes.textBadgeSeparator, undefined, 'no glyph, no separator' );
 	const mixed = run( strip( [ { text: 'A', svg: null, marks: '✦', at: [ 0 ] }, { text: 'B', svg: null, marks: '•', at: [ 1 ] } ] ), { motion, calSettings: () => CAL } );
-	assert.ok( ! ( rows( mixed )[ 1 ].slotNotes || [] ).some( ( n ) => /separator/.test( n ) ), 'two different glyphs are no one separator' );
+	assert.equal( JSON.parse( JSON.stringify( mixed.skeleton ) )[ 0 ].innerBlocks[ 0 ].attributes.textBadgeSeparator, undefined, 'two different glyphs are no one separator' );
 	const noPath = run( strip( [ { text: 'A', svg: null }, { text: 'B', svg: null } ] ), { motion, calSettings: () => CAL } );
 	assert.equal( JSON.parse( JSON.stringify( noPath.skeleton ) )[ 0 ].innerBlocks[ 0 ].draftSlots, undefined );
 } );

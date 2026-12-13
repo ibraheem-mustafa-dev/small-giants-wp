@@ -86,7 +86,9 @@ test( 'MUST FAIL: each code item carries its child-index path and the words of i
 	const r = await read( [ 'marquee', 'row' ] );
 	assert.deepEqual( r.marquee.map( ( x ) => x.at ), [ [ 0, 0 ], [ 0, 1 ], [ 0, 2 ] ], 'through the one-child track, then the item' );
 	assert.ok( r.marquee.every( ( x ) => '✦' === x.marks ) );
+	assert.ok( r.marquee.every( ( x ) => 0 === x.marksAt ), 'the glyph is the first element child of the item (the words are a text node)' );
 	assert.ok( r.row.every( ( x ) => '' === x.marks ), 'an icon circle is no glyph mark' );
+	assert.ok( r.row.every( ( x ) => null === x.marksAt ), 'and has no glyph element' );
 } );
 
 test( 'MUST FAIL: a stamped SVG is kept as it renders: its bound path, its paint as declared or currentColor, no template attributes', async () => {

@@ -220,6 +220,24 @@ export function codeItemSlots( { at, settings = [], calibrated = {} } ) {
 	return itemSlots( { finder, settings, calibrated, what: 'the code-built items’ look' } );
 }
 
+// The draftSlots of a part drawn inside a code-built item (lib/skeleton-inventory.mjs::codeItemsOf): the strip's separator glyph, the
+// element at the child-index path `at` (the first item's path, then the glyph's index among its elements). The slot is the part's
+// calibrated home slot (lib/fill-part-pairing.mjs::partHome), as partSlots gives a stamped part. Returns { slots, notes }.
+export function codeItemPartSlot( { db, block, cal, part, at } ) {
+	const out = { slots: {}, notes: [] };
+	if ( ! Array.isArray( at ) || at.length < 2 || at.some( ( i ) => ! Number.isInteger( i ) || i < 0 ) ) {
+		return out;
+	}
+	const home = partHome( db, block, cal, part, null );
+	const slot = null === home ? null : Object.values( cal.settings ).map( ( s ) => s.slot ).find( ( p ) => 'string' === typeof p && LOOSE( p ) === home );
+	if ( ! slot ) {
+		out.notes.push( `the calibration has no slot for the ${ part } part of ${ block }, so the code-built item's ${ part } is not read` );
+		return out;
+	}
+	out.slots[ slot ] = { js: `( root ) => [ ${ at.join( ', ' ) } ].reduce( ( x, i ) => ( x && x.children ? x.children[ i ] : null ), root ) || null` };
+	return out;
+}
+
 // The draft element that holds the items a block draws: where the block's draft element has one child that itself holds children,
 // the wrappers down that chain are not items, and the first element below them with other than one child holds the items. Null
 // where the items are the draft element's own children (no element of its own holds them).
