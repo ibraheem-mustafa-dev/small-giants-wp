@@ -1,6 +1,6 @@
 # Intake review: indus-foods
 
-Taken by default: 56 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
+Taken by default: 57 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
 
 Taken on 2026-11-19T06:19:28.565Z; manifest 1.0, files hash f2d909d8605ef2cb.
 
@@ -258,7 +258,7 @@ Accept all: [ ]
 | `effect:J-08` | J-08 js-style-write in updatePins on [...track.querySelectorAll('[data-pin-card]')] (js-style-write, scroll-position) is written as the block settings sgs/timeline panelProximityFocus, panelEdgeScale, panelFocusScale | accept |  |  |
 | `effect:J-09` | J-09 js-style-write in updatePins on [data-pin-year] (js-style-write, scroll-position) is written as the block settings sgs/timeline dateActiveColour | accept |  | accept |
 | `effect:J-10` | J-10 js-style-write in updatePins on [data-pin-year] (js-style-write, scroll-position) is written as the block settings sgs/timeline dateActiveTextStrokeColour | accept |  |  |
-| `effect:J-11` | J-11 js-text-write in updatePins on [data-pin-count] (js-text-write, scroll-position) is written as the block settings sgs/timeline panelCounter, panelCounterFormat | accept |  | accept |
+| `effect:J-11` | J-11 js-text-write in updatePins on [data-pin-count] (js-text-write, scroll-position) is written as the block settings sgs/timeline panelCounter, panelCounterFormat, panelCounterBasis | accept |  |  |
 | `effect:J-14` | J-14 js-style-write in updateHeader on this._mainEl && this._mainEl.querySelector('[data-hero-img]') (js-style-write, scroll-position) is the parallax effect | accept |  | accept |
 | `effect:J-218` | J-218 waapi-control in IndusLogo.play on this._spin (waapi-control, hover) is not expressed by any SGS effect: framework gap: a hover that speeds up a running animation 14 times (a playback-rate control); the marquee's hover rate is the only SGS playback-rate field | custom-css | a Spec 38 gap: framework gap: a hover that speeds up a running animation 14 times (a playback-rate control); the marquee's hover rate is the only SGS playback-rate field; its CSS equivalent is written to the Custom CSS of the block that draws it |  |
 | `effect:J-31` | J-31 js-scroll in animateAcc on ref setMobEl (js-scroll, state) is written as the block settings sgs/nav-drawer-menu accordionScrollIntoView or sgs/accordion scrollToOpened | accept |  |  |

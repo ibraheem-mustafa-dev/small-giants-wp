@@ -139960,10 +139960,11 @@
   {
    "rowId": "effect:J-11",
    "rowType": "effect",
-   "contentHash": "fdcba05e8feca16fc7e97f4337378d9eb38c3e13d6b87a96e8ed125372f08120",
+   "contentHash": "2c3ddc0e3cb8cd06617af09d6580ec84b3ec23a82b8c8e78be554ce886160a28",
    "mark": "accept",
-   "markedOn": "2026-10-24",
-   "carriedFrom": "2026-10-23T23:58:47.556Z"
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-12",
