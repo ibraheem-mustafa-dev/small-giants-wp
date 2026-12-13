@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/fill-width-gate.mjs",
-		"find": "return rule?.block && rule.switch ? { [ rule.block ]: rule.switch } : {};",
-		"replace": "return {};",
+		"find": "return { ...( rules?.navigation?.collapseAttribute ?? {} ), ...( rule?.block && rule.switch ? { [ rule.block ]: rule.switch } : {} ) };",
+		"replace": "return { ...( rules?.navigation?.collapseAttribute ?? {} ) };",
 		"why": "the rules name no switch setting"
 	}
 ]

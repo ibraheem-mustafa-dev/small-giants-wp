@@ -6,5 +6,5 @@
 	{"file": "data/skeleton-decisions.json", "find": ", \"copy\": { \"elements\": [ \"card\" ] } }", "replace": " }", "why": "the card's own radius, fill and shadow are never read"},
 	{"file": "lib/skeleton-item-field-slots.mjs", "find": "const at = copy ? byKey[ copy.key ] : null;", "replace": "const at = copy ? byKey[ Object.values( printed )[ 0 ].key ] : null;", "why": "the card's settings are read at the first field element, not at the copy"},
 	{"file": "lib/fill-list-items.mjs", "find": "return loopOf( o )?.copies[ 0 ] ?? null;", "replace": "return loopOf( o )?.copies[ 1 ] ?? null;", "why": "the card is the second copy"},
-	{"file": "lib/skeleton-facts.mjs", "find": "for ( const part of [ 'copy', 'list' ].filter( ( k ) => x[ k ] ) ) {", "replace": "for ( const part of [ 'list' ].filter( ( k ) => x[ k ] ) ) {", "why": "a copy rule naming no css_element of the block is not refused"}
+	{"file": "lib/skeleton-facts.mjs", "find": "for ( const part of [ 'copy', 'image', 'list' ].filter( ( k ) => x[ k ] ) ) {", "replace": "for ( const part of [ 'image', 'list' ].filter( ( k ) => x[ k ] ) ) {", "why": "a copy rule naming no css_element of the block is not refused"}
 ]

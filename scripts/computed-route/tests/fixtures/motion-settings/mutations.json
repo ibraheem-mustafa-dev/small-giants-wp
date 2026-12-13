@@ -241,8 +241,8 @@
 	},
 	{
 		"file": "lib/motion-behaviour-settings.mjs",
-		"find": "return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ 'the counter",
-		"replace": "return { blocks, notes: [ 'the counter",
+		"find": "return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ active ? 'the counter",
+		"replace": "return { blocks, notes: [ active ? 'the counter",
 		"why": "the counter printed outside the track lands on the row's container, not on the timeline"
 	}
 ]
