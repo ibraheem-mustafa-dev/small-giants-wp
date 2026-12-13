@@ -240,10 +240,8 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 	}
 	// The close glyph's line width: one length in rendered pixels, the glyph's strokes non-scaling so the width set is the width painted
 	// at any panelCloseSize (as sgs_nav_menu_caret_css() draws a caret's). Unset keeps the glyph's own 2.
-	$close_stroke = sgs_css_single_length_value( $attributes['panelCloseStrokeWidth'] ?? '' );
-	if ( '' !== $close_stroke ) {
-		$css[] = $p . ' .sgs-cart__panel-close svg{stroke-width:' . $close_stroke . ';}';
-		$css[] = $p . ' .sgs-cart__panel-close svg *{stroke-width:inherit;vector-effect:non-scaling-stroke;}';
+	foreach ( sgs_painted_stroke_width_rules( $p . ' .sgs-cart__panel-close svg', $attributes['panelCloseStrokeWidth'] ?? '' ) as $stroke_rule ) {
+		$css[] = $stroke_rule;
 	}
 	$boxes = array(
 		array( ' .sgs-cart__panel-header', 'panelHeadPadding', 'padding' ),

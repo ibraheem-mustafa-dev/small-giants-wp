@@ -217,6 +217,11 @@ export default function PanelDesignControls( {
 				<SgsLengthControl
 					presets={ false }
 					label={ __( 'Close icon line width', 'sgs-blocks' ) }
+					help={ __(
+						'The painted width of the cross’s line, whatever its size. Empty keeps the cross’s own line.',
+						'sgs-blocks'
+					) }
+					units={ [ { value: 'px', label: 'px' } ] }
 					value={ attributes.panelCloseStrokeWidth || '' }
 					placeholder="2px"
 					onChange={ ( val ) =>
