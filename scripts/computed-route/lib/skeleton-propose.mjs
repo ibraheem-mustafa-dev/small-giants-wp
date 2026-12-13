@@ -18,6 +18,7 @@ import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
+import { attrsFor } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
@@ -533,6 +534,22 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 				Object.keys( parts.slots ).length && ( slide.draftSlots = parts.slots );
 				return slide;
 			} ) );
+			// The slider's arrows and dots are the draft's buttons that call the slider's step handlers (lib/skeleton-widgets.mjs), found
+			// by that identity wherever they sit (a header row beside the title, outside the track), and read at the slider's calibrated
+			// control slots (rules.slider.controlSlots); an arrow's slots are those of every setting of the arrow part.
+			if ( slideBlock && r.controls?.length && db ) {
+				const partSettings = ( name ) => {
+					const rows = attrsFor( db, block );
+					const element = rows.find( ( x ) => x.attr_name === name )?.css_element;
+					return element ? rows.filter( ( x ) => x.css_element === element && ! x.css_state ).map( ( x ) => x.attr_name ) : [];
+				};
+				const told = controlSlots( { cfg: R.slider?.controlSlots, e, card: null, m, finder, settings: calSettings( block ), controls: r.controls, partSettings } );
+				node.draftSlots = { ...node.draftSlots, ...told.slots };
+				row.slots = { ...row.slots, ...told.slots };
+				node.draftLayers = { ...node.draftLayers, ...told.layers };
+				node.draftSlotStates = { ...node.draftSlotStates, ...told.states };
+				row.slotNotes = [ ...( row.slotNotes || [] ), ...told.notes ];
+			}
 			if ( hoursWords ) {
 				const beside = ( keys ) => keys.flatMap( ( k ) => [].concat( m.byKey[ k ] ? w.buildNode( m.byKey[ k ], parentBlock ) || [] : [] ) ).filter( Boolean );
 				const note = hoursWords.note && noteText ? [ { name: textBlock, attributes: { [ noteText ]: escText( hoursWords.note ), ...timeTextAttrs( textBlock, e, hoursWords.note ) }, innerBlocks: [] } ] : [];

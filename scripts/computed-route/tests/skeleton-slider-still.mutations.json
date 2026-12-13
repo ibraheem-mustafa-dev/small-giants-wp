@@ -79,8 +79,8 @@
 	},
 	{
 		"file": "lib/skeleton-classify.mjs",
-		"find": ", slideRatings: r.slideRatings }",
-		"replace": " }",
+		"find": ", slideRatings: r.slideRatings, controls: r.controls }",
+		"replace": ", controls: r.controls }",
 		"why": "the verdict drops the ratings"
 	},
 	{

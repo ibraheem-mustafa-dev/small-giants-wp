@@ -1,0 +1,8 @@
+[
+	{"file": "lib/skeleton-propose.mjs", "find": "if ( slideBlock && r.controls?.length && db ) {", "replace": "if ( false ) {", "why": "the slider's controls told apart by their handlers are not read at the calibrated control slots"},
+	{"file": "lib/skeleton-classify.mjs", "find": "slideRatings: r.slideRatings, controls: r.controls }", "replace": "slideRatings: r.slideRatings }", "why": "the slider verdict drops the controls the widgets rule found"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "const own = 'arrow' === role ? list.filter( ( p ) => ! list.some( ( q ) => q !== p && p.startsWith( `${ q } > ` ) ) ) : list;", "replace": "const own = list;", "why": "the arrow icon's slot is read at an arrow button too, and sorts before the arrows"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "partSettings && 'arrow' === role && 'string' === typeof cfg[ role ] ? partSettings( cfg[ role ] ) : []", "replace": "[]", "why": "only the one named setting's slots are the arrow's, so a record that places it elsewhere loses the arrow looks"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "cfg.arrowRow && 1 === parents.length && '' !== parents[ 0 ] && row && row !== e && lies( row ) &&", "replace": "cfg.arrowRow && 1 === parents.length && '' !== parents[ 0 ] && row && row !== e &&", "why": "a header row outside the slider is read as the slider's stage"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "const controls = told ?? below( e )", "replace": "const controls = below( e )", "why": "the controls told apart by their handlers are ignored for those found inside the slider"}
+]

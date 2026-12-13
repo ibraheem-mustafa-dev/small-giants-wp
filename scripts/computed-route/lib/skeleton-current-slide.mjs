@@ -66,7 +66,10 @@ export function absorbDecidedRemovals( { e, card, block, slideBlock, rowOf, kids
 // dots read as the layer the setting's slots name, the current dot in that state; `dotRow`: the element holding the dots, at the
 // setting's slot. A role the draft draws no element for, or a setting with no slot, is a note. Returns { slots: { <calibrated
 // path>: finder }, layers: { <slot read as a layer>: [ the tpl finder of every copy it may be read at ] }, states: { slot: state },
-// notes: [text] }.
+// notes: [text] }. `controls`: the draft's controls already told apart by the handlers they call (lib/skeleton-widgets.mjs: the buttons
+// whose click scrolls the track or moves the index it reads), wherever they sit; without it the controls are the buttons inside `e`
+// and outside the card. `partSettings( name )`: the settings of the part a setting is on (the framework DB's css_element), so a role's
+// slots are those of every setting the part holds, not only the named one. The arrows' row is read only where it lies inside `e`.
 const PSEUDO_END = /::[a-z-]+$/;
 // Run in the draft page: of the elements the draft stamps from template number `n` under the import host `chain` names (the
 // walker's tpl chain, scripts/parity/lib/collect.mjs::resolveFinder), the current one (the copy whose inline style is unlike
@@ -94,21 +97,23 @@ export const dotFinder = ( key, current ) => {
 	return k ? { js: `( root ) => ( ${ dotIn.toString() } )( root.ownerDocument || root, ${ JSON.stringify( k[ 1 ] ) }, ${ Number( k[ 2 ] ) }, ${ !! current } )` } : null;
 };
 const nthOf = ( p ) => Number( /:nth-of-type\((\d+)\)(?:::[a-z-]+)?$/.exec( p )?.[ 1 ] ?? 0 );
-export function controlSlots( { cfg, e, card, m, finder, settings = {} } ) {
+export function controlSlots( { cfg, e, card, m, finder, settings = {}, controls: told = null, partSettings = null } ) {
 	const out = { slots: {}, layers: {}, states: {}, notes: [] };
 	if ( ! cfg ) {
 		return out;
 	}
-	const below = ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) && k.key !== card.key ).flatMap( ( k ) => [ k, ...below( k ) ] );
-	const controls = below( e ).filter( ( x ) => 'button' === x.tag || 'button' === x.attrs?.role );
+	const below = ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) && k.key !== card?.key ).flatMap( ( k ) => [ k, ...below( k ) ] );
+	const controls = told ?? below( e ).filter( ( x ) => 'button' === x.tag || 'button' === x.attrs?.role );
 	const looped = ( x ) => ( x.membership || [] ).some( ( s ) => 'sc-for' === s.kind );
 	const dots = controls.filter( looped );
 	const arrows = controls.filter( ( x ) => ! looped( x ) );
 	const slotsOf = ( role ) => {
-		const s = settings[ cfg[ role ] ];
-		const list = [ ...new Set( ( s?.slots?.length ? s.slots : [ s?.slot ] ).filter( ( p ) => 'string' === typeof p && '' !== p ) ) ];
-		! list.length && cfg[ role ] && out.notes.push( `the calibration has no slot for ${ cfg[ role ] }, so the slider's ${ role } is not read` );
-		return list;
+		const names = [ ...new Set( [ cfg[ role ], ...( partSettings && 'arrow' === role && 'string' === typeof cfg[ role ] ? partSettings( cfg[ role ] ) : [] ) ] ) ];
+		const list = [ ...new Set( names.flatMap( ( n ) => ( settings[ n ]?.slots?.length ? settings[ n ].slots : [ settings[ n ]?.slot ] ) ).filter( ( p ) => 'string' === typeof p && '' !== p && ( 'arrow' !== role || ! PSEUDO_END.test( p ) ) ) ) ];
+		// An arrow's own slots only: a slot of a part drawn inside it (the arrow's icon) is another element than the arrow.
+		const own = 'arrow' === role ? list.filter( ( p ) => ! list.some( ( q ) => q !== p && p.startsWith( `${ q } > ` ) ) ) : list;
+		! own.length && cfg[ role ] && out.notes.push( `the calibration has no slot for ${ cfg[ role ] }, so the slider's ${ role } is not read` );
+		return own;
 	};
 	if ( cfg.arrow ) {
 		const at = slotsOf( 'arrow' ).sort( ( a, b ) => nthOf( a ) - nthOf( b ) );
@@ -116,7 +121,15 @@ export function controlSlots( { cfg, e, card, m, finder, settings = {} } ) {
 		// The row holding both arrows (the slider's stage) sits at the arrow slots' shared parent path.
 		const parents = [ ...new Set( at.map( ( p ) => p.split( ' > ' ).slice( 0, -1 ).join( ' > ' ) ) ) ];
 		const row = arrows[ 0 ] && m.byKey[ arrows[ 0 ].parentKey ];
-		cfg.arrowRow && 1 === parents.length && '' !== parents[ 0 ] && row && row !== e && arrows.every( ( a ) => a.parentKey === row.key ) && ( out.slots[ parents[ 0 ] ] = finder( row ) );
+		const lies = ( x ) => {
+			for ( let up = x; up; up = m.byKey[ up.parentKey ] ) {
+				if ( up === e ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		cfg.arrowRow && 1 === parents.length && '' !== parents[ 0 ] && row && row !== e && lies( row ) && arrows.every( ( a ) => a.parentKey === row.key ) && ( out.slots[ parents[ 0 ] ] = finder( row ) );
 	}
 	if ( cfg.dot && dots.length && cfg.dotLayer ) {
 		// The block draws each dot as a layer of its button (the setting's slots end in a pseudo-element) where the draft draws
