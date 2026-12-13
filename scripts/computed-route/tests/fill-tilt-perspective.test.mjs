@@ -13,16 +13,16 @@ const world = ( cardAttrs = tiltAttrs() ) => {
 };
 const row = ( o = {} ) => ( { property: 'perspective', value: '1100px', state: null, ...o } );
 
-test( 'the draft\'s perspective is written on the nearest pointer-tilting node below, through a wrapper', () => {
+test( 'the draft\'s perspective is written on a pointer-tilting node below, through a wrapper', () => {
 	const w = world();
 	const r = tiltPerspective( { row: row(), ...w } );
-	assert.deepEqual( r, { index: 2, value: 1100, kept: null } );
+	assert.deepEqual( r, { value: 1100, tilts: [ { index: 2, kept: null } ] } );
 	assert.equal( w.flat[ 2 ].attributes.sgsMotion.elements.root.hover.state.values.perspective, 1100 );
 } );
 
 test( 'a perspective the tilt already holds is kept and reported, not overwritten', () => {
 	const w = world( tiltAttrs( { followPointer: true, perspective: 900 } ) );
-	assert.deepEqual( tiltPerspective( { row: row(), ...w } ), { index: 2, value: 1100, kept: 900 } );
+	assert.deepEqual( tiltPerspective( { row: row(), ...w } ), { value: 1100, tilts: [ { index: 2, kept: 900 } ] } );
 	assert.equal( w.flat[ 2 ].attributes.sgsMotion.elements.root.hover.state.values.perspective, 900 );
 } );
 
@@ -39,4 +39,14 @@ test( 'no tilt below, another property, a state row or a value that is not px is
 test( 'a hover that does not follow the pointer is no tilt', () => {
 	const w = world( tiltAttrs( { followPointer: false } ) );
 	assert.equal( tiltPerspective( { row: row(), ...w } ), null );
+} );
+
+test( 'a wrapper over three tilting cards writes the perspective on every card, at any depth, and keeps the one a card already holds', () => {
+	// wrapper (0) > cards 1 and 2 (tilt), row (3, no tilt) > card 4 (tilts, holds 900); card 5 sits outside the wrapper and tilts.
+	const flat = [ { attributes: {} }, { attributes: tiltAttrs() }, { attributes: tiltAttrs() }, { attributes: {} }, { attributes: tiltAttrs( { followPointer: true, perspective: 900 } ) }, { attributes: tiltAttrs() } ];
+	const nodes = [ { index: 0, children: [ 1, 2, 3 ] }, { index: 1, children: [] }, { index: 2, children: [] }, { index: 3, children: [ 4 ] }, { index: 4, children: [] }, { index: 5, children: [] } ];
+	const r = tiltPerspective( { row: row(), flat, nodes, rec: nodes[ 0 ] } );
+	assert.deepEqual( r, { value: 1100, tilts: [ { index: 1, kept: null }, { index: 2, kept: null }, { index: 4, kept: 900 } ] } );
+	const at = ( i ) => flat[ i ].attributes.sgsMotion.elements.root.hover.state.values.perspective;
+	assert.deepEqual( [ 1, 2, 4, 5 ].map( at ), [ 1100, 1100, 900, undefined ], 'the card outside the wrapper is not written' );
 } );

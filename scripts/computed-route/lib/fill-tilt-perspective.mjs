@@ -8,33 +8,40 @@ function tilts( node ) {
 	return Object.values( node?.attributes?.sgsMotion?.elements ?? {} ).map( ( e ) => e?.hover?.state?.values ).filter( ( v ) => true === v?.followPointer );
 }
 
-// The nearest node inside `rec` (breadth first through its children) that tilts with the pointer, or null.
-function nearestTilt( rec, nodes, flat ) {
+// Every node inside `rec` (its children and theirs, breadth first) that tilts with the pointer: a wrapper over three tilting cards
+// holds the perspective of all three, so every one of them is a tilt the draft's value belongs to.
+function tiltingBelow( rec, nodes, flat ) {
+	const found = [];
 	let level = ( rec.children || [] ).map( ( c ) => ( 'number' === typeof c ? nodes[ c ] : c ) ).filter( Boolean );
 	while ( level.length ) {
-		const hit = level.find( ( n ) => tilts( flat[ n.index ] ).length );
-		if ( hit ) {
-			return hit;
-		}
+		found.push( ...level.filter( ( n ) => tilts( flat[ n.index ] ).length ) );
 		level = level.flatMap( ( n ) => ( n.children || [] ).map( ( c ) => ( 'number' === typeof c ? nodes[ c ] : c ) ).filter( Boolean ) );
 	}
-	return null;
+	return found;
 }
 
-// Settles a `perspective` residual row on `rec` when a node inside it tilts with the pointer: writes the draft's px value as that tilt's
-// perspective unless it holds one, and returns { index, value, kept } (kept: the value the tilt already held), else null.
+// Settles a `perspective` residual row on `rec` when nodes inside it tilt with the pointer: writes the draft's px value as the
+// perspective of every tilting element of every such node, unless that tilt already holds one, and returns
+// { value, tilts: [ { index, kept } ] } (kept: the value the node's tilt already held, else null), else null.
 export function tiltPerspective( { row, rec, nodes, flat } ) {
 	if ( 'perspective' !== row.property || row.state ) {
 		return null;
 	}
 	const px = /^\s*(\d+(?:\.\d+)?)px\s*$/.exec( String( row.value ?? '' ) );
-	const tilted = px ? nearestTilt( rec, nodes, flat ) : null;
-	if ( ! tilted ) {
+	const tilted = px ? tiltingBelow( rec, nodes, flat ) : [];
+	if ( ! tilted.length ) {
 		return null;
 	}
-	const values = tilts( flat[ tilted.index ] )[ 0 ];
 	const value = Number( px[ 1 ] );
-	const kept = undefined === values.perspective ? null : values.perspective;
-	null === kept && ( values.perspective = value );
-	return { index: tilted.index, value, kept };
+	return {
+		value,
+		tilts: tilted.map( ( n ) => {
+			const held = tilts( flat[ n.index ] ).map( ( values ) => {
+				const kept = undefined === values.perspective ? null : values.perspective;
+				null === kept && ( values.perspective = value );
+				return kept;
+			} );
+			return { index: n.index, kept: held[ 0 ] };
+		} ),
+	};
 }

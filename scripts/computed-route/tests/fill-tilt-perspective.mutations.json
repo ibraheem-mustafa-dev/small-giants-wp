@@ -4,5 +4,7 @@
 	{"file": "lib/fill-tilt-perspective.mjs", "find": "null === kept && ( values.perspective = value );", "replace": "values.perspective = value;", "why": "a perspective the tilt holds is overwritten"},
 	{"file": "lib/fill-tilt-perspective.mjs", "find": "true === v?.followPointer", "replace": "undefined !== v?.followPointer", "why": "a hover that turns the pointer follow off is a tilt"},
 	{"file": "lib/fill-tilt-perspective.mjs", "find": "level = level.flatMap(", "replace": "level = [].flatMap(", "why": "only the direct children are searched"},
-	{"file": "lib/fill-tilt-perspective.mjs", "find": "const tilted = px ? nearestTilt( rec, nodes, flat ) : null;", "replace": "const tilted = nearestTilt( rec, nodes, flat );", "why": "a value that is not px is read"}
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "found.push( ...level.filter( ( n ) => tilts( flat[ n.index ] ).length ) );", "replace": "! found.length && found.push( ...level.filter( ( n ) => tilts( flat[ n.index ] ).length ).slice( 0, 1 ) );", "why": "only the first tilting node is written, the other cards keep the 800px default"},
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "const tilted = px ? tiltingBelow( rec, nodes, flat ) : [];", "replace": "const tilted = px ? tiltingBelow( rec, nodes, flat ).slice( 0, 1 ) : [];", "why": "only one tilting card of the wrapper is settled"},
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "const tilted = px ? tiltingBelow( rec, nodes, flat ) : [];", "replace": "const tilted = tiltingBelow( rec, nodes, flat );", "why": "a value that is not px is read"}
 ]
