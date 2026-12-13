@@ -454,7 +454,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				const multiple = units.some( ( u ) => u.keyed );
 				const open = units.map( ( u, i ) => ( u.rendered.length ? i : -1 ) ).filter( ( i ) => i >= 0 );
 				const whole = m.blockKids( p ).length === run.length;
-				const model = { kind: 'accordion', host: whole ? p : null, parent: p, units, key: units[ 0 ].key, multiple, open, record: rec?.id ?? null, item };
+				const model = { kind: 'accordion', host: whole ? p : null, parent: p, units, key: units[ 0 ].key, multiple, open, record: rec?.id ?? null, item, list: loopOf( units[ 0 ].el )?.list ?? null };
 				out.accordions.push( model );
 				whole && at.set( p.key, { rule: 'accordion', model } );
 				units.forEach( ( u, i ) => {

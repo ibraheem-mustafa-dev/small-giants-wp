@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/skeleton-widgets.mjs",
-		"find": "let n = declOf( d.values.get( loop ? bound( loop.list ) : parts[ 0 ] ) ?? null );",
-		"replace": "let n = d.values.get( loop ? bound( loop.list ) : parts[ 0 ] ) ?? null;",
+		"find": "let n = declOf( d.values.get( loop ? rootList( t, bound( loop.list ) ) : parts[ 0 ] ) ?? null );",
+		"replace": "let n = d.values.get( loop ? rootList( t, bound( loop.list ) ) : parts[ 0 ] ) ?? null;",
 		"why": "a list renderVals names by a local name is read through its declaration"
 	},
 	{

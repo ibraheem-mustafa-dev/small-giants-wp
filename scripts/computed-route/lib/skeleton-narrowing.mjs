@@ -113,6 +113,14 @@ function writes( d, node ) {
 	return out;
 }
 
+// A renderVals value as its expression: a name renderVals declares (the shorthand `{ chips }` for `const chips = list.map( … )`) is the
+// declaration's value.
+function valueOfKey( d, key ) {
+	const value = d?.values.get( key );
+	const decl = 'Identifier' === value?.type ? subtree( d.idx, d.method ).find( ( n ) => 'VariableDeclarator' === n.type && 'Identifier' === n.id.type && value.name === n.id.name && n.init ) : null;
+	return decl?.init ?? value;
+}
+
 // The state keys read by the `.filter(callback)` calls an expression's value passes through.
 function filteredBy( d, expr, depth = 0, seen = new Set() ) {
 	const out = new Set();
@@ -159,7 +167,7 @@ export function narrowedLists( { folder, record, component, listKey } ) {
 // The renderVals keys (other than `listKey`) whose lists the chips looped from `listKey` narrow, in a draft logic read by
 // `draftLogicOf` or `logicOfDraft`.
 function narrowedKeys( d, listKey ) {
-	const value = d?.values.get( listKey );
+	const value = valueOfKey( d, listKey );
 	if ( ! value ) {
 		return [];
 	}
@@ -173,7 +181,7 @@ function narrowedKeys( d, listKey ) {
 // writes two keys, a key its items never compare (a toggle, a counter) and a computed key choose nothing.
 export function choiceKeyOfList( { folder, record, component, listKey } ) {
 	const d = draftLogicOf( { folder, record, component } );
-	const value = d?.values.get( listKey );
+	const value = valueOfKey( d, listKey );
 	const written = value ? writes( d, value ) : new Set();
 	if ( 1 !== written.size ) {
 		return null;

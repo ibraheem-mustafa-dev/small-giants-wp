@@ -1306,17 +1306,17 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// is a renderVals key and the draft's logic filters a list that an `sc-for` of the same component iterates by a state key
 	// the chips' handlers write.
 	// `rendered( component )`: the loop lists an sc-for iterates; the component's own by default.
+	// The renderVals keys of the lists a chip's choice narrows (lib/skeleton-narrowing.mjs::narrowedLists), [] when the draft's logic is unread.
+	const narrowedNames = ( chip ) => {
+		const t = view.entry( chip )?.template;
+		if ( ! t || ! facts.repo || ! facts.client ) {
+			return [];
+		}
+		return narrowedLists( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: t.component, listKey: listKeyOf( chip ) } );
+	};
 	const narrowsList = ( chip, rendered = ( component ) => Object.values( view.elements ).filter( ( x ) => x.template.component === component ).flatMap( ( x ) => x.template.membership.scFor.map( ( f ) => f.list ) ) ) => {
 		const t = view.entry( chip )?.template;
-		if ( ! t ) {
-			return false;
-		}
-		const own = listKeyOf( chip );
-		if ( ! facts.repo || ! facts.client ) {
-			return false;
-		}
-		const lists = narrowedLists( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: t.component, listKey: own } );
-		return narrowsRenderedList( lists, rendered( t.component ) );
+		return !! t && narrowsRenderedList( narrowedNames( chip ), rendered( t.component ) );
 	};
 	// Whether the choice a chip makes narrows the loop of the shop's product listing (the commerce region's items).
 	const narrowsRegionLoop = ( chip ) => !! region?.item && narrowsList( chip, () => ( view.entry( region.item )?.template.membership.scFor ?? [] ).map( ( f ) => f.list ) );
@@ -1629,7 +1629,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		if ( 'accordion' === hit.rule ) {
 			// The units travel with the verdict: the accordion keeps its rows' parts' look as its own settings, read from them
 			// (lib/skeleton-child-slots.mjs::unitSlots, rules.accordion.childSlots).
-			return v( 'accordion', { block: R.accordion.block, attributes: accordionSettings( md ), reason: [ why, ...widgets().toggleIcon( md ).notes ].join( '; ' ), units: { units: md.units, open: md.open } } );
+			const filtered = filterOf( md );
+			return v( 'accordion', { block: R.accordion.block, attributes: accordionSettings( md ), reason: [ why, ...widgets().toggleIcon( md ).notes, ...( filtered ? [ R.accordion.filter.reason ] : [] ) ].join( '; ' ), units: { units: md.units, open: md.open }, ...( filtered ? { chips: filtered.chips.map( ( k ) => k.key ) } : {} ) } );
 		}
 		const words = widgets().itemWords( md.units[ hit.index ] );
 		const closed = md.units[ hit.index ].rendered.length ? { inner: [], handover: [] } : widgets().closedPanel( md, hit.index, m.tplFinder );
@@ -1637,12 +1638,33 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const handover = [ ...words.handover, ...closed.handover ];
 		return v( 'accordion', { block: md.item, attributes: { ...words.attributes, ...open }, reason: why, ...( closed.inner.length ? { closedInner: closed.inner } : {} ), ...( handover.length ? { handover: handover[ 0 ], handovers: handover } : {} ) } );
 	};
+	// The chip group whose choice narrows an accordion's own list (rules.accordion.filter), or null: that group is the accordion's
+	// built-in filter. Found once per accordion among the surface's chip groups.
+	const filterMemo = new Map();
+	const filterOf = ( md ) => {
+		if ( ! R.accordion?.filter || ! R.optionSetFilter || ! md.list ) {
+			return null;
+		}
+		if ( ! filterMemo.has( md ) ) {
+			const list = md.list.replace( /\s+/g, '' );
+			const hit = m.els.filter( ( x ) => ! m.isPart( x ) ).map( ( x ) => ( { x, set: chipSet( x ) } ) ).find( ( { set } ) => set && narrowedNames( set.chips[ 0 ] ).some( ( n ) => `{{${ n }}}` === list ) );
+			filterMemo.set( md, hit ? { element: hit.x, ...hit.set } : null );
+		}
+		return filterMemo.get( md );
+	};
 	// An accordion's own settings: several open at once for a keyed map of open items, the one item open at rest, the items'
 	// category lines printed with no filter when a unit's control shows a category, and the toggle icon its units draw.
 	const accordionSettings = ( md ) => {
 		const S = R.accordion.settings || {};
 		const lines = S.categoryShown && S.categoryAlways && md.units.some( ( u ) => S.category in widgets().itemWords( u ).attributes );
-		return { ...( md.multiple && S.several ? { [ S.several ]: true } : {} ), ...( ! md.multiple && 1 === md.open.length && S.openAtRest ? { [ S.openAtRest ]: md.open[ 0 ] } : {} ), ...( lines ? { [ S.categoryAlways ]: true } : {} ), ...widgets().toggleIcon( md ).attributes };
+		const F = R.accordion.filter?.settings;
+		const filtered = F && filterOf( md );
+		// The filter's "All" chip is the chip that is no item's category (the one that clears the choice), when it is the first and says something else than the block's default label.
+		const cats = new Set( md.units.map( ( u ) => String( widgets().itemWords( u ).attributes[ S.category ] ?? '' ).trim() ).filter( Boolean ) );
+		const dflt = filtered ? ( () => { try { return JSON.parse( facts.attr( R.accordion.block, F.allLabel )?.default_value ?? 'null' ); } catch { return null; } } )() : null;
+		const all = filtered ? m.words( filtered.chips[ 0 ] ).trim() : '';
+		const filter = filtered ? { [ F.enabled ]: true, [ F.search ]: false, ...( all && all !== dflt && ! cats.has( all ) && filtered.chips.slice( 1 ).every( ( c ) => cats.has( m.words( c ).trim() ) ) ? { [ F.allLabel ]: all } : {} ) } : {};
+		return { ...filter, ...( md.multiple && S.several ? { [ S.several ]: true } : {} ), ...( ! md.multiple && 1 === md.open.length && S.openAtRest ? { [ S.openAtRest ]: md.open[ 0 ] } : {} ), ...( lines ? { [ S.categoryAlways ]: true } : {} ), ...widgets().toggleIcon( md ).attributes };
 	};
 	// A form, or an element below one: the linked reference block (rules.formLink, a rule that runs after the structures) or the
 	// draft's own <form>. Walked from the element up to the hero, because the hero's own media and layout wrappers are never a
@@ -1795,6 +1817,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return v( 'optionSetForm', { block: R.optionSetForm.block, attributes: fieldContent( e, R.optionSetForm.block ), absorb: true } );
 			}
 			const filter = R.optionSetFilter && narrowsList( chips[ 0 ] );
+			// Chips that narrow an accordion's own list are that accordion's built-in filter (rules.accordion.filter): absorbed into it.
+			const owner = filter && R.accordion?.filter ? widgets().accordions.find( ( md ) => filterOf( md )?.element === e ) : null;
+			if ( owner ) {
+				return v( 'accordion', { action: 'absorbed', into: ( owner.host ?? owner.parent ).key, reason: `drawn by the accordion's own filter: ${ R.accordion.filter.reason }` } );
+			}
 			const shelf = filter ? categoryFilter( chips ) : null;
 			if ( shelf ) {
 				return v( 'optionSetFilter', { block: shelf.name, attributes: shelf.attributes, inner: shelf.innerBlocks, absorb: true, reason: shelf.reason } );
@@ -2269,5 +2296,5 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return null;
 	};
 
-	return { ruleFor, timedPopup: () => timedPopup( { kind: surface.kind, openedBy: scope?.openedBy, R } ), drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open } } ), iconRun: panel.iconRun, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, pickBuilders: builders, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
+	return { ruleFor, timedPopup: () => timedPopup( { kind: surface.kind, openedBy: scope?.openedBy, R } ), drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open }, chips: ( filterOf( md )?.chips ?? [] ).map( ( k ) => k.key ) } ), iconRun: panel.iconRun, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, pickBuilders: builders, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
 }

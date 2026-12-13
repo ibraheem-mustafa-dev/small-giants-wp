@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( ! R.accordion?.filter || ! R.optionSetFilter || ! md.list ) {",
+		"replace": "if ( true ) {",
+		"why": "a chip group that narrows the accordion's list is its filter"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "narrowedNames( set.chips[ 0 ] ).some( ( n ) => `{{${ n }}}` === list )",
+		"replace": "true",
+		"why": "only a chip group that narrows this accordion's own list is its filter"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const owner = filter && R.accordion?.filter ? widgets().accordions.find( ( md ) => filterOf( md )?.element === e ) : null;",
+		"replace": "const owner = null;",
+		"why": "the chips are absorbed into the accordion, not kept as an option picker"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "{ [ F.enabled ]: true, [ F.search ]: false,",
+		"replace": "{ [ F.enabled ]: true,",
+		"why": "the block's own search box stays off"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "all && all !== dflt && ! cats.has( all )",
+		"replace": "all && ! cats.has( all )",
+		"why": "the block's default All label is not written"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "filtered.chips.slice( 1 ).every( ( c ) => cats.has( m.words( c ).trim() ) )",
+		"replace": "true",
+		"why": "the other chips must be the items' categories for the first to be the All chip"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "chips: ( filterOf( md )?.chips ?? [] ).map( ( k ) => k.key ) } )",
+		"replace": "chips: [] } )",
+		"why": "the accordion run reads the filter's chips"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "chipRead && Object.keys( chipRead.slots ).length && ( node.draftSlots = { ...( node.draftSlots || {} ), ...chipRead.slots } );",
+		"replace": "",
+		"why": "the filter chips' settings are read at the draft's chips"
+	},
+	{
+		"file": "lib/skeleton-narrowing.mjs",
+		"find": "const decl = 'Identifier' === value?.type ?",
+		"replace": "const decl = false ?",
+		"why": "a chip list renderVals names by a local name is read through its declaration"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "item, list: loopOf( units[ 0 ].el )?.list ?? null };",
+		"replace": "item, list: null };",
+		"why": "the accordion knows which list its items loop"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const chipCfg = 'accordion' === r.rule ? R.accordion?.filter?.chipSlots : R.optionSet?.chipSlots;",
+		"replace": "const chipCfg = R.optionSet?.chipSlots;",
+		"why": "an accordion's filter chips are read through the accordion's own chip part, not the option picker's"
+	}
+]

@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "\t\t\tif ( ! R.optionSetFilter?.categoryFilter?.rowBox ) {\n\t\t\t\tdelete node.draftRef;\n\t\t\t\tdelete node.draftFingerprint;\n\t\t\t}\n",
-		"replace": "\t\t\tdelete node.draftRef;\n\t\t\tdelete node.draftFingerprint;\n",
+		"find": "R.optionSetFilter?.categoryFilter?.rowBox || [ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );",
+		"replace": "[ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );",
 		"why": "R075: the row's container is not anchored on the chip row"
 	},
 	{

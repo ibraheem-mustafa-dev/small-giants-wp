@@ -331,10 +331,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			node.innerBlocks = r.inner.map( copy );
 			const taxonomy = [ ...( ( n ) => { const all = ( x ) => [ x, ...x.innerBlocks.flatMap( all ) ]; return all( n ); } )( node ) ].find( ( n ) => n.name === R.filterRail?.groups?.category?.name );
 			Object.assign( taxonomy ?? node.innerBlocks[ 0 ], { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
-			if ( ! R.optionSetFilter?.categoryFilter?.rowBox ) {
-				delete node.draftRef;
-				delete node.draftFingerprint;
-			}
+			R.optionSetFilter?.categoryFilter?.rowBox || [ 'draftRef', 'draftFingerprint' ].forEach( ( k ) => delete node[ k ] );
 		}
 		if ( 'commerceRegion' === r.rule && r.inner ) {
 			const item = r.card ? m.byKey[ r.card ] : r.item ? m.byKey[ r.item ] : null;
@@ -403,8 +400,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const us = unitCfg ? unitSlots( { cfg: unitCfg, units: r.units.units, open: r.units.open, m, finder, settings: calSettings( block ), revealed: inventory.revealed || [], attrs: calParts( block )?.pathAttrs ?? null } ) : null;
 		us && Object.assign( slots, us.slots );
 		us?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...us.notes ] );
-		// An option picker's chips (rules.optionSet.chipSlots): the pill settings are read at the draft's chips.
-		const chipRead = r.chips && R.optionSet?.chipSlots && db ? chipSlots( { db, block, part: R.optionSet.chipSlots.part, chips: r.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: calSettings( block ) } ) : null;
+		// An option picker's chips (rules.optionSet.chipSlots), or an accordion's filter chips (rules.accordion.filter.chipSlots): the chip part's settings are read at the draft's chips.
+		const chipCfg = 'accordion' === r.rule ? R.accordion?.filter?.chipSlots : R.optionSet?.chipSlots;
+		const chipRead = r.chips && chipCfg && db ? chipSlots( { db, block, part: chipCfg.part, chips: r.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: calSettings( block ) } ) : null;
 		chipRead && Object.assign( slots, chipRead.slots );
 		chipRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...chipRead.notes ] );
 		// Items the draft's code builds (no stamped element): the first item's element, at its child-index path from the

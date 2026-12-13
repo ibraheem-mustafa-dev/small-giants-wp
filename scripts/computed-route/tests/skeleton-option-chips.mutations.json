@@ -1,13 +1,13 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "attributes: R.optionSet.hideLabel ? { [ R.optionSet.hideLabel.setting ]: false } : {}, chips:",
+		"find": "attributes: legend, chips:",
 		"replace": "attributes: {}, chips:",
 		"why": "the picker keeps its default legend"
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "const chipRead = r.chips && R.optionSet?.chipSlots && db ?",
+		"find": "const chipRead = r.chips && chipCfg && db ?",
 		"replace": "const chipRead = false ?",
 		"why": "the picker's chips are never read"
 	},

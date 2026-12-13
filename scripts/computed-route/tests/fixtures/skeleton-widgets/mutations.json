@@ -24,7 +24,7 @@
  {"file":"lib/intake-missing.mjs","find":"return skeletonRows.filter( ( r ) => r.missingFeature || (","replace":"return skeletonRows.filter( ( r ) => (","why":"a missing-feature row that keeps a block is not listed"},
  {"file":"lib/intake-ast.mjs","find":"return { pat, key: String( i ) };","replace":"return { pat };","why":"an array pattern's element resolves to the whole row"},
  {"file":"lib/skeleton-facts.mjs","find":"Object.entries( settings || {} ).forEach(","replace":"Object.entries( {} ).forEach(","why":"a widget setting the block lacks is accepted"},
- {"file":"lib/skeleton-rules.mjs","find":", units: { units: md.units, open: md.open } } );","replace":" } );","why":"the accordion verdict carries no units, so no part of a row is read"},
+ {"file":"lib/skeleton-rules.mjs","find":", units: { units: md.units, open: md.open }, ...( filtered ? { chips: filtered.chips.map( ( k ) => k.key ) } : {} ) } );","replace":" } );","why":"the accordion verdict carries no units, so no part of a row is read"},
  {"file":"lib/skeleton-classify.mjs","find":", ...( r.units ? { units: r.units } : {} )","replace":"","why":"the classifier drops the units on the way to the proposal"},
  {"file":"lib/skeleton-propose.mjs","find":"slideBlock && ( node.innerBlocks = r.slides.map( ( s ) => {","replace":"slideBlock && ( node.innerBlocks = [] ) && ( r.slides.map( ( s ) => {","why":"the slider holds no child per slide, so no card look is read"},
  {"file":"lib/skeleton-facts.mjs","find":".filter( ( [ , attr ] ) => ! facts.attr( r.accordion.block, attr ) )","replace":".filter( () => false )","why":"a childSlots setting the accordion lacks is accepted"},
