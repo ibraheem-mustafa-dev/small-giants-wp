@@ -61,7 +61,7 @@
     },
     "parts": {
       "_comment": "Every BEM part with a literal look and no setting, keyed file::symbol::part.",
-      "ceiling": 254,
+      "ceiling": 252,
       "entries": {
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::chevron": 1,
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::icon-close": 1,
@@ -98,8 +98,6 @@
         "plugins/sgs-blocks/src/blocks/audio/style.css::(file)::viz": 1,
         "plugins/sgs-blocks/src/blocks/before-after/style.css::(file)::side": 1,
         "plugins/sgs-blocks/src/blocks/before-after/style.css::(file)::video-toggle": 1,
-        "plugins/sgs-blocks/src/blocks/business-info/style.css::(file)::dot": 1,
-        "plugins/sgs-blocks/src/blocks/business-info/style.css::(file)::pill": 1,
         "plugins/sgs-blocks/src/blocks/button/style.css::(file)::note": 1,
         "plugins/sgs-blocks/src/blocks/buybox/configurator.css::(file)::caption": 1,
         "plugins/sgs-blocks/src/blocks/buybox/configurator.css::(file)::count": 1,
