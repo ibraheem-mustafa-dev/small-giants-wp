@@ -1,4 +1,4 @@
-// rules.cardAction.typedArrows: a call to action that ends a card link and draws an arrow typed as a character in a box of
+// rules.typedArrows: a call to action that ends a card link and draws an arrow typed as a character in a box of
 // its own ("Shop gifts" beside a "→" in a filled circle) is one sgs/button holding the card's link, the arrow its icon.
 // Before the rule the arrow leaf was taken as the call to action, which became no button, so the card kept no link at all.
 // Synthetic inventories in the reader's shape (lib/skeleton-inventory.mjs). Tests marked MUST FAIL fail on the skeleton writer
@@ -69,7 +69,7 @@ test( 'negative control: a character that is not a listed arrow stays a text lea
 	assert.ok( ! all( skeleton, 'sgs/button' ).some( ( b ) => b.attributes.icon ), 'no icon is invented for an unlisted glyph' );
 } );
 
-test( 'negative control: words and an arrow in a link of their own (no card) are not changed by the rule', () => {
+test( 'a link of its own (no card) with words and an arrow is one pill button, the arrow its icon (rules.typedArrows, rules.pillButton)', () => {
 	const elements = [
 		el( 'Root/1#0', null, 'div', '', { depth: 0 } ),
 		el( 'Root/2#0', 'Root/1#0', 'section', '', { depth: 1 } ),
@@ -80,5 +80,6 @@ test( 'negative control: words and an arrow in a link of their own (no card) are
 	const { skeleton } = run( elements );
 	const buttons = all( skeleton, 'sgs/button' );
 	assert.equal( buttons.length, 1, 'a lone link with its glyph is still one pill button' );
-	assert.ok( ! buttons[ 0 ].attributes.icon );
+	assert.equal( buttons[ 0 ].attributes.label, 'Shop gifts', 'the label is the words alone' );
+	assert.equal( buttons[ 0 ].attributes.icon, 'arrow-right' );
 } );

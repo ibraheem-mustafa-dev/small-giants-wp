@@ -943,10 +943,8 @@
 				"reason": "the space a wrapper's top and bottom padding make is never lost (Bean, 2026-10-28, Spec 48 FR-48-101; Bean, 2026-11-21: a wrapper's CSS is never dropped): the wrapper goes only where its parent absorbs it (it is the parent's only content and the parent block's part holds its padding, summed with the parent's own per side: lib/skeleton-absorb-wrapper.mjs, lib/fill-absorbed.mjs); otherwise it stays and carries its own padding. The unwrap guard (paint conservation) keeps any other padded wrapper too, side padding included, and this entry still decides a wrapper the guard lets through (a hero picture's frame); alignment alone still goes with the wrapper"
 			}
 		},
-		"cardAction": {
-			"block": "sgs/button",
-			"maxWords": 4,
-			"typedArrows": {
+		"typedArrows": {
+			"icons": {
 				"→": { "icon": "arrow-right" },
 				"➜": { "icon": "arrow-right" },
 				"›": { "icon": "chevron-right" },
@@ -954,7 +952,11 @@
 				"↗": { "icon": "arrow-up-right" },
 				"←": { "icon": "arrow-left", "iconPosition": "before" }
 			},
-			"typedArrowReason": "an arrow typed as a character in a box of its own after the words of a call to action (the hand-built reference shop's \"Shop gifts\" with its arrow in a filled circle is an sgs/button with icon arrow-right and an icon background) is that button's icon, not a text leaf: the call to action is the element holding the words, the arrow leaf is absorbed into it as its icon part, and the card's link goes on the button (a card whose last text leaf was the arrow had no action, so its link was dropped)",
+			"reason": "an arrow typed as a character in a box of its own beside the words of a call to action (the hand-built reference shop's \"Shop gifts\" with its arrow in a filled circle, a footer link's \"Build your box\" with its arrow in a span) is that button's icon, not a text leaf: the call to action is the element holding the words, the arrow leaf is absorbed into it as its icon part, and the label is the words alone; an arrow typed inside the words stays in them (a card's call to action: rules.cardAction; a link or button that is one action: rules.pillButton)"
+		},
+		"cardAction": {
+			"block": "sgs/button",
+			"maxWords": 4,
 			"cue": { "visualOnly": true },
 			"boundLink": true,
 			"boundLinkReason": "a card whose address is a script value (the order's view page) keeps its link on the button for now: the later order stage (lib/template-piece-order.mjs) binds a link on the block inside a card whose own block takes no bound address, and it does not yet set the card's link source (sgsBlockLinkSource 'order-view', already in the plugin), so a card link here would be a fixed address and the bound button a dead cue",

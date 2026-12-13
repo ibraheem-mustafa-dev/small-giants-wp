@@ -341,12 +341,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	};
 	// The form opener a button or link runs, as the link it becomes: the page's form with the control's fields in the query. A field is
 	// the same on every copy (a literal), or the words of the element that prints the item path in the control's own loop copy.
-	const opensForm = ( e ) => {
-		const handler = handlerOf( e );
+	// `from` is the element that holds the handler: the control itself, or the row round it whose click runs the opener (opensFormByRow).
+	const opensForm = ( e, from = e ) => {
+		const handler = handlerOf( from );
 		if ( ! R.formPrefillOpener || ! handler || ! [ 'a', 'button' ].includes( e.tag ) || ! facts.repo || ! facts.client ) {
 			return null;
 		}
-		const open = formOpenerOf( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: view.entry( e )?.template.component, handler } );
+		const open = formOpenerOf( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: view.entry( from )?.template.component, handler } );
 		const anchor = open ? pageForm() : null;
 		if ( ! anchor ) {
 			return null;
@@ -396,6 +397,21 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// A control the visitor operates: a button, anything with a click handler, a pressed or expanded state. It is never
 	// static text (a label, a heading, a card title).
 	const interactive = ( e ) => 'button' === e.tag || !! handlerOf( e ) || null != view.attr( e, 'aria-pressed' ) || null != view.attr( e, 'aria-expanded' );
+	// The form a button or link opens: by its own click handler, else by the nearest row round it that holds a click handler and holds
+	// no other control (a row whose handler opens the form, with the button in it as the visible way in), as opensForm reads it.
+	const opensFormByRow = ( e ) => {
+		const own = opensForm( e );
+		if ( own || ! [ 'a', 'button' ].includes( e.tag ) ) {
+			return own;
+		}
+		let row = m.byKey[ e.parentKey ];
+		for ( let up = 0; row && ! handlerOf( row ) && up < 8; up++ ) {
+			row = m.byKey[ row.parentKey ];
+		}
+		const inside = ( k ) => k === e || desc( e ).includes( k );
+		const control = ( k ) => [ 'a', 'button', 'input', 'select', 'textarea' ].includes( k.tag ) || !! handlerOf( k );
+		return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? opensForm( e, row ) : null;
+	};
 	// A disclosure or slider control (it opens, closes or steps something): never a pill button.
 	const disclosure = ( e ) => null != view.attr( e, 'aria-expanded' ) || null != view.attr( e, 'aria-pressed' ) || /toggle|prev|next|open|close|expand|collapse/i.test( handlerOf( e ) );
 	// Words that are only a number (a count, an index "01"): never a label or a title.
@@ -444,8 +460,8 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return null;
 	};
 	// The setting a typed arrow leaf ("→" in a filled circle after the words of a call to action) names, from
-	// rules.cardAction.typedArrows, or null: a leaf whose only words are one such arrow.
-	const typedArrowOf = ( k ) => ( ! m.blockKids( k ).length ? R.cardAction?.typedArrows?.[ m.words( k ).trim() ] ?? null : null );
+	// rules.typedArrows.icons, or null: a leaf whose only words are one such arrow.
+	const typedArrowOf = ( k ) => ( ! m.blockKids( k ).length ? R.typedArrows?.icons?.[ m.words( k ).trim() ] ?? null : null );
 	// An element that holds words of its own and, besides them, only typed arrows and bare decorations: the call to action
 	// the arrow ends. It is no card link itself.
 	const ownsWordsBesideArrow = ( h, card ) => !! h && h !== card && 'a' !== h.tag && !! m.words( h ).trim() && m.blockKids( h ).every( ( k ) => !! typedArrowOf( k ) || bare( k ) );
@@ -457,7 +473,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// The call to action that ends a card link: its last piece of text, short, after the title, either with a glyph beside
 	// it or below at least two other pieces of text. Returns that element, or null.
 	const cardAction = ( card ) => {
-		// A typed arrow (rules.cardAction.typedArrows) is the glyph of the element holding the words beside it: that element is
+		// A typed arrow (rules.typedArrows) is the glyph of the element holding the words beside it: that element is
 		// the call to action, not the arrow.
 		const texts = textLeaves( card ).map( ( k ) => typedArrowOf( k ) && ownsWordsBesideArrow( m.byKey[ k.parentKey ], card ) ? m.byKey[ k.parentKey ] : k );
 		const last = texts.at( -1 );
@@ -1099,8 +1115,12 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const oneLabel = !! m.words( e ) && kidsB.every( ( k ) => hooks.runOfParent?.( k ) );
 			// Its own words beside a child holding letters of its own (a line under a small label) are a piece of text too; beside a
 			// count or a typed glyph (stars) they are the label.
-			const leaves = textLeaves( e );
-			const texts = m.words( e ) && ! oneLabel && leaves.some( ( k ) => /\p{L}/u.test( m.words( k ) ) ) ? [ e, ...leaves ] : leaves;
+			// An arrow typed in a span of its own beside the words is the button's icon (rules.typedArrows), no piece of text. Words of its
+			// own beside only wordless icon spans (and that arrow) are one piece of text: the button's label, the spans its icon.
+			const arrow = kidsB.find( ( k ) => !! typedArrowOf( k ) ) ?? null;
+			const leaves = textLeaves( e ).filter( ( k ) => k !== arrow );
+			const iconsOnly = !! m.words( e ) && ! leaves.length && kidsB.every( ( k ) => k === arrow || bare( k ) );
+			const texts = iconsOnly ? [ e ] : m.words( e ) && ! oneLabel && leaves.some( ( k ) => /\p{L}/u.test( m.words( k ) ) ) ? [ e, ...leaves ] : leaves;
 			if ( ! oneLabel && ( texts.length >= 2 || inner.some( ( k ) => HEADING.test( k.tag ) ) ) ) {
 				if ( ! isLink ) {
 					return null;
@@ -1126,13 +1146,19 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			}
 			// The button holds the draft's destination (a draft route as its site address, an in-page `#fragment` as it stands): the
 			// pill's glyph is absorbed, so the writer never reads the link from the element itself.
-			const link = lk ? { attributes: { linkSource: lk.source } } : goesTo( e ) ? siteLinkOf( facts.firstAttrByRole( R.pillButton?.block, 'link-href' ) || 'url', e ) : { attributes: {} };
-			// The label is its words in the source's order, in the formats its setting holds; those it does not hold are named.
+			const linkAttr = () => facts.firstAttrByRole( R.pillButton?.block, 'link-href' ) || 'url';
+			// A pill the draft does not link opens the form its own click handler, or the row round it, scrolls to (rules.formPrefillOpener).
+			const opens = ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;
+			const link = lk ? { attributes: { linkSource: lk.source } } : goesTo( e ) ? siteLinkOf( linkAttr(), e ) : opens ? { attributes: { [ linkAttr() ]: opens.href } } : { attributes: {} };
+			// The label is its words in the source's order, in the formats its setting holds; those it does not hold are named. A typed
+			// arrow is the icon, so the label is the words without it (the arrow sits first or last in the text).
+			const arrowWords = arrow ? m.words( arrow ).trim() : '';
+			const words = arrowWords && text.endsWith( arrowWords ) ? text.slice( 0, -arrowWords.length ).trim() : arrowWords && text.startsWith( arrowWords ) ? text.slice( arrowWords.length ).trim() : text;
 			const bound = !! lk && wordsAreValue( e, lk.kind );
-			const said = bound ? null : hooks.settingText?.( e, { block: R.pillButton?.block, attr: 'label' } ) ?? null;
-			const same = !! said && bareWords( said.html ) === bareWords( escText( text ) );
+			const said = bound ? null : hooks.settingText?.( e, { block: R.pillButton?.block, attr: 'label' }, ...( arrow ? [ ( k ) => k === arrow ] : [] ) ) ?? null;
+			const same = !! said && bareWords( said.html ) === bareWords( escText( words ) );
 			const handovers = [ ...( link.handover ? [ link.handover ] : [] ), ...( same ? said.handover : [] ) ];
-			return v( 'pillButton', { block: R.pillButton?.block, absorb: true, attributes: { label: same ? said.html : text, ...link.attributes, ...( bound ? { labelFromSiteInfo: true } : {} ) }, ...( handovers.length ? { handover: handovers[ 0 ], handovers } : {} ), ...wordBound( lk ) } );
+			return v( 'pillButton', { block: R.pillButton?.block, absorb: true, attributes: { label: same ? said.html : words, ...( arrow ? typedArrowOf( arrow ) : {} ), ...link.attributes, ...( bound ? { labelFromSiteInfo: true } : {} ) }, ...( handovers.length ? { handover: handovers[ 0 ], handovers } : {} ), ...wordBound( lk ) } );
 		},
 		// A lone text link to a Site Info address (a phone number, an email address, a maps host) is a button whose link
 		// reads Site Info; credit and copyright lines stay business details.
@@ -1196,7 +1222,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const keep = R.cardAction?.boundLink && scriptHref( card );
 			const lk = keep ? linkKindOf( card ) : null;
 			const link = ! keep ? { attributes: {} } : lk ? { attributes: { linkSource: lk.source } } : goesTo( card ) ? siteLinkOf( 'url', card ) : { attributes: {} };
-			// A typed arrow after the words is the button's icon (rules.cardAction.typedArrows), the arrow leaf's own look read at the
+			// A typed arrow after the words is the button's icon (rules.typedArrows), the arrow leaf's own look read at the
 			// icon part once the leaf is absorbed (lib/skeleton-part-pairing.mjs).
 			const arrow = m.blockKids( e ).map( typedArrowOf ).find( Boolean );
 			return v( 'cardAction', { block: R.cardAction?.block, ...link, attributes: { label: m.words( e ).trim(), ...( arrow ? { ...arrow } : {} ), ...( keep ? {} : R.cardAction?.cue ?? {} ), ...link.attributes } } );

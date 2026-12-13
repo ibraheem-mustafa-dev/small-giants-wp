@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const iconsOnly = !! m.words( e ) && ! leaves.length && kidsB.every( ( k ) => k === arrow || bare( k ) );",
+		"replace": "const iconsOnly = false;",
+		"why": "a button with its own words and a wordless icon span has no text, so it is a container again"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "...( arrow ? typedArrowOf( arrow ) : {} ), ...link.attributes,",
+		"replace": "...link.attributes,",
+		"why": "the typed arrow is dropped from the label but never becomes the button's icon"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const words = arrowWords && text.endsWith( arrowWords ) ? text.slice( 0, -arrowWords.length ).trim() : arrowWords && text.startsWith( arrowWords ) ? text.slice( arrowWords.length ).trim() : text;",
+		"replace": "const words = text;",
+		"why": "the arrow stays typed in the label as well as being the icon"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "arrowWords && text.startsWith( arrowWords ) ? text.slice( arrowWords.length ).trim() : text;",
+		"replace": "text;",
+		"why": "a leading arrow stays in the label"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const leaves = textLeaves( e ).filter( ( k ) => k !== arrow );",
+		"replace": "const leaves = textLeaves( e );",
+		"why": "the arrow leaf counts as a piece of text, so words in a span plus an arrow span are two texts and a card link"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? opensForm( e, row ) : null;",
+		"replace": "return row && handlerOf( row ) ? opensForm( e, row ) : null;",
+		"why": "a row holding another control hands its handler's link to the pill"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return row && handlerOf( row ) && desc( row ).filter( ( k ) => ! inside( k ) ).every( ( k ) => ! control( k ) ) ? opensForm( e, row ) : null;",
+		"replace": "return null;",
+		"why": "a pill inside a form-opening row takes no link from the row"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const opens = ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;",
+		"replace": "const opens = null;",
+		"why": "no pill takes the form link at all, its own handler's included"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const opens = ! lk && ! goesTo( e ) ? opensFormByRow( e ) : null;",
+		"replace": "const opens = ! lk && ! goesTo( e ) ? opensForm( e ) : null;",
+		"why": "only a pill's own handler links the form, never the row's"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "component: view.entry( from )?.template.component, handler } );",
+		"replace": "component: view.entry( e )?.template.component, handler } );",
+		"why": "the row's handler is read in the pill's component"
+	}
+]
