@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/fill-motion-account.mjs",
-		"find": "\t\t\tif ( drawn && ! drawn.has( own ) ) {",
+		"find": "\t\t\tif ( drawn && ! drawn.has( own ) && ! drawnSibling( own ) ) {",
 		"replace": "\t\t\tif ( false ) {",
 		"why": "a behaviour drawn on another page would be raised as this page's unplaced record"
 	},

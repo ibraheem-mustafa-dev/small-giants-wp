@@ -1,0 +1,4 @@
+[
+	{"file": "lib/fill-motion-account.mjs", "find": "if ( drawn && ! drawn.has( own ) && ! drawnSibling( own ) ) {", "replace": "if ( drawn && ! drawn.has( own ) ) {", "why": "an undrawn branch with a drawn sibling homes on the sibling's target"},
+	{"file": "lib/fill-motion-account.mjs", "find": "return !! parent && drawn.has( parent ) && Object.entries", "replace": "return !! parent && Object.entries", "why": "the sibling's parent must be drawn"}
+]

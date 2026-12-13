@@ -11,24 +11,41 @@ import { LOOSE } from './resolve.mjs';
 import { partHome } from './fill-part-pairing.mjs';
 import { servedKey } from './key-space.mjs';
 import { parseInstanceKey } from './fact-key.mjs';
+import { readLocators } from './fill-part-look-modes.mjs';
+
+// Whether a locator (or any alternative or sub-locator inside it) matches the elements a shop part's record locates.
+const namesShopPart = ( loc, id ) => !! loc && 'object' === typeof loc && ( id === loc.shopPart || Object.values( loc ).some( ( v ) => namesShopPart( v, id ) ) );
 
 // The framework part a record part's home settings paint: { element } when exactly one DB css_element (not the wrapper, not
-// a state) is shared by them, else { why }.
-export function partElement( db, part ) {
+// a state) is shared by them, else { why }. A part whose settings (its words, its style choice, a price switch) paint no part of
+// their own is the part the block's part-look locators (data/part-locators.json, the group of the block's surface) say the shop part
+// is: the one part whose locator is the shop part's elements, when the block's database has settings for it.
+export function partElement( db, part, locators = readLocators() ) {
 	const names = new Set( part.home?.settings || [] );
-	const rows = attrsFor( db, part.home?.block ).filter( ( r ) => names.has( r.attr_name ) && r.css_element && 'wrapper' !== r.css_element && ! r.css_state );
+	const blockRows = attrsFor( db, part.home?.block );
+	const rows = blockRows.filter( ( r ) => names.has( r.attr_name ) && r.css_element && 'wrapper' !== r.css_element && ! r.css_state );
 	const elements = [ ...new Set( rows.map( ( r ) => r.css_element ) ) ].sort();
 	if ( 1 === elements.length ) {
 		return { element: elements[ 0 ] };
+	}
+	if ( ! elements.length ) {
+		const groups = new Set( Object.values( locators?.surfaces || {} ).filter( ( surface ) => surface.block === part.home?.block ).map( ( surface ) => surface.group ) );
+		const painted = new Set( blockRows.filter( ( r ) => r.css_element && 'wrapper' !== r.css_element && ! r.css_state ).map( ( r ) => r.css_element ) );
+		const located = [ ...groups ].flatMap( ( g ) => Object.entries( locators.groups?.[ g ]?.parts || {} ) ).filter( ( [ name, loc ] ) => painted.has( name ) && namesShopPart( loc, part.id ) ).map( ( [ name ] ) => name );
+		if ( 1 === new Set( located ).size ) {
+			return { element: located[ 0 ] };
+		}
 	}
 	return { why: elements.length ? `its settings paint several parts (${ elements.join( ', ' ) })` : 'none of its settings paints a part of the block' };
 }
 
 // The template key of the draft element a part's locators locate: the one locator, else the deepest ancestor in the fact
 // record's template ancestry (the element itself, then its parentChain) that every locator shares and that is an element,
-// not an sc-if or sc-for wrapper. Returns { key } or { why }.
+// not an sc-if or sc-for wrapper. `others`: the template keys of other parts of the surface, which a shared ancestor must not
+// hold: an element that also holds another part (the option pickers' ancestor that also holds the add-to-basket button) is not
+// this part's own, and measuring it would write the other part's look to this part's settings. Returns { key } or { why }.
 const WRAPPERS = new Set( [ 'sc-if', 'sc-for' ] );
-export function locatedElement( facts, locators ) {
+export function locatedElement( facts, locators, others = [] ) {
 	if ( 1 === locators.length ) {
 		return { key: locators[ 0 ] };
 	}
@@ -41,8 +58,13 @@ export function locatedElement( facts, locators ) {
 		return { why: `the fact record has no template ancestry for ${ missing.join( ', ' ) }, so the element its ${ locators.length } locators share is unknown` };
 	}
 	const chains = locators.map( chainOf );
-	const shared = chains[ 0 ].find( ( k ) => chains.every( ( c ) => c.includes( k ) ) && ! WRAPPERS.has( facts.elements[ k ]?.template?.tag ) );
-	return shared ? { key: shared } : { why: `its locators ${ locators.join( ', ' ) } share no ancestor element` };
+	const holdsOther = ( k ) => others.find( ( o ) => o === k || ( facts?.elements?.[ o ]?.template?.parentChain || [] ).includes( k ) );
+	const shared = chains[ 0 ].filter( ( k ) => chains.every( ( c ) => c.includes( k ) ) && ! WRAPPERS.has( facts.elements[ k ]?.template?.tag ) );
+	const own = shared.find( ( k ) => ! holdsOther( k ) );
+	if ( own ) {
+		return { key: own };
+	}
+	return shared.length ? { why: `the only element its locators ${ locators.join( ', ' ) } share (${ shared[ 0 ] }) also holds ${ holdsOther( shared[ 0 ] ) }, another part of the surface` } : { why: `its locators ${ locators.join( ', ' ) } share no ancestor element` };
 }
 
 // The served-space instance key of a template key: the fact record's first instance (lowest copy) of that element, in the
@@ -72,7 +94,8 @@ export function shopPartTargets( { record, nodes, facts, rootComponent, db, calF
 				out.notes.push( `shop part ${ part.id } (${ s.kind }): ${ named.why }, so its draft elements are not measured` );
 				continue;
 			}
-			const located = locatedElement( facts, part.locators );
+			const mine = new Set( part.locators );
+			const located = locatedElement( facts, part.locators, ( s.parts || [] ).filter( ( p ) => p !== part ).flatMap( ( p ) => p.locators || [] ).filter( ( k ) => ! mine.has( k ) ) );
 			if ( ! located.key ) {
 				out.notes.push( `shop part ${ part.id } (${ s.kind }): ${ located.why }, so the ${ named.element } part of ${ block } is not measured` );
 				continue;

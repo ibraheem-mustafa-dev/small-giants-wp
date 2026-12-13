@@ -3,7 +3,7 @@
 	{ "file": "lib/fill-shop-targets.mjs", "find": "r.css_element && 'wrapper' !== r.css_element && ! r.css_state );", "replace": "r.css_element && ! r.css_state );", "why": "the block's wrapper counts as a part" },
 	{ "file": "lib/fill-shop-targets.mjs", "find": "list.sort( ( a, b ) => parseInstanceKey( a ).copy - parseInstanceKey( b ).copy );", "replace": "", "why": "the first listed copy is taken, not the lowest" },
 	{ "file": "lib/fill-shop-targets.mjs", "find": "return list.length ? servedKey( list[ 0 ], rootComponent ) : null;", "replace": "return list.length ? list[ 0 ] : null;", "why": "the root host keeps the component's name instead of the served Root" },
-	{"file":"lib/fill-shop-targets.mjs","find":"const located = locatedElement( facts, part.locators );","replace":"const located = { key: part.locators[ 0 ] };","why":"the first locator is measured, not the element the locators share"},
+	{"file":"lib/fill-shop-targets.mjs","find":"const located = locatedElement( facts, part.locators, ( s.parts || [] )","replace":"const located = ( ( x ) => ( { key: part.locators[ 0 ] } ) )( ( s.parts || [] )","why":"the first locator is measured, not the element the locators share"},
 	{"file":"lib/fill-shop-targets.mjs","find":"if ( 1 === locators.length ) {","replace":"if ( locators.length ) {","why":"several locators measure the first"},
 	{"file":"lib/fill-shop-targets.mjs","find":"chains.every( ( c ) => c.includes( k ) ) && ","replace":"","why":"the first locator's nearest element is taken whether or not the others share it"},
 	{"file":"lib/fill-shop-targets.mjs","find":" && ! WRAPPERS.has( facts.elements[ k ]?.template?.tag )","replace":"","why":"an sc-for wrapper is the shared element"},

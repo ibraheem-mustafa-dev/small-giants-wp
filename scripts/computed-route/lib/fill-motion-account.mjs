@@ -80,11 +80,17 @@ export function makeHomeOf( { records, nodes, keyOf, idx, template = null, drawn
 	}
 	// The nearest target above the record's element in the draft's template: an element this surface dropped or absorbed. An
 	// element the surface's inventory does not hold is drawn on another page (a branch of a shared template this page does not
-	// take), so it has no home here.
+	// take), so it has no home here, unless the page draws its parent and another branch under that parent (the placeholder
+	// branch of a photo drawn only when the product has none): it is the other state of a part this page does draw, and homes
+	// where that part does.
+	const drawnSibling = ( own ) => {
+		const parent = template?.elements?.[ own ]?.parent;
+		return !! parent && drawn.has( parent ) && Object.entries( template.elements ).some( ( [ key, e ] ) => key !== own && e.parent === parent && drawn.has( key ) );
+	};
 	const within = ( r ) => {
 		for ( const tpl of r.element?.dc ? tplIds( r ) : [] ) {
 			const own = templateKey( { dc: r.element.dc, tpl } );
-			if ( drawn && ! drawn.has( own ) ) {
+			if ( drawn && ! drawn.has( own ) && ! drawnSibling( own ) ) {
 				continue;
 			}
 			const above = template?.elements?.[ own ]?.parentChain ?? [];

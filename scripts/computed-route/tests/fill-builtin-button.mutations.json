@@ -151,7 +151,7 @@
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "if ( '' === text || 'none' === text ) {\n\t\treturn { ty: 0, pure: true };",
+		"find": "if ( '' === text || 'none' === text ) {\n\t\treturn { tx: 0, ty: 0, pure: true };",
 		"replace": "if ( '' === text || 'none' === text ) {\n\t\treturn null;",
 		"why": "a transform of none is unreadable, so the resting lift is lost"
 	},

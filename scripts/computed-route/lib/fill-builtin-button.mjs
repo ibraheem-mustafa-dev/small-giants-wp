@@ -39,6 +39,8 @@ const PAINTS = {
 };
 // The hover colours a part's hover rows can hold, by the property they paint.
 const HOVER_COLOUR = [ 'background-color', 'color', 'border-color' ];
+// The hover properties a part's hover rows are written for: the colours, and the box shadow (a draft's grown shadow).
+const HOVER_ROWS = [ ...HOVER_COLOUR, 'box-shadow' ];
 const PRESET_PROPS = [ ...new Set( PRESET_KEYS.filter( ( [ , , state ] ) => ! state ).flatMap( ( [ , props ] ) => props ) ) ];
 
 const REGISTRY = path.resolve( BLOCKS_DIR, '..', 'components', 'button-kit', 'registry.json' );
@@ -76,22 +78,23 @@ export function translateY( transform ) {
 	return transformShape( transform )?.ty ?? null;
 }
 
-// A computed `transform` as { ty, pure }: its Y translation and whether it is a pure translation (the matrix's other cells are the identity's:
-// no scale, rotation, skew or perspective). 'none' is { 0, true }; anything the route cannot read is null.
+// A computed `transform` as { tx, ty, pure }: its X and Y translation and whether it is a pure translation (the matrix's other cells are the
+// identity's: no scale, rotation, skew or perspective). 'none' is { 0, 0, true }; anything the route cannot read is null.
 export function transformShape( transform ) {
 	const text = String( transform ?? '' ).trim();
 	if ( '' === text || 'none' === text ) {
-		return { ty: 0, pure: true };
+		return { tx: 0, ty: 0, pure: true };
 	}
 	const m = /^matrix(3d)?\(([^)]*)\)$/.exec( text );
 	const n = m ? m[ 2 ].split( ',' ).map( ( v ) => Number.parseFloat( v ) ) : [];
 	const ty = n[ m?.[ 1 ] ? 13 : 5 ];
+	const tx = n[ m?.[ 1 ] ? 12 : 4 ];
 	if ( ! m || n.length !== ( m[ 1 ] ? 16 : 6 ) || ! n.every( Number.isFinite ) ) {
 		return null;
 	}
 	// The cells that are not a translation, by their identity value: 2D a b c d; 3D the whole upper 3x3 and the bottom row's w.
 	const fixed = m[ 1 ] ? { 0: 1, 1: 0, 2: 0, 3: 0, 4: 0, 5: 1, 6: 0, 7: 0, 8: 0, 9: 0, 10: 1, 11: 0, 15: 1 } : { 0: 1, 1: 0, 2: 0, 3: 1 };
-	return { ty, pure: Object.entries( fixed ).every( ( [ i, v ] ) => Math.abs( n[ i ] - v ) < 0.001 ) };
+	return { tx, ty, pure: Object.entries( fixed ).every( ( [ i, v ] ) => Math.abs( n[ i ] - v ) < 0.001 ) };
 }
 
 // The alignment a built-in button has of its own while it shows its price (`<prefix>ShowPrice`): the label at one end, the price at
@@ -143,6 +146,12 @@ export function hoverLiftWrite( { attr, part, instance } ) {
 	// The lift rule prints `transform:none` on hover (cancelling the site token's own hover transform), which would drop a scale, rotation or skew.
 	if ( ! rest.pure || ! hover.pure ) {
 		return { skip: `a lift distance cannot hold the draft's scaling hover (resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform })` };
+	}
+	// A lift distance moves the button straight up: a hover that moves it up and also sideways (a button that goes up and to the left as
+	// its shadow grows) is no distance it can hold, and writing the vertical part alone would drop the other. A sideways move that
+	// goes nowhere up is no lift: it falls to the 0px below.
+	if ( Math.round( rest.ty - hover.ty ) >= 1 && Math.abs( hover.tx - rest.tx ) >= 1 ) {
+		return { skip: `a lift distance moves the button straight up, and the draft's hover also moves it ${ Math.round( Math.abs( hover.tx - rest.tx ) ) }px sideways (resting transform ${ instance.styles?.transform || 'none' }, hovered ${ instance.hover.transform })` };
 	}
 	// A button that does not move up writes 0px: it stays still where the site's preset or `default` token lifts.
 	const up = Math.round( rest.ty - hover.ty );
@@ -198,7 +207,11 @@ function hoverWrite( { row, instance, snapshot, names, log } ) {
 		return { skip: 'the hovered look paints no value' };
 	}
 	const set = toSetting( row, value, { names, snapshot, log } );
-	return set.why ? { skip: set.why } : { write: { attr: row.attr_name, value: set.value, part: row.css_element, property: `${ row.css_property } (hover)`, draft: { 1440: value }, defaultNotRead: true } };
+	const draft = { 1440: value };
+	return set.why ? { skip: set.why } : {
+		write: { attr: row.attr_name, value: set.value, part: row.css_element, property: `${ row.css_property } (hover)`, draft, defaultNotRead: true },
+		extra: Object.entries( set.extra || {} ).map( ( [ attr, v ] ) => ( { attr, value: v, part: row.css_element, property: `${ row.css_property } (hover, companion of ${ row.attr_name })`, draft, companionOf: row.attr_name, defaultNotRead: true } ) ),
+	};
 }
 
 // Adjusts a part-look build (lib/fill-part-look.mjs::buildLook's result, changed in place) for the built-in buttons of `block`.
@@ -289,10 +302,10 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 			continue;
 		}
 		const log = [];
-		for ( const row of rows.filter( ( r ) => r.css_element === part && 'hover' === r.css_state && HOVER_COLOUR.includes( r.css_property ) ) ) {
+		for ( const row of rows.filter( ( r ) => r.css_element === part && 'hover' === r.css_state && HOVER_ROWS.includes( r.css_property ) ) ) {
 			const got = hoverWrite( { row, instance: first, snapshot, names, log } );
 			if ( got.write ) {
-				build.writes.push( got.write );
+				build.writes.push( got.write, ...( got.extra || [] ) );
 				build.settings[ row.attr_name ] = { status: 'written', reason: null, part, code: 'hover' };
 				entry.hover.push( row.attr_name );
 			} else {

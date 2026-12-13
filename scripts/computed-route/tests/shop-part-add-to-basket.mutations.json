@@ -1,0 +1,11 @@
+[
+	{"file": "lib/fill-shop-targets.mjs", "find": "if ( ! elements.length ) {", "replace": "if ( false ) {", "why": "a part whose settings paint no part of their own takes the part its locator names"},
+	{"file": "lib/fill-shop-targets.mjs", "find": "if ( 1 === new Set( located ).size ) {", "replace": "if ( located.length ) {", "why": "two parts claiming one shop part name none"},
+	{"file": "lib/fill-shop-targets.mjs", "find": "painted.has( name ) && namesShopPart( loc, part.id )", "replace": "namesShopPart( loc, part.id )", "why": "a located part the block has no settings for is no element"},
+	{"file": "lib/fill-shop-targets.mjs", "find": "const own = shared.find( ( k ) => ! holdsOther( k ) );", "replace": "const own = shared[ 0 ];", "why": "a shared ancestor that also holds another part is not the part's element"},
+	{"file": "lib/fill-shop-targets.mjs", "find": "( facts?.elements?.[ o ]?.template?.parentChain || [] ).includes( k )", "replace": "false", "why": "an ancestor of another part's element holds it"},
+	{"file": "lib/fill-shop-targets.mjs", "find": ".filter( ( k ) => ! mine.has( k ) ) );", "replace": ".filter( ( k ) => true ) );", "why": "a locator the part shares with another part is not another part's element"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "const HOVER_ROWS = [ ...HOVER_COLOUR, 'box-shadow' ];", "replace": "const HOVER_ROWS = [ ...HOVER_COLOUR ];", "why": "a hovered shadow is written to the hover shadow setting"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "if ( Math.round( rest.ty - hover.ty ) >= 1 && Math.abs( hover.tx - rest.tx ) >= 1 ) {", "replace": "if ( false ) {", "why": "a hover that moves up and sideways is no lift distance"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "if ( Math.round( rest.ty - hover.ty ) >= 1 && Math.abs( hover.tx - rest.tx ) >= 1 ) {", "replace": "if ( Math.abs( hover.tx - rest.tx ) >= 1 ) {", "why": "a sideways move that goes nowhere up is no lift"}
+]
