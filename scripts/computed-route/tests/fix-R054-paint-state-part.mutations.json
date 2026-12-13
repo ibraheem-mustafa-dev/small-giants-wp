@@ -1,0 +1,8 @@
+[
+ {
+  "file": "lib/setting-record.mjs",
+  "find": "const paths = Object.assign( {}, ...states.map( ( s ) => s.elements || {} ), elements );",
+  "replace": "const paths = elements;",
+  "why": "a part only a paint state draws gets no path, so the title and date have no slot"
+ }
+]

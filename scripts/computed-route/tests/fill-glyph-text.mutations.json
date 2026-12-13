@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "const hosts = drawn.length ? drawn : [ ...new Set( Object.values( look?.paintStates || {} ).flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];",
+		"find": "const hosts = drawn.length ? drawn : [ ...new Set( states.flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];",
 		"replace": "const hosts = drawn;",
 		"why": "a part only a paint state draws is found nowhere"
 	},

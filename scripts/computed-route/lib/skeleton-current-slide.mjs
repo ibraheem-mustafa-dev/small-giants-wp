@@ -8,6 +8,7 @@
 import { currentFieldElements } from './fill-list-items.mjs';
 import { matchFields } from './fill-list-content.mjs';
 import { glyphy } from './skeleton-part-pairing.mjs';
+import { slideSlots } from './skeleton-child-slots.mjs';
 
 // Returns { card: the inventory element that is the slide's wrapper, slideFields: [ { key: the slide block's content setting the
 // field fills, element: the template key of the element printing it } ], imageFields: [ { key: the slide block's picture setting,
@@ -174,12 +175,13 @@ export function controlSlots( { cfg, e, card, m, finder, settings = {}, controls
 }
 
 // The card's own mark (rules.slider.cardMark: { slot: <a setting calibrated on the mark>, text: <the content setting printing
-// it> }): the card's first child that holds no other element, prints no field of the item and whose own words are a glyph (a
-// short run of characters with no letter or digit, lib/skeleton-part-pairing.mjs::glyphy), set before the first field (a quote
-// mark over the quote). It is read at the setting's slot and its characters are the slide's text setting. The record places the
-// mark's settings at the part a page setting the text draws (lib/setting-record.mjs::conditionalPaths). Returns { slots,
-// attributes, notes }.
-export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [], entry } ) {
+// it> }): the first element in the card (its children and what they hold, in document order) that holds no other element, prints no
+// field of the item and whose own words are a glyph (a short run of characters with no letter or digit,
+// lib/skeleton-part-pairing.mjs::glyphy), set before the first child that prints a field (a quote mark over the quote, beside a row
+// of stars or alone). It is read at the setting's slot and its characters are the slide's text setting. The record places the
+// mark's settings at the part a page setting the text draws (lib/setting-record.mjs::conditionalPaths). `skip`: element keys that are
+// not the mark (the card's run of stars is a run of glyphs too). Returns { slots, attributes, notes }.
+export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [], entry, skip = [] } ) {
 	const out = { slots: {}, attributes: {}, notes: [] };
 	if ( ! cfg?.slot || ! cfg?.text ) {
 		return out;
@@ -187,7 +189,8 @@ export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [],
 	const kids = m.kids( card ).filter( ( k ) => ! m.isPart( k ) );
 	const prints = ( x ) => fieldKeys.includes( entry( x )?.template?.key ) || m.kids( x ).some( prints );
 	const first = kids.findIndex( prints );
-	const mark = kids.slice( 0, first < 0 ? kids.length : first ).find( ( k ) => ! m.kids( k ).length && glyphy( m.words( k ) ) && ! /[\p{L}\p{N}]/u.test( m.words( k ) ) );
+	const within = ( x ) => [ x, ...m.kids( x ).filter( ( k ) => ! m.isPart( k ) ).flatMap( within ) ];
+	const mark = kids.slice( 0, first < 0 ? kids.length : first ).flatMap( within ).find( ( k ) => ! skip.includes( k.key ) && ! m.kids( k ).length && glyphy( m.words( k ) ) && ! /[\p{L}\p{N}]/u.test( m.words( k ) ) );
 	const slot = settings[ cfg.slot ]?.slot;
 	if ( ! mark ) {
 		return out;
@@ -199,6 +202,42 @@ export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [],
 	out.slots[ slot ] = finder( mark );
 	out.attributes[ cfg.text ] = String( m.words( mark ) ).trim();
 	return out;
+}
+
+// The run of stars a card prints (rules.slider.rating: { run: the regular expression a run of star glyphs matches, slot: <a setting
+// calibrated on the block's rating part> }): the deepest element inside the card whose words are such a run, read at the setting's
+// slot. Which stars are filled and the score stay with lib/skeleton-widgets.mjs::ratingsOf. Returns { slots, notes }.
+export function ratingSlot( { cfg, card, m, finder, settings = {} } ) {
+	const out = { slots: {}, notes: [] };
+	if ( ! cfg?.slot || ! cfg?.run ) {
+		return out;
+	}
+	const run = new RegExp( cfg.run, 'u' );
+	const deepest = ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ).map( deepest ).find( Boolean ) ?? ( run.test( String( m.words( x ) ).replace( /\s+/g, '' ) ) ? x : null );
+	const stars = m.kids( card ).filter( ( k ) => ! m.isPart( k ) ).map( deepest ).find( Boolean );
+	const slot = settings[ cfg.slot ]?.slot;
+	if ( ! stars ) {
+		return out;
+	}
+	if ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) ) {
+		out.notes.push( `the calibration has no element slot for ${ cfg.slot }, so the card's stars ${ stars.key } are not read` );
+		return out;
+	}
+	out.slots[ slot ] = finder( stars );
+	out.el = stars;
+	return out;
+}
+
+// Every part of one slide a review slider's rule reads at the draft (rules.slider): the parts that print the loop's fields
+// (`slideSlots`), the card's glyph over its fields (`cardMark`: its characters become the slide's mark text) and its run of stars
+// (`rating.slot`). One reading for a slide of a list (lib/skeleton-propose.mjs, a slider with `slides`) and for the one visible
+// card of a current-item slider, so both read the same parts. rules: the slider rule; fields: the slide block's content settings the
+// loop fills, with the template element printing each; card: the slide's wrapper element. Returns { slots, attributes, notes }.
+export function slideParts( { rules, fields = [], card, m, entry, finder, settings = {} } ) {
+	const parts = slideSlots( { cfg: rules?.slideSlots, fields, slide: card, m, entry, finder, settings } );
+	const stars = ratingSlot( { cfg: rules?.rating, card, m, finder, settings } );
+	const mark = cardMark( { cfg: rules?.cardMark, card, m, finder, settings, fieldKeys: fields.map( ( f ) => f.element ), entry, skip: [ stars.el?.key ] } );
+	return { slots: { ...parts.slots, ...mark.slots, ...stars.slots }, attributes: { ...mark.attributes }, notes: [ ...parts.notes, ...mark.notes, ...stars.notes ] };
 }
 
 // The round badge a review card draws beside the reviewer's name for a picture the draft has not got yet (rules.slider.avatarBadge:

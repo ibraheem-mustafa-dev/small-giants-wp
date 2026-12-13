@@ -428,6 +428,7 @@ export default function Edit( {
 		summaryFontSize,
 		summaryColour,
 		summaryColourGradient,
+		reviewDateColour,
 		nameColour,
 		nameColourGradient,
 		roleColour,
@@ -439,6 +440,7 @@ export default function Edit( {
 		ratingSize,
 		nameFontWeight,
 		nameFontSize,
+		reviewDateFontSize,
 		backgroundColour,
 		backgroundColourGradient,
 		transitionDuration,
@@ -605,6 +607,10 @@ export default function Edit( {
 		...typographyPreviewStyle( attributes, 'name', previewTier ),
 		...resolveTextColourPreviewStyle( nameColour, nameColourGradient ),
 	};
+	const dateStyle = {
+		...typographyPreviewStyle( attributes, 'reviewDate', previewTier ),
+		...resolveTextColourPreviewStyle( reviewDateColour, '' ),
+	};
 	const roleStyle = resolveTextColourPreviewStyle(
 		roleColour,
 		roleColourGradient
@@ -643,6 +649,8 @@ export default function Edit( {
 		effectiveVariant === 'pull-quote-editorial' ||
 		effectiveVariant === 'review-card' ||
 		effectiveVariant === 'case-study-media';
+	const showDate =
+		effectiveVariant === 'rating-led' || effectiveVariant === 'review-card';
 	const showAvatar =
 		effectiveVariant === 'classic-card' ||
 		effectiveVariant === 'avatar-spotlight' ||
@@ -1818,7 +1826,7 @@ export default function Edit( {
 						 */ }
 						<ToolsPanelItem
 							label={ __(
-								'Quote and name typography',
+								'Quote, name and date typography',
 								'sgs-blocks'
 							) }
 							hasValue={ () => {
@@ -1832,12 +1840,22 @@ export default function Edit( {
 									!! nameObj.desktop ||
 									!! nameObj.tablet ||
 									!! nameObj.mobile;
-								return quoteHasVal || nameHasVal;
+								const dateObj =
+									reviewDateFontSize &&
+									'object' === typeof reviewDateFontSize
+										? reviewDateFontSize
+										: {};
+								const dateHasVal =
+									!! dateObj.desktop ||
+									!! dateObj.tablet ||
+									!! dateObj.mobile;
+								return quoteHasVal || nameHasVal || dateHasVal;
 							} }
 							onDeselect={ () =>
 								setAttributes( {
 									quoteFontSize: '',
 									nameFontSize: {},
+									reviewDateFontSize: {},
 								} )
 							}
 							isShownByDefault
@@ -1889,9 +1907,43 @@ export default function Edit( {
 										showTextColumns: true,
 										showWritingMode: true,
 									},
+									...( showDate
+										? [
+												{
+													key: 'reviewDate',
+													label: __(
+														'Review date',
+														'sgs-blocks'
+													),
+													prefix: 'reviewDate',
+													showSize: true,
+													showWeight: false,
+													showStyle: false,
+													showLineHeight: false,
+													showResponsive: true,
+													fontSizePresets: true,
+												},
+										  ]
+										: [] ),
 								] }
 							/>
 						</ToolsPanelItem>
+						{ showDate && (
+							<DesignTokenPicker
+								label={ __( 'Review date colour', 'sgs-blocks' ) }
+								states={ [
+									{
+										key: 'normal',
+										label: __( 'Normal', 'sgs-blocks' ),
+										value: reviewDateColour,
+										onChange: ( val ) =>
+											setAttributes( {
+												reviewDateColour: val ?? '',
+											} ),
+									},
+								] }
+							/>
+						) }
 						<ToolsPanelItem
 							label={ __( 'Name font weight', 'sgs-blocks' ) }
 							hasValue={ () => nameFontWeight !== '700' }
@@ -2205,7 +2257,10 @@ export default function Edit( {
 								</span>
 							) }
 							{ reviewDate && (
-								<span className="sgs-testimonial__date">
+								<span
+									className="sgs-testimonial__date"
+									style={ dateStyle }
+								>
 									<AuthoredText value={ reviewDate } />
 								</span>
 							) }
@@ -2323,7 +2378,10 @@ export default function Edit( {
 							allowedFormats={ RICH_TEXT_FREE_TEXT }
 						/>
 						{ 'review-card' === effectiveVariant && reviewDate && (
-							<span className="sgs-testimonial__date">
+							<span
+								className="sgs-testimonial__date"
+								style={ dateStyle }
+							>
 								<AuthoredText value={ reviewDate } />
 							</span>
 						) }

@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "fields: cur.slideFields, slide: card,",
-		"replace": "fields: [], slide: card,",
+		"find": "fields: cur.slideFields, card, m,",
+		"replace": "fields: [], card, m,",
 		"why": "the card's parts are computed and dropped"
 	},
 	{
@@ -97,8 +97,8 @@
 	{"file": "lib/skeleton-current-slide.mjs", "find": "p && row && row !== e && dots.every( ( d ) => d.parentKey === row.key ) && ( out.slots[ p ] = finder( row ) );", "replace": "", "why": "the dots row is never read"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "cfg.arrowRow && 1 === parents.length && '' !== parents[ 0 ] && row && row !== e && lies( row ) && arrows.every( ( a ) => a.parentKey === row.key ) && ( out.slots[ parents[ 0 ] ] = finder( row ) );", "replace": "", "why": "the arrows' row is never read"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "const controls = told ?? below( e ).filter( ( x ) => 'button' === x.tag || 'button' === x.attrs?.role );", "replace": "const controls = [];", "why": "no control is found"},
-	{"file": "lib/skeleton-propose.mjs", "find": "Object.keys( mark.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...mark.slots }, Object.assign( slide.attributes, mark.attributes ) );", "replace": "", "why": "the card's mark is never read"},
-	{"file": "lib/skeleton-current-slide.mjs", "find": "const mark = kids.slice( 0, first < 0 ? kids.length : first ).find(", "replace": "const mark = kids.find(", "why": "a glyph after the fields is taken as the mark"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "cfg: rules?.cardMark, card,", "replace": "cfg: undefined, card,", "why": "the card's mark is never read"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "const mark = kids.slice( 0, first < 0 ? kids.length : first ).flatMap( within ).find(", "replace": "const mark = kids.flatMap( within ).find(", "why": "a glyph after the fields is taken as the mark"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "&& ! /[\\p{L}\\p{N}]/u.test( m.words( k ) ) );", "replace": ");", "why": "a short word with letters is taken as the mark"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "|| slot.includes( '::' ) ) {\n\t\tout.notes.push( `the calibration has no element slot for ${ cfg.slot }, so the card's mark", "replace": ") {\n\t\tout.notes.push( `the calibration has no element slot for ${ cfg.slot }, so the card's mark", "why": "a pseudo-element slot is read as the mark's element"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "out.attributes[ cfg.text ] = String( m.words( mark ) ).trim();", "replace": "", "why": "the mark's characters are not written"},

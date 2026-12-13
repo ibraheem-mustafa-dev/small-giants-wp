@@ -14,11 +14,11 @@ import { inventoryModel } from './skeleton-model.mjs';
 import { listArrangement } from './skeleton-arrangement.mjs';
 import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
-import { collapsePoint, childSlots, unitSlots, slideSlots, trailSlots } from './skeleton-child-slots.mjs';
+import { collapsePoint, childSlots, unitSlots, trailSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
-import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark, avatarBadge } from './skeleton-current-slide.mjs';
+import { currentSlide, absorbDecidedRemovals, controlSlots, slideParts, avatarBadge } from './skeleton-current-slide.mjs';
 import { attrsFor } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
@@ -556,13 +556,17 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			// A slider draws its slides as its one child block, one per slide: each child reads its card's look at its own
 			// draft slide, and Fill writes each child's words from the loop (lib/fill-list-content.mjs::listDecisions).
 			const slideBlock = r.slides ? composition[ block ]?.accepts?.[ 0 ] : null;
+			const slideNotes = new Set();
 			slideBlock && ( node.innerBlocks = r.slides.map( ( s ) => {
 				const slide = base( s, slideBlock, { ...r.slideRatings?.get( s.key ) } );
-				// Each slide's parts are read at the elements that print the loop's fields (rules.slider.slideSlots).
-				const parts = slideSlots( { cfg: R.slider?.slideSlots, fields: r.slideFields, slide: s, m, entry: ( x ) => view.entry( x ), finder, settings: calSettings( slideBlock ) } );
+				// Each slide's parts are read at the elements that print the loop's fields, its glyph and its stars (rules.slider).
+				const parts = slideParts( { rules: R.slider, fields: r.slideFields, card: s, m, entry: ( x ) => view.entry( x ), finder, settings: calSettings( slideBlock ) } );
 				Object.keys( parts.slots ).length && ( slide.draftSlots = parts.slots );
+				Object.assign( slide.attributes, parts.attributes );
+				parts.notes.forEach( ( n ) => slideNotes.add( n ) );
 				return slide;
 			} ) );
+			slideNotes.size && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...slideNotes ] );
 			// The slider's arrows and dots are the draft's buttons that call the slider's step handlers (lib/skeleton-widgets.mjs), found
 			// by that identity wherever they sit (a header row beside the title, outside the track), and read at the slider's calibrated
 			// control slots (rules.slider.controlSlots); an arrow's slots are those of every setting of the arrow part.
@@ -658,12 +662,11 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const card = m.byKey[ cur.card.key ];
 			const slide = base( card, lone, {} );
 			slide.itemTemplate = true;
-			const parts = slideSlots( { cfg: R.slider?.slideSlots, fields: cur.slideFields, slide: card, m, entry: ( x ) => view.entry( x ), finder, settings: calSettings( lone ) } );
-			parts.slots && Object.keys( parts.slots ).length > 0 && Object.assign( slide, { draftSlots: parts.slots } );
-			// The card's own mark over its fields (a quote mark): read at the mark's slot, its characters the slide's text setting.
-			const mark = cardMark( { cfg: R.slider?.cardMark, card, m, finder, settings: calSettings( lone ), fieldKeys: cur.slideFields.map( ( f ) => f.element ), entry: ( x ) => view.entry( x ) } );
-			Object.keys( mark.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...mark.slots }, Object.assign( slide.attributes, mark.attributes ) );
-			parts.notes.push( ...mark.notes );
+			// Its parts, its glyph over the fields (a quote mark: its characters the slide's mark text setting) and its stars are read as a
+			// list's slides read theirs (lib/skeleton-current-slide.mjs::slideParts).
+			const parts = slideParts( { rules: R.slider, fields: cur.slideFields, card, m, entry: ( x ) => view.entry( x ), finder, settings: calSettings( lone ) } );
+			Object.keys( parts.slots ).length && Object.assign( slide, { draftSlots: parts.slots } );
+			Object.assign( slide.attributes, parts.attributes );
 			// The empty round photo badge (a draft image slot with no picture): the slide draws it, switched on, and its look is read at its slot.
 			const badge = avatarBadge( { cfg: R.slider?.avatarBadge, card, m, finder, settings: calSettings( lone ), imageFields: cur.imageFields } );
 			Object.keys( badge.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...badge.slots } );

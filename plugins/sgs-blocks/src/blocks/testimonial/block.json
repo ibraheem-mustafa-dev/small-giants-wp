@@ -353,6 +353,23 @@
 					"_note_hover": "Hover colour declared 2026-09-05. Previously these five pushed a bare `color:` into the shared root $hover_decls bucket (render.php, emitted against $root_sel), so they collided with each other (only the last survived) AND could never reach this element, which sets its own explicit resting colour. render.php now emits a per-element ancestor-hover rule ($root_sel:hover/:focus-within + this element's resting selector), matching the pattern quoteColourHover already used correctly, so this declaration is now truthful.",
 					"absentIn": [ "avatar-spotlight", "classic-card", "corporate-logo", "minimal-quote", "rating-led", "rating-scale" ],
 					"absentWhy": "The summary phrase prints only in the pull-quote-editorial and case-study-media variants."
+				},
+				"review-date": {
+					"text": true,
+					"selector": ".sgs-testimonial__date",
+					"label": "Review date",
+					"order": 11,
+					"clusters": [
+						"text"
+					],
+					"prefix": "reviewDate",
+					"attrMap": {
+						"css:color": "reviewDateColour",
+						"css:font-size": "reviewDateFontSize"
+					},
+					"_note": "The review date — <span class=\"sgs-testimonial__date\"> (render.php, the rating-led meta row and the review-card footer). Both settings are opt-in: empty prints the theme's own small text, so a card that sets neither renders as before (Spec 48 R054).",
+					"absentIn": [ "avatar-spotlight", "case-study-media", "classic-card", "corporate-logo", "minimal-quote", "pull-quote-editorial" ],
+					"absentWhy": "The date prints only in the rating-led and review-card variants."
 				}
 			},
 			"variantAttr": "variant",
@@ -613,6 +630,20 @@
 		"summaryColourGradient": {
 			"type": "string",
 			"default": ""
+		},
+		"reviewDateColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the review date. Empty = the card's own text colour."
+		},
+		"reviewDateFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Review-date font size, per-device tier {desktop,tablet,mobile} (Spec 35 tier-object shape). Empty object = inherit the card's text size. Rendered via the shared sgs_typography_css_rule() helper, scoped to .sgs-testimonial__date."
+		},
+		"reviewDateFontSizeUnit": {
+			"type": "string",
+			"default": "px"
 		},
 		"nameFontWeight": {
 			"type": "string",

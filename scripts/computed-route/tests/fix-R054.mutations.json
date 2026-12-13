@@ -1,0 +1,20 @@
+[
+ {
+  "file": "data/skeleton-decisions.json",
+  "find": "\"slot\": \"ratingColour\", ",
+  "replace": "",
+  "why": "the rule names no rating slot, so a slide's stars are read nowhere"
+ },
+ {
+  "file": "data/skeleton-decisions.json",
+  "find": ", \"reviewDate\": \"reviewDateFontSize\"",
+  "replace": "",
+  "why": "the rule names no date setting, so a slide's date is read nowhere"
+ },
+ {
+  "file": "lib/skeleton-propose.mjs",
+  "find": "const parts = slideParts( { rules: R.slider, fields: r.slideFields,",
+  "replace": "const parts = slideParts( { rules: { slideSlots: R.slider?.slideSlots }, fields: r.slideFields,",
+  "why": "a list's slides read only their fields, not the stars or the glyph"
+ }
+]

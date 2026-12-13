@@ -4777,9 +4777,28 @@
 			},
 			"workAlt": "Work"
 		},
+		"paintStates": [
+			{
+				"name": "review-card",
+				"when": {
+					"equals": {
+						"variant": "review-card"
+					}
+				},
+				"attributes": {
+					"variant": "review-card",
+					"summaryPhrase": "Sample summary phrase",
+					"reviewDate": "2026-01-01"
+				}
+			}
+		],
 		"preconditions": {
 			"imageFallbackSize": { "imageFallback": true, "avatarSource": null },
-			"imageFallbackColour": { "imageFallback": true, "avatarSource": null }
+			"imageFallbackColour": { "imageFallback": true, "avatarSource": null },
+			"summaryFontSize": { "variant": "review-card" },
+			"summaryColour": { "variant": "review-card" },
+			"summaryColourGradient": { "variant": "review-card" },
+			"summaryColourHover": { "variant": "review-card" }
 		},
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
 	},

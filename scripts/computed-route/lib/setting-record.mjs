@@ -214,16 +214,21 @@ export function partPaths( part, look ) {
 	// A part the default look never draws but a paint state does (the class a text glyph carries where the default draws an
 	// svg) is found on the paths that state's own element classes name; a part the default look draws never reads a state's.
 	const drawn = named( classes );
-	const hosts = drawn.length ? drawn : [ ...new Set( Object.values( look?.paintStates || {} ).flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];
+	const states = Object.values( look?.paintStates || {} );
+	const hosts = drawn.length ? drawn : [ ...new Set( states.flatMap( ( s ) => named( s.pathClasses || {} ) ) ) ];
+	// A part only a paint state draws (a review card's title and date, drawn once the variant is review-card) has no path in the
+	// default look's elements: its paths are the state's own, so the setting that paints it is placed where the state draws it.
+	// A part the default look draws never reads a state's paths: `hosts` are then its default paths.
+	const paths = Object.assign( {}, ...states.map( ( s ) => s.elements || {} ), elements );
 	// A pseudo-element part is its host's path with the pseudo-element: the setting that draws it (a gradient border on
 	// `::before`) switches it on, so the default look need not hold it.
 	const out = new Set();
-	for ( const base of Object.keys( elements ) ) {
+	for ( const base of Object.keys( paths ) ) {
 		if ( base.includes( '::' ) ) {
 			continue;
 		}
 		if ( tag ) {
-			const elTag = elements[ base ]?.[ '375' ]?._tag ?? elements[ base ]?.[ 375 ]?._tag;
+			const elTag = paths[ base ]?.[ '375' ]?._tag ?? paths[ base ]?.[ 375 ]?._tag;
 			if ( elTag === tag && hosts.some( ( h ) => base !== h && ( '' === h || base.startsWith( `${ h } > ` ) ) ) ) {
 				out.add( base + pseudo );
 			}

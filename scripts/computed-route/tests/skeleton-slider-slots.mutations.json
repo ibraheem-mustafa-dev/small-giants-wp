@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "fields: r.slideFields, slide: s, m,",
-		"replace": "fields: r.slideFields, slide: r.slides[ 0 ], m,",
+		"find": "fields: r.slideFields, card: s, m,",
+		"replace": "fields: r.slideFields, card: r.slides[ 0 ], m,",
 		"why": "every slide reads the first slide's elements"
 	},
 	{

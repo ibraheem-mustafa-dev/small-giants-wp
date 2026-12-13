@@ -447,6 +447,20 @@ if ( '' !== $org_colour_effective ) {
 	$scoped_css[] = sgs_text_colour_gradient_fallback_rule( $org_colour_sel, $org_colour_effective );
 }
 
+// Review date (rating-led meta row and review-card footer): opt-in colour and size, both empty unless set (Spec 48 R054).
+$review_date_colour_sel       = $root_sel . ' .sgs-testimonial__date';
+$review_date_colour_effective = sgs_resolve_text_colour_or_gradient( (string) ( $attributes['reviewDateColour'] ?? '' ), '' );
+if ( '' !== $review_date_colour_effective ) {
+	$review_date_colour_decl = sgs_text_colour_decl( $review_date_colour_effective );
+	if ( '' !== $review_date_colour_decl ) {
+		$scoped_css[] = $review_date_colour_sel . '{' . $review_date_colour_decl . ';}';
+	}
+}
+$review_date_typography_css = sgs_typography_css_rule( $attributes, 'reviewDate', $review_date_colour_sel, '', false, false, sgs_object_attr_keys( $block ) );
+if ( '' !== $review_date_typography_css ) {
+	$scoped_css[] = $review_date_typography_css;
+}
+
 // ---------------------------------------------------------------------------
 // 2. Root box/visual declarations — WP-native color/typography/spacing/
 // border/shadow supports (all skip-serialised in block.json), emitted scoped

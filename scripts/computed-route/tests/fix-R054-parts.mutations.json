@@ -1,0 +1,56 @@
+[
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "out.slots[ slot ] = finder( stars );",
+  "replace": "void slot;",
+  "why": "the stars are read at no slot"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "( run.test( String( m.words( x ) ).replace( /\\s+/g, '' ) ) ? x : null )",
+  "replace": "x",
+  "why": "any element is taken for the run of stars"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "! skip.includes( k.key ) && ! m.kids( k ).length",
+  "replace": "! m.kids( k ).length",
+  "why": "the run of stars is taken for the card's glyph"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": ".flatMap( within ).find( ( k ) => ! skip",
+  "replace": ".find( ( k ) => ! skip",
+  "why": "a glyph inside a wrapper row is no longer found"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "slots: { ...parts.slots, ...mark.slots, ...stars.slots }",
+  "replace": "slots: { ...parts.slots, ...mark.slots }",
+  "why": "the stars' slot is dropped from the slide's parts"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "slots: { ...parts.slots, ...mark.slots, ...stars.slots }",
+  "replace": "slots: { ...parts.slots, ...stars.slots }",
+  "why": "the glyph's slot is dropped from the slide's parts"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "attributes: { ...mark.attributes }",
+  "replace": "attributes: {}",
+  "why": "the glyph's characters are not written on the slide"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "entry, skip: [ stars.el?.key ] } );",
+  "replace": "entry } );",
+  "why": "the stars are offered to the glyph search"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "const parts = slideSlots( { cfg: rules?.slideSlots,",
+  "replace": "const parts = slideSlots( { cfg: {},",
+  "why": "the parts printing the loop's fields are not read"
+ }
+]
