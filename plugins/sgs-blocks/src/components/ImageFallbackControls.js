@@ -13,6 +13,15 @@ import { ToggleControl } from '@wordpress/components';
 import { colourVar } from '../utils/tokens';
 
 /**
+ * Every attribute the image fallback declares on every block that offers it, so a caller derives the names instead of typing them.
+ *
+ * @return {string[]} The attribute names.
+ */
+export function imageFallbackAttrKeys() {
+	return [ 'imageFallback', 'imageFallbackColour' ];
+}
+
+/**
  * The tile's fill for the editor canvas, undefined when unset (the stylesheet default governs).
  *
  * @param {Object} attributes Block attributes.

@@ -112,12 +112,14 @@ export { default as SurfaceGroundControls } from './SurfaceGroundControls';
 export { default as ScrimControls, scrimColourRow } from './ScrimControls';
 export {
 	ImageFallbackToggle,
+	imageFallbackAttrKeys,
 	imageFallbackColourRow,
 	imageFallbackFill,
 } from './ImageFallbackControls';
 export {
 	default as QuoteMarkPanel,
 	QuoteMarkGlyph,
+	quoteMarkAttrKeys,
 	quoteMarkColourRow,
 	quoteMarkPreviewStyle,
 } from './QuoteMarkPanel';

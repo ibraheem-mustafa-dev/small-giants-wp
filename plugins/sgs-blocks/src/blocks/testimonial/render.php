@@ -733,7 +733,7 @@ if ( $hover_decls ) {
 
 // ── Quote mark: the decorative glyph, its element and its look (includes/helpers-quote-mark.php). ──
 $sgs_tm_mark      = sgs_quote_mark( $attributes, $root_sel, 'sgs-testimonial__mark', $block );
-$sgs_tm_mark_html = $sgs_tm_mark['html'];
+$sgs_tm_mark_html = '' !== $sgs_tm_mark['glyph'] ? '<span class="sgs-testimonial__mark" aria-hidden="true">' . $sgs_tm_mark['glyph'] . '</span>' : '';
 array_push( $scoped_css, ...$sgs_tm_mark['css'] );
 
 // ── Rating node (fully gated) ───────────────────────────────────────────────

@@ -43,9 +43,10 @@ final class QuoteMarkSharedHelperTest extends TestCase {
 		}
 	}
 
-	public function test_the_helper_prints_nothing_without_a_glyph_and_the_mark_with_one(): void {
+	public function test_the_helper_prints_nothing_without_a_glyph_and_each_block_wraps_the_glyph_in_its_own_decorative_span(): void {
 		$helper = $this->source( 'includes/helpers-quote-mark.php' );
-		$this->assertStringContainsString( "'' === \$glyph", $helper, 'no glyph: no element and no rule' );
-		$this->assertStringContainsString( 'aria-hidden="true"', $helper, 'the mark is decorative' );
+		$this->assertStringContainsString( "'' === \$glyph", $helper, 'no glyph: no text and no rule' );
+		$this->assertStringContainsString( 'class="sgs-testimonial__mark" aria-hidden="true"', $this->source( 'src/blocks/testimonial/render.php' ), 'the mark is decorative, and its markup sits in the block that styles it' );
+		$this->assertStringContainsString( 'class="wp-block-sgs-quote__mark" aria-hidden="true"', $this->source( 'src/blocks/quote/render.php' ) );
 	}
 }

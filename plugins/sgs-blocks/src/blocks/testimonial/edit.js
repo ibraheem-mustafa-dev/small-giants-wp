@@ -455,6 +455,11 @@ export default function Edit( {
 		avatarSource,
 		imageFallback,
 		imageFallbackSize,
+		quoteMarkGlyph,
+		quoteMarkColour,
+		quoteMarkSize,
+		quoteMarkFontWeight,
+		quoteMarkFontFamily,
 	} = attributes;
 
 	// Effective variant = this card's own explicit choice, else the parent
@@ -1500,6 +1505,7 @@ export default function Edit( {
 											'sgs-blocks'
 										) }
 										hideLabelFromVision
+										scale="spacing"
 										value={ ownValue || '' }
 										onChange={ ( v ) =>
 											setOwnValue( v || '' )
@@ -2140,7 +2146,11 @@ export default function Edit( {
 			      shows in the editor). ── */ }
 			<div { ...blockProps }>
 				<QuoteMarkGlyph
-					attributes={ attributes }
+					glyph={ quoteMarkGlyph }
+					colour={ quoteMarkColour }
+					size={ quoteMarkSize }
+					weight={ quoteMarkFontWeight }
+					family={ quoteMarkFontFamily }
 					previewTier={ previewTier }
 					className="sgs-testimonial__mark"
 				/>

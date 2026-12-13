@@ -251,6 +251,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		backgroundColourHoverGradient,
 		maxWidth,
 		inheritStyle,
+		quoteMarkGlyph,
+		quoteMarkColour,
+		quoteMarkSize,
+		quoteMarkFontWeight,
+		quoteMarkFontFamily,
 	} = attributes;
 
 	// Contrast check for border colour — warn if border fails WCAG AA contrast
@@ -957,7 +962,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			     onto the <blockquote>, which IS the block root. */ }
 			<blockquote { ...innerBlocksRest }>
 				<QuoteMarkGlyph
-					attributes={ attributes }
+					glyph={ quoteMarkGlyph }
+					colour={ quoteMarkColour }
+					size={ quoteMarkSize }
+					weight={ quoteMarkFontWeight }
+					family={ quoteMarkFontFamily }
 					previewTier={ previewTier }
 					className="wp-block-sgs-quote__mark"
 				/>

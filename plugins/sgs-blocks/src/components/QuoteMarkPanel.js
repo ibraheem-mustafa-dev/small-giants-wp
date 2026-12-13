@@ -18,29 +18,45 @@ import { cssLengthValue } from '../utils/css-length';
 import { fontFamilyCssValue } from '../utils/typography-preview';
 
 /**
+ * Every attribute the quote mark group declares, so a caller derives the names instead of typing them (the same pair
+ * `typographyAttrKeys` is for typography).
+ *
+ * @return {string[]} The attribute names.
+ */
+export function quoteMarkAttrKeys() {
+	return [
+		'quoteMarkGlyph',
+		'quoteMarkColour',
+		'quoteMarkSize',
+		'quoteMarkFontWeight',
+		'quoteMarkFontFamily',
+	];
+}
+
+/**
  * The mark's look as render.php prints it, for the editor canvas.
  *
- * @param {Object} attributes  Block attributes.
+ * @param {Object} look
+ * @param {string} look.colour The mark colour (`quoteMarkColour`).
+ * @param {Object} look.size   The per-device size (`quoteMarkSize`).
+ * @param {string} look.weight The mark's weight (`quoteMarkFontWeight`).
+ * @param {string} look.family The mark's font (`quoteMarkFontFamily`).
  * @param {string} previewTier The device tier the canvas shows.
  * @return {Object} Inline style for the canvas element.
  */
-export function quoteMarkPreviewStyle( attributes, previewTier ) {
-	const {
-		quoteMarkColour,
-		quoteMarkSize,
-		quoteMarkFontWeight,
-		quoteMarkFontFamily,
-	} = attributes;
+export function quoteMarkPreviewStyle(
+	{ colour, size, weight, family },
+	previewTier
+) {
 	return {
-		...( quoteMarkColour && {
-			color: colourVar( quoteMarkColour ) || quoteMarkColour,
+		...( colour && {
+			color: colourVar( colour ) || colour,
 		} ),
 		fontSize:
-			cssLengthValue(
-				resolveTier( quoteMarkSize, previewTier, '' ).value ?? ''
-			) || undefined,
-		fontWeight: quoteMarkFontWeight || undefined,
-		fontFamily: fontFamilyCssValue( quoteMarkFontFamily ),
+			cssLengthValue( resolveTier( size, previewTier, '' ).value ?? '' ) ||
+			undefined,
+		fontWeight: weight || undefined,
+		fontFamily: fontFamilyCssValue( family ),
 	};
 }
 
@@ -70,26 +86,41 @@ export function quoteMarkColourRow( { attributes, setAttributes } ) {
 }
 
 /**
- * The mark on the editor canvas (nothing when no glyph is set), at most 8 characters as render.php prints it.
+ * The mark on the editor canvas (nothing when no glyph is set), at most 8 characters as render.php prints it. The block passes the
+ * five settings it reads from its own attributes, so its canvas shows what its render.php prints.
  *
  * @param {Object} props
- * @param {Object} props.attributes  Block attributes.
+ * @param {string} props.glyph       `quoteMarkGlyph`.
+ * @param {string} props.colour      `quoteMarkColour`.
+ * @param {Object} props.size        `quoteMarkSize`.
+ * @param {string} props.weight      `quoteMarkFontWeight`.
+ * @param {string} props.family      `quoteMarkFontFamily`.
  * @param {string} props.previewTier The device tier the canvas shows.
  * @param {string} props.className   The block's mark class (`sgs-testimonial__mark`).
  * @return {JSX.Element|null} The mark.
  */
-export function QuoteMarkGlyph( { attributes, previewTier, className } ) {
-	const { quoteMarkGlyph } = attributes;
-	if ( ! quoteMarkGlyph ) {
+export function QuoteMarkGlyph( {
+	glyph,
+	colour,
+	size,
+	weight,
+	family,
+	previewTier,
+	className,
+} ) {
+	if ( ! glyph ) {
 		return null;
 	}
 	return (
 		<span
 			className={ className }
-			style={ quoteMarkPreviewStyle( attributes, previewTier ) }
+			style={ quoteMarkPreviewStyle(
+				{ colour, size, weight, family },
+				previewTier
+			) }
 			aria-hidden="true"
 		>
-			{ quoteMarkGlyph.trim().slice( 0, 8 ) }
+			{ glyph.trim().slice( 0, 8 ) }
 		</span>
 	);
 }

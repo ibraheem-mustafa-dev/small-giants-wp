@@ -501,7 +501,7 @@ if ( $css_attrib_margin ) {
 // ---------------------------------------------------------------------------
 
 $mark      = sgs_quote_mark( $attributes, $root_sel, 'wp-block-sgs-quote__mark', $block );
-$mark_html = $mark['html'];
+$mark_html = '' !== $mark['glyph'] ? '<span class="wp-block-sgs-quote__mark" aria-hidden="true">' . $mark['glyph'] . '</span>' : '';
 array_push( $scoped_css, ...$mark['css'] );
 
 // ---------------------------------------------------------------------------
