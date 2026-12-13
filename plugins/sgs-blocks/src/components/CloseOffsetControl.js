@@ -60,7 +60,7 @@ export default function CloseOffsetControl( { value, onChange } ) {
 					<RangeControl
 						label={ __( 'Nudge sideways', 'sgs-blocks' ) }
 						help={ __(
-							'Pixels — positive moves right, negative moves left.',
+							'Pixels â€” positive moves right, negative moves left.',
 							'sgs-blocks'
 						) }
 						min={ -40 }
@@ -75,7 +75,7 @@ export default function CloseOffsetControl( { value, onChange } ) {
 					<RangeControl
 						label={ __( 'Nudge up/down', 'sgs-blocks' ) }
 						help={ __(
-							'Pixels — positive moves down, negative moves up.',
+							'Pixels â€” positive moves down, negative moves up.',
 							'sgs-blocks'
 						) }
 						min={ -40 }
