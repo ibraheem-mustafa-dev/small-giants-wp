@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 2
-spec_version: "1.44"
+spec_version: "1.45"
 project: small-giants-wp
 title: SGS Blocks — Custom Gutenberg Block Library
 status: active
 last_verified: 2026-11-21
 authors: Bean + Claude
 status_history:
+  - 2026-12-13: v1.45, `sgs/testimonial` takes an off-by-default empty round photo (`avatarPlaceholder`, `avatarPlaceholderSize`, `avatarPlaceholderColour`) for a card whose photo is added later (R220)
   - 2026-12-10: v1.42, `sgs/icon-list` takes a text colour per item (FR-2-53 built) and a row gap that is separate from the column gap (`rowGap`), and a no-trigger modal draws no box at all (`display: contents`), so it is no flex or grid child that takes space. The mega panel's preset padding on the icon-list items inside it is a zero-specificity default, so an icon list's own item padding setting wins (Spec 36 FR-36-32).
   - 2026-12-10: v1.43, the buy box takes off-by-default spacing settings: priceRowMargin, pickerGroupGap, pickerLabelGap, pickerPillGap, cartActionsGap and configColGap.
   - 2026-12-10: v1.44, `sgs/icon-list`'s Separators outer-lines choice offers `after-each` and `before-each` (a line flush inside every item, none in the gap), and a set `itemLineHeight` reaches the words (the text span inherits it; `textElLineHeight`, when set, replaces it).
@@ -374,7 +375,7 @@ Auto-scroll marquee behaviour: the badge row moves through the shared marquee ef
 
 ### Testimonial (`sgs/testimonial`)
 
-**Purpose:** Single testimonial card. **Typed-attr, 8-variant block.** All content rendered from typed attributes; no InnerBlocks in production. Variants: `classic-card` (default), `pull-quote-editorial`, `rating-led`, `review-card` (stars, title, quote, then the name and date on one line; `reviewDate`, and `reviewFooterBorder` draws a rule above the line through the shared tier border control), `avatar-spotlight`, `corporate-logo`, `case-study-media`, `minimal-quote`. Attributes: `/wp-blocks schema sgs/testimonial`. Per-element typography goes through the shared `TypographyControls` component.
+**Purpose:** Single testimonial card. **Typed-attr, 8-variant block.** All content rendered from typed attributes; no InnerBlocks in production. Variants: `classic-card` (default), `pull-quote-editorial`, `rating-led`, `review-card` (stars, title, quote, then the name and date on one line; `reviewDate`, and `reviewFooterBorder` draws a rule above the line through the shared tier border control), `avatar-spotlight`, `corporate-logo`, `case-study-media`, `minimal-quote`. Attributes: `/wp-blocks schema sgs/testimonial`. Per-element typography goes through the shared `TypographyControls` component. **Empty photo circle (`avatarPlaceholder`, off by default):** a card with no photo prints no avatar part; with the switch on it prints an empty round badge in the photo's place (`.sgs-testimonial__avatar` holding `span.sgs-testimonial__avatar-placeholder`, aria-hidden, no inline style), in every variant that prints a photo. Its size is `avatarPlaceholderSize` (one length per device, width and height; unset 48px, the photo's own size) and its fill `avatarPlaceholderColour` (unset a faint tint of the text colour); its shape and border are the author photo's own Shape, Corners and Border settings (the shared media shape atom prints them on the badge, `render.php`), so a photo added later keeps the outline. A card that has a photo prints the photo and no badge. Editor: the Empty photo circle panel, the circle colour under Colour, and the canvas draws the badge.
 
 **Render:** Dynamic `render.php` (`save.js` returns `null`). `has_inner_blocks` is 0 for this block (a typed leaf; the slider parent has `has_inner_blocks=1`).
 

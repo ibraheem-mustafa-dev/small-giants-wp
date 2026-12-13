@@ -128,6 +128,20 @@
 	border-radius: 50%;
 }
 
+/* The empty round photo (`avatarPlaceholder`): the photo's own default size, round crop and a faint tint of the text colour,
+ * each de-specified so its size, fill, shape and border settings (printed scoped) win. */
+.sgs-testimonial__avatar-placeholder {
+	display: block;
+	box-sizing: border-box;
+}
+
+:where(.sgs-testimonial__avatar-placeholder) {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background-color: color-mix(in srgb, currentColor 14%, transparent);
+}
+
 .sgs-testimonial__logo {
 	flex-shrink: 0;
 }

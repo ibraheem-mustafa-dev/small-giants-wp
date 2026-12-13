@@ -4758,6 +4758,10 @@
 			},
 			"workAlt": "Work"
 		},
+		"preconditions": {
+			"avatarPlaceholderSize": { "avatarPlaceholder": true, "avatarSource": null },
+			"avatarPlaceholderColour": { "avatarPlaceholder": true, "avatarSource": null }
+		},
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
 	},
 	"sgs/testimonial-slider": {

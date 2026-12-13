@@ -452,6 +452,10 @@ export default function Edit( {
 		quoteMarkSize,
 		quoteMarkFontWeight,
 		quoteMarkFontFamily,
+		avatarSource,
+		avatarPlaceholder,
+		avatarPlaceholderSize,
+		avatarPlaceholderColour,
 	} = attributes;
 
 	// Effective variant = this card's own explicit choice, else the parent
@@ -627,6 +631,25 @@ export default function Edit( {
 				resolveTier( quoteMarkSize, previewTier, '' ).value ?? ''
 			) || undefined,
 	};
+
+	// The empty round photo (render.php draws it when there is no photo and `avatarPlaceholder` is on): size and fill as printed.
+	const avatarPlaceholderSizePreview =
+		cssLengthValue(
+			resolveTier( avatarPlaceholderSize, previewTier, '' ).value ?? ''
+		) || undefined;
+	const avatarPlaceholderStyle = {
+		width: avatarPlaceholderSizePreview,
+		height: avatarPlaceholderSizePreview,
+		...( avatarPlaceholderColour && {
+			backgroundColor:
+				colourVar( avatarPlaceholderColour ) || avatarPlaceholderColour,
+		} ),
+	};
+	const avatarHasPhoto =
+		!! avatarSource &&
+		Object.values( avatarSource ).some(
+			( file ) => file && ( file.id || file.url )
+		);
 
 	const showSummary =
 		effectiveVariant === 'pull-quote-editorial' ||
@@ -884,6 +907,30 @@ export default function Edit( {
 							},
 						],
 					},
+					...( showAvatar
+						? [
+								{
+									key: 'avatar-placeholder',
+									label: __(
+										'Empty photo circle colour',
+										'sgs-blocks'
+									),
+									states: [
+										{
+											key: 'normal',
+											label: __( 'Normal', 'sgs-blocks' ),
+											value: avatarPlaceholderColour,
+											onChange: ( val ) =>
+												setAttributes( {
+													avatarPlaceholderColour:
+														val ?? '',
+												} ),
+											linked: true,
+										},
+									],
+								},
+						  ]
+						: [] ),
 					{
 						key: 'rating',
 						label: __( 'Rating colour', 'sgs-blocks' ),
@@ -1505,6 +1552,53 @@ export default function Edit( {
 						showFontFamily
 					/>
 				</PanelBody>
+				{ showAvatar && (
+					<PanelBody
+						title={ __( 'Empty photo circle', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'Draw an empty circle when there is no photo',
+								'sgs-blocks'
+							) }
+							help={ __(
+								'A decorative round badge in the photo’s place, for a card whose photo is added later. Off: a card with no photo shows no circle. Its shape and border are the author photo’s own settings; the colour is under Colour.',
+								'sgs-blocks'
+							) }
+							checked={ !! avatarPlaceholder }
+							onChange={ ( val ) =>
+								setAttributes( { avatarPlaceholder: !! val } )
+							}
+						/>
+						{ avatarPlaceholder && (
+							<ResponsiveOverride
+								label={ __( 'Circle size', 'sgs-blocks' ) }
+								value={ avatarPlaceholderSize }
+								onChange={ ( obj ) =>
+									setAttributes( {
+										avatarPlaceholderSize: obj,
+									} )
+								}
+							>
+								{ ( { ownValue, setOwnValue } ) => (
+									<SgsLengthControl
+										label={ __(
+											'Circle size',
+											'sgs-blocks'
+										) }
+										hideLabelFromVision
+										value={ ownValue || '' }
+										onChange={ ( v ) =>
+											setOwnValue( v || '' )
+										}
+									/>
+								) }
+							</ResponsiveOverride>
+						) }
+					</PanelBody>
+				) }
 			</InspectorControls>
 
 			{ /* ── Styles tab (appearance — colour, typography, hover
@@ -2249,15 +2343,29 @@ export default function Edit( {
 					}
 				>
 					{ showAvatar && (
-						<div className="sgs-testimonial__avatar">
-							<SlotPicture
-								{ ...slotProps( 'avatar' ) }
-								title={ __( 'Author photo', 'sgs-blocks' ) }
-								instructions={ __(
-									'Choose the reviewer photo',
-									'sgs-blocks'
-								) }
-							/>
+						<div
+							className="sgs-testimonial__avatar"
+							aria-hidden={
+								avatarPlaceholder && ! avatarHasPhoto
+									? 'true'
+									: undefined
+							}
+						>
+							{ avatarPlaceholder && ! avatarHasPhoto ? (
+								<span
+									className="sgs-testimonial__avatar-placeholder"
+									style={ avatarPlaceholderStyle }
+								/>
+							) : (
+								<SlotPicture
+									{ ...slotProps( 'avatar' ) }
+									title={ __( 'Author photo', 'sgs-blocks' ) }
+									instructions={ __(
+										'Choose the reviewer photo',
+										'sgs-blocks'
+									) }
+								/>
+							) }
 						</div>
 					) }
 					<div className="sgs-testimonial__meta">

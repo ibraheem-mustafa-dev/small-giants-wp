@@ -845,6 +845,33 @@ $avatar_html  = '';
 $avatar_inner = $sgs_slot_html( 'avatar' );
 if ( '' !== $avatar_inner ) {
 	$avatar_html = '<div class="sgs-testimonial__avatar"' . ( $avatar_decorative ? ' aria-hidden="true"' : '' ) . '>' . $avatar_inner . '</div>';
+} elseif ( ! empty( $attributes['avatarPlaceholder'] ) ) {
+	// No photo and the placeholder is on: an empty round circle in the photo's place (decorative). Size and fill are its own
+	// settings; the shape and the border are the photo's (the media shape atom prints them on the element's own scope class,
+	// as it does on a bare image), so a photo chosen later keeps the outline.
+	$sgs_tm_ph_uid  = $uid . '-avatar';
+	$sgs_tm_ph_sel  = $root_sel . ' .sgs-testimonial__avatar-placeholder';
+	$sgs_tm_ph_fill = sgs_colour_value( is_string( $attributes['avatarPlaceholderColour'] ?? null ) ? $attributes['avatarPlaceholderColour'] : '' );
+	if ( '' !== $sgs_tm_ph_fill ) {
+		$scoped_css[] = $sgs_tm_ph_sel . '{background-color:' . $sgs_tm_ph_fill . ';}';
+	}
+	$scoped_css[] = sgs_emit_responsive_css(
+		$sgs_tm_ph_sel,
+		array(
+			array(
+				'value'        => $attributes['avatarPlaceholderSize'] ?? null,
+				'css'          => 'width',
+				'unit_default' => 'px',
+			),
+			array(
+				'value'        => $attributes['avatarPlaceholderSize'] ?? null,
+				'css'          => 'height',
+				'unit_default' => 'px',
+			),
+		)
+	);
+	$scoped_css[] = sgs_media_atom_shape_emit( array( 'prefix' => 'avatar' ), $attributes, $sgs_tm_ph_uid, false );
+	$avatar_html  = '<div class="sgs-testimonial__avatar" aria-hidden="true"><span class="sgs-testimonial__avatar-placeholder ' . esc_attr( $sgs_tm_ph_uid ) . '"></span></div>';
 }
 
 $logo_html  = '';
