@@ -8,17 +8,19 @@
 //   control( e )  a click on it does something other than go to a page: a button, or a handler that reaches no one page;
 //   apart( e )    it is either, or leaves the line at some width;
 //   inLine( e )   it flows in the line at every width it shows at;
+//   leadsInOwnType( e )  it flows in the line, is the first worded child of its parent, its words come before the parent's own, and it declares a font size, weight or colour (ownTypeProps) the parent's rich text cannot carry (a heading's coloured section number);
 //   piece( e, test )  whether `e`, or a worded element anywhere under it, passes `test`; a wordless element is a piece only when it is a mark (it leaves the line and paints a box or holds an svg), under the default `apart` test;
 // }
 import { handlerOf, ownHandler } from './draft-link.mjs';
 import { countRowDecided } from './template-piece-woo-layout.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
 import { pxOf } from './element-facts.mjs';
+import { declared as styleAttr } from './skeleton-rules.mjs';
 
 const ZERO = /^(?:0(?:px|r?em|%)?|auto)$/;
 const NOWHERE = /^#?$/;
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
-export function makeInlineFlow( { m, view, siteLink, flowDisplays = [] } ) {
+export function makeInlineFlow( { m, view, siteLink, flowDisplays = [], ownTypeProps = [] } ) {
 	const worded = ( e ) => !! String( e.allText ?? m.words( e ) ).trim();
 	const declared = ( e ) => view?.declared?.( e ) ?? {};
 	const padded = ( e ) => Object.entries( declared( e ) ).some( ( [ p, v ] ) => /^padding(?:-|$)/.test( p ) && String( v ).split( /\s+/ ).some( ( x ) => ! ZERO.test( x ) ) );
@@ -29,6 +31,20 @@ export function makeInlineFlow( { m, view, siteLink, flowDisplays = [] } ) {
 	};
 	const inLine = ( e ) => m.shownAt( e ).every( ( w ) => flowDisplays.includes( e.displayAt?.[ w ] ?? e.display ) );
 	const apart = ( e ) => ! inLine( e ) || pill( e ) || control( e );
+	// A bold weight on a child of lighter words is a format the rich text carries; any other weight, a size or a colour of its own is not.
+	const BOLD = 600;
+	const own = ( v ) => null != v && ! /^(?:inherit|unset|currentcolor)$/i.test( String( v ) );
+	const leadsInOwnType = ( e ) => {
+		const parent = m.byKey[ e.parentKey ];
+		const lead = parent && m.kids( parent ).find( worded );
+		const words = ( x ) => String( x.allText ?? m.words( x ) ).replace( /\s+/g, ' ' ).trim();
+		if ( ! parent || lead !== e || ! inLine( e ) || ! m.words( parent ) || ! words( parent ).startsWith( words( e ) ) || words( parent ) === words( e ) ) {
+			return false;
+		}
+		const was = { ...declared( parent ), ...styleAttr( parent ) };
+		const now = { ...declared( e ), ...styleAttr( e ) };
+		return ownTypeProps.some( ( p ) => own( now[ p ] ) && now[ p ] !== was[ p ] && ! ( 'font-weight' === p && Number.parseInt( now[ p ], 10 ) >= BOLD && ! ( Number.parseInt( was[ p ], 10 ) >= BOLD ) ) );
+	};
 	// A wordless element is a mark of its own beside words when it leaves the line (a flex or grid item, a block) and paints a box (a
 	// fill, a shadow, or a border on two or more sides: a tick circle) or holds an svg. A wordless element that flows in the line (an
 	// inline-block dot, a spacer), a rule (a border on one side) and an svg set straight in the text stay in the text.
@@ -40,7 +56,7 @@ export function makeInlineFlow( { m, view, siteLink, flowDisplays = [] } ) {
 	};
 	const mark = ( e ) => ! worded( e ) && ! inLine( e ) && ( paints( e ) || ( 'svg' !== e.tag && under( e ).some( ( k ) => 'svg' === k.tag ) ) );
 	const piece = ( e, test = apart ) => ( worded( e ) ? test( e ) || m.kids( e ).some( ( k ) => piece( k, test ) ) : test === apart && mark( e ) );
-	return { worded, inLine, pill, control, apart, piece };
+	return { worded, inLine, pill, control, apart, leadsInOwnType, piece };
 }
 
 // Words as a text setting holds them elsewhere in the skeleton: only the angle brackets escaped.

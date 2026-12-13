@@ -14,8 +14,8 @@ import { makeContent } from '../lib/skeleton-write-content.mjs';
 import { N, run, row, find, build, draftRepo, facts } from './fixtures/skeleton-widgets/build.mjs';
 
 const LOGIC = 'class Component { renderVals() { return {}; } }';
-// section > div > h2 > [ span ] with the heading's own words after the span and no whitespace between them.
-const heading = ( spanStyle, o = {} ) => N( 'section', {}, [ N( 'div', {}, [ N( 'h2', { style: o.h2 ?? 'font-size:40px;font-weight:400;color:#222', ...( o.h2display ? { display: o.h2display } : {} ), words: 'Made by hand', parts: [ 0, 'Made by hand' ] }, [ N( 'span', { style: spanStyle, words: 'Our story', ...( o.span || {} ) } ) ] ) ] ) ] );
+// section > div > h2 > [ span ] with the heading's own words after the span and no whitespace between them (`trailing`: before it).
+const heading = ( spanStyle, o = {} ) => N( 'section', {}, [ N( 'div', {}, [ N( 'h2', { style: o.h2 ?? 'font-size:40px;font-weight:400;color:#222', ...( o.h2display ? { display: o.h2display } : {} ), words: 'Made by hand', parts: o.trailing ? [ 'Made by hand', 0 ] : [ 0, 'Made by hand' ] }, [ N( 'span', { style: spanStyle, words: 'Our story', ...( o.span || {} ) } ) ] ) ] ) ] );
 const H2 = 'Root/3#0';
 // The heading node's piece rows (handover rows naming a separate piece).
 const pieces = ( r ) => ( find( r.skeleton, ( x ) => 'sgs/heading' === x.name )[ 0 ]?.handover || [] ).filter( ( h ) => /as a piece of its own/.test( h.detail ) );
@@ -34,10 +34,37 @@ test( 'MUST FAIL: each sign alone is a piece: a block line (from the style or th
 	const one = ( style, o, re ) => assert.match( pieces( run( heading( style, o ), LOGIC ) )[ 0 ]?.detail ?? '', re );
 	one( 'display:block', {}, /\(its own block line\)/ );
 	one( '', { span: { display: 'block' } }, /\(its own block line\)/ );
-	one( 'font-size:14px', {}, /\(font-size 14px\)/ );
-	one( 'font-weight:600', {}, /\(font-weight 600\)/ );
-	one( 'color:#b4552d', {}, /\(color #b4552d\)/ );
+	one( 'font-size:14px', { trailing: true }, /\(font-size 14px\)/ );
+	one( 'font-weight:600', { trailing: true }, /\(font-weight 600\)/ );
+	one( 'color:#b4552d', { trailing: true }, /\(color #b4552d\)/ );
 	one( 'position:absolute', { span: { display: 'block' } }, /\(its own block line\)/ );
+} );
+
+// R084: a leading inline child in a type of its own (the coloured section number of "01 Trade accounts") is a block of its own beside the heading, whose words are then only its own.
+const split = ( r ) => ( { heading: find( r.skeleton, ( x ) => 'sgs/heading' === x.name )[ 0 ], lead: find( r.skeleton, ( x ) => 'sgs/text' === x.name )[ 0 ] } );
+test( 'MUST FAIL: a leading inline child in its own size, weight or colour is a block of its own beside the heading, with no handover row', () => {
+	for ( const [ style, what ] of [ [ 'font-size:14px', 'size' ], [ 'font-weight:300', 'weight' ], [ 'color:#b4552d', 'colour' ], [ 'font-size:14px;color:#0a7ea8;margin-right:12px', 'size, colour and gap' ] ] ) {
+		const r = run( heading( style ), LOGIC );
+		const { heading: h, lead } = split( r );
+		assert.equal( h?.attributes.content, 'Made by hand', `${ what }: the heading holds only its own words` );
+		assert.equal( lead?.attributes.text, 'Our story', `${ what }: the number is a text block of its own` );
+		assert.deepEqual( pieces( r ), [], `${ what }: nothing is lost, so nothing is handed over` );
+		assert.equal( row( r, 'Root/4#0' ).block, 'sgs/text', `${ what }: the span is not absorbed into the heading` );
+	}
+} );
+
+test( 'MUST FAIL: a client decision naming sgs/heading for the heading builds the same row, number block and heading as no decision', () => {
+	const shape = ( r ) => JSON.stringify( find( r.skeleton, () => true ).map( ( n ) => [ n.name, n.attributes, ( n.handover || [] ).length ] ) );
+	const decision = { surfaces: { fixture: { [ H2 ]: { block: 'sgs/heading', signature: 'h2|Made by hand', reason: 'restates the heading block' } } } };
+	assert.equal( shape( run( heading( 'font-size:14px;color:#0a7ea8' ), LOGIC, { clientDecisions: decision } ) ), shape( run( heading( 'font-size:14px;color:#0a7ea8' ), LOGIC ) ) );
+} );
+
+test( 'negative control: a leading child that is bold among lighter words (a format), one in the heading\'s own type, and a trailing one stay words of the heading', () => {
+	const kept = ( r ) => 'Made by hand' !== split( r ).heading?.attributes.content || ! split( r ).lead;
+	assert.equal( split( run( heading( 'font-weight:700' ), LOGIC ) ).lead, undefined, 'a bold child carries as the bold format' );
+	assert.equal( split( run( heading( 'font-size:40px;color:#222' ), LOGIC ) ).lead, undefined, 'the heading\'s own type' );
+	assert.equal( split( run( heading( 'font-size:14px', { trailing: true } ), LOGIC ) ).lead, undefined, 'a trailing child is a handover row, not a block' );
+	assert.equal( kept( run( heading( 'font-size:14px', { trailing: true } ), LOGIC ) ), true );
 } );
 
 test( 'negative control: a word in the type of the heading or inheriting it, a decoration and a wordless positioned layer are no pieces', () => {

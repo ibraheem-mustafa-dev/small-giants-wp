@@ -186,7 +186,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	// Whether every element under a heading is inline phrasing content (decisions structural.inlineHeading.phrasingTags).
 	const inlineOnly = ( e, IH ) => descOf( e ).every( ( k ) => ( IH.phrasingTags || [] ).includes( k.tag ) );
 	// Which of them are pieces of their own beside the text (lib/skeleton-inline-flow.mjs).
-	const flow = makeInlineFlow( { m, view, siteLink, flowDisplays: decisions.structural?.inlineText?.flowDisplays ?? [] } );
+	const flow = makeInlineFlow( { m, view, siteLink, flowDisplays: decisions.structural?.inlineText?.flowDisplays ?? [], ownTypeProps: decisions.structural?.inlineHeading?.ownTypeProps ?? [] } );
 	// Whether a child is a run of its parent's own words: inline phrasing content beside them, no line break or picture in it, no
 	// piece of its own and no text size of its own.
 	const runOfParent = ( k ) => {
@@ -211,12 +211,15 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 	};
 
 	// A heading whose own words are one run beside a painted pill or a click control: the words are the heading and the piece a
-	// block beside it. Words on both sides of the piece stay one heading (two headings would split its sentence).
-	const headingPiece = ( k ) => flow.piece( k, ( x ) => flow.pill( x ) || flow.control( x ) );
+	// block beside it, and so is a leading child in a type of its own (a coloured section number). Words on both sides of the piece stay one heading (two headings would split its sentence).
+	const headingPiece = ( k ) => flow.piece( k, ( x ) => flow.pill( x ) || flow.control( x ) || flow.leadsInOwnType( x ) );
 	const headingSplits = ( e ) => {
 		const runs = m.words( e ) && m.blockKids( e ).some( headingPiece ) ? wordRuns( e, headingPiece ) : null;
 		return 1 === runs?.filter( ( x ) => x.html ).length;
 	};
+	// A decision that names the heading block for a heading whose own words sit beside a piece of its own restates the block its words
+	// take inside the row the rule builds; it settles nothing else, so the rule still builds the row and the piece.
+	const restatesHeadingWords = ( e, block ) => /^h[1-6]$/.test( e.tag ) && block === ( facts.replacedBy?.[ tagMap[ e.tag ]?.core_block_slug ] ?? tagMap[ e.tag ]?.core_block_slug ) && headingSplits( e );
 	// Where an element's words stop and a block of its own begins: a heading's pill or control, and beside any other words also
 	// a wordless child, a child that is no phrasing content and one that leaves the line.
 	const wordBoundary = ( e ) => ( /^h[1-6]$/.test( e.tag ) ? headingPiece : ( k ) => ! flow.worded( k ) || flow.piece( k ) || ! [ k, ...descOf( k ) ].every( ( x ) => ( decisions.structural?.inlineHeading?.phrasingTags || [] ).includes( x.tag ) ) );
@@ -261,7 +264,7 @@ export function makeClassifier( { m, facts, overrides, surface = {}, blockOfKey 
 		if ( over?.remove ) {
 			return { action: 'remove', reason: over.reason || over.source, source: over.source, candidates: [], confidence: 1 };
 		}
-		if ( over?.block ) {
+		if ( over?.block && ! restatesHeadingWords( e, over.block ) ) {
 			add( C, over.block, 'decision', W.decision, `${ over.source }${ over.reason ? `: ${ over.reason }` : '' }`, { attributes: over.attributes } );
 			const r = finish( C );
 			return { ...r, confidence: over.confidence ?? 1, source: over.source };

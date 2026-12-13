@@ -58,5 +58,35 @@
 		"find": "const ownBox = ( k ) => boxDisplays().includes( k.display );",
 		"replace": "const ownBox = () => true;",
 		"why": "every inline child is set apart"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "|| flow.control( x ) || flow.leadsInOwnType( x ) );",
+		"replace": "|| flow.control( x ) );",
+		"why": "a leading coloured number stays inside the heading's words"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "lead !== e || ! inLine( e ) ||",
+		"replace": "lead !== e ||",
+		"why": "a block-line eyebrow is split off the heading instead of kept as its words and a handover row"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "&& ! ( 'font-weight' === p && Number.parseInt( now[ p ], 10 ) >= BOLD && ! ( Number.parseInt( was[ p ], 10 ) >= BOLD ) )",
+		"replace": "",
+		"why": "a bold child among lighter words (a format) is split off the heading"
+	},
+	{
+		"file": "lib/skeleton-inline-flow.mjs",
+		"find": "own( now[ p ] ) && now[ p ] !== was[ p ]",
+		"replace": "own( now[ p ] )",
+		"why": "a child in the heading's own type counts as a type of its own"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "if ( over?.block && ! restatesHeadingWords( e, over.block ) ) {",
+		"replace": "if ( over?.block ) {",
+		"why": "a decision that restates the heading block drops the number block"
 	}
 ]
