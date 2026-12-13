@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-motion-stagger.mjs",
+		"find": "cap: null == s.cap_ms ? null : offset + s.cap_ms }",
+		"replace": "cap: null == s.cap_ms ? null : s.cap_ms }",
+		"why": "the object's cap_ms is read as the total delay, so the last items wait 350 not 430"
+	},
+	{
+		"file": "lib/fill-motion-stagger.mjs",
+		"find": "const offset = s.base_ms ?? 0;",
+		"replace": "const offset = 0;",
+		"why": "the object's base_ms start offset is dropped"
+	},
+	{
+		"file": "lib/fill-motion-stagger.mjs",
+		"find": "if ( expressed && ! expressed.refused ) {\n\t\treturn expressed;\n\t}",
+		"replace": "",
+		"why": "the delay expression no longer wins over the object, which falls to the object's total"
+	}
+]

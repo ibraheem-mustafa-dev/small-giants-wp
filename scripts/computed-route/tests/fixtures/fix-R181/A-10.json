@@ -1,0 +1,76 @@
+{
+ "id": "A-10",
+ "name": "Nav drawer content entrance (staggered)",
+ "group": "drawer",
+ "mechanism": "waapi",
+ "element": {
+  "dc": "SiteHeader",
+  "template_tpl_id": [
+   "61",
+   "63",
+   "68",
+   "74",
+   "76",
+   "78",
+   "80",
+   "82",
+   "84",
+   "86",
+   "89",
+   "104",
+   "123"
+  ],
+  "selector": "this.navRef.current.querySelectorAll(\"[data-dstagger]\") (ref navRef on the drawer aside)",
+  "description": "Drawer label, both tiles, the seven links, the account block, \"say hello\" socials and the Trustpilot card, in DOM order"
+ },
+ "source": {
+  "file": "SiteHeader.dc.html",
+  "function": "navIn",
+  "ref": "navRef",
+  "line": 188,
+  "code": "x.animate([{ opacity: 0, translate: '-18px 0' }"
+ },
+ "trigger": {
+  "type": "state",
+  "detail": "componentDidUpdate: nav changed false → true (this._prev snapshot); runs while the drawer slides in (TR on the aside)",
+  "state_keys": [
+   "nav"
+  ]
+ },
+ "properties": [
+  {
+   "property": "opacity",
+   "from": 0,
+   "to": 1
+  },
+  {
+   "property": "translate",
+   "from": "-18px 0",
+   "to": "0 0"
+  }
+ ],
+ "duration_ms": 420,
+ "delay_ms": "80 + Math.min(index, 10) * 35",
+ "stagger": {
+  "ms": 35,
+  "cap_ms": 350,
+  "base_ms": 80,
+  "basis": "index in querySelectorAll(\"[data-dstagger]\") order"
+ },
+ "easing": "cubic-bezier(.2,.8,.2,1)",
+ "iterations": 1,
+ "direction": "normal",
+ "fill": "backwards",
+ "reduced_motion": {
+  "behaviour": "skip",
+  "detail": "navIn() returns early when matchMedia('(prefers-reduced-motion: reduce)') matches; items render in place."
+ },
+ "routes": [
+  "*"
+ ],
+ "status": "active",
+ "trace": {
+  "observed": "not-instrumented",
+  "note": "Runtime trace not run (left out by request); record is source-derived."
+ }
+}

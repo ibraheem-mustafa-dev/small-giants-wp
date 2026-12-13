@@ -69,17 +69,26 @@ function linear( n ) {
 
 // The stagger a record's delay states: { offset, step, cap } (cap the maximum total delay, the offset included), or
 // { refused } for an index formula the helper cannot hold, or null when the record states no per-item delay (a literal
-// delay, no delay, or a text that is not a formula). The inventory's `stagger` field ({ ms, base_ms, cap_ms }) is the
-// same three values, its cap taken as the maximum total delay.
+// delay, no delay, or a text that is not a formula). A delay expression the helper can hold is the draft's own text and
+// wins over the inventory's `stagger` object ({ ms, base_ms, cap_ms }), which states the same three values with its
+// `cap_ms` capping the step-times-index term only: the start offset is added on top (`80 + Math.min( i, 10 ) * 35` is
+// { base_ms: 80, ms: 35, cap_ms: 350 } and its last item waits 430).
 export function staggerOf( r ) {
+	const text = r?.delay_ms;
+	const expressed = 'string' === typeof text ? fromExpression( text ) : null;
+	if ( expressed && ! expressed.refused ) {
+		return expressed;
+	}
 	const s = r?.stagger;
 	if ( s && 'object' === typeof s && 'number' === typeof s.ms ) {
-		return checked( { offset: s.base_ms ?? 0, step: s.ms, cap: s.cap_ms ?? null }, `stagger ${ JSON.stringify( s ) }` );
+		const offset = s.base_ms ?? 0;
+		return checked( { offset, step: s.ms, cap: null == s.cap_ms ? null : offset + s.cap_ms }, `stagger ${ JSON.stringify( s ) }` );
 	}
-	const text = r?.delay_ms;
-	if ( 'string' !== typeof text ) {
-		return null;
-	}
+	return expressed;
+}
+
+// The stagger one delay expression states, or null / { refused } as staggerOf says.
+function fromExpression( text ) {
 	let ast;
 	try {
 		ast = parseExpression( text );
