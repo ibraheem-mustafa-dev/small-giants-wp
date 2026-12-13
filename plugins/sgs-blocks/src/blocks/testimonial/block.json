@@ -497,7 +497,6 @@
 		},
 		"avatarPlaceholder": {
 			"type": "boolean",
-			"default": false,
 			"description": "Draw an empty round circle where the reviewer photo goes when the card has no photo (a decorative badge the client fills later). Off: a card with no photo prints no circle. The circle's shape and border are the author photo's own settings; its size and fill are avatarPlaceholderSize and avatarPlaceholderColour."
 		},
 		"avatarPlaceholderSize": {
@@ -506,7 +505,6 @@
 		},
 		"avatarPlaceholderColour": {
 			"type": "string",
-			"default": "",
 			"description": "Fill of the empty photo circle (a palette slug or any CSS colour). Unset: a faint tint of the card's text colour."
 		},
 		"avatarDecorative": {
