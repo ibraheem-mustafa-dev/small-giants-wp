@@ -1,0 +1,8 @@
+[
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "if ( 'perspective' !== row.property || row.state ) {", "replace": "if ( 'perspective' !== row.property ) {", "why": "a hover-state perspective row is written as the tilt's rest perspective"},
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "if ( 'perspective' !== row.property || row.state ) {", "replace": "if ( row.state ) {", "why": "any property row is read as a perspective"},
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "null === kept && ( values.perspective = value );", "replace": "values.perspective = value;", "why": "a perspective the tilt holds is overwritten"},
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "true === v?.followPointer", "replace": "undefined !== v?.followPointer", "why": "a hover that turns the pointer follow off is a tilt"},
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "level = level.flatMap(", "replace": "level = [].flatMap(", "why": "only the direct children are searched"},
+	{"file": "lib/fill-tilt-perspective.mjs", "find": "const tilted = px ? nearestTilt( rec, nodes, flat ) : null;", "replace": "const tilted = nearestTilt( rec, nodes, flat );", "why": "a value that is not px is read"}
+]

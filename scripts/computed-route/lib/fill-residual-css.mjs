@@ -49,6 +49,7 @@ import { bleedMargin } from './fill-bleed.mjs';
 import { parseColour, snapColour, snapFontFamily, snapLength, toHex, toPx } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { lineHeld } from './fill-item-lines.mjs';
+import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 
 export const PASS = 'residual-css';
@@ -563,6 +564,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		const hit = 'residual' === cls ? at : null;
 		if ( ! hit ) {
 			out.unmapped.push( row );
+			continue;
+		}
+		// The draft's perspective on an ancestor of a card it tilts with the pointer is that tilt's own perspective, never a rule on the ancestor.
+		const tilt = tiltPerspective( { row, rec: hit.rec, nodes, flat } );
+		if ( tilt ) {
+			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `${ tilt.kept ?? tilt.value }px is the perspective of the pointer tilt on ${ refOf( flat[ tilt.index ] ) } (its own perspective field), so no rule is written on ${ row.node }` } );
 			continue;
 		}
 		const words = textHome( { db, rec: hit.rec, node: flat[ hit.rec.index ], reads, target: hit.target, cal: calFor( hit.rec.name, hit.rec ), prop: canonicalName( row.property ), state: row.state ?? null } );
