@@ -1,9 +1,9 @@
 // The motion writer's render check (Spec 48 FR-48-78, R-47-4): the entrance sampled at 375, 768 and 1440
 // (lib/fill-entrance.mjs::shapeEntrance) must confirm what the draft's code states. Duration and delay that differ write
 // the tablet or mobile tier's value; the from-pose (travel, scale, rotation, opacity) and the easing are reported only.
-import { delayOf } from './motion-layers.mjs';
+import { delayOf, TRIGGER } from './motion-layers.mjs';
 import { poseOf, keyframeStops } from './motion-channels.mjs';
-import { STEP_MS } from './fill-entrance.mjs';
+import { STEP_MS, FRAME_MS } from './fill-entrance.mjs';
 import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 import { sampledPoseDifferences } from './motion-sample.mjs';
 
@@ -12,6 +12,28 @@ export const WIDTH_TIER = { 375: 'mobile', 768: 'tablet', 1440: 'desktop' };
 // How far a measured time may sit from the layer's before the render overrides it: two sampling steps or 10%, so a
 // filter's sub-pixel tail or a dropped frame never becomes a per-device value.
 export const tolerance = ( ms ) => Math.max( 2 * STEP_MS, 0.1 * ms );
+
+// How far a measured time may sit from a record's own before the record is not the animation the render shows: two sampled
+// frames or 5%. Tighter than `tolerance`, which only decides whether a per-device value overrides a layer already chosen:
+// a record borrowed by its from-pose alone has nothing else to vouch for it, so the measured numbers must agree with its own.
+export const borrowTolerance = ( ms ) => Math.max( 2 * FRAME_MS, 0.05 * ms );
+
+// The lines where a measured entrance disagrees with the timing of the record matched to it by pose (an empty list when it
+// agrees): the duration always, the delay when the record states a number and the measured delay is exact (a held jump or
+// a load entrance; a scroll entrance's measured delay is only an upper bound).
+export function timingDisagreements( record, measured ) {
+	const out = [];
+	const got = measured.durationRawMs ?? measured.durationMs;
+	if ( 'number' === typeof record.duration_ms && Number.isFinite( got ) && Math.abs( got - record.duration_ms ) > borrowTolerance( record.duration_ms ) ) {
+		out.push( `the render plays it for ${ got }ms, the record says ${ record.duration_ms }ms` );
+	}
+	const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );
+	const delay = measured.delayRawMs ?? measured.delayMs;
+	if ( exact && 'number' === typeof record.delay_ms && Number.isFinite( delay ) && Math.abs( delay - record.delay_ms ) > borrowTolerance( record.delay_ms ) ) {
+		out.push( `the render starts it after ${ delay }ms, the record says ${ record.delay_ms }ms` );
+	}
+	return out;
+}
 
 // Whether a measured delay times the same thing the layer's does: a held jump marks the trigger itself; a load
 // measurement of a load entrance runs from the same page start. A scroll entrance timed from first sight in view, or one

@@ -74,7 +74,7 @@ export function classify( record, ctx = {} ) {
 // The most keyframes an entrance holds (schema $defs.EntranceKeyframeList).
 const MAX_KEYFRAMES = 8;
 
-const TRIGGER = { mount: 'load', load: 'load', 'scroll-into-view': 'scroll' };
+export const TRIGGER = { mount: 'load', load: 'load', 'scroll-into-view': 'scroll' };
 
 // How far a measured entrance (lib/fill-entrance.mjs::shapeEntrance) is from a record's from-pose, or null when they
 // move different channels: opacity, travel, scale, blur and clip must be set on both or on neither. The sampled first

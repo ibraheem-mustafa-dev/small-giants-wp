@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-motion-element.mjs",
+		"find": "if ( off.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a borrowed entrance whose timing disagrees is written"
+	},
+	{
+		"file": "lib/motion-check.mjs",
+		"find": "export const borrowTolerance = ( ms ) => Math.max( 2 * FRAME_MS, 0.05 * ms );",
+		"replace": "export const borrowTolerance = ( ms ) => Math.max( 2 * FRAME_MS, 0.5 * ms );",
+		"why": "the refusal tolerance is so wide the 460 against 500 mismatch passes"
+	},
+	{
+		"file": "lib/motion-check.mjs",
+		"find": "export const borrowTolerance = ( ms ) => Math.max( 2 * FRAME_MS, 0.05 * ms );",
+		"replace": "export const borrowTolerance = ( ms ) => 1;",
+		"why": "a one-millisecond difference refuses a match within two frames"
+	},
+	{
+		"file": "lib/motion-check.mjs",
+		"find": "const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );",
+		"replace": "const exact = true;",
+		"why": "a scroll delay that is only an upper bound is compared"
+	},
+	{
+		"file": "lib/motion-check.mjs",
+		"find": "const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );",
+		"replace": "const exact = false;",
+		"why": "a held, exact delay is never compared"
+	},
+	{
+		"file": "lib/motion-check.mjs",
+		"find": "if ( 'number' === typeof record.duration_ms && Number.isFinite( got ) && Math.abs( got - record.duration_ms ) > borrowTolerance( record.duration_ms ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the duration is never compared"
+	}
+]

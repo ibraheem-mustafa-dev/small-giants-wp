@@ -7,7 +7,7 @@ import { classify, entranceLayer, stateTransitionLayer, hoverLayer, matchByPose 
 import { snapToken, presetFor, intensityPresetFor, tokenises, easingOf } from './motion-tokens.mjs';
 import { loopEffect, loopCheck, chooseEffect, runtimeLoopsFor, smilLoop, marqueeTag, measuredLoopOf, limitedBelow } from './motion-loops.mjs';
 import { loopKeyframesCss, loopName, isLoopRecord } from './motion-loop-css.mjs';
-import { entranceCheck } from './motion-check.mjs';
+import { entranceCheck, timingDisagreements } from './motion-check.mjs';
 import { stateTrigger } from './motion-states.mjs';
 import { oneTiming, sameTiming, SHADOW, paintHoverTimings } from './fill-timing.mjs';
 import { timeToMs } from './resolve.mjs';
@@ -151,6 +151,12 @@ function pickEntrance( own, measured, runtime, others = [] ) {
 		return { record: null, notes, unmapped };
 	}
 	const m = runtime.length ? matchByPose( runtime, measured ) : null;
+	const off = m?.record ? timingDisagreements( m.record, measured ) : [];
+	if ( off.length ) {
+		// The pose matched, but the record is another element's animation: the draft's own numbers differ, so the mismatch is a refusal.
+		unmapped.push( { record: m.record.id, reason: `the render's from-pose matches this run-time entrance, but its timing does not (${ off.join( '; ' ) }): the draft plays another animation here, so a borrowed one is not written` } );
+		return { record: null, notes, unmapped };
+	}
 	if ( m?.record ) {
 		notes.push( `${ m.record.id }: the code picks this element at run time, and the render's from-pose matched it${ m.record.mergedFrom?.length > 1 ? ` (the writes ${ m.record.mergedFrom.join( ', ' ) } of one tween)` : '' }` );
 		const same = ( m.identical || [] ).filter( ( id ) => id !== m.record.id );
