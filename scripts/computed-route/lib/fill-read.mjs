@@ -18,6 +18,7 @@ import { readLogicStates } from './fill-logic-state.mjs';
 import { readCurrentItems } from './fill-current-item.mjs';
 import { currentAttrJobs, readCurrentAttr } from './fill-current-attr.mjs';
 import { collectMany } from './fill-read-collect.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { standInJobs } from './region-stand-in.mjs';
 import { openState } from './fill-open.mjs';
 import { controlsInPage } from './opener-offered.mjs';
@@ -163,7 +164,7 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 // border, padding, shadow, outline or text of its own) and is no other node's element. Returns { id: { shrink, w, h,
 // depth (wrappers climbed), held (only when true: a nowrap item its content holds at its width, `shrink` then '0') } | null
 // (no flex item) }; a job whose element is not found is left out.
-export function flexItemsInPage( [ jobs, resolveSrc ] ) {
+export function flexItemsInPage( [ jobs, resolveSrc, pxTol ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	const SIDES = [ 'Top', 'Right', 'Bottom', 'Left' ];
@@ -211,7 +212,7 @@ export function flexItemsInPage( [ jobs, resolveSrc ] ) {
 				void getComputedStyle( item ).flexShrink;
 				null === orig ? item.removeAttribute( 'style' ) : item.setAttribute( 'style', orig );
 			}
-			return Math.abs( probe - r.width ) < 0.5;
+			return Math.abs( probe - r.width ) < pxTol;
 		} )();
 		out[ j.id ] = item ? { shrink: held ? '0' : getComputedStyle( item ).flexShrink, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000, depth: chain.length - 1 - chain.indexOf( item ), ...( held ? { held: true } : {} ) } : null;
 	}
@@ -327,7 +328,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 				}
 			}
 			if ( full ) {
-				flexItems[ width ] = await page.evaluate( flexItemsInPage, [ jobs, RESOLVE ] );
+				flexItems[ width ] = await page.evaluate( flexItemsInPage, [ jobs, RESOLVE, PX_TOL ] );
 				const cdp = await openDevtools( page );
 				result.declared[ width ] = {};
 				result.declaredWritten[ width ] = {};

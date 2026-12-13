@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "return Math.abs( probe - r.width ) < 0.5;",
+		"find": "return Math.abs( probe - r.width ) < pxTol;",
 		"replace": "return true;",
 		"why": "every nowrap item is held whatever its width"
 	},

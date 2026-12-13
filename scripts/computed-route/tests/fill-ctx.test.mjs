@@ -13,6 +13,7 @@ import { frozenDb } from './fixtures/frozen-db/frozen-db.mjs';
 import { tiersDiffering, inOwnContext, calibratedContext } from '../lib/fill-prop.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { flexItemsInPage, applyFlexItems, jobsFor, PROPS } from '../lib/fill-read.mjs';
+import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
 import { dimensionWrites, NATURAL_SIZE } from '../lib/fill-dimensions.mjs';
 
 const db = openDb( frozenDb() );
@@ -80,7 +81,7 @@ const jobs = [ { id: '0:', finder: '.logo', owner: 0, root: true }, { id: '0:.in
 async function itemsFor( item ) {
 	const { browser, page } = await launch( ROW.replace( '%ITEM%', item ) );
 	try {
-		return await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] );
+		return await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString(), PX_TOL ] );
 	} finally {
 		await browser.close();
 	}
@@ -122,7 +123,7 @@ test( 'MUST FAIL: a nowrap flex item its content holds at its width is read as o
 	const { page } = await launch( ROW.replace( '%ITEM%', phone( 'white-space:nowrap;flex:1 1 auto' ) ) );
 	const inline = () => page.evaluate( () => [ 'flex', 'transition', 'white-space' ].map( ( p ) => document.querySelector( '.logo' ).style.getPropertyValue( p ) ) );
 	const before = await inline();
-	await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] );
+	await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString(), PX_TOL ] );
 	assert.deepEqual( before, [ '1 1 auto', '', 'nowrap' ] );
 	assert.deepEqual( await inline(), before, 'the probe styles are put back' );
 	await page.close();
@@ -130,7 +131,7 @@ test( 'MUST FAIL: a nowrap flex item its content holds at its width is read as o
 	// an item with no text and a replaced element are not this rule's; a flex-shrink 0 item keeps its own read (no held flag).
 	// Each control is drawn so that only the one guard it names stands between it and a held read (a roomy row, nothing shrinks).
 	const roomy = async ( item, row = 'display:flex;width:600px' ) => ( await launch( `<div style="${ row }">${ item }</div>` ).then( async ( { page } ) => {
-		const r = await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] );
+		const r = await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString(), PX_TOL ] );
 		await page.close();
 		return r;
 	} ) )[ '0:' ];
@@ -163,7 +164,7 @@ test( 'MUST FAIL: the flex-shrink probe restores the item\'s whole inline style 
 	const read = async ( style, after ) => {
 		const { page } = await launch( row( style ) );
 		try {
-			const items = await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] );
+			const items = await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString(), PX_TOL ] );
 			return { items, after: await page.evaluate( after ), attr: await page.evaluate( () => document.querySelector( '.logo' ).getAttribute( 'style' ) ) };
 		} finally {
 			await page.close();
@@ -174,7 +175,7 @@ test( 'MUST FAIL: the flex-shrink probe restores the item\'s whole inline style 
 	const none = await read( 'white-space:nowrap', () => null );
 	assert.equal( none.attr, 'white-space:nowrap', 'an item with no probe left keeps its own style attribute' );
 	const plain = await launch( '<style>.logo{white-space:nowrap}</style><div style="display:flex;width:600px"><a class="logo">0121 729 8233</a></div>' );
-	assert.equal( ( await plain.page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] ) )[ '0:' ].held, true, 'the probe ran' );
+	assert.equal( ( await plain.page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString(), PX_TOL ] ) )[ '0:' ].held, true, 'the probe ran' );
 	assert.equal( await plain.page.evaluate( () => document.querySelector( '.logo' ).hasAttribute( 'style' ) ), false, 'an item with no style attribute has none after the read' );
 	await plain.page.close();
 	// A non-held nowrap item (declared 300px, can shrink to its content) with a live transition reads the same shrink as without one.

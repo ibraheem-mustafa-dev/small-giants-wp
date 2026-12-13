@@ -24,6 +24,8 @@ const SKIP_KEYS = new Set( [ 'loc', 'start', 'end', 'extra', 'leadingComments', 
 export const NOT_A_LENGTH = {
 	'lib/fill-scrollbar.mjs c.a < 0.5': 'an alpha: a colour more than half transparent paints no bar',
 	'lib/motion-loops.mjs ( loop.offsets?.[ 1 ] ?? 0.5 ) - 0.5': 'the midpoint offset of a keyframe loop (0 to 1), not a length',
+	'lib/part-look-modes.mjs dx < 0.5': 'a part centre as a share of its frame\'s width (0 to 1): left of the middle, not a length',
+	'lib/part-look-modes.mjs dy < 0.5': 'a part centre as a share of its frame\'s height (0 to 1): above the middle, not a length',
 };
 
 // The tolerance literals in one source text: [ { line, how } ].
