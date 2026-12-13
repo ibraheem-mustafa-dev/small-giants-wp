@@ -37,4 +37,3 @@ describe( 'nav bar label magnet catch area (split item)', () => {
 		expect( only.classList.contains( 'sgs-nav-bar-menu__link' ) ).toBe( true );
 	} );
 } );
-} );
