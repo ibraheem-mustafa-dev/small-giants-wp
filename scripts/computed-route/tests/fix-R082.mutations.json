@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "...( lead ? { drawnLead: {",
+		"replace": "...( false ? { drawnLead: {",
+		"why": "the inventory never records a glyph the draft's code draws with no stamp"
+	},
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName",
+		"replace": "\t\t\t\tif ( 1 !== c.nodeType || 'svg' !== c.localName ) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\treturn 1 === c.nodeType && 'svg' === c.localName",
+		"why": "a trailing svg after the words counts as the leading glyph"
+	},
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "if ( 3 === c.nodeType && ! c.nodeValue.trim() ) {",
+		"replace": "if ( 3 === c.nodeType ) {",
+		"why": "the words before the svg are skipped like blank text, so a trailing svg leads"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const icon = ! leads && e.drawnLead ? R.label?.leadingIcon : null;",
+		"replace": "const icon = null;",
+		"why": "the label rule ignores a leading drawn glyph"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": ", leadSvg: icon.slot } : {};",
+		"replace": " } : {};",
+		"why": "the label names no layer for its drawn glyph, so no finder is written"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "r.leadSvg && e.drawnLead && ( slots[ r.leadSvg ] = leadFinder() );",
+		"replace": "",
+		"why": "the proposal writes no marker slot for the drawn glyph"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "...( r.leadSvg ? { leadSvg: r.leadSvg } : {} ), ",
+		"replace": "",
+		"why": "the classifier drops the rule's leadSvg flag"
+	},
+	{
+		"file": "lib/skeleton-drawn-lead.mjs",
+		"find": "querySelector( ':scope > svg' )",
+		"replace": "querySelector( ':scope > g' )",
+		"why": "the finder looks for another element"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"attributes\": { \"dot\": true, \"markerShape\": \"icon\" },",
+		"replace": "\"attributes\": { \"dot\": true, \"markerShape\": \"dot\" },",
+		"why": "the marker is drawn as a dot"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"attributes\": { \"dot\": true, \"markerShape\": \"icon\" },",
+		"replace": "\"attributes\": { \"markerShape\": \"icon\" },",
+		"why": "the dot setting is left off, so no marker shows"
+	}
+]

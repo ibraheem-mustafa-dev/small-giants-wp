@@ -47,6 +47,7 @@ import { readingOrderProblems } from './skeleton-reading-order.mjs';
 import { DISSOLVED_LOOKS } from './skeleton-rules.mjs';
 import { conservationRows, nodesByRef, paintProblems, unreadList, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
 import { absorbedSlots } from './skeleton-conserve-slots.mjs';
+import { leadFinder } from './skeleton-drawn-lead.mjs';
 import { listUnclaimed } from './skeleton-widgets.mjs';
 import { pairAbsorbed, pairingNotes, unpairedRecords, isSummaryRow, drawsSummaryPart } from './skeleton-part-pairing.mjs';
 import { printedField } from './skeleton-part-content.mjs';
@@ -443,6 +444,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// the cart a header's basket button is, whose trigger the button is) reads the control at that part's slot.
 		const self = R[ r.rule ]?.selfPart && db && ! r.action ? partSlots( { db, block, cal: { settings: calSettings( block ) }, part: R[ r.rule ].selfPart, opener: e, m, finder, named: r.triggerParts ? Object.entries( R[ r.rule ].selfPartRoles || {} ).map( ( [ role, part ] ) => ( { part, element: m.byKey[ [].concat( r.triggerParts[ role ] ?? [] )[ 0 ] ] ?? null } ) ) : [] } ) : null;
 		self && Object.assign( slots, self.slots );
+		// A glyph the draft's code draws first in the element, with no stamp of its own, is read at the layer the rule names (rules.label.leadingIcon).
+		r.leadSvg && e.drawnLead && ( slots[ r.leadSvg ] = leadFinder() );
 		// The wrapper framing a hero's picture is read at the split-media part's slot once the part's own element has been placed (below).
 		// The trust bar's separator glyph is the draft element of the block's separator part (rules.headerStripBar.separator).
 		r.separator && R[ r.rule ]?.separator?.part && m.byKey[ r.separator ] && ( row.separator = r.separator, partPending.push( { e: m.byKey[ r.separator ], into: e.key, part: R[ r.rule ].separator.part } ) );

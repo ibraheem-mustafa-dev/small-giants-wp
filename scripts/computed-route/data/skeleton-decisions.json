@@ -712,6 +712,12 @@
 				"attributes": { "dot": true, "markerShape": "line" },
 				"reason": "a short bar that leads a label's words (its only child, a marker wider than it is tall at every width, with a fill of its own at the start of its content: a kicker's dash) is the label's own marker drawn as a line, so the dot setting is on with the line marker shape and the bar's length, thickness and fill are read at the label's marker layer"
 			},
+			"leadingIcon": {
+				"attributes": { "dot": true, "markerShape": "icon" },
+				"slot": "::before",
+				"tolerance": 1,
+				"reason": "a glyph the draft's code draws as the label's first content, with no stamp of its own (a map pin built at run time: the inventory's `drawnLead`), is the label's own leading marker drawn as an icon: the dot setting is on with the icon marker shape, and the marker layer is read at the label's first direct <svg> child (the plain finder `:scope > svg`); the icon is named when the drawing is a Lucide icon (a hand-drawn copy within the tolerance), else the marker stays unnamed and the label draws its default mark"
+			},
 			"beforeHeading": {
 				"maxWords": 10,
 				"reason": "a short run of words (at most maxWords, holding a letter) placed directly before a heading element among its own siblings introduces that heading: it is the heading's kicker or eyebrow (block_capabilities: sgs/label lists kicker and eyebrow), whatever its case, face or size; found by the sibling order alone (2026-12-09, from the finaliser's answers: every such line was a label)"

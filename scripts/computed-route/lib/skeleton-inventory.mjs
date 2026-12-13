@@ -281,6 +281,18 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 			membership.unshift( { kind: 'inside-import', template: tname } );
 		}
 		const items = codeItems( e );
+		// The svg the draft's code draws as the element's first content with no stamp of its own ({{ pinIcon }}, this.icon('pin', 14)): a
+		// direct child <svg> before any word or element, as { svg: its rendered markup, at: its child index, rowAt: the element's child
+		// index in its parent }. A glyph the runtime builds is no stamped element, so this record is the only trace of it.
+		const lead = ( () => {
+			for ( const c of e.childNodes ) {
+				if ( 3 === c.nodeType && ! c.nodeValue.trim() ) {
+					continue;
+				}
+				return 1 === c.nodeType && 'svg' === c.localName && ! c.hasAttribute( 'data-dc-tpl' ) && svgMarkup && 'svg' !== e.localName ? c : null;
+			}
+			return null;
+		} )();
 		const cs = getComputedStyle( e );
 		const resolved = Object.fromEntries( resolvedNames.map( ( n ) => [ n, cs.getPropertyValue( n ) ] ) );
 		for ( const [ n, initial ] of Object.entries( paintInitial ) ) {
@@ -302,7 +314,7 @@ function collect( [ rootSelector, keySrc, attrNames, lineSrc, strips, holdsSrc, 
 			// The resting transform where the element has one (a card the draft tilts per copy, lib/fill-rest-rotate.mjs reads each
 			// copy's turn); summarise keeps it per width ({ <width>: matrix }), absent where it is none at every width.
 			...( 'none' !== cs.transform ? { transform: cs.transform } : {} ),
-			...( items ? { codeItems: items } : {} ), ...( svgMarkup && 'svg' === e.localName ? { svg: svgMarkup( e ) } : {} ), srcLine: lineOf( window.__dcAnnotatedTemplate( tname ) || '', n ), membership, srcTag, srcOwnText: srcOwn, snippet, resolved, ...( Object.keys( data ).length ? { data } : {} ), ...( Object.keys( aria ).length ? { aria } : {} ), box, visible: !! box && box.w > 0 && box.h > 0 && e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ), display: getComputedStyle( e ).display, position: getComputedStyle( e ).position, flexDirection: getComputedStyle( e ).flexDirection,
+			...( items ? { codeItems: items } : {} ), ...( lead ? { drawnLead: { svg: svgMarkup( lead ), at: [ ...e.children ].indexOf( lead ), rowAt: e.parentElement ? [ ...e.parentElement.children ].indexOf( e ) : 0 } } : {} ), ...( svgMarkup && 'svg' === e.localName ? { svg: svgMarkup( e ) } : {} ), srcLine: lineOf( window.__dcAnnotatedTemplate( tname ) || '', n ), membership, srcTag, srcOwnText: srcOwn, snippet, resolved, ...( Object.keys( data ).length ? { data } : {} ), ...( Object.keys( aria ).length ? { aria } : {} ), box, visible: !! box && box.w > 0 && box.h > 0 && e.checkVisibility( { opacityProperty: true, visibilityProperty: true } ), display: getComputedStyle( e ).display, position: getComputedStyle( e ).position, flexDirection: getComputedStyle( e ).flexDirection,
 		} );
 	} );
 	scrollTo( scrollWas[ 0 ], scrollWas[ 1 ] );
