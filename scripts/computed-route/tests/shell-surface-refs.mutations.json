@@ -1,0 +1,10 @@
+[
+ {"file": "site-run.mjs", "find": "shellWithRefs( commonChain( Object.values( each ) ), Object.values( each ) )", "replace": "commonChain( Object.values( each ) )", "why": "the page template's wrapper carries only the first surface's root ref again, so about, contact, help and my-account find no root on the live page"},
+ {"file": "lib/template-copies.mjs", "find": "[ node, ...chains.map( ( c ) => c[ i ] ).filter( Boolean ) ].flatMap( tokensOf )", "replace": "[ node ].flatMap( tokensOf )", "why": "no other surface's ref reaches the wrapper"},
+ {"file": "lib/template-copies.mjs", "find": "chains.map( ( c ) => c[ i ] ).filter( Boolean )", "replace": "chains.map( ( c ) => c[ 0 ] ).filter( Boolean )", "why": "a deeper wrapper takes the top wrapper's refs"},
+ {"file": "lib/template-copies.mjs", "find": "chains.map( ( c ) => c[ i ] ).filter( Boolean )", "replace": "chains.map( ( c ) => c[ i ] )", "why": "a surface with a shorter chain breaks the stamp"},
+ {"file": "lib/template-copies.mjs", "find": "[ ...new Set( [ node, ", "replace": "[ ...( [ node, ", "why": "a ref already on the wrapper is written twice"},
+ {"file": "lib/template-copies.mjs", "find": "const kept = tokensOf( node ).filter( ( t ) => ! REF_TOKEN.test( t ) );", "replace": "const kept = [];", "why": "the wrapper loses its own classes"},
+ {"file": "lib/template-copies.mjs", "find": "return { ...node, attributes: className ? { ...rest, className } : rest };", "replace": "return { ...node, attributes: { ...rest, className } };", "why": "a wrapper with no refs gains an empty className"},
+ {"file": "lib/template-copies.mjs", "find": "const REF_TOKEN = /^cr-ref-[\\w-]+$/;", "replace": "const REF_TOKEN = /^cr-ref-nothing$/;", "why": "no token is read as a ref"}
+]

@@ -119,7 +119,7 @@ import { mapEntries } from './lib/fill-media.mjs';
 import { itemSource } from './lib/media/write.mjs';
 import { flowProductIdsFor } from './lib/site-build-flow-product.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, siteUrl, surfacesOnSite, targetOf } from './lib/site-targets.mjs';
-import { WHOLE_TREE, commonChain, contentUnder, copyFile, copyTree, readShell, splitShell, writeCopy } from './lib/template-copies.mjs';
+import { WHOLE_TREE, commonChain, contentUnder, copyFile, copyTree, readShell, shellWithRefs, splitShell, writeCopy } from './lib/template-copies.mjs';
 import { inventoryRootFor, partsOf, writePart } from './lib/template-frame.mjs';
 import { applyTemplateRules } from './lib/site-run-template-apply.mjs';
 import { openRunLedger, runLedgerFileOfFill } from './lib/run-ledger.mjs';
@@ -286,7 +286,7 @@ export function copyTrees( { surfaces, keys, filled, buildDir } ) {
 			const had = readShell( buildDir, slug )?.surfaces || {};
 			const each = Object.fromEntries( e.copy.surfaces.map( ( k ) => [ k, filled[ k ] ? splitShell( filled[ k ] ).chain : had[ k ] ] ).filter( ( [ , c ] ) => c ) );
 			if ( Object.keys( each ).length ) {
-				const chain = commonChain( Object.values( each ) );
+				const chain = shellWithRefs( commonChain( Object.values( each ) ), Object.values( each ) );
 				out[ slug ] = { tree: copyTree( { slug, chain } ), shell: { chain, surfaces: each } };
 			}
 		} else if ( 'page' === from && shellOf( 'page' ) ) {

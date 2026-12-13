@@ -5,7 +5,8 @@
 // the not-found message, the results list). The shell is the run of single-child `sgs/container` wrappers
 // at the top of a Filled tree (the main width and background); a template several pages use takes the wrappers every one
 // of them has (their common prefix), so no page renders inside a wrapper it does not have, and each page's post then
-// holds only what sits below that shell. The homepage's sections stay in the home page (editable there); its front-page
+// holds only what sits below that shell. The shell's wrappers carry every sharing surface's `cr-ref-` token (shellWithRefs), so a surface
+// whose root is a shell wrapper still has a live element for its walker's root pair. The homepage's sections stay in the home page (editable there); its front-page
 // copy is the shell around `core/post-content` like any page. WooCommerce's pages (the shop, the product, the cart, the
 // checkout and the account page) are SGS pages with WooCommerce's piece in them (Bean, 2026-10-26): their copy is the
 // whole Filled tree inside the frame, in which the skeleton placed WooCommerce's piece at the draft's commerce region
@@ -103,6 +104,25 @@ export function commonChain( chains ) {
 		out.push( chains[ 0 ][ i ] );
 	}
 	return out;
+}
+
+// A cr-ref-* class token: the route's handle for one surface's draft element (see shellAttributes).
+const REF_TOKEN = /^cr-ref-[\w-]+$/;
+const tokensOf = ( node ) => String( node.attributes?.className ?? '' ).split( /\s+/ ).filter( Boolean );
+
+// The shared shell `chain` with every sharing surface's own ref on each wrapper: a surface's root is a wrapper its post no longer
+// holds (the post builds below the shell), so its `cr-ref-<surface>-<n>` would be on no live element and the walker would find
+// no root to pair. `chains`: each sharing surface's own chain (splitShell's), deeper-aligned with `chain` from the top. The
+// wrapper keeps its other classes first, then each surface's ref token once. sameNode ignores the tokens, so the shell still
+// compares equal to every page's wrapper.
+export function shellWithRefs( chain, chains ) {
+	return chain.map( ( node, i ) => {
+		const refs = [ ...new Set( [ node, ...chains.map( ( c ) => c[ i ] ).filter( Boolean ) ].flatMap( tokensOf ).filter( ( t ) => REF_TOKEN.test( t ) ) ) ];
+		const kept = tokensOf( node ).filter( ( t ) => ! REF_TOKEN.test( t ) );
+		const className = [ ...kept, ...refs ].join( ' ' );
+		const { className: _gone, ...rest } = node.attributes || {};
+		return { ...node, attributes: className ? { ...rest, className } : rest };
+	} );
 }
 
 // What a page's post holds under a template whose shell is `chain`: its tree below those wrappers.
