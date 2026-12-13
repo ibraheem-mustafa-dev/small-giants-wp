@@ -164,6 +164,37 @@ export function autoMarginPlaced( { cal, slot, prop, values } ) {
 	return entries.every( ( [ w, v ] ) => ZERO_LENGTH.test( String( v ).trim() ) && 'auto' === String( paintAt( cal, at, prop, Number( w ) )?.value ?? '' ).trim() );
 }
 
+// The measured widths at which the block draws a part as a layer (position absolute or fixed), or [] when the part is not a layer
+// at every width its record measures. A block's root is no part here: lib/fill-placement-host.mjs judges a root's position.
+const LAYER = /^(absolute|fixed)$/;
+const layerWidths = ( cal, slot ) => {
+	const at = [ 375, 768, 1440 ].filter( ( w ) => undefined !== paintAt( cal, slot, 'position', w ) );
+	return at.length && at.every( ( w ) => LAYER.test( String( paintAt( cal, slot, 'position', w )?.value ?? '' ).trim() ) ) ? at : [];
+};
+
+// Why a draft's flow placement of a part is not written where the block draws that part as a layer (card-grid's caption overlay: absolute,
+// inset 0, its text at the foot by justify-content), or null. The layer's own placement is the block's; a copied copy of the draft's
+// flow placement undoes it:
+//   - a `position` of relative or static at every stated width puts the layer back in the flow, below the box it covers;
+//   - a margin the draft declares `auto` at every stated width is the draft's flow alignment (`margin-top: auto` pushes a flex item to
+//     the foot), and the used pixels read are that box's free space at the read width (lib/fill-auto-centre.mjs: a computed `auto`
+//     margin is a pixel offset at read time, never the value); a layer has no flow to align in.
+// A margin the draft states as a length is a real offset and is written. `values`: { width: stated value }; `declared`: ( width ) =>
+// the draft element's declared longhands at that width (reads.declared), undefined where they were not read.
+export function layerPlaced( { cal, slot, prop, values, declared } ) {
+	const entries = Object.entries( values ?? {} );
+	if ( ! entries.length || '' === String( slot ?? '' ) || ! layerWidths( cal, slot ).length ) {
+		return null;
+	}
+	if ( 'position' === prop && entries.every( ( [ , v ] ) => /^(relative|static)$/.test( String( v ).trim() ) ) ) {
+		return 'the block draws this part as a layer (position absolute); a relative position would put it back in the flow, below the box it covers';
+	}
+	if ( MARGIN_SIDE.test( prop ) && entries.every( ( [ w ] ) => 'auto' === String( declared?.( Number( w ) )?.[ prop ] ?? '' ).trim() ) ) {
+		return `the draft's ${ prop } is auto (its flow alignment, ${ entries.map( ( [ w, v ] ) => `${ v } at ${ w }` ).join( ', ' ) } is the free space of the draft's box at the read width), and the block places this part as a layer`;
+	}
+	return null;
+}
+
 // The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db }.
 export function classifyRow( row, { calFor, db } ) {
 	const reason = String( row.reason ?? '' );
@@ -715,6 +746,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			if ( ! state && autoMarginPlaced( { cal, slot: target.slot, prop, values: statedValues( row ) } ) ) {
 				refuse( r, `the block places ${ target.slot || 'the root' } with an auto ${ prop }, which a rule's ${ row.value } would cancel` );
 				out.notes.push( `${ row.node } ${ rec.name } ${ row.property } ${ row.value }: not written, the block's own auto ${ prop } places ${ target.slot || 'the root' } (divergence from the draft's own declaration)` );
+				continue;
+			}
+			const layer = state ? null : layerPlaced( { cal, slot: target.slot, prop, values: statedValues( row ), declared: ( w ) => reads.declared?.[ w ]?.[ target.id ] } );
+			if ( layer ) {
+				refuse( r, layer );
+				out.notes.push( `${ row.node } ${ rec.name } ${ row.property } ${ row.value }: not written on ${ target.slot }, ${ layer } (divergence from the draft's own declaration)` );
 				continue;
 			}
 			// The paint of a draft outline over a glyph the block already draws as its own mark (the registry's brand glyph, a written custom

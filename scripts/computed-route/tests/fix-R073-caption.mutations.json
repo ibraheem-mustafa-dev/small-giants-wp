@@ -1,0 +1,14 @@
+[
+	{"file": "lib/fill-residual-css.mjs", "find": "if ( layer ) {", "replace": "if ( false ) {", "why": "the caption's relative position and auto-margin pixels are written onto the overlay layer again"},
+	{"file": "lib/fill-residual-css.mjs", "find": "entries.every( ( [ , v ] ) => /^(relative|static)$/.test( String( v ).trim() ) )", "replace": "entries.some( ( [ , v ] ) => /^(relative|static)$/.test( String( v ).trim() ) )", "why": "one width stating a layer position holds the whole row"},
+	{"file": "lib/fill-residual-css.mjs", "find": "'position' === prop && entries.every( ( [ , v ] ) => /^(relative|static)$/.test( String( v ).trim() ) )", "replace": "'position' === prop", "why": "any position, a fixed or sticky one included, is held as a copied relative"},
+	{"file": "lib/fill-residual-css.mjs", "find": "'position' === prop && entries.every", "replace": "true && entries.every", "why": "a non-position property with a position-like value is held"},
+	{"file": "lib/fill-residual-css.mjs", "find": "MARGIN_SIDE.test( prop ) && entries.every( ( [ w ] ) =>", "replace": "entries.every( ( [ w ] ) =>", "why": "any property whose draft declares auto is held, not only a margin"},
+	{"file": "lib/fill-residual-css.mjs", "find": "entries.every( ( [ w ] ) => 'auto' === String( declared?.( Number( w ) )?.[ prop ] ?? '' ).trim() )", "replace": "entries.some( ( [ w ] ) => 'auto' === String( declared?.( Number( w ) )?.[ prop ] ?? '' ).trim() )", "why": "an auto at one width holds a length another width states"},
+	{"file": "lib/fill-residual-css.mjs", "find": "entries.every( ( [ w ] ) => 'auto' === String( declared?.( Number( w ) )?.[ prop ] ?? '' ).trim() )", "replace": "entries.length > 0", "why": "a margin the draft declares as a length is held as an auto"},
+	{"file": "lib/fill-residual-css.mjs", "find": "! entries.length || '' === String( slot ?? '' ) || ! layerWidths( cal, slot ).length", "replace": "! entries.length || ! layerWidths( cal, slot ).length", "why": "a block's root is judged as a part"},
+	{"file": "lib/fill-residual-css.mjs", "find": "! entries.length || '' === String( slot ?? '' ) || ! layerWidths( cal, slot ).length", "replace": "! entries.length || '' === String( slot ?? '' )", "why": "a part drawn in flow is held as a layer"},
+	{"file": "lib/fill-residual-css.mjs", "find": "const LAYER = /^(absolute|fixed)$/;", "replace": "const LAYER = /^(absolute|fixed|static|relative)$/;", "why": "a part drawn in flow counts as a layer"},
+	{"file": "lib/fill-residual-css.mjs", "find": "return at.length && at.every(", "replace": "return at.length && at.some(", "why": "one width drawn as a layer holds the part at every width"},
+	{"file": "lib/fill-residual-css.mjs", "find": "const layer = state ? null : layerPlaced(", "replace": "const layer = layerPlaced(", "why": "a state row (hover look) is held as a resting layer placement"}
+]
