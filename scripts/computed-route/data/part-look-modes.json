@@ -984,6 +984,42 @@
 					"whenFound": "emptyBody"
 				},
 				{
+					"setting": "emptyProductId",
+					"from": {
+						"product": {
+							"part": "emptyAddButton"
+						}
+					},
+					"whenFound": "emptyAddButton"
+				},
+				{
+					"setting": "emptyButtonLabel",
+					"from": {
+						"text": "emptyAddButton",
+						"priceToken": "{price}"
+					},
+					"whenFound": "emptyAddButton",
+					"whenSettingWritten": "emptyProductId"
+				},
+				{
+					"setting": "emptyImageSource",
+					"from": {
+						"picture": {
+							"part": "emptyImage"
+						}
+					},
+					"whenFound": "emptyImage"
+				},
+				{
+					"setting": "emptyImageWidth",
+					"from": {
+						"width": {
+							"part": "emptyImage"
+						}
+					},
+					"whenFound": "emptyImage"
+				},
+				{
 					"setting": "panelEmptyPlacement",
 					"value": "center",
 					"whenStyle": {

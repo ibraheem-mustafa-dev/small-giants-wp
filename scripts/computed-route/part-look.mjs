@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb } from './lib/db.mjs';
 import { buildLook, lookRowsOf, refutedHeld, tableSelector } from './lib/fill-part-look.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
-import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
+import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
 import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-look-derive.mjs';
@@ -355,7 +355,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		} );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales() } );
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), ...modeInputs( { repo, client, site } ) } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {

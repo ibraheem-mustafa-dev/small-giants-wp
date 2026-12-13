@@ -1,0 +1,158 @@
+[
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "value = found.id;\n",
+		"replace": "value = found.link;\n",
+		"why": "the product id written is the product's id, not its address"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( ! found.id ) {",
+		"replace": "if ( false ) {",
+		"why": "a name with no (or two) products writes no id"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "const list = name ? ( 'function' === typeof products ? products() : products ) : null;",
+		"replace": "const list = ( 'function' === typeof products ? products() : products );",
+		"why": "the site's products are read only when a button names a product"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "rule.from.priceToken && ( texts",
+		"replace": "false && ( texts",
+		"why": "the price in the button's words is put back as the {price} token"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( rule.whenSettingWritten && ! [].concat",
+		"replace": "if ( rule.whenSettingWritten && [].concat",
+		"why": "a label is written only where the product setting was written"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "value = itemSource( got.hit );",
+		"replace": "value = got.hit;",
+		"why": "the Source is shaped by itemSource"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( ! got?.hit?.id || ! got.hit.url ) {",
+		"replace": "if ( false ) {",
+		"why": "a picture with no uploaded file writes no Source"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( null !== w && Math.round( w * 100 ) !== above ) {",
+		"replace": "if ( null !== w ) {",
+		"why": "a tier is written only where it differs from the one above"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( null === px[ 0 ][ 1 ] ) {",
+		"replace": "if ( false ) {",
+		"why": "a picture undrawn at the widest width writes no width"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "value[ tier ] = `${ Math.round( w * 100 ) / 100 }px`;",
+		"replace": "value[ tier ] = `${ Math.round( w * 100 ) / 100 }`;",
+		"why": "the width is a px length"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( 1 !== srcs.length || ! srcs[ 0 ] ) {",
+		"replace": "if ( false ) {",
+		"why": "a picture with different files at different widths is a gap"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( 'function' !== typeof pictures ) {",
+		"replace": "if ( false ) {",
+		"why": "a run with no picture resolver writes no Source"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "\treturn { id: p.id, link:",
+		"replace": "\treturn { link:",
+		"why": "productFor names the product's id"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "replace( /^\\s*add\\s+(?:an?|the|one|some)\\s+/i, '' ).split( /\\s+[·|–—-]\\s+|\\s*[£$€]/ )[ 0 ].trim();",
+		"replace": "replace( /^\\s*zzz\\s+/i, '' ).split( /\\s+[·|–—-]\\s+|\\s*[£$€]/ )[ 0 ].trim();",
+		"why": "the verb that opens the button's words is not part of the product's name"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "return got.id ? { hit: { id: got.id, url: got.url, asset: got.asset } } : { reason: got.reason };",
+		"replace": "return { hit: { id: got.id, url: got.url, asset: got.asset } };",
+		"why": "a file not in the media map gives a reason, not a hit"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "\tconst file = String( src ?? '' ).split( /[?#]/ )[ 0 ].replace( /^(?:\\.{0,2}\\/)+/, '' );\n\tconst folder = path.join( repo, 'sites', client, 'handoff' );",
+		"replace": "\tconst file = String( src ?? '' ).replace( /^(?:\\.{0,2}\\/)+/, '' );\n\tconst folder = path.join( repo, 'sites', client, 'handoff' );",
+		"why": "a query string on the draft's address is no part of the file name"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'IMG' === el.tagName ?",
+		"replace": "'XIMG' === el.tagName ?",
+		"why": "the located picture carries its src"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "\tif ( ! site ) {\n\t\treturn { products: null, pictures: null };",
+		"replace": "\tif ( false ) {\n\t\treturn { products: null, pictures: null };",
+		"why": "no site names no products and no pictures"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "// A site that cannot be read leaves the products unread: the rule says so as a gap row.\n\t\t\t\treturn null;",
+		"replace": "// A site that cannot be read leaves the products unread: the rule says so as a gap row.\n\t\t\t\treturn [];",
+		"why": "an unreadable site leaves the products unread"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "pictures: ( src ) => pictureOf( { repo, client, site, src } ),",
+		"replace": "pictures: ( src ) => pictureOf( { repo, client, site: null, src } ),",
+		"why": "the pictures are looked up for the run's site"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"emptyAddButton\": {\n\t\t\t\t\t\"_comment\"",
+		"replace": "\"emptyAddButtonX\": {\n\t\t\t\t\t\"_comment\"",
+		"why": "the drawer locates the empty state's add button"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"tag\": [\n\t\t\t\t\t\t\t\"button\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"text\": \"words\"\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"\n\t\t\t\t},\n\t\t\t\t\"emptyImage\"",
+		"replace": "\"tag\": [\n\t\t\t\t\t\t\t\"a\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"text\": \"words\"\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"\n\t\t\t\t},\n\t\t\t\t\"emptyImage\"",
+		"why": "the add button is a <button>, never the Browse link"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"emptyImage\": {\n\t\t\t\t\t\"_comment\": \"The empty state's picture (the sgs/cart emptyImage slot): the first <img> in the empty region.\",\n\t\t\t\t\t\"from\": \"empty\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\"img\"",
+		"replace": "\"emptyImage\": {\n\t\t\t\t\t\"_comment\": \"The empty state's picture (the sgs/cart emptyImage slot): the first <img> in the empty region.\",\n\t\t\t\t\t\"from\": \"empty\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\"svg\"",
+		"why": "the empty state's picture is an <img>"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"part\": \"emptyAddButton\"\n\t\t\t\t\t\t}\n\t\t\t\t\t},\n\t\t\t\t\t\"whenFound\": \"emptyAddButton\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"setting\": \"emptyButtonLabel\"",
+		"replace": "\"part\": \"emptyLink\"\n\t\t\t\t\t\t}\n\t\t\t\t\t},\n\t\t\t\t\t\"whenFound\": \"emptyAddButton\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"setting\": \"emptyButtonLabel\"",
+		"why": "the product is named by the add button's words"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"priceToken\": \"{price}\"",
+		"replace": "\"priceToken\": \"%s\"",
+		"why": "the price token is the block's {price}"
+	},
+	{
+		"file": "data/part-look-modes.json",
+		"find": "\"whenSettingWritten\": \"emptyProductId\"",
+		"replace": "\"whenSettingWritten\": \"emptyButtonLabel\"",
+		"why": "the label waits for the product"
+	}
+]

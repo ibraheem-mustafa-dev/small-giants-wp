@@ -17,6 +17,8 @@ import { readHover } from './part-look-hover.mjs';
 import { readPress } from './part-look-press.mjs';
 import { readTick } from './part-look-tick.mjs';
 import { placeOf } from './part-look-modes.mjs';
+import { readProducts } from './site-build-cart-content.mjs';
+import { pictureOf } from './skeleton-carried.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -273,6 +275,26 @@ export function templateIdOf( site, slug ) {
 		throw new Error( `${ site } holds no saved template ${ slug }: the route has not built it there` );
 	}
 	return id;
+}
+
+// What the mode rules that name a site product or an uploaded picture read from the site (lib/part-look-modes.mjs::evaluateModes
+// `products`, `pictures`): the site's published products, read once and only when a rule asks (read-only: `runPhp` runs a PHP body on
+// the site), and the media-map attachment of a draft picture's file. Both null where no site is named, so such a rule is a gap row.
+export function modeInputs( { repo = REPO, client, site = null, runPhp = null } ) {
+	if ( ! site ) {
+		return { products: null, pictures: null };
+	}
+	return {
+		products: () => {
+			try {
+				return readProducts( runPhp || wpEvalRunner( targetOf( site, readTargets() ), site, REPO, { readOnly: true } ) );
+			} catch {
+				// A site that cannot be read leaves the products unread: the rule says so as a gap row.
+				return null;
+			}
+		},
+		pictures: ( src ) => pictureOf( { repo, client, site, src } ),
+	};
 }
 
 // The path of the product page a product surface is read on (read-only): the product the draft's route names, else, when the

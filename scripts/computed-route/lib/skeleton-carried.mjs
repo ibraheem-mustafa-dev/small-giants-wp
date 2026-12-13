@@ -80,6 +80,23 @@ export function mediaEntry( { map, site, repo, folder, file } ) {
 	return { reason: ids.size ? `${ file } matches different attachments (${ [ ...ids ].join( ', ' ) })` : `${ file } (sha256 ${ want.slice( 0, 8 ) }) is not in the media map for ${ recordSite( site ) }` };
 }
 
+// The media-map attachment of the picture a draft page draws at `src` (the <img> src as the draft states it, as the shop look reads it
+// from the page): the file of the handoff folder the address names, chosen by its sha256 like the logo's. { hit: { id, url, asset } }
+// or { reason }; an address outside the draft (a URL, a data address) is no file of it.
+export function pictureOf( { repo, client, site, src } ) {
+	const file = String( src ?? '' ).split( /[?#]/ )[ 0 ].replace( /^(?:\.{0,2}\/)+/, '' );
+	const folder = path.join( repo, 'sites', client, 'handoff' );
+	if ( ! file || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test( String( src ) ) ) {
+		return { reason: `${ src || 'an empty address' } is not a file of the draft` };
+	}
+	const map = readJson( path.join( repo, 'sites', client, 'build', 'media-map.json' ) );
+	if ( ! map ) {
+		return { reason: `sites/${ client }/build/media-map.json does not exist (run media-upload.mjs)` };
+	}
+	const got = mediaEntry( { map, site, repo, folder, file } );
+	return got.id ? { hit: { id: got.id, url: got.url, asset: got.asset } } : { reason: got.reason };
+}
+
 // What the skeleton carries for one client and site: { logo( e, view ) -> { id, asset, url } | { reason } | null, menu( kind, index, own ) -> id | null,
 // items( kind, index, own ) -> { label: identifier }, attribute( slug ) -> { id } | { reason } | null, product( draftId ) -> { id } |
 // { reason } | null (null when no site is named) }. `targets`: readTargets()'s object (a test passes its own).

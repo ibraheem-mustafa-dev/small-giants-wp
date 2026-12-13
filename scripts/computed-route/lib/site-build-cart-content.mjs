@@ -101,13 +101,19 @@ export function productAdded( L, control, words ) {
 		return null;
 	}
 	const named = L.all.find( ( n ) => 'ObjectProperty' === n.type && 'name' === keyName( n ) && 'StringLiteral' === n.value?.type && within( n, adds ) );
-	const text = named ? named.value.value : String( words || '' ).replace( /^\s*add\s+(?:an?|the|one|some)\s+/i, '' ).split( /\s+[·|–—-]\s+|\s*[£$€]/ )[ 0 ];
+	const text = named ? named.value.value : nameFromWords( words );
 	return text.trim() || null;
+}
+
+// The product name a button's words stand for when no script names it: its words without the verb that opens them and the price that
+// closes them ("Add a Taster Trio · £5" is "Taster Trio"). Empty for words with nothing left.
+export function nameFromWords( words ) {
+	return String( words || '' ).replace( /^\s*add\s+(?:an?|the|one|some)\s+/i, '' ).split( /\s+[·|–—-]\s+|\s*[£$€]/ )[ 0 ].trim();
 }
 
 // The site's product a name stands for: the one whose title is the name, else the one whose title is the name in other letter case;
 // two of either are no match. products: [ { id, title, type, purchasable, path } ]. { link } where one product matches (a simple
-// purchasable product: the add-to-basket address the draft's button does; any other: its page), else { link: null, why }.
+// purchasable product: the add-to-basket address the draft's button does; any other: its page) and its `id`, else { link: null, why }.
 export function productFor( products, name ) {
 	const exact = products.filter( ( p ) => p.title === name );
 	const loose = products.filter( ( p ) => String( p.title ).trim().toLowerCase() === name.trim().toLowerCase() );
@@ -119,7 +125,7 @@ export function productFor( products, name ) {
 		return { link: null, why: `the site has no product titled "${ name }"` };
 	}
 	const [ p ] = hits;
-	return { link: 'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null, why: `the product ${ p.id } has no page address` };
+	return { id: p.id, link: 'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null, why: `the product ${ p.id } has no page address` };
 }
 
 // The box the basket draft shows when the basket is empty: { key, heading: { text, level } | null, lines: [ text ], buttons: [ { label,

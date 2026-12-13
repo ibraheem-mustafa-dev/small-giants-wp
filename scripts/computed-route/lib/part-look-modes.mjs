@@ -12,6 +12,19 @@
 //                           (`label:above`: the label's words sit above its field)
 //   from.catalogueTerm      { part, pick }: the part's words name one term of the catalogue's attributes (`terms`: { taxonomy, slug, name }); `pick`
 //                           is the key written (`taxonomy` or `slug`); two terms with those words, or none, is a gap
+//   from.product            { part }: the id of the site product the part's words name (`products`: the site's products [ { id, title, type, purchasable,
+//                           path } ] or a function that reads them, called only when a rule asks; lib/site-build-cart-content.mjs::
+//                           nameFromWords and productFor, so the button "Add a Taster Trio · £5" names "Taster Trio"); the site's products
+//                           unread, two products with the name, or none, is a gap
+//   from.picture            { part }: the attachment of the file the located <img> draws (`pictures( src )` -> { hit: { id, url } } | { reason },
+//                           lib/skeleton-carried.mjs::pictureOf) as a Source (lib/media/write.mjs::itemSource); a picture with no uploaded file,
+//                           or a run with no resolver, is a gap
+//   from.width              { part }: the part's drawn width per device ({ desktop, tablet, mobile } of px lengths, a tier only where it differs from
+//                           the tier above it), read at 1440, 768 and 375; undrawn at the widest width writes nothing
+//   from.text.priceToken    with from.text: the amount in the words is put back as this token (an add button's "£5" as "{price}"), words with no
+//                           amount kept as they are
+//   whenSettingWritten      a setting (or several, any one) this rule table wrote earlier in the same run: the setting only has a meaning beside it
+//                           (a button's label where the product it adds is known)
 //   from.hoverScale         { part }: every copy of the part has a draft hover that scales it (`hovers`: hoverScalesOf( intake records )),
 //                           all by the same factor: the factor as a percent (1.25 is 125); a copy with no such hover writes nothing
 //   from.text               the part's own words (all instances must agree), from.look the part's computed value of a property
@@ -76,6 +89,8 @@
 import { WIDTHS, primitive } from './fill-part-look.mjs';
 import { slugify } from './catalogue-read.mjs';
 import { parseColour } from './normalise.mjs';
+import { nameFromWords, productFor } from './site-build-cart-content.mjs';
+import { itemSource } from './media/write.mjs';
 
 const AMOUNT = /\s*[·•|–-]?\s*[£$€]\s?\d[\d.,]*|\s*\d[\d.,]*\s?[£$€]/;
 const has = ( reads, part ) => WIDTHS.some( ( w ) => ( reads[ part ]?.[ w ] || [] ).length );
@@ -172,7 +187,7 @@ export function hoverScalesOf( records ) {
 	return out;
 }
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null } ) {
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null, products = null, pictures = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -234,6 +249,10 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			out.settings[ rule.setting ] = { code: 'notWritten' };
 			continue;
 		}
+		if ( rule.whenSettingWritten && ! [].concat( rule.whenSettingWritten ).some( ( a ) => out.writes.some( ( w ) => w.attr === a ) ) ) {
+			out.settings[ rule.setting ] = { code: 'notWritten' };
+			continue;
+		}
 		if ( rule.whenStyle ) {
 			const vals = WIDTHS.flatMap( ( w ) => ( reads[ rule.whenStyle.part ]?.[ w ] || [] ).map( ( i ) => String( i.styles?.[ rule.whenStyle.style ] ?? '' ) ) );
 			if ( ! vals.length || vals.some( ( v ) => v !== rule.whenStyle.equals ) ) {
@@ -260,6 +279,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				return tail ? String( t ).slice( 0, -tail.length ).trim() : t;
 			};
 			let texts = [ ...new Set( instances( reads, rule.from.text ).map( ( i ) => cut( rule.from.label ? labelOf( i.text ) : i.text ) ).map( ( t ) => ( rule.from.bare ? bareOf( t ) : t ) ) ) ];
+			rule.from.priceToken && ( texts = texts.map( ( t ) => t.replace( AMOUNT_IN, rule.from.priceToken ) ) );
 			if ( undefined !== rule.from.amount ) {
 				texts = texts.filter( ( t ) => AMOUNT_IN.test( t ) === rule.from.amount ).map( ( t ) => ( rule.from.amount ? t.replace( AMOUNT_IN, '%s' ) : t ) );
 				if ( ! texts.length ) {
@@ -292,6 +312,59 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			value = hits[ 0 ][ pick ];
 			evidence = `the draft's ${ part } says ${ JSON.stringify( words[ 0 ] ) }, the catalogue's term ${ hits[ 0 ].taxonomy }/${ hits[ 0 ].slug }`;
+		} else if ( rule.from?.product ) {
+			// The site product the part's words name (an empty-basket button that adds one product in a tap).
+			const { part } = rule.from.product;
+			const words = String( instances( reads, part )[ 0 ]?.text ?? '' );
+			const name = nameFromWords( words );
+			const list = name ? ( 'function' === typeof products ? products() : products ) : null;
+			if ( ! name || ! Array.isArray( list ) ) {
+				gap( name ? 'the site\'s products were not read in this run, so the product the part adds is not named' : 'the part\'s words name no product', `${ part } ${ JSON.stringify( words ) }` );
+				continue;
+			}
+			const found = productFor( list, name );
+			if ( ! found.id ) {
+				gap( `${ found.why }, so the part names none (it may add no product: point it in the editor)`, `${ part } ${ JSON.stringify( words ) }` );
+				continue;
+			}
+			value = found.id;
+			evidence = `the draft's ${ part } says ${ JSON.stringify( words ) }, the site's product ${ found.id } is titled ${ JSON.stringify( name ) }`;
+		} else if ( rule.from?.picture ) {
+			// The uploaded file of the picture the draft draws: every copy at every width draws the same file.
+			const { part } = rule.from.picture;
+			const srcs = [ ...new Set( WIDTHS.flatMap( ( w ) => ( reads[ part ]?.[ w ] || [] ).map( ( i ) => String( i.src ?? '' ) ) ) ) ];
+			if ( 1 !== srcs.length || ! srcs[ 0 ] ) {
+				gap( srcs.length > 1 ? 'the picture is a different file at different widths and the block holds one Source' : 'the draft picture states no file address', `${ part } ${ JSON.stringify( srcs ) }` );
+				continue;
+			}
+			if ( 'function' !== typeof pictures ) {
+				gap( 'no uploaded files were matched to the draft\'s pictures in this run, so the Source is not written', `${ part } ${ JSON.stringify( srcs[ 0 ] ) }` );
+				continue;
+			}
+			const got = pictures( srcs[ 0 ] );
+			if ( ! got?.hit?.id || ! got.hit.url ) {
+				gap( got?.reason || 'the uploaded file has no attachment id or address', `${ part } ${ JSON.stringify( srcs[ 0 ] ) }` );
+				continue;
+			}
+			value = itemSource( got.hit );
+			evidence = `the draft's ${ part } draws ${ srcs[ 0 ] }, the media map's attachment ${ got.hit.id }`;
+		} else if ( rule.from?.width ) {
+			// The drawn width of the part at each device, each tier written only where it differs from the one above.
+			const { part } = rule.from.width;
+			const px = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ].map( ( [ tier, w ] ) => [ tier, ( reads[ part ]?.[ w ] || [] ).find( drawn )?.box.w ?? null ] );
+			if ( null === px[ 0 ][ 1 ] ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			value = {};
+			let above = null;
+			for ( const [ tier, w ] of px ) {
+				if ( null !== w && Math.round( w * 100 ) !== above ) {
+					value[ tier ] = `${ Math.round( w * 100 ) / 100 }px`;
+					above = Math.round( w * 100 );
+				}
+			}
+			evidence = `the draft's ${ part } is drawn ${ px.map( ( [ tier, w ] ) => `${ null === w ? 'not at' : `${ Math.round( w * 100 ) / 100 }px at` } ${ tier }` ).join( ', ' ) }`;
 		} else if ( rule.from?.hoverScale ) {
 			// How far the part grows when pointed at: every copy's draft hover scales it by the same factor, written as a percent.
 			const scales = instances( reads, rule.from.hoverScale.part ).map( ( i ) => hovers?.get( `${ i.host }|${ i.tpl }` ) ?? null );

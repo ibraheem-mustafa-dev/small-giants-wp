@@ -178,6 +178,8 @@ test( 'MUST FAIL: Mama\'s drawer: the stepper, the gift tick after the lines, th
 		viewCartLabel: 'View full basket', panelViewStyle: 'text-link', panelActionsLayout: 'stacked', checkoutLabel: 'Checkout securely', panelTaxNote: 'Baked fresh for you',
 		freeDeliveryMessage: 'Add %s more for free UK delivery', freeDeliveryHideWhenEmpty: true, panelGiftShow: true, panelGiftLabel: 'This is a gift',
 		panelGiftHelp: 'Add a message. We leave the prices off.', panelGiftPlacement: 'after-items', emptyBody: 'New to Zookies? The Taster Trio is 3 cookies for £5, postage included.',
+		// The empty state's picture is drawn 120px wide; its file and the button's product need the site (no site here: gap rows, tests/fix-R146.test.mjs).
+		emptyImageWidth: { desktop: '120px' },
 	} );
 } );
 
@@ -242,7 +244,8 @@ test( 'MUST FAIL: a view link drawn as a button, a quantity select, a save contr
 	// Negative control: the drawer as drawn (none of those elements) still switches all four off.
 	const plain = await modesOf( ONE_FILE() );
 	assert.deepEqual( [ plain.got.panelShowViewCart, plain.got.itemShowQty, plain.got.itemShowSaveForLater, plain.got.panelTaxNote ], [ false, false, false, '' ] );
-	assert.deepEqual( plain.gaps, [] );
+	// The one gap is the empty state's add button: the run reads no site, so the product it adds is not named (tests/fix-R146.test.mjs).
+	assert.deepEqual( plain.gaps, [ 'emptyProductId' ] );
 } );
 
 test( 'emptyPins pins only an anchor whose part the first read located with a stamp', () => {

@@ -2528,6 +2528,27 @@
 				"panel-empty-cta": {
 					"sameAs": "emptyCta"
 				},
+				"emptyAddButton": {
+					"_comment": "The empty state's button that adds a product in a tap (the sgs/cart emptyProductId button): the first <button> in the empty region. The Browse link beside it is an <a>, so a draft's empty state with only a link has none.",
+					"from": "empty",
+					"match": {
+						"tag": [
+							"button"
+						],
+						"text": "words"
+					},
+					"pick": "first"
+				},
+				"emptyImage": {
+					"_comment": "The empty state's picture (the sgs/cart emptyImage slot): the first <img> in the empty region.",
+					"from": "empty",
+					"match": {
+						"tag": [
+							"img"
+						]
+					},
+					"pick": "first"
+				},
 				"emptyLink": {
 					"from": "empty",
 					"match": {
