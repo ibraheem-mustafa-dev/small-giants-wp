@@ -1,0 +1,7 @@
+[
+	{"file": "lib/apply-state-indent.mjs", "find": "const restIndent = round( rest - painted );", "replace": "const restIndent = rest;", "why": "the whole rest is written again, so the band's padding is counted twice"},
+	{"file": "lib/apply-state-indent.mjs", "find": "if ( ! parts.length || parts.includes( 'ROOT' ) ) {", "replace": "if ( ! parts.length ) {", "why": "a padding setting that paints the root is subtracted too"},
+	{"file": "lib/apply-state-indent.mjs", "find": "total += px( ( box?.desktop ?? box )?.left ) ?? 0;", "replace": "total += px( ( box?.desktop ?? box?.mobile ?? box )?.left ) ?? 0;", "why": "a mobile padding is taken for the desktop one"},
+	{"file": "lib/apply-state-indent.mjs", "find": "total += px( ( box?.desktop ?? box )?.left ) ?? 0;", "replace": "total += px( ( box?.desktop ?? box )?.right ) ?? 0;", "why": "the right padding is subtracted instead of the start"},
+	{"file": "lib/apply-state-indent.mjs", "find": "...( restIndent ? { restIndent } : {} ) };", "replace": "restIndent };", "why": "a zero restIndent is written instead of omitted"}
+]

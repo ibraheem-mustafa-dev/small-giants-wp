@@ -10,7 +10,24 @@ import { recordsFor } from './apply-records.mjs';
 const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : null );
 const round = ( n ) => Math.round( n * 100 ) / 100;
 
-export function indentHover( { target, block, saved, draft, recordsIndex, tools } ) {
+// The start padding the block's own padding setting already paints on a part other than the root, at desktop. The motion channel
+// sets the root's padding-inline-start itself (restIndent), so a band the padding setting paints (sgs/container's content band)
+// adds to it and the rest must not be counted twice. The framework DB's placements say which part the setting paints; a setting
+// that paints the root itself is the channel's own property, so nothing is subtracted for it.
+export function paintedStartPadding( { db, block, saved } ) {
+	let total = 0;
+	for ( const { attr_name: setting } of db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND css_property = 'padding' AND source IN ( 'sgs', 'sgs-ext' )" ).all( block ) ) {
+		const parts = db.prepare( "SELECT DISTINCT part FROM setting_placements WHERE block_slug = ? AND setting = ? AND props LIKE '%\"padding\"%'" ).all( block, setting ).map( ( r ) => r.part );
+		if ( ! parts.length || parts.includes( 'ROOT' ) ) {
+			continue;
+		}
+		const box = saved?.[ setting ];
+		total += px( ( box?.desktop ?? box )?.left ) ?? 0;
+	}
+	return total;
+}
+
+export function indentHover( { target, block, saved, draft, recordsIndex, tools, db } ) {
 	const records = recordsFor( recordsIndex, target.tpl ).filter( ( r ) => 'hover' === r.trigger?.type );
 	const rec = records.find( ( r ) => ( r.properties || [] ).some( ( p ) => INDENT_PROPS.includes( p.property ) && null !== p.to && undefined !== p.to ) );
 	if ( ! rec ) {
@@ -34,8 +51,10 @@ export function indentHover( { target, block, saved, draft, recordsIndex, tools 
 	if ( ! layer ) {
 		return [ item( { status: 'no-setting', why: `${ rec.id }: the hover layer holds no indent for ${ look.to }` } ) ];
 	}
+	const painted = db ? paintedStartPadding( { db, block, saved } ) : 0;
+	const restIndent = round( rest - painted );
 	const held = saved.sgsMotion?.elements?.root?.hover?.state?.values;
-	const want = { ...( held ? {} : layer.values ), indent: round( to - rest ), ...( rest ? { restIndent: rest } : {} ) };
+	const want = { ...( held ? {} : layer.values ), indent: round( to - rest ), ...( restIndent ? { restIndent } : {} ) };
 	if ( held && Object.entries( want ).every( ( [ k, v ] ) => held[ k ] === v ) ) {
 		return [ item( { status: 'equal', why: `the saved hover layer already indents ${ want.indent }px from ${ rest }px` } ) ];
 	}
@@ -49,7 +68,7 @@ export function indentHover( { target, block, saved, draft, recordsIndex, tools 
 	}
 	return [ item( {
 		status: 'op',
-		why: `${ target.tpl } rests at ${ rest }px and indents to ${ to }px on hover (${ rec.id }): indent ${ want.indent }, restIndent ${ rest }`,
+		why: `${ target.tpl } rests at ${ rest }px and indents to ${ to }px on hover (${ rec.id }): indent ${ want.indent }, restIndent ${ restIndent }${ painted ? ` (${ painted }px of the rest is the padding setting's own)` : '' }`,
 		writes: [ { attr: 'sgsMotion', value: { v: 1, elements: { root: { hover: { state: { values: want } } } } }, merge: 'deep' } ],
 		checks: [ { width: 1440, prop: 'padding-left', want: `${ rest }px` } ],
 		record: rec.id,
