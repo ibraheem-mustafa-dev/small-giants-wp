@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "if ( ! D?.slot || ! groups.length ) {",
+		"replace": "if ( ! D?.slot ) {",
+		"why": "no group still gives a slot"
+	},
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "if ( ! D?.slot || ! groups.length ) {",
+		"replace": "if ( ! groups.length ) {",
+		"why": "a missing rule entry still gives a slot"
+	},
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "close.x - right >= -1 && close.x - right <= tenth",
+		"replace": "close.x - right <= tenth",
+		"why": "a group past the close is end"
+	},
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "close.x - right >= -1 && close.x - right <= tenth",
+		"replace": "close.x - right >= -1",
+		"why": "a group far from the close is end"
+	},
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "placement = 'end';",
+		"replace": "placement = 'center';",
+		"why": "end is written as center"
+	},
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "placement = 'center';\n\t\t}",
+		"replace": "placement = 'after-logo';\n\t\t}",
+		"why": "center is written as after-logo"
+	},
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "Math.abs( ( left + right ) / 2 - ( frame.x + frame.w / 2 ) ) <= tenth",
+		"replace": "true",
+		"why": "every group is centred"
+	},
+	{
+		"file": "lib/skeleton-drawer-slot.mjs",
+		"find": "rows.filter( ( r ) => 'drawerClose' === r.rule )",
+		"replace": "rows.filter( ( r ) => false )",
+		"why": "the close is never found"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const iconSlot = drawerSlot",
+		"replace": "const iconSlot = null && drawerSlot",
+		"why": "the slot is never written"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "&& cls.inTopRow( m.byKey[ k ] )",
+		"replace": "",
+		"why": "a group outside the top row takes the slot"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "{ [ iconSlot.attribute ]: iconSlot.value, chromeSlotPlacement: iconSlot.placement }",
+		"replace": "{ [ iconSlot.attribute ]: iconSlot.value }",
+		"why": "the placement is not written"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "'drawer' === surface.kind && !! topRow() && within( e, topRow() )",
+		"replace": "'drawer' === surface.kind",
+		"why": "every element of a drawer is in the top row"
+	}
+]

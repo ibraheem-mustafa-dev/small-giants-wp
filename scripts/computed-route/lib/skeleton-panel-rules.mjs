@@ -351,5 +351,8 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 		return span.length >= need ? span : [];
 	};
 
-	return { panelChild, iconRun, siteInfoBrand };
+	// Whether an element of a drawer surface sits in the drawer's top row.
+	const inTopRow = ( e ) => 'drawer' === surface.kind && !! topRow() && within( e, topRow() );
+
+	return { panelChild, iconRun, siteInfoBrand, inTopRow };
 }

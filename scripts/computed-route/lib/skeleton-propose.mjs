@@ -7,6 +7,7 @@
 // (lib/skeleton-write-record.mjs), the units and their nodes (lib/skeleton-write-units.mjs), one element's settings
 // (lib/skeleton-write-content.mjs) and the header and footer rows (lib/skeleton-write-slots.mjs); this file builds the
 // tree from them and assembles the proposal.
+import { drawerSlot } from './skeleton-drawer-slot.mjs';
 import { skeletonProblems, expandSiteInfoRows, dropRefusedLayers, REVEAL_IMAGE_SLOT } from './fill-skeleton.mjs';
 import { lintSkeleton } from '../lint.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
@@ -724,6 +725,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		rootRow && cls.choiceFlow.notes.length && ( rootRow.slotNotes = [ ...( rootRow.slotNotes || [] ), ...cls.choiceFlow.notes ] );
 	}
 	const skeleton = flowNode ? [ ...flowSides.before, ...[].concat( rootNode || [] ), ...flowSides.after ] : formStepNodes( formHostNodes( [].concat( rootNode || [] ), { factRecord } ), { factRecord, surfaceKind, component: 'form' === surfaceKind ? view.recordOf( scope?.id )?.dc ?? null : null, ...formStepContext( { m, view, nodeOfKey, rowOf, rows, rules: R, attr: facts.attr } ) } );
+	// The drawer's top-row icon slot: a group of icon-only Site Info links in the top row (lib/skeleton-drawer-slot.mjs).
+	const iconGroups = rootNode && R.drawerIconRun && rootNode.name === R.drawerIconRun.slot.block ? Object.entries( nodeOfKey ).filter( ( [ k, n ] ) => R.drawerIconRun.block === n.name && n.siteInfoRow?.length && cls.inTopRow( m.byKey[ k ] ) ).map( ( [ k ] ) => k ) : [];
+	const iconSlot = drawerSlot( { D: R.drawerIconRun, groups: iconGroups, rows, root: m.root, m } );
+	iconSlot && Object.assign( rootNode.attributes ||= {}, { [ iconSlot.attribute ]: iconSlot.value, chromeSlotPlacement: iconSlot.placement } );
 	// A form's fields shown only while another field holds one value wait on it, and those the page never rendered are built
 	// from the draft's template (lib/form-scif-fields.mjs); the form root's row names them.
 	const scIf = 'form' === surfaceKind ? scIfFields( skeleton, { factRecord, surfaceId: scope?.id, folder: handoffOf( facts ), rules: R, has: ( b, a ) => !! facts.attr?.( b, a ) } ) : null;
