@@ -155,6 +155,14 @@ if ( '' !== $sgs_fs_preset_bg ) {
 	$sgs_fs_supports_classes[] = 'has-' . $sgs_fs_preset_bg . '-background-color';
 }
 
+// A content width set at any device keeps the band that caps it.
+$sgs_fs_has_content_width = false;
+foreach ( (array) ( $attributes['contentWidth'] ?? array() ) as $sgs_fs_cw ) {
+	if ( is_string( $sgs_fs_cw ) && '' !== trim( $sgs_fs_cw ) ) {
+		$sgs_fs_has_content_width = true;
+	}
+}
+
 $sgs_fs_output = SGS_Container_Wrapper::render(
 	$attributes,
 	$block,
@@ -162,6 +170,9 @@ $sgs_fs_output = SGS_Container_Wrapper::render(
 	'content',
 	array(
 		'tag'           => 'div',
+		// No content band unless the step sets a content width (the band carries its cap): the step's padding paints the step itself,
+		// so its fields stay direct children of the step's grid and share the form's field widths and gap.
+		'wrap_inner'    => $sgs_fs_has_content_width ? null : false,
 		'extra_classes' => $sgs_fs_supports_classes,
 		'extra_attrs'   => array(
 			'data-step-label' => esc_attr( sgs_rich_text_kses( $label, false ) ), // Markup: review-cards.js inserts it as DOM nodes (src/utils/authored-text-dom.js).
