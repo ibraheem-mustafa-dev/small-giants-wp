@@ -19,6 +19,7 @@ import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.m
 import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
+import { hoursRowSeparator } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
@@ -491,6 +492,11 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			Object.keys( hoursRead.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...hoursRead.slots }, row.slots = { ...row.slots, ...hoursRead.slots } );
 			hoursRead.ref && ( Object.assign( node, { draftRef: finder( hoursRead.ref ), draftFingerprint: m.fingerprint( hoursRead.ref ) } ), row.cardAt = hoursRead.ref.key );
 			hoursRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...hoursRead.notes ] );
+			// The rows' own padding is the row part's setting, so the block's root leaves it to the part; the line the rows share under
+			// each is the block's row separator, and the last row's line is the root's own border (the root reads a row).
+			R.hoursRows?.parts?.rootApart?.length && node.draftSlots?.[ R.hoursRows.parts.row ] && ( node.draftRootApart = [ ...R.hoursRows.parts.rootApart ] );
+			const separator = hoursRowSeparator( r.hoursRun.map( ( k ) => m.byKey[ k ] ).filter( Boolean ) );
+			separator && ( node.attributes = { ...node.attributes, separators: separator } );
 		}
 		const hoursWords = 'hoursRows' === r.rule && r.hoursExtras ? r.hoursExtras : null;
 		const textBlock = R.wrappedWords?.block;

@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "'100%' === declared && byParent ) {\n\t\t\t! st.out.writes",
+		"replace": "true && byParent ) {\n\t\t\t! st.out.writes",
+		"why": "a child that fills by luck makes the column stretch"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "! st.out.writes.some( ( x ) => x.index === kid.index && 'width' === x.prop && '' === ( x.readSlot ?? x.slot ?? '' ) ) && filled.push( kid );",
+		"replace": "filled.push( kid );",
+		"why": "a child the clone fills by its own width setting makes the column stretch"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "own.w < line.to - line.from - TOL && byParent && atStart && textLeaf( st, kid, snap )",
+		"replace": "own.w < line.to - line.from - TOL && byParent && atStart",
+		"why": "a sibling that paints a box is stretched"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "own.w < line.to - line.from - TOL && byParent && atStart && textLeaf",
+		"replace": "own.w < line.to - line.from - TOL && byParent && textLeaf",
+		"why": "a sibling off the start is stretched"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "|| ! STARTS.test( s[ 'align-items' ] ?? '' ) || 'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' ) ) {\n\t\treturn null;",
+		"replace": "|| 'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' ) ) {\n\t\treturn null;",
+		"why": "a column the draft stretches is rewritten"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "! COLUMN.test( s[ 'flex-direction' ] ?? '' ) || ! STARTS",
+		"replace": "! STARTS",
+		"why": "a row is judged as a column"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "byParent = BY_PARENT.test( snap.styles?.[ 'align-self' ] ?? 'auto' );\n\t\tconst declared",
+		"replace": "byParent = true;\n\t\tconst declared",
+		"why": "a child with its own alignment is stretched"
+	},
+	{
+		"file": "lib/fill-cross-start.mjs",
+		"find": "if ( ! rows.length || ! widths.length || kept.some( ( k ) => ! k ) ) {",
+		"replace": "if ( ! rows.length || ! widths.length ) {",
+		"why": "one width that does not qualify still stretches"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "\tcrossStretch( st, readable );\n",
+		"replace": "",
+		"why": "Fill never runs the pass"
+	}
+]

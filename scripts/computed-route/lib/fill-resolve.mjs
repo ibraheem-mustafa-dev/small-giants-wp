@@ -27,7 +27,7 @@ import { placeCapped } from './fill-capped-place.mjs';
 import { placeStretched } from './fill-stretched-width.mjs';
 import { placeSharedBox } from './fill-shared-box.mjs';
 import { soleAxis } from './fill-sole-axis.mjs';
-import { crossStart } from './fill-cross-start.mjs';
+import { crossStart, crossStretch } from './fill-cross-start.mjs';
 import { lookValues } from './fill-look-values.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
@@ -40,7 +40,7 @@ import { fillElement, unmapped } from './fill-resolve-element.mjs';
 import { completePaint } from './css-families.mjs';
 import { makeSettle } from './fill-held.mjs';
 import { partWideWrites } from './fill-ancestor.mjs';
-import { childHeld, childHeldWrites } from './fill-child-held.mjs';
+import { childHeld, childHeldWrites, rootApartWrites } from './fill-child-held.mjs';
 import { openCopyRest } from './fill-open-copy.mjs';
 import { calibrationForNode } from './paint-state.mjs';
 
@@ -413,6 +413,10 @@ export function fillTree( opts ) {
 	}
 	// A flex column stretching a child the draft keeps at its own width starts its items (lib/fill-cross-start.mjs).
 	crossStart( st, readable );
+	// A flex column the draft starts, whose children fill the line by a declared 100% the block has no setting for, stretches (lib/fill-cross-start.mjs::crossStretch).
+	crossStretch( st, readable );
+	// A property family the skeleton leaves to a part of the same draft element is the part's alone (lib/fill-child-held.mjs::rootApartWrites).
+	rootApartWrites( st );
 	listLostSpacing( st );
 	// A host block's setting that paints the same part on every instance of a child block is written once (FR-48-14b).
 	partWideWrites( st, opts.partWide );

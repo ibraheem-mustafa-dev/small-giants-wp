@@ -136,3 +136,88 @@ export function crossStart( st, readable ) {
 	}
 	return written;
 }
+
+// The mirror of crossStart: a flex column the draft starts its items in (align-items flex-start), where a child fills the line by
+// its own declared `width: 100%` and the child's block has no width of its own to write (sgs/container has none, so a draft
+// width of 100% is held as the block's default), so only the column's stretch fills it in the clone. The column's start is undone
+// (the setting back to its value before Fill's first write, the block's own stretch) and settled `cross-stretch`, when at every
+// width read:
+//   - the column is a one-line flex column starting its items;
+//   - at least one child in flow fills the line by a declared width of 100% and has no `width` written on its root;
+//   - every other child in flow either fills the line by a declared 100% too, or sits at the start narrower than the line and is a
+//     text leaf (no box painted, its text at the start edge, aligned by the column), which draws the same stretched.
+// Returns the nodes changed.
+export function keepsStretchable( st, rec, w ) {
+	const read = ( t ) => {
+		const s = t ? st.reads.widths?.[ w ]?.[ t.id ] : null;
+		return s && ! s.missing ? s : null;
+	};
+	const self = read( rec.targets.find( ( t ) => '' === t.slot ) );
+	const s = self?.styles || {};
+	if ( ! FLEX.test( s.display ?? '' ) || ! COLUMN.test( s[ 'flex-direction' ] ?? '' ) || ! STARTS.test( s[ 'align-items' ] ?? '' ) || 'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' ) ) {
+		return null;
+	}
+	const box = boxOf( self );
+	const sides = inlineSides( s );
+	if ( ! box || ! sides ) {
+		return null;
+	}
+	const line = { from: box.x + sides.left, to: box.x + box.w - sides.right };
+	const filled = [];
+	for ( const kid of st.nodes.filter( ( n ) => n.parent === rec.index ) ) {
+		const target = kid.targets.find( ( t ) => '' === t.slot );
+		const snap = read( target );
+		const own = boxOf( snap );
+		if ( ! own ) {
+			return null;
+		}
+		if ( false === snap.inFlow || own.w <= 0 ) {
+			continue;
+		}
+		const byParent = BY_PARENT.test( snap.styles?.[ 'align-self' ] ?? 'auto' );
+		const declared = String( st.reads.declared?.[ w ]?.[ target.id ]?.width ?? '' ).trim();
+		if ( own.w >= line.to - line.from - TOL && '100%' === declared && byParent ) {
+			! st.out.writes.some( ( x ) => x.index === kid.index && 'width' === x.prop && '' === ( x.readSlot ?? x.slot ?? '' ) ) && filled.push( kid );
+			continue;
+		}
+		const atStart = 'rtl' === s.direction ? Math.abs( line.to - ( own.x + own.w ) ) <= TOL : Math.abs( own.x - line.from ) <= TOL;
+		if ( ! ( own.w < line.to - line.from - TOL && byParent && atStart && textLeaf( st, kid, snap ) ) ) {
+			return null;
+		}
+	}
+	return filled.length ? filled : null;
+}
+
+export function crossStretch( st, readable ) {
+	const done = [];
+	for ( const rec of st.nodes.filter( ( r ) => readable.has( r.index ) ) ) {
+		const root = rec.targets.find( ( t ) => '' === t.slot );
+		const widths = root ? WIDTHS.filter( ( w ) => st.reads.widths?.[ w ]?.[ root.id ] && ! st.reads.widths[ w ][ root.id ].missing ) : [];
+		const ref = refOf( st.flat[ rec.index ] );
+		const rows = st.out.writes.filter( ( w ) => w.node === ref && 'align-items' === w.prop && '' === ( w.readSlot ?? w.slot ?? '' ) && ! w.state );
+		const kept = widths.map( ( w ) => keepsStretchable( st, rec, w ) );
+		if ( ! rows.length || ! widths.length || kept.some( ( k ) => ! k ) ) {
+			continue;
+		}
+		const cal = st.calFor( rec.name, rec );
+		// The block's own alignment must stretch its items, or undoing the start leaves the column somewhere else.
+		if ( ! widths.every( ( w ) => STRETCHES.test( String( defaultPaint( cal, '', w, 'align-items' ) ?? '' ) ) ) ) {
+			continue;
+		}
+		const node = st.flat[ rec.index ];
+		const attr = rows[ 0 ].attr;
+		const before = rows[ 0 ].before;
+		if ( null === before || undefined === before ) {
+			delete node.attributes[ attr ];
+		} else {
+			node.attributes[ attr ] = structuredClone( before );
+		}
+		const names = kept[ 0 ].map( ( k ) => refOf( st.flat[ k.index ] ) ).join( ', ' );
+		rows.forEach( ( w ) => {
+			st.out.writes.splice( st.out.writes.indexOf( w ), 1 );
+			( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: '', property: 'align-items', value: JSON.stringify( w.after ), widths: w.widths, reason: 'cross-stretch', detail: `${ names } fill${ 1 === kept[ 0 ].length ? 's' : '' } the line by a declared width of 100% and ${ rec.name } has no width setting for it, so the column stretches its items instead of starting them (every other child draws the same stretched; lib/fill-cross-start.mjs::crossStretch)` } );
+		} );
+		done.push( ref );
+	}
+	return done;
+}

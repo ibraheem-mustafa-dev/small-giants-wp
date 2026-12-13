@@ -599,6 +599,7 @@
 			"parts": {
 				"row": ".sgs-business-info > .sgs-business-hours__row:nth-of-type(1)",
 				"today": ".sgs-business-info > .sgs-business-hours__row.sgs-business-info__hours-row--today",
+				"rootApart": [ "padding" ],
 				"reason": "the block draws every row alike (the row part: hoursRowPadding, hoursRowJustify, the row separator) and marks one row from the clock (the today part: hoursTodayColour, hoursTodayWeight, hoursTodayBackground), so the draft's usual row is read at the row part, the one row that differs at the today part, and the block's own element is the usual row (lib/skeleton-hours-parts.mjs)"
 			},
 			"siblings": {

@@ -86,3 +86,47 @@ export function childHeldWrites( st, effectsOf ) {
 	}
 	return undone;
 }
+
+// A block that reads one draft element as its root and, through a part slot, as one of its parts (the opening-hours block reads
+// the usual row as both) takes the properties its skeleton node names (`draftRootApart`: property families such as `padding`) on the
+// part alone: the part's setting (hoursRowPadding) is where the row's padding lives, and the root's own write of it as well would
+// paint the box twice. The root's resting write of a family is undone (the setting back to its value before Fill's first write of
+// it, the part's write kept) and settled `part-held`, when the part slot reads the same element and wrote that family's longhand.
+// Returns the number of settings undone.
+export function rootApartWrites( st ) {
+	let undone = 0;
+	for ( const rec of st.nodes ) {
+		const families = rec.node?.draftRootApart;
+		const root = rec.targets.find( ( t ) => '' === t.slot );
+		if ( ! Array.isArray( families ) || ! families.length || ! root ) {
+			continue;
+		}
+		const ref = refOf( st.flat[ rec.index ] );
+		const mine = st.out.writes.filter( ( w ) => w.node === ref );
+		const of = ( w, family ) => w.prop === family || w.prop.startsWith( `${ family }-` );
+		const partOf = ( w ) => mine.find( ( x ) => '' !== ( x.slot ?? '' ) && ! x.state && x.prop === w.prop && x.attr !== w.attr && rec.targets.some( ( t ) => t.slot === x.slot && json( t.finder ) === json( root.finder ) ) );
+		for ( const family of families ) {
+			const rows = mine.filter( ( w ) => '' === ( w.slot ?? '' ) && ! w.state && of( w, family ) );
+			for ( const attr of [ ...new Set( rows.map( ( w ) => w.attr ) ) ] ) {
+				const held = rows.filter( ( w ) => w.attr === attr );
+				const parts = held.map( partOf );
+				if ( parts.some( ( p ) => ! p ) ) {
+					continue;
+				}
+				const node = st.flat[ rec.index ];
+				const before = held[ 0 ].before;
+				if ( null === before || undefined === before ) {
+					delete node.attributes[ attr ];
+				} else {
+					node.attributes[ attr ] = structuredClone( before );
+				}
+				held.forEach( ( w, i ) => {
+					st.out.writes.splice( st.out.writes.indexOf( w ), 1 );
+					( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: '', property: w.prop, value: json( w.after ), widths: w.widths, reason: 'part-held', detail: `${ parts[ i ].attr } holds this draft element's ${ w.prop } on the ${ parts[ i ].slot } part of the same block, so the root does not take it too (the skeleton names ${ family } apart)` } );
+				} );
+				undone++;
+			}
+		}
+	}
+	return undone;
+}

@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' )",
-		"replace": "false",
+		"find": "'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' ) ) {\n\t\treturn false;",
+		"replace": "false ) {\n\t\treturn false;",
 		"why": "a wrapping column is started"
 	},
 	{

@@ -46,6 +46,7 @@ test( 'R056: rows split evenly between two looks name no usual row: the block ke
 	const r = indus( ( inv ) => lookLike( inv, 'Root/677#1', 'Root/677#2' ) && lookLike( inv, 'Root/677#0', 'Root/677#3' ) );
 	const hours = hoursNode( r );
 	assert.equal( hours.draftSlots, undefined );
+	assert.equal( hours.draftRootApart, undefined, 'no row part is read, so the root keeps the padding' );
 	assert.equal( hours.draftRef.tpl, 'Root/677#0' );
 	assert.match( rowAt( r, 'Root/677#0' ).slotNotes.join( ' ' ), /split evenly between 2 looks/ );
 } );
@@ -109,4 +110,40 @@ test( 'hoursSplitLine: the words after the times are the note; a line with no le
 	assert.deepEqual( hoursSplitLine( 'Mon–Sat 9.30–17.30' ), { hours: 'Mon–Sat 9.30–17.30', note: '' } );
 	assert.deepEqual( hoursSplitLine( 'Monday to Friday: 9am - 5pm, 6pm – 8pm Closed bank holidays' ), { hours: 'Monday to Friday: 9am - 5pm, 6pm – 8pm', note: 'Closed bank holidays' } );
 	assert.deepEqual( hoursSplitLine( 'Closed Sundays' ), { hours: 'Closed Sundays', note: '' } );
+} );
+
+test( 'R056 (IN-023): rows that each draw the same line under them are the block\'s row separator, and the usual row\'s padding is left to the row part', () => {
+	const r = indus();
+	const hours = hoursNode( r );
+	assert.deepEqual( hours.attributes.separators, { row: { style: 'solid', width: { desktop: '1px' }, colour: '#FFFFFF14' } }, `expected the rows' line as separators.row, got ${ JSON.stringify( hours.attributes.separators ) }` );
+	assert.deepEqual( hours.draftRootApart, [ 'padding' ], 'the root leaves the rows\' padding to the row part' );
+	assert.deepEqual( r.problems, [] );
+} );
+
+test( 'R056 (IN-023): no separator is written when a row draws no line, the rows\' lines differ, or one tier\'s line differs in colour', () => {
+	const rowsOf = ( inv ) => inv.elements.filter( ( e ) => /^Root\/677#\d$/.test( e.key ) );
+	const set = ( inv, key, patch, widths = [ '375', '768', '1440' ] ) => widths.forEach( ( w ) => Object.assign( inv.elements.find( ( e ) => e.key === key ).resolved[ w ], patch ) );
+	assert.ok( hoursNode( indus() ).attributes.separators, 'the control draws the line' );
+	const none = hoursNode( indus( ( inv ) => ( set( inv, 'Root/677#2', { 'border-bottom-width': '0px' } ), inv ) ) );
+	assert.equal( none.attributes.separators, undefined, 'a row with no line' );
+	const differ = hoursNode( indus( ( inv ) => ( set( inv, 'Root/677#2', { 'border-bottom-color': 'rgb(255, 0, 0)' } ), inv ) ) );
+	assert.equal( differ.attributes.separators, undefined, 'a row with another colour' );
+	const tier = hoursNode( indus( ( inv ) => ( rowsOf( inv ).forEach( ( e ) => Object.assign( e.resolved[ '375' ], { 'border-bottom-color': 'rgb(255, 0, 0)' } ) ), inv ) ) );
+	assert.equal( tier.attributes.separators, undefined, 'a tier with another colour' );
+	const allNone = hoursNode( indus( ( inv ) => ( rowsOf( inv ).forEach( ( e ) => Object.values( e.resolved ).forEach( ( r ) => Object.assign( r, { 'border-bottom-width': '0px' } ) ) ), inv ) ) );
+	assert.equal( allNone.attributes.separators, undefined, 'no row draws a line' );
+	const clear = hoursNode( indus( ( inv ) => ( rowsOf( inv ).forEach( ( e ) => Object.values( e.resolved ).forEach( ( r ) => Object.assign( r, { 'border-bottom-color': 'rgba(255, 255, 255, 0)' } ) ) ), inv ) ) );
+	assert.equal( clear.attributes.separators, undefined, 'a transparent line' );
+	const tablet = hoursNode( indus( ( inv ) => ( rowsOf( inv ).forEach( ( e ) => Object.assign( e.resolved[ '768' ], { 'border-bottom-width': '3px' } ) ), inv ) ) );
+	assert.deepEqual( tablet.attributes.separators.row.width, { desktop: '1px', tablet: '3px', mobile: '1px' }, 'a tier that differs in width writes that tier, and the next tier that differs from it' );
+	const wide = hoursNode( indus( ( inv ) => ( rowsOf( inv ).forEach( ( e ) => Object.assign( e.resolved[ '375' ], { 'border-bottom-width': '2px' } ) ), inv ) ) );
+	assert.deepEqual( wide.attributes.separators.row.width, { desktop: '1px', mobile: '2px' }, 'a tier that differs in width writes that tier' );
+} );
+
+test( 'R056 (IN-023): the one-line hours element has no rows, so no row separator and no root apart', () => {
+	const inv = fixture( 'skeleton-hours-rows', 'eye-contact-hours.inventory.json' );
+	const r = propose( inv, { client: 'eye', surface: 'contact' } );
+	const hours = hoursNode( r );
+	assert.equal( hours.attributes.separators, undefined );
+	assert.equal( hours.draftRootApart, undefined );
 } );

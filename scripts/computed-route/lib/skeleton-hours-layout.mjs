@@ -9,6 +9,7 @@
 // A draft that prints the whole week as one line of text ("Mon–Sat 9.30–17.30", no day cell) is the condensed layout on one line
 // (`hoursCondensedInline`), read by hoursLineLayout from the line's own words.
 import { DAYS } from './intake-siteinfo-shape.mjs';
+import { parseColour, toHex } from './normalise.mjs';
 
 const DAY_WORD = /\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/gi;
 const CLOSED = /^\s*closed\s*$/i;
@@ -24,6 +25,41 @@ export function hoursLayoutOf( rows = [] ) {
 	const out = { hoursLayout: 'condensed', hoursDayNames: words.flat().every( ( w ) => w.whole ) ? 'long' : 'short' };
 	const closed = rows.find( ( r ) => CLOSED.test( r.time ?? '' ) );
 	return closed ? { ...out, hoursShowClosed: true, hoursClosedLabel: String( closed.time ).trim() } : out;
+}
+
+// The line the draft draws under each hours row, as the block's row separator setting (`separators.row`, drawn as a line before
+// every row but the first): the border-bottom every row of the list shares, { style, width: { desktop }, colour }, or null when a row
+// draws none or the rows draw different lines. The last row's own line sits at the foot of the block, which the block's root takes
+// from the row it reads (border-bottom). rows: the row elements ( { resolved: { <width>: { <property>: value } } } ) in draft order;
+// widths 375, 768 and 1440 are the mobile, tablet and desktop tiers, and a tier equal to the one it falls back to is not written.
+const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+export function hoursRowSeparator( rows = [] ) {
+	const lineAt = ( e, w ) => {
+		const r = e.resolved?.[ w ] ?? {};
+		const colour = parseColour( r[ 'border-bottom-color' ] ?? '' );
+		const width = parseFloat( r[ 'border-bottom-width' ] );
+		const style = String( r[ 'border-bottom-style' ] ?? '' ).trim();
+		return width > 0 && colour && colour.a > 0 && style && ! [ 'none', 'hidden' ].includes( style ) ? { width: `${ Math.round( width * 100 ) / 100 }px`, style, colour: toHex( colour ) } : null;
+	};
+	if ( rows.length < 2 ) {
+		return null;
+	}
+	const perTier = {};
+	for ( const w of [ 1440, 768, 375 ] ) {
+		const lines = rows.map( ( e ) => lineAt( e, w ) );
+		if ( lines.some( ( l ) => ! l ) || lines.some( ( l ) => JSON.stringify( l ) !== JSON.stringify( lines[ 0 ] ) ) ) {
+			return null;
+		}
+		perTier[ TIER[ w ] ] = lines[ 0 ];
+	}
+	const { desktop } = perTier;
+	if ( [ perTier.tablet, perTier.mobile ].some( ( l ) => l.style !== desktop.style || l.colour !== desktop.colour ) ) {
+		return null;
+	}
+	const width = { desktop: desktop.width };
+	perTier.tablet.width !== desktop.width && ( width.tablet = perTier.tablet.width );
+	perTier.mobile.width !== ( width.tablet ?? desktop.width ) && ( width.mobile = perTier.mobile.width );
+	return { row: { style: desktop.style, width, colour: desktop.colour } };
 }
 
 // A day range directly before a clock time: "Mon–Sat 9.30–17.30", "Monday to Friday: 9am". One day or a list is no range.

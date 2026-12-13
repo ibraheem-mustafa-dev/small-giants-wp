@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "lines.some( ( l ) => JSON.stringify( l ) !== JSON.stringify( lines[ 0 ] ) )",
+		"replace": "false",
+		"why": "rows with different lines are one separator"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "lines.some( ( l ) => ! l ) ||",
+		"replace": "",
+		"why": "a row with no line is one separator"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "[ perTier.tablet, perTier.mobile ].some( ( l ) => l.style !== desktop.style || l.colour !== desktop.colour )",
+		"replace": "false",
+		"why": "a tier with another colour is one separator"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "perTier.tablet.width !== desktop.width && ( width.tablet = perTier.tablet.width );",
+		"replace": "",
+		"why": "a tier's different width is lost"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "colour && colour.a > 0 && style",
+		"replace": "colour && style",
+		"why": "a transparent line is a separator"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "separator && ( node.attributes = { ...node.attributes, separators: separator } );",
+		"replace": "",
+		"why": "the rows' line is never written"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "R.hoursRows?.parts?.rootApart?.length && node.draftSlots?.[ R.hoursRows.parts.row ] &&",
+		"replace": "R.hoursRows?.parts?.rootApart?.length &&",
+		"why": "the root is apart even where the row part is not read"
+	}
+]

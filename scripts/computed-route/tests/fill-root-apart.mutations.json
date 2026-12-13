@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "const parts = held.map( partOf );\n\t\t\t\tif ( parts.some( ( p ) => ! p ) ) {",
+		"replace": "const parts = held.map( partOf );\n\t\t\t\tif ( false ) {",
+		"why": "the root's padding is undone though no part holds it"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "json( t.finder ) === json( root.finder ) ) );",
+		"replace": "true ) );",
+		"why": "a part read from another element proves the root's padding is the part's"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "! x.state && x.prop === w.prop && x.attr !== w.attr",
+		"replace": "! x.state && x.attr !== w.attr",
+		"why": "a part's other property proves the root's padding is the part's"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "'' === ( w.slot ?? '' ) && ! w.state && of( w, family )",
+		"replace": "'' === ( w.slot ?? '' ) && of( w, family )",
+		"why": "a root hover write is undone with the resting one"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "! Array.isArray( families ) || ! families.length || ! root",
+		"replace": "! root",
+		"why": "a node the skeleton names no family for loses the root's padding"
+	},
+	{
+		"file": "lib/fill-child-held.mjs",
+		"find": "w.prop === family || w.prop.startsWith( `${ family }-` )",
+		"replace": "true",
+		"why": "every root write is undone, not only the family named"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "\trootApartWrites( st );\n",
+		"replace": "",
+		"why": "Fill never runs the pass"
+	}
+]

@@ -276,6 +276,9 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSlotsOnly && true !== node.draftSlotsOnly ) {
 			problems.push( `${ label } draftSlotsOnly must be true` );
 		}
+		if ( undefined !== node.draftRootApart && ( ! Array.isArray( node.draftRootApart ) || ! node.draftRootApart.every( isStr ) || undefined === node.draftRef || ! Object.keys( node.draftSlots || {} ).length ) ) {
+			problems.push( `${ label } draftRootApart must be a list of property families and needs a draftRef and draftSlots` );
+		}
 		if ( true === node.draftSlotsOnly ) {
 			if ( undefined !== node.draftRef ) {
 				problems.push( `${ label } draftSlotsOnly reads its slots and not a root, so it takes no draftRef` );
@@ -381,7 +384,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/fill-derived-slots.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 
