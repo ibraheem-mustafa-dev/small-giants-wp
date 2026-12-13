@@ -121,12 +121,17 @@ const paints = ( cal, attr, slot ) => {
 };
 
 // The width a change between two read widths happens at: the first sweep step (every 16px) after the lower width that
-// differs from the value there, else the tier boundary the pair sits across.
+// differs from the value there, else the tier boundary the pair sits across. A fluid value (a width of 100%, a 1fr column: its
+// computed length differs at each of three steps running from its first change) has no one step it changes at, so its cut is the
+// tier boundary too: the layout's own breakpoint is where the fluid run ends, never the first step of it.
 function thresholdBetween( series, a, b ) {
 	if ( series?.length ) {
 		const base = [ ...series ].reverse().find( ( s ) => s.width <= a )?.value;
-		const step = series.find( ( s ) => s.width > a && s.width <= b && norm( s.value ) !== norm( base ) );
-		if ( step ) {
+		const run = series.filter( ( s ) => s.width > a && s.width <= b );
+		const changed = ( i ) => norm( run[ i ].value ) !== norm( i ? run[ i - 1 ].value : base );
+		const first = run.findIndex( ( s, i ) => changed( i ) );
+		const step = run[ first ];
+		if ( step && ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) ) {
 			return step.width;
 		}
 	}
