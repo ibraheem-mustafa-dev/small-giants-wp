@@ -9,6 +9,8 @@
 // A width is left as read where the block already paints `normal` there (`base(w)`: nothing differs, so nothing is written)
 // or where the read has no measurement. Returns { draft, declared ({ width: ratio } for line-height), changed: [ { width,
 // from, to } ] }.
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
+
 export const NORMAL_KEYWORD_PROPS = [ 'letter-spacing', 'line-height' ];
 
 // In page (it holds everything it uses, so a page.evaluate can carry its source): where the element's line-height computes to
@@ -75,7 +77,7 @@ export function inlineBoxLineHeight( prop, draft, { snaps = {} } = {} ) {
 		const len = ( p ) => parseFloat( s?.styles?.[ p ] ) || 0;
 		const frame = len( 'padding-top' ) + len( 'padding-bottom' ) + len( 'border-top-width' ) + len( 'border-bottom-width' );
 		const content = Math.round( ( h - frame ) * 100 ) / 100;
-		if ( 'inline' !== String( s?.styles?.display ?? '' ).trim() || 1 !== s?.textLines || ! ( frame > 0 ) || ! ( content > 0 ) || Math.abs( parseFloat( v ) - content ) < 0.5 ) {
+		if ( 'inline' !== String( s?.styles?.display ?? '' ).trim() || 1 !== s?.textLines || ! ( frame > 0 ) || ! ( content > 0 ) || Math.abs( parseFloat( v ) - content ) < PX_TOL ) {
 			continue;
 		}
 		out[ w ] = `${ content }px`;

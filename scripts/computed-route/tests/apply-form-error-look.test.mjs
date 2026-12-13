@@ -73,9 +73,12 @@ test( 'MUST FAIL: the state reads carry the error look on the form\'s probes, re
 // ---- the items
 
 const db = openDb();
+// The two settings under test answer from `names` alone, whatever the framework DB holds, so a test can stand for a block that has
+// them and one that does not yet; every other row comes from the DB.
+const ERROR_SETTINGS = [ 'errorColour', 'errorFieldBackground' ];
 const withRow = ( names ) => ( { prepare: ( sql ) => {
 	const st = db.prepare( sql );
-	return /FROM block_attributes WHERE block_slug = \? AND attr_name = \?/.test( sql ) ? { ...st, get: ( b, a ) => st.get( b, a ) || ( names.includes( a ) ? { attr_name: a, attr_type: 'string' } : undefined ) } : st;
+	return /FROM block_attributes WHERE block_slug = \? AND attr_name = \?/.test( sql ) ? { ...st, get: ( b, a ) => ( ERROR_SETTINGS.includes( a ) ? ( names.includes( a ) ? { attr_name: a, attr_type: 'string' } : undefined ) : st.get( b, a ) ) } : st;
 } } );
 const drawn = { 'border-top-color': RED, 'background-color': TINT, fields: 3 };
 const items = ( { d = drawn, l = null, saved = {}, names = [ 'errorColour', 'errorFieldBackground' ] } ) => errorLook( { db: withRow( names ), block: 'sgs/form', saved, d: { error: d }, l: { error: l }, snapshot: null } );

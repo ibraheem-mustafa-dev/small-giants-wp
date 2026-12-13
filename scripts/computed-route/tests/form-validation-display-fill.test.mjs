@@ -24,10 +24,12 @@ const read = ( ...p ) => JSON.parse( fs.readFileSync( path.join( FIX, ...p ), 'u
 const clone = ( o ) => JSON.parse( JSON.stringify( o ) );
 
 // The DB with `rows` ([ block, attr ]) laid over it as attributes the block holds.
+// The rows under test (FORM_ROWS) answer from `rows` alone, whatever the framework DB holds, so a test can stand for a block that has
+// them and one that does not yet; every other row comes from the DB.
 function withRows( db, rows ) {
 	return { prepare: ( sql ) => {
 		const st = db.prepare( sql );
-		return /FROM block_attributes WHERE block_slug = \? AND attr_name = \?/.test( sql ) ? { ...st, get: ( b, a ) => st.get( b, a ) || ( rows.some( ( [ rb, ra ] ) => rb === b && ra === a ) ? { default_value: null } : undefined ) } : st;
+		return /FROM block_attributes WHERE block_slug = \? AND attr_name = \?/.test( sql ) ? { ...st, get: ( b, a ) => ( FORM_ROWS.some( ( [ rb, ra ] ) => rb === b && ra === a ) ? ( rows.some( ( [ rb, ra ] ) => rb === b && ra === a ) ? { default_value: null } : undefined ) : st.get( b, a ) ) } : st;
 	} };
 }
 const FORM_ROWS = [ [ 'sgs/form', 'validationDisplay' ], [ 'sgs/form-field-tiles', 'msgRequired' ] ];
