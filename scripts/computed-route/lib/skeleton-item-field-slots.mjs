@@ -6,9 +6,9 @@
 // pass does (lib/fill-list-content.mjs::matchFields).
 import { attrsFor } from './db.mjs';
 import { matchFields } from './fill-list-content.mjs';
-import { loopFieldElements, loopContainer, loopCopy } from './fill-list-items.mjs';
+import { loopFieldElements, loopContainer, loopCopy, loopImageFrame } from './fill-list-items.mjs';
 
-// rule: `rules.itemFieldSlots` ({ blocks: [ { block, parts: [ { key, elements: [ css_element ] } ], copy?: { elements: [ css_element ] }, list?: { elements: [ css_element ] } } ] }); the node's draft element
+// rule: `rules.itemFieldSlots` ({ blocks: [ { block, parts: [ { key, elements: [ css_element ] } ], copy?: { elements: [ css_element ] }, image?: { elements: [ css_element ] }, list?: { elements: [ css_element ] } } ] }); the node's draft element
 // key `rootKey`; inventory and factRecord as the writer holds them; calibrated: the block's calibrated settings; finder( element ):
 // the walker finder of a model element; byKey: the model's elements by key. Returns { slots: { <path>: finder }, notes }.
 export function itemFieldSlots( { rule, db, block, rootKey, inventory, factRecord, rootComponent = null, calibrated = {}, finder, byKey } ) {
@@ -50,6 +50,19 @@ export function itemFieldSlots( { rule, db, block, rootKey, inventory, factRecor
 			'string' === typeof copySlot && '' !== copySlot && ! copySlot.includes( '::' ) && ( out.slots[ copySlot ] = finder( at ), read++ );
 		}
 		! read && out.notes.push( 'the draft element of the first entry, or a calibrated slot for the entry box\'s settings, was not found, so the entry box\'s look is not read' );
+	}
+	// The block's picture part (a timeline's photo: its height, ratio and corners) is the frame the picture fills in the loop's first
+	// copy, the picture's parent when it holds nothing else.
+	const imageElements = entry.image?.elements;
+	if ( imageElements?.length ) {
+		const frame = loopImageFrame( { inventory, facts: factRecord, rootKey, rootComponent } );
+		const at = frame ? byKey[ frame.key ] : null;
+		let read = 0;
+		for ( const r of at ? rows.filter( ( x ) => imageElements.includes( x.css_element ) ) : [] ) {
+			const imageSlot = calibrated[ r.attr_name ]?.slot;
+			'string' === typeof imageSlot && '' !== imageSlot && ! imageSlot.includes( '::' ) && ( out.slots[ imageSlot ] = finder( at ), read++ );
+		}
+		! read && out.notes.push( 'the draft element that frames the first entry\'s picture, or a calibrated slot for the picture part\'s settings, was not found, so the picture\'s look is not read' );
 	}
 	// The block's list part (a timeline's card row) is the element that lays out the loop's copies in the draft, so its gap, tracks
 	// and wrapping settings are read there, never at the block's root, which holds the list and lays nothing out itself.

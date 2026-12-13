@@ -83,9 +83,13 @@ export function panelRowFor( { e, plans, m, tplOf } ) {
 
 // What the block built at a pinned track reads beyond its own element: { slots, notes, attributes, widthAlternatives }.
 // panel: panelRowFor's answer for the row absorbed into it (null when none was); strips: the touch strips' inventory elements.
+// own: the slots the block already reads at the pinned form's elements ({ path: finder }); partsOf( strip ): the slots the same
+// rules read at that strip's own elements ({ path: finder }, lib/skeleton-item-field-slots.mjs at the strip's loop).
 // Each piece is read at the calibrated slot of every resting setting the framework DB places on its part (`rules.pinnedPanelRow.parts`);
-// the hint's words are the block's hint setting. A touch strip drawn only where the track is not is a width alternative.
-export function trackReads( { rule, db, block, e, panel = null, strips = [], m, finder, calibrated = {} } ) {
+// the hint's words are the block's hint setting. A touch strip drawn only where the track is not is a width alternative, and each part
+// the pinned form reads at one of its elements (the year, the title, the card, the photo's frame, the row of cards) is read at the
+// strip's own element for that part where the strip is drawn: the alternative's `slots` ({ path: the strip element's key }).
+export function trackReads( { rule, db, block, e, panel = null, strips = [], m, finder, calibrated = {}, own: pinned = {}, partsOf = () => ( {} ) } ) {
 	const out = { slots: {}, notes: [], attributes: {}, widthAlternatives: [] };
 	if ( panel && db ) {
 		const rows = attrsFor( db, block ).filter( ( r ) => ! r.css_state );
@@ -104,7 +108,12 @@ export function trackReads( { rule, db, block, e, panel = null, strips = [], m, 
 	const own = new Set( m.shownAt( e ) );
 	for ( const s of strips ) {
 		const shown = m.shownAt( s );
-		shown.length && shown.every( ( w ) => ! own.has( w ) ) && finder( s )?.tpl && out.widthAlternatives.push( { key: finder( s ).tpl, shown } );
+		if ( ! ( shown.length && shown.every( ( w ) => ! own.has( w ) ) && finder( s )?.tpl ) ) {
+			continue;
+		}
+		const parts = partsOf( s );
+		const slots = Object.fromEntries( Object.entries( parts ).filter( ( [ path, f ] ) => pinned[ path ] && f?.tpl ).map( ( [ path, f ] ) => [ path, f.tpl ] ) );
+		out.widthAlternatives.push( { key: finder( s ).tpl, shown, ...( Object.keys( slots ).length ? { slots } : {} ) } );
 	}
 	return out;
 }

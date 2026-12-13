@@ -437,7 +437,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const pin = block === R.pinnedPanelRow?.block ? pins.find( ( p ) => p.track === tplOf( e ) ) : null;
 		if ( pin ) {
 			const strips = pin.strips.map( ( k ) => m.els.filter( ( x ) => tplOf( x ) === k ) ).filter( ( list ) => 1 === list.length ).map( ( [ x ] ) => x );
-			const pinRead = trackReads( { rule: R.pinnedPanelRow, db, block, e, panel: panelOfTrack.get( e.key ) ?? null, strips, m, finder, calibrated: calSettings( block ) } );
+			// The strip draws the same entries in a loop of its own: each part the pinned form reads at its first card is read at the strip's
+			// first card for the widths the strip is drawn at (lib/fill-read-alternates.mjs).
+			const partsOf = ( s ) => itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: s.key, inventory, factRecord, rootComponent, calibrated: calSettings( block ), finder, byKey: m.byKey } ).slots;
+			const pinRead = trackReads( { rule: R.pinnedPanelRow, db, block, e, panel: panelOfTrack.get( e.key ) ?? null, strips, m, finder, calibrated: calSettings( block ), own: slots, partsOf } );
 			Object.assign( slots, pinRead.slots );
 			Object.assign( a, pinRead.attributes );
 			pinRead.widthAlternatives.length && ( node.widthAlternatives = pinRead.widthAlternatives );

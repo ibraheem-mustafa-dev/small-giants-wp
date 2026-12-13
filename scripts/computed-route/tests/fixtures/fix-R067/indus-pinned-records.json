@@ -1,0 +1,384 @@
+{
+ "records": [
+  {
+   "id": "J-05",
+   "name": "js-style-write in updatePins on [data-pin-track]",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": "444",
+    "selector": "[data-pin-track]",
+    "description": "written element: [data-pin-track]"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "updatePins",
+    "ref": null,
+    "line": 1085,
+    "code": "track.style.transform = 'translate3d(' + (-p * dist).toFixed(1) + 'px,0,0)'"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._scroll) via updateHeader via updatePins"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": null,
+     "formula": "'translate3d(' + (-p * dist).toFixed(1) + 'px,0,0)'"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-06",
+   "name": "js-style-write in updatePins on [data-pin-bar]",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": "442",
+    "selector": "[data-pin-bar]",
+    "description": "written element: [data-pin-bar]"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "updatePins",
+    "ref": null,
+    "line": 1086,
+    "code": "bar.style.transform = 'scaleX(' + p.toFixed(4) + ')'"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._scroll) via updateHeader via updatePins"
+   },
+   "properties": [
+    {
+     "property": "transform",
+     "from": null,
+     "to": null,
+     "formula": "'scaleX(' + p.toFixed(4) + ')'"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-07",
+   "name": "js-style-write in updatePins on [...track.querySelectorAll('[data-pin-card]')]",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": null,
+    "selector": "[...track.querySelectorAll('[data-pin-card]')]",
+    "selection_rule": "resolved at runtime",
+    "description": "written element: [...track.querySelectorAll('[data-pin-card]')]"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "updatePins",
+    "ref": null,
+    "line": 1093,
+    "code": "c.style.opacity = (1 - k * 0.45).toFixed(3)"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._scroll) via updateHeader via updatePins"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": null,
+     "formula": "(1 - k * 0.45).toFixed(3)"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "final-state",
+    "detail": "still written; its CSS transition is forced to about zero by the reduced-motion rule"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-08",
+   "name": "js-style-write in updatePins on [...track.querySelectorAll('[data-pin-card]')]",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": null,
+    "selector": "[...track.querySelectorAll('[data-pin-card]')]",
+    "selection_rule": "resolved at runtime",
+    "description": "written element: [...track.querySelectorAll('[data-pin-card]')]"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "updatePins",
+    "ref": null,
+    "line": 1094,
+    "code": "c.style.scale = (1 - k * 0.06).toFixed(3)"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._scroll) via updateHeader via updatePins"
+   },
+   "properties": [
+    {
+     "property": "scale",
+     "from": null,
+     "to": null,
+     "formula": "(1 - k * 0.06).toFixed(3)"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "final-state",
+    "detail": "still written; its CSS transition is forced to about zero by the reduced-motion rule"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-09",
+   "name": "js-style-write in updatePins on [data-pin-year]",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": "448",
+    "selector": "[data-pin-year]",
+    "description": "written element: [data-pin-year]"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "updatePins",
+    "ref": null,
+    "line": 1096,
+    "code": "y.style.color = i === best ? '#D8CA50' : 'transparent'"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._scroll) via updateHeader via updatePins"
+   },
+   "properties": [
+    {
+     "property": "color",
+     "from": null,
+     "to": null,
+     "formula": "i === best ? '#D8CA50' : 'transparent'"
+    }
+   ],
+   "duration_ms": 500,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": "ease",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "final-state",
+    "detail": "still written; its CSS transition is forced to about zero by the reduced-motion rule"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-10",
+   "name": "js-style-write in updatePins on [data-pin-year]",
+   "mechanism": "js-style-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": "448",
+    "selector": "[data-pin-year]",
+    "description": "written element: [data-pin-year]"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "updatePins",
+    "ref": null,
+    "line": 1096,
+    "code": "y.style.webkitTextStrokeColor = i === best ? '#D8CA50' : '#0A7EA8'"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._scroll) via updateHeader via updatePins"
+   },
+   "properties": [
+    {
+     "property": "webkit-text-stroke-color",
+     "from": null,
+     "to": null,
+     "formula": "i === best ? '#D8CA50' : '#0A7EA8'"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "J-11",
+   "name": "js-text-write in updatePins on [data-pin-count]",
+   "mechanism": "js-text-write",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": "440",
+    "selector": "[data-pin-count]",
+    "description": "written element: [data-pin-count]"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "updatePins",
+    "ref": null,
+    "line": 1097,
+    "code": "cnt.textContent = String(best + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')"
+   },
+   "trigger": {
+    "type": "scroll-position",
+    "detail": "scroll listener on window (this._scroll) via updateHeader via updatePins"
+   },
+   "properties": [
+    {
+     "property": "textContent",
+     "from": null,
+     "to": null,
+     "formula": "String(best + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0')"
+    }
+   ],
+   "duration_ms": 0,
+   "delay_ms": 0,
+   "stagger": null,
+   "easing": null,
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "unchanged",
+    "detail": "no reduced-motion guard on this code path"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "not-instrumented",
+    "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+   }
+  },
+  {
+   "id": "TR-074",
+   "name": "Transition on <article> Indus Foods Website v2:446",
+   "mechanism": "css-transition",
+   "element": {
+    "dc": "Indus Foods Website v2",
+    "template_tpl_id": "446",
+    "selector": "template element data-dc-tpl=446",
+    "description": "<article> Indus Foods Website v2:446"
+   },
+   "source": {
+    "file": "Indus Foods Website v2.dc.html",
+    "function": "template",
+    "ref": null,
+    "line": null,
+    "code": "transition:opacity .4s,scale .5s cubic-bezier(.2,.8,.2,1)"
+   },
+   "trigger": {
+    "type": "state",
+    "detail": "state-bound inline value ({{ }})"
+   },
+   "properties": [
+    {
+     "property": "opacity",
+     "from": null,
+     "to": null,
+     "duration_ms": 400,
+     "delay_ms": 0,
+     "easing": "ease"
+    },
+    {
+     "property": "scale",
+     "from": null,
+     "to": null,
+     "duration_ms": 500,
+     "delay_ms": 0,
+     "easing": "cubic-bezier(.2,.8,.2,1)"
+    }
+   ],
+   "duration_ms": "per property",
+   "delay_ms": "per property",
+   "stagger": null,
+   "easing": "per property",
+   "iterations": 1,
+   "direction": null,
+   "fill": null,
+   "reduced_motion": {
+    "behaviour": "final-state",
+    "detail": "RM-01 shortens it under prefers-reduced-motion: reduce"
+   },
+   "status": "active",
+   "trace": {
+    "observed": "yes",
+    "note": "reached in the census runtime pass"
+   }
+  }
+ ]
+}

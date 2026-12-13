@@ -1,22 +1,25 @@
 // A skeleton node drawn from width alternatives (a header's main bar: one bar below a width, another above it, merged into one
 // row block by lib/skeleton-header-slots.mjs::mergeWidthAlternatives) keeps its widest bar as its draft element and lists the
-// others in `widthAlternatives: [ { key, shown } ]`. Fill reads the node's layout from the element drawn at each width, so the
+// others in `widthAlternatives: [ { key, shown, slots? } ]`. Fill reads the node's layout from the element drawn at each width, so the
 // row's per-device settings (its grid tracks, gap, padding) follow the bar the draft shows there, not the one bar that
 // exists at 1440.
-//   alternateJobs( nodes )         the extra read jobs: one per alternative, an id of the node's root id plus `>alt:<n>`;
+//   alternateJobs( nodes )         the extra read jobs: one per alternative, an id of the node's root id plus `>alt:<n>`, and one per
+//                                  part slot an alternative names an element for, the slot's id plus `>alt:<n>`;
 //                                  lib/fill-read.mjs::readDraft reads them with every other target
-//   mergeAlternates( result, jobs ) moves each alternative's read onto its node's root read at the widths the root element is not
+//   mergeAlternates( result, jobs ) moves each alternative's read onto its node's root or part read at the widths that element is not
 //                                  drawn (isAbsent) and the alternative is, then removes the alternatives' ids from the result
 import { parseTplKey } from './fill-skeleton.mjs';
 
 export const ALT_SLOT = '>alt:';
 
-// { id, finder, mark: null, owner, root: true, own, alt: { of, key } } for each alternative of each node with a root target.
+// { id, finder, mark: null, owner, root, slot, own, alt: { of, key } } for each alternative of each node with a root target, and for
+// each part slot of the node an alternative names an element for (`widthAlternatives[].slots`: the element that stands for that
+// part where the alternative is drawn, a timeline's year at its touch strip).
 export function alternateJobs( nodes ) {
 	return nodes.flatMap( ( n ) => {
-		const root = n.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
 		const list = Array.isArray( n.node?.widthAlternatives ) ? n.node.widthAlternatives : [];
-		return root ? list.filter( ( a ) => parseTplKey( a?.key ) ).map( ( a, i ) => ( {
+		const root = n.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
+		const jobs = root ? list.filter( ( a ) => parseTplKey( a?.key ) ).map( ( a, i ) => ( {
 			id: `${ root.id }${ ALT_SLOT }${ i }`,
 			finder: { tpl: a.key },
 			mark: null,
@@ -25,6 +28,17 @@ export function alternateJobs( nodes ) {
 			own: n.children.length > 0 || !! n.itemChildren,
 			alt: { of: root.id, key: a.key },
 		} ) ) : [];
+		const parts = root ? n.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) ).flatMap( ( t ) => list.flatMap( ( a, i ) => ( parseTplKey( a?.slots?.[ t.slot ] ) ? [ {
+			id: `${ t.id }${ ALT_SLOT }${ i }`,
+			finder: { tpl: a.slots[ t.slot ] },
+			mark: null,
+			owner: n.index,
+			root: false,
+			slot: t.slot,
+			own: false,
+			alt: { of: t.id, key: a.slots[ t.slot ] },
+		} ] : [] ) ) ) : [];
+		return [ ...jobs, ...parts ];
 	} );
 }
 

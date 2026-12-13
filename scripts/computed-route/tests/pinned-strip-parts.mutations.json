@@ -1,0 +1,104 @@
+[
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "const parts = partsOf( s );",
+		"replace": "const parts = {};",
+		"why": "the alternative would name the strip's element for no part, so the year, card and photo would read nothing at tablet and mobile"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "filter( ( [ path, f ] ) => pinned[ path ] && f?.tpl )",
+		"replace": "filter( ( [ path, f ] ) => f?.tpl )",
+		"why": "a part the pinned form does not read would get an alternative, a slot the node has no target for"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "...( Object.keys( slots ).length ? { slots } : {} )",
+		"replace": "slots",
+		"why": "an alternative with no part slots would carry an empty list"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "own: slots, partsOf } );",
+		"replace": "own: slots } );",
+		"why": "the track would not read the strip's parts at all"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "rootKey: s.key, inventory,",
+		"replace": "rootKey: e.key, inventory,",
+		"why": "the strip's parts would be read at the pinned track's own loop, so each part would name the pinned element"
+	},
+	{
+		"file": "lib/fill-read-alternates.mjs",
+		"find": "const parts = root ? n.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) )",
+		"replace": "const parts = false ? n.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) )",
+		"why": "no part slot would get an alternative job, so the parts would read nothing at tablet and mobile"
+	},
+	{
+		"file": "lib/fill-read-alternates.mjs",
+		"find": "( parseTplKey( a?.slots?.[ t.slot ] ) ? [ {",
+		"replace": "( true ? [ {",
+		"why": "a slot the alternative names no element for would get a job reading a missing element"
+	},
+	{
+		"file": "lib/fill-read-alternates.mjs",
+		"find": "root: false,",
+		"replace": "root: true,",
+		"why": "a part's alternative would be read as a root (its flex item and text styles)"
+	},
+	{
+		"file": "lib/fill-read-alternates.mjs",
+		"find": "slot: t.slot,",
+		"replace": "",
+		"why": "the job would not name its slot"
+	},
+	{
+		"file": "lib/fill-read-alternates.mjs",
+		"find": "id: `${ t.id }${ ALT_SLOT }${ i }`,",
+		"replace": "id: `${ root.id }${ ALT_SLOT }${ i }`,",
+		"why": "a part's alternative would share the root alternative's id"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "=> ! node.draftSlots?.[ slot ] || ! parseTplKey( key ) ) )",
+		"replace": "=> ! parseTplKey( key ) ) )",
+		"why": "an alternative could name a slot the node does not read"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "=> ! node.draftSlots?.[ slot ] || ! parseTplKey( key ) ) )",
+		"replace": "=> ! node.draftSlots?.[ slot ] ) )",
+		"why": "an alternative's element could be no draft key"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "&& 1 === [ ...l.byKey.values() ].filter( ( x ) => x.parentKey === parent.key ).length;",
+		"replace": ";",
+		"why": "a frame holding more than the picture would count as the photo's frame"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "return only ? parent : picture;",
+		"replace": "return picture;",
+		"why": "the picture itself would be read in place of the frame it fills"
+	},
+	{
+		"file": "lib/skeleton-item-field-slots.mjs",
+		"find": "const imageElements = entry.image?.elements;",
+		"replace": "const imageElements = null;",
+		"why": "the photo's frame would not be read at all"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"copy\": { \"elements\": [ \"card\" ] }, \"image\": { \"elements\": [ \"image\" ] }, \"list\": { \"elements\": [ \"strip\" ] } },\n\t\t\t\t{ \"block\": \"sgs/post-grid\"",
+		"replace": "\"list\": { \"elements\": [ \"strip\" ] } },\n\t\t\t\t{ \"block\": \"sgs/post-grid\"",
+		"why": "the timeline would read neither its card nor its photo frame"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "for ( const part of [ 'copy', 'image', 'list' ]",
+		"replace": "for ( const part of [ 'copy', 'list' ]",
+		"why": "a picture rule naming a css_element the block lacks would pass"
+	}
+]

@@ -184,6 +184,22 @@ export function loopCopy( o ) {
 	return loopOf( o )?.copies[ 0 ] ?? null;
 }
 
+// The draft element that frames the picture of the loop's first copy: the element printing the item's image field, or its parent
+// when that parent (inside the copy) holds nothing else (the box a picture fills, which carries its height, ratio and corners).
+// null when the element holds no loop or its first copy prints no image field. A block's draftSlots at its picture part (a
+// timeline's photo) are read from this element.
+export function loopImageFrame( o ) {
+	const l = loopOf( o );
+	const first = l?.copies[ 0 ];
+	const picture = first ? l.within( first ).find( ( e ) => l.holes( e ).some( ( f ) => f.image ) ) : null;
+	if ( ! picture ) {
+		return null;
+	}
+	const parent = picture === first ? null : l.byKey.get( picture.parentKey ) ?? null;
+	const only = parent && ( parent === first || l.within( first ).includes( parent ) ) && 1 === [ ...l.byKey.values() ].filter( ( x ) => x.parentKey === parent.key ).length;
+	return only ? parent : picture;
+}
+
 // The draft element that lays out the loop's copies (the parent of the first copy): the element whose gap, tracks and wrapping
 // arrange the entries. null when the element holds no loop. A block's draftSlots at its list part are read from this element.
 export function loopContainer( o ) {

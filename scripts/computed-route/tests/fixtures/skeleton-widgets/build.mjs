@@ -23,7 +23,7 @@ export const facts = ( repo, off = [] ) => {
 
 // N( tag, o, kids ): o { row (the copies of a loop sit side by side in one row, each `box` wide, not one under another), recordStyle ([[property, value]]: the declarations the fact record holds for the element, which paint and padding are read from), words, attrs, style (a string, or a function of the copy for a per-copy style), box ([w, h], default [100, 20]), display (the computed display, when the style does not give it), loop: { list, as, copies }, ifOn ('{{ f.open }}'), shownIn ([copy]),
 // click ('f.toggle'), shown ([widths]: the widths the element is drawn at, default all three), ref ('trackRef'), text ('f.a': the element prints that field), events ([[name, expr]]), parts (the
-// template source in order: strings and child indexes) }.
+// template source in order: strings and child indexes), holes ([ { id, where: 'attr:src', expr, path } ]: the attribute holes the element's template record holds, an image's `m.img`) }.
 export const N = ( tag, o = {}, kids = [] ) => ( { tag, o, kids } );
 
 // An element's declared inline style, and its computed display as a browser gives it: `o.display`, else the declared display, else
@@ -76,7 +76,7 @@ export function build( root ) {
 		node.o.ifOn && ( recs[ `Root/i${ node.id }` ] = entry( `Root/i${ node.id }`, 'sc-if', { value: node.o.ifOn }, node.o.loop ? `Root/f${ node.id }` : ctx.parent, node.o.loop ? [ `Root/f${ node.id }`, ...ctx.chain ] : ctx.chain, { scIf: ctx.scIf, scFor } ) );
 		const events = [ ...( node.o.click ? [ { name: 'onClick', expr: node.o.click } ] : [] ), ...( node.o.events || [] ).map( ( [ name, expr ] ) => ( { name, expr } ) ) ];
 		// `idHole`: the element's `id` is the whole of one binding (an image slot naming the picture a field holds).
-		const holes = [ ...( node.o.text ? [ { id: 'text#0', where: 'text', expr: node.o.text, path: node.o.text, whole: false } ] : [] ), ...( node.o.idHole ? [ { id: 'attr:id#0', where: 'attr:id', expr: node.o.idHole, path: node.o.idHole, whole: true } ] : [] ) ];
+		const holes = [ ...( node.o.text ? [ { id: 'text#0', where: 'text', expr: node.o.text, path: node.o.text, whole: false } ] : [] ), ...( node.o.idHole ? [ { id: 'attr:id#0', where: 'attr:id', expr: node.o.idHole, path: node.o.idHole, whole: true } ] : [] ), ...( node.o.holes || [] ) ];
 		recs[ tk ] = entry( tk, node.tag, { ...( node.o.attrs || {} ), ...( node.o.idHole ? { id: `{{ ${ node.o.idHole } }}` } : {} ), ...( node.o.ref ? { ref: `{{ ${ node.o.ref } }}` } : {} ), ...( node.o.click ? { onClick: `{{ ${ node.o.click } }}` } : {} ) }, parent, chain, { scIf, scFor }, { events, holes, n: String( node.id ), style: node.o.recordStyle } );
 		node.kids.forEach( ( k ) => record( k, { scFor, scIf, parent: tk, chain: [ tk, ...chain ] } ) );
 	};

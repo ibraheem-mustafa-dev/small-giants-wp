@@ -191,7 +191,7 @@ export function decisionsProblems( facts ) {
 			const missing = ( p.elements || [] ).filter( ( c ) => ! facts.q( 'SELECT 1 AS x FROM block_attributes WHERE block_slug = ? AND css_element = ? LIMIT 1', x.block, c ).length );
 			( ! p.key || ! ( p.elements || [] ).length || missing.length ) && problems.push( `rules.itemFieldSlots.blocks[${ i }] part ${ p.key } must name an item key and css_elements ${ x.block } has` );
 		} );
-		for ( const part of [ 'copy', 'list' ].filter( ( k ) => x[ k ] ) ) {
+		for ( const part of [ 'copy', 'image', 'list' ].filter( ( k ) => x[ k ] ) ) {
 			const missing = ( x[ part ].elements || [] ).filter( ( c ) => ! facts.q( 'SELECT 1 AS x FROM block_attributes WHERE block_slug = ? AND css_element = ? LIMIT 1', x.block, c ).length );
 			( ! ( x[ part ].elements || [] ).length || missing.length ) && problems.push( `rules.itemFieldSlots.blocks[${ i }] ${ part } must name css_elements ${ x.block } has` );
 		}

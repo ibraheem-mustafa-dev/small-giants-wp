@@ -351,6 +351,11 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.widthAlternatives && ( ! Array.isArray( node.widthAlternatives ) || undefined === node.draftRef || node.widthAlternatives.some( ( a ) => ! parseTplKey( a?.key ) || ! Array.isArray( a.shown ) || ! a.shown.length ) ) ) {
 			problems.push( `${ label } widthAlternatives must be a list of { key, shown } (a draft element key and the widths it is drawn at) on a node with a draftRef` );
 		}
+		// An alternative's `slots` ({ <draftSlots path>: the draft key of the element that stands for the slot's element where the alternative is drawn }).
+		for ( const a of Array.isArray( node.widthAlternatives ) ? node.widthAlternatives : [] ) {
+			undefined !== a?.slots && ( ! a.slots || 'object' !== typeof a.slots || Array.isArray( a.slots ) || Object.entries( a.slots ).some( ( [ slot, key ] ) => ! node.draftSlots?.[ slot ] || ! parseTplKey( key ) ) )
+				&& problems.push( `${ label } widthAlternatives slots must map draftSlots paths of the node to draft element keys` );
+		}
 		if ( undefined !== node.draftLayers && ( ! node.draftLayers || 'object' !== typeof node.draftLayers || Array.isArray( node.draftLayers ) || Object.entries( node.draftLayers ).some( ( [ p, copies ] ) => ! node.draftSlots?.[ p ] || ! /::(before|after)$/.test( p ) || ! Array.isArray( copies ) || copies.some( ( f ) => 'tpl' !== finderKind( f ) ) ) ) ) {
 			problems.push( `${ label } draftLayers must map draftSlots paths that each end in a pseudo layer to lists of tpl finders` );
 		}
