@@ -71,6 +71,14 @@
 		},
 		{
 			"slug": "sgs/form",
+			"attr": "savedProgressLabel",
+			"fields": {
+				"role": "text-content"
+			},
+			"_reason": "2026-12-13 (R242): the words of the saved-progress notice (default 'Saves as you go', printed beside the dot); authored text with no CSS property, so it is classified like savedProgressSavedLabel and not left without a role."
+		},
+		{
+			"slug": "sgs/form",
 			"attr": "errorColour",
 			"fields": {
 				"role": "color",
