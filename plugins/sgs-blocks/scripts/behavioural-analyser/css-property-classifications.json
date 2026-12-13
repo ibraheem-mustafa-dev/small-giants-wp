@@ -13177,6 +13177,30 @@
     },
     {
       "slug": "sgs/filter-search",
+      "attr": "inputFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "inputFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
+      "attr": "inputFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "input"
+      }
+    },
+    {
+      "slug": "sgs/filter-search",
       "attr": "margin",
       "fields": {
         "css_property": "margin",
@@ -13216,6 +13240,129 @@
         "css_property": "gap",
         "css_layer": "GRID",
         "css_element": "submit-actions"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextAlign",
+      "fields": {
+        "css_property": "text-align",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextColumns",
+      "fields": {
+        "css_property": "column-count",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextStrokeColour",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextStrokeColourHover",
+      "fields": {
+        "css_property": "-webkit-text-stroke-color",
+        "role": "color",
+        "css_element": "actions-note",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextStrokeWidth",
+      "fields": {
+        "css_property": "-webkit-text-stroke-width",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteTextWrap",
+      "fields": {
+        "css_property": "text-wrap",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteWritingMode",
+      "fields": {
+        "css_property": "writing-mode",
+        "css_element": "actions-note"
       }
     },
     {
@@ -16163,6 +16310,15 @@
       "fields": {
         "css_property": "font-weight",
         "css_element": "submit-button"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitIconColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "submit-icon"
       }
     },
     {
@@ -23703,6 +23859,14 @@
     },
     {
       "slug": "sgs/modal",
+      "attr": "dialogPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "inner"
+      }
+    },
+    {
+      "slug": "sgs/modal",
       "attr": "dialogShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -26870,6 +27034,30 @@
       "fields": {
         "css_property": "font-weight",
         "css_element": "total"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "totalValueFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "value"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "totalValueFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "value"
+      }
+    },
+    {
+      "slug": "sgs/order-items",
+      "attr": "totalValueFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "value"
       }
     },
     {
@@ -35874,6 +36062,23 @@
     },
     {
       "slug": "sgs/testimonial",
+      "attr": "reviewDateColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "review-date"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
+      "attr": "reviewDateFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "review-date"
+      }
+    },
+    {
+      "slug": "sgs/testimonial",
       "attr": "roleColour",
       "fields": {
         "css_property": "color",
@@ -43236,6 +43441,41 @@
     },
     {
       "slug": "sgs/card-grid",
+      "attr": "imageBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "image",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
       "attr": "imageFallbackColour",
       "fields": {
         "css_property": "background-color",
@@ -43245,10 +43485,58 @@
     },
     {
       "slug": "sgs/card-grid",
+      "attr": "imageFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
       "attr": "imageHeight",
       "fields": {
         "css_property": "height",
         "css_element": "image-wrap"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageMaxHeight",
+      "fields": {
+        "css_property": "max-height",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageMaxWidth",
+      "fields": {
+        "css_property": "max-width",
+        "css_element": "image-group"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageMinHeight",
+      "fields": {
+        "css_property": "min-height",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageMinWidth",
+      "fields": {
+        "css_property": "min-width",
+        "css_element": "image-group"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "image"
       }
     },
     {
@@ -45261,9 +45549,34 @@
     },
     {
       "slug": "sgs/form",
+      "attr": "actionsNoteColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
       "attr": "actionsNoteHidden",
       "fields": {
         "css_property": "display",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteMarginRight",
+      "fields": {
+        "css_property": "margin-right",
+        "css_element": "actions-note"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "actionsNoteMaxWidth",
+      "fields": {
+        "css_property": "max-width",
         "css_element": "actions-note"
       }
     },
@@ -45932,6 +46245,23 @@
         "role": "color",
         "css_element": "submit-button",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitIconBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "submit-icon"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "submitIconShapeSize",
+      "fields": {
+        "css_property": "width",
+        "css_element": "submit-icon"
       }
     },
     {
@@ -56873,6 +57203,14 @@
     },
     {
       "slug": "sgs/testimonial-slider",
+      "attr": "dotButtonSize",
+      "fields": {
+        "css_property": "height,width",
+        "css_element": "dot-button"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
       "attr": "dotColour",
       "fields": {
         "css_property": "background-color",
@@ -58344,6 +58682,23 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "pick-preview"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/card-grid",
+      "attr": "imageBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "image",
+        "css_state": "hover"
       }
     },
     {
