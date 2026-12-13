@@ -16,5 +16,23 @@
   "find": "\t\t\"inputFontWeight\": {",
   "replace": "\t\t\"inputFontWeightX\": {",
   "why": "an attribute is missing"
+ },
+ {
+  "file": "src/blocks/filter-search/render.php",
+  "find": "$scoped_css = array_filter( $scoped_css, static fn( $rule ): bool => '' !== trim( (string) $rule ) );",
+  "replace": "",
+  "why": "a default block prints an empty <style></style>"
+ },
+ {
+  "file": "src/blocks/filter-search/block.json",
+  "find": "\"inputFontSizeUnit\": {\n\t\t\t\"type\": \"string\",",
+  "replace": "\"inputFontSizeUnit\": {\n\t\t\t\"type\": \"string\",\n\t\t\t\"default\": \"px\",",
+  "why": "a default on the new unit attribute re-hashes every saved block"
+ },
+ {
+  "file": "src/blocks/filter-search/block.json",
+  "find": "\"inputFontSize\": {\n\t\t\t\"type\": \"object\",",
+  "replace": "\"inputFontSize\": {\n\t\t\t\"type\": \"object\",\n\t\t\t\"default\": {},",
+  "why": "a default on the new size attribute re-hashes every saved block"
  }
 ]

@@ -218,6 +218,9 @@ $wrapper_attrs = get_block_wrapper_attributes(
 	)
 );
 
+// A helper that has nothing to print returns '' (an unset input typography): an empty <style></style> is never printed.
+$scoped_css = array_filter( $scoped_css, static fn( $rule ): bool => '' !== trim( (string) $rule ) );
+
 ?>
 <?php if ( $scoped_css ) : ?>
 <style><?php echo wp_strip_all_tags( implode( '', $scoped_css ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS pre-sanitised; wp_strip_all_tags guards </style> breakout. ?></style>

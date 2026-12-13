@@ -1,8 +1,68 @@
 [
- {"file":"includes/media/render-slot.php","find":"$empty_tile = ! array_filter( $sources ) && 'tile' === sgs_media_atom_empty_state_mode( $slot, $attrs );","replace":"$empty_tile = false;","why":"an empty slot never draws the tile"},
- {"file":"includes/media/render-slot.php","find":"$empty_tile = ! array_filter( $sources ) && 'tile' === sgs_media_atom_empty_state_mode( $slot, $attrs );","replace":"$empty_tile = ! array_filter( $sources );","why":"every empty slot draws the tile whether asked or not"},
- {"file":"includes/media/atoms/empty-state.php","find":"return 'tile' === $value ? 'tile' : '';","replace":"return '' !== (string) $value ? 'tile' : '';","why":"any stored word turns the tile on"},
- {"file":"includes/media/atoms/empty-state.php","find":"array( 'noImageLabel' => $label )","replace":"array()","why":"the label is dropped, the icon always draws"},
- {"file":"includes/media/atoms/empty-state.php","find":"sgs_media_scalar( $attrs, $slot, 'EmptyLabel' )","replace":"sgs_media_scalar( $attrs, $slot, 'EmptyState' )","why":"the label is read from the wrong setting"},
- {"file":"includes/media/atoms/empty-state.php","find":"<span class=\"sgs-media-el sgs-media-empty\">","replace":"<span class=\"sgs-media-empty\">","why":"the tile is not a media element, so the frame's ratio and corners miss it"}
+ {
+  "file": "includes/media/render-slot.php",
+  "find": "$empty_tile = ! array_filter( $sources ) && 'tile' === sgs_media_atom_empty_state_mode( $slot, $attrs );",
+  "replace": "$empty_tile = false;",
+  "why": "an empty slot never draws the tile"
+ },
+ {
+  "file": "includes/media/render-slot.php",
+  "find": "$empty_tile = ! array_filter( $sources ) && 'tile' === sgs_media_atom_empty_state_mode( $slot, $attrs );",
+  "replace": "$empty_tile = ! array_filter( $sources );",
+  "why": "every empty slot draws the tile whether asked or not"
+ },
+ {
+  "file": "includes/media/atoms/empty-state.php",
+  "find": "return 'tile' === $value ? 'tile' : '';",
+  "replace": "return '' !== (string) $value ? 'tile' : '';",
+  "why": "any stored word turns the tile on"
+ },
+ {
+  "file": "includes/media/atoms/empty-state.php",
+  "find": "array( 'noImageLabel' => $label )",
+  "replace": "array()",
+  "why": "the label is dropped, the icon always draws"
+ },
+ {
+  "file": "includes/media/atoms/empty-state.php",
+  "find": "sgs_media_scalar( $attrs, $slot, 'EmptyLabel' )",
+  "replace": "sgs_media_scalar( $attrs, $slot, 'EmptyState' )",
+  "why": "the label is read from the wrong setting"
+ },
+ {
+  "file": "includes/media/atoms/empty-state.php",
+  "find": "<span class=\"sgs-media-el sgs-media-empty\">",
+  "replace": "<span class=\"sgs-media-empty\">",
+  "why": "the tile is not a media element, so the frame's ratio and corners miss it"
+ },
+ {
+  "file": "includes/media/atoms/empty-state.php",
+  "find": "'tag'        => 'span',",
+  "replace": "'tag'        => 'div',",
+  "why": "a div tile inside the span"
+ },
+ {
+  "file": "includes/media/atoms/empty-state.php",
+  "find": "'decorative' => '' === $label,",
+  "replace": "'decorative' => true,",
+  "why": "the label is hidden from assistive tech"
+ },
+ {
+  "file": "includes/media/atoms/empty-state.php",
+  "find": "'decorative' => '' === $label,",
+  "replace": "'decorative' => false,",
+  "why": "the label-less icon is exposed"
+ },
+ {
+  "file": "includes/product-card-no-photo.php",
+  "find": "$aria  = ( $args['decorative'] ?? true ) ? ' aria-hidden=\"true\"' : '';",
+  "replace": "$aria  = '';",
+  "why": "the product card's tile loses its aria-hidden"
+ },
+ {
+  "file": "src/blocks/hero/block.json",
+  "find": "\"splitEmptyState\": {\"type\":\"string\",",
+  "replace": "\"splitEmptyState\": {\"default\":\"\",\"type\":\"string\",",
+  "why": "a default on the hero's empty state re-hashes every saved hero"
+ }
 ]

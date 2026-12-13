@@ -101,4 +101,26 @@ final class FixR118Test extends TestCase {
 		$this->assertStringContainsString( 'sgs-filter-search__input', $css, 'control: the input renders' );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-filter-search__input\{[^}]*font-(size|weight|family)/', $css );
 	}
+
+	/**
+	 * The scope class hashes the attributes WordPress hands render.php, defaults included, so a default on a new attribute would
+	 * re-hash every saved filter-search block. The input text attributes therefore declare none (an unset unit prints px).
+	 */
+	public function test_the_input_text_attributes_declare_no_default(): void {
+		$attrs = json_decode( (string) file_get_contents( self::DIR . 'block.json' ), true, 512, JSON_THROW_ON_ERROR )['attributes'];
+		foreach ( array( 'inputFontFamily', 'inputFontSize', 'inputFontSizeUnit', 'inputFontWeight' ) as $name ) {
+			$this->assertArrayHasKey( $name, $attrs, $name . ' is declared' );
+			$this->assertArrayNotHasKey( 'default', $attrs[ $name ], $name . ' carries no default (a default re-hashes every saved block)' );
+		}
+	}
+
+	public function test_an_input_size_with_no_unit_prints_px(): void {
+		$css = $this->render( array( 'searchMode' => 'taxonomy-terms', 'taxonomy' => 'product_brand', 'threshold' => 2, 'inputFontSize' => array( 'desktop' => 14 ) ) );
+		$this->assertMatchesRegularExpression( '/\.sgs-filter-search__input\{[^}]*font-size:14px/', $css, 'unit unset falls back to px: ' . $css );
+	}
+
+	public function test_a_default_block_prints_no_empty_style_element(): void {
+		$css = $this->render( array( 'searchMode' => 'taxonomy-terms', 'taxonomy' => 'product_brand', 'threshold' => 2 ) );
+		$this->assertDoesNotMatchRegularExpression( '/<style[^>]*>\s*<\/style>/', $css, 'an empty <style></style> was printed' );
+	}
 }

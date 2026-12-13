@@ -25,9 +25,9 @@
  },
  {
   "file": "src/blocks/icon-list/render.php",
-  "find": "sgs_link_underline_css( $attributes, '', $root_sel . $root_sel, '', false, $root_sel . $root_sel . ' .sgs-icon-list__item' );",
-  "replace": "sgs_link_underline_css( $attributes, '', $root_sel . $root_sel );",
-  "why": "the underline goes back to the link hover"
+  "find": "$sgs_ilist_text_shift > 0 ? $root_sel . $root_sel . ' .sgs-icon-list__item' : ''",
+  "replace": "''",
+  "why": "the underline goes back to the link hover even where a shift is set"
  },
  {
   "file": "includes/helpers-link-underline.php",
@@ -40,5 +40,35 @@
   "find": "SGS_HOVER_NOT_TOUCH . ' ' . $item_row_sel . ':hover .sgs-icon-list__text', $sgs_ilist_text_hover_resolved )",
   "replace": "SGS_HOVER_NOT_TOUCH . ' ' . $text_sel . ':hover', $sgs_ilist_text_hover_resolved )",
   "why": "the gradient hover fallback goes back to the text hover"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "$sgs_ilist_text_shift > 0 ? $root_sel . $root_sel . ' .sgs-icon-list__item' : ''",
+  "replace": "$root_sel . $root_sel . ' .sgs-icon-list__item'",
+  "why": "a list with no shift has its underline keyed on the row"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "if ( $sgs_ilist_text_shift > 0 ) {\n\t\t// The text moves out from under the pointer, so the hover colour",
+  "replace": "if ( true ) {\n\t\t// The text moves out from under the pointer, so the hover colour",
+  "why": "a list with no shift has its hover colour keyed on the row"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "if ( $sgs_ilist_text_shift > 0 ) {\n\t\t$sgs_ilist_text_grad_hover_css = sgs_hover_media_wrap(",
+  "replace": "if ( true ) {\n\t\t$sgs_ilist_text_grad_hover_css = sgs_hover_media_wrap(",
+  "why": "a list with no shift has its gradient hover fallback keyed on the row"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "'' !== $sgs_ilist_text_hover_decl ? array( $sgs_ilist_text_hover_decl ) : array()\n\t\t\t);\n\t\t}\n\t}\n}",
+  "replace": "array()\n\t\t\t);\n\t\t}\n\t}\n}",
+  "why": "a list with no shift loses its hover colour"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "if ( $sgs_ilist_text_shift > 0 ) {\n\t\t// The text moves out from under the pointer, so the hover colour",
+  "replace": "if ( false ) {\n\t\t// The text moves out from under the pointer, so the hover colour",
+  "why": "a list with a shift has its hover colour keyed on the text again"
  }
 ]

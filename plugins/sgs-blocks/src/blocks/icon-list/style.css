@@ -156,8 +156,10 @@
  * identical — theme.json sets body colour to var:preset|color|text.
  * A set textColour still wins: render.php emits it as a scoped `.{uid}` rule. */
 
-/* Per-item hover: text shifts to primary, icon scales up. A linked row paints the text only while the pointer is over its link, so
- * the padding beside the link does not change colour. */
+/* Per-item hover: text shifts to primary, icon scales up. This default colours a plain row's text while the pointer is anywhere on
+ * the row, and a linked row's text only while the pointer is over its link, so the padding beside the link does not change colour.
+ * A set hover colour (`textColourHover`, scoped by render.php) replaces this one on the text and the link themselves, and is keyed on
+ * the whole row only when a hover shift (`itemTextShiftHover`) is set, because a shifted text moves out from under the pointer. */
 /* Spec 32: no block emits an inline `style` property declaration,
  * so a `:not([style*=…])` guard always matches and the fallback is
  * unconditional. This value is PAINTED (not what the element inherits), so

@@ -1,7 +1,9 @@
 <?php
 /**
  * R111: an icon-list row's hover colour fires on the same hover area as its text shift: the row (`.sgs-icon-list__item:hover`),
- * not the text span or the link, which a shifted text's transform shrinks away from the pointer.
+ * not the text span or the link, which a shifted text's transform shrinks away from the pointer. Only a list that sets a shift
+ * (`itemTextShiftHover`) is keyed so: a list with no shift keeps the hover colour, gradient fallback and underline on the text and
+ * the link, as before, so a padded or iconed row's empty space does not change colour where it never did.
  *
  * The bullet half of this card (dot centred on the first line from the item padding) is R091's change and test.
  *
@@ -51,6 +53,7 @@ final class FixR111Test extends TestCase {
 				'textColourHover'          => '#d8ca50',
 				'linkUnderline'            => 'hover',
 				'linkUnderlineColourHover' => '#cc0000',
+				'itemTextShiftHover'       => 8,
 			)
 		);
 		$css = $out['css'];
@@ -66,6 +69,44 @@ final class FixR111Test extends TestCase {
 		$underline = implode( ' | ', $this->selectors_painting( $css, 'text-decoration-color:#cc0000' ) );
 		$this->assertStringContainsString( '__item:hover a', $underline, 'the underline appears on the row hover: ' . $underline );
 		$this->assertDoesNotMatchRegularExpression( '/ a:hover/', $underline, 'the underline is not keyed on the link alone: ' . $underline );
+	}
+
+	/** A list that sets a hover colour but no shift: nothing in its CSS is keyed on the row. */
+	public function test_with_no_shift_the_hover_look_stays_on_the_text_and_the_link(): void {
+		$out = $this->render_block(
+			'sgs/icon-list',
+			array(
+				'items'                    => array( array( 'text' => 'Opticians', 'url' => 'https://example.test/o/' ) ),
+				'textColour'               => '#1e2a3c',
+				'textColourHover'          => '#d8ca50',
+				'linkUnderline'            => 'hover',
+				'linkUnderlineColourHover' => '#cc0000',
+			)
+		);
+		$css    = $out['css'];
+		$joined = implode( ' | ', $this->selectors_painting( $css, 'color:#d8ca50' ) );
+		$this->assertMatchesRegularExpression( '/__text:hover/', $joined, 'the text takes the hover colour on its own hover: ' . $joined );
+		$this->assertMatchesRegularExpression( '/__item-link:hover/', $joined, 'the link takes it on its own hover: ' . $joined );
+		$this->assertMatchesRegularExpression( '/__text:focus-visible|__item-link:focus-visible/', $joined, 'keyboard focus on the text or link paints it: ' . $joined );
+		$this->assertDoesNotMatchRegularExpression( '/__item:hover|__item:has|__item:focus-within/', $joined, 'nothing is keyed on the row: ' . $joined );
+		$underline = implode( ' | ', $this->selectors_painting( $css, 'text-decoration-color:#cc0000' ) );
+		$this->assertMatchesRegularExpression( '/ a:hover/', $underline, 'the underline stays keyed on the link: ' . $underline );
+		$this->assertDoesNotMatchRegularExpression( '/__item:hover/', $underline, 'the underline is not keyed on the row: ' . $underline );
+	}
+
+	public function test_with_no_shift_the_gradient_hover_fallback_stays_on_the_text_and_the_link(): void {
+		$out = $this->render_block(
+			'sgs/icon-list',
+			array(
+				'items'                   => array( array( 'text' => 'Opticians', 'url' => 'https://example.test/o/' ) ),
+				'textColour'              => '#1e2a3c',
+				'textColourHoverGradient' => 'linear-gradient(90deg,#d8ca50,#aa3300)',
+			)
+		);
+		preg_match_all( '/([^{}]+)\{background-image:none;color:#d8ca50;\}/', $out['css'], $m );
+		$sel = implode( ' | ', array_map( 'trim', $m[1] ) );
+		$this->assertMatchesRegularExpression( '/__text:hover/', $sel, 'the fallback paints on the text hover: ' . $sel );
+		$this->assertDoesNotMatchRegularExpression( '/__item:hover|__item:has/', $sel, 'nothing is keyed on the row: ' . $sel );
 	}
 
 	public function test_no_hover_colour_prints_no_hover_rule(): void {
@@ -87,6 +128,7 @@ final class FixR111Test extends TestCase {
 				'items'                   => array( array( 'text' => 'Opticians', 'url' => 'https://example.test/o/' ) ),
 				'textColour'              => '#1e2a3c',
 				'textColourHoverGradient' => 'linear-gradient(90deg,#d8ca50,#aa3300)',
+				'itemTextShiftHover'      => 6,
 			)
 		);
 		// The no-clip fallback of the hover gradient (a flat first-stop colour) sits inside an @supports block.

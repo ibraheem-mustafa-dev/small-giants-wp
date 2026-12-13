@@ -1,5 +1,26 @@
 [
- {"file":"src/blocks/modal/render.php","find":"'value'        => $attributes['dialogPadding'] ?? null,","replace":"'value'        => null,","why":"the setting is never read"},
- {"file":"src/blocks/modal/render.php","find":"$root_sel . ' .sgs-modal__inner',\n\tarray(\n\t\tarray(\n\t\t\t'value'        => $attributes['dialogPadding']","replace":"$root_sel . ' .sgs-modal__dialog',\n\tarray(\n\t\tarray(\n\t\t\t'value'        => $attributes['dialogPadding']","why":"the padding lands on the dialog element, not the inner wrapper"},
- {"file":"src/blocks/modal/render.php","find":"'css'          => 'padding',\n\t\t\t'box'          => true,\n\t\t\t'unit_default' => 'px',\n\t\t),\n\t)\n);\n// Dialog border rules","replace":"'css'          => 'padding',\n\t\t\t'box'          => true,\n\t\t\t'unit_default' => 'px',\n\t\t),\n\t)\n) . $root_sel . ' .sgs-modal__inner{padding:3rem 2rem 2rem;}';\n// Dialog border rules","why":"a stylesheet padding is printed even when unset"}
+ {
+  "file": "src/blocks/modal/render.php",
+  "find": "'value'        => $attributes['dialogPadding'] ?? null,",
+  "replace": "'value'        => null,",
+  "why": "the setting is never read"
+ },
+ {
+  "file": "src/blocks/modal/render.php",
+  "find": "$root_sel . ' .sgs-modal__inner',\n\tarray(\n\t\tarray(\n\t\t\t'value'        => $attributes['dialogPadding']",
+  "replace": "$root_sel . ' .sgs-modal__dialog',\n\tarray(\n\t\tarray(\n\t\t\t'value'        => $attributes['dialogPadding']",
+  "why": "the padding lands on the dialog element, not the inner wrapper"
+ },
+ {
+  "file": "src/blocks/modal/render.php",
+  "find": "'css'          => 'padding',\n\t\t\t'box'          => true,\n\t\t\t'unit_default' => 'px',\n\t\t),\n\t)\n);\n// Dialog border rules",
+  "replace": "'css'          => 'padding',\n\t\t\t'box'          => true,\n\t\t\t'unit_default' => 'px',\n\t\t),\n\t)\n) . $root_sel . ' .sgs-modal__inner{padding:3rem 2rem 2rem;}';\n// Dialog border rules",
+  "why": "a stylesheet padding is printed even when unset"
+ },
+ {
+  "file": "src/blocks/modal/block.json",
+  "find": "\"dialogPadding\": {\n\t\t\t\"type\": \"object\",",
+  "replace": "\"dialogPadding\": {\n\t\t\t\"type\": \"object\",\n\t\t\t\"default\": {},",
+  "why": "a default on dialogPadding re-hashes every saved modal"
+ }
 ]

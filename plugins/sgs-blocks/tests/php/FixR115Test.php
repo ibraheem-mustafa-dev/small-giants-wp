@@ -47,4 +47,14 @@ final class FixR115Test extends TestCase {
 		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^{}]*\.sgs-modal__inner\{padding-top:12px;padding-right:16px;padding-bottom:12px;padding-left:16px/', $css, 'the mobile box prints in its own media query' );
 		$this->assertDoesNotMatchRegularExpression( '/__dialog\{[^}]*padding/', $css, 'the dialog element itself gets no padding' );
 	}
+
+	/**
+	 * The scope class (`sgs-modal-<hash>`) hashes the attributes WordPress hands render.php, defaults included, so a default on a new
+	 * attribute would re-hash every saved modal. `dialogPadding` therefore declares none; unset means the stylesheet's padding.
+	 */
+	public function test_dialog_padding_declares_no_default(): void {
+		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/modal/block.json' ), true );
+		$this->assertArrayHasKey( 'dialogPadding', $json['attributes'] );
+		$this->assertArrayNotHasKey( 'default', $json['attributes']['dialogPadding'], 'a default re-hashes every saved modal' );
+	}
 }

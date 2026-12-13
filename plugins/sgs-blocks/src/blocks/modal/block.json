@@ -222,7 +222,6 @@
 		},
 		"dialogPadding": {
 			"type": "object",
-			"default": {},
 			"description": "Padding of the dialog's inner wrapper (.sgs-modal__inner) as a per-device box {desktop,tablet,mobile} of {top,right,bottom,left}. 0 is a value. Empty (default) keeps the stylesheet's padding (3rem 3rem 2rem from 768px, 3rem 2rem 2rem below)."
 		},
 		"borderWidth": {

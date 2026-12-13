@@ -33,7 +33,9 @@ if ( ! function_exists( 'sgs_media_atom_empty_state_mode' ) ) {
 
 if ( ! function_exists( 'sgs_media_atom_empty_state_markup' ) ) {
 	/**
-	 * The empty slot's markup: one media-level element holding the shared no-photo tile.
+	 * The empty slot's markup: one media-level element holding the shared no-photo tile. The outer element is a span, so the tile
+	 * inside it is a span too (a div inside a span is invalid HTML). A set label is real text and is exposed to assistive tech; the
+	 * label-less picture icon is decorative and hidden from it.
 	 *
 	 * @param array $slot  Slot `{prefix, kinds, context}`.
 	 * @param array $attrs Block attributes.
@@ -41,7 +43,14 @@ if ( ! function_exists( 'sgs_media_atom_empty_state_markup' ) ) {
 	 */
 	function sgs_media_atom_empty_state_markup( array $slot, array $attrs ): string {
 		$label = trim( (string) sgs_media_scalar( $attrs, $slot, 'EmptyLabel' ) );
-		return '<span class="sgs-media-el sgs-media-empty">' . sgs_product_card_no_photo_markup( array( 'noImageLabel' => $label ) ) . '</span>';
+		$tile  = sgs_product_card_no_photo_markup(
+			array( 'noImageLabel' => $label ),
+			array(
+				'tag'        => 'span',
+				'decorative' => '' === $label,
+			)
+		);
+		return '<span class="sgs-media-el sgs-media-empty">' . $tile . '</span>';
 	}
 }
 

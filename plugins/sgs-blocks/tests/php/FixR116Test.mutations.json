@@ -1,5 +1,32 @@
 [
- {"file":"src/blocks/order-items/render.php","find":"'totalValue' => '.sgs-order-items__total .sgs-order-items__value',","replace":"'totalValue' => '.sgs-order-items__total',","why":"the value settings land on the whole row"},
- {"file":"src/blocks/order-items/render.php","find":"\t// The amount alone, after the row's own size and weight: the label keeps the row's look. Unset prints nothing.\n\t'totalValue' => '.sgs-order-items__total .sgs-order-items__value',\n","replace":"","why":"the value part is not printed at all"},
- {"file":"src/blocks/order-items/render.php","find":"'total'      => '.sgs-order-items__total',","replace":"'total'      => '.sgs-order-items__total .sgs-order-items__value',","why":"the row settings now land on the value too (the row loses its own look)"}
+ {
+  "file": "src/blocks/order-items/render.php",
+  "find": "'totalValue' => '.sgs-order-items__total .sgs-order-items__value',",
+  "replace": "'totalValue' => '.sgs-order-items__total',",
+  "why": "the value settings land on the whole row"
+ },
+ {
+  "file": "src/blocks/order-items/render.php",
+  "find": "\t// The amount alone, after the row's own size and weight: the label keeps the row's look. Unset prints nothing.\n\t'totalValue' => '.sgs-order-items__total .sgs-order-items__value',\n",
+  "replace": "",
+  "why": "the value part is not printed at all"
+ },
+ {
+  "file": "src/blocks/order-items/render.php",
+  "find": "'total'      => '.sgs-order-items__total',",
+  "replace": "'total'      => '.sgs-order-items__total .sgs-order-items__value',",
+  "why": "the row settings now land on the value too (the row loses its own look)"
+ },
+ {
+  "file": "src/blocks/order-items/block.json",
+  "find": "\"totalValueFontSizeUnit\": {\n\t\t\t\"type\": \"string\",",
+  "replace": "\"totalValueFontSizeUnit\": {\n\t\t\t\"type\": \"string\",\n\t\t\t\"default\": \"px\",",
+  "why": "a default on the value unit re-hashes every saved block"
+ },
+ {
+  "file": "src/blocks/order-items/block.json",
+  "find": "\"totalValueFontSize\": {\n\t\t\t\"type\": \"object\",",
+  "replace": "\"totalValueFontSize\": {\n\t\t\t\"type\": \"object\",\n\t\t\t\"default\": {},",
+  "why": "a default on the value size re-hashes every saved block"
+ }
 ]

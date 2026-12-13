@@ -447,21 +447,18 @@
 		},
 		"totalValueFontFamily": {
 			"type": "string",
-			"default": "",
 			"description": "Font of the total row's value (the amount). Empty = the total row's font."
 		},
 		"totalValueFontSize": {
 			"type": "object",
-			"default": {},
 			"description": "Size of the total row's value (the amount) per device. Empty = the total row's size."
 		},
 		"totalValueFontSizeUnit": {
 			"type": "string",
-			"default": "px"
+			"description": "Unit of the total value's font size. Empty = px (the typography helper's own fallback)."
 		},
 		"totalValueFontWeight": {
 			"type": "string",
-			"default": "",
 			"description": "Weight of the total row's value (the amount). Empty = the total row's weight."
 		},
 		"rowBorderWidth": {

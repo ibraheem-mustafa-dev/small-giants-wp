@@ -110,21 +110,18 @@
 		},
 		"inputFontFamily": {
 			"type": "string",
-			"default": "",
 			"description": "Font of the search input's typed text and placeholder. Empty = the input inherits the surrounding font."
 		},
 		"inputFontSize": {
 			"type": "object",
-			"default": {},
 			"description": "Size of the search input's text per device. Empty = the input inherits the surrounding size."
 		},
 		"inputFontSizeUnit": {
 			"type": "string",
-			"default": "px"
+			"description": "Unit of the search input's font size. Empty = px (the typography helper's own fallback)."
 		},
 		"inputFontWeight": {
 			"type": "string",
-			"default": "",
 			"description": "Weight of the search input's text. Empty = the input inherits the surrounding weight."
 		},
 		"inputBorderColour": {

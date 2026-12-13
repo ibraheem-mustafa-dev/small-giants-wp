@@ -151,4 +151,22 @@ final class FixR116Test extends TestCase {
 		$html = $this->render( array( 'totalFontSize' => 26, 'totalFontSizeUnit' => 'px' ), $this->scenario() );
 		$this->assertSame( '', $this->declarations_for( $html, '.sgs-order-items__total .sgs-order-items__value' ) );
 	}
+
+	/**
+	 * The scope class hashes the attributes WordPress hands render.php, defaults included, so a default on a new attribute would
+	 * re-hash every saved order-items block. The `totalValue*` attributes therefore declare none (an unset unit prints px).
+	 */
+	public function test_the_total_value_attributes_declare_no_default(): void {
+		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/order-items/block.json' ), true );
+		foreach ( array( 'totalValueFontFamily', 'totalValueFontSize', 'totalValueFontSizeUnit', 'totalValueFontWeight' ) as $name ) {
+			$this->assertArrayHasKey( $name, $json['attributes'], $name . ' is declared' );
+			$this->assertArrayNotHasKey( 'default', $json['attributes'][ $name ], $name . ' carries no default (a default re-hashes every saved block)' );
+		}
+	}
+
+	public function test_a_value_size_with_no_unit_prints_px(): void {
+		$html  = $this->render( array( 'totalValueFontSize' => 13 ), $this->scenario() );
+		$value = $this->declarations_for( $html, '.sgs-order-items__total .sgs-order-items__value' );
+		$this->assertStringContainsString( 'font-size:13px', $value, 'unit unset falls back to px: ' . $value );
+	}
 }

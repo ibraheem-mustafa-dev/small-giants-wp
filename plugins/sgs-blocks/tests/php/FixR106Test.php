@@ -58,7 +58,7 @@ final class FixR106Test extends TestCase {
 			true
 		);
 		$css = $out['css'] . ( preg_match_all( '/<style\b[^>]*>(.*?)<\/style>/s', $out['html'], $m ) ? implode( '', $m[1] ) : '' );
-		$this->assertMatchesRegularExpression( '/class="sgs-media-el sgs-media-empty"><div class="product-card__no-image"/', $out['html'], 'the tile sits in the media-level element the frame rules address' );
+		$this->assertMatchesRegularExpression( '/class="sgs-media-el sgs-media-empty"><span class="product-card__no-image"/', $out['html'], 'the tile sits in the media-level element the frame rules address' );
 		$this->assertMatchesRegularExpression( '/-split \.sgs-media-el\{[^}]*aspect-ratio:4 \/ 3/', $css, 'the frame rule reaches the tile element: ' . $css );
 		$this->assertMatchesRegularExpression( '/-split \.sgs-media-el\{[^}]*border-top-left-radius:12px/', $css );
 	}
@@ -83,5 +83,42 @@ final class FixR106Test extends TestCase {
 		$this->assertStringContainsString( 'sgs-hero__content', $html, 'positive control: the hero rendered' );
 		$this->assertStringNotContainsString( 'no-image', $html );
 		$this->assertStringNotContainsString( 'sgs-hero__media', $html );
+	}
+
+	/** The tile sits in a span, so it is a span too: a div inside a span is invalid HTML. */
+	public function test_the_tile_is_valid_inside_its_span(): void {
+		foreach ( array( '', 'Sanam logo' ) as $label ) {
+			$html = $this->hero( array( 'splitEmptyState' => 'tile', 'splitEmptyLabel' => $label ) );
+			preg_match( '/<span class="sgs-media-el sgs-media-empty">(.*?)<\/span><\/span>|<span class="sgs-media-el sgs-media-empty">(.*?)<\/span>/s', $html, $m );
+			$this->assertStringNotContainsString( '<div', $m[0] ?? '', 'no block-level element inside the span (label "' . $label . '")' );
+			$this->assertStringContainsString( '<span class="product-card__no-image"', $html );
+		}
+	}
+
+	public function test_a_set_label_is_exposed_to_assistive_tech_and_the_icon_alone_is_decorative(): void {
+		$labelled = $this->hero( array( 'splitEmptyState' => 'tile', 'splitEmptyLabel' => 'Sanam logo' ) );
+		$this->assertMatchesRegularExpression( '/<span class="product-card__no-image">/', $labelled, 'the label is real text: the tile is not hidden from assistive tech' );
+		$this->assertStringContainsString( 'Sanam logo', $labelled );
+		$icon = $this->hero( array( 'splitEmptyState' => 'tile' ) );
+		$this->assertMatchesRegularExpression( '/<span class="product-card__no-image" aria-hidden="true"><svg/', $icon, 'the label-less picture icon is decorative' );
+	}
+
+	/** The product card's own tile is unchanged: a div, hidden from assistive tech. */
+	public function test_the_product_card_tile_keeps_its_markup(): void {
+		require_once dirname( __DIR__, 2 ) . '/includes/product-card-no-photo.php';
+		$this->assertStringStartsWith( '<div class="product-card__no-image" aria-hidden="true">', sgs_product_card_no_photo_markup( array( 'noImageLabel' => 'No photo' ) ) );
+	}
+
+	/**
+	 * The scope class hashes the attributes WordPress hands render.php, defaults included, so the empty-state attributes declare none.
+	 */
+	public function test_the_empty_state_attributes_declare_no_default(): void {
+		foreach ( array( 'hero' => array( 'splitEmptyState', 'splitEmptyLabel' ), 'media' => array( 'emptyState', 'emptyLabel' ) ) as $block => $names ) {
+			$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/' . $block . '/block.json' ), true );
+			foreach ( $names as $name ) {
+				$this->assertArrayHasKey( $name, $json['attributes'], $name . ' is declared' );
+				$this->assertArrayNotHasKey( 'default', $json['attributes'][ $name ], $block . ' ' . $name . ' carries no default' );
+			}
+		}
 	}
 }
