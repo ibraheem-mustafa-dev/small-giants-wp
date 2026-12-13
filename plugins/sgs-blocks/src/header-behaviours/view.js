@@ -272,6 +272,25 @@ function isPageScrollLocked() {
 	}
 
 	/**
+	 * The page's banner header when no `sgs/site-header` is on it: a header built from a container block is a plain `<header>`
+	 * that none of the site-header behaviours (row shrink, ink, scroll state) belong to, but the height every sticky consumer
+	 * reads (`--sgs-header-height`) still has to be published for it, and published as 0px while it is not pinned. Without
+	 * that, the theme's static 80px default (utilities.css) stays and every consumer pins 80px lower than the page needs.
+	 * The first `<header>` that is not inside a `main`, `article`, `section`, `aside` or dialog is the banner.
+	 *
+	 * @return {HTMLElement|null}
+	 */
+	function getBannerHeader() {
+		const candidates = document.querySelectorAll( 'header' );
+		for ( let i = 0; i < candidates.length; i++ ) {
+			if ( ! candidates[ i ].closest( 'main, article, section, aside, dialog, [role="dialog"]' ) ) {
+				return candidates[ i ];
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Is the header ACTUALLY pinned to the viewport right now?
 	 *
 	 * MEASURED from the computed `position`, never inferred from the header's
@@ -992,6 +1011,14 @@ function isPageScrollLocked() {
 	 */
 	function boot() {
 		const headers = getHeaderEls();
+
+		// A page with no site-header block still publishes its banner header's height (see getBannerHeader()).
+		if ( 0 === headers.length ) {
+			const banner = getBannerHeader();
+			if ( banner ) {
+				initHeightPublisher( banner );
+			}
+		}
 
 		headers.forEach( function ( header, index ) {
 			// F1 — publish header height for scroll-padding-top, GATED on the
