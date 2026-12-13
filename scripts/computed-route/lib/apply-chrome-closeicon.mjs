@@ -13,26 +13,36 @@ import { TIER_WIDTHS } from './fill-prop.mjs';
 
 const attr = ( tag, name ) => new RegExp( `\\b${ name }="([^"]*)"`, 'i' ).exec( tag )?.[ 1 ];
 
-// The straight strokes of an svg as [x1, y1, x2, y2]: path data of M and L commands, and line elements. null when any other shape is drawn.
+// The straight strokes of an svg as [x1, y1, x2, y2]: path data of the move, line, horizontal and vertical commands (absolute and
+// relative; numbers after a move are lines) and line elements. null when any other shape or command is drawn.
 function strokes( svg ) {
 	const out = [];
 	for ( const m of svg.matchAll( /<path\b[^>]*>/gi ) ) {
 		const d = attr( m[ 0 ], 'd' ) ?? '';
-		if ( /[a-df-z]/i.test( d.replace( /[MLZ]/g, '' ) ) ) {
+		if ( /[a-df-z]/i.test( d.replace( /[MLHVZ]/gi, '' ) ) ) {
 			return null;
 		}
 		let at = null;
-		for ( const seg of d.matchAll( /([MLZ])([^MLZ]*)/g ) ) {
+		for ( const seg of d.matchAll( /([MLHVZ])([^MLHVZ]*)/gi ) ) {
+			const cmd = seg[ 1 ];
 			const n = seg[ 2 ].trim().split( /[\s,]+/ ).filter( Boolean ).map( Number );
-			if ( 'Z' === seg[ 1 ] ) {
+			if ( /z/i.test( cmd ) ) {
 				continue;
 			}
-			if ( n.length < 2 || n.some( ( v ) => ! Number.isFinite( v ) ) ) {
+			const pair = /[ML]/i.test( cmd );
+			if ( ! n.length || ( pair && n.length < 2 ) || n.some( ( v ) => ! Number.isFinite( v ) ) ) {
 				return null;
 			}
-			for ( let i = 0; i + 1 < n.length; i += 2 ) {
-				const p = [ n[ i ], n[ i + 1 ] ];
-				if ( at && ( 'L' === seg[ 1 ] || i > 0 ) ) {
+			const relative = cmd === cmd.toLowerCase();
+			if ( ! at && ! /m/i.test( cmd ) ) {
+				return null;
+			}
+			for ( let i = 0; i < n.length; i += pair ? 2 : 1 ) {
+				const base = relative ? ( at ?? [ 0, 0 ] ) : null;
+				const p = /h/i.test( cmd ) ? [ relative ? base[ 0 ] + n[ i ] : n[ i ], at[ 1 ] ]
+					: /v/i.test( cmd ) ? [ at[ 0 ], relative ? base[ 1 ] + n[ i ] : n[ i ] ]
+						: [ relative ? base[ 0 ] + n[ i ] : n[ i ], relative ? base[ 1 ] + n[ i + 1 ] : n[ i + 1 ] ];
+				if ( at && ( ! /m/i.test( cmd ) || i > 0 ) ) {
 					out.push( [ ...at, ...p ] );
 				}
 				at = p;

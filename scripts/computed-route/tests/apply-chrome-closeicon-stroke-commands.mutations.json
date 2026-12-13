@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/apply-chrome-closeicon.mjs", "find": "if ( /[a-df-z]/i.test( d.replace( /[MLHVZ]/gi, '' ) ) ) {", "replace": "if ( /[a-df-z]/i.test( d.replace( /[MLZ]/g, '' ) ) ) {", "why": "the horizontal, vertical and relative commands are refused again" },
+	{ "file": "lib/apply-chrome-closeicon.mjs", "find": "const base = relative ? ( at ?? [ 0, 0 ] ) : null;", "replace": "const base = [ 0, 0 ];", "why": "a relative command is measured from the origin, not from the current point" },
+	{ "file": "lib/apply-chrome-closeicon.mjs", "find": "if ( ! at && ! /m/i.test( cmd ) ) {", "replace": "if ( false ) {", "why": "a path with no start is read" }
+]
