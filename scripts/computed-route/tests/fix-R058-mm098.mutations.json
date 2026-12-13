@@ -1,0 +1,5 @@
+[
+	{"file": "lib/fill-part-pairing.mjs", "find": "if ( null === home || LOOSE( readSlot ) === home ) {", "replace": "if ( true ) {", "why": "a read from any element is taken as the part's"},
+	{"file": "lib/fill-part-pairing.mjs", "find": "if ( ! element || 'wrapper' === element ) {", "replace": "if ( true ) {", "why": "every setting is treated as a root or wrapper setting, so a flex alignment read below the root is not refused"},
+	{"file": "lib/fill-part-pairing.mjs", "find": "if ( paintsReadElement( cal, attr, prop, readSlot ) ) {", "replace": "if ( true ) {", "why": "any read element is taken as one calibration measured the setting painting"}
+]
