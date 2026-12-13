@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/apply-family-chrome.mjs",
+		"find": "...drawerHideRule( ctx ), ",
+		"replace": "",
+		"why": "the chrome family never runs the hide rule"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const found = ! ctx.target.slot && TEXT_BLOCKS.has( ctx.block ) && ownCopy( ctx );",
+		"replace": "const found = ! ctx.target.slot && ownCopy( ctx );",
+		"why": "a container or a button is judged and hidden too"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const found = ! ctx.target.slot && TEXT_BLOCKS.has( ctx.block ) && ownCopy( ctx );",
+		"replace": "const found = TEXT_BLOCKS.has( ctx.block ) && ownCopy( ctx );",
+		"why": "a slot node is judged"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "if ( ! own || ! wordsOf( own ) ) {",
+		"replace": "if ( ! own ) {",
+		"why": "a wordless node is judged"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": ".trim().replace( /\\s+/g, ' ' ).toLowerCase();",
+		"replace": ";",
+		"why": "words are compared with case and spacing as they come"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "[ HIDE_ATTR.tablet, HIDE_ATTR.mobile ].map",
+		"replace": "[ HIDE_ATTR.tablet ].map",
+		"why": "the mobile flag is not written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "[ HIDE_ATTR.tablet, HIDE_ATTR.mobile ].map",
+		"replace": "[ HIDE_ATTR.mobile ].map",
+		"why": "the tablet flag is not written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const own = found?.panelCopy && ( ctx.clientData?.inventory ?? [] ).find( ( e ) => e.key === ctx.target.tpl );",
+		"replace": "const own = ( ctx.clientData?.inventory ?? [] ).find( ( e ) => e.key === ctx.target.tpl );",
+		"why": "a surface whose drawer holds no panel copy is judged"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const panel = nodes && ownPanel( nodes, ctx.surface );\n\tif ( ! panel ) {\n\t\treturn null;",
+		"replace": "const panel = nodes && ( ownPanel( nodes, ctx.surface ) ?? nodes.find( ( n ) => 'sgs/mega-panel' === n.b ) );\n\tif ( ! panel ) {\n\t\treturn null;",
+		"why": "a surface that owns no drawer panel borrows the first one"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "wordsOf( e ) && wordsOf( e ) === wordsOf( own )",
+		"replace": "false",
+		"why": "no element is a counterpart"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "wordsOf( e ) && wordsOf( e ) === wordsOf( own )",
+		"replace": "wordsOf( e ) && wordsOf( e ).includes( wordsOf( own ).slice( 0, 3 ) )",
+		"why": "a different text sharing its first letters is a counterpart"
+	}
+]

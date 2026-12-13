@@ -4,7 +4,7 @@
 // computed read, or the client's data file, and returns nothing for a block it does not govern.
 import { logoRule } from './apply-chrome-logo.mjs';
 import { hoverRule } from './apply-chrome-hover.mjs';
-import { drawerLookRule } from './apply-chrome-drawer-look.mjs';
+import { drawerHideRule, drawerLookRule } from './apply-chrome-drawer-look.mjs';
 import { iconRule } from './apply-chrome-icons.mjs';
 import { groundRule } from './apply-chrome-ground.mjs';
 import { headingLevel } from './apply-chrome-heading.mjs';
@@ -34,6 +34,6 @@ export const chrome = {
 		const look = drawerLookRule( ctx );
 		const pending = Object.fromEntries( look.filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ).filter( ( w ) => ! w.unset ).map( ( w ) => [ w.attr, w.value ] ) );
 		const after = Object.keys( pending ).length ? { ...ctx, saved: { ...ctx.saved, ...pending } } : ctx;
-		return [ ...look, ...[ drawerRowInset, logoRule, hoverRule, iconRule, stateRule, groundRule, itemCardHover, arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
+		return [ ...look, ...drawerHideRule( ctx ), ...[ drawerRowInset, logoRule, hoverRule, iconRule, stateRule, groundRule, itemCardHover, arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
 	},
 };

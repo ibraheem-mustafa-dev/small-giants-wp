@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "add( 'drawerLinkNumFontFamily', num.resolved?.[ AT ]?.[ 'font-family' ], `${ num.key } number` );",
+		"replace": "",
+		"why": "the number's font family is not written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "add( 'drawerLinkNumWeight', num.resolved?.[ AT ]?.[ 'font-weight' ], `${ num.key } number` );",
+		"replace": "",
+		"why": "the number's weight is not written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "add( 'drawerLinkMinHeight', high( 'min-height' ) ?? high( 'height' ), `${ row.key } row height` );",
+		"replace": "",
+		"why": "the row height is not written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "high( 'min-height' ) ?? high( 'height' )",
+		"replace": "high( 'min-height' )",
+		"why": "a row with no min-height of its own writes no height"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const high = ( prop ) => ( px( row.resolved?.[ AT ]?.[ prop ] ) > 0 ? row.resolved[ AT ][ prop ] : null );",
+		"replace": "const high = ( prop ) => row.resolved?.[ AT ]?.[ prop ];",
+		"why": "a zero or auto height is written"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "const tag = aside && below( aside ).find( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );",
+		"replace": "const tag = null;",
+		"why": "the card tag is never found"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "corners?.every( ( c ) => c && c === corners[ 0 ] && px( c ) > 0 )",
+		"replace": "corners?.every( ( c ) => c )",
+		"why": "unequal or square corners are written as one radius"
+	},
+	{
+		"file": "lib/apply-chrome-drawer-look.mjs",
+		"find": "c === corners[ 0 ] && px( c ) > 0",
+		"replace": "px( c ) > 0",
+		"why": "corners that differ are written as the first one"
+	}
+]

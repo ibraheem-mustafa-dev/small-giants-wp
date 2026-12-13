@@ -8,6 +8,7 @@
 import { colourValue } from './apply-probe-items.mjs';
 import { settle } from './apply-chrome-records.mjs';
 import { ownPanel, shadowParts } from './apply-chrome-aside.mjs';
+import { HIDE_ATTR } from './fill-width-gate.mjs';
 
 const AT = '375';
 const copyOf = ( key ) => Number( /#(\d+)$/.exec( key )?.[ 1 ] ?? -1 );
@@ -98,11 +99,16 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	// A link row: its leaf of digits is the number, the leaves after it the label and the line under it.
 	const row = at( own( 'sgs/mega-group' ) )?.flatMap( ( g ) => below( g ) ).find( ( e ) => 'a' === e.tag );
 	if ( row ) {
+		// The row's height: its own min-height where it holds one, else the height it draws.
+		const high = ( prop ) => ( px( row.resolved?.[ AT ]?.[ prop ] ) > 0 ? row.resolved[ AT ][ prop ] : null );
+		add( 'drawerLinkMinHeight', high( 'min-height' ) ?? high( 'height' ), `${ row.key } row height` );
 		const leaves = worded( below( row ) );
 		const num = leaves.find( ( e ) => /^\d+$/.test( String( e.words ).trim() ) );
 		const [ label, desc ] = leaves.filter( ( e ) => e !== num );
 		num && add( 'drawerLinkNumColour', hex( inkOf( num, byKey ) ), `${ num.key } number` );
 		num && add( 'drawerLinkNumSize', size( num ), `${ num.key } number` );
+		num && add( 'drawerLinkNumFontFamily', num.resolved?.[ AT ]?.[ 'font-family' ], `${ num.key } number` );
+		num && add( 'drawerLinkNumWeight', num.resolved?.[ AT ]?.[ 'font-weight' ], `${ num.key } number` );
 		label && add( 'drawerLinkLabelColour', hex( inkOf( label, byKey ) ), `${ label.key } label` );
 		label && add( 'drawerLinkLabelSize', size( label ), `${ label.key } label` );
 		desc && add( 'drawerLinkDescColour', hex( inkOf( desc, byKey ) ), `${ desc.key } line` );
@@ -132,6 +138,10 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	// round box holding no words (an icon in a circle), is the stacked card with its tag over the photo.
 	const aside = at( own( 'sgs/mega-aside' ) )?.[ 0 ];
 	aside && stackedOverlay( aside, below ) && add( 'drawerCardLayout', 'stacked-overlay', `${ aside.key } picture with its tag over it, round link` );
+	// The card's tag: the worded element laid over its picture. Its corners, when all four are alike (a pill is 999px).
+	const tag = aside && below( aside ).find( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );
+	const corners = tag && [ 'top-left', 'top-right', 'bottom-right', 'bottom-left' ].map( ( c ) => tag.resolved?.[ AT ]?.[ `border-${ c }-radius` ] );
+	corners?.every( ( c ) => c && c === corners[ 0 ] && px( c ) > 0 ) && add( 'drawerCardTagRadius', corners[ 0 ], `${ tag.key } corners` );
 	// The link group's own padding in the drawer (the tablet and mobile tiers, the widths the drawer shows), kept beside the
 	// floating panel's desktop tier.
 	const group = at( own( 'sgs/mega-group' ) )?.[ 0 ];
@@ -195,6 +205,19 @@ function drawerBodyRule( ctx ) {
 	return drawerBody( { panelCopy, tree } ).map( ( [ attr, value, what ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer row paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value: 'submenuBg' === attr ? ( colourValue( value, ctx.snapshot ) ?? value ) : value } ] } ) );
 }
 
+// The drawer skeleton's node for the panel a mega surface owns, and the draft's drawer copy of it: { nodes, panel, tree, order,
+// panelCopy (null when the draft's drawer holds none) }, or null when the surface owns no drawer panel.
+function ownCopy( ctx ) {
+	const nodes = ctx.skeleton?.find( ( s ) => s.nodes.some( ( n ) => 'sgs/nav-drawer' === n.b ) )?.nodes;
+	const panel = nodes && ownPanel( nodes, ctx.surface );
+	if ( ! panel ) {
+		return null;
+	}
+	const tree = treeOf( ctx.clientData?.inventory ?? [] );
+	const order = nodes.filter( ( n ) => 'sgs/mega-panel' === n.b && n.lo === panel.lo ).indexOf( panel );
+	return { nodes, panel, tree, order, panelCopy: tree.byKey.get( `Root/${ panel.lo }#${ order }` ) ?? null };
+}
+
 export function drawerLookRule( ctx ) {
 	if ( ! ctx.target.slot && 'sgs/nav-drawer-menu' === ctx.block ) {
 		return drawerBodyRule( ctx );
@@ -202,16 +225,32 @@ export function drawerLookRule( ctx ) {
 	if ( ctx.target.slot || 'sgs/mega-panel' !== ctx.block ) {
 		return [];
 	}
-	const nodes = ctx.skeleton?.find( ( s ) => s.nodes.some( ( n ) => 'sgs/nav-drawer' === n.b ) )?.nodes;
-	const panel = nodes && ownPanel( nodes, ctx.surface );
-	if ( ! panel ) {
+	const found = ownCopy( ctx );
+	if ( ! found ) {
 		return [];
 	}
-	const tree = treeOf( ctx.clientData?.inventory ?? [] );
-	const order = nodes.filter( ( n ) => 'sgs/mega-panel' === n.b && n.lo === panel.lo ).indexOf( panel );
-	const panelCopy = tree.byKey.get( `Root/${ panel.lo }#${ order }` );
+	const { nodes, panel, tree, panelCopy, order } = found;
 	if ( ! panelCopy ) {
 		return [ { status: 'no-setting', prop: 'drawer look', why: `${ ctx.target.tpl } the draft's drawer holds no panel copy ${ order } of Root/${ panel.lo }` } ];
 	}
 	return drawerLook( { panelCopy, tree, nodes, panel, snapshot: ctx.snapshot } ).map( ( [ attr, value, what, merge ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key } paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value, ...( merge ? { merge } : {} ) } ] } ) );
+}
+
+// A desktop text block of a mega panel the draft's drawer copy of that panel draws no counterpart for: the clone's drawer shows the
+// panel post's blocks at every width, so such a block would show there too. The counterpart is an element of the copy with the same
+// words: the node's own element when it sits in the copy (same template key), or the element the draft's drawer draws for the same
+// text. Only a worded text block is judged: a container or a button is carried by the drawer's own nodes, never hidden for lacking a match.
+const TEXT_BLOCKS = new Set( [ 'sgs/label', 'sgs/text', 'sgs/heading' ] );
+const wordsOf = ( e ) => String( e?.words ?? '' ).trim().replace( /\s+/g, ' ' ).toLowerCase();
+export function drawerHideRule( ctx ) {
+	const found = ! ctx.target.slot && TEXT_BLOCKS.has( ctx.block ) && ownCopy( ctx );
+	const own = found?.panelCopy && ( ctx.clientData?.inventory ?? [] ).find( ( e ) => e.key === ctx.target.tpl );
+	if ( ! own || ! wordsOf( own ) ) {
+		return [];
+	}
+	const copy = [ found.panelCopy, ...found.tree.below( found.panelCopy ) ];
+	if ( copy.some( ( e ) => wordsOf( e ) && wordsOf( e ) === wordsOf( own ) ) ) {
+		return [];
+	}
+	return [ settle( { prop: 'drawer hide', why: `${ ctx.target.tpl } "${ own.words }" has no counterpart in the draft's drawer copy ${ found.panelCopy.key } (no element of its template key or with its words): hidden at the drawer's widths`, saved: ctx.saved, writes: [ HIDE_ATTR.tablet, HIDE_ATTR.mobile ].map( ( attr ) => ( { attr, value: true } ) ) } ) ];
 }
