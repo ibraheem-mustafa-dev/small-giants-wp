@@ -1,0 +1,8 @@
+[
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "out.slots[ own ] = dotFinder( d.key, cur );",
+  "replace": "void own;",
+  "why": "the dot button's own slot is never read at the draft dot, so the setting that sizes the button has nothing to write"
+ }
+]

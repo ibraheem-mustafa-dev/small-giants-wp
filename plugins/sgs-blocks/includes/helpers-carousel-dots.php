@@ -31,7 +31,8 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 	/**
 	 * The CSS for one slider's dots from its prefixed look settings.
 	 *
-	 * Settings (each after the prefix): `Size` the painted dot's width and height, `ActiveWidth` the current dot's width (wider
+	 * Settings (each after the prefix): `Size` the painted dot's width and height, `ButtonSize` the width and height of the tap
+	 * button round a dot drawn as a pseudo-element (only a block that declares `buttonBox` has it), `ActiveWidth` the current dot's width (wider
 	 * than `Size` makes a pill), `Gap` the space between dots, `Colour`, `ColourHover` and `ColourActive`, `BorderWidth`
 	 * with `BorderColour`, and `Radius`. `Size`, `ActiveWidth` and `Gap` are `{desktop,tablet,mobile}` lengths printed per
 	 * device; the rest are one value. A dot is drawn as the button itself or as a pseudo-element inside a larger tap target,
@@ -41,7 +42,9 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 	 * @param array<string,mixed>  $attrs    Block attributes.
 	 * @param string               $prefix   Attribute prefix of the declared dots, for example `dot`.
 	 * @param array<string,string> $selectors The block's selectors, already scoped to its instance: `group` (the row of dots,
-	 *                                       which takes the gap), `dot` (every painted dot: size, border, radius), `rest` (the
+	 *                                       which takes the gap), `button` (the tap button round a pseudo-element dot: its box,
+	 *                                       read by the block's stylesheet through `--sgs-carousel-dot-box`, 44px or its own
+	 *                                       default when unset), `dot` (every painted dot: size, border, radius), `rest` (the
 	 *                                       painted dots that are not current: the resting colour; `dot` when omitted),
 	 *                                       `dot_hover` (a not-current dot under the pointer), `active` (the current dot) and
 	 *                                       `active_hover` (the current dot under the pointer). A missing key prints nothing
@@ -80,6 +83,23 @@ if ( ! function_exists( 'sgs_carousel_dots_css' ) ) {
 				'transform' => 'sgs_length_transform',
 			);
 			$css .= sgs_emit_responsive_css( $dot, array( $spec( 'width' ), $spec( 'height' ), $spec( 'min-width' ), $spec( 'min-height' ) ), $responsive );
+		}
+
+		// ButtonSize: the box of the tap button round a pseudo-element dot, as a custom property on the button itself that the block's
+		// stylesheet reads with its own default as the fallback (width and height; unset prints nothing, so the default box holds).
+		$button = $sel( 'button' );
+		if ( '' !== $button && array() !== $tiers( 'ButtonSize' ) ) {
+			$css .= sgs_emit_responsive_css(
+				$button,
+				array(
+					array(
+						'value'     => $tiers( 'ButtonSize' ),
+						'css'       => '--sgs-carousel-dot-box',
+						'transform' => 'sgs_length_transform',
+					),
+				),
+				$responsive
+			);
 		}
 
 		// Resting colour, on the dots that are not current.
@@ -289,6 +309,7 @@ if ( ! function_exists( 'sgs_carousel_controls_css' ) ) {
 				'dot',
 				array(
 					'group'        => '' !== $row ? $scope . ' ' . $row : '',
+					'button'       => '' !== $pseudo ? $scope . ' ' . $dot : '',
 					'dot'          => $scope . ' ' . $dot . $pseudo,
 					'rest'         => $scope . ' ' . $dot . ':not(' . $active . ')' . $pseudo,
 					'dot_hover'    => $scope . ' ' . $dot . ':not(' . $active . '):hover' . $pseudo,

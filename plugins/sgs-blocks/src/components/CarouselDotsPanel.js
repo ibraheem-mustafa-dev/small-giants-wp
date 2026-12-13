@@ -3,7 +3,8 @@
  *
  * A slider block that draws navigation dots declares them in `supports.sgs.carouselDots`: `{ prefix, part, label }`. One
  * `<CarouselDotsPanel prefix="…" />` shows the look settings the kit generates for that prefix
- * (`carousel-dots/registry.json`): size, current dot width, gap, colour with hover and current states, border and radius. A
+ * (`carousel-dots/registry.json`): size, the tap button's size (only when the declaration carries `buttonBox: true`), current dot
+ * width, gap, colour with hover and current states, border and radius. A
  * prefix the block does not declare renders nothing.
  *
  * The panel loads on first use as one shared chunk, so the block bundles that import this component do not each carry a
@@ -43,13 +44,15 @@ export function carouselDotsAttrName( prefix, base ) {
 /**
  * Every attribute name the kit generates for the dots.
  *
- * @param {string} prefix Dots prefix.
+ * @param {string}  prefix   Dots prefix.
+ * @param {Object}  [declared] The block's `carouselDots` declaration: a row that `requires` a key (the tap button's size
+ *                             needs `buttonBox`) is listed only when the declaration carries it as true.
  * @return {string[]} The attribute names.
  */
-export function carouselDotsAttrKeys( prefix ) {
-	return registry.rows.map( ( row ) =>
-		carouselDotsAttrName( prefix, row.base )
-	);
+export function carouselDotsAttrKeys( prefix, declared = {} ) {
+	return registry.rows
+		.filter( ( row ) => ! row.requires || true === declared[ row.requires ] )
+		.map( ( row ) => carouselDotsAttrName( prefix, row.base ) );
 }
 
 /**
@@ -126,6 +129,7 @@ export default function CarouselDotsPanel( {
 				prefix={ prefix }
 				label={ entry.label }
 				colourInMainPanel={ colourInMainPanel }
+				buttonBox={ true === entry.buttonBox }
 			/>
 		</Suspense>
 	);

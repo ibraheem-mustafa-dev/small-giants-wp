@@ -10,7 +10,7 @@ const loop = [ { kind: 'sc-for' } ];
 const dot = ( key, style ) => ( { key, tag: 'button', parentKey: 'row', membership: loop, attrs: { style } } );
 const kids = {
 	e: [ { key: 'row' } ],
-	row: [ dot( 'd0', 'width:28px;background:#D8CA50' ), dot( 'd1', 'width:8px;background:#ccc' ), dot( 'd2', 'width:8px;background:#ccc' ) ],
+	row: [ dot( 'Root/9#0', 'width:28px;background:#D8CA50' ), dot( 'Root/9#1', 'width:8px;background:#ccc' ), dot( 'Root/9#2', 'width:8px;background:#ccc' ) ],
 };
 const m = { kids: ( x ) => kids[ x.key ] || [], isPart: () => false, byKey: { row: { key: 'row' } } };
 const slots = ( p ) => ( { slot: p } );

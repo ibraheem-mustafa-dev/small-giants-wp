@@ -24,7 +24,7 @@
 			"builtinButtons": [
 				{ "prefix": "arrow", "showWhen": [ { "any": [ { "attr": "showArrows", "op": "on", "default": true }, { "all": [ { "attr": "autoplay", "op": "on", "default": true }, { "attr": "pauseButton", "op": "on" } ] } ] } ], "part": "arrow", "arrowRow": { "showAttr": "showArrows" }, "label": "Carousel arrows and pause button", "groups": [ "colour", "border", "size", "float", "shadow", "placement" ], "elements": [ "pause" ] }
 			],
-			"carouselDots": { "prefix": "dot", "showWhen": [ { "attr": "showDots", "op": "on", "default": true } ], "part": "dot", "label": "Carousel dots" },
+			"carouselDots": { "prefix": "dot", "showWhen": [ { "attr": "showDots", "op": "on", "default": true } ], "part": "dot", "label": "Carousel dots", "buttonBox": true },
 			"containerKind": "layout",
 			"elements": {
 				"slider": {
@@ -145,6 +145,20 @@
 						}
 					},
 					"_note": "showDots toggles visibility. The look is the carousel dots kit (supports.sgs.carouselDots, prefix dot: size, current width, gap, colour with hover and current, border, radius), printed by sgs_carousel_controls_css; unset, style.css draws the 10px muted dot.",
+					"absentIn": [ "controls-off" ],
+					"absentWhy": "Arrows and dots print only when showArrows and showDots are on."
+				},
+				"dot-button": {
+					"motion": false,
+					"label": "Navigation dot tap button",
+					"order": 9,
+					"selector": ".sgs-testimonial-slider__dot",
+					"clusters": [ "layout" ],
+					"attrMap": {
+						"css:width": "dotButtonSize",
+						"css:height": "dotButtonSize"
+					},
+					"_note": "The button round each painted dot (the dot element's ::before): style.css draws a 44px square, and dotButtonSize (carousel dots kit, buttonBox) sets its width and height per device through --sgs-carousel-dot-box. Unset keeps the 44px box.",
 					"absentIn": [ "controls-off" ],
 					"absentWhy": "Arrows and dots print only when showArrows and showDots are on."
 				},
@@ -692,6 +706,7 @@
 		"arrowPlacement": {"type":"string","_generated":"button-kit"},
 		"arrowHeaderGap": {"type":"string","_generated":"button-kit"},
 		"dotSize": {"type":"object","_generated":"carousel-dots"},
+		"dotButtonSize": {"type":"object","_generated":"carousel-dots"},
 		"dotActiveWidth": {"type":"object","_generated":"carousel-dots"},
 		"dotGap": {"type":"object","_generated":"carousel-dots"},
 		"dotColour": {"type":"string","_generated":"carousel-dots"},

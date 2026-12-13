@@ -7,7 +7,9 @@
  * (`applyGeneratedAttributes`, `applyOverrideEntries`, `findBlockJsons`) are the media generator's, imported from
  * `scripts/lib/media-block-json.mjs`, the same ones the button kit's lib uses; this file adds only what is the dots' own.
  *
- * A block declares its dots in `supports.sgs.carouselDots`: `{ prefix, part, label }`. The registry
+ * A block declares its dots in `supports.sgs.carouselDots`: `{ prefix, part, label }`, and `buttonBox: true` when it draws each dot
+ * as a pseudo-element inside a larger tap button (the registry rows that name `requires: "buttonBox"`, the button's size, exist
+ * only for such a block). The registry
  * (`src/components/carousel-dots/registry.json`) lists the rows; the block gets one attribute per row, named
  * `{prefix}{Base}`. An attribute the block already declares with the row's type is kept as the block's own (it still gets
  * its override entry); one with another type throws, naming every such attribute. Generated attributes carry
@@ -70,6 +72,12 @@ export function validateRegistry( registry ) {
 		if ( ! row.css_property ) {
 			problems.push( `base "${ row.base }": every dot setting names a css_property` );
 		}
+		if ( undefined !== row.css_element_suffix && ( 'string' !== typeof row.css_element_suffix || ! /^-[a-z0-9]+(?:-[a-z0-9]+)*$/.test( row.css_element_suffix ) ) ) {
+			problems.push( `base "${ row.base }": "css_element_suffix" is a kebab-case suffix that starts with a dash (${ JSON.stringify( row.css_element_suffix ) })` );
+		}
+		if ( undefined !== row.requires && ( 'string' !== typeof row.requires || ! /^[a-z][A-Za-z0-9]*$/.test( row.requires ) ) ) {
+			problems.push( `base "${ row.base }": "requires" names one declaration key in lowerCamelCase (${ JSON.stringify( row.requires ) })` );
+		}
 		if ( row.tier_shape && 'object' !== row.type ) {
 			problems.push( `base "${ row.base }": tier_shape on a non-object` );
 		}
@@ -97,7 +105,7 @@ export function loadRegistry( file ) {
  * The dots a block declares, validated.
  *
  * @param {Object} block Parsed block.json.
- * @return {{prefix:string, part:string, label:string}|null} The declaration, or null when there is none.
+ * @return {{prefix:string, part:string, label:string, buttonBox:boolean}|null} The declaration, or null when there is none.
  */
 export function declaredDots( block ) {
 	const declared = block?.supports?.sgs?.carouselDots;
@@ -122,7 +130,10 @@ export function declaredDots( block ) {
 	if ( problems.length ) {
 		throw new Error( problems.join( '; ' ) );
 	}
-	return { prefix: declared.prefix, part: declared.part, label: declared.label };
+	if ( undefined !== declared.buttonBox && 'boolean' !== typeof declared.buttonBox ) {
+		throw new Error( `${ where }: carouselDots "buttonBox" is true or absent` );
+	}
+	return { prefix: declared.prefix, part: declared.part, label: declared.label, buttonBox: true === declared.buttonBox };
 }
 
 /**
@@ -144,6 +155,9 @@ export function generatedAttributes( block, registry, ownDefs, report ) {
 	const out = [];
 	const clashes = [];
 	for ( const row of registry.rows ) {
+		if ( row.requires && ! dots[ row.requires ] ) {
+			continue;
+		}
 		const name = dots.prefix + row.base;
 		let kept = false;
 		if ( Object.prototype.hasOwnProperty.call( own, name ) ) {
@@ -183,7 +197,7 @@ export function applyGeneratedAttributes( text, attrs ) {
  */
 export function overrideEntry( slug, attr ) {
 	const { row, part } = attr;
-	const fields = { role: row.role, css_property: row.css_property, css_layer: null, css_element: part };
+	const fields = { role: row.role, css_property: row.css_property, css_layer: null, css_element: part + ( row.css_element_suffix || '' ) };
 	if ( row.css_state ) {
 		fields.css_state = row.css_state;
 	}

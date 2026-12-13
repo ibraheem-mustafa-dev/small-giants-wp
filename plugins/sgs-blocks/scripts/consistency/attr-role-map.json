@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15031,
+    "row_count": 15036,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -4252,6 +4252,7 @@
     "sgs/container::dotBorderColourHover": "color",
     "sgs/container::dotBorderStyle": "visual",
     "sgs/container::dotBorderWidth": "visual",
+    "sgs/container::dotButtonSize": "layout",
     "sgs/container::dotColour": "color",
     "sgs/container::dotColourActive": "color",
     "sgs/container::dotColourHover": "color",
@@ -12129,6 +12130,7 @@
     "sgs/testimonial-slider::dotBorderColourHover": "color",
     "sgs/testimonial-slider::dotBorderStyle": "visual",
     "sgs/testimonial-slider::dotBorderWidth": "visual",
+    "sgs/testimonial-slider::dotButtonSize": "layout",
     "sgs/testimonial-slider::dotColour": "color",
     "sgs/testimonial-slider::dotColourActive": "color",
     "sgs/testimonial-slider::dotColourHover": "color",
@@ -12311,6 +12313,9 @@
     "sgs/testimonial::ratingStars": "rating",
     "sgs/testimonial::ratingType": "enum-mode",
     "sgs/testimonial::reviewDate": "text-content",
+    "sgs/testimonial::reviewDateColour": "color",
+    "sgs/testimonial::reviewDateFontSize": "typography",
+    "sgs/testimonial::reviewDateFontSizeUnit": "typography",
     "sgs/testimonial::reviewFooterBorder": "styling",
     "sgs/testimonial::reviewerName": "content",
     "sgs/testimonial::reviewerRole": "text-content",

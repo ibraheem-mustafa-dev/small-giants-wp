@@ -231,11 +231,30 @@ describe( 'CarouselDotsPanel: what it writes', () => {
 		[ 'Dot size', 'Current dot width', 'Space between dots' ].forEach( ( l ) => m.type( `input[aria-label="${ l }"]`, '5px' ) );
 		[ 'width', 'style', 'colour', 'hover', 'radius' ].forEach( ( key ) => m.click( `[data-write="${ key }"]` ) );
 		const names = Object.keys( written( m ) );
-		expect( names ).toHaveLength( registry.rows.length );
+		// A row that `requires` a declaration key (the tap button's size) belongs to a block that declares it, not to this one.
+		const rows = registry.rows.filter( ( r ) => ! r.requires );
+		expect( names ).toHaveLength( rows.length );
 		names.forEach( ( name ) => {
 			expect( name.startsWith( 'pager' ) ).toBe( true );
 		} );
-		expect( names.map( ( n ) => n.slice( 'pager'.length ) ).sort() ).toEqual( registry.rows.map( ( r ) => r.base ).sort() );
+		expect( names.map( ( n ) => n.slice( 'pager'.length ) ).sort() ).toEqual( rows.map( ( r ) => r.base ).sort() );
+		m.unmount();
+	} );
+
+	test( 'a block that declares buttonBox is offered the tap button size, which writes {prefix}ButtonSize (MUST FAIL without the control)', async () => {
+		declare( { ...DOTS, buttonBox: true } );
+		const m = await mount();
+		m.type( 'input[aria-label="Dot tap button size"]', '20px' );
+		expect( written( m ) ).toEqual( { dotButtonSize: { desktop: '20px' } } );
+		expect( registry.rows.find( ( r ) => 'ButtonSize' === r.base ).requires ).toBe( 'buttonBox' );
+		m.unmount();
+	} );
+
+	test( 'negative control: a block that does not declare buttonBox is offered no tap button size', async () => {
+		declare( DOTS );
+		const m = await mount();
+		expect( m.q( 'input[aria-label="Dot tap button size"]' ) ).toBeNull();
+		[ 'Dot size', 'Current dot width', 'Space between dots' ].forEach( ( l ) => expect( m.q( `input[aria-label="${ l }"]` ) ).not.toBeNull() );
 		m.unmount();
 	} );
 } );

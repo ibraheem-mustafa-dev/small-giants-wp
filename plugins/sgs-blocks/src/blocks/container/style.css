@@ -388,14 +388,14 @@
 	gap: 0;
 }
 
-/* A 32 by 44px tap target around a 10px dot (narrower than tall, so six dots still sit beside the arrows on a phone), so the button itself stays transparent. */
+/* A 32 by 44px tap target around a 10px dot (narrower than tall, so six dots still sit beside the arrows on a phone), so the button itself stays transparent. The dot button size setting (dotButtonSize) sets both sides through --sgs-carousel-dot-box. */
 .sgs-container__dot {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	width: var(--sgs-carousel-dot-hit, 32px);
-	height: 44px;
+	width: var(--sgs-carousel-dot-box, 32px);
+	height: var(--sgs-carousel-dot-box, 44px);
 	min-width: 0;
 	min-height: 0;
 	padding: 0;

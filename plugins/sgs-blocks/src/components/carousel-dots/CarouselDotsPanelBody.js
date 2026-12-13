@@ -48,6 +48,8 @@ const CORNERS = [ 'topLeft', 'topRight', 'bottomLeft', 'bottomRight' ];
  * @param {string}   props.label         Panel title.
  * @param {boolean}  [props.colourInMainPanel=false] True when the block draws these colour rows in its own main Colour panel
  *                                       (`carouselDotsColourRows`), so the kit draws none; false keeps them in the kit's own panel.
+ * @param {boolean}  [props.buttonBox=false] True when the block's declaration carries `buttonBox` (each dot is a pseudo-element inside
+ *                                       a larger tap button): the panel then also offers the tap button's size.
  * @return {JSX.Element} The panels.
  */
 export default function CarouselDotsPanelBody( {
@@ -56,6 +58,7 @@ export default function CarouselDotsPanelBody( {
 	prefix,
 	label,
 	colourInMainPanel = false,
+	buttonBox = false,
 } ) {
 	/**
 	 * The attribute name for a registry base.
@@ -131,6 +134,11 @@ export default function CarouselDotsPanelBody( {
 			<InspectorControls group="styles">
 				<PanelBody title={ label } initialOpen={ false }>
 					{ tierLength( 'Size', __( 'Dot size', 'sgs-blocks' ) ) }
+					{ buttonBox &&
+						tierLength(
+							'ButtonSize',
+							__( 'Dot tap button size', 'sgs-blocks' )
+						) }
 					{ tierLength(
 						'ActiveWidth',
 						__( 'Current dot width', 'sgs-blocks' )

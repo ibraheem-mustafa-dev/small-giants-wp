@@ -19,8 +19,8 @@ earns it, provided the block really mounts the kit for that prefix:
       passes a literal for) as its second argument
   L5  the same call: the kit turns each setting it reads into a declaration (`sgs_button_kit_css` returns the rules)
 
-The carousel dots kit has the same shape: `supports.sgs.carouselDots` (`{prefix, part, label}`, one object; every row of
-`src/components/carousel-dots/registry.json`), `<CarouselDotsPanel prefix="…">` for L2, and `sgs_carousel_dots_css(
+The carousel dots kit has the same shape: `supports.sgs.carouselDots` (`{prefix, part, label[, buttonBox]}`, one object; every row of
+`src/components/carousel-dots/registry.json`, a row that `requires` a key only when the declaration carries it), `<CarouselDotsPanel prefix="…">` for L2, and `sgs_carousel_dots_css(
 $attrs, $prefix, … )` for L4 and L5. It has no canvas twin, so its L3 stays the block's own. A panel that is not mounted for
 the prefix, or a prefix no emitter call names, earns nothing for its half, and a group the declaration leaves out earns
 nothing for either.

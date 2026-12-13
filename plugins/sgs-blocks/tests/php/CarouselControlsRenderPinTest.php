@@ -150,6 +150,7 @@ final class CarouselControlsRenderPinTest extends TestCase {
 			'arrowSize'             => array( 'desktop' => 36, 'mobile' => 28 ),
 			'arrowBorderRadius'     => array( 'desktop' => array( 'topLeft' => '4px', 'topRight' => '4px', 'bottomRight' => '4px', 'bottomLeft' => '4px' ) ),
 			'dotSize'               => array( 'desktop' => 8 ),
+			'dotButtonSize'         => array( 'desktop' => 20, 'mobile' => 12 ),
 			'dotGap'                => array( 'desktop' => 12 ),
 			'dotColour'             => '#cccccc',
 			'dotColourActive'       => '#112233',
@@ -172,6 +173,7 @@ final class CarouselControlsRenderPinTest extends TestCase {
 					'.sgs-testimonial-slider__dots{gap:12px;}',
 					'.sgs-testimonial-slider__dot::before{width:8px;height:8px;',
 					'.sgs-testimonial-slider__dot--active::before{width:24px;min-width:24px;}',
+					'.sgs-testimonial-slider__dot{--sgs-carousel-dot-box:20px;}', // the tap button's own box, read by style.css with 44px as its fallback.
 				),
 			),
 			'container-scroll-row' => array(
@@ -185,6 +187,7 @@ final class CarouselControlsRenderPinTest extends TestCase {
 					'.sgs-container__dot:not(.sgs-container__dot--active)::before{background-color:#cccccc;}',
 					'.sgs-container__dots{gap:12px;}',
 					'.sgs-container__dot--active::before{width:24px;min-width:24px;}',
+					'.sgs-container__dot{--sgs-carousel-dot-box:20px;}',
 				),
 			),
 			'gallery-carousel' => array(
@@ -227,6 +230,16 @@ final class CarouselControlsRenderPinTest extends TestCase {
 		}
 		$pinned = json_decode( (string) file_get_contents( self::DIR . $name . '.json' ), true );
 		$this->assertNotSame( $pinned['css'], $now['css'], 'a set look changes the CSS: the pin guards the unset case only' );
+	}
+
+	/**
+	 * A block whose dot is the painted button itself (no pseudo-element inside a larger tap target) has no button box to size:
+	 * `dotButtonSize` is not one of its attributes, so even a stray value prints no box property.
+	 */
+	public function test_a_block_that_paints_the_button_as_the_dot_prints_no_button_box(): void {
+		$case = self::cases()['gallery-carousel'];
+		$now  = $this->render( $case[0], array_merge( $case[1], array( 'dotButtonSize' => array( 'desktop' => 20 ) ) ), $case[2], $case[3] );
+		$this->assertStringNotContainsString( '--sgs-carousel-dot-box', $now['css'] );
 	}
 
 	/**

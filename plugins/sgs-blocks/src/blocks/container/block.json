@@ -27,7 +27,7 @@
 			"builtinButtons": [
 				{ "prefix": "arrow", "showWhen": [ { "attr": "scrollSideways", "op": "tierAny", "value": "on", "default": "off" }, { "attr": "sgsMotion.elements.root.effects", "op": "lacksItem", "key": "effect", "value": "horizontal-panel" }, { "attr": "scrollArrows", "op": "on", "default": false } ], "part": "arrow", "label": "Scroll row arrows", "groups": [ "colour", "border", "size", "float", "shadow" ] }
 			],
-			"carouselDots": { "prefix": "dot", "showWhen": [ { "attr": "scrollSideways", "op": "tierAny", "value": "on", "default": "off" }, { "attr": "sgsMotion.elements.root.effects", "op": "lacksItem", "key": "effect", "value": "horizontal-panel" }, { "attr": "scrollDots", "op": "on", "default": false } ], "part": "dot", "label": "Scroll row dots" },
+			"carouselDots": { "prefix": "dot", "showWhen": [ { "attr": "scrollSideways", "op": "tierAny", "value": "on", "default": "off" }, { "attr": "sgsMotion.elements.root.effects", "op": "lacksItem", "key": "effect", "value": "horizontal-panel" }, { "attr": "scrollDots", "op": "on", "default": false } ], "part": "dot", "label": "Scroll row dots", "buttonBox": true },
 			"mediaElements": [
 				{
 					"prefix": "background",
@@ -1004,6 +1004,7 @@
 		"arrowShadowHover": {"type":"string","_generated":"button-kit"},
 		"arrowShadowColourHover": {"type":"string","_generated":"button-kit"},
 		"dotSize": {"type":"object","_generated":"carousel-dots"},
+		"dotButtonSize": {"type":"object","_generated":"carousel-dots"},
 		"dotActiveWidth": {"type":"object","_generated":"carousel-dots"},
 		"dotGap": {"type":"object","_generated":"carousel-dots"},
 		"dotColour": {"type":"string","_generated":"carousel-dots"},

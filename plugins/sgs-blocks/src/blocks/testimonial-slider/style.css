@@ -263,8 +263,9 @@
  * as a giant coloured circle.
  */
 .sgs-testimonial-slider__dot {
-	width: 44px;
-	height: 44px;
+	/* The tap box: 44px, or the dot button size setting (dotButtonSize, printed as --sgs-carousel-dot-box on the button). */
+	width: var(--sgs-carousel-dot-box, 44px);
+	height: var(--sgs-carousel-dot-box, 44px);
 	min-width: 0;
 	min-height: 0;
 	border-radius: 4px; /* Square touch target — visible dot is in ::before pseudo-element */

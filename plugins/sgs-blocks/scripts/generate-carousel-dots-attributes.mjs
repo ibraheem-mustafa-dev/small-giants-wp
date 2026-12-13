@@ -162,7 +162,7 @@ function selfTest() {
 	const namesOf = ( text ) => generatedOf( text ).map( ( [ n ] ) => n );
 
 	// The registry: typed, roled, every row names a property, no base twice; an object row is a tier object.
-	ck( 'the registry has the eleven dot settings', registry.rows.length === 11 );
+	ck( 'the registry has the twelve dot settings, one of them (the button size) only for a block that declares buttonBox', registry.rows.length === 12 && registry.rows.filter( ( r ) => r.requires ).map( ( r ) => r.base ).join() === 'ButtonSize' );
 	ck( 'registry: the size, gap and active width rows are {desktop,tablet,mobile} objects', [ 'Size', 'ActiveWidth', 'Gap' ].every( ( b ) => registry.rows.find( ( r ) => r.base === b )?.tier_shape === 'tier_object' ) );
 	ck( 'registry: a row with no property fails validation naming it', throws( () => loadRegistryFrom( { rows: [ { base: 'Size', type: 'object', role: 'layout', tier_shape: 'tier_object' } ] } ) ).includes( '"Size"' ) );
 	ck( 'registry: a repeated base fails validation', throws( () => loadRegistryFrom( { rows: [ ...registry.rows, registry.rows[ 0 ] ] } ) ).includes( 'twice' ) );
@@ -188,6 +188,13 @@ function selfTest() {
 		JSON.stringify( Object.keys( written ).sort() ) === JSON.stringify( Object.keys( expected ).sort() ) && Object.entries( expected ).every( ( [ n, t ] ) => JSON.stringify( written[ n ]?.type ) === JSON.stringify( t ) )
 	);
 	ck( 'declaration: a generated attribute carries no default', Object.values( written ).every( ( d ) => ! ( 'default' in d ) ) );
+	ck( 'buttonBox: a block that does not declare it gets no button size attribute', ! ( 'dotButtonSize' in written ) );
+	const boxed = JSON.parse( FIXTURE_BLOCK );
+	boxed.supports.sgs.carouselDots.buttonBox = true;
+	const boxedPlan = planBlock( JSON.stringify( boxed, null, '\t' ), registry, new Set() );
+	ck( 'buttonBox: a block that declares it gets dotButtonSize, a tier object, and its override entry in its own dot-button part, apart from the dot size', Object.fromEntries( generatedOf( boxedPlan.next ) ).dotButtonSize?.type === 'object' && boxedPlan.entries.some( ( e ) => 'dotButtonSize' === e.attr && 'dot-button' === e.fields.css_element && 'tier_object' === e.fields.tier_shape ) );
+	boxed.supports.sgs.carouselDots.buttonBox = 'yes';
+	ck( 'buttonBox: a value other than true is refused', throws( () => declaredDots( boxed ) ).includes( 'buttonBox' ) );
 	ck( 'kept: the block\'s own dotColour (string) stays one line with no generated mark', ! ( 'dotColour' in written ) && done.next.split( '\n' ).filter( ( l ) => l.includes( '"dotColour"' ) ).length === 1 && done.kept.includes( 'sgs/dots-fixture dotColour' ) );
 	ck( 'kept: the kept attribute still gets its override entry', done.entries.some( ( e ) => e.attr === 'dotColour' && e.fields.css_property === 'background-color' ) );
 

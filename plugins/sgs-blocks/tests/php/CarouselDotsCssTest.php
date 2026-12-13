@@ -71,6 +71,22 @@ final class CarouselDotsCssTest extends TestCase {
 		$this->assertSame( '', $this->dots( array( 'dotSize' => '8px' ) ), 'a scalar is not a tier object: nothing' );
 	}
 
+	public function test_button_size_prints_a_custom_property_on_the_tap_button_per_device_and_only_when_set(): void {
+		$selectors = array_merge( $this->selectors(), array( 'button' => '.u .dot' ) );
+		$css       = $this->dots( array( 'dotButtonSize' => array( 'desktop' => 20, 'tablet' => '16px', 'mobile' => '12px' ) ), $selectors );
+		$this->assertStringContainsString( '.u .dot{--sgs-carousel-dot-box:20px;}', $css, 'MUST FAIL: the tap button takes its box as a custom property the stylesheet reads' );
+		$this->assertMatchesRegularExpression( '/@media[^{]*1023\.98px[^{]*\{\.u \.dot\{--sgs-carousel-dot-box:16px;\}\}/', $css );
+		$this->assertMatchesRegularExpression( '/@media[^{]*767\.98px[^{]*\{\.u \.dot\{--sgs-carousel-dot-box:12px;\}\}/', $css );
+		$this->assertStringNotContainsString( 'width:20px', $css, 'the painted dot keeps its own size: only the property is set' );
+		$this->assertStringNotContainsString( 'style=', $css, 'never an inline style' );
+		// Negative controls: unset prints nothing, as does a block that names no button, a scalar and another prefix.
+		$this->assertSame( '', $this->dots( array(), $selectors ), 'unset: byte-identical to before' );
+		$this->assertSame( '', $this->dots( array( 'dotButtonSize' => array() ), $selectors ), 'an empty tier object prints nothing' );
+		$this->assertSame( '', $this->dots( array( 'dotButtonSize' => array( 'desktop' => 20 ) ) ), 'no button selector, no CSS (a block that paints the button as the dot)' );
+		$this->assertSame( '', $this->dots( array( 'dotButtonSize' => '20px' ), $selectors ), 'a scalar is not a tier object' );
+		$this->assertSame( '', $this->dots( array( 'arrowButtonSize' => array( 'desktop' => 20 ) ), $selectors ), 'another prefix prints nothing' );
+	}
+
 	public function test_colours_print_resting_hover_and_current_and_the_current_dot_keeps_its_colour_under_the_pointer(): void {
 		$css = $this->dots(
 			array(
