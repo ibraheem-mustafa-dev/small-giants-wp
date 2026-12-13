@@ -29,6 +29,38 @@ export function stickerCorner( attributes, prefix = 'gallerySticker' ) {
 		: 'bottom-right';
 }
 
+/**
+ * The two labels over the photo, in print order: the one definition's two prefixes.
+ */
+export const PHOTO_LABEL_PREFIXES = [ 'gallerySticker', 'galleryTag' ];
+
+/**
+ * The class list of one label over the photo (the markup gallery-sticker.php prints), or '' when the label is off.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} prefix     Settings prefix: gallerySticker or galleryTag.
+ * @return {string} The class list.
+ */
+export function photoLabelClass( attributes, prefix ) {
+	if ( ! attributes[ `${ prefix }Text` ] ) {
+		return '';
+	}
+	const base = photoLabelBase( prefix );
+	return `${ base } ${ base }--${ stickerCorner( attributes, prefix ) }`;
+}
+
+/**
+ * The class of one label over the photo.
+ *
+ * @param {string} prefix Settings prefix: gallerySticker or galleryTag.
+ * @return {string} Class name.
+ */
+function photoLabelBase( prefix ) {
+	return 'galleryTag' === prefix
+		? 'sgs-buybox__gallery-tag'
+		: 'sgs-buybox__gallery-sticker';
+}
+
 const length = ( value ) =>
 	SAFE_LENGTH.test( String( value || '' ) ) ? String( value ) : '';
 
@@ -101,11 +133,7 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
  * @return {string} Selector.
  */
 function photoLabelSelector( root, prefix ) {
-	return `${ root } .${
-		'galleryTag' === prefix
-			? 'sgs-buybox__gallery-tag'
-			: 'sgs-buybox__gallery-sticker'
-	}`;
+	return `${ root } .${ photoLabelBase( prefix ) }`;
 }
 
 /**

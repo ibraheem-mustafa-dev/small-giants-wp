@@ -27,9 +27,10 @@ const CORNERS = [
 ];
 
 /**
- * Settings-tab panel for one label over the main photo (gallery-sticker.php): the photo sticker (prefix gallerySticker,
- * words typed or taken from each product) or the photo tag (prefix galleryTag, typed words). The label's fill and text
- * colours sit in the Colours panel (inspector-extra.js); its type controls sit in the Typography panel.
+ * Settings-tab panel for one label over the main photo (gallery-sticker.php): the photo sticker (prefix gallerySticker) or
+ * the photo tag (prefix galleryTag). The two are one definition used twice, so every setting exists under both prefixes.
+ * The label's fill and text colours sit in the Colours panel (inspector-extra.js); its type controls sit in the
+ * Typography panel.
  *
  * @param {Object}   o
  * @param {Object}   o.attributes    The block's attributes.
@@ -37,7 +38,6 @@ const CORNERS = [
  * @param {string}   o.prefix        Settings prefix: gallerySticker or galleryTag.
  * @param {string}   o.title         Panel title.
  * @param {string}   o.noun          What the label is called in a control label ("Sticker", "Tag").
- * @param {boolean}  o.fromProduct   Whether the words may come from each product's own card badge.
  * @return {JSX.Element} The panel.
  */
 function PhotoLabelPanel( {
@@ -46,11 +46,10 @@ function PhotoLabelPanel( {
 	prefix,
 	title,
 	noun,
-	fromProduct,
 } ) {
 	const get = ( suffix ) => attributes[ `${ prefix }${ suffix }` ];
 	const labelText = get( 'Text' );
-	const labelSource = fromProduct ? get( 'Source' ) : 'typed';
+	const labelSource = get( 'Source' );
 	const labelPosition = get( 'Position' );
 	const labelOffsetX = get( 'OffsetX' );
 	const labelOffsetY = get( 'OffsetY' );
@@ -68,29 +67,31 @@ function PhotoLabelPanel( {
 	return (
 		<>
 			<PanelBody title={ title } initialOpen={ false }>
-				{ fromProduct && (
-					<ToggleGroupControl
-						label={ __( 'Sticker words from', 'sgs-blocks' ) }
-						value={ labelSource || 'typed' }
-						onChange={ ( val ) => write( 'Source', val ) }
-						help={ __(
-							"Each product: the product's own card badge (set on the product's Card tab); a product without one shows no sticker.",
-							'sgs-blocks'
-						) }
-						isBlock
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-					>
-						<ToggleGroupControlOption
-							value="typed"
-							label={ __( 'Typed here', 'sgs-blocks' ) }
-						/>
-						<ToggleGroupControlOption
-							value="product"
-							label={ __( 'Each product', 'sgs-blocks' ) }
-						/>
-					</ToggleGroupControl>
-				) }
+				<ToggleGroupControl
+					label={ sprintf(
+						/* translators: %s: the label's name. */
+						__( '%s words from', 'sgs-blocks' ),
+						noun
+					) }
+					value={ labelSource || 'typed' }
+					onChange={ ( val ) => write( 'Source', val ) }
+					help={ __(
+						"Each product: the product's own card badge (set on the product's Card tab); a product without one shows no label.",
+						'sgs-blocks'
+					) }
+					isBlock
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				>
+					<ToggleGroupControlOption
+						value="typed"
+						label={ __( 'Typed here', 'sgs-blocks' ) }
+					/>
+					<ToggleGroupControlOption
+						value="product"
+						label={ __( 'Each product', 'sgs-blocks' ) }
+					/>
+				</ToggleGroupControl>
 				{ 'product' !== labelSource && (
 					<TextControl
 						label={ sprintf(
@@ -280,7 +281,6 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 				prefix="gallerySticker"
 				title={ __( 'Photo sticker', 'sgs-blocks' ) }
 				noun={ __( 'Sticker', 'sgs-blocks' ) }
-				fromProduct
 			/>
 			<PhotoLabelPanel
 				attributes={ attributes }
@@ -288,7 +288,6 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 				prefix="galleryTag"
 				title={ __( 'Photo tag', 'sgs-blocks' ) }
 				noun={ __( 'Tag', 'sgs-blocks' ) }
-				fromProduct={ false }
 			/>
 		</>
 	);

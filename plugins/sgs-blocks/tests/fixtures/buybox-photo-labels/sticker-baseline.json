@@ -1,0 +1,54 @@
+{
+    "colours and pill": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">Sale</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{background:#ffd400;color:var(--wp--preset--color--primary, currentColor);border-radius:999px;}",
+        "hash": "624d459e2978a0eb834cf1a6b54d7055f1528ef5d62814ad671f31f873cf6a7e"
+    },
+    "corner and offsets": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--top-left\" aria-hidden=\"true\">New</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{top:2rem;left:20px;}",
+        "hash": "8692007c519798098a7fca8261c4476a481e2401ce9149a7cd1ba59ff45ddd6b"
+    },
+    "from the product": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">Best seller</span>\n--\n",
+        "hash": "8102b24b090de54830a9f8c3f5c27262179fb6da4ff3bb188b5bb97d30f1613f"
+    },
+    "notched tag and tilt": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--top-right\" aria-hidden=\"true\">Fresh</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%);transform:rotate(-4.5deg);}",
+        "hash": "0d2cfb651c30482467312e4365a20b4fbd4c8563b588fa4500602cd52fec7544"
+    },
+    "off": {
+        "slice": "\n--\n",
+        "hash": "436493b88ef9168f07e5add8a7e575f4e9db8e488cb07a348223f1ae94de7ac0"
+    },
+    "padding": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">Roomy</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{padding-top:1rem;padding-right:2rem;padding-bottom:1rem;padding-left:2rem;}",
+        "hash": "471fb9f92a5fad5c877923b9590268ddfabb91819d9b7962afd6d72371b907ce"
+    },
+    "per-device border": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">Device</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{border-style:solid;border-width:3px 3px 3px 3px;border-radius:10px;}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{border-style:solid;border-width:1px 1px 1px 1px;border-top-left-radius:4px;border-top-right-radius:4px;border-bottom-right-radius:4px;border-bottom-left-radius:4px;}",
+        "hash": "bcde5f315b3687e51e45c71f1626fd5a154de8d2d73329c873679040bfc31d47"
+    },
+    "product without badge": {
+        "slice": "\n--\n",
+        "hash": "436493b88ef9168f07e5add8a7e575f4e9db8e488cb07a348223f1ae94de7ac0"
+    },
+    "read aloud": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\">Read me</span>\n--\n",
+        "hash": "46d3894b1eedc3209e8675ad1ea75fb3af30433153d4ae3afab7d822d8821587"
+    },
+    "rounded and border": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">Hand made</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{border-style:dashed;border-width:2px 2px 2px 2px;border-color:#222222;border-radius:12px;}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker:hover{border-color:#aa0000}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker:focus-visible,.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker:has(:focus-visible){border-color:#aa0000}",
+        "hash": "62d5331ddd9ca64847b64f7240bc6e18384791db7da770b7f7d4d25f83f1cc14"
+    },
+    "type basics": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">Type</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{font-family:heading;font-weight:700;font-style:italic;text-transform:uppercase;}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{font-size:18px;line-height:1.2em;letter-spacing:0.05em;}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{font-size:14px;}",
+        "hash": "6da0fdbfc8dd8d935111f8e214f89d33df3fe1ee34163d696d9965a12a60bcaa"
+    },
+    "type extras": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">Extras</span>\n--\n<style>.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{text-decoration:underline;text-wrap:balance;writing-mode:vertical-rl;column-count:2;-webkit-text-stroke-color:#ffffff;}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker{-webkit-text-stroke-width:1px;}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker.sgs-pressed,:where(:root:not(.sgs-touch-input)) .sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker:hover{-webkit-text-stroke-color:#000000;}\n.sgs-bb-X.wp-block-sgs-buybox .sgs-buybox__gallery-sticker:focus-visible{-webkit-text-stroke-color:#000000;}",
+        "hash": "d6742a6dbc37b2cb2c3d52b95cb1e8fbcbbd2ed31910a838ed5225bdbf27e783"
+    },
+    "words only": {
+        "slice": "<span class=\"sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--bottom-right\" aria-hidden=\"true\">baked with love</span>\n--\n",
+        "hash": "40088e3d4471a43ffac97df6d00cb2631c63b0978c3ddafc6e674863c0d1ef9b"
+    }
+}

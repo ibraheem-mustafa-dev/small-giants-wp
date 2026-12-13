@@ -44,7 +44,8 @@ import { borderPropertyList } from '../../utils/border-sides';
 import { presetNames } from '../button/preset-names';
 import {
 	galleryStickerPreviewCss,
-	stickerCorner,
+	PHOTO_LABEL_PREFIXES,
+	photoLabelClass,
 } from './gallery-sticker-preview';
 import { cartFormMock, instalmentsNoteMock } from './canvas-cart-form';
 import buttonKitStyle from '../../components/button-kit/button-kit-style';
@@ -1712,24 +1713,19 @@ export function BuyboxCanvasMock( {
 							className="sgs-buybox__main-image"
 							placeholder={ false }
 						/>
-						{ attributes.galleryStickerText && (
-							<span
-								className={ `sgs-buybox__gallery-sticker sgs-buybox__gallery-sticker--${ stickerCorner(
-									attributes
-								) }` }
-							>
-								{ attributes.galleryStickerText }
-							</span>
-						) }
-						{ attributes.galleryTagText && (
-							<span
-								className={ `sgs-buybox__gallery-tag sgs-buybox__gallery-tag--${ stickerCorner(
-									attributes,
-									'galleryTag'
-								) }` }
-							>
-								{ attributes.galleryTagText }
-							</span>
+						{ PHOTO_LABEL_PREFIXES.map(
+							( prefix ) =>
+								attributes[ `${ prefix }Text` ] && (
+									<span
+										key={ prefix }
+										className={ photoLabelClass(
+											attributes,
+											prefix
+										) }
+									>
+										{ attributes[ `${ prefix }Text` ] }
+									</span>
+								)
 						) }
 					</div>
 					<div

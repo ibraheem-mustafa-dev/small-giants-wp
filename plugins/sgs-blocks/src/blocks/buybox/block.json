@@ -4593,6 +4593,62 @@
 			"type": "string",
 			"default": "em"
 		},
+		"galleryTagSource": {
+			"type": "string",
+			"enum": [
+				"typed",
+				"product"
+			],
+			"default": "typed",
+			"description": "Where the photo tag's words come from: typed (galleryTagText) or product (the product's own card badge, the _sgs_card_badge meta the product card reads; a product with none shows no tag)."
+		},
+		"galleryTagTextDecoration": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"underline",
+				"line-through"
+			],
+			"default": ""
+		},
+		"galleryTagTextWrap": {
+			"type": "string",
+			"enum": [
+				"",
+				"wrap",
+				"nowrap",
+				"balance",
+				"pretty",
+				"stable"
+			],
+			"default": ""
+		},
+		"galleryTagTextStrokeWidth": {
+			"type": "object",
+			"default": {}
+		},
+		"galleryTagTextStrokeColour": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryTagTextStrokeColourHover": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryTagTextColumns": {
+			"type": "number"
+		},
+		"galleryTagWritingMode": {
+			"type": "string",
+			"enum": [
+				"",
+				"horizontal-tb",
+				"vertical-rl",
+				"vertical-lr"
+			],
+			"default": ""
+		},
 		"mainLoading": {"type":"string","_generated":"media-atoms"},
 		"mainFit": {"type":"object","_generated":"media-atoms"},
 		"mainRatio": {"type":"object","_generated":"media-atoms"},

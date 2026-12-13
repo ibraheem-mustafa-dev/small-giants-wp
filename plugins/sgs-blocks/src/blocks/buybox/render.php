@@ -1026,7 +1026,7 @@ $sgs_bb_surface_typo_css  = sgs_typography_css_rule( $attributes, 'stock', $root
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'savingBadge', $root_sel . ' .sgs-buybox__saving-badge', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'rrpPrice', $root_sel . ' .buybox__rrp-price', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_buybox_gallery_sticker_css( $attributes, $root_sel, sgs_object_attr_keys( $block ) );
-$sgs_bb_surface_typo_css .= sgs_buybox_gallery_tag_css( $attributes, $root_sel, sgs_object_attr_keys( $block ) );
+$sgs_bb_surface_typo_css .= sgs_buybox_gallery_sticker_css( $attributes, $root_sel, sgs_object_attr_keys( $block ), 'galleryTag' );
 $sgs_bb_surface_typo_css .= sgs_typography_css_rule( $attributes, 'rrpChip', $root_sel . ' .buybox__rrp-pill', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_bb_surface_typo_css .= sgs_label_box_css_rule(
 	array(

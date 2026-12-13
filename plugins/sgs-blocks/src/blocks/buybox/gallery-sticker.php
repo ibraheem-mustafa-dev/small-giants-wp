@@ -11,7 +11,7 @@
  *
  * A second label of the same kind sits on the photo as the photo tag (settings under the galleryTag prefix, class
  * sgs-buybox__gallery-tag): a draft that draws a pill badge in one corner and a tilted tag in another has a place for each.
- * Both go through the same builders, named by the settings prefix.
+ * The two are one definition used twice: the same settings under two prefixes, and the same builders, named by the prefix.
  *
  * @package SGS\Blocks
  */
@@ -35,10 +35,10 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_text' ) ) {
 
 if ( ! function_exists( 'sgs_buybox_gallery_sticker_from_product' ) ) {
 	/**
-	 * The render-time attributes with the sticker's words taken from the product when galleryStickerSource is
-	 * "product": the product's own card badge, read by the product card's reader
+	 * The render-time attributes with each photo label's words taken from the product when its Source setting
+	 * (galleryStickerSource, galleryTagSource) is "product": the product's own card badge, read by the product card's reader
 	 * (includes/product-card-per-product.php::sgs_product_card_per_product_read, the `_sgs_card_badge` meta), so one
-	 * buy box in the product template shows each product's own badge. A product with none shows no sticker. "typed"
+	 * buy box in the product template shows each product's own badge. A product with none shows no label. "typed"
 	 * (the default) leaves the attributes as they are.
 	 *
 	 * @param array $attributes Block attributes.
@@ -46,11 +46,13 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_from_product' ) ) {
 	 * @return array Attributes.
 	 */
 	function sgs_buybox_gallery_sticker_from_product( array $attributes, int $product_id ): array {
-		if ( 'product' !== ( $attributes['galleryStickerSource'] ?? 'typed' ) ) {
-			return $attributes;
+		foreach ( array( 'gallerySticker', 'galleryTag' ) as $key ) {
+			if ( 'product' !== ( $attributes[ $key . 'Source' ] ?? 'typed' ) ) {
+				continue;
+			}
+			require_once dirname( __DIR__, 3 ) . '/includes/product-card-per-product.php';
+			$attributes[ $key . 'Text' ] = sgs_product_card_per_product_read( $product_id, array() )['badge'];
 		}
-		require_once dirname( __DIR__, 3 ) . '/includes/product-card-per-product.php';
-		$attributes['galleryStickerText'] = sgs_product_card_per_product_read( $product_id, array() )['badge'];
 		return $attributes;
 	}
 }
@@ -104,47 +106,49 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_html' ) ) {
 
 if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 	/**
-	 * The sticker's scoped CSS: fill, text colour, border, corner shape, rotation, offsets, padding and typography.
-	 * Empty when the sticker is off, and every unset setting prints nothing (the stylesheet's defaults stand).
+	 * One photo label's scoped CSS (the sticker's or the tag's, named by its settings prefix): fill, text colour, border, corner
+	 * shape, rotation, offsets, padding and typography. Empty when the label is off, and every unset setting prints
+	 * nothing (the stylesheet's defaults stand).
 	 *
 	 * @param array    $attributes  Block attributes.
 	 * @param string   $root_sel    The block's scoped root selector.
 	 * @param string[] $object_keys Object-typed attribute keys of the block (sgs_object_attr_keys()).
+	 * @param string   $key         Settings prefix: gallerySticker or galleryTag.
 	 * @return string CSS rules.
 	 */
-	function sgs_buybox_gallery_sticker_css( array $attributes, string $root_sel, array $object_keys ): string {
-		if ( '' === sgs_buybox_gallery_sticker_text( $attributes ) ) {
+	function sgs_buybox_gallery_sticker_css( array $attributes, string $root_sel, array $object_keys, string $key = 'gallerySticker' ): string {
+		if ( '' === sgs_buybox_gallery_sticker_text( $attributes, $key ) ) {
 			return '';
 		}
-		$sticker_sel = $root_sel . ' .sgs-buybox__gallery-sticker';
+		$sticker_sel = $root_sel . ' .' . sgs_buybox_gallery_sticker_class( $key );
 		$decls       = array();
 
-		$fill = sgs_colour_value( (string) ( $attributes['galleryStickerBackgroundColour'] ?? '' ) );
+		$fill = sgs_colour_value( (string) ( $attributes[ $key . 'BackgroundColour' ] ?? '' ) );
 		if ( '' !== $fill ) {
 			$decls[] = 'background:' . $fill;
 		}
-		$ink = sgs_colour_value( (string) ( $attributes['galleryStickerTextColour'] ?? '' ) );
+		$ink = sgs_colour_value( (string) ( $attributes[ $key . 'TextColour' ] ?? '' ) );
 		if ( '' !== $ink ) {
 			$decls[] = 'color:' . $ink;
 		}
 
 		// The pill and tag shapes draw their own outline; only the rounded shape takes the radius setting.
-		$shape = (string) ( $attributes['galleryStickerShape'] ?? 'rounded' );
+		$shape = (string) ( $attributes[ $key . 'Shape' ] ?? 'rounded' );
 		if ( 'pill' === $shape ) {
 			$decls[] = 'border-radius:999px';
 		} elseif ( 'tag' === $shape ) {
 			$decls[] = 'clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)';
 		}
 
-		$rotation = (float) ( $attributes['galleryStickerRotation'] ?? 0 );
+		$rotation = (float) ( $attributes[ $key . 'Rotation' ] ?? 0 );
 		if ( 0.0 !== $rotation ) {
 			$rotation = max( -180.0, min( 180.0, $rotation ) );
 			$decls[]  = 'transform:rotate(' . rtrim( rtrim( number_format( $rotation, 2, '.', '' ), '0' ), '.' ) . 'deg)';
 		}
 
-		$position = sgs_buybox_gallery_sticker_position( $attributes );
-		$offset_y = sgs_css_length_value( (string) ( $attributes['galleryStickerOffsetY'] ?? '' ) );
-		$offset_x = sgs_css_length_value( (string) ( $attributes['galleryStickerOffsetX'] ?? '' ) );
+		$position = sgs_buybox_gallery_sticker_position( $attributes, $key );
+		$offset_y = sgs_css_length_value( (string) ( $attributes[ $key . 'OffsetY' ] ?? '' ) );
+		$offset_x = sgs_css_length_value( (string) ( $attributes[ $key . 'OffsetX' ] ?? '' ) );
 		if ( '' !== $offset_y ) {
 			$decls[] = ( str_starts_with( $position, 'top' ) ? 'top:' : 'bottom:' ) . $offset_y;
 		}
@@ -152,18 +156,34 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 			$decls[] = ( str_ends_with( $position, 'left' ) ? 'left:' : 'right:' ) . $offset_x;
 		}
 
-		$border = sgs_border_element_decls(
-			$attributes,
-			'gallerySticker',
-			$sticker_sel,
-			array(
-				'colour' => array(
-					'base'  => 'galleryStickerBorderColour',
-					'hover' => 'galleryStickerBorderColourHover',
-				),
-				'radius' => ( 'pill' === $shape || 'tag' === $shape ) ? false : 'galleryStickerRadius',
+		// The prefix and the setting names are literals in each call (the border and wiring gates read them from the source), so each
+		// label has its own.
+		$round  = 'pill' === $shape || 'tag' === $shape;
+		$border = 'galleryTag' === $key
+			? sgs_border_element_decls(
+				$attributes,
+				'galleryTag',
+				$sticker_sel,
+				array(
+					'colour' => array(
+						'base'  => 'galleryTagBorderColour',
+						'hover' => 'galleryTagBorderColourHover',
+					),
+					'radius' => $round ? false : 'galleryTagRadius',
+				)
 			)
-		);
+			: sgs_border_element_decls(
+				$attributes,
+				'gallerySticker',
+				$sticker_sel,
+				array(
+					'colour' => array(
+						'base'  => 'galleryStickerBorderColour',
+						'hover' => 'galleryStickerBorderColourHover',
+					),
+					'radius' => $round ? false : 'galleryStickerRadius',
+				)
+			);
 		$decls  = array_merge( $border['base'], $decls );
 		$css    = '';
 		if ( ! empty( $decls ) ) {
@@ -171,87 +191,15 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 		}
 		$css .= implode( '', sgs_buybox_border_tail( array_merge( $border, array( 'base' => array() ) ), $sticker_sel ) );
 		$css .= sgs_label_box_css_rule(
-			array( 'padding' => is_array( $attributes['galleryStickerPadding'] ?? null ) ? $attributes['galleryStickerPadding'] : array() ),
+			array( 'padding' => is_array( $attributes[ $key . 'Padding' ] ?? null ) ? $attributes[ $key . 'Padding' ] : array() ),
 			$sticker_sel
 		);
-		$css .= sgs_typography_css_rule( $attributes, 'gallerySticker', $sticker_sel, '', false, false, $object_keys );
-		return $css;
-	}
-}
-
-if ( ! function_exists( 'sgs_buybox_gallery_tag_css' ) ) {
-	/**
-	 * The photo tag's scoped CSS (the sticker's twin, under the galleryTag prefix): fill, text colour, border, corner shape, rotation, offsets, padding and typography.
-	 * Empty when the tag is off, and every unset setting prints nothing (the stylesheet's defaults stand).
-	 *
-	 * @param array    $attributes  Block attributes.
-	 * @param string   $root_sel    The block's scoped root selector.
-	 * @param string[] $object_keys Object-typed attribute keys of the block (sgs_object_attr_keys()).
-	 * @return string CSS rules.
-	 */
-	function sgs_buybox_gallery_tag_css( array $attributes, string $root_sel, array $object_keys ): string {
-		if ( '' === sgs_buybox_gallery_sticker_text( $attributes, 'galleryTag' ) ) {
-			return '';
-		}
-		$tag_sel = $root_sel . ' .sgs-buybox__gallery-tag';
-		$decls   = array();
-
-		$fill = sgs_colour_value( (string) ( $attributes['galleryTagBackgroundColour'] ?? '' ) );
-		if ( '' !== $fill ) {
-			$decls[] = 'background:' . $fill;
-		}
-		$ink = sgs_colour_value( (string) ( $attributes['galleryTagTextColour'] ?? '' ) );
-		if ( '' !== $ink ) {
-			$decls[] = 'color:' . $ink;
-		}
-
-		// The pill and tag shapes draw their own outline; only the rounded shape takes the radius setting.
-		$shape = (string) ( $attributes['galleryTagShape'] ?? 'rounded' );
-		if ( 'pill' === $shape ) {
-			$decls[] = 'border-radius:999px';
-		} elseif ( 'tag' === $shape ) {
-			$decls[] = 'clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%)';
-		}
-
-		$rotation = (float) ( $attributes['galleryTagRotation'] ?? 0 );
-		if ( 0.0 !== $rotation ) {
-			$rotation = max( -180.0, min( 180.0, $rotation ) );
-			$decls[]  = 'transform:rotate(' . rtrim( rtrim( number_format( $rotation, 2, '.', '' ), '0' ), '.' ) . 'deg)';
-		}
-
-		$position = sgs_buybox_gallery_sticker_position( $attributes, 'galleryTag' );
-		$offset_y = sgs_css_length_value( (string) ( $attributes['galleryTagOffsetY'] ?? '' ) );
-		$offset_x = sgs_css_length_value( (string) ( $attributes['galleryTagOffsetX'] ?? '' ) );
-		if ( '' !== $offset_y ) {
-			$decls[] = ( str_starts_with( $position, 'top' ) ? 'top:' : 'bottom:' ) . $offset_y;
-		}
-		if ( '' !== $offset_x ) {
-			$decls[] = ( str_ends_with( $position, 'left' ) ? 'left:' : 'right:' ) . $offset_x;
-		}
-
-		$border = sgs_border_element_decls(
-			$attributes,
-			'galleryTag',
-			$tag_sel,
-			array(
-				'colour' => array(
-					'base'  => 'galleryTagBorderColour',
-					'hover' => 'galleryTagBorderColourHover',
-				),
-				'radius' => ( 'pill' === $shape || 'tag' === $shape ) ? false : 'galleryTagRadius',
-			)
-		);
-		$decls  = array_merge( $border['base'], $decls );
-		$css    = '';
-		if ( ! empty( $decls ) ) {
-			$css .= $tag_sel . '{' . implode( ';', $decls ) . ';}';
-		}
-		$css .= implode( '', sgs_buybox_border_tail( array_merge( $border, array( 'base' => array() ) ), $tag_sel ) );
-		$css .= sgs_label_box_css_rule(
-			array( 'padding' => is_array( $attributes['galleryTagPadding'] ?? null ) ? $attributes['galleryTagPadding'] : array() ),
-			$tag_sel
-		);
-		$css .= sgs_typography_css_rule( $attributes, 'galleryTag', $tag_sel, '', false, false, $object_keys );
+		// Each label's typography names its prefix and selector as literals in its own call: the classifier that places a setting
+		// on an element (behavioural-analyser/extract-signatures.py) reads them from the source, and a prefix held in a variable
+		// leaves the label's font, spacing and stroke settings with no element.
+		$css .= 'galleryTag' === $key
+			? sgs_typography_css_rule( $attributes, 'galleryTag', $root_sel . ' .sgs-buybox__gallery-tag', '', false, false, $object_keys )
+			: sgs_typography_css_rule( $attributes, 'gallerySticker', $root_sel . ' .sgs-buybox__gallery-sticker', '', false, false, $object_keys );
 		return $css;
 	}
 }

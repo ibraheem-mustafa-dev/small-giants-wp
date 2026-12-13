@@ -271,8 +271,13 @@ export function BuyboxExtraStylesPanels( { attributes, setAttributes } ) {
 							prefix: 'galleryTag',
 							fontSizePresets: true,
 							showFontFamily: true,
+							showDecoration: true,
 							showTransform: true,
 							showLetterSpacing: true,
+							showTextWrap: true,
+							showTextStroke: true,
+							showTextColumns: true,
+							showWritingMode: true,
 						},
 						{
 							key: 'pickSummary',
