@@ -58,12 +58,16 @@ export function contentWidth( st, rec ) {
 	} ) ?? 1440;
 }
 
-// The characters a draft draws an icon with when it draws no svg: arrows, geometric shapes (carets), the symbol and dingbat blocks (stars, ticks, phone sign), emoji.
-const TEXT_GLYPH = /[\u2190-\u21FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u{1F300}-\u{1FAFF}]/gu;
+// The characters a draft draws a star with when it draws no svg (a rating row typed as text). Only a star is a text glyph that stands for
+// a block part: a tick, arrow, caret or phone sign typed into a label or list item's words is that element's own icon, which the block's
+// own glyph would repeat, so it never withdraws the evidence that the block's glyph is absent.
+const TEXT_STAR = /[\u2605\u2606\u2729-\u2735\u2B50-\u2B52\u{1F31F}\u{1F320}]/gu;
+// A presence path of a rating's star part: the glyph a text star stands for.
+const STAR_PART = /star|rating/i;
 
 // The draft's evidence that a block's own glyph is absent: a presence path that is an inline svg or holds one (the icon a
 // business line or a list item draws beside its words), named by no target of the node, is false when the draft's own element
-// holds no glyph (an inline svg or a text character of TEXT_GLYPH in its words) at any width it is drawn at. An icon the draft draws beside the element, as a block of its own, is not this
+// holds no glyph at any width it is drawn at: no inline svg, and, for a star part (STAR_PART), no text star (TEXT_STAR) in its words. An icon the draft draws beside the element, as a block of its own, is not this
 // block's icon. Paths a target names keep their own evidence. cal: the block's calibration; readAt( target, width ): a read.
 // others: the root targets of the surface's other nodes. A root element the node shares with other nodes (a menu half read at
 // the group that also holds the phone, account and bag blocks) holds their glyphs too: the glyphs of the outermost other nodes
@@ -76,23 +80,24 @@ export function glyphEvidence( { cal, targets = [], readAt = () => null, others 
 	if ( ! drawn.length || drawn.some( ( s ) => ! Number.isInteger( s.glyphs ) || s.glyphs > 0 ) ) {
 		return {};
 	}
+	const starsDrawn = drawn.some( ( s ) => s.stars > 0 );
 	const named = new Set( targets.map( ( t ) => LOOSE( t.slot ?? '' ) ) );
 	const paths = Object.values( cal?.presence || {} ).flatMap( ( e ) => [ ...( e.shows || [] ), ...( e.hides || [] ) ] );
 	const glyph = ( p ) => / > svg(?: > |$)|^svg(?: > |$)/.test( LOOSE( p ) ) || paths.some( ( q ) => LOOSE( q ) === `${ LOOSE( p ) } > svg` );
-	return Object.fromEntries( paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) ).map( ( p ) => [ p, false ] ) );
+	return Object.fromEntries( paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) && ! ( starsDrawn && STAR_PART.test( p ) ) ).map( ( p ) => [ p, false ] ) );
 }
 
 // How many glyphs the draft's own element holds at its most (null when no read counts them): a row of stars is the count of its glyphs.
 export function glyphsHeld( { targets = [], readAt = () => null, others = [] } ) {
-	const counts = ownGlyphReads( { targets, readAt, others } ).map( ( s ) => s.glyphs );
+	const counts = ownGlyphReads( { targets, readAt, others } ).map( ( s ) => s.glyphs + ( s.stars ?? 0 ) );
 	return counts.length && counts.every( Number.isInteger ) ? Math.max( ...counts ) : null;
 }
 
-// The glyph count of the node's own element at each width it is drawn at (a read with a count; see glyphEvidence).
+// The glyph count of the node's own element at each width it is drawn at (a read with a count; see glyphEvidence): `glyphs` its inline
+// svgs, `stars` the text stars of its words.
 function ownGlyphReads( { targets = [], readAt = () => null, others = [] } ) {
-	// A glyph the draft draws as a text character (a star, a tick, an arrow, a caret, a phone sign, an emoji) is the icon too:
-	// the element's words hold it, and no svg does.
-	const textGlyphs = ( s ) => ( String( s?.words ?? '' ).match( TEXT_GLYPH ) || [] ).length;
+	// A star the draft draws as a text character is a star too: the element's words hold it, and no svg does.
+	const textStars = ( s ) => ( String( s?.words ?? '' ).match( TEXT_STAR ) || [] ).length;
 	const root = targets.find( ( t ) => '' === ( t.slot ?? '' ) );
 	const inside = ( a, b ) => a && b && a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
 	const sameElement = ( t, of ) => null != of.finder && JSON.stringify( t.finder ?? null ) === JSON.stringify( of.finder );
@@ -107,8 +112,7 @@ function ownGlyphReads( { targets = [], readAt = () => null, others = [] } ) {
 		}
 		const kids = others.filter( ( t ) => ! sameElement( t, target ) ).map( ( t ) => readAt( t, w ) ).filter( ( k ) => k && ! k.missing && Number.isInteger( k.glyphs ) && k.rect && inside( k.rect, s.rect ) );
 		const outer = kids.filter( ( k ) => ! kids.some( ( o ) => o !== k && inside( k.rect, o.rect ) && ! inside( o.rect, k.rect ) ) );
-		const held = ( k ) => k.glyphs + textGlyphs( k );
-		return { ...s, glyphs: held( s ) - outer.reduce( ( n, k ) => n + held( k ), 0 ) };
+		return { ...s, glyphs: s.glyphs - outer.reduce( ( n, k ) => n + k.glyphs, 0 ), stars: textStars( s ) - outer.reduce( ( n, k ) => n + textStars( k ), 0 ) };
 	};
 	const slots = targets.filter( ( t ) => '' !== ( t.slot ?? '' ) );
 	const own = ( w ) => {
@@ -116,7 +120,7 @@ function ownGlyphReads( { targets = [], readAt = () => null, others = [] } ) {
 			return ownOf( root, w );
 		}
 		const reads = slots.map( ( t ) => ownOf( t, w ) ).filter( Boolean );
-		return reads.length ? { glyphs: reads.reduce( ( n, s ) => n + s.glyphs, 0 ) } : null; // a read with no count sums to NaN: no evidence
+		return reads.length ? { glyphs: reads.reduce( ( n, s ) => n + s.glyphs, 0 ), stars: reads.reduce( ( n, s ) => n + ( s.stars ?? 0 ), 0 ) } : null; // a read with no count sums to NaN: no evidence
 	};
 	return root || slots.length ? CONTENT_WIDTHS.map( own ).filter( Boolean ) : [];
 }

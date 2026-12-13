@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) )",
-		"replace": "paths.filter( ( p ) => glyph( p ) )",
+		"find": "paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) &&",
+		"replace": "paths.filter( ( p ) => glyph( p ) &&",
 		"why": "a path a target reads loses its own evidence"
 	},
 	{
@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "return { ...s, glyphs: held( s ) - outer.reduce( ( n, k ) => n + held( k ), 0 ) };",
-		"replace": "return s;",
+		"find": "glyphs: s.glyphs - outer.reduce( ( n, k ) => n + k.glyphs, 0 ),",
+		"replace": "glyphs: s.glyphs,",
 		"why": "the other blocks' glyphs inside a shared root count as the node's own"
 	},
 	{

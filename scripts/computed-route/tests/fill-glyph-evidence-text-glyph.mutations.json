@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "&& ! ( starsDrawn && STAR_PART.test( p ) ) )",
+		"replace": "&& ! starsDrawn )",
+		"why": "a text star withdraws the evidence for every icon path, not the star paths only"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "&& ! ( starsDrawn && STAR_PART.test( p ) ) )",
+		"replace": ")",
+		"why": "a text star withdraws no evidence"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "const TEXT_STAR = /[\\u2605\\u2606\\u2729-\\u2735\\u2B50-\\u2B52\\u{1F31F}\\u{1F320}]/gu;",
+		"replace": "const TEXT_STAR = /[\\u2190-\\u21FF\\u25A0-\\u25FF\\u2600-\\u27BF\\u2B00-\\u2BFF\\u{1F300}-\\u{1FAFF}]/gu;",
+		"why": "every text glyph (arrow, tick, caret, phone sign, emoji) counts as a star"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "const STAR_PART = /star|rating/i;",
+		"replace": "const STAR_PART = /./;",
+		"why": "every path is a star part"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "stars: textStars( s ) - outer.reduce( ( n, k ) => n + textStars( k ), 0 )",
+		"replace": "stars: textStars( s )",
+		"why": "the other blocks' text stars inside a shared root count as the node's own"
+	}
+]
