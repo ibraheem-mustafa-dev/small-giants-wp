@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'draftSlotStates', 'draftBandWrappers',",
+		"find": "'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers',",
 		"replace": "'draftSlotStates',",
 		"why": "the wrapper list leaks into the block tree"
 	},

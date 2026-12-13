@@ -1,0 +1,80 @@
+[
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "const size = HALF( ink / live );",
+		"replace": "const size = HALF( ink );",
+		"why": "the live glyph's share is ignored: the draft's ink is written as the size"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "const size = HALF( ink / live );",
+		"replace": "const size = HALF( ink * live );",
+		"why": "the share multiplies instead of dividing"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "share > 0 && px ? share * Number( px ) : null;",
+		"replace": "share > 0 && px ? Number( px ) : null;",
+		"why": "the draft asset's share of its viewBox is ignored: the box is its ink"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( ! [ 'width', 'height' ].includes( prop ) ) {",
+		"replace": "if ( false ) {",
+		"why": "any property is sized by ink"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "const entry = PARTS[ block ]?.[ part ];",
+		"replace": "const entry = Object.values( PARTS ).map( ( p ) => p[ part ] ).find( Boolean ) ?? PARTS[ block ]?.[ part ];",
+		"why": "a part of another block with the same class takes the entry"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "Math.max( read.text.w, read.text.h )",
+		"replace": "read.text.w",
+		"why": "a typed glyph's ink is its width alone (height and width of one size could differ)"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "if ( ! layer && [ 'width', 'height' ].includes( prop ) ) {\n\t\t\tconst inked",
+		"replace": "if ( false ) {\n\t\t\tconst inked",
+		"why": "Fill never sizes a glyph by ink"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "const line = Math.max( 0, ...shapes.filter( stroked )",
+		"replace": "const line = Math.max( 0, ...shapes.filter( () => true )",
+		"why": "a filled mark is widened by a stroke it does not draw"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "|| 'transform' in e.attrs ) ) {",
+		"replace": ") ) {",
+		"why": "a drawing through a transform is read as if untransformed"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "/<svg\\b/i.test( body ) && ( snap.glyphInk = { text: null, markup: body } );",
+		"replace": "snap.glyphInk = null;",
+		"why": "an svg file's source is never carried"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "[ ...typed ].length <= 2",
+		"replace": "[ ...typed ].length <= 20",
+		"why": "a box of words is read as a typed glyph"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "( 'glyph' === entry.whenRead && ! glyph )",
+		"replace": "false",
+		"why": "a box that may be a ring is sized by ink though the skeleton read no glyph there"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "...( node.draftSlotGlyphs?.[ slot ] ? { glyph: true } : {} ), ...( reveal ? { reveal } : {} )",
+		"replace": "...( reveal ? { reveal } : {} )",
+		"why": "the glyph mark never reaches Fill's target"
+	}
+]

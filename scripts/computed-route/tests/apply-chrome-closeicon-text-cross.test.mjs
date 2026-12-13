@@ -61,7 +61,7 @@ test( 'a saved custom closeIcon is sized by its own ink share', () => {
 } );
 
 test( 'control: a saved glyph whose ink share cannot be read is a no-setting row, not a guess', () => {
-	const item = sizeOf( chrome.decide( ctx( EYE, { saved: { closeIcon: { source: 'custom', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>' } } } ) ) );
+	const item = sizeOf( chrome.decide( ctx( EYE, { saved: { closeIcon: { source: 'custom', svg: '<svg viewBox="0 0 24 24"><g transform="rotate(10)"><circle cx="12" cy="12" r="5"/></g></svg>' } } } ) ) );
 	assert.equal( item.status, 'no-setting' );
 } );
 

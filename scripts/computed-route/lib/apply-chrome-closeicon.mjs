@@ -8,7 +8,7 @@
 // no measured ink is a no-setting row: the ink of a character depends on the draft's font, so none is assumed.
 import fs from 'node:fs';
 import { settle } from './apply-chrome-records.mjs';
-import { LUCIDE_FILE } from './fill-icon.mjs';
+import { LUCIDE_FILE, svgInkExtent } from './fill-icon.mjs';
 import { TIER_WIDTHS } from './fill-prop.mjs';
 
 const attr = ( tag, name ) => new RegExp( `\\b${ name }="([^"]*)"`, 'i' ).exec( tag )?.[ 1 ];
@@ -101,24 +101,28 @@ function pathPoints( d ) {
 	return /[^MLHVZmlhvz\d\s,.eE+-]/.test( d ) ? null : points;
 }
 
-// The share of its box a glyph's ink fills: the extent of its straight strokes plus one stroke width (round caps) over the viewBox side,
-// or null when the svg's geometry cannot be read (a curve, a shape other than a path or line).
+// The share of its box a glyph's ink fills. A glyph of straight strokes (M, L, H, V and line strokes) is its strokes' extent plus one stroke
+// width (round caps; the width the svg's own tag states, 1 where it states none) over the viewBox side. Any other (curves, arcs, filled
+// brand marks, circles, rects) is read by lib/fill-icon.mjs::svgInkExtent: the sampled outline widened by the stroke only where the mark is
+// stroked. null when neither reads the svg (a transform, a use, no viewBox).
 export function inkShare( svg ) {
 	const tag = /<svg\b[^>]*>/i.exec( svg )?.[ 0 ] ?? '';
 	const box = ( attr( tag, 'viewBox' ) ?? '' ).trim().split( /[\s,]+/ ).map( Number );
 	const points = [];
+	let straight = true;
 	for ( const m of svg.matchAll( /<path\b[^>]*>/gi ) ) {
 		const got = pathPoints( attr( m[ 0 ], 'd' ) ?? '' );
-		if ( ! got ) {
-			return null;
-		}
-		points.push( ...got );
+		got ? points.push( ...got ) : ( straight = false );
 	}
 	for ( const m of svg.matchAll( /<line\b[^>]*>/gi ) ) {
 		const v = [ 'x1', 'y1', 'x2', 'y2' ].map( ( k ) => Number( attr( m[ 0 ], k ) ) );
 		v.every( Number.isFinite ) && points.push( [ v[ 0 ], v[ 1 ] ], [ v[ 2 ], v[ 3 ] ] );
 	}
-	if ( 4 !== box.length || ! ( box[ 2 ] > 0 ) || ! points.length || /<(circle|rect|polyline|polygon|ellipse)\b/i.test( svg ) ) {
+	if ( ! straight || ! points.length || /<(circle|rect|polyline|polygon|ellipse)\b/i.test( svg ) ) {
+		const ink = svgInkExtent( svg );
+		return ink ? Math.max( ink.w, ink.h ) / Math.max( ink.box[ 2 ], ink.box[ 3 ] ) : null;
+	}
+	if ( 4 !== box.length || ! ( box[ 2 ] > 0 ) ) {
 		return null;
 	}
 	const xs = points.map( ( p ) => p[ 0 ] );

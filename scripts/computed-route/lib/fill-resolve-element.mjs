@@ -28,6 +28,7 @@ import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
+import { sizeByInk } from './fill-glyph-ink.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
 const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.writes.length > 0 && res.writes.every( ( w ) => {
@@ -395,6 +396,14 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				notPlain.forEach( ( row ) => unmapped( st, rec, ref, row ) );
 				continue;
 			}
+		}
+		// A glyph part the data names (data/glyph-parts.json) is sized by the ink the draft's glyph draws, not by its box
+		// (lib/fill-glyph-ink.mjs::sizeByInk): a 21px img of a mark spanning 2 to 22 of 24 units draws 17.5px, and the block's own glyph fills
+		// its box, so the size is 17.5px.
+		if ( ! layer && [ 'width', 'height' ].includes( prop ) ) {
+			const inked = sizeByInk( { block: rec.name, slot: target.slot, attributes: st.flat[ rec.index ]?.attributes, glyph: !! target.glyph, prop, draft, snaps } );
+			draft = inked.draft;
+			st.out.notes?.push( ...inked.notes.map( ( n ) => `${ ref } ${ rec.name } ${ slot } ${ prop }: ${ n }` ) );
 		}
 		// A column template the code declares `none` leaves the columns to grid-auto-columns: the computed list at that width is
 		// the implicit tracks the items made (a swipe row's six cards), a layout result and no template to write.

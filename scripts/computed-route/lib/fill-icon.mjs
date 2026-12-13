@@ -348,6 +348,33 @@ function frameScale( tree ) {
 	return 4 === box.length && box.every( Number.isFinite ) && box[ 2 ] > 0 && box[ 2 ] === box[ 3 ] ? { k: FRAME / box[ 2 ], x: box[ 0 ], y: box[ 1 ] } : { k: 1, x: 0, y: 0 };
 }
 
+// The ink an svg mark draws, in the units of its viewBox: { w, h, box: [ x, y, w, h ] }, or null where the markup is not one svg with a
+// viewBox and drawing elements, or draws through a transform, a use, an image or a nested viewport (whose geometry is then not the
+// root's). The extent is the sampled outline of every drawing element (lines, curves and arcs included: shapePoints) widened by one stroke
+// width where the mark is stroked (a stroke on the svg or on the element, other than none; width 1 where none is stated), so a filled
+// brand mark and a Lucide stroke icon are both read as they draw. The one reader of a glyph's drawn extent: lib/apply-chrome-closeicon.mjs::
+// inkShare is its share of the viewBox, lib/fill-glyph-ink.mjs sizes a glyph by it.
+export function svgInkExtent( markup ) {
+	const tree = parseTree( String( markup ?? '' ) );
+	const box = String( tree?.attrs?.viewBox ?? '' ).trim().split( /[\s,]+/ ).map( Number );
+	if ( ! tree || 'svg' !== tree.name || 4 !== box.length || box.some( ( v ) => ! Number.isFinite( v ) ) || ! ( box[ 2 ] > 0 ) || ! ( box[ 3 ] > 0 ) ) {
+		return null;
+	}
+	const all = [ tree, ...( ( n ) => { const out = []; const walk = ( e ) => e.children.forEach( ( c ) => { out.push( c ); walk( c ); } ); walk( n ); return out; } )( tree ) ];
+	if ( all.some( ( e, i ) => ( i && 'svg' === e.name ) || [ 'use', 'image', 'foreignObject' ].includes( e.name ) || 'transform' in e.attrs ) ) {
+		return null;
+	}
+	const shapes = shapesOf( tree );
+	const points = shapes.flatMap( shapePoints ).filter( ( p ) => p.every( Number.isFinite ) );
+	if ( ! shapes.length || ! points.length ) {
+		return null;
+	}
+	const stroked = ( e ) => 'none' !== String( e.attrs.stroke ?? tree.attrs.stroke ?? 'none' ).trim();
+	const line = Math.max( 0, ...shapes.filter( stroked ).map( ( e ) => Number( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 ) ) );
+	const [ xs, ys ] = [ points.map( ( p ) => p[ 0 ] ), points.map( ( p ) => p[ 1 ] ) ];
+	return { w: Math.max( ...xs ) - Math.min( ...xs ) + line, h: Math.max( ...ys ) - Math.min( ...ys ) + line, box };
+}
+
 const outlineCache = new WeakMap();
 // A shape's outline points in the Lucide frame, cached on the shape.
 function outlineOf( shape, scale ) {

@@ -133,7 +133,7 @@ export function scopeFinder( f, scope ) {
 
 // Every node of a skeleton, depth-first (the index addRefs gives each ref), with its parent, its children's indices and
 // its measuring targets: the draftRef (slot '') then each draftSlots entry. A target is { id, index, slot, finder,
-// scoped, state }: `state` is the slot's `draftSlotStates` entry (a state the block's fixture renders at that path at rest,
+// scoped, state, glyph }: `glyph` is true on a slot the node's `draftSlotGlyphs` names (read at the draft's own glyph, lib/fill-glyph-ink.mjs); `state` is the slot's `draftSlotStates` entry (a state the block's fixture renders at that path at rest,
 // lib/skeleton-child-slots.mjs::unitSlots), else null; `reveal`, only on a slot the node's `draftSlotReveals` names, is the
 // draft state ({ component, keys }) that shows the slot's element, read with the draft in it (lib/fill-read.mjs::readRevealed).
 // A node with no draftRef has no targets: Fill reads nothing for it, and its children inherit past it. A node marked
@@ -150,14 +150,14 @@ export function skeletonNodes( tree ) {
 		}
 		if ( true === node.draftSlotsOnly && undefined === node.draftRef ) {
 			for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
-				rec.targets.push( { id: `${ index }:${ slot }`, index, slot, finder, scoped: true, state: node.draftSlotStates?.[ slot ] ?? null } );
+				rec.targets.push( { id: `${ index }:${ slot }`, index, slot, finder, scoped: true, state: node.draftSlotStates?.[ slot ] ?? null, ...( node.draftSlotGlyphs?.[ slot ] ? { glyph: true } : {} ) } );
 			}
 		}
 		if ( undefined !== node.draftRef ) {
 			rec.targets.push( { id: `${ index }:`, index, slot: '', finder: node.draftRef, scoped: false, ...( node.draftReveal ? { reveal: node.draftReveal } : {} ) } );
 			for ( const [ slot, finder ] of Object.entries( node.draftSlots || {} ) ) {
 				const reveal = node.draftSlotReveals?.[ slot ] ?? node.draftReveal;
-				rec.targets.push( { id: `${ index }:${ slot }`, index, slot, finder, scoped: true, state: node.draftSlotStates?.[ slot ] ?? null, ...( reveal ? { reveal } : {} ) } );
+				rec.targets.push( { id: `${ index }:${ slot }`, index, slot, finder, scoped: true, state: node.draftSlotStates?.[ slot ] ?? null, ...( node.draftSlotGlyphs?.[ slot ] ? { glyph: true } : {} ), ...( reveal ? { reveal } : {} ) } );
 			}
 			// The wrappers the block dissolved (`draftBandWrappers`): read only as evidence of the content band's width
 			// (lib/fill-band.mjs), at a slot name no setting is calibrated at.
@@ -242,7 +242,7 @@ export function dropRefusedLayers( tree ) {
 			if ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {
 				delete node.draftSlots[ slot ];
 				// What was written about the slot goes with it: a state or a reveal naming a slot the node no longer holds is an invalid skeleton.
-				for ( const held of [ 'draftSlotStates', 'draftSlotReveals' ] ) {
+				for ( const held of [ 'draftSlotStates', 'draftSlotReveals', 'draftSlotGlyphs' ] ) {
 					if ( node[ held ] && Object.hasOwn( node[ held ], slot ) ) {
 						delete node[ held ][ slot ];
 						Object.keys( node[ held ] ).length || delete node[ held ];
@@ -364,6 +364,11 @@ export function skeletonProblems( tree ) {
 				problems.push( `${ label } draftSlotStates "${ slot }" must name a draftSlots path and a state word` );
 			}
 		}
+		for ( const slot of Object.keys( node.draftSlotGlyphs || {} ) ) {
+			if ( ! node.draftSlots?.[ slot ] ) {
+				problems.push( `${ label } draftSlotGlyphs "${ slot }" must name a draftSlots path` );
+			}
+		}
 		for ( const [ slot, reveal ] of Object.entries( node.draftSlotReveals || {} ) ) {
 			if ( ! node.draftSlots?.[ slot ] || ! isStr( reveal?.component ) || ! reveal.keys || 'object' !== typeof reveal.keys || ! Object.keys( reveal.keys ).length ) {
 				problems.push( `${ label } draftSlotReveals "${ slot }" must name a draftSlots path and the state that shows it ({ component, keys })` );
@@ -389,7 +394,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/fill-derived-slots.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 

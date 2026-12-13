@@ -5,7 +5,7 @@
 // whether it takes part in flow, the element's own words and link, and (a block holding other blocks) its own text
 // styles. jobs: [{ id, finder, mark (a number: stamp the element so slot finders scope to it), own, stampOnly (stamp the
 // element as the job's node's own and read nothing: lib/region-stand-in.mjs) }].
-export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, pseudoProps, scopeAttr ] ) {
+export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, pseudoProps, scopeAttr ] ) {
 	// eslint-disable-next-line no-new-func
 	const collect = new Function( `return (${ collectSrc });` )();
 	// eslint-disable-next-line no-new-func
@@ -455,6 +455,30 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 			const followsColour = pairs.some( ( [ o ] ) => drawn.test( o.localName ) && [ 'fill', 'stroke' ].some( ( p ) => getComputedStyle( o ).getPropertyValue( p ).trim() === probe ) );
 			kept.forEach( ( [ p, v, pri ] ) => ( v ? from.style.setProperty( p, v, pri ) : from.style.removeProperty( p ) ) );
 			snap.svg = { markup: new XMLSerializer().serializeToString( copy ), position, followsColour };
+		}
+		// The drawn extent of a glyph this element is (lib/fill-glyph-ink.mjs sizes the live glyph by it): `text`, the ink box in px of
+		// a short text glyph (a typed plus or cross, at most two characters, no drawing) at its own computed font, measured on a canvas 16
+		// times the size so the box is not rounded to whole pixels; `markup`, the source of the svg the element is (an inline svg, or an
+		// img whose address is an svg file or data address, fetched), whose viewBox and drawing say how much of the box its ink fills.
+		// null for each where the element is no such glyph. The glyph a ring or a button holds is read at the element that is the glyph.
+		snap.glyphInk = null;
+		const typed = ( el.textContent || '' ).trim();
+		if ( typed && [ ...typed ].length <= 2 && ! el.querySelector( 'svg, img, canvas, picture' ) ) {
+			const SCALE = 16;
+			const c2d = document.createElement( 'canvas' ).getContext( '2d' );
+			const gcs = getComputedStyle( el );
+			c2d.font = `${ gcs.fontStyle } ${ gcs.fontWeight } ${ parseFloat( gcs.fontSize ) * SCALE }px ${ gcs.fontFamily }`;
+			const m = c2d.measureText( typed );
+			snap.glyphInk = { text: { w: ( m.actualBoundingBoxLeft + m.actualBoundingBoxRight ) / SCALE, h: ( m.actualBoundingBoxAscent + m.actualBoundingBoxDescent ) / SCALE }, markup: null };
+		} else if ( el.matches( 'svg' ) && snap.svg ) {
+			snap.glyphInk = { text: null, markup: snap.svg.markup };
+		} else if ( el.matches( 'img' ) && /\.svg(?:[?#]|$)|^data:image\/svg\+xml/i.test( el.currentSrc || el.getAttribute( 'src' ) || '' ) ) {
+			try {
+				const body = await ( await fetch( el.currentSrc || el.src ) ).text();
+				/<svg\b/i.test( body ) && ( snap.glyphInk = { text: null, markup: body } );
+			} catch ( e ) {
+				// An asset the page cannot fetch has no ink read: the box size stands.
+			}
 		}
 		// The stroke of the one svg this element is or holds: its first stroked drawing element's computed stroke width (user units), the
 		// svg's drawn width and its viewBox's width, and whether the stroke is set not to scale (vector-effect: non-scaling-stroke). The
