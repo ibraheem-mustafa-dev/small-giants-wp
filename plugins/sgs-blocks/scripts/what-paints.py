@@ -14,14 +14,14 @@ saved setting holds, how many blocks carry it and on which posts (read from the 
   python plugins/sgs-blocks/scripts/what-paints.py sgs/timeline --prop color --state hover
   python plugins/sgs-blocks/scripts/what-paints.py timeline                      # every part, setting and motion target
   python plugins/sgs-blocks/scripts/what-paints.py --prop overflow               # every block that paints it
-  python plugins/sgs-blocks/scripts/what-paints.py mega-panel --prop box-shadow --site local-indus   # what that site saves
-  python plugins/sgs-blocks/scripts/what-paints.py business-info --site local-indus --site-all       # every saved setting
+  python plugins/sgs-blocks/scripts/what-paints.py mega-panel --prop box-shadow --site local-<mirror>   # what that mirror saves
+  python plugins/sgs-blocks/scripts/what-paints.py business-info --site local-<mirror> --site-all       # every saved setting
   python plugins/sgs-blocks/scripts/what-paints.py --self-test
 
 --prop and --part match as substrings (background finds background-color and background-image). --state takes a state
 name (hover, focus, open, active, current, disabled) or `rest`. --all lifts the 15-block limit on the sibling list.
 
---site takes a local mirror (local-indus, local-mamas, local-eye-care, local-sandybrown; `indus` is read as local-indus). It needs
+--site takes a local mirror (a folder under /var/www in WSL, listed in scripts/local-wp/README.md; the `local-` prefix may be left off). It needs
 a block. The saved settings of the settings the lookup matched are listed; a setting matched only by a word of its name
 (drawerCardShadow for box-shadow) is marked "by name". --site-all adds every other saved setting of the block. The mirror's
 posts are exported read-only through the census's export-posts.php (WP-CLI in WSL) into E:/sgs-tmp/what-paints-cache/<site>/ and
@@ -429,7 +429,7 @@ def main() -> int:
     parser.add_argument("--part", help="part of the block, matched as a substring")
     parser.add_argument("--state", help="rest, hover, focus, open, active, current or disabled")
     parser.add_argument("--all", action="store_true", help="list every sibling block")
-    parser.add_argument("--site", help="a local mirror (local-indus, local-mamas, local-eye-care, local-sandybrown): add what its posts save for this block")
+    parser.add_argument("--site", help="a local mirror (local-<name>, see scripts/local-wp/README.md): add what its posts save for this block")
     parser.add_argument("--site-all", action="store_true", help="with --site, list every saved setting of the block, not only the matched ones")
     parser.add_argument("--refresh", action="store_true", help="with --site, export the mirror again instead of reusing the cache")
     parser.add_argument("--self-test", action="store_true")
