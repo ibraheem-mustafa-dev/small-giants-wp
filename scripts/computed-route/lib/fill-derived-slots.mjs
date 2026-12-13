@@ -26,6 +26,11 @@
 //            words are the mark's own (the rule's pattern), found by what it says and where it sits, never by a class. Its margins
 //            are dropped from the read: the gap before a mark is spacing as well as margin, so the form pass measures it
 //            (lib/fill-form-behaviour.mjs::requiredMarkWrites) and writes the form's one gap setting.
+//   item-text  a repeated item's text part (`.x__step:nth-of-type(2) > .x__title`) that no finder names, whose item field (the node's
+//            list setting, `steps: [ { title } ]`) is the words the draft's item element holds as its own bare text beside child
+//            elements (a step `<li>` with the number in a span and the title typed after it): that item element, read for text
+//            properties alone (`only`: font, size, weight, line height, letter spacing, case and colour), since a full read of
+//            the item would turn its padding, border and gap into the title part's settings.
 // A slot some finder already reads is left alone, and each derived target is listed with its kind for the report.
 import { LOOSE } from './resolve.mjs';
 import { calSameBox } from './fill-same-box.mjs';
@@ -34,6 +39,10 @@ import { longhandsOf, paintedProps } from './css-families.mjs';
 import { markRules } from './fill-form-behaviour.mjs';
 
 export const GRAPHIC_TAGS = [ 'svg', 'img' ];
+// What an own-words text part reads from the element it shares with other parts: the text's look only.
+export const TEXT_ONLY = [ 'color', 'font-family', 'font-size', 'font-style', 'font-weight', 'line-height', 'letter-spacing', 'text-transform' ];
+const ITEM_PART = /^(.*:nth-of-type\((\d+)\)) > \.[a-z0-9-]+__([a-z0-9-]+)$/i;
+const fold = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const STEP = ' > ';
 const steps = ( p ) => ( '' === p ? [] : String( p ).split( STEP ) );
 const tagOf = ( step ) => /^([a-z][a-z0-9-]*)/.exec( step ?? '' )?.[ 1 ] ?? null;
@@ -328,6 +337,27 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			add( slot, { tpl: own }, 'holder', rootOwn );
 			const onlyHolder = slotProps( cal, slot ).filter( ( p ) => ! rootOwn.includes( p ) );
 			onlyHolder.length && ( root.drop = [ ...new Set( [ ...( root.drop || [] ), ...onlyHolder ] ) ] );
+		}
+		// A repeated item's text part the item element prints as its own bare text beside child elements.
+		const lists = [ n.node?.decided, n.node?.attributes ].flatMap( ( o ) => Object.values( o || {} ) ).filter( ( v ) => Array.isArray( v ) );
+		const inside = ( e ) => {
+			for ( let x = e; x; x = m.byKey[ x.parentKey ] ) {
+				if ( x.key === own ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		for ( const slot of slotsOf( cal ) ) {
+			const part = ITEM_PART.exec( slot );
+			if ( ! part || taken.has( LOOSE( slot ) ) || graphicSlot( cal, slot ) ) {
+				continue;
+			}
+			// The slot names the first copy of the repeated item; the item's field is that item's value in the list.
+			const [ , , index, field ] = part;
+			const value = fold( lists.map( ( l ) => l[ Number( index ) - 1 ]?.[ field ] ).find( ( v ) => 'string' === typeof v && fold( v ) ) );
+			const says = value ? m.els.filter( ( e ) => e.key !== own && inside( e ) && fold( m.words( e ) ) === value && m.kids( e ).length > 0 ) : [];
+			1 === says.length && add( slot, { tpl: says[ 0 ].key }, 'item-text', null, TEXT_ONLY );
 		}
 	}
 	return { derived, notes };
