@@ -1,7 +1,8 @@
 // Chrome rule: the drawer's feature card (the mega panel's aside) is one link with a hover shadow in the draft. The card's address
 // and its resting and hover box-shadow are read from the draft card, then written to the aside's own settings: the standard block link
-// (sgsBlockLink), the shadow shape and colour for rest and hover (asideShadow, asideShadowColour, asideShadowHover,
-// asideShadowColourHover), and `visualOnly` on the aside's own buttons so the card has one link. The card is the n-th feature card of
+// (sgsBlockLink), and `visualOnly` on the aside's own buttons so the card has one link. The shadow shape and colour for rest and
+// hover go to the panel's drawer-only settings (drawerCardShadow, drawerCardShadowColour, drawerCardShadowHover,
+// drawerCardShadowColourHover), so the desktop aside keeps its own. The card is the n-th feature card of
 // the draft's drawer, counted over the panels that draw an aside, the order the panels sit in the drawer.
 import { hoverTo, recordsOf, settle } from './apply-chrome-records.mjs';
 import { resolveDraftLink } from './draft-link.mjs';
@@ -73,7 +74,9 @@ export function asideCard( ctx, nodes ) {
 	if ( ! lit || ! rest ) {
 		return [ ...out, row( { status: 'no-setting', prop: 'aside card shadow', why: `${ target.tpl } the draft card's shadow is ${ hover ? 'a list, inset or two-colour shadow' : 'not recorded' }, which the aside's one-shape shadow settings do not take` } ) ];
 	}
-	const writes = [ [ 'asideShadow', rest.shape ], [ 'asideShadowColour', rest.colour ], [ 'asideShadowHover', lit.shape ], [ 'asideShadowColourHover', lit.colour ] ].filter( ( [ attr, value ] ) => '' !== value || all.blocks[ asideRef ].attrs[ attr ] ).map( ( [ attr, value ] ) => ( { attr, value } ) );
-	out.push( row( { ...settle( { prop: 'aside card shadow', why: `${ target.tpl } the draft card rests at "${ restingShadow( card.attrs?.style ) }" and takes ${ hover.value } on hover (${ hover.record.id })`, saved: all.blocks[ asideRef ].attrs, writes, record: hover.record.id, state: 'hover' } ) } ) );
+	// The draft's drawer card shadow is the drawer copy's own look: it goes to the panel's drawer-only card shadow settings, never
+	// to the shared aside (which paints the desktop panel too).
+	const writes = [ [ 'drawerCardShadow', rest.shape ], [ 'drawerCardShadowColour', rest.colour ], [ 'drawerCardShadowHover', lit.shape ], [ 'drawerCardShadowColourHover', lit.colour ] ].filter( ( [ attr, value ] ) => '' !== value || ctx.saved?.[ attr ] ).map( ( [ attr, value ] ) => ( { attr, value } ) );
+	out.push( settle( { prop: 'aside card shadow', why: `${ target.tpl } the draft card rests at "${ restingShadow( card.attrs?.style ) }" and takes ${ hover.value } on hover (${ hover.record.id })`, saved: ctx.saved ?? {}, writes, record: hover.record.id, state: 'hover' } ) );
 	return out;
 }

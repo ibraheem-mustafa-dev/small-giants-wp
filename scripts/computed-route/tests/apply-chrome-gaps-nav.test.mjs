@@ -68,7 +68,8 @@ test( 'drawer feature card: the address, hover shadow and the aside buttons are 
 	assert.equal( link.ref, 'cr-a' );
 	assert.equal( link.writes[ 0 ].attr, 'sgsBlockLink' );
 	const shadowOp = rows.find( ( r ) => 'aside card shadow' === r.prop );
-	assert.deepEqual( shadowOp.writes, [ { attr: 'asideShadowHover', value: '0 18px 30px -18px' }, { attr: 'asideShadowColourHover', value: 'rgba(0,0,0,.6)' } ] );
+	assert.deepEqual( shadowOp.writes, [ { attr: 'drawerCardShadowHover', value: '0 18px 30px -18px' }, { attr: 'drawerCardShadowColourHover', value: 'rgba(0,0,0,.6)' } ] );
+	assert.equal( shadowOp.ref, undefined, 'the shadow goes to the panel, not the shared aside' );
 	assert.deepEqual( rows.filter( ( r ) => 'visualOnly' === r.prop ).map( ( r ) => r.ref ), [ 'cr-b' ] );
 	const resting = out( { clientData: { inventory: [ card( 0, 'https://example.org/a/' ), card( 1, 'https://example.org/a/', 'box-shadow: rgba(0, 0, 0, 0.3) 0px 4px 10px 0px;' ) ] } } ).find( ( r ) => 'aside card shadow' === r.prop );
 	assert.equal( resting.writes[ 0 ].value, '0px 4px 10px 0px' );
@@ -86,8 +87,8 @@ test( 'drawer feature card negative controls: no inventory card, an unwanted pan
 	const list = rec( 'TR-030', 139, 'a', [ { property: 'box-shadow', from: null, to: '0 2px 4px rgba(0,0,0,.2), 0 8px 16px rgba(0,0,0,.2)' } ] );
 	const inv = [ card( 0, 'https://example.org/a/' ), card( 1, 'https://example.org/a/' ) ];
 	assert.ok( base( { clientData: { inventory: inv }, recordsIndex: recordIndex( [ list ], 'D' ) } ).some( ( r ) => 'aside card shadow' === r.prop && 'no-setting' === r.status ) );
-	const saved = { sgsBlockLink: 'https://example.org/a/', sgsBlockLinkLabel: '', asideShadowHover: '0 18px 30px -18px', asideShadowColourHover: 'rgba(0,0,0,.6)' };
-	const done = base( { clientData: { inventory: inv }, all: { ...aside().all, blocks: { ...aside().all.blocks, 'cr-a': { block: 'sgs/mega-aside', attrs: saved }, 'cr-b': { block: 'sgs/button', attrs: { visualOnly: true } } } } } );
+	const saved = { sgsBlockLink: 'https://example.org/a/', sgsBlockLinkLabel: '' };
+	const done = base( { saved: { drawerCardShadowHover: '0 18px 30px -18px', drawerCardShadowColourHover: 'rgba(0,0,0,.6)' }, clientData: { inventory: inv }, all: { ...aside().all, blocks: { ...aside().all.blocks, 'cr-a': { block: 'sgs/mega-aside', attrs: saved }, 'cr-b': { block: 'sgs/button', attrs: { visualOnly: true } } } } } );
 	assert.deepEqual( done.map( ( r ) => r.status ), [ 'equal', 'equal' ] );
 } );
 

@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "[ 'drawerCardShadow', rest.shape ]",
+		"replace": "[ 'asideShadow', rest.shape ]",
+		"why": "the resting shape goes back to the shared aside"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "[ 'drawerCardShadowHover', lit.shape ]",
+		"replace": "[ 'asideShadowHover', lit.shape ]",
+		"why": "the hover shape goes back to the shared aside"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "[ 'drawerCardShadowColour', rest.colour ]",
+		"replace": "[ 'drawerCardShadowColour', lit.colour ]",
+		"why": "the resting colour takes the hover colour"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "[ 'drawerCardShadowColourHover', lit.colour ]",
+		"replace": "[ 'drawerCardShadowColourHover', rest.colour ]",
+		"why": "the hover colour takes the resting colour"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "'' !== value || ctx.saved?.[ attr ] )",
+		"replace": "true )",
+		"why": "an empty value is written even where nothing is saved"
+	}
+]
