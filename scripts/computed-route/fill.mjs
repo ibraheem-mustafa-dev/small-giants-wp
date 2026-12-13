@@ -518,7 +518,7 @@ export async function fillSurface( o ) {
 		} } );
 		result.writes.push( ...triggerFace.writes );
 		result.notes.push( ...triggerFace.notes );
-		// A menu caret's line width in the pixels it paints at, from the draft caret's stroke and its svg's scale (lib/fill-caret-stroke.mjs).
+		// A drawn glyph's line width (a menu caret's, the cart close icon's) in the pixels it paints at, from the draft glyph's stroke and its svg's scale (lib/fill-caret-stroke.mjs).
 		const caretStroke = caretStrokeWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
 		result.writes.push( ...caretStroke.writes );
 		result.notes.push( ...caretStroke.notes );

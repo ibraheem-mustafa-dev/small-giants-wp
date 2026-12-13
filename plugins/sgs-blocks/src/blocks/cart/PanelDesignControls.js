@@ -214,6 +214,15 @@ export default function PanelDesignControls( {
 						) }
 					</ResponsiveOverride>
 				) ) }
+				<SgsLengthControl
+					presets={ false }
+					label={ __( 'Close icon line width', 'sgs-blocks' ) }
+					value={ attributes.panelCloseStrokeWidth || '' }
+					placeholder="2px"
+					onChange={ ( val ) =>
+						setAttributes( { panelCloseStrokeWidth: val || '' } )
+					}
+				/>
 				<SeparatorsPanel
 					bare
 					name={ name }

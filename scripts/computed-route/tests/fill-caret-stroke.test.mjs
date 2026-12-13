@@ -10,9 +10,10 @@ import path from 'path';
 import { serveDraft } from '../lib/draft.mjs';
 import { readDraft } from '../lib/fill-read.mjs';
 import { skeletonNodes } from '../lib/fill-skeleton.mjs';
-import { caretStrokeWrites, strokeRendered, STROKE_SETTING } from '../lib/fill-caret-stroke.mjs';
+import { caretStrokeWrites, strokeRendered, STROKE_SETTING, STROKE_SETTINGS } from '../lib/fill-caret-stroke.mjs';
 
 const CARET = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item > .sgs-nav-bar-menu__link > .sgs-nav-bar-menu__caret';
+const CLOSE = '.sgs-cart__panel > .sgs-cart__panel-header > .sgs-cart__panel-close > svg';
 const LINE = 'stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"';
 const HTML = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
 body { margin: 0 } svg { display: block }
@@ -80,4 +81,43 @@ test( 'the painted width is the stroke scaled by the smaller axis, and none for 
 	assert.equal( strokeRendered( { width: 2, viewBox: [ 24, 12 ], size: [ 24, 24 ], nonScaling: false } ), 2 );
 	assert.equal( strokeRendered( null ), null );
 	assert.equal( strokeRendered( { width: 0, viewBox: [ 16, 16 ], size: [ 11, 11 ], nonScaling: false } ), null );
+} );
+
+// R102, the same rule on the cart drawer's close icon (sgs/cart `panelCloseStrokeWidth`, printed non-scaling like the caret's).
+const CLOSE_SETTING = 'panelCloseStrokeWidth';
+const fillClose = ( i, { block = 'sgs/cart', attributes = {}, declares = ( _b, attr ) => CLOSE_SETTING === attr, slot = CLOSE } = {} ) => {
+	const node = { attributes: { ...attributes } };
+	const reads = { widths: { 1440: { close: read.widths[ 1440 ][ `${ i }:` ] } } };
+	const r = caretStrokeWrites( { nodes: [ { index: 0, name: block, targets: [ { id: 'close', slot } ] } ], flat: [ node ], refOf: () => 'n0', reads, declares } );
+	return { ...r, node };
+};
+
+test( 'MUST FAIL: a close icon drawn as a 1.8-unit line on a 16-unit viewBox at 11px is written as panelCloseStrokeWidth 1.24px', () => {
+	const r = fillClose( 0 );
+	assert.equal( r.node.attributes[ CLOSE_SETTING ], '1.24px' );
+	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.after, w.prop, w.block ] ), [ [ CLOSE_SETTING, '1.24px', 'stroke-width', 'sgs/cart' ] ] );
+	assert.equal( undefined, r.node.attributes[ STROKE_SETTING ], 'the caret setting is never written for a close icon' );
+} );
+
+test( 'close icon controls: an unscaled line is written as stated, a non-scaling one as it stands, the part holding the svg reads the same', () => {
+	assert.equal( fillClose( 1 ).node.attributes[ CLOSE_SETTING ], '2px' );
+	assert.equal( fillClose( 2 ).node.attributes[ CLOSE_SETTING ], '1.5px' );
+	assert.equal( fillClose( 0, { slot: '.sgs-cart__panel-close' } ).node.attributes[ CLOSE_SETTING ], '1.24px' );
+} );
+
+test( 'close icon controls: nothing for a filled glyph, two drawings, a block that does not declare it, or a node that already holds one', () => {
+	assert.deepEqual( fillClose( 3 ).writes, [] );
+	assert.deepEqual( fillClose( 4 ).writes, [] );
+	assert.deepEqual( fillClose( 0, { declares: () => false } ).writes, [], 'a block without the setting' );
+	assert.deepEqual( fillClose( 0, { block: 'sgs/modal', declares: ( _b, a ) => STROKE_SETTING === a } ).writes, [], 'a block that declares only the caret setting gets nothing from a close slot' );
+	const kept = fillClose( 0, { attributes: { [ CLOSE_SETTING ]: '3px' } } );
+	assert.deepEqual( kept.writes, [] );
+	assert.equal( kept.node.attributes[ CLOSE_SETTING ], '3px' );
+} );
+
+test( 'close icon controls: a caret slot never writes the close setting, and a close slot never writes the caret setting', () => {
+	const both = () => true;
+	assert.deepEqual( fillClose( 0, { declares: both, slot: CARET } ).writes.map( ( w ) => w.attr ), [ STROKE_SETTING ] );
+	assert.deepEqual( fillClose( 0, { declares: both } ).writes.map( ( w ) => w.attr ), [ CLOSE_SETTING ] );
+	assert.deepEqual( STROKE_SETTINGS.map( ( s ) => s.attr ), [ STROKE_SETTING, CLOSE_SETTING ] );
 } );

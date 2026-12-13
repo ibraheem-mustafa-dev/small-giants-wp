@@ -158,6 +158,9 @@ export function panelElementStyles( attributes, tier, palette ) {
 				attributes.panelCloseSize,
 				tier
 			),
+			'--sgs-cart-editor-close-stroke': sgsLengthPreview(
+				attributes.panelCloseStrokeWidth
+			),
 			// A close size set for the tier overrules the button's 44px tap floor, as render.php does.
 			'--sgs-cart-close-tap-min': tierLengthPreview(
 				attributes.panelCloseSize,

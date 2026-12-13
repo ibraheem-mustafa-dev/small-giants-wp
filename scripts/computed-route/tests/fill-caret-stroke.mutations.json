@@ -13,13 +13,13 @@
 	},
 	{
 		"file": "lib/fill-caret-stroke.mjs",
-		"find": "if ( undefined !== node.attributes?.[ STROKE_SETTING ] ) {",
+		"find": "if ( undefined !== node.attributes?.[ attr ] ) {",
 		"replace": "if ( false ) {",
 		"why": "a node that already holds the setting is overwritten"
 	},
 	{
 		"file": "lib/fill-caret-stroke.mjs",
-		"find": "if ( ! declares( rec.name, STROKE_SETTING ) ) {",
+		"find": "if ( ! declares( rec.name, attr ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a block without the setting is written to"
 	},
@@ -28,5 +28,17 @@
 		"find": "Math.round( stroke.width * scale * 100 ) / 100",
 		"replace": "Math.round( stroke.width * scale )",
 		"why": "the painted width is rounded to a whole pixel, 1.24 becoming 1"
+	},
+	{
+		"file": "lib/fill-caret-stroke.mjs",
+		"find": "slot.test( String( t.slot ?? '' ) )",
+		"replace": "true",
+		"why": "a glyph's width is read from any target, so a close slot writes the caret setting and a caret slot the close setting"
+	},
+	{
+		"file": "lib/fill-caret-stroke.mjs",
+		"find": "slot: /__panel-close(?:\\s*>\\s*svg|\\s+svg)?$/",
+		"replace": "slot: /__never$/",
+		"why": "the cart close icon's slot is not matched, so its line width is never written"
 	}
 ]

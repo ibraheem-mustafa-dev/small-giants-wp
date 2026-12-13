@@ -857,9 +857,10 @@
 					"prefix": "panelCloseIcon",
 					"attrMap": {
 						"css:width": "panelCloseSize",
-						"css:height": "panelCloseSize"
+						"css:height": "panelCloseSize",
+						"css:stroke-width": "panelCloseStrokeWidth"
 					},
-					"_note": "The x glyph inside the drawer close button: panelCloseSize sizes it, panelCloseTapSize sizes the button around it.",
+					"_note": "The x glyph inside the drawer close button: panelCloseSize sizes it, panelCloseStrokeWidth sets its line width in rendered pixels, panelCloseTapSize sizes the button around it.",
 					"absentIn": [
 						"icon-link",
 						"pill-link",
@@ -1976,6 +1977,11 @@
 			"type": "object",
 			"default": {},
 			"description": "Close (x) icon size per device (CSS length). Empty keeps 24px."
+		},
+		"panelCloseStrokeWidth": {
+			"type": "string",
+			"default": "",
+			"description": "Line width of the close (x) icon, one CSS length in rendered pixels for every device (the strokes stay that wide whatever the icon size). Empty keeps the icon's own 2."
 		},
 		"itemThumbSize": {
 			"type": "object",
