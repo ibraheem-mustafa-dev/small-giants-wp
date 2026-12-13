@@ -613,10 +613,12 @@
 					"from": "page",
 					"match": {
 						"tag": [
-							"fieldset"
+							"fieldset",
+							"section"
 						],
 						"holdsAnchor": "radioCards"
-					}
+					},
+					"smallest": true
 				},
 				"shipping-option": {
 					"from": "page",
