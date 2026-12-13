@@ -187,11 +187,18 @@ function reread( exp, from ) {
 
 // The link map: every routing link as { from, href, kind: 'row' | 'external' | 'control' | 'gap', slug?, error? },
 // with one gap row per link no row holds.
-function linkMap( exp, routing, routeSlug, home, gaps ) {
+function linkMap( exp, routing, routeSlug, home, gaps, megaOpens = [] ) {
 	const out = [];
 	const reread_ = new Set();
 	for ( const l of routing.links ) {
 		const file = l.from.split( ':' )[ 0 ];
+		// A control outside the header whose click handler is the one that opens a header mega panel is an ordinary link to the
+		// page every link inside that panel reaches (the header's own opener stays the control that opens it).
+		const opens = l.control ? megaOpens.find( ( o ) => o.file === file && l.call === `onClick="${ o.click }"` && ! o.inHeader.has( /^(.+?:\d+:\d+)(\s|$)/.exec( l.from )?.[ 1 ] ) && routeSlug.has( o.route ) ) : null;
+		if ( opens ) {
+			out.push( { from: l.from, href: l.href, kind: 'row', slug: routeSlug.get( opens.route ) } );
+			continue;
+		}
 		if ( l.external || l.control ) {
 			out.push( { from: l.from, href: l.href, kind: l.external ? 'external' : 'control' } );
 			continue;
@@ -373,7 +380,7 @@ export function proposePageMap( { folder, routing = null, census = null, surface
 	// record by crossCheck); a menu whose surface has no record carries none.
 	const recordOf = new Map( checked.surfaces.filter( ( x ) => x.hint ).map( ( x ) => [ x.draftId, x.hint ] ) );
 	const menuItems = code.menus.map( ( m ) => ( { menu: m.menu, region: m.region, file: m.draftId.split( ':' )[ 0 ], ...( recordOf.has( m.surface ) ? { surface: recordOf.get( m.surface ) } : {} ), items: m.items, ...( splitPoint( m.items ) ? { splitAfter: splitPoint( m.items ) } : {} ) } ) );
-	return { rows, linkMap: linkMap( exp, route, routeSlug, home, gaps ), gaps, routeSlug: Object.fromEntries( routeSlug ), menuItems };
+	return { rows, linkMap: linkMap( exp, route, routeSlug, home, gaps, code.megaOpens ), gaps, routeSlug: Object.fromEntries( routeSlug ), menuItems };
 }
 
 // The path segments a route's address nests by, lower-cased like a WordPress slug. A hash route (`#/a/b`) and a file route with a hash

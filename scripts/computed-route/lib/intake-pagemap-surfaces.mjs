@@ -533,6 +533,9 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 	const accountPages = new Set();
 	const surfaces = [];
 	const menus = [];
+	// The header controls that open a mega panel, each with the one route every link inside its panel reaches (a link elsewhere with
+	// the same click handler is an ordinary link to that route): { file, click, route, inHeader: the tag keys inside the header }.
+	const megaOpens = [];
 	const ok = exp.drafts.filter( ( d ) => ! d.error );
 	const formComponents = new Set();
 	const pageAt = new Map();
@@ -677,6 +680,9 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 				} );
 				for ( const m of found ) {
 					const slot = slots.get( m.opener );
+					const click = m.opener && attrOf( m.opener, 'onClick' );
+					const reached = click ? new Set( links.filter( ( l ) => l.route && descendants( m.node ).includes( nodeAt.get( tagKey( l.from ) ) ) ).map( ( l ) => l.route ) ) : new Set();
+					1 === reached.size && megaOpens.push( { file: d.file, click, route: [ ...reached ][ 0 ], inHeader: new Set( [ h.node, ...descendants( h.node ) ].map( ( x ) => `${ d.file }:${ x.line }:${ x.col }` ) ) } );
 					surfaces.push( { kind: 'menu', label: m.label, title: megaPanelTitle( m.label ), route: null, page: null, dc: stem( d.file ), draftId: tagId( d, m.node ), ...( slot ? { menuItem: slot } : {} ) } );
 				}
 			}
@@ -696,5 +702,5 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 	}
 	// `pageOfTag( draftId )`: the page holding the element a `file:line:col` id names (a logic id: its file when a route).
 	const pageOfTag = ( id ) => pageAt.get( tagKey( id ) )?.() ?? ( routeKeys.has( id.split( ':' )[ 0 ] ) ? id.split( ':' )[ 0 ] : null );
-	return { surfaces: surfaces.map( ( { node, ...s } ) => s ), menus, formComponents, accountPages, pageOfTag };
+	return { surfaces: surfaces.map( ( { node, ...s } ) => s ), menus, formComponents, accountPages, pageOfTag, megaOpens };
 }

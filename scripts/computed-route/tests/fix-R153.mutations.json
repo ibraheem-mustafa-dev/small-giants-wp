@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/intake-pagemap.mjs",
+		"find": "&& ! o.inHeader.has(",
+		"replace": "&& false && ! o.inHeader.has(",
+		"why": "the header's own opener becomes a page link"
+	},
+	{
+		"file": "lib/intake-pagemap.mjs",
+		"find": "l.call === `onClick=\"${ o.click }\"`",
+		"replace": "true",
+		"why": "any control outside the header takes the panel's page"
+	}
+]
