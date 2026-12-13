@@ -111,6 +111,7 @@
 					"order": 4,
 					"clusters": [
 						"text",
+						"layout",
 						"fill"
 					],
 					"prefix": "close",

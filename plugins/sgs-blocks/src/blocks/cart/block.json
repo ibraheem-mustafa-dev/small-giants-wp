@@ -852,7 +852,8 @@
 					"label": "Panel close icon",
 					"order": 39,
 					"clusters": [
-						"layout"
+						"layout",
+						"fill"
 					],
 					"prefix": "panelCloseIcon",
 					"attrMap": {

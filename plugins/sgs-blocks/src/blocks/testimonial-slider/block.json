@@ -158,6 +158,17 @@
 					},
 					"_note": "The `.sgs-testimonial-slider__track` scroll strip inside `.stage` — distinct from the `slider` wrapper element above. `slidesVisible` sets the `--sgs-slides-visible` custom property consumed by this element's own CSS. `clusters: []` — slidesVisible is a slide-count control, not a Text/Fill/Layout style value, so it stays an honest by-design orphan rather than being force-mapped to a cluster member that doesn't exist for it."
 				},
+				"arrows-row": {
+					"motion": false,
+					"selector": ".sgs-testimonial-slider__arrows",
+					"label": "Arrows row (header placement)",
+					"order": 8,
+					"clusters": [ "layout" ],
+					"attrMap": {
+						"css:margin-bottom": "arrowHeaderGap"
+					},
+					"_note": "The `.sgs-testimonial-slider__arrows` wrapper that holds both arrows when arrowPlacement is header (beside the track the arrows are not wrapped in a row). arrowHeaderGap is its distance above the track (margin-bottom, a scoped rule from render.php). Its gap between the two arrows and its end-edge position are fixed by style.css."
+				},
 				"list": {
 					"motion": false,
 					"selector": ".sgs-testimonial-slider__list",
