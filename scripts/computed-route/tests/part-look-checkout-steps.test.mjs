@@ -69,9 +69,10 @@ test( 'MUST FAIL: an order line\'s capital eyebrow is its brand, and the name an
 	assert.deepEqual( texts( r[ 'item-brand' ] ), [ 'Ray-Ban', 'Gucci' ] );
 	assert.deepEqual( texts( r[ 'line-item-name' ] ), [ 'Aviator', 'Cat-Eye' ] );
 	assert.deepEqual( texts( r[ 'line-item-variant' ] ), [ 'Frame only', 'Frame only' ] );
-	// The phone summary card is the summary's own card.
-	assert.equal( r[ 'summary-fill' ][ 0 ].tag, 'aside' );
-	assert.equal( r[ 'summary-fill' ][ 0 ].styles[ 'border-top-width' ], '1px' );
+	// The phone summary card is the summary part's own card: the summary-fill wrapper has no draft element of its own (R168).
+	assert.deepEqual( r[ 'summary-fill' ], [] );
+	assert.equal( r.summary[ 0 ].tag, 'aside' );
+	assert.equal( r.summary[ 0 ].styles[ 'border-top-width' ], '1px' );
 } );
 
 test( 'negative control: fieldset steps keep their legends, a legend\'s words hold no step number, and lines with no capital eyebrow have no brand', async () => {

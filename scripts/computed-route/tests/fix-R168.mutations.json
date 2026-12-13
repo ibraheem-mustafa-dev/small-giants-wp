@@ -1,0 +1,3 @@
+[
+	{ "file": "data/part-locators.json", "find": "\"any\": []", "replace": "\"sameAs\": \"summary\"", "why": "the summary fill part is the draft's aside again, so the card's border is written twice" }
+]

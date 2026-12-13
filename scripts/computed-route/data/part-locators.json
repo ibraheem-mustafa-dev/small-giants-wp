@@ -1485,7 +1485,8 @@
 					"sameAs": "line-item-brand"
 				},
 				"summary-fill": {
-					"sameAs": "summary"
+					"_comment": "The wrapper WooCommerce draws round the summary card on a stacked checkout (.checkout-order-summary-block-fill, inside the summary part's own wrapper) has no draft element of its own: the draft's one aside is the summary card, and its border and radius are written once, on the summary part. An empty `any` list finds nothing, so this part is not written from the aside a second time (R168).",
+					"any": []
 				}
 			}
 		},
