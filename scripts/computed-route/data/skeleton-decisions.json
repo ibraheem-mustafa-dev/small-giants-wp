@@ -1187,6 +1187,16 @@
 			"clients": [ "indus-foods", "mamas-munches-redesign" ],
 			"reason": "a header disclosure panel's root that lays its own grid out and carries its own padding or paint is the container that holds the cards, not the panel shell (Bean approved the sectors panel's gradient card grid as sgs/container, 2026-10-21)"
 		},
+		"trailingGlyph": {
+			"id": "trailingGlyph",
+			"block": "sgs/nav-drawer-menu",
+			"setting": "itemTrailingIcons",
+			"source": "lucide",
+			"glyphs": { "\u2192": "arrow-right", "\u203a": "chevron-right", "\u00bb": "chevrons-right", "\u2197": "arrow-up-right" },
+			"scope": "a link row inside the navigation of a drawer whose last shown child is an element marked aria-hidden that holds no element and whose words are one typed arrow the entry names; the row's label names the menu item (menu-map.json) whose identifier keys the per-item setting",
+			"clients": [ "mamas-munches-redesign" ],
+			"reason": "an arrow in a circle at the end of a menu row is the menu block's own trailing icon for that item (itemTrailingIcons), drawn after the label; a row that ends in words (a badge) draws none"
+		},
 		"drawerIconRun": {
 			"id": "drawerIconRun",
 			"block": "sgs/social-icons",

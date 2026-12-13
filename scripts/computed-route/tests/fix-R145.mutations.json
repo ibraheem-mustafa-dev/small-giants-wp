@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "'a' === k.tag ? [ k ] : rows( k )",
+		"replace": "'a' === k.tag ? [ k ] : []",
+		"why": "rows nested below a wrapper are not read"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "m.kids( e ).filter( shown ).flatMap",
+		"replace": "m.kids( e ).flatMap",
+		"why": "a hidden row is read"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "const last = m.kids( row ).filter( shown ).at( -1 );",
+		"replace": "const last = m.kids( row ).filter( shown ).at( 0 );",
+		"why": "the first child is the trailing one"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "const last = m.kids( row ).filter( shown ).at( -1 );",
+		"replace": "const last = m.kids( row ).at( -1 );",
+		"why": "a hidden last child is the trailing one"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "'true' === last.attrs?.[ 'aria-hidden' ] && ",
+		"replace": "",
+		"why": "a visible last child is a glyph"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "&& ! m.kids( last ).length ?",
+		"replace": "?",
+		"why": "an element holding elements is a glyph"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "rule.glyphs[ String( m.words( last ) ).trim() ]",
+		"replace": "'arrow-right'",
+		"why": "every aria-hidden child is an arrow"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "{ source: rule.source, name }",
+		"replace": "{ source: 'dashicons', name }",
+		"why": "the icon source is wrong"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": ": out.missing.push(",
+		"replace": ": 0 && out.missing.push(",
+		"why": "an item the menu lacks is not reported"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "Object.keys( trail.icons ).length && Object.assign",
+		"replace": "Object.assign",
+		"why": "an empty map is written"
+	},
+	{
+		"file": "lib/skeleton-trailing-icons.mjs",
+		"find": "known[ label ] ? out.icons[ known[ label ] ] =",
+		"replace": "known[ label ] ? out.icons[ label ] =",
+		"why": "the key is the label, not the item identifier"
+	}
+]

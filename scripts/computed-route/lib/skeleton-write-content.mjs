@@ -3,6 +3,7 @@
 // no style value, R-47-10) with the handover notes for what no setting can hold, and `carriedAttrs` the ids the build holds
 // for the element's block (a logo block's Source, a menu block's `ref`).
 // The factory takes the writer's shared context (`ctx`).
+import { trailingIcons } from './skeleton-trailing-icons.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
 import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
@@ -98,6 +99,8 @@ export function skeletonSettings( facts, block ) {
 	}
 	has( 'ref' ) && out.others.push( 'ref' );
 	has( 'disabledItemIds' ) && out.others.push( 'disabledItemIds' );
+	const trailing = facts.decisions?.rules?.trailingGlyph;
+	trailing?.block === block && has( trailing.setting ) && out.others.push( trailing.setting );
 	return out;
 }
 
@@ -697,6 +700,13 @@ export function makeContent( ctx ) {
 		if ( null !== group && attrExists( block, 'ref' ) && surfaceKind ) {
 			const id = carried.menu( surfaceKind, group, ownMenus );
 			id ? Object.assign( out.attrs, { ref: id } ) && ( out.said.ref = `menu-map.json: the ${ surfaceKind } menu` ) : 'drawer' === surfaceKind && false !== carried.menuRecord && out.missing.push( `${ e.key }: no menu ref is carried for navigation group ${ group + 1 } of the drawer: menu-map.json holds no menu for it on this site (run site-build.mjs --menus --apply)` );
+		}
+		// A row of the menu that ends in a typed arrow in an aria-hidden box (rules.trailingGlyph) is the item's trailing icon.
+		const T = ctx.R?.trailingGlyph; 
+		if ( null !== group && T && block === T.block && attrExists( block, T.setting ) && surfaceKind ) {
+			const trail = trailingIcons( { nav: e, rule: T, known: carried.items?.( surfaceKind, group, ownMenus ) || {}, m } );
+			Object.keys( trail.icons ).length && Object.assign( out.attrs, { [ T.setting ]: trail.icons } ) && ( out.said[ T.setting ] = `the draft's rows end in a typed arrow; menu-map.json: their item identifiers` );
+			out.missing.push( ...trail.missing );
 		}
 		// A header control that opens a mega panel is a menu bar bound to the second header menu its page-map item sits in
 		// (rules.megaOpenerMenu), and the far side's links of a split header menu a bar bound to the header menu
