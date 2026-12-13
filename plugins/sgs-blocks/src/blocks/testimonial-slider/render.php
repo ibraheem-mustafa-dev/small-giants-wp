@@ -49,6 +49,9 @@ $autoplay       = $attributes['autoplay'] ?? false;
 $autoplay_speed = $attributes['autoplaySpeed'] ?? 5000;
 $show_dots      = $attributes['showDots'] ?? true;
 $show_arrows    = $attributes['showArrows'] ?? true;
+// Where the arrows sit: beside the track (the default) or in a row above it, at the end of the section header's row. Any other
+// value keeps them beside the track.
+$arrows_in_header = 'header' === ( $attributes['arrowPlacement'] ?? 'beside' );
 // slidesVisible is a TIER OBJECT; a saved scalar reads as the desktop count. Tablet inherits desktop, mobile is one
 // slide, unless the tier is set.
 $slides_tiers   = sgs_responsive_normalise_object( $attributes['slidesVisible'] ?? 1 );
@@ -371,6 +374,12 @@ $slider_scoped_css .= sgs_carousel_controls_css(
 		'dot_pseudo' => '::before',
 	)
 );
+// The arrows row's distance above the track (header placement only): a scoped rule on the row, so a slider that keeps its arrows
+// beside the track prints none.
+$arrows_header_gap = $arrows_in_header ? sgs_css_length_value( $attributes['arrowHeaderGap'] ?? '' ) : '';
+if ( '' !== $arrows_header_gap ) {
+	$slider_scoped_css .= $root_sel . '>.sgs-testimonial-slider__arrows{margin-bottom:' . $arrows_header_gap . ';}';
+}
 $track_style_attr   = '';
 
 // ── Unique prefix for slide/dot IDs ────────────────────────────────────────
@@ -519,6 +528,7 @@ if ( ! empty( $schema_items ) ) {
  *
  * Layout structure (non-split):
  *   .sgs-testimonial-slider  (outer wrapper)
+ *     .sgs-testimonial-slider__arrows  (header placement only: [prev] [next], placed above the track)
  *     .sgs-testimonial-slider__stage  (flex row: [prev] [track] [next])
  *       .sgs-testimonial-slider__arrow--prev
  *       .sgs-testimonial-slider__track
@@ -526,11 +536,22 @@ if ( ! empty( $schema_items ) ) {
  *     .sgs-testimonial-slider__controls  (below row: dots + pause button)
  *       .sgs-testimonial-slider__dots
  *
- * Arrows flank the track as flex siblings — they never overlap card content.
+ * Arrows flank the track as flex siblings — they never overlap card content — unless the header placement lifts them into the
+ * arrows row above the track.
  * Controls bar sits beneath the full-width card row, centred.
  */
+// Header placement: the two arrows are one row before the stage (absolutely placed above the track by style.css), so the stage
+// holds the track alone; with the arrows off there is no row.
+$arrows_row = ( $arrows_in_header && '' !== $arrow_prev_html )
+	? '<div class="sgs-testimonial-slider__arrows">' . $arrow_prev_html . $arrow_next_html . '</div>'
+	: '';
+if ( '' !== $arrows_row ) {
+	$arrow_prev_html = '';
+	$arrow_next_html = '';
+}
 $slider_inner = sprintf(
-	'<div class="sgs-testimonial-slider__stage">%s<div class="sgs-testimonial-slider__track" aria-live="polite" tabindex="0"%s%s>%s</div>%s</div>%s',
+	'%s<div class="sgs-testimonial-slider__stage">%s<div class="sgs-testimonial-slider__track" aria-live="polite" tabindex="0"%s%s>%s</div>%s</div>%s',
+	$arrows_row,
 	$arrow_prev_html,
 	$track_style_attr,
 	$track_momentum_attr,

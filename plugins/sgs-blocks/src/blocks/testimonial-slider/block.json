@@ -277,6 +277,20 @@
 			"type": "boolean",
 			"default": true
 		},
+		"arrowPlacement": {
+			"type": "string",
+			"default": "beside",
+			"enum": [
+				"beside",
+				"header"
+			],
+			"description": "Where the previous and next arrows sit: beside the track (default) or in a row above it, at the end of the section header's row so the track runs the full width."
+		},
+		"arrowHeaderGap": {
+			"type": "string",
+			"default": "",
+			"description": "Distance from the arrows row to the top of the track when the arrows sit in the header row. Empty keeps the stylesheet's default gap."
+		},
 		"arrowIconPrev": {
 			"type": "string",
 			"default": "chevron-left",

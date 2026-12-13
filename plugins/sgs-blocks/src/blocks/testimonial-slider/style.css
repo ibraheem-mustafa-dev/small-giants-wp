@@ -164,6 +164,22 @@
 	gap: var(--wp--preset--spacing--20, 8px);
 }
 
+/* ===== Arrows row — header placement (arrowPlacement: header) ===== */
+/*
+ * The two arrows sit in a row above the track, at the end of the slider's top edge, where a section header draws them beside
+ * its heading; the track then runs the full width. The row is out of flow, so the slider keeps its height. `arrowHeaderGap`
+ * sets the row's distance above the track (a scoped rule on the row); this default applies when it is empty.
+ */
+.sgs-testimonial-slider__arrows {
+	position: absolute;
+	inset-inline-end: 0;
+	bottom: 100%;
+	z-index: 1;
+	display: flex;
+	gap: var(--wp--preset--spacing--20, 8px);
+	margin-bottom: var(--wp--preset--spacing--30, 16px);
+}
+
 /* ===== Controls bar — sits below the stage row ===== */
 /*
  * Houses the dots and the pause / play button.

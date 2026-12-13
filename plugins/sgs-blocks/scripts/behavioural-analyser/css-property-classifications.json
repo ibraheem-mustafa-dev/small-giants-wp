@@ -35785,6 +35785,14 @@
     },
     {
       "slug": "sgs/testimonial-slider",
+      "attr": "arrowHeaderGap",
+      "fields": {
+        "css_property": "margin-bottom",
+        "css_element": "arrows"
+      }
+    },
+    {
+      "slug": "sgs/testimonial-slider",
       "attr": "arrowPosition",
       "fields": {
         "css_property": "position",

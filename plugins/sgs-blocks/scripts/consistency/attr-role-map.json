@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14854,
+    "row_count": 14856,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -12034,12 +12034,14 @@
     "sgs/testimonial-slider::arrowColourBorderHover": "color",
     "sgs/testimonial-slider::arrowColourText": "color",
     "sgs/testimonial-slider::arrowColourTextHover": "color",
+    "sgs/testimonial-slider::arrowHeaderGap": "layout",
     "sgs/testimonial-slider::arrowIconNext": "technical",
     "sgs/testimonial-slider::arrowIconPrev": "technical",
     "sgs/testimonial-slider::arrowInsetBottom": "layout",
     "sgs/testimonial-slider::arrowInsetLeft": "layout",
     "sgs/testimonial-slider::arrowInsetRight": "layout",
     "sgs/testimonial-slider::arrowInsetTop": "layout",
+    "sgs/testimonial-slider::arrowPlacement": "enum-mode",
     "sgs/testimonial-slider::arrowPosition": "layout",
     "sgs/testimonial-slider::arrowShadow": "visual",
     "sgs/testimonial-slider::arrowShadowColour": "color",
