@@ -1,0 +1,12 @@
+[
+	{ "file": "lib/template-piece-related.mjs", "find": "'<': width < bound,", "replace": "'<': width <= bound,", "why": "768 counts as under 768, so the tablet draws two cards" },
+	{ "file": "lib/template-piece-related.mjs", "find": "if ( n && n !== above ) {", "replace": "if ( false ) {", "why": "no per-device count is written" },
+	{ "file": "lib/template-piece-related.mjs", "find": "value !== above && ( gap[ tier ] = value );", "replace": "gap[ tier ] = value;", "why": "a gap equal to the tier above is written again" },
+	{ "file": "lib/template-piece-related.mjs", "find": "new Set( counts ).size > 1", "replace": "true", "why": "a fixed grid with the same columns at every width gets a minimum card width" },
+	{ "file": "lib/template-piece-related.mjs", "find": "counts = count ? countsAt( L, end ) : null;", "replace": "counts = null;", "why": "the count at each width is never read from the draft's code" },
+	{ "file": "lib/template-piece-related.mjs", "find": "...( Object.keys( cardGap ).length ? { sgsCardGap: cardGap } : {} ),", "replace": "", "why": "the gap never reaches the collection" },
+	{ "file": "lib/template-piece-related.mjs", "find": "...( Object.keys( visibleCards ).length ? { sgsVisibleCards: visibleCards } : {} ),", "replace": "", "why": "the per-device count never reaches the collection" },
+	{ "file": "lib/template-piece-related.mjs", "find": "[ n.operator, num( n.right ) ] : isWidth( settle( L, n.right ) ) ? [ flip[ n.operator ], num( n.left ) ]", "replace": "[ n.operator, num( n.right ) ] : isWidth( settle( L, n.right ) ) ? [ n.operator, num( n.left ) ]", "why": "a condition written with the number first is read the wrong way round" },
+	{ "file": "lib/template-piece-related.mjs", "find": "if ( 'UnaryExpression' === n.type && '!' === n.operator ) {", "replace": "if ( false ) {", "why": "a negated condition is not read" },
+	{ "file": "lib/template-piece-related.mjs", "find": "const value = ! r.why && null !== r.colGap && r.colGap >= 0 && r.colGap <= GAP_MAX ? `${ r.colGap }px` : above;", "replace": "const value = ! r.why && null !== r.colGap ? `${ r.colGap }px` : above;", "why": "a gap beyond the theme's range is written" }
+]

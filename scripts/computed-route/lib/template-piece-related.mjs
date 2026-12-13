@@ -20,7 +20,7 @@ import { recordRoots } from './template-piece-product-field.mjs';
 import { blockSchema } from './resolve.mjs';
 import { valuesOf } from './shop-parts-logic.mjs';
 import { resolveName } from './intake-ast.mjs';
-import { GRID_TIERS, gridOf, minWidthAt } from './grid-track.mjs';
+import { GAP_MAX, GRID_TIERS, gridOf, minWidthAt } from './grid-track.mjs';
 
 const RELATED_COLLECTION = 'woocommerce/product-collection/related';
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
@@ -48,7 +48,57 @@ function countOf( node ) {
 	return null;
 }
 
-// What a loop's list is, when it is the other products: { field: null | '<field>', count } or { why }.
+// Whether a condition holds at a viewport width, read from the draft's own code: a comparison of `window.innerWidth` (or
+// `outerWidth`) with a number (`window.innerWidth < 768`, kept in a variable or written inline), joined by `!`, `&&` and `||`.
+// true, false, or null where the condition reads anything else (the width basis is not the window's).
+function holdsAt( L, node, width, depth = 0 ) {
+	const n = settle( L, node );
+	if ( depth > 6 || ! n ) {
+		return null;
+	}
+	if ( 'UnaryExpression' === n.type && '!' === n.operator ) {
+		const v = holdsAt( L, n.argument, width, depth + 1 );
+		return null === v ? null : ! v;
+	}
+	if ( 'LogicalExpression' === n.type && [ '&&', '||' ].includes( n.operator ) ) {
+		const [ a, b ] = [ holdsAt( L, n.left, width, depth + 1 ), holdsAt( L, n.right, width, depth + 1 ) ];
+		return null === a || null === b ? null : ( '&&' === n.operator ? a && b : a || b );
+	}
+	if ( 'BinaryExpression' === n.type && [ '<', '<=', '>', '>=' ].includes( n.operator ) ) {
+		const isWidth = ( x ) => 'MemberExpression' === x?.type && ! x.computed && [ 'innerWidth', 'outerWidth' ].includes( x.property?.name ) && 'window' === x.object?.name;
+		const num = ( x ) => ( 'NumericLiteral' === settle( L, x )?.type ? settle( L, x ).value : null );
+		const flip = { '<': '>', '<=': '>=', '>': '<', '>=': '<=' };
+		const [ op, bound ] = isWidth( settle( L, n.left ) ) ? [ n.operator, num( n.right ) ] : isWidth( settle( L, n.right ) ) ? [ flip[ n.operator ], num( n.left ) ] : [ null, null ];
+		if ( null === op || null === bound ) {
+			return null;
+		}
+		return { '<': width < bound, '<=': width <= bound, '>': width > bound, '>=': width >= bound }[ op ];
+	}
+	return null;
+}
+
+// The count a count expression gives at each of the three widths (`m ? 2 : 3` with `m = window.innerWidth < 768`: 2 at 375, 3 at
+// 768 and 1440), or null where the expression holds a condition the draft's window width does not decide.
+function countsAt( L, node ) {
+	const widths = GRID_TIERS.map( ( [ , width ] ) => width );
+	const at = ( x, width ) => {
+		const n = settle( L, x );
+		if ( 'NumericLiteral' === n?.type && Number.isInteger( n.value ) && n.value > 0 ) {
+			return n.value;
+		}
+		if ( 'ConditionalExpression' === n?.type ) {
+			const held = holdsAt( L, n.test, width );
+			return null === held ? null : at( held ? n.consequent : n.alternate, width );
+		}
+		return null;
+	};
+	const counts = Object.fromEntries( widths.map( ( width ) => [ width, at( node, width ) ] ) );
+	return Object.values( counts ).every( Boolean ) ? counts : null;
+}
+
+// What a loop's list is, when it is the other products: { field: null | '<field>', count, counts } or { why }. `count` is the
+// largest the list draws (the collection's page size); `counts` the number it draws at each width, or null where the draft's code
+// does not say.
 export function relatedList( L, list, idKey ) {
 	const values = valuesOf( L, bare( list ) ).map( ( v ) => settle( L, v ) );
 	if ( 1 !== values.length ) {
@@ -56,12 +106,14 @@ export function relatedList( L, list, idKey ) {
 	}
 	let node = values[ 0 ];
 	let count = null;
+	let counts = null;
 	let filter = null;
 	while ( 'CallExpression' === node?.type && 'MemberExpression' === node.callee?.type && ! node.callee.computed ) {
 		const name = node.callee.property?.name;
 		if ( 'slice' === name && null === count ) {
 			const end = node.arguments[ 1 ] ?? null;
 			count = 0 === node.arguments[ 0 ]?.value && end ? countOf( end ) : null;
+			counts = count ? countsAt( L, end ) : null;
 		} else if ( 'filter' === name && ! filter ) {
 			filter = node.arguments[ 0 ];
 		} else {
@@ -98,7 +150,7 @@ export function relatedList( L, list, idKey ) {
 	if ( others > 0 ) {
 		return { why: `the list ${ bare( list ) } filters on ${ others } other comparison(s) a collection cannot hold` };
 	}
-	return { field: same[ 0 ]?.field ?? null, count };
+	return { field: same[ 0 ]?.field ?? null, count, counts };
 }
 
 // The taxonomy a record field becomes in the catalogue: the brand, a facet's attribute, the category, or null.
@@ -183,11 +235,60 @@ export function sectionWords( { L, index, roots, tree, holder, field, tax, query
 	return { bound, section: sectionNode && bound.length ? section : null, notes };
 }
 
+// The minimum card width per device, as { tier: 'NNNpx' } with a blank tier left out where it equals the one above, from each tier's
+// read ({ value } or { why }); a tier with no read takes the one above.
+function cardMinWidthOf( reads, gridNotes ) {
+	const cardMinWidth = {};
+	let above = null;
+	for ( const [ name, tier ] of [ [ 'Desktop', 'desktop' ], [ 'Tablet', 'tablet' ], [ 'Mobile', 'mobile' ] ] ) {
+		const read = reads[ name ];
+		read.why && gridNotes.push( `no minimum card width at ${ tier }: ${ read.why }` );
+		const value = read.why ? above : `${ read.value }px`;
+		value !== above && ( cardMinWidth[ tier ] = value );
+		above = value;
+	}
+	return cardMinWidth;
+}
+
+// The space between the related cards per device, as { tier: 'NNpx' } with a blank tier left out where it equals the one above: the
+// first two cards of the first row at each width, as lib/grid-track.mjs::gridAt reads them (the same read the shop's gap setting
+// takes). A tier whose gap is not read (fewer than two cards, or beyond the theme's range) takes the one above.
+export function cardGapOf( index, loop ) {
+	const g = gridOf( { index, listing: index.byKey.get( loop.holder ) } );
+	const gap = {};
+	let above = null;
+	for ( const [ name, tier ] of [ [ 'Desktop', 'desktop' ], [ 'Tablet', 'tablet' ], [ 'Mobile', 'mobile' ] ] ) {
+		const r = g.tiers[ name ];
+		const value = ! r.why && null !== r.colGap && r.colGap >= 0 && r.colGap <= GAP_MAX ? `${ r.colGap }px` : above;
+		value !== above && ( gap[ tier ] = value );
+		above = value;
+	}
+	return gap;
+}
+
+// How many cards show per device, as { tier: n } (0 shows every card, so a tier that goes back to the page size reads 0), with a
+// tier left out where it equals the one above. `counts`: the number the draft draws at each width, `perPage` the page size, which is
+// the largest of them. {} where the draft draws the same number at every width.
+export function visibleCardsOf( counts, perPage ) {
+	const out = {};
+	let above = perPage;
+	for ( const [ tier, width ] of [ [ 'desktop', GRID_TIERS[ 0 ][ 1 ] ], [ 'tablet', GRID_TIERS[ 1 ][ 1 ] ], [ 'mobile', GRID_TIERS[ 2 ][ 1 ] ] ] ) {
+		const n = counts?.[ width ];
+		if ( n && n !== above ) {
+			out[ tier ] = n < perPage ? n : 0;
+			above = n;
+		}
+	}
+	return out;
+}
+
 // The columns the draft's grid gives the related list, read from the holder's own grid (lib/grid-track.mjs):
 //   - an auto-fill grid (repeat(auto-fill, minmax(<minimum>, 1fr))) is the collection's minimum card width per device
 //     (`sgsCardMinWidth`, a tier equal to the one above left blank so it inherits) and its desktop track count, however few cards the
 //     list draws: the tracks are counted from the card's own width, never from the cards in the row;
-//   - a fixed grid (repeat(n, ...)) is its n columns;
+//   - a fixed grid (repeat(n, ...)) is its n columns, unless the row holds a different number of cards at another width (a grid the
+//     draft re-declares per device, which the one static style cannot show): then the minimum card width that gives each width's
+//     count is written the same way, so the row keeps each device's count;
 //   - a holder with no grid template of its own is the cards the first row draws at 1440, as the list shows no more.
 // Returns { columns, cardMinWidth, gridNotes }.
 function columnsOf( index, loop ) {
@@ -197,18 +298,18 @@ function columnsOf( index, loop ) {
 	const reads = Object.fromEntries( GRID_TIERS.map( ( [ name ] ) => [ name, sized( name ) ] ) );
 	const gridNotes = [];
 	if ( 'fixed' === g.kind ) {
+		// The same read as an auto-fill grid's, with no declared minimum: the columns each width draws.
+		const own = Object.fromEntries( GRID_TIERS.map( ( [ name ] ) => [ name, minWidthAt( { ...g, kind: 'auto', declaredMin: null }, name, { sparse: true } ) ] ) );
+		const counts = Object.values( own ).map( ( r ) => r.columns );
+		if ( ! Object.values( own ).some( ( r ) => r.why ) && new Set( counts ).size > 1 ) {
+			const cardMinWidth = cardMinWidthOf( own, gridNotes );
+			gridNotes.push( `the draft's fixed grid holds ${ counts.join( ', ' ) } columns at 1440, 768 and 375: writes the minimum card width per device that gives each (${ JSON.stringify( cardMinWidth ) })` );
+			return { columns: own.Desktop.columns, cardMinWidth, gridNotes };
+		}
 		return { columns: g.fixedCount, cardMinWidth: null, gridNotes };
 	}
 	if ( 'auto' === g.kind && ! reads.Desktop.why ) {
-		const cardMinWidth = {};
-		let above = null;
-		for ( const [ name, tier ] of [ [ 'Desktop', 'desktop' ], [ 'Tablet', 'tablet' ], [ 'Mobile', 'mobile' ] ] ) {
-			const read = reads[ name ];
-			read.why && gridNotes.push( `no minimum card width at ${ tier }: ${ read.why }` );
-			const value = read.why ? above : `${ read.value }px`;
-			value !== above && ( cardMinWidth[ tier ] = value );
-			above = value;
-		}
+		const cardMinWidth = cardMinWidthOf( reads, gridNotes );
 		gridNotes.push( `writes the draft grid's minimum card width per device (${ JSON.stringify( cardMinWidth ) }): ${ reads.Desktop.evidence }` );
 		return { columns: reads.Desktop.columns, cardMinWidth, gridNotes };
 	}
@@ -261,6 +362,12 @@ export function place( ctx, piece ) {
 			continue;
 		}
 		const { columns, cardMinWidth, gridNotes } = columnsOf( index, loop );
+		// The space between the cards and the number the draft draws at each width (a list cut to `m ? 2 : 3` draws two at 375).
+		const cardGap = cardGapOf( index, loop );
+		const visibleCards = visibleCardsOf( rel.counts, rel.count );
+		Object.keys( cardGap ).length && gridNotes.push( `writes the space between the cards per device (${ JSON.stringify( cardGap ) }), as the draft's first row measures at each width` );
+		Object.keys( visibleCards ).length && gridNotes.push( `writes the number of cards shown per device (${ JSON.stringify( visibleCards ) }), the count the draft's code gives at each width` );
+		! rel.counts && gridNotes.push( 'the count the draft\'s code gives is not decided at each width (its condition is not a comparison of the window\'s width), so every width shows the page size' );
 		// The card is read at the root of the card the first copy mounts (lib/template-piece-draft.mjs::mountedRoot), and stands for
 		// every product the collection lists (`itemTemplate`), each drawn with its one set of settings (`eachRecord`), so Fill never
 		// takes one product's variant for it.
@@ -272,6 +379,8 @@ export function place( ctx, piece ) {
 				tagName: 'div',
 				displayLayout: { type: 'flex', columns: Math.min( columns, rel.count ), shrinkColumns: true },
 				...( cardMinWidth ? { sgsCardMinWidth: cardMinWidth } : {} ),
+				...( Object.keys( cardGap ).length ? { sgsCardGap: cardGap } : {} ),
+				...( Object.keys( visibleCards ).length ? { sgsVisibleCards: visibleCards } : {} ),
 				...( tax ? { sgsSameTermAs: tax } : { collection: RELATED_COLLECTION } ),
 			},
 			innerBlocks: [ { name: 'woocommerce/product-template', attributes: {}, innerBlocks: [ { name: 'sgs/product-card', attributes: { sourceMode: 'wc-product' }, innerBlocks: [], draftRef: { tpl: mountedRoot( index, loop.copies[ 0 ] ) }, itemTemplate: true, eachRecord: true } ] } ],
@@ -286,7 +395,7 @@ export function place( ctx, piece ) {
 		const words = roots ? sectionWords( { L, index, roots, tree, holder: loop.holder, field: rel.field, tax, queryId } ) : { bound: [], section: null, notes: [] };
 		words.section && ( node.attributes.queryId = queryId );
 		notes.push( ...words.notes.map( ( x ) => `${ key }: piece "${ piece.id }": ${ x }` ) );
-		placed.push( { id: piece.id, block: piece.block, at: `${ loop.holder }, in place of ${ nodes.map( ( r ) => refKey( r.node ) ).join( ', ' ) }`, run: [ loop.holder ], list: bare( loop.list ), ...( tax ? { sameTermAs: tax } : { collection: RELATED_COLLECTION } ), perPage: rel.count, columns: node.attributes.displayLayout.columns, ...( cardMinWidth ? { cardMinWidth } : {} ), ...( words.bound.length ? { words: words.bound, hidesWith: words.section } : {} ) } );
+		placed.push( { id: piece.id, block: piece.block, at: `${ loop.holder }, in place of ${ nodes.map( ( r ) => refKey( r.node ) ).join( ', ' ) }`, run: [ loop.holder ], list: bare( loop.list ), ...( tax ? { sameTermAs: tax } : { collection: RELATED_COLLECTION } ), perPage: rel.count, columns: node.attributes.displayLayout.columns, ...( cardMinWidth ? { cardMinWidth } : {} ), ...( Object.keys( cardGap ).length ? { cardGap } : {} ), ...( Object.keys( visibleCards ).length ? { visibleCards } : {} ), ...( words.bound.length ? { words: words.bound, hidesWith: words.section } : {} ) } );
 		notes.push( ...gridNotes.map( ( x ) => `${ key }: piece "${ piece.id }": ${ where }: ${ x }` ) );
 		notes.push( `${ key }: piece "${ piece.id }": ${ where } lists ${ tax ? `the products sharing the shown product's ${ rel.field } (sgsSameTermAs ${ tax })` : 'the other products (WooCommerce\'s Related Products collection)' }, ${ rel.count } at most, as product cards` );
 	}
