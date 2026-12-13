@@ -124,8 +124,10 @@ function initBarEffects( root ) {
 		// LIFTED (`maxPull: Infinity`) — the pointer only ever engages while
 		// inside the item's own box, so the pull is naturally bounded by the
 		// item's own geometry, not an invented cap.
-		// The magnet is bound to the item's link (its whole padded box) with
-		// `engage: 'over'`, and moves the label inside it with the item's own caret
+		// The magnet is bound to the item's catch area with `engage: 'over'`: the
+		// link's whole padded box, or, in a split item (a link beside its own
+		// chevron button), the row holding both, so the pointer over the chevron
+		// pulls the label too. It moves the label with the item's own caret
 		// (`followers`): only the hovered item's label and caret move, only while
 		// the pointer is over that item.
 		const strengthAttr = bar.getAttribute( 'data-magnet-strength' );
@@ -139,8 +141,15 @@ function initBarEffects( root ) {
 			( label ) => {
 				const link =
 					label.closest( '.sgs-nav-bar-menu__link' ) || label;
+				const row = link.parentElement;
+				const catchArea =
+					row &&
+					row !== bar &&
+					row.querySelector( ':scope > .sgs-nav-bar-menu__subtoggle' )
+						? row
+						: link;
 				activeCleanups.push(
-					initLabelMagnet( link, {
+					initLabelMagnet( catchArea, {
 						...magnetOpts,
 						engage: 'over',
 						target: label,
