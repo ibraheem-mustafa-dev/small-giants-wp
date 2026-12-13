@@ -24,12 +24,13 @@ export const CONTENT_WIDTH = /^(?:fit|max|min)-content(?:\(.*\))?$/;
 // A width the draft's code leaves to the layout.
 export const LEFT_TO_LAYOUT = /^(?:|auto|normal|stretch)$/;
 
-// A block-level draft link whose text sits left, centre or right, in a block the framework lays out as a flex box that
-// centres its content (`sgs/button`). `text-align` places nothing inside a flex box, so the draft's alignment is written
-// through the block's content-alignment setting (the root setting that paints `justify-content`, found by the resolver) at
-// the widths the draft is drawn at, beside the text alignment. It applies where the draft root is a link, the block's own root is that link (its calibrated
-// link setting sits at the root) and paints a flex display, and the draft root is `display: block` at every drawn width; a draft that is itself a flex box places its content with its
-// own `justify-content`, which the layout rows answer.
+// A block-level draft link (or a visual-only button drawn inside a linked card) whose text sits left, centre or right, in a block the
+// framework lays out as a flex box that centres its content (`sgs/button`). `text-align` places nothing inside a flex box, so the
+// draft's alignment is written through the block's content-alignment setting (the root setting that paints `justify-content`, found
+// by the resolver) at the widths the draft is drawn at, beside the text alignment. It applies where the draft root is a link, or is
+// the words of a visual-only button inside the block above's linked draft root; the block's own root is that link (its calibrated link
+// setting sits at the root) and paints a flex display; and the draft root is `display: block` at every drawn width. A draft that is itself
+// a flex box places its content with its own `justify-content`, which the layout rows answer.
 const TEXT_TO_JUSTIFY = { left: 'flex-start', start: 'flex-start', center: 'center', right: 'flex-end', end: 'flex-end' };
 const FLEX_DISPLAY = /^(?:inline-)?flex$/;
 
@@ -49,7 +50,13 @@ export function placeBlockLinkAlign( st, rec, ref, cal ) {
 		const snap = st.reads.widths?.[ w ]?.[ root.id ];
 		return snap && ! snap.missing && Number.isFinite( snap.rect?.w );
 	} );
-	if ( ! drawn.length || ! drawn.every( ( w ) => st.reads.widths[ w ][ root.id ].href ) ) {
+	// The element is a link, or a visual-only button drawn inside a linked card: its words sit in the card's address, not one of their own.
+	const card = st.flat[ rec.index ]?.attributes?.visualOnly === true && null != rec.parent ? st.nodes[ rec.parent ]?.targets.find( ( t ) => '' === t.slot ) : null;
+	const insideCard = ( w ) => {
+		const [ own, above ] = [ st.reads.widths[ w ][ root.id ], card ? st.reads.widths?.[ w ]?.[ card.id ] : null ];
+		return !! above && ! above.missing && !! above.href && ( undefined === own.el || undefined === above.el || own.el.startsWith( `${ above.el }.` ) );
+	};
+	if ( ! drawn.length || ! drawn.every( ( w ) => st.reads.widths[ w ][ root.id ].href || insideCard( w ) ) ) {
 		return [];
 	}
 	const read = ( w, prop ) => String( st.reads.widths[ w ][ root.id ].styles?.[ prop ] ?? '' ).trim();
