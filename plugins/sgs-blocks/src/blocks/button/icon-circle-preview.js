@@ -1,5 +1,5 @@
 /**
- * The filled circle behind a button's icon in the editor canvas: the twin of
+ * The circle behind a button's icon in the editor canvas (a fill, or a diameter alone): the twin of
  * includes/helpers-button-icon-circle.php::sgs_button_icon_circle_css(). Hover cannot show on a
  * static canvas element, so the canvas previews the resting fill and the diameter.
  *
@@ -30,11 +30,14 @@ export function iconCircleDiameter( shapeSize, tier ) {
  * @param {Object} attributes Block attributes.
  * @param {Array}  palette    The live colour palette.
  * @param {string} tier       The previewed device tier.
- * @return {Object} Style properties, or an empty object when neither fill is set.
+ * @return {Object} Style properties, or an empty object when neither a fill nor a diameter is set.
  */
 export function iconCirclePreviewStyle( attributes, palette, tier ) {
 	const { iconBackground, iconBackgroundHover, iconShapeSize } = attributes;
-	if ( ! iconBackground && ! iconBackgroundHover ) {
+	const hasSize = Object.values( iconShapeSize || {} ).some(
+		( v ) => parseInt( v, 10 ) > 0
+	);
+	if ( ! iconBackground && ! iconBackgroundHover && ! hasSize ) {
 		return {};
 	}
 	const diameter = iconCircleDiameter( iconShapeSize, tier );

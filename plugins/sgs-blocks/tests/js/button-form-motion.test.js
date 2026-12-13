@@ -72,8 +72,14 @@ describe( 'icon circle preview', () => {
 		const style = iconCirclePreviewStyle( { iconBackground: 'primary', iconShapeSize: { desktop: 40 } }, PALETTE, 'desktop' );
 		expect( style ).toMatchObject( { borderRadius: '50%', width: '40px', height: '40px', backgroundColor: '#0a7ea8' } );
 	} );
-	it( 'NEGATIVE CONTROL: no fill set paints nothing', () => {
-		expect( iconCirclePreviewStyle( { iconShapeSize: { desktop: 40 } }, PALETTE, 'desktop' ) ).toEqual( {} );
+	it( 'a diameter alone draws the round box with no fill (a circle outlined by a border)', () => {
+		const style = iconCirclePreviewStyle( { iconShapeSize: { desktop: 40 } }, PALETTE, 'desktop' );
+		expect( style ).toMatchObject( { borderRadius: '50%', width: '40px', height: '40px' } );
+		expect( style.backgroundColor ).toBeUndefined();
+	} );
+	it( 'NEGATIVE CONTROL: no fill and no diameter paints nothing', () => {
+		expect( iconCirclePreviewStyle( { iconShapeSize: {} }, PALETTE, 'desktop' ) ).toEqual( {} );
+		expect( iconCirclePreviewStyle( { iconShapeSize: { desktop: 0 } }, PALETTE, 'desktop' ) ).toEqual( {} );
 		expect( iconCirclePreviewStyle( {}, PALETTE, 'desktop' ) ).toEqual( {} );
 	} );
 } );

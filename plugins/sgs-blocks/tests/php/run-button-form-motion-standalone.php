@@ -10,8 +10,8 @@
  *   3. sgs/button `labelFromSiteInfo`: the Site Info value becomes the label for a phone, email
  *      or WhatsApp link source; an empty field, another link source, or the switch off keeps
  *      the typed label; the value is escaped.
- *   4. sgs/button `iconBackground` / `iconBackgroundHover` / `iconShapeSize`: the circle paints,
- *      and an untouched icon prints no circle rule.
+ *   4. sgs/button `iconBackground` / `iconBackgroundHover` / `iconShapeSize`: the circle paints (a
+ *      diameter alone draws the box without a fill), and an untouched icon prints no circle rule.
  *
  * Render-level cases run the real render.php in a child PHP process through
  * scripts/qa/lib/render-css-harness.php (Site Info is seeded with SGS_QA_OPTIONS).
@@ -309,6 +309,11 @@ ok( false !== strpos( $circle['css'], '.sgs-button__icon{display:inline-flex;ali
 ok( false !== strpos( $circle['css'], 'background-color:#00aa00' ), '5. the resting circle fill paints' );
 ok( false !== strpos( $circle['css'], '--sgs-btn-icon-shape-size:40px' ) && false !== strpos( $circle['css'], '--sgs-btn-icon-shape-size:32px' ), '5. the diameter prints per device' );
 ok( 1 === preg_match( '/\.sgs-button:hover \.sgs-button__icon\{background-color:#ff0000\}/', $circle['css'] ), '5. the hover fill paints on button hover' );
+$outline = render_block_child( 'sgs/button', $icon_attrs + array( 'iconShapeSize' => array( 'desktop' => 40 ) ) );
+ok( false !== strpos( $outline['css'], 'border-radius:50%;width:var(--sgs-btn-icon-shape-size' ) && false !== strpos( $outline['css'], '--sgs-btn-icon-shape-size:40px' ), '5. a diameter alone draws the round box (a circle outlined by a border, no fill)' );
+ok( false === strpos( $outline['css'], 'background-color' ), '5. a diameter alone paints no fill' );
+$zero_size = render_block_child( 'sgs/button', $icon_attrs + array( 'iconShapeSize' => array( 'desktop' => 0 ) ) );
+ok( false === strpos( $zero_size['css'], 'border-radius:50%' ), '5. NEGATIVE CONTROL: a zero diameter with no fill prints no circle rule' );
 $default_size = render_block_child( 'sgs/button', $icon_attrs + array( 'iconBackground' => '#00aa00' ) );
 ok( 1 === preg_match( '/\.sgs-button__icon\[data-sgs-mc~="translate"\]\{translate:calc\(var\(--sgs-me-tx\) \+ var\(--sgs-mag-x\)[^;]*;--sgs-icon-glyph-x:var\(--sgs-mh-tx\);/', $circle['css'] ) && false === strpos( preg_replace( '/--sgs-icon-glyph-[xy]:var\(--sgs-mh-t[xy]\);/', '', $circle['css'] ), 'sgs-mh-t' ), '5. a hover slide leaves the circle in place: its translate has every channel but the hover one' );
 ok( false !== strpos( $circle['css'], '.sgs-button__icon[data-sgs-mc~="translate"] > svg{translate:var(--sgs-icon-glyph-x, 0px) var(--sgs-icon-glyph-y, 0px);}' ), '5. the glyph inside the circle takes the hover slide' );

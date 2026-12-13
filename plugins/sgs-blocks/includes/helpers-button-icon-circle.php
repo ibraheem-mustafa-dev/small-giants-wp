@@ -1,10 +1,11 @@
 <?php
 /**
- * The filled circle behind a button's icon.
+ * The circle behind a button's icon.
  *
  * `iconBackground` (resting fill), `iconBackgroundHover` (hover and focus fill) and
  * `iconShapeSize` (the circle's diameter in px, per device) paint a round chip around the icon
- * glyph, which keeps its own size (`iconSize`). All three empty prints nothing. The circle is 1.8
+ * glyph, which keeps its own size (`iconSize`). All three empty prints nothing. A diameter with no fill
+ * draws the round box only, for a circle the button's own border or custom CSS outlines. The circle is 1.8
  * times the icon size until a diameter is set. A hover slide on the icon moves the glyph inside the circle, not the
  * circle. JS twin for the editor preview (resting look only):
  * src/blocks/button/icon-circle-preview.js.
@@ -27,12 +28,19 @@ if ( ! function_exists( 'sgs_button_icon_circle_css' ) ) {
 	 * @param string $uid        The button's content-hash class (no leading dot).
 	 * @param array  $attributes Block attributes (verbatim).
 	 * @return string[] CSS rules to append to the block's scoped stylesheet; empty when neither
-	 *                  fill is set.
+	 *                  fill nor a diameter is set.
 	 */
 	function sgs_button_icon_circle_css( string $uid, array $attributes ): array {
 		$fill       = isset( $attributes['iconBackground'] ) ? (string) $attributes['iconBackground'] : '';
 		$fill_hover = isset( $attributes['iconBackgroundHover'] ) ? (string) $attributes['iconBackgroundHover'] : '';
-		if ( '' === $fill && '' === $fill_hover ) {
+		$shape      = is_array( $attributes['iconShapeSize'] ?? null ) ? $attributes['iconShapeSize'] : array();
+		$has_size   = array() !== array_filter(
+			$shape,
+			static function ( $v ) {
+				return is_numeric( $v ) && (int) $v > 0;
+			}
+		);
+		if ( '' === $fill && '' === $fill_hover && ! $has_size ) {
 			return array();
 		}
 

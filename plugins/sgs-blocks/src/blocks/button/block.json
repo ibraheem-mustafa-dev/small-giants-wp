@@ -561,7 +561,7 @@
 		"iconShapeSize": {
 			"type": "object",
 			"default": {},
-			"description": "Diameter in px of the circle behind the icon, per device ({desktop,tablet,mobile}). Empty = 1.8 times the icon size. Used only while iconBackground or iconBackgroundHover is set."
+			"description": "Diameter in px of the circle behind the icon, per device ({desktop,tablet,mobile}). Empty = 1.8 times the icon size. Set alone (no iconBackground or iconBackgroundHover) it draws the round box with no fill, for a circle outlined by a border."
 		},
 		"iconTitle": {
 			"type": "string",

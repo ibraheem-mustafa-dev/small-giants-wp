@@ -72,7 +72,7 @@ export function IconShapeSizeItem( { attributes, setAttributes } ) {
 						label={ __( 'Icon circle size (px)', 'sgs-blocks' ) }
 						hideLabelFromVision
 						help={ __(
-							'The diameter of the filled circle behind the icon. Shows once an icon circle colour is set; empty = 1.8 times the icon size.',
+							'The diameter of the circle behind the icon, with or without a circle colour; empty = 1.8 times the icon size.',
 							'sgs-blocks'
 						) }
 						value={
