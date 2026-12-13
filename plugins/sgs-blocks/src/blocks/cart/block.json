@@ -412,7 +412,8 @@
 					"attrMap": {
 						"css:color": "panelCloseColour",
 						"css:min-width": "panelCloseTapSize",
-						"css:min-height": "panelCloseTapSize"
+						"css:min-height": "panelCloseTapSize",
+						"css:margin-right": "panelCloseOffset"
 					},
 					"absentIn": [ "icon-link", "pill-link", "flyout-panel" ],
 					"absentWhy": "Link mode opens the cart page and builds no flyout or drawer panel. The close button is drawer-only; a flyout panel closes on outside click and Escape."
@@ -507,6 +508,19 @@
 					"prefix": "item",
 					"attrMap": {
 						"css:gap": "itemGap"
+					}
+				},
+				"itemInfo": {
+					"selector": ".sgs-cart__item-info",
+					"motion": false,
+					"label": "Item text column",
+					"order": 52,
+					"clusters": [
+						"layout"
+					],
+					"prefix": "itemInfo",
+					"attrMap": {
+						"css:gap": "itemTextGap"
 					}
 				},
 				"itemQty": {
@@ -1973,6 +1987,11 @@
 			"default": {},
 			"description": "Gap between an item image and its text per device (CSS length). Empty keeps 16px."
 		},
+		"itemTextGap": {
+			"type": "object",
+			"default": {},
+			"description": "Gap between the lines of an item's text column (name, details, actions) per device (CSS length). Empty keeps 4px; 0px lets the lines' own margins set the spacing."
+		},
 		"emptyMessageGap": {
 			"type": "object",
 			"default": {},
@@ -2220,6 +2239,7 @@
 		"emptyLinkColour": {"type": "string", "default": "", "description": "Colour of the empty-basket text link."},
 		"emptyLinkPadding": {"type": "object", "default": {}, "description": "Padding of the empty-basket text link: tier object of boxes. Empty keeps the stylesheet default."},
 		"panelCloseTapSize": {"type": "object", "default": {}, "description": "Close button tap area (its width and height floor), per device (CSS length). Empty keeps the stylesheet default (44px, or the icon alone when panelCloseSize is set)."},
+		"panelCloseOffset": {"type": "object", "default": {}, "description": "Close button end margin (its gap to the header's padding edge), per device (CSS length, negative allowed, 0px puts the button on the padding edge). Empty keeps the stylesheet default (-10px, so the icon rather than the 44px hit area lines up with the padding)."},
 		"panelGiftPlacement": {"type": "string", "enum": ["footer", "after-items"], "default": "footer", "description": "Where the gift box sits: 'footer' (default) between the item list and the footer, or 'after-items' inside the scrolling list, under the last line."},
 		"giftBoxBg": {"type": "string", "default": "", "description": "Gift box background colour."},
 		"giftBoxBorderWidth": {"type": "object", "default": {}, "description": "Gift box border width (box object). Empty keeps no border."},

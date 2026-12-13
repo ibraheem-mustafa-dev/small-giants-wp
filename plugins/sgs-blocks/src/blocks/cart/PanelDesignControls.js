@@ -96,9 +96,19 @@ const LENGTHS = [
 		__( 'Close button tap area', 'sgs-blocks' ),
 		'44px',
 	],
+	[
+		'panelCloseOffset',
+		__( 'Close button end margin', 'sgs-blocks' ),
+		'-10px',
+	],
 	[ 'panelBodyGap', __( 'Space between items', 'sgs-blocks' ), '16px' ],
 	[ 'itemThumbSize', __( 'Item image size', 'sgs-blocks' ), '64px' ],
 	[ 'itemGap', __( 'Space beside the item image', 'sgs-blocks' ), '12px' ],
+	[
+		'itemTextGap',
+		__( 'Space between the item text lines', 'sgs-blocks' ),
+		'4px',
+	],
 	[
 		'emptyMessageGap',
 		__( 'Space under the empty message', 'sgs-blocks' ),

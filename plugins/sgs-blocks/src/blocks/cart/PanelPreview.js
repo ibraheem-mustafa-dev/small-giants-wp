@@ -85,7 +85,7 @@ function SampleItem( { attrs, s } ) {
 				aria-hidden="true"
 				style={ s.thumb }
 			/>
-			<div className="sgs-cart__item-info">
+			<div className="sgs-cart__item-info" style={ s.itemInfo }>
 				<div className="sgs-cart__item-top">
 					<span
 						className="sgs-cart__item-brand"

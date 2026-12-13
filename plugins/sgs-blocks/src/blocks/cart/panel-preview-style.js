@@ -168,6 +168,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 			// The close button's own tap area, when set, wins over both.
 			minWidth: tierLengthPreview( attributes.panelCloseTapSize, tier ),
 			minHeight: tierLengthPreview( attributes.panelCloseTapSize, tier ),
+			marginRight: tierLengthPreview( attributes.panelCloseOffset, tier ),
 		},
 		footer: {
 			backgroundColor: colour( attributes.panelFooterBg ),
@@ -342,6 +343,9 @@ export function panelElementStyles( attributes, tier, palette ) {
 		},
 		item: {
 			gap: tierLengthPreview( attributes.itemGap, tier ),
+		},
+		itemInfo: {
+			gap: tierLengthPreview( attributes.itemTextGap, tier ),
 		},
 		view: {
 			...typographyPreviewStyle( attributes, 'panelView', tier ),
