@@ -55,7 +55,7 @@
  },
  {
   "file": "lib/fill-width-ladder.mjs",
-  "find": "const step = series.find( ( s ) => s.width > a && s.width <= b && norm( s.value ) !== norm( base ) );",
+  "find": "const step = run[ first ];",
   "replace": "const step = null;",
   "why": "the swept threshold would be ignored for the tier boundary"
  },
