@@ -33,7 +33,7 @@ import { handoffOf } from './draft-tokens.mjs';
 import { formHostNodes } from './skeleton-form-host.mjs';
 import { fieldInputSlot, fieldControlSlot } from './skeleton-form-slots.mjs';
 import { linkedFormOf } from './skeleton-form-link.mjs';
-import { surfaceRole } from './skeleton-surface-role.mjs';
+import { surfaceRole, rowOfPage } from './skeleton-surface-role.mjs';
 import { flowNodes, settleFlowRows, canvasSiblings } from './skeleton-choice-flow-tree.mjs';
 import { detectReferences } from './references.mjs';
 import { makeRecorder } from './skeleton-write-record.mjs';
@@ -514,7 +514,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const address = ( x ) => ( ( r ) => ( 'address' === r.kind ? r.value : null ) )( siteLink( x?.attrs?.href ?? '', x ) );
 			// The page the trail is on: the surface's own route, read as the draft's links are (a site path counts).
 			const here = listed?.trail && surfaceRoute ? ( ( r ) => ( [ 'address', 'site' ].includes( r.kind ) ? r.value : null ) )( siteLink( surfaceRoute, { ...e, attrs: { href: surfaceRoute } } ) ) : null;
-			const ts = trailSlots( { cfg: listed?.trail, host: e, m, finder, settings: listed?.trail ? calSettings( block ) : {}, address, here } );
+			const ts = trailSlots( { cfg: listed?.trail, host: e, m, finder, settings: listed?.trail ? calSettings( block ) : {}, address, here, pageTitle: listed?.trail ? rowOfPage( pageMap, surfaceRoute )?.title ?? null : null } );
 			Object.keys( ts.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ts.slots }, row.slots = { ...row.slots, ...ts.slots } );
 			Object.keys( ts.states ).length && ( node.draftSlotStates = { ...node.draftSlotStates, ...ts.states } );
 			Object.assign( node.attributes, ts.attributes );

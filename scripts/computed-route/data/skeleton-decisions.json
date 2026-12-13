@@ -345,6 +345,9 @@
 						"homeLabel": "homeLabel",
 						"middleLabel": "middleCrumbLabel",
 						"middleUrl": "middleCrumbUrl",
+						"currentLabel": "currentCrumbLabel",
+						"termCrumb": "showTermCrumb",
+						"archiveCrumb": "showArchiveCrumb",
 						"glyph": "separator"
 					}
 				},

@@ -79,14 +79,26 @@
 	},
 	{
 		"file": "lib/skeleton-child-slots.mjs",
-		"find": "const middle = after.filter( ( x ) => null == here || bare( address( x ) ) !== bare( here ) );",
+		"find": "const middle = after.filter( ( x ) => ! same( x ) );",
 		"replace": "const middle = after;",
 		"why": "a crumb to the page itself is written as the middle crumb"
 	},
 	{
 		"file": "lib/skeleton-child-slots.mjs",
-		"find": "bare( address( x ) ) !== bare( here )",
-		"replace": "address( x ) !== here",
+		"find": "bare( address( x ) ) === bare( here )",
+		"replace": "address( x ) === here",
 		"why": "a page path written without its slashes is taken as another page"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "pageTitle: listed?.trail ? rowOfPage( pageMap, surfaceRoute )?.title ?? null : null",
+		"replace": "pageTitle: null",
+		"why": "the propose pass never gives the page's title"
+	},
+	{
+		"file": "lib/skeleton-surface-role.mjs",
+		"find": "bare( r.route ) === bare( route )",
+		"replace": "r.route === route",
+		"why": "a surface route with its slash does not find the page map row without one"
 	}
 ]

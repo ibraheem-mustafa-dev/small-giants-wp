@@ -75,17 +75,21 @@ export function trailOf( host, m ) {
 	return { links: links.map( ( p ) => p.el ), separators: between.map( ( p ) => p.el ), current: last.el, glyph: between.find( ( p ) => ! p.svg )?.words ?? null };
 }
 
+// A crumb element's words as compared: collapsed whitespace, lower case.
+const crumbWords = ( x ) => String( x?.words ?? '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
+
 // draftSlots and settings for a block that draws a trail of links (rules.drawsChildren `trail`: { link, separator, current }
 // the settings measured on a crumb's link, the separator and the current crumb; homeLabel, middleLabel, middleUrl, glyph the
 // settings that hold the first crumb's words, the one crumb between it and the current one, and the separator's text). Each
 // part is read at the draft's own piece (lib/skeleton-child-slots.mjs::trailOf): a crumb's link at the first link, the
 // separator at the first separator, the current crumb at the plain words that end the trail. The first link is the home crumb
 // when it goes to the site's front page (`address( link )` '/'); one link after it is the middle crumb, unless it goes to the
-// page the trail is on (`here`, the page's own address: the draft repeats the current page as a link, and the block's current
-// crumb already names it). The current crumb's slot is read in the state its setting is calibrated in (`states`: slot to state, the
+// page the trail is on under the current crumb's own words (`here`, the page's own address: the draft repeats the current page as a link, and the block's current
+// crumb already names it). `pageTitle` (the page's own title, null where unknown) decides the current crumb's words: written as `currentLabel` when they are not the title's. A trail with at most one crumb
+// between home and the current one switches off the block's own category (`termCrumb`) and archive (`archiveCrumb`) crumbs. The current crumb's slot is read in the state its setting is calibrated in (`states`: slot to state, the
 // way a slider's open unit marks its slots), so a property read there is the current crumb's own and not the trail's. Returns
 // { slots, states, attributes, notes }.
-export function trailSlots( { cfg, host, m, finder, settings = {}, address = () => null, here = null } ) {
+export function trailSlots( { cfg, host, m, finder, settings = {}, address = () => null, here = null, pageTitle = null } ) {
 	const out = { slots: {}, states: {}, attributes: {}, notes: [] };
 	if ( ! cfg ) {
 		return out;
@@ -107,8 +111,11 @@ export function trailSlots( { cfg, host, m, finder, settings = {}, address = () 
 	const home = '/' === address( t.links[ 0 ] );
 	const after = t.links.slice( home ? 1 : 0 );
 	const bare = ( v ) => String( v ?? '' ).replace( /^\/+|\/+$/g, '' );
-	const middle = after.filter( ( x ) => null == here || bare( address( x ) ) !== bare( here ) );
-	after.length > middle.length && out.notes.push( 'a crumb links to the page the trail is on, so it is not written as the middle crumb' );
+	// A link to the page the trail is on is the current crumb repeated only when its words are the current crumb's too: a section
+	// link that points at its own page under other words (Trade, going to the apply page) is the middle crumb.
+	const same = ( x ) => null != here && bare( address( x ) ) === bare( here ) && crumbWords( x ) === crumbWords( t.current );
+	const middle = after.filter( ( x ) => ! same( x ) );
+	after.length > middle.length && out.notes.push( 'a crumb links to the page the trail is on under the current crumb\'s own words, so it is not written as the middle crumb' );
 	home && cfg.homeLabel && ( out.attributes[ cfg.homeLabel ] = String( t.links[ 0 ].words ?? '' ).trim() );
 	if ( 1 === middle.length && cfg.middleLabel ) {
 		out.attributes[ cfg.middleLabel ] = String( middle[ 0 ].words ?? '' ).trim();
@@ -118,6 +125,16 @@ export function trailSlots( { cfg, host, m, finder, settings = {}, address = () 
 		out.notes.push( `the trail has ${ middle.length } crumbs between home and the current one; the block draws one, so they are not written` );
 	}
 	t.glyph && cfg.glyph && ( out.attributes[ cfg.glyph ] = t.glyph );
+	// The current crumb is a fixed word the draft writes (a post trail ending in "Article"), not the page's title, when its words are
+	// not the title's: the block prints the page's title unless it is told the words.
+	const title = null == pageTitle ? null : crumbWords( { words: pageTitle } );
+	null !== title && cfg.currentLabel && crumbWords( t.current ) !== title && ( out.attributes[ cfg.currentLabel ] = String( t.current.words ?? '' ).trim() );
+	// The block adds a category crumb and an archive crumb of its own on a single post. A trail whose links are the home crumb and at
+	// most the one middle crumb draws neither, so both are off; a trail that draws more between home and the current crumb keeps them.
+	if ( after.length <= 1 ) {
+		cfg.termCrumb && ( out.attributes[ cfg.termCrumb ] = false );
+		cfg.archiveCrumb && ( out.attributes[ cfg.archiveCrumb ] = false );
+	}
 	return out;
 }
 

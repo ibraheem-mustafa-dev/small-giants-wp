@@ -48,6 +48,13 @@ export const rowOfRoute = ( rows, route ) => {
 	return at ? rows.find( ( r ) => ( r.route && routePath( r.route ) === at ) || ( r.folds || [] ).some( ( f ) => routePath( f ) === at ) ) || null : null;
 };
 
+// The page-map row of a surface's route, a site path read with or without its slashes (`/about` and `about`: a hash-routed draft's
+// surfaces.json routes lead with a slash, the page map's do not), else rowOfRoute's answer (a draft file route).
+export const rowOfPage = ( rows, route ) => {
+	const bare = ( v ) => String( v ?? '' ).replace( /^\/+|\/+$/g, '' );
+	return ( null != route && '' !== bare( route ) ? rows.find( ( r ) => null != r.route && bare( r.route ) === bare( route ) ) : null ) ?? rowOfRoute( rows, route );
+};
+
 // The surface kinds that are never another row's part here: a page is a row, and a page's own header or footer is that
 // page's layout, built on its own surface.
 const NOT_PARTS = new Set( [ 'page', 'header', 'footer' ] );

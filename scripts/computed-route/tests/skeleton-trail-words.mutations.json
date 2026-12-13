@@ -1,0 +1,9 @@
+[
+	{"file": "lib/skeleton-child-slots.mjs", "find": "&& crumbWords( x ) === crumbWords( t.current );", "replace": ";", "why": "a link to the current page is the current crumb whatever its words"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "null != here && bare( address( x ) ) === bare( here ) &&", "replace": "bare( address( x ) ) !== bare( here ) &&", "why": "any crumb with other words is a repeat of the current one"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "null !== title && cfg.currentLabel && crumbWords( t.current ) !== title &&", "replace": "cfg.currentLabel &&", "why": "the current crumb's words are written whatever the title is"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "null !== title && cfg.currentLabel && crumbWords( t.current ) !== title &&", "replace": "null !== title && cfg.currentLabel && crumbWords( t.current ) === title &&", "why": "the words are written when they are the title's"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "if ( after.length <= 1 ) {", "replace": "if ( true ) {", "why": "the block's own crumbs go off whatever the trail draws"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "if ( after.length <= 1 ) {", "replace": "if ( false ) {", "why": "the block's own crumbs are never switched off"},
+	{"file": "lib/skeleton-child-slots.mjs", "find": "cfg.archiveCrumb && ( out.attributes[ cfg.archiveCrumb ] = false );", "replace": "", "why": "the archive crumb stays on"}
+]

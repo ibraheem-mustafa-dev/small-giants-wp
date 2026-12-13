@@ -106,9 +106,11 @@ test( 'negative controls: a first link that is not the home page is the middle c
 	const deep = slotsOf( E( 'div', {}, [ a( 'Home', '#/' ), sep(), a( 'Sectors', '#/food-service' ), sep(), a( 'About', '#/about' ), sep(), span( 'Wholesale' ) ] ) );
 	assert.equal( deep.r.attributes.middleCrumbLabel, undefined );
 	assert.match( deep.r.notes.join( ' ' ), /2 crumbs between home and the current one/ );
-	const self = slotsOf( E( 'div', {}, [ a( 'Home', '#/' ), sep(), a( 'About', '#/about' ), sep(), span( 'About us' ) ] ), { here: '/about' } );
-	assert.deepEqual( [ self.r.attributes.homeLabel, self.r.attributes.middleCrumbLabel ], [ 'Home', undefined ], 'a crumb that links to the page the trail is on repeats the current crumb' );
+	const self = slotsOf( E( 'div', {}, [ a( 'Home', '#/' ), sep(), a( 'About', '#/about' ), sep(), span( 'About' ) ] ), { here: '/about' } );
+	assert.deepEqual( [ self.r.attributes.homeLabel, self.r.attributes.middleCrumbLabel ], [ 'Home', undefined ], 'a crumb that links to the page the trail is on under the current crumb\'s own words repeats the current crumb' );
 	assert.match( self.r.notes.join( ' ' ), /links to the page the trail is on/ );
+	const other = slotsOf( E( 'div', {}, [ a( 'Home', '#/' ), sep(), a( 'About', '#/about' ), sep(), span( 'About us' ) ] ), { here: '/about' } );
+	assert.deepEqual( [ other.r.attributes.middleCrumbLabel, other.r.attributes.middleCrumbUrl ], [ 'About', '/about/' ], 'a crumb to the page the trail is on under other words than the current crumb\'s is the middle crumb' );
 	assert.equal( slotsOf( TRAIL(), { here: '/about/' } ).r.attributes.middleCrumbLabel, 'Sectors', 'a crumb to another page stays' );
 	const unplaced = slotsOf( TRAIL(), { settings: { linkColour: CAL.linkColour } } );
 	assert.deepEqual( Object.keys( unplaced.r.slots ), [ LINK ] );
@@ -141,6 +143,15 @@ test( 'MUST FAIL: a chosen breadcrumb absorbs its trail and reads its parts ther
 	assert.deepEqual( Object.keys( node.draftSlots || {} ).sort(), [ CUR, LINK, SEP ].sort() );
 	assert.equal( node.attributes.separator, '/', 'the trail words are its settings (with no page map no link resolves, so no home or middle crumb is named)' );
 	assert.deepEqual( r.problems.filter( ( p ) => /Root\/[3-7]#0/.test( p ) ), [], 'no conservation problem names a crumb' );
+} );
+
+test( 'propose gives the trail the title of the page map row at the surface\'s route: other words than the current crumb\'s are written as its label', () => {
+	const at = ( title ) => {
+		const o = { inventory: inventory( section( [ TRAIL() ] ) ), facts: facts(), surface: 'fixture', surfaceKind: 'page', surfaceName: 'Fixture', built: null, motion: new Set(), db, clientDecisions: { surfaces: { fixture: { 'Root/2#0': { block: 'sgs/breadcrumbs' } } } }, draftLinks: null, calSettings: ( b ) => ( 'sgs/breadcrumbs' === b ? CAL : {} ), surfaceRoute: '/wholesale', pageMap: [ { route: 'wholesale', title, slug: 'wholesale' } ] };
+		return nodeOf( proposeSkeleton( o ) ).attributes;
+	};
+	assert.equal( at( 'Wholesale supply for the trade' ).currentCrumbLabel, 'Wholesale', 'the page\'s title is other words than the draft\'s current crumb' );
+	assert.equal( at( 'Wholesale' ).currentCrumbLabel, undefined, 'the page\'s title is the current crumb\'s words' );
 } );
 
 test( 'negative control: without the decisions entry the breadcrumb builds its crumbs as blocks and reads no part', () => {
