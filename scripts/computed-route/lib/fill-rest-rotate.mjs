@@ -190,6 +190,23 @@ const flatOnly = ( values ) => ! ( [ values.restRotateX, values.restRotateY ].so
 const loopCard = ( rec ) => !! ( rec.node?.itemTemplate || rec.node?.eachRecord );
 const sameRow = ( a, b ) => a.node === b.node && ( a.slot ?? '' ) === ( b.slot ?? '' ) && a.property === b.property && String( a.value ) === String( b.value ) && ( a.state ?? null ) === ( b.state ?? null );
 
+// The block above a node that stands for the same draft element and has a resting turn row of its own (the skeleton splits one tilted
+// draft box into a block holding another block, both reading that element): the box takes the turn, and the block inside it, which
+// the box already turns, takes none. A block inside the box that reads a different draft element keeps its own turn. null where none.
+function turnedAbove( { rec, nodes, flat, refOf, rows, tpl } ) {
+	if ( ! tpl ) {
+		return null;
+	}
+	for ( let up = rec.parent; null !== up && undefined !== up; up = nodes[ up ].parent ) {
+		const above = nodes[ up ];
+		const root = above.targets.find( ( x ) => '' === ( x.slot ?? '' ) );
+		if ( tplOf( root?.finder ) === tpl && rows.some( ( r ) => r.node === refOf( flat[ above.index ] ) && ! ( r.slot ?? '' ) ) ) {
+			return above;
+		}
+	}
+	return null;
+}
+
 // The pivot of a turned element: { pivot, devices, answered } from its resting transform-origin row, {} where it has none, or { why }.
 function pivotFor( { rows, row, hit, reads, inventory, deg, mdb } ) {
 	const origin = rows.find( ( r ) => 'transform-origin' === r.property && r.node === row.node && ( r.slot ?? '' ) === ( row.slot ?? '' ) && ! r.state );
@@ -234,6 +251,11 @@ export function restRotateWrites( { unmapped, nodes, flat, refOf, mdb, reads, sc
 			continue;
 		}
 		const root = hit.rec.targets.find( ( x ) => '' === ( x.slot ?? '' ) );
+		const box = slot ? null : turnedAbove( { rec: hit.rec, nodes, flat, refOf, rows, tpl: tplOf( hit.target.finder ) } );
+		if ( box ) {
+			hold( row, `${ said }, and ${ box.name } above it already carries the turn of the same draft element: the box's rest turn holds it, and this block's transform row stays raised` );
+			continue;
+		}
 		if ( slot && root && tplOf( root.finder ) && tplOf( root.finder ) === tplOf( hit.target.finder ) ) {
 			hold( row, `${ said }, and it is the block's own draft element: the root's rest turn holds it, and the part's transform row stays raised` );
 			continue;

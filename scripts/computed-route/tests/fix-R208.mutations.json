@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "const box = slot ? null : turnedAbove(",
+		"replace": "const box = null && turnedAbove(",
+		"why": "the words inside the tilted box are tilted again"
+	},
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "if ( tplOf( root?.finder ) === tpl && rows.some(",
+		"replace": "if ( rows.some(",
+		"why": "a block above that reads another draft element holds the turn of this one"
+	},
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "rows.some( ( r ) => r.node === refOf( flat[ above.index ] ) && ! ( r.slot ?? '' ) )",
+		"replace": "rows.some( ( r ) => ! ( r.slot ?? '' ) )",
+		"why": "any node's turn row counts as the block above's own"
+	},
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "\tif ( ! tpl ) {\n\t\treturn null;\n\t}\n",
+		"replace": "",
+		"why": "a node with no draft element is held against an ancestor with none either"
+	}
+]
