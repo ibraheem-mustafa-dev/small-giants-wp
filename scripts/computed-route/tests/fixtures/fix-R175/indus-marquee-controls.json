@@ -1,0 +1,146 @@
+{
+ "J-36": {
+  "id": "J-36",
+  "name": "waapi-control in startMarquee on el._anim",
+  "mechanism": "waapi-control",
+  "element": {
+   "dc": "Indus Foods Website v2",
+   "template_tpl_id": null,
+   "nearest_tpl_id": "222",
+   "selector": "el._anim",
+   "selection_rule": "a node reached from ref setMarqueeEl",
+   "description": "written element: el._anim"
+  },
+  "source": {
+   "file": "Indus Foods Website v2.dc.html",
+   "function": "startMarquee",
+   "ref": null,
+   "line": 1334,
+   "code": "el._anim.updatePlaybackRate(rate)"
+  },
+  "trigger": {
+   "type": "mount",
+   "detail": "ref callback setMarqueeEl on Indus Foods Website v2:222 via startMarquee"
+  },
+  "properties": [
+   {
+    "property": "playback-rate",
+    "from": null,
+    "to": 1
+   }
+  ],
+  "duration_ms": 0,
+  "delay_ms": 0,
+  "stagger": null,
+  "easing": null,
+  "iterations": 1,
+  "direction": null,
+  "fill": null,
+  "reduced_motion": {
+   "behaviour": "skip",
+   "detail": "returns early under !el || this.rm || !el.isConnected"
+  },
+  "status": "active",
+  "trace": {
+   "observed": "not-instrumented",
+   "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+  }
+ },
+ "J-37": {
+  "id": "J-37",
+  "name": "waapi-control in startMarquee on el._anim",
+  "mechanism": "waapi-control",
+  "element": {
+   "dc": "Indus Foods Website v2",
+   "template_tpl_id": null,
+   "nearest_tpl_id": "222",
+   "selector": "el._anim",
+   "selection_rule": "a node reached from ref setMarqueeEl",
+   "description": "written element: el._anim"
+  },
+  "source": {
+   "file": "Indus Foods Website v2.dc.html",
+   "function": "startMarquee",
+   "ref": null,
+   "line": 1334,
+   "code": "el._anim.updatePlaybackRate(rate)"
+  },
+  "trigger": {
+   "type": "state",
+   "detail": "componentDidUpdate when w changes via startMarquee",
+   "state_keys": [
+    "w"
+   ]
+  },
+  "properties": [
+   {
+    "property": "playback-rate",
+    "from": null,
+    "to": 1
+   }
+  ],
+  "duration_ms": 0,
+  "delay_ms": 0,
+  "stagger": null,
+  "easing": null,
+  "iterations": 1,
+  "direction": null,
+  "fill": null,
+  "reduced_motion": {
+   "behaviour": "skip",
+   "detail": "returns early under !el || this.rm || !el.isConnected"
+  },
+  "status": "active",
+  "trace": {
+   "observed": "not-instrumented",
+   "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+  }
+ },
+ "J-38": {
+  "id": "J-38",
+  "name": "waapi-control in pauseMarquee on this._mq._anim",
+  "mechanism": "waapi-control",
+  "element": {
+   "dc": "Indus Foods Website v2",
+   "template_tpl_id": null,
+   "nearest_tpl_id": "222",
+   "selector": "this._mq._anim",
+   "selection_rule": "a node reached from ref setMarqueeEl",
+   "description": "written element: this._mq._anim"
+  },
+  "source": {
+   "file": "Indus Foods Website v2.dc.html",
+   "function": "pauseMarquee",
+   "ref": null,
+   "line": 1336,
+   "code": "this._mq._anim.updatePlaybackRate(0.15)"
+  },
+  "trigger": {
+   "type": "hover",
+   "detail": "onMouseEnter on Indus Foods Website v2:221 (pauseMarquee)"
+  },
+  "properties": [
+   {
+    "property": "playback-rate",
+    "from": null,
+    "to": 0.15
+   }
+  ],
+  "duration_ms": 0,
+  "delay_ms": 0,
+  "stagger": null,
+  "easing": null,
+  "iterations": 1,
+  "direction": null,
+  "fill": null,
+  "reduced_motion": {
+   "behaviour": "unchanged",
+   "detail": "no reduced-motion guard on this code path"
+  },
+  "status": "active",
+  "trace": {
+   "observed": "not-instrumented",
+   "note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+  }
+ }
+}

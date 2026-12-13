@@ -234,11 +234,27 @@ function scrollOf( r, ctx = {} ) {
 	return { effect: 'parallax', panel: 'effects', trigger: 'scroll', values: { axis: xOnly ? 'x' : 'y', basis: view ? 'view' : 'page', speedRatio: ratio } };
 }
 
-// A Web Animation control that sets another animation's playback rate on hover: the marquee's hover rate.
-function controlOf( r ) {
-	const p = props( r ).find( ( q ) => /playbackRate/i.test( nameOf( q ) ) );
-	const of = /\(of\s+([A-Za-z]+-\d+)\)/.exec( String( p?.property ?? '' ) )?.[ 1 ];
-	return 'waapi-control' === r.mechanism && p && of && Number.isFinite( Number( p.to ) ) && Number( p.to ) >= 0 && Number( p.to ) <= 1 ? { of, rate: Number( p.to ) } : null;
+// A Web Animation control that sets another animation's playback rate on hover: the marquee's hover rate. The record names
+// the animation it controls in its property (`playbackRate (of A-12)`), or, in the shape the intake census writes (property
+// `playback-rate`, no named animation), it is the control of the loop on the template element nearest the written element
+// (`nearest_tpl_id`): that lane's record when `records` holds one, else the lane's template element (`lane`), which the
+// writer resolves to the layer it wrote there. A rate set on mount or on a state change is the loop's own speed, not a hover.
+function controlOf( r, records = [] ) {
+	const p = props( r ).find( ( q ) => /playback-?rate/i.test( nameOf( q ) ) );
+	const rate = Number( p?.to );
+	if ( 'waapi-control' !== r.mechanism || ! p || ! Number.isFinite( rate ) || rate < 0 || rate > 1 ) {
+		return null;
+	}
+	const of = /\(of\s+([A-Za-z]+-\d+)\)/.exec( String( p.property ?? '' ) )?.[ 1 ];
+	if ( of ) {
+		return { of, rate };
+	}
+	const lane = null != r.element?.nearest_tpl_id ? String( r.element.nearest_tpl_id ) : null;
+	if ( ! lane || 'hover' !== triggerOf( r ) || rate >= 1 ) {
+		return null;
+	}
+	const record = ( records || [] ).find( ( q ) => q !== r && 'waapi-control' !== q.mechanism && null != q.element?.template_tpl_id && String( q.element.template_tpl_id ) === lane && ( Infinity === Number( q.iterations ) || 'infinite' === String( q.iterations ).toLowerCase() ) );
+	return { of: record?.id ?? `tpl:${ lane }`, rate, lane };
 }
 
 // A hover that raises the playback rate of a running animation (a Web Animations control setting a rate above 1 on hover):
@@ -332,9 +348,9 @@ export function recogniseBehaviour( record, ctx = {} ) {
 		return null;
 	}
 	const r = withEnds( record );
-	const control = controlOf( r );
+	const control = controlOf( r, ctx.records );
 	if ( control ) {
-		return done( r, { kind: 'control', of: control.of, effect: 'marquee', values: { hoverRate: control.rate } } );
+		return done( r, { kind: 'control', of: control.of, ...( control.lane ? { lane: control.lane } : {} ), effect: 'marquee', values: { hoverRate: control.rate } } );
 	}
 	const rate = hoverRateOf( r );
 	if ( rate ) {

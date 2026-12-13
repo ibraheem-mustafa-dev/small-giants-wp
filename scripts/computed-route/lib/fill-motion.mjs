@@ -568,7 +568,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			deferred.push( () => writeNode( n, doc, [ ...new Set( pending ) ], { flat, ref, schema, out, reads } ) );
 		}
 	}
-	applyControls( { controls, written, out, schema } );
+	applyControls( { controls, written, out, schema, records: all } );
 	applyGlobals( { found: idx.found, out } );
 	// A site option set from an element of the template (the route fade on the page's `<main>`) is the whole site's, so every
 	// surface's run writes it, whether or not that element is one of its targets.

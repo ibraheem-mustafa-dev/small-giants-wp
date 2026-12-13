@@ -305,9 +305,11 @@ export { templateOf };
 // The second pass: each control sets values on the layer of the record it controls (the marquee's hover rate). The merged
 // layer is validated on its own before it is kept, so a control value the schema refuses names the control instead of
 // failing the whole node's document; the row carries the controlled record's node (where its layer, or its own row, sits).
-export function applyControls( { controls, written, out, schema = undefined } ) {
+export function applyControls( { controls, written, out, schema = undefined, records = [] } ) {
 	for ( const { r, b, where } of controls ) {
-		const target = written.get( b.of );
+		// A control that names its lane by template element (`b.lane`) sets the layer written for the record on that element.
+		const laneId = b.lane && ! written.has( b.of ) ? ( records || [] ).find( ( q ) => written.has( q.id ) && String( q.element?.template_tpl_id ) === b.lane && written.get( q.id ).layer?.effect === b.effect )?.id : null;
+		const target = written.get( laneId ?? b.of );
 		const held = out.unmapped.find( ( u ) => u.value === b.of && u.node );
 		const at = target?.where ?? ( held ? { node: held.node, block: held.block, slot: held.slot } : where );
 		if ( ! target || target.layer.effect !== b.effect ) {
