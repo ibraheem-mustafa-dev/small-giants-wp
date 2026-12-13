@@ -28,5 +28,35 @@
 		"find": "own && ( key = own );",
 		"replace": "",
 		"why": "the own copy's element is found and then not used"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "} else if ( ! place || ( loop && ! SPECIAL_SLOT.test( slot ) ) ) {",
+		"replace": "} else if ( ! place ) {",
+		"why": "a copy's own part inside its element is no pair again (no copy owns its header)"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "} else if ( ! place || ( loop && ! SPECIAL_SLOT.test( slot ) ) ) {",
+		"replace": "} else if ( ! place || loop ) {",
+		"why": "a pseudo-element or special slot becomes a part pair"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "const loop = inLoop( base, parentOf );",
+		"replace": "const loop = true;",
+		"why": "a block that is no loop copy pairs its inner parts too"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "parentOf.get( k ) === parentOf.get( key ) && copylessKey( k ) === copylessKey( key ) );",
+		"replace": "copylessKey( k ) === copylessKey( key ) && parentOf.get( k ) === parentOf.get( key ) && false );",
+		"why": "no copy is ever a loop copy"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "found.push( [ slot, own ? { ...f, tpl: key } : f, key ] );",
+		"replace": "found.push( [ slot, f, key ] );",
+		"why": "the part pair keeps the representative's finder"
 	}
 ]

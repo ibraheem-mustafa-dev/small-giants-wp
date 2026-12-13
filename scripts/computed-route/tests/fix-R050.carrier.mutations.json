@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "} else if ( ! place || ( loop && ! SPECIAL_SLOT.test( slot ) ) ) {",
+		"replace": "} else if ( ! place ) {",
+		"why": "a copy's own part inside its element is no pair again (no copy owns its header)"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "const own = ownCopyKey( key, base, parentOf );",
+		"replace": "const own = null;",
+		"why": "a loop copy's part is paired with the representative's element again"
+	}
+]

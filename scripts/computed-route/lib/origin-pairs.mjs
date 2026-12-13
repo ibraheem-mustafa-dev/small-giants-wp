@@ -88,11 +88,23 @@ function ownCopyKey( key, base, parentOf ) {
 	return within( base )[ within( sibling ).indexOf( key ) ];
 }
 
+// A slot that names no element of the block (a pseudo-element, a `>`-prefixed special slot such as a reveal image): it is never a part pair
+// from inside the block's own element.
+const SPECIAL_SLOT = /^>|::/;
+
+// Whether the draft element `key` is one copy of a loop: another copy of its template sits under the same parent.
+function inLoop( key, parentOf ) {
+	return [ ...parentOf.keys() ].some( ( k ) => k !== key && parentOf.get( k ) === parentOf.get( key ) && copylessKey( k ) === copylessKey( key ) );
+}
+
 // The parts a block renders inside itself whose draft elements the draft draws outside the block's own element (a
 // navigation's burger the draft places in another row): the block's pair cannot reach them on the draft, and the draft
 // element's nearest paired ancestor would count it as its own part. Each pairs on its own: the skeleton's draft element
 // for that slot against the slot inside the block. A part inside another such part goes with it; a slot on the block's
-// own draft element is the block's pair, and slots sharing one draft element pair once. Returns { pairs: [ { ref, slot,
+// own draft element is the block's pair, and slots sharing one draft element pair once. A part inside the element of a loop copy pairs
+// too, as the copy's own element: the walker reads an element's text on the paint carrying most of its text and passes over every element
+// another pair measures (parity/lib/paint.mjs::textCarrier), so a copy whose own header is no pair reads its eyebrow as the copy root's
+// text and Solve writes the eyebrow's look onto the root (Mama's Help FAQ items). Returns { pairs: [ { ref, slot,
 // draft } ], left: [ { ref, why } ] } (left: a slot whose draft element is not in the inventory, so its place is unknown).
 export function outsideSlotPairs( node, ref, parentOf ) {
 	const base = keyOf( node.draftRef );
@@ -102,6 +114,7 @@ export function outsideSlotPairs( node, ref, parentOf ) {
 	const left = [];
 	const seen = new Set( [ base ] );
 	const found = [];
+	const loop = inLoop( base, parentOf );
 	for ( const [ slot, f ] of Object.entries( node.draftSlots || {} ) ) {
 		let key = keyOf( f );
 		if ( ! key ) {
@@ -121,8 +134,8 @@ export function outsideSlotPairs( node, ref, parentOf ) {
 		const place = inside( key, base, parentOf );
 		if ( null === place ) {
 			left.push( { ref, why: `slot ${ slot } draft element not in the inventory` } );
-		} else if ( ! place ) {
-			found.push( [ slot, f, key ] );
+		} else if ( ! place || ( loop && ! SPECIAL_SLOT.test( slot ) ) ) {
+			found.push( [ slot, own ? { ...f, tpl: key } : f, key ] );
 		}
 	}
 	const pairs = found.filter( ( [ , , k ] ) => ! found.some( ( [ , , g ] ) => g !== k && inside( k, g, parentOf ) ) ).map( ( [ slot, f ] ) => ( { ref, slot, draft: f } ) );
