@@ -1,0 +1,16 @@
+[
+	{ "file": "lib/site-build-cart-content.mjs", "find": "'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null", "replace": "`?add-to-cart=${ p.id }`", "why": "a product that is not a simple purchasable one gets its page" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null", "replace": "'simple' === p.type ? `?add-to-cart=${ p.id }` : p.path || null", "why": "a simple product that cannot be bought gets its page" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "const hits = exact.length ? exact : loose;", "replace": "const hits = loose;", "why": "an exact title wins over a case-insensitive one" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "const hits = exact.length ? exact : loose;", "replace": "const hits = exact;", "why": "a case-insensitive title is taken when there is no exact one" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "if ( hits.length > 1 ) {", "replace": "if ( false ) {", "why": "two products with one title are no match" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "found.link || gaps.push(", "replace": "gaps.push(", "why": "only an unlinked button is a gap" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "found.link || gaps.push(", "replace": "void (", "why": "an unlinked product button is reported as a gap" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "const added = href ? null : productAdded( L, c, label );", "replace": "const added = productAdded( L, c, label );", "why": "a link with an address is never looked up as a product" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "if ( added && Array.isArray( list ) ) {", "replace": "if ( added ) {", "why": "with no product list the button keeps the script gap" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "/^add/i.test( calleeOf( n ) )", "replace": "true", "why": "a handler that adds nothing looks up no product" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "const text = named ? named.value.value :", "replace": "const text =", "why": "the handler's product wins over the button's words" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "replace( /^\\s*add\\s+(?:an?|the|one|some)\\s+/i, '' )", "replace": "replace( /^$/, '' )", "why": "the opening verb is dropped from the words" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": ".split( /\\s+[·|–—-]\\s+|\\s*[£$€]/ )[ 0 ]", "replace": ".split( /^$/ )[ 0 ]", "why": "the closing price is dropped from the words" },
+	{ "file": "lib/site-build-cart-content.mjs", "find": "products: products ?? ( null === content && runPhp ? () => readProducts( runPhp ) : null )", "replace": "products: null", "why": "a run on a site reads its products" }
+]

@@ -168,7 +168,8 @@ test( 'the run reads the basket page, writes only with --apply, reads it back an
 	const log = [];
 	assert.equal( runCartContent( { repo: REPO, client: MM, runPhp: site.runPhp, apply: false, log: ( l ) => log.push( l ) } ), 0 );
 	assert.deepEqual( writes( site ), [], 'a dry run writes nothing' );
-	assert.match( site.calls[ 0 ], /get_option\( 'woocommerce_cart_page_id' \)/, 'the basket page is the one WooCommerce names' );
+	assert.match( site.calls.find( ( c ) => /get_option/.test( c ) ), /get_option\( 'woocommerce_cart_page_id' \)/, 'the basket page is the one WooCommerce names' );
+	assert.ok( site.calls.every( ( c ) => /get_option|wp_update_post|post_title/.test( c ) ), 'the run reads the basket page and the products, nothing else' );
 	assert.ok( log.some( ( l ) => /dry run/.test( l ) ) );
 	assert.equal( runCartContent( { repo: REPO, client: MM, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
 	assert.equal( writes( site ).length, 1 );

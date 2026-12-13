@@ -28,7 +28,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseTemplate } from './shop-parts-read.mjs';
-import { logicOf } from './shop-parts-logic.mjs';
+import { logicOf, valuesOf } from './shop-parts-logic.mjs';
+import { keyName } from './intake-ast.mjs';
 import { ancestors, below, switchWords } from './template-piece-gift.mjs';
 import { GIFT, applyCheckoutPlan, outlineContent, readWooArtefacts, readWooPage, safeLink, writeWooPage } from './site-build-checkout-content.mjs';
 import { blocksOf, newBlock, parseContent, serializeContent } from './checkout-content-markup.mjs';
@@ -86,11 +87,47 @@ const sizeOf = ( el ) => Number( /font-size:\s*([\d.]+)px/i.exec( el.attrs?.styl
 const HEADING_TAG = /^h[1-6]$/;
 const holdsLoop = ( n ) => 'sc-for' === n.tag || [ ...below( n ) ].some( ( c ) => 'sc-for' === c.tag );
 
+// The product a button adds through the draft's script, by name: the handler the button's click names, when it calls an `add...`
+// function, gives the `name` string of the product it passes (`M.cart.add( { name: 'Taster Trio' } )`), else the button's words
+// without the verb that opens them and the price that closes them ("Add a Taster Trio · £5" is "Taster Trio"). Null for a button with no
+// handler, or one that adds nothing.
+export function productAdded( L, control, words ) {
+	const attr = Object.entries( control.attrs || {} ).find( ( [ k ] ) => 'onclick' === k.toLowerCase() )?.[ 1 ];
+	const handlers = attr && L ? valuesOf( L, attr ) : [];
+	const within = ( n, outer ) => outer.some( ( o ) => n.start >= o.start && n.end <= o.end );
+	const calleeOf = ( n ) => ( 'MemberExpression' === n.callee?.type && ! n.callee.computed ? n.callee.property?.name : n.callee?.name ) ?? '';
+	const adds = handlers.length ? L.all.filter( ( n ) => 'CallExpression' === n.type && within( n, handlers ) && /^add/i.test( calleeOf( n ) ) ) : [];
+	if ( ! adds.length ) {
+		return null;
+	}
+	const named = L.all.find( ( n ) => 'ObjectProperty' === n.type && 'name' === keyName( n ) && 'StringLiteral' === n.value?.type && within( n, adds ) );
+	const text = named ? named.value.value : String( words || '' ).replace( /^\s*add\s+(?:an?|the|one|some)\s+/i, '' ).split( /\s+[·|–—-]\s+|\s*[£$€]/ )[ 0 ];
+	return text.trim() || null;
+}
+
+// The site's product a name stands for: the one whose title is the name, else the one whose title is the name in other letter case;
+// two of either are no match. products: [ { id, title, type, purchasable, path } ]. { link } where one product matches (a simple
+// purchasable product: the add-to-basket address the draft's button does; any other: its page), else { link: null, why }.
+export function productFor( products, name ) {
+	const exact = products.filter( ( p ) => p.title === name );
+	const loose = products.filter( ( p ) => String( p.title ).trim().toLowerCase() === name.trim().toLowerCase() );
+	const hits = exact.length ? exact : loose;
+	if ( hits.length > 1 ) {
+		return { link: null, why: `the site has ${ hits.length } products titled "${ name }"` };
+	}
+	if ( ! hits.length ) {
+		return { link: null, why: `the site has no product titled "${ name }"` };
+	}
+	const [ p ] = hits;
+	return { link: 'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null, why: `the product ${ p.id } has no page address` };
+}
+
 // The box the basket draft shows when the basket is empty: { key, heading: { text, level } | null, lines: [ text ], buttons: [ { label,
 // url | null } ] } or null. It is an `<sc-if>` beside another `<sc-if>` that holds the order lines loop, holding no loop and no
 // field itself, with words and at least one link or button. Two such boxes name none (a gap). `link( href )` resolves a draft link to
-// a site address (null when it goes to none).
-export function emptyBasket( { all, link = () => null, gaps = [] } ) {
+// a site address (null when it goes to none). `products`: the site's products (productFor), or a function that reads them, called once
+// and only when a button adds a product; null when the site was not read, which leaves such a button unlinked with the script gap.
+export function emptyBasket( { all, link = () => null, gaps = [], L = null, products = null } ) {
 	const found = all.filter( ( box ) => 'sc-if' === box.tag && ! holdsLoop( box ) && box.parent
 		&& ( box.parent.children || [] ).some( ( sib ) => sib !== box && 'sc-if' === sib.tag && holdsLoop( sib ) )
 		&& ! [ ...below( box ) ].some( ( c ) => [ 'input', 'textarea', 'select' ].includes( c.tag ) )
@@ -112,10 +149,18 @@ export function emptyBasket( { all, link = () => null, gaps = [] } ) {
 	const tagged = shown.find( ( l ) => HEADING_TAG.test( l.tag ) );
 	const biggest = [ ...shown ].sort( ( a, b ) => sizeOf( b ) - sizeOf( a ) );
 	const title = tagged ?? ( shown.length > 1 && sizeOf( biggest[ 0 ] ) > sizeOf( biggest[ 1 ] ) ? biggest[ 0 ] : null );
+	let known;
 	const buttons = controls.filter( ( c ) => wordsOf( c ) && ! live( wordsOf( c ) ) ).map( ( c ) => {
 		const href = 'a' === c.tag ? c.attrs?.href ?? '' : '';
-		const url = href ? safeLink( link( href, null ) ) : null;
 		const label = wordsOf( c );
+		const added = href ? null : productAdded( L, c, label );
+		const list = added ? ( 'function' === typeof products ? ( known ??= products() ) : products ) : null;
+		if ( added && Array.isArray( list ) ) {
+			const found = productFor( list, added );
+			found.link || gaps.push( `the empty basket's button "${ label }" adds the product "${ added }" through the draft's script, and ${ found.why }, so it is placed without a link: point it in the editor` );
+			return { label, url: found.link };
+		}
+		const url = href ? safeLink( link( href, null ) ) : null;
 		null === url && gaps.push( href ? `the empty basket's button "${ label }" links to "${ href }", which goes to no page of the site, so it is placed without a link` : `the empty basket's button "${ label }" runs a script in the draft (no link), so it is placed without one: point it in the editor` );
 		return { label, url };
 	} );
@@ -129,14 +174,14 @@ export function emptyBasket( { all, link = () => null, gaps = [] } ) {
 
 // What the basket draft draws that WooCommerce's Cart blocks do not: { gift: { key, attrs, side } | null, empty: emptyBasket() | null, gaps }. `inventory` is the
 // cart surface's skeleton inventory (which elements are shown), `source` the draft file, `settings` giftSettings().
-export function cartDraft( { inventory, source = null, settings = giftSettings(), link = () => null } ) {
+export function cartDraft( { inventory, source = null, settings = giftSettings(), link = () => null, products = null } ) {
 	const gaps = [];
 	if ( ! inventory || ! source ) {
 		return { gift: null, empty: null, gaps };
 	}
 	const template = parseTemplate( source );
 	const all = [ ...below( template ) ];
-	const empty = emptyBasket( { all, link, gaps } );
+	const empty = emptyBasket( { all, link, gaps, L: logicOf( source ), products } );
 	const byTpl = new Map( all.filter( ( el ) => null !== el.tpl ).map( ( el ) => [ el.tpl, el ] ) );
 	const ticks = ( inventory.elements || [] )
 		.filter( ( e ) => 'Root' === e.template && 'input' === e.tag && shownAnywhere( e ) )
@@ -229,8 +274,24 @@ export function applyCartPlan( text, plan ) {
 	return done ? { ...result, content: serializeContent( tree ) } : result;
 }
 
+// The site's published products as { id, title, type, purchasable, path }: `title` decoded plain text, `path` the product page's
+// site-relative address.
+const PRODUCTS_PHP = `$out = array(); foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) { $w = function_exists( 'wc_get_product' ) ? wc_get_product( $p->ID ) : null; if ( ! $w ) { continue; } $out[] = array( 'id' => (int) $p->ID, 'title' => html_entity_decode( wp_strip_all_tags( $p->post_title ), ENT_QUOTES, 'UTF-8' ), 'type' => $w->get_type(), 'purchasable' => (bool) ( $w->is_purchasable() && $w->is_in_stock() ), 'path' => wp_make_link_relative( get_permalink( $p->ID ) ) ); } echo wp_json_encode( array( 'products' => $out ) );`;
+export function readProducts( runPhp ) {
+	const text = String( runPhp( PRODUCTS_PHP ) );
+	const start = text.indexOf( '{' );
+	if ( start < 0 ) {
+		return null;
+	}
+	try {
+		return JSON.parse( text.slice( start ) ).products;
+	} catch {
+		return null;
+	}
+}
+
 // The draft read and the plan for a client: { draft, plan } or { why } when there is nothing to read.
-export function cartPlanFor( { repo, client } ) {
+export function cartPlanFor( { repo, client, products = null } ) {
 	const a = readWooArtefacts( { repo, client, template: 'cart' } );
 	if ( ! a ) {
 		return { why: 'surfaces.json has no surface building the cart template' };
@@ -246,14 +307,14 @@ export function cartPlanFor( { repo, client } ) {
 		const r = resolveDraftLink( href, ctx, { file: a.file } );
 		return 'address' === r.kind || 'external' === r.kind ? r.value : null;
 	};
-	const draft = cartDraft( { inventory: a.inventory, source: a.source, link } );
+	const draft = cartDraft( { inventory: a.inventory, source: a.source, link, products } );
 	return { draft, plan: planCartContent( draft ) };
 }
 
 // Runs the step: prints the plan, and with `apply` writes the basket page and reads it back. `content` (a saved page's markup) plans
 // against it instead of the site and never writes. Returns the exit code (0 done or nothing to do, 1 the read-back disagrees).
-export function runCartContent( { repo, client, runPhp = null, apply = false, content = null, log = console.log, error = console.error } ) {
-	const got = cartPlanFor( { repo, client } );
+export function runCartContent( { repo, client, runPhp = null, apply = false, content = null, products = null, log = console.log, error = console.error } ) {
+	const got = cartPlanFor( { repo, client, products: products ?? ( null === content && runPhp ? () => readProducts( runPhp ) : null ) } );
 	if ( got.why ) {
 		log( `cart content: nothing to do (${ got.why })` );
 		return 0;
