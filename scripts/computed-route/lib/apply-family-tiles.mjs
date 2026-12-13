@@ -1,6 +1,6 @@
 // Applier family: tiles. The first tile of an sgs/form-field-tiles block read at rest, hovered and selected (a click;
 // lib/apply-probes.mjs) in the draft and the live block: the selected look (ground, border, label colour), the check mark (colour,
-// ground, size, inset, corner or inline position, and whether it shows at all) and the resting look go through the resolver at the
+// ground, size, inset, corner or inline position, and whether it shows at all, and the selected style that draws no tick when the draft has none) and the resting look go through the resolver at the
 // tile's parts. A hover border is the form's tile hover border setting (the form holds it for every tile field), a hover drop shadow is the tile's tileHoverShadow setting, a hover lift
 // is the tile element's hover layer of sgsMotion, and a field whose second click keeps the first tile chosen is multiSelect.
 import { instanceKey } from './fact-key.mjs';
@@ -95,6 +95,21 @@ function hoverLayer( { ctx, d, l } ) {
 	return [ { status: 'op', prop: 'tile hover motion', state: 'hover', why: `tile hover pose ${ JSON.stringify( want ) } from ${ records.map( ( r ) => r.id ).join( ', ' ) }`, writes: [ { attr: 'sgsMotion', value: { v: 1, elements: { tile: { hover: m.element.hover } } }, merge: 'deep' } ], record: records[ 0 ].id, checks: [ { width: 1440, prop: 'pose', want: d.hover.tile.pose, probe: [ 'hover', 'tile' ] } ] } ];
 }
 
+// A picked tile the draft draws with no tick, over a live tile that draws one: the tick belongs to the block's default selected style
+// (checkmark), so the selected style becomes one with no tick. The style that carries the draft's picked look: `background` when the
+// picked tile's ground differs from the resting tile's, `border` when only its border differs; a picked tile that looks like the resting
+// one (a lift or a shadow marks it) takes `background`, whose look the tile's own selected settings then override.
+function selectedStyle( { ctx, d, have } ) {
+	const [ rest, picked ] = [ d.rest.tile, d.selected.tile ];
+	const bg = ! matches( picked[ 'background-color' ], rest[ 'background-color' ] );
+	const border = ! matches( picked[ 'border-top-color' ], rest[ 'border-top-color' ] ) || ! matches( picked[ 'border-top-width' ], rest[ 'border-top-width' ] );
+	const value = ! bg && border ? 'border' : 'background';
+	if ( ctx.saved.selectedStyle === value ) {
+		return [ { status: 'no-setting', prop: 'selectedStyle', why: `selectedStyle already holds ${ value }, yet the live picked tile still shows its tick (${ have }): another rule shows it` } ];
+	}
+	return [ { status: 'op', prop: 'selectedStyle', why: `the draft's picked tile has no tick and the live one shows it (${ have }); the ${ value } style draws the pick without one`, writes: [ { attr: 'selectedStyle', value } ], checks: [ { width: 1440, prop: 'placement', want: null, probe: [ 'selected', 'check' ] } ] } ];
+}
+
 function multiSelect( { ctx, d, l } ) {
 	if ( true !== d.multi || false !== l.multi ) {
 		return [];
@@ -120,6 +135,9 @@ export const tiles = {
 		const have = shown( l.selected.check );
 		if ( want && want === have ) {
 			of( 'tile-check', null, 'selected', 'check', CHECK );
+		}
+		if ( ! want && have ) {
+			items.push( ...selectedStyle( { ctx, d, have } ) );
 		}
 		if ( want && want !== have ) {
 			items.push( { status: 'op', prop: 'selectedCheckPosition', why: `the draft's tick is ${ 'corner' === want ? 'a corner badge' : 'in line with the text' }; the live tile ${ have ? `shows it as ${ have }` : 'shows none' }`, writes: [ { attr: 'selectedCheckPosition', value: want } ], checks: [ { width: 1440, prop: 'placement', want, probe: [ 'selected', 'check' ] } ] } );
