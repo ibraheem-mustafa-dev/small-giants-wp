@@ -907,10 +907,15 @@ if ( '' !== $sgs_status_margin ) {
 }
 $sgs_field_css .= sgs_flex_wrap_css( $attributes, '.' . $sgs_form_uid, array( 'statusRowWrap' => '.sgs-form__status-row' ) );
 
-// Icon on the step buttons: its size and the gap to the label. Printed only when an icon is set.
+// Icon on the step buttons: its size and the gap to the label. Printed only when an icon is set. A custom drawing (navIconSvg, the
+// IconPicker's Custom SVG source) is re-sanitised with the allowlist every inline-SVG surface uses and takes the Lucide slug's place.
 $sgs_nav_icon_name = sanitize_key( (string) ( $attributes['navIcon'] ?? '' ) );
+$sgs_nav_icon_raw  = (string) ( $attributes['navIconSvg'] ?? '' );
 $sgs_nav_icon_svg  = '';
-if ( '' !== $sgs_nav_icon_name ) {
+if ( '' !== trim( $sgs_nav_icon_raw ) ) {
+	$sgs_nav_icon_svg = wp_kses( $sgs_nav_icon_raw, sgs_svg_kses_allowed_tags() );
+}
+if ( '' === $sgs_nav_icon_svg && '' !== $sgs_nav_icon_name ) {
 	$sgs_nav_icon_svg = sgs_get_lucide_icon( $sgs_nav_icon_name );
 }
 $sgs_nav_icon_class      = '';

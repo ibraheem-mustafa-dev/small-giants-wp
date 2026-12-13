@@ -61,18 +61,30 @@ export default function ButtonLabelControls( { attributes, setAttributes } ) {
 			/>
 			<IconPicker
 				label={ __( 'Button icon', 'sgs-blocks' ) }
-				/* render.php draws a Lucide icon after the Next and Submit labels and a mirrored copy before Previous's label. */
-				sources={ [ 'lucide' ] }
+				/* render.php draws a Lucide icon or a custom drawing after the Next and Submit labels and a mirrored copy before Previous's label. */
+				sources={ [ 'lucide', 'custom' ] }
 				value={
-					attributes.navIcon
+					attributes.navIconSvg
+						? { source: 'custom', svg: attributes.navIconSvg }
+						: attributes.navIcon
 						? { source: 'lucide', name: attributes.navIcon }
 						: null
 				}
-				onChange={ ( val ) =>
-					setAttributes( { navIcon: val ? val.name : '' } )
-				}
+				onChange={ ( val ) => {
+					if ( val && 'custom' === val.source ) {
+						setAttributes( {
+							navIcon: '',
+							navIconSvg: val.svg || '',
+						} );
+						return;
+					}
+					setAttributes( {
+						navIcon: val ? val.name : '',
+						navIconSvg: '',
+					} );
+				} }
 			/>
-			{ attributes.navIcon && (
+			{ ( attributes.navIcon || attributes.navIconSvg ) && (
 				<>
 					<NumberControl
 						label={ __( 'Button icon size (px)', 'sgs-blocks' ) }

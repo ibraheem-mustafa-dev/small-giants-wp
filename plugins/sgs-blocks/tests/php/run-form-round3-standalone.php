@@ -149,6 +149,14 @@ check( 'navIcon: size and gap rules', false !== strpos( $icon['css'], '.sgs-form
 $unknown = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'navIcon' => 'no-such-icon' ), '', true );
 check( 'navIcon: an unknown slug prints nothing', false === strpos( $unknown['html'], 'has-icon' ) && false === strpos( $unknown['css'], 'button-icon' ) );
 
+// --- navIconSvg: a custom drawing in the Lucide icon's place (the harness's wp_kses is a pass-through, so the sanitising itself is wp_kses with sgs_svg_kses_allowed_tags(), the allowlist sgs/button's iconSvg uses).
+$custom = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'navIconSvg' => '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor"/></svg>', 'navIcon' => 'arrow-right', 'navIconSize' => 16, 'navIconStrokeWidth' => 2.2 ), '', true );
+check( 'navIconSvg: submit prints the custom drawing after the label', 1 === preg_match( '/sgs-form__button--submit[^"]*sgs-form__button--has-icon".*?>\s*Submit<span class="sgs-form__button-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/s', $custom['html'] ) );
+check( 'navIconSvg: it wins over the Lucide slug', false !== strpos( $custom['html'], 'M5 12h14M13 6l6 6-6 6' ) && false === strpos( $custom['html'], 'arrow-right' ) );
+check( 'navIconSvg: size and stroke rules print for it', false !== strpos( $custom['css'], '.sgs-form__button-icon{width:16px;height:16px;}' ) && false !== strpos( $custom['css'], 'stroke-width:2.2' ) );
+$none = render_block_case( 'sgs/form', array( 'formId' => 'f1' ), '', true );
+check( 'navIconSvg: unset prints no icon', false === strpos( $none['html'], 'has-icon' ) );
+
 // --- actionsNote and submitAlign space-between.
 $note = render_block_case(
 	'sgs/form',

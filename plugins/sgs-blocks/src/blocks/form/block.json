@@ -1213,7 +1213,7 @@
 					"attrMap": {
 						"css:gap": "navIconGap"
 					},
-					"_note": "Printed only when navIcon is set."
+					"_note": "Printed only when navIcon or navIconSvg is set."
 				},
 				"nav-icon": {
 					"selector": ".sgs-form__button-icon",
@@ -1227,7 +1227,7 @@
 						"css:width": "navIconSize",
 						"css:stroke-width": "navIconStrokeWidth"
 					},
-					"_note": "Lucide icon on Next and Submit, mirrored before the label on Previous. The same size sets the height."
+					"_note": "Lucide icon (navIcon) or custom drawing (navIconSvg) on Next and Submit, mirrored before the label on Previous. The same size sets the height."
 				},
 				"file-button": {
 					"selector": ".sgs-form-field__file-button",
@@ -4179,7 +4179,12 @@
 		"navIcon": {
 			"type": "string",
 			"default": "",
-			"description": "Lucide icon slug printed on the Next and Submit buttons after the label, and mirrored before the label on Previous. Empty = no icon."
+			"description": "Lucide icon slug printed on the Next and Submit buttons after the label, and mirrored before the label on Previous. Empty = no icon. navIconSvg, when set, is drawn instead."
+		},
+		"navIconSvg": {
+			"type": "string",
+			"default": "",
+			"description": "A custom SVG drawing printed on the Next and Submit buttons in place of the Lucide navIcon (the IconPicker's Custom SVG source), re-sanitised on output. Empty = the navIcon slug is used."
 		},
 		"navIconSize": {
 			"type": "number",
