@@ -1,7 +1,7 @@
 {
  "_comment": "Wiring-fingerprint ratchet baseline (check-wiring-fingerprint.py). Each entry is <block>::<attr>::<link>. --check fails only for a blocking gap not listed here; regenerate with --update-baseline after fixing gaps, or add named gaps with --accept. Advisory links (L3-state, L6-token) are never listed.",
  "counts": {
-  "L3": 312,
+  "L3": 313,
   "L5": 21,
   "L2": 4,
   "C1": 3,
@@ -42,6 +42,7 @@
   "sgs/buybox::extrasBeforeCount::L3",
   "sgs/buybox::meterFlexWrap::L3",
   "sgs/buybox::pickerBandScale::L3",
+  "sgs/buybox::pickerSubLabelSource::L3",
   "sgs/cart::hideOnCartCheckoutPages::L3",
   "sgs/cart::hideWhenEmpty::L3",
   "sgs/cart::triggerSize::L5",
