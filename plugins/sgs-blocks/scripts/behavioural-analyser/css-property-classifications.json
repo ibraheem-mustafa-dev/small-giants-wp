@@ -42158,6 +42158,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "galleryStickerPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "gallery-sticker"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "galleryStickerRadius",
       "fields": {
         "css_property": "border-radius",
@@ -42174,14 +42182,6 @@
     },
     {
       "slug": "sgs/buybox",
-    {
-      "slug": "sgs/buybox",
-      "attr": "galleryStickerPadding",
-      "fields": {
-        "css_property": "padding",
-        "css_element": "gallery-sticker"
-      }
-    },
       "attr": "galleryStickerTextColour",
       "fields": {
         "css_property": "color",
@@ -42243,6 +42243,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "galleryTagPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "galleryTagRadius",
       "fields": {
         "css_property": "border-radius",
@@ -42259,14 +42267,6 @@
     },
     {
       "slug": "sgs/buybox",
-    {
-      "slug": "sgs/buybox",
-      "attr": "galleryTagPadding",
-      "fields": {
-        "css_property": "padding",
-        "css_element": "gallery-tag"
-      }
-    },
       "attr": "galleryTagTextColour",
       "fields": {
         "css_property": "color",
