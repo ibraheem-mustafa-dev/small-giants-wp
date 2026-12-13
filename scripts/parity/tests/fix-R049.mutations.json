@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/compare.mjs",
+		"find": "( paintOwners && PAINT_PROPS.includes( p ) )",
+		"replace": "false",
+		"why": "a paint row is judged across a ring child and a root that paints on its own box"
+	},
+	{
+		"file": "lib/compare.mjs",
+		"find": "d.paintBox.own !== l.paintBox.own;",
+		"replace": "false;",
+		"why": "the owner guard never fires"
+	},
+	{
+		"file": "lib/compare.mjs",
+		"find": "d.paintBox.own !== l.paintBox.own;",
+		"replace": "d.paintBox.own || l.paintBox.own;",
+		"why": "the guard fires where both sides paint on the root, dropping their border rows"
+	}
+]

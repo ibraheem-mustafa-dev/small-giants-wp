@@ -103,7 +103,7 @@ export async function hoverPass( page, pairs, side, snap, { state, h, RESOLVE, f
 				continue;
 			}
 		} else {
-			const at = await page.evaluate( hoverPointOf, [ p[ side ], RESOLVE ] );
+			const at = await page.evaluate( hoverPointOf, [ p[ side ], RESOLVE, PAINT_SRC, readOpts( pairs, p, side, propsFor ) ] );
 			if ( ! at || at.unreached ) {
 				// An element no pointer can reach is reported (compare.mjs::comparePair), never read as a hover that changed nothing.
 				snap[ p.name ].hoverUnreached = true;

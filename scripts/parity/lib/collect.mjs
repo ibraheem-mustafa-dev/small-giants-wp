@@ -674,12 +674,49 @@ export function centreOf( [ finder, resolveSrc ] ) {
 // A few points of the visible part are tried when the centre is covered. Returns null when the element is missing,
 // { unreached: true } when it exists but no visible point of it can take a pointer (never read that as a hover that
 // changed nothing), else { x, y, clamped } (clamped: the point is not the raw rect's centre).
-export function hoverPointOf( [ finder, resolveSrc ] ) {
+// With `paintSrc` and `opts` (the ones hoverStyles takes) the pointer goes to the element painting the text that hoverStyles reads
+// when that is a strict descendant of the element and a visible point of it takes a pointer: a grid of date circles read at
+// the circle's colour would otherwise be hovered on a column that never touched the circle, and the hover row would be the
+// circle's resting colour. The element is still hovered (the carrier lies inside it); where no point reaches the carrier the
+// pointer goes to the element as before.
+export function hoverPointOf( [ finder, resolveSrc, paintSrc = null, opts = null ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	const el = resolve( finder );
 	if ( ! el ) {
 		return null;
+	}
+	const reach = ( target, root ) => {
+		const r = target.getBoundingClientRect();
+		const left = Math.max( r.left, 0 );
+		const right = Math.min( r.right, document.documentElement.clientWidth );
+		const top = Math.max( r.top, 0 );
+		const bottom = Math.min( r.bottom, document.documentElement.clientHeight );
+		if ( right <= left || bottom <= top ) {
+			return null;
+		}
+		for ( const [ fx, fy ] of [ [ 0.5, 0.5 ], [ 0.25, 0.5 ], [ 0.75, 0.5 ], [ 0.5, 0.25 ], [ 0.5, 0.75 ], [ 0.25, 0.25 ], [ 0.75, 0.25 ], [ 0.25, 0.75 ], [ 0.75, 0.75 ] ] ) {
+			const x = left + ( right - left ) * fx;
+			const y = top + ( bottom - top ) * fy;
+			const hit = document.elementFromPoint( x, y );
+			if ( hit && ( hit === root || root.contains( hit ) ) ) {
+				return { x, y, clamped: x !== r.x + r.width / 2 || y !== r.y + r.height / 2 };
+			}
+		}
+		return null;
+	};
+	if ( paintSrc ) {
+		// eslint-disable-next-line no-new-func
+		const { textCarrier } = new Function( `${ paintSrc }; return { textCarrier };` )();
+		const ownedOf = ( list ) => new Set( ( list || [] ).map( ( f ) => resolve( f ) || ( 'string' === typeof f ? document.querySelector( f ) : null ) ).filter( ( o ) => o && o !== el ) );
+		const carrier = textCarrier( el, opts?.textOthers ? ownedOf( opts.textOthers ) : ownedOf( opts?.others ) );
+		if ( carrier && carrier !== el && el.contains( carrier ) ) {
+			carrier.scrollIntoView( { block: 'center', inline: 'nearest', behavior: 'instant' } );
+			const onCarrier = reach( carrier, carrier );
+			if ( onCarrier ) {
+				return onCarrier;
+			}
+		}
 	}
 	el.scrollIntoView( { block: 'center', inline: 'nearest', behavior: 'instant' } );
 	const r = el.getBoundingClientRect();

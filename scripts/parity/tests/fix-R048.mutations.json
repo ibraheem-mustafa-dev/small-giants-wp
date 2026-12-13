@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/state-passes.mjs",
+		"find": "[ p[ side ], RESOLVE, PAINT_SRC, readOpts( pairs, p, side, propsFor ) ] );\n\t\t\tif ( ! at || at.unreached ) {",
+		"replace": "[ p[ side ], RESOLVE ] );\n\t\t\tif ( ! at || at.unreached ) {",
+		"why": "the hover pass aims at the element's centre again, so the grid is hovered on a column and the circle's resting colour is the hover row"
+	},
+	{
+		"file": "lib/collect.mjs",
+		"find": "if ( carrier && carrier !== el && el.contains( carrier ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the pointer never aims at the text carrier"
+	}
+]
