@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "r.node === ref && ! r.state && ( r.property",
+		"replace": "! r.state && ( r.property",
+		"why": "a resting row of another node holds this node's hold back"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "r.node === ref && ! r.state && ( r.property",
+		"replace": "r.node === ref && ( r.property",
+		"why": "a state row is taken for a resting row"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "( r.property === prop || longhands( r.property ).includes( prop ) )",
+		"replace": "true",
+		"why": "a row of any property holds the hold back"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );\n\tconst loneHold",
+		"replace": "true );\n\tconst loneHold",
+		"why": "a row of any element holds the hold back"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "plan.push( { prop, res: loneHold( prop, slots, res ) } );",
+		"replace": "plan.push( { prop, res } );",
+		"why": "the hold is written beside an open resting row again"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "const row = 'written' === res.status ? restOpen( prop, slots ) : null;",
+		"replace": "const row = null;",
+		"why": "an open resting row never refuses the hold"
+	}
+]

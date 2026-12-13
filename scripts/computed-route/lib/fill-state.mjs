@@ -19,9 +19,15 @@
 // A block's own interaction look (hover, focus, press) shows whatever the draft does, so writing only what the draft's state
 // declares leaves it live. Calibration records it (defaultStateLook): where the block changes a property in that state and
 // the draft does not, the setting that holds the state is written with the draft's resting value (holdDefaults), and a
-// change no setting holds is a named `default-state` gap.
+// change no setting holds is a named `default-state` gap. A held value is written only together with the resting value it holds against:
+// where the main pass left the element's resting value of that property open (an unmapped row: a per-width shape the width ladder
+// takes later), the hold is a `default-state` gap row instead, never a lone state colour beside a resting colour that was not written.
+//
+// A block that paints a state layer by default on a part the draft does not draw (a gallery's hover tint over each tile's image) is
+// held off by holdAbsentLayers: the layer's setting is written at its property's initial value.
 
 import { setAttr, refOf, walk } from './tree.mjs';
+import { blockSchema } from './resolve.mjs';
 import { resolveProperty, knownPaths, notPainted, canon, PX_TOL, INHERITED, OWNED } from './fill-prop.mjs';
 import { initialOf, paintedProps } from './css-families.mjs';
 import { sameValue } from '../../parity/lib/compare.mjs';
@@ -246,7 +252,10 @@ function decidedByOwner( args ) {
 // A text colour and its ground (groundOf) are held together or not at all: holding one alone would put the draft's colour
 // beside the block's own hover colour, a pairing neither paints (a brand ground held under a glyph that still swaps to
 // the brand colour vanishes).
-export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken = new Map() } ) {
+// open: the main pass's unmapped rows. A held value is the draft's resting value written into the state setting, so it is written only
+// with the resting value it holds against: while a row of the same element's resting property is open (the main pass refused it, its
+// per-width shape goes to the width ladder later), the hold is a gap row, never a lone state value beside a resting value no setting holds.
+export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken = new Map(), open = [] } ) {
 	const out = { writes: [], unmapped: [], held: [] };
 	// A target read in a state at rest (target.state: a slider's current dot, draftSlotStates) shows that state's look, not the
 	// resting look the block's own hover starts from; where the node has a resting copy of the same part, that copy holds the
@@ -266,6 +275,12 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 	const ground = groundOf( rest );
 	const apart = new Set( ( rec.targets || [] ).filter( ( t ) => t !== target ).map( ( t ) => LOOSE( t.slot ) ) );
 	const pair = [ 'color', ground ];
+	// An open resting row of `prop` on one of the slots a hold of it is written for.
+	const restOpen = ( prop, slots ) => open.find( ( r ) => r.node === ref && ! r.state && ( r.property === prop || longhands( r.property ).includes( prop ) ) && slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );
+	const loneHold = ( prop, slots, res ) => {
+		const row = 'written' === res.status ? restOpen( prop, slots ) : null;
+		return row ? { status: 'gap', gap: 'rest-open', detail: `its resting ${ prop } on ${ '' === row.slot ? 'the root' : row.slot } is not written (${ String( row.reason ?? 'an open row' ).slice( 0, 120 ) }), and a held value is written only with the resting value it holds against` } : res;
+	};
 	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
 	for ( const state of interaction ) {
 		const look = defaultStateLook( cal, state, rest, ctx.at );
@@ -298,7 +313,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 				out.held.push( { node: ref, slot: target.slot, prop, state, reason: `default-state: ${ prop } on ${ state } is held by the setting a content writer decided from the draft` } );
 				continue;
 			}
-			plan.push( { prop, res } );
+			plan.push( { prop, res: loneHold( prop, slots, res ) } );
 		}
 		// A state setting the node holds also paints other properties of its element (the record's `effects`: an icon's hover ground,
 		// which its border takes on hover while no border colour of its own is set). Those follow the written value, which no default
@@ -322,7 +337,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 					continue;
 				}
 				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
-				plan.push( { prop, res: resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) } );
+				plan.push( { prop, res: loneHold( prop, slots, resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) ) } );
 			}
 		}
 		const pairBroken = pair.every( ( p ) => plan.some( ( x ) => x.prop === p ) ) && plan.some( ( x ) => pair.includes( x.prop ) && 'written' !== x.res.status );
@@ -350,11 +365,44 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 	return out;
 }
 
+// The pseudo-element layers a block paints a state look on by default (an `::after` tint over a hovered image), where the draft draws no
+// such part: a state setting of the block that paints only `background-color` on layers of one part, whose block default is a colour
+// (not the property's initial value), when no target of the node is read at the layer or its part, no look the draft states on any of the
+// node's elements is on a pseudo layer, and the node holds no value for it. The setting is written at the property's initial value (a
+// transparent tint), which is how the hand-finished sites hold the same layer off. Returns { writes }. taken: Map attr → value of the
+// node's state settings written so far. A draft that draws such a layer reads it as a target (its draftSlots), which this never touches.
+export function holdAbsentLayers( { node, ref, rec, cal, interaction, reads, taken = new Map() } ) {
+	const out = { writes: [] };
+	const schema = blockSchema( rec.name ) || {};
+	const layerOf = ( slot ) => /^(.*?)(::(?:before|after))$/.exec( String( slot ?? '' ) );
+	const read = new Set( ( rec.targets || [] ).map( ( t ) => LOOSE( t.slot ) ) );
+	if ( ( rec.targets || [] ).some( ( t ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.pseudo ) ) ) {
+		return out;
+	}
+	for ( const [ attr, setting ] of Object.entries( cal?.settings || {} ) ) {
+		const slots = ( setting.slots || [ setting.slot ] ).filter( ( p ) => 'string' === typeof p );
+		const props = paintedProps( setting );
+		const dflt = schema[ attr ]?.default;
+		const off = 1 === props.length ? initialOf( props[ 0 ] ) : undefined;
+		if ( ! interaction.has( setting.state ) || 'background-color' !== props[ 0 ] || 1 !== props.length || ! slots.length || ! slots.every( ( p ) => layerOf( p ) ) || 'string' !== typeof off || 'string' !== typeof dflt || '' === dflt || dflt === off ) {
+			continue;
+		}
+		const hostRead = slots.some( ( p ) => read.has( LOOSE( p ) ) || read.has( LOOSE( layerOf( p )[ 1 ] ) ) );
+		if ( hostRead || ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) || taken.has( attr ) ) {
+			continue;
+		}
+		taken.set( attr, off );
+		const { before, after } = setAttr( node, { attr, value: off, merge: 'replace' } );
+		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: slots[ 0 ], prop: props[ 0 ], state: setting.state, attr, before, after, widths: [], how: 'fill-state-absent-layer', hold: `${ rec.name } paints ${ attr } (${ JSON.stringify( dflt ) }) on a ${ setting.state } layer by default and the draft draws no such part: held off at ${ off }` } );
+	}
+	return out;
+}
+
 // Writes every state look of every node into the tree in place. opts: { tree, nodes (skeletonNodes), reads, calFor,
 // db, snapshot, rawSnapshot (the client's theme-snapshot.json as read, for its motion tokens) }. Returns { writes, unmapped, held, patch, patchEntries }: held lists the looks another setting already
 // gives (focus as hover); patch is the theme-snapshot.json patch (settings.custom.focus, settings.custom.buttonPresets,
 // styles.elements.link) with patchEntries listing each key it set.
-export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot = null } ) {
+export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot = null, open = [] } ) {
 	const flat = [];
 	walk( tree, ( n, i ) => {
 		flat[ i ] = n;
@@ -487,7 +535,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				}
 			}
 			if ( ! hidden ) {
-				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken } );
+				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken, open } );
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );
@@ -502,6 +550,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				out.unmapped.push( ...applyTokenLooks( { looks: tokenLooks, sink, from, target: { tag: snap.tag, href: snap.href, role: snap.role, className: snap.className, pressRoot: '' === target.slot && null !== pressVariant( rec.name, node ) }, variant: pressVariant( rec.name, node ), owned: ownedBySetting( cal, target.slot ) } ) );
 			}
 		}
+		out.writes.push( ...holdAbsentLayers( { node, ref, rec, cal, interaction, reads, taken } ).writes );
 	}
 	const rests = settleFocusRests( { rows: shares, painted, db } );
 	out.writes.push( ...rests.writes );

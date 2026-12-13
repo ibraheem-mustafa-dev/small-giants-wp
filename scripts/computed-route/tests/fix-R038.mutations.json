@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "const hostRead = slots.some( ( p ) => read.has( LOOSE( p ) ) || read.has( LOOSE( layerOf( p )[ 1 ] ) ) );",
+		"replace": "const hostRead = false;",
+		"why": "a draft element read at the layer or its part no longer keeps the tint"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "slots.some( ( p ) => read.has( LOOSE( p ) ) || read.has( LOOSE( layerOf( p )[ 1 ] ) ) );",
+		"replace": "slots.some( ( p ) => read.has( LOOSE( p ) ) );",
+		"why": "a draft element read at the part that carries the layer is ignored"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "( rec.targets || [] ).some( ( t ) => [ ...stateDrafts( reads, t.id ).values() ].some( ( d ) => d.pseudo ) )",
+		"replace": "false",
+		"why": "a look the draft states on a pseudo layer no longer keeps the tint"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) || taken.has( attr )",
+		"replace": "false",
+		"why": "a value the node holds is overwritten"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) || taken.has( attr )",
+		"replace": "! [ undefined, null, '' ].includes( node.attributes?.[ attr ] )",
+		"why": "a value an earlier hold took is overwritten"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "! interaction.has( setting.state ) || ",
+		"replace": "",
+		"why": "a setting of a state that is not an interaction state is held off"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "'background-color' !== props[ 0 ] || 1 !== props.length || ",
+		"replace": "",
+		"why": "a setting painting another property is held off"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "! slots.every( ( p ) => layerOf( p ) ) || ",
+		"replace": "",
+		"why": "a setting on an element that is no layer is held off"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "'string' !== typeof dflt || '' === dflt || dflt === off",
+		"replace": "'string' !== typeof dflt",
+		"why": "a setting whose block default is already off (or empty) is written anyway"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "out.writes.push( ...holdAbsentLayers( { node, ref, rec, cal, interaction, reads, taken } ).writes );",
+		"replace": "",
+		"why": "the layer pass never runs"
+	}
+]
