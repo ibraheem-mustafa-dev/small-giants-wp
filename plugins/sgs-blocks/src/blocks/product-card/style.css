@@ -1332,11 +1332,12 @@
  * is display:contents, so the pin lands on the button/anchor itself
  * (.product-card__add-to-cart — the first element of the action group;
  * secondary CTA follows it down). The value ladder stays in
- * normal flow above. Typed built-in cards need no rule here —
+ * normal flow above. The pin holds in any parent (a card grid, the Woo
+ * product template, a container grid of explicit cards): the card body is
+ * the flex column whatever holds the card. Typed built-in cards need no rule here —
  * .sgs-product-card__cta-row already carries margin-top:auto globally.
  */
-.sgs-card-grid > .product-card .product-card__add-to-cart,
-.wc-block-product-template > .wc-block-product > .product-card .product-card__add-to-cart {
+.product-card .product-card__add-to-cart {
 	margin-top: auto;
 }
 
