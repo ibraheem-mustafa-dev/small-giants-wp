@@ -1494,12 +1494,18 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const tablet = pillAt( 768 ) ? T.pill : T.icon;
 		const mobile = pillAt( 375 ) ? T.pill : T.icon;
 		const wordless = keepsPill && [ 1440, 768, 375 ].some( ( w ) => ! drawsLabel( w ) );
+		// The bag icon the draft draws inside the control (an svg or a picture): shown at each width the draft draws it at. A control that
+		// draws no icon of its own shows the block's icon where it hides the word.
+		const iconsOf = ( x ) => m.kids( x ).flatMap( ( k ) => ( [ 'svg', 'img' ].includes( k.tag ) ? [ k ] : iconsOf( k ) ) );
+		const icons = iconsOf( e );
+		const drawsIcon = ( w ) => icons.some( ( k ) => k.visible?.[ w ] );
+		const iconAt = ( w ) => ( icons.length ? drawsIcon( w ) : ! drawsLabel( w ) );
 		const attributes = {
 			[ T.style ]: label ? desktop : T.icon,
 			...( label && T.styleTablet && desktop !== tablet ? { [ T.styleTablet ]: tablet } : {} ),
 			...( label && T.styleMobile && mobile !== tablet ? { [ T.styleMobile ]: mobile } : {} ),
 			...( label ? { [ T.label ]: label } : {} ),
-			...( wordless ? { [ T.showWord ]: { desktop: drawsLabel( 1440 ), tablet: drawsLabel( 768 ), mobile: drawsLabel( 375 ) }, [ T.showIcon ]: { desktop: ! drawsLabel( 1440 ), tablet: ! drawsLabel( 768 ), mobile: ! drawsLabel( 375 ) } } : {} ),
+			...( wordless ? { [ T.showWord ]: { desktop: drawsLabel( 1440 ), tablet: drawsLabel( 768 ), mobile: drawsLabel( 375 ) }, [ T.showIcon ]: { desktop: iconAt( 1440 ), tablet: iconAt( 768 ), mobile: iconAt( 375 ) } } : {} ),
 			...( count ? { [ T.countStyle ]: view.ownPaint( count ) ? T.bubble : T.plain } : {} ),
 			...( count && 0 === Number( m.words( count ).trim() ) ? { [ T.showZero ]: { desktop: true } } : {} ),
 			...( aria && ! /\{\{/.test( aria ) ? { [ T.ariaLabel ]: aria } : {} ),

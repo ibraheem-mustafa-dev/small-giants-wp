@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/skeleton-rules.mjs", "find": "const iconAt = ( w ) => ( icons.length ? drawsIcon( w ) : ! drawsLabel( w ) );", "replace": "const iconAt = ( w ) => ! drawsLabel( w );", "why": "the icon is shown only where the word is hidden, whatever the draft draws" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "const iconAt = ( w ) => ( icons.length ? drawsIcon( w ) : ! drawsLabel( w ) );", "replace": "const iconAt = ( w ) => drawsIcon( w );", "why": "a pill that draws no icon of its own never shows the block's icon" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "( [ 'svg', 'img' ].includes( k.tag ) ? [ k ] : iconsOf( k ) )", "replace": "( [ 'svg' ].includes( k.tag ) ? [ k ] : iconsOf( k ) )", "why": "a picture the draft draws inside the control is not its icon" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "const drawsIcon = ( w ) => icons.some( ( k ) => k.visible?.[ w ] );", "replace": "const drawsIcon = ( w ) => icons.length > 0;", "why": "the icon is shown at every width though the draft hides it at some" }
+]
