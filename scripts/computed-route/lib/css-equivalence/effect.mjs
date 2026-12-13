@@ -10,7 +10,8 @@
 import { canonicalName, shorthandsOf, longhandsOf, physicalOf, expand, paintedProps } from '../css-families.mjs';
 import { attrsFor, listedProperties } from '../db.mjs';
 import { projectLonghand, sameCanonical } from './values.mjs';
-import { mayAnswer, LAYOUT_EFFECTS, layoutContradicts, outvoted } from '../discovered-layout.mjs';
+import { mayAnswer, LAYOUT_EFFECTS, layoutContradicts, outvoted, heldElsewhere } from '../discovered-layout.mjs';
+import { shownThrough } from '../resolve.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
 
@@ -118,22 +119,33 @@ export function discoveredWrite( calibration, { slot, prop, perWidth, state = nu
 	const canon = physicalOf( canonicalName( prop ) );
 	const names = [ ...new Set( [ prop, canon, ...shorthandsOf( canon ) ] ) ];
 	const hits = [];
-	const reshapes = ( props, value, w ) => {
+	// A sibling property another setting of the block writes at the draft's value on this element, or one a value of `attr` records at
+	// another setting's default (shownThrough), is no evidence for or against a value (the judgement lib/resolve.mjs::resolveDiscovered
+	// makes through the same two checks).
+	const heldBySetting = ( attr, p2, pw ) => {
+		const same = ( a, b ) => sameCanonical( p2, a, b );
+		const fits = ( values, at ) => Object.keys( at ).length > 0 && Object.keys( at ).every( ( w ) => undefined !== values[ w ] && same( values[ w ], at[ w ] ) );
+		return heldElsewhere( { calibration, slot, lp: key, attr, p2, pw, fits } ) || ( Object.keys( pw ).length > 0 && shownThrough( { block: calibration?.block, slot, lp: key, same, calibration }, attr, p2 ) );
+	};
+	const reshapes = ( attr, props, value, w ) => {
 		const recorded = ( p2 ) => ( ! props[ p2 ]?.state && ( props[ p2 ]?.slots || [] ).map( key ).includes( key( slot ) ) ? props[ p2 ].values?.[ value ]?.[ w ] : undefined );
 		return LAYOUT_EFFECTS.some( ( p2 ) => undefined !== recorded( p2 ) ) && layoutContradicts( {
 			prop: canon,
 			own: true,
 			draft: ( p2 ) => ( p2 === canon ? perWidth[ w ] : siblings[ p2 ]?.[ w ] ),
-			mine: ( p2 ) => recorded( p2 ) ?? paintAt( calibration, slot, p2, w, anyIndex )?.value,
+			mine: ( p2 ) => {
+				const d = p2 === canon ? perWidth[ w ] : siblings[ p2 ]?.[ w ];
+				return undefined !== d && null !== d && heldBySetting( attr, p2, { [ w ]: d } ) ? d : recorded( p2 ) ?? paintAt( calibration, slot, p2, w, anyIndex )?.value;
+			},
 		} );
 	};
 	// How many of the draft's other properties on this element the value records at the draft's value, and how many it records
 	// differently at a width the draft states (a value says nothing about a property it records nothing for; lib/discovered-layout.mjs::outvoted).
-	const against = ( props, value, ws ) => {
+	const against = ( attr, props, value, ws ) => {
 		let matched = 0;
 		let contradicted = 0;
 		for ( const [ p2, e ] of Object.entries( props ) ) {
-			if ( names.includes( p2 ) || e?.state || ! ( e.slots || [] ).map( key ).includes( key( slot ) ) || ! siblings[ p2 ] ) {
+			if ( names.includes( p2 ) || e?.state || ! ( e.slots || [] ).map( key ).includes( key( slot ) ) || ! siblings[ p2 ] || heldBySetting( attr, p2, Object.fromEntries( ws.filter( ( w ) => undefined !== siblings[ p2 ][ w ] ).map( ( w ) => [ w, siblings[ p2 ][ w ] ] ) ) ) ) {
 				continue;
 			}
 			const seen = ws.filter( ( w ) => undefined !== siblings[ p2 ][ w ] ).map( ( w ) => [ siblings[ p2 ][ w ], e.values?.[ value ]?.[ w ] ] ).filter( ( [ , mine ] ) => undefined !== mine );
@@ -154,7 +166,7 @@ export function discoveredWrite( calibration, { slot, prop, perWidth, state = nu
 					continue;
 				}
 				const ws = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] );
-				if ( ws.some( ( w ) => reshapes( props, value, w ) ) || against( props, value, ws ) ) {
+				if ( ws.some( ( w ) => reshapes( attr, props, value, w ) ) || against( attr, props, value, ws ) ) {
 					continue;
 				}
 				const read = ( w ) => ( undefined === values[ w ] ? paintAt( calibration, slot, canon, w, anyIndex )?.value : ( name === prop || name === canon ? values[ w ] : projectLonghand( name, values[ w ], canon ) ) );

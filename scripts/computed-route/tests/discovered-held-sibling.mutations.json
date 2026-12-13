@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/css-equivalence/effect.mjs",
+		"find": "return outvoted( matched, contradicted );",
+		"replace": "return false;",
+		"why": "the outvoted rule never refuses a value the draft contradicts"
+	},
+	{
+		"file": "lib/css-equivalence/effect.mjs",
+		"find": "|| heldBySetting( attr, p2, Object.fromEntries(",
+		"replace": "|| false && heldBySetting( attr, p2, Object.fromEntries(",
+		"why": "a property another setting of the block writes still counts against a value in the `against` count"
+	},
+	{
+		"file": "lib/css-equivalence/effect.mjs",
+		"find": "return undefined !== d && null !== d && heldBySetting( attr, p2, { [ w ]: d } ) ? d : recorded( p2 )",
+		"replace": "return recorded( p2 )",
+		"why": "`reshapes` ignores a layout property another setting of the block writes at the draft's value"
+	},
+	{
+		"file": "lib/css-equivalence/effect.mjs",
+		"find": "heldElsewhere( { calibration, slot, lp: key, attr, p2, pw, fits } ) || ( Object.keys( pw ).length > 0 && shownThrough(",
+		"replace": "false || ( Object.keys( pw ).length > 0 && shownThrough(",
+		"why": "another setting's enumReads are not consulted in the equivalence path"
+	}
+]

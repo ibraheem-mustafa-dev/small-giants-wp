@@ -93,3 +93,12 @@ export function layoutContradicts( { prop, own, draft, mine } ) {
 // some width the draft states (a property the value records nothing for says nothing either way). The row's own
 // property is one more match, so the value is outvoted, and answers no row, when the draft contradicts it more often than it agrees.
 export const outvoted = ( matched, contradicted ) => contradicted > matched + 1;
+
+// Whether another setting of the block already writes `p2` on the row's element at the draft's value (its enumReads: sgs/trust-bar's
+// flexWrap nowrap on the root): it is written by that setting whichever value `attr` takes, so `p2` is no evidence for or against a
+// value of `attr`. `pw` is the draft's { width: value } of `p2`; `fits( values, pw )` whether recorded values equal them; `lp` the
+// slot key. The twin of lib/resolve.mjs::resolveDiscovered's heldBySetting, which adds shownThrough, and of lib/css-equivalence/
+// effect.mjs::discoveredWrite's.
+export const heldElsewhere = ( { calibration, slot, lp, attr, p2, pw, fits } ) => Object.keys( pw ).length > 0 && Object.entries( calibration?.settings || {} ).some( ( [ other, s ] ) => other !== attr
+	&& ( s?.slots || [ s?.slot ] ).map( lp ).includes( lp( slot ) )
+	&& Object.values( s?.enumReads || {} ).some( ( reads ) => reads?.[ p2 ] && fits( reads[ p2 ], pw ) ) );
