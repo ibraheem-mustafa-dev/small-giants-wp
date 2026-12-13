@@ -21070,6 +21070,14 @@
     },
     {
       "slug": "sgs/icon-list",
+      "attr": "itemPaddingInline",
+      "fields": {
+        "css_property": "padding-inline",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
       "attr": "itemTextAlign",
       "fields": {
         "css_property": "text-align",

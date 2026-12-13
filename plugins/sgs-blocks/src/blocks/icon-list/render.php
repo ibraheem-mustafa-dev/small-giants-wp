@@ -141,6 +141,7 @@ $icon_size                  = $attributes['iconSize'] ?? 'medium';
 $icon_bg_colour     = trim( (string) ( $attributes['iconBackgroundColour'] ?? '' ) );
 $icon_box_size      = sgs_css_length_value( $attributes['iconBoxSize'] ?? '' );
 $item_padding_block = sgs_css_length_value( $attributes['itemPaddingBlock'] ?? '' );
+$item_padding_inline = sgs_css_length_value( $attributes['itemPaddingInline'] ?? '' );
 $text_colour        = $attributes['textColour'] ?? '';
 $gap                = $attributes['gap'] ?? '20';
 
@@ -453,6 +454,11 @@ if ( '' !== $icon_bg_colour || $icon_box_has_ring ) {
 			$scoped_css[] = sgs_hover_state_rules( $icon_sel, implode( ';', $icon_box_ring['hover'] ), ':focus-visible' );
 		}
 	}
+}
+// --- Item horizontal padding (left and right): a scoped rule (0,3,0), so it wins over the :where() preset padding a
+// container (the mega panel's columns preset) prints on its list items. Unset prints nothing. ---
+if ( '' !== $item_padding_inline ) {
+	$scoped_css[] = "{$item_row_sel}{padding-inline:{$item_padding_inline};}";
 }
 // --- Item vertical padding (top and bottom) — scoped to the item row, e.g.
 // so a divided list gets breathing room. This block's own <style> is emitted after the compiled

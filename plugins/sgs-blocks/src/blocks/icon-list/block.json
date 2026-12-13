@@ -145,6 +145,7 @@
 					"_note": "The per-item `<li class=\"sgs-icon-list__item\">` row (`$item_row_sel`, fed to `sgs_typography_css_rule( $attributes, 'item', $item_row_sel )` — the shared TypographyControls emitter). Owns itemFontSize/FontSizeUnit/FontWeight/FontStyle/LineHeight/LineHeightUnit, all resolved via the default `item`+suffix convention. This is a DISTINCT DOM node from item-text's `<span class=\"sgs-icon-list__text\">` (`$text_sel`). The item-row's itemFontSize/itemLineHeight family belongs to this element, not item-text. Same split rationale as the `heading` element below.",
 					"attrMap": {
 						"css:padding-block": "itemPaddingBlock",
+						"css:padding-inline": "itemPaddingInline",
 						"css:gap": "itemGap",
 						"css:-webkit-text-stroke-width": "itemTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "itemTextStrokeColour"
@@ -529,6 +530,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Vertical padding (top and bottom) inside each item row, e.g. for breathing room on a divided list."
+		},
+		"itemPaddingInline": {
+			"type": "string",
+			"default": "",
+			"description": "Horizontal padding (left and right) inside each item row. Empty leaves the padding the surrounding block sets on its list items."
 		},
 		"backgroundColour": {
 			"type": "string",

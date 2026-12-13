@@ -7099,6 +7099,14 @@
 		},
 		{
 			"slug": "sgs/icon-list",
+			"attr": "itemPaddingInline",
+			"fields": {
+				"role": "layout"
+			},
+			"_why": "2026-12-13 (EC-226). Horizontal padding inside each list item (padding-inline on the item row); empty keeps the padding a surrounding block sets on its list items."
+		},
+		{
+			"slug": "sgs/icon-list",
 			"attr": "descriptionColour",
 			"fields": {
 				"derived_selector": ".sgs-icon-list__description",

@@ -392,6 +392,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		iconBoxSize,
 		separators,
 		itemPaddingBlock,
+		itemPaddingInline,
 		textColour,
 		gap,
 		rowGap,
@@ -647,6 +648,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		...elementPreview.item,
 		...( itemGapValue ? { gap: gapVar( itemGapValue ) } : {} ),
 		...( itemPaddingBlock ? { paddingBlock: itemPaddingBlock } : {} ),
+		...( itemPaddingInline ? { paddingInline: itemPaddingInline } : {} ),
 	};
 
 	const updateItem = ( index, updatedItem ) => {
@@ -1579,6 +1581,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						value={ itemPaddingBlock || '' }
 						onChange={ ( val ) =>
 							setAttributes( { itemPaddingBlock: val || '' } )
+						}
+						presets={ false }
+					/>
+					<SgsLengthControl
+						label={ __( 'Item horizontal padding', 'sgs-blocks' ) }
+						help={ __(
+							'Left and right padding inside each item row. Leave empty to keep the padding the surrounding block sets, for example a mega panel preset.',
+							'sgs-blocks'
+						) }
+						value={ itemPaddingInline || '' }
+						onChange={ ( val ) =>
+							setAttributes( { itemPaddingInline: val || '' } )
 						}
 						presets={ false }
 					/>
