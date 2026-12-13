@@ -646,7 +646,11 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
         els, state_classes = {}, {}
         read_page(reader.page(i['key']), els, props, True)
         path_classes(reader.page(i['key']), state_classes)
-        paint_states[st['name']] = {'when': st.get('when') or {}, 'elements': state_paint(resting(els, props), st.get('props')), 'pathClasses': state_classes}
+        parts_only = st.get('partsOnly')
+        if parts_only:
+            els, state_classes = parts_only_paint(els, state_classes, elements, parts_only)
+        paint_states[st['name']] = {'when': st.get('when') or {}, 'elements': state_paint(resting(els, props), st.get('props')), 'pathClasses': state_classes,
+                                    **({'partsOnly': True} if parts_only else {})}
     facts = setting_facts(bridge, reader, parts)
     record = record_facts(short, facts_view(bridge, parts), reader, elements, classes)
     if 'client' not in parts:
@@ -811,6 +815,15 @@ def resting(els: dict, props: dict) -> dict:
     paints itself is kept as `_own:<property>`)."""
     drop = set(props['own'])
     return {p: {w: {k: v for k, v in vals.items() if k not in drop} for w, vals in byw.items()} for p, byw in els.items()}
+
+
+def parts_only_paint(els: dict, classes: dict, default: dict, part_classes: list):
+    """(els, classes) of a paint state that draws only parts a partner setting switches on (a note beside the buttons, a step
+    counter, a saved notice): the elements the default look lacks that carry one of `part_classes`, and every element inside
+    one, so the settings of those parts are placed there and the default look's own paths stay as the default draws them."""
+    roots = [p for p, cl in classes.items() if p not in default and any(c in part_classes for c in cl)]
+    keep = {p for p in els if any(p == r or p.startswith(f'{r} > ') or p.startswith(f'{r}::') for r in roots)}
+    return {p: v for p, v in els.items() if p in keep}, {p: v for p, v in classes.items() if p in keep}
 
 
 def state_paint(els: dict, props) -> dict:

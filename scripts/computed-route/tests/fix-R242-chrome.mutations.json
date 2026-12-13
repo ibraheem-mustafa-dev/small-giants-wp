@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const states = Object.values( look?.paintStates || {} ).filter( ( s ) => s?.partsOnly );",
+		"replace": "const states = Object.values( look?.paintStates || {} ).filter( ( s ) => false );",
+		"why": "a partsOnly state adds no part to the look the settings are placed in, so they stay unplaced"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "! Object.hasOwn( out, p ) && ( out[ p ] = v )",
+		"replace": "( out[ p ] = v )",
+		"why": "a state's paint of a path the default look draws replaces the default's"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return { ...look, elements: laid( look.elements, 'elements' ), pathClasses: laid( look.pathClasses, 'pathClasses' ) };",
+		"replace": "return { ...look, elements: laid( look.elements, 'elements' ) };",
+		"why": "the state's parts are placed with no classes, so a record part naming a class finds none"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "const e = look ? settingEntry( block, name, rows, row, placing, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, placing,",
+		"replace": "const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, look,",
+		"why": "the record places settings in the default look alone"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "raw = foldPartsOnly( raw );",
+		"replace": "",
+		"why": "Fill judges a node that has not yet written the partner setting against a paint with no part to equal"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "paintStates: Object.fromEntries( Object.entries( raw.paintStates ).filter( ( [ , s ] ) => ! s?.partsOnly ) )",
+		"replace": "paintStates: raw.paintStates",
+		"why": "a partsOnly state still matches by its partner setting and is taken for the block's way of drawing"
+	},
+	{
+		"file": "lib/paint-state.mjs",
+		"find": "if ( ! raw || ! Object.values( raw.paintStates || {} ).some( ( s ) => s?.partsOnly ) ) {",
+		"replace": "if ( ! raw ) {",
+		"why": "every block's calibration is rebuilt, so a block with no such state no longer keeps its calibration object"
+	}
+]

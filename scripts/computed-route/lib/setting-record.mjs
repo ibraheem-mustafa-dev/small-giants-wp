@@ -201,6 +201,24 @@ export function siteLook( block, client, { dir = SITE_LOOK_DIR, repo = REPO, bui
 
 // ---------------------------------------------------------------- record parts as the route's element paths
 
+// The look as settings are placed in it: the default look with the parts of each `partsOnly` paint state added (the elements and
+// classes a state draws that the default look lacks: a note beside a form's buttons, its step counter and saved notice, which a
+// partner setting switches on). A setting of such a part is placed at its path there; Fill judges a node that sets the partner
+// settings against the default paint with that state laid over it (lib/paint-state.mjs::calibrationForNode). A look with no such
+// state comes back as it is, so every other block places exactly as before.
+export function withPartsOnlyStates( look ) {
+	const states = Object.values( look?.paintStates || {} ).filter( ( s ) => s?.partsOnly );
+	if ( ! states.length ) {
+		return look;
+	}
+	const laid = ( base, key ) => {
+		const out = { ...( base || {} ) };
+		states.forEach( ( s ) => Object.entries( s[ key ] || {} ).forEach( ( [ p, v ] ) => ! Object.hasOwn( out, p ) && ( out[ p ] = v ) ) );
+		return out;
+	};
+	return { ...look, elements: laid( look.elements, 'elements' ), pathClasses: laid( look.pathClasses, 'pathClasses' ) };
+}
+
 // The site look's element paths whose element a record part names: `ROOT` the root, a class every element carrying it,
 // `<class> <tag>` a tag inside one, a trailing `::before` / `::after` that pseudo-element (site_look.py::part_paths).
 export function partPaths( part, look ) {
@@ -757,6 +775,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	// gate G4 matches them (`setting` at rest, `setting:state`); `unproved` holds each one's causes.
 	const usableAt = new Set( [ ...usable.values() ].flat().map( ( r ) => ( r.state ? `${ r.setting }:${ r.state }` : r.setting ) ) );
 	const untested = Object.keys( unprovedAt ).filter( ( k ) => ! usableAt.has( k ) );
+	const placing = withPartsOnlyStates( look );
 	const settings = {};
 	// A setting the record places whose rule picks no element of the default look (a part drawn only beside a partner
 	// setting, a sibling the fixture lacks): kept with why, so a reader can say the record holds it.
@@ -766,7 +785,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	const gates = look?.undrawnParts || {};
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
-		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates ) : bareEntry( rows, row );
+		const e = look ? settingEntry( block, name, rows, row, placing, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, placing, facts[ name ], elementsOf, rivals, bandParts, gates ) : bareEntry( rows, row );
 		if ( e ) {
 			settings[ name ] = e;
 		} else {
@@ -779,8 +798,8 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	for ( const name of rec.testedNoPaint ) {
 		const row = attrRow( handle, block, name );
 		const props = longhands( row?.css_property || '' );
-		const drawn = look && row?.css_element ? elementPaths( block, row.css_element, look, elementsOf, wrappersOf ) : [];
-		const slots = drawn.length || ! look || ! row?.css_element ? drawn : conditionalPaths( block, row.css_element, look, elementsOf );
+		const drawn = look && row?.css_element ? elementPaths( block, row.css_element, placing, elementsOf, wrappersOf ) : [];
+		const slots = drawn.length || ! look || ! row?.css_element ? drawn : conditionalPaths( block, row.css_element, placing, elementsOf );
 		if ( props.length && slots.length && ! settings[ name ] ) {
 			// The record tries a column setting with track lists (instances.py `tiers-template`); one that none of them painted holds a
 			// number of columns, which its render casts to a whole number (a track list reads 0 there).

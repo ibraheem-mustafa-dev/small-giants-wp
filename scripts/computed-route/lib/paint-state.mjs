@@ -8,7 +8,7 @@
 // one is set ], lacks: [ attributes of which none is set ], equals: { attribute: value each must hold } }; a key left out
 // is not tested. `equals` names a way a block's variant setting draws it (a split hero, `{ variant: 'split' }`), whose
 // resting paint differs from the default variant's on the elements both draw. The first state that matches wins.
-import { withNodeValues } from './setting-record.mjs';
+import { withNodeValues, withPartsOnlyStates } from './setting-record.mjs';
 import { deviceModes, modeKeys, attributesAt, MODE_WIDTHS } from './fill-device-mode.mjs';
 
 const isSet = ( v ) => ! ( null === v || undefined === v || '' === v || ( Array.isArray( v ) && ! v.length ) || ( 'object' === typeof v && ! Array.isArray( v ) && ! Object.keys( v ).length ) );
@@ -99,7 +99,25 @@ function overlayAt( base, top, width ) {
 // carries `modeAt`, the fixture variants in force at each width. A view of a node that never draws some of the look's
 // parts carries them as `undrawn` (undrawnParts), which lib/fill-same-box.mjs::calSameBox never counts as the root's box.
 export function calibrationForNode( raw, node, { fixture = null, schema = null } = {} ) {
+	raw = foldPartsOnly( raw );
 	return withUndrawn( stateView( raw, node, { fixture, schema } ), raw, node );
+}
+
+// A `partsOnly` state (a note beside a form's buttons, its step counter and saved notice: parts only a partner setting switches on)
+// draws elements the default paint lacks and none it has, so it never replaces a paint. It is laid into the block's elements for
+// every node, before any state is matched: Fill pairs a part the draft draws against its calibrated slot while the partner setting
+// is still unwritten (the form pass that writes `stepCounter` runs after the pairing), and the part's setting is written beside it.
+// Built once per calibration.
+const folded = new WeakMap();
+function foldPartsOnly( raw ) {
+	if ( ! raw || ! Object.values( raw.paintStates || {} ).some( ( s ) => s?.partsOnly ) ) {
+		return raw;
+	}
+	if ( ! folded.has( raw ) ) {
+		const merged = withPartsOnlyStates( raw );
+		folded.set( raw, { ...merged, paintStates: Object.fromEntries( Object.entries( raw.paintStates ).filter( ( [ , s ] ) => ! s?.partsOnly ) ) } );
+	}
+	return folded.get( raw );
 }
 
 // The view `calibrationForNode` gives before the parts the node never draws are named.

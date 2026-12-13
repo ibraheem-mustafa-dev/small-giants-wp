@@ -436,3 +436,28 @@ def test_builder_hash_ignores_a_comment_edit_and_follows_a_code_edit(tmp_path):
     assert SL.builder_hash([mod]) == base
     mod.write_text('def f():\n    return 2\n', encoding='utf-8')
     assert SL.builder_hash([mod]) != base
+
+
+def test_a_parts_only_state_keeps_the_parts_the_default_look_lacks_and_what_is_inside_them():
+    """R242: a paint state marked `partsOnly` draws the form's step counter, saved notice and note beside the buttons; the look keeps
+    those elements (and the ones inside them) and none the default look draws, so the default paint is never replaced."""
+    default = {'': {}, '.sgs-form__inner': {}, '.sgs-form__inner > .sgs-form__actions': {}, '.sgs-form__inner > .sgs-form__actions > .sgs-form__saved-notice': {}}
+    els = {**default, '.sgs-form__status-row': {'a': 1}, '.sgs-form__status-row > .sgs-form__step-counter': {'b': 2},
+           '.sgs-form__status-row > .sgs-form__saved-notice': {}, '.sgs-form__status-row > .sgs-form__saved-notice > .sgs-form__saved-dot': {},
+           '.sgs-form__inner > .sgs-form__actions > .sgs-form__actions-note': {}, '.sgs-form__inner > .sgs-form__actions > .sgs-form__actions-note::after': {},
+           '.sgs-form__inner > .sgs-form__other': {}, '.sgs-form__inner > .sgs-form__actions > .sgs-form__saved-notice > .sgs-form__x': {}}
+    classes = {p: [p.rsplit('.', 1)[-1]] for p in els}
+    classes['.sgs-form__inner > .sgs-form__actions > .sgs-form__saved-notice'] = ['sgs-form__saved-notice']
+    classes['.sgs-form__status-row'] = ['sgs-form__status-row']
+    classes['.sgs-form__status-row > .sgs-form__step-counter'] = ['sgs-form__step-counter']
+    classes['.sgs-form__status-row > .sgs-form__saved-notice'] = ['sgs-form__saved-notice']
+    classes['.sgs-form__inner > .sgs-form__actions > .sgs-form__actions-note'] = ['sgs-form__actions-note']
+    kept, kept_classes = SL.parts_only_paint(els, classes, default, ['sgs-form__actions-note', 'sgs-form__status-row', 'sgs-form__step-counter', 'sgs-form__saved-notice'])
+    assert set(kept) == {'.sgs-form__status-row', '.sgs-form__status-row > .sgs-form__step-counter', '.sgs-form__status-row > .sgs-form__saved-notice',
+                         '.sgs-form__status-row > .sgs-form__saved-notice > .sgs-form__saved-dot', '.sgs-form__inner > .sgs-form__actions > .sgs-form__actions-note',
+                         '.sgs-form__inner > .sgs-form__actions > .sgs-form__actions-note::after'}
+    assert set(kept_classes) == set(kept)
+    assert not set(kept) & set(default), 'a path the default look draws is never replaced'
+    assert not any(p.startswith('.sgs-form__inner > .sgs-form__actions > .sgs-form__saved-notice') for p in kept), 'nor is a part the default look already draws taken as a new one'
+    assert '.sgs-form__inner > .sgs-form__other' not in kept, 'an element no named part holds is left out'
+    assert SL.parts_only_paint(els, classes, default, ['sgs-form__nothing']) == ({}, {})
