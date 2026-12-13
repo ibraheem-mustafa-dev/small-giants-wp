@@ -56,6 +56,8 @@ export const PASS = 'residual-css';
 export const PAGE_CAP_BYTES = 20 * 1024;
 
 const MOTION = /^(transition|animation)(-|$)/;
+// The gap axes a block's one `gap` setting cannot both hold.
+const GAP_AXIS = /^(row|column)-gap$/;
 // The background sizes under which an image fills the element's box (a gradient has no size of its own).
 const FILLS_BOX = /^(auto|cover|contain|100%|auto auto|100% 100%|100% auto|auto 100%)$/;
 // Properties that size or place the element in its parent's layout: written only where the draft states them at every
@@ -155,6 +157,10 @@ export function classifyRow( row, { calFor, db } ) {
 	}
 	if ( MOTION.test( prop ) || /^timing-/.test( reason ) ) {
 		return { cls: 'outside', cause: 'timing: the motion pass owns it' };
+	}
+	// The second gap axis of a block whose one `gap` setting holds the first (lib/fill-resolve-element.mjs): no setting takes it.
+	if ( 'gap-axis' === row.code && GAP_AXIS.test( prop ) ) {
+		return { cls: 'residual', cause: 'gap-axis: the block\'s one gap setting holds the other axis; this axis is a scoped rule' };
 	}
 	if ( /^held:/.test( row.code ?? '' ) ) {
 		return { cls: 'unneeded', cause: `held as ${ row.code.slice( 5 ) } by the equivalence engine` };
@@ -683,7 +689,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				refuse( r, `${ heldBy.attr_name } already holds ${ node.attributes[ heldBy.attr_name ] } on this instance, which does what the draft's ${ row.value } does` );
 				continue;
 			}
-			const owner = ownedBySetting( db, rec.name, prop, node.attributes );
+			// The gap setting draws both axes at its one value: a row's second axis is the rule that sets the other apart from it.
+			const owner = 'gap-axis' === row.code ? null : ownedBySetting( db, rec.name, prop, node.attributes );
 			if ( owner ) {
 				refuse( r, `${ owner } is set on this instance and draws ${ prop }; a rule would cancel it` );
 				continue;
@@ -734,7 +741,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			// copies share the look; the copies' shared look is the loop's to write, not one instance's.
 			// lib/fill-loop-copy.mjs::copyClassSlot gives the part's class where the copies are one `sc-for` loop body the draft draws
 			// alike at each width and the block draws the part at every copy; any other copy keeps the refusal.
-			const cssSlot = /:nth-of-type\(/.test( target.slot ) ? copyClassSlot( { slot: target.slot, target, prop, state, rec, cal, db, facts, rootComponent, paint: 'part' } ) : target.slot;
+			// A gap axis the block's gap setting cannot hold is written on the element that setting paints (`paintSlot`), where the other axis is.
+			const placeSlot = 'gap-axis' === row.code && undefined !== row.paintSlot ? row.paintSlot : target.slot;
+			const cssSlot = placeSlot !== target.slot ? placeSlot : /:nth-of-type\(/.test( target.slot ) ? copyClassSlot( { slot: target.slot, target, prop, state, rec, cal, db, facts, rootComponent, paint: 'part' } ) : target.slot;
 			// A fixed set of parts (the burger's three bars) is no loop: the draft styles each copy on its own element, so every copy that
 			// has a row (a copy at the block's default has none) is written, copies sharing a value included (bars of 24, 16 and 24px
 			// write 24 on the first and third and 16 on the second). Only a body of a `sc-for` loop (the draft's facts), whatever its
@@ -759,7 +768,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				continue;
 			}
 			// A layout property is stated at every width the element is drawn at: a width where it is display none states nothing.
-			const drawn = read.filter( ( w ) => state || 'none' !== reads.widths?.[ w ]?.[ target.id ]?.styles?.display );
+			// A gap axis is a rule only over the widths it states (the setting holds the rest), so the layout check covers just those.
+			const drawn = ( 'gap-axis' === row.code ? widths : read ).filter( ( w ) => state || 'none' !== reads.widths?.[ w ]?.[ target.id ]?.styles?.display );
 			if ( LAYOUT.test( prop ) && ! drawn.every( ( w ) => widths.includes( w ) ) ) {
 				refuse( r, `${ prop } is a layout property and the draft states it only at ${ widths.join( ', ' ) }` );
 				continue;
@@ -793,8 +803,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 					const at = reads.widths?.[ w ]?.[ target.id ] || {};
 					const draft = { ...( at.styles || {} ), ...( at.layoutDisplay ? { display: at.layoutDisplay } : {} ) };
 					const keys = [ 'display', ...( /flex/.test( draft.display ?? '' ) && 'flex-direction' !== prop ? [ 'flex-direction' ] : [] ) ];
-					const off = keys.filter( ( k ) => undefined === draft[ k ] || String( paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' ) !== String( draft[ k ] ) );
-					return off.length ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
+					const off = keys.filter( ( k ) => undefined === draft[ k ] || String( paintAt( cal, placeSlot, k, w )?.value ?? '(unmeasured)' ) !== String( draft[ k ] ) );
+					return off.length ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, placeSlot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
 				} ).filter( Boolean );
 				if ( differs.length ) {
 					refuse( r, `${ prop } lays out children, and the block's part lays them out differently from the draft's element (${ differs.join( '; ' ) })` );

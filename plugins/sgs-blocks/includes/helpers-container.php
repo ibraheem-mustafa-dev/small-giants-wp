@@ -163,6 +163,39 @@ if ( ! function_exists( 'sgs_container_tier_gap' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_container_column_gap' ) ) {
+	/**
+	 * The column half of a gap value. A CSS `gap` of two values is `<row> <column>`; one value serves both axes. The width of a
+	 * column in an intrinsic column track is the space the gaps BETWEEN columns take, which is the column gap, so a two-value gap
+	 * (`32px 20px`) gives `20px`, never the whole pair inside a calc(). Values are split on spaces outside brackets, so a
+	 * clamp() or calc() with spaces inside stays whole.
+	 *
+	 * @param string $gap_value Sanitised CSS gap fragment (one length, or two).
+	 * @return string The column gap length.
+	 */
+	function sgs_container_column_gap( string $gap_value ): string {
+		$parts = array();
+		$depth = 0;
+		$buf   = '';
+		foreach ( str_split( trim( $gap_value ) ) as $ch ) {
+			if ( '(' === $ch ) {
+				++$depth;
+			} elseif ( ')' === $ch ) {
+				$depth = max( 0, $depth - 1 );
+			}
+			if ( 0 === $depth && ctype_space( $ch ) ) {
+				'' !== $buf && $parts[] = $buf;
+				$buf                    = '';
+				continue;
+			}
+			$buf .= $ch;
+		}
+		'' !== $buf && $parts[] = $buf;
+
+		return 2 === count( $parts ) ? $parts[1] : trim( $gap_value );
+	}
+}
+
 if ( ! function_exists( 'sgs_intrinsic_columns_track' ) ) {
 	/**
 	 * Build a track list where the operator's column count is a CEILING, not a
@@ -219,7 +252,7 @@ if ( ! function_exists( 'sgs_intrinsic_columns_track' ) ) {
 			return 'repeat(1,1fr)';
 		}
 
-		$gap   = '' !== trim( $gap_value ) ? $gap_value : '0px';
+		$gap   = '' !== trim( $gap_value ) ? sgs_container_column_gap( $gap_value ) : '0px';
 		$basis = null !== $basis && '' !== trim( $basis ) ? $basis : 'var(--sgs-col-basis,16rem)';
 		$max   = 'calc((100% - (' . ( $count - 1 ) . ' * ' . $gap . ')) / ' . $count . ')';
 
