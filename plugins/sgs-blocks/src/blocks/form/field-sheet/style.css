@@ -353,7 +353,7 @@ select.sgs-form-field__input {
 	}
 }
 
-.sgs-form-field__option input:user-invalid:not(.sgs-form--validation-inline *) {
+.sgs-form-field__option input:user-invalid:not(:where(.sgs-form--validation-inline *)) {
 	outline: 2px solid var(--sgs-error-border, #dc2626);
 	outline-offset: 2px;
 }
@@ -375,7 +375,7 @@ select.sgs-form-field__input {
  * Icons are rendered via CSS background-image (inline SVG, no extra request).
  * The background-position offset accounts for the icon on the right side.
  */
-.sgs-form-field__input:user-invalid:not(.sgs-form--validation-inline *) {
+.sgs-form-field__input:user-invalid:not(:where(.sgs-form--validation-inline *)) {
 	border-color: var(--sgs-error-border, #dc2626);
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='8' x2='12' y2='12'/%3E%3Cline x1='12' y1='16' x2='12.01' y2='16'/%3E%3C/svg%3E");
 	background-repeat: no-repeat;
@@ -409,8 +409,8 @@ select.sgs-form-field__input {
 }
 
 /* Radio and checkbox user-invalid: outline the fieldset/label */
-.sgs-form-field__option input[type="radio"]:user-invalid:not(.sgs-form--validation-inline *),
-.sgs-form-field__option input[type="checkbox"]:user-invalid:not(.sgs-form--validation-inline *) {
+.sgs-form-field__option input[type="radio"]:user-invalid:not(:where(.sgs-form--validation-inline *)),
+.sgs-form-field__option input[type="checkbox"]:user-invalid:not(:where(.sgs-form--validation-inline *)) {
 	outline: 2px solid var(--sgs-error-border, #dc2626);
 	outline-offset: 2px;
 }
@@ -430,7 +430,7 @@ select.sgs-form-field__input {
 
 /* Show error message when the input is user-invalid. A form set to show its errors inline only (validationDisplay) leaves the
    browser's :user-invalid look off in this section: its fields paint through aria-invalid, set by view.js on a failed submit. */
-.sgs-form-field:has(.sgs-form-field__input:user-invalid):not(.sgs-form--validation-inline *) .sgs-form-field__error-message {
+.sgs-form-field:has(.sgs-form-field__input:user-invalid):not(:where(.sgs-form--validation-inline *)) .sgs-form-field__error-message {
 	display: block;
 }
 

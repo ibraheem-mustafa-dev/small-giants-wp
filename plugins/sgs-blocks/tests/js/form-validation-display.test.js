@@ -149,3 +149,15 @@ describe( 'form validationDisplay on Continue', () => {
 		popup.mockRestore();
 	} );
 } );
+
+describe( 'field-sheet/style.css: the default-mode cascade is unchanged', () => {
+	const css = require( 'fs' ).readFileSync( path.join( __dirname, '../../src/blocks/form/field-sheet/style.css' ), 'utf8' );
+
+	it( 'every exclusion of an inline-validation form is wrapped in :where(), so it adds no specificity to the rule it ends', () => {
+		const exclusions = css.match( /:not\([^)]*validation-inline[^)]*\)+/g ) || [];
+		expect( exclusions.length ).toBeGreaterThan( 0 );
+		for ( const e of exclusions ) {
+			expect( e ).toBe( ':not(:where(.sgs-form--validation-inline *))' );
+		}
+	} );
+} );
