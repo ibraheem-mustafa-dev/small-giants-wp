@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "! drawsIcons && ( enumOf( slug, 'markerType' ) || [] ).includes( 'none' )",
+		"replace": "( enumOf( slug, 'markerType' ) || [] ).includes( 'none' )",
+		"why": "the list is marker type none whatever its links draw"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "icon && iconed.add( l );",
+		"replace": "",
+		"why": "no link counts as iconed, so the list stays without markers"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": ".every( ( l ) => iconed.has( l ) );",
+		"replace": ".some( ( l ) => iconed.has( l ) );",
+		"why": "one iconed link is enough to draw markers (the bare link draws the default check)"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": " : facts.brands.find( ( b ) => b.slug === kind )?.glyph?.lucide ?? null;",
+		"replace": " : null;",
+		"why": "a hand-drawn mark has no registry glyph to fall back on"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "drawn && ( out[ markerSlotAt( part, i + 1 ) ] = drawn );",
+		"replace": "",
+		"why": "the unstamped svg is never a marker slot"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "if ( ! l.drawnLead || ! li?.iconSource || ! li?.iconName ) {",
+		"replace": "if ( ! li?.iconSource || ! li?.iconName ) {",
+		"why": "a link with no drawn glyph still gets an icon"
+	},
+	{
+		"file": "lib/skeleton-drawn-lead.mjs",
+		"find": "${ row.drawnLead.rowAt + 1 }",
+		"replace": "${ row.drawnLead.rowAt }",
+		"why": "the row's marker finder is off by one"
+	},
+	{
+		"file": "lib/fill-list-marker.mjs",
+		"find": "|| ( 'custom' === d.decided?.iconSource && ! ( 'iconSvg' in schema ) )",
+		"replace": "",
+		"why": "Fill overwrites the item's icon with the source custom"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "iconSource: props.iconSource ? 'iconSource' : null,",
+		"replace": "iconSource: null,",
+		"why": "the list's item icon fields are unknown, so no item names an icon"
+	}
+]

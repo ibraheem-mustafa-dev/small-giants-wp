@@ -8,6 +8,8 @@ import { linkWrite } from './draft-link.mjs';
 import { isMarker, declared } from './skeleton-rules.mjs';
 import { finish, W } from './skeleton-classify.mjs';
 import { itemSlots, drawnSvgParts } from './skeleton-part-slots.mjs';
+import { iconDecisions } from './fill-icon.mjs';
+import { rowLeadFinder } from './skeleton-drawn-lead.mjs';
 import { markerPart, markerSlotAt, itemSlotAt, markerSettingsFrom, ordinal, glyph } from './fill-list-marker.mjs';
 import { unitSlots } from './skeleton-child-slots.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
@@ -246,13 +248,17 @@ export function makeUnits( ctx ) {
 	// text beside its marker that paints a box of its own (a padded or ruled row: rowLooks), when the block's calibration holds a
 	// marker part. A link row is the link part's, never the item's; a row's marker-and-text layout is the list block's own.
 	const rowLooks = ( row ) => Object.keys( paintsBox( row, { declared: view?.declared?.( row ) ?? {}, parent: m.byKey[ row.parentKey ] ?? null, children: m.kids( row ).length } ) );
-	const markerSlotsOf = ( slug, rows ) => {
+	// A row whose marker is a glyph the draft's code draws with no stamp of its own (the inventory's `drawnLead`) is read at that svg,
+	// found from the list's element `root` (lib/skeleton-drawn-lead.mjs::rowLeadFinder).
+	const markerSlotsOf = ( slug, rows, root = null ) => {
 		const part = markerPart( ctx.calSettings?.( slug ) );
 		const out = {};
 		part && rows.forEach( ( row, i ) => {
 			const el = markerElOf( row );
 			const item = itemSlotAt( part, i + 1 );
+			const drawn = el ? null : rowLeadFinder( row, root );
 			el && ( out[ markerSlotAt( part, i + 1 ) ] = finder( el ) );
+			drawn && ( out[ markerSlotAt( part, i + 1 ) ] = drawn );
 			item && ( el ? 'a' !== row.tag && rowLooks( row ).some( ( l ) => 'layout' !== l ) : 'li' === row.tag || 'list-item' === row.display ) && ( out[ item ] = finder( row ) );
 		} );
 		return out;
@@ -278,6 +284,19 @@ export function makeUnits( ctx ) {
 		const said = worded ? ctx.w.settingText( l, { block: facts.listSlug, attr: `items.${ facts.listItem.text }` } ) : null;
 		return said ? { text: said.html, handover: said.handover } : { text: ( ! worded && m.words( l ) ) || String( l.allText ?? m.words( l ) ).replace( /\s+/g, ' ' ).trim(), handover: [] };
 	};
+	// A list link's own icon settings ({ iconSource, iconName }), or null: the link opens with a glyph the draft's code draws with no
+	// stamp of its own (`drawnLead`), and the item can draw one the writer names. The icon reader's answer where the glyph is a Lucide
+	// drawing (lib/fill-icon.mjs::iconDecisions), else the registry's own glyph for the link's Site Info kind (a phone link's phone,
+	// an email link's mail): the item draws Lucide names only, so a hand-drawn mark has no setting that holds it.
+	const iconOf = ( l, kind ) => {
+		const li = facts.listItem;
+		if ( ! l.drawnLead || ! li?.iconSource || ! li?.iconName ) {
+			return null;
+		}
+		const read = iconDecisions( { svg: { markup: l.drawnLead.svg }, schema: { iconSource: {}, iconName: {} }, requireSvg: false } );
+		const name = 'lucide' === read.decided?.iconSource ? read.decided.iconName : facts.brands.find( ( b ) => b.slug === kind )?.glyph?.lucide ?? null;
+		return name ? { [ li.iconSource ]: 'lucide', [ li.iconName ]: name } : null;
+	};
 	// host: the bare wrapper the list block is (rule listWrapper), whose own box (its grid columns, its gaps) the list's own
 	// settings read; the first link stays the draft element of the link part's settings. Without a host the first link is both.
 	function buildList( els, host = null, rows = null, heading = null ) {
@@ -290,6 +309,8 @@ export function makeUnits( ctx ) {
 		// declares none takes its parent's, which is the first link's too.
 		const colourOf = ( l ) => String( declared( l ).color ?? '' ).replace( /\s+/g, '' ).toLowerCase();
 		const firstColour = colourOf( els.find( ( l ) => ! removedBy( l ) ) ?? {} );
+		// The links that carry their own icon (iconOf): when every link does, the list draws its icon marker (the block's default).
+		const iconed = new Set();
 		const items = els.filter( ( l ) => ! removedBy( l ) ).map( ( l ) => {
 			// A row of text (not a link): its one piece of text, the marker the list draws for it left out.
 			const it = rowOf.get( l );
@@ -300,9 +321,11 @@ export function makeUnits( ctx ) {
 			const kind = kindOfLink( l );
 			const href = l.attrs?.href || '';
 			const real = href && '#' !== href;
+			const icon = iconOf( l, kind );
+			icon && iconed.add( l );
 			if ( kind ) {
 				const owner = facts.brands.find( ( b ) => b.slug === kind );
-				return { [ li.text ]: '', [ li.siteInfoSource ]: kind, ...( real && li.siteInfoLink && ! ( owner && brandOwnsAddress( owner, href ) ) ? { [ li.siteInfoLink ]: true } : {} ), ...own };
+				return { [ li.text ]: '', [ li.siteInfoSource ]: kind, ...( real && li.siteInfoLink && ! ( owner && brandOwnsAddress( owner, href ) ) ? { [ li.siteInfoLink ]: true } : {} ), ...( icon || {} ), ...own };
 			}
 			// The draft's destination as a site address (lib/draft-link.mjs): a draft route is never written as it stands.
 			const r = siteLink( href, l );
@@ -313,7 +336,7 @@ export function makeUnits( ctx ) {
 			out.handover && handover.push( out.handover );
 			const said = itemText( l );
 			handover.push( ...said.handover );
-			return { [ li.text ]: said.text, ...( null !== out.value ? { [ li.url ]: out.value } : {} ), ...own };
+			return { [ li.text ]: said.text, ...( null !== out.value ? { [ li.url ]: out.value } : {} ), ...( icon || {} ), ...own };
 		} );
 		const C = {};
 		const ev = ( b, kind, w, text ) => ( C[ b ] ||= { block: b, evidence: [] } ).evidence.push( { kind, w, text } );
@@ -324,7 +347,8 @@ export function makeUnits( ctx ) {
 		own && ev( own, 'db', W.tag, `html_tag_to_core_block: a -> ${ own } (each link on its own)` );
 		const r = finish( C );
 		const first = els.find( ( l ) => ! removedBy( l ) );
-		const node = base( host ?? first, slug, { ...( rows ? markerAttrs( slug, rows ) : ( enumOf( slug, 'markerType' ) || [] ).includes( 'none' ) ? { markerType: 'none' } : {} ), items } );
+		const drawsIcons = ! rows && first && els.filter( ( l ) => ! removedBy( l ) ).every( ( l ) => iconed.has( l ) );
+		const node = base( host ?? first, slug, { ...( rows ? markerAttrs( slug, rows ) : ! drawsIcons && ( enumOf( slug, 'markerType' ) || [] ).includes( 'none' ) ? { markerType: 'none' } : {} ), items } );
 		handover.length && ( node.handover = handover );
 		// The node is its draft element's (the host, else the first link), so a part pairing into it (the absorbed heading below)
 		// finds the node: lib/skeleton-propose.mjs::buildNode returns a hosted list before it registers a node, and a unit list
@@ -359,7 +383,7 @@ export function makeUnits( ctx ) {
 		const linkSlots = 'a' === first?.tag && node.draftRef && ctx.calSettings ? itemSlots( { finder: finder( first ), settings: [ ...( LL?.itemSlots || [] ), ...uniform ], calibrated: ctx.calSettings( slug ) } ).slots : {};
 		Object.keys( linkSlots ).length && ( node.draftSlots = { ...node.draftSlots, ...linkSlots } );
 		// Each item's own marker is read at the draft element that draws it, at that copy's marker part (lib/fill-list-marker.mjs).
-		const markers = markerSlotsOf( slug, els.filter( ( l ) => ! removedBy( l ) ) );
+		const markers = markerSlotsOf( slug, els.filter( ( l ) => ! removedBy( l ) ), host ?? first );
 		Object.keys( markers ).length && node.draftRef && ( node.draftSlots = { ...node.draftSlots, ...markers } );
 		els.forEach( ( l, i ) => {
 			if ( removedBy( l ) ) {

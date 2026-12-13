@@ -358,7 +358,9 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 		if ( s?.read.svg?.markup && ! s.slot.endsWith( '::marker' ) ) {
 			const d = iconDecisions( { svg: s.read.svg, schema, attributes: item, requireSvg: false } );
 			out.unmapped.push( ...d.unmapped.map( ( u ) => ( { ...u, slot: s.slot, reason: `item ${ i + 1 }: ${ u.reason }` } ) ) );
-			if ( ! d.writes.length ) {
+			// An item that holds no `iconSvg` cannot draw the client's own mark: the source `custom` would blank its icon, so the
+			// item keeps the icon it holds (the skeleton's registry glyph for its Site Info kind) and the row above names the gap.
+			if ( ! d.writes.length || ( 'custom' === d.decided?.iconSource && ! ( 'iconSvg' in schema ) ) ) {
 				return item;
 			}
 			changed = true;
