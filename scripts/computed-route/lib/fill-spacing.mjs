@@ -77,10 +77,12 @@ function decide( prop, gaps, declared, gapPaints, own = null ) {
 		return { prop, owner: 'children', value: '0px', gaps, margins: MARGINS[ prop ], source: 'rendered', unpainted };
 	}
 	const want = declaredGap( declared, prop );
+	const distributed = !! declared && LAYOUTS.has( String( declared.display || '' ).trim() ) && justifiedAxis( declared ) === prop && DISTRIBUTED.test( String( declared[ 'justify-content' ] || '' ).trim() );
 	if ( null === want ) {
-		return decideRendered( prop, gaps );
+		// A parent that spreads its children with a `space-*` justify-content and declares no gap on that axis owns no gap: the
+		// free space between the children is the justify value's, never a gap setting's, so the gap stays 0 and the spread stays.
+		return distributed ? { prop, owner: 'parent', value: '0px', gaps, margins: [], source: 'declared', distributed: String( declared[ 'justify-content' ] ).trim() } : decideRendered( prop, gaps );
 	}
-	const distributed = justifiedAxis( declared ) === prop && DISTRIBUTED.test( String( declared[ 'justify-content' ] || '' ).trim() );
 	const confirmed = distributed ? gaps.every( ( g ) => g >= want - EQUAL_PX ) : gaps.every( ( g ) => Math.abs( g - want ) <= EQUAL_PX + 1e-9 );
 	if ( confirmed ) {
 		return { prop, owner: 'parent', value: `${ round2( want ) }px`, gaps, margins: MARGINS[ prop ], source: 'declared', ...( distributed ? { distributed: String( declared[ 'justify-content' ] ).trim() } : {} ) };
