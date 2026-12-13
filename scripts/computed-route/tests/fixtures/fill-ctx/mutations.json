@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/fill-read.mjs",
-		"find": "snap.flexItem = { w: item.w, h: item.h, depth: item.depth };",
+		"find": "snap.flexItem = { w: item.w, h: item.h, depth: item.depth, ...( item.held ? { held: true } : {} ) };",
 		"replace": "",
 		"why": "the item's box is not kept"
 	},

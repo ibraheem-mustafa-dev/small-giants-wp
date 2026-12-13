@@ -111,6 +111,50 @@ test( 'MUST FAIL: flex-shrink is read on the flex item the root is, through a wr
 	assert.equal( widths[ '1:' ].styles[ 'flex-shrink' ], '0', 'a root that is no flex item keeps its own read' );
 } );
 
+// R080: a nowrap item whose own minimum is `auto` cannot shrink below its content, so the draft's item that reads flex-shrink 1 is
+// still one that does not shrink (the Eye Care header's phone button is 126px wide at every width, the clone's clipped its label).
+test( 'MUST FAIL: a nowrap flex item its content holds at its width is read as one that does not shrink', async () => {
+	const phone = ( style ) => `<a class="logo" style="${ style }">0121 729 8233</a>`;
+	const held = await itemsFor( phone( 'white-space:nowrap' ) );
+	assert.equal( held[ '0:' ].shrink, '0', JSON.stringify( held ) );
+	assert.equal( held[ '0:' ].held, true );
+	// The read leaves the item as it found it.
+	const { page } = await launch( ROW.replace( '%ITEM%', phone( 'white-space:nowrap;flex:1 1 auto' ) ) );
+	const inline = () => page.evaluate( () => [ 'flex', 'transition', 'white-space' ].map( ( p ) => document.querySelector( '.logo' ).style.getPropertyValue( p ) ) );
+	const before = await inline();
+	await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] );
+	assert.deepEqual( before, [ '1 1 auto', '', 'nowrap' ] );
+	assert.deepEqual( await inline(), before, 'the probe styles are put back' );
+	await page.close();
+	// Negative controls: text that may wrap shrinks; a nowrap item with its minimum released may shrink; a column does not hold it by width;
+	// an item with no text and a replaced element are not this rule's; a flex-shrink 0 item keeps its own read (no held flag).
+	// Each control is drawn so that only the one guard it names stands between it and a held read (a roomy row, nothing shrinks).
+	const roomy = async ( item, row = 'display:flex;width:600px' ) => ( await launch( `<div style="${ row }">${ item }</div>` ).then( async ( { page } ) => {
+		const r = await page.evaluate( flexItemsInPage, [ jobs, resolveFinder.toString() ] );
+		await page.close();
+		return r;
+	} ) )[ '0:' ];
+	const wraps = await itemsFor( phone( '' ) );
+	assert.equal( wraps[ '0:' ].shrink, '1', 'wrapping text shrinks' );
+	assert.equal( wraps[ '0:' ].held, undefined );
+	assert.equal( ( await roomy( '<a class="logo">Call</a>' ) ).held, undefined, 'one word that may wrap is not a nowrap item' );
+	assert.equal( ( await roomy( phone( 'white-space:nowrap;min-width:0' ) ) ).held, undefined, 'a released minimum may shrink' );
+	assert.equal( ( await roomy( phone( 'white-space:nowrap' ), 'display:flex;flex-direction:column;align-items:flex-start;width:600px' ) ).held, undefined, 'a column is not held by width' );
+	assert.equal( ( await roomy( '<a class="logo" style="white-space:nowrap"><span style="display:inline-block;width:40px;height:10px"></span></a>' ) ).held, undefined, 'an item with no text is not held' );
+	assert.equal( ( await roomy( '<svg class="logo" width="40" height="40" style="white-space:nowrap"><title>Logo</title></svg>' ) ).held, undefined, 'a replaced element is not held by its title' );
+	assert.equal( ( await roomy( phone( 'white-space:nowrap;flex:1 1 auto' ) ) ).shrink, '1', 'a nowrap item grown past its content can shrink' );
+	assert.equal( ( await roomy( phone( 'white-space:nowrap;width:300px' ) ) ).shrink, '1', 'a nowrap item with a wider declared width can shrink to its content' );
+	assert.equal( ( await roomy( phone( 'white-space:nowrap' ) ) ).held, true, 'the same nowrap item in a roomy row is held' );
+	const own = await itemsFor( phone( 'white-space:nowrap;flex-shrink:0' ) );
+	assert.equal( own[ '0:' ].shrink, '0' );
+	assert.equal( own[ '0:' ].held, undefined, 'a flex-shrink 0 item is read as it is declared' );
+	// Into the snapshot: the item's held flag travels with its box.
+	const widths = { '0:': { styles: { 'flex-shrink': '1' } } };
+	applyFlexItems( widths, jobs, { '0:': { shrink: '0', w: 126, h: 40, depth: 0, held: true } } );
+	assert.equal( widths[ '0:' ].styles[ 'flex-shrink' ], '0' );
+	assert.deepEqual( widths[ '0:' ].flexItem, { w: 126, h: 40, depth: 0, held: true } );
+} );
+
 // A logo in a flex row whose draft flex item does not shrink at `zeroAt`; calibration says the block's root shrinks. width:
 // what the draft declares for the element's width ('px': its rendered size; a string: that value; null: nothing).
 const SIZE = { 375: 238.22, 768: 247.05, 1440: 279.5 };

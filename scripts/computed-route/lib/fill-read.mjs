@@ -161,7 +161,8 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 // In-page. For each root job, the flex item its element is: the outermost of the element and the wrappers above it that
 // sits in a flex container, a wrapper counting only while it holds just the one below and paints nothing (no background,
 // border, padding, shadow, outline or text of its own) and is no other node's element. Returns { id: { shrink, w, h,
-// depth (wrappers climbed) } | null (no flex item) }; a job whose element is not found is left out.
+// depth (wrappers climbed), held (only when true: a nowrap item its content holds at its width, `shrink` then '0') } | null
+// (no flex item) }; a job whose element is not found is left out.
 export function flexItemsInPage( [ jobs, resolveSrc ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
@@ -188,7 +189,22 @@ export function flexItemsInPage( [ jobs, resolveSrc ] ) {
 		// item, so the box that sits in the row is the wrapper.
 		const item = chain.find( flexParent );
 		const r = item?.getBoundingClientRect();
-		out[ j.id ] = item ? { shrink: getComputedStyle( item ).flexShrink, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000, depth: chain.length - 1 - chain.indexOf( item ) } : null;
+		// A nowrap item in a row, its own minimum `auto`, drawn at its min-content width, cannot shrink in the draft whatever its
+		// flex-shrink says (the content-based minimum holds it), so it is read as one that does not shrink.
+		const held = !! item && ( () => {
+			const cs = getComputedStyle( item );
+			if ( ! ( parseFloat( cs.flexShrink ) > 0 ) || ! /^(nowrap|pre)$/.test( cs.whiteSpace ) || 'auto' !== cs.minWidth || ! /^row/.test( getComputedStyle( item.parentElement ).flexDirection )
+				|| /^(IMG|SVG|VIDEO|CANVAS|PICTURE|IFRAME)$/i.test( item.tagName ) || ! item.textContent.trim() ) {
+				return false;
+			}
+			const keep = [ 'flex', 'transition' ].map( ( p ) => [ p, item.style.getPropertyValue( p ), item.style.getPropertyPriority( p ) ] );
+			item.style.setProperty( 'transition', 'none', 'important' );
+			item.style.setProperty( 'flex', '0 0 min-content', 'important' );
+			const probe = item.getBoundingClientRect().width;
+			keep.forEach( ( [ p, v, pr ] ) => ( v ? item.style.setProperty( p, v, pr ) : item.style.removeProperty( p ) ) );
+			return Math.abs( probe - r.width ) < 0.5;
+		} )();
+		out[ j.id ] = item ? { shrink: held ? '0' : getComputedStyle( item ).flexShrink, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000, depth: chain.length - 1 - chain.indexOf( item ), ...( held ? { held: true } : {} ) } : null;
 	}
 	return out;
 }
@@ -203,7 +219,7 @@ export function applyFlexItems( widths, jobs, items ) {
 			continue;
 		}
 		snap.styles[ 'flex-shrink' ] = item.shrink;
-		snap.flexItem = { w: item.w, h: item.h, depth: item.depth };
+		snap.flexItem = { w: item.w, h: item.h, depth: item.depth, ...( item.held ? { held: true } : {} ) };
 	}
 }
 

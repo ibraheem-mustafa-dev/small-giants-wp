@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "! ( parseFloat( cs.flexShrink ) > 0 ) || ",
+		"replace": "! ( parseFloat( cs.flexShrink ) > 0 ) && ",
+		"why": "a flex-shrink 0 item is probed as held"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "! /^(nowrap|pre)$/.test( cs.whiteSpace ) || ",
+		"replace": "false || ",
+		"why": "text that may wrap is held at its width"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "'auto' !== cs.minWidth || ",
+		"replace": "false || ",
+		"why": "a released minimum is held"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "! /^row/.test( getComputedStyle( item.parentElement ).flexDirection )\n\t\t\t\t|| ",
+		"replace": "false\n\t\t\t\t|| ",
+		"why": "a column is judged by width"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "|| ! item.textContent.trim() ) {",
+		"replace": "|| false ) {",
+		"why": "an item without text is held"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "/^(IMG|SVG|VIDEO|CANVAS|PICTURE|IFRAME)$/i.test( item.tagName )",
+		"replace": "false",
+		"why": "a replaced element is held"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "return Math.abs( probe - r.width ) < 0.5;",
+		"replace": "return true;",
+		"why": "every nowrap item is held whatever its width"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "keep.forEach( ( [ p, v, pr ] ) => ( v ? item.style.setProperty( p, v, pr ) : item.style.removeProperty( p ) ) );",
+		"replace": "",
+		"why": "the probe styles stay on the draft"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "item.style.setProperty( 'flex', '0 0 min-content', 'important' );",
+		"replace": "item.style.setProperty( 'flex', '0 0 auto', 'important' );",
+		"why": "the probe measures the max-content width, not the minimum"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "shrink: held ? '0' : getComputedStyle( item ).flexShrink",
+		"replace": "shrink: getComputedStyle( item ).flexShrink",
+		"why": "a held item still reads its declared shrink"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "snap.flexItem = { w: item.w, h: item.h, depth: item.depth, ...( item.held ? { held: true } : {} ) };",
+		"replace": "snap.flexItem = { w: item.w, h: item.h, depth: item.depth };",
+		"why": "the held flag does not travel with the box"
+	}
+]

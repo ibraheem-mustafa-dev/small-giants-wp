@@ -28,7 +28,8 @@
 //      size at that width, so the ceiling is written per device; a not-plain exact size row reaches this rule alone.
 //   3. An interactive element's written height or width is never below 24px (WCAG 2.2 AA target size, 2.5.8): a smaller draft
 //      value is written as 24px with a `touch-target` divergence-ledger entry.
-//   4. A flex item the draft keeps from shrinking is held by the block's fixed child sizing (fixedSizing); one it keeps from
+//   4. A flex item the draft keeps from shrinking (flex-shrink 0, or a nowrap item its content holds at its width: lib/fill-read.mjs::
+//      flexItemsInPage reads it as 0) is held by the block's fixed child sizing (fixedSizing); one it keeps from
 //      growing where the parent block grows every child is held at its content size (lib/fill-parent-item.mjs::itemGrowth); one it
 //      declares `width: 100%` where the parent block rows its children fills the row (lib/fill-parent-item.mjs::fullWidthItem).
 // Every size is formatted and checked by the generic resolver (lib/fill-prop.mjs::resolveProperty), so a value is written
