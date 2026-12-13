@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "depth < 3 && up.querySelectorAll( 'input, select, textarea' ).length < 2",
+		"replace": "depth < 1 && up.querySelectorAll( 'input, select, textarea' ).length < 2",
+		"why": "the counter is looked for only in the control's parent, so one drawn beside the label is missed and the block's counter is switched off"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "depth < 3 && up.querySelectorAll( 'input, select, textarea' ).length < 2",
+		"replace": "depth < 3",
+		"why": "the group climbs past other fields' controls, so another field's counter is taken"
+	}
+]

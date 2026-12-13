@@ -37,6 +37,7 @@ body { margin: 0; font: 16px sans-serif } form { width: 600px; padding: 8px } la
 <div><input id="ta-bio" type="text"><span>0 / 300</span></div>
 <input id="ta-docs" type="file" accept=".pdf,.jpg,.png">
 <button type="submit" id="go">Send</button>
+<div id="ta-wrap"><label for="ta-story">Your story</label><div><textarea id="ta-story" rows="3" maxlength="300" style="height:80px"></textarea></div><span>0 / 300</span></div>
 </form></body></html>`;
 
 const FIELD = ( id ) => `#${ id }`;
@@ -61,6 +62,7 @@ const TREE = [ { name: 'sgs/form', attributes: {}, innerBlocks: [
 		{ name: 'sgs/form-field-text', draftRef: FIELD( 'ta-bio' ), attributes: {} },
 		{ name: 'sgs/form-field-file', draftRef: FIELD( 'ta-docs' ), attributes: {} },
 		{ name: 'sgs/button', draftRef: '#go', attributes: {} },
+		{ name: 'sgs/form-field-textarea', draftRef: FIELD( 'ta-story' ), attributes: {} },
 	] },
 	{ name: 'sgs/form-step', attributes: {}, innerBlocks: [ { name: 'sgs/form-review', attributes: {}, innerBlocks: [] } ] },
 ] } ];
@@ -133,6 +135,14 @@ test( 'the planted draft is read as form controls (so the tests below are not va
 	assert.equal( form( 6 ).tag, 'textarea' );
 	assert.equal( form( 6 ).counterMax, 800 );
 	assert.equal( form( 11 ).chips.length, 3 );
+} );
+
+test( 'a counter drawn beside the label, one level above the control, is read as the control\'s counter', () => {
+	const textareas = nodes.filter( ( n ) => 'sgs/form-field-textarea' === n.name );
+	assert.equal( reads.widths[ 1440 ][ textareas[ 1 ].targets[ 0 ].id ]?.form?.counterMax, 300 );
+	const story = run().attrs( 'sgs/form-field-textarea', 1 );
+	assert.equal( story.maxLength, 300 );
+	assert.notEqual( story.showCounter, false, 'the draft draws a counter, so the block keeps its own' );
 } );
 
 test( 'MUST FAIL WITHOUT THE WRITER: placeholder, autocomplete, inputmode, maxLength, rows and the counter are written from the control', () => {

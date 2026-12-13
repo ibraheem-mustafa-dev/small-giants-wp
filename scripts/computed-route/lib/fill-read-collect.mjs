@@ -187,7 +187,12 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 				const box = el.getBoundingClientRect();
 				const lr = lab ? lab.getBoundingClientRect() : null;
 				f.labelInside = lr ? lr.top >= box.top - 1 && lr.bottom <= box.bottom + 1 && lr.height > 0 : null;
-				const holder = el.parentElement && el.parentElement.querySelectorAll( 'input, select, textarea' ).length < 2 ? el.parentElement : null;
+				// The field group that holds the control alone: its parent, or one of the two levels above while no other control is inside
+				// (a counter drawn beside the label rather than beside the control).
+				let holder = null;
+				for ( let up = el.parentElement, depth = 0; up && depth < 3 && up.querySelectorAll( 'input, select, textarea' ).length < 2; up = up.parentElement, depth++ ) {
+					holder = up;
+				}
 				const m = holder ? /(?:^|[^\d.])\d+\s*\/\s*(\d+)(?!\d)/.exec( text( holder ) ) : null;
 				f.counterMax = m ? Number( m[ 1 ] ) : null;
 				// The required star the draft draws on this control's label: a leaf element holding only "*" in the label or beside

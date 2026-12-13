@@ -36,5 +36,13 @@ test( 'a textarea with a length cap whose draft draws no counter writes showCoun
 test( 'negative control: a leaf whose words are not an "n / max" counter, or one outside the field wrapper, is no counter part', () => {
 	const none = ( elements ) => deriveSlotTargets( { nodes: [ { index: 0, name: 'sgs/form-field-textarea', children: [], targets: [ { id: '0:', index: 0, slot: '', finder: { tpl: 'Root/2#0' }, scoped: false } ] } ], calFor: () => TEXTAREA, m: model( elements ) } ).derived;
 	assert.deepEqual( none( [ el( 'Root/1#0', null, 'div' ), el( 'Root/2#0', 'Root/1#0', 'textarea' ), el( 'Root/3#0', 'Root/1#0', 'span', 'Your message' ) ] ), [] );
-	assert.deepEqual( none( [ el( 'Root/1#0', null, 'div' ), el( 'Root/4#0', 'Root/1#0', 'div' ), el( 'Root/2#0', 'Root/4#0', 'textarea' ), el( 'Root/3#0', 'Root/1#0', 'span', '0 / 800' ) ] ), [] );
+	// A counter that sits beside another field's control belongs to that field group, not this control's.
+	assert.deepEqual( none( [ el( 'Root/1#0', null, 'div' ), el( 'Root/4#0', 'Root/1#0', 'div' ), el( 'Root/2#0', 'Root/4#0', 'textarea' ), el( 'Root/5#0', 'Root/1#0', 'textarea' ), el( 'Root/3#0', 'Root/1#0', 'span', '0 / 800' ) ] ), [] );
+} );
+
+test( 'a counter drawn one level above the control (beside the label, not the control) is still the counter part', () => {
+	const m = model( [ el( 'Root/1#0', null, 'div' ), el( 'Root/4#0', 'Root/1#0', 'div' ), el( 'Root/2#0', 'Root/4#0', 'textarea' ), el( 'Root/3#0', 'Root/1#0', 'span', '0 / 800' ) ] );
+	const nodes = [ { index: 0, name: 'sgs/form-field-textarea', children: [], targets: [ { id: '0:', index: 0, slot: '', finder: { tpl: 'Root/2#0' }, scoped: false } ] } ];
+	deriveSlotTargets( { nodes, calFor: () => TEXTAREA, m } );
+	assert.deepEqual( nodes[ 0 ].targets.find( ( t ) => COUNTER === t.slot )?.finder, { tpl: 'Root/3#0' } );
 } );

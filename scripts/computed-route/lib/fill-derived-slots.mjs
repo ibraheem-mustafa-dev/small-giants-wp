@@ -302,8 +302,14 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 		const counter = marks.counter;
 		const counterSlot = counter ? cal.settings?.[ counter.anchor ]?.slot : null;
 		if ( counterSlot && own && m && ! taken.has( LOOSE( counterSlot ) ) ) {
-			const wrapper = m.byKey[ own ]?.parentKey;
-			const leaf = wrapper ? m.kids( m.byKey[ wrapper ] ).find( ( k ) => k.key !== own && ! m.kids( k ).length && new RegExp( counter.words ).test( String( k.words ?? '' ).replace( /\s+/g, ' ' ).trim() ) ) : null;
+			// The field group that holds the control alone: its parent, or one of the two levels above while no other control is inside.
+			const CONTROLS = [ 'input', 'select', 'textarea' ];
+			const below = ( e ) => m.kids( e ).flatMap( ( k ) => [ k, ...below( k ) ] );
+			let group = null;
+			for ( let up = m.byKey[ m.byKey[ own ]?.parentKey ], depth = 0; up && depth < 3 && below( up ).filter( ( k ) => CONTROLS.includes( k.tag ) ).length < 2; up = m.byKey[ up.parentKey ], depth++ ) {
+				group = up;
+			}
+			const leaf = group ? below( group ).find( ( k ) => k.key !== own && ! m.kids( k ).length && new RegExp( counter.words ).test( String( k.words ?? '' ).replace( /\s+/g, ' ' ).trim() ) ) : null;
 			leaf && add( counterSlot, { tpl: leaf.key }, 'counter' );
 		}
 		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );

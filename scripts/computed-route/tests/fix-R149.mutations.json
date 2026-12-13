@@ -13,8 +13,20 @@
 	},
 	{
 		"file": "lib/fill-derived-slots.mjs",
-		"find": "const wrapper = m.byKey[ own ]?.parentKey;",
-		"replace": "const wrapper = Object.keys( m.byKey )[ 0 ];",
-		"why": "the counter is searched in the page's first element, not the control's wrapper"
+		"find": "depth < 3 && below( up ).filter( ( k ) => CONTROLS.includes( k.tag ) ).length < 2",
+		"replace": "depth < 3 && false",
+		"why": "no field group is found, so the counter is never searched"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "depth < 3 && below( up )",
+		"replace": "depth < 1 && below( up )",
+		"why": "the counter is searched only in the control's parent, so one drawn higher is missed (the reviewed regression)"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "below( up ).filter( ( k ) => CONTROLS.includes( k.tag ) ).length < 2",
+		"replace": "true",
+		"why": "the group climbs past another field's control, so that field's counter is taken"
 	}
 ]
