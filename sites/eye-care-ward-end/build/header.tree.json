@@ -548,7 +548,7 @@
                   "pillBgColourHover": "primary",
                   "pillTextColourHover": "primary-text",
                   "panelHeading": "Bag",
-                  "panelCloseSize": {
+                  "closeIconSize": {
                     "desktop": "18px"
                   },
                   "panelShowCount": true,
