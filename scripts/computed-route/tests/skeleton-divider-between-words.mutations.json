@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "&& ! betweenWords( e ) ? v( 'typedDivider'",
+		"replace": "? v( 'typedDivider'",
+		"why": "a glyph between two worded siblings is removed again and the words run together"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "markerShape( e ) && ! betweenWords( e ) ? v( 'dotMarker'",
+		"replace": "markerShape( e ) ? v( 'dotMarker'",
+		"why": "a dot between two worded siblings is removed again"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "markerShape( e ) && betweenWords( e ) ? v( 'dotBetweenWords'",
+		"replace": "false ? v( 'dotBetweenWords'",
+		"why": "a kept dot has no block and stays unresolved"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return at > 0 && sibs.slice( 0, at ).some( worded ) && sibs.slice( at + 1 ).some( worded );",
+		"replace": "return sibs.slice( 0, at ).some( worded ) || sibs.slice( at + 1 ).some( worded );",
+		"why": "a mark with words on one side only (leading or trailing the line) is kept"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return at > 0 && sibs.slice( 0, at ).some( worded ) && sibs.slice( at + 1 ).some( worded );",
+		"replace": "return sibs.length > 2;",
+		"why": "any mark among three or more siblings is taken for a divider between words"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const worded = ( x ) => /[\\p{L}\\p{N}]/u.test( all( x ) );",
+		"replace": "const worded = ( x ) => !! all( x );",
+		"why": "another glyph or dot counts as words, so a run of marks before the words is not removed"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const sibs = m.els.filter( ( x ) => x.parentKey === e.parentKey );",
+		"replace": "const sibs = m.els;",
+		"why": "words anywhere in the page, not the mark's own line, make it a divider between words"
+	}
+]

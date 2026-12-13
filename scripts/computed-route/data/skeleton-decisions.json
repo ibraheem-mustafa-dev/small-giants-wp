@@ -488,7 +488,7 @@
 				"^[|·•/–—-]$"
 			],
 			"flags": "",
-			"reason": "a typed divider between items is the row's separators setting, not a block"
+			"reason": "a typed divider that leads or trails a line of words, or has words on one side only, is the separator of the block that draws the line, not a block; one between two worded siblings is kept as text, because the row's separators setting draws border lines, never a glyph"
 		},
 		"homeLink": {
 			"patterns": [
@@ -1079,6 +1079,10 @@
 			"maxBarHeightPx": 3,
 			"maxBarWidthPx": 40,
 			"reason": "a small dot or short bar that holds nothing, is no control and sits beside text is the marker of the block holding the text (a label's dot, a list item's marker, the separator between a row's items); stacked rows of a marker and one piece of text are one list (Bean, 2026-10-19)"
+		},
+		"dotBetweenWords": {
+			"block": "sgs/container",
+			"reason": "a small dot between two worded siblings (the 4px dot between the parts of a post's meta line) is the gap's drawn mark: no setting of the line draws a dot, so it is a box of its own, read at its own element for its size, radius and fill"
 		},
 		"marqueeCodeItems": {
 			"id": "marqueeCodeItems",

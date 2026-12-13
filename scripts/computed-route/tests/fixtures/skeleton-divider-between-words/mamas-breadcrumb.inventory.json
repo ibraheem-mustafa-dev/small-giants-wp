@@ -1,0 +1,1056 @@
+{
+ "sources": {},
+ "generated": "2026-12-12T16:54:21.100Z",
+ "source": "http://127.0.0.1:52857/",
+ "root": "main",
+ "keyFormat": "importChain/tplNumber#copyIndex (parity/lib/collect.mjs::tplKeyOf)",
+ "checks": {
+  "duplicateKeys": 0
+ },
+ "uaPadding": {
+  "main": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "div": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "nav": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "a": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "span": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "button": {
+   "padding-top": "1px",
+   "padding-right": "6px",
+   "padding-bottom": "1px",
+   "padding-left": "6px"
+  },
+  "h1": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "p": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "label": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "input[type=checkbox]": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "section": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "h2": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "article": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "h3": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "b": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  }
+ },
+ "elements": [
+  {
+   "key": "Root/7#0",
+   "parentKey": "Root/5#0",
+   "depth": 0,
+   "tag": "main",
+   "template": "Root",
+   "tpl": 7,
+   "attrs": {
+    "style": "padding: 36px 40px 112px;"
+   },
+   "words": "",
+   "allText": "Home/Shop/Zookies Build your own baked with love build your own box Zookies ★★★★★ 4.3 · 8 Trustpilot reviews Our giant l",
+   "srcLine": 10,
+   "membership": [],
+   "srcTag": "main",
+   "srcOwnText": "",
+   "snippet": "<main style=\"padding:{{ L.pad }}\" data-dc-tpl=\"7\"> <div style=\"max-width:1240px;margin:0 auto\" data-dc-tpl=\"8\"> <nav aria-label=\"Breadcrumb\" style=\"font-size:14px;font-weight:600;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap\" data-dc-tpl=\"9\"><a href=\"Home.dc.html\" style=\"color:#5E4A3D\" data-dc-tpl=\"10\">Home</a><span aria-hidden=\"true\" data-dc-tpl=\"11\">/</span><a href=\"Shop.dc.html\" style=",
+   "resolved": {
+    "375": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "375px",
+     "height": "3623.5px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "18px",
+     "padding-right": "20px",
+     "padding-bottom": "110px",
+     "padding-left": "20px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "768px",
+     "height": "3423.16px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "28px",
+     "padding-right": "32px",
+     "padding-bottom": "88px",
+     "padding-left": "32px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "1440px",
+     "height": "3086.41px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "36px",
+     "padding-right": "40px",
+     "padding-bottom": "112px",
+     "padding-left": "40px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 0,
+     "y": 97,
+     "w": 375,
+     "h": 3623.5
+    },
+    "768": {
+     "x": 0,
+     "y": 97,
+     "w": 768,
+     "h": 3423.2
+    },
+    "1440": {
+     "x": 0,
+     "y": 117,
+     "w": 1440,
+     "h": 3086.4
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_7_0@375.png",
+    "1440": "shots/Root_7_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/8#0",
+   "parentKey": "Root/7#0",
+   "depth": 1,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 8,
+   "attrs": {
+    "style": "max-width: 1240px; margin: 0px auto;"
+   },
+   "words": "",
+   "allText": "Home/Shop/Zookies Build your own baked with love build your own box Zookies ★★★★★ 4.3 · 8 Trustpilot reviews Our giant l",
+   "srcLine": 11,
+   "membership": [],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"max-width:1240px;margin:0 auto\" data-dc-tpl=\"8\"> <nav aria-label=\"Breadcrumb\" style=\"font-size:14px;font-weight:600;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap\" data-dc-tpl=\"9\"><a href=\"Home.dc.html\" style=\"color:#5E4A3D\" data-dc-tpl=\"10\">Home</a><span aria-hidden=\"true\" data-dc-tpl=\"11\">/</span><a href=\"Shop.dc.html\" style=\"color:#5E4A3D\" data-dc-tpl=\"12\">Shop</a><span aria",
+   "resolved": {
+    "375": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "335px",
+     "height": "3495.5px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1240px"
+    },
+    "768": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "704px",
+     "height": "3307.16px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1240px"
+    },
+    "1440": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "1240px",
+     "height": "2938.41px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1240px"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 115,
+     "w": 335,
+     "h": 3495.5
+    },
+    "768": {
+     "x": 32,
+     "y": 125,
+     "w": 704,
+     "h": 3307.2
+    },
+    "1440": {
+     "x": 100,
+     "y": 153,
+     "w": 1240,
+     "h": 2938.4
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_8_0@375.png",
+    "1440": "shots/Root_8_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/9#0",
+   "parentKey": "Root/8#0",
+   "depth": 2,
+   "tag": "nav",
+   "template": "Root",
+   "tpl": 9,
+   "attrs": {
+    "aria-label": "Breadcrumb",
+    "style": "font-size: 14px; font-weight: 600; margin-bottom: 18px; display: flex; gap: 8px; flex-wrap: wrap;"
+   },
+   "words": "",
+   "allText": "Home/Shop/Zookies",
+   "srcLine": 12,
+   "membership": [],
+   "srcTag": "nav",
+   "srcOwnText": "",
+   "snippet": "<nav aria-label=\"Breadcrumb\" style=\"font-size:14px;font-weight:600;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap\" data-dc-tpl=\"9\"><a href=\"Home.dc.html\" style=\"color:#5E4A3D\" data-dc-tpl=\"10\">Home</a><span aria-hidden=\"true\" data-dc-tpl=\"11\">/</span><a href=\"Shop.dc.html\" style=\"color:#5E4A3D\" data-dc-tpl=\"12\">Shop</a><span aria-hidden=\"true\" data-dc-tpl=\"13\">/</span><span data-dc-tpl=\"14",
+   "resolved": {
+    "375": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "335px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "704px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "1240px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 115,
+     "w": 335,
+     "h": 17
+    },
+    "768": {
+     "x": 32,
+     "y": 125,
+     "w": 704,
+     "h": 17
+    },
+    "1440": {
+     "x": 100,
+     "y": 153,
+     "w": 1240,
+     "h": 17
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "flex",
+    "768": "flex",
+    "1440": "flex"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_9_0@375.png",
+    "1440": "shots/Root_9_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/10#0",
+   "parentKey": "Root/9#0",
+   "depth": 3,
+   "tag": "a",
+   "template": "Root",
+   "tpl": 10,
+   "attrs": {
+    "href": "Home.dc.html",
+    "style": "color: rgb(94, 74, 61);"
+   },
+   "words": "Home",
+   "allText": "Home",
+   "srcLine": 12,
+   "membership": [],
+   "srcTag": "a",
+   "srcOwnText": "Home",
+   "snippet": "<a href=\"Home.dc.html\" style=\"color:#5E4A3D\" data-dc-tpl=\"10\">Home</a>",
+   "resolved": {
+    "375": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "38.1719px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "38.1719px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "38.1719px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 115,
+     "w": 38.2,
+     "h": 17
+    },
+    "768": {
+     "x": 32,
+     "y": 125,
+     "w": 38.2,
+     "h": 17
+    },
+    "1440": {
+     "x": 100,
+     "y": 153,
+     "w": 38.2,
+     "h": 17
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_10_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/11#0",
+   "parentKey": "Root/9#0",
+   "depth": 3,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 11,
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "words": "/",
+   "allText": "/",
+   "srcLine": 12,
+   "membership": [],
+   "srcTag": "span",
+   "srcOwnText": "/",
+   "snippet": "<span aria-hidden=\"true\" data-dc-tpl=\"11\">/</span>",
+   "resolved": {
+    "375": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "6.45312px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "6.45312px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "6.45312px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 66.2,
+     "y": 115,
+     "w": 6.5,
+     "h": 17
+    },
+    "768": {
+     "x": 78.2,
+     "y": 125,
+     "w": 6.5,
+     "h": 17
+    },
+    "1440": {
+     "x": 146.2,
+     "y": 153,
+     "w": 6.5,
+     "h": 17
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_11_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/12#0",
+   "parentKey": "Root/9#0",
+   "depth": 3,
+   "tag": "a",
+   "template": "Root",
+   "tpl": 12,
+   "attrs": {
+    "href": "Shop.dc.html",
+    "style": "color: rgb(94, 74, 61);"
+   },
+   "words": "Shop",
+   "allText": "Shop",
+   "srcLine": 12,
+   "membership": [],
+   "srcTag": "a",
+   "srcOwnText": "Shop",
+   "snippet": "<a href=\"Shop.dc.html\" style=\"color:#5E4A3D\" data-dc-tpl=\"12\">Shop</a>",
+   "resolved": {
+    "375": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "33.7344px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "33.7344px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "33.7344px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 80.6,
+     "y": 115,
+     "w": 33.7,
+     "h": 17
+    },
+    "768": {
+     "x": 92.6,
+     "y": 125,
+     "w": 33.7,
+     "h": 17
+    },
+    "1440": {
+     "x": 160.6,
+     "y": 153,
+     "w": 33.7,
+     "h": 17
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_12_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/13#0",
+   "parentKey": "Root/9#0",
+   "depth": 3,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 13,
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "words": "/",
+   "allText": "/",
+   "srcLine": 12,
+   "membership": [],
+   "srcTag": "span",
+   "srcOwnText": "/",
+   "snippet": "<span aria-hidden=\"true\" data-dc-tpl=\"13\">/</span>",
+   "resolved": {
+    "375": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "6.45312px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "6.45312px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "6.45312px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 122.4,
+     "y": 115,
+     "w": 6.5,
+     "h": 17
+    },
+    "768": {
+     "x": 134.4,
+     "y": 125,
+     "w": 6.5,
+     "h": 17
+    },
+    "1440": {
+     "x": 202.4,
+     "y": 153,
+     "w": 6.5,
+     "h": 17
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_13_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/14#0",
+   "parentKey": "Root/9#0",
+   "depth": 3,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 14,
+   "attrs": {},
+   "words": "Zookies",
+   "allText": "Zookies",
+   "srcLine": 12,
+   "membership": [],
+   "srcTag": "span",
+   "srcOwnText": "{{ p.name }}",
+   "snippet": "<span data-dc-tpl=\"14\">{{ p.name }}</span>",
+   "resolved": {
+    "375": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "51.75px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "51.75px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "14px",
+     "font-weight": "600",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "normal",
+     "width": "51.75px",
+     "height": "17px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 136.8,
+     "y": 115,
+     "w": 51.8,
+     "h": 17
+    },
+    "768": {
+     "x": 148.8,
+     "y": 125,
+     "w": 51.8,
+     "h": 17
+    },
+    "1440": {
+     "x": 216.8,
+     "y": 153,
+     "w": 51.8,
+     "h": 17
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_14_0@1440.png"
+   }
+  }
+ ],
+ "revealed": []
+}

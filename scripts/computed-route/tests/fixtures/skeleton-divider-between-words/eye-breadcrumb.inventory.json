@@ -1,0 +1,1016 @@
+{
+ "sources": {},
+ "generated": "2026-12-12T22:49:43.519Z",
+ "source": "http://127.0.0.1:49767/#@state/page=product",
+ "root": "main",
+ "keyFormat": "importChain/tplNumber#copyIndex (parity/lib/collect.mjs::tplKeyOf)",
+ "checks": {
+  "duplicateKeys": 0
+ },
+ "uaPadding": {
+  "main": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "nav": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "a": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "span": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "div": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "br": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "button": {
+   "padding-top": "1px",
+   "padding-right": "6px",
+   "padding-bottom": "1px",
+   "padding-left": "6px"
+  },
+  "h1": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "p": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "strong": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "img": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "section": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "svg": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "rect": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "path": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "ul": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "40px"
+  },
+  "li": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "h2": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "figure": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "blockquote": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "figcaption": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  }
+ },
+ "elements": [
+  {
+   "key": "Root/333#0",
+   "parentKey": "Root/6#0",
+   "depth": 0,
+   "tag": "main",
+   "template": "Root",
+   "tpl": 333,
+   "attrs": {
+    "class": "sgs-page-product",
+    "style": "max-width: 1440px; margin: 0px auto; padding: 48px 52px 90px;"
+   },
+   "words": "",
+   "allText": "Home/Sunglasses/Ray-Ban Ray-Ban Photography to comefront · three-quarter · side · worn Save £32 off RRP Front Angle Side",
+   "srcLine": 1040,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "main",
+   "srcOwnText": "",
+   "snippet": "<main class=\"sgs-page-product\" data-screen-label=\"Product\" style=\"max-width:1440px;margin:0 auto;padding: {{ pagePad }}\" data-dc-tpl=\"333\"> <nav class=\"sgs-breadcrumb\" style=\"font-size:12.5px;color:#6B655E;display:flex;gap:10px;margin-bottom:22px;letter-spacing:.04em;flex-wrap:wrap\" data-dc-tpl=\"334\"> <a href=\"#\" sc-camel-on-click=\"{{ goHome }}\" data-dc-tpl=\"335\">Home</a><span data-dc-tpl=\"336\">/<",
+   "resolved": {
+    "375": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "375px",
+     "height": "5216.58px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "28px",
+     "padding-right": "20px",
+     "padding-bottom": "60px",
+     "padding-left": "20px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1440px"
+    },
+    "768": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "768px",
+     "height": "5605.98px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "48px",
+     "padding-right": "52px",
+     "padding-bottom": "90px",
+     "padding-left": "52px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1440px"
+    },
+    "1440": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "1440px",
+     "height": "3476.38px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "48px",
+     "padding-right": "52px",
+     "padding-bottom": "90px",
+     "padding-left": "52px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1440px"
+    }
+   },
+   "data": {
+    "screen-label": "Product"
+   },
+   "box": {
+    "375": {
+     "x": 0,
+     "y": 105.8,
+     "w": 375,
+     "h": 5216.6
+    },
+    "768": {
+     "x": 0,
+     "y": 105.8,
+     "w": 768,
+     "h": 5606
+    },
+    "1440": {
+     "x": 0,
+     "y": 105.8,
+     "w": 1440,
+     "h": 3476.4
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_333_0@375.png",
+    "1440": "shots/Root_333_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/334#0",
+   "parentKey": "Root/333#0",
+   "depth": 1,
+   "tag": "nav",
+   "template": "Root",
+   "tpl": 334,
+   "attrs": {
+    "class": "sgs-breadcrumb",
+    "style": "font-size: 12.5px; color: rgb(107, 101, 94); display: flex; gap: 10px; margin-bottom: 22px; letter-spacing: 0.04em; flex-wrap: wrap;"
+   },
+   "words": "",
+   "allText": "Home/Sunglasses/Ray-Ban",
+   "srcLine": 1041,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "nav",
+   "srcOwnText": "",
+   "snippet": "<nav class=\"sgs-breadcrumb\" style=\"font-size:12.5px;color:#6B655E;display:flex;gap:10px;margin-bottom:22px;letter-spacing:.04em;flex-wrap:wrap\" data-dc-tpl=\"334\"> <a href=\"#\" sc-camel-on-click=\"{{ goHome }}\" data-dc-tpl=\"335\">Home</a><span data-dc-tpl=\"336\">/</span><a href=\"#\" sc-camel-on-click=\"{{ goSun }}\" data-dc-tpl=\"337\">Sunglasses</a><span data-dc-tpl=\"338\">/</span><a href=\"#\" sc-camel-on-cl",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "335px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "664px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "1336px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 133.8,
+     "w": 335,
+     "h": 18.8
+    },
+    "768": {
+     "x": 52,
+     "y": 153.8,
+     "w": 664,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 52,
+     "y": 153.8,
+     "w": 1336,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "flex",
+    "768": "flex",
+    "1440": "flex"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_334_0@375.png",
+    "1440": "shots/Root_334_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/335#0",
+   "parentKey": "Root/334#0",
+   "depth": 2,
+   "tag": "a",
+   "template": "Root",
+   "tpl": 335,
+   "attrs": {
+    "href": "#"
+   },
+   "words": "Home",
+   "allText": "Home",
+   "srcLine": 1042,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "Home",
+   "snippet": "<a href=\"#\" sc-camel-on-click=\"{{ goHome }}\" data-dc-tpl=\"335\">Home</a>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "35.2969px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "35.2969px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "35.2969px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 133.8,
+     "w": 35.3,
+     "h": 18.8
+    },
+    "768": {
+     "x": 52,
+     "y": 153.8,
+     "w": 35.3,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 52,
+     "y": 153.8,
+     "w": 35.3,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_335_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/336#0",
+   "parentKey": "Root/334#0",
+   "depth": 2,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 336,
+   "attrs": {},
+   "words": "/",
+   "allText": "/",
+   "srcLine": 1042,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "span",
+   "srcOwnText": "/",
+   "snippet": "<span data-dc-tpl=\"336\">/</span>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "5.375px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "5.375px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "5.375px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 65.3,
+     "y": 133.8,
+     "w": 5.4,
+     "h": 18.8
+    },
+    "768": {
+     "x": 97.3,
+     "y": 153.8,
+     "w": 5.4,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 97.3,
+     "y": 153.8,
+     "w": 5.4,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_336_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/337#0",
+   "parentKey": "Root/334#0",
+   "depth": 2,
+   "tag": "a",
+   "template": "Root",
+   "tpl": 337,
+   "attrs": {
+    "href": "#"
+   },
+   "words": "Sunglasses",
+   "allText": "Sunglasses",
+   "srcLine": 1042,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "Sunglasses",
+   "snippet": "<a href=\"#\" sc-camel-on-click=\"{{ goSun }}\" data-dc-tpl=\"337\">Sunglasses</a>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "65.25px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "65.25px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "65.25px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 80.7,
+     "y": 133.8,
+     "w": 65.3,
+     "h": 18.8
+    },
+    "768": {
+     "x": 112.7,
+     "y": 153.8,
+     "w": 65.3,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 112.7,
+     "y": 153.8,
+     "w": 65.3,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_337_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/338#0",
+   "parentKey": "Root/334#0",
+   "depth": 2,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 338,
+   "attrs": {},
+   "words": "/",
+   "allText": "/",
+   "srcLine": 1042,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "span",
+   "srcOwnText": "/",
+   "snippet": "<span data-dc-tpl=\"338\">/</span>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "5.375px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "5.375px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "5.375px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 155.9,
+     "y": 133.8,
+     "w": 5.4,
+     "h": 18.8
+    },
+    "768": {
+     "x": 187.9,
+     "y": 153.8,
+     "w": 5.4,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 187.9,
+     "y": 153.8,
+     "w": 5.4,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_338_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/339#0",
+   "parentKey": "Root/334#0",
+   "depth": 2,
+   "tag": "a",
+   "template": "Root",
+   "tpl": 339,
+   "attrs": {
+    "href": "#"
+   },
+   "words": "Ray-Ban",
+   "allText": "Ray-Ban",
+   "srcLine": 1042,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "{{ cur.brand }}",
+   "snippet": "<a href=\"#\" sc-camel-on-click=\"{{ cur.goBrand }}\" data-dc-tpl=\"339\">{{ cur.brand }}</a>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "51.9531px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "51.9531px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "0.5px",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "51.9531px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 171.3,
+     "y": 133.8,
+     "w": 52,
+     "h": 18.8
+    },
+    "768": {
+     "x": 203.3,
+     "y": 153.8,
+     "w": 52,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 203.3,
+     "y": 153.8,
+     "w": 52,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_339_0@1440.png"
+   }
+  }
+ ],
+ "revealed": [],
+ "productTexts": {}
+}

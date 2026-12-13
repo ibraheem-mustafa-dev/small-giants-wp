@@ -99,10 +99,12 @@ test( 'decorationDelivered: a pointer glare, the hero animation and a drawn line
 	assert.deepEqual( verdicts( glow ), { block: 'sgs/decorative-image', action: null, rule: 'decorationLayer' } );
 } );
 
-test( 'typedDivider: a typed "|" between items is removed (the separators setting); MUST FAIL without the rule', () => {
-	const tree = section( [ E( 'span', { words: 'Copyright 2026' } ), E( 'span', { words: '|' } ), E( 'span', { words: 'Terms' } ) ] );
+test( 'typedDivider: a typed "|" that leads a line of words is removed (the separators setting), one between two worded siblings is kept; MUST FAIL without the rule', () => {
+	const tree = section( [ E( 'span', { words: '|' } ), E( 'span', { words: 'Copyright 2026' } ), E( 'span', { words: 'Terms' } ) ] );
 	assert.equal( byWords( run( tree ), '|' ).rule, 'typedDivider' );
 	assert.notEqual( byWords( run( tree, { facts: facts( 'typedDivider' ) } ), '|' ).action, 'remove' );
+	const between = section( [ E( 'span', { words: 'Copyright 2026' } ), E( 'span', { words: '|' } ), E( 'span', { words: 'Terms' } ) ] );
+	assert.notEqual( byWords( run( between ), '|' ).action, 'remove', 'between two worded siblings it is kept (tests/skeleton-divider-between-words.test.mjs)' );
 } );
 
 test( 'logoElement and homeLink: a <brand-logo> is the logo block and its home link goes; MUST FAIL without each', () => {
@@ -819,7 +821,8 @@ test( 'dotMarker: a dot or short bar beside text is removed, stacked dot rows ar
 	assert.equal( r.skeleton[ 0 ].innerBlocks[ 0 ].name, facts().listSlug );
 	assert.deepEqual( r.skeleton[ 0 ].innerBlocks[ 0 ].attributes.items.map( ( i ) => i.text ), [ 'Halal certified', 'Next-day delivery', 'Trade prices' ] );
 	const removed = r.proposal.rows.filter( ( x ) => 'span' === x.tag && ! x.words && 'remove' === x.action && 'dotMarker' === x.rule );
-	assert.equal( removed.length, 2 );
+	assert.equal( removed.length, 1, 'the bar that leads the kicker goes; the dot between the meta line\'s two parts is kept' );
+	assert.equal( r.proposal.rows.filter( ( x ) => 'span' === x.tag && ! x.words && 'dotBetweenWords' === x.rule ).length, 1 );
 	const off = run( section( [ list, meta, kicker ] ), { facts: facts( 'dotMarker' ) } );
 	assert.ok( off.proposal.rows.every( ( x ) => 'dotMarker' !== x.rule ) );
 	assert.notEqual( off.skeleton[ 0 ].innerBlocks[ 0 ].name, facts().listSlug );

@@ -1,0 +1,1271 @@
+{
+ "sources": {},
+ "generated": "2026-12-12T22:49:43.519Z",
+ "source": "http://127.0.0.1:49767/#@state/page=product",
+ "root": "main",
+ "keyFormat": "importChain/tplNumber#copyIndex (parity/lib/collect.mjs::tplKeyOf)",
+ "checks": {
+  "duplicateKeys": 0
+ },
+ "uaPadding": {
+  "main": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "nav": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "a": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "span": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "div": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "br": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "button": {
+   "padding-top": "1px",
+   "padding-right": "6px",
+   "padding-bottom": "1px",
+   "padding-left": "6px"
+  },
+  "h1": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "p": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "strong": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "img": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "section": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "svg": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "rect": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "path": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "ul": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "40px"
+  },
+  "li": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "h2": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "figure": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "blockquote": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  },
+  "figcaption": {
+   "padding-top": "0px",
+   "padding-right": "0px",
+   "padding-bottom": "0px",
+   "padding-left": "0px"
+  }
+ },
+ "elements": [
+  {
+   "key": "Root/333#0",
+   "parentKey": "Root/6#0",
+   "depth": 0,
+   "tag": "main",
+   "template": "Root",
+   "tpl": 333,
+   "attrs": {
+    "class": "sgs-page-product",
+    "style": "max-width: 1440px; margin: 0px auto; padding: 48px 52px 90px;"
+   },
+   "words": "",
+   "allText": "Home/Sunglasses/Ray-Ban Ray-Ban Photography to comefront · three-quarter · side · worn Save £32 off RRP Front Angle Side",
+   "srcLine": 1040,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "main",
+   "srcOwnText": "",
+   "snippet": "<main class=\"sgs-page-product\" data-screen-label=\"Product\" style=\"max-width:1440px;margin:0 auto;padding: {{ pagePad }}\" data-dc-tpl=\"333\"> <nav class=\"sgs-breadcrumb\" style=\"font-size:12.5px;color:#6B655E;display:flex;gap:10px;margin-bottom:22px;letter-spacing:.04em;flex-wrap:wrap\" data-dc-tpl=\"334\"> <a href=\"#\" sc-camel-on-click=\"{{ goHome }}\" data-dc-tpl=\"335\">Home</a><span data-dc-tpl=\"336\">/<",
+   "resolved": {
+    "375": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "375px",
+     "height": "5216.58px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "28px",
+     "padding-right": "20px",
+     "padding-bottom": "60px",
+     "padding-left": "20px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1440px"
+    },
+    "768": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "768px",
+     "height": "5605.98px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "48px",
+     "padding-right": "52px",
+     "padding-bottom": "90px",
+     "padding-left": "52px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1440px"
+    },
+    "1440": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "1440px",
+     "height": "3476.38px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "48px",
+     "padding-right": "52px",
+     "padding-bottom": "90px",
+     "padding-left": "52px",
+     "text-align": "start",
+     "vertical-align": "baseline",
+     "max-width": "1440px"
+    }
+   },
+   "data": {
+    "screen-label": "Product"
+   },
+   "box": {
+    "375": {
+     "x": 0,
+     "y": 105.8,
+     "w": 375,
+     "h": 5216.6
+    },
+    "768": {
+     "x": 0,
+     "y": 105.8,
+     "w": 768,
+     "h": 5606
+    },
+    "1440": {
+     "x": 0,
+     "y": 105.8,
+     "w": 1440,
+     "h": 3476.4
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_333_0@375.png",
+    "1440": "shots/Root_333_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/340#0",
+   "parentKey": "Root/333#0",
+   "depth": 1,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 340,
+   "attrs": {
+    "class": "sgs-product-main",
+    "style": "display: grid; grid-template-columns: minmax(0px, 1.15fr) minmax(380px, 0.85fr); gap: 60px; align-items: start;"
+   },
+   "words": "",
+   "allText": "Ray-Ban Photography to comefront · three-quarter · side · worn Save £32 off RRP Front Angle Side Worn Ray-Ban Aviator Cl",
+   "srcLine": 1044,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div class=\"sgs-product-main\" style=\"display:grid;grid-template-columns: {{ pdpCols }};gap: {{ pdpGap }};align-items:start\" data-dc-tpl=\"340\"> <div style=\"display:flex;flex-direction:column;gap:2px\" data-dc-tpl=\"341\"> <div style=\"aspect-ratio:1/1;background:#F3F0EB;overflow:hidden;position:relative;border:1px solid #E6E1DA\" data-dc-tpl=\"342\"> <sc-if value=\"{{ cur.hasImg }}\" hint-placeholder-val=\"{",
+   "resolved": {
+    "375": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "335px",
+     "height": "1731.41px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "664px",
+     "height": "1906.45px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "1336px",
+     "height": "1076px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 174.5,
+     "w": 335,
+     "h": 1731.4
+    },
+    "768": {
+     "x": 52,
+     "y": 194.5,
+     "w": 664,
+     "h": 1906.5
+    },
+    "1440": {
+     "x": 52,
+     "y": 194.5,
+     "w": 1336,
+     "h": 1076
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "grid",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "grid",
+    "768": "grid",
+    "1440": "grid"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_340_0@375.png",
+    "1440": "shots/Root_340_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/358#0",
+   "parentKey": "Root/340#0",
+   "depth": 2,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 358,
+   "attrs": {
+    "style": "position: sticky; top: 110px; animation: 0.6s ease 0s 1 normal both running rise;"
+   },
+   "words": "",
+   "allText": "Ray-Ban Aviator Classic RB3025 · 001/58 ★★★★★ 4.9 · 41 reviews £139 RRP £171 You save £32 In stock — dispatched next wor",
+   "srcLine": 1070,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"position: {{ railPos }};top:110px;animation:rise .6s both\" data-dc-tpl=\"358\"> <a href=\"#\" sc-camel-on-click=\"{{ cur.goBrand }}\" style=\"display:inline-flex;align-items:center;font-family:'Playfair Display',serif;font-weight:500;font-size:20px;letter-spacing:.3em;text-transform:uppercase;color:#141414\" data-dc-tpl=\"359\">{{ cur.brand }}</a> <h1 style=\"margin:14px 0 0;font-family:'Playfair",
+   "resolved": {
+    "375": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "335px",
+     "height": "1284.16px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "664px",
+     "height": "1047.95px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "542.312px",
+     "height": "1076px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 621.8,
+     "w": 335,
+     "h": 1284.2
+    },
+    "768": {
+     "x": 52,
+     "y": 1053,
+     "w": 664,
+     "h": 1048
+    },
+    "1440": {
+     "x": 845.7,
+     "y": 194.5,
+     "w": 542.3,
+     "h": 1076
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "sticky"
+   },
+   "flexDirection": "row",
+   "transform": {
+    "375": "matrix(1, 0, 0, 1, 0, 0)",
+    "768": "matrix(1, 0, 0, 1, 0, 0)",
+    "1440": "matrix(1, 0, 0, 1, 0, 0)"
+   },
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_358_0@375.png",
+    "1440": "shots/Root_358_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/392#0",
+   "parentKey": "Root/358#0",
+   "depth": 3,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 392,
+   "attrs": {
+    "style": "margin-top: 28px; display: flex; flex-direction: column; gap: 10px;"
+   },
+   "words": "",
+   "allText": "Add my prescriptionfrom +£59 Add to bag as they are£139 Or 3 payments of £46.33 with Klarna·Apple Pay · Google Pay · Pay",
+   "srcLine": 1114,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"margin-top:28px;display:flex;flex-direction:column;gap:10px\" data-dc-tpl=\"392\"> <button sc-camel-on-click=\"{{ openLens }}\" style=\"background:#141414;color:#FAF8F5;border:0;min-height:56px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 22px;transition:transform .25s,background .25s\" style-hove",
+   "resolved": {
+    "375": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "335px",
+     "height": "183.5px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "664px",
+     "height": "154.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "16px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "24px",
+     "width": "542.312px",
+     "height": "154.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 1327.4,
+     "w": 335,
+     "h": 183.5
+    },
+    "768": {
+     "x": 52,
+     "y": 1645,
+     "w": 664,
+     "h": 154.8
+    },
+    "1440": {
+     "x": 845.7,
+     "y": 797,
+     "w": 542.3,
+     "h": 154.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "column",
+   "displayAt": {
+    "375": "flex",
+    "768": "flex",
+    "1440": "flex"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_392_0@375.png",
+    "1440": "shots/Root_392_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/399#0",
+   "parentKey": "Root/392#0",
+   "depth": 4,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 399,
+   "attrs": {
+    "style": "display: flex; gap: 10px; align-items: center; font-size: 12.5px; color: rgb(107, 101, 94); margin-top: 4px; flex-wrap: wrap;"
+   },
+   "words": "",
+   "allText": "Or 3 payments of £46.33 with Klarna·Apple Pay · Google Pay · PayPal",
+   "srcLine": 1117,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"display:flex;gap:10px;align-items:center;font-size:12.5px;color:#6B655E;margin-top:4px;flex-wrap:wrap\" data-dc-tpl=\"399\"> <span data-dc-tpl=\"400\">Or 3 payments of {{ cur.klarna }} with <strong style=\"color:#141414;font-weight:500\" data-dc-tpl=\"401\">Klarna</strong></span><span data-dc-tpl=\"402\">·</span><span data-dc-tpl=\"403\">Apple Pay · Google Pay · PayPal</span> </div>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "335px",
+     "height": "47.5px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "664px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "542.312px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 1463.4,
+     "w": 335,
+     "h": 47.5
+    },
+    "768": {
+     "x": 52,
+     "y": 1781,
+     "w": 664,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 845.7,
+     "y": 933,
+     "w": 542.3,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "flex",
+    "768": "flex",
+    "1440": "flex"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_399_0@375.png",
+    "1440": "shots/Root_399_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/400#0",
+   "parentKey": "Root/399#0",
+   "depth": 5,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 400,
+   "attrs": {},
+   "words": "Or 3 payments of £46.33 with",
+   "allText": "Or 3 payments of £46.33 with Klarna",
+   "srcLine": 1118,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "span",
+   "srcOwnText": "Or 3 payments of {{ cur.klarna }} with",
+   "snippet": "<span data-dc-tpl=\"400\">Or 3 payments of {{ cur.klarna }} with <strong style=\"color:#141414;font-weight:500\" data-dc-tpl=\"401\">Klarna</strong></span>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "204.344px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "204.344px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "204.344px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 1463.4,
+     "w": 204.3,
+     "h": 18.8
+    },
+    "768": {
+     "x": 52,
+     "y": 1781,
+     "w": 204.3,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 845.7,
+     "y": 933,
+     "w": 204.3,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_400_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/401#0",
+   "parentKey": "Root/400#0",
+   "depth": 6,
+   "tag": "strong",
+   "template": "Root",
+   "tpl": 401,
+   "attrs": {
+    "style": "color: rgb(20, 20, 20); font-weight: 500;"
+   },
+   "words": "Klarna",
+   "allText": "Klarna",
+   "srcLine": 1118,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "strong",
+   "srcOwnText": "Klarna",
+   "snippet": "<strong style=\"color:#141414;font-weight:500\" data-dc-tpl=\"401\">Klarna</strong>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "500",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "auto",
+     "height": "auto",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "500",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "auto",
+     "height": "auto",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "500",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "auto",
+     "height": "auto",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 186.6,
+     "y": 1464.4,
+     "w": 37.8,
+     "h": 16
+    },
+    "768": {
+     "x": 218.6,
+     "y": 1782,
+     "w": 37.8,
+     "h": 16
+    },
+    "1440": {
+     "x": 1012.3,
+     "y": 934,
+     "w": 37.8,
+     "h": 16
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "inline",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "inline",
+    "768": "inline",
+    "1440": "inline"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_401_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/402#0",
+   "parentKey": "Root/399#0",
+   "depth": 5,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 402,
+   "attrs": {},
+   "words": "·",
+   "allText": "·",
+   "srcLine": 1118,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "span",
+   "srcOwnText": "·",
+   "snippet": "<span data-dc-tpl=\"402\">·</span>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "1.625px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "1.625px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "1.625px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 234.3,
+     "y": 1463.4,
+     "w": 1.6,
+     "h": 18.8
+    },
+    "768": {
+     "x": 266.3,
+     "y": 1781,
+     "w": 1.6,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 1060,
+     "y": 933,
+     "w": 1.6,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": false,
+   "screenshots": {
+    "1440": "shots/Root_402_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/403#0",
+   "parentKey": "Root/399#0",
+   "depth": 5,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 403,
+   "attrs": {},
+   "words": "Apple Pay · Google Pay · PayPal",
+   "allText": "Apple Pay · Google Pay · PayPal",
+   "srcLine": 1118,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "332"
+    }
+   ],
+   "srcTag": "span",
+   "srcOwnText": "Apple Pay · Google Pay · PayPal",
+   "snippet": "<span data-dc-tpl=\"403\">Apple Pay · Google Pay · PayPal</span>",
+   "resolved": {
+    "375": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "172.203px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "768": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "172.203px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    },
+    "1440": {
+     "font-size": "12.5px",
+     "font-weight": "400",
+     "letter-spacing": "normal",
+     "text-transform": "none",
+     "line-height": "18.75px",
+     "width": "172.203px",
+     "height": "18.75px",
+     "border-top-left-radius": "0px",
+     "border-top-right-radius": "0px",
+     "border-bottom-right-radius": "0px",
+     "border-bottom-left-radius": "0px",
+     "padding-top": "0px",
+     "padding-right": "0px",
+     "padding-bottom": "0px",
+     "padding-left": "0px",
+     "text-align": "start",
+     "vertical-align": "baseline"
+    }
+   },
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 1492.2,
+     "w": 172.2,
+     "h": 18.8
+    },
+    "768": {
+     "x": 278,
+     "y": 1781,
+     "w": 172.2,
+     "h": 18.8
+    },
+    "1440": {
+     "x": 1071.7,
+     "y": 933,
+     "w": 172.2,
+     "h": 18.8
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "displayAt": {
+    "375": "block",
+    "768": "block",
+    "1440": "block"
+   },
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_403_0@375.png",
+    "1440": "shots/Root_403_0@1440.png"
+   }
+  }
+ ],
+ "revealed": [],
+ "productTexts": {}
+}

@@ -710,6 +710,16 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// included; the declared height for an element read before the values were recorded).
 	const thin = ( e, st ) => everyWidth( e, ( r ) => ( pxOf( r.height ) ?? 99 ) <= ( R.readingProgress?.maxHeightPx ?? 6 ), () => ( px( st.height ) ?? 99 ) <= ( R.readingProgress?.maxHeightPx ?? 6 ) );
 	const markerShape = ( e ) => isMarker( e, m, R.dotMarker, view );
+	// A mark with a worded sibling before it and another after it, in its parent: the divider between the items of a line (a "|" between
+	// a copyright and a credit, a "/" between a breadcrumb's links, a dot between the parts of a meta line). It stays a block of its own: the
+	// row's separators setting draws border lines, never a glyph or a dot, so a removed divider closes the gap. A mark that leads or trails the
+	// line, or has words on one side only, belongs to the block that draws the line.
+	const betweenWords = ( e ) => {
+		const sibs = m.els.filter( ( x ) => x.parentKey === e.parentKey );
+		const at = sibs.indexOf( e );
+		const worded = ( x ) => /[\p{L}\p{N}]/u.test( all( x ) );
+		return at > 0 && sibs.slice( 0, at ).some( worded ) && sibs.slice( at + 1 ).some( worded );
+	};
 	// The mark that leads a line of words, or null: the element's only child, a marker (rules.dotMarker) painting a fill of its
 	// own, written before the element's words in the draft's code (its markup opens the element's content); the words are the
 	// element's own. 'dot' when the marker is as wide as it is tall at every width it renders, 'line' when it is wider than it is
@@ -888,7 +898,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const delivered = kind ? v( 'decorationDelivered', { action: 'remove', reason: kind.reason, handover: { owner: kind.owner, kind: 'behaviour', detail: kind.detail } } ) : null;
 			return delivered || v( 'decorationLayer', { block: R.decorationLayer?.block || null } );
 		},
-		( { e, kidsB } ) => ( ! kidsB.length && specHit( R.typedDivider, m.words( e ) ) ? v( 'typedDivider', { action: 'remove' } ) : null ),
+		( { e, kidsB } ) => ( ! kidsB.length && specHit( R.typedDivider, m.words( e ) ) && ! betweenWords( e ) ? v( 'typedDivider', { action: 'remove' } ) : null ),
 		// A draft <form> element is the form block; its fields sit inside it. The form element of a form surface's root
 		// (lib/skeleton-form-element.mjs) is the saved form's root block whatever its tag (a wizard drawn in a <div>): the saved
 		// form's root must be the form block, which the linked embed renders. A root that is the page's layout around the form
@@ -951,7 +961,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		( { e, st, kidsB } ) => ( mountWrapper( e, st, kidsB ) ? v( 'mountWrapper', { action: 'unwrap' } ) : null ),
 		// A small dot or short bar beside text is the marker of the block that holds the text (a label's dot, a list
 		// item's marker, the separator between a row's items): it gets no block of its own.
-		( { e } ) => ( markerShape( e ) ? v( 'dotMarker', { action: 'remove' } ) : null ),
+		( { e } ) => ( markerShape( e ) && ! betweenWords( e ) ? v( 'dotMarker', { action: 'remove' } ) : null ),
+		// The dot between two worded siblings is the gap's drawn mark (rules.dotBetweenWords): a box of its own, read at its own element for its size, radius and fill.
+		( { e } ) => ( markerShape( e ) && betweenWords( e ) ? v( 'dotBetweenWords', { block: R.dotBetweenWords?.block || null } ) : null ),
 		// A custom element named as a logo (<brand-logo>) is the logo block, which reads the site logo.
 		( { e } ) => ( e.tag.includes( '-' ) && specHit( facts.decisions.logoImage, e.tag ) && facts.logoBlocks.length ? v( 'logoElement', { block: facts.logoBlocks[ 0 ], absorb: true, handover: { owner: 'site-info', kind: 'presence', detail: 'the logo image: choose the site logo in the editor' } } ) : null ),
 		// A custom element the draft uses as an image placeholder (<image-slot>) is the media block.
