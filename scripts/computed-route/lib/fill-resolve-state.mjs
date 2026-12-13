@@ -194,7 +194,8 @@ export function makeState( o ) {
 // calibration saw.
 const tagOf = ( st, rec, cal ) => {
 	const a = st.flat[ rec.index ].attributes || {};
-	return a.level || a.tagName || cal?.elements?.[ '' ]?._tag;
+	// The root's tag is recorded per width (`elements[''][1440]._tag`), the same at every width.
+	return a.level || a.tagName || Object.values( cal?.elements?.[ '' ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase();
 };
 
 // The value an ancestor's element shows for an inherited property at a width, nearest first. A line height is inherited

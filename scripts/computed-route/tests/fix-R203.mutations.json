@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "Object.values( cal?.elements?.[ '' ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase()",
+		"replace": "cal?.elements?.[ '' ]?._tag",
+		"why": "the root's tag is read from the elements record itself, where it is kept per width, so it is unknown"
+	}
+]
