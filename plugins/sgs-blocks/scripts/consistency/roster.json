@@ -539,7 +539,7 @@
         "animation": false
       },
       "qualifies": {
-        "paintDeclarations": 25,
+        "paintDeclarations": 27,
         "replacedCoreSupports": [
           "anchor",
           "color",

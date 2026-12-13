@@ -10222,6 +10222,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "panelCloseStrokeWidth",
+      "fields": {
+        "css_property": "stroke-width",
+        "css_element": "panelCloseIcon"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "panelCountColour",
       "fields": {
         "css_property": "color",
@@ -13298,6 +13306,24 @@
         "css_property": "max-width",
         "css_layer": "CONTENT",
         "css_element": "content-band"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "errorColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "error-colour"
+      }
+    },
+    {
+      "slug": "sgs/form",
+      "attr": "errorFieldBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "error-field-background"
       }
     },
     {
@@ -43342,6 +43368,15 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "itemTextGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "itemInfo"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "itemThumbRadius",
       "fields": {
         "css_property": "border-radius",
@@ -43371,6 +43406,14 @@
       "fields": {
         "css_property": "padding",
         "css_element": "panelBody"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "panelCloseOffset",
+      "fields": {
+        "css_property": "margin-right",
+        "css_element": "panelClose"
       }
     },
     {
@@ -50069,6 +50112,14 @@
         "css_property": "color-gradient",
         "css_element": "close",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/modal",
+      "attr": "closeOffset",
+      "fields": {
+        "css_property": "transform",
+        "css_element": "close"
       }
     },
     {
