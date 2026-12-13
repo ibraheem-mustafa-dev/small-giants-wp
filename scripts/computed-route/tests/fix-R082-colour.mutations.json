@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-glyph-marker.mjs",
+		"find": "colour && 'none' !== colour ? ( rec.styles[ 'background-color' ] = colour ) : delete rec.styles[ 'background-color' ];",
+		"replace": "delete rec.styles[ 'background-color' ];",
+		"why": "the marker's colour is never the glyph's painted colour"
+	},
+	{
+		"file": "lib/fill-glyph-marker.mjs",
+		"find": "colour && 'none' !== colour ? ( rec.styles[ 'background-color' ] = colour ) : delete rec.styles[ 'background-color' ];",
+		"replace": "colour && 'none' !== colour && ( rec.styles[ 'background-color' ] = colour );",
+		"why": "a glyph that paints nothing keeps the svg's transparent background"
+	},
+	{
+		"file": "lib/fill-glyph-marker.mjs",
+		"find": "if ( ! rec?.styles || ! rec.glyphColour ) {",
+		"replace": "if ( ! rec?.styles ) {",
+		"why": "a read with no glyph colour (the dot element) loses its own background"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "'none' !== gs.fill ? srgb( gs.fill ) : 'none' !== gs.stroke ? srgb( gs.stroke ) : 'none' ) : 'none';",
+		"replace": "'none' !== gs.fill ? srgb( gs.fill ) : 'none' ) : 'none';",
+		"why": "a stroked glyph's colour is not read"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "'none' !== gs.fill ? srgb( gs.fill ) : 'none' !== gs.stroke",
+		"replace": "'none' !== gs.stroke ? srgb( gs.stroke ) : 'none' !== gs.fill",
+		"why": "a filled glyph's stroke wins over its fill"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "if ( '::before' === j.slot && ! j.root && 'svg' === el.localName ) {",
+		"replace": "if ( '::before' === j.slot && ! j.root ) {",
+		"why": "any element at the layer, a dot too, is read as a glyph"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "if ( '::before' === j.slot && ! j.root && 'svg' === el.localName ) {",
+		"replace": "if ( false ) {",
+		"why": "the page never reads the glyph's colour"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "\t\tglyphMarkerColour( result, jobs );\n",
+		"replace": "",
+		"why": "the read keeps the svg's transparent background"
+	},
+	{
+		"file": "lib/fill-read.mjs",
+		"find": "\t\tslot: t.slot ?? '',\n",
+		"replace": "",
+		"why": "the jobs carry no slot, so no layer is a glyph marker"
+	}
+]

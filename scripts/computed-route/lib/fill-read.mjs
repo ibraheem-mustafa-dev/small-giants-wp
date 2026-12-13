@@ -19,6 +19,7 @@ import { readCurrentItems } from './fill-current-item.mjs';
 import { currentAttrJobs, readCurrentAttr } from './fill-current-attr.mjs';
 import { collectMany } from './fill-read-collect.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { glyphMarkerColour } from './fill-glyph-marker.mjs';
 import { standInJobs } from './region-stand-in.mjs';
 import { openState } from './fill-open.mjs';
 import { controlsInPage } from './opener-offered.mjs';
@@ -111,6 +112,7 @@ export function jobsFor( nodes ) {
 		mark: t.scoped ? null : n.index,
 		owner: n.index,
 		root: '' === ( t.slot ?? '' ),
+		slot: t.slot ?? '',
 		// A node with child nodes reads its own text styles at every target, its root and its slots alike (a row's content
 		// band): a text descendant there is another node's element, never this one's look. A block that draws its items as child
 		// blocks (`itemChildren`, lib/fill-list-content.mjs::markItemChildren) has them once Fill places the items.
@@ -426,6 +428,8 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 		for ( const width of READ_WIDTHS ) {
 			applyFlexItems( result.widths[ width ], jobs, flexItems[ width ] );
 		}
+		// A leading marker drawn as a glyph gives its painted colour, not the svg's transparent background (lib/fill-glyph-marker.mjs).
+		glyphMarkerColour( result, jobs );
 		if ( sweep && ! ( opener && ! opener.state ) ) {
 			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, branches } );
 			for ( const width of SWEEP_WIDTHS ) {

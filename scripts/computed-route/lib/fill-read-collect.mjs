@@ -498,6 +498,14 @@ export function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, props, ps
 		const [ kw, kh ] = [ attrPx( 'width' ), attrPx( 'height' ) ];
 		const kr = kid ? kid.getBoundingClientRect() : null;
 		snap.childSize = kid && null !== kw && null !== kh && Math.abs( kr.width - r.width ) <= 1 && Math.abs( kr.height - r.height ) <= 1 ? { width: `${ kw }px`, height: `${ kh }px`, tag: kid.localName } : null;
+		// A leading marker layer (`::before`, lib/skeleton-conserve-slots.mjs::LEADING_LAYER) the draft draws as a glyph: the colour the
+		// glyph shows is its first painted shape's fill, else its stroke (currentColor resolved), or 'none' when it paints nothing
+		// (lib/fill-glyph-marker.mjs puts it where the layer's `background-color` is read).
+		if ( '::before' === j.slot && ! j.root && 'svg' === el.localName ) {
+			const shape = [ ...el.querySelectorAll( 'path, circle, rect, ellipse, line, polyline, polygon, use, text' ) ].find( ( x ) => x.getClientRects().length && 'none' !== getComputedStyle( x ).display );
+			const gs = shape ? getComputedStyle( shape ) : null;
+			snap.glyphColour = gs ? ( 'none' !== gs.fill ? srgb( gs.fill ) : 'none' !== gs.stroke ? srgb( gs.stroke ) : 'none' ) : 'none';
+		}
 		snap.role = el.getAttribute( 'role' );
 		snap.className = String( el.getAttribute( 'class' ) || '' );
 		// A list item's CSS-drawn marker (lib/fill-list-marker.mjs): its list-style type and image and its ::marker content,
