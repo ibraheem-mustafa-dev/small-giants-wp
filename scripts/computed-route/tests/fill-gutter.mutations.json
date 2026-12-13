@@ -49,26 +49,26 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "return width.some( ( v ) => 'full' !== v ) || padded || draftVertical;",
+		"find": "return ( undefined !== width && 'full' !== width ) || padded || draftVertical;",
 		"replace": "return true;",
 		"why": "every block of a container kind has a band"
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "return width.some( ( v ) => 'full' !== v ) || padded || draftVertical;",
-		"replace": "return width.some( ( v ) => 'full' !== v ) || padded;",
+		"find": "return ( undefined !== width && 'full' !== width ) || padded || draftVertical;",
+		"replace": "return ( undefined !== width && 'full' !== width ) || padded;",
 		"why": "the draft's vertical padding makes no band"
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "const width = own.length ? own : pending?.length ? pending : b.dflt;",
-		"replace": "const width = own.length ? own : pending?.length ? pending : [];",
+		"find": "const width = [ desktopOf( node.attributes?.contentWidth ), pending, b.dflt ].find( filled );",
+		"replace": "const width = [ desktopOf( node.attributes?.contentWidth ), pending ].find( filled );",
 		"why": "the block's default content width is ignored"
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "names.has( 'contentWidth' ) && names.has( 'padding' ) ? { dflt } : null",
-		"replace": "{ dflt }",
+		"find": "names.has( 'contentWidth' ) && names.has( 'padding' ) ? {",
+		"replace": "true ? {",
 		"why": "a block with no content width or padding setting is banded"
 	},
 	{
@@ -85,14 +85,14 @@
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "return tiers( st.gutterPlans.get( rec.index ) );",
+		"find": "return desktopOf( st.gutterPlans.get( rec.index ) ) ?? null;",
 		"replace": "return null;",
 		"why": "the content width Fill is about to write is ignored, so a wrapper it will write as full pays the gutter"
 	},
 	{
 		"file": "lib/fill-gutter.mjs",
-		"find": "const width = own.length ? own : pending?.length ? pending : b.dflt;",
-		"replace": "const width = own.length ? own : b.dflt;",
+		"find": "const width = [ desktopOf( node.attributes?.contentWidth ), pending, b.dflt ].find( filled );",
+		"replace": "const width = [ desktopOf( node.attributes?.contentWidth ), b.dflt ].find( filled );",
 		"why": "the pending width is not used"
 	}
 ]
