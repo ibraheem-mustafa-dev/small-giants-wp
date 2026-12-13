@@ -5,8 +5,7 @@
    checked, disabled, forced-colours) and takes the unified focus ring from focus.css:
      --sgs-checkbox-size    the box (default 22px, a tap area that fits the control)
      --sgs-checkbox-gap     the space between the box and its label text (default 10px)
-     --sgs-checkbox-accent  the ticked fill and tick (default: the text colour, which reads on the page; a palette's `accent`
-                            can fall under the 3:1 a ticked box needs, so a site sets the `accent` token to take its brand colour)
+     --sgs-checkbox-accent  the ticked fill and tick (default: the palette's `accent` colour)
    Every SGS-rendered tick box and WooCommerce's own (classic `input-checkbox`, block checkout
    `wc-block-components-checkbox`) read this one definition. A block setting that sets one of the tokens, or a scoped rule on
    a block's own control (a longer selector), still wins: this sheet adds no specificity beyond one attribute selector. */
@@ -14,7 +13,7 @@
 :root {
 	--sgs-checkbox-size: var(--wp--custom--choice-controls--size, 22px);
 	--sgs-checkbox-gap: var(--wp--custom--choice-controls--gap, 10px);
-	--sgs-checkbox-accent: var(--wp--custom--choice-controls--accent, currentColor);
+	--sgs-checkbox-accent: var(--wp--custom--choice-controls--accent, var(--wp--preset--color--accent, currentColor));
 }
 
 /* Inputs that are not tick boxes a visitor sees: a visually hidden input stretched over a tile or card, a switch, and the
@@ -40,13 +39,18 @@ input[type="checkbox"]:not(:where(
 
 /* The row that holds a box and its label: the box, then the gap, then the text. WooCommerce's classic form row makes its
    checkbox label inline (`.woocommerce form .form-row label.checkbox`), so that row repeats its class four times to out-rank it.
-   It is a block-level flex row sized to its content: the label sits on a line of its own (the sign-in's Log in button
-   starts below Remember me, not beside it) and only the box and its text take clicks. */
+   A site whose sign-in puts the label on a line of its own sets `choiceControls.labelLayout` to `row` (body class
+   `sgs-choice-controls--label-row`): the label becomes a block-level flex row sized to its content, so the Log in button
+   starts below Remember me, and only the box and its text take clicks. Unset keeps the inline row above. */
 .woocommerce-form__label-for-checkbox.woocommerce-form__label-for-checkbox.woocommerce-form__label-for-checkbox.woocommerce-form__label-for-checkbox {
+	display: inline-flex;
+	align-items: center;
+}
+
+body.sgs-choice-controls--label-row .woocommerce-form__label-for-checkbox.woocommerce-form__label-for-checkbox.woocommerce-form__label-for-checkbox.woocommerce-form__label-for-checkbox {
 	display: flex;
 	width: fit-content;
 	max-width: 100%;
-	align-items: center;
 }
 
 .woocommerce-form__label-for-checkbox,

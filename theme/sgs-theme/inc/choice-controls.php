@@ -2,11 +2,13 @@
 /**
  * Tick box look: a per-site token, loaded only when the site's snapshot asks for it.
  *
- * The snapshot's settings.custom.choiceControls is an object with optional keys `size`, `gap` and `accent`. A site
+ * The snapshot's settings.custom.choiceControls is an object with optional keys `size`, `gap`, `accent` and `labelLayout`. A site
  * opts in by setting at least one of them to a non-empty string; an empty object, or one with no recognised key,
  * does not opt in. A site that wants the look with every default writes `"choiceControls": { "size": "22px" }`
  * (22px is the default size). WordPress prints the keys as --wp--custom--choice-controls--size, --gap and
  * --accent; assets/css/choice-controls.css reads them with 22px, 10px and the palette's accent colour as fallbacks.
+ * `labelLayout` is a word, not a length: `row` puts a checkbox label on a line of its own (body class
+ * `sgs-choice-controls--label-row`); unset keeps the inline row. It does not opt a site in by itself.
  *
  * Opting in does two things: enqueues the stylesheet, and adds `sgs-choice-controls` to the body class. Block and
  * WooCommerce rules that drew a tick box before the look existed are wrapped so they stand down under that class
@@ -48,6 +50,16 @@ function choice_controls_enabled(): bool {
 }
 
 /**
+ * Whether the token's `labelLayout` is `row` (anything else, or unset, keeps the inline label row).
+ *
+ * @return bool
+ */
+function choice_controls_label_row(): bool {
+	$tokens = global_custom_setting( 'choiceControls' );
+	return is_array( $tokens ) && isset( $tokens['labelLayout'] ) && 'row' === $tokens['labelLayout'];
+}
+
+/**
  * Enqueue the tick box stylesheet when the site opted in.
  */
 function enqueue_choice_controls_styles(): void {
@@ -74,6 +86,9 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\enqueue_choice_controls_styl
 function add_choice_controls_body_class( array $classes ): array {
 	if ( choice_controls_enabled() ) {
 		$classes[] = 'sgs-choice-controls';
+		if ( choice_controls_label_row() ) {
+			$classes[] = 'sgs-choice-controls--label-row';
+		}
 	}
 	return $classes;
 }

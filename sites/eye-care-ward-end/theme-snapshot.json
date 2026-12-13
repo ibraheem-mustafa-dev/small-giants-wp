@@ -617,7 +617,8 @@
       },
       "choiceControls": {
         "size": "16px",
-        "accent": "#141414"
+        "accent": "#141414",
+        "labelLayout": "row"
       },
       "colourRoles": {
         "primary": "ink",

@@ -6,7 +6,8 @@
  *   - with no `choiceControls` token (absent, empty object, no recognised key, blank value) the stylesheet is not
  *     enqueued and the body class is not added;
  *   - with a token the stylesheet is enqueued and the body class is added;
- *   - the stylesheet's three properties resolve to the token values, and to 22px, 10px and the text colour without one;
+ *   - the stylesheet's three properties resolve to the token values, and to 22px, 10px and the palette accent without one;
+ *   - `labelLayout: row` adds the body class `sgs-choice-controls--label-row`, never opts a site in by itself, and is absent without it;
  *   - the block and WooCommerce rules that drew tick boxes before the look keep a fallback gated on the body class.
  *
  * Self-contained: no WordPress installation required.
@@ -115,6 +116,7 @@ namespace {
 				'blank value'           => array( array( 'size' => '  ' ) ),
 				'non-string value'      => array( array( 'size' => 22 ) ),
 				'not an object'         => array( '22px' ),
+				'label layout only'     => array( array( 'labelLayout' => 'row' ) ),
 			);
 		}
 
@@ -164,6 +166,18 @@ namespace {
 			$this->assertContains( 'sgs-choice-controls', \SGS\Theme\add_choice_controls_body_class( array() ) );
 		}
 
+		/** `labelLayout: row` is a second body class; unset or any other word keeps the inline label row. */
+		public function test_the_label_layout_word_adds_its_own_body_class_only_when_it_is_row(): void {
+			$GLOBALS['sgs_test_custom']['choiceControls'] = array( 'size' => '22px' );
+			$this->assertSame( array( 'sgs-choice-controls' ), \SGS\Theme\add_choice_controls_body_class( array() ) );
+
+			$GLOBALS['sgs_test_custom']['choiceControls'] = array( 'size' => '22px', 'labelLayout' => 'inline' );
+			$this->assertSame( array( 'sgs-choice-controls' ), \SGS\Theme\add_choice_controls_body_class( array() ) );
+
+			$GLOBALS['sgs_test_custom']['choiceControls'] = array( 'size' => '22px', 'labelLayout' => 'row' );
+			$this->assertSame( array( 'sgs-choice-controls', 'sgs-choice-controls--label-row' ), \SGS\Theme\add_choice_controls_body_class( array() ) );
+		}
+
 		/**
 		 * Resolve a `:root` custom property from the stylesheet the way the browser does, given the token values.
 		 *
@@ -193,8 +207,7 @@ namespace {
 			$none = array();
 			$this->assertSame( '22px', $this->resolve( $css, '--sgs-checkbox-size', $none, $preset ) );
 			$this->assertSame( '10px', $this->resolve( $css, '--sgs-checkbox-gap', $none, $preset ) );
-			// The palette's accent is not the default: it can fall under the 3:1 a ticked box needs on white (Indus's gold is 1.68:1).
-			$this->assertSame( 'currentColor', $this->resolve( $css, '--sgs-checkbox-accent', $none, $preset ) );
+			$this->assertSame( '#aa5500', $this->resolve( $css, '--sgs-checkbox-accent', $none, $preset ) );
 
 			$set = array(
 				'--wp--custom--choice-controls--size'   => '26px',
