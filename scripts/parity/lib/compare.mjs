@@ -342,10 +342,10 @@ export function comparePair( pair, d, l, tol, every = null ) {
 	// translate, rotate, scale and transform are one row per state: the composed pose (lib/transform.mjs::comparePose).
 	const poseRows = comparePose( d, l, tol, loops );
 	diffs.push( ...poseRows.filter( ( r ) => 'style' === r.kind ) );
-	// A paint row (ground, shape, border) is judged where both sides paint on the same kind of element: one side painting on the
-	// pair's own box and the other on a child of it (a draft's ring inside a button that paints nothing) read different elements,
-	// so the row belongs to the part holding the paint, never to the pair's root (the same guard the paint box rows above use).
-	const paintOwners = d.paintBox && l.paintBox && d.paintBox.own !== l.paintBox.own;
+	// A paint row (ground, shape, border) the draft paints on a child of the pair's element (a ring inside a button that paints nothing)
+	// is that child's, never the root's: the live side painting on its own box reads another element, so no row on the pair's root
+	// (the reverse, a draft root painting where the live block paints on an inner shape, is the same circle and still compares).
+	const paintOwners = d.paintBox && l.paintBox && ! d.paintBox.own && l.paintBox.own;
 	for ( const p of new Set( [ ...Object.keys( d.styles ), ...Object.keys( l.styles ) ] ) ) {
 		if ( TRANSFORM_PARTS.includes( p ) || CONTEXT_PROPS.has( p ) || ( paintOwners && PAINT_PROPS.includes( p ) ) ) {
 			continue;
