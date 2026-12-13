@@ -114,6 +114,7 @@ export function decisionsProblems( facts ) {
 		.forEach( ( p ) => problems.push( `rules.accordion.childSlots part ${ JSON.stringify( p ) } must name a part of ${ UNIT_PARTS.join( ', ' ) } and a child of resting or current` ) );
 	// The option picker's own settings: the legend switch and the chip part its look is read at.
 	r.optionSet?.hideLabel && ! facts.attr( r.optionSet.block, r.optionSet.hideLabel.setting ) && problems.push( `rules.optionSet.hideLabel names ${ r.optionSet.hideLabel.setting }, which ${ r.optionSet.block } does not have` );
+	r.optionSet?.leadingLabel && ! facts.attr( r.optionSet.block, r.optionSet.leadingLabel.setting ) && problems.push( `rules.optionSet.leadingLabel names ${ r.optionSet.leadingLabel.setting }, which ${ r.optionSet.block } does not have` );
 	r.optionSet?.chipSlots && ! r.optionSet.chipSlots.part && problems.push( 'rules.optionSet.chipSlots must name the chip part' );
 	( r.slider?.blocks || [] ).forEach( ( b, i ) => widget( `rules.slider.blocks[${ i }]`, b.block, r.slider.settings ) );
 	// An unwrapped panel row's column widths: the group's sizing settings, the panel's aside width and its layout choice.

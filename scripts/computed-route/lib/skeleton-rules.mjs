@@ -8,7 +8,7 @@
 // Precedence (lib/skeleton-classify.mjs::makeClassifier): a client decision, then these rules, then a finaliser pick or a
 // standing element decision, then the database scoring.
 import path from 'path';
-import { narrowedLists, narrowsRenderedList } from './skeleton-narrowing.mjs';
+import { narrowedLists, narrowsRenderedList, choiceKeyOfList } from './skeleton-narrowing.mjs';
 import { specHit } from './skeleton-facts.mjs';
 import { deliveredKind } from './decoration-layers.mjs';
 import { formElement } from './skeleton-form-element.mjs';
@@ -562,12 +562,26 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	};
 	// A hidden input is no visible field, so the text beside it is never that field's text.
 	const visibleControl = ( k ) => !! controlBlock( k ) && 'hidden' !== String( k.attrs?.type || '' ).toLowerCase();
-	// A group of chips that each carry a pressed or checked state (a loop of chips, or two or more): its chips, or null.
-	const chipGroup = ( e ) => {
-		const chips = R.optionSet ? m.blockKids( e ) : [];
-		const chosen = ( k ) => 'button' === view.realTag( k ) && ( null != view.attr( k, 'aria-pressed' ) || null != view.attr( k, 'aria-checked' ) );
-		return chips.length && chips.every( chosen ) && ( chips.length >= 2 || view.repeated( chips[ 0 ] ) ) ? chips : null;
+	// The renderVals key a chip loops over (its first `sc-for`'s list), or undefined for a chip that is not a loop's item.
+	const listKeyOf = ( chip ) => /^\{\{\s*([\w$]+)\s*\}\}$/.exec( view.entry( chip )?.template.membership.scFor[ 0 ]?.list ?? '' )?.[ 1 ];
+	// Whether the draft's logic makes a loop's buttons one single-choice set: each writes one state key its own look compares with
+	// the chip (lib/skeleton-narrowing.mjs::choiceKeyOfList), for a chip that carries no aria-pressed or aria-checked.
+	const choosesInLogic = ( chip ) => {
+		const t = view.entry( chip )?.template;
+		const own = listKeyOf( chip );
+		return !! own && !! t && !! facts.repo && !! facts.client && !! choiceKeyOfList( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: t.component, listKey: own } );
 	};
+	// A group of chips that each carry a pressed or checked state, in the markup or in the draft's logic (a loop of chips, or two
+	// or more), after an optional leading label (words and no other block): { chips, label } (label the leading element, or null),
+	// or null.
+	const chipSet = ( e ) => {
+		const kids = R.optionSet ? m.blockKids( e ) : [];
+		const lead = kids.length > 1 && 'button' !== view.realTag( kids[ 0 ] ) && m.words( kids[ 0 ] ) && ! m.blockKids( kids[ 0 ] ).length ? kids[ 0 ] : null;
+		const chips = lead ? kids.slice( 1 ) : kids;
+		const chosen = ( k ) => 'button' === view.realTag( k ) && ( null != view.attr( k, 'aria-pressed' ) || null != view.attr( k, 'aria-checked' ) || choosesInLogic( k ) );
+		return chips.length && chips.every( chosen ) && ( chips.length >= 2 || view.repeated( chips[ 0 ] ) ) ? { chips, label: lead } : null;
+	};
+	const chipGroup = ( e ) => chipSet( e )?.chips ?? null;
 	// A chip group the form submits (rule optionSetForm): inside a form element, or on a form surface when it filters no list.
 	// Its chips, or null.
 	const tilesMemo = new Map();
@@ -1297,7 +1311,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		if ( ! t ) {
 			return false;
 		}
-		const own = /^\{\{\s*([\w$]+)\s*\}\}$/.exec( t?.membership.scFor[ 0 ]?.list ?? '' )?.[ 1 ];
+		const own = listKeyOf( chip );
 		if ( ! facts.repo || ! facts.client ) {
 			return false;
 		}
@@ -1785,7 +1799,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			if ( shelf ) {
 				return v( 'optionSetFilter', { block: shelf.name, attributes: shelf.attributes, inner: shelf.innerBlocks, absorb: true, reason: shelf.reason } );
 			}
-			return v( filter ? 'optionSetFilter' : 'optionSet', { block: R.optionSet.block, attributes: R.optionSet.hideLabel ? { [ R.optionSet.hideLabel.setting ]: false } : {}, chips: chips.map( ( k ) => k.key ), absorb: true, ...( filter ? { handover: { owner: 'behaviour', kind: 'behaviour', detail: R.optionSetFilter.handover } } : {} ) } );
+			// A leading label of the group is the picker's own legend (rules.optionSet.leadingLabel); without one the legend is switched off.
+			const lead = chipSet( e )?.label;
+			const legend = lead && R.optionSet.leadingLabel ? { [ R.optionSet.leadingLabel.setting ]: m.words( lead ) } : R.optionSet.hideLabel ? { [ R.optionSet.hideLabel.setting ]: false } : {};
+			return v( filter ? 'optionSetFilter' : 'optionSet', { block: R.optionSet.block, attributes: legend, chips: chips.map( ( k ) => k.key ), absorb: true, ...( filter ? { handover: { owner: 'behaviour', kind: 'behaviour', detail: R.optionSetFilter.handover } } : {} ) } );
 		},
 		// A strip whose own animation loops a translate for ever is a marquee: logos make a brand strip, labels a scrolling
 		// trust bar; the repeated items are its items.

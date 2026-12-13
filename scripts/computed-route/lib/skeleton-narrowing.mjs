@@ -167,6 +167,22 @@ function narrowedKeys( d, listKey ) {
 	return [ ...d.values.keys() ].filter( ( k ) => k !== listKey && [ ...filteredBy( d, d.values.get( k ) ) ].some( ( s ) => written.has( s ) ) );
 }
 
+// The state key a loop's items choose between, or null: the list `listKey`'s items each write one literal state key through their
+// handler (`this.setState( { pref: p } )`) and the items' own values compare that key with the item (`pref === p` in a style or
+// an active flag), so the group is a single-choice set whether or not its buttons carry aria-pressed or aria-checked. A list that
+// writes two keys, a key its items never compare (a toggle, a counter) and a computed key choose nothing.
+export function choiceKeyOfList( { folder, record, component, listKey } ) {
+	const d = draftLogicOf( { folder, record, component } );
+	const value = d?.values.get( listKey );
+	const written = value ? writes( d, value ) : new Set();
+	if ( 1 !== written.size ) {
+		return null;
+	}
+	const [ key ] = written;
+	const compared = subtree( d.idx, value ).some( ( n ) => 'BinaryExpression' === n.type && [ '===', '==' ].includes( n.operator ) && reads( d, n ).has( key ) );
+	return compared ? key : null;
+}
+
 const logics = new WeakMap();
 
 // `narrowedLists` for a draft loaded by lib/intake-ast.mjs::loadDraft (no fact record), its logic read once per draft object.

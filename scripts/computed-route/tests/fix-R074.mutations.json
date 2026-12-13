@@ -1,0 +1,9 @@
+[
+	{ "file": "lib/skeleton-narrowing.mjs", "find": "if ( 1 !== written.size ) {", "replace": "if ( 0 === written.size ) {", "why": "a handler writing two state keys is no single choice" },
+	{ "file": "lib/skeleton-narrowing.mjs", "find": "return compared ? key : null;", "replace": "return key;", "why": "the key must be compared with the chip in the chips' own look (a flag flipped is no choice)" },
+	{ "file": "lib/skeleton-narrowing.mjs", "find": "[ '===', '==' ].includes( n.operator )", "replace": "[ '!==' ].includes( n.operator )", "why": "the comparison is an equality" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "null != view.attr( k, 'aria-checked' ) || choosesInLogic( k ) );", "replace": "null != view.attr( k, 'aria-checked' ) );", "why": "chips with no aria state are read from the draft's logic" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "const lead = kids.length > 1 && 'button' !== view.realTag( kids[ 0 ] ) && m.words( kids[ 0 ] ) && ! m.blockKids( kids[ 0 ] ).length ? kids[ 0 ] : null;", "replace": "const lead = null;", "why": "a leading label does not stop the set" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "const legend = lead && R.optionSet.leadingLabel ?", "replace": "const legend = false ?", "why": "the leading words are the picker's legend" },
+	{ "file": "lib/skeleton-rules.mjs", "find": "return !! own && !! t && !! facts.repo && !! facts.client && !! choiceKeyOfList(", "replace": "return !! own && !! t && !! facts.repo && !! facts.client && ! choiceKeyOfList(", "why": "the logic reading decides" }
+]
