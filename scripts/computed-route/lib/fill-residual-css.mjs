@@ -79,6 +79,27 @@ export function restPose( db ) {
 }
 // Properties that lay out the element's children.
 const CONTAINER = /^(justify-content|justify-items|align-items|align-content|place-(content|items)|gap|row-gap|column-gap|flex-direction|flex-wrap|flex-flow|grid-template(-.+)?|grid-auto(-.+)?)$/;
+// The properties a flex container's item takes from its own parent: the grow, shrink and basis (and the shorthand) of the item.
+const FLEX_ITEM = /^flex(-(grow|shrink|basis))?$/;
+// Why a flex-item value read on the draft element of a block's root is not the value the clone's element takes, or null: the draft
+// reads it under the draft element's own parent, and the clone puts the block's root straight in the block above's layout, so it
+// holds only where that parent is the block above's own draft element (the block above's draft element, or one of its parts', is
+// the parent). A draft element nested in a wrapper the block above does not draw was measured as an item of that wrapper. A read
+// without places (`el`) at a width judges nothing there.
+function strayItemParent( { nodes, rec, reads, target, widths } ) {
+	const above = null === rec.parent || undefined === rec.parent ? null : nodes.find( ( n ) => n.index === rec.parent );
+	if ( ! above || '' !== ( target.slot ?? '' ) ) {
+		return null;
+	}
+	for ( const w of widths ) {
+		const el = reads.widths?.[ w ]?.[ target.id ]?.el;
+		const parents = above.targets.map( ( t ) => reads.widths?.[ w ]?.[ t.id ]?.el ).filter( ( e ) => undefined !== e );
+		if ( undefined !== el && parents.length && ! parents.some( ( p ) => el.startsWith( `${ p }.` ) && ! el.slice( p.length + 1 ).includes( '.' ) ) ) {
+			return `the draft element (place ${ el }) is not a direct child of ${ above.name }'s draft element (place ${ parents.join( ', ' ) }) but of a wrapper the clone does not draw, so its value was measured as an item of that wrapper`;
+		}
+	}
+	return null;
+}
 // Out-of-flow positions placed against an ancestor, and the properties that only place an element that is positioned. A
 // fixed position is placed against the screen, which the clone shares, so it is written with its offsets.
 const OUT_OF_FLOW = /^(absolute|sticky)$/;
@@ -741,6 +762,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const drawn = read.filter( ( w ) => state || 'none' !== reads.widths?.[ w ]?.[ target.id ]?.styles?.display );
 			if ( LAYOUT.test( prop ) && ! drawn.every( ( w ) => widths.includes( w ) ) ) {
 				refuse( r, `${ prop } is a layout property and the draft states it only at ${ widths.join( ', ' ) }` );
+				continue;
+			}
+			// A flex-item value read under another parent than the block above's is not written (strayItemParent).
+			const stray = FLEX_ITEM.test( prop ) ? strayItemParent( { nodes, rec, reads, target, widths } ) : null;
+			if ( stray ) {
+				refuse( r, `${ prop }: ${ stray }` );
 				continue;
 			}
 			// An inherited property written on a block passes to the blocks inside it: written only where each child block's
