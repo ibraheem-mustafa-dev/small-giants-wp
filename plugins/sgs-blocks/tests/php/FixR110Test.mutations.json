@@ -1,0 +1,5 @@
+[
+ {"file":"includes/class-sgs-container-wrapper.php","find":"$inner_open . $inner_html . $inner_close . $sgs_scroll_nav_html . $opt_after_band_html,","replace":"$inner_open . $inner_html . $inner_close . $sgs_scroll_nav_html,","why":"the slot is never printed: the layer is lost"},
+ {"file":"includes/class-sgs-container-wrapper.php","find":"$inner_open . $inner_html . $inner_close . $sgs_scroll_nav_html . $opt_after_band_html,","replace":"$inner_open . $inner_html . $opt_after_band_html . $inner_close . $sgs_scroll_nav_html,","why":"the slot prints inside the band again"},
+ {"file":"src/blocks/hero/render.php","find":"$hero_helper_opts['after_band_html'] = $section_layers_html;","replace":"$hero_inner_html .= $section_layers_html;","why":"the hero hands the layers back through the band content"}
+]

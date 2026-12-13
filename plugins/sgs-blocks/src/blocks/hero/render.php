@@ -829,7 +829,7 @@ if ( $responsive_css ) {
 // kept SVG layer (`bgSvg*`). Hero's own min-height rides $styles and is nulled in the helper's attribute copy so the
 // wrapper does not print it twice. In split mode wrap_inner is false so a stray contentWidth can never inject an __inner
 // div that would sit between the section grid and its __content/__media grid items.
-$hero_inner_html = $content_html . $media_html . $section_layers_html;
+$hero_inner_html = $content_html . $media_html;
 
 // minHeight is a tier object: nulling the one attribute nulls all three tiers.
 $hero_helper_attrs              = $attributes;
@@ -851,6 +851,10 @@ $hero_helper_opts = array(
 );
 if ( $is_split ) {
 	$hero_helper_opts['wrap_inner'] = false;
+}
+// The section-anchored layers print after the content band as direct children of the hero root, so `inset:0` measures the whole section.
+if ( '' !== $section_layers_html ) {
+	$hero_helper_opts['after_band_html'] = $section_layers_html;
 }
 
 // Landmark label (nav/aside only — main was removed from the tagName allowlist

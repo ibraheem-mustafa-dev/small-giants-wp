@@ -346,6 +346,9 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 		 *                                                       (C3 double-emit guard — composite has its own overlay).
 		 *                                    'wrap_inner'    => bool|null  Override the __inner guard. null = use the
 		 *                                                       default guard (contentWidth set + layout empty).
+		 *                                    'after_band_html' => string  Escaped markup printed after the band (and the scroll
+		 *                                                       controls) as direct children of the root, so a layer's `inset:0`
+		 *                                                       measures the whole section (a hero's section-anchored layers).
 		 *                                    'bg_img_class'  => string  Extra class on the background <img> (the
 		 *                                                       composite's own motion part class, e.g. the split
 		 *                                                       hero's `sgs-hero__background`).
@@ -379,6 +382,8 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 			$opt_extra_attr_html = isset( $opts['extra_attr_html'] ) && is_string( $opts['extra_attr_html'] ) ? $opts['extra_attr_html'] : '';
 			$opt_no_overlay      = ! empty( $opts['no_overlay'] );
 			$opt_wrap_inner      = array_key_exists( 'wrap_inner', $opts ) ? $opts['wrap_inner'] : null;
+			// Markup the caller wants as direct children of the root, after the band (a hero's section-anchored layers: `inset:0` must measure the whole section, not the text-high band). Already escaped by the caller.
+			$opt_after_band_html = isset( $opts['after_band_html'] ) && is_string( $opts['after_band_html'] ) ? $opts['after_band_html'] : '';
 			$opt_bg_img_class    = isset( $opts['bg_img_class'] ) && is_string( $opts['bg_img_class'] ) ? sanitize_html_class( $opts['bg_img_class'] ) : '';
 
 			// Allowed kinds — fall back to 'section' on invalid input.
@@ -3508,7 +3513,7 @@ if ( ! class_exists( 'SGS_Container_Wrapper' ) ) {
 				$video_html,
 				$overlay_html,
 				$svg_bg_html,
-				$inner_open . $inner_html . $inner_close . $sgs_scroll_nav_html,
+				$inner_open . $inner_html . $inner_close . $sgs_scroll_nav_html . $opt_after_band_html,
 				$svg_fg_html,
 				$shape_bottom_html
 			);
