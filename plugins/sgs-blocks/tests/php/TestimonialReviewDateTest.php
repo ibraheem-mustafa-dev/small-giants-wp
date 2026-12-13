@@ -59,4 +59,23 @@ final class TestimonialReviewDateTest extends TestCase {
 		$this->assertSame( 1, substr_count( $out['css'], '#445566' ), 'one rule carries the date colour' );
 		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date\{color:#445566;\}/', $out['css'] );
 	}
+
+	/**
+	 * The scope class (`sgs-testimonial-<hash>`) hashes the attributes WordPress hands render.php, defaults included, so a default
+	 * on a new attribute would re-hash every saved testimonial. The three review-date attributes therefore declare none.
+	 */
+	public function test_the_review_date_attributes_declare_no_default(): void {
+		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/testimonial/block.json' ), true );
+
+		foreach ( array( 'reviewDateColour', 'reviewDateFontSize', 'reviewDateFontSizeUnit' ) as $name ) {
+			$this->assertArrayHasKey( $name, $json['attributes'], $name . ' is declared' );
+			$this->assertArrayNotHasKey( 'default', $json['attributes'][ $name ], $name . ' carries no default (a default re-hashes every saved card)' );
+		}
+	}
+
+	public function test_a_size_with_no_unit_prints_px(): void {
+		$out = $this->render_block( 'sgs/testimonial', array_merge( self::REVIEW, array( 'reviewDateFontSize' => array( 'desktop' => '13' ) ) ) );
+
+		$this->assertMatchesRegularExpression( '/ \.sgs-testimonial__date\{[^}]*font-size:13px/', $out['css'], 'unit unset falls back to px' );
+	}
 }

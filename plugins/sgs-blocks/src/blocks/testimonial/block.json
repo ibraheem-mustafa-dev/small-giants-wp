@@ -633,17 +633,15 @@
 		},
 		"reviewDateColour": {
 			"type": "string",
-			"default": "",
 			"description": "Colour of the review date. Empty = the card's own text colour."
 		},
 		"reviewDateFontSize": {
 			"type": "object",
-			"default": {},
 			"description": "Review-date font size, per-device tier {desktop,tablet,mobile} (Spec 35 tier-object shape). Empty object = inherit the card's text size. Rendered via the shared sgs_typography_css_rule() helper, scoped to .sgs-testimonial__date."
 		},
 		"reviewDateFontSizeUnit": {
 			"type": "string",
-			"default": "px"
+			"description": "Unit of the review-date font size. Empty = px (the typography helper's own fallback)."
 		},
 		"nameFontWeight": {
 			"type": "string",
