@@ -14,6 +14,9 @@
 //   - `unresolved`: a draft route no row holds, a product the catalogue does not hold, or a row that makes no page (the
 //     order confirmation): never written; `owner` and `why` make the handover row;
 //   - `other`: a relative link that is no draft route (an asset path), as it is.
+//   - a loop item's handler that applies a shop filter to the item's own field (`filter` { group, field }, R147) is the shop's address
+//     plus `?<group>=<term slug of the item's value>`: `withShopFilter` for a list item, `itemLinkWrite` for a writer (a brand strip's
+//     brand); an item with no such value writes no link and names the gap.
 // `draftLinksFor` reads the client's context once: the confirmed page map, the routing intake recorded, and the page map's
 // own route-to-row matching (lib/intake-pagemap.mjs::proposePageMap `routeSlug`), which holds the routes two draft pages
 // share one row through (a signed-out and a signed-in view of the account page).
@@ -255,7 +258,7 @@ export const termSlug = ( name ) => String( name ).normalize( 'NFKD' ).replace( 
 
 // A resolved page address with the shop filter its handler applies to one loop item: `/shop/` plus `?brands=<term slug>` for the
 // item's own value (kept before a `#fragment`). The bare address where the resolution carries no filter or the item holds no value.
-function withShopFilter( r, item ) {
+export function withShopFilter( r, item ) {
 	const word = r.filter && item ? String( item[ r.filter.field ] ?? '' ).trim() : '';
 	if ( ! word || ! termSlug( word ) ) {
 		return r.value;
@@ -278,4 +281,19 @@ export function linkWrite( r, href ) {
 		return { value: null, handover: null };
 	}
 	return { value: r.value, handover: r.dropped ? { owner: 'behaviour', kind: 'link', detail: `draft link "${ href }" opens ${ r.value }; its draft query ${ r.dropped } has no site address and is dropped` } : null };
+}
+
+// What a writer puts in a link setting for a link inside a loop item (a brand strip's brand): linkWrite's answer, except that a
+// link whose handler applies a shop filter to the item's own field (`r.filter`, resolveDraftLink) is the shop's address with that
+// filter for the value the item holds (`/shop/?brands=ray-ban`). An item with no value for the filtered field writes no link and
+// names the gap, never the bare shop address (a brand tile that opens every product is the wrong destination).
+export function itemLinkWrite( r, href, item ) {
+	const out = linkWrite( r, href );
+	if ( 'address' !== r.kind || ! r.filter ) {
+		return out;
+	}
+	const value = withShopFilter( r, item );
+	return value === r.value
+		? { value: null, handover: { owner: 'behaviour', kind: 'link', detail: `draft link "${ href }" opens ${ r.value } filtered by its item's ${ r.filter.field } (${ r.filter.group }), and the item names no such value: url left empty` } }
+		: { ...out, value };
 }

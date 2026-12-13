@@ -800,9 +800,9 @@
 			"itemSlotsReason": "the name tiles' look (fill, radius, shadow, padding, border) is the block's tile settings, calibrated on its first text tile: the draft's first labelled tile is read there",
 			"textItems": {
 				"attributes": { "brandDisplay": "text", "logoLayout": "row" },
-				"items": { "setting": "logos", "text": "name" },
+				"items": { "setting": "logos", "text": "name", "link": "linkUrl" },
 				"part": "brand-text",
-				"handover": "each brand's link: the draft opens the shop filtered by that brand; set each brand's link, or switch the strip's source to the shop's product brands",
+				"handover": "each brand's link: the draft's link has no destination the site's pages reach; set each brand's link, or switch the strip's source to the shop's product brands",
 				"reason": "a looping strip of links each naming a brand in words (no picture) is the brand strip showing names (brandDisplay text, in one row), its links' words the brands, a loop doubled for the scroll read once; read wherever it sits, so a brand strip inside its own section is still one. The first link is where the block's name text part (css_element `part`) and its tile settings (`itemSlots`) are read: the link is the tile and the name at once, so its font, case, spacing, minimum width, padding and divider are the strip's name settings, never the strip root's"
 			},
 			"labelledLogos": {

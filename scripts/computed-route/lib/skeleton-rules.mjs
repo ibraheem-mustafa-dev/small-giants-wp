@@ -28,7 +28,7 @@ import { numberedSteps } from './skeleton-numbered-steps.mjs';
 import { messagingLink } from './skeleton-messaging-link.mjs';
 import { handlerScrollsTop } from './skeleton-scroll-top.mjs';
 import { filterRail } from './skeleton-filter-rail.mjs';
-import { linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
+import { itemLinkWrite, linkWrite, nowhereRow, siteLinkResolver } from './draft-link.mjs';
 import { choiceFlowModel } from './skeleton-choice-flow.mjs';
 import { blockEffects } from './choice-flow-options.mjs';
 import { blockPartSurfaces } from './skeleton-surface-role.mjs';
@@ -1833,7 +1833,23 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			const T = R.marquee?.textItems;
 			const names = ! logos && T && kidsB.length >= 2 && kidsB.every( ( k ) => 'a' === k.tag && !! all( k ) ) ? onceOfLoop( kidsB.map( ( k ) => all( k ) ) ) : null;
 			if ( names ) {
-				return v( 'marquee', { block: R.marquee.logoBlock, attributes: { ...T.attributes, [ T.items.setting ]: names.map( ( n ) => ( { [ T.items.text ]: n } ) ) }, absorb: true, firstItem: kidsB[ 0 ].key, ...( T.part ? { itemPart: T.part } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: T.handover } } );
+				// Each link is the item's link: its own href, else the destination its click handler reaches (a shop filter handler
+				// is the shop's address with that item's value). A link the draft gives no destination the site can write stays
+				// empty, named in a handover row once however many items share it (`T.handover` when no row names the gap).
+				const gaps = new Map();
+				const linked = names.map( ( n, i ) => {
+					const k = kidsB[ i ];
+					const r = linkOf( k ); 
+					const text = ( view.entry( k )?.template?.holes ?? [] ).filter( ( h ) => 'text' === h.where );
+					const as = handlerOf( k ).split( '.' )[ 0 ];
+					const field = 1 === text.length && as && String( text[ 0 ].path ?? '' ).startsWith( `${ as }.` ) ? String( text[ 0 ].path ).slice( as.length + 1 ) : null;
+					const out = 'none' === r.kind && r.navigates ? { value: null, handover: nowhereRow( r, 'draft link navigates by script ' + handlerOf( k ) ) } : itemLinkWrite( r, realHref( k ) ?? handlerOf( k ), field ? { [ field ]: n } : {} );
+					out.handover && gaps.set( out.handover.detail, out.handover );
+					return null !== out.value ? { [ T.items.text ]: n, [ T.items.link ]: out.value } : { [ T.items.text ]: n };
+				} );
+				const open = linked.some( ( x ) => undefined === x[ T.items.link ] );
+				const handovers = open ? [ ...( gaps.size ? gaps.values() : [ { owner: 'content-page', kind: 'presence', detail: T.handover } ] ) ] : [ ...gaps.values() ];
+				return v( 'marquee', { block: R.marquee.logoBlock, attributes: { ...T.attributes, [ T.items.setting ]: linked }, absorb: true, firstItem: kidsB[ 0 ].key, ...( T.part ? { itemPart: T.part } : {} ), ...( handovers.length ? { handover: handovers[ 0 ], handovers } : {} ) } );
 			}
 			if ( ! logos && ! pageSection( e, R.marquee?.itemBlock ) ) {
 				return null;

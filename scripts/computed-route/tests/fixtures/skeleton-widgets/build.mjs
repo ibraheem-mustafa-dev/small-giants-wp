@@ -91,7 +91,7 @@ export function build( root ) {
 			const key = `Root/${ node.id }#${ at }`;
 			const words = 'function' === typeof node.o.words ? node.o.words( at ) : node.o.words || '';
 			const m2 = [ ...mem, ...( node.o.loop ? [ { kind: 'sc-for', list: `{{ ${ node.o.loop.list } }}`, as: node.o.loop.as, tpl: `f${ node.id }` } ] : [] ), ...( node.o.ifOn ? [ { kind: 'sc-if', value: node.o.ifOn, tpl: `i${ node.id }` } ] : [] ) ];
-			const el = { key, parentKey, depth, tag: node.tag, template: 'Root', tpl: node.id, attrs: { ...( node.o.attrs || {} ), ...( style( node, at ) ? { style: style( node, at ) } : {} ) }, words, allText: words, membership: m2, srcTag: node.tag, srcOwnText: words, snippet: `<${ node.tag } data-dc-tpl="${ node.id }">${ words }</${ node.tag }>`,
+			const el = { key, parentKey, depth, tag: node.tag, template: 'Root', tpl: node.id, attrs: { ...( node.o.attrs || {} ), ...( style( node, at ) ? { style: style( node, at ) } : {} ) }, words, allText: words, membership: m2, srcTag: node.tag, srcOwnText: words, snippet: node.o.snippet ?? `<${ node.tag } data-dc-tpl="${ node.id }">${ words }</${ node.tag }>`,
 				box: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { x: node.o.row ? at * ( node.o.box?.[ 0 ] ?? 100 ) : 0, y: node.o.row ? 100 : ( y += 30 ), w: node.o.box?.[ 0 ] ?? 100, h: node.o.box?.[ 1 ] ?? 20 } ] ) ), visible: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, ! node.o.shown || node.o.shown.includes( w ) ] ) ), display: displayOf( node ), position: decl( node ).position || 'static', flexDirection: 'row', screenshots: {} };
 			elements.push( el );
 			const kidTexts = node.kids.map( ( k ) => walk( k, key, depth + 1, at, m2 ) );
@@ -126,7 +126,7 @@ export const run = ( root, logic, o = {} ) => {
 	const b = build( root );
 	const draft = draftRepo( b.html, logic );
 	const rec = { schema: '1', client: 'fixture-client', elements: b.recs, surfaces: o.surfaces || {}, sources: { files: { 'Root.dc.html': draft.hash } } };
-	return proposeSkeleton( { inventory: o.revealed ? { ...b.inventory, revealed: o.revealed } : b.inventory, facts: facts( draft.repo, o.off || [] ), surface: 'fixture', surfaceKind: o.kind || 'page', surfaceName: 'Fixture', motion: o.motion ?? new Set(), db, factRecord: rec, openers: {}, carried: o.carried ?? null, ...( o.calSettings ? { calSettings: o.calSettings } : {} ), ...( o.calParts ? { calParts: o.calParts } : {} ), ...( o.clientDecisions ? { clientDecisions: o.clientDecisions } : {} ), ...( o.animations ? { animations: o.animations } : {} ) } );
+	return proposeSkeleton( { inventory: o.revealed ? { ...b.inventory, revealed: o.revealed } : b.inventory, facts: facts( draft.repo, o.off || [] ), surface: 'fixture', surfaceKind: o.kind || 'page', surfaceName: 'Fixture', motion: o.motion ?? new Set(), db, factRecord: rec, openers: {}, carried: o.carried ?? null, ...( o.calSettings ? { calSettings: o.calSettings } : {} ), ...( o.calParts ? { calParts: o.calParts } : {} ), ...( o.clientDecisions ? { clientDecisions: o.clientDecisions } : {} ), ...( o.animations ? { animations: o.animations } : {} ), ...( o.draftLinks ? { draftLinks: o.draftLinks } : {} ), ...( o.rootComponent ? { rootComponent: o.rootComponent } : {} ) } );
 };
 export const row = ( r, key ) => r.proposal.rows.find( ( x ) => x.key === key );
 export const find = ( nodes, f, out = [] ) => {

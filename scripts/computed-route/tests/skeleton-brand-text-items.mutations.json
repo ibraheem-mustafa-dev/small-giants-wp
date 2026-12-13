@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "absorb: true, firstItem: kidsB[ 0 ].key, ...( T.part ? { itemPart: T.part } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: T.handover } } );",
-		"replace": "absorb: true, ...( T.part ? { itemPart: T.part } : {} ), handover: { owner: 'content-page', kind: 'presence', detail: T.handover } } );",
+		"find": "absorb: true, firstItem: kidsB[ 0 ].key, ...( T.part ? { itemPart: T.part } : {} ), ...( handovers.length",
+		"replace": "absorb: true, ...( T.part ? { itemPart: T.part } : {} ), ...( handovers.length",
 		"why": "a strip of name links names no first item, so its name and tile settings are read at the strip's root"
 	},
 	{

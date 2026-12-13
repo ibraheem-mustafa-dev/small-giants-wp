@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return null !== out.value ? { [ T.items.text ]: n, [ T.items.link ]: out.value } : { [ T.items.text ]: n };",
+		"replace": "return { [ T.items.text ]: n };",
+		"why": "the brand's link is never written into its item"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "itemLinkWrite( r, realHref( k ) ?? handlerOf( k ), field ? { [ field ]: n } : {} )",
+		"replace": "linkWrite( r, realHref( k ) ?? handlerOf( k ) )",
+		"why": "the item's brand is not applied to the shop filter, so every brand opens the bare shop"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "field ? { [ field ]: n } : {} )",
+		"replace": "{ [ r.filter?.field ]: n } )",
+		"why": "the brand is taken as the filtered field's value without checking the link's words print that field"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const handovers = open ? [ ...( gaps.size ? gaps.values() : [ { owner: 'content-page', kind: 'presence', detail: T.handover } ] ) ] : [ ...gaps.values() ];",
+		"replace": "const handovers = [ ...gaps.values() ];",
+		"why": "an unlinked brand with no specific gap row hands over nothing"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const handovers = open ? [ ...( gaps.size ? gaps.values() : [",
+		"replace": "const handovers = open ? [ ...( true ? [] : [",
+		"why": "the named gap is replaced by nothing for an unresolved handler"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "out.handover && gaps.set( out.handover.detail, out.handover );",
+		"replace": "out.handover && gaps.set( i, out.handover );",
+		"why": "the same gap is named once per brand instead of once"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "return value === r.value\n\t\t? { value: null,",
+		"replace": "return false\n\t\t? { value: null,",
+		"why": "a filtered item with no value links to the bare shop"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "if ( 'address' !== r.kind || ! r.filter ) {\n\t\treturn out;",
+		"replace": "if ( 'address' !== r.kind ) {\n\t\treturn out;",
+		"why": "an unfiltered address link is treated as filtered"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"items\": { \"setting\": \"logos\", \"text\": \"name\", \"link\": \"linkUrl\" },",
+		"replace": "\"items\": { \"setting\": \"logos\", \"text\": \"name\", \"link\": \"url\" },",
+		"why": "the link is written under a key the brand strip's items do not have"
+	}
+]
