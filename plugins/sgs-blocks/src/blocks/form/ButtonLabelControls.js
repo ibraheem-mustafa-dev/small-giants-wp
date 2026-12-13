@@ -32,6 +32,19 @@ export default function ButtonLabelControls( { attributes, setAttributes } ) {
 			<SgsFreeTextField
 				type="rich"
 				noLink
+				label={ __( 'Sending label', 'sgs-blocks' ) }
+				value={ attributes.sendingLabel ?? '' }
+				onChange={ ( value ) =>
+					setAttributes( { sendingLabel: value } )
+				}
+				help={ __(
+					'Words the Submit button shows while the form is sending, such as "Sending…". Empty keeps the Submit label.',
+					'sgs-blocks'
+				) }
+			/>
+			<SgsFreeTextField
+				type="rich"
+				noLink
 				label={ __( 'Next button label (multi-step)', 'sgs-blocks' ) }
 				value={ attributes.nextLabel ?? '' }
 				onChange={ ( value ) => setAttributes( { nextLabel: value } ) }

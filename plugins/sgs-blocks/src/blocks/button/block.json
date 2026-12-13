@@ -255,6 +255,11 @@
 			"type": "boolean",
 			"default": false
 		},
+		"sendingLabel": {
+			"type": "string",
+			"role": "content",
+			"description": "Words a submit button shows while its form is sending. Empty = the label stays."
+		},
 		"inheritStyle": {
 			"type": "string",
 			"default": "primary",

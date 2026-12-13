@@ -133,6 +133,7 @@ export default function Edit( {
 		rel,
 		download,
 		isSubmit,
+		sendingLabel,
 		ariaLabel,
 		inheritStyle,
 		widthType,
@@ -614,6 +615,21 @@ export default function Edit( {
 								'No URL set — this renders as a <button>. Enable for form-submit buttons.',
 								'sgs-blocks'
 							) }
+						/>
+					) }
+					{ ! url && ! usesSiteInfoLink && ! hidesUrlField && isSubmit && (
+						<TextControl
+							label={ __( 'Sending label', 'sgs-blocks' ) }
+							value={ sendingLabel || '' }
+							onChange={ ( val ) =>
+								setAttributes( { sendingLabel: val } )
+							}
+							help={ __(
+								'Words shown while the form is sending, such as "Sending…". Empty keeps the button label. The button is disabled while sending either way.',
+								'sgs-blocks'
+							) }
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
 						/>
 					) }
 					<ToggleControl

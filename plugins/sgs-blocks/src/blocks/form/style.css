@@ -521,6 +521,20 @@
 	line-height: 1.5;
 }
 
+/* The built-in Submit button's sendingLabel: the sending words stay out of the layout until the form is sending, then
+   replace the Submit words. */
+.sgs-form__button-label--sending {
+	display: none;
+}
+
+.sgs-form__button[aria-busy="true"] .sgs-form__button-label--sending {
+	display: inline;
+}
+
+.sgs-form__button[aria-busy="true"] .sgs-form__button-label--resting {
+	display: none;
+}
+
 .sgs-form__button:disabled {
 	opacity: 0.6;
 	cursor: not-allowed;

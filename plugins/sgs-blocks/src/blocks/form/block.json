@@ -1514,6 +1514,11 @@
 			"type": "string",
 			"default": "Submit"
 		},
+		"sendingLabel": {
+			"type": "string",
+			"role": "content",
+			"description": "Words on the built-in Submit button while the form is sending. Empty = the Submit words stay."
+		},
 		"nextLabel": {
 			"type": "string",
 			"default": "Next",

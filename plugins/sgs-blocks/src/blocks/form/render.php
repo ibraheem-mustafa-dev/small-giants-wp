@@ -118,6 +118,8 @@ if ( null !== $referenced_form ) {
 
 $submit_label      = $attributes['submitLabel'] ?? __( 'Submit', 'sgs-blocks' );
 $submit_style      = $attributes['submitStyle'] ?? 'primary';
+// The words the built-in Submit button shows while the form is sending (empty = the Submit words stay).
+$sgs_sending_label = is_string( $attributes['sendingLabel'] ?? null ) ? trim( $attributes['sendingLabel'] ) : '';
 $success_message   = $attributes['successMessage'] ?? __( 'Thank you! Your submission has been received.', 'sgs-blocks' );
 $success_redirect  = $attributes['successRedirect'] ?? '';
 // successRedirectSource post:<id> follows a page on this site (includes/helpers-link-source.php).
@@ -1438,11 +1440,16 @@ $sgs_form_label_attr = '' !== $sgs_form_label
 			type="submit"
 			class="sgs-form__button sgs-form__button--submit sgs-form__button--<?php echo esc_attr( $submit_style ); ?><?php echo esc_attr( $sgs_nav_icon_class ); ?>"
 			data-wp-bind--disabled="context.submitting"
+			data-wp-bind--aria-busy="context.submitting"
 			<?php if ( $is_multi_step ) : ?>
 				data-wp-bind--hidden="!state.isLastStep"
 			<?php endif; ?>
 		>
-			<?php echo sgs_rich_text_kses( (string) $submit_label, false ) . $sgs_nav_icon_html_end; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd, the icon is sgs_get_lucide_icon() SVG or empty. ?>
+			<?php if ( '' !== $sgs_sending_label ) : ?>
+				<span class="sgs-form__button-label sgs-form__button-label--resting"><?php echo sgs_rich_text_kses( (string) $submit_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><span class="sgs-form__button-label sgs-form__button-label--sending"><?php echo sgs_rich_text_kses( $sgs_sending_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><?php echo $sgs_nav_icon_html_end; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is sgs_get_lucide_icon() SVG or empty. ?>
+			<?php else : ?>
+				<?php echo sgs_rich_text_kses( (string) $submit_label, false ) . $sgs_nav_icon_html_end; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd, the icon is sgs_get_lucide_icon() SVG or empty. ?>
+			<?php endif; ?>
 		</button>
 		<?php endif; ?>
 	</div>

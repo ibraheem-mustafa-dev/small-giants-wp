@@ -968,6 +968,15 @@ $label_html = '<span class="sgs-button__label">' . wp_kses(
 	)
 ) . '</span>' . sgs_button_note_html( $attributes ); // The optional note ("from +£59") follows the label.
 
+// A submit button's optional "sending" words (sendingLabel): a second label span the shared rule on
+// `.sgs-button[aria-busy="true"]` (style.css) shows in place of the resting one while the form is sending. Empty = no
+// second span and no modifier class, so a button without the setting prints exactly what it printed before.
+$sgs_sending_label = ( $is_submit && 'only' !== $icon_position && is_string( $attributes['sendingLabel'] ?? null ) ) ? trim( $attributes['sendingLabel'] ) : '';
+if ( '' !== $sgs_sending_label ) {
+	$label_html = str_replace( '<span class="sgs-button__label">', '<span class="sgs-button__label sgs-button__label--resting">', $label_html ) .
+		'<span class="sgs-button__label sgs-button__label--sending">' . wp_kses( $sgs_sending_label, array( 'br' => array(), 'strong' => array(), 'b' => array(), 'em' => array(), 'i' => array() ) ) . '</span>';
+}
+
 if ( $icon_html ) {
 	if ( 'before' === $icon_position ) {
 		$inner_html = $icon_html . $label_html;
@@ -1177,7 +1186,14 @@ $wrapper_attr = get_block_wrapper_attributes(
 		// U-12 §F: 'top' adds data-sgs-link-source="top" here so view.js can
 		// find the button without matching on every button on the page.
 		$sgs_link_source_wrapper_extra,
-		$sgs_add_attrs
+		$sgs_add_attrs,
+		// A submit button follows its form's sending state (the form's view.js sets context.submitting while the request
+		// runs): disabled, so a second tap cannot send twice, and aria-busy, which the label swap and the busy look read. The
+		// directives are inert on a button outside a form's interactive region.
+		( $is_submit && 'button' === $tag_name ) ? array(
+			'data-wp-bind--disabled'  => 'context.submitting',
+			'data-wp-bind--aria-busy' => 'context.submitting',
+		) : array()
 	)
 );
 
