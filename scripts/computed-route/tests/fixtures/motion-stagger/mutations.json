@@ -8,7 +8,7 @@
 	{ "file": "lib/fill-motion-stagger.mjs", "find": "if ( ! f || f.bare ) {", "replace": "if ( ! f ) {", "why": "a bare name would pass as an index with a 1ms step" },
 	{ "file": "lib/fill-motion-stagger.mjs", "find": "if ( f && ! f.index ) {\n\t\treturn null;", "replace": "if ( false ) {\n\t\treturn null;", "why": "a constant formula would be refused instead of left alone" },
 	{ "file": "lib/fill-motion-stagger.mjs", "find": "&& step <= LIMITS.step", "replace": "", "why": "a step the schema refuses would be written" },
-	{ "file": "lib/fill-motion-stagger.mjs", "find": "return checked( { offset: s.base_ms ?? 0, step: s.ms, cap: s.cap_ms ?? null }", "replace": "return checked( { offset: 0, step: s.ms, cap: s.cap_ms ?? null }", "why": "the stagger field's start offset would be lost" },
+	{ "file": "lib/fill-motion-stagger.mjs", "find": "const offset = s.base_ms ?? 0;", "replace": "const offset = 0;", "why": "the stagger field's start offset would be lost" },
 	{ "file": "lib/fill-motion-stagger.mjs", "find": "return chains[ 0 ].find( ( k ) => ! items.includes( k ) && chains.every( ( c ) => c.includes( k ) ) ) ?? null;", "replace": "return chains[ 0 ][ 0 ] ?? null;", "why": "the holder would be the first item's parent, not the element holding every item" },
 	{ "file": "lib/fill-motion-stagger.mjs", "find": "} else if ( ! root && hit.length ) {", "replace": "} else if ( false ) {", "why": "a list held by a part would be silently dropped" },
 	{ "file": "lib/fill-motion-stagger.mjs", "find": "if ( doc.stagger ) {", "replace": "if ( false ) {", "why": "a second list would overwrite the first stagger" },

@@ -309,7 +309,7 @@ export function dropPresetMotion( { lifted, flat, writes, liftOff = [] } ) {
 			continue;
 		}
 		null === w.before ? delete flat[ index ].attributes.builtInHoverLift : ( flat[ index ].attributes.builtInHoverLift = w.before );
-		out.writes = out.writes.filter( ( x ) => x !== w );
+		out.writes = out.writes.filter( ( x ) => x.attr !== 'builtInHoverLift' || x.node !== ref );
 		out.notes.push( `${ ref }: the draft lifts on hover but no instance hover pose paints it, so the preset's own lift stays on` );
 	}
 	for ( const { node: ref, index } of lifted || [] ) {

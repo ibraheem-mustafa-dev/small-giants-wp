@@ -4,7 +4,7 @@
 	{"file": "lib/fill-rest-rotate.mjs", "find": "state.values = { ...( state.values || {} ), restRotate: rest, ...pivot };", "replace": "state.values = { restRotate: rest, ...pivot };", "why": "the hover values already written are dropped"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\tconst doc = structuredClone( held );\n\tdoc.elements ??= {};", "replace": "\tconst doc = { v: 1, elements: {} };", "why": "the document the node holds (its entrance) is replaced"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tif ( COPY_STEP.test( slot ) ) {", "replace": "\t\tif ( false ) {", "why": "a repeated part's first copy turns every copy"},
-	{"file": "lib/fill-rest-rotate.mjs", "find": "\t\tif ( throughVariable( reads, hit.target ) ) {", "replace": "\t\tif ( false ) {", "why": "a turn the parent's hover drives through a variable is written as a still tilt"},
+	{"file": "lib/fill-rest-rotate.mjs", "find": "if ( variable && ! fallbackIsRest( reads, hit.target, given ) ) {", "replace": "\t\tif ( false ) {", "why": "a turn the parent's hover drives through a variable is written as a still tilt"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "given.every( ( d ) => 0 === d ) || throughVariable( reads, hit.target ) ) {\n\t\t\treturn false;", "replace": "given.every( ( d ) => 0 === d ) ) {\n\t\t\treturn false;", "why": "the stop: a turn through a custom property stops the run"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "|| noted.some( ( n ) => sameRow( n, row ) ) ) {", "replace": ") {", "why": "the stop: a row left with a reason stops the run"},
 	{"file": "lib/fill-rest-rotate.mjs", "find": "|| ! /^no-setting/.test( String( row.reason ?? '' ) ) ||", "replace": "||", "why": "the stop: a row refused for another reason stops the run"},
