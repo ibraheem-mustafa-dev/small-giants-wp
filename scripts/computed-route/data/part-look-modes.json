@@ -982,6 +982,15 @@
 						"text": "emptyBody"
 					},
 					"whenFound": "emptyBody"
+				},
+				{
+					"setting": "panelEmptyPlacement",
+					"value": "center",
+					"whenStyle": {
+						"part": "panel-empty",
+						"style": "justify-content",
+						"equals": "center"
+					}
 				}
 			]
 		},
