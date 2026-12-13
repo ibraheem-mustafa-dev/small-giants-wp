@@ -3,10 +3,11 @@
  * Checkout wording: the client's own text for the strings WooCommerce's Checkout block draws in JavaScript.
  *
  * The Checkout block's text is built in React with `@wordpress/i18n`, never through PHP gettext, so a PHP `gettext`
- * filter cannot reach it. The `sgsCheckoutStrings` attribute of `woocommerce/checkout` maps a supported key to the
+ * filter cannot reach it. The `sgsCheckoutStrings` attribute of `woocommerce/checkout` (and of `woocommerce/cart`, for the
+ * summary heading, the total line and the coupon title) maps a supported key to the
  * client's text; when any is set the block's render hands a short script to the page that adds an
  * `i18n.gettext_woocommerce` filter (the client-side translation filter `@wordpress/i18n` provides) before the block
- * mounts. Only the Checkout block's own page carries it, and an unset block prints nothing.
+ * mounts. Only the block's own page carries it, and an unset block prints nothing.
  *
  * @package SGS\Blocks
  */
@@ -104,32 +105,55 @@ function sgs_checkout_field_gettext( $translation, $text, $domain ) {
 }
 
 /**
- * Supported keys: key => WooCommerce's original text (the msgid the Checkout block passes to `__()`).
+ * Supported keys of a block: key => WooCommerce's original text (the msgid the block passes to `__()`).
  *
+ * The Checkout block takes the checkout wording; the Cart block takes the three strings its order summary builds in
+ * JavaScript (the summary heading, the total line and the coupon panel's title). `couponTitle` is on both blocks.
+ *
+ * @param string $block_name `woocommerce/checkout` (default) or `woocommerce/cart`.
  * @return array<string, string>
  */
-function sgs_checkout_strings_supported(): array {
+function sgs_checkout_strings_supported( string $block_name = 'woocommerce/checkout' ): array {
+	if ( 'woocommerce/cart' === $block_name ) {
+		return array(
+			'cartTotalsTitle' => 'Cart totals',
+			'totalLabel'      => 'Estimated total',
+			'couponTitle'     => 'Add coupons',
+		);
+	}
 	return array(
 		'loginLink'          => 'Log in',
 		'createAccountLabel' => 'Create an account with %s',
 		'expressDivider'     => 'Or continue below',
 		'summaryTitle'       => 'Order summary',
 		'newPasswordLabel'   => 'Create a password',
+		'couponTitle'        => 'Add coupons',
 	);
+}
+
+/**
+ * The element WooCommerce's block mounts in, by block name: the wording applies only while this block is on the page.
+ *
+ * @param string $block_name `woocommerce/checkout` or `woocommerce/cart`.
+ * @return string CSS selector.
+ */
+function sgs_checkout_strings_selector( string $block_name ): string {
+	return 'woocommerce/cart' === $block_name ? '.wp-block-woocommerce-cart' : '.wp-block-woocommerce-checkout';
 }
 
 /**
  * Keep known keys with non-empty plain text.
  *
- * @param mixed $raw The `sgsCheckoutStrings` attribute.
+ * @param mixed  $raw        The `sgsCheckoutStrings` attribute.
+ * @param string $block_name The block the attribute is on (selects the supported keys).
  * @return array<string, string> Original text => client's text.
  */
-function sgs_checkout_strings_map( $raw ): array {
+function sgs_checkout_strings_map( $raw, string $block_name = 'woocommerce/checkout' ): array {
 	if ( ! is_array( $raw ) ) {
 		return array();
 	}
 	$map = array();
-	foreach ( sgs_checkout_strings_supported() as $key => $original ) {
+	foreach ( sgs_checkout_strings_supported( $block_name ) as $key => $original ) {
 		if ( isset( $raw[ $key ] ) && is_scalar( $raw[ $key ] ) ) {
 			$text = trim( sanitize_text_field( (string) $raw[ $key ] ) );
 			if ( '' !== $text ) {
@@ -143,27 +167,28 @@ function sgs_checkout_strings_map( $raw ): array {
 /**
  * The script that adds the gettext filter.
  *
- * @param array<string, string> $map Original text => client's text.
+ * @param array<string, string> $map      Original text => client's text.
+ * @param string                $selector The element of the block the wording applies in.
  * @return string JavaScript, '' when the map is empty.
  */
-function sgs_checkout_strings_script( array $map ): string {
+function sgs_checkout_strings_script( array $map, string $selector = '.wp-block-woocommerce-checkout' ): string {
 	if ( array() === $map ) {
 		return '';
 	}
 	$json = wp_json_encode( $map, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE );
 	// WooCommerce passes `__()` no context for these strings, so the filter cannot tell which component asked. It
-	// rewrites only while the Checkout block is on the page (the block's own wrapper), once per page.
+	// rewrites only while the block is on the page (the block's own wrapper), once per page.
 	return 'if ( ! window.sgsCheckoutStringsApplied ) { window.sgsCheckoutStringsApplied = true; '
 		. '( function ( map ) { if ( ! window.wp || ! window.wp.hooks ) { return; } var onCheckout = null; '
 		. 'window.wp.hooks.addFilter( "i18n.gettext_woocommerce", "sgs/checkout-strings", function ( translation, text ) { '
 		. 'if ( ! Object.prototype.hasOwnProperty.call( map, text ) ) { return translation; } '
-		. 'if ( ! onCheckout ) { onCheckout = document.querySelector( ".wp-block-woocommerce-checkout" ); } '
+		. 'if ( ! onCheckout ) { onCheckout = document.querySelector( ' . wp_json_encode( $selector, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ' ); } '
 		. 'return onCheckout ? map[ text ] : translation; } ); '
 		. '}( ' . $json . ' ) ); }';
 }
 
 /**
- * Render-block filter: hand the script to the page for the Checkout block.
+ * Render-block filter: hand the script to the page for the Checkout block and the Cart block.
  *
  * Before `wp-i18n` prints, the script is appended to that handle so it runs ahead of the block's bundle; once it has
  * printed, it goes through a footer handle of its own.
@@ -173,12 +198,13 @@ function sgs_checkout_strings_script( array $map ): string {
  * @return mixed
  */
 function sgs_checkout_strings_inject( $block_content, $block ) {
-	if ( ! is_string( $block_content ) || ! is_array( $block ) || 'woocommerce/checkout' !== ( $block['blockName'] ?? '' ) ) {
+	$name = is_array( $block ) ? ( $block['blockName'] ?? '' ) : '';
+	if ( ! is_string( $block_content ) || ! in_array( $name, array( 'woocommerce/checkout', 'woocommerce/cart' ), true ) ) {
 		return $block_content;
 	}
 	$attrs = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
-	sgs_checkout_field_labels_state( array() );
-	$script = sgs_checkout_strings_script( sgs_checkout_strings_map( $attrs['sgsCheckoutStrings'] ?? null ) );
+	'woocommerce/checkout' === $name && sgs_checkout_field_labels_state( array() );
+	$script = sgs_checkout_strings_script( sgs_checkout_strings_map( $attrs['sgsCheckoutStrings'] ?? null, $name ), sgs_checkout_strings_selector( $name ) );
 	if ( '' === $script ) {
 		return $block_content;
 	}

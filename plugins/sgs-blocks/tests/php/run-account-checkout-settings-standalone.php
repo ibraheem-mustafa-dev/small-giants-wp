@@ -175,7 +175,7 @@ if ( function_exists( 'SGS\Blocks\sgs_checkout_strings_inject' ) ) {
 		ok( 'Log in' === explode( '|', $out )[1] && 'Sign in' === explode( '|', $out )[2] && '1' === explode( '|', $out )[0], 'run twice it adds one filter; it rewrites only with the Checkout block present' );
 	}
 	SGS\Blocks\sgs_checkout_strings_inject( '<div>cart</div>', array( 'blockName' => 'woocommerce/cart', 'attrs' => $block['attrs'] ) );
-	ok( array() === $GLOBALS['inline'], 'the cart block is never touched' );
+	ok( array() === $GLOBALS['inline'], 'the cart block takes only its own keys: the checkout wording set on it prints nothing' );
 }
 
 // 5) Mobile field.

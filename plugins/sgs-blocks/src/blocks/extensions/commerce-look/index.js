@@ -17,7 +17,10 @@ import {
 	setLookAttributes,
 	useCommerceLookCss,
 } from './canvas-css';
-import { CheckoutWordingPanel } from './panels-checkout-wording';
+import {
+	CartWordingPanel,
+	CheckoutWordingPanel,
+} from './panels-checkout-wording';
 import { BasketSpeedPanel } from './panels-basket-speed';
 import { TablePanel } from './table-panels';
 import {
@@ -77,6 +80,7 @@ if ( ! window.__sgsCommerceLookRegistered ) {
 					<TablePanel { ...shared } isCart={ isCart } />
 					{ ! isCart && <CheckoutPanels { ...shared } /> }
 					{ ! isCart && <CheckoutWordingPanel { ...shared } /> }
+					{ isCart && <CartWordingPanel { ...shared } /> }
 					{ isCart && <BasketSpeedPanel /> }
 				</InspectorControls>
 			</>

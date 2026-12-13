@@ -41,6 +41,14 @@ const WORDING = [
 		'Order summary',
 	],
 	[
+		'couponTitle',
+		__(
+			'Discount code panel title (WooCommerce: Add coupons)',
+			'sgs-blocks'
+		),
+		'Add coupons',
+	],
+	[
 		'emailLabel',
 		__( 'Email field label (WooCommerce: Email address)', 'sgs-blocks' ),
 		'Email address',
@@ -80,6 +88,67 @@ const WORDING = [
 		'Create a password',
 	],
 ];
+
+// The strings the Cart block's order summary builds in JavaScript: key, label, WooCommerce's own words.
+const CART_WORDING = [
+	[
+		'cartTotalsTitle',
+		__( 'Summary heading (WooCommerce: Cart totals)', 'sgs-blocks' ),
+		'Cart totals',
+	],
+	[
+		'totalLabel',
+		__( 'Total line (WooCommerce: Estimated total)', 'sgs-blocks' ),
+		'Estimated total',
+	],
+	[
+		'couponTitle',
+		__(
+			'Discount code panel title (WooCommerce: Add coupons)',
+			'sgs-blocks'
+		),
+		'Add coupons',
+	],
+];
+
+/**
+ * Cart-only inspector panel: the words of the summary heading, the total line and the discount code panel.
+ *
+ * @param {Object}   props               Block attributes and setter.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {JSX.Element} The panel.
+ */
+export function CartWordingPanel( { attributes, setAttributes } ) {
+	const strings = attributes.sgsCheckoutStrings || {};
+	const setString = ( key, value ) => {
+		const next = { ...strings, [ key ]: value };
+		if ( ! value ) {
+			delete next[ key ];
+		}
+		setAttributes( {
+			sgsCheckoutStrings: Object.keys( next ).length ? next : undefined,
+		} );
+	};
+	return (
+		<PanelBody
+			title={ __( 'Wording', 'sgs-blocks' ) }
+			initialOpen={ false }
+		>
+			{ CART_WORDING.map( ( [ key, label, original ] ) => (
+				<TextControl
+					key={ key }
+					label={ label }
+					placeholder={ original }
+					value={ strings[ key ] || '' }
+					onChange={ ( value ) => setString( key, value ) }
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+				/>
+			) ) }
+		</PanelBody>
+	);
+}
 
 /**
  * @param {Object}   props               Block attributes and setter.
