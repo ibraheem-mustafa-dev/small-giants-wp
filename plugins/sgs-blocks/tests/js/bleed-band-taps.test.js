@@ -382,6 +382,35 @@ describe( 'bleed-band-taps', () => {
 		);
 	} );
 
+	test( 'a band that lets the pointer through stays marked while the pointer is on it, and drops the mark when it leaves (no flicker)', () => {
+		// With the class set the band is out of hit testing, so the move's target is the control beneath, not the row.
+		const stack = document.elementsFromPoint;
+		let on = false;
+		row.classList.remove( 'sgs-bleed-band--pointer' );
+		handlers.pointermove( trusted( 'pointermove', row, 150, 130 ) );
+		expect( row.classList.contains( 'sgs-bleed-band--pointer' ) ).toBe(
+			true
+		);
+		document.elementsFromPoint = ( x, y ) =>
+			stack( x, y ).filter( ( el ) => el !== row );
+		for ( const y of [ 131, 132, 140, 150, 130 ] ) {
+			handlers.pointermove( trusted( 'pointermove', button, 150, y ) );
+			on = row.classList.contains( 'sgs-bleed-band--pointer' );
+			expect( on ).toBe( true );
+		}
+		// The pointer leaves the band into the row's content box: the mark goes.
+		handlers.pointermove( trusted( 'pointermove', tile, 150, 250 ) );
+		expect( row.classList.contains( 'sgs-bleed-band--pointer' ) ).toBe(
+			false
+		);
+		// A move over the button that is not on a band marks nothing.
+		handlers.pointermove( trusted( 'pointermove', button, 150, 50 ) );
+		expect( row.classList.contains( 'sgs-bleed-band--pointer' ) ).toBe(
+			false
+		);
+		document.elementsFromPoint = stack;
+	} );
+
 	test( 'nothing scans the page: no band is armed until a touch, and no load or resize work', () => {
 		const clicks = ( spy ) =>
 			spy.mock.calls.filter( ( c ) => c[ 0 ] === 'click' ).length;

@@ -66,7 +66,10 @@ const BAND =
 	'position:relative;overflow-x:auto;padding-block:80px;margin-block:-80px';
 const TILES =
 	'<div style="display:flex;gap:10px"><div style="min-width:200px;height:100px;background:#ccc"></div><div style="min-width:900px;height:100px;background:#ccc"></div></div>';
-const html = `<!doctype html><html><head><style>.sgs-bleed-band--pointer{cursor:pointer}</style><style>${ GALLERY_CSS }</style><style>${ EXT_CSS }</style><style>${ MARQUEE_CSS }</style><style>${ BRAND_CSS }</style></head><body style="margin:0">
+// The `hand-off-only` style keeps a band that carries .sgs-bleed-band--pointer in hit testing, so every case but the one that
+// switches it off (the band letting the pointer through) exercises the click hand-off: a press that began before the class was
+// set, and a click with no mouse move before it.
+const html = `<!doctype html><html><head><style>.sgs-bleed-band--pointer{cursor:pointer}</style><style>${ GALLERY_CSS }</style><style>${ EXT_CSS }</style><style>${ MARQUEE_CSS }</style><style>${ BRAND_CSS }</style><style id="hand-off-only">.sgs-bleed-band--pointer{pointer-events:auto!important}</style></head><body style="margin:0">
 <div class="wp-site-blocks">
 <div style="height:100px"></div>
 <div style="display:flex;gap:12px;height:40px;align-items:center">
@@ -287,6 +290,50 @@ for ( const name of [ 'chromium', 'firefox', 'webkit' ] ) {
 		'a click on the band follows the link',
 		( await p.evaluate( () => location.hash ) ) === '#nav'
 	);
+
+	// A mouse resting on a band over a control: the band lets the pointer through, so the control takes the hover, and the
+	// band stays marked while the mouse moves about on it (no class flicker); leaving the band clears the mark.
+	{
+		await p.evaluate( () => ( document.getElementById( 'hand-off-only' ).media = 'not all' ) );
+		const [ hx, hy ] = await centre( 'plain' );
+		await p.mouse.move( 5, 5 );
+		await p.mouse.move( hx, hy );
+		await p.waitForTimeout( 120 );
+		const seen = [];
+		await p.evaluate( ( at ) => ( window.__at = at ), [ hx, hy ] );
+		for ( const dx of [ 1, 2, 3, 2, 1, 0 ] ) {
+			await p.mouse.move( hx + dx, hy );
+			await p.waitForTimeout( 60 );
+			seen.push(
+				await p.evaluate( () => [
+					document.getElementById( 'row' ).classList.contains( 'sgs-bleed-band--pointer' ),
+					document.elementFromPoint( ...window.__at ).id,
+					document.getElementById( 'plain' ).matches( ':hover' ),
+				] )
+			);
+		}
+		check(
+			'the control under a band takes the hover and the band stays marked while the mouse moves on it',
+			seen.every( ( [ marked, top, hover ] ) => marked && 'plain' === top && hover )
+		);
+		await reset();
+		await p.mouse.move( hx, hy );
+		await p.waitForTimeout( 120 );
+		await p.mouse.down();
+		await p.mouse.up();
+		check(
+			'a click on a control under a band lands on the control itself (the band let it through)',
+			( await p.evaluate( () => location.hash ) ) === '#nav'
+		);
+		await reset();
+		await p.mouse.move( 5, 5 );
+		await p.waitForTimeout( 120 );
+		check(
+			'the mark clears when the mouse leaves the band',
+			! ( await p.evaluate( () => document.getElementById( 'row' ).classList.contains( 'sgs-bleed-band--pointer' ) ) )
+		);
+		await p.evaluate( () => ( document.getElementById( 'hand-off-only' ).media = 'all' ) );
+	}
 
 	await reset();
 	await p.mouse.click( ...( await centre( 'pd' ) ) );

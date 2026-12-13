@@ -23,7 +23,9 @@
  *
  * Always on (enqueued with the extension assets, includes/class-sgs-blocks.php::enqueue_frontend_assets) and
  * dependency-free; it works on a click, on a touch (arming the band under it for iOS), and on a mouse move only while
- * the pointer is over a band.
+ * the pointer is over a band. While a mouse is over a band with a control beneath it, the band carries
+ * `.sgs-bleed-band--pointer`, which takes it out of hit testing (extensions.css), so the control receives the hover, the
+ * cursor and the click itself; the click hand-off above covers a press that began before the class was set, and a touch.
  */
 ( function () {
 	if ( ! window.addEventListener || ! document.elementsFromPoint ) {
@@ -476,8 +478,16 @@
 					seen = e.target;
 					list = candidates( seen );
 				}
+				// A marked band lets the pointer through (extensions.css), so the move's target is the control beneath it,
+				// not the band: the band stays marked while the pointer is still on it, or the class would drop, the band
+				// take the pointer back and the class return on the next move.
+				const held =
+					marked && bandAt( marked, e.clientX, e.clientY )
+						? marked
+						: null;
 				const band =
-					list.length && bandAt( seen, e.clientX, e.clientY, list );
+					held ||
+					( list.length && bandAt( seen, e.clientX, e.clientY, list ) );
 				const under = band && beneath( band, e.clientX, e.clientY );
 				const on = !! ( under && under.closest( CONTROLS ) );
 				if ( marked && ( ! on || marked !== band ) ) {
