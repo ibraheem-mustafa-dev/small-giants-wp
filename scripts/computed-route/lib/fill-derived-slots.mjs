@@ -293,7 +293,12 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 		if ( band && ! taken.has( LOOSE( band ) ) && ! calSameBox( cal, '', band ) && m ) {
 			const kind = host ? 'host' : 'band';
 			const kids = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) ).map( ( f ) => f.tpl );
-			if ( ! own || ! kids.length || kids.length !== n.children.length ) {
+			const held = n.node?.draftItemHolder;
+			if ( own && held && ! n.children.length ) {
+				// A block that holds its items in a setting has no child node to anchor its band on: the skeleton names the draft element
+				// holding the items (`draftItemHolder`), and that element is the band when it lies inside the block's own element.
+				( 'tpl' !== finderKind( held ) || ( held.tpl !== own && holderOf( m, [ held.tpl, own ] ) === own ) ) && add( band, held, kind );
+			} else if ( ! own || ! kids.length || kids.length !== n.children.length ) {
 				kids.length !== n.children.length && own && notes.push( `${ n.name } #${ n.index }: its ${ host ? 'child host' : 'content band' } is not derived, since a child node names no exact draft element` );
 			} else {
 				const holder = holderOf( m, kids );

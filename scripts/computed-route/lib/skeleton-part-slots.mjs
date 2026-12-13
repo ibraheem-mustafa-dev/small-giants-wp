@@ -208,6 +208,26 @@ export function codeItemSlots( { at, settings = [], calibrated = {} } ) {
 	return itemSlots( { finder, settings, calibrated, what: 'the code-built items’ look' } );
 }
 
+// The draft element that holds the items a block draws: where the block's draft element has one child that itself holds children,
+// the wrappers down that chain are not items, and the first element below them with other than one child holds the items. Null
+// where the items are the draft element's own children (no element of its own holds them).
+export function itemsHolder( m, root ) {
+	let at = root;
+	for ( let kids = m.blockKids( at ); 1 === kids.length && m.blockKids( kids[ 0 ] ).length; kids = m.blockKids( at ) ) {
+		at = kids[ 0 ];
+	}
+	return at === root ? null : at;
+}
+
+// The finder of the draft element holding the items the draft's code builds: the element at the item's child-index path `at` less
+// its last step, or null where the items are children of the node's own element (no element of its own holds them).
+export function codeItemHolder( at ) {
+	if ( ! Array.isArray( at ) || at.length < 2 || ! at.every( ( i ) => Number.isInteger( i ) && i >= 0 ) ) {
+		return null;
+	}
+	return { js: `( root ) => [ ${ at.slice( 0, -1 ).join( ', ' ) } ].reduce( ( x, i ) => ( x && x.children ? x.children[ i ] : null ), root ) || null` };
+}
+
 // The draftSlots that read a code-built item's icon (the inline SVG inside the item's element, at its child-index path `at`)
 // at the calibrated slots of the icon's own settings, in the way of drawing the rule chose (`modeSettings`: the settings only
 // that way of drawing has, whose slots are the parts it draws). A setting both ways of drawing share (an icon's colour, painted

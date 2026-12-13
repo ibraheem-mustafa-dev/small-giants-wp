@@ -20,7 +20,7 @@ import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
-import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots } from './skeleton-part-slots.mjs';
+import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
 import { scIfFields } from './form-scif-fields.mjs';
@@ -450,6 +450,11 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			node.draftSlots = slots;
 			row.slots = slots;
 		}
+		// A block that holds its items in a setting has no child node for Fill to anchor its content band on: the draft element holding
+		// the items (the element below the wrappers the block's element holds its items in, or the parent at a code-built item's path) is where the band is read.
+		const itemsAt = drawn ? itemsHolder( m, e ) : null;
+		const itemsIn = itemsAt ? finder( itemsAt ) : r.codeItem ? codeItemHolder( r.codeItem ) : null;
+		itemsIn && ( node.draftItemHolder = itemsIn );
 		// A setting the rule chose from the draft's structure (a word-only item style): no styling answer of Fill changes it.
 		// So does any setting a rule gave the block that the database says paints CSS (a strip's layout): a skeleton's attributes hold none (lint.mjs::lintSkeleton).
 		const paints = r.rule ? Object.keys( node.attributes ).filter( ( k ) => facts.attr( block, k )?.css_property ) : [];

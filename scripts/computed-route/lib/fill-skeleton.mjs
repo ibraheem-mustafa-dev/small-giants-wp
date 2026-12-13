@@ -314,6 +314,10 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {
 			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
 		}
+		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/fill-derived-slots.mjs), one finder.
+		if ( undefined !== node.draftItemHolder && ( undefined === node.draftRef || finderProblem( node.draftItemHolder ) ) ) {
+			problems.push( `${ label } draftItemHolder must be one finder on a node with a draftRef` );
+		}
 		// `draftHostWrappers`: a split hero's dissolved grid wrapper and media wrapper (lib/skeleton-hero-wrappers.mjs), each an exact tpl
 		// finder, with the slot of the media part the media wrapper's box folds onto.
 		if ( undefined !== node.draftHostWrappers ) {
@@ -378,6 +382,8 @@ export function skeletonProblems( tree ) {
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
 const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+// The draft element holding a block's items (lib/fill-derived-slots.mjs): a draft key too, dropped from the tree Fill writes.
+const ITEM_HOLDER_KEY = 'draftItemHolder';
 
 // The origin map of a skeleton: for every node whose draftRef is a tpl finder, { [cr-ref]: { tpl, fingerprint, slots } }
 // (slots: the slot path to the tpl key of each tpl slot finder). `refs[i]` is the cr-ref of node i (tree.mjs::refOf).
@@ -430,7 +436,7 @@ export function expandSiteInfoRows( tree ) {
 // A copy of the tree without the draft keys: what Fill writes, and what wp-build-page.js receives.
 export function cleanTree( tree ) {
 	const go = ( list ) => list.map( ( n ) => {
-		const out = Object.fromEntries( Object.entries( structuredClone( n ) ).filter( ( [ k ] ) => ! DRAFT_KEYS.includes( k ) ) );
+		const out = Object.fromEntries( Object.entries( structuredClone( n ) ).filter( ( [ k ] ) => ! DRAFT_KEYS.includes( k ) && ITEM_HOLDER_KEY !== k ) );
 		out.innerBlocks = go( n.innerBlocks || [] );
 		return out;
 	} );
