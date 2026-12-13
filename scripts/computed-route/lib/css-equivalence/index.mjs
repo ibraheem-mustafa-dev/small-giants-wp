@@ -95,7 +95,7 @@ export function consult( input, ctx ) {
 	layers.push( `3 inert: no (${ inert.detail })` );
 
 	// 4 effect.
-	const hit = discoveredWrite( cal, { slot, prop: canon, perWidth, state, anyIndex, owned, vetoed } );
+	const hit = discoveredWrite( cal, { slot, prop: canon, perWidth, state, anyIndex, owned, vetoed, siblings } );
 	if ( hit && ! hit.ambiguous ) {
 		const detail = `${ hit.attr }=${ hit.value } paints ${ canon } ${ text( perWidth ) } on this element (calibration measured it${ hit.name !== canon ? ` under ${ hit.name }` : '' })`;
 		return { verdict: 'write', writes: [ { attr: hit.attr, value: hit.value, merge: 'replace' } ], layer: 4, detail, layers: [ ...layers, `4 effect: ${ detail }` ] };

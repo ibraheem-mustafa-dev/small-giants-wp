@@ -42,91 +42,91 @@
 		"why": "an unrecorded mode would not fall back to the element's default paint"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "if ( want && got && want !== got ) {",
 		"replace": "if ( false ) {",
 		"why": "a value that places children on another axis would answer"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown",
 		"replace": "return false && undefined !== shown",
 		"why": "a value whose display makes the row's property paint nothing would answer"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown",
 		"replace": "return ! AXIS_PROPS.includes( prop ) && undefined !== shown",
 		"why": "another element's display would judge the row's property"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown",
 		"replace": "return own && undefined !== shown",
 		"why": "a display row would be judged by display kind and lose the grid that answers it"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "&& false === appliesIn( prop, { display: String( shown ) } ).applies;",
 		"replace": "&& true;",
 		"why": "a property that still paints under the value's display would exclude it"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "return undefined === direction || null === direction || '' === direction ? null : ( String( direction ).startsWith( 'column' ) ? 'column' : 'row' );",
 		"replace": "return String( direction ).startsWith( 'column' ) ? 'column' : 'row';",
 		"why": "a flex box whose direction is unread would be judged as a row"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "( String( direction ).startsWith( 'column' ) ? 'column' : 'row' )",
 		"replace": "( 'column' === String( direction ) ? 'column' : 'row' )",
 		"why": "column-reverse would count as a row"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "return undefined === columns || null === columns || '' === columns ? null : ( columnTracks( columns ) > 1 ? 'row' : 'column' );",
 		"replace": "return columnTracks( columns ) > 1 ? 'row' : 'column';",
 		"why": "a grid whose columns are unread would be judged as stacking"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "( columnTracks( columns ) > 1 ? 'row' : 'column' )",
 		"replace": "( columnTracks( columns ) > 0 ? 'row' : 'column' )",
 		"why": "a one-column grid would count as a row"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "if ( '' === d || 'none' === d || 'contents' === d ) {",
 		"replace": "if ( '' === d ) {",
 		"why": "a box that draws none would be judged"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "if ( ! t || t.startsWith( '[' ) ) {",
 		"replace": "if ( ! t ) {",
 		"why": "grid line names would count as tracks"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "Number( rep[ 1 ].trim() ) * Math.max( 1, columnTracks( rep[ 2 ] ) ) : 2 )",
 		"replace": "Number( rep[ 1 ].trim() ) : 2 )",
 		"why": "repeat()'s inner track list would count once"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "columnTracks( rep[ 2 ] ) ) : 2 ) : 1;",
 		"replace": "columnTracks( rep[ 2 ] ) ) : 1 ) : 1;",
 		"why": "an auto-fill repeat would count as one column"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "depth += '(' === ch || '[' === ch ? 1 : ')' === ch || ']' === ch ? -1 : 0;",
 		"replace": "depth += 0;",
 		"why": "a space inside a function would split a track"
 	},
 	{
-		"file": "lib/resolve.mjs",
+		"file": "lib/discovered-layout.mjs",
 		"find": "const displayKind = ( d ) => ( /(?:^|[-\\s])flex$/",
 		"replace": "const displayKind = ( d ) => ( /^flex$/",
 		"why": "inline-flex would not count as a flex box"

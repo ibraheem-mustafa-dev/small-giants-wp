@@ -10,7 +10,7 @@
 import { canonicalName, shorthandsOf, longhandsOf, physicalOf, expand, paintedProps } from '../css-families.mjs';
 import { attrsFor, listedProperties } from '../db.mjs';
 import { projectLonghand, sameCanonical } from './values.mjs';
-import { mayAnswer } from '../discovered-layout.mjs';
+import { mayAnswer, LAYOUT_EFFECTS, layoutContradicts, outvoted } from '../discovered-layout.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
 
@@ -108,12 +108,41 @@ export function measuredHomes( calibration, { slot, prop, state = null, anyIndex
 // with neither is unproven, and the value is not written. At least one draft width must be a recorded one.
 // `owned` ({ attr: value }, lib/fill-prop.mjs::OWNED): a setting a content writer decided offers only its decided value.
 // `vetoed` ({ attr: [ value ] }, lib/fill-prop.mjs::VETOED): a value that hides a part the draft draws never answers.
+// `siblings` ({ prop: { width: value } }, the element's other draft properties): a value that records a layout mode (display,
+// flex-direction, grid tracks) on this element and so lays its children out on another axis than the draft draws, or turns it
+// into a box the row's property does not apply to, is not written on the property match alone (lib/discovered-layout.mjs::layoutContradicts,
+// the judgement lib/resolve.mjs::resolveDiscovered applies to the same values).
 // Returns { attr, value, name } for one match, { ambiguous: [ 'attr=value' ] } for several, or null.
-export function discoveredWrite( calibration, { slot, prop, perWidth, state = null, anyIndex = false, owned = null, vetoed = null } ) {
+export function discoveredWrite( calibration, { slot, prop, perWidth, state = null, anyIndex = false, owned = null, vetoed = null, siblings = {} } ) {
 	const key = pathKey( anyIndex );
 	const canon = physicalOf( canonicalName( prop ) );
 	const names = [ ...new Set( [ prop, canon, ...shorthandsOf( canon ) ] ) ];
 	const hits = [];
+	const reshapes = ( props, value, w ) => {
+		const recorded = ( p2 ) => ( ! props[ p2 ]?.state && ( props[ p2 ]?.slots || [] ).map( key ).includes( key( slot ) ) ? props[ p2 ].values?.[ value ]?.[ w ] : undefined );
+		return LAYOUT_EFFECTS.some( ( p2 ) => undefined !== recorded( p2 ) ) && layoutContradicts( {
+			prop: canon,
+			own: true,
+			draft: ( p2 ) => ( p2 === canon ? perWidth[ w ] : siblings[ p2 ]?.[ w ] ),
+			mine: ( p2 ) => recorded( p2 ) ?? paintAt( calibration, slot, p2, w, anyIndex )?.value,
+		} );
+	};
+	// How many of the draft's other properties on this element the value records at the draft's value, and how many it records
+	// differently at a width the draft states (a value says nothing about a property it records nothing for; lib/discovered-layout.mjs::outvoted).
+	const against = ( props, value, ws ) => {
+		let matched = 0;
+		let contradicted = 0;
+		for ( const [ p2, e ] of Object.entries( props ) ) {
+			if ( names.includes( p2 ) || e?.state || ! ( e.slots || [] ).map( key ).includes( key( slot ) ) || ! siblings[ p2 ] ) {
+				continue;
+			}
+			const seen = ws.filter( ( w ) => undefined !== siblings[ p2 ][ w ] ).map( ( w ) => [ siblings[ p2 ][ w ], e.values?.[ value ]?.[ w ] ] ).filter( ( [ , mine ] ) => undefined !== mine );
+			if ( seen.length ) {
+				seen.every( ( [ draft, mine ] ) => sameCanonical( p2, draft, mine ) ) ? matched++ : contradicted++;
+			}
+		}
+		return outvoted( matched, contradicted );
+	};
 	for ( const [ attr, props ] of Object.entries( calibration?.discovered || {} ) ) {
 		for ( const name of names ) {
 			const d = props[ name ];
@@ -125,6 +154,9 @@ export function discoveredWrite( calibration, { slot, prop, perWidth, state = nu
 					continue;
 				}
 				const ws = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] );
+				if ( ws.some( ( w ) => reshapes( props, value, w ) ) || against( props, value, ws ) ) {
+					continue;
+				}
 				const read = ( w ) => ( undefined === values[ w ] ? paintAt( calibration, slot, canon, w, anyIndex )?.value : ( name === prop || name === canon ? values[ w ] : projectLonghand( name, values[ w ], canon ) ) );
 				if ( ws.some( ( w ) => undefined !== values[ w ] ) && ws.every( ( w ) => sameCanonical( canon, perWidth[ w ], read( w ) ) ) ) {
 					hits.push( { attr, value, name } );

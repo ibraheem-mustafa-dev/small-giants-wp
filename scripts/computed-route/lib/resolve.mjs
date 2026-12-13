@@ -2,7 +2,7 @@
 // sits on, a CSS property, a state and the measured draft value at each width, it returns the setting writes in the
 // block's storage shape, or a gap with its reason. Candidates come from the framework database (source 'sgs' only);
 // calibration decides which candidate paints that slot (R-47-6); values snap to the site's tokens (R-47-7).
-import { LAYOUT_EFFECTS, mayAnswer } from './discovered-layout.mjs';
+import { LAYOUT_EFFECTS, mayAnswer, outvoted, childAxis, columnTracks, layoutContradicts } from './discovered-layout.mjs';
 import { nearestHome } from './resolve-nearest.mjs';
 import { sideEffectFree, backgroundBehindBox } from './resolve-side-effects.mjs';
 import { shorthandTie } from './resolve-shorthand.mjs';
@@ -27,7 +27,6 @@ import { deepMerge } from './deep-merge.mjs';
 export { valueBlind };
 import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
-import { appliesIn } from './css-equivalence/inert.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-attr:aria-hidden',
@@ -396,56 +395,8 @@ export function defaultPaint( calibration, slot, prop, same = ( a, b ) => a === 
 	return out;
 }
 
-// The properties that say where a box places its children: they are judged by the axis they give (childAxis), never by name.
-const AXIS_PROPS = [ 'display', 'flex-direction', 'grid-template-columns' ];
-// A display's kind: flex, grid or other ('inline-flex' is flex).
-const displayKind = ( d ) => ( /(?:^|[-\s])flex$/.test( String( d ).trim() ) ? 'flex' : /(?:^|[-\s])grid$/.test( String( d ).trim() ) ? 'grid' : 'other' );
-// How many column tracks a grid-template-columns value lays out: 0 for none, a `repeat( n, ... )` counted n times its tracks, an
-// automatic repeat (auto-fill, auto-fit) as several; line names never count.
-export function columnTracks( value ) {
-	const v = String( value ?? '' ).trim();
-	if ( '' === v || 'none' === v ) {
-		return 0;
-	}
-	let n = 0;
-	let depth = 0;
-	let token = '';
-	const flush = () => {
-		const t = token.trim();
-		token = '';
-		if ( ! t || t.startsWith( '[' ) ) {
-			return;
-		}
-		const rep = /^repeat\(\s*([^,]+),(.*)\)$/.exec( t );
-		n += rep ? ( /^\d+$/.test( rep[ 1 ].trim() ) ? Number( rep[ 1 ].trim() ) * Math.max( 1, columnTracks( rep[ 2 ] ) ) : 2 ) : 1;
-	};
-	for ( const ch of v ) {
-		depth += '(' === ch || '[' === ch ? 1 : ')' === ch || ']' === ch ? -1 : 0;
-		if ( /\s/.test( ch ) && 0 === depth ) {
-			flush();
-		} else {
-			token += ch;
-		}
-	}
-	flush();
-	return n;
-}
-// Where a box places its children: 'row' (side by side) or 'column' (stacked). A flex box by its direction, a grid by its
-// column tracks (more than one is a row), any other box stacks them. null where the display, a flex box's direction or a grid's
-// columns are unknown, or the box draws none (display none or contents).
-export function childAxis( display, direction, columns ) {
-	const d = String( display ?? '' ).trim();
-	if ( '' === d || 'none' === d || 'contents' === d ) {
-		return null;
-	}
-	if ( 'flex' === displayKind( d ) ) {
-		return undefined === direction || null === direction || '' === direction ? null : ( String( direction ).startsWith( 'column' ) ? 'column' : 'row' );
-	}
-	if ( 'grid' === displayKind( d ) ) {
-		return undefined === columns || null === columns || '' === columns ? null : ( columnTracks( columns ) > 1 ? 'row' : 'column' );
-	}
-	return 'column';
-}
+// childAxis, columnTracks and the layout-contradiction judgement live in lib/discovered-layout.mjs (shared with the equivalence engine).
+export { childAxis, columnTracks };
 
 // A setting with no css_property that calibration showed paints `prop` on `slot` (calibration.discovered): the enum
 // value whose paint equals the draft at every width the row states. Discovery records a width only where the value changed
@@ -526,13 +477,7 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 				}
 				return recorded( p2, s ) ?? defaultPaint( calibration, s, p2, ( a, b ) => lp( a ) === lp( b ) )[ w ];
 			};
-			const want = childAxis( draft( 'display' ), draft( 'flex-direction' ), draft( 'grid-template-columns' ) );
-			const got = childAxis( mine( 'display' ), mine( 'flex-direction' ), mine( 'grid-template-columns' ) );
-			if ( want && got && want !== got ) {
-				return true;
-			}
-			const shown = mine( 'display' );
-			return own && ! AXIS_PROPS.includes( prop ) && undefined !== shown && undefined !== draft( 'display' ) && displayKind( shown ) !== displayKind( draft( 'display' ) ) && false === appliesIn( prop, { display: String( shown ) } ).applies;
+			return layoutContradicts( { prop, own, draft, mine } );
 		} );
 	};
 	const options = [];
@@ -567,6 +512,14 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 			if ( rowWidths.some( ( w ) => undefined !== values[ w ] ) && fits( values, perWidth, baseOf( prop ) ) && ! rowWidths.some( ( w ) => reshapes( attr, props, value, w ) ) ) {
 				const matched = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! heldBySetting( attr, p2, atRow( pw ) ) && fits( props[ p2 ].values[ value ] || {}, atRow( pw ), baseOf( p2 ) ) ).map( ( [ p2 ] ) => p2 );
 				const own = matched.filter( ( p2 ) => ( props[ p2 ].slots || [] ).map( lp ).includes( lp( slot ) ) ).length;
+				// The draft's other properties the value itself records and paints differently at a width the draft states (a value says
+				// nothing about a property it records nothing for): a value the draft contradicts more often than it agrees with is not the
+				// draft's look (lib/discovered-layout.mjs::outvoted).
+				const against = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! props[ p2 ].state && ! matched.includes( p2 ) && ! heldBySetting( attr, p2, atRow( pw ) )
+					&& Object.keys( atRow( pw ) ).some( ( w ) => undefined !== props[ p2 ].values?.[ value ]?.[ w ] && ! same( props[ p2 ].values[ value ][ w ], atRow( pw )[ w ] ) ) ).length;
+				if ( outvoted( matched.length, against ) ) {
+					continue;
+				}
 				const score = [ own, matched.length - own ];
 				options.push( { attr, value, score } );
 			}
