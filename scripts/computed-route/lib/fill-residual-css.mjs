@@ -146,6 +146,23 @@ export const zeroShadow = ( v ) => String( v ).split( /,(?![^(]*\))/ ).every( ( 
 	return lengths.length >= 2 && lengths.every( ( l ) => /^-?0(\.0+)?(px|em|rem)?$/.test( l ) );
 } );
 
+// Whether a margin row states a zero length at every width it reads where the block's own paint of that margin side on the part is
+// `auto`: the block places the part by that auto margin (a drawer's close button at the end of its chrome strip), and a rule's
+// `margin-left: 0px` would cancel it and leave the part at the start. `values`: { width: stated value }. A slot that is one bare
+// class names the one calibrated element whose path ends in it. A part only: a block's root is centred by its width cap and its
+// auto margins together (lib/fill-capped-place.mjs), and a zero margin there is the draft's own value.
+const MARGIN_SIDE = /^margin-(left|right|top|bottom|inline-start|inline-end|block-start|block-end)$/;
+const ZERO_LENGTH = /^-?0+(\.0+)?(px|em|rem|%)?$/;
+export function autoMarginPlaced( { cal, slot, prop, values } ) {
+	const entries = Object.entries( values );
+	if ( ! MARGIN_SIDE.test( prop ) || ! entries.length || '' === String( slot ?? '' ) ) {
+		return false;
+	}
+	const ends = Object.keys( cal?.elements || {} ).filter( ( k ) => k.endsWith( ` > ${ slot }` ) );
+	const at = undefined === cal?.elements?.[ slot ] && ! /[\s>]/.test( slot ) && 1 === ends.length ? ends[ 0 ] : slot;
+	return entries.every( ( [ w, v ] ) => ZERO_LENGTH.test( String( v ).trim() ) && 'auto' === String( paintAt( cal, at, prop, Number( w ) )?.value ?? '' ).trim() );
+}
+
 // The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db }.
 export function classifyRow( row, { calFor, db } ) {
 	const reason = String( row.reason ?? '' );
@@ -686,6 +703,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const owner = ownedBySetting( db, rec.name, prop, node.attributes );
 			if ( owner ) {
 				refuse( r, `${ owner } is set on this instance and draws ${ prop }; a rule would cancel it` );
+				continue;
+			}
+			if ( ! state && autoMarginPlaced( { cal, slot: target.slot, prop, values: statedValues( row ) } ) ) {
+				refuse( r, `the block places ${ target.slot || 'the root' } with an auto ${ prop }, which a rule's ${ row.value } would cancel` );
+				out.notes.push( `${ row.node } ${ rec.name } ${ row.property } ${ row.value }: not written, the block's own auto ${ prop } places ${ target.slot || 'the root' } (divergence from the draft's own declaration)` );
 				continue;
 			}
 			// The paint of a draft outline over a glyph the block already draws as its own mark (the registry's brand glyph, a written custom
