@@ -247,7 +247,8 @@
 			"variant": { "setting": "variant", "over": "overlay", "beside": "card" },
 			"linkHandover": "its link: the draft's click goes somewhere by script and names no address, so the card's link is left empty; set it to the page or the shop filter the card opens",
 			"boundLinkHandover": "its link: the draft binds each card's address to the loop's own data (a script value), so Fill writes it where the data names a page of the site and leaves the card's link empty where it does not; check where each card opens",
-			"glyphHandover": "the cards draw an inline SVG glyph: upload each card's glyph as its glyph image (glyphImage)"
+			"glyphSizeSetting": "glyphSize",
+			"glyphHandover": "the cards draw an inline SVG glyph the route could not read from the rendered draft: upload each card's glyph as its glyph image (glyphImage)"
 		},
 		"textTileGrid": {
 			"block": "sgs/card-grid",

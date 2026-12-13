@@ -1,0 +1,140 @@
+[
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "1 !== drawn.length || ",
+		"replace": "false || ",
+		"why": "two svgs in one tile are taken as a glyph"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "/^\\s*<svg\\b[^>]*\\sxmlns=/i.test( svg ) ?",
+		"replace": "false ?",
+		"why": "an existing namespace is doubled"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "return 1 === widths.length && null !== widths[ 0 ]",
+		"replace": "return widths.length >= 1 && null !== widths[ 0 ]",
+		"why": "mixed widths still set a size"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "&& null !== widths[ 0 ] ?",
+		"replace": "? ",
+		"why": "an unmeasured width becomes 'nullpx'"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "Math.round( width * 100 ) / 100",
+		"replace": "Math.round( width )",
+		"why": "the drawn width loses its decimals"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "slice( 0, 12 )",
+		"replace": "slice( 0, 4 )",
+		"why": "glyph file names collide"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "g.svg !== fs.readFileSync( file, 'utf8' )",
+		"replace": "false",
+		"why": "a changed drawing is not rewritten"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "if ( ! keys.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a proposal with no glyphs still uploads"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "node && ( node.tileGlyphs = tiles );",
+		"replace": "",
+		"why": "the hits are not named in the skeleton"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "node || missing.push",
+		"replace": "node && missing.push",
+		"why": "a grid the skeleton lacks is not reported"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "missing.push( g.file );",
+		"replace": "",
+		"why": "a file the upload did not return is not reported"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "return { id: hits[ 0 ].id, url: hits[ 0 ].url };",
+		"replace": "return { id: hits[ 0 ].id };",
+		"why": "the url is dropped"
+	},
+	{
+		"file": "lib/tile-glyphs.mjs",
+		"find": "if ( ! g ) {\n\t\t\t\treturn null;",
+		"replace": "if ( false ) {\n\t\t\t\treturn null;",
+		"why": "a tile with no glyph is looked up"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "const unread = drawn.some( ( has, i ) => has && ! glyphs[ i ] );",
+		"replace": "const unread = false;",
+		"why": "an unreadable svg loses its handover"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "unread && rule.glyphHandover",
+		"replace": "! unread && rule.glyphHandover",
+		"why": "the handover is named for readable glyphs"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "...( ! unread && glyphs.some( Boolean ) ? { glyphs } : {} )",
+		"replace": "...( glyphs.some( Boolean ) ? { glyphs } : {} )",
+		"why": "a partial set of glyphs is uploaded"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "size && rule.glyphSizeSetting",
+		"replace": "false",
+		"why": "glyphSize is not set"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "tileGlyphs[ i ] && ! it.glyphImage ?",
+		"replace": "tileGlyphs[ i ] ?",
+		"why": "a glyphImage an item holds is overwritten"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "items.length !== tileGlyphs.length",
+		"replace": "false",
+		"why": "glyphs are placed on a list of another length"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "! keys.some( ( k ) => 'glyphImage' === k.key )",
+		"replace": "false",
+		"why": "glyphs are written on a block with no glyphImage"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "alt: ''",
+		"replace": "alt: tileGlyphs[ i ].url",
+		"why": "the glyph alt names the url"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "w.attr === target.attr && node.tileGlyphs",
+		"replace": "false",
+		"why": "Fill never applies the glyphs"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"glyphSizeSetting\": \"glyphSize\"",
+		"replace": "\"glyphSizeSetting\": \"glyphSizeX\"",
+		"why": "the size lands on a setting the block has not"
+	}
+]

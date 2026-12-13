@@ -117,7 +117,8 @@ test( 'MUST FAIL: the site run places a flow\'s pictures after propose and befor
 	const src = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
 	const at = src.indexOf( 'await placePictures(' );
 	assert.ok( at > src.indexOf( "step( 'propose'" ) && at < src.indexOf( "step( 'fill'" ) );
-	assert.match( src, /! readJson\( p\.proposal \)\.choiceFlow\?\.pictures\?\.length \) \{\n\t+return detail;/ );
+	assert.match( src, /if \( ! flowPictures && ! tileGlyphs \) \{\n\t+return detail;/ );
+	assert.match( src, /const flowPictures = proposed\.choiceFlow\?\.pictures\?\.length \?\? 0;/ );
 	assert.match( src, /proposalFile: p\.proposal, skeletonFile: p\.skeleton/ );
 	assert.match( src, /uploadMedia\( \{ repo: REPO, client, site, map: readMap\( mapFile \), creds: siteCredentials\( REPO, site \), apply: true \} \);\n\t+fs\.writeFileSync\( mapFile/ );
 	assert.match( src, /if \( placed\.missing\.length \) \{\n\t+throw new Error/ );

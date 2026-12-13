@@ -119,6 +119,7 @@ import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { flowSurfaceRows, openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
 import { shopCopyTree, switchTermSlug } from './lib/site-build-shop-options.mjs';
 import { placePictures } from './lib/choice-flow-pictures.mjs';
+import { placeTileGlyphs } from './lib/tile-glyphs.mjs';
 import { readMap, siteCredentials, uploadMedia } from './lib/media-upload.mjs';
 import { mapEntries } from './lib/fill-media.mjs';
 import { itemSource } from './lib/media/write.mjs';
@@ -650,20 +651,36 @@ async function siteRun( argv, openRecord ) {
 		if ( ! await step( 'propose', async ( waits ) => {
 			const r = await pairing.propose( key, p.proposal, () => proposer.propose( { client, surface: key, allowMissingPaint, site, runLedger: ledger.file }, waits ) );
 			const detail = proposeDetail( r, { strict } );
-			// A choice flow's option pictures drawn in code are uploaded and named in its skeleton before Fill (lib/choice-flow-pictures.mjs).
-			if ( ! fs.existsSync( p.proposal ) || ! readJson( p.proposal ).choiceFlow?.pictures?.length ) {
+			// A choice flow's option pictures drawn in code, and the glyph each card of a picture-tile grid draws as an inline svg, are
+			// uploaded and named in the skeleton before Fill (lib/choice-flow-pictures.mjs, lib/tile-glyphs.mjs).
+			const proposed = fs.existsSync( p.proposal ) ? readJson( p.proposal ) : {};
+			const flowPictures = proposed.choiceFlow?.pictures?.length ?? 0;
+			const tileGlyphs = Object.keys( proposed.pictureTileGrids?.glyphs || {} ).length;
+			if ( ! flowPictures && ! tileGlyphs ) {
 				return detail;
 			}
 			const mapFile = path.join( build, 'media-map.json' );
-			const placed = await placePictures( { repo: REPO, client, site, proposalFile: p.proposal, skeletonFile: p.skeleton, mapEntries, itemSource, upload: async () => {
+			const upload = async () => {
 				const done = await uploadMedia( { repo: REPO, client, site, map: readMap( mapFile ), creds: siteCredentials( REPO, site ), apply: true } );
 				fs.writeFileSync( mapFile, `${ JSON.stringify( done.map, null, '\t' ) }\n` );
 				return done.map;
-			} } );
-			if ( placed.missing.length ) {
-				throw new Error( `option pictures not in the media map after the upload: ${ placed.missing.join( ', ' ) }` );
+			};
+			const said = [];
+			if ( flowPictures ) {
+				const placed = await placePictures( { repo: REPO, client, site, proposalFile: p.proposal, skeletonFile: p.skeleton, mapEntries, itemSource, upload } );
+				if ( placed.missing.length ) {
+					throw new Error( `option pictures not in the media map after the upload: ${ placed.missing.join( ', ' ) }` );
+				}
+				said.push( `${ placed.placed } option picture(s) placed` );
 			}
-			return `${ detail }; ${ placed.placed } option picture(s) placed`;
+			if ( tileGlyphs ) {
+				const glyphs = await placeTileGlyphs( { repo: REPO, client, site, proposalFile: p.proposal, skeletonFile: p.skeleton, mapEntries, upload } );
+				if ( glyphs.missing.length ) {
+					throw new Error( `tile glyphs not in the media map after the upload: ${ glyphs.missing.join( ', ' ) }` );
+				}
+				said.push( `${ glyphs.placed } tile glyph(s) placed` );
+			}
+			return `${ detail }; ${ said.join( '; ' ) }`;
 		} ) ) {
 			return;
 		}

@@ -313,6 +313,26 @@ function withBackgrounds( list, field, backgrounds, media ) {
 	return { ...list, items: list.items.map( ( it, i ) => ( holders.includes( i ) && ! itemPicture( it[ field.name ], media ) ? { ...it, [ field.name ]: backgrounds[ holders.indexOf( i ) ] } : it ) ) };
 }
 
+// The glyph pictures the site run uploaded for a picture-tile grid (lib/tile-glyphs.mjs, `node.tileGlyphs`: one { id, url } or null per
+// tile, in tile order) given to the items as `glyphImage`. Only a list of exactly that many items takes them, only where the block's
+// items hold a `glyphImage` setting, and an item that already holds one keeps it. Returns { items, notes }.
+export function withTileGlyphs( { items, tileGlyphs, keys } ) {
+	const out = { items, notes: [] };
+	if ( ! Array.isArray( tileGlyphs ) || ! tileGlyphs.some( Boolean ) ) {
+		return out;
+	}
+	if ( ! keys.some( ( k ) => 'glyphImage' === k.key ) ) {
+		out.notes.push( 'the uploaded tile glyphs have no place: the block\'s items hold no glyphImage setting' );
+		return out;
+	}
+	if ( ! Array.isArray( items ) || items.length !== tileGlyphs.length ) {
+		out.notes.push( `the ${ tileGlyphs.length } uploaded tile glyphs are not placed: the items written are ${ Array.isArray( items ) ? items.length : 0 }` );
+		return out;
+	}
+	out.items = items.map( ( it, i ) => ( tileGlyphs[ i ] && ! it.glyphImage ? { ...it, glyphImage: { id: tileGlyphs[ i ].id, url: tileGlyphs[ i ].url, alt: '' } } : it ) );
+	return out;
+}
+
 // The decisions for one list block. node: the tree node; list: lib/fill-list-items.mjs::listItems. Returns { writes:
 // [{ attr, value }], children: [node] | null, childWrites: [{ position, attr, value }], rows: [{ field, value, reason }], notes }.
 // A host whose skeleton children are all its item block, one per item, is the list already: each child takes only the
@@ -449,6 +469,11 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 		const template = 1 === rec.children?.length && !! nodes[ rec.children[ 0 ] ]?.node.itemTemplate;
 		const d = listDecisions( { block: rec.name, target, node, list: withPictures( list, picturesOf( root.id ), media, backgroundsOf( root.id ) ), media, pages, template, snapshot } );
 		for ( const w of d.writes ) {
+			if ( w.attr === target.attr && node.tileGlyphs ) {
+				const g = withTileGlyphs( { items: w.value, tileGlyphs: node.tileGlyphs, keys: target.keys } );
+				w.value = g.items;
+				out.notes.push( ...g.notes.map( ( n ) => `${ ref } ${ rec.name }: ${ n }` ) );
+			}
 			const { before, after } = setAttr( node, { attr: w.attr, value: w.value, merge: 'replace' } );
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: '(content)', attr: w.attr, before, after, widths: [], how: 'content' } );
 		}

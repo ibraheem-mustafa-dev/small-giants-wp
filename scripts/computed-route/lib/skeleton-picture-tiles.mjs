@@ -11,7 +11,8 @@
 // The card style is read from where the picture sits: a picture out of flow under the title (absolutely placed, or the
 // tile's own background) is the overlay style; a picture in flow beside the title is the default card style.
 // A card whose action has no address in the draft (a "#" link or a control whose click navigates by script) gets a named
-// handover for its link, never a guessed address; a tile drawing an inline SVG glyph names the glyph as a handover too.
+// handover for its link, never a guessed address; a tile drawing an inline SVG glyph is its card's glyph image (lib/tile-glyphs.mjs: the
+// drawing as an uploaded file, the grid's glyph size from its drawn width), and one whose svg markup was not read names the glyph as a handover.
 //
 // A grid of text tiles (`rules.textTileGrid`, the same function in its text mode) is one card grid too: a loop of `minTiles`
 // or more whole-link tiles (the tile is itself the link or control, not a box holding one), each showing between
@@ -21,6 +22,7 @@
 // container of its own. The card style is the default; no picture is written.
 // Pure: the inventory model, the rule and the currency pattern in, the grids out.
 import { templateKey } from './fact-key.mjs';
+import { tileGlyph, glyphSizeOf } from './tile-glyphs.mjs';
 
 const shown = ( e ) => Object.values( e.visible || {} ).some( Boolean );
 const loopOf = ( e ) => ( e.membership || [] ).filter( ( x ) => 'sc-for' === x.kind ).map( ( x ) => templateKey( { dc: e.template, tpl: x.tpl } ) ).at( -1 ) ?? null;
@@ -121,11 +123,18 @@ function tileGrids( { m, rule, money, text } ) {
 			const by = handlerNamed( actions[ i ] );
 			handovers.push( { owner: 'behaviour', kind: 'link', detail: `card ${ i + 1 } "${ titleOf( inside[ i ] ) }": ${ rule.linkHandover }${ by ? ` (the draft's click runs ${ by })` : '' }` } );
 		} );
-		inside.some( ( els ) => els.some( ( d ) => 'svg' === d.tag ) ) && rule.glyphHandover && handovers.push( { owner: 'content-page', kind: 'presence', detail: rule.glyphHandover } );
+		// A tile's one inline svg with readable markup is its card's glyph: written out as a file, uploaded and named in the card's
+		// `glyphImage` (lib/tile-glyphs.mjs), at the size the draft draws it. A tile drawing an svg the inventory could not read is a handover.
+		const glyphs = text ? [] : inside.map( ( els ) => tileGlyph( els ) );
+		const drawn = inside.map( ( els ) => els.some( ( d ) => 'svg' === d.tag ) );
+		const unread = drawn.some( ( has, i ) => has && ! glyphs[ i ] );
+		unread && rule.glyphHandover && handovers.push( { owner: 'content-page', kind: 'presence', detail: rule.glyphHandover } );
+		const size = ! unread && glyphs.some( Boolean ) ? glyphSizeOf( glyphs ) : null;
 		grids.set( holder.key, {
 			block: rule.block,
-			attributes: V ? { [ V.setting ]: over ? V.over : V.beside } : {},
+			attributes: { ...( V ? { [ V.setting ]: over ? V.over : V.beside } : {} ), ...( size && rule.glyphSizeSetting ? { [ rule.glyphSizeSetting ]: size } : {} ) },
 			tiles: items.map( ( it ) => it.key ),
+			...( ! unread && glyphs.some( Boolean ) ? { glyphs } : {} ),
 			handovers,
 			reason: text
 				? `${ items.length } whole-link text tiles (loop ${ loop }), no picture, each one ${ actions.every( addressOf ) ? 'link' : 'link or control' }`

@@ -103,7 +103,7 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "if ( ! fs.existsSync( p.proposal ) || ! readJson( p.proposal ).choiceFlow?.pictures?.length ) {",
+		"find": "if ( ! flowPictures && ! tileGlyphs ) {",
 		"replace": "if ( true ) {",
 		"why": "the site run places the pictures"
 	},
