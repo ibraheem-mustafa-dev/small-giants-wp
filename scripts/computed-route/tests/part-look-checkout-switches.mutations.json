@@ -91,14 +91,14 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"inputType\": [\n\t\t\t\t\t\t\t\t\t\"radio\"",
-		"replace": "\"inputType\": [\n\t\t\t\t\t\t\t\t\t\"checkbox\"",
+		"find": "\"from\": \"optionCards\",\n\t\t\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\t\"input\"\n\t\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\t\"inputType\": [\n\t\t\t\t\t\t\t\t\t\"radio\"",
+		"replace": "\"from\": \"optionCards\",\n\t\t\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\t\"input\"\n\t\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\t\"inputType\": [\n\t\t\t\t\t\t\t\t\t\"checkbox\"",
 		"why": "a radio input is no longer read as a mark"
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"square\": true,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"place-order\"",
-		"replace": "\"square\": false,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"place-order\"",
+		"find": "\"square\": true,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"checkedFrom\": \"option-mark-chosen\"",
+		"replace": "\"square\": false,\n\t\t\t\t\t\t\t\t\"text\": \"none\"\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t],\n\t\t\t\t\t\"checkedFrom\": \"option-mark-chosen\"",
 		"why": "a small square element is no longer read as a mark"
 	}
 ]

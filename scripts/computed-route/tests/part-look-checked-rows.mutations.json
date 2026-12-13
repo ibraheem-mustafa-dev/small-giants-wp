@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( 'checked' === r.css_state && !! checkedFromOf( locators, r.css_element ) )",
+		"replace": "( 'checked' === r.css_state )",
+		"why": "a checked row of a part whose locator names no checkedFrom is not a look row"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const instances = chosenKeys.size && WIDTHS.some( ( w ) => unchosen[ w ].length ) ? unchosen : everyone;",
+		"replace": "const instances = everyone;",
+		"why": "the rest look is read from the copies that are not chosen"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "WIDTHS.some( ( w ) => unchosen[ w ].length ) ? unchosen : everyone",
+		"replace": "true ? unchosen : everyone",
+		"why": "a single card that is also the chosen one still gives the part its rest look"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'checked' === r.css_state ? chosen : hovered",
+		"replace": "'checked' === r.css_state ? instances : hovered",
+		"why": "the checked settings are read from the chosen copies"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'checked' === stored.css_state && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).length ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a checked setting with no chosen element located is a state setting, never read from the resting look"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( [ 'hover', 'checked' ].includes( stored.css_state ) && ! conflicts.length ) {",
+		"replace": "if ( [ 'hover' ].includes( stored.css_state ) && ! conflicts.length ) {",
+		"why": "a chosen look equal to the resting one writes nothing"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "loc = locators.parts?.[ loc.sameAs ] ?? locators.anchors?.[ loc.sameAs ];\n\t}\n\treturn loc?.checkedFrom ?? null;",
+		"replace": "break;\n\t}\n\treturn loc?.checkedFrom ?? null;",
+		"why": "a locator that names another is followed to find checkedFrom"
+	}
+]

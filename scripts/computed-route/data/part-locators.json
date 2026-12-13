@@ -628,7 +628,8 @@
 					"smallest": true
 				},
 				"option": {
-					"sameAs": "radioCards"
+					"sameAs": "radioCards",
+					"checkedFrom": "option-chosen"
 				},
 				"option-card": {
 					"sameAs": "optionCards"
@@ -648,6 +649,29 @@
 						},
 						{
 							"from": "optionCards",
+							"match": {
+								"square": true,
+								"text": "none"
+							}
+						}
+					],
+					"checkedFrom": "option-mark-chosen"
+				},
+				"option-mark-chosen": {
+					"any": [
+						{
+							"fromPart": "option-chosen",
+							"match": {
+								"tag": [
+									"input"
+								],
+								"inputType": [
+									"radio"
+								]
+							}
+						},
+						{
+							"fromPart": "option-chosen",
 							"match": {
 								"square": true,
 								"text": "none"

@@ -538,9 +538,21 @@ export function readsCurrent( locators, part ) {
 	return true === loc?.match?.ariaCurrent;
 }
 
-// The look rows the reader pairs: every rest-state row with a part and a property, and every current-state row whose part's locator
-// finds the current element itself (readsCurrent), read from that element as the hover reader reads a hovered one.
-export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) ) );
+// The part whose located elements show a part's checked state: a locator's `checkedFrom` (the chosen delivery card for the delivery
+// cards, the radio dot inside it for the dot), followed through a locator that names another (sameAs). Null when the part's locator
+// names none, so its checked rows are not read.
+export function checkedFromOf( locators, part ) {
+	let loc = locators?.parts?.[ part ];
+	for ( let guard = 0; loc && ! loc.checkedFrom && loc.sameAs && guard < 8; guard++ ) {
+		loc = locators.parts?.[ loc.sameAs ] ?? locators.anchors?.[ loc.sameAs ];
+	}
+	return loc?.checkedFrom ?? null;
+}
+
+// The look rows the reader pairs: every rest-state row with a part and a property, every current-state row whose part's locator
+// finds the current element itself (readsCurrent), read from that element as the hover reader reads a hovered one, and every
+// checked-state row whose part's locator names where the chosen element is found (checkedFromOf), read from that element.
+export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) || ( 'checked' === r.css_state && !! checkedFromOf( locators, r.css_element ) ) ) );
 
 // The hover-state rows of a located part the reader pairs: a hover setting for a colour the part's hovered instance shows (the page
 // read gains `hover` on each instance: lib/part-look-hover.mjs). Not part of lookRowsOf, whose rows the verify compares at rest.
@@ -645,8 +657,9 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		mark( r, 'not-written', `a state setting (${ r.css_state }) the route does not read`, { code: 'state' } );
 	}
 	for ( const part of parts ) {
-		const partRows = look.filter( ( r ) => r.css_element === part );
-		const hoverHere = hoverRows.filter( ( r ) => r.css_element === part );
+		const partRows = look.filter( ( r ) => r.css_element === part && 'checked' !== r.css_state );
+		const checkedRows = look.filter( ( r ) => r.css_element === part && 'checked' === r.css_state );
+		const hoverHere = [ ...hoverRows.filter( ( r ) => r.css_element === part ), ...checkedRows ];
 		const loc = locators.parts[ part ];
 		const onlyBlocks = loc?.blocks;
 		if ( ! loc || ( onlyBlocks && ! onlyBlocks.includes( block ) ) ) {
@@ -654,7 +667,15 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			[ ...partRows, ...hoverHere ].forEach( ( r ) => mark( r, 'not-written', 'no locator', { code: 'noLocator' } ) );
 			continue;
 		}
-		const instances = reads[ part ] || {};
+		// A part drawn in two states (a delivery card chosen and not) is read at rest from the copies not in the checked state, and its
+		// checked rows from the chosen copies (checkedFromOf): the chosen card's own look no longer reads as a conflict among the cards.
+		const chosenFrom = checkedFromOf( locators, part );
+		const chosen = chosenFrom ? reads[ chosenFrom ] || {} : {};
+		const chosenKeys = new Set( WIDTHS.flatMap( ( w ) => ( chosen[ w ] || [] ).map( ( i ) => i.key ) ).filter( Boolean ) );
+		const restOf = ( byWidth = {} ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( byWidth[ w ] || [] ).filter( ( i ) => ! chosenKeys.has( i.key ) ) ] ) );
+		const everyone = reads[ part ] || {};
+		const unchosen = restOf( everyone );
+		const instances = chosenKeys.size && WIDTHS.some( ( w ) => unchosen[ w ].length ) ? unchosen : everyone;
 		const found = ( name ) => WIDTHS.some( ( w ) => ( ( 'string' === typeof name ? reads[ name ] : instances )?.[ w ] || [] ).length );
 		// A visibility switch hides its part when the draft draws no such element at any width, and only where the part's
 		// neighbours are found (a failed read never hides anything). Which value hides comes from the data file, never the name.
@@ -684,6 +705,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		}
 		const partLook = partRows.filter( ( r ) => ! isSwitch( r ) );
 		const hovered = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( instances[ w ] || [] ).map( hoveredView ) ] ) );
+		const stateInst = ( r ) => ( 'checked' === r.css_state ? chosen : hovered );
 		if ( ! found() ) {
 			if ( partLook.length || hoverHere.length ) {
 				out.unpaired.push( { part, settings: partLook.length + hoverHere.length, tableRow: tableParts.includes( part ) } );
@@ -691,7 +713,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			continue;
 		}
-		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, instances ] ), ...hoverHere.map( ( r ) => [ r, hovered ] ) ] ) {
+		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, instances ] ), ...hoverHere.map( ( r ) => [ r, stateInst( r ) ] ) ] ) {
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );
@@ -715,12 +737,16 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `a state setting (${ stored.css_state }) the pointer was not put on in the draft, so it is not read from the resting look`, { code: 'state' } );
 				continue;
 			}
+			if ( 'checked' === stored.css_state && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).length ) ) {
+				mark( row, 'not-written', `a state setting (${ stored.css_state }) the draft shows no chosen element for, so it is not read from the resting look`, { code: 'state' } );
+				continue;
+			}
 			const { perWidth, conflicts, minority } = readPart( row.css_property, inst, row, !! force?.has( row.attr_name ), policy );
-			if ( 'hover' === stored.css_state && ! conflicts.length ) {
-				// Written only where the pointer changes the look: a hovered value equal to the resting one is nothing to set.
+			if ( [ 'hover', 'checked' ].includes( stored.css_state ) && ! conflicts.length ) {
+				// Written only where the state changes the look: a hovered or chosen value equal to the resting one is nothing to set.
 				const rest = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy ).perWidth;
 				if ( WIDTHS.every( ( w ) => samePrimitive( rest[ w ], perWidth[ w ] ) ) ) {
-					mark( row, 'not-written', 'the draft shows the same look hovered as at rest', { code: 'noDifference' } );
+					mark( row, 'not-written', `the draft shows the same look ${ 'checked' === stored.css_state ? 'chosen' : 'hovered' } as at rest`, { code: 'noDifference' } );
 					continue;
 				}
 			}
