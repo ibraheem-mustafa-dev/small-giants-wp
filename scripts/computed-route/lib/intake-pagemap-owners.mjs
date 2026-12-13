@@ -6,12 +6,14 @@ import { kebab } from './intake-pagemap-surfaces.mjs';
 
 // WooCommerce's own pages keep WooCommerce's slugs: the shop `shop`, the cart and checkout pages `cart` and
 // `checkout`, and every page holding a password field (sign-in, register, account details) the one `my-account` page,
-// so two such routes collapse into one row through the twin rule. The account page is an ordinary page (Bean,
+// so two such routes collapse into one row through the twin rule, except a sign-in page of its own. The account page is an ordinary page (Bean,
 // 2026-10-26: the theme has no account template and needs none; the hand-built reference shop's account page is the
-// theme's page with WooCommerce's account output in it), so it names the `page` template.
-export function wooSlugs( rows, accountPages ) {
+// theme's page with WooCommerce's account output in it), so it names the `page` template. A sign-in page of its own
+// (`signInPages`: lib/intake-pagemap-surfaces.mjs::codeSurfaces) keeps its own slug and row: the signed-out account view
+// links to it, and the account block's signed-out address sends visitors there (Bean's D-11, option A).
+export function wooSlugs( rows, accountPages, signInPages = new Set() ) {
 	for ( const r of rows ) {
-		const account = 'page' === r.postType && ! r.template && accountPages.has( r.route );
+		const account = 'page' === r.postType && ! r.template && accountPages.has( r.route ) && ! signInPages.has( r.route );
 		const slug = 'shop' === r.postType ? 'shop' : 'page' === r.postType && [ 'cart', 'checkout' ].includes( r.template ) ? r.template : account ? 'my-account' : null;
 		if ( slug ) {
 			r.slug = slug;
@@ -108,8 +110,9 @@ const LAYOUT_KIND = new Set( [ 'header', 'footer', 'drawer' ] );
 // page, WooCommerce's pages included (no WooCommerce piece draws a builder of the draft's own), built there from its
 // layout, and one on no page (a shared component) is the site chrome's; a surfaces.json record with no surface in
 // the draft code is a part of its page (the code shows nothing to build). Returns { rows: the surfaces that become
-// rows, parts: [ { row, part } ] } with `row` the owning row (null for the site chrome).
-export function ownedSurfaces( surfaces, rows, routeSlug ) {
+// rows, parts: [ { row, part } ] } with `row` the owning row (null for the site chrome). A sign-in page of its own
+// (`signInPages`, route keys) draws WooCommerce's forms as the account page does.
+export function ownedSurfaces( surfaces, rows, routeSlug, signInPages = new Set() ) {
 	const rowOfPage = ( page ) => ( page ? rows.find( ( r ) => r.slug === routeSlug.get( page ) || ( r.route && kebab( r.route ) === kebab( page ) ) ) : null ) || null;
 	const parts = [];
 	const checkout = rows.find( ( r ) => 'page' === r.postType && 'checkout' === r.template );
@@ -118,18 +121,19 @@ export function ownedSurfaces( surfaces, rows, routeSlug ) {
 	for ( const s of surfaces ) {
 		const hintOnly = s.draftId.startsWith( 'surfaces.json ' );
 		const page = rowOfPage( s.page ?? ( hintOnly ? s.route : null ) );
+		const woo = WOO_ROW( page ) || ( !! page && signInPages.has( page.route ) );
 		const part = ( owner, row = page ) => parts.push( { row, part: { kind: s.kind, label: s.label, owner, draftId: s.draftId } } );
 		if ( hintOnly ) {
 			part( 'draft-notes' );
 		} else if ( 'builder' === s.kind ) {
 			part( 'page' );
 		} else if ( LAYOUT_KIND.has( s.kind ) && page ) {
-			part( WOO_ROW( page ) ? 'woocommerce' : 'page' );
+			part( woo ? 'woocommerce' : 'page' );
 		} else if ( cartPanel( s, checkout ) ) {
 			part( 'block', cart || page );
 		} else if ( 'drawer' === s.kind && ! s.nav ) {
 			part( 'block' );
-		} else if ( WOO_ROW( page ) && 'choice-flow' !== s.kind ) {
+		} else if ( woo && 'choice-flow' !== s.kind ) {
 			part( 'woocommerce' );
 		} else {
 			out.push( s );

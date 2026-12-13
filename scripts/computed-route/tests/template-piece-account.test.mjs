@@ -207,14 +207,14 @@ test( 'MUST FAIL: Mama\'s account page: the prompt card, the sign-in page\'s wor
 	assert.deepEqual( placedLint( before, got.tree, db ), [] );
 	assert.deepEqual( checkPieces( { key: 'account', tree: got.tree, data: loadPieces() } ), [] );
 	assert.deepEqual( node.attributes, {
-		signedOutView: 'card', showGuestLine: false, signedOutHeading: 'Sign in to see your orders', signedOutCopy: 'Your orders, bake dates, subscriptions and saved addresses live here.', signedOutSignInLabel: 'Sign in →', signedOutRegisterLabel: 'Create an account',
+		signedOutView: 'card', showGuestLine: false, signedOutHeading: 'Sign in to see your orders', signedOutCopy: 'Your orders, bake dates, subscriptions and saved addresses live here.', signedOutSignInLabel: 'Sign in →', signedOutRegisterLabel: 'Create an account', signedOutRegisterUrl: '/sign-in/?mode=register', signedOutSignInUrl: '/sign-in/',
 		strings: { signIn: 'Sign in →', usernameLabel: 'Email', lostPassword: 'Forgotten your password?', register: 'Create account →', registerEmailLabel: 'Email', signOut: 'Sign out' },
 		hideRememberMe: true, registerShowFirstName: true, registerShowLastName: true, registerShowMarketingOptIn: true, registerMarketingOptInLabel: 'Email me about new flavours and bake days (optional)',
 		authLayout: 'tabs', authTabSignInLabel: 'Sign in', authTabRegisterLabel: 'Create account',
 		addressesTabHeading: 'Addresses', accountDetailsTabHeading: 'Account details', tabHeadings: true,
 	} );
-	// The sign-in page is folded into the account row, so both buttons keep the block's own address.
-	assert.equal( got.notes.filter( ( n ) => /reaches this page, whose block draws the sign-in form itself/.test( n ) ).length, 2 );
+	// The sign-in draft is a page of its own (Bean's D-11 A), so both buttons go to it.
+	assert.equal( got.notes.filter( ( n ) => /reaches this page, whose block draws the sign-in form itself/.test( n ) ).length, 0 );
 } );
 
 test( 'MUST FAIL: Mama\'s sign-in draft made a page of its own (Bean\'s D-1): the card\'s two buttons go to that page, so a signed-out visitor is sent there', () => {

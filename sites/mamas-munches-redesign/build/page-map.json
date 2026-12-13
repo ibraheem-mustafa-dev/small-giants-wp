@@ -10,9 +10,6 @@
     "collection": "static",
     "flags": [],
     "id": 103,
-    "folds": [
-      "SignIn.dc.html"
-    ],
     "parts": [
       {
         "kind": "form",
@@ -32,6 +29,26 @@
         "owner": "woocommerce",
         "draftId": "Account.dc.html:217:13 <form>"
       },
+      {
+        "kind": "modal",
+        "label": "Cancel subscription confirm",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-55"
+      }
+    ]
+  },
+  {
+    "route": "SignIn.dc.html",
+    "slug": "sign-in",
+    "title": "Sign in",
+    "parent": null,
+    "template": "page",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": null,
+    "parts": [
       {
         "kind": "form",
         "label": "doSignin",
@@ -55,12 +72,6 @@
         "label": "doReset",
         "owner": "woocommerce",
         "draftId": "SignIn.dc.html:102:9 <form>"
-      },
-      {
-        "kind": "modal",
-        "label": "Cancel subscription confirm",
-        "owner": "draft-notes",
-        "draftId": "surfaces.json S-55"
       }
     ]
   },

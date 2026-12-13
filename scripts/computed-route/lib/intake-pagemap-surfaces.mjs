@@ -528,9 +528,14 @@ function megaPanels( d, header, panel ) {
 // logic node (or null); `routeKeys` are the routing's route keys and `links` its links. Each surface carries `page` (the
 // route key whose page holds it, null when site-wide) and, for an overlay, `reaches` (the route keys its own links and
 // controls lead to); a page section holding a choice flow is a `choice-flow` surface, and so is a modal overlay that
-// is one. `accountPages` are the route keys whose pages hold a password field.
+// is one. `accountPages` are the route keys whose pages hold a password field, and `signInPages` those of them that are a
+// sign-in page of their own: the page has a sign-in form (a password field beside an email or username field) and no
+// change-password form (a current-password field in a form that asks no email or username), while another account page has
+// a change-password form, so the page the signed-in account lives on is the other one. A site whose one page holds both
+// kinds has no such page.
 export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), links = [] ) {
 	const accountPages = new Set();
+	const passwordForms = new Map();
 	const surfaces = [];
 	const menus = [];
 	// The header controls that open a mega panel, each with the one route every link inside its panel reaches (a link elsewhere with
@@ -594,7 +599,14 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 	// The pages holding a password field, read from every draft before any header's split items are (a link to one is an
 	// account control, never a menu item).
 	for ( const [ d, tree ] of trees ) {
-		tree.nodes.filter( ( t ) => 'input' === t.name && 'password' === attrOf( t, 'type' ) ).forEach( ( t ) => accountPages.add( [ t, ...ancestors( t ) ].some( ( u ) => siteWide.has( u ) ) ? null : pageOf( d, t, routeKeys ) ) );
+		tree.nodes.filter( ( t ) => 'input' === t.name && 'password' === attrOf( t, 'type' ) ).forEach( ( t ) => {
+			const page = [ t, ...ancestors( t ) ].some( ( u ) => siteWide.has( u ) ) ? null : pageOf( d, t, routeKeys );
+			accountPages.add( page );
+			const form = ancestors( t ).find( ( u ) => 'form' === u.name );
+			const asksWho = !! form && descendants( form ).some( ( x ) => 'input' === x.name && ( 'email' === attrOf( x, 'type' ) || /^(email|username)$/i.test( attrOf( x, 'autocomplete' ) ?? attrOf( x, 'autoComplete' ) ?? '' ) ) );
+			const kinds = passwordForms.get( page ) ?? passwordForms.set( page, { signIn: 0, change: 0 } ).get( page );
+			asksWho ? kinds.signIn++ : 'current-password' === attrOf( t, 'autocomplete' ) && kinds.change++;
+		} );
 	}
 	for ( const [ d, tree ] of trees ) {
 		const component = exp.mounted.has( d.file );
@@ -702,5 +714,6 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 	}
 	// `pageOfTag( draftId )`: the page holding the element a `file:line:col` id names (a logic id: its file when a route).
 	const pageOfTag = ( id ) => pageAt.get( tagKey( id ) )?.() ?? ( routeKeys.has( id.split( ':' )[ 0 ] ) ? id.split( ':' )[ 0 ] : null );
-	return { surfaces: surfaces.map( ( { node, ...s } ) => s ), menus, formComponents, accountPages, pageOfTag, megaOpens };
+	const signInPages = new Set( [ ...passwordForms ].filter( ( [ page, n ] ) => page && 0 === n.change && n.signIn > 0 && [ ...passwordForms ].some( ( [ p, m ] ) => p !== page && m.change > 0 ) ).map( ( [ page ] ) => page ) );
+	return { surfaces: surfaces.map( ( { node, ...s } ) => s ), menus, formComponents, accountPages, signInPages, pageOfTag, megaOpens };
 }

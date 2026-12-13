@@ -263,7 +263,7 @@ export function proposePageMap( { folder, routing = null, census = null, surface
 	const { rows, data } = routeRows( exp, route, gaps, facts );
 	const routeOfNode = ( d, node ) => ( data && d === data.d ? [ ...data.values ].find( ( [ , v ] ) => v.start <= node.start && node.end <= v.end )?.[ 0 ] ?? null : null );
 	const code = codeSurfaces( exp, routeOfNode, new Set( route.routes.map( ( x ) => x.key ) ), route.links );
-	wooSlugs( rows, code.accountPages );
+	wooSlugs( rows, code.accountPages, code.signInPages );
 	const routeKeys = new Set( route.routes.map( ( x ) => x.key ) );
 	const home = frontRoute( exp, route, code.surfaces, rows );
 	surfaceTemplates( rows, { facts, links: route.links, pageOfTag: code.pageOfTag, fallbacks: routerFallbacks( exp, routeKeys, home ), home, gaps } );
@@ -299,7 +299,7 @@ export function proposePageMap( { folder, routing = null, census = null, surface
 	const hint = undefined !== surfacesHint ? surfacesHint : fs.existsSync( hintFile ) ? JSON.parse( fs.readFileSync( hintFile, 'utf8' ) ) : null;
 	const checked = crossCheck( code.surfaces, hint );
 	gaps.push( ...checked.gaps );
-	const owned = ownedSurfaces( checked.surfaces, rows, routeSlug );
+	const owned = ownedSurfaces( checked.surfaces, rows, routeSlug, code.signInPages );
 	const counts = ( kind ) => owned.rows.filter( ( s ) => s.kind === kind ).length;
 	// A surface row paired with a handoff/surfaces.json record names it (`draftId: 'surfaces.json <id>'`), which
 	// lib/manifest-build.mjs::matchRecord matches first.

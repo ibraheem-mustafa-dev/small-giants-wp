@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/intake-pagemap-owners.mjs",
+		"find": "&& accountPages.has( r.route ) && ! signInPages.has( r.route );",
+		"replace": "&& accountPages.has( r.route );",
+		"why": "the sign-in page folds into my-account again"
+	},
+	{
+		"file": "lib/intake-pagemap-surfaces.mjs",
+		"find": "page && 0 === n.change && n.signIn > 0 &&",
+		"replace": "page && n.signIn > 0 &&",
+		"why": "the page holding the change-password form is a sign-in page too"
+	},
+	{
+		"file": "lib/intake-pagemap-surfaces.mjs",
+		"find": "&& [ ...passwordForms ].some( ( [ p, m ] ) => p !== page && m.change > 0 )",
+		"replace": "",
+		"why": "a site's only account page is split off whenever it has no change-password form"
+	},
+	{
+		"file": "lib/intake-pagemap-owners.mjs",
+		"find": "const woo = WOO_ROW( page ) || ( !! page && signInPages.has( page.route ) );",
+		"replace": "const woo = WOO_ROW( page );",
+		"why": "the sign-in page's forms are no WooCommerce parts"
+	}
+]

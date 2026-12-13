@@ -209,7 +209,7 @@ test( 'real exports: Indus, Eye Care and Mama\'s page maps', { skip: ! fs.exists
 	assert.deepEqual( pageMapProblems( c.rows, ajv ), [] );
 	assert.deepEqual( linkProblems( c ), [] );
 	const m = proposePageMap( { folder: real( 'mamas-munches-redesign' ) } );
-	assert.equal( m.rows.filter( ( r ) => r.route ).length, 10, 'SignIn shares the my-account row; Confirmation is its own order-confirmation row' );
+	assert.equal( m.rows.filter( ( r ) => r.route ).length, 11, 'SignIn is a page of its own, apart from my-account (Bean D-11 A); Confirmation is its own order-confirmation row' );
 	const tpl = ( map, route ) => map.rows.find( ( r ) => r.route === route )?.template;
 	assert.deepEqual( [ 'Home.dc.html', 'Account.dc.html', 'Basket.dc.html', 'Checkout.dc.html', 'Confirmation.dc.html', 'Contact.dc.html' ].map( ( r ) => tpl( m, r ) ),
 		[ 'front-page', 'page', 'cart', 'checkout', 'order-confirmation', 'page' ], 'FR-48-56: each of Mama\'s rows names the template it is' );
