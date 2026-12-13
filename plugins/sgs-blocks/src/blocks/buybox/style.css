@@ -1026,9 +1026,10 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	/* Stacked, so nothing to pin against: the gallery scrolls with the page. */
+	/* Stacked, so nothing to pin against: the gallery scrolls with the page, but stays positioned so the saving badge and
+	   stickers sit over the photo. */
 	.sgs-buybox--stack-tablet .sgs-buybox__gallery-col {
-		position: static;
+		position: relative;
 	}
 }
 
