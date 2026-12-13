@@ -17,11 +17,12 @@
 // lib/fill-form.mjs::formWrites reads the same order: steps by schema order, then the review.
 import { formSchemaOf } from './fill-form-schema.mjs';
 import { stepChrome, schemaFieldNode, pairFields, boundKey, boundCopy, isField } from './skeleton-form-step-parts.mjs';
+import { restingWords } from './fill-form-buttons.mjs';
 
 // Records an absorbed chrome node as the form's part: host.draftSlots[ <the part's slot> ] = the node's draft finder, and
 // host.draftChrome[ role ] = its rendered words (the first node of a role wins). A node with no draft element, or a role the
 // rules name no part for, records nothing.
-function recordPart( host, n, role, parts, slotOf, note ) {
+function recordPart( host, n, role, parts, slotOf, note, resting = null ) {
 	const part = parts?.[ role ];
 	if ( ! part || ! n.draftRef?.tpl || host.draftChrome?.[ role ] !== undefined ) {
 		return;
@@ -32,7 +33,7 @@ function recordPart( host, n, role, parts, slotOf, note ) {
 		return;
 	}
 	host.draftSlots = { ...host.draftSlots, [ slot ]: { tpl: n.draftRef.tpl } };
-	const words = squash( [ 'text', 'content', 'label' ].map( ( a ) => n.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
+	const words = resting ?? squash( [ 'text', 'content', 'label' ].map( ( a ) => n.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
 	host.draftChrome = { ...host.draftChrome, [ role ]: words };
 }
 
@@ -124,7 +125,7 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 			( k.innerBlocks || [] ).forEach( all );
 		};
 		all( n );
-		recordPart( host, n, role, rules.formSteps?.parts, slotOf, note );
+		recordPart( host, n, role, rules.formSteps?.parts, slotOf, note, draftOf( n )?.stateText?.resting ?? null );
 	} );
 	// The order the content and the fields sat in: content before the first field leads each step, the rest follows it.
 	const order = [];
@@ -175,8 +176,9 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 //   absorb   the node's row (and the rows absorbed into it) settled as drawn by the form; beside the step list or the step
 //            count, a wordless element no block fits (the progress line) is drawn by the form too;
 //   note     a line on the root row's slot notes;
-//   slotOf   the calibrated slot of a part of the form block (the part's own name when none is given: lib/skeleton-form-steps.mjs).
-export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, attr = null, slotOf = undefined } ) {
+//   slotOf   the calibrated slot of a part of the form block (the part's own name when none is given: lib/skeleton-form-steps.mjs);
+//   idxFor   the parsed logic of a draft component (lib/fill-list-content.mjs::logicReader), which reads a text hole that is a ternary on a state key.
+export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, attr = null, slotOf = undefined, idxFor = () => null } ) {
 	const keyOf = new Map( Object.entries( nodeOfKey ).map( ( [ k, n ] ) => [ n, k ] ) );
 	const draftOf = ( n ) => {
 		const e = m.byKey[ keyOf.get( n ) ];
@@ -185,7 +187,12 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		}
 		const t = view.entry( e )?.template;
 		const handlers = Object.entries( t?.attrs || {} ).filter( ( [ a ] ) => /^on[A-Z]/.test( a ) ).map( ( [ , v ] ) => String( v ).replace( /^\s*\{\{\s*|\s*\}\}\s*$/g, '' ) );
-		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers };
+		// A text whose only content is one text hole that is a ternary of two strings on a draft state key (the saved-progress notice,
+		// `saved ? 'Progress saved' : 'Saves as you go'`): { resting, other }, the resting words being the branch the component's
+		// initial state takes. A hole bound to page or product data is not one.
+		const hole = 1 === ( t?.holes || [] ).length && 'text' === t.holes[ 0 ].where && /^\{\{[^}]*\}\}$/.test( String( t.words ?? '' ).trim() ) ? t.holes[ 0 ] : null;
+		const stateText = hole ? restingWords( idxFor( t.component ), hole.path ) : null;
+		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ) };
 	};
 	const R = rules.formSteps || {};
 	const settle = ( row, reason ) => Object.assign( row, { action: 'absorbed', block: null, into: m.root.key, rule: 'formSteps', reason: `drawn by sgs/form: ${ reason }` } );

@@ -1,9 +1,44 @@
 [
-	{ "file": "lib/fill-form-buttons.mjs", "find": "off.key === on.key && false === off.value && off.fn !== on.fn && within( off.fn, on.fn )", "replace": "off.key === on.key", "why": "an outcome flag (set true in the callback) counts as a sending key again" },
-	{ "file": "lib/fill-form-buttons.mjs", "find": "if ( ! keys.has( name ) ) {", "replace": "if ( false ) {", "why": "a test on any key is read as a sending test" },
-	{ "file": "lib/fill-form-buttons.mjs", "find": "const on = oneString( idx, flip ? cond.alternate : cond.consequent, r.env );", "replace": "const on = oneString( idx, cond.consequent, r.env );", "why": "a negated test gives the resting words as the sending words" },
-	{ "file": "lib/fill-form-buttons.mjs", "find": "null !== on && null !== off && on !== off && found.add", "replace": "null !== on && null !== off && found.add", "why": "equal words count as a swap" },
-	{ "file": "lib/fill-form-buttons.mjs", "find": "return 1 === new Set( read.map( ( r ) => JSON.stringify( r ) ) ).size ? read[ 0 ] : null;", "replace": "return read[ 0 ] ?? null;", "why": "holes that read differently still give words" },
-	{ "file": "lib/fill-form.mjs", "find": "words && attrDef( db, 'sgs/button', 'sendingLabel' ) && apply(", "replace": "words && apply(", "why": "sendingLabel is written on a block that holds no such setting" },
-	{ "file": "lib/fill-form.mjs", "find": "value: words.sending, merge: 'replace' }", "replace": "value: words.resting, merge: 'replace' }", "why": "the resting words are written as the sending words" }
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "off.key === on.key && false === off.value && off.fn !== on.fn && within( off.fn, on.fn )",
+		"replace": "off.key === on.key",
+		"why": "an outcome flag (set true in the callback) counts as a sending key again"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "stateTernaries( idx, path, ( n ) => keys.has( n ) )",
+		"replace": "stateTernaries( idx, path, () => true )",
+		"why": "a test on any key is read as a sending test"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "const on = oneString( idx, flip ? cond.alternate : cond.consequent, r.env );",
+		"replace": "const on = oneString( idx, cond.consequent, r.env );",
+		"why": "a negated test gives the resting words as the sending words"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "null !== on && null !== off && on !== off && out.push",
+		"replace": "null !== on && null !== off && out.push",
+		"why": "equal words count as a swap"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "return 1 === new Set( read.map( ( r ) => JSON.stringify( r ) ) ).size ? read[ 0 ] : null;",
+		"replace": "return read[ 0 ] ?? null;",
+		"why": "holes that read differently still give words"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "words && attrDef( db, 'sgs/button', 'sendingLabel' ) && apply(",
+		"replace": "words && apply(",
+		"why": "sendingLabel is written on a block that holds no such setting"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "value: words.sending, merge: 'replace' }",
+		"replace": "value: words.resting, merge: 'replace' }",
+		"why": "the resting words are written as the sending words"
+	}
 ]

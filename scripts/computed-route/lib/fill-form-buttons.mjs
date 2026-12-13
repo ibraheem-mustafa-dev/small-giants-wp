@@ -170,19 +170,12 @@ export function sendingKeys( idx ) {
 	return keys;
 }
 
-// The words a button shows while its form is sending: { sending, resting } when the text hole at `path` picks between two readable
-// strings by a test on a sending key (sendingKeys; plain, or negated with `!`), else null. The test is read by what the draft's
-// handlers do with the key, never by its name or the words.
-export function sendingWords( idx, path ) {
-	if ( ! idx ) {
-		return null;
-	}
-	const keys = sendingKeys( idx );
-	if ( ! keys.size ) {
-		return null;
-	}
+// The ternaries a text hole at `path` picks its words by, each on a draft state key: [ { name, whenTrue, whenFalse } ], the test a plain
+// or `!`-negated read of `name` (`sending ? 'a' : 'b'`, `this.state.saved ? 'a' : 'b'`) and both branches one readable string.
+// `accept( name )` says which state keys count.
+function stateTernaries( idx, path, accept ) {
+	const out = [];
 	const refs = String( path ).split( '.' ).reduce( ( acc, k ) => propRefs( idx, acc, k ), rootData( idx ) );
-	const found = new Set();
 	for ( const r of refs ) {
 		const cond = idx.parent.get( r.node );
 		if ( 'ConditionalExpression' !== cond?.type || cond.test === r.node ) {
@@ -195,14 +188,46 @@ export function sendingWords( idx, path ) {
 			flip = ! flip;
 		}
 		const name = 'Identifier' === test.type ? test.name : propName( test );
-		if ( ! keys.has( name ) ) {
+		if ( ! name || ! accept( name ) ) {
 			continue;
 		}
 		const on = oneString( idx, flip ? cond.alternate : cond.consequent, r.env );
 		const off = oneString( idx, flip ? cond.consequent : cond.alternate, r.env );
-		null !== on && null !== off && on !== off && found.add( JSON.stringify( { sending: on, resting: off } ) );
+		null !== on && null !== off && on !== off && out.push( { name, whenTrue: on, whenFalse: off } );
 	}
-	return 1 === found.size ? JSON.parse( [ ...found ][ 0 ] ) : null;
+	return out;
+}
+const only = ( list ) => ( 1 === new Set( list.map( ( x ) => JSON.stringify( x ) ) ).size ? list[ 0 ] : null );
+
+// The words a button shows while its form is sending: { sending, resting } when the text hole at `path` picks between two readable
+// strings by a test on a sending key (sendingKeys; plain, or negated with `!`), else null. The test is read by what the draft's
+// handlers do with the key, never by its name or the words.
+export function sendingWords( idx, path ) {
+	const keys = idx ? sendingKeys( idx ) : new Set();
+	return keys.size ? only( stateTernaries( idx, path, ( n ) => keys.has( n ) ).map( ( x ) => ( { sending: x.whenTrue, resting: x.whenFalse } ) ) ) : null;
+}
+
+// The initial state of a draft component: { key: literal value } from its `state = { ... }` class property.
+export function initialState( idx ) {
+	const out = {};
+	for ( const n of idx.all ) {
+		if ( /^Class(Property|Method)$/.test( n.type ) && 'state' === ( n.key?.name ?? n.key?.value ) && 'ObjectExpression' === n.value?.type ) {
+			for ( const p of n.value.properties ) {
+				const k = p.key && ( p.key.name ?? p.key.value );
+				k && /Literal$/.test( p.value?.type || '' ) && ( out[ k ] = 'NullLiteral' === p.value.type ? null : p.value.value );
+			}
+		}
+	}
+	return out;
+}
+
+// The words a text hole shows by a test on a draft state key (`saved ? 'Progress saved' : 'Saves as you go'`): { resting, other } where
+// `resting` is the branch the component's initial state takes, or null when the hole is not such a ternary (a hole bound to page or
+// product data, a plain value, a test on something that is no state key, or a state key the initial state does not hold).
+export function restingWords( idx, path ) {
+	const initial = idx ? initialState( idx ) : {};
+	const read = idx ? stateTernaries( idx, path, ( n ) => n in initial ).map( ( x ) => ( initial[ x.name ] ? { resting: x.whenTrue, other: x.whenFalse } : { resting: x.whenFalse, other: x.whenTrue } ) ) : [];
+	return only( read );
 }
 
 // The sending words of one submit button template (its fact-record template `t`): the one text hole whose path sendingWords

@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/skeleton-form-step-parts.mjs",
-		"find": "&& ! ( draftOf( n )?.holes || [] ).length && ! draftOf( n )?.inLoop;",
-		"replace": ";",
+		"find": "( ! ( draftOf( n )?.holes || [] ).length || !! draftOf( n )?.stateText ) && ! draftOf( n )?.inLoop",
+		"replace": "! draftOf( n )?.inLoop",
 		"why": "a text bound to the draft's data is taken for chrome"
 	},
 	{
@@ -70,5 +70,41 @@
 		"find": "node.draftChrome && take( chromeWrites(",
 		"replace": "false && take( chromeWrites(",
 		"why": "Fill never writes the recorded chrome"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "( ! ( draftOf( n )?.holes || [] ).length || !! draftOf( n )?.stateText ) && ! draftOf( n )?.inLoop",
+		"replace": "! ( draftOf( n )?.holes || [] ).length && ! draftOf( n )?.inLoop",
+		"why": "a text whose one hole is a state ternary is left as a stray text block"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "( ! ( draftOf( n )?.holes || [] ).length || !! draftOf( n )?.stateText ) && ! draftOf( n )?.inLoop",
+		"replace": "! draftOf( n )?.inLoop",
+		"why": "every text with a hole is chrome, data holes included"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "stateTernaries( idx, path, ( n ) => n in initial )",
+		"replace": "stateTernaries( idx, path, () => true )",
+		"why": "a ternary on a data key is read as state text"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "( initial[ x.name ] ? { resting: x.whenTrue, other: x.whenFalse } : { resting: x.whenFalse, other: x.whenTrue } )",
+		"replace": "( initial[ x.name ] ? { resting: x.whenFalse, other: x.whenTrue } : { resting: x.whenTrue, other: x.whenFalse } )",
+		"why": "the resting branch is the one the initial state does not take"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "/^\\{\\{[^}]*\\}\\}$/.test( String( t.words ?? '' ).trim() )",
+		"replace": "true",
+		"why": "a text with words beside the hole is read as state text"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "draftOf( n )?.stateText?.resting ?? null );",
+		"replace": "null );",
+		"why": "the words kept are the rendered ones, not the resting ones"
 	}
 ]

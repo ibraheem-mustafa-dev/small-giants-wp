@@ -21,5 +21,5 @@
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "'unresolved' === rowOf[ k.key ]?.action && quiet( k )", "replace": "quiet( k )", "why": "only an unresolved element is settled" },
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "root.slotNotes = [ ...( root.slotNotes || [] ), text ]", "replace": "root.slotNotes = [ text ]", "why": "notes add up" },
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "has: attr ? ( b, a ) => !! attr( b, a ) : () => true", "replace": "has: () => true", "why": "the DB check decides the settings" },
-	{ "file": "lib/skeleton-propose.mjs", "find": ", ...formStepContext( { m, view, nodeOfKey, rowOf, rows, rules: R, attr: facts.attr, slotOf: ( part ) => formPartSlot( db, calSettings( 'sgs/form' ), part ) } )", "replace": "", "why": "the proposal passes the step context" }
+	{ "file": "lib/skeleton-propose.mjs", "find": ", ...formStepContext( { m, view, nodeOfKey, rowOf, rows, rules: R, attr: facts.attr, slotOf: ( part ) => formPartSlot( db, calSettings( 'sgs/form' ), part ), idxFor: logicReader( handoffOf( facts ) ) } )", "replace": "", "why": "the proposal passes the step context" }
 ]

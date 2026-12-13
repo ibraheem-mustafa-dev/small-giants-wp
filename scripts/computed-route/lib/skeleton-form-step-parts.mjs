@@ -25,7 +25,7 @@ export function navRole( words, handlers = [], rules = null ) {
 }
 
 // The draft's own step navigation inside the form. steps: the schema's steps; rules: rules.formSteps; draftOf( node ): the
-// node's draft facts ({ handlers }). Returns { is( node ), reasonOf( node ) }:
+// node's draft facts ({ handlers, holes, inLoop, stateText }). Returns { is( node ), reasonOf( node ) }:
 //   indicator  the lowest node whose texts hold every step's label in schema order (a list of the steps);
 //   count      a node whose text is a step count ("Step 1 of 5") whose total is the number of steps;
 //   next/back  a button (rules.formSteps.navBlock) whose words or click handler name moving to the next or previous step;
@@ -68,9 +68,10 @@ export function stepChrome( { steps, rules = null, draftOf = () => null, parentO
 		}
 		return navRole( w, draftOf( n )?.handlers || [], R );
 	};
-	// A plain text (a static text block with words, no holes, outside a loop) is the saved-progress notice beside the step
-	// count, or the note beside the buttons: by the row it sits in.
-	const plainText = ( n ) => R.textBlock === n.name && ! ( n.innerBlocks || [] ).length && '' !== wordsOf( n ) && ! ( draftOf( n )?.holes || [] ).length && ! draftOf( n )?.inLoop;
+	// A plain text (a text block with words, outside a loop, with no hole or whose one hole is a ternary of two strings on a draft
+	// state key: `draftOf( n ).stateText`, `saved ? 'Progress saved' : 'Saves as you go'`) is the saved-progress notice beside the
+	// step count, or the note beside the buttons: by the row it sits in. A hole bound to page or product data is never one.
+	const plainText = ( n ) => R.textBlock === n.name && ! ( n.innerBlocks || [] ).length && '' !== wordsOf( n ) && ( ! ( draftOf( n )?.holes || [] ).length || !! draftOf( n )?.stateText ) && ! draftOf( n )?.inLoop;
 	const role = ( n ) => {
 		const r = own( n );
 		if ( null !== r || ! R.reasons?.saved || ! plainText( n ) ) {

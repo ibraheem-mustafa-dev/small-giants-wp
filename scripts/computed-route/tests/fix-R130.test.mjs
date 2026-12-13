@@ -16,7 +16,9 @@ import { skeletonProblems } from '../lib/fill-skeleton.mjs';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { lintSkeleton } from '../lint.mjs';
-import { chromeWrites, counterFormat } from '../lib/fill-form-buttons.mjs';
+import { chromeWrites, counterFormat, restingWords } from '../lib/fill-form-buttons.mjs';
+import { formStepContext } from '../lib/skeleton-form-steps.mjs';
+import { parseLogic } from '../lib/intake-ast.mjs';
 import { formWrites } from '../lib/fill-form.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -213,4 +215,66 @@ test( 'MUST FAIL: the form pass writes the settings from the node\'s draftChrome
 	assert.deepEqual( { stepCounter: form.attributes.stepCounter, stepCounterLabel: form.attributes.stepCounterLabel, savedProgressLabel: form.attributes.savedProgressLabel, actionsNote: form.attributes.actionsNote }, { stepCounter: true, stepCounterLabel: 'Page %1$d of %2$d', savedProgressLabel: 'Autosaved', actionsNote: 'Takes 5 minutes' } );
 	assert.deepEqual( out.unmapped, [] );
 	assert.deepEqual( run( null ).form.attributes, {}, 'no recorded chrome, no writes' );
+} );
+
+// ---- The saved-progress notice the real Indus trade application draws: one text hole on a state ternary. ----
+// TradeApplication.dc.html: `<span>{{ savedLabel }}</span>` with `savedLabel: this.state.saved ? 'Progress saved' : 'Saves as you go'`, state `saved: false`
+// at the start, and `saved: true` set by the handlers. The fixture below has that shape with other words.
+const NOTICE = ( label = "this.state.saved ? 'Progress saved' : 'Saves as you go'", initial = 'false' ) => parseLogic( `class Apply { state = { step: 0, saved: ${ initial } }; setV(n) { this.setState((s) => ({ v: n, saved: true })); } renderVals() { return { savedLabel: ${ label }, title: this.data.title, tag: this.item.sale ? 'Sale' : 'New' }; } }` );
+
+test( 'MUST FAIL: a text hole that is a ternary on a draft state key reads its resting branch (the value at the initial state)', () => {
+	assert.deepEqual( restingWords( NOTICE(), 'savedLabel' ), { resting: 'Saves as you go', other: 'Progress saved' } );
+	assert.deepEqual( restingWords( NOTICE( "!this.state.saved ? 'Autosave is on' : 'Saved just now'" ), 'savedLabel' ), { resting: 'Autosave is on', other: 'Saved just now' }, 'a negated test, other words' );
+	assert.deepEqual( restingWords( NOTICE( "this.state.saved ? 'Back again' : 'First visit'", 'true' ), 'savedLabel' ), { resting: 'Back again', other: 'First visit' }, 'the initial state picks the branch' );
+} );
+
+test( 'NEGATIVE: a hole bound to page or product data, a ternary on a non-state key, a plain value and no logic are not state text', () => {
+	const idx = NOTICE();
+	assert.equal( restingWords( idx, 'title' ), null, 'page data' );
+	assert.equal( restingWords( idx, 'tag' ), null, 'sale is the data item\'s field, not a state key' );
+	assert.equal( restingWords( NOTICE( "'Saves as you go'" ), 'savedLabel' ), null, 'a plain value' );
+	assert.equal( restingWords( NOTICE( "this.state.saved ? 'Same' : 'Same'" ), 'savedLabel' ), null, 'equal words are no swap' );
+	assert.equal( restingWords( null, 'savedLabel' ), null );
+} );
+
+// The skeleton: formStepContext hands stepChrome the draft element's state text, and stepChrome takes that text in the count's row.
+const element = ( key, { words, holes = [], component = 'Apply' } ) => ( { key, parentKey: 'p', template: { key, component, words, holes, membership: { scFor: [] }, attrs: {} } } );
+const realShape = ( label, words = '{{ savedLabel }}' ) => {
+	const e = element( 'Apply/12', { words, holes: [ { id: 'text#0', where: 'text', path: 'savedLabel', expr: 'savedLabel' } ] } );
+	const n = nd( 'sgs/text', { text: 'Saves as you go' }, [], null, 'Apply/12' );
+	const ctx = formStepContext( { m: { byKey: { [ e.key ]: e }, blockKids: () => [], words: () => '', els: [], root: { key: 'root' } }, view: { entry: ( x ) => x, realTag: () => 'span' }, nodeOfKey: { [ e.key ]: n }, rowOf: {}, rows: [], rules: RULES, idxFor: ( c ) => ( 'Apply' === c ? NOTICE( label ) : null ) } );
+	return { n, ctx, d: ctx.draftOf( n ) };
+};
+
+test( 'MUST FAIL: formStepContext reads the real Indus saved-notice shape as state text, and a data hole is not', () => {
+	assert.deepEqual( realShape().d.stateText, { resting: 'Saves as you go', other: 'Progress saved' } );
+	assert.equal( realShape( 'this.data.title' ).d.stateText, undefined, 'a data hole has no state text' );
+	assert.equal( realShape( "this.item.sale ? 'Sale' : 'New'" ).d.stateText, undefined, 'a ternary on data has no state text' );
+	assert.equal( realShape( undefined, 'Last saved: {{ savedLabel }}' ).d.stateText, undefined, 'words beside the hole are not the hole alone' );
+} );
+
+const withNotice = ( stateText ) => {
+	const t = [ nd( 'sgs/form', {}, [
+		nd( 'sgs/container', {}, [
+			nd( 'sgs/container', {}, [
+				nd( 'sgs/label', { text: 'Step 1 of 3' }, [], null, 'Apply/90#0' ),
+				nd( 'sgs/text', { text: 'Progress saved' }, [], { holes: [ { where: 'text', path: 'savedLabel' } ], ...( stateText ? { stateText } : {} ) }, 'Apply/12' ),
+			] ),
+			nd( 'sgs/container', {}, [ nd( 'sgs/form-field-text', { label: 'Trading name' }, [], null, 'Apply/39#0' ) ] ),
+		] ),
+	] ) ];
+	return formStepNodes( t, { factRecord: RECORD(), surfaceKind: 'form', rules: RULES, has, draftOf: ( n ) => n.d || null, absorb: () => {}, note: () => {} } )[ 0 ];
+};
+
+test( 'MUST FAIL: the real Indus saved notice (one state-ternary hole) in the count\'s row is absorbed, recorded and keeps its resting words', () => {
+	const form = withNotice( { resting: 'Saves as you go', other: 'Progress saved' } );
+	assert.ok( ! flat( form.innerBlocks ).some( ( n ) => 'sgs/text' === n.name ), 'no stray text block' );
+	assert.deepEqual( form.draftSlots[ 'saved-notice' ], { tpl: 'Apply/12' } );
+	assert.equal( form.draftChrome.saved, 'Saves as you go', 'the resting words, though the page rendered the other state' );
+} );
+
+test( 'NEGATIVE: the same text bound to page data (no state text) stays a text block', () => {
+	const form = withNotice( null );
+	assert.ok( flat( form.innerBlocks ).some( ( n ) => 'sgs/text' === n.name && 'Progress saved' === n.attributes.text ) );
+	assert.equal( form.draftSlots?.[ 'saved-notice' ], undefined );
 } );
