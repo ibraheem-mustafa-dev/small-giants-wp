@@ -10,7 +10,7 @@ import { recordsFor } from './apply-records.mjs';
 import { callsAt, recordsOf } from './apply-motion-calls.mjs';
 import { auxFor, innerIdsOf, isOpenRecord, motionItem, motionTools, openWordsOf, recordsIn, staggerOf } from './apply-drawer-core.mjs';
 import { entranceItems } from './apply-drawer-entrance.mjs';
-import { closeFade, menuSettings } from './apply-drawer-settings.mjs';
+import { closeFade, listsMenuSettings, menuSettings } from './apply-drawer-settings.mjs';
 import { closeHover, formItems, panelItems, ringItems } from './apply-drawer-misc.mjs';
 import { cardHoverDevices, entranceDevices, galleryDevices } from './apply-drawer-devices.mjs';
 
@@ -42,7 +42,7 @@ export const drawer = {
 		const c = viewOf( ctx );
 		const items = [ ...entranceItems( { c, target, block, saved, aux, records, animate } ) ];
 		const direct = ! target.slot && 'position' !== target.via;
-		if ( direct && c.reach.size && 'sgs/nav-drawer-menu' === block ) {
+		if ( direct && c.reach.size && listsMenuSettings( db, block ) ) {
 			const s = menuSettings( { block, saved, db, tokens: c.tctx.tokens, reachRecs: c.reachRecs } );
 			items.push( ...s.items );
 			s.writes.length && items.push( { status: 'op', prop: 'section settings', why: `${ target.tpl }: ${ s.whys.join( '; ' ) }`, writes: s.writes, checks: [], record: s.ids[ 0 ] } );

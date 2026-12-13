@@ -11,6 +11,10 @@ import { easingOf } from './motion-tokens.mjs';
 // Every SGS setting of a block, with or without a css_property (an enum like submenuAnimation has none).
 const attrsFor = ( db, block ) => db.prepare( "SELECT attr_name, default_value, enum_values FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' )" ).all( block ).map( ( r ) => ( { ...r } ) );
 
+// The settings menuSettings can write; a block that lists any of them in the framework DB takes the menu's settings.
+const MENU_SETTINGS = [ 'submenuCaretTurnDuration', 'submenuCaretTurnEasing', 'submenuAnimation', 'submenuAnimationDuration', 'submenuAnimationEasing', 'submenuExitDuration' ];
+export const listsMenuSettings = ( db, block ) => attrsFor( db, block ).some( ( r ) => MENU_SETTINGS.includes( r.attr_name ) );
+
 const num = ( v ) => ( 'number' === typeof v ? v : Number.parseFloat( v ) );
 const has = ( rows, name ) => rows.find( ( r ) => r.attr_name === name );
 

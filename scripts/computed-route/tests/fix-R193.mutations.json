@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/apply-family-drawer.mjs", "find": "c.reach.size && listsMenuSettings( db, block ) )", "replace": "c.reach.size && 'sgs/nav-drawer-menu' === block )", "why": "the menu settings are gated on one hard-coded block name again" },
+	{ "file": "lib/apply-family-drawer.mjs", "find": "c.reach.size && listsMenuSettings( db, block ) )", "replace": "c.reach.size )", "why": "every block takes the menu settings, listed or not" },
+	{ "file": "lib/apply-drawer-settings.mjs", "find": "attrsFor( db, block ).some( ( r ) => MENU_SETTINGS.includes( r.attr_name ) )", "replace": "false", "why": "no block is ever taken as listing the menu settings" },
+	{ "file": "lib/apply-drawer-settings.mjs", "find": "want( 'submenuCaretTurnDuration', num( caret.duration_ms )", "replace": "want( 'submenuCaretTurnDuration', 250", "why": "the caret duration is a fixed value, not the draft's" }
+]
