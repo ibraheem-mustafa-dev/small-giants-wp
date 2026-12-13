@@ -67,6 +67,9 @@ final class Sgs_Form_Submit_Folder {
 		'writingMode'                   => 'submitWritingMode',
 		'icon'                          => 'navIcon',
 		'iconSvg'                       => 'navIconSvg',
+		'iconColour'                    => 'submitIconColour',
+		'iconBackground'                => 'submitIconBackground',
+		'iconShapeSize'                 => 'submitIconShapeSize',
 	);
 
 	/**
@@ -164,6 +167,16 @@ final class Sgs_Form_Submit_Folder {
 			$set['submitLetterSpacingUnit'] = is_string( $button['letterSpacingUnit'] ?? null ) && '' !== $button['letterSpacingUnit'] ? $button['letterSpacingUnit'] : 'px';
 		}
 		$handled['letterSpacingUnit'] = true;
+		// The icon's side of the label: the form's Submit icon sits after the label unless set to `before`, so `after` is the default
+		// moving nothing; `only` (an icon with no label) has no form equivalent.
+		$handled['iconPosition'] = true;
+		if ( is_string( $button['iconPosition'] ?? null ) && '' !== $button['iconPosition'] && 'after' !== $button['iconPosition'] ) {
+			if ( 'before' === $button['iconPosition'] ) {
+				$note( 'iconPosition', 'submitIconPosition', 'before' );
+			} else {
+				$unmapped['iconPosition'] = (string) wp_json_encode( $button['iconPosition'] ) . ' (the form places the icon before or after its label)';
+			}
+		}
 		// The button style preset: the form takes a preset name; 'link' and 'custom' have no form equivalent.
 		if ( isset( $button['inheritStyle'] ) && is_string( $button['inheritStyle'] ) && '' !== $button['inheritStyle'] ) {
 			if ( in_array( $button['inheritStyle'], array( 'link', 'custom' ), true ) ) {

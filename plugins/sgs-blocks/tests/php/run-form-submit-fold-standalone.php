@@ -187,6 +187,33 @@ same( false, isset( $m6['submitMinHeight'] ), 'a min height of auto moves nothin
 same( array( 'sgsMotion.elements.icon' ), array_keys( $o6['changes'][0]['unmapped'] ), 'the button\'s icon motion has no home, and auto min height is not reported' );
 same( 1, count( $o6['changes'][0]['replaced'] ), 'the replaced submit-button motion is reported' );
 
+// A saved shop form's submit (an icon in a filled circle, after the label, drawn at one size on every device): every icon setting moves, none is reported lost.
+$circle = '<!-- wp:sgs/form {"formId":"send"} --><!-- wp:sgs/button {"label":"Send","isSubmit":true,"icon":"arrow-right","iconSize":{"desktop":16},"iconGap":{"desktop":"10px"},"iconColour":"mm-paper","iconBackground":"mm-cocoa","iconPosition":"after","iconShapeSize":{"desktop":32,"tablet":32,"mobile":32},"minHeight":{"desktop":"auto"},"sgsMotion":{"v":1,"elements":{"root":{"hover":{"scale":1.02}}}}} /--><!-- /wp:sgs/form -->';
+$o7     = $folder->migrate_content( $circle );
+$c7     = parse_blocks( $o7['content'] )[0]['attrs'];
+same( 'mm-paper', $c7['submitIconColour'], 'iconColour becomes submitIconColour' );
+same( 'mm-cocoa', $c7['submitIconBackground'], 'iconBackground becomes submitIconBackground' );
+same(
+	array(
+		'desktop' => 32,
+		'tablet'  => 32,
+		'mobile'  => 32,
+	),
+	$c7['submitIconShapeSize'],
+	'iconShapeSize moves with every device'
+);
+same( false, isset( $c7['submitIconPosition'] ), 'an icon after the label is the form\'s default and stores nothing' );
+same( array(), $o7['changes'][0]['unmapped'], 'nothing icon-related is reported lost' );
+same( array(), $o7['changes'][0]['dropped'], 'nothing is dropped from the circle size either' );
+$before = '<!-- wp:sgs/form {"formId":"f"} --><!-- wp:sgs/button {"isSubmit":true,"icon":"arrow-right","iconPosition":"before"} /--><!-- /wp:sgs/form -->';
+same( 'before', parse_blocks( $folder->migrate_content( $before )['content'] )[0]['attrs']['submitIconPosition'], 'an icon before the label moves' );
+$only = '<!-- wp:sgs/form {"formId":"f"} --><!-- wp:sgs/button {"isSubmit":true,"icon":"arrow-right","iconPosition":"only"} /--><!-- /wp:sgs/form -->';
+$o8   = $folder->migrate_content( $only );
+same( false, isset( parse_blocks( $o8['content'] )[0]['attrs']['submitIconPosition'] ), 'an icon-only button has no form equivalent: nothing stored' );
+same( array( 'iconPosition' ), array_keys( $o8['changes'][0]['unmapped'] ), 'and the report says so' );
+$hover = '<!-- wp:sgs/form {"formId":"f"} --><!-- wp:sgs/button {"isSubmit":true,"icon":"arrow-right","iconBackgroundHover":"x"} /--><!-- /wp:sgs/form -->';
+same( array( 'iconBackgroundHover' ), array_keys( $folder->migrate_content( $hover )['changes'][0]['unmapped'] ), 'a hover fill of the circle is reported, not silently lost' );
+
 // A second run changes nothing.
 same( false, $folder->migrate_content( $out['content'] )['changed'], 'a second run changes nothing' );
 
