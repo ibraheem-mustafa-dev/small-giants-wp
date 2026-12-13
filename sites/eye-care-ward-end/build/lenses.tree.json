@@ -546,7 +546,7 @@
                 "name": "sgs/icon-list",
                 "attributes": {
                   "markerType": "none",
-                  "gap": "11px",
+                  "gap": {"desktop": "11px"},
                   "itemFontSize": {
                     "desktop": 15.5
                   },

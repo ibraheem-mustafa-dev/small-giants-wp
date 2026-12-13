@@ -905,7 +905,7 @@
                                                 "desktop": 1.2
                                             },
                                             "textElLineHeightUnit": "",
-                                            "gap": "2",
+                                            "gap": {"desktop": "2"},
                                             "textColour": "mm-cocoa",
                                             "textColourHover": "mm-cocoa",
                                             "linkUnderlineColourHover": "mm-paper",
@@ -985,7 +985,7 @@
                                                 "desktop": 1.2
                                             },
                                             "textElLineHeightUnit": "",
-                                            "gap": "2",
+                                            "gap": {"desktop": "2"},
                                             "textColour": "mm-cocoa",
                                             "textColourHover": "mm-cocoa",
                                             "linkUnderlineColourHover": "mm-paper",

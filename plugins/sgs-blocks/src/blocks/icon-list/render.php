@@ -143,7 +143,6 @@ $icon_box_size      = sgs_css_length_value( $attributes['iconBoxSize'] ?? '' );
 $item_padding_block = sgs_css_length_value( $attributes['itemPaddingBlock'] ?? '' );
 $item_padding_inline = sgs_css_length_value( $attributes['itemPaddingInline'] ?? '' );
 $text_colour        = $attributes['textColour'] ?? '';
-$gap                = $attributes['gap'] ?? '20';
 
 // FR-36-26c: heading + marker-type. `heading` blank = no heading element at
 // all. `headingLevel`/`markerType` carry no JSON `enum` (an out-of-enum
@@ -264,10 +263,10 @@ if ( ! in_array( $icon_size, $allowed_icon_sizes, true ) ) {
 	$icon_size = 'medium';
 }
 
-// Gap is a spacing preset slug ("20") or a custom length ("11px"); the shared
-// validator wraps a real slug in its preset var(), passes a safe length through
-// and returns '' for anything unsafe.
-$gap_css = sgs_css_length_value( $gap );
+// Spacing is the shared gap setting (SgsGapControl): per device, one spacing preset slug ("20") or custom length ("11px") for
+// rows and columns alike, or a "row column" pair. The shared validator wraps a real slug in its preset var(), passes a safe
+// length or pair through and returns '' for anything unsafe. Unset keeps the stylesheet's spacing 20.
+$sgs_ilist_gap_tiers = is_array( $attributes['gap'] ?? null ) ? sgs_responsive_normalise_object( $attributes['gap'] ) : array();
 
 // ---------------------------------------------------------------------------
 // 4. Box-object attrs — padding/margin (WP-native style.spacing.*, base) +
@@ -679,9 +678,28 @@ $wrapper_only_classes = $uid;
 // Spec 32 FR-32-1/FR-32-4 (enforced by
 // scripts/no-inline/check-no-inline.py): even a custom-property VALUE never
 // rides the inline style attribute — the gap var is emitted into the block's
-// own scoped <style> rule instead. $gap_css is validated above.
-if ( '' !== $gap_css ) {
-	$scoped_css[] = "{$root_sel}{--sgs-icon-list-gap:{$gap_css};}";
+// own scoped <style> rule instead. Each device's value is validated here; a device that sets none takes the one above it
+// through the cascade. The list's `gap` reads the var (style.css), so a "row column" pair sets both axes; the row axis also
+// rides `--sgs-icon-list-row-gap` (a custom-property value, never a declaration of the list's own look), at every device
+// once any device holds a pair, so the lines between rows centre in the row gap and a single-length device resets it.
+$sgs_ilist_gap_values  = array();
+$sgs_ilist_gap_is_pair = false;
+foreach ( array( 'desktop', 'tablet', 'mobile' ) as $sgs_ilist_gap_tier ) {
+	$sgs_ilist_gap_val = sgs_css_length_value( $sgs_ilist_gap_tiers[ $sgs_ilist_gap_tier ] ?? '' );
+	if ( '' === $sgs_ilist_gap_val ) {
+		continue;
+	}
+	$sgs_ilist_gap_values[ $sgs_ilist_gap_tier ] = $sgs_ilist_gap_val;
+	$sgs_ilist_gap_is_pair                       = $sgs_ilist_gap_is_pair || sgs_separators_gap_axis( $sgs_ilist_gap_val, 'row' ) !== sgs_separators_gap_axis( $sgs_ilist_gap_val, 'column' );
+}
+$sgs_ilist_row_gap_set = $sgs_ilist_gap_is_pair;
+foreach ( $sgs_ilist_gap_values as $sgs_ilist_gap_tier => $sgs_ilist_gap_val ) {
+	$sgs_ilist_gap_decl = '--sgs-icon-list-gap:' . $sgs_ilist_gap_val . ';';
+	if ( $sgs_ilist_gap_is_pair ) {
+		$sgs_ilist_gap_decl .= '--sgs-icon-list-row-gap:' . sgs_separators_gap_axis( $sgs_ilist_gap_val, 'row' ) . ';';
+	}
+	$sgs_ilist_gap_rule = $root_sel . '{' . $sgs_ilist_gap_decl . '}';
+	$scoped_css[]       = 'desktop' === $sgs_ilist_gap_tier ? $sgs_ilist_gap_rule : SGS_Breakpoints::media( $sgs_ilist_gap_tier ) . '{' . $sgs_ilist_gap_rule . '}';
 }
 
 // Enqueue Dashicons on the frontend only when a dashicon can actually render
@@ -714,25 +732,6 @@ $render_marker_icon = in_array( $marker_type, array( 'icon', 'emoji' ), true );
 // list is the root element or sits inside a wrapper, so it is matched both ways.
 $sgs_ilist_roll     = sgs_label_roll_value( $attributes['labelRoll'] ?? '' );
 $sgs_ilist_list_sel = ':is(' . $root_sel . '.sgs-icon-list, ' . $root_sel . ' .sgs-icon-list)';
-// Row gap, per device: a spacing preset slug or a custom length per tier, painted on the list as `row-gap` after `gap`
-// (the shorthand that sets both axes, so a multi-column list can keep its column gap and take a different row gap).
-// Unset prints nothing and the list's `gap` stays both. The same length rides `--sgs-icon-list-row-gap` (a custom-property
-// value, never a declaration of the list's own look) so the lines between rows centre in the row gap.
-$sgs_ilist_row_gap_tiers = sgs_responsive_normalise_object( $attributes['rowGap'] ?? null );
-$sgs_ilist_row_gap_set   = false;
-foreach ( array(
-	'desktop' => '',
-	'tablet'  => SGS_Breakpoints::media( 'tablet' ),
-	'mobile'  => SGS_Breakpoints::media( 'mobile' ),
-) as $sgs_ilist_row_gap_tier => $sgs_ilist_row_gap_media ) {
-	$sgs_ilist_row_gap_val = sgs_css_length_value( $sgs_ilist_row_gap_tiers[ $sgs_ilist_row_gap_tier ] ?? '' );
-	if ( '' === $sgs_ilist_row_gap_val ) {
-		continue;
-	}
-	$sgs_ilist_row_gap_rule = "{$sgs_ilist_list_sel}{row-gap:{$sgs_ilist_row_gap_val};--sgs-icon-list-row-gap:{$sgs_ilist_row_gap_val};}";
-	$scoped_css[]           = '' === $sgs_ilist_row_gap_media ? $sgs_ilist_row_gap_rule : $sgs_ilist_row_gap_media . '{' . $sgs_ilist_row_gap_rule . '}';
-	$sgs_ilist_row_gap_set  = true;
-}
 // Lines between the items: the shared Separators setting, drawn by the items
 // (includes/helpers-separators-line-css.php). Rows only; `edges` boxes the list.
 // A dot list paints its round dot on the item's ::before, so the row divider moves to the item's ::after: on ::before the

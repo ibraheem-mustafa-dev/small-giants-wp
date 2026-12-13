@@ -249,9 +249,9 @@ if ( ! function_exists( 'sgs_separators_active' ) ) {
 
 if ( ! function_exists( 'sgs_separators_gap_axis' ) ) {
 	/**
-	 * One axis of a gap tier value (`<row> <column>`, or one length for both).
-	 * A value holding a function (`var(--x, 4px)`, `calc(…)`) is used whole for both
-	 * axes, since splitting it on whitespace would break it.
+	 * One axis of a gap tier value (`<row> <column>`, or one length for both). The value is split on whitespace outside brackets,
+	 * so a pair that holds a function (`var(--wp--preset--spacing--30) 8px`, what SgsGapControl writes for a preset in a pair) splits
+	 * into its two lengths, and a single function value (`var(--x, 4px)`, `calc(…)`) serves both axes whole.
 	 *
 	 * @param mixed  $raw  One tier's gap value.
 	 * @param string $axis 'row' or 'column'.
@@ -262,9 +262,27 @@ if ( ! function_exists( 'sgs_separators_gap_axis' ) ) {
 		if ( '' === $value ) {
 			return '';
 		}
-		if ( false === strpos( $value, '(' ) ) {
-			$parts = preg_split( '/\s+/', $value );
-			$value = ( 'column' === $axis && isset( $parts[1] ) ) ? $parts[1] : $parts[0];
+		$parts = array();
+		$depth = 0;
+		$buf   = '';
+		foreach ( str_split( $value ) as $ch ) {
+			if ( '(' === $ch ) {
+				++$depth;
+			} elseif ( ')' === $ch ) {
+				$depth = max( 0, $depth - 1 );
+			}
+			if ( 0 === $depth && ctype_space( $ch ) ) {
+				'' !== $buf && $parts[] = $buf;
+				$buf                    = '';
+				continue;
+			}
+			$buf .= $ch;
+		}
+		'' !== $buf && $parts[] = $buf;
+		if ( 2 === count( $parts ) ) {
+			$value = 'column' === $axis ? $parts[1] : $parts[0];
+		} elseif ( 1 === count( $parts ) ) {
+			$value = $parts[0];
 		}
 		return sgs_css_length_value( $value );
 	}

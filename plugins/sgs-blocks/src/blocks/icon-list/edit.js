@@ -25,6 +25,7 @@ import {
 	SgsBorderControl,
 	ResponsiveOverride,
 	GradientCapableColourControl,
+	SgsGapControl,
 	SgsLengthControl,
 	SeparatorsPanel,
 	LinkUnderlineControl,
@@ -32,6 +33,7 @@ import {
 	ResponsiveBoxControls,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
+import { parseGap } from '../../components/SgsGapControl';
 import { SITE_INFO_ADMIN_URL } from '../icon/icon-state';
 import { LINK_SOURCES_ALL } from '../../shared/link-source-options';
 import { resolveLinkSource } from '../../utils/link-source';
@@ -395,7 +397,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		itemPaddingInline,
 		textColour,
 		gap,
-		rowGap,
 		itemGap,
 		borderWidth,
 		borderColour,
@@ -542,12 +543,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					) }, minmax(0, 1fr))`,
 			  }
 			: {};
-	// The row gap at the previewed tier, the same way: the narrowest tier with a value wins, falling outwards.
-	const rowGapValue = [ 'mobile', 'tablet', 'desktop' ]
-		.slice( [ 'mobile', 'tablet', 'desktop' ].indexOf( previewTier ) )
-		.map( ( t ) => ( rowGap || {} )[ t ] )
-		.find( ( v ) => 'string' === typeof v && '' !== v );
-	const rowGapPreview = rowGapValue ? { rowGap: gapVar( rowGapValue ) } : {};
+	// The spacing at the previewed tier: the narrowest tier with a value wins, falling outwards. A "row column" pair sets both
+	// axes through the `gap` shorthand; the row part alone spaces the lines between rows.
+	const gapValue =
+		[ 'mobile', 'tablet', 'desktop' ]
+			.slice( [ 'mobile', 'tablet', 'desktop' ].indexOf( previewTier ) )
+			.map( ( t ) => ( gap || {} )[ t ] )
+			.find( ( v ) => 'string' === typeof v && '' !== v ) || '20';
+	const rowGapValue = parseGap( gapValue ).row;
 	const dotPreview =
 		'bullet' === markerType && markerSize
 			? {
@@ -576,8 +579,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		style: {
 			...previewStyle,
 			...elementPreview.root,
-			gap: gapVar( gap || '20' ),
-			...rowGapPreview,
+			gap: gapVar( gapValue ),
 			...columnsPreview,
 			...dotPreview,
 		},
@@ -878,7 +880,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		line: {
 			item: `.sgs-ed-sep-${ clientId } > .sgs-icon-list__item`,
 			direction: 'column',
-			gap: gapVar( rowGapValue || gap || '20' ),
+			gap: gapVar( rowGapValue ),
 		},
 	} ).css;
 
@@ -1389,29 +1391,24 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								presets={ false }
 							/>
 						) }
-					<SgsLengthControl
-						presets
+					<ResponsiveOverride
 						label={ __( 'Spacing', 'sgs-blocks' ) }
 						value={ gap }
-						onChange={ ( val ) => setAttributes( { gap: val } ) }
-					/>
-					<ResponsiveOverride
-						label={ __( 'Row gap', 'sgs-blocks' ) }
-						value={ rowGap }
-						onChange={ ( obj ) => setAttributes( { rowGap: obj } ) }
+						onChange={ ( obj ) => setAttributes( { gap: obj } ) }
 					>
-						{ ( { ownValue, setOwnValue } ) => (
-							<SgsLengthControl
+						{ ( {
+							ownValue,
+							effectiveValue,
+							inherited,
+							setOwnValue,
+						} ) => (
+							<SgsGapControl
 								presets
-								label={ __( 'Row gap', 'sgs-blocks' ) }
-								help={ __(
-									'Space between the rows. Empty uses Spacing for rows and columns alike.',
-									'sgs-blocks'
-								) }
 								value={
 									'string' === typeof ownValue ? ownValue : ''
 								}
-								onChange={ ( val ) => setOwnValue( val ) }
+								placeholder={ inherited ? effectiveValue : '' }
+								onChange={ setOwnValue }
 							/>
 						) }
 					</ResponsiveOverride>

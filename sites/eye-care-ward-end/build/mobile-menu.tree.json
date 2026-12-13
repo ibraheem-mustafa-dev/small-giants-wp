@@ -507,7 +507,7 @@
 							"itemLetterSpacing": {
 								"desktop": 0.04
 							},
-							"gap": "10",
+							"gap": {"desktop": "10"},
 							"itemPaddingBlock": "5px",
 							"className": "cr-ref-mobile-menu-9",
 							"textColourHover": "text",

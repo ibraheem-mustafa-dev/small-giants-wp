@@ -1,0 +1,102 @@
+[
+	{
+		"id": "gap-length",
+		"legacyAttrs": {
+			"gap": "11px"
+		},
+		"legacyCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:11px;}",
+		"newAttrs": {
+			"gap": {
+				"desktop": "11px"
+			}
+		},
+		"newCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:11px;}"
+	},
+	{
+		"id": "gap-slug",
+		"legacyAttrs": {
+			"gap": "2"
+		},
+		"legacyCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:2px;}",
+		"newAttrs": {
+			"gap": {
+				"desktop": "2"
+			}
+		},
+		"newCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:2px;}"
+	},
+	{
+		"id": "gap-and-row-desktop",
+		"legacyAttrs": {
+			"gap": "11px",
+			"rowGap": {
+				"desktop": "30px"
+			}
+		},
+		"legacyCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:11px;}:is(.sgs-ilist-X.wp-block-sgs-icon-list.sgs-icon-list, .sgs-ilist-X.wp-block-sgs-icon-list .sgs-icon-list){row-gap:30px;--sgs-icon-list-row-gap:30px;}",
+		"newAttrs": {
+			"gap": {
+				"desktop": "30px 11px"
+			}
+		},
+		"newCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:30px 11px;--sgs-icon-list-row-gap:30px;}"
+	},
+	{
+		"id": "gap-slug-row-mobile",
+		"legacyAttrs": {
+			"gap": "20",
+			"rowGap": {
+				"mobile": "8px"
+			}
+		},
+		"legacyCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:20px;}@media(max-width:767.98px){:is(.sgs-ilist-X.wp-block-sgs-icon-list.sgs-icon-list, .sgs-ilist-X.wp-block-sgs-icon-list .sgs-icon-list){row-gap:8px;--sgs-icon-list-row-gap:8px;}}",
+		"newAttrs": {
+			"gap": {
+				"desktop": "20",
+				"mobile": "8px var(--wp--preset--spacing--20)"
+			}
+		},
+		"newCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:20px;--sgs-icon-list-row-gap:20px;}@media(max-width:767.98px){.sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:8px var(--wp--preset--spacing--20);--sgs-icon-list-row-gap:8px;}}"
+	},
+	{
+		"id": "row-only-slug",
+		"legacyAttrs": {
+			"rowGap": {
+				"desktop": "30"
+			}
+		},
+		"legacyCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:20px;}:is(.sgs-ilist-X.wp-block-sgs-icon-list.sgs-icon-list, .sgs-ilist-X.wp-block-sgs-icon-list .sgs-icon-list){row-gap:30px;--sgs-icon-list-row-gap:30px;}",
+		"newAttrs": {
+			"gap": {
+				"desktop": "var(--wp--preset--spacing--30) var(--wp--preset--spacing--20)"
+			}
+		},
+		"newCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:var(--wp--preset--spacing--30) var(--wp--preset--spacing--20);--sgs-icon-list-row-gap:var(--wp--preset--spacing--30);}"
+	},
+	{
+		"id": "unset",
+		"legacyAttrs": {},
+		"legacyCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:20px;}",
+		"newAttrs": {},
+		"newCss": ""
+	},
+	{
+		"id": "row-tablet-and-mobile",
+		"legacyAttrs": {
+			"gap": "12px",
+			"rowGap": {
+				"tablet": "6px",
+				"mobile": "3px"
+			}
+		},
+		"legacyCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:12px;}@media(max-width:1023.98px){:is(.sgs-ilist-X.wp-block-sgs-icon-list.sgs-icon-list, .sgs-ilist-X.wp-block-sgs-icon-list .sgs-icon-list){row-gap:6px;--sgs-icon-list-row-gap:6px;}}@media(max-width:767.98px){:is(.sgs-ilist-X.wp-block-sgs-icon-list.sgs-icon-list, .sgs-ilist-X.wp-block-sgs-icon-list .sgs-icon-list){row-gap:3px;--sgs-icon-list-row-gap:3px;}}",
+		"newAttrs": {
+			"gap": {
+				"desktop": "12px",
+				"tablet": "6px 12px",
+				"mobile": "3px 12px"
+			}
+		},
+		"newCss": ".sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:12px;--sgs-icon-list-row-gap:12px;}@media(max-width:1023.98px){.sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:6px 12px;--sgs-icon-list-row-gap:6px;}}@media(max-width:767.98px){.sgs-ilist-X.wp-block-sgs-icon-list{--sgs-icon-list-gap:3px 12px;--sgs-icon-list-row-gap:3px;}}"
+	}
+]

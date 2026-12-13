@@ -588,7 +588,7 @@
    "source": "typed",
    "markerType": "icon",
    "icon": "check",
-   "gap": "20",
+   "gap": {"desktop": "20"},
    "separators": {
     "row": {
      "style": "solid",

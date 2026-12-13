@@ -21,7 +21,7 @@
 				<!-- wp:sgs/text {"text":"<strong>£997</strong>","textAlign":{"desktop":"center"},"fontSize":{"desktop":"xx-large"},"margin":{"top":"var:preset|spacing|20","bottom":"var:preset|spacing|20"}} /-->
 				<!-- wp:sgs/text {"text":"Perfect for small businesses just getting started.","textAlign":{"desktop":"center"},"textColour":"text-muted","fontSize":{"desktop":"small"}} /-->
 				<!-- wp:sgs/separator {"margin":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30"}} /-->
-				<!-- wp:sgs/icon-list {"markerType":"bullet","items":[{"text":"Up to 5 pages"},{"text":"Mobile responsive"},{"text":"Contact form"},{"text":"Basic SEO setup"}],"gap":"10","textColour":"text-muted"} /-->
+				<!-- wp:sgs/icon-list {"markerType":"bullet","items":[{"text":"Up to 5 pages"},{"text":"Mobile responsive"},{"text":"Contact form"},{"text":"Basic SEO setup"}],"gap":{"desktop":"10"},"textColour":"text-muted"} /-->
 				<!-- wp:sgs/multi-button {"justifyContent":{"desktop":"center"},"margin":{"top":"var:preset|spacing|40"}} -->
 					<!-- wp:sgs/button {"label":"Choose Starter","inheritStyle":"outline","widthType":{"desktop":"custom"},"customWidth":{"desktop":"100%"},"borderRadius":{"desktop":"8px"}} /-->
 				<!-- /wp:sgs/multi-button -->
@@ -35,7 +35,7 @@
 				<!-- wp:sgs/text {"text":"<strong>£2,497</strong>","textAlign":{"desktop":"center"},"fontSize":{"desktop":"xx-large"},"margin":{"top":"var:preset|spacing|20","bottom":"var:preset|spacing|20"}} /-->
 				<!-- wp:sgs/text {"text":"For growing businesses that need more power and flexibility.","textAlign":{"desktop":"center"},"textColour":"text-muted","fontSize":{"desktop":"small"}} /-->
 				<!-- wp:sgs/separator {"margin":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30"}} /-->
-				<!-- wp:sgs/icon-list {"markerType":"bullet","items":[{"text":"Up to 15 pages"},{"text":"Everything in Starter"},{"text":"Blog setup"},{"text":"Advanced SEO"},{"text":"Priority support"}],"gap":"10","textColour":"text-muted"} /-->
+				<!-- wp:sgs/icon-list {"markerType":"bullet","items":[{"text":"Up to 15 pages"},{"text":"Everything in Starter"},{"text":"Blog setup"},{"text":"Advanced SEO"},{"text":"Priority support"}],"gap":{"desktop":"10"},"textColour":"text-muted"} /-->
 				<!-- wp:sgs/multi-button {"justifyContent":{"desktop":"center"},"margin":{"top":"var:preset|spacing|40"}} -->
 					<!-- wp:sgs/button {"label":"Choose Professional","inheritStyle":"primary","widthType":{"desktop":"custom"},"customWidth":{"desktop":"100%"},"borderRadius":{"desktop":"8px"}} /-->
 				<!-- /wp:sgs/multi-button -->
@@ -48,7 +48,7 @@
 				<!-- wp:sgs/text {"text":"<strong>Custom</strong>","textAlign":{"desktop":"center"},"fontSize":{"desktop":"xx-large"},"margin":{"top":"var:preset|spacing|20","bottom":"var:preset|spacing|20"}} /-->
 				<!-- wp:sgs/text {"text":"Tailored solutions for large organisations and complex requirements.","textAlign":{"desktop":"center"},"textColour":"text-muted","fontSize":{"desktop":"small"}} /-->
 				<!-- wp:sgs/separator {"margin":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30"}} /-->
-				<!-- wp:sgs/icon-list {"markerType":"bullet","items":[{"text":"Unlimited pages"},{"text":"Everything in Professional"},{"text":"Custom integrations"},{"text":"E-commerce features"},{"text":"Dedicated account manager"}],"gap":"10","textColour":"text-muted"} /-->
+				<!-- wp:sgs/icon-list {"markerType":"bullet","items":[{"text":"Unlimited pages"},{"text":"Everything in Professional"},{"text":"Custom integrations"},{"text":"E-commerce features"},{"text":"Dedicated account manager"}],"gap":{"desktop":"10"},"textColour":"text-muted"} /-->
 				<!-- wp:sgs/multi-button {"justifyContent":{"desktop":"center"},"margin":{"top":"var:preset|spacing|40"}} -->
 					<!-- wp:sgs/button {"label":"Contact Us","inheritStyle":"outline","widthType":{"desktop":"custom"},"customWidth":{"desktop":"100%"},"borderRadius":{"desktop":"8px"}} /-->
 				<!-- /wp:sgs/multi-button -->

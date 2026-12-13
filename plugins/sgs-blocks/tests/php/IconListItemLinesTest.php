@@ -25,7 +25,7 @@ final class IconListItemLinesTest extends TestCase {
 			array(
 				'items'       => array( array( 'text' => 'Certifications' ), array( 'text' => 'Trade' ), array( 'text' => 'Brands' ) ),
 				'listColumns' => array( 'desktop' => 2 ),
-				'rowGap'      => array( 'desktop' => '4px' ),
+				'gap'         => array( 'desktop' => '4px 20px' ),
 				'separators'  => $separators,
 			)
 		);

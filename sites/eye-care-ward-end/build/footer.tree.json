@@ -502,7 +502,7 @@
                 "name": "sgs/icon-list",
                 "attributes": {
                   "markerType": "none",
-                  "gap": "10px",
+                  "gap": {"desktop": "10px"},
                   "textColour": "text",
                   "itemFontSize": {
                     "desktop": "14px"
@@ -593,7 +593,7 @@
                 "name": "sgs/icon-list",
                 "attributes": {
                   "markerType": "none",
-                  "gap": "10px",
+                  "gap": {"desktop": "10px"},
                   "textColour": "text",
                   "itemFontSize": {
                     "desktop": "14px"
@@ -690,7 +690,7 @@
                 "name": "sgs/icon-list",
                 "attributes": {
                   "markerType": "none",
-                  "gap": "10px",
+                  "gap": {"desktop": "10px"},
                   "textColour": "text",
                   "itemFontSize": {
                     "desktop": "14px"
