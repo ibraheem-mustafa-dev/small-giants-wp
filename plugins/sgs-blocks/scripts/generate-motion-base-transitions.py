@@ -25,7 +25,7 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parents[1]
 BLOCKS = PLUGIN / "src" / "blocks"
 OUT = PLUGIN / "includes" / "motion" / "data" / "base-transitions.json"
-PROPERTIES = ("transform", "translate", "opacity")
+PROPERTIES = ("transform", "translate", "opacity", "gap")
 
 
 def strip_comments(css):

@@ -564,10 +564,11 @@ if ( $hover_rules ) {
 }
 
 // Hover gap (helpers-button-icon-gap-hover.php): the label-to-icon gap changes on hover, per device. The root
-// transitions `gap` over the preset's hover duration only while it is set (style.css, --sgs-btn-gap-transition).
+// transitions `gap` only while it is set (style.css, --sgs-btn-gap-transition and --sgs-btn-gap-easing), over the instance's hover movement
+// duration and easing when its motion states them, else the preset's hover duration.
 $icon_gap_hover_css = sgs_button_icon_gap_hover_css( ".{$uid}.sgs-button", $attributes['iconGapHover'] ?? array() );
 if ( '' !== $icon_gap_hover_css ) {
-	$scoped_css_parts[] = ".{$uid}.sgs-button{--sgs-btn-gap-transition:var(--sgs-btn-transition-duration,0.18s);}";
+	$scoped_css_parts[] = sgs_button_icon_gap_hover_transition_css( ".{$uid}.sgs-button", $attributes['sgsMotion'] ?? null );
 	$scoped_css_parts[] = $icon_gap_hover_css;
 }
 
