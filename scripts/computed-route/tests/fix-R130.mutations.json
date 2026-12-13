@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "host.draftChrome = { ...host.draftChrome, [ role ]: words };",
-		"replace": "host.draftChrome = { ...host.draftChrome };",
+		"find": "host.draftChrome = { ...host.draftChrome, [ role ]: words, ...( stateText?.other",
+		"replace": "host.draftChrome = { ...host.draftChrome, ...( stateText?.other",
 		"why": "the words of the absorbed part are not kept"
 	},
 	{
@@ -91,8 +91,8 @@
 	},
 	{
 		"file": "lib/fill-form-buttons.mjs",
-		"find": "( initial[ x.name ] ? { resting: x.whenTrue, other: x.whenFalse } : { resting: x.whenFalse, other: x.whenTrue } )",
-		"replace": "( initial[ x.name ] ? { resting: x.whenFalse, other: x.whenTrue } : { resting: x.whenTrue, other: x.whenFalse } )",
+		"find": "( initial[ x.name ] ? { key: x.name, resting: x.whenTrue, other: x.whenFalse } : { key: x.name, resting: x.whenFalse, other: x.whenTrue } )",
+		"replace": "( initial[ x.name ] ? { key: x.name, resting: x.whenFalse, other: x.whenTrue } : { key: x.name, resting: x.whenTrue, other: x.whenFalse } )",
 		"why": "the resting branch is the one the initial state does not take"
 	},
 	{
@@ -103,8 +103,98 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "draftOf( n )?.stateText?.resting ?? null );",
-		"replace": "null );",
+		"find": "draftOf( n )?.stateText ?? null, draftOf( n )?.dot ?? null );",
+		"replace": "null, draftOf( n )?.dot ?? null );",
 		"why": "the words kept are the rendered ones, not the resting ones"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const stateText = read && savesProgressKey( idx, read.key ) ? read : null;",
+		"replace": "const stateText = read;",
+		"why": "a state text is the saved notice whether or not the draft saves progress"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "chrome.savedOther && want.push( [ 'savedProgressSavedLabel', chrome.savedOther ] );",
+		"replace": "",
+		"why": "the draft's other wording is not written as the saved label"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "holdsStore.set( fn, idx.all.some( ( n ) => isStore( n ) && enclosingFn( idx, n ) === fn ) );",
+		"replace": "holdsStore.set( fn, true );",
+		"why": "any handler counts as a saving one"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": ".filter( ( f ) => f && /Function|Method/.test( f.type ) );",
+		"replace": ".filter( () => false );",
+		"why": "a method the save handler calls is not followed"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "&& ( p.key?.name ?? p.key?.value ) === key ) {",
+		"replace": "&& true ) {",
+		"why": "a key no handler sets saves progress through another key's handler"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "[ `${ role }Other` ]: stateText.other",
+		"replace": "[ `${ role }X` ]: stateText.other",
+		"why": "the other wording is not kept in draftChrome"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "R.noticeBlock === n.name && !! draftOf( n )?.stateText",
+		"replace": "false && !! draftOf( n )?.stateText",
+		"why": "the container notice is not recognised: its text is left as a stray block"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "R.noticeBlock === n.name && !! draftOf( n )?.stateText && ! draftOf( n )?.inLoop",
+		"replace": "R.noticeBlock === n.name && ! draftOf( n )?.inLoop",
+		"why": "a container with no state text is taken for the notice"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "n.innerBlocks.every( ( k ) => R.textBlock === k.name && ! ( k.innerBlocks || [] ).length )",
+		"replace": "true",
+		"why": "a container holding more than text is taken for the notice"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "dotSlot && ( host.draftSlots[ dotSlot ] = { tpl: dot } );",
+		"replace": "void 0;",
+		"why": "the dot's element is never recorded, so its colour is never read"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const dotSlot = dot && parts?.dot ? slotOf( parts.dot ) : null;",
+		"replace": "const dotSlot = dot && parts?.dot ? parts.dot : null;",
+		"why": "the dot slot is invented without asking the calibration"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const dot = stateText ? m.els.find( ( k ) => k.parentKey === e.key &&",
+		"replace": "const dot = stateText ? m.els.find( ( k ) => k.parentKey !== e.key &&",
+		"why": "the dot is looked for outside the notice's element"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "[ 'unresolved', 'remove' ].includes( rowOf[ k.key ]?.action )",
+		"replace": "[ 'unresolved' ].includes( rowOf[ k.key ]?.action )",
+		"why": "a dot already removed as a bare marker stays a removed row, not the form's dot"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "if ( e && 'saved' === role && R.reasons?.dot ) {",
+		"replace": "if ( e && R.reasons?.dot ) {",
+		"why": "every absorbed chrome part claims a dot"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"dot\": \"saved-dot\", ",
+		"replace": "",
+		"why": "the decisions name no dot part, so the dot is never recorded"
 	}
 ]

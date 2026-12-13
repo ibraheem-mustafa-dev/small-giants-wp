@@ -66,7 +66,7 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
 export const FORM_FIELD_SETTINGS = [ 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/button': [ 'isSubmit', 'sendingLabel' ], 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/button': [ 'isSubmit', 'sendingLabel' ], 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
 // The attribute definition of a block by framework-DB query: { default } or null when the block holds no such attribute.

@@ -16,7 +16,7 @@ import { skeletonProblems } from '../lib/fill-skeleton.mjs';
 import { openDb } from '../lib/db.mjs';
 import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { lintSkeleton } from '../lint.mjs';
-import { chromeWrites, counterFormat, restingWords } from '../lib/fill-form-buttons.mjs';
+import { chromeWrites, counterFormat, restingWords, savesProgressKey } from '../lib/fill-form-buttons.mjs';
 import { formStepContext } from '../lib/skeleton-form-steps.mjs';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { formWrites } from '../lib/fill-form.mjs';
@@ -180,7 +180,7 @@ test( 'a part the calibration holds no slot for is a note, never a made-up slot'
 } );
 
 // ---- Fill writes the form's own settings from the recorded words (lib/fill-form-buttons.mjs::chromeWrites). ----
-const DEFS = { stepCounter: false, stepCounterLabel: 'Step %1$d of %2$d', savedProgress: false, savedProgressLabel: 'Saves as you go', actionsNote: '' };
+const DEFS = { stepCounter: false, stepCounterLabel: 'Step %1$d of %2$d', savedProgress: false, savedProgressLabel: 'Saves as you go', savedProgressSavedLabel: 'Progress saved', actionsNote: '' };
 const def = ( attr ) => ( attr in DEFS ? { default: DEFS[ attr ] } : null );
 const wr = ( chrome, attributes = {}, d = def ) => chromeWrites( { chrome, total: 3, attributes, def: d } );
 const asMap = ( r ) => Object.fromEntries( r.writes.map( ( w ) => [ w.attr, w.value ] ) );
@@ -220,12 +220,12 @@ test( 'MUST FAIL: the form pass writes the settings from the node\'s draftChrome
 // ---- The saved-progress notice the real Indus trade application draws: one text hole on a state ternary. ----
 // TradeApplication.dc.html: `<span>{{ savedLabel }}</span>` with `savedLabel: this.state.saved ? 'Progress saved' : 'Saves as you go'`, state `saved: false`
 // at the start, and `saved: true` set by the handlers. The fixture below has that shape with other words.
-const NOTICE = ( label = "this.state.saved ? 'Progress saved' : 'Saves as you go'", initial = 'false' ) => parseLogic( `class Apply { state = { step: 0, saved: ${ initial } }; setV(n) { this.setState((s) => ({ v: n, saved: true })); } renderVals() { return { savedLabel: ${ label }, title: this.data.title, tag: this.item.sale ? 'Sale' : 'New' }; } }` );
+const NOTICE = ( label = "this.state.saved ? 'Progress saved' : 'Saves as you go'", initial = 'false', saves = true ) => parseLogic( `class Apply { state = { step: 0, saved: ${ initial } }; persist(v) { ${ saves ? "localStorage.setItem('k', JSON.stringify(v));" : '' } } setV(n) { this.setState((s) => { this.persist(n); return { v: n, saved: true }; }); } renderVals() { return { savedLabel: ${ label }, title: this.data.title, tag: this.item.sale ? 'Sale' : 'New' }; } }` );
 
 test( 'MUST FAIL: a text hole that is a ternary on a draft state key reads its resting branch (the value at the initial state)', () => {
-	assert.deepEqual( restingWords( NOTICE(), 'savedLabel' ), { resting: 'Saves as you go', other: 'Progress saved' } );
-	assert.deepEqual( restingWords( NOTICE( "!this.state.saved ? 'Autosave is on' : 'Saved just now'" ), 'savedLabel' ), { resting: 'Autosave is on', other: 'Saved just now' }, 'a negated test, other words' );
-	assert.deepEqual( restingWords( NOTICE( "this.state.saved ? 'Back again' : 'First visit'", 'true' ), 'savedLabel' ), { resting: 'Back again', other: 'First visit' }, 'the initial state picks the branch' );
+	assert.deepEqual( restingWords( NOTICE(), 'savedLabel' ), { key: 'saved', resting: 'Saves as you go', other: 'Progress saved' } );
+	assert.deepEqual( restingWords( NOTICE( "!this.state.saved ? 'Autosave is on' : 'Saved just now'" ), 'savedLabel' ), { key: 'saved', resting: 'Autosave is on', other: 'Saved just now' }, 'a negated test, other words' );
+	assert.deepEqual( restingWords( NOTICE( "this.state.saved ? 'Back again' : 'First visit'", 'true' ), 'savedLabel' ), { key: 'saved', resting: 'Back again', other: 'First visit' }, 'the initial state picks the branch' );
 } );
 
 test( 'NEGATIVE: a hole bound to page or product data, a ternary on a non-state key, a plain value and no logic are not state text', () => {
@@ -239,18 +239,19 @@ test( 'NEGATIVE: a hole bound to page or product data, a ternary on a non-state 
 
 // The skeleton: formStepContext hands stepChrome the draft element's state text, and stepChrome takes that text in the count's row.
 const element = ( key, { words, holes = [], component = 'Apply' } ) => ( { key, parentKey: 'p', template: { key, component, words, holes, membership: { scFor: [] }, attrs: {} } } );
-const realShape = ( label, words = '{{ savedLabel }}' ) => {
+const realShape = ( label, words = '{{ savedLabel }}', saves = true ) => {
 	const e = element( 'Apply/12', { words, holes: [ { id: 'text#0', where: 'text', path: 'savedLabel', expr: 'savedLabel' } ] } );
 	const n = nd( 'sgs/text', { text: 'Saves as you go' }, [], null, 'Apply/12' );
-	const ctx = formStepContext( { m: { byKey: { [ e.key ]: e }, blockKids: () => [], words: () => '', els: [], root: { key: 'root' } }, view: { entry: ( x ) => x, realTag: () => 'span' }, nodeOfKey: { [ e.key ]: n }, rowOf: {}, rows: [], rules: RULES, idxFor: ( c ) => ( 'Apply' === c ? NOTICE( label ) : null ) } );
+	const ctx = formStepContext( { m: { byKey: { [ e.key ]: e }, blockKids: () => [], words: () => '', els: [], root: { key: 'root' } }, view: { entry: ( x ) => x, realTag: () => 'span' }, nodeOfKey: { [ e.key ]: n }, rowOf: {}, rows: [], rules: RULES, idxFor: ( c ) => ( 'Apply' === c ? NOTICE( label, 'false', saves ) : null ) } );
 	return { n, ctx, d: ctx.draftOf( n ) };
 };
 
 test( 'MUST FAIL: formStepContext reads the real Indus saved-notice shape as state text, and a data hole is not', () => {
-	assert.deepEqual( realShape().d.stateText, { resting: 'Saves as you go', other: 'Progress saved' } );
+	assert.deepEqual( realShape().d.stateText, { key: 'saved', resting: 'Saves as you go', other: 'Progress saved' } );
 	assert.equal( realShape( 'this.data.title' ).d.stateText, undefined, 'a data hole has no state text' );
 	assert.equal( realShape( "this.item.sale ? 'Sale' : 'New'" ).d.stateText, undefined, 'a ternary on data has no state text' );
 	assert.equal( realShape( undefined, 'Last saved: {{ savedLabel }}' ).d.stateText, undefined, 'words beside the hole are not the hole alone' );
+	assert.equal( realShape( undefined, undefined, false ).d.stateText, undefined, 'a form whose draft saves nothing keeps the state text as text' );
 } );
 
 const withNotice = ( stateText ) => {
@@ -267,14 +268,97 @@ const withNotice = ( stateText ) => {
 };
 
 test( 'MUST FAIL: the real Indus saved notice (one state-ternary hole) in the count\'s row is absorbed, recorded and keeps its resting words', () => {
-	const form = withNotice( { resting: 'Saves as you go', other: 'Progress saved' } );
+	const form = withNotice( { key: 'saved', resting: 'Saves as you go', other: 'Progress saved' } );
 	assert.ok( ! flat( form.innerBlocks ).some( ( n ) => 'sgs/text' === n.name ), 'no stray text block' );
 	assert.deepEqual( form.draftSlots[ 'saved-notice' ], { tpl: 'Apply/12' } );
 	assert.equal( form.draftChrome.saved, 'Saves as you go', 'the resting words, though the page rendered the other state' );
+	assert.equal( form.draftChrome.savedOther, 'Progress saved' );
 } );
 
 test( 'NEGATIVE: the same text bound to page data (no state text) stays a text block', () => {
 	const form = withNotice( null );
 	assert.ok( flat( form.innerBlocks ).some( ( n ) => 'sgs/text' === n.name && 'Progress saved' === n.attributes.text ) );
 	assert.equal( form.draftSlots?.[ 'saved-notice' ], undefined );
+} );
+
+// ---- The saved notice is the form's own part: the draft's two wordings are the form's two labels. ----
+test( 'MUST FAIL: the state key the draft\'s save handler sets is a saving key; a flag nothing saves is not', () => {
+	assert.equal( savesProgressKey( NOTICE(), 'saved' ), true, 'setV persists to localStorage and sets saved' );
+	assert.equal( savesProgressKey( NOTICE( undefined, 'false', false ), 'saved' ), false, 'no storage write anywhere' );
+	assert.equal( savesProgressKey( NOTICE(), 'step' ), false, 'a key no handler sets true' );
+	const direct = parseLogic( "class C { state = { done: false }; go() { localStorage.setItem('k', '1'); this.setState({ done: true }); } }" );
+	assert.equal( savesProgressKey( direct, 'done' ), true, 'a handler that writes storage itself' );
+	const elsewhere = parseLogic( "class C { state = { done: false }; log() { localStorage.setItem('k', '1'); } go() { this.setState({ done: true }); } }" );
+	assert.equal( savesProgressKey( elsewhere, 'done' ), false, 'a storage write in another method that go does not call' );
+} );
+
+test( 'MUST FAIL: the Indus shape (both wordings at the block defaults) writes savedProgress only; other wordings write both labels', () => {
+	const indus = wr( { saved: 'Saves as you go', savedOther: 'Progress saved' } );
+	assert.deepEqual( asMap( indus ), { savedProgress: true } );
+	const other = wr( { saved: 'Autosave is on', savedOther: 'All changes kept' } );
+	assert.deepEqual( asMap( other ), { savedProgress: true, savedProgressLabel: 'Autosave is on', savedProgressSavedLabel: 'All changes kept' } );
+	assert.deepEqual( asMap( wr( { saved: 'Saves as you go', savedOther: 'All changes kept' } ) ), { savedProgress: true, savedProgressSavedLabel: 'All changes kept' }, 'each label only when it differs from its default' );
+	assert.deepEqual( asMap( wr( { saved: 'Autosave is on' } ) ), { savedProgress: true, savedProgressLabel: 'Autosave is on' }, 'a static notice has no second wording' );
+	assert.equal( wr( { saved: 'x', savedOther: 'y' }, {}, ( a ) => ( 'savedProgressSavedLabel' === a ? null : def( a ) ) ).unmapped[ 0 ].property, 'savedProgressSavedLabel' );
+} );
+
+// ---- The notice as the real Indus draft draws it: a container (an 8px dot span plus the state-text hole) with one text inside. ----
+// TradeApplication.dc.html: `<span><span style="width:8px;...background:#6EC07A"></span>{{ savedLabel }}</span>`.
+const boxShape = ( { label, saves = true, dot = true } = {} ) => {
+	const e = element( 'Apply/12', { words: '{{ savedLabel }}', holes: [ { id: 'text#0', where: 'text', path: 'savedLabel', expr: 'savedLabel' } ] } );
+	const d = { key: 'Apply/13', parentKey: 'Apply/12', template: { key: 'Apply/13', component: 'Apply', words: '', holes: [], membership: { scFor: [] }, attrs: {} } };
+	const n = nd( 'sgs/container', {}, [ nd( 'sgs/text', { text: 'Saves as you go' } ) ], null, 'Apply/12' );
+	const rowOf = { 'Apply/12': { key: 'Apply/12', action: 'unresolved' }, 'Apply/13': { key: 'Apply/13', action: 'remove', reason: 'a marker' } };
+	const els = dot ? [ d ] : [];
+	const ctx = formStepContext( { m: { byKey: { [ e.key ]: e }, blockKids: () => [], words: ( k ) => ( k === d ? '' : 'x' ), els, root: { key: 'root' } }, view: { entry: ( x ) => x, realTag: () => 'span' }, nodeOfKey: { [ e.key ]: n }, rowOf, rows: [], rules: RULES, idxFor: ( c ) => ( 'Apply' === c ? NOTICE( label, 'false', saves ) : null ) } );
+	return { n, ctx, d: ctx.draftOf( n ), rowOf };
+};
+
+test( 'MUST FAIL: formStepContext reads the notice container as state text with its dot element, and absorbs the dot row', () => {
+	const b = boxShape();
+	assert.deepEqual( b.d.stateText, { key: 'saved', resting: 'Saves as you go', other: 'Progress saved' } );
+	assert.equal( b.d.dot, 'Apply/13' );
+	b.ctx.absorb( b.n, 'the notice', 'saved' );
+	assert.equal( b.rowOf[ 'Apply/13' ].action, 'absorbed', 'the dot is the form\'s dot, not a removed marker' );
+	assert.match( b.rowOf[ 'Apply/13' ].reason, /dot/ );
+	assert.equal( boxShape( { dot: false } ).d.dot, undefined, 'no dot element, none recorded' );
+	assert.equal( boxShape( { saves: false } ).d.dot, undefined, 'a draft that saves nothing has no notice and so no dot' );
+	const other = boxShape(); other.ctx.absorb( other.n, 'the count', 'count' );
+	assert.equal( other.rowOf[ 'Apply/13' ].action, 'remove', 'only the saved notice claims a dot' );
+} );
+
+const withBox = ( { stateText, dot = 'Apply/13', textKids = [ nd( 'sgs/text', { text: 'Saves as you go' } ) ], slotOf = ( p ) => p } = {} ) => {
+	const t = [ nd( 'sgs/form', {}, [
+		nd( 'sgs/container', {}, [
+			nd( 'sgs/container', {}, [
+				nd( 'sgs/label', { text: 'Step 1 of 3' }, [], null, 'Apply/90#0' ),
+				nd( 'sgs/container', {}, textKids, { holes: [ { where: 'text', path: 'savedLabel' } ], ...( stateText ? { stateText, dot } : {} ) }, 'Apply/12' ),
+			] ),
+			nd( 'sgs/container', {}, [ nd( 'sgs/form-field-text', { label: 'Trading name' }, [], null, 'Apply/39#0' ) ] ),
+		] ),
+	] ) ];
+	return formStepNodes( t, { factRecord: RECORD(), surfaceKind: 'form', rules: RULES, has, draftOf: ( n ) => n.d || null, absorb: () => {}, note: () => {}, slotOf } )[ 0 ];
+};
+
+test( 'MUST FAIL: the container notice with its dot is absorbed whole, recorded at the notice and dot slots, and leaves no stray text', () => {
+	const form = withBox( { stateText: { key: 'saved', resting: 'Saves as you go', other: 'Progress saved' } } );
+	assert.ok( ! flat( form.innerBlocks ).some( ( n ) => 'sgs/text' === n.name ), 'no stray text block' );
+	assert.deepEqual( form.draftSlots[ 'saved-notice' ], { tpl: 'Apply/12' } );
+	assert.deepEqual( form.draftSlots[ 'saved-dot' ], { tpl: 'Apply/13' } );
+	assert.equal( form.draftChrome.saved, 'Saves as you go' );
+	assert.equal( form.draftChrome.savedOther, 'Progress saved' );
+} );
+
+test( 'NEGATIVE: a container without state text, or holding a non-text block, stays', () => {
+	const plain = withBox();
+	assert.ok( flat( plain.innerBlocks ).some( ( n ) => 'sgs/text' === n.name && 'Saves as you go' === n.attributes.text ), 'no state text: kept as it is drawn' );
+	assert.equal( plain.draftSlots?.[ 'saved-notice' ], undefined );
+	const mixed = withBox( { stateText: { key: 'saved', resting: 'a', other: 'b' }, textKids: [ nd( 'sgs/text', { text: 'x' } ), nd( 'sgs/heading', { text: 'y' } ) ] } );
+	assert.equal( mixed.draftSlots?.[ 'saved-notice' ], undefined, 'a container holding more than text is not the notice' );
+} );
+
+test( 'a calibration with no dot slot notes it and records no invented slot', () => {
+	const form = withBox( { stateText: { key: 'saved', resting: 'Saves as you go', other: 'Progress saved' }, slotOf: ( p ) => ( 'saved-dot' === p ? null : p ) } );
+	assert.deepEqual( form.draftSlots[ 'saved-notice' ], { tpl: 'Apply/12' } );
+	assert.equal( form.draftSlots[ 'saved-dot' ], undefined );
 } );

@@ -221,13 +221,40 @@ export function initialState( idx ) {
 	return out;
 }
 
-// The words a text hole shows by a test on a draft state key (`saved ? 'Progress saved' : 'Saves as you go'`): { resting, other } where
+// The words a text hole shows by a test on a draft state key (`saved ? 'Progress saved' : 'Saves as you go'`): { key, resting, other } where
 // `resting` is the branch the component's initial state takes, or null when the hole is not such a ternary (a hole bound to page or
 // product data, a plain value, a test on something that is no state key, or a state key the initial state does not hold).
 export function restingWords( idx, path ) {
 	const initial = idx ? initialState( idx ) : {};
-	const read = idx ? stateTernaries( idx, path, ( n ) => n in initial ).map( ( x ) => ( initial[ x.name ] ? { resting: x.whenTrue, other: x.whenFalse } : { resting: x.whenFalse, other: x.whenTrue } ) ) : [];
+	const read = idx ? stateTernaries( idx, path, ( n ) => n in initial ).map( ( x ) => ( initial[ x.name ] ? { key: x.name, resting: x.whenTrue, other: x.whenFalse } : { key: x.name, resting: x.whenFalse, other: x.whenTrue } ) ) : [];
 	return only( read );
+}
+
+// Whether the draft saves the form's progress through the state key `key`: some handler sets the key true, and that handler (or a
+// method it calls through `this.<name>( ... )`, one level) writes browser storage (`localStorage.setItem`). It is the AST form of the
+// route's existing signal (fill-form-schema.mjs::savesProgress reads the same storage write from the intake flags), tied to the key
+// the notice's test reads, so a flag no save handler sets is never the saved notice.
+export function savesProgressKey( idx, key ) {
+	const isStore = ( n ) => 'CallExpression' === n.type && 'setItem' === propName( n.callee ) && /^(local|session)Storage$/.test( n.callee.object?.name ?? '' );
+	const holdsStore = new Map();
+	const writes = ( fn ) => {
+		if ( ! holdsStore.has( fn ) ) {
+			holdsStore.set( fn, idx.all.some( ( n ) => isStore( n ) && enclosingFn( idx, n ) === fn ) );
+		}
+		return holdsStore.get( fn );
+	};
+	const methodFn = ( name ) => idx.all.filter( ( n ) => /^Class(Property|Method)$/.test( n.type ) && ( n.key?.name ?? n.key?.value ) === name ).map( ( n ) => ( 'ClassMethod' === n.type ? n : n.value ) ).filter( ( f ) => f && /Function|Method/.test( f.type ) );
+	const saves = ( fn ) => writes( fn ) || idx.all.some( ( n ) => 'CallExpression' === n.type && 'ThisExpression' === n.callee?.object?.type && enclosingFn( idx, n ) === fn && methodFn( propName( n.callee ) ).some( writes ) );
+	for ( const p of idx.all ) {
+		if ( 'ObjectProperty' === p.type && 'BooleanLiteral' === p.value?.type && true === p.value.value && ( p.key?.name ?? p.key?.value ) === key ) {
+			for ( let fn = enclosingFn( idx, p ); fn; fn = enclosingFn( idx, fn ) ) {
+				if ( saves( fn ) ) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
 }
 
 // The sending words of one submit button template (its fact-record template `t`): the one text hole whose path sendingWords
@@ -261,7 +288,10 @@ export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
 			out.notes.push( `the draft's step count "${ chrome.count }" is not "<n> of ${ total }", so the form keeps its own counter wording` );
 		}
 	}
+	// The saved notice is the form's own part: `savedProgress` turns it on, and it swaps between `savedProgressLabel` (resting) and
+	// `savedProgressSavedLabel` (after saving) by itself, so the draft's two wordings are written as those two settings.
 	chrome.saved && want.push( [ 'savedProgress', true ], [ 'savedProgressLabel', chrome.saved ] );
+	chrome.savedOther && want.push( [ 'savedProgressSavedLabel', chrome.savedOther ] );
 	chrome.note && want.push( [ 'actionsNote', chrome.note ] );
 	for ( const [ attr, value ] of want ) {
 		const d = def( attr );

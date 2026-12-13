@@ -17,12 +17,12 @@
 // lib/fill-form.mjs::formWrites reads the same order: steps by schema order, then the review.
 import { formSchemaOf } from './fill-form-schema.mjs';
 import { stepChrome, schemaFieldNode, pairFields, boundKey, boundCopy, isField } from './skeleton-form-step-parts.mjs';
-import { restingWords } from './fill-form-buttons.mjs';
+import { restingWords, savesProgressKey } from './fill-form-buttons.mjs';
 
 // Records an absorbed chrome node as the form's part: host.draftSlots[ <the part's slot> ] = the node's draft finder, and
 // host.draftChrome[ role ] = its rendered words (the first node of a role wins). A node with no draft element, or a role the
 // rules name no part for, records nothing.
-function recordPart( host, n, role, parts, slotOf, note, resting = null ) {
+function recordPart( host, n, role, parts, slotOf, note, stateText = null, dot = null ) {
 	const part = parts?.[ role ];
 	if ( ! part || ! n.draftRef?.tpl || host.draftChrome?.[ role ] !== undefined ) {
 		return;
@@ -33,8 +33,13 @@ function recordPart( host, n, role, parts, slotOf, note, resting = null ) {
 		return;
 	}
 	host.draftSlots = { ...host.draftSlots, [ slot ]: { tpl: n.draftRef.tpl } };
-	const words = resting ?? squash( [ 'text', 'content', 'label' ].map( ( a ) => n.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
-	host.draftChrome = { ...host.draftChrome, [ role ]: words };
+	// The notice's dot (a wordless element inside the notice's element) is the form's own dot part: read at its slot, so its colour
+	// reaches savedProgressDotColour through the normal part pairing.
+	const dotSlot = dot && parts?.dot ? slotOf( parts.dot ) : null;
+	dot && parts?.dot && ! dotSlot && note( `the calibration holds no slot for the ${ parts.dot } part of sgs/form, so the draft's dot is not read for its colour` );
+	dotSlot && ( host.draftSlots[ dotSlot ] = { tpl: dot } );
+	const words = stateText?.resting ?? squash( [ 'text', 'content', 'label' ].map( ( a ) => n.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
+	host.draftChrome = { ...host.draftChrome, [ role ]: words, ...( stateText?.other ? { [ `${ role }Other` ]: stateText.other } : {} ) };
 }
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
@@ -125,7 +130,7 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 			( k.innerBlocks || [] ).forEach( all );
 		};
 		all( n );
-		recordPart( host, n, role, rules.formSteps?.parts, slotOf, note, draftOf( n )?.stateText?.resting ?? null );
+		recordPart( host, n, role, rules.formSteps?.parts, slotOf, note, draftOf( n )?.stateText ?? null, draftOf( n )?.dot ?? null );
 	} );
 	// The order the content and the fields sat in: content before the first field leads each step, the rest follows it.
 	const order = [];
@@ -172,7 +177,8 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 // node), rowOf (element key -> its row), rows, rules (the standing rules) and attr( block, attr ) (the framework DB's
 // attribute check). Returns { rules, has, draftOf, absorb, note }:
 //   draftOf  a node's draft element: its choices (the words of the buttons it holds), its template's holes, whether it sits in
-//            a loop, and the expressions of its event handlers (`{{ next }}` is `next`);
+//            a loop, and the expressions of its event handlers (`{{ next }}` is `next`), and for a text that is the saved-progress
+//            notice its `stateText` and the element of its `dot`;
 //   absorb   the node's row (and the rows absorbed into it) settled as drawn by the form; beside the step list or the step
 //            count, a wordless element no block fits (the progress line) is drawn by the form too;
 //   note     a line on the root row's slot notes;
@@ -189,10 +195,16 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		const handlers = Object.entries( t?.attrs || {} ).filter( ( [ a ] ) => /^on[A-Z]/.test( a ) ).map( ( [ , v ] ) => String( v ).replace( /^\s*\{\{\s*|\s*\}\}\s*$/g, '' ) );
 		// A text whose only content is one text hole that is a ternary of two strings on a draft state key (the saved-progress notice,
 		// `saved ? 'Progress saved' : 'Saves as you go'`): { resting, other }, the resting words being the branch the component's
-		// initial state takes. A hole bound to page or product data is not one.
+		// initial state takes, and only when the draft saves progress through that state key (fill-form-buttons.mjs::savesProgressKey). A
+		// hole bound to page or product data is not one.
 		const hole = 1 === ( t?.holes || [] ).length && 'text' === t.holes[ 0 ].where && /^\{\{[^}]*\}\}$/.test( String( t.words ?? '' ).trim() ) ? t.holes[ 0 ] : null;
-		const stateText = hole ? restingWords( idxFor( t.component ), hole.path ) : null;
-		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ) };
+		// The notice is the form's own saved-progress part only when the draft saves progress through that state key.
+		const idx = hole ? idxFor( t.component ) : null;
+		const read = hole ? restingWords( idx, hole.path ) : null;
+		const stateText = read && savesProgressKey( idx, read.key ) ? read : null;
+		// The notice's dot: the wordless element inside the element (an 8px circle span beside the text).
+		const dot = stateText ? m.els.find( ( k ) => k.parentKey === e.key && ! m.words( k ) && ! String( k.allText ?? '' ).trim() )?.key ?? null : null;
+		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ) };
 	};
 	const R = rules.formSteps || {};
 	const settle = ( row, reason ) => Object.assign( row, { action: 'absorbed', block: null, into: m.root.key, rule: 'formSteps', reason: `drawn by sgs/form: ${ reason }` } );
@@ -205,6 +217,10 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		settle( row, reason );
 		rows.filter( ( r ) => r.into === key && 'absorbed' === r.action ).forEach( ( r ) => settle( r, reason ) );
 		const e = m.byKey[ key ];
+		// The notice's dot, a wordless element inside the notice's own element (left unresolved, or removed as a bare marker), is the form's dot.
+		if ( e && 'saved' === role && R.reasons?.dot ) {
+			m.els.filter( ( k ) => k.parentKey === e.key && [ 'unresolved', 'remove' ].includes( rowOf[ k.key ]?.action ) && ! m.words( k ) && ! String( k.allText ?? '' ).trim() ).forEach( ( k ) => settle( rowOf[ k.key ], R.reasons.dot ) );
+		}
 		if ( e && [ 'indicator', 'count' ].includes( role ) && R.reasons?.progress ) {
 			const quiet = ( k ) => ! m.words( k ) && ! String( k.allText ?? '' ).trim();
 			m.els.filter( ( k ) => k.parentKey === e.parentKey && k !== e && 'unresolved' === rowOf[ k.key ]?.action && quiet( k ) ).forEach( ( k ) => settle( rowOf[ k.key ], R.reasons.progress ) );

@@ -70,7 +70,7 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	const { labels } = stepButtonLabels( { facts: { elements: Object.fromEntries( els.map( ( e ) => [ e.template.key, e ] ) ) }, component: 'Apply', idx, rules } );
 	stepButtonWrites( { labels, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// The form's own chrome comes from the words the skeleton kept of the draft's absorbed parts (lib/fill-form-buttons.mjs::chromeWrites).
-	chromeWrites( { chrome: { count: 'Page 1 of 2', saved: 'Autosaved', note: 'Takes 5 minutes' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
+	chromeWrites( { chrome: { count: 'Page 1 of 2', saved: 'Autosaved', savedOther: 'Kept', note: 'Takes 5 minutes' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	const claimed = Object.entries( FORM_BLOCK_SETTINGS ).flatMap( ( [ block, list ] ) => list.map( ( a ) => `${ block }.${ a }` ) );
 	assert.deepEqual( claimed.filter( ( c ) => ! written.has( c ) ), [], 'a claimed setting the form pass never writes' );
 } );
