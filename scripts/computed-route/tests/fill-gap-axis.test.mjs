@@ -199,11 +199,12 @@ test( 'Indus FAQ group: the setting is 16 / 16 / 72 from the two axes, with no c
 	assert.deepEqual( [ gap.mobile ?? gap.tablet, gap.tablet, gap.desktop ], [ '16px', '16px', '72px' ] );
 } );
 
-test( 'control: a grid whose two axes both paint at one width with different values is still a conflict', () => {
+test( 'a grid whose two axes both paint at one width with different values is the setting\'s two-value gap there', () => {
 	const per = withRows( REAL.indusFaqGroup, { 375: '150px 152px', 768: '150px 152px', 1440: '100px 100px' } );
 	per[ 1440 ].styles[ 'grid-template-columns' ] = '496px 672px';
-	const { out } = run( per, 'grid' );
-	assert.ok( conflict( out ), 'at 1440 the 16px row gap and the 72px column gap both paint: a real conflict' );
+	const { tree, out } = run( per, 'grid' );
+	assert.equal( conflict( out ), undefined, 'the two axes are one gap setting\'s "<row> <column>", no conflict row' );
+	assert.deepEqual( tree[ 0 ].attributes.gap, { desktop: '16px 72px', tablet: '16px' } );
 } );
 
 test( 'Eye Care trust bar: the nowrap row writes its 32px column gap and raises no conflict for the 6px row gap', () => {
@@ -215,10 +216,11 @@ test( 'Eye Care trust bar: the nowrap row writes its 32px column gap and raises 
 	assert.doesNotMatch( JSON.stringify( tree[ 0 ].attributes.gap ), /6px/ );
 } );
 
-test( 'control: Mama\'s wrapping footer row (12 / 24) with no line count keeps both gaps painting, so it stays a conflict as before', () => {
+test( 'Mama\'s wrapping footer row (12 / 24) with no line count keeps both gaps painting, so the setting holds both as its two-value gap', () => {
 	const per = Object.fromEntries( REAL.mamasFooterRow.map( ( r ) => [ r.width, r ] ) );
-	const { out } = run( per, 'flex' );
-	assert.ok( conflict( out ), 'both gaps paint on a wrapping row whose line count is unread: the conflict is unchanged' );
+	const { tree, out } = run( per, 'flex' );
+	assert.equal( conflict( out ), undefined, 'both gaps paint on a wrapping row whose line count is unread: no conflict row' );
+	assert.deepEqual( tree[ 0 ].attributes.gap, { desktop: '12px 24px' } );
 } );
 
 test( 'Mama\'s order-confirmation card (a flex column, column gap 8px, children own the spacing): no gap is written', () => {

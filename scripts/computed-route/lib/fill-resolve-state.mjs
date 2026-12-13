@@ -38,6 +38,26 @@ export function gapAgreement( prior, draft ) {
 	const verdict = shared.length === Object.keys( draft ).length ? 'held' : shared.length === Object.keys( prior ).length ? 'write' : 'union';
 	return { verdict, draft: union };
 }
+
+// A grid's row gap and column gap that differ at a width, as the one `gap` setting's "<row> <column>" value: { width: value } over
+// every width either axis paints (the value is one length where the two agree). prior: the draft of the axis written first (named
+// priorProp), draft: this axis' (named prop). null unless one is the row gap and the other the column gap, and every width both
+// paint holds a length on each.
+export function pairedGap( priorProp, prior, prop, draft ) {
+	if ( priorProp === prop || ! [ priorProp, prop ].includes( 'row-gap' ) || ! [ priorProp, prop ].includes( 'column-gap' ) ) {
+		return null;
+	}
+	const [ row, column ] = 'row-gap' === prop ? [ draft, prior ] : [ prior, draft ];
+	const length = /^(?:0|-?\d*\.?\d+(?:px|r?em|%|vw|vh))$/;
+	const out = { ...prior, ...draft };
+	for ( const w of Object.keys( row ).filter( ( x ) => undefined !== column[ x ] ) ) {
+		if ( ! length.test( String( row[ w ] ) ) || ! length.test( String( column[ w ] ) ) ) {
+			return null;
+		}
+		out[ w ] = String( row[ w ] ) === String( column[ w ] ) ? String( row[ w ] ) : `${ row[ w ] } ${ column[ w ] }`;
+	}
+	return out;
+}
 export const slugClass = ( name ) => `sgs-${ name.replace( /^sgs\//, '' ) }`;
 export const json = ( v ) => JSON.stringify( v );
 

@@ -310,6 +310,12 @@ function formatValue( { prop, raw, def, unit, fontPx, forms, prefer, snapshot, l
 		}
 		return { value: [].concat( def?.type || [] ).includes( 'string' ) && ! [].concat( def?.type || [] ).includes( 'number' ) ? String( ms ) : ms };
 	}
+	// The gap setting's two-value form "<row> <column>" (includes/helpers-container.php::sgs_container_gap_value prints it as it stands):
+	// each length is formatted as a lone gap is, and the pair is the setting's string.
+	if ( 'gap' === prop && /^\S+\s+\S+$/.test( String( raw ?? '' ).trim() ) && [].concat( def?.type || [] ).includes( 'object' ) ) {
+		const parts = String( raw ).trim().split( /\s+/ ).map( ( p ) => formatValue( { prop, raw: p, def, unit, fontPx, forms, prefer, snapshot, log, where, layout } ) );
+		return parts.every( ( x ) => 'string' === typeof x.value ) ? { value: parts.map( ( x ) => x.value ).join( ' ' ) } : parts.find( ( x ) => x.error ) ?? { error: `${ raw } cannot be held` };
+	}
 	const shaped = sizeShape( { prop, raw, def } );
 	if ( shaped ) {
 		return shaped;

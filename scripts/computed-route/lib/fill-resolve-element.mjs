@@ -26,7 +26,7 @@ import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersT
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
-import { GAP_PROPS, gapAgreement, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
+import { GAP_PROPS, gapAgreement, pairedGap, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
 const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.writes.length > 0 && res.writes.every( ( w ) => {
@@ -507,11 +507,13 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				const both = resolveProperty( { ...input, draft: agree.draft } );
 				'written' === both.status && json( both.writes.map( ( w ) => w.attr ) ) === json( attrs ) ? ( res = both, draft = agree.draft ) : ( agree.verdict = 'conflict' );
 			}
+			// A row and a column gap that differ at a width are the one setting's two-value form, "<row> <column>" (sgs_container_gap_value
+			// passes it through): the setting is re-resolved from both axes, so the second axis is no leftover for the Custom CSS pass.
+			const pair = 'conflict' === agree?.verdict ? pairedGap( prior[ 0 ], prior[ 1 ].draft, prop, draft ) : null;
+			const paired = pair ? resolveProperty( { ...input, prop: 'gap', draft: pair, baseline: baselineFn( st, rec, cal, 'gap', ( w ) => fontPx[ w ] ) } ) : null;
+			'written' === paired?.status && json( paired.writes.map( ( w ) => w.attr ) ) === json( attrs ) && ( res = paired, draft = pair, agree.verdict = 'paired' );
 			if ( 'conflict' === agree?.verdict ) {
-				// The setting keeps the first axis. This axis' value where the setting holds another, or none, is the leftover the Custom
-				// CSS pass writes as a scoped rule on the element the setting paints (`code: 'gap-axis'`, lib/fill-residual-css.mjs::classifyRow).
-				const apart = Object.fromEntries( Object.entries( draft ).filter( ( [ w, v ] ) => String( prior[ 1 ].draft[ w ] ) !== String( v ) ) );
-				unmapped( st, rec, ref, { slot, property: prop, value: rowText( apart ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)`, code: 'gap-axis', paintSlot: res.slot ?? slot } );
+				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)` } );
 			} else if ( 'held' === agree?.verdict ) {
 				// Named like the write it stands for: on the element the setting paints, with the element it was read on.
 				settled( st, rec, ref, { slot: res.slot ?? slot, readSlot: slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'already-set', attr: attrs.join( ', ' ), detail: `${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] }'s value at every width ${ prop } paints (one setting, two gaps)` } );
