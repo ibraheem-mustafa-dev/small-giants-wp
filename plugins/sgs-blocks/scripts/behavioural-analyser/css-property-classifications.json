@@ -12840,6 +12840,15 @@
     },
     {
       "slug": "sgs/decorative-image",
+      "attr": "alignItems",
+      "fields": {
+        "css_property": "align-items",
+        "css_layer": "CONTENT",
+        "css_element": "content"
+      }
+    },
+    {
+      "slug": "sgs/decorative-image",
       "attr": "backgroundColourGradient",
       "fields": {
         "css_property": "background-image",
@@ -12855,6 +12864,15 @@
       "slug": "sgs/decorative-image",
       "attr": "flipX",
       "fields": {}
+    },
+    {
+      "slug": "sgs/decorative-image",
+      "attr": "justifyContent",
+      "fields": {
+        "css_property": "justify-content",
+        "css_layer": "CONTENT",
+        "css_element": "content"
+      }
     },
     {
       "slug": "sgs/decorative-image",
@@ -44914,24 +44932,6 @@
       "fields": {
         "css_property": "background-image",
         "css_element": "number"
-      }
-    },
-    {
-      "slug": "sgs/decorative-image",
-      "attr": "contentAlign",
-      "fields": {
-        "css_property": "align-items",
-        "css_layer": "CONTENT",
-        "css_element": "content"
-      }
-    },
-    {
-      "slug": "sgs/decorative-image",
-      "attr": "contentJustify",
-      "fields": {
-        "css_property": "justify-content",
-        "css_layer": "CONTENT",
-        "css_element": "content"
       }
     },
     {

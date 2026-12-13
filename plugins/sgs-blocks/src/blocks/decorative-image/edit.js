@@ -13,7 +13,8 @@ import {
 	ToggleControl,
 	SelectControl,
 } from '@wordpress/components';
-import { ResponsiveOverride } from '../../components';
+import { ResponsiveOverride, TierSelectControl } from '../../components';
+import { JUSTIFY_CONTENT_OPTIONS } from '../container/components/LayoutPanel';
 import MediaElementPanel from '../../components/MediaElementPanel';
 import mediaPreview from '../../components/media/mediaPreview';
 import { hasFile } from '../../components/media/mediaSlotWrites';
@@ -21,7 +22,11 @@ import { resolveTierSource } from '../../components/media/deviceValues';
 import { usePreviewTier } from '../../utils';
 import LayerBoxPanels from './LayerBoxPanels';
 import LayerEdgePanel from './LayerEdgePanel';
-import { layerPreviewStyle, layerBoxPreview } from './layer-preview';
+import {
+	layerPreviewStyle,
+	layerBoxPreview,
+	layerContentPreviewCss,
+} from './layer-preview';
 import metadata from './block.json';
 
 const ENTRY = metadata.supports.sgs.mediaElements.find(
@@ -58,19 +63,12 @@ const BOX_KEYS = [
 
 const RADIUS_SHAPES = [ '', 'none', 'circle', 'ellipse', 'pill' ];
 
-const CONTENT_JUSTIFY_OPTIONS = [
-	{ label: __( 'Not set', 'sgs-blocks' ), value: '' },
-	{ label: __( 'Top', 'sgs-blocks' ), value: 'flex-start' },
-	{ label: __( 'Middle', 'sgs-blocks' ), value: 'center' },
-	{ label: __( 'Bottom', 'sgs-blocks' ), value: 'flex-end' },
-	{ label: __( 'Spread out', 'sgs-blocks' ), value: 'space-between' },
-];
-
+// The layer's blocks sit in a column, so the container's align-items choices (named for a row: Top, Bottom) read as left and
+// right here; the values are the container's.
 const CONTENT_ALIGN_OPTIONS = [
-	{ label: __( 'Not set', 'sgs-blocks' ), value: '' },
-	{ label: __( 'Left', 'sgs-blocks' ), value: 'flex-start' },
+	{ label: __( 'Left', 'sgs-blocks' ), value: 'start' },
 	{ label: __( 'Centre', 'sgs-blocks' ), value: 'center' },
-	{ label: __( 'Right', 'sgs-blocks' ), value: 'flex-end' },
+	{ label: __( 'Right', 'sgs-blocks' ), value: 'end' },
 	{ label: __( 'Stretch', 'sgs-blocks' ), value: 'stretch' },
 ];
 
@@ -86,8 +84,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		flipX,
 		fadeOnScroll,
 		overflow,
-		contentJustify,
-		contentAlign,
+		justifyContent,
+		alignItems,
 	} = attributes;
 
 	const blockProps = useBlockProps( {
@@ -99,15 +97,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	);
 	const innerBlocksProps = useInnerBlocksProps(
 		{
-			className: [
-				'sgs-decorative-image__content',
-				contentJustify &&
-					`sgs-decorative-image__content--justify-${ contentJustify }`,
-				contentAlign &&
-					`sgs-decorative-image__content--align-${ contentAlign }`,
-			]
-				.filter( Boolean )
-				.join( ' ' ),
+			className: 'sgs-decorative-image__content',
 		},
 		{
 			renderAppender: blockCount
@@ -154,7 +144,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	);
 	// The picture fills the layer, as render.php's scoped rule does.
 	const css = `${ mediaCss }
-.${ uid } .sgs-media-el{display:block;width:100%;height:auto}`;
+.${ uid } .sgs-media-el{display:block;width:100%;height:auto}${ layerContentPreviewCss(
+		attributes,
+		previewTier,
+		uid
+	) }`;
 
 	const layerStyle = layerPreviewStyle( attributes, previewTier );
 	// The layer's own box (border, fill, shadow, height), painted on the same element as the position.
@@ -272,33 +266,29 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					title={ __( 'Content layout', 'sgs-blocks' ) }
 					initialOpen={ false }
 				>
-					<SelectControl
-						label={ __( 'Down the layer', 'sgs-blocks' ) }
+					<TierSelectControl
+						label={ __( 'Justify content (down the layer)', 'sgs-blocks' ) }
 						help={ __(
 							'Where the blocks inside sit from top to bottom. Leave on the default to stack them from the top.',
 							'sgs-blocks'
 						) }
-						value={ contentJustify }
-						options={ CONTENT_JUSTIFY_OPTIONS }
-						onChange={ ( val ) =>
-							setAttributes( { contentJustify: val } )
+						value={ justifyContent }
+						options={ JUSTIFY_CONTENT_OPTIONS }
+						onChange={ ( obj ) =>
+							setAttributes( { justifyContent: obj } )
 						}
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
 					/>
-					<SelectControl
-						label={ __( 'Across the layer', 'sgs-blocks' ) }
+					<TierSelectControl
+						label={ __( 'Align items (across the layer)', 'sgs-blocks' ) }
 						help={ __(
 							'Where the blocks inside sit from left to right. Leave on the default to stack them from the left.',
 							'sgs-blocks'
 						) }
-						value={ contentAlign }
+						value={ alignItems }
 						options={ CONTENT_ALIGN_OPTIONS }
-						onChange={ ( val ) =>
-							setAttributes( { contentAlign: val } )
+						onChange={ ( obj ) =>
+							setAttributes( { alignItems: obj } )
 						}
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
 					/>
 				</PanelBody>
 

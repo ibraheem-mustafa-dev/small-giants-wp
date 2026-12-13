@@ -28,6 +28,16 @@ const edgeValues = ( attributes ) => ( {
 	left: attributes.positionLeft,
 } );
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
+// The keywords render.php's sgs_keyword_tiers() accepts for the content box.
+const JUSTIFY_KEYWORDS = [
+	'flex-start',
+	'center',
+	'flex-end',
+	'space-between',
+	'space-around',
+	'space-evenly',
+];
+const ALIGN_KEYWORDS = [ 'start', 'center', 'end', 'stretch', 'baseline' ];
 const SHAPE_RADIUS = { circle: '50%', ellipse: '50%', pill: '9999px' };
 
 /**
@@ -271,4 +281,39 @@ export function layerBoxPreview(
 	}
 
 	return style;
+}
+
+/**
+ * The layer's content box arrangement for the previewed tier, the canvas twin of render.php's scoped rule: either
+ * `justifyContent` or `alignItems` set at any device turns the box into a column that fills the layer, and the previewed
+ * tier's value (a narrower tier inheriting from the wider one) places the blocks.
+ *
+ * @param {Object} attributes Block attributes (justifyContent, alignItems).
+ * @param {string} tier       Previewed tier.
+ * @param {string} uid        The editor layer's scope class.
+ * @return {string} CSS text, '' while neither setting is set.
+ */
+export function layerContentPreviewCss( attributes, tier, uid ) {
+	const anySet = ( value ) =>
+		TIERS.some(
+			( t ) => 'string' === typeof value?.[ t ] && '' !== value[ t ]
+		);
+	if ( ! anySet( attributes.justifyContent ) && ! anySet( attributes.alignItems ) ) {
+		return '';
+	}
+	const decls = [
+		'display:flex',
+		'flex-direction:column',
+		'height:100%',
+		'box-sizing:border-box',
+	];
+	const justify = resolveTier( attributes.justifyContent, tier, '' ).value;
+	const align = resolveTier( attributes.alignItems, tier, '' ).value;
+	if ( JUSTIFY_KEYWORDS.includes( justify ) ) {
+		decls.push( `justify-content:${ justify }` );
+	}
+	if ( ALIGN_KEYWORDS.includes( align ) ) {
+		decls.push( `align-items:${ align }` );
+	}
+	return `.${ uid } > .sgs-decorative-image__content{${ decls.join( ';' ) };}`;
 }

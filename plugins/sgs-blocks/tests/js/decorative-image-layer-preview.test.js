@@ -2,7 +2,7 @@
  * The Floating layer's canvas twin: layerPreviewStyle mirrors the rules render.php emits for the positioned root
  * (tests/php/DecorativeImageLayerTest.php asserts the same literals on the PHP side).
  */
-import { layerPreviewStyle, layerBoxPreview, layerPaintsBox } from '../../src/blocks/decorative-image/layer-preview';
+import { layerPreviewStyle, layerBoxPreview, layerPaintsBox, layerContentPreviewCss } from '../../src/blocks/decorative-image/layer-preview';
 import PAINTS_BOX_CASES from '../fixtures/decorative-image-paints-box.json';
 
 describe( 'layerPreviewStyle', () => {
@@ -164,5 +164,26 @@ describe( 'layerPreviewStyle edge offsets (the twin of DecorativeImageLayerTest 
 		const style = layerPreviewStyle( { positionLeft: { desktop: '1px;}body{color:red' } }, 'desktop', false );
 		expect( style.left ).toBe( '50%' );
 		expect( style.transform ).toBe( 'translate(-50%, -50%)' );
+	} );
+} );
+
+describe( 'layerContentPreviewCss', () => {
+	const rule = ( extra ) => `.u > .sgs-decorative-image__content{display:flex;flex-direction:column;height:100%;box-sizing:border-box${ extra };}`;
+
+	it( 'prints nothing while neither standard setting is set', () => {
+		expect( layerContentPreviewCss( {}, 'desktop', 'u' ) ).toBe( '' );
+		expect( layerContentPreviewCss( { justifyContent: {}, alignItems: { desktop: '' } }, 'desktop', 'u' ) ).toBe( '' );
+	} );
+
+	it( 'a value at any device switches the column on; the previewed tier places the blocks, a narrower one inheriting', () => {
+		const attrs = { justifyContent: { desktop: 'flex-start', mobile: 'center' }, alignItems: { tablet: 'end' } };
+		expect( layerContentPreviewCss( attrs, 'desktop', 'u' ) ).toBe( rule( ';justify-content:flex-start' ) );
+		expect( layerContentPreviewCss( attrs, 'tablet', 'u' ) ).toBe( rule( ';justify-content:flex-start;align-items:end' ) );
+		expect( layerContentPreviewCss( attrs, 'mobile', 'u' ) ).toBe( rule( ';justify-content:center;align-items:end' ) );
+	} );
+
+	it( 'a value outside the keyword set is not printed', () => {
+		const css = layerContentPreviewCss( { justifyContent: { desktop: 'center;color:red' }, alignItems: { desktop: 'end' } }, 'desktop', 'u' );
+		expect( css ).toBe( rule( ';align-items:end' ) );
 	} );
 } );

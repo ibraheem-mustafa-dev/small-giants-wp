@@ -101,7 +101,7 @@ const ALIGN_OPTIONS = [
 	{ label: __( 'Baseline', 'sgs-blocks' ), value: 'baseline' },
 ];
 
-const JUSTIFY_CONTENT_OPTIONS = [
+export const JUSTIFY_CONTENT_OPTIONS = [
 	{ label: __( 'Start', 'sgs-blocks' ), value: 'flex-start' },
 	{ label: __( 'Centre', 'sgs-blocks' ), value: 'center' },
 	{ label: __( 'End', 'sgs-blocks' ), value: 'flex-end' },

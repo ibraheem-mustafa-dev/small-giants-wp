@@ -138,11 +138,11 @@
                         "layout"
                     ],
                     "attrMap": {
-                        "css:justify-content": "contentJustify",
-                        "css:align-items": "contentAlign"
+                        "css:justify-content": "justifyContent",
+                        "css:align-items": "alignItems"
                     },
                     "motion": false,
-                    "_note": "The box holding the blocks a layer carries (a sticker's words). Unset, the box is a block-flow box and its blocks stack from the top. Either setting set turns it into a column that fills the layer, so the blocks sit centred (or at an end) along each axis of the layer: a round sticker's two lines, a badge's label. The modifier classes are static rules in style.css."
+                    "_note": "The box holding the blocks a layer carries (a sticker's words). Unset, the box is a block-flow box and its blocks stack from the top. Either setting set, at any device, turns it into a column that fills the layer, so the blocks sit centred (or at an end) along each axis of the layer: a round sticker's two lines, a badge's label. Painted by the block's scoped CSS (render.php), the same justifyContent and alignItems the container uses."
                 }
             }
         }
@@ -208,29 +208,15 @@
             "type": "string",
             "default": "visible"
         },
-        "contentJustify": {
-            "type": "string",
-            "enum": [
-                "",
-                "flex-start",
-                "center",
-                "flex-end",
-                "space-between"
-            ],
-            "default": "",
-            "description": "Where the layer's blocks sit down the layer (a column that fills it). Empty: the blocks stack from the top as before."
+        "justifyContent": {
+            "type": "object",
+            "default": {},
+            "description": "Where the layer's blocks sit down the layer (a column that fills it), per device: a {desktop, tablet, mobile} object of justify-content keywords. Empty: the blocks stack from the top."
         },
-        "contentAlign": {
-            "type": "string",
-            "enum": [
-                "",
-                "flex-start",
-                "center",
-                "flex-end",
-                "stretch"
-            ],
-            "default": "",
-            "description": "Where the layer's blocks sit across the layer (a column that fills it). Empty: the blocks stack from the top as before."
+        "alignItems": {
+            "type": "object",
+            "default": {},
+            "description": "Where the layer's blocks sit across the layer (a column that fills it), per device: a {desktop, tablet, mobile} object of align-items keywords. Empty: the blocks stack from the left."
         },
         "_comment_box": "The box a layer paints itself when it holds inner blocks, or holds no media and so draws a ring, a disc or a tinted panel: fill (layerBackground, backgroundColourGradient), border (layerBorderWidth, layerBorderStyle, layerBorderColour, layerBorderColourGradient), radius (layerRadius) and shadow (layerBoxShadow, layerBoxShadowColour, layerBoxShadowColourHover), through the shared border, shadow and fill assemblers on the layer root. A layer that is only a picture hands those settings to the media renderer, which paints them on the picture. Every attribute prints nothing while unset. A layer with no media and no content renders only when a border width, a gradient ring, a resting shadow or a fill gives it something to draw.",
         "layerBackground": {
