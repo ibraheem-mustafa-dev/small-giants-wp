@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"template\": \"single-product\",\r\n\t\t\t\"basket\": false,\r\n\t\t\t\"instances\": \"majority\"\r\n\t\t},\r\n\t\t\"shop-chips\"",
-		"replace": "\"template\": \"single-product\",\r\n\t\t\t\"basket\": true,\r\n\t\t\t\"instances\": \"majority\"\r\n\t\t},\r\n\t\t\"shop-chips\"",
+		"find": "\"template\": \"single-product\",\r\n\t\t\t\"loopCards\": true,\r\n\t\t\t\"basket\": false,\r\n\t\t\t\"instances\": \"majority\"\r\n\t\t},\r\n\t\t\"shop-chips\"",
+		"replace": "\"template\": \"single-product\",\r\n\t\t\t\"loopCards\": true,\r\n\t\t\t\"basket\": true,\r\n\t\t\t\"instances\": \"majority\"\r\n\t\t},\r\n\t\t\"shop-chips\"",
 		"why": "reading the related cards never adds a product to the basket"
 	}
 ]

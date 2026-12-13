@@ -18,11 +18,12 @@ const mode = ( attr, value, extra = {} ) => ( { attr, value, part: null, propert
 const RESULTS = () => ( {
 	product: { block: 'sgs/buybox', build: { writes: [ mode( 'addToCartLabel', 'Add to basket' ), { attr: 'addToCartBackground', value: '#fff', property: 'background-color' }, mode( 'addToCartStyle', 'secondary', { preset: true } ) ], gaps: [ { block: 'sgs/buybox', setting: 'showStockStatus', what: 'the stock line holds a number', evidence: '3 left' }, { setting: 'priceColour', what: 'a look gap' } ] } },
 	shop: { block: 'sgs/product-card', build: { writes: [ mode( 'showWishlist', true ), mode( 'showBrandOverlay', false ), mode( 'showSavingBadge', true ) ], gaps: [] } },
+	'product-related': { block: 'sgs/product-card', build: { writes: [ mode( 'showWishlist', true ), mode( 'showBrandOverlay', false ), mode( 'showSavingBadge', true ) ], gaps: [] } },
 } );
 const wanted = ( nodes, template ) => partLookSurfacesFor( { locators: LOCATORS, template, nodes } );
 
 test( 'MUST FAIL: the part-look surfaces a Fill surface reads: its own template\'s, and the card rules for a loop card drawn on another', () => {
-	assert.deepEqual( wanted( PRODUCT(), 'single-product' ), [ { surface: 'product', block: 'sgs/buybox', cross: false }, { surface: 'shop', block: 'sgs/product-card', cross: true } ] );
+	assert.deepEqual( wanted( PRODUCT(), 'single-product' ), [ { surface: 'product', block: 'sgs/buybox', cross: false }, { surface: 'product-related', block: 'sgs/product-card', cross: true } ] );
 	assert.deepEqual( wanted( SHOP(), 'archive-product' ), [ { surface: 'shop', block: 'sgs/product-card', cross: false } ] );
 	// Negative controls: one card (no loop) on a product page, a page with no shop block, the header's drawer (no page template) and the
 	// signed-in account views are not read here.
@@ -98,14 +99,14 @@ test( 'MUST FAIL: part-look reads the Fill surface\'s own draft entry, and a ref
 		return { flat, out: await partLookModeWrites( { client: 'x', repo: 'R', entry, nodes, flat, refOf: refOf( flat ), attrExists: () => true, out: 'O', run: fake( report ), ...over } ) };
 	};
 	const ok = await run( { surfaces: RESULTS(), refusals: [], failures: [], notes: [ 'product: a note' ] } );
-	assert.deepEqual( asked.surfaces, [ 'product', 'shop' ] );
-	assert.deepEqual( asked.entries, { product: entry, shop: entry }, 'the card rules are read on this page\'s own draft, not the shop page' );
+	assert.deepEqual( asked.surfaces, [ 'product', 'product-related' ] );
+	assert.deepEqual( asked.entries, { product: entry }, 'the related cards are read on this page\'s own draft (entryOf product), not the shop page' );
 	assert.deepEqual( [ asked.repo, asked.client, asked.out, asked.shots ], [ 'R', 'x', 'O', false ] );
 	assert.equal( ok.out.writes.length, 4 );
 	assert.ok( ok.out.notes.includes( 'part-look product: a note' ) );
-	const refused = await run( { surfaces: RESULTS(), refusals: [ 'shop: the draft\'s wrapper was not located at any width' ], failures: [], notes: [] } );
+	const refused = await run( { surfaces: RESULTS(), refusals: [ 'product-related: the draft\'s wrapper was not located at any width' ], failures: [], notes: [] } );
 	assert.deepEqual( refused.out.writes.map( ( w ) => w.attr ), [ 'addToCartLabel' ], 'the refused surface\'s rules are not written' );
-	assert.match( refused.out.notes[ 0 ], /^part-look refused shop: / );
+	assert.match( refused.out.notes[ 0 ], /^part-look refused product-related: / );
 	const thrown = await run( null, { run: async () => {
 		throw new Error( 'no browser' );
 	} } );

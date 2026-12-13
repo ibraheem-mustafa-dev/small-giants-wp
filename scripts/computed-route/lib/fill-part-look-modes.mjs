@@ -42,8 +42,9 @@ export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.com
 // The settings the mode rules of a block decide (data/part-look-modes.json): only their gaps are this writer's rows.
 export const ruleSettingsOf = ( modes, block ) => new Set( ( modes?.blocks?.[ block ]?.rules || [] ).map( ( r ) => r.setting ) );
 
-// The part-look surfaces a Fill surface reads: [ { surface, block, cross } ] (`cross`: read for the loop cards of a block whose own
-// page is another template). nodes: lib/fill-skeleton.mjs::skeletonNodes; template: the surface's target template; surfaceKey:
+// The part-look surfaces a Fill surface reads: [ { surface, block, cross } ] (`cross`: the rules apply to the block's loop cards only: a
+// block whose own page is another template, or a surface whose locator says `loopCards`, the related row's cards on the product page,
+// so a lone card there takes no rule read from the row). nodes: lib/fill-skeleton.mjs::skeletonNodes; template: the surface's target template; surfaceKey:
 // its surfaces.json key.
 export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = null } ) {
 	const out = [];
@@ -57,7 +58,10 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 			continue;
 		}
 		if ( template && loc.template === template ) {
-			out.push( { surface, block: loc.block, cross: false } );
+			if ( loc.loopCards && ! of.some( loopCard ) ) {
+				continue;
+			}
+			out.push( { surface, block: loc.block, cross: !! loc.loopCards } );
 		} else if ( of.some( loopCard ) && ! out.some( ( s ) => s.block === loc.block ) && ! Object.values( locators.surfaces ).some( ( o ) => o.block === loc.block && o.template === template ) ) {
 			out.push( { surface, block: loc.block, cross: true } );
 		}

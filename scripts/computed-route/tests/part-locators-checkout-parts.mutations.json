@@ -16,5 +16,11 @@
 		"find": "\"childText\": [\n\t\t\t\t\t\t\t\"words\",\n\t\t\t\t\t\t\t\"currency\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"beforeAnchor\"",
 		"replace": "\"childText\": [\n\t\t\t\t\t\t\t\"words\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"beforeAnchor\"",
 		"why": "the bar holds words and an amount"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"sameAs\": \"line-item-image\"\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"item-quantity-badge\"",
+		"replace": "\"sameAs\": \"no-such-part\"\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"item-quantity-badge\"",
+		"why": "a thumbnail painted as a CSS background is the line's picture"
 	}
 ]

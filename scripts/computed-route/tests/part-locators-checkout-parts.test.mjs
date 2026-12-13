@@ -60,3 +60,19 @@ test( 'control: the pay button (words and an amount, after the fields), a drawer
 	const wordsOnly = BAR.replace( '<span>£21.50</span>', '' );
 	assert.deepEqual( ( await read( PAGE( LINE( 'Banana bread', '£12.00', 2 ), wordsOnly ), [ 'summary-bar' ] ) )[ 'summary-bar' ] || [], [], 'a button with words and no amount' );
 } );
+
+// Mama's checkout draws the thumbnail as a CSS background on the 56px square (`bg: url(...)`), Eye Care's as an img: item-image-img is the
+// picture either way, one per line.
+const BG_LINE = ( name, price ) => `<div style="display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center"><div style="position:relative;width:56px;height:56px;border-radius:12px;background-image:url(${ IMG });background-size:cover"></div><div><div>${ name }</div><div style="font-size:12px">Pack of 4</div></div><b>${ price }</b></div>`;
+
+test( 'item-image-img is the 56px square of a thumbnail drawn as a CSS background, one per line', async () => {
+	const r = await read( PAGE( BG_LINE( 'Banana bread', '£12.00' ) + BG_LINE( 'Brownies', '£9.50' ) ), [ 'item-image-img' ] );
+	assert.deepEqual( ( r[ 'item-image-img' ] || [] ).map( ( i ) => [ i.tag, i.styles.width, i.styles.height, i.styles[ 'border-top-left-radius' ] ] ), [ [ 'div', '56px', '56px', '12px' ], [ 'div', '56px', '56px', '12px' ] ] );
+} );
+
+test( 'control: an img thumbnail is still the img (not its square), and a line with no picture finds none', async () => {
+	const img = await read( PAGE( LINE( 'Banana bread', '£12.00', 2 ) + LINE( 'Brownies', '£9.50', 1 ) ), [ 'item-image-img' ] );
+	assert.deepEqual( img[ 'item-image-img' ].map( ( i ) => i.tag ), [ 'img', 'img' ] );
+	const none = await read( PAGE( '<div style="display:grid;grid-template-columns:1fr auto;gap:12px"><div><div>Banana bread</div><div style="font-size:12px">Pack of 4</div></div><b>£12.00</b></div><div style="display:grid;grid-template-columns:1fr auto;gap:12px"><div><div>Brownies</div><div style="font-size:12px">Pack of 2</div></div><b>£9.50</b></div>' ), [ 'item-image-img' ] );
+	assert.deepEqual( none[ 'item-image-img' ] || [], [] );
+} );

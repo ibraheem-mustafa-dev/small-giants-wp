@@ -1,5 +1,5 @@
 {
-	"_comment": "The parts that hold settings in the framework database but have no draft locator in data/part-locators.json, per locator group and block (what `part-look` prints as \"No locator\"). tests/part-locator-gaps.test.mjs fails when a part joins this list (a new setting with no locator) and when a part on it gains a locator (remove it here). The list only shrinks: build the locator, never add a part to it without a reason written beside the entry in the commit message.",
+	"_comment": "The parts that hold settings in the framework database but have no draft locator in data/part-locators.json, per locator group and block (what `part-look` prints as \"No locator\"). tests/part-locator-gaps.test.mjs fails when a part joins this list (a new setting with no locator) and when a part on it gains a locator (remove it here). The list only shrinks: build the locator, never add a part to it without a reason written beside the entry in the commit message. Parts that joined later sit under `added` with the reason each has no locator.",
 	"gaps": {
 		"wc woocommerce/cart": [
 			"address-form",
@@ -20,7 +20,6 @@
 			"shipping-free",
 			"shipping-option-control",
 			"shipping-value",
-			"shipping-via",
 			"summary-inner",
 			"summary-item-metadata",
 			"summary-item-name",
@@ -47,7 +46,6 @@
 			"shipping-free",
 			"shipping-option-control",
 			"shipping-value",
-			"shipping-via",
 			"summary-inner",
 			"summary-rows",
 			"summary-title-box",
@@ -346,5 +344,24 @@
 			"thumb-image",
 			"wrapper"
 		]
+	},
+	"added": {
+		"wc woocommerce/cart": {
+			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"summary-first-row": "the first totals row (summary-first-row) came into the framework database after the first baseline; the draft draws its rows as one repeated kind, so a locator that tells the first from the rest is not written yet"
+		},
+		"wc woocommerce/checkout": {
+			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"summary-first-row": "the first totals row (summary-first-row) came into the framework database after the first baseline; the draft draws its rows as one repeated kind, so a locator that tells the first from the rest is not written yet"
+		},
+		"drawer sgs/cart": {
+			"itemInfo": "the basket drawer's item info block (itemInfo) came into the framework database after the first baseline; no locator yet"
+		},
+		"shopfilter woocommerce/product-filters": {
+			"filter-drawer": "the shop filter drawer's header and drawer (filter-drawer, filter-header) came into the framework database after the first baseline; no locator yet",
+			"filter-header": "the shop filter drawer's header and drawer (filter-drawer, filter-header) came into the framework database after the first baseline; no locator yet"
+		}
 	}
 }

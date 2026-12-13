@@ -12,7 +12,9 @@ import { blockRows } from '../lib/part-look-run.mjs';
 
 const read = ( file ) => JSON.parse( fs.readFileSync( new URL( `../data/${ file }`, import.meta.url ), 'utf8' ) );
 const L = read( 'part-locators.json' );
-const KNOWN = read( 'part-locator-gaps.json' ).gaps;
+const FILE = read( 'part-locator-gaps.json' );
+// The first baseline's parts, and the parts added since, each with its reason (an entry with no reason is no entry).
+const KNOWN = Object.fromEntries( [ ...new Set( [ ...Object.keys( FILE.gaps ), ...Object.keys( FILE.added || {} ) ] ) ].map( ( key ) => [ key, [ ...( FILE.gaps[ key ] || [] ), ...Object.entries( FILE.added?.[ key ] || {} ).filter( ( [ , why ] ) => String( why ).trim() ).map( ( [ part ] ) => part ) ] ] ) );
 
 export function unlocatedParts() {
 	const out = {};
@@ -37,6 +39,12 @@ test( 'no part with settings is missing a locator unless it is on the known list
 test( 'every part on the known list still has no locator (the list only shrinks)', () => {
 	const stale = Object.entries( KNOWN ).flatMap( ( [ key, parts ] ) => parts.filter( ( p ) => ! ( NOW[ key ] || [] ).includes( p ) ).map( ( p ) => `${ key }: ${ p }` ) );
 	assert.deepEqual( stale, [], 'these parts now have a locator (or no settings): remove them from data/part-locator-gaps.json' );
+} );
+
+test( 'every part added to the list since the first baseline carries its reason', () => {
+	const bare = Object.entries( FILE.added || {} ).flatMap( ( [ key, parts ] ) => Object.entries( parts ).filter( ( [ , why ] ) => ! String( why ).trim() ).map( ( [ part ] ) => `${ key }: ${ part }` ) );
+	assert.deepEqual( bare, [], 'a part on the list needs the reason it has no locator' );
+	assert.ok( Object.values( FILE.added || {} ).every( ( parts ) => Object.keys( parts ).length ) );
 } );
 
 test( 'control: a part given a locator leaves the list of unlocated parts, and a new unlocated part is reported', () => {

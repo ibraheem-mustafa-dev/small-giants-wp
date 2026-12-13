@@ -136,5 +136,17 @@
 		"find": "export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];",
 		"replace": "export const fillReadsSetting = ( cal, w ) => ! cal || !! cal.settings?.[ w.companionOf ?? w.attr ];",
 		"why": "a block with no calibration is read as Fill's own and loses part-look's looks"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "cross: !! loc.loopCards",
+		"replace": "cross: false",
+		"why": "the related row's rules reach loop cards only, never a lone card on the product page"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "if ( loc.loopCards && ! of.some( loopCard ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a product page with no loop card does not read the related row"
 	}
 ]

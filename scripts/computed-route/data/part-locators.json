@@ -62,6 +62,7 @@
 			"block": "sgs/product-card",
 			"pageRole": "product",
 			"template": "single-product",
+			"loopCards": true,
 			"basket": false,
 			"instances": "majority"
 		},
@@ -998,14 +999,22 @@
 					"sameAs": "line-item-image"
 				},
 				"item-image-img": {
-					"from": "lines",
-					"match": {
-						"tag": [
-							"img"
-						]
-					},
-					"perRoot": true,
-					"pick": "first"
+					"_comment": "The picture of each line: its img, or where the draft paints the thumbnail as a CSS background (no img), the picture square itself.",
+					"any": [
+						{
+							"from": "lines",
+							"match": {
+								"tag": [
+									"img"
+								]
+							},
+							"perRoot": true,
+							"pick": "first"
+						},
+						{
+							"sameAs": "line-item-image"
+						}
+					]
 				},
 				"item-quantity-badge": {
 					"from": "lines",
