@@ -16,11 +16,13 @@ const log = console.log;
 
 export const fixture = ( dir, name ) => JSON.parse( fs.readFileSync( path.join( HERE, 'fixtures', dir, name ), 'utf8' ) );
 // propose( inventory, { client: 'indus', surface, kind, ...proposeSkeleton arguments } ) -> { skeleton, proposal, problems }
+// The client's fact record (gitignored, present only in a checkout that ran its intake) is never read here: a test proposes from the inventory it plants,
+// so it gives the same answer on a machine with the record and on one without. A test that needs a record passes `factRecord`.
 export function propose( inventory, { client = 'indus', surface = 'fixture', kind = 'page', siteName = null, ...rest } = {} ) {
 	console.log = () => {};
 	try {
 		const facts = loadFacts( { db, client: CLIENTS[ client ], repo: REPO, siteName } );
-		return proposeSkeleton( { inventory, facts, surface, surfaceKind: kind, db, ...rest } );
+		return proposeSkeleton( { inventory, facts, surface, surfaceKind: kind, db, factRecord: null, ...rest } );
 	} finally {
 		console.log = log;
 	}
