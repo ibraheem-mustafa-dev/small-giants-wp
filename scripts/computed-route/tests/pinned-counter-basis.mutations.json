@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "...( active ? [ { attr: 'panelCounterBasis', value: 'active' } ] : [] )",
+		"replace": "",
+		"why": "the counter would follow the pin's progress, whichever entry the draft marks active"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "&& writerOf( x ) === writer && scrollWrite( x )",
+		"replace": "&& scrollWrite( x )",
+		"why": "a colour write of another function would count as marking the entry"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "&& props( x ).some( ( q ) => /^(?:-?webkit-text-stroke-color|color)$/.test( nameOf( q ) ) )",
+		"replace": "",
+		"why": "a comparison that paints nothing would count as marking the entry"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "side.name === index ) ).length > 0",
+		"replace": "side.name ) ).length > 0",
+		"why": "a comparison of any variable would count as the counter's own"
+	},
+	{
+		"file": "lib/motion-behaviour-settings.mjs",
+		"find": "'===' === n.operator && [ n.left, n.right ]",
+		"replace": "'!==' === n.operator && [ n.left, n.right ]",
+		"why": "the comparison would be read as a difference, not the match that marks the active entry"
+	}
+]

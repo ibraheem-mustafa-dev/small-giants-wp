@@ -527,6 +527,15 @@ function proximityEnds( q ) {
 	return null === depth ? null : { edge: Math.round( ( 1 - depth ) * 1000 ) / 1000, focus: 1 };
 }
 
+// Whether a counter's index is the entry the draft's own script marks active: the identifier added to 1 in the counter's code
+// (`String(best + 1)`) is also what a colour write of the same function compares the entry's index with (`i === best`, the year
+// painted in the active colour). `records` is the whole inventory.
+function namesActiveEntry( r, writer, records = [] ) {
+	const index = nodesOf( codeTree( r.source?.code ), ( n ) => 'BinaryExpression' === n.type && '+' === n.operator && 'NumericLiteral' === n.right?.type && 1 === n.right.value && 'Identifier' === n.left?.type )[ 0 ]?.left.name;
+	return !! writer && records.some( ( x ) => x !== r && writerOf( x ) === writer && scrollWrite( x ) && props( x ).some( ( q ) => /^(?:-?webkit-text-stroke-color|color)$/.test( nameOf( q ) ) )
+		&& [ x.source?.code, ...props( x ).map( ( q ) => q.formula ) ].some( ( text ) => nodesOf( codeTree( text ), ( n ) => 'BinaryExpression' === n.type && '===' === n.operator && [ n.left, n.right ].some( ( side ) => 'Identifier' === side.type && side.name === index ) ).length > 0 ) );
+}
+
 // The pinned horizontal timeline (pinnedSectionOf): its track, counter, proximity focus and active year map onto
 // `sgs/timeline`'s settings (Ruling 9). The width the draft switches to its touch strip at is written beside them, from the
 // strip's width alternatives, as the timeline's `collapsePoint` (lib/fill-width-gate.mjs::alternativeSwitch).
@@ -534,6 +543,7 @@ export function pinnedTimelineOf( r, ctx = {} ) {
 	if ( ! pinnedSectionOf( r, ctx ) ) {
 		return null;
 	}
+	const writer = writerOf( r );
 	const list = props( r );
 	const get = ( ...names ) => list.find( ( q ) => names.includes( nameOf( q ) ) );
 	const text = get( 'textcontent' );
@@ -541,9 +551,12 @@ export function pinnedTimelineOf( r, ctx = {} ) {
 		const padded = [ r.source?.code, text.formula ].map( codeTree ).some( ( t ) => callsOf( t, 'padStart' ).length > 0 );
 		// Placed, as the bar is (below), on the block that holds the pinned track's element: the draft can print the counter in a
 		// row outside the track.
-		const blocks = { 'sgs/timeline': [ { attr: 'panelCounter', value: true }, { attr: 'panelCounterFormat', value: padded ? 'padded-index-of-total' : 'index-of-total' } ] };
+		// A counter that names the entry the draft's own code marks active (the year coloured `i === best`, which the timeline draws on the
+		// card nearest the centre) counts that entry, not the pin's progress: the setting is the block's `active` basis.
+		const active = namesActiveEntry( r, writer, ctx.records );
+		const blocks = { 'sgs/timeline': [ { attr: 'panelCounter', value: true }, { attr: 'panelCounterFormat', value: padded ? 'padded-index-of-total' : 'index-of-total' }, ...( active ? [ { attr: 'panelCounterBasis', value: 'active' } ] : [] ) ] };
 		const tracks = pinnedTrackKeys( r, ctx );
-		return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ 'the counter reads the pin\'s progress' ] };
+		return { blocks, ...( tracks.length ? { placements: Object.fromEntries( tracks.map( ( k ) => [ k, blocks ] ) ) } : {} ), notes: [ active ? 'the counter names the entry nearest the centre, the one the draft marks active' : 'the counter reads the pin\'s progress' ] };
 	}
 	const move = get( 'transform', 'translate' );
 	if ( move && movesSideways( move ) ) {

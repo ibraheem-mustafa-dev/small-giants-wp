@@ -28,7 +28,7 @@ const RECORDS = FIX.records;
 const byId = ( id ) => RECORDS.find( ( r ) => r.id === id );
 const DC = RECORDS[ 0 ].element.dc;
 const INDEX = recordIndex( RECORDS, DC );
-const TIMELINE = [ 'scrollEffect', 'orientation', 'mobileLayout', 'panelCounter', 'panelCounterFormat', 'dateActiveColour', 'dateActiveTextStrokeColour', 'panelProximityFocus', 'panelEdgeOpacity', 'panelFocusOpacity', 'panelEdgeScale', 'panelFocusScale' ];
+const TIMELINE = [ 'scrollEffect', 'orientation', 'mobileLayout', 'panelCounter', 'panelCounterFormat', 'panelCounterBasis', 'dateActiveColour', 'dateActiveTextStrokeColour', 'panelProximityFocus', 'panelEdgeOpacity', 'panelFocusOpacity', 'panelEdgeScale', 'panelFocusScale' ];
 const DB = openDb( fixtureDb( { blocks: [ { slug: 'sgs/timeline', title: 'Timeline', category: 'sgs', type: 'dynamic' } ], block_attributes: TIMELINE.map( ( a ) => ( { block_slug: 'sgs/timeline', attr_name: a, attr_type: 'string', role: 'layout' } ) ) } ) );
 const writes = ( ids, template ) => behaviourWrites( { recs: ids.map( byId ), allRecords: RECORDS, block: 'sgs/timeline', part: 'root', doc: { v: 1, elements: {} }, saved: {}, mdb: null, schema: null, ctx: {}, db: DB, template } );
 

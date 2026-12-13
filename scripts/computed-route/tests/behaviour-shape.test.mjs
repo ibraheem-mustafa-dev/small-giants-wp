@@ -55,7 +55,7 @@ const TIMELINE = {
 	'J-08': { 'sgs/timeline': [ { attr: 'panelProximityFocus', value: true }, { attr: 'panelEdgeScale', value: 0.94 }, { attr: 'panelFocusScale', value: 1 } ] },
 	'J-09': { 'sgs/timeline': [ { attr: 'dateActiveColour', value: '#D8CA50', colour: true } ] },
 	'J-10': { 'sgs/timeline': [ { attr: 'dateActiveTextStrokeColour', value: '#D8CA50', colour: true } ] },
-	'J-11': { 'sgs/timeline': [ { attr: 'panelCounter', value: true }, { attr: 'panelCounterFormat', value: 'padded-index-of-total' } ] },
+	'J-11': { 'sgs/timeline': [ { attr: 'panelCounter', value: true }, { attr: 'panelCounterFormat', value: 'padded-index-of-total' }, { attr: 'panelCounterBasis', value: 'active' } ] },
 };
 
 test( 'MUST FAIL: the real pinned sideways timeline (J-05 to J-11) is the sgs/timeline settings by its shape (a scroll write that moves a track left inside a sticky stage), and a renamed copy still is', () => {
