@@ -122,8 +122,12 @@ const paints = ( cal, attr, slot ) => {
 
 // The width a change between two read widths happens at: the first sweep step (every 16px) after the lower width that
 // differs from the value there, else the tier boundary the pair sits across. A fluid value (a width of 100%, a 1fr column: its
-// computed length differs at each of three steps running from its first change) has no one step it changes at, so its cut is the
-// tier boundary too: the layout's own breakpoint is where the fluid run ends, never the first step of it.
+// computed length differs at each of three steps running from its first change) has no one step it changes at while it runs, so
+// where its run ends is the cut: a run that starts at the first step after the lower width was already fluid there, and the
+// layout's own change is the step where the run stops changing (a fluid width that becomes fixed at 640 is cut at 640, a fluid
+// width that jumps to a new value at 768 is cut at 768); a run that follows a flat stretch is cut at its first change (a real
+// breakpoint at 608 followed by fluid growth is cut at 608). A run that never ends before the upper width has no step to cut at,
+// so it takes the tier boundary.
 function thresholdBetween( series, a, b ) {
 	if ( series?.length ) {
 		const base = [ ...series ].reverse().find( ( s ) => s.width <= a )?.value;
@@ -131,8 +135,17 @@ function thresholdBetween( series, a, b ) {
 		const changed = ( i ) => norm( run[ i ].value ) !== norm( i ? run[ i - 1 ].value : base );
 		const first = run.findIndex( ( s, i ) => changed( i ) );
 		const step = run[ first ];
-		if ( step && ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) ) {
-			return step.width;
+		if ( step ) {
+			if ( ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) || first > 0 ) {
+				return step.width;
+			}
+			let end = first;
+			while ( end + 1 < run.length && changed( end + 1 ) ) {
+				end++;
+			}
+			if ( end + 1 < run.length ) {
+				return run[ end ].width;
+			}
 		}
 	}
 	return a < 768 ? 768 : 1024;

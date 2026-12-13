@@ -31,3 +31,20 @@ test( 'a value that changes at two steps and then holds is cut at its first chan
 	const series = [ ...steps( 320, 400, () => '10px' ), ...steps( 416, 432, ( w ) => `${ w }px` ), ...steps( 448, 1440, () => '432px' ) ];
 	assert.deepEqual( cuts( { widths: [ 375, 1440 ], values: { 375: '10px', 1440: '432px' }, series } ), [ 416 ] );
 } );
+
+test( 'a real breakpoint at 608 followed by fluid growth is cut at 608, the first change after the flat stretch', () => {
+	const series = [ ...steps( 320, 592, () => '10px' ), ...steps( 608, 1440, ( w ) => `${ w }px` ) ];
+	assert.deepEqual( cuts( { widths: [ 375, 1440 ], values: { 375: '10px', 1440: '1440px' }, series } ), [ 608 ] );
+} );
+
+test( 'a fluid width that becomes fixed at 640 is cut at 640, where the fluid run ends, not at the tier boundary', () => {
+	const series = [ ...steps( 320, 624, ( w ) => `${ w }px` ), ...steps( 640, 1440, () => '640px' ) ];
+	assert.deepEqual( cuts( { widths: [ 375, 1440 ], values: { 375: '375px', 1440: '640px' }, series } ), [ 640 ] );
+} );
+
+test( 'a single jump at 704 is still cut at 704, and a fluid run that never ends before the upper width takes the tier boundary', () => {
+	const jump = [ ...steps( 320, 688, () => '10px' ), ...steps( 704, 1440, () => '20px' ) ];
+	assert.deepEqual( cuts( { widths: [ 375, 1440 ], values: { 375: '10px', 1440: '20px' }, series: jump } ), [ 704 ] );
+	const endless = steps( 320, 1440, ( w ) => `${ w }px` );
+	assert.deepEqual( cuts( { widths: [ 375, 1440 ], values: { 375: '375px', 1440: '1440px' }, series: endless } ), [ 768 ] );
+} );

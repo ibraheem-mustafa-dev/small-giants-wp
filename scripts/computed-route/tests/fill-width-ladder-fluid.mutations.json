@@ -1,7 +1,10 @@
 [
-	{"file": "lib/fill-width-ladder.mjs", "find": "if ( step && ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) ) {", "replace": "if ( step ) {", "why": "a fluid run is cut at its first step"},
-	{"file": "lib/fill-width-ladder.mjs", "find": "if ( step && ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) ) {", "replace": "if ( step && ! [ 0, 1 ].every( ( k ) => first + k < run.length && changed( first + k ) ) ) {", "why": "two changing steps in a row count as a fluid run"},
-	{"file": "lib/fill-width-ladder.mjs", "find": "if ( step && ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) ) {", "replace": "if ( step && ! [ 0, 1, 2 ].every( ( k ) => changed( first + k ) ) ) {", "why": "a run that ends before three steps is read past its end"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "if ( ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) || first > 0 ) {", "replace": "if ( true ) {", "why": "a fluid run is cut at its first step"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "if ( ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) || first > 0 ) {", "replace": "if ( ! [ 0, 1 ].every( ( k ) => first + k < run.length && changed( first + k ) ) || first > 0 ) {", "why": "two changing steps in a row count as a fluid run"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "if ( ! [ 0, 1, 2 ].every( ( k ) => first + k < run.length && changed( first + k ) ) || first > 0 ) {", "replace": "if ( ! [ 0, 1, 2 ].every( ( k ) => changed( first + k ) ) || first > 0 ) {", "why": "a run that ends before three steps is read past its end"},
 	{"file": "lib/fill-width-ladder.mjs", "find": "const first = run.findIndex( ( s, i ) => changed( i ) );", "replace": "const first = run.length - 1;", "why": "the last step of the run is the change"},
-	{"file": "lib/fill-width-ladder.mjs", "find": "norm( run[ i ].value ) !== norm( i ? run[ i - 1 ].value : base )", "replace": "norm( run[ i ].value ) !== norm( base )", "why": "each step is compared with the base, not the step before"}
+	{"file": "lib/fill-width-ladder.mjs", "find": "norm( run[ i ].value ) !== norm( i ? run[ i - 1 ].value : base )", "replace": "norm( run[ i ].value ) !== norm( base )", "why": "each step is compared with the base, not the step before"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "|| first > 0 ) {", "replace": "|| false ) {", "why": "a run after a flat stretch is cut where it ends instead of at its first change"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "return run[ end ].width;", "replace": "return a < 768 ? 768 : 1024;", "why": "a fluid run that ends is cut at the tier boundary instead of where it ends"},
+	{"file": "lib/fill-width-ladder.mjs", "find": "if ( end + 1 < run.length ) {", "replace": "if ( true ) {", "why": "a run that never ends is cut at its last step instead of the tier boundary"}
 ]
