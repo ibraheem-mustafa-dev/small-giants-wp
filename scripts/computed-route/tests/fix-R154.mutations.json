@@ -58,5 +58,29 @@
 		"find": "list.every( ( m ) => Number.isInteger( m.id ) && 'string' === typeof m.slug ) ? list : null",
 		"replace": "list",
 		"why": "a malformed list is returned"
+	},
+	{
+		"file": "lib/skeleton-live-menus.mjs",
+		"find": "menusPhp( { items: false } )",
+		"replace": "menusPhp()",
+		"why": "the id-and-slug read looks every menu item up"
+	},
+	{
+		"file": "lib/skeleton-live-menus.mjs",
+		"find": "$out = array( 'menus' => array() );",
+		"replace": "$out = array( 'menus' => array() ); foreach ( wp_get_nav_menus() as $z ) {}",
+		"why": "the module reads the menus itself again"
+	},
+	{
+		"file": "lib/site-build-state.mjs",
+		"find": "${ menusPhp() }\n",
+		"replace": "",
+		"why": "the site state read leaves the shared menu read out"
+	},
+	{
+		"file": "lib/site-build-state.mjs",
+		"find": "${ items ? `",
+		"replace": "${ false ? `",
+		"why": "the shared menu read never looks items up"
 	}
 ]

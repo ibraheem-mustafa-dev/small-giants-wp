@@ -57,6 +57,23 @@ export function isWooDefaultContent( content, roleDefault = null ) {
 	return blocks.length > 0 && blocks.every( ( b ) => b.startsWith( 'woocommerce/' ) ) && '' === stripped;
 }
 
+// The PHP that appends the site's classic menus to $out['menus'] (the one read of them: statePhp below, and lib/skeleton-live-menus.mjs
+// with `items: false`, which needs only each menu's id and slug and so leaves out the item lookups). Each entry is
+// { id, slug, name, owner: the site build's mark on it, items }.
+export function menusPhp( { items = true } = {} ) {
+	return `foreach ( wp_get_nav_menus() as $m ) {
+	$items = array();${ items ? `
+	foreach ( (array) wp_get_nav_menu_items( $m->term_id, array( 'post_status' => 'any' ) ) as $it ) {
+		$items[] = array(
+			'id' => (int) $it->ID, 'title' => (string) get_post_field( 'post_title', $it->ID ), 'shown' => (string) $it->title, 'object' => (string) $it->object,
+			'objectId' => (int) $it->object_id, 'type' => (string) $it->type, 'parent' => (int) $it->menu_item_parent,
+			'order' => (int) $it->menu_order, 'description' => (string) $it->description, 'url' => (string) get_post_meta( $it->ID, '_menu_item_url', true ), 'invalid' => ! empty( $it->_invalid ),
+		);
+	}` : '' }
+	$out['menus'][] = array( 'id' => (int) $m->term_id, 'slug' => $m->slug, 'name' => $m->name, 'owner' => (string) get_term_meta( $m->term_id, '${ MENU_META }', true ), 'items' => $items );
+}`;
+}
+
 // The rows' facts go in as base64 JSON, so no slug or title can break out of the PHP string.
 export function statePhp( rows ) {
 	const input = {
@@ -107,17 +124,7 @@ foreach ( $in['unbuilt'] as $u ) {
 		$out['holders'][ $u['key'] ] = array_map( 'intval', $held );
 	}
 }
-foreach ( wp_get_nav_menus() as $m ) {
-	$items = array();
-	foreach ( (array) wp_get_nav_menu_items( $m->term_id, array( 'post_status' => 'any' ) ) as $it ) {
-		$items[] = array(
-			'id' => (int) $it->ID, 'title' => (string) get_post_field( 'post_title', $it->ID ), 'shown' => (string) $it->title, 'object' => (string) $it->object,
-			'objectId' => (int) $it->object_id, 'type' => (string) $it->type, 'parent' => (int) $it->menu_item_parent,
-			'order' => (int) $it->menu_order, 'description' => (string) $it->description, 'url' => (string) get_post_meta( $it->ID, '_menu_item_url', true ), 'invalid' => ! empty( $it->_invalid ),
-		);
-	}
-	$out['menus'][] = array( 'id' => (int) $m->term_id, 'slug' => $m->slug, 'name' => $m->name, 'owner' => (string) get_term_meta( $m->term_id, '${ MENU_META }', true ), 'items' => $items );
-}
+${ menusPhp() }
 $out['locations'] = (object) get_nav_menu_locations();
 $out['registeredLocations'] = array_keys( get_registered_nav_menus() );
 $out['templates'] = array();

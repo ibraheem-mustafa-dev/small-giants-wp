@@ -12,6 +12,7 @@ import path from 'path';
 import { carriedIds } from '../lib/skeleton-carried.mjs';
 import { writeMenuMap } from '../lib/site-build-map.mjs';
 import { liveMenusOf } from '../lib/skeleton-live-menus.mjs';
+import { menusPhp, statePhp } from '../lib/site-build-state.mjs';
 
 function repoWith( menus ) {
 	const repo = fs.mkdtempSync( path.join( os.tmpdir(), 'r154-' ) );
@@ -60,4 +61,14 @@ test( 'liveMenusOf reads the site\'s menus through the runner, and is null when 
 	assert.equal( liveMenusOf( { repo: 'r', site: 's', runPhp: () => 'no json here' } ), null, 'no JSON' );
 	assert.equal( liveMenusOf( { repo: 'r', site: 's', runPhp: () => '[{"id":"x"}]' } ), null, 'a malformed entry' );
 	assert.equal( liveMenusOf( { repo: 'r', site: 'not-a-target', targets: {} } ), null, 'a site that is no target' );
+} );
+
+test( 'the live menu read is the site state read\'s own menu read, without the item lookups (one wp_get_nav_menus read, not a third)', () => {
+	let sent = '';
+	liveMenusOf( { repo: 'r', site: 's', runPhp: ( php ) => ( sent = php, '[{"id":12,"slug":"header"}]' ) } );
+	assert.ok( sent.includes( menusPhp( { items: false } ) ), 'the runner is handed the shared menu read' );
+	assert.ok( ! sent.includes( 'wp_get_nav_menu_items' ), 'the id-and-slug read looks up no menu items' );
+	assert.ok( statePhp( [] ).includes( menusPhp() ), 'the site state read prints the same menu read with its items' );
+	assert.ok( menusPhp().includes( 'wp_get_nav_menu_items' ), 'control: the full read does look the items up' );
+	assert.equal( ( fs.readFileSync( new URL( '../lib/skeleton-live-menus.mjs', import.meta.url ), 'utf8' ).match( /wp_get_nav_menus\(/g ) ?? [] ).length, 0, 'the module holds no menu read of its own' );
 } );
