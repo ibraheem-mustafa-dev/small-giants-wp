@@ -64,6 +64,7 @@ export default function CardGridCanvas( {
 		glyphSize,
 		glyphColour,
 		imageFallback,
+		imageFallbackColour,
 		noImageLabel,
 		noImageLabelColour,
 		overlayColour,
@@ -179,8 +180,9 @@ export default function CardGridCanvas( {
 								.join( ' ' );
 							const wrapStyle = useFallback
 								? {
-										backgroundColor:
-											imageFallbackFill( attributes ),
+										backgroundColor: imageFallbackFill( {
+											imageFallbackColour,
+										} ),
 								  }
 								: undefined;
 							const glyphColourValue =

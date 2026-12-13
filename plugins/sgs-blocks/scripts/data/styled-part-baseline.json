@@ -61,7 +61,7 @@
     },
     "parts": {
       "_comment": "Every BEM part with a literal look and no setting, keyed file::symbol::part.",
-      "ceiling": 252,
+      "ceiling": 251,
       "entries": {
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::chevron": 1,
         "plugins/sgs-blocks/src/blocks/accordion/style.css::(file)::icon-close": 1,
@@ -274,7 +274,6 @@
         "plugins/sgs-blocks/src/blocks/team-member/style.css::(file)::overlay": 1,
         "plugins/sgs-blocks/src/blocks/team-member/style.css::(file)::photo": 1,
         "plugins/sgs-blocks/src/blocks/team-member/style.css::(file)::photo-placeholder": 1,
-        "plugins/sgs-blocks/src/blocks/testimonial/style.css::(file)::avatar": 1,
         "plugins/sgs-blocks/src/blocks/testimonial/style.css::(file)::score": 1,
         "plugins/sgs-blocks/src/blocks/testimonial/style.css::(file)::score-max": 1,
         "plugins/sgs-blocks/src/blocks/testimonial/style.css::(file)::stars": 1,
