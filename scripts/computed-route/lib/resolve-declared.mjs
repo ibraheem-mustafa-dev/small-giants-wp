@@ -194,7 +194,8 @@ export function sizePercent( { prop, raw, def, unit } ) {
 //  - `rotate: none` is no turn (CSS Transforms 2: the initial value, no rotation), so { value: 0 } for a setting that stores degrees
 //    as a number;
 //  - `line-height: normal` is the font's own spacing, which no number or length states: { error } naming that, so the row says what
-//    a measured line height would have to supply (lib/fill-normal-keywords.mjs writes one where the draft read has it).
+//    a measured line height would have to supply (lib/fill-normal-keywords.mjs writes one where the draft read has it), except in a
+//    setting that is a plain string, which holds the keyword itself;
 // null for any other keyword, and for a keyword a setting that holds it (a string) has already taken.
 export function keywordForm( { prop, raw, def } ) {
 	const v = clean( raw ).toLowerCase();
@@ -206,6 +207,11 @@ export function keywordForm( { prop, raw, def } ) {
 		return types.includes( 'number' ) && ! types.includes( 'object' ) ? { value: 0 } : null;
 	}
 	if ( 'normal' === v && 'line-height' === prop ) {
+		// A setting that is a free string (a form control's `inputLineHeight`) prints the keyword as it stands, so a line box that was
+		// not measured is still the draft's own `normal`; a number or per-device number setting cannot print it.
+		if ( types.includes( 'string' ) && ! types.includes( 'object' ) && ! types.includes( 'number' ) ) {
+			return { value: 'normal' };
+		}
 		return { error: `${ raw } cannot be held (line-height normal is the font's own spacing, which no number or length states, so it is held only as a measured line height, and none was read for it here)` };
 	}
 	return null;
