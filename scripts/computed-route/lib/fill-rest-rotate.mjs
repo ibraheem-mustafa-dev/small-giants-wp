@@ -12,8 +12,8 @@
 // Left raised, with a note naming why: a turn that differs between widths, a state that already holds another rest rotation, a state
 // with a 3D rest turn or a perspective (restPoseGives does not judge those), a part the block declares no motion target for
 // (`rest-turn-no-motion-target`), a part that is the root's own draft element (the root's turn holds it), and a turn the draft writes
-// through a custom property (`transform: var(--tt, rotate(-90deg))`, which the parent's hover sets: `rest-turn-hover-driven`, read with
-// the hover-variable read). A matrix that is more than a turn (a pixel offset, a scale, a skew) and a turn of 0 are not this pass's.
+// through a custom property whose fallback is not that turn (`transform: var(--tt, rotate(-90deg))` rests at its fallback, which is written;
+// a variable some other rule sets at rest is `rest-turn-hover-driven`, read with the hover-variable read). A matrix that is more than a turn (a pixel offset, a scale, a skew) and a turn of 0 are not this pass's.
 // Each row left raised with a note is listed in `noted`. A pure resting turn refused as `no-setting` that is still raised once
 // motionSettled has run, on a part that has a motion target, not written through a custom property and not noted here, is unplaced
 // (restTurnsUnplaced, `rest-turn-unplaced`), which stops Fill.
@@ -98,6 +98,21 @@ export function copyTurns( inventory, ref ) {
 
 // The widths a draft element's `transform` is written through a custom property at (declaredWritten holds a declaration written
 // with var() as written; declared holds it as written where the variable has no value).
+// The turn (degrees) a `var( --x, rotate( … ) )` declaration rests at: its fallback, which is the value while no ancestor's hover sets the
+// variable. null for any other shape (no fallback, a fallback that is not one plain rotate).
+export function fallbackTurn( raw ) {
+	const m = /^var\(\s*--[\w-]+\s*,\s*([\s\S]*)\)$/.exec( String( raw ?? '' ).trim() );
+	const r = m ? /^rotate\(\s*(-?[\d.]+)\s*(deg|turn|rad|grad)\s*\)$/.exec( m[ 1 ].trim() ) : null;
+	return r ? Math.round( Number( r[ 1 ] ) * { deg: 1, turn: 360, rad: 180 / Math.PI, grad: 0.9 }[ r[ 2 ] ] * 100 ) / 100 : null;
+}
+
+// Whether the draft element's resting turn is the fallback of the custom property it is written through at every width it is read at:
+// the variable is only set by an ancestor's hover, so at rest the turn is the fallback, which is the rest turn restRotate holds.
+const fallbackIsRest = ( reads, t, given ) => WIDTHS.every( ( w, i ) => {
+	const written = reads?.declaredWritten?.[ w ]?.[ t.id ]?.transform;
+	return undefined === written || fallbackTurn( written ) === given[ i ] || fallbackTurn( written ) === given[ 0 ];
+} );
+
 const throughVariable = ( reads, t ) => WIDTHS.some( ( w ) => [ reads?.declaredWritten, reads?.declared ].some( ( d ) => /var\(\s*--/.test( String( d?.[ w ]?.[ t.id ]?.transform ?? '' ) ) ) );
 // A slot whose last step names one copy of a repeated part.
 const COPY_STEP = /:nth-(?:of-type|child)\(\d+\)\s*$/;
@@ -246,8 +261,12 @@ export function restRotateWrites( { unmapped, nodes, flat, refOf, mdb, reads, sc
 			continue;
 		}
 		const said = `${ row.node }${ slot ? ` (${ slot })` : '' }: the draft turns this element ${ [ ...new Set( given ) ].join( ', ' ) }deg at rest`;
-		if ( throughVariable( reads, hit.target ) ) {
-			hold( row, `${ said } through a custom property its parent's hover sets (rest-turn-hover-driven): the hover-variable read holds it, and the transform row stays raised` );
+		// A turn written as `var( --tt, rotate( -90deg ) )`: the parent's hover sets the variable, so at rest the turn is the fallback and
+		// that is the rest turn (the hover-variable read writes the pose it moves to). Where the fallback is not the rest turn the render
+		// shows, another rule sets the variable at rest and the row stays raised.
+		const variable = throughVariable( reads, hit.target );
+		if ( variable && ! fallbackIsRest( reads, hit.target, given ) ) {
+			hold( row, `${ said } through a custom property whose fallback is not that turn (rest-turn-hover-driven): the hover-variable read holds it, and the transform row stays raised` );
 			continue;
 		}
 		const root = hit.rec.targets.find( ( x ) => '' === ( x.slot ?? '' ) );

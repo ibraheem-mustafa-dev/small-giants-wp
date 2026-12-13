@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "if ( variable && ! fallbackIsRest( reads, hit.target, given ) ) {",
+		"replace": "if ( variable ) {",
+		"why": "a turn through a custom property is held again, so the arrow rests pointing right"
+	},
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "if ( variable && ! fallbackIsRest( reads, hit.target, given ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a variable with another fallback is written as the rest turn"
+	},
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "return undefined === written || fallbackTurn( written ) === given[ i ] || fallbackTurn( written ) === given[ 0 ];",
+		"replace": "return true;",
+		"why": "the fallback is never compared with the rest turn the render shows"
+	},
+	{
+		"file": "lib/fill-rest-rotate.mjs",
+		"find": "{ deg: 1, turn: 360, rad: 180 / Math.PI, grad: 0.9 }",
+		"replace": "{ deg: 1, turn: 1, rad: 1, grad: 1 }",
+		"why": "turn and radian fallbacks are read as degrees"
+	},
+	{
+		"file": "lib/intake-inventory-tpl.mjs",
+		"find": "const from = inlineValue( st.inline, name );",
+		"replace": "const from = st.inline.get( name ) ?? null;",
+		"why": "a colour inside a shorthand is never read as the longhand"
+	},
+	{
+		"file": "lib/intake-inventory-tpl.mjs",
+		"find": "if ( inline.has( name ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the shorthand's colour wins over a longhand of its own"
+	},
+	{
+		"file": "lib/intake-inventory-tpl.mjs",
+		"find": "const COLOUR_SHORTHAND = { 'border-color': 'border', 'outline-color': 'outline', 'background-color': 'background' };",
+		"replace": "const COLOUR_SHORTHAND = { 'border-color': 'border', 'outline-color': 'border', 'background-color': 'background' };",
+		"why": "the outline colour is read from the border shorthand"
+	},
+	{
+		"file": "lib/intake-inventory-tpl.mjs",
+		"find": ".reverse().find( ( t ) => COLOUR_TERM.test( t ) ) ?? null",
+		"replace": ".reverse()[ 0 ] ?? null",
+		"why": "the shorthand's last term is taken whether or not it is a colour"
+	}
+]

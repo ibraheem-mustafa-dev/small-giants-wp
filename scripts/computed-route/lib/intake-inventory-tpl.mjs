@@ -4,7 +4,7 @@
 // animation declaration (an @keyframes rule maps to the records that name it, or is its own dead-code record), and one
 // RM record per helmet rule inside a reduced-motion @media. Built from the census rows and the stamped template the
 // census read (lib/intake-census-template.mjs), never from the .dc.html text.
-import { cssDecls, parseTransition, parseAnimation, cssBlocks, sameSelector, reducedMotionMedia, matchSelector, longhandsAfter, withLonghands } from './intake-inventory-css.mjs';
+import { cssDecls, splitTop, parseTransition, parseAnimation, cssBlocks, sameSelector, reducedMotionMedia, matchSelector, longhandsAfter, withLonghands } from './intake-inventory-css.mjs';
 import { pseudoTrigger } from './state-vocab.mjs';
 
 const nOf = ( id ) => id.slice( id.lastIndexOf( ':' ) + 1 );
@@ -17,6 +17,20 @@ export function elementStyles( e ) {
 		inline: decl( attr( e, 'style' ) ),
 		pseudo: ( e?.attrs || [] ).filter( ( [ a ] ) => a.startsWith( 'style-' ) ).map( ( [ a, v ] ) => [ a.slice( 6 ), decl( v ) ] ),
 	};
+}
+
+// The longhand colour properties a shorthand carries a colour term for: the shorthand's colour is the `<property>-color`'s value.
+const COLOUR_SHORTHAND = { 'border-color': 'border', 'outline-color': 'outline', 'background-color': 'background' };
+const COLOUR_TERM = /^(?:var\(|#[0-9a-f]{3,8}$|(?:rgb|hsl)a?\(|(?:currentcolor|transparent)$)/i;
+
+// What an element's inline style gives for `name`: its own declaration, else (a colour longhand the draft only writes inside its
+// shorthand: `border:1.5px solid var(--tb,…)` for `border-color`) the shorthand's colour term, else null.
+export function inlineValue( inline, name ) {
+	if ( inline.has( name ) ) {
+		return inline.get( name );
+	}
+	const whole = COLOUR_SHORTHAND[ name ] ? inline.get( COLOUR_SHORTHAND[ name ] ) : null;
+	return whole ? splitTop( whole, ' ' ).filter( Boolean ).reverse().find( ( t ) => COLOUR_TERM.test( t ) ) ?? null : null;
 }
 
 // The value a property takes when an ancestor's `style-hover` sets the custom property its inline value reads:
@@ -94,7 +108,7 @@ export function templateRecords( census, add ) {
 			for ( const it of items ) {
 				const names = 'all' === it.property ? [ ...new Set( st.pseudo.flatMap( ( [ , m ] ) => [ ...m.keys() ] ) ) ] : [ it.property ];
 				( names.length ? names : [ 'all' ] ).forEach( ( name ) => {
-					const from = st.inline.get( name ) ?? null;
+					const from = inlineValue( st.inline, name );
 					const own = st.pseudo.find( ( [ , m ] ) => m.has( name ) )?.[ 1 ].get( name ) ?? null;
 					const via = null === own ? ancestorHover( elOf, comp, e, from ) : null;
 					props.push( { property: name, from, to: own ?? via?.to ?? null, ...( via ? { viaVar: via.name } : {} ), duration_ms: it.duration_ms, delay_ms: it.delay_ms, easing: it.easing, ...( it.raw ? { formula: it.raw } : {} ) } );

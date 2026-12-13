@@ -126,9 +126,14 @@ const ICON = '.sgs-button__icon';
 const buttonTargets = [ { id: 't', slot: '', finder: { tpl: 'Root/40#0' } }, { id: 't2', slot: ICON, finder: { tpl: 'Root/44#0' } }, { id: 't3', slot: '.sgs-button__label', finder: { tpl: 'Root/45#0' } } ];
 const byVariable = { widths: {}, declaredWritten: W3( { t2: { transform: 'var(--tt,rotate(-90deg))' } } ), declared: W3( { t2: { transform: 'rotate(-90deg)' } } ) };
 
-test( 'MUST FAIL: a turn written through a custom property is left to the hover-variable read, and a part with no motion target is named; neither stops the run', () => {
+// The same arrow, whose variable's fallback (-45deg) is not the turn the render shows at rest (-90deg): another rule sets the variable at rest.
+const otherFallback = { widths: {}, declaredWritten: W3( { t2: { transform: 'var(--tt,rotate(-45deg))' } } ), declared: W3( { t2: { transform: 'rotate(-90deg)' } } ) };
+
+test( 'MUST FAIL: a turn written through a custom property rests at the variable\'s fallback (written as restRotate), a variable whose fallback is not the rest turn is left to the hover-variable read, and a part with no motion target is named; neither stops the run', () => {
 	const rows = [ row( 'matrix(0, -1, 1, 0, 0, 0)', { block: 'sgs/button', slot: ICON } ), row( 'matrix(0, -1, 1, 0, 0, 0)', { block: 'sgs/button', slot: '.sgs-button__label' } ) ];
-	const r = run( { block: 'sgs/button', targets: buttonTargets, rows, reads: byVariable } );
+	const written = run( { block: 'sgs/button', targets: buttonTargets, rows, reads: byVariable } );
+	assert.equal( written.doc.elements.icon.hover.state.values.restRotate, -90, 'the fallback is the rest turn' );
+	const r = run( { block: 'sgs/button', targets: buttonTargets, rows, reads: otherFallback } );
 	assert.equal( r.doc, undefined, 'nothing is written' );
 	assert.match( r.out.notes.join( ' ' ), /rest-turn-hover-driven/ );
 	assert.match( r.out.notes.join( ' ' ), /rest-turn-no-motion-target/ );
