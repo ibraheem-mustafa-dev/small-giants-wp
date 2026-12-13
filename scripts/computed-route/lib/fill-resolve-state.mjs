@@ -4,7 +4,7 @@ import { HOVER_PROPS } from '../../parity/lib/collect.mjs';
 import { blockSchema, splitProperty, LOOSE } from './resolve.mjs';
 import { refOf, walk } from './tree.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
-import { INHERITED, CARRIED, FLEX_ONLY, TIER_WIDTHS, defaultPaint, gapPaintsNothing } from './fill-prop.mjs';
+import { INHERITED, CARRIED, FLEX_ONLY, TIER_WIDTHS, defaultPaint, gapPaintsNothing, cloneAddsMargins } from './fill-prop.mjs';
 import { candidates } from './db.mjs';
 import { paintedProps } from './css-families.mjs';
 import { calSameBox } from './fill-same-box.mjs';
@@ -471,7 +471,7 @@ export function planSpacing( st, rec ) {
 				const styles = st.reads.widths[ w ]?.[ `${ c }:` ]?.styles;
 				return styles ? { top: px( styles[ 'margin-top' ] ), bottom: px( styles[ 'margin-bottom' ] ) } : null;
 			} );
-			carriedGaps( rects, own, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) ).forEach( ( { at, bottom } ) => {
+			carriedGaps( rects, own, ! /flex$|grid$/.test( String( held?.layoutDisplay ?? 'block' ) ) && ! cloneAddsMargins( st.calFor( rec.name, rec ), holder?.slot ?? '', w ) ).forEach( ( { at, bottom } ) => {
 				const per = st.carried.get( measured[ at ] ) || {};
 				per[ w ] = bottom;
 				st.carried.set( measured[ at ], per );
