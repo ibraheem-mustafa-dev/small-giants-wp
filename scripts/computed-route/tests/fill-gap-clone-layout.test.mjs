@@ -118,3 +118,8 @@ for ( const [ block, client ] of [ [ 'sgs/testimonial', 'mamas-munches-redesign'
 		assert.equal( run( { block, cal } ).gap, undefined );
 	} );
 }
+
+test( 'control (synthetic): a block-flow root beside a flex footer with a 12px gap gets no gap written', () => {
+	const cal = { block: 'sgs/container', elements: { '': tierPaint( 'block', '0px' ), '.sgs-container__footer': tierPaint( 'flex', '12px' ) }, settings: { gap: { slot: '', slots: [ '' ], property: 'gap', state: null, forms: [], transform: null, reachedAt: THREE, effects: [], tiers: [ [] ], variants: [ 0 ] } }, discovered: {} };
+	assert.equal( run( { cal } ).gap, undefined );
+} );
