@@ -60,7 +60,8 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	assert.equal( fields[ fields.indexOf( WC.actions ) + 1 ], NOTE, 'the secure-payment line sits below the button' );
 	assert.equal( p.tree.find( ( b ) => b.name === NOTE ).attrs.text, 'Secure payment. Prescription details are held under UK GDPR and seen only by me.' );
 	assert.deepEqual( order( p, WC.totals ), [ WC.summary, PAY_LATER ], 'the Klarna line is the pay-later message under the summary' );
-	assert.deepEqual( attrsOf( p, WC.terms ), {}, 'the draft draws no terms line: WooCommerce\'s stays (D-6)' );
+	assert.equal( attrsOf( p, WC.terms ), undefined, 'the draft draws no terms line: WooCommerce\'s stock terms sentence is removed (Bean, 2026-12-13, R158 EC-214)' );
+	assert.ok( p.changes.some( ( c ) => c.startsWith( `${ WC.terms } removed` ) ) );
 	assert.ok( ! p.tree.some( ( b ) => b.name === GIFT ) );
 	assert.deepEqual( p.plan.options.map( ( o ) => o.name ), [ SIGNUP_OPTION, REMINDER_OPTION ] );
 	assert.deepEqual( p.draft.gaps, [] );
@@ -158,7 +159,7 @@ test( 'negative controls: what the draft does not draw is left as WooCommerce ha
 	assert.deepEqual( attrsOf( dot, WC.actions ), { placeOrderButtonLabel: 'Pay', className: 'is-style-with-price' } );
 	// A line after the button with no link is a note, not the terms.
 	const unlinked = planned( MM, ( inv ) => ( el( inv, 'Root/119#0' ).visible = { 375: false, 768: false, 1440: false } ) );
-	assert.deepEqual( attrsOf( unlinked, WC.terms ), {} );
+	assert.equal( attrsOf( unlinked, WC.terms ), undefined, 'the draft draws its words as a note, not the stock terms sentence: the stock block is removed' );
 	assert.deepEqual( order( unlinked, WC.fields ).slice( -3 ), [ NOTE, WC.actions, NOTE ] );
 	// An email field told by its type alone is still the contact step's.
 	const typed = planned( EC, ( inv ) => ( el( inv, 'Root/756#0' ).snippet = el( inv, 'Root/756#0' ).snippet.replace( ' sc-camel-auto-complete="email"', '' ) ) );
@@ -258,6 +259,14 @@ test( 'MUST FAIL: a rerun keeps the client\'s own changes: a put-back order note
 	assert.ok( fresh.changes.some( ( c ) => c.includes( 'checkout-terms-block moved after' ) ) );
 } );
 
+test( 'negative control: a draft that could not be read removes nothing, the terms sentence included', () => {
+	const none = planCheckoutContent( checkoutDraft( { inventory: { elements: [] } } ) );
+	assert.ok( ! none.removes.some( ( r ) => r.block === WC.terms ), 'nothing was read, so nothing is judged undrawn' );
+	const drawn = planned( MM );
+	assert.ok( ! drawn.plan.removes.some( ( r ) => r.block === WC.terms ), 'a draft that draws a terms line keeps the block' );
+	assert.equal( attrsOf( drawn, WC.terms ).text.startsWith( 'By placing' ), true );
+} );
+
 test( 'MUST FAIL: the terms link is escaped for its attribute, and a script or data address keeps WooCommerce\'s terms', () => {
 	const a = readCheckoutArtefacts( { repo: REPO, client: MM } );
 	const draftWith = ( href ) => checkoutDraft( { inventory: a.inventory, source: a.source.replace( 'href="Help.dc.html#legal"', `href='${ href }'` ), link: ( h ) => ( 'Help.dc.html#allergens' === h ? '/help/#allergens' : h ) } );
@@ -267,6 +276,8 @@ test( 'MUST FAIL: the terms link is escaped for its attribute, and a script or d
 		const d = draftWith( bad );
 		assert.equal( d.terms, null, bad );
 		assert.ok( d.gaps.some( ( g ) => /WooCommerce's terms words are kept/.test( g ) ), bad );
+		const kept = applyCheckoutPlan( DEFAULT, planCheckoutContent( d ) );
+		assert.ok( kept.content.includes( 'wp:woocommerce/checkout-terms-block' ), `${ bad }: the draft draws a terms line whose words cannot be written, so the consent line stays` );
 	}
 	for ( const good of [ 'mailto:hello@example.test', 'tel:+441234', '#legal', '/help/#legal', 'http://example.test/t' ] ) {
 		assert.ok( draftWith( good ).terms?.text.includes( `href="${ good }"` ), good );

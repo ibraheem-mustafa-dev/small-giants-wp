@@ -64,5 +64,9 @@
 	{ "file": "lib/site-build-checkout-content.mjs", "find": "\tif ( ! result.changes.length && ! options.length && ! firstRun ) {", "replace": "\tif ( ! result.changes.length && ! options.length ) {", "why": "a first run with nothing to change leaves the page unmarked" },
 	{ "file": "lib/site-build-checkout-content.mjs", "find": " write ? `wp_update_post(", "replace": " true ? `wp_update_post(", "why": "the content is saved even when it did not change" },
 	{ "file": "lib/site-build-checkout-content.mjs", "find": "\tif ( back.content !== result.content || stuck.length || ! back.marker ) {", "replace": "\tif ( back.content !== result.content || stuck.length ) {", "why": "a page left unmarked passes the read-back" },
-	{ "file": "lib/site-build-checkout-content.mjs", "find": "\tif ( result.missing ) {", "replace": "\tif ( false ) {", "why": "a page with no Checkout block still gets the options and the marker" }
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "\tif ( result.missing ) {", "replace": "\tif ( false ) {", "why": "a page with no Checkout block still gets the options and the marker" },
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "\tdraft.terms || draft.termsUnwritten || removes.push(", "replace": "\ttrue || removes.push(", "why": "WooCommerce's stock terms sentence is never removed (D-6 as before)" },
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "\tdraft.terms || draft.termsUnwritten || removes.push(", "replace": "\tremoves.push(", "why": "the terms block is removed even where the draft draws a terms line" },
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "\tdraft.terms || draft.termsUnwritten || removes.push(", "replace": "\tdraft.terms || removes.push(", "why": "a terms line whose link cannot be written drops the consent line" },
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "terms: null, termsUnwritten: true, summary: null", "replace": "terms: null, termsUnwritten: false, summary: null", "why": "a draft that could not be read removes the terms sentence" }
 ]

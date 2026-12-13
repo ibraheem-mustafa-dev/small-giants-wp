@@ -26,7 +26,10 @@
 //     sign-in link `loginLink` (the words before it `loginPrefix`) and turns on the checkout's sign-in reminder, the email
 //     field's label `emailLabel`, a town field's (`address-level2`) `cityLabel`; the express divider's words `expressDivider`;
 //   - no note field (a textarea outside the gift step) removes WooCommerce's order-note block.
-// Parts the draft does not draw keep WooCommerce's default (Bean's D-6). A setting the page already holds with another value
+// Parts the draft does not draw keep WooCommerce's default (Bean's D-6), except WooCommerce's stock terms sentence (the terms
+// block): it is removed whenever the draft draws no such sentence, whether it draws no terms line at all or words its own terms
+// as a note (Bean, 2026-12-13, R158 EC-214). The one case it stays is a terms line the draft draws whose words cannot be written
+// (a link to no page of the site): the site's consent line is not dropped for that. A setting the page already holds with another value
 // is kept and noted, as the account piece does; a block the page already holds (the gift step, a note with the same words) is
 // not placed twice. Only words, modes and blocks are written: the look is part-look's.
 // `site-build.mjs --checkout-content [--apply]` runs it alone (`--content <file>` plans against a saved page instead of the
@@ -132,7 +135,7 @@ function* templateBelow( t ) {
 }
 
 // What the checkout draft draws, read from the inventory (and the draft file for what only shows in another state):
-// { steps, numbered, pay, notesBefore, notesAfter, terms, summary, strings, editLabel, brand, payLater, summaryNotes, orderNote,
+// { steps, numbered, pay, notesBefore, notesAfter, terms, termsUnwritten (the draft draws a terms line whose words cannot be written), summary, strings, editLabel, brand, payLater, summaryNotes, orderNote,
 // signup, reminder, gift, gaps }. `link( href )` resolves a draft link to a site address (null when it does not).
 export function checkoutDraft( { inventory, source = null, link = () => null } ) {
 	const gaps = [];
@@ -140,7 +143,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	const byKey = new Map( els.map( ( e ) => [ e.key, e ] ) );
 	const rootEl = els.find( ( e ) => e.tag === inventory?.root && Object.values( e.visible || {} ).some( Boolean ) );
 	const tree = rootEl ? inventoryTree( inventory, rootEl.key ) : null;
-	const empty = { steps: [], numbered: false, pay: null, notesBefore: [], notesAfter: [], terms: null, summary: null, strings: {}, editLabel: null, brand: false, payLater: false, summaryNotes: [], orderNote: true, signup: false, reminder: false, gift: null, gaps };
+	const empty = { steps: [], numbered: false, pay: null, notesBefore: [], notesAfter: [], terms: null, termsUnwritten: true, summary: null, strings: {}, editLabel: null, brand: false, payLater: false, summaryNotes: [], orderNote: true, signup: false, reminder: false, gift: null, gaps };
 	if ( ! tree ) {
 		gaps.push( 'the inventory has no shown page element, so nothing of the checkout is read' );
 		return empty;
@@ -270,6 +273,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	const termsNode = after.find( ( n ) => linkOf( n ) ) || null;
 	const notesAfter = after.filter( ( n ) => n !== termsNode ).map( noteOf );
 	let terms = null;
+	let termsUnwritten = false;
 	if ( termsNode ) {
 		const t = templateOf( termsNode );
 		if ( t ) {
@@ -283,8 +287,9 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 				broken = broken || null === url;
 				return `<a href="${ esc( url ?? '' ) }">${ esc( ws( ownText( c ) ) ) }</a>`;
 			} ).join( '' ).replace( /\s+/g, ' ' ).trim();
-			broken ? gaps.push( `terms ${ termsNode.key }: a link in it goes to no page of the site, so WooCommerce's terms words are kept (a link is written only to a web, mail or phone address, a site path or an anchor)` ) : ( terms = { key: termsNode.key, text: html, afterPay: true } );
+			broken ? ( termsUnwritten = true, gaps.push( `terms ${ termsNode.key }: a link in it goes to no page of the site, so WooCommerce's terms words are kept (a link is written only to a web, mail or phone address, a site path or an anchor)` ) ) : ( terms = { key: termsNode.key, text: html, afterPay: true } );
 		} else {
+			termsUnwritten = true;
 			gaps.push( `terms ${ termsNode.key }: its words are not found once in the draft's template, so WooCommerce's terms words are kept` );
 		}
 	}
@@ -392,7 +397,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		gift = { key: g.step.key, attrs };
 	}
 
-	return { steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, summary: summary?.key ?? null, strings, editLabel, brand, payLater, summaryNotes, orderNote, signup, reminder, gift, gaps };
+	return { steps: read, numbered, pay: payRead, notesBefore, notesAfter, terms, termsUnwritten, summary: summary?.key ?? null, strings, editLabel, brand, payLater, summaryNotes, orderNote, signup, reminder, gift, gaps };
 }
 
 // The plan from what the draft draws: { sets: [ { block, attrs, why } ], removes: [ { block, why } ], moves: [ { block, after,
@@ -424,6 +429,7 @@ export function planCheckoutContent( draft, { noteRows = null } = {} ) {
 	}
 	draft.terms && sets.push( { block: WC.terms, attrs: { text: draft.terms.text }, why: `the terms line ${ draft.terms.key }` } );
 	draft.terms?.afterPay && moves.push( { block: WC.terms, after: WC.actions, why: `the terms line ${ draft.terms.key } sits below the place-order button` } );
+	draft.terms || draft.termsUnwritten || removes.push( { block: WC.terms, why: 'the draft draws no WooCommerce terms sentence (Bean, 2026-12-13)' } );
 	draft.orderNote || removes.push( { block: WC.orderNote, why: 'the draft draws no note field' } );
 	if ( draft.gift ) {
 		const at = mapped.findIndex( ( s ) => s.gift );
