@@ -58,6 +58,7 @@ import { stickyHeaderWrites } from './lib/fill-header-sticky.mjs';
 import { megaAlignWrites } from './lib/fill-mega-align.mjs';
 import { HOST_FILE, hostSurfaceKey, savedHostPaint, hostPaintFor } from './lib/fill-host-paint.mjs';
 import { burgerTriggerWrites } from './lib/fill-burger-trigger.mjs';
+import { sliderArrowRowWrites } from './lib/fill-slider-arrow-row.mjs';
 import { caretStrokeWrites } from './lib/fill-caret-stroke.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { motionWrites } from './lib/fill-motion.mjs';
@@ -518,6 +519,17 @@ export async function fillSurface( o ) {
 		} } );
 		result.writes.push( ...triggerFace.writes );
 		result.notes.push( ...triggerFace.notes );
+		// A slider whose draft draws its arrows in the header row above the track puts them there, with the draft's gap (lib/fill-slider-arrow-row.mjs).
+		const arrowRow = sliderArrowRowWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => {
+			const row = db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a );
+			try {
+				return row ? JSON.parse( row.default_value ) : undefined;
+			} catch {
+				return undefined;
+			}
+		} } );
+		result.writes.push( ...arrowRow.writes );
+		result.notes.push( ...arrowRow.notes );
 		// A drawn glyph's line width (a menu caret's, the cart close icon's) in the pixels it paints at, from the draft glyph's stroke and its svg's scale (lib/fill-caret-stroke.mjs).
 		const caretStroke = caretStrokeWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ) } );
 		result.writes.push( ...caretStroke.writes );

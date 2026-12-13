@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "bottom <= track.rect.y + TOL", "replace": "bottom <= track.rect.y + TOL + 1000", "why": "arrows over the track would count as in the header row" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "s.rect.x + s.rect.w / 2 > middle", "replace": "true", "why": "arrows at the start edge would count" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "Math.max( ...seen.map(", "replace": "Math.min( ...seen.map(", "why": "the gap would read from the highest arrow" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( beside.length ) {", "replace": "if ( beside.length === verdicts.length ) {", "why": "one width where the arrows are not above would no longer hold the placement" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "undefined !== node.attributes?.[ ARROW_PLACEMENT ] ||", "replace": "", "why": "a placement already set would be overwritten" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "value !== defaultOf( rec.name, ARROW_GAP ) && gap > 0", "replace": "gap > 0", "why": "the block's own gap would be written" }
+]
