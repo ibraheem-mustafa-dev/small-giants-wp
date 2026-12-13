@@ -1,0 +1,50 @@
+// The gate for "a part with settings and no locator": every part the framework database gives settings (look rows) for, on the block of each
+// surface in data/part-locators.json, has a draft locator, unless it is on the shrinking list data/part-locator-gaps.json. A new setting on
+// a new part fails here until its locator is written (R125 / R135 / R159 / R167 group); a part on the list that now has a locator fails
+// until it is removed from the list. Reads no draft and no site: buildLook runs on no readings, so the parts it reports unlocated are the
+// ones lib/fill-part-look.mjs::lookRowsOf finds no locator for.
+// Run: node tools/run-tests.mjs tests/part-locator-gaps.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+import { buildLook } from '../lib/fill-part-look.mjs';
+import { blockRows } from '../lib/part-look-run.mjs';
+
+const read = ( file ) => JSON.parse( fs.readFileSync( new URL( `../data/${ file }`, import.meta.url ), 'utf8' ) );
+const L = read( 'part-locators.json' );
+const KNOWN = read( 'part-locator-gaps.json' ).gaps;
+
+export function unlocatedParts() {
+	const out = {};
+	for ( const s of Object.values( L.surfaces ) ) {
+		const key = `${ s.group } ${ s.block }`;
+		if ( key in out ) {
+			continue;
+		}
+		const { rows, names } = blockRows( s.block );
+		out[ key ] = buildLook( { block: s.block, rows, names, locators: L.groups[ s.group ], reads: {}, snapshot: null } ).noLocator.map( ( n ) => n.part ).sort();
+	}
+	return out;
+}
+
+const NOW = unlocatedParts();
+
+test( 'no part with settings is missing a locator unless it is on the known list', () => {
+	const fresh = Object.entries( NOW ).flatMap( ( [ key, parts ] ) => parts.filter( ( p ) => ! ( KNOWN[ key ] || [] ).includes( p ) ).map( ( p ) => `${ key }: ${ p }` ) );
+	assert.deepEqual( fresh, [], 'these parts hold settings and have no locator in data/part-locators.json: write one' );
+} );
+
+test( 'every part on the known list still has no locator (the list only shrinks)', () => {
+	const stale = Object.entries( KNOWN ).flatMap( ( [ key, parts ] ) => parts.filter( ( p ) => ! ( NOW[ key ] || [] ).includes( p ) ).map( ( p ) => `${ key }: ${ p }` ) );
+	assert.deepEqual( stale, [], 'these parts now have a locator (or no settings): remove them from data/part-locator-gaps.json' );
+} );
+
+test( 'control: a part given a locator leaves the list of unlocated parts, and a new unlocated part is reported', () => {
+	const key = 'wc woocommerce/checkout';
+	const { rows, names } = blockRows( 'woocommerce/checkout' );
+	const spec = JSON.parse( JSON.stringify( L.groups.wc ) );
+	delete spec.parts[ 'item-quantity-badge' ];
+	const without = buildLook( { block: 'woocommerce/checkout', rows, names, locators: spec, reads: {}, snapshot: null } ).noLocator.map( ( n ) => n.part );
+	assert.ok( without.includes( 'item-quantity-badge' ), 'a part with settings and no locator is reported' );
+	assert.ok( ! NOW[ key ].includes( 'item-quantity-badge' ), 'the real locator file locates it' );
+} );

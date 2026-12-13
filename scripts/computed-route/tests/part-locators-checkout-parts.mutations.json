@@ -1,0 +1,20 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"position\": [\n\t\t\t\t\t\t\t\"absolute\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"text\": \"count\"",
+		"replace": "\"position\": [\n\t\t\t\t\t\t\t\"static\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"text\": \"count\"",
+		"why": "the badge is the count drawn out of the flow, not a stepper's number"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"beforeAnchor\": \"fields\",\n",
+		"replace": "",
+		"why": "the bar sits above the form's fields, so the pay button after them is not the bar"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"childText\": [\n\t\t\t\t\t\t\t\"words\",\n\t\t\t\t\t\t\t\"currency\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"beforeAnchor\"",
+		"replace": "\"childText\": [\n\t\t\t\t\t\t\t\"words\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"beforeAnchor\"",
+		"why": "the bar holds words and an amount"
+	}
+]

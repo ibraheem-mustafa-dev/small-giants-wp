@@ -1,0 +1,14 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"summary-bar\": {",
+		"replace": "\"summary-bar-gone\": {",
+		"why": "a part with settings that loses its locator is a new gap"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"summary-bar\": {",
+		"replace": "\"validation-error\": { \"sameAs\": \"summary-bar\" },\n\t\t\t\t\"summary-bar\": {",
+		"why": "a known gap that gains a locator must leave the list"
+	}
+]

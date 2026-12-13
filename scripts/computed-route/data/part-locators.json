@@ -1007,6 +1007,31 @@
 					"perRoot": true,
 					"pick": "first"
 				},
+				"item-quantity-badge": {
+					"from": "lines",
+					"match": {
+						"position": [
+							"absolute"
+						],
+						"text": "count"
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
+				"summary-bar": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"button"
+						],
+						"childText": [
+							"words",
+							"currency"
+						],
+						"beforeAnchor": "fields",
+						"scope": "page"
+					}
+				},
 				"line-item-name": {
 					"from": "lines",
 					"match": {
@@ -1516,6 +1541,17 @@
 						]
 					},
 					"pick": "first"
+				},
+				"passwordFields": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"inputType": [
+							"password"
+						]
+					}
 				}
 			},
 			"parts": {
@@ -1703,6 +1739,73 @@
 						},
 						"scope": "page"
 					},
+					"pick": "first"
+				},
+				"password-helper": {
+					"_comment": "The line of help the register form draws under its password field (8 characters or more): the words that follow the password field inside its own label, not a control (EC-185).",
+					"from": "page",
+					"match": {
+						"text": "words",
+						"ownText": true,
+						"control": false,
+						"followsAnchor": "passwordFields",
+						"scope": "page"
+					}
+				},
+				"accountPasswordHelperText": {
+					"sameAs": "password-helper"
+				},
+				"lostPasswordRow": {
+					"_comment": "The sign-in form's row holding the keep-me-signed-in tick and the lost-password link: the smallest element holding a tick box's label and a link or plain button with words that is no submit button and no tab (EC-190).",
+					"from": "page",
+					"match": {
+						"hasAll": [
+							{
+								"tag": [
+									"label"
+								],
+								"has": {
+									"tag": [
+										"input"
+									],
+									"inputType": [
+										"checkbox"
+									]
+								}
+							},
+							{
+								"tag": [
+									"a",
+									"button"
+								],
+								"text": "words",
+								"not": [
+									{
+										"type": [
+											"submit"
+										]
+									},
+									{
+										"role": [
+											"tab"
+										]
+									}
+								]
+							}
+						],
+						"scope": "page"
+					},
+					"smallest": true
+				},
+				"authHeading": {
+					"_comment": "The heading each sign-in and register form opens with (Sign in, New here?): the first heading inside the form that holds a password field (EC-185).",
+					"fromPart": "authForm",
+					"match": {
+						"role": [
+							"heading"
+						]
+					},
+					"perRoot": true,
 					"pick": "first"
 				}
 			}

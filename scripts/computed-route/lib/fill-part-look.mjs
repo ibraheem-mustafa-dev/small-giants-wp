@@ -77,6 +77,11 @@ export function statedSize( property, s ) {
 		}
 		return s( 'track:width' ) ? { text: s( 'track:width' ), own: false } : null;
 	}
+	// A height the draft states as a minimum alone (`min-height:48px`, no height): where the box sits at that minimum its height is the size the
+	// draft chose, so a block that fixes its own height (a field WooCommerce draws 50px tall) takes the draft's.
+	if ( 'height' === property && PX.test( s( 'decl:min-height' ) ) && px( s( 'height' ) ) === px( s( 'decl:min-height' ) ) ) {
+		return { text: s( 'decl:min-height' ), own: false };
+	}
 	if ( 'min-height' === property || 'min-width' === property ) {
 		const size = s( 'min-height' === property ? 'decl:height' : 'decl:width' );
 		return size ? { text: size, own: false } : null;

@@ -1,0 +1,32 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"followsAnchor\": \"passwordFields\",",
+		"replace": "",
+		"why": "the helper line is the words that follow the password field"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"ownText\": true,\n\t\t\t\t\t\t\"control\": false,\n\t\t\t\t\t\t\"followsAnchor\"",
+		"replace": "\"ownText\": true,\n\t\t\t\t\t\t\"followsAnchor\"",
+		"why": "a control beside the password field is no helper line"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "},\n\t\t\t\t\t\"smallest\": true\n\t\t\t\t},\n\t\t\t\t\"authHeading\"",
+		"replace": "}\n\t\t\t\t},\n\t\t\t\t\"authHeading\"",
+		"why": "the lost-password row is the smallest element holding both"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"not\": [\n\t\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\t\t\"type\": [\n\t\t\t\t\t\t\t\t\t\t\t\"submit\"\n\t\t\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t\t\t},",
+		"replace": "\"not\": [\n\t\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\t\t\"type\": [\n\t\t\t\t\t\t\t\t\t\t\t\"reset\"\n\t\t\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t\t\t},",
+		"why": "the submit button is not the lost-password link"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"fromPart\": \"authForm\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"role\": [\n\t\t\t\t\t\t\t\"heading\"",
+		"replace": "\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"role\": [\n\t\t\t\t\t\t\t\"heading\"",
+		"why": "the heading is the one inside a password form"
+	}
+]
