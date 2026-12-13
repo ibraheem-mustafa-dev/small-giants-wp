@@ -50,7 +50,8 @@
 //             the checked state (the chosen delivery card for the delivery cards): the part's checked-state settings are read from them, and
 //             its rest settings from the copies that are not among them
 //   css       elements matching a CSS selector (the block's own markup on a live page; never used on a draft)
-// Matcher keys: tag, inputType ('' is an input with no type), role, autocomplete (tokens, or true for any real token),
+// Matcher keys: tag, inputType ('' is an input with no type), role, autocomplete (tokens, or true for any real token), inputMode (the
+// input's inputmode attribute: a card field drawn with `inputmode="numeric"` and no autocomplete token),
 // position (the element's own computed position), paint ('image'), text ('currency', 'count', 'words', 'none'), ownText,
 // square, repeats (a sibling shares its tag and the tags of its children), minChildren, childText (the kinds of text of the
 // direct children, in order: 'words', 'currency', 'count', 'none', 'any'), maxChildren, type (the type attribute of a
@@ -327,6 +328,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			if ( ! ok ) {
 				return false;
 			}
+		}
+		if ( m.inputMode && ! m.inputMode.includes( norm( el.getAttribute( 'inputmode' ) ) ) ) {
+			return false;
 		}
 		if ( m.position && ! m.position.includes( styleOf( el ).position ) ) {
 			return false;

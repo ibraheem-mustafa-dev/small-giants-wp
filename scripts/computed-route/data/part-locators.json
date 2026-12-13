@@ -584,23 +584,54 @@
 					"sameAs": "legends"
 				},
 				"payment-method": {
-					"from": "page",
-					"match": {
-						"tag": [
-							"fieldset"
-						],
-						"has": {
-							"autocomplete": [
-								"cc-number"
-							]
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"fieldset",
+									"section"
+								],
+								"has": {
+									"autocomplete": [
+										"cc-number"
+									]
+								}
+							}
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"fieldset",
+									"section"
+								],
+								"hasAll": [
+									{
+										"tag": [
+											"input"
+										],
+										"inputMode": [
+											"numeric"
+										]
+									},
+									{
+										"tag": [
+											"button"
+										]
+									}
+								]
+							},
+							"smallest": true
 						}
-					}
+					]
 				},
 				"shipping-fields": {
 					"from": "page",
 					"match": {
 						"tag": [
-							"fieldset"
+							"fieldset",
+							"section"
 						],
 						"has": {
 							"autocomplete": [
@@ -1317,13 +1348,28 @@
 					"from": "page",
 					"match": {
 						"tag": [
-							"fieldset"
+							"fieldset",
+							"section"
 						],
-						"has": {
-							"tag": [
-								"legend"
-							]
-						},
+						"anyOf": [
+							{
+								"has": {
+									"tag": [
+										"legend"
+									]
+								}
+							},
+							{
+								"firstChild": {
+									"role": [
+										"heading"
+									]
+								},
+								"has": {
+									"control": true
+								}
+							}
+						],
 						"lacksAnchor": "radioCards"
 					},
 					"stackGap": true

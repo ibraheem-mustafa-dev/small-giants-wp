@@ -1,0 +1,5 @@
+[
+	{"file": "lib/fill-part-look-page.mjs", "find": "if ( m.inputMode && ! m.inputMode.includes( norm( el.getAttribute( 'inputmode' ) ) ) ) {", "replace": "if ( false ) {", "why": "a card field drawn with a numeric input mode is told from a text field"},
+	{"file": "data/part-locators.json", "find": "\"numeric\"\n\t\t\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t\t\t{", "replace": "\"text\"\n\t\t\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t\t\t{", "why": "the card step is found by its numeric card fields when they carry no autocomplete token"},
+	{"file": "data/part-locators.json", "find": "\"button\"\n\t\t\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t\"smallest\": true", "replace": "\"textarea\"\n\t\t\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t]\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t\"smallest\": true", "why": "a card step holds a pay button"}
+]
