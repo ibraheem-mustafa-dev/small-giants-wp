@@ -1349,7 +1349,44 @@
 					"pick": "allButLast"
 				},
 				"summary-row": {
-					"sameAs": "totals-wrapper"
+					"_comment": "The rows between the first and the Total row: the live divider above every row after the first (selectors.json summary_row_divider, `:not(:first-child)`). The first row's own line is summary-first-row, so a Subtotal row drawn with a dashed top line no longer reads as a conflict with the rows below it (R170).",
+					"from": "summary",
+					"match": {
+						"childText": [
+							"words",
+							"currency"
+						],
+						"tag": [
+							"div",
+							"li",
+							"tr",
+							"dl"
+						]
+					},
+					"pick": [
+						"allButLast",
+						"allButFirst"
+					]
+				},
+				"summary-first-row": {
+					"_comment": "The summary's first row (Subtotal), whose own line above it the live block paints from sgsSummaryFirstRowDivider (selectors.json summary_first_row_divider). The Total row, last, is never this part, so a summary of the Total alone has none (R170, R211).",
+					"from": "summary",
+					"match": {
+						"childText": [
+							"words",
+							"currency"
+						],
+						"tag": [
+							"div",
+							"li",
+							"tr",
+							"dl"
+						]
+					},
+					"pick": [
+						"allButLast",
+						"first"
+					]
 				},
 				"place-order-label": {
 					"from": "placeOrder",

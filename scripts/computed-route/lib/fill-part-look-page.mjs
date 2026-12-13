@@ -25,7 +25,8 @@
 //   heldSpace (a part) sits on the live block inside another part that draws the space below it (a checkout step heading inside its
 //             heading box, which WooCommerce gives a 16px bottom margin): the part's own bottom margin reads 0 (`space:held`), and the
 //             holder's locator takes the draft element's margin, so the space is written once
-//   pick      'all' (default), 'first', 'last', 'allButLast' or { index } (counted after any perRoot grouping)
+//   pick      'all' (default), 'first', 'last', 'allButLast', 'allButFirst' or { index } (counted after any perRoot grouping), or a list of
+//             these applied in turn (['allButLast', 'allButFirst'] the rows between the first and the last)
 //   self      search the anchor's own elements instead of their descendants (with a rel: a field's label)
 //   placeholder  with rel 'label': a field that shows no label but holds placeholder words stands for its label, read as its
 //             ::placeholder (the words a floating label shows inside an empty field); a shown label always wins
@@ -629,14 +630,18 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		if ( loc.largest ) {
 			out = out.filter( ( a ) => ! out.some( ( b ) => b !== a && b.contains( a ) ) );
 		}
-		if ( 'first' === loc.pick ) {
-			out = out.slice( 0, 1 );
-		} else if ( 'last' === loc.pick ) {
-			out = out.slice( -1 );
-		} else if ( 'allButLast' === loc.pick ) {
-			out = out.slice( 0, -1 );
-		} else if ( loc.pick && undefined !== loc.pick.index ) {
-			out = out.slice( loc.pick.index, loc.pick.index + 1 );
+		for ( const pick of Array.isArray( loc.pick ) ? loc.pick : [ loc.pick ] ) {
+			if ( 'first' === pick ) {
+				out = out.slice( 0, 1 );
+			} else if ( 'last' === pick ) {
+				out = out.slice( -1 );
+			} else if ( 'allButLast' === pick ) {
+				out = out.slice( 0, -1 );
+			} else if ( 'allButFirst' === pick ) {
+				out = out.slice( 1 );
+			} else if ( pick && undefined !== pick.index ) {
+				out = out.slice( pick.index, pick.index + 1 );
+			}
 		}
 		return out;
 	}

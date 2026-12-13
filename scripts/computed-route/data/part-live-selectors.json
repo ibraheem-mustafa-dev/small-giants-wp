@@ -18,6 +18,7 @@
 		"sidebar": "sidebar_wide",
 		"total-row": "total_divider",
 		"summary-row": "summary_row_divider",
+		"summary-first-row": "summary_first_row_divider",
 		"delivery-card-title": "delivery_title",
 		"delivery-card-description": "delivery_description",
 		"express-divider": "express_rule",

@@ -348,13 +348,11 @@
 	"added": {
 		"wc woocommerce/cart": {
 			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"summary-first-row": "the first totals row (summary-first-row) came into the framework database after the first baseline; the draft draws its rows as one repeated kind, so a locator that tells the first from the rest is not written yet"
+			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet"
 		},
 		"wc woocommerce/checkout": {
 			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"summary-first-row": "the first totals row (summary-first-row) came into the framework database after the first baseline; the draft draws its rows as one repeated kind, so a locator that tells the first from the rest is not written yet"
+			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet"
 		},
 		"drawer sgs/cart": {
 			"itemInfo": "the basket drawer's item info block (itemInfo) came into the framework database after the first baseline; no locator yet"
