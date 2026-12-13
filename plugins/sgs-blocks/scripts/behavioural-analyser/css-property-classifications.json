@@ -49935,6 +49935,44 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "drawerCardShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardShadowColourHover",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardShadowHover",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "drawerCardTagLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",

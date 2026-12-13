@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15009,
+    "row_count": 15014,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -8123,6 +8123,10 @@
     "sgs/mega-panel::drawerCardMediaRatio": "styling",
     "sgs/mega-panel::drawerCardPadding": "layout",
     "sgs/mega-panel::drawerCardRadius": "visual",
+    "sgs/mega-panel::drawerCardShadow": "visual",
+    "sgs/mega-panel::drawerCardShadowColour": "color",
+    "sgs/mega-panel::drawerCardShadowColourHover": "color",
+    "sgs/mega-panel::drawerCardShadowHover": "visual",
     "sgs/mega-panel::drawerCardSpacing": "spacing-token",
     "sgs/mega-panel::drawerCardTagFontFamily": "typography",
     "sgs/mega-panel::drawerCardTagLetterSpacing": "typography",
@@ -8133,6 +8137,7 @@
     "sgs/mega-panel::drawerCardThumbSize": "select-from-enum",
     "sgs/mega-panel::drawerCardTitleLineHeight": "typography",
     "sgs/mega-panel::drawerCardTitleSize": "select-from-enum",
+    "sgs/mega-panel::drawerCardWholeLink": "boolean-visibility",
     "sgs/mega-panel::drawerHoverDuration": "motion",
     "sgs/mega-panel::drawerHoverEasing": "motion",
     "sgs/mega-panel::drawerHoverEasingCustom": "technical",
