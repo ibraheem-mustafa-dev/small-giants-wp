@@ -116,11 +116,24 @@ function gallery( ctx ) {
 	return [ settle( { prop: 'scaleHover', why: `${ ctx.target.tpl } tile scales ${ scale } with a shadow on hover (${ tile.id })`, saved: ctx.saved, writes, record: tile.id, state: 'hover' } ) ];
 }
 
-// A list item whose gap widens on hover: the text moves away from its bullet by the difference.
+// The parts of a list whose sgsMotion hover layer moves the row's text (the link's text sits inside every one of them).
+const TEXT_PARTS = [ 'root', 'item', 'item-link', 'item-text' ];
+const movesText = ( saved ) => TEXT_PARTS.some( ( part ) => Object.keys( saved.sgsMotion?.elements?.[ part ]?.hover?.state?.values ?? {} ).some( ( k ) => /^translate/.test( k ) ) );
+
+// A list item whose gap widens on hover, or whose link slides sideways on hover (translateX, no gap record): the text moves away from
+// its bullet by the difference. A list whose own motion already holds that slide on its text parts (Fill's sgsMotion hover on the link,
+// lib/fill-motion.mjs) is left to it: a second write would move the text twice.
 function iconList( ctx ) {
 	const gap = hoverTo( recordsOf( ctx ), 'gap' );
 	const grow = gap && parseFloat( gap.value ) - parseFloat( gap.from );
-	return Number.isFinite( grow ) && grow > 0 ? [ settle( { prop: 'itemTextShiftHover', why: `${ ctx.target.tpl } list text moves ${ grow }px from its bullet on hover (${ gap.record.id })`, saved: ctx.saved, writes: [ { attr: 'itemTextShiftHover', value: grow } ], record: gap.record.id, state: 'hover' } ) ] : [];
+	if ( Number.isFinite( grow ) && grow > 0 ) {
+		return [ settle( { prop: 'itemTextShiftHover', why: `${ ctx.target.tpl } list text moves ${ grow }px from its bullet on hover (${ gap.record.id })`, saved: ctx.saved, writes: [ { attr: 'itemTextShiftHover', value: grow } ], record: gap.record.id, state: 'hover' } ) ];
+	}
+	const slide = hoverTo( recordsOf( ctx ), 'transform' );
+	const px = slide && translate( slide.value );
+	return null !== px && null !== slide && px > 0 && ! movesText( ctx.saved )
+		? [ settle( { prop: 'itemTextShiftHover', why: `${ ctx.target.tpl } list text slides ${ px }px from its bullet on hover (${ slide.record.id })`, saved: ctx.saved, writes: [ { attr: 'itemTextShiftHover', value: px } ], record: slide.record.id, state: 'hover' } ) ]
+		: [];
 }
 
 export function hoverRule( ctx ) {

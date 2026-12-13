@@ -10,5 +10,35 @@
 		"find": "pairs: surface.pairs, saved, held } );",
 		"replace": "pairs: surface.pairs, saved } );",
 		"why": "withSkeleton does not tell the skeleton which blocks the origin holds"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "&& px > 0 && ! movesText( ctx.saved )",
+		"replace": "&& px > 0",
+		"why": "a list whose own motion already slides its text gets the text shift too, so the text moves twice"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "&& px > 0 && ! movesText",
+		"replace": "&& ! movesText",
+		"why": "a slide toward the bullet counts as a text shift"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "const TEXT_PARTS = [ 'root', 'item', 'item-link', 'item-text' ];",
+		"replace": "const TEXT_PARTS = [ 'root', 'item', 'item-link', 'item-text', 'item-icon' ];",
+		"why": "the icon's own slide counts as the text moving"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "const TEXT_PARTS = [ 'root', 'item', 'item-link', 'item-text' ];",
+		"replace": "const TEXT_PARTS = [ 'root', 'item' ];",
+		"why": "a slide held on the link part is missed"
+	},
+	{
+		"file": "lib/apply-chrome-hover.mjs",
+		"find": "const slide = hoverTo( recordsOf( ctx ), 'transform' );",
+		"replace": "const slide = null;",
+		"why": "a sideways slide on hover is never read"
 	}
 ]

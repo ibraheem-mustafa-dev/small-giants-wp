@@ -13,6 +13,9 @@ const records = [
 	rec( 'TR-025', 127, 'hover', [ { property: 'transform', from: 'translateX(var(--lx,0px))', to: 'translateX(5px)' } ] ),
 	rec( 'TR-026', 128, 'hover', [ { property: 'box-shadow', from: null, to: '0 0 0 6px rgba(231,215,104,.22)' } ] ),
 	rec( 'TR-101', 706, 'hover', [ { property: 'gap', from: '10px', to: '16px' } ] ),
+	rec( 'TR-102', 707, 'hover', [ { property: 'transform', from: null, to: 'translateX(4px)' } ] ),
+	rec( 'TR-104', 709, 'hover', [ { property: 'transform', from: null, to: 'translateX(-4px)' } ] ),
+	rec( 'TR-103', 708, 'hover', [ { property: 'transform', from: null, to: 'translateY(-2px)' } ] ),
 ];
 const recordsIndex = recordIndex( records, 'D' );
 const ctx = ( o ) => ( { saved: {}, draft: at( null ), live: at( null ), aux: {}, recordsIndex, clientData: {}, ...o, target: { ref: 'cr-ref-x-1', key: 'cr-ref-x-1', tpl: 'Root/1#0', owns: [], ...o.target } } );
@@ -144,6 +147,18 @@ test( 'chrome hover: record values land on the drawer menu and the footer list; 
 	assert.deepEqual( chrome.decide( ctx( { block: 'sgs/icon-list', target: { owns: [ 706 ] } } ) )[ 0 ].writes, [ { attr: 'itemTextShiftHover', value: 6 } ] );
 	assert.deepEqual( chrome.decide( ctx( { block: 'sgs/nav-drawer-menu', target: { owns: [ 999 ] } } ) ), [] );
 	assert.equal( chrome.decide( ctx( { block: 'sgs/icon-list', saved: { itemTextShiftHover: 6 }, target: { owns: [ 706 ] } } ) )[ 0 ].status, 'equal' );
+} );
+
+test( 'R186 (b): a footer list link the draft moves sideways on hover is the list\'s text shift, unless the list already holds that hover as motion', () => {
+	const list = ( o ) => chrome.decide( ctx( { block: 'sgs/icon-list', target: { owns: [ 707 ] }, ...o } ) );
+	assert.deepEqual( list( {} )[ 0 ].writes, [ { attr: 'itemTextShiftHover', value: 4 } ], 'translateX(4px) is a 4px text shift' );
+	assert.equal( list( { saved: { itemTextShiftHover: 4 } } )[ 0 ].status, 'equal' );
+	// One fix per hover: the list's own motion on its link already moves it, so a second write would move the text twice.
+	assert.deepEqual( list( { saved: { sgsMotion: { elements: { 'item-link': { hover: { state: { values: { translateX: 4, duration: 200 } } } } } } } } ), [], 'the motion already holds it' );
+	assert.deepEqual( list( { saved: { sgsMotion: { elements: { item: { hover: { state: { values: { translateX: 4 } } } } } } } } ), [] );
+	assert.deepEqual( chrome.decide( ctx( { block: 'sgs/icon-list', target: { owns: [ 708 ] } } ) ), [], 'a vertical lift is no text shift' );
+	assert.deepEqual( chrome.decide( ctx( { block: 'sgs/icon-list', target: { owns: [ 709 ] } } ) ), [], 'a slide toward the bullet is no shift away from it' );
+	assert.equal( list( { saved: { sgsMotion: { elements: { 'item-icon': { hover: { state: { values: { translateX: 4 } } } } } } } } )[ 0 ].status, 'op', 'the icon\'s own hover is another part' );
 } );
 
 test( 'chrome header row: a displayed, non-sticky top strip scrolls away and replaces hide-on-scroll; a sticky one is left alone', () => {
