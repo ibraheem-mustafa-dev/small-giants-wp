@@ -16,7 +16,7 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 export { equivalentRows };
 
 // The conditions fillEquivalent evaluates.
-export const CONDITIONS = [ 'every-child-same', 'render-matches' ];
+export const CONDITIONS = [ 'every-child-same', 'render-matches', 'sole-child' ];
 
 // The paths a block's calibration shows a resting setting for `prop` painting.
 const layoutSlots = ( cal, prop ) => Object.values( cal?.settings || {} ).filter( ( s ) => paintedProps( s ).includes( prop ) && ! s.state ).flatMap( ( s ) => s.slots || [ s.slot ] );
@@ -26,6 +26,11 @@ const layoutSlots = ( cal, prop ) => Object.values( cal?.settings || {} ).filter
 export function everyChildSame( kids, prop, draft, styleOf ) {
 	return kids.length > 0 && Object.entries( draft ).every( ( [ w, v ] ) => kids.every( ( c ) => styleOf( c, Number( w ) )?.[ prop ] === v ) );
 }
+
+// sole-child: the block holds exactly one child, so its own setting aligns that child and nothing else: one child node, or
+// no child node and a single entry in the block's `items` list (a trust bar's one badge). A bar of several entries aligns by
+// its own row, so one item's self-alignment says nothing about it.
+export const soleChild = ( childCount, attributes ) => 1 === childCount || ( 0 === childCount && Array.isArray( attributes?.items ) && 1 === attributes.items.length );
 
 // render-matches: the element renders at the declared length at every width and its content fits inside it, so a minimum
 // of that length paints the same box. A fixed height renders at its length even when the content overflows it, where a
@@ -72,6 +77,10 @@ export function fillEquivalent( st, rec, target, prop, draft, h ) {
 			}
 			if ( st.equivalentsDone.has( key ) ) {
 				return { status: 'held' };
+			}
+		} else if ( 'sole-child' === row.condition ) {
+			if ( ! soleChild( at.children.length, st.flat[ at.index ]?.attributes ) ) {
+				continue;
 			}
 		} else if ( 'render-matches' === row.condition ) {
 			if ( ! rendersAt( draft, ( w ) => st.reads.widths[ w ]?.[ target.id ]?.rect, ( w ) => contentExtent( { nodes: st.nodes, reads: st.reads }, rec, target, 'h', w ) ) ) {

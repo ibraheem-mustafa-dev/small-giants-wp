@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { everyChildSame, rendersAt, equivalentRows, fillEquivalent, CONDITIONS } from '../lib/fill-equivalents.mjs';
+import { everyChildSame, rendersAt, soleChild, equivalentRows, fillEquivalent, CONDITIONS } from '../lib/fill-equivalents.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
@@ -185,5 +185,14 @@ test( 'MUST FAIL: a row whose condition Fill does not know is never applied; it 
 
 test( 'MUST FAIL: no row turns a height into a maximum height, and no condition names an intrinsic ratio any more', () => {
 	assert.equal( SEED.filter( ( r ) => 'max-height' === r.setting_property || 'intrinsic-ratio' === r.condition ).length, 0 );
-	assert.deepEqual( CONDITIONS, [ 'every-child-same', 'render-matches' ] );
+	assert.deepEqual( CONDITIONS, [ 'every-child-same', 'render-matches', 'sole-child' ] );
+} );
+
+test( 'MUST FAIL: sole-child holds for one child node, or one entry of the items list with no child node, and for nothing else', () => {
+	assert.equal( soleChild( 1, {} ), true );
+	assert.equal( soleChild( 0, { items: [ { label: 'a' } ] } ), true );
+	assert.equal( soleChild( 0, { items: [ { label: 'a' }, { label: 'b' } ] } ), false, 'two entries align by their own row' );
+	assert.equal( soleChild( 2, { items: [ { label: 'a' } ] } ), false, 'two child nodes' );
+	assert.equal( soleChild( 0, {} ), false, 'a block holding nothing' );
+	assert.equal( soleChild( 0, { items: 'a' } ), false, 'an items value that is no list' );
 } );
