@@ -6341,7 +6341,7 @@
       "attr": "galleryStickerFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6349,7 +6349,7 @@
       "attr": "galleryStickerFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6357,7 +6357,7 @@
       "attr": "galleryStickerFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6365,7 +6365,7 @@
       "attr": "galleryStickerFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6373,7 +6373,7 @@
       "attr": "galleryStickerLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6381,7 +6381,7 @@
       "attr": "galleryStickerLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6397,7 +6397,7 @@
       "attr": "galleryStickerTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6405,7 +6405,7 @@
       "attr": "galleryStickerTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6413,7 +6413,7 @@
       "attr": "galleryStickerTextStrokeColour",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6421,7 +6421,7 @@
       "attr": "galleryStickerTextStrokeColourHover",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
-        "css_element": "gallery-tag",
+        "css_element": "gallery-sticker",
         "css_state": "hover"
       }
     },
@@ -6430,7 +6430,7 @@
       "attr": "galleryStickerTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6438,7 +6438,7 @@
       "attr": "galleryStickerTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6446,7 +6446,7 @@
       "attr": "galleryStickerTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {
@@ -6454,7 +6454,7 @@
       "attr": "galleryStickerWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "gallery-tag"
+        "css_element": "gallery-sticker"
       }
     },
     {

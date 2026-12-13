@@ -116,8 +116,8 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 		if ( '' === sgs_buybox_gallery_sticker_text( $attributes ) ) {
 			return '';
 		}
-		$sel   = $root_sel . ' .sgs-buybox__gallery-sticker';
-		$decls = array();
+		$sticker_sel = $root_sel . ' .sgs-buybox__gallery-sticker';
+		$decls       = array();
 
 		$fill = sgs_colour_value( (string) ( $attributes['galleryStickerBackgroundColour'] ?? '' ) );
 		if ( '' !== $fill ) {
@@ -155,7 +155,7 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 		$border = sgs_border_element_decls(
 			$attributes,
 			'gallerySticker',
-			$sel,
+			$sticker_sel,
 			array(
 				'colour' => array(
 					'base'  => 'galleryStickerBorderColour',
@@ -167,14 +167,14 @@ if ( ! function_exists( 'sgs_buybox_gallery_sticker_css' ) ) {
 		$decls  = array_merge( $border['base'], $decls );
 		$css    = '';
 		if ( ! empty( $decls ) ) {
-			$css .= $sel . '{' . implode( ';', $decls ) . ';}';
+			$css .= $sticker_sel . '{' . implode( ';', $decls ) . ';}';
 		}
-		$css .= implode( '', sgs_buybox_border_tail( array_merge( $border, array( 'base' => array() ) ), $sel ) );
+		$css .= implode( '', sgs_buybox_border_tail( array_merge( $border, array( 'base' => array() ) ), $sticker_sel ) );
 		$css .= sgs_label_box_css_rule(
 			array( 'padding' => is_array( $attributes['galleryStickerPadding'] ?? null ) ? $attributes['galleryStickerPadding'] : array() ),
-			$sel
+			$sticker_sel
 		);
-		$css .= sgs_typography_css_rule( $attributes, 'gallerySticker', $sel, '', false, false, $object_keys );
+		$css .= sgs_typography_css_rule( $attributes, 'gallerySticker', $sticker_sel, '', false, false, $object_keys );
 		return $css;
 	}
 }
@@ -193,8 +193,8 @@ if ( ! function_exists( 'sgs_buybox_gallery_tag_css' ) ) {
 		if ( '' === sgs_buybox_gallery_sticker_text( $attributes, 'galleryTag' ) ) {
 			return '';
 		}
-		$sel   = $root_sel . ' .sgs-buybox__gallery-tag';
-		$decls = array();
+		$tag_sel = $root_sel . ' .sgs-buybox__gallery-tag';
+		$decls   = array();
 
 		$fill = sgs_colour_value( (string) ( $attributes['galleryTagBackgroundColour'] ?? '' ) );
 		if ( '' !== $fill ) {
@@ -232,7 +232,7 @@ if ( ! function_exists( 'sgs_buybox_gallery_tag_css' ) ) {
 		$border = sgs_border_element_decls(
 			$attributes,
 			'galleryTag',
-			$sel,
+			$tag_sel,
 			array(
 				'colour' => array(
 					'base'  => 'galleryTagBorderColour',
@@ -244,14 +244,14 @@ if ( ! function_exists( 'sgs_buybox_gallery_tag_css' ) ) {
 		$decls  = array_merge( $border['base'], $decls );
 		$css    = '';
 		if ( ! empty( $decls ) ) {
-			$css .= $sel . '{' . implode( ';', $decls ) . ';}';
+			$css .= $tag_sel . '{' . implode( ';', $decls ) . ';}';
 		}
-		$css .= implode( '', sgs_buybox_border_tail( array_merge( $border, array( 'base' => array() ) ), $sel ) );
+		$css .= implode( '', sgs_buybox_border_tail( array_merge( $border, array( 'base' => array() ) ), $tag_sel ) );
 		$css .= sgs_label_box_css_rule(
 			array( 'padding' => is_array( $attributes['galleryTagPadding'] ?? null ) ? $attributes['galleryTagPadding'] : array() ),
-			$sel
+			$tag_sel
 		);
-		$css .= sgs_typography_css_rule( $attributes, 'galleryTag', $sel, '', false, false, $object_keys );
+		$css .= sgs_typography_css_rule( $attributes, 'galleryTag', $tag_sel, '', false, false, $object_keys );
 		return $css;
 	}
 }
