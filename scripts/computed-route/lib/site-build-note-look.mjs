@@ -5,6 +5,7 @@
 // `wrapper`), so values, per-device tiers, unit companions and "the draft says what the block already does" are decided exactly as
 // they are for a block part in a template. Returns { attrs, notes }; no rows, or an element with no resolved style, gives no attrs.
 import { READ_PROPS, WIDTHS, buildLook } from './fill-part-look.mjs';
+import { parseColour, snapColour } from './normalise.mjs';
 
 // The text properties a placed note takes from its draft line.
 export const NOTE_LOOK_PROPS = [ 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform', 'text-align', 'font-style' ];
@@ -32,11 +33,20 @@ export function noteLookAttrs( { block, rows, names, element } ) {
 // height it states (`resolved[w]['min-height']`), else its smallest drawn box height across the widths it shows at (the one-line
 // height: a link wrapped on two lines at a phone width is taller only for the wrap). One value, the desktop tier, which the narrower
 // devices inherit. No link, no width it shows at, or a block without the setting writes nothing.
+// The link's colour is `commerceNoteLinkColour` (the draft link's resolved `color` at the widest width it shows at), written as the
+// palette slug the client's snapshot holds that colour as (lib/normalise.mjs::snapColour) and as a hex literal only where the palette
+// holds no such colour or no snapshot is given. A link with no colour, or a block without the setting, writes none.
 export const LINK_MIN_HEIGHT = 'commerceNoteLinkMinHeight';
+export const LINK_COLOUR = 'commerceNoteLinkColour';
 const PX = /^(\d+(?:\.\d+)?)px$/;
 
-export function noteLinkAttrs( { rows, link } ) {
+export function noteLinkAttrs( { rows, link, snapshot = null } ) {
 	const out = { attrs: {}, notes: [] };
+	if ( link && ( rows || [] ).some( ( r ) => LINK_COLOUR === r.attr_name ) ) {
+		const at = WIDTHS.find( ( w ) => link.visible?.[ w ] && parseColour( link.resolved?.[ w ]?.color )?.a > 0 );
+		const colour = at ? snapColour( link.resolved[ at ].color, snapshot?.palette ? snapshot : { palette: [] } ) : null;
+		colour && ( out.attrs[ LINK_COLOUR ] = colour.value );
+	}
 	if ( ! link || ! ( rows || [] ).some( ( r ) => LINK_MIN_HEIGHT === r.attr_name ) ) {
 		return out;
 	}

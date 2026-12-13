@@ -44,6 +44,7 @@ import { logicOf } from './shop-parts-logic.mjs';
 import { cutTo } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
 import { noteLinkAttrs, noteLookAttrs } from './site-build-note-look.mjs';
+import { loadSnapshot } from './normalise.mjs';
 import { blockRows } from './part-look-run.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
 import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent, wrapBlocks } from './checkout-content-markup.mjs';
@@ -402,7 +403,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 
 // The plan from what the draft draws: { sets: [ { block, attrs, why } ], removes: [ { block, why } ], moves: [ { block, after,
 // why } ], inserts: [ { block, attrs, parent, anchor, before, why } ], options: [ { name, value, why } ] }. Every block is named by WooCommerce's or SGS's block name.
-export function planCheckoutContent( draft, { noteRows = null } = {} ) {
+export function planCheckoutContent( draft, { noteRows = null, snapshot = null } = {} ) {
 	const sets = [];
 	const removes = [];
 	const inserts = [];
@@ -438,7 +439,7 @@ export function planCheckoutContent( draft, { noteRows = null } = {} ) {
 		inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: WC.fields, anchor: before ? before.blocks[ before.blocks.length - 1 ] : next?.blocks[ 0 ] ?? null, before: ! before, why: `the gift step ${ draft.gift.key }` } );
 	}
 	// A note's words and link, and the text look its draft line has (size, weight, line height, spacing, case, style, alignment per device).
-	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ), ...( noteRows ? noteLookAttrs( { block: NOTE, rows: noteRows.rows, names: noteRows.names, element: n.look } ).attrs : {} ), ...( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook } ).attrs : {} ) } );
+	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ), ...( noteRows ? noteLookAttrs( { block: NOTE, rows: noteRows.rows, names: noteRows.names, element: n.look } ).attrs : {} ), ...( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {} ) } );
 	draft.notesBefore.forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) );
 	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) );
 	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.totals, anchor: null, before: false, why: 'the summary\'s line carrying an instalment amount' } );
@@ -610,6 +611,16 @@ function noteRowsOf() {
 	}
 }
 
+// The client's palette, so a colour written into a note is the palette slug: { snapshot } or, when the snapshot is missing or stale,
+// { snapshot: null, gap } and the colour is a hex literal.
+export function snapshotOf( { repo, client } ) {
+	try {
+		return { snapshot: loadSnapshot( path.join( repo, 'sites', client, 'theme-snapshot.json' ) ), gap: null };
+	} catch ( e ) {
+		return { snapshot: null, gap: `the client's theme snapshot is not readable (${ String( e.message ).split( '\n' )[ 0 ] }), so a colour written into a note is a hex literal and not a palette slug` };
+	}
+}
+
 export function checkoutPlanFor( { repo, client } ) {
 	const a = readCheckoutArtefacts( { repo, client } );
 	if ( ! a ) {
@@ -624,7 +635,9 @@ export function checkoutPlanFor( { repo, client } ) {
 		return 'address' === r.kind || 'external' === r.kind ? r.value : null;
 	};
 	const draft = checkoutDraft( { inventory: a.inventory, source: a.source, link } );
-	return { draft, plan: planCheckoutContent( draft, { noteRows: noteRowsOf() } ) };
+	const { snapshot, gap } = snapshotOf( { repo, client } );
+	gap && draft.gaps.push( gap );
+	return { draft, plan: planCheckoutContent( draft, { noteRows: noteRowsOf(), snapshot } ) };
 }
 
 // The checkout page's record that this step has written it (the SHA-256 of the markup it wrote), as the site build records
