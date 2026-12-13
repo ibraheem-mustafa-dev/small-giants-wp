@@ -173,3 +173,15 @@ def test_must_fail_precondition_dropped_when_the_gate_is_schema_only(monkeypatch
     bj = block({'iconBackground': {'type': 'string', 'default': ''}})
     fx = {'attributes': {}, 'variants': [{}], 'preconditions': {'iconBackground': {'sgsMotion': {'v': 1}}}}
     assert 'sgsMotion' not in inst(I.plan_block(bj, fx, plugin=PLUGIN), 'iconBackground')[0]['attrs']
+
+
+def test_a_description_that_lists_its_keys_as_a_bare_brace_list_gives_the_shape_and_x_y_are_lengths():
+    d = {'type': 'object', 'default': {}, 'description': 'How far the chosen tile moves, as {x,y} lengths that may be negative (-2px up and to the left). Empty = it stays put.'}
+    assert set(LV.object_shape('tileSelectedOffset', d, PLUGIN)) == {'x', 'y'}
+    got, _why = LV.object_leaf_values('tileSelectedOffset', d, {}, PLUGIN)[0], None
+    assert got['attrs']['tileSelectedOffset'] == {'x': '37px', 'y': '37px'}
+
+
+def test_prose_in_braces_that_is_not_a_list_of_keys_gives_no_shape():
+    for text in ('a single word {x} only', 'braces {with some words} in prose', 'none here'):
+        assert LV.description_shape(text) == {}, text

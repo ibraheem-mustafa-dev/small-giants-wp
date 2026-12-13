@@ -5,7 +5,7 @@ scanner's reading of it):
 
   * `object_leaf_values`: an object setting with no tier or box shape (`separators`, an icon `{source, name}`).
     Its shape is the default's keys, else the description's `{ key: { a, b, width: {desktop,tablet,mobile} }, mode:
-    x | y }` grammar, else the same-named setting's default on another block. Each leaf is valued by its kind (a colour
+    x | y }` grammar (or a bare list such as `{x,y}`), else the same-named setting's default on another block. Each leaf is valued by its kind (a colour
     slug or hex becomes the test colour, a length px, an enum another of its choices); the result is one instance with
     every leaf moved, plus one per extra choice of an enum leaf.
   * `code_choices`: the values the render code compares a setting against (the scanner's `settingValues`), for a
@@ -25,7 +25,7 @@ TIER_PX = {'desktop': 37, 'tablet': 23, 'mobile': 7}
 MARKER_HEX = '#13579b'
 MARKER_ALT_HEX = '#9b1357'
 COLOUR_LEAF = re.compile(r'colou?r', re.I)
-LENGTH_LEAF = re.compile(r'width|height|size|thickness|gap|radius|offset|indent|spacing|length', re.I)
+LENGTH_LEAF = re.compile(r'width|height|size|thickness|gap|radius|offset|indent|spacing|length|^[xy]$', re.I)
 ANGLE_LEAF = re.compile(r'angle|deg|rotat', re.I)
 ICON_LEAF = re.compile(r'^(name|icon|glyph)$', re.I)
 BORDER_STYLES = ('dashed', 'solid', 'dotted')
@@ -40,6 +40,8 @@ ENUM_LEAF = re.compile(r'^(source|type|kind|mode|variant|treatment)$', re.I)
 MAX_LEAF_CHOICES = 3
 SAMPLE_NUMBER = 7
 LEAF = 'leaf'
+# A brace list of two or more bare names (`{x,y}`): an object whose keys the description names and gives no choices for.
+BARE_NAMES = re.compile(r'\s*[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)+\s*')
 
 
 # ---------------------------------------------------------------- the shape
@@ -94,7 +96,7 @@ def description_shape(desc: str) -> dict:
                 if depth == 0:
                     end = i
                     break
-        if end > 0 and ':' in desc[start:end]:
+        if end > 0 and (':' in desc[start:end] or BARE_NAMES.fullmatch(desc[start + 1:end])):
             return _parse_body(desc[start + 1:end])
         start = desc.find('{', start + 1)
     return {}
