@@ -36,14 +36,23 @@ function focusRing( { saved, d, l } ) {
 // The floated label (the first floating label under focus) takes three settings, each written only where the live label differs from the
 // draft's: the size when the label shrinks as it floats up (the floated size holds the floated state alone; the resting size stays the
 // label size setting's), the focused colour, and the top offset.
-export function floatedLabel( { saved, d, l, snapshot } ) {
-	return [ ...floatedSize( { saved, d, l } ), ...floatedColour( { saved, d, l, snapshot } ), ...floatedOffset( { saved, d, l } ) ];
+export function floatedLabel( { saved, d, l, snapshot, items = [] } ) {
+	return [ ...floatedSize( { saved, d, l, items } ), ...floatedColour( { saved, d, l, snapshot } ), ...floatedOffset( { saved, d, l } ) ];
 }
 
-function floatedSize( { saved, d, l } ) {
+// The label size this run writes, in px, where it writes one: an empty labelFloatedFontSize falls back to the label size, so the floated
+// label the live page shows at the stylesheet's own size takes the written size once the write lands.
+const plannedLabelPx = ( items ) => {
+	const write = items.find( ( i ) => 'labelFontSize' === i.prop && 'op' === i.status )?.writes?.find( ( w ) => 'labelFontSize' === w.attr );
+	const px = parseFloat( write?.value?.desktop ?? write?.value );
+	return Number.isFinite( px ) ? px : null;
+};
+
+function floatedSize( { saved, d, l, items } ) {
 	const want = d.focusLabel?.[ 'font-size' ];
 	const rest = d.fields?.find( ( f ) => f.label )?.label?.[ 'font-size' ];
-	const have = l.focusLabel?.[ 'font-size' ];
+	const planned = saved.labelFloatedFontSize?.desktop ? null : plannedLabelPx( items );
+	const have = null === planned || ! l.focusLabel?.[ 'font-size' ] ? l.focusLabel?.[ 'font-size' ] : `${ planned }px`;
 	if ( ! want || ! rest || parseFloat( want ) >= parseFloat( rest ) || ! have || matches( have, want ) ) {
 		return [];
 	}
@@ -133,6 +142,6 @@ export const form = {
 		for ( const prop of FOCUS.filter( ( p ) => 'box-shadow' !== p || ! ringOf( d.focus?.[ p ] ) ).filter( () => d.focus && l.focus ) ) {
 			items.push( ...partItems( { ctx, element: 'field-input', prop, state: 'focus', drafts: [ d.focus[ prop ] ], lives: [ l.focus[ prop ] ], check: { probe: [ 'focus' ] } } ) );
 		}
-		return [ ...items, ...floatedLabel( { saved: ctx.saved, d, l, snapshot: ctx.snapshot } ), ...fieldWidths( ctx ) ];
+		return [ ...items, ...floatedLabel( { saved: ctx.saved, d, l, snapshot: ctx.snapshot, items } ), ...fieldWidths( ctx ) ];
 	},
 };

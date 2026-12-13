@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/apply-family-form.mjs",
+		"find": "const planned = saved.labelFloatedFontSize?.desktop ? null : plannedLabelPx( items );",
+		"replace": "const planned = null;",
+		"why": "the written label size is not taken for the floated label's"
+	},
+	{
+		"file": "lib/apply-family-form.mjs",
+		"find": "saved.labelFloatedFontSize?.desktop ? null : plannedLabelPx( items )",
+		"replace": "plannedLabelPx( items )",
+		"why": "a floated size already saved is still judged against the written label size"
+	}
+]
