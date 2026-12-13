@@ -6341,7 +6341,7 @@
       "attr": "galleryStickerFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6349,7 +6349,7 @@
       "attr": "galleryStickerFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6357,7 +6357,7 @@
       "attr": "galleryStickerFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6365,7 +6365,7 @@
       "attr": "galleryStickerFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6373,7 +6373,7 @@
       "attr": "galleryStickerLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6381,7 +6381,7 @@
       "attr": "galleryStickerLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6394,27 +6394,10 @@
     },
     {
       "slug": "sgs/buybox",
-      "attr": "galleryStickerRotation",
-      "fields": {
-        "css_property": "transform",
-        "css_element": "gallery-sticker"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "galleryStickerTextColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "gallery-sticker"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
       "attr": "galleryStickerTextColumns",
       "fields": {
         "css_property": "column-count",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6422,7 +6405,7 @@
       "attr": "galleryStickerTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6430,7 +6413,7 @@
       "attr": "galleryStickerTextStrokeColour",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6438,7 +6421,7 @@
       "attr": "galleryStickerTextStrokeColourHover",
       "fields": {
         "css_property": "-webkit-text-stroke-color",
-        "css_element": "gallery-sticker",
+        "css_element": "gallery-tag",
         "css_state": "hover"
       }
     },
@@ -6447,7 +6430,7 @@
       "attr": "galleryStickerTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6455,7 +6438,7 @@
       "attr": "galleryStickerTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6463,7 +6446,7 @@
       "attr": "galleryStickerTextWrap",
       "fields": {
         "css_property": "text-wrap",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -6471,7 +6454,79 @@
       "attr": "galleryStickerWritingMode",
       "fields": {
         "css_property": "writing-mode",
-        "css_element": "gallery-sticker"
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_element": "gallery-tag"
       }
     },
     {
@@ -35822,7 +35877,7 @@
       "attr": "arrowHeaderGap",
       "fields": {
         "css_property": "margin-bottom",
-        "css_element": "arrows"
+        "css_element": "arrows-row"
       }
     },
     {
@@ -42044,12 +42099,132 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "galleryStickerRotation",
+      "fields": {
+        "css_property": "transform",
+        "css_element": "gallery-sticker"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryStickerTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "gallery-sticker"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagBackgroundColour",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "gallery-tag",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagOffsetX",
+      "fields": {
+        "css_property": "right",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagOffsetY",
+      "fields": {
+        "css_property": "top",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagRotation",
+      "fields": {
+        "css_property": "transform",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagTextColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "galleryThumbBorderColourCurrent",
       "fields": {
         "css_property": "border-color",
         "role": "color",
         "css_element": "gallery-thumb",
         "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryThumbSelectedShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "gallery-thumb",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryThumbSelectedShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "gallery-thumb",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryThumbSize",
+      "fields": {
+        "css_property": "width",
+        "css_element": "gallery-thumb"
       }
     },
     {
@@ -42746,6 +42921,23 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "thumbBorderColourGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "gallery-thumb"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "thumbBorderColourHoverGradient",
+      "fields": {
+        "css_property": "border-color-gradient",
+        "css_element": "gallery-thumb",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "thumbBorderStyle",
       "fields": {
         "css_property": "border-style",
@@ -42762,9 +42954,50 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "thumbBoxShadow",
+      "fields": {
+        "css_property": "box-shadow",
+        "css_element": "gallery-thumb"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "thumbBoxShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "gallery-thumb"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "thumbBoxShadowColourHover",
+      "fields": {
+        "css_property": "box-shadow-color",
+        "css_element": "gallery-thumb",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "thumbFit",
+      "fields": {
+        "css_property": "object-fit",
+        "css_element": "gallery-thumb"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "thumbRadius",
       "fields": {
         "css_property": "border-radius",
+        "css_element": "gallery-thumb"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "thumbShape",
+      "fields": {
+        "css_property": "mask-image",
         "css_element": "gallery-thumb"
       }
     },
@@ -57985,23 +58218,6 @@
       "fields": {
         "css_property": "border-color-gradient",
         "css_element": "pick-preview"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "thumbBorderColourGradient",
-      "fields": {
-        "css_property": "border-color-gradient",
-        "css_element": "gallery-thumb"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
-      "attr": "thumbBorderColourHoverGradient",
-      "fields": {
-        "css_property": "border-color-gradient",
-        "css_element": "gallery-thumb",
-        "css_state": "hover"
       }
     },
     {

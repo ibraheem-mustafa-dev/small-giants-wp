@@ -2250,6 +2250,13 @@
 			}
 		},
 		{
+			"slug": "sgs/buybox",
+			"attr": "galleryTagRotation",
+			"fields": {
+				"role": "styling"
+			}
+		},
+		{
 			"slug": "sgs/mega-panel",
 			"attr": "asideSeparator",
 			"fields": {
