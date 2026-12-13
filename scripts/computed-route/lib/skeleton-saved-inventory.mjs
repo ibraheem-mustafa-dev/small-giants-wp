@@ -6,15 +6,26 @@
 import fs from 'fs';
 import path from 'path';
 import { servedKey, SERVED_ROOT } from './key-space.mjs';
+import { recId } from './reveal-merge.mjs';
 
 // inv: a saved inventory; rootComponent: the entry component's name (checks.rootName). Returns the inventory in the served space.
 export function servedInventoryOf( inv, rootComponent ) {
 	const served = ( key ) => servedKey( rootComponent && String( key ).startsWith( `${ rootComponent }>` ) ? `${ SERVED_ROOT }${ String( key ).slice( rootComponent.length ) }` : key, rootComponent );
-	const own = ( e ) => ( e.template === rootComponent ? SERVED_ROOT : e.template );
+	const ownTemplate = ( e ) => ( e.template === rootComponent ? SERVED_ROOT : e.template );
 	const checks = inv.checks ? { ...inv.checks, ...( inv.checks.rootName === rootComponent ? { rootName: SERVED_ROOT } : {} ), ...( inv.checks.rootKey ? { rootKey: served( inv.checks.rootKey ) } : {} ) } : inv.checks;
 	// The saved inventory's top element hangs under a parent that is not in it; the surface root has no parent.
 	const keys = new Set( inv.elements.map( ( e ) => e.key ) );
-	return { ...inv, checks, elements: inv.elements.map( ( e ) => ( { ...e, key: served( e.key ), ...( e.parentKey && keys.has( e.parentKey ) ? { parentKey: served( e.parentKey ) } : { parentKey: null } ), template: own( e ) } ) ) };
+	// The elements only a state shows (`revealed`, lib/skeleton-reveal.mjs) hang under an opening element or under another revealed one.
+	const held = new Set( [ ...keys, ...( inv.revealed || [] ).map( ( e ) => e.key ) ] );
+	// The state that shows one is set on the served draft's component, which the served runtime names `Root` too.
+	const stateOf = ( r ) => ( r && rootComponent && r.component === rootComponent ? { ...r, component: SERVED_ROOT } : r );
+	const inServed = ( e, own ) => ( { ...e, key: served( e.key ), ...( e.parentKey && own.has( e.parentKey ) ? { parentKey: served( e.parentKey ) } : { parentKey: null } ), template: ownTemplate( e ), ...( e.reveal ? { reveal: stateOf( e.reveal ) } : {} ) } );
+	// A revealed record's `after` names the record before it by recId (its key and state): the same record under its served names.
+	const elements = inv.elements.map( ( e ) => inServed( e, keys ) );
+	const revealed = ( inv.revealed || [] ).map( ( e ) => inServed( e, held ) );
+	const inServedList = [ ...elements, ...revealed ];
+	const renamed = new Map( [ ...inv.elements, ...( inv.revealed || [] ) ].map( ( e, i ) => [ recId( e ), recId( inServedList[ i ] ) ] ) );
+	return { ...inv, checks, elements, ...( inv.revealed ? { revealed: revealed.map( ( e ) => ( null == e.after ? e : { ...e, after: renamed.get( e.after ) ?? e.after } ) ) } : {} ) };
 }
 
 // The saved inventory of a manifest surface in the served space. surfaces: the parsed surfaces.json; intake: the parsed

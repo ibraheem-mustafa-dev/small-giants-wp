@@ -29,7 +29,7 @@
 	{ "file": "lib/intake-sandbox.mjs", "find": "if ( stateRoute ) {", "replace": "if ( false ) {", "why": "the sandbox visit never sets a state route" },
 	{ "file": "lib/intake-census-runtime.mjs", "find": "await moveToHash( page, v.hash );", "replace": "await page.evaluate( ( h ) => { window.location.hash = h; }, v.hash );", "why": "the census moves between routes by location.hash only" },
 	{ "file": "lib/intake-state.mjs", "find": "values.push( logic.state[ patch ] );", "replace": "values.push( undefined );", "why": "a state key reads as nothing" },
-	{ "file": "lib/intake-state.mjs", "find": "return 'get' === op ? values : count;", "replace": "return count;", "why": "a state read returns a count" },
+	{ "file": "lib/intake-state.mjs", "find": "return 'get' === op || 'changes' === op ? values : count;", "replace": "return count;", "why": "a state read returns a count" },
 	{ "file": "lib/skeleton-inventory.mjs", "find": "await applyStateRoute( page );", "replace": "", "why": "the inventory read never sets a state route" },
 	{ "file": "../parity/lib/helpers.mjs", "find": "if ( 'draft' === side && String( url ).includes( '#@state/' ) ) {", "replace": "if ( false ) {", "why": "the draft helpers never set a state route" }
 ]

@@ -1,0 +1,14 @@
+[
+	{"file": "lib/skeleton-choice-flow-tree.mjs", "find": "k && ! shown.has( k ) && shown.set( k, e );", "replace": "k && shown.set( k, e );", "why": "the last state that shows an element is the one it is read in"},
+	{"file": "lib/skeleton-choice-flow-tree.mjs", "find": "rendered.get( k ) ?? onlyInState.get( k )", "replace": "rendered.get( k )", "why": "an element only a state shows is never read"},
+	{"file": "lib/skeleton-choice-flow-tree.mjs", "find": "e.reveal && ( node.draftReveal = { component: e.reveal.component, keys: e.reveal.keys } );", "replace": "", "why": "a node read in a state does not carry the state"},
+	{"file": "lib/skeleton-choice-flow-tree.mjs", "find": "Object.keys( slotReveals ).length && ( node.draftSlotReveals = slotReveals );", "replace": "", "why": "a question's piece read in a state does not carry the state"},
+	{"file": "lib/skeleton-choice-flow-tree.mjs", "find": "return { nodes, slots, reveals, notes,", "replace": "return { nodes, slots, reveals: {}, notes,", "why": "the flow root's pieces read in a state lose the state"},
+	{"file": "lib/skeleton-choice-flow-refs.mjs", "find": "e.reveal && ( out.reveals[ slot ] = { component: e.reveal.component, keys: e.reveal.keys } );", "replace": "", "why": "a piece's slot loses the state that shows it"},
+	{"file": "lib/skeleton-choice-flow-refs.mjs", "find": "if ( undefined === out.slots[ slot ] ) {", "replace": "if ( true ) {", "why": "a later piece of the same slot replaces the first"},
+	{"file": "lib/skeleton-propose.mjs", "find": "Object.keys( made.reveals ).length && ( flowNode.draftSlotReveals = { ...flowNode.draftSlotReveals, ...made.reveals } );", "replace": "", "why": "the flow root never carries the states of its slots"},
+	{"file": "lib/skeleton-saved-inventory.mjs", "find": "const stateOf = ( r ) => ( r && rootComponent && r.component === rootComponent ? { ...r, component: SERVED_ROOT } : r );", "replace": "const stateOf = ( r ) => r;", "why": "the state names the intake component the served draft does not have"},
+	{"file": "lib/skeleton-saved-inventory.mjs", "find": "( null == e.after ? e : { ...e, after: renamed.get( e.after ) ?? e.after } )", "replace": "e", "why": "a revealed record's `after` keeps the intake key"},
+	{"file": "lib/skeleton-saved-inventory.mjs", "find": "const held = new Set( [ ...keys, ...( inv.revealed || [] ).map( ( e ) => e.key ) ] );", "replace": "const held = keys;", "why": "a revealed record under another revealed one loses its parent"},
+	{"file": "lib/skeleton-saved-inventory.mjs", "find": "...( inv.revealed ? { revealed: revealed.map(", "replace": "...( true ? { revealed: revealed.map(", "why": "an inventory with no revealed list is given an empty one"}
+]

@@ -11,8 +11,11 @@
 //   field       its control, which is also the field's input part (lib/skeleton-form-slots.mjs::fieldInputSlot).
 // A piece's slot is the calibrated slot of the setting `rules.choiceFlow.slots` names for it (the drawsChildren childSlots
 // precedent, lib/skeleton-child-slots.mjs): a piece whose setting the calibration does not hold gets no slot and a note.
-// Only an element the inventory rendered is given: a step the opened page never showed (a later question behind its own
-// condition) has no element to read, and its nodes stay without one.
+// An element the inventory rendered in the opening state is read there. A step the opening state never showed (a later question
+// behind its own condition, the Back button of the second step, the prescription fields of its last) is read where the inventory
+// read it in a state (the inventory's `revealed`, lib/skeleton-reveal.mjs): the node carries that state (`draftReveal`, and
+// `draftSlotReveals` for a piece of the flow root), which Fill sets before it reads the element. A step no state showed has no
+// element to read, and its nodes stay without one.
 const BOUND = /\{\{/;
 const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
 
@@ -45,10 +48,11 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots
-// for the node's block); settings: the block's calibration settings; at( key ): the rendered inventory element of a record key,
-// or undefined; finder( e ): the element's finder. Returns { slots: { <calibrated slot>: finder }, notes: [text] }.
+// for the node's block); settings: the block's calibration settings; at( key ): the inventory element of a record key (one only a
+// state shows carries its `reveal`), or undefined; finder( e ): the element's finder. Returns { slots: { <calibrated slot>: finder },
+// reveals: { <calibrated slot>: { component, keys } } (the slots whose element only a state shows), notes: [text] }.
 export function pieceSlots( { roles, map = {}, settings = {}, at, finder, block } ) {
-	const out = { slots: {}, notes: [] };
+	const out = { slots: {}, reveals: {}, notes: [] };
 	for ( const [ role, setting ] of Object.entries( map ) ) {
 		const e = roles[ role ] ? at( roles[ role ] ) : undefined;
 		if ( ! e ) {
@@ -59,7 +63,10 @@ export function pieceSlots( { roles, map = {}, settings = {}, at, finder, block 
 			out.notes.push( `the calibration of ${ block } has no slot for ${ setting }, so the draft's ${ role } (${ e.key }) is not read` );
 			continue;
 		}
-		out.slots[ slot ] ??= finder( e );
+		if ( undefined === out.slots[ slot ] ) {
+			out.slots[ slot ] = finder( e );
+			e.reveal && ( out.reveals[ slot ] = { component: e.reveal.component, keys: e.reveal.keys } );
+		}
 	}
 	return out;
 }

@@ -716,6 +716,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		made.nodes.forEach( decideFlow );
 		if ( Object.keys( made.slots ).length ) {
 			flowNode.draftSlots = { ...flowNode.draftSlots, ...made.slots };
+			Object.keys( made.reveals ).length && ( flowNode.draftSlotReveals = { ...flowNode.draftSlotReveals, ...made.reveals } );
 			rowOf[ m.root.key ] && ( rowOf[ m.root.key ].slots = { ...rowOf[ m.root.key ].slots, ...made.slots } );
 		}
 		made.notes.length && rowOf[ m.root.key ] && ( rowOf[ m.root.key ].slotNotes = [ ...( rowOf[ m.root.key ].slotNotes || [] ), ...made.notes ] );

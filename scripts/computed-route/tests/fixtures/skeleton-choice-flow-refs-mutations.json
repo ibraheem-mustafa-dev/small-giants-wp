@@ -25,13 +25,13 @@
  },
  {
   "file": "lib/skeleton-choice-flow-tree.mjs",
-  "find": "\t\t\treturn read( { name: f.block, attributes: f.label ? { label: f.label } : {}, innerBlocks: [] }, e, slot ? { [ slot ]: finder( e ) } : {} );",
-  "replace": "\t\t\treturn read( { name: f.block, attributes: f.label ? { label: f.label } : {}, innerBlocks: [] }, undefined, slot ? { [ slot ]: finder( e ) } : {} );",
+  "find": "\t\t\treturn read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, e, slot ? { [ slot ]: finder( e ) } : {} );",
+  "replace": "\t\t\treturn read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, undefined, slot ? { [ slot ]: finder( e ) } : {} );",
   "why": "a field reads nothing"
  },
  {
   "file": "lib/skeleton-choice-flow-tree.mjs",
-  "find": "at( s.key ), partsOf( R.question, s.parts || {}, R.slots?.question ) ) : null;",
+  "find": "at( s.key ), parts.slots, parts.reveals ) : null;",
   "replace": "at( s.key ), {} ) : null;",
   "why": "a question's heading, intro and description are not read"
  },
@@ -43,8 +43,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow-tree.mjs",
-  "find": "\tconst at = ( k ) => ( null == k ? undefined : rendered.get( k ) );",
-  "replace": "\tconst at = ( k ) => ( null == k ? undefined : rendered.get( k ) ?? m.els[ 0 ] );",
+  "find": "\tconst at = ( k ) => ( null == k ? undefined : rendered.get( k ) ?? onlyInState.get( k ) );",
+  "replace": "\tconst at = ( k ) => ( null == k ? undefined : rendered.get( k ) ?? onlyInState.get( k ) ?? m.els[ 0 ] );",
   "why": "an unrendered element is given another element"
  },
  {

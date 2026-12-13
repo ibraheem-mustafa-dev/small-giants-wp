@@ -26,6 +26,17 @@ function renderedByKey( m, view ) {
 	return rendered;
 }
 
+// The first element of each record key a draft state shows (the inventory's `revealed`, each with its `reveal`): the state of the
+// lowest step the inventory read comes first. A key the opening state renders is read there instead (`at`).
+function revealedByKey( m, view ) {
+	const shown = new Map();
+	( m.revealed || [] ).forEach( ( e ) => {
+		const k = view.entry( e )?.template.key;
+		k && ! shown.has( k ) && shown.set( k, e );
+	} );
+	return shown;
+}
+
 // The flow post's own blocks beside the flow (model.canvas, Spec 48 R-47-12): each group the flow does not draw is built by
 // the ordinary rules (`build`, the writer's buildNode at the top level) in place of the rows the flow absorbed for it, which
 // keep their place in the row book. o: { model, m, view, rows, rowOf, build }. Returns { before: [nodes], after: [nodes] }.
@@ -62,43 +73,48 @@ export function canvasSiblings( { model, m, view, rows, rowOf, build } ) {
 
 // o: { model, R (rules.choiceFlow), m, view, finder (the element's draftRef), calSettings (block -> its calibration settings),
 // inputSlot (field block -> the slot of its input part, or null: lib/skeleton-form-slots.mjs::fieldInputSlot) }. Returns
-// { nodes (the flow node's inner blocks), slots (the flow root's draftSlots), notes, attributes? (the root's optionMediaSize) }.
+// { nodes (the flow node's inner blocks), slots (the flow root's draftSlots), reveals (the states of the slots only a state shows), notes, attributes? (the root's optionMediaSize) }.
 export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {} ), inputSlot = () => null } ) {
 	const rendered = renderedByKey( m, view );
-	const at = ( k ) => ( null == k ? undefined : rendered.get( k ) );
+	const onlyInState = revealedByKey( m, view );
+	const at = ( k ) => ( null == k ? undefined : rendered.get( k ) ?? onlyInState.get( k ) );
 	const notes = [];
-	// A node read at a rendered element: its draftRef and fingerprint, and the draftSlots its pieces give.
-	const read = ( node, e, slots = {} ) => {
+	// A node read at a draft element: its draftRef and fingerprint, the state that shows the element when only a state does
+	// (`draftReveal`), and the draftSlots its pieces give (`draftSlotReveals`: the state of each slot's element that only a state shows).
+	const read = ( node, e, slots = {}, slotReveals = {} ) => {
 		if ( ! e ) {
 			return node;
 		}
 		Object.assign( node, { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
+		e.reveal && ( node.draftReveal = { component: e.reveal.component, keys: e.reveal.keys } );
 		Object.keys( slots ).length && ( node.draftSlots = slots );
+		Object.keys( slotReveals ).length && ( node.draftSlotReveals = slotReveals );
 		return node;
 	};
 	const partsOf = ( block, roles, map ) => {
 		const r = pieceSlots( { roles, map, settings: calSettings( block ), at, finder, block } );
 		notes.push( ...r.notes );
-		return r.slots;
+		return r;
 	};
 	const nodes = model.steps.map( ( s ) => {
 		const field = ( f ) => {
 			const e = at( f.key );
 			const slot = e ? inputSlot( f.block ) : null;
-			return read( { name: f.block, attributes: f.label ? { label: f.label } : {}, innerBlocks: [] }, e, slot ? { [ slot ]: finder( e ) } : {} );
+			return read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, e, slot ? { [ slot ]: finder( e ) } : {} );
 		};
-		const question = s.question ? read( { name: R.question, attributes: s.question, innerBlocks: [] }, at( s.key ), partsOf( R.question, s.parts || {}, R.slots?.question ) ) : null;
+		const parts = s.question ? partsOf( R.question, s.parts || {}, R.slots?.question ) : null;
+		const question = s.question ? read( { name: R.question, attributes: s.question, innerBlocks: [] }, at( s.key ), parts.slots, parts.reveals ) : null;
 		const result = s.result ? read( { name: R.result, attributes: s.result, innerBlocks: [] }, at( s.resultAt ) ) : null;
 		const inner = [ ...s.fields.map( field ), ...( question ? [ question ] : [] ), ...( result ? [ result ] : [] ) ];
 		return read( { name: R.step, attributes: { label: s.label }, innerBlocks: inner }, at( s.wrapper ) );
 	} );
 	// The size of a drawn option picture: its drawing's width in its band's at each width, read where a question rendered.
-	const shown = model.steps.find( ( s ) => at( s.parts?.band ) && at( s.parts?.drawing ) );
-	const size = shown ? mediaSize( at( shown.parts.drawing ), at( shown.parts.band ) ) : null;
+	const sized = model.steps.find( ( s ) => at( s.parts?.band ) && at( s.parts?.drawing ) );
+	const size = sized ? mediaSize( at( sized.parts.drawing ), at( sized.parts.band ) ) : null;
 	// The flow root's own pieces; the help toggle is the first rendered question's.
 	const help = model.steps.find( ( s ) => at( s.parts?.toggle ) )?.parts.toggle ?? null;
-	const slots = partsOf( R.block, { ...( model.pieces || {} ), help }, R.slots?.flow );
-	return { nodes, slots, notes, ...( size ? { attributes: { optionMediaSize: size } } : {} ) };
+	const { slots, reveals } = partsOf( R.block, { ...( model.pieces || {} ), help }, R.slots?.flow );
+	return { nodes, slots, reveals, notes, ...( size ? { attributes: { optionMediaSize: size } } : {} ) };
 }
 
 // { desktop, tablet, mobile }: a drawing's width as a percentage of its band's, at each width both show; null when one is not shown.

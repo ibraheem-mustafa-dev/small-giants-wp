@@ -13,7 +13,7 @@
 // A state counts only when the root then holds an element (key, tag and text) the opening state does not. Every state is put
 // on with lib/intake-state.mjs::setDraftState, the same path the pairing and the applier use.
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
-import { setDraftState, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
+import { setDraftState, reachDraftState, draftStateChanges, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
 import { openStates, stateWays } from './state-openers.mjs';
 import { toggleStates, splitMerged, holdsAll, mergeRevealRecords, revealId } from './reveal-merge.mjs';
 import fs from 'node:fs';
@@ -234,9 +234,14 @@ const grew = ( base, now ) => Object.keys( now ).some( ( s ) => ( now[ s ] || 0 
 // The states under `root` that show more than the opening state. page: the draft open in its opening state; records: the
 // handoff's surfaces.json records. Returns [ { component, keys, covers?, merged?, source } ]; the page is back in its opening
 // state.
-export async function discoverReveals( page, { root, records = [], log = () => {} } ) {
+export async function discoverReveals( page, { root, records = [], log = () => {}, reach = false, ready = null } ) {
 	const base = await page.evaluate( countSigs, root );
-	const settleSmall = () => settleAnimations( page, { floor: 400, cap: 2500 } );
+	// After each state change the page settles and `ready` (when the caller gives one) runs: a root the draft draws again when its
+	// state changes (a modal that closes and opens) is marked again by the caller's own settle.
+	const settleSmall = async () => {
+		await settleAnimations( page, { floor: 400, cap: 2500 } );
+		ready && await ready();
+	};
 	const states = [];
 	const probe = await page.evaluate( probeToggles, { rootSelector: root, max: MAX_PROBES } );
 	if ( probe.error ) {
@@ -281,11 +286,44 @@ export async function discoverReveals( page, { root, records = [], log = () => {
 			await restoreDraftState( page, SLOT );
 			grew( base, now ) && states.push( { component: name, keys: way.keys, covers: [], merged: false, source: 'record', label: way.state, ...( swap ? { swap: true } : {} ) } );
 		}
+		reach && states.push( ...await reachStates( page, { root, name, ways, base, tried, settle: settleSmall, swapOf } ) );
 	}
 	const nested = await discoverNested( page, { root, parents: states, seen: tried, settle: settleSmall, log } );
 	states.push( ...nested );
 	await settleSmall();
 	return states;
+}
+
+// The states a record's setState calls reach (`reach`: a record whose state key is a path into one object, `lens.step`, which no state key
+// names, but whose how_to_reach calls setState). Each way's calls run on the mounted component through its own logic.setState
+// (lib/intake-state.mjs::reachDraftState), and the keys the calls changed are the state: a plain { key: value } setState takes, as a
+// click's change is, so every reader of a reveal state sets it the same way. A way is kept only when it shows an element (a
+// signature) the opening state does not. A way with a width bound, a store call (a global the draft's page keeps), or one that
+// changes a width or route key is never run: the viewport and the address are not the draft's content. The page is back in its
+// opening state. ways: stateWays' ways of the component; base: the opening state's signatures; tried: the ids of states found.
+async function reachStates( page, { root, name, ways, base, tried, settle, swapOf } ) {
+	const found = [];
+	for ( const way of ways ) {
+		if ( 'reach' !== way.via || way.bounds.length || ! way.calls.length || way.calls.some( ( c ) => c.store ) ) {
+			continue;
+		}
+		await reachDraftState( page, { component: name, calls: way.calls } );
+		const [ keys ] = await draftStateChanges( page, { component: name, slot: SLOT } );
+		await settle();
+		const now = await page.evaluate( countSigs, root );
+		const swap = keys ? await swapOf( now ) : false;
+		await restoreDraftState( page, SLOT );
+		if ( ! keys || Object.keys( keys ).some( ( k ) => WIDTH_KEY.test( k ) || ROUTE_KEY === k ) ) {
+			continue;
+		}
+		const id = JSON.stringify( [ name, keys ] );
+		if ( tried.has( id ) ) {
+			continue;
+		}
+		tried.add( id );
+		grew( base, now ) && found.push( { component: name, keys, covers: [], merged: false, source: 'reach', label: way.state, ...( swap ? { swap: true } : {} ) } );
+	}
+	return found;
 }
 
 // The states inside the given states: each parent is put on, the controls under the root are clicked, and a click that shows new
@@ -358,7 +396,7 @@ export async function discoverNested( page, { root, parents, seen, settle, log =
 // The records each state shows, merged into the opening records. page: in its opening state; states: from discoverReveals;
 // read: async () => the records of the root as the page shows it now; base: the opening state's records. Every state is put on,
 // read and put back. Returns the merged records.
-export async function readReveals( { page, states, read, base, log = () => {} } ) {
+export async function readReveals( { page, states, read, base, log = () => {}, ready = null } ) {
 	if ( ! states.length ) {
 		return base;
 	}
@@ -370,9 +408,11 @@ export async function readReveals( { page, states, read, base, log = () => {} } 
 			continue;
 		}
 		await settleAnimations( page, { floor: 500, cap: 3000 } );
+		ready && await ready();
 		reads.push( { reveal: { component: st.component, keys: st.keys }, records: await read(), ...( st.of ? { of: st.of } : {} ), ...( st.swap ? { swap: true } : {} ) } );
 		await restoreDraftState( page, SLOT );
 		await settleAnimations( page, { floor: 300, cap: 2000 } );
+		ready && await ready();
 	}
 	return mergeRevealRecords( base, reads );
 }

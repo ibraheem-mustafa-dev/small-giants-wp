@@ -10,7 +10,7 @@
 // In-page: the logic state of every mounted instance of `comp` (every component when null), through its own setState.
 // op `set` applies `patch`; `reach` first runs each store call ({ ident, store: true, path, args }) of `patch.calls` once, then each { ident, args } as `<ident>.setState(<args>)` with the
 // instance's logic bound to `ident`, then puts back the keys `patch.keep` names (a state's width bounds: the viewport
-// keeps those) to their values before the calls (a call that throws reaches nothing on that instance); `get` lists the value of the key named by `patch` on each instance; `snapshot` keeps each instance's state; `restore` puts back every key changed since; `diff`
+// keeps those) to their values before the calls (a call that throws reaches nothing on that instance); `get` lists the value of the key named by `patch` on each instance; `changes` lists, for each instance that changed any, the keys whose value differs from the snapshot (with `slot`, that slot's) as a plain copy; `snapshot` keeps each instance's state; `restore` puts back every key changed since; `diff`
 // counts the instances with a key changed since, changing nothing. `slot` names a separate snapshot (the default one
 // when absent), so a nested forcing step keeps its own. Returns how many instances it reached (`restore`, `diff`: how
 // many changed).
@@ -166,6 +166,19 @@ export function logicState( { comp, op, patch, slot } ) {
 			}
 		} else if ( 'get' === op ) {
 			values.push( logic.state[ patch ] );
+		} else if ( 'changes' === op && snap.has( logic ) ) {
+			// The keys whose value differs from the snapshot, each as the value setState takes (a plain copy; a key holding a function or
+			// anything the copy refuses is left out), for the first instance of the component that changed any.
+			const was = snap.get( logic );
+			const changed = {};
+			for ( const k of Object.keys( logic.state ).filter( ( x ) => logic.state[ x ] !== was[ x ] ) ) {
+				try {
+					changed[ k ] = JSON.parse( JSON.stringify( logic.state[ k ] ) );
+				} catch {
+					// A value that does not copy as JSON is not a state a record can name.
+				}
+			}
+			Object.keys( changed ).length && values.push( changed );
 		} else if ( 'snapshot' === op ) {
 			snap.set( logic, { ...logic.state } );
 			count++;
@@ -182,7 +195,7 @@ export function logicState( { comp, op, patch, slot } ) {
 			}
 		}
 	}
-	return 'get' === op ? values : count;
+	return 'get' === op || 'changes' === op ? values : count;
 }
 
 // In-page: dispatches an event on the first element `sel` matches (or the first rendered copy of comp:n); false when
@@ -276,6 +289,10 @@ export const reachDraftState = ( page, { component, calls, keep = [], once = nul
 
 // The value of state key `key` on each mounted instance of `component` (an empty list: not mounted).
 export const readDraftState = ( page, { component, key } ) => page.evaluate( logicState, { comp: component, op: 'get', patch: key } );
+
+// The keys of `component`'s state that differ from the snapshot (snapshotDraftState with the same `slot`), one object per instance that
+// changed any: what a reach (reachDraftState) or a click set, as the keys a setState call takes. An empty list: nothing changed.
+export const draftStateChanges = ( page, { component, slot = null } ) => page.evaluate( logicState, { comp: component, op: 'changes', patch: null, slot } );
 
 // Keeps the state of every mounted instance; restoreDraftState puts back every key changed since and returns how
 // many instances changed. `slot` (optional) keeps a named snapshot beside the default one; draftStateChanged counts the

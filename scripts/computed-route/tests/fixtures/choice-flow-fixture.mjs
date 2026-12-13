@@ -19,7 +19,7 @@ export const facts = ( edit = null ) => {
 
 // A template element: n, tag, parent n, { words, attrs, text: [values] (a text hole; `path` names the value it prints, else `v`), style: [[property, value]] (static declarations), filter (the value its `filter` style prints), paint (the value its `background` style prints), bind: { attribute: value it prints }, w: { width: rendered width } (else 300), loop: { list n, as } (inside that loop),
 // multi: [[path, value], ...] (several text holes in one node, `words` holding the template text with {{ }}), items (an sc-for with that many items; `binds` names the render value its list reads, else `xs`), click (handler), pressed (an aria-pressed state bound to `is<n>`, recorded true or
-// false), rendered: [copies] (inventory copies; none = not rendered) }.
+// false), rendered: [copies] (inventory copies; none = not rendered), reveal: { component, keys } (the copies are in the inventory's `revealed`, read in that draft state) }.
 export const E = ( n, tag, parent, o = {} ) => ( { n, tag, parent, ...o } );
 export function build( list, { ids = {}, statics = null } = {} ) {
 	const by = new Map( list.map( ( x ) => [ x.n, x ] ) );
@@ -95,6 +95,7 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 	}
 	// The inventory: each rendered copy, its parent the nearest rendered real ancestor.
 	const inv = [];
+	const revealed = [];
 	const depth = ( x ) => {
 		let d = 0;
 		for ( let p = realParent( x ); p; p = realParent( p ) ) {
@@ -107,12 +108,12 @@ export function build( list, { ids = {}, statics = null } = {} ) {
 			const rp = realParent( x );
 			const pc = rp ? ( rp.rendered?.includes( c ) ? c : 0 ) : null;
 			const words = x.text ? x.text[ c ] ?? '' : x.words || '';
-			inv.push( { key: `Root/${ x.n }#${ c }`, parentKey: rp ? `Root/${ rp.n }#${ pc }` : null, depth: depth( x ), tag: x.tag, template: 'Root', tpl: x.n, attrs: { ...( x.attrs || {} ) }, words, allText: words, membership: [], srcTag: x.tag, srcOwnText: words, snippet: `<${ x.tag } data-dc-tpl="${ x.n }">${ words }</${ x.tag }>`,
+			( x.reveal ? revealed : inv ).push( { ...( x.reveal ? { reveal: x.reveal } : {} ), key: `Root/${ x.n }#${ c }`, parentKey: rp ? `Root/${ rp.n }#${ pc }` : null, depth: depth( x ), tag: x.tag, template: 'Root', tpl: x.n, attrs: { ...( x.attrs || {} ) }, words, allText: words, membership: [], srcTag: x.tag, srcOwnText: words, snippet: `<${ x.tag } data-dc-tpl="${ x.n }">${ words }</${ x.tag }>`,
 				box: { 375: { x: 0, y: x.n * 10, w: x.w?.[ 375 ] ?? 300, h: 20 }, 768: { x: 0, y: x.n * 10, w: x.w?.[ 768 ] ?? 300, h: 20 }, 1440: { x: 0, y: x.n * 10, w: x.w?.[ 1440 ] ?? 300, h: 20 } }, visible: { 375: true, 768: true, 1440: true }, display: 'span' === x.tag ? 'inline' : 'block', flexDirection: 'row', screenshots: {} } );
 		} );
 	}
 	const surfaces = Object.fromEntries( Object.entries( ids ).map( ( [ id, s ] ) => [ id, { id, kind: s.kind, name: s.name, dc: 'Root', parent: null, roots: [ key( s.root ) ], parts: [], states: [] } ] ) );
-	return { inventory: { generated: 'fixture', source: 'fixture', root: list[ 0 ].tag, checks: {}, elements: inv }, record: { schema: '1', client: 'fixture-client', elements, surfaces, ...( statics ? { logic: { statics } } : {} ) } };
+	return { inventory: { generated: 'fixture', source: 'fixture', root: list[ 0 ].tag, checks: {}, elements: inv, ...( revealed.length ? { revealed } : {} ) }, record: { schema: '1', client: 'fixture-client', elements, surfaces, ...( statics ? { logic: { statics } } : {} ) } };
 }
 // A form schema of two steps in the draft's logic: the form passes would wrap any field outside a form in one.
 export const SCHEMA = { Root: { entries: [ { name: 'steps', kind: 'array', value: [ { label: 'One', fields: [ { name: 'a' } ] }, { label: 'Two', fields: [ { name: 'b' } ] } ] } ] } };

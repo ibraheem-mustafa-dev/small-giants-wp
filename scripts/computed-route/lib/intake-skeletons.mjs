@@ -38,6 +38,7 @@ import { templateOf } from './intake-run-collapse.mjs';
 import { sourcesOf } from './freshness.mjs';
 import { fingerprintsOf } from './identity.mjs';
 import { carriedIds } from './skeleton-carried.mjs';
+import { revealFor } from './surface-state-records.mjs';
 import { liveMenusOf } from './skeleton-live-menus.mjs';
 import { siteOf, calKeysFor, assertSkeletonPaints } from './skeleton-context.mjs';
 import { recordForIntakeRun } from './skeleton-record.mjs';
@@ -374,7 +375,7 @@ async function openSurface( page, s, settle, list, preWays = null ) {
 
 // The inventory of an opened surface: a width the surface never renders at is read at the nearest width it does
 // (recorded as `readAt`), and every settle re-opens it, so a resize that closes it opens it again.
-async function readOpened( h, s, settle, open, shotsDir ) {
+export async function readOpened( h, s, settle, open, shotsDir, folder = null ) {
 	const view = ( w ) => open.readAt[ w ] ?? w;
 	const page = new Proxy( h.page, { get: ( t, k ) => ( 'setViewportSize' === k ? ( v ) => t.setViewportSize( { ...v, width: view( v.width ) } ) : 'function' === typeof t[ k ] ? t[ k ].bind( t ) : t[ k ] ) } );
 	const settleOpen = async ( _p, w ) => {
@@ -384,7 +385,7 @@ async function readOpened( h, s, settle, open, shotsDir ) {
 			throw new Error( `${ s.slug } did not stay open at ${ view( w ) }px: ${ m.error }` );
 		}
 	};
-	return readInventory( { page, root: s.selector, settle: settleOpen, shotsDir: shotsDir ? path.join( shotsDir, s.slug ) : null, url: h.page.url() } );
+	return readInventory( { page, root: s.selector, settle: settleOpen, shotsDir: shotsDir ? path.join( shotsDir, s.slug ) : null, url: h.page.url(), reveal: folder ? revealFor( folder, s.id ) : null } );
 }
 
 // The reading of a header surface's siblings (lib/skeleton-header-slots.mjs, rules.headerSlots): the roots of the other
@@ -517,7 +518,8 @@ export async function proposeSkeletons( { folder, harPath, surfaces, client, db 
 								throw new Error( `${ m.error }; ${ open.error }` );
 							}
 							try {
-								inventory = await readOpened( h, s, settle, open, shotsDir );
+								// The step and panel records below the surface (rules.revealReach) give the states it is read in besides its opening one.
+								inventory = await readOpened( h, s, settle, open, shotsDir, folder );
 								m = { ...( await markAt( h.page, s, settle ) ), viaState: true };
 							} finally {
 								await closeAgain( h.page, settle );

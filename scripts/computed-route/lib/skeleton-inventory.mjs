@@ -467,7 +467,8 @@ async function shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped 
 
 // Reads the states of the root that show more than its opening state (lib/skeleton-reveal.mjs) and merges their elements into
 // `res.records`; the states are found at each width (a control can exist at one width only, such as a compact layout's toggle).
-// Does nothing without `reveal` ({ records }: the handoff's surfaces.json records).
+// Does nothing without `reveal` ({ records, reach? }: the handoff's surfaces.json records; `reach`: also the states their setState
+// calls reach, lib/skeleton-reveal.mjs::reachStates). `ready`: the caller's settle, which marks the root again after a state change.
 // Runs `run` with the page held on its document: a main-frame document request made meanwhile is aborted. A draft
 // control may leave the page by script (a product card sets `location.href`), which a click probe's preventDefault
 // cannot stop, and every later read then fails with "Execution context was destroyed". A same-document hash change
@@ -489,14 +490,14 @@ export async function holdNavigation( page, run, held = { count: 0 } ) {
 	}
 }
 
-async function addReveals( { page, res, args, reveal, w, log } ) {
+async function addReveals( { page, res, args, reveal, w, log, ready = null } ) {
 	if ( ! reveal ) {
 		return [];
 	}
 	const held = { count: 0 };
 	let found = [];
 	await holdNavigation( page, async () => {
-		const states = await discoverReveals( page, { root: args[ 0 ], records: reveal.records, log } );
+		const states = await discoverReveals( page, { root: args[ 0 ], records: reveal.records, log, reach: !! reveal.reach, ready } );
 		const read = async () => {
 			const r = await page.evaluate( collect, args );
 			if ( r.error ) {
@@ -504,7 +505,7 @@ async function addReveals( { page, res, args, reveal, w, log } ) {
 			}
 			return r.records;
 		};
-		res.records = await readReveals( { page, states, read, base: res.records, log } );
+		res.records = await readReveals( { page, states, read, base: res.records, log, ready } );
 		found = states;
 		log( `inventory ${ w }px reveals: ${ states.length } states, ${ res.records.length } elements${ held.count ? `; ${ held.count } navigation(s) a probed control tried were held` : '' }` );
 	}, held );
@@ -551,7 +552,7 @@ async function readOnPage( { page, url, root, shotsDir, log, settle: settleAt, s
 		runs[ w ] = await withInjected( page, res );
 		log( `inventory ${ w }px: ${ res.records.length } elements` );
 		await shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped } );
-		const states = await addReveals( { page, res, args, reveal, w, log } );
+		const states = await addReveals( { page, res, args, reveal, w, log, ready: () => settleAt( page, w ) } );
 		await addProductTexts( { page, res, args, productTexts, states, w, log } );
 		await addDataBranches( { page, res, collect, args, branches, w, log } );
 		await measureUaPadding( page, res.records, uaPadding );
@@ -564,7 +565,7 @@ async function readOnPage( { page, url, root, shotsDir, log, settle: settleAt, s
 // Without `page`, a browser of its own opens `url` at each width. With `page` (a page the caller already prepared,
 // opened and settled, such as intake's sandboxed harness page), nothing is launched or navigated: readOnPage resizes it
 // to each width and the caller's `settle( page, width )` settles it; `shotsDir` may be null (no screenshots) and `url`
-// only labels the result (default: the page's url). `reveal` ({ records }, or null for none) adds the elements the root
+// only labels the result (default: the page's url). `reveal` ({ records, reach? }, or null for none) adds the elements the root
 // shows only in a state a click reaches (lib/skeleton-reveal.mjs): each carries `reveal: { component, keys }`. `branches`
 // ({ list, hosts }, lib/skeleton-data-branches.mjs::inventoryBranches) adds, in document order, the elements a branch shows
 // only for some data: each carries `branch: { component, keys }`.
