@@ -181,6 +181,16 @@
 						"css:color": "totalColour"
 					}
 				},
+				"totalValue": {
+					"selector": ".sgs-order-items__total .sgs-order-items__value",
+					"motion": false,
+					"label": "Total row value",
+					"order": 8.5,
+					"clusters": [
+						"text"
+					],
+					"prefix": "totalValue"
+				},
 				"thumb-image": {
 					"selector": ".sgs-order-items__thumb",
 					"motion": false,
@@ -434,6 +444,25 @@
 		"totalFontWeight": {
 			"type": "string",
 			"default": ""
+		},
+		"totalValueFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Font of the total row's value (the amount). Empty = the total row's font."
+		},
+		"totalValueFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the total row's value (the amount) per device. Empty = the total row's size."
+		},
+		"totalValueFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"totalValueFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the total row's value (the amount). Empty = the total row's weight."
 		},
 		"rowBorderWidth": {
 			"type": "object",

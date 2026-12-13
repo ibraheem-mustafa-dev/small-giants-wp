@@ -76,6 +76,14 @@ const TEXT_TARGETS = [
 		showLineHeight: false,
 		showFontFamily: true,
 	},
+	{
+		key: 'totalValue',
+		prefix: 'totalValue',
+		label: __( 'Total row amount', 'sgs-blocks' ),
+		showStyle: false,
+		showLineHeight: false,
+		showFontFamily: true,
+	},
 ];
 
 // Per-device boxes edited in the row-spacing panel: [attribute, label]. The block's own padding and margin are the

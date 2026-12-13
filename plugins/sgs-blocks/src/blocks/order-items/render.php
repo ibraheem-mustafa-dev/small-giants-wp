@@ -167,11 +167,13 @@ $scoped[] = sgs_text_states_css( $root_sel . ' .sgs-order-items__meta', $attribu
 $scoped[] = sgs_text_states_css( $root_sel . ' .sgs-order-items__price', $attributes, array( 'base' => 'itemPriceColour' ) );
 $scoped[] = sgs_text_states_css( $root_sel . ' .sgs-order-items__totals', $attributes, array( 'base' => 'totalsColour' ) );
 $parts = array(
-	'itemName'  => '.sgs-order-items__name',
-	'itemMeta'  => '.sgs-order-items__meta',
-	'itemPrice' => '.sgs-order-items__price',
-	'totals'    => '.sgs-order-items__totals',
-	'total'     => '.sgs-order-items__total',
+	'itemName'   => '.sgs-order-items__name',
+	'itemMeta'   => '.sgs-order-items__meta',
+	'itemPrice'  => '.sgs-order-items__price',
+	'totals'     => '.sgs-order-items__totals',
+	'total'      => '.sgs-order-items__total',
+	// The amount alone, after the row's own size and weight: the label keeps the row's look. Unset prints nothing.
+	'totalValue' => '.sgs-order-items__total .sgs-order-items__value',
 );
 foreach ( $parts as $prefix => $part_sel ) {
 	$scoped[] = sgs_typography_css_rule( $attributes, $prefix, $root_sel . ' ' . $part_sel, '', false, false, $tiered );
