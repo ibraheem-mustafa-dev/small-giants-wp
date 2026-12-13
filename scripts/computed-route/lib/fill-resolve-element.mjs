@@ -373,6 +373,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				u.notPlain.length || Object.keys( u.draft ).length ? unmapped( st, rec, ref, { ...row, reason: `${ t.gap }: ${ t.detail }` } ) : settled( st, rec, ref, { ...row, reason: 'used-size', detail: t.detail } );
 				continue;
 			}
+			if ( t.left?.length ) {
+				settled( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( t.left.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: t.left.map( Number ), reason: 'used-size', detail: `the code declares width: auto at ${ t.left.join( ', ' ) }, where no wider width declares a length: the block's own paint shows it` } );
+			}
 			draft = t.perWidth;
 		} else if ( ! layer && USED_VALUE.includes( prop ) ) {
 			// A used-value property: the declared value, never the laid-out pixels; another declared form is named.

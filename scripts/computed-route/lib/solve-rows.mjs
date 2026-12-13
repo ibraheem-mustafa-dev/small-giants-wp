@@ -115,13 +115,23 @@ export function draftValues( report, pair, prop, hover, walkerStates = null, pse
 export const plainLength = ( v ) => /^-?(\d+(\.\d+)?|\.\d+)(px|rem|em|%|vw|vh|ch)$/.test( String( v ?? '' ) );
 
 // The target of a used-size group (solve.mjs::USED_VALUES): the draft's declared value at every width a ledger entry
-// does not hold (held widths keep the decided value), or a used-value gap when any such width declares no plain length.
+// does not hold (held widths keep the decided value), or a used-value gap when any such width declares neither a plain length
+// nor `auto`, or declares only `auto`. A width that declares `auto` beside a plain length at another width is the block's own
+// paint where no wider width declares a plain length (nothing to cascade down to it: `left`, never written), and is written as
+// `auto` where a wider width declares one or holds a decided value (a per-device setting shows the wider value at a narrower
+// width left empty).
 export function usedValueTarget( prop, { perWidth, declared, held = [] } ) {
 	const free = Object.keys( perWidth ).filter( ( w ) => ! held.includes( w ) );
-	if ( ! Object.keys( perWidth ).length || ! free.every( ( w ) => plainLength( declared[ w ] ) ) ) {
+	const plain = free.filter( ( w ) => plainLength( declared[ w ] ) );
+	const auto = free.filter( ( w ) => 'auto' === declared[ w ] );
+	if ( ! Object.keys( perWidth ).length || plain.length + auto.length < free.length || ( auto.length && ! plain.length ) ) {
 		return { gap: 'used-value', detail: `${ prop } is the box's used size, not a declared value${ Object.keys( declared ).length ? ` (the draft declares ${ JSON.stringify( declared ) })` : '' }` };
 	}
-	return { perWidth: { ...perWidth, ...Object.fromEntries( free.map( ( w ) => [ w, declared[ w ] ] ) ) } };
+	const wider = [ ...plain, ...Object.keys( perWidth ).filter( ( w ) => held.includes( w ) ) ];
+	const left = auto.filter( ( w ) => ! wider.some( ( p ) => Number( p ) > Number( w ) ) );
+	const target = Object.fromEntries( Object.entries( perWidth ).filter( ( [ w ] ) => ! left.includes( w ) ) );
+	free.filter( ( w ) => ! left.includes( w ) ).forEach( ( w ) => ( target[ w ] = declared[ w ] ) );
+	return { perWidth: target, left };
 }
 
 // Where the walker states that map to one setting state disagree about a group's draft value: { width, values: { walker
