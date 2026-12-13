@@ -18,8 +18,8 @@ const db = openDb();
 const THREE = [ 375, 768, 1440 ];
 const ALL = [ 375, 768, 1024, 1440, 1920 ];
 const setting = ( slot ) => ( { slot, slots: [ slot ], property: 'gap', state: null, forms: [], transform: null, reachedAt: THREE, effects: [], tiers: [ [] ], variants: [ 0 ] } );
-const calOf = ( gapSlot = '' ) => ( {
-	block: 'sgs/container',
+const calOf = ( gapSlot = '', block = 'sgs/container' ) => ( {
+	block,
 	elements: Object.fromEntries( [ '', gapSlot ].map( ( s ) => [ s, Object.fromEntries( THREE.map( ( w ) => [ w, { display: 'grid', 'row-gap': 'normal', 'column-gap': 'normal' } ] ) ) ] ) ),
 	settings: { gap: setting( gapSlot ) },
 	discovered: {},
@@ -29,8 +29,8 @@ const snapshot = { palette: [], spacing: [], fontSizes: [], fontFamilies: [] };
 const snap = ( col, row, w ) => ( { styles: { display: 'grid', 'grid-template-columns': '150px 150px', 'grid-template-rows': '100px 100px', 'row-gap': row[ w ], 'column-gap': col[ w ] }, pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 240 }, inFlow: true, words: '', href: null, layoutDisplay: 'grid', layoutChildren: 4, el: '0.2' } );
 const at = ( a, b, c ) => ( { 375: a, 768: b, 1024: b, 1440: c, 1920: c } );
 
-function run( { col, row, cal = calOf() } ) {
-	const skeleton = [ { name: 'sgs/container', draftRef: 'grid', attributes: {}, innerBlocks: [] } ];
+function run( { col, row, block = 'sgs/container', cal = calOf( '', block ) } ) {
+	const skeleton = [ { name: block, draftRef: 'grid', attributes: {}, innerBlocks: [] } ];
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'ga' );
@@ -113,4 +113,15 @@ test( 'Eye Care container: a row gap of 4px and a column gap of 18px is "4px 18p
 	assert.equal( gapAt( r.attrs, 'desktop' ), '4px 18px', `gap: ${ JSON.stringify( r.attrs.gap ) }` );
 	assert.equal( conflict( r.residual.unmapped ), undefined );
 	assert.doesNotMatch( r.css, /gap/ );
+} );
+
+// ---- another block that stores the pair: sgs/icon-list -------------------------------------------------------------------------------------
+// icon-list's `gap` is the shared gap control's per-device value (the block.json description: "a row column pair"), the same shape as the
+// container's, so Fill pairs the row and column gap there through the same rule (lib/fill-resolve-element.mjs). Its calibration records the
+// one `gap` setting (rowGap was folded into it, 848c53642).
+test( 'sgs/icon-list: a 4px row gap beside a 24px column gap is the two-value gap "4px 24px", and the one length where the axes agree', () => {
+	const r = run( { block: 'sgs/icon-list', col: at( '24px', '20px', '16px' ), row: at( '4px', '6px', '16px' ) } );
+	assert.deepEqual( [ gapAt( r.attrs, 'mobile' ), gapAt( r.attrs, 'tablet' ), gapAt( r.attrs, 'desktop' ) ], [ '4px 24px', '6px 20px', '16px' ], `gap: ${ JSON.stringify( r.attrs.gap ) }` );
+	assert.equal( conflict( r.residual.unmapped ), undefined );
+	assert.doesNotMatch( r.css, /gap/, `no Custom CSS is written for the second axis: ${ r.css }` );
 } );
