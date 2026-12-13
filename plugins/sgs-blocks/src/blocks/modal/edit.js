@@ -41,6 +41,7 @@ import {
 } from './anchor-open-controls';
 import {
 	DialogSizeBorderControls,
+	DialogPaddingControl,
 	DialogShadowControl,
 	CloseStyleControl,
 } from './dialog-style-controls';
@@ -638,6 +639,16 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					initialOpen={ false }
 				>
 					<DialogSizeBorderControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+				</PanelBody>
+				{ /* Dialog padding: the inner wrapper's per-device box (the shared box control); unset keeps the stylesheet padding. */ }
+				<PanelBody
+					title={ __( 'Dialog padding', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<DialogPaddingControl
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>

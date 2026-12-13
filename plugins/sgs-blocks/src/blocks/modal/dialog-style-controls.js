@@ -10,9 +10,13 @@
 
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
+import { spacingDefaultsFor } from '../../utils/spacing-defaults';
 import {
+	BOX_UNITS,
 	SgsBorderControl,
+	SgsBoxControl,
 	SgsLengthControl,
+	normaliseResponsiveBox,
 	ResponsiveOverride,
 	ShadowControl,
 	shadowAttrKeys,
@@ -113,6 +117,46 @@ export function DialogSizeBorderControls( { attributes, setAttributes } ) {
 				colourLabel={ __( 'Border colour', 'sgs-blocks' ) }
 			/>
 		</>
+	);
+}
+
+/**
+ * Dialog padding: the per-device box of the dialog's inner wrapper, the shared box control a block's other
+ * paddings use. Unset keeps the stylesheet's padding (shown as the placeholder through the block's
+ * `spacingDefaults`); 0 is a value.
+ *
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Block editor setAttributes.
+ * @return {JSX.Element} The control.
+ */
+export function DialogPaddingControl( { attributes, setAttributes } ) {
+	const label = __( 'Dialog padding', 'sgs-blocks' );
+	return (
+		<ResponsiveOverride
+			label={ label }
+			value={ attributes.dialogPadding }
+			onChange={ ( obj ) => setAttributes( { dialogPadding: obj } ) }
+		>
+			{ ( { ownValue, setOwnValue } ) => (
+				<SgsBoxControl
+					label={ label }
+					hideLabelFromVision
+					defaults={ spacingDefaultsFor(
+						'sgs/modal',
+						'dialogPadding'
+					) }
+					values={
+						ownValue && 'object' === typeof ownValue ? ownValue : {}
+					}
+					units={ BOX_UNITS }
+					presets
+					onChange={ ( next ) =>
+						setOwnValue( normaliseResponsiveBox( next ) )
+					}
+				/>
+			) }
+		</ResponsiveOverride>
 	);
 }
 

@@ -272,6 +272,19 @@ $scoped_css_rules[] = sgs_emit_responsive_css(
 		),
 	)
 );
+// Dialog inner padding per device (`dialogPadding`): printed only when set, 0 included, so an unset modal keeps the
+// stylesheet's own padding byte for byte.
+$scoped_css_rules[] = sgs_emit_responsive_css(
+	$root_sel . ' .sgs-modal__inner',
+	array(
+		array(
+			'value'        => $attributes['dialogPadding'] ?? null,
+			'css'          => 'padding',
+			'box'          => true,
+			'unit_default' => 'px',
+		),
+	)
+);
 // Dialog border rules: the gradient ring and, for an explicit none style, the
 // none override.
 $scoped_css_rules = array_merge( $scoped_css_rules, $border['rules'] );

@@ -11,6 +11,7 @@ import { backgroundPaintPreview, sgsBorderPreview } from '../../utils';
 import { composeShadow } from '../../utils/shadow-layers';
 import { cssLengthValue } from '../../utils/css-length';
 import { resolveTier } from '../../utils/responsive';
+import { tierBoxLonghands } from '../../utils/spacing-preview';
 
 /**
  * @param {Object} attributes Block attributes.
@@ -37,6 +38,11 @@ export function dialogPreviewStyle( attributes, palette, tier = 'desktop' ) {
 		style.width = width;
 		style.maxWidth = 'calc(100vw - 2rem)';
 	}
+	// The canvas content area stands in for the dialog and its inner wrapper alike: the inner wrapper's padding sits on it.
+	Object.assign(
+		style,
+		tierBoxLonghands( attributes.dialogPadding, tier, 'padding' )
+	);
 	Object.assign(
 		style,
 		sgsBorderPreview(

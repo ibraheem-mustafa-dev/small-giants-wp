@@ -31,6 +31,18 @@
 				}
 			},
 			"containerKind": "section",
+			"spacingDefaults": {
+				"dialogPadding": {
+					"top": "3rem",
+					"right": "3rem",
+					"bottom": "2rem",
+					"left": "3rem",
+					"mobile": {
+						"right": "2rem",
+						"left": "2rem"
+					}
+				}
+			},
 			"scrim": {
 				"open": ":modal"
 			},
@@ -201,6 +213,11 @@
 			"type": "object",
 			"default": {},
 			"description": "A custom CSS length for the dialog's width, overriding the Max width preset above when set. Empty (default) keeps the existing maxWidth-variant behaviour unchanged."
+		},
+		"dialogPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Padding of the dialog's inner wrapper (.sgs-modal__inner) as a per-device box {desktop,tablet,mobile} of {top,right,bottom,left}. 0 is a value. Empty (default) keeps the stylesheet's padding (3rem 3rem 2rem from 768px, 3rem 2rem 2rem below)."
 		},
 		"borderWidth": {
 			"type": "object",
