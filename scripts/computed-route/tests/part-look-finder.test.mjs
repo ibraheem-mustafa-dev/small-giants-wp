@@ -166,13 +166,13 @@ test( 'the unit price is a second amount in a line beside the line total', async
 	assert.deepEqual( ( await locate( wrapLines( '' ) ) )[ 'line-item-unit-price' ], [] );
 } );
 
-test( 'a rule between lines is found (a line with a top border, an hr) and a boxed card is not a rule', async () => {
+test( 'a rule between lines is found (a line with a top border, an hr); a boxed card is no rule, so its cell is the row itself', async () => {
 	const ruled = await locate( wrapLines( '', LINES().replace( /<div class="l">/g, '<div class="l"><div style="border-top:1px solid #000;height:1px"></div>' ) ) );
 	assert.equal( ruled[ 'line-item-cell' ].length, 2 );
 	const hr = await locate( wrapLines( '', LINES( '<hr style="width:600px">' ) ) );
 	assert.ok( hr[ 'line-item-cell' ].some( ( i ) => 'hr' === i.tag ) );
 	const boxed = await locate( wrapLines( '', LINES().replace( /<div class="l">/g, '<div class="l" style="border:2px solid #000">' ) ) );
-	assert.deepEqual( boxed[ 'line-item-cell' ], [] );
+	assert.ok( boxed[ 'line-item-cell' ].length > 0 && boxed[ 'line-item-cell' ].every( ( i ) => 'hr' !== i.tag && i.styles[ 'border-top-width' ] === '2px' ), 'the boxed row is the cell, not a rule' );
 } );
 
 test( 'the wallet buttons are repeated word buttons outside a step, and the rule after them has an empty strip each side', async () => {

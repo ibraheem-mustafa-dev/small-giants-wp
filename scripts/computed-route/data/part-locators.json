@@ -756,6 +756,9 @@
 						"parentOfAnchor": "summary"
 					}
 				},
+				"shipping-via": {
+					"sameAs": "summary-item-metadata"
+				},
 				"summary-row-label": {
 					"from": "summary",
 					"match": {
@@ -1062,6 +1065,9 @@
 							"match": {
 								"rule": true
 							}
+						},
+						{
+							"sameAs": "lines"
 						}
 					],
 					"neighbours": [
@@ -4364,6 +4370,31 @@
 					"from": "tick",
 					"self": true,
 					"rel": "wrapper"
+				},
+				"giftNote": {
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"textarea"
+								],
+								"scope": "page",
+								"afterAnchor": "tick"
+							},
+							"pick": "first"
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"textarea"
+								],
+								"scope": "page"
+							},
+							"pick": "first"
+						}
+					]
 				}
 			},
 			"parts": {
@@ -4389,18 +4420,29 @@
 					}
 				},
 				"field": {
-					"from": "page",
-					"match": {
-						"tag": [
-							"textarea"
-						],
-						"scope": "page",
-						"afterAnchor": "tick"
-					},
-					"pick": "first"
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"input"
+								],
+								"inputType": [
+									"",
+									"text"
+								],
+								"scope": "page",
+								"precedesAnchor": "giftNote"
+							},
+							"pick": "last"
+						},
+						{
+							"sameAs": "giftNote"
+						}
+					]
 				},
 				"note": {
-					"sameAs": "field"
+					"sameAs": "giftNote"
 				}
 			}
 		}
