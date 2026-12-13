@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/resolve.mjs", "find": "tied = tied.length > 1 ? placedOn( tied, { db: ctx.db, block, slot, names: [ short, ...reachedBy( prop ) ] } ) : tied;", "replace": "", "why": "the placement rule is never applied, so the caret gap ties with the item padding" },
+	{ "file": "lib/resolve-placement.mjs", "find": "return ! props || props.some( ( p ) => names.includes( p ) );", "replace": "return true;", "why": "every tied setting stays a candidate" },
+	{ "file": "lib/resolve-placement.mjs", "find": "return ! props || props.some( ( p ) => names.includes( p ) );", "replace": "return !! props && props.some( ( p ) => names.includes( p ) );", "why": "a setting with no placement on the part is dropped" }
+]
