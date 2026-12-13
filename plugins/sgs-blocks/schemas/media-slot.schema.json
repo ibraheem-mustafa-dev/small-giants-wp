@@ -57,6 +57,12 @@
 		"decorative": {
 			"$ref": "#/$defs/Decorative"
 		},
+		"emptyLabel": {
+			"$ref": "#/$defs/EmptyLabel"
+		},
+		"emptyState": {
+			"$ref": "#/$defs/EmptyState"
+		},
 		"fit": {
 			"$ref": "#/$defs/Fit"
 		},
@@ -376,6 +382,21 @@
 		"Decorative": {
 			"type": "boolean",
 			"x-sgs-base": "Decorative",
+			"x-sgs-role": "behaviour",
+			"x-sgs-responsive": false
+		},
+		"EmptyLabel": {
+			"type": "string",
+			"x-sgs-base": "EmptyLabel",
+			"x-sgs-role": "content",
+			"x-sgs-responsive": false
+		},
+		"EmptyState": {
+			"type": "string",
+			"enum": [
+				"tile"
+			],
+			"x-sgs-base": "EmptyState",
 			"x-sgs-role": "behaviour",
 			"x-sgs-responsive": false
 		},
