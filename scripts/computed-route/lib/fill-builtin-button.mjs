@@ -325,3 +325,14 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 	}
 	return out;
 }
+
+// The modes' writes, gaps and settings joined to one surface's build, then the built-in buttons applied on it (`buttons`: a function that calls
+// applyBuiltinButtons on that build and returns its result). The buttons run after the join: a button the modes set to show its price
+// (`<prefix>ShowPrice`) is read from the build's writes, and its content alignment is decided against the space-between it then has of its own.
+export function joinModesAndButtons( { build, modes, buttons } ) {
+	build.writes.push( ...modes.writes );
+	build.gaps.push( ...modes.gaps );
+	Object.entries( modes.settings ).forEach( ( [ attr, st ] ) => ( build.settings[ attr ] ??= { status: st.code === 'written' ? 'written' : 'not-written', code: st.code, part: null } ) );
+	build.counts.modes = modes.writes.length;
+	return buttons();
+}

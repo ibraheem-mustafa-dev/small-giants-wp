@@ -47,7 +47,7 @@ import { draftLinksFor } from './lib/draft-link.mjs';
 import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
 import { reportMarkdown, totalsOf } from './lib/part-look-report.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
-import { applyBuiltinButtons, declaredButtons } from './lib/fill-builtin-button.mjs';
+import { applyBuiltinButtons, declaredButtons, joinModesAndButtons } from './lib/fill-builtin-button.mjs';
 import { INSTALMENTS_PART, OPENER_PART, flowControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
 import { READ_PROPS } from './lib/fill-part-look.mjs';
@@ -352,9 +352,6 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ),
 			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors,
 		} );
-		// A built-in button's preset and hover look (lib/fill-builtin-button.mjs): the declared buttons of the block.
-		const builtinResult = applyBuiltinButtons( { block: loc.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin } );
-		notes.push( ...builtinResult.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
 		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales() } );
@@ -367,10 +364,10 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			modes.gaps.push( ...account.gaps );
 			Object.assign( modes.settings, account.settings );
 		}
-		build.writes.push( ...modes.writes );
-		build.gaps.push( ...modes.gaps );
-		Object.entries( modes.settings ).forEach( ( [ attr, st ] ) => ( build.settings[ attr ] ??= { status: st.code === 'written' ? 'written' : 'not-written', code: st.code, part: null } ) );
-		build.counts.modes = modes.writes.length;
+		// The modes' writes join the build, then a built-in button's preset and hover look are decided (lib/fill-builtin-button.mjs): the declared
+		// buttons of the block, which read a mode's `<prefix>ShowPrice` write to know the button spreads its label and price.
+		const builtinResult = joinModesAndButtons( { build, modes, buttons: () => applyBuiltinButtons( { block: loc.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin } ) } );
+		notes.push( ...builtinResult.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 		// The buy box's order of the flow's opener and Add to Cart, from the draft's order of the two controls.
 		const order = orderWrite( controls );
 		if ( order ) {
