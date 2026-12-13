@@ -269,6 +269,7 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftRef && finderProblem( node.draftRef ) ) {
 			problems.push( `${ label } draftRef: ${ finderProblem( node.draftRef ) }` );
 		}
+		( node.draftProblems || [] ).forEach( ( text ) => problems.push( `${ label } ${ text }` ) );
 		if ( undefined !== node.draftSlots && ( ! node.draftSlots || 'object' !== typeof node.draftSlots || Array.isArray( node.draftSlots ) ) ) {
 			problems.push( `${ label } draftSlots must be an object of slot path to finder` );
 			continue;

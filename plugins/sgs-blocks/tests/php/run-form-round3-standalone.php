@@ -211,4 +211,13 @@ $without        = render_block_case( 'sgs/form', $file_attrs );
 check( 'native file: border and background colours reach the input', 1 === preg_match( '/' . $uid . ' \.sgs-form-field__file-zone--native \.sgs-form-field__file-input\{border-color:#0A7EA866;\}/i', $with_native['css'] ) && 1 === preg_match( '/' . $uid . ' \.sgs-form-field__file-zone--native \.sgs-form-field__file-input\{background-color:#F4F9FB\}/i', $with_native['css'] ) );
 check( 'no native file: the label selectors only', false === strpos( $without['css'], 'file-zone--native' ) && false !== strpos( $without['css'], '.sgs-form-field__file-label{' ) );
 
+// --- The built-in Submit button's markup is byte-for-byte what it was before sendingLabel: with no sending words the label sits
+// between the same whitespace as the single echo the block printed (no tabs added by the swap's if / else).
+$submit_plain = render_block_case( 'sgs/form', array( 'formId' => 'f1' ) );
+check( 'unset sendingLabel: the label is bare between the button\'s own tabs', 1 === preg_match( '/>\n\t\t\tSubmit\t\t<\/button>/', $submit_plain['html'] ) );
+$submit_words = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'submitLabel' => 'Send message' ) );
+check( 'unset sendingLabel: a worded label is bare too, with no resting / sending spans', 1 === preg_match( '/>\n\t\t\tSend message\t\t<\/button>/', $submit_words['html'] ) && false === strpos( $submit_words['html'], 'button-label--sending' ) );
+$submit_swap = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'submitLabel' => 'Send message', 'sendingLabel' => 'Sending' ) );
+check( 'sendingLabel set: the resting and sending words are the two spans', false !== strpos( $submit_swap['html'], 'sgs-form__button-label--resting">Send message</span><span class="sgs-form__button-label sgs-form__button-label--sending">Sending</span>' ) );
+
 exit( $failed ? 1 : 0 );

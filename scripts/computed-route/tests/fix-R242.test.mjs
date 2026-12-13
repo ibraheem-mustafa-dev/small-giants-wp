@@ -14,12 +14,17 @@ import { chromeWrites, submitIconWrites } from '../lib/fill-form-buttons.mjs';
 import { navIconOf } from '../lib/fill-icon.mjs';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { formWrites, FORM_BLOCK_SETTINGS } from '../lib/fill-form.mjs';
+import { skeletonProblems } from '../lib/fill-skeleton.mjs';
+import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
+import { recordView, staleInventoryProblem } from '../lib/skeleton-record.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
 const db = openDb();
 const FACTS = loadFacts( { db, client: 'fixture-client', repo: REPO } );
 const RULES = FACTS.decisions.rules;
 const has = ( b, a ) => !! FACTS.attr( b, a );
+const defW = ( attr ) => ( [ 'submitLabel', 'sendingLabel', 'actionsNote', 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel' ].includes( attr ) ? { default: '' } : null );
+const asMapW = ( r ) => Object.fromEntries( r.writes.map( ( w ) => [ w.attr, w.value ] ) );
 
 // Nodes carry `d` (what draftOf answers for them) and a draftRef.
 const nd = ( name, attributes = {}, innerBlocks = [], d = null, ref = null ) => ( { name, attributes, innerBlocks, ...( ref ? { draftRef: { tpl: ref } } : {} ), ...( d ? { d } : {} ) } );
@@ -93,12 +98,33 @@ test( 'MUST FAIL: a submit button in the loop the form itself is drawn in is the
 	assert.equal( make( [ 'L343' ], [ 'L343', 'L9' ] ).draftChrome, undefined, 'a second loop the form is not in makes it a copy too' );
 } );
 
-test( 'a part the calibration holds no slot for is a note, never a made-up slot; a row with no draft element records no actions part', () => {
-	const { form, notes } = enquiry( { slotOf: ( p ) => ( 'submit-button' === p ? null : p ) } );
-	assert.equal( form.draftSlots[ 'submit-button' ], undefined );
-	assert.equal( form.draftChrome.submit, undefined );
+test( 'MUST FAIL: the words of an absorbed part never wait on a calibrated slot: with no slot the look is not read (a note says so) but submit, sending and note words are still recorded', () => {
+	const { form, notes } = enquiry( { slotOf: () => null } );
+	assert.equal( form.draftSlots, undefined, 'no slot, no finder recorded' );
+	assert.deepEqual( form.draftChrome, { submit: 'Send message', sending: 'Sending…', note: 'We reply within one working day.' }, 'the words are the draft\'s own; the wordless actions row records nothing without a slot' );
 	assert.ok( notes.some( ( x ) => /no slot for the submit-button part/.test( x ) ), JSON.stringify( notes ) );
-	assert.equal( enquiry( { rowRef: null } ).form.draftSlots[ 'submit-actions' ], undefined, 'no draft element, nothing to read' );
+	assert.ok( notes.some( ( x ) => /no slot for the actions-note part/.test( x ) ), JSON.stringify( notes ) );
+	assert.deepEqual( flat( form.innerBlocks ).filter( ( n ) => [ 'sgs/button', 'sgs/text' ].includes( n.name ) ), [], 'the button and the note are still the form\'s, not left as blocks' );
+	assert.deepEqual( asMapW( chromeWrites( { chrome: form.draftChrome, total: 1, def: defW } ) ), { submitLabel: 'Send message', sendingLabel: 'Sending…', actionsNote: 'We reply within one working day.' }, 'Fill writes them with no slot' );
+	const some = enquiry( { slotOf: ( p ) => ( 'submit-button' === p ? null : p ) } ).form;
+	assert.equal( some.draftSlots[ 'submit-button' ], undefined, 'only the part with no slot loses its look' );
+	assert.equal( some.draftChrome.submit, 'Send message' );
+	assert.equal( some.draftSlots[ 'actions-note' ].tpl, 'Enq/41#0' );
+	assert.equal( enquiry( { rowRef: null } ).form.draftSlots[ 'submit-actions' ], undefined, 'a row with no draft element records no look to read' );
+} );
+
+test( 'MUST FAIL: a multi-step form with no calibrated slots still records the step count, saved notice and note words', () => {
+	const steps = [ { key: 'a', label: 'One', fields: [ { name: 'x', label: 'X' } ] }, { key: 'b', label: 'Two', fields: [ { name: 'y', label: 'Y' } ] } ];
+	const record = { logic: { statics: { Apply: { entries: [ { name: 'schema', source: 'getter', kind: 'array', length: 2, value: steps } ] } } } };
+	const t = [ nd( 'sgs/form', {}, [
+		nd( 'sgs/form-field-text', { label: 'X' }, [], null, 'A/1#0' ),
+		nd( 'sgs/text', { text: 'Step 1 of 2' }, [], null, 'A/5#0' ),
+		nd( 'sgs/text', { text: 'Saves as you go' }, [], { stateText: { resting: 'Saves as you go', other: 'Progress saved' } }, 'A/6#0' ),
+		nd( 'sgs/container', {}, [ nd( 'sgs/text', { text: 'No spam.' }, [], null, 'A/7#0' ), nd( 'sgs/button', { label: 'Apply now' }, [], SUBMIT, 'A/3#0' ) ], null, 'A/4#0' ),
+	] ) ];
+	const form = formStepNodes( t, { factRecord: record, surfaceKind: 'form', rules: RULES, has, draftOf: ( n ) => n.d || null, slotOf: () => null } )[ 0 ];
+	assert.equal( form.draftSlots, undefined );
+	assert.deepEqual( { c: form.draftChrome.count, s: form.draftChrome.saved, o: form.draftChrome.savedOther, n: form.draftChrome.note, b: form.draftChrome.submit }, { c: 'Step 1 of 2', s: 'Saves as you go', o: 'Progress saved', n: 'No spam.', b: 'Apply now' } );
 } );
 
 test( 'NEGATIVE: a wrapper that only held the actions row is not the actions row', () => {
@@ -204,4 +230,105 @@ test( 'MUST FAIL: the form pass writes the Submit words and icon on the form, an
 	for ( const a of [ 'submitLabel', 'sendingLabel', 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap' ] ) {
 		assert.ok( FORM_BLOCK_SETTINGS[ 'sgs/form' ].includes( a ), `${ a } is listed as a setting Fill writes on the form` );
 	}
+} );
+
+// ---- A record out of step with the inventory, and a submit button nothing absorbed. ----
+const draftOfStale = ( recordTemplate, rendered ) => {
+	const e = { key: 'C/9', parentKey: 'p', ...rendered };
+	const n = nd( 'sgs/button', { label: 'Send message' }, [], null, 'C/9' );
+	const ctx = formStepContext( { m: { byKey: { [ e.key ]: e }, blockKids: () => [], words: () => '', els: [], root: { key: 'root' } }, view: { entry: () => ( { template: recordTemplate } ), realTag: () => 'button' }, nodeOfKey: { [ e.key ]: n }, rowOf: {}, rows: [], rules: RULES, idxFor: () => SENDING } );
+	return ctx.draftOf( n );
+};
+// The Eye Care contact form: the inventory (taken before the draft grew) names the Send button's template by a number that now belongs to
+// the Thanks line beside it, a span inside an sc-if.
+const THANKS = { key: 'D/698', component: 'D', tag: 'span', realTag: 'span', attrs: {}, words: 'Thanks. I will come back to you shortly.', holes: [], inFor: false, membership: { scFor: [], scIf: [ { key: 'D/697' } ] } };
+
+test( 'MUST FAIL: a template of another tag than the rendered element is never read for it; the rendered type="submit" button submits', () => {
+	const d = draftOfStale( THANKS, { tag: 'button', attrs: { type: 'submit', class: 'scpp' } } );
+	assert.equal( d.submit, true, 'the rendered button is the form\'s Submit, not the Thanks span\'s template' );
+	assert.equal( d.renderedSubmit, true );
+	assert.equal( d.sending, undefined, 'no sending words are read from another element\'s template' );
+	assert.deepEqual( d.holes, [] );
+	const plain = draftOfStale( THANKS, { tag: 'button', attrs: { type: 'button' } } );
+	assert.equal( plain.submit, undefined, 'a rendered button that is not type="submit" is no Submit' );
+	const none = draftOfStale( undefined, { tag: 'button', attrs: { type: 'submit' } } );
+	assert.deepEqual( [ none.submit, none.renderedSubmit ], [ true, true ], 'an element with no record entry is read from its rendered attributes' );
+	const agree = draftOfStale( { ...THANKS, tag: 'button', realTag: 'button', attrs: { type: 'submit' }, words: 'Send' }, { tag: 'button', attrs: { type: 'submit' } } );
+	assert.equal( agree.submit, true, 'a template of the same tag is read as before' );
+} );
+
+test( 'MUST FAIL: a submit button the form did not absorb is a named skeleton problem, never a silent plain button', () => {
+	const copy = nd( 'sgs/button', { label: 'Send application' }, [], { ...SUBMIT, loops: [ 'L9' ] }, 'Car/71#0' );
+	const second = nd( 'sgs/button', { label: 'Save draft' }, [], SUBMIT, 'Enq/43#0' );
+	const { form } = enquiry( { rowExtra: [ second ] } );
+	const kept = flat( form.innerBlocks ).find( ( n ) => 'Save draft' === n.attributes?.label );
+	assert.match( kept.draftProblems[ 0 ], /"Save draft" is not absorbed as the form's Submit \(the form already has its Submit\)/ );
+	const f2 = nd( 'sgs/form', {}, [ nd( 'sgs/form-field-text', { label: 'Name' }, [], null, 'Car/60#0' ), copy ], { loops: [] }, 'Car/50#0' );
+	const out = formStepNodes( [ f2 ], { factRecord: {}, surfaceKind: 'form', rules: RULES, has, draftOf: ( n ) => n.d || null, absorb: () => {}, note: () => {}, slotOf: ( p ) => p } );
+	assert.match( flat( out ).find( ( n ) => 'sgs/button' === n.name ).draftProblems[ 0 ], /copy repeated by a loop the form is not in/ );
+	const lines = skeletonProblems( out );
+	assert.ok( lines.some( ( l ) => /sgs\/button\) the draft's type="submit" button "Send application" is not absorbed/.test( l ) ), JSON.stringify( lines ) );
+	// Nothing to name when the button was absorbed, outside any form, or does not submit.
+	assert.deepEqual( enquiry().form.draftProblems, undefined );
+	assert.equal( flat( enquiry().out ).some( ( n ) => n.draftProblems ), false );
+	const loose = formStepNodes( [ nd( 'sgs/container', {}, [ nd( 'sgs/button', { label: 'Subscribe' }, [], SUBMIT, 'X/1#0' ) ] ) ], { factRecord: {}, surfaceKind: 'form', rules: RULES, has, draftOf: ( n ) => n.d || null } );
+	assert.equal( flat( loose ).some( ( n ) => n.draftProblems ), false, 'a submit button in no form is a plain button on purpose' );
+	const chip = nd( 'sgs/button', { label: 'Weekly' }, [], { handlers: [ 'pick' ] }, 'Enq/50#0' );
+	assert.equal( flat( enquiry( { rowExtra: [ chip ] } ).out ).some( ( n ) => n.draftProblems ), false, 'a button that does not submit is no problem' );
+} );
+
+test( 'MUST FAIL: the record view lists a template of another tag than the rendered element as a disagreement, and an agreeing tag as none', () => {
+	const entry = ( tag ) => ( { template: { tag, realTag: tag, realParent: null, attrs: {}, style: { static: [], holes: [] }, membership: { scFor: [], scIf: [] } } } );
+	const view = recordView( { elements: { 'Root/698': entry( 'span' ), 'Root/699': entry( 'button' ), 'Root/701': entry( 'dc-import' ) } } );
+	view.checkTag( { key: 'Root/698#0', template: 'Root', tpl: 698, tag: 'button' } );
+	view.checkTag( { key: 'Root/699#0', template: 'Root', tpl: 699, tag: 'button' } );
+	view.checkTag( { key: 'Root/700#0', template: 'Root', tpl: 700, tag: 'button' } );
+	view.checkTag( { key: 'Root/701#0', template: 'Root', tpl: 701, tag: 'div' } );
+	assert.deepEqual( view.disagreements, [ { key: 'Root/698', field: 'tag', record: 'span', render: 'button' } ] );
+} );
+
+test( 'MUST FAIL: tag disagreements between the inventory and the record are one named problem (the inventory is out of step with the draft), and none is none', () => {
+	assert.equal( staleInventoryProblem( [] ), null );
+	assert.equal( staleInventoryProblem( [ { key: 'D/1', field: 'parent', record: 'a', render: 'b' } ] ), null, 'a parent disagreement is not a tag one' );
+	const p = staleInventoryProblem( [ { key: 'D/698', field: 'tag', record: 'span', render: 'button' }, { key: 'D/699', field: 'tag', record: 'div', render: 'a' } ] );
+	assert.match( p, /2 inventory elements are a different tag from the fact record's template/ );
+	assert.match( p, /D\/698 is a button but its template is a span/ );
+	assert.match( p, /take the inventory again/ );
+} );
+
+// The proposal end to end, for a contact form whose inventory is out of step with its fact record: the Send button's template number is
+// the Thanks span's now.
+function staleSurface() {
+	const elements = [];
+	const recs = {};
+	let n = 0;
+	const add = ( tag, o, parentKey, depth, chain, kids = [], recTag = tag ) => {
+		const id = ++n;
+		const key = `Root/${ id }#0`;
+		const tk = `Root/${ id }`;
+		const words = o.words || '';
+		const el = { key, parentKey, depth, tag, template: 'Root', tpl: id, attrs: o.attrs || {}, words, allText: words, membership: [], srcTag: tag, srcOwnText: words, snippet: `<${ tag } data-dc-tpl="${ id }">${ words }</${ tag }>`,
+			box: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { x: 0, y: id * 30, w: 300, h: 20 } ] ) ), visible: { 375: true, 768: true, 1440: true }, display: 'block', flexDirection: 'row', screenshots: {} };
+		elements.push( el );
+		recs[ tk ] = { template: { key: tk, component: 'Root', n: String( id ), tag: recTag, realTag: recTag, attrs: 'span' === recTag ? {} : o.attrs || {}, style: { static: [], holes: [] }, pseudo: {}, holes: [], parent: chain[ 0 ] || null, realParent: chain[ 0 ] || null, parentChain: chain, membership: { scIf: [], scFor: [], dcImport: [] }, own: {}, inHelmet: false, inFor: false, ref: null, hooks: {}, events: [], words: '', srcLine: 1 }, logic: { holes: {} }, surfaces: [], instances: [], fingerprint: {} };
+		const texts = kids.map( ( [ t, ko, kk, rt ] ) => add( t, ko, key, depth + 1, [ tk, ...chain ], kk, rt ) );
+		el.allText = [ words, ...texts ].filter( Boolean ).join( ' ' );
+		return el.allText;
+	};
+	add( 'div', {}, null, 0, [], [
+		[ 'div', {}, [ [ 'label', { words: 'Name' } ], [ 'input', { attrs: { type: 'text' } } ] ] ],
+		[ 'button', { words: 'Send message', attrs: { type: 'submit' } }, [], 'span' ],
+	] );
+	const record = { schema: '1', client: 'fixture-client', elements: recs, surfaces: {}, sources: { files: {} } };
+	return { inventory: { checks: {}, source: 'fixture', root: 'div', generated: 'fixture', elements }, record };
+}
+
+test( 'MUST FAIL: a proposal from an inventory out of step with the record still makes the rendered Send button the form\'s Submit, and names the stale inventory', () => {
+	const s = staleSurface();
+	const r = proposeSkeleton( { inventory: s.inventory, facts: loadFacts( { db, client: 'fixture-client', repo: REPO } ), surface: 'fixture', surfaceKind: 'form', surfaceName: 'Fixture', motion: new Set(), db, factRecord: s.record, openers: {} } );
+	const form = flat( r.skeleton ).find( ( x ) => 'sgs/form' === x.name );
+	assert.equal( form.draftChrome?.submit, 'Send message', 'the rendered type="submit" button is the form\'s Submit' );
+	assert.deepEqual( flat( r.skeleton ).filter( ( x ) => 'sgs/button' === x.name ), [], 'no plain button that submits nothing is left' );
+	assert.ok( r.problems.some( ( p ) => /1 inventory elements are a different tag from the fact record's template \(Root\/5 is a button but its template is a span\)/.test( p ) ), JSON.stringify( r.problems ) );
+	assert.deepEqual( r.proposal.recordDisagreements.filter( ( d ) => 'tag' === d.field ).map( ( d ) => d.key ), [ 'Root/5' ] );
 } );

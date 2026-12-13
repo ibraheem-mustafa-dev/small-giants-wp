@@ -238,7 +238,28 @@ export function recordView( record, { openers = {}, rootComponent = null } = {} 
 		const pr = renderedParent ? keyOf( renderedParent ) : null;
 		rec && pr && renderedParent.template === e.template && rec.template.realParent !== pr && note( e, 'parent', rec.template.realParent, pr );
 	};
-	return { has: ( e ) => !! entry( e ), entry, attr, realTag, declared, holeProps, ownPaint, ownBorder, describe, childrenOf, repeated, linkRun, parentsOf, checkParent, disagreements, untranslated, openers, surfaces: record?.surfaces ?? {}, sources: record?.sources ?? null, recordOf: ( id ) => record?.surfaces?.[ id ] ?? null, elements: els };
+	// The disagreement between the rendered tag and the template's tag: the record's entry is another element's (the draft has changed
+	// since the inventory was taken), so nothing read from it describes this element.
+	const checkTag = ( e ) => {
+		const rec = entry( e );
+		rec && templateTagDiffers( e, rec.template ) && note( e, 'tag', rec.template.realTag ?? rec.template.tag, e.tag );
+	};
+	return { has: ( e ) => !! entry( e ), entry, attr, realTag, declared, holeProps, ownPaint, ownBorder, describe, childrenOf, repeated, linkRun, parentsOf, checkParent, checkTag, disagreements, untranslated, openers, surfaces: record?.surfaces ?? {}, sources: record?.sources ?? null, recordOf: ( id ) => record?.surfaces?.[ id ] ?? null, elements: els };
+}
+
+// Whether a record template is another element's than the rendered element: both name a tag and they differ. A custom element in the
+// template (`dc-import`, `sc-raw-select`: a component host or a wrapper the runtime replaces) renders as whatever its component draws,
+// so it never differs.
+export function templateTagDiffers( e, template ) {
+	const tag = template?.realTag || template?.tag;
+	return !! e?.tag && !! tag && ! tag.includes( '-' ) && ! [ template.realTag, template.tag ].includes( e.tag );
+}
+
+// The problem line for tag disagreements (view.disagreements rows with field `tag`): an inventory taken before the draft changed names
+// templates that now belong to their neighbours, so nothing read from the record describes the element it is read for. Null when none.
+export function staleInventoryProblem( disagreements ) {
+	const tags = ( disagreements || [] ).filter( ( d ) => 'tag' === d.field );
+	return tags.length ? `${ tags.length } inventory elements are a different tag from the fact record's template (${ tags.slice( 0, 3 ).map( ( d ) => `${ d.key } is a ${ d.render } but its template is a ${ d.record }` ).join( '; ' ) }): the inventory is out of step with the draft, so take the inventory again` : null;
 }
 
 // The surface the proposal is for, read from the record's `surfaces` and the elements' memberships: { id, kind, parent: { id,

@@ -24,7 +24,7 @@ import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemPartSlot, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
-import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
+import { recordFor, openersFor, recordView, surfaceContext, staleInventoryProblem } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
 import { partHome } from './fill-part-pairing.mjs';
 import { logicReader } from './fill-list-content.mjs';
@@ -163,7 +163,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const factRecord = undefined === given ? recordFor( facts ) : given;
 	const view = recordView( factRecord, { openers: openers ?? ( factRecord ? openersFor( facts ) : {} ), rootComponent } );
 	const scope = factRecord ? surfaceContext( view, { kind: surfaceKind, name: surfaceName } ) : null;
-	m.els.forEach( ( e ) => view.checkParent( e, m.byKey[ e.parentKey ] ) );
+	m.els.forEach( ( e ) => {
+		view.checkParent( e, m.byKey[ e.parentKey ] );
+		view.checkTag( e );
+	} );
 	const formLinkOf = linkedFormOf( { view, scope, links: formLinks, refs, els: m.els, rule: facts.decisions.rules?.formLink, m } );
 	// A draft link's destination as a site address (lib/draft-link.mjs), for every writer of a link setting.
 	const siteLink = siteLinkResolver( draftLinks, rootComponent );
@@ -968,7 +971,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const unclaimedLines = listUnclaimed( { unclaimed: widgets?.unclaimed ?? [], rows, byKey: m.byKey, drawsDisclosure: ( key ) => { const node = refNodes.get( key ); return !! node && drawsSummaryPart( calParts( node.name ) ); } } );
 	const refusedLayers = dropRefusedLayers( skeleton );
 	// A problem both checks find (skeletonProblems and lintSkeleton each check a node's handover) is listed once.
-	const problems = [ ...new Set( [ ...refusedLayers, ...skeletonProblems( skeleton ), ...unclaimedLines, ...doubleClaims( skeleton, { sanctioned: ( host, child ) => true === host.draftSharedBox || ( !! R.wrappedWords?.block && child.name === R.wrappedWords.block && !! composition[ host.name ]?.wraps_block ) } ), ...carryProblems, ...slotProblems, ...wordProblems, ...( widgets?.problems ?? [] ), ...pairProblems, ...( db ? lintSkeleton( skeleton, db ) : [] ), ...[ noRegionProblem( { surface, commerce, region: cls.commerceRegion } ) ].filter( Boolean ), ...paintProblems( { inventory, proposal: { rows }, skeleton, view, calibration, strict: strictPaint } ), ...readingOrderProblems( { skeleton, m, rows: R.headerSlots?.rowBlock ? [ R.headerSlots.rowBlock ] : [] } ) ] ) ];
+	const problems = [ ...new Set( [ ...( staleInventoryProblem( view.disagreements ) ? [ staleInventoryProblem( view.disagreements ) ] : [] ), ...refusedLayers, ...skeletonProblems( skeleton ), ...unclaimedLines, ...doubleClaims( skeleton, { sanctioned: ( host, child ) => true === host.draftSharedBox || ( !! R.wrappedWords?.block && child.name === R.wrappedWords.block && !! composition[ host.name ]?.wraps_block ) } ), ...carryProblems, ...slotProblems, ...wordProblems, ...( widgets?.problems ?? [] ), ...pairProblems, ...( db ? lintSkeleton( skeleton, db ) : [] ), ...[ noRegionProblem( { surface, commerce, region: cls.commerceRegion } ) ].filter( Boolean ), ...paintProblems( { inventory, proposal: { rows }, skeleton, view, calibration, strict: strictPaint } ), ...readingOrderProblems( { skeleton, m, rows: R.headerSlots?.rowBlock ? [ R.headerSlots.rowBlock ] : [] } ) ] ) ];
 	// Each block's parts read from the draft, and each one that is not with its reason (lib/skeleton-part-census.mjs).
 	const drawnBy = new Map( [ ...partsOf ].map( ( [ hostKey, keys ] ) => [ rowOf[ hostKey ]?.cardAt ?? hostKey, keys ] ) );
 	const partPairing = surfacePairing( [ ...refNodes ].map( ( [ key, node ] ) => ( { node: key, block: node.name, census: partCensus( { host: m.byKey[ key ], kids: ( x ) => m.kids( x ).filter( ( k ) => 'svg' === k.tag || ! m.isPart( k ) ), isNode: ( x ) => refNodes.has( x.key ), own: ( k ) => !! drawnBy.get( key )?.has( k ), calibration: calParts( node.name ), slots: node.draftSlots } ) } ) ) );

@@ -20,28 +20,34 @@
 // lib/fill-form.mjs::formWrites reads the same order: steps by schema order, then the review.
 import { formSchemaOf } from './fill-form-schema.mjs';
 import { stepChrome, schemaFieldNode, pairFields, boundKey, boundCopy, isField } from './skeleton-form-step-parts.mjs';
+import { templateTagDiffers } from './skeleton-record.mjs';
 import { restingWords, savesProgressKey, sendingWordsOf } from './fill-form-buttons.mjs';
 
-// Records an absorbed chrome node as the form's part: host.draftSlots[ <the part's slot> ] = the node's draft finder, and
-// host.draftChrome[ role ] = its rendered words (the first node of a role wins). A node with no draft element, or a role the
-// rules name no part for, records nothing.
+// Records an absorbed chrome node as the form's part. Its words are the draft's own, so they never wait on the calibration:
+// host.draftChrome[ role ] = its rendered words (the first node of a role wins) is recorded whenever the role names a part, and Fill
+// writes the form's own settings from them (lib/fill-form.mjs::formWrites). Only its look needs the part's slot: host.draftSlots[
+// <the part's slot> ] = the node's draft finder is recorded when the calibration holds a slot for the part (a note says so when it
+// does not, and when the node has no draft element the look is not read either). A role the rules name no part for records nothing.
 function recordPart( host, n, role, parts, slotOf, note, stateText = null, dot = null, more = {} ) {
 	const part = parts?.[ role ];
-	if ( ! part || ! n.draftRef?.tpl || host.draftChrome?.[ role ] !== undefined ) {
+	if ( ! part || host.draftChrome?.[ role ] !== undefined ) {
 		return;
 	}
-	const slot = slotOf( part );
-	if ( ! slot ) {
-		note( `the calibration holds no slot for the ${ part } part of sgs/form, so the draft's ${ role } element is not read for its look` );
-		return;
-	}
-	host.draftSlots = { ...host.draftSlots, [ slot ]: { tpl: n.draftRef.tpl } };
-	// The notice's dot (a wordless element inside the notice's element) is the form's own dot part: read at its slot, so its colour
-	// reaches savedProgressDotColour through the normal part pairing.
-	const dotSlot = dot && parts?.dot ? slotOf( parts.dot ) : null;
-	dot && parts?.dot && ! dotSlot && note( `the calibration holds no slot for the ${ parts.dot } part of sgs/form, so the draft's dot is not read for its colour` );
-	dotSlot && ( host.draftSlots[ dotSlot ] = { tpl: dot } );
+	const slot = n.draftRef?.tpl ? slotOf( part ) : null;
 	const words = stateText?.resting ?? squash( [ 'text', 'content', 'label' ].map( ( a ) => n.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
+	n.draftRef?.tpl && ! slot && note( `the calibration holds no slot for the ${ part } part of sgs/form, so the draft's ${ role } element is not read for its look` );
+	if ( slot ) {
+		host.draftSlots = { ...host.draftSlots, [ slot ]: { tpl: n.draftRef.tpl } };
+		// The notice's dot (a wordless element inside the notice's element) is the form's own dot part: read at its slot, so its colour
+		// reaches savedProgressDotColour through the normal part pairing.
+		const dotSlot = dot && parts?.dot ? slotOf( parts.dot ) : null;
+		dot && parts?.dot && ! dotSlot && note( `the calibration holds no slot for the ${ parts.dot } part of sgs/form, so the draft's dot is not read for its colour` );
+		dotSlot && ( host.draftSlots[ dotSlot ] = { tpl: dot } );
+	}
+	// A part with no slot and no words (the actions row) holds nothing Fill could use.
+	if ( ! slot && ! words ) {
+		return;
+	}
 	host.draftChrome = { ...host.draftChrome, [ role ]: words, ...( stateText?.other ? { [ `${ role }Other` ]: stateText.other } : {} ), ...more };
 }
 
@@ -136,6 +142,14 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 		all( n, R.reasons?.[ role ] ?? null, role );
 		const d = draftOf( n );
 		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf ) : {} );
+	} );
+	// Fill never writes `isSubmit` on a button block, so a draft button that submits its form and stands in the skeleton still is a plain
+	// button that submits nothing: each is named as a skeleton problem (lib/fill-skeleton.mjs::skeletonProblems), never left silent.
+	const stuck = ( list ) => list.flatMap( ( n ) => [ ...( R.navBlock === n.name && ( draftOf( n )?.submit || draftOf( n )?.renderedSubmit ) ? [ n ] : [] ), ...stuck( n.innerBlocks || [] ) ] );
+	stuck( host.innerBlocks ).forEach( ( n ) => {
+		const d = draftOf( n );
+		const why = ( d.loops || [] ).some( ( l ) => ! hostLoops.has( l ) ) ? 'it is a copy repeated by a loop the form is not in' : submitSeen ? 'the form already has its Submit' : 'the draft could not be read for it';
+		n.draftProblems = [ ...( n.draftProblems || [] ), `the draft's type="submit" button "${ squash( n.attributes?.label ?? n.attributes?.text ) }" is not absorbed as the form's Submit (${ why }), so it stays a button that submits nothing` ];
 	} );
 }
 
@@ -252,7 +266,12 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		if ( ! e ) {
 			return null;
 		}
-		const t = view.entry( e )?.template;
+		// The record's template for this element, unless it is another element's: a template of a different tag than the rendered element
+		// (an inventory the draft has outgrown, whose keys now name the neighbouring template) is never read for it, and an element with no
+		// record entry has none to read: the rendered element answers for its own type (view.checkTag lists the disagreement).
+		const rec = view.entry( e )?.template;
+		const t = templateTagDiffers( e, rec ) ? null : rec;
+		const renderedSubmit = 'button' === e.tag && 'submit' === e.attrs?.type;
 		const handlers = Object.entries( t?.attrs || {} ).filter( ( [ a ] ) => /^on[A-Z]/.test( a ) ).map( ( [ , v ] ) => String( v ).replace( /^\s*\{\{\s*|\s*\}\}\s*$/g, '' ) );
 		// A text whose only content is one text hole that is a ternary of two strings on a draft state key (the saved-progress notice,
 		// `saved ? 'Progress saved' : 'Saves as you go'`): { resting, other }, the resting words being the branch the component's
@@ -268,11 +287,11 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		// Whether the element submits its form: type="submit", or a button with no type and no click handler (a button in a form submits
 		// by default). `loops`: the loops it is drawn in; a button drawn in a loop the form is not in is a copy, never the form's Submit
 		// (absorbChrome). The words it shows while the form is sending come from the draft's logic (sendingWordsOf).
-		const submit = 'button' === ( t?.realTag || t?.tag ) && ( 'submit' === t?.attrs?.type || ( undefined === t?.attrs?.type && ! handlers.length ) );
+		const submit = t ? 'button' === ( t.realTag || t.tag ) && ( 'submit' === t.attrs?.type || ( undefined === t.attrs?.type && ! handlers.length ) ) : renderedSubmit;
 		const loops = ( t?.membership?.scFor || [] ).map( ( l ) => l?.key ?? l );
 		t?.inFor && ! loops.length && loops.push( 'loop' );
-		const sending = submit ? sendingWordsOf( t, idxFor( t.component ) ) : null;
-		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ) };
+		const sending = submit && t ? sendingWordsOf( t, idxFor( t.component ) ) : null;
+		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ) };
 	};
 	const R = rules.formSteps || {};
 	const settle = ( row, reason ) => Object.assign( row, { action: 'absorbed', block: null, into: m.root.key, rule: 'formSteps', reason: `drawn by sgs/form: ${ reason }` } );

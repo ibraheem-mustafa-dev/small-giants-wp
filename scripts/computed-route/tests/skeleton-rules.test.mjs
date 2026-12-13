@@ -873,7 +873,7 @@ test( 'formControl reads each field\'s text in its own wrapper, never in an elem
 	assert.deepEqual( said( at( bare, 'textarea' ) ), [ undefined, undefined ] );
 	assert.notEqual( byWords( bare, 'I answer these myself.' ).action, 'remove' );
 	assert.notEqual( row( bare, ( x ) => 'div' === x.tag && 'Send message' === x.words )?.action, 'remove' );
-	assert.equal( byWords( bare, 'Send message' ).action, null );
+	assert.equal( byWords( bare, 'Send message' ).action, 'absorbed', 'the form draws its own Submit button (R242)' );
 	// A search box beside a list of ticks in one panel: the ticks stay fields with their own names, and the search box
 	// takes none of their words.
 	const tickRow = ( w, y ) => E( 'label', { y }, [ E( 'span', {}, [ E( 'input', { attrs: { type: 'checkbox' } } ), E( 'span', { words: w } ) ] ), E( 'span', { words: '12' } ) ] );

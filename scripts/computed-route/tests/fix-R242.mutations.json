@@ -43,14 +43,14 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "undefined === t?.attrs?.type && ! handlers.length",
-		"replace": "undefined === t?.attrs?.type",
+		"find": "undefined === t.attrs?.type && ! handlers.length",
+		"replace": "undefined === t.attrs?.type",
 		"why": "an untyped button with a click handler submits the form"
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "( d.loops || [] ).some( ( l ) => ! hostLoops.has( l ) )",
-		"replace": "false",
+		"find": "d?.submit && ( d.loops || [] ).some( ( l ) => ! hostLoops.has( l ) )",
+		"replace": "d?.submit && false",
 		"why": "a submit button repeated by a loop the form is not in is the Submit"
 	},
 	{
@@ -136,5 +136,101 @@
 		"find": "node.draftChrome && take( chromeWrites(",
 		"replace": "false && take( chromeWrites(",
 		"why": "the recorded words are never written"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "if ( ! slot && ! words ) {",
+		"replace": "if ( ! slot ) {",
+		"why": "the words of an absorbed part wait on a calibrated slot"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const slot = n.draftRef?.tpl ? slotOf( part ) : null;",
+		"replace": "const slot = slotOf( part );",
+		"why": "a part with no draft element is read for its look (a finder with no element)"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "R.navBlock === n.name && ( draftOf( n )?.submit || draftOf( n )?.renderedSubmit ) ? [ n ] : []",
+		"replace": "[]",
+		"why": "a submit button no absorb took is a silent plain button"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "submitSeen ? 'the form already has its Submit' : 'the draft could not be read for it'",
+		"replace": "'the draft could not be read for it'",
+		"why": "a second submit button's problem names no reason"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const t = templateTagDiffers( e, rec ) ? null : rec;",
+		"replace": "const t = rec;",
+		"why": "a template of another tag (the neighbouring sc-if span) is read for the button"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const renderedSubmit = 'button' === e.tag && 'submit' === e.attrs?.type;",
+		"replace": "const renderedSubmit = false;",
+		"why": "a rendered type=submit button is not read when its template is another element's"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "...( renderedSubmit ? { renderedSubmit: true } : {} ), ",
+		"replace": "",
+		"why": "the rendered submit button is not reported to the guard"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const sending = submit && t ? sendingWordsOf( t, idxFor( t.component ) ) : null;",
+		"replace": "const sending = submit ? sendingWordsOf( t, idxFor( t.component ) ) : null;",
+		"why": "a rendered submit button with no usable template crashes reading its sending words"
+	},
+	{
+		"file": "lib/skeleton-record.mjs",
+		"find": "rec && templateTagDiffers( e, rec.template ) &&",
+		"replace": "rec && false &&",
+		"why": "a template of another tag is listed as no disagreement"
+	},
+	{
+		"file": "lib/skeleton-record.mjs",
+		"find": "rec && templateTagDiffers( e, rec.template ) &&",
+		"replace": "rec && true &&",
+		"why": "every template is listed as a tag disagreement"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "( node.draftProblems || [] ).forEach( ( text ) => problems.push( `${ label } ${ text }` ) );",
+		"replace": "",
+		"why": "a skeleton problem a node carries is never reported"
+	},
+	{
+		"file": "lib/skeleton-record.mjs",
+		"find": "( disagreements || [] ).filter( ( d ) => 'tag' === d.field )",
+		"replace": "( disagreements || [] )",
+		"why": "a parent disagreement is named as a stale inventory"
+	},
+	{
+		"file": "lib/skeleton-record.mjs",
+		"find": "return tags.length ? `${ tags.length } inventory elements",
+		"replace": "return true ? `${ tags.length } inventory elements",
+		"why": "a clean inventory is named stale"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "...( staleInventoryProblem( view.disagreements ) ? [ staleInventoryProblem( view.disagreements ) ] : [] ), ",
+		"replace": "",
+		"why": "a stale inventory is not named in the proposal's problems (no unit test reaches propose: the acceptance run shows it)"
+	},
+	{
+		"file": "lib/skeleton-record.mjs",
+		"find": "! tag.includes( '-' ) && ",
+		"replace": "",
+		"why": "a component host (dc-import) rendered as its root's tag is a stale inventory"
+	},
+	{
+		"file": "lib/skeleton-record.mjs",
+		"find": "! [ template.realTag, template.tag ].includes( e.tag );",
+		"replace": "false;",
+		"why": "a template of another tag is never different"
 	}
 ]

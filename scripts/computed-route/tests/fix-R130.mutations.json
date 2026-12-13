@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "if ( ! part || ! n.draftRef?.tpl || host.draftChrome?.[ role ] !== undefined ) {",
+		"find": "if ( ! part || host.draftChrome?.[ role ] !== undefined ) {",
 		"replace": "if ( ! part || ! n.draftRef?.tpl ) {",
 		"why": "a second node of one role overwrites the first"
 	},
@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "if ( ! slot ) {",
-		"replace": "if ( false ) {",
+		"find": "if ( slot ) {",
+		"replace": "if ( true ) {",
 		"why": "a part with no calibrated slot is recorded anyway"
 	},
 	{
