@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "} else if ( 'glyph' === p.part && path in out.slots ) {",
+		"replace": "} else if ( false ) {",
+		"why": "the glyph part overwrites the ring's path"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "'glyph' === p.part ? ( out.glyphs[ path ] = true ) : delete out.glyphs[ path ];",
+		"replace": "out.glyphs[ path ] = true;",
+		"why": "every slot is marked a glyph, a ring's included"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "'glyph' === p.part ? ( out.glyphs[ path ] = true ) : delete out.glyphs[ path ];",
+		"replace": "delete out.glyphs[ path ];",
+		"why": "no slot is marked a glyph"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "return marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) ) ?? null;",
+		"replace": "return marks[ 0 ] ?? null;",
+		"why": "the outermost mark is the glyph, not the innermost"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "[ 'svg', 'img' ].includes( x.tag ) || ( words && [ ...words ].length <= 2 && ! /[\\p{L}\\p{N}]/u.test( words ) )",
+		"replace": "true",
+		"why": "any element is a glyph mark"
+	},
+	{
+		"file": "lib/skeleton-child-slots.mjs",
+		"find": "( 'glyph' === p.part ? under.find( ( s ) => ! ( s in out.slots ) ) : undefined ) ?? under[ 0 ]",
+		"replace": "under[ 0 ]",
+		"why": "the glyph takes the setting's first path even where the ring holds it"
+	}
+]

@@ -142,12 +142,17 @@ export function trailSlots( { cfg, host, m, finder, settings = {}, address = () 
 const stepsOf = ( p ) => String( p ?? '' ).split( /\s*>\s*/ ).filter( Boolean );
 
 // A unit's part as a draft element: the row is the unit, the header its control, the icon the ring its control draws (a
-// wordless square inside it), the answer its one rendered panel, the title and category the control's title and category
+// wordless square inside it), the glyph the innermost mark inside the control (an svg, an img or a one or two character
+// element with no letter or digit: a typed plus), which is the ring itself when the ring holds the character, the answer its one rendered panel, the title and category the control's title and category
 // texts (lib/skeleton-widgets.mjs::wordParts). Null when the unit has no such element.
 const PARTS = {
 	row: ( u ) => u.el,
 	header: ( u ) => u.control,
 	icon: ( u, m ) => withinTree( m, u.control ).slice( 1 ).find( isRing ) ?? null,
+	glyph: ( u, m ) => {
+		const marks = withinTree( m, u.control ).slice( 1 ).filter( isGlyphMark );
+		return marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) ) ?? null;
+	},
 	answer: ( u ) => ( 1 === ( u.rendered || [] ).length ? u.rendered[ 0 ] : null ),
 	title: ( u ) => u.title ?? null,
 	category: ( u ) => u.category ?? null,
@@ -176,9 +181,9 @@ export const UNIT_PARTS = Object.keys( PARTS );
 // child says nothing about which is open, so the settings' own slots decide only when the look records no attributes (no
 // `pathAttrs`, or an empty one: a look built before it recorded them, or with SITE_LOOK_MUTATE=path-attrs).
 // units: [{ el, control, rendered, title, category, key }]; open: the indices of the units shown open. Returns { slots,
-// states, reveals, notes }.
+// states, reveals, glyphs (the paths read at the draft's glyph), notes }.
 export function unitSlots( { cfg, units = [], open = [], m, finder, settings = {}, revealed = [], attrs = null } ) {
-	const out = { slots: {}, states: {}, reveals: {}, notes: [] };
+	const out = { slots: {}, states: {}, reveals: {}, glyphs: {}, notes: [] };
 	if ( ! cfg ) {
 		return out;
 	}
@@ -199,14 +204,24 @@ export function unitSlots( { cfg, units = [], open = [], m, finder, settings = {
 				say( `the draft shows no ${ 'resting' === which ? 'closed' : 'open' } unit, so no ${ which } child's parts` );
 				continue;
 			}
-			const path = ( settings[ p.setting ]?.slots || [ settings[ p.setting ]?.slot ] ).find( ( s ) => undefined !== s && stepsOf( s )[ 0 ] === child[ which ] );
+			// The glyph takes a path of its setting no earlier part holds: where the calibration measured the setting on the glyph's own box
+			// (the glyph span inside the ring) that is it, and the ring keeps the icons box.
+			const under = ( settings[ p.setting ]?.slots || [ settings[ p.setting ]?.slot ] ).filter( ( s ) => undefined !== s && stepsOf( s )[ 0 ] === child[ which ] );
+			const path = ( 'glyph' === p.part ? under.find( ( s ) => ! ( s in out.slots ) ) : undefined ) ?? under[ 0 ];
 			const el = PARTS[ p.part ]?.( unit[ which ], m ) ?? null;
 			if ( undefined === path ) {
 				say( `the calibration measured ${ p.setting } on no ${ which } child, so no ${ which } ${ p.part } slot` );
 			} else if ( ! el ) {
 				say( `the ${ 'resting' === which ? 'closed' : 'open' } unit holds no ${ p.part } element, so no ${ which } ${ p.part } slot` );
+			} else if ( 'glyph' === p.part && path in out.slots ) {
+				// One path, two parts: the icon ring already holds the path this setting is calibrated on (the ring is the icons box the
+				// setting paints), so the glyph inside it has no path of its own until the calibration measures the setting on the glyph.
+				say( `${ p.setting } is calibrated on the ${ which } icon ring's own path, so the ${ which } glyph has no slot of its own` );
 			} else {
 				out.slots[ path ] = finder( el );
+				// A slot read at the glyph itself (`glyphs`): Fill sizes its size setting by the ink the draft's glyph draws, not by its box
+				// (lib/fill-glyph-ink.mjs); a ring that takes the path afterwards is a box and takes the mark back.
+				'glyph' === p.part ? ( out.glyphs[ path ] = true ) : delete out.glyphs[ path ];
 				'current' === which && cfg.currentState && ( out.states[ path ] = cfg.currentState );
 				'current' === which && opened && ( out.reveals[ path ] = opened.reveal );
 			}
@@ -259,6 +274,13 @@ export const isRing = ( x ) => {
 	const b = x.box?.[ 1440 ];
 	const words = `${ x.words ?? '' }${ String( x.srcOwnText ?? '' ).replace( /\{\{[^}]*\}\}/g, '' ) }`;
 	return !! b && b.w > 0 && Math.abs( b.w - b.h ) <= 1 && false !== x.visible?.[ 1440 ] && ! /[\p{L}\p{N}]/u.test( words );
+};
+
+// A glyph mark: an svg or an img, or an element whose only text is one or two characters with no letter or digit (a typed plus or cross),
+// drawn at the widest read width.
+const isGlyphMark = ( x ) => {
+	const words = String( x.words ?? '' ).trim();
+	return false !== x.visible?.[ 1440 ] && ( [ 'svg', 'img' ].includes( x.tag ) || ( words && [ ...words ].length <= 2 && ! /[\p{L}\p{N}]/u.test( words ) ) );
 };
 
 // A glyph: an element drawn at the widest read width as a small square (at most 48px), with no words of its own (an icon

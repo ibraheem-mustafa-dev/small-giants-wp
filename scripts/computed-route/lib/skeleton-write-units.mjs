@@ -432,6 +432,7 @@ export function makeUnits( ctx ) {
 			node.draftSlots = us.slots;
 			Object.keys( us.states ).length && ( node.draftSlotStates = us.states );
 			Object.keys( us.reveals ).length && ( node.draftSlotReveals = us.reveals );
+			Object.keys( us.glyphs ).length && ( node.draftSlotGlyphs = us.glyphs );
 		}
 		// The filter's chips (rules.accordion.filter.chipSlots): the chip part's settings are read at the draft's chips.
 		const chipRead = run.chips.length && D.filter?.chipSlots && ctx.db ? chipSlots( { db: ctx.db, block: D.block, part: D.filter.chipSlots.part, chips: run.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: ctx.calSettings( D.block ) } ) : null;

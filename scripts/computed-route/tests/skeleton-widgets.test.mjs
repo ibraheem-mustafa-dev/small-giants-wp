@@ -99,13 +99,23 @@ test( 'accordion: a different glyph in the open ring is the close icon; the same
 	assert.deepEqual( [ still.attributes.openIcon, still.attributes.closeIcon, still.attributes.iconRotation ], [ 'plus', 'plus', undefined ] );
 } );
 
-test( 'NEGATIVE accordion toggle: a glyph the list names no icon for, and a control with no square ring, write no icon and say so', () => {
+test( 'NEGATIVE accordion toggle: a glyph the list names no icon for, and a control with neither a ring nor a typed glyph, write no icon and say so', () => {
 	const odd = hostOf( { words: '?' } );
 	assert.equal( odd.attributes.openIcon, undefined );
 	assert.match( odd.reason, /draws "\?", which rules\.accordion\.toggle\.glyphs names no icon for/ );
+	const none = row( run( faqPage( { ring: N( 'span', { attrs: { 'aria-hidden': 'true' }, words: '' } ) } ), FAQ_LOGIC() ), 'Root/2#0' );
+	assert.equal( none.attributes.openIcon, undefined, 'a control holding no glyph writes no icon' );
+	assert.match( none.reason, /no closed unit draws an icon ring or a typed toggle glyph/ );
+} );
+
+// Bare glyph (cards R058, EC-125): a plus typed in the control with no square box round it (the 100x20 span of the default draft) is
+// the accordion's open icon, as a plus in a ring is; MUST FAIL before the toggle read took a bare glyph.
+test( 'accordion: a bare typed plus with no ring is the open icon, and a bare glyph turned further is the close icon of the shape the turn ends on', () => {
 	const plain = row( run( faqPage(), FAQ_LOGIC() ), 'Root/2#0' );
-	assert.equal( plain.attributes.openIcon, undefined, 'the 100x20 glyph span is no ring' );
-	assert.match( plain.reason, /no closed unit draws an icon ring/ );
+	assert.equal( plain.attributes.openIcon, 'plus', 'MUST FAIL: the bare typed plus is the Lucide plus' );
+	assert.equal( plain.attributes.closeIcon, 'plus', 'the same bare glyph, unturned, is the same icon when open' );
+	const turned = row( run( faqPage( { ring: N( 'span', { attrs: { 'aria-hidden': 'true' }, words: '+', style: ( c ) => `transform:rotate(${ 0 === c ? 45 : 0 }deg)` } ) } ), FAQ_LOGIC() ), 'Root/2#0' );
+	assert.deepEqual( [ turned.attributes.openIcon, turned.attributes.closeIcon ], [ 'plus', 'x' ] );
 } );
 
 test( 'accordion: a panel whose condition also reads a key the control never writes is still read by the key the control toggles', () => {
@@ -301,7 +311,7 @@ test( 'the decisions data names known blocks and settings they have for the widg
 	g.decisions.rules.accordion = { ...g.decisions.rules.accordion, childSlots: { ...cs, resting: 'nope', parts: [ ...cs.parts, { part: 'lid', child: 'resting', setting: cs.parts[ 0 ].setting } ] } };
 	const said = decisionsProblems( g ).join( '\n' );
 	assert.match( said, /rules\.accordion\.childSlots\.resting names nope/, 'MUST FAIL: a child slot setting the accordion lacks is refused' );
-	assert.match( said, /must name a part of row, header, icon, answer/, 'a part unitSlots cannot read is refused' );
+	assert.match( said, /must name a part of row, header, icon, glyph, answer/, 'a part unitSlots cannot read is refused' );
 } );
 
 test( 'the logic reader resolves a field destructured from an array row (`([ cat, q, a ], i) => …`), so a closed item\'s answer is read from the data', () => {

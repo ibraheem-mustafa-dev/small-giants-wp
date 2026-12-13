@@ -510,6 +510,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// An open unit only a state shows is read with the draft in that state (lib/fill-read.mjs::readRevealed).
 		const slotReveals = Object.fromEntries( Object.entries( us?.reveals || {} ).filter( ( [ p ] ) => node.draftSlots?.[ p ] ) );
 		Object.keys( slotReveals ).length && ( node.draftSlotReveals = slotReveals );
+		const slotGlyphs = Object.fromEntries( Object.entries( us?.glyphs || {} ).filter( ( [ p ] ) => node.draftSlots?.[ p ] ) );
+		Object.keys( slotGlyphs ).length && ( node.draftSlotGlyphs = slotGlyphs );
 		// An hours list is read row by row (rules.hoursRows.parts, lib/skeleton-hours-parts.mjs): the draft's usual row is the row part, the
 		// one row that differs (today's) the today part, and the block's own element is the usual row, so the block root keeps what
 		// the usual rows share. The words beside the times (a label before, a note after) are text blocks beside the block.

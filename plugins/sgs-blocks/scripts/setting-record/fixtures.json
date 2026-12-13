@@ -547,7 +547,10 @@
 		],
 		"checkAttributes": {
 			"iconPosition": "right",
-			"iconRotation": 90
+			"iconRotation": 90,
+			"iconCircleSize": {
+				"desktop": 36
+			}
 		},
 		"inner": [
 			{

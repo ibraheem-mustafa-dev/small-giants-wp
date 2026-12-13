@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/skeleton-widgets.mjs", "find": "?? desc( u.control ).find( ( x ) => Object.hasOwn( T.glyphs, glyphOf( x ) ) ) ?? null", "replace": "?? null", "why": "a bare typed glyph is never the toggle" },
+	{ "file": "lib/skeleton-widgets.mjs", "find": "Object.hasOwn( T.glyphs, glyphOf( x ) )", "replace": "true", "why": "any descendant of the control is the toggle glyph" }
+]

@@ -726,17 +726,19 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 	};
 
 	// The accordion's toggle icon from what its units' controls draw (rules.accordion.toggle): the glyph typed in a closed
-	// unit's icon ring is the open icon, by the entry's glyph list; in the open unit's ring, a different glyph is the close
+	// unit's icon ring (or typed bare in its control where no ring is drawn) is the open icon, by the entry's glyph list; in the open unit's ring, a different glyph is the close
 	// icon, and the same glyph turned further (its declared rotate) is the close icon of the shape the turn ends on (turns). A
-	// glyph or turn the lists do not name, or no ring, writes nothing and is said. Returns { attributes, notes }.
+	// glyph or turn the lists do not name, or neither a ring nor a typed glyph, writes nothing and is said. Returns { attributes, notes }.
 	const toggleIcon = ( model ) => {
 		const T = R.accordion?.toggle;
 		const none = { attributes: {}, notes: [] };
 		if ( ! T?.glyphs || ! T.settings ) {
 			return none;
 		}
-		const ringOf = ( u ) => ( u ? [ u.control, ...desc( u.control ) ].find( isRing ) ?? null : null );
 		const glyphOf = ( r ) => String( r?.words ?? '' ).trim();
+		// The element a unit's control draws its toggle with: the icon ring, else (no ring) a bare typed glyph: a descendant of the control
+		// whose only text is a character the glyph list names (a plus typed in a span with no square box round it).
+		const ringOf = ( u ) => ( u ? [ u.control, ...desc( u.control ) ].find( isRing ) ?? desc( u.control ).find( ( x ) => Object.hasOwn( T.glyphs, glyphOf( x ) ) ) ?? null : null );
 		const turnOf = ( r ) => {
 			const d = declared( r );
 			const t = /rotate\(\s*(-?[\d.]+)deg\s*\)/.exec( String( d.transform ?? '' ) ) ?? /^(-?[\d.]+)deg$/.exec( String( d.rotate ?? '' ).trim() );
@@ -746,7 +748,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		const shown = ringOf( model.units.find( ( u, i ) => model.open.includes( i ) ) );
 		const icon = shut ? T.glyphs[ glyphOf( shut ) ] : null;
 		if ( ! icon ) {
-			return { attributes: {}, notes: [ shut ? `the closed unit's icon ring draws "${ glyphOf( shut ) }", which rules.accordion.toggle.glyphs names no icon for: the accordion keeps its toggle icon` : 'no closed unit draws an icon ring: the accordion keeps its toggle icon' ] };
+			return { attributes: {}, notes: [ shut ? `the closed unit's icon ring draws "${ glyphOf( shut ) }", which rules.accordion.toggle.glyphs names no icon for: the accordion keeps its toggle icon` : 'no closed unit draws an icon ring or a typed toggle glyph: the accordion keeps its toggle icon' ] };
 		}
 		const attributes = { [ T.settings.open ]: icon };
 		const notes = [];
