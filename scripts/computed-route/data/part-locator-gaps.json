@@ -346,6 +346,10 @@
 		]
 	},
 	"added": {
+		"filtersearch sgs/filter-search": {
+			"term-name": "the brand search block's term-name hover colour paints the suggestion rows the block draws once a visitor types: the draft draws no suggestion row to read, so there is nothing to locate (R118)",
+			"wrapper": "the block's own margin and device-visibility settings: the draft's search box margin is the filter panel's layout, not the search block's, and no draft element stands for a hidden-at-a-width search (R118)"
+		},
 		"wc woocommerce/cart": {
 			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
 			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet"

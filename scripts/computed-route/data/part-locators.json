@@ -102,6 +102,15 @@
 			"basket": false,
 			"entryOf": "shop"
 		},
+		"shop-filter-search": {
+			"_comment": "The shop filter's brand search box (R118, EC-085): sgs/filter-search, its input's text size, weight and family read from the draft's search input in the filter panel (the block's own border and colour settings on that part take the draft's too). A filter panel that is a drawer shows only where the draft opens it (a client's part-look.json `init`); a draft whose filters are always a rail is read through the client's shop parts record (filter-search) alone.",
+			"group": "filtersearch",
+			"block": "sgs/filter-search",
+			"pageRole": "shop",
+			"template": "archive-product",
+			"basket": false,
+			"entryOf": "shop"
+		},
 		"confirmation": {
 			"_comment": "The order confirmation's order lines card (F-44): sgs/order-items' look read from the draft's lines and their totals row on the confirmation page the template-order-confirmation entry names (its draftIndex). Parts are keyed by the css_element of the block's rows; its thumbnail settings carry no css_element in the database, so they have no locator yet. The order page needs a real order to be seen, so the surface carries verify false: --verify reads, compares and writes it but opens no live page.",
 			"group": "orderitems",
@@ -4473,6 +4482,99 @@
 										"svg"
 									]
 								}
+							},
+							"pick": "first"
+						}
+					]
+				}
+			}
+		},
+		"filtersearch": {
+			"_comment": "The brand search box of the shop's filter panel: the text input (no type, or type text or search) inside the panel, the panel being the shopfilter group's (a fixed panel or dialog holding disclosure buttons, option buttons or a price range, and no links). A range slider, a tick box and a number field are other controls, not the search. Where the client's shop parts record names the search (filter-search), that element answers whatever the panel is, which covers a filter rail.",
+			"anchors": {
+				"filterPanel": {
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"scope": "overlay",
+								"anyOf": [
+									{
+										"modal": true
+									},
+									{
+										"position": [
+											"fixed"
+										]
+									}
+								],
+								"lacks": {
+									"tag": [
+										"a"
+									]
+								},
+								"hasMany": {
+									"match": {
+										"tag": [
+											"button"
+										],
+										"ariaExpanded": true
+									},
+									"atLeast": 2
+								}
+							},
+							"smallest": true
+						},
+						{
+							"from": "page",
+							"match": {
+								"scope": "overlay",
+								"modal": true,
+								"lacks": {
+									"tag": [
+										"a"
+									]
+								},
+								"hasMany": {
+									"match": {
+										"tag": [
+											"button"
+										],
+										"text": "words"
+									},
+									"atLeast": 3
+								}
+							},
+							"smallest": true
+						}
+					]
+				}
+			},
+			"parts": {
+				"input": {
+					"any": [
+						{
+							"from": "filterPanel",
+							"match": {
+								"tag": [
+									"input"
+								],
+								"inputType": [
+									"",
+									"text",
+									"search"
+								],
+								"shopPartWhenRecorded": "filter-search"
+							},
+							"pick": "first"
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"input"
+								],
+								"shopPart": "filter-search"
 							},
 							"pick": "first"
 						}
