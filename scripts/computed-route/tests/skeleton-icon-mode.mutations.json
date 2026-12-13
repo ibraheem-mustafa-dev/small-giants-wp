@@ -97,7 +97,7 @@
 	},
 	{
 		"file": "lib/skeleton-facts.mjs",
-		"find": ", ...( ci.boxedIcons ? [ ci.boxedIcons.setting, ...( ci.boxedIcons.slots || [] ) ] : [] ) ]",
+		"find": ", ...( ci.boxedIcons ? [ ci.boxedIcons.setting, ...( ci.boxedIcons.slots || [] ) ] : [] ), ...( ci.separator ? [ ci.separator.setting ] : [] ) ]",
 		"replace": " ]",
 		"why": "a boxed style setting the block lacks passes the decisions check"
 	}

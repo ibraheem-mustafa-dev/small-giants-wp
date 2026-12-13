@@ -1,0 +1,20 @@
+[
+	{"file": "lib/nav-current-item.mjs", "find": "return 1 === marked.length ? marked[ 0 ] : null;", "replace": "return marked[ 0 ] ?? null;", "why": "two different marked items are no longer refused"},
+	{"file": "lib/nav-current-item.mjs", "find": "'page' === a.getAttribute( 'aria-current' ) || 'true' === a.getAttribute( 'aria-current' )", "replace": "'page' === a.getAttribute( 'aria-current' )", "why": "aria-current=true no longer counts"},
+	{"file": "lib/nav-current-item.mjs", "find": "norm( shown ) === norm( label )", "replace": "shown === label", "why": "a label differing in case or spacing finds no item"},
+	{"file": "lib/nav-current-item.mjs", "find": "return hit ? { value: hit[ 1 ] } : { reason:", "replace": "return hit ? { value: hit[ 1 ] } : { value: `label:${ label }`, reason:", "why": "an unknown label is guessed as a custom item instead of reported"},
+	{"file": "lib/nav-current-item.mjs", "find": "out.missing.push( `${ kind === 'pages' ? 'page' : 'product' } ${ key }: ${ hit.reason }` )", "replace": "0", "why": "a label the menu lacks is dropped in silence"},
+	{"file": "lib/nav-current-item.mjs", "find": "label && ( out[ t.kind ][ t.key ] = label );", "replace": "label && ( out.pages[ t.key ] = label );", "why": "a product's label is filed under pages"},
+	{"file": "lib/nav-current-item.mjs", "find": "export const NAV_CURRENT_META = 'sgs_nav_current_item';", "replace": "export const NAV_CURRENT_META = 'sgs_nav_current';", "why": "the route's meta key drifts from the block's"},
+	{"file": "lib/skeleton-carried.mjs", "find": "return !! site && Object.keys( { ...file?.pages, ...file?.products } ).length > 0;", "replace": "return Object.keys( { ...file?.pages, ...file?.products } ).length > 0;", "why": "a run with no site carries the setting"},
+	{"file": "lib/site-build-plan.mjs", "find": "if ( ids[ key ] && post && post.navCurrent === value ) {", "replace": "if ( false ) {", "why": "a page already holding the value is written again every run"},
+	{"file": "lib/site-build-plan.mjs", "find": "ordered.some( ( r ) => rowKey( r ) === key && hasPost( r ) ) && actions.push(", "replace": "actions.push(", "why": "a key that is no row is written"},
+	{"file": "lib/site-build-apply.mjs", "find": "NAV_CURRENT_META, String( a.value ) ] );", "replace": "NAV_CURRENT_META, String( a.id ) ] );", "why": "the post id is written instead of the identifier"},
+	{"file": "lib/site-build-state.mjs", "find": "\t\t'navCurrent' => (string) get_post_meta( $p->ID, '${ NAV_CURRENT_META }', true ),", "replace": "", "why": "the state never reads the meta, so every run writes it"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "ours && p.navCurrent && ( s.navCurrent || '' ) !== p.navCurrent && out.push( 'its current menu item' );", "replace": "0;", "why": "a product lacking the meta is never completed"},
+	{"file": "lib/site-build-catalogue.mjs", "find": "...( navCurrent ? { navCurrent } : {} )", "replace": "", "why": "the product never carries the identifier"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "$row['navCurrent'] = (string) get_post_meta( $id, 'sgs_nav_current_item', true );", "replace": "", "why": "the catalogue read never returns the meta"},
+	{"file": "lib/site-build-catalogue-php.mjs", "find": "if ( $ours && '' !== (string) ( $p['navCurrent'] ?? '' ) &&", "replace": "if ( '' !== (string) ( $p['navCurrent'] ?? '' ) &&", "why": "a product the route did not make is written"},
+	{"file": "lib/skeleton-write-content.mjs", "find": "[ 'header', 'drawer' ].includes( surfaceKind ) && attrExists( block, 'markPageOwnItem' ) && carried.navCurrent?.()", "replace": "attrExists( block, 'markPageOwnItem' ) && carried.navCurrent?.()", "why": "the footer's menu is marked too"},
+	{"file": "lib/skeleton-write-content.mjs", "find": "Object.assign( out.attrs, { markPageOwnItem: true } );", "replace": "0;", "why": "the setting is never carried"}
+]

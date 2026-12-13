@@ -98,7 +98,7 @@ function wooRoles( rows ) {
 	];
 }
 
-export function planBuild( { rows, state, repo, client, frontRoute = 'home', linkText = {}, menuLinks, flowProducts = {}, provisionalIds = false, shopSwitchTerm = '', menuItems = draftLinksFor( { repo, client } )?.menuItems } ) {
+export function planBuild( { rows, state, repo, client, frontRoute = 'home', linkText = {}, menuLinks, flowProducts = {}, navCurrent = {}, provisionalIds = false, shopSwitchTerm = '', menuItems = draftLinksFor( { repo, client } )?.menuItems } ) {
 	const problems = [];
 	// Each problem sorted by the step it stops: `map` (a row's post or the rows' order, which every step reads), `menus`,
 	// `posts` (a post, layout surface or template copy) and `site` (the site options and active pointers).
@@ -406,6 +406,16 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 		if ( ! panel || ! ids[ page ] || panel.sectionPage !== ids[ page ] ) {
 			actions.push( { phase: 'posts', type: 'section', key: mega, id: idOf( mega ), page: idOf( page ), say: `${ mega }: section page ${ panel?.sectionPage || 'none' } -> ${ shown( idOf( page ) ) } (${ page })` } );
 		}
+	}
+
+	// The header item a page marks as its own (R104): `navCurrent` is { row key: item identifier } (lib/nav-current-item.mjs); a
+	// page whose post holds another value (or none) is written. A row with no post yet waits for the run that makes it.
+	for ( const [ key, value ] of Object.entries( navCurrent ) ) {
+		const post = ids[ key ] ? state.posts[ String( ids[ key ] ) ] : null;
+		if ( ids[ key ] && post && post.navCurrent === value ) {
+			continue;
+		}
+		ordered.some( ( r ) => rowKey( r ) === key && hasPost( r ) ) && actions.push( { phase: 'posts', type: 'nav-current', key, id: idOf( key ), value, say: `${ key }: header item it marks as its own ${ post?.navCurrent || 'none' } -> ${ value }` } );
 	}
 
 	// Menus (part 3): an item is matched by (menu, object id), a custom parent by its title; under the parent the map

@@ -67,6 +67,7 @@ import { runFlowLinks } from './lib/site-build-flow-links.mjs';
 import { openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
 import { flowProductIdsFor } from './lib/site-build-flow-product.mjs';
 import { runCatalogue } from './lib/site-build-catalogue.mjs';
+import { navCurrentForSite } from './lib/nav-current-item.mjs';
 import { runStoreVisible } from './lib/site-build-store-visible.mjs';
 import { runAccountRegistration } from './lib/site-build-account-registration.mjs';
 import { runMenus, supersededItems } from './lib/site-build-menus-step.mjs';
@@ -264,8 +265,9 @@ try {
 	const shopSwitchTerm = () => ( switchTerm ??= switchTermSlug( { repo, client, runPhp } ) );
 	const plan = () => {
 		const link = readLinkTextReport( { repo, client } );
-		const p = planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: link.text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, provisionalIds, shopSwitchTerm: shopSwitchTerm() } );
-		p.notes.push( ...link.conflicts );
+		const current = navCurrentForSite( { repo, client, site } );
+		const p = planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: link.text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, navCurrent: current.pages, provisionalIds, shopSwitchTerm: shopSwitchTerm() } );
+		p.notes.push( ...link.conflicts, ...current.notes );
 		if ( p.problems.length ) {
 			p.problems.forEach( ( m ) => console.error( `STOP ${ m }` ) );
 			throw new Error( `${ p.problems.length } problem(s); nothing was written` );

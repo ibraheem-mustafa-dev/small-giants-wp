@@ -98,7 +98,7 @@ export function pictureOf( { repo, client, site, src } ) {
 }
 
 // What the skeleton carries for one client and site: { logo( e, view ) -> { id, asset, url } | { reason } | null, menu( kind, index, own ) -> id | null,
-// items( kind, index, own ) -> { label: identifier }, attribute( slug ) -> { id } | { reason } | null, product( draftId ) -> { id } |
+// navCurrent() -> whether the draft marks a header item as a page's own, items( kind, index, own ) -> { label: identifier }, attribute( slug ) -> { id } | { reason } | null, product( draftId ) -> { id } |
 // { reason } | null (null when no site is named) }. `targets`: readTargets()'s object (a test passes its own). `liveMenus`: the
 // site's own menus as [ { id, slug } ] (lib/skeleton-live-menus.mjs), or null when the site was not read: a recorded menu id the
 // site still holds is kept, one it no longer holds is answered by the live menu of the same name (the slug the site build gave
@@ -131,6 +131,12 @@ export function carriedIds( { repo, client, site, rootComponent = null, targets 
 		// Whether a site is named, so the menus record was read for it: a run with no site (what route-sweep compares) holds no
 		// menus, which is no gap to report.
 		menuRecord: !! site,
+		// Whether the draft marks a header item as a page's own (sites/<client>/build/nav-current.json holds a page or product): the
+		// header and drawer menu blocks then carry `markPageOwnItem`, which has no effect on a page that names no item.
+		navCurrent: () => {
+			const file = readJson( path.join( build, 'nav-current.json' ) );
+			return !! site && Object.keys( { ...file?.pages, ...file?.products } ).length > 0;
+		},
 		logo: ( e, view = null ) => {
 			if ( ! site || ! map || ! fs.existsSync( folder ) ) {
 				return null;

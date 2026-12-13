@@ -701,6 +701,12 @@ export function makeContent( ctx ) {
 			const id = carried.menu( surfaceKind, group, ownMenus );
 			id ? Object.assign( out.attrs, { ref: id } ) && ( out.said.ref = `menu-map.json: the ${ surfaceKind } menu` ) : 'drawer' === surfaceKind && false !== carried.menuRecord && out.missing.push( `${ e.key }: no menu ref is carried for navigation group ${ group + 1 } of the drawer: menu-map.json holds no menu for it on this site (run site-build.mjs --menus --apply)` );
 		}
+		// A header or drawer menu block of a clone whose draft marks a header item as a page's own (R104) reads the page's own item
+		// from the page's meta (lib/nav-current-item.mjs); the setting has no stored default, so only a clone that needs it carries it.
+		if ( null !== group && [ 'header', 'drawer' ].includes( surfaceKind ) && attrExists( block, 'markPageOwnItem' ) && carried.navCurrent?.() ) {
+			Object.assign( out.attrs, { markPageOwnItem: true } );
+			out.said.markPageOwnItem = 'sites/<client>/build/nav-current.json: the draft marks a header item as a page\'s own';
+		}
 		// A row of the menu that ends in a typed arrow in an aria-hidden box (rules.trailingGlyph) is the item's trailing icon.
 		const T = ctx.R?.trailingGlyph; 
 		if ( null !== group && T && block === T.block && attrExists( block, T.setting ) && surfaceKind ) {

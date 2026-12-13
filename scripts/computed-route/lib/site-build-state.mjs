@@ -5,6 +5,7 @@
 // active-layout pointers (read only; they are written through `wp sgs <area> set-active`).
 import { hasPost, rowKey, wpType } from './site-build-map.mjs';
 import { COMING_SOON_OPTION } from './site-build-store-visible.mjs';
+import { NAV_CURRENT_META } from './nav-current-item.mjs';
 
 export const ROW_META = '_sgs_site_build_row';
 export const TREE_META = '_sgs_site_build_tree';
@@ -16,6 +17,8 @@ export const CONTENT_META = '_sgs_site_build_content';
 export const FIELDS_META = '_sgs_site_build_fields';
 // A mega panel's Section page (Sgs_Mega_Menu_CPT::META_SECTION_PAGE): the page id every item opening it links to.
 export const SECTION_META = '_sgs_mega_section_page';
+// The header item a page marks as its own (lib/nav-current-item.mjs).
+export { NAV_CURRENT_META };
 // The term meta a menu the site build made carries (its page-map menu name); a same-slug menu without it is not reused.
 export const MENU_META = '_sgs_site_build_menu';
 // The option holding the hash of the tree each site-owned template copy was built from (template slug -> hash): the
@@ -100,6 +103,7 @@ $post = function ( $id ) {
 			'builtFields' => json_decode( (string) get_post_meta( $p->ID, '${ FIELDS_META }', true ), true ),
 			'content' => '' === (string) get_post_meta( $p->ID, '${ ROW_META }', true ) ? $p->post_content : null,
 		'sectionPage' => (int) get_post_meta( $p->ID, '${ SECTION_META }', true ),
+		'navCurrent' => (string) get_post_meta( $p->ID, '${ NAV_CURRENT_META }', true ),
 	);
 };
 $out = array( 'posts' => array(), 'marked' => array(), 'menus' => array() );
