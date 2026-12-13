@@ -8,7 +8,7 @@
 // one is set ], lacks: [ attributes of which none is set ], equals: { attribute: value each must hold } }; a key left out
 // is not tested. `equals` names a way a block's variant setting draws it (a split hero, `{ variant: 'split' }`), whose
 // resting paint differs from the default variant's on the elements both draw. The first state that matches wins.
-import { withNodeValues, withPartsOnlyStates } from './setting-record.mjs';
+import { withNodeValues } from './setting-record.mjs';
 import { deviceModes, modeKeys, attributesAt, MODE_WIDTHS } from './fill-device-mode.mjs';
 
 const isSet = ( v ) => ! ( null === v || undefined === v || '' === v || ( Array.isArray( v ) && ! v.length ) || ( 'object' === typeof v && ! Array.isArray( v ) && ! Object.keys( v ).length ) );
@@ -114,8 +114,13 @@ function foldPartsOnly( raw ) {
 		return raw;
 	}
 	if ( ! folded.has( raw ) ) {
-		const merged = withPartsOnlyStates( raw );
-		folded.set( raw, { ...merged, paintStates: Object.fromEntries( Object.entries( raw.paintStates ).filter( ( [ , s ] ) => ! s?.partsOnly ) ) } );
+		const states = Object.values( raw.paintStates ).filter( ( s ) => s?.partsOnly );
+		const laid = ( base, key ) => {
+			const out = { ...( base || {} ) };
+			states.forEach( ( s ) => Object.entries( s[ key ] || {} ).forEach( ( [ p, v ] ) => ! Object.hasOwn( out, p ) && ( out[ p ] = v ) ) );
+			return out;
+		};
+		folded.set( raw, { ...raw, elements: laid( raw.elements, 'elements' ), pathClasses: laid( raw.pathClasses, 'pathClasses' ), paintStates: Object.fromEntries( Object.entries( raw.paintStates ).filter( ( [ , s ] ) => ! s?.partsOnly ) ) } );
 	}
 	return folded.get( raw );
 }

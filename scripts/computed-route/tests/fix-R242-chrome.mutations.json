@@ -1,27 +1,21 @@
 [
 	{
-		"file": "lib/setting-record.mjs",
-		"find": "const states = Object.values( look?.paintStates || {} ).filter( ( s ) => s?.partsOnly );",
-		"replace": "const states = Object.values( look?.paintStates || {} ).filter( ( s ) => false );",
-		"why": "a partsOnly state adds no part to the look the settings are placed in, so they stay unplaced"
-	},
-	{
-		"file": "lib/setting-record.mjs",
+		"file": "lib/paint-state.mjs",
 		"find": "! Object.hasOwn( out, p ) && ( out[ p ] = v )",
 		"replace": "( out[ p ] = v )",
 		"why": "a state's paint of a path the default look draws replaces the default's"
 	},
 	{
-		"file": "lib/setting-record.mjs",
-		"find": "return { ...look, elements: laid( look.elements, 'elements' ), pathClasses: laid( look.pathClasses, 'pathClasses' ) };",
-		"replace": "return { ...look, elements: laid( look.elements, 'elements' ) };",
-		"why": "the state's parts are placed with no classes, so a record part naming a class finds none"
+		"file": "lib/paint-state.mjs",
+		"find": "pathClasses: laid( raw.pathClasses, 'pathClasses' ), ",
+		"replace": "",
+		"why": "the state's parts carry no classes, so a part found by its class is not laid in"
 	},
 	{
-		"file": "lib/setting-record.mjs",
-		"find": "const e = look ? settingEntry( block, name, rows, row, placing, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, placing,",
-		"replace": "const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, look,",
-		"why": "the record places settings in the default look alone"
+		"file": "lib/paint-state.mjs",
+		"find": "const states = Object.values( raw.paintStates ).filter( ( s ) => s?.partsOnly );",
+		"replace": "const states = Object.values( raw.paintStates ).filter( ( s ) => false );",
+		"why": "no part of a partsOnly state is laid in"
 	},
 	{
 		"file": "lib/paint-state.mjs",

@@ -3,7 +3,7 @@
 // settings stayed unplaced: the look held no slot for them and Fill placed none of the draft's colour or type. The form's fixture
 // draws them in a `partsOnly` paint state (plugins/sgs-blocks/scripts/setting-record/fixtures.json), the site look keeps that state's
 // part elements (site_look.py::parts_only_paint), the setting record places the settings there (lib/setting-record.mjs::
-// withPartsOnlyStates) and Fill judges every node of the block against the default paint with those parts laid in
+// partPaths reads each paint state's elements) and Fill judges every node of the block against the default paint with those parts laid in
 // (lib/paint-state.mjs::calibrationForNode). A look with no such state places and judges exactly as before.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { loadRecord, withPartsOnlyStates } from '../lib/setting-record.mjs';
+import { loadRecord } from '../lib/setting-record.mjs';
 import { calibrationForNode } from '../lib/paint-state.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
@@ -59,37 +59,21 @@ const lookDir = ( look ) => {
 const ROWS = [ { setting: 'colour', part: 'ROOT', props: [ 'color' ] }, { setting: 'noteColour', part: 'sgs-demo__note', props: [ 'color' ] }, { setting: 'noteBold', part: 'sgs-demo__note b', props: [ 'font-weight' ] } ];
 const record = ( look ) => loadRecord( BLOCK, CLIENT, { db: fixtureDb( ROWS ), dir: lookDir( look ), build: false } );
 
-test( 'MUST FAIL: the parts of a partsOnly state join the look settings are placed in; the default look\'s own elements win', () => {
-	const look = withState();
-	const merged = withPartsOnlyStates( look );
-	assert.deepEqual( Object.keys( merged.elements ).sort(), [ '', ROW, NOTE, `${ NOTE } > b` ].sort() );
-	assert.equal( merged.elements[ NOTE ][ 1440 ].color, 'rgb(9, 9, 9)' );
-	assert.equal( merged.elements[ ROW ][ 1440 ].display, 'flex', 'a path the default look draws keeps the default paint' );
-	assert.deepEqual( merged.pathClasses[ NOTE ], [ 'sgs-demo__note' ] );
-	assert.equal( look.elements[ NOTE ], undefined, 'the look itself is not changed' );
-	const plain = { ...LOOK, paintStates: { other: { ...STATE, partsOnly: undefined } } };
-	assert.equal( withPartsOnlyStates( plain ), plain, 'negative control: a state not marked partsOnly leaves the look as it is' );
-	assert.equal( withPartsOnlyStates( LOOK ), LOOK );
-} );
-
-test( 'MUST FAIL: a setting of a part only a partner setting draws is placed at the state\'s part path; without the flag it stays unplaced', () => {
+test( 'MUST FAIL: a setting of a part only a partner setting draws is placed at the state\'s part path (lib/setting-record.mjs::partPaths reads each state\'s elements); a look with no state leaves it unplaced', () => {
 	const r = record( withState() );
 	assert.deepEqual( r.settings.noteColour?.slots, [ NOTE ] );
 	assert.deepEqual( r.settings.noteBold?.slots, [ `${ NOTE } > b` ], 'the elements inside the part are placed too' );
 	assert.equal( r.unplaced.noteColour, undefined );
-	const off = record( withState( { ...STATE, partsOnly: false } ) );
-	assert.equal( off.settings.noteColour, undefined, 'negative control: a state that is not partsOnly places nothing new' );
-	assert.match( off.unplaced.noteColour, /picks no element of the default look/ );
 	assert.equal( record( LOOK ).settings.noteColour, undefined, 'a look with no state at all: the same' );
 } );
 
-test( 'a block whose look has no partsOnly state places every setting exactly as before', () => {
+test( 'a partsOnly state changes no setting the default look places', () => {
 	const bare = record( LOOK );
 	const flagged = record( withState() );
 	const { reaches: laid, ...colour } = flagged.settings.colour;
 	const { reaches: held, ...colourBare } = bare.settings.colour;
 	assert.deepEqual( colour, colourBare, 'the root setting keeps its slots, tiers and reach widths' );
-	assert.deepEqual( [ ...laid ].sort(), [ ...held, NOTE, `${ NOTE } > b` ].sort(), 'its inherited reach gains the parts it reaches once they are drawn (the ROW path stays as it was)' );
+	assert.deepEqual( [ ...laid ].sort(), [ ...held ].sort(), 'its reach is the default look\'s' );
 	assert.deepEqual( flagged.elements, bare.elements, 'the record\'s own elements are the default look\'s' );
 	assert.deepEqual( Object.keys( flagged.paintStates ), [ 'chrome' ], 'the state stays in the record as the look drew it' );
 } );
@@ -100,6 +84,7 @@ test( 'MUST FAIL: every node of the block is judged with the state\'s parts laid
 		const view = calibrationForNode( cal, { name: BLOCK, attributes, innerBlocks: [] } );
 		assert.equal( view.elements[ NOTE ][ 1440 ].color, 'rgb(9, 9, 9)', JSON.stringify( attributes ) );
 		assert.equal( view.elements[ ROW ][ 1440 ].display, 'flex', 'the default paint of a shared path is not replaced' );
+		assert.deepEqual( view.pathClasses[ NOTE ], [ 'sgs-demo__note' ], 'the part carries its classes, so a part found by class is laid in' );
 		assert.equal( view.paintState, undefined, 'a partsOnly state is not a way of drawing the whole block' );
 	}
 	assert.equal( calibrationForNode( cal, { name: BLOCK, attributes: {} } ), calibrationForNode( cal, { name: BLOCK, attributes: {} } ), 'one view per calibration' );
