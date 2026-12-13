@@ -59,6 +59,14 @@
 				"field-focus-ring": {
 					"rule": "states",
 					"reason": "The focus ring colour is the focus state by definition (it paints on :focus-visible through the focus system's contract properties); a ring has no hover state."
+				},
+				"error-colour": {
+					"rule": "states",
+					"reason": "The error colour is the wrong-field state itself: it paints the border, glow, label and message of a field marked aria-invalid, and hovering a wrong field keeps that look (the border is set !important); the field's own hover colours are the Field controls rows."
+				},
+				"error-field-background": {
+					"rule": "states",
+					"reason": "The wrong-field tint is the aria-invalid state itself and a field keeps it under hover; the ordinary field ground, hover and focus have their own rows (fieldBackground, fieldFocusBackground)."
 				}
 			},
 			"motionItems": "formField",
