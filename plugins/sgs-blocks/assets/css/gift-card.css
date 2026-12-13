@@ -111,6 +111,16 @@
 	cursor: pointer;
 }
 
+/* The code field and its Apply button sit on one row: the button keeps its own height beside a taller field (the floating label's
+   room), as the coupon form's button does, and never grows to the field's. */
+.sgs-gift-card-panel__form {
+	align-items: flex-start;
+}
+
+.sgs-gift-card-panel__apply {
+	align-self: flex-start;
+}
+
 .sgs-gift-card-panel__content--closed {
 	display: none;
 }

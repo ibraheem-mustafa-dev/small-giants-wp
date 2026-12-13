@@ -143,7 +143,7 @@ function sgs_commerce_look_radius_corners( $value ) {
 /**
  * The corner radius of a table row that has a radius column, painted by the shared assembler.
  *
- * The two rows that list the column each name their prefix literally, so the border gates see which attribute each call reads.
+ * The rows that list the column each name their prefix literally, so the border gates see which attribute each call reads.
  * A third row with the column needs its own branch here; CommerceLookBorderPartsTest fails until it has one.
  *
  * @param array<string, mixed> $attrs    Set attributes.
@@ -161,6 +161,9 @@ function sgs_commerce_look_table_radius_css( array $attrs, string $name, string 
 			break;
 		case 'sgsSummaryFill':
 			$border = sgs_border_element_decls( $attrs, 'sgsSummaryFill', $selector, array( 'radius' => 'sgsSummaryFillRadius' ) );
+			break;
+		case 'sgsCouponApply':
+			$border = sgs_border_element_decls( $attrs, 'sgsCouponApply', $selector, array( 'radius' => 'sgsCouponApplyRadius' ) );
 			break;
 		default:
 			return '';

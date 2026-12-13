@@ -61,14 +61,14 @@ final class CommerceLookCheckoutPartsTest extends TestCase {
 		$this->assertStringContainsString( '.sgs-x .wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon{padding-top:14px;padding-bottom:14px;}', $css, 'coupon padding is printed on the inner coupon section' );
 		$this->assertStringContainsString( '.sgs-x .wp-block-woocommerce-checkout-order-summary-coupon-form-block{padding:0;}', $css, 'the wrapper drops its own padding when the setting is set' );
 		$this->assertStringContainsString( 'totals-coupon__input.wc-block-components-text-input input[type],.sgs-x .wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input{min-height:40px;height:40px;}', $css, 'coupon input and its wrapper share the height' );
-		$this->assertStringContainsString( 'totals-coupon__button.wc-block-components-button{min-height:40px;height:40px;}', $css, 'coupon apply height' );
-		$this->assertMatchesRegularExpression( '/@media\(max-width:[\d.]+px\)\{[^{]*totals-coupon__button\.wc-block-components-button\{min-height:44px;height:44px;\}/', $css, 'coupon apply height on mobile' );
+		$this->assertStringContainsString( 'totals-coupon__button.wc-block-components-button,.sgs-x .sgs-gift-card-panel__apply.wc-block-components-button{min-height:40px;height:40px;}', $css, 'coupon apply height' );
+		$this->assertMatchesRegularExpression( '/@media\(max-width:[\d.]+px\)\{[^{]*totals-coupon__button\.wc-block-components-button,[^{]*\{min-height:44px;height:44px;\}/', $css, 'coupon apply height on mobile' );
 		$this->assertStringContainsString( '.wc-block-components-totals-coupon .wc-block-components-panel__button{font-size:14px;}', $css, 'coupon label size' );
 		$this->assertStringContainsString( '.wc-block-components-totals-coupon .wc-block-components-panel__button{color:#5E584F;}', $css, 'coupon label colour' );
 		$cart = $this->css( self::ATTRS, 'cart' );
 		$this->assertStringContainsString( '.sgs-x .wp-block-woocommerce-cart-order-summary-coupon-form-block .wc-block-components-totals-coupon{padding-top:14px;padding-bottom:14px;}', $cart, 'cart coupon padding' );
 		$this->assertStringContainsString( '.sgs-x .wp-block-woocommerce-cart-order-summary-coupon-form-block{padding:0;}', $cart, 'cart wrapper padding' );
-		$this->assertStringContainsString( 'totals-coupon__button.wc-block-components-button{min-height:40px;height:40px;}', $cart, 'cart coupon apply height' );
+		$this->assertStringContainsString( 'totals-coupon__button.wc-block-components-button,.sgs-x .sgs-gift-card-panel__apply.wc-block-components-button{min-height:40px;height:40px;}', $cart, 'cart coupon apply height' );
 		$this->assertStringNotContainsString( 'radio-control-accordion-option', $cart, 'the cart has no payment options' );
 	}
 
