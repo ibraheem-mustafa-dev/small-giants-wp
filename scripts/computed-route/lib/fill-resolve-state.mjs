@@ -8,6 +8,7 @@ import { INHERITED, CARRIED, FLEX_ONLY, TIER_WIDTHS, defaultPaint, gapPaintsNoth
 import { candidates } from './db.mjs';
 import { paintedProps } from './css-families.mjs';
 import { calSameBox } from './fill-same-box.mjs';
+import { contentPartHomes } from './fill-part-pairing.mjs';
 import { pageBaseline } from './fill-page.mjs';
 import { spacingOwnership, carriedGaps } from './fill-spacing.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
@@ -109,6 +110,11 @@ export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) 
 		// One copy of a repeated item (a step, a card: its last step is `:nth-of-type(n)`) lays out its own content, not the
 		// block's children: the root's grid is never an item's display (three-column steps would read as the vertical list layout).
 		return Object.values( cal?.discovered || {} ).flatMap( ( d ) => d.display?.slots || [] ).filter( ( slot ) => ! /:nth-of-type\(\d+\)$/.test( String( slot ) ) );
+	}
+	// An item's padding the block paints on the part inside it (fill-part-pairing.mjs::contentPartHomes) is asked of that part.
+	const content = apart && own ? contentPartHomes( { cal, own, prop, targets: apart.map( ( slot ) => ( { slot } ) ) } ) : [];
+	if ( content.length ) {
+		return content;
 	}
 	const carried = CARRIED.includes( prop );
 	if ( ! carried && ! ( apart && ( BOX_PAINT.test( prop ) || BOX_SIZE.test( prop ) ) ) ) {

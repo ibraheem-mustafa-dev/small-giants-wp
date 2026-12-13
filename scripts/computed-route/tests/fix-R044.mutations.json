@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "\tif ( content.length ) {\n\t\treturn content;\n\t}\n",
+		"replace": "\tif ( false ) {\n\t\treturn content;\n\t}\n",
+		"why": "an item's padding is never asked of the part inside it, so it lands as custom CSS on the item"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "below.every( ( t ) => t.startsWith( `${ p } > ` ) ) ) ) ];",
+		"replace": "true ) ) ];",
+		"why": "a part that does not hold the item's paired children counts as its content part"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "\treturn inner.map(",
+		"replace": "\treturn holding.map(",
+		"why": "an outer part (the image wrapper) is offered beside the innermost"
+	},
+	{
+		"file": "lib/fill-gap-margin.mjs",
+		"find": "Math.abs( s[ i + 1 ].r.y - ( x.r.y + x.r.h ) - g ) <= PX_TOL",
+		"replace": "true",
+		"why": "a gap the render does not show between the children is still written as a margin"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "gapAsChildMargin( st, rec, target, prop, draft, { baselineFn, apply } ) : null ) ?? eq0;",
+		"replace": "null : null ) ?? eq0;",
+		"why": "the row gap between stacked children is never tried as the child's margin"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "\tif ( /:nth-of-type\\(\\d+\\)$/.test( String( slot ?? '' ) ) ) {\n\t\treturn [ slot ];\n\t}\n",
+		"replace": "",
+		"why": "the container's gap setting counts as painting inside a repeated item"
+	}
+]

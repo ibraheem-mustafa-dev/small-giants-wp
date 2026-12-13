@@ -334,6 +334,11 @@ function innerLayoutSlots( cal ) {
 // setting paints, and the block's inner layout box where the setting paints it (innerLayoutSlots). A block's other single-class
 // elements (a testimonial's footer, an accordion header) lay out parts of the block, never the node's children.
 function cloneLayoutSlots( cal, slot ) {
+	// One copy of a repeated item (its last step is `:nth-of-type(n)`) lays out its own content: the block's gap setting paints the
+	// container the copies sit in, never the inside of a copy (the rule lib/fill-resolve-state.mjs::alternateSlots applies to a display).
+	if ( /:nth-of-type\(\d+\)$/.test( String( slot ?? '' ) ) ) {
+		return [ slot ];
+	}
 	const own = cal?.settings?.gap;
 	return [ ...new Set( [ slot, ...( own?.slots ?? [] ), ...( undefined !== own?.slot ? [ own.slot ] : [] ), ...innerLayoutSlots( cal ) ] ) ];
 }

@@ -1,0 +1,22 @@
+[
+ {
+  "key": "Root/74#0",
+  "tag": "div",
+  "snippet": "<div style=\"display:grid;grid-template-columns: {{ megaBrandCols }};gap:1px;background:#E6E1DA;border:1px solid #E6E1DA;margin-bottom:30px\" data-dc-tpl=\"74\"> <sc-for list=\"{{ megaTopBrands }}\" as=\"b\" hint-placeholder-count=\"10\" data-dc-tpl=\"75\"> <a href=\"#\" sc-camel-on-click=\"{{ b.go }}\" style=\"background:#fff;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-ali"
+ },
+ {
+  "key": "Root/76#0",
+  "tag": "a",
+  "snippet": "<a href=\"#\" sc-camel-on-click=\"{{ b.go }}\" style=\"background:#fff;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;transition:background .25s\" style-hover=\"background:#F7F4EF\" data-dc-tpl=\"76\"> <span style=\"font-family:'Playfair Display',serif;font-weight:500;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#141414\" data-dc-tpl=\"77\""
+ },
+ {
+  "key": "Root/77#0",
+  "tag": "span",
+  "snippet": "<span style=\"font-family:'Playfair Display',serif;font-weight:500;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#141414\" data-dc-tpl=\"77\">{{ b.name }}</span>"
+ },
+ {
+  "key": "Root/78#0",
+  "tag": "span",
+  "snippet": "<span style=\"font-size:11.5px;color:#77716A;text-transform:none;letter-spacing:0\" data-dc-tpl=\"78\">{{ b.count }}</span>"
+ }
+]

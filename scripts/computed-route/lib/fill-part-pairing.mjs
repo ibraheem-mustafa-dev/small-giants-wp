@@ -140,6 +140,35 @@ function paintsReadElement( cal, attr, prop, readSlot ) {
 	return '' !== LOOSE( readSlot ) && paintedProps( own ).some( ( q ) => q === prop || reachedBy( prop ).includes( q ) ) && [ ...( own.slots || [] ), own.slot ].some( ( s ) => 'string' === typeof s && LOOSE( s ) === LOOSE( readSlot ) );
 }
 
+// The padding of an element the draft draws as one box where the block draws it as two: a repeated item (a card) whose padding the
+// block paints on a part inside it (cardPadding on the card's overlay) because the item itself has no padding setting. The draft's
+// element is that item and the part at once when the draft has no element of its own at the part or between the item and it, and
+// every other element the draft pairs below the item (the card's title and subline) sits inside the part in the block. Returns the
+// slots of that part (the innermost one a padding setting paints), [] when the read is not such an item. `own` is the item's slot,
+// `targets` the node's targets (each { slot }).
+const PADDING_PROP = /^padding(-top|-right|-bottom|-left)?$/;
+export function contentPartHomes( { cal, own, prop, targets = [] } ) {
+	const item = LOOSE( own ?? '' );
+	if ( '' === item || ! PADDING_PROP.test( prop ?? '' ) ) {
+		return [];
+	}
+	const painting = Object.values( cal?.settings || {} ).filter( ( s ) => ! s.state && paintedProps( s ).some( ( q ) => PADDING_PROP.test( q ) ) );
+	const slotsOf = ( s ) => ( s.slots?.length ? s.slots : [ s.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE );
+	if ( painting.some( ( s ) => slotsOf( s ).includes( item ) ) ) {
+		return [];
+	}
+	const below = targets.map( ( t ) => LOOSE( t.slot ?? '' ) ).filter( ( t ) => t.startsWith( `${ item } > ` ) );
+	if ( ! below.length ) {
+		return [];
+	}
+	const holding = [ ...new Set( painting.flatMap( slotsOf ).filter( ( p ) => p.startsWith( `${ item } > ` ) && ! p.includes( '::' ) && ! targets.some( ( t ) => LOOSE( t.slot ?? '' ) === p ) && below.every( ( t ) => t.startsWith( `${ p } > ` ) ) ) ) ];
+	// The innermost part: the box that holds the content itself, not an outer part (the image's wrapper) that holds it too.
+	const inner = holding.filter( ( p ) => ! holding.some( ( q ) => q.startsWith( `${ p } > ` ) ) );
+	// As the calibration spells them, the copy under this item first (a repeated item's own `:nth-of-type(n)` step).
+	const raw = painting.flatMap( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ] ) ).filter( ( p ) => 'string' === typeof p );
+	return inner.map( ( p ) => raw.find( ( r ) => LOOSE( r ) === p && r.startsWith( `${ own } > ` ) ) ?? raw.find( ( r ) => LOOSE( r ) === p ) ?? p );
+}
+
 // Why a write of `attr` read from the element at `readSlot` does not belong to the part the setting paints, or null when
 // it does. prop: the property written; value: the written text (named in the reason); targets and readAt: the node's
 // targets and their reads, for a property that places children (laysOutPart). A setting on the root or wrapper (no part)
@@ -156,6 +185,10 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	}
 	const home = partHome( db, block, cal, element, attr );
 	if ( null === home || LOOSE( readSlot ) === home ) {
+		return null;
+	}
+	// The draft's one element is the item and its content part at once (a card whose padding the block paints on the part inside it).
+	if ( contentPartHomes( { cal, own: readSlot, prop, targets } ).some( ( h ) => LOOSE( h ) === home ) ) {
 		return null;
 	}
 	// Calibration measured the setting itself painting the read element, a part below the root (its own slot; a part setting
