@@ -214,6 +214,102 @@ same( array( 'iconPosition' ), array_keys( $o8['changes'][0]['unmapped'] ), 'and
 $hover = '<!-- wp:sgs/form {"formId":"f"} --><!-- wp:sgs/button {"isSubmit":true,"icon":"arrow-right","iconBackgroundHover":"x"} /--><!-- /wp:sgs/form -->';
 same( array( 'iconBackgroundHover' ), array_keys( $folder->migrate_content( $hover )['changes'][0]['unmapped'] ), 'a hover fill of the circle is reported, not silently lost' );
 
+// The button's own stylesheet look, written where the button stated nothing and the form's default differs (read from the shipped
+// stylesheets and block.json files, resolved against the site's tokens): the same button on a site whose theme sets the preset tokens.
+use SGS\Blocks\Sgs_Button_Effective_Look as L;
+
+$plugin = dirname( __DIR__, 2 ) . '/';
+$tokens = L::tokens(
+	array(
+		'buttonPresets' => array(
+			'primary' => array(
+				'background'   => 'var(--wp--preset--color--primary)',
+				'text'         => 'var(--wp--preset--color--primary-text)',
+				'border'       => 'var(--wp--preset--color--border)',
+				'border-width' => '2px',
+				'border-radius' => '999px',
+				'padding'      => '0px 30px 0px 30px',
+				'font-size'    => '17px',
+				'font-weight'  => '700',
+				'min-height'   => '48px',
+			),
+		),
+	),
+	array( 'regular' => '1rem' )
+);
+$look   = L::from_plugin( $plugin, $tokens );
+same( true, null !== $look, 'the look reads the plugin\'s stylesheets and manifests' );
+$bare = array(
+	'isSubmit' => true,
+	'label'    => 'Send',
+);
+$r1   = F::fold( $bare, array( 'formId' => 'f' ), $look );
+$a1   = $r1['attrs'];
+same( array( 'top' => '0px', 'right' => '30px', 'bottom' => '0px', 'left' => '30px' ), $a1['submitPadding'] ?? null, 'a button with no padding of its own carries its preset padding onto the submit' );
+same( array( 'top' => '2px', 'right' => '2px', 'bottom' => '2px', 'left' => '2px' ), $a1['submitBorderWidth'] ?? null, 'the preset border width is written (the form draws none)' );
+same( 'solid', $a1['submitBorderStyle'] ?? null, 'and its style' );
+same( 'border', $a1['submitColourBorder'] ?? null, 'and its border colour' );
+same( array( 'desktop' => array( 'topLeft' => '999px', 'topRight' => '999px', 'bottomRight' => '999px', 'bottomLeft' => '999px' ) ), $a1['submitBorderRadius'] ?? null, 'the preset radius is written on all four corners' );
+same( array( 'desktop' => 1.2 ), $a1['submitLineHeight'] ?? null, 'the button\'s line height (1.2) replaces the form\'s 1.5' );
+same( 'primary-text', $a1['submitColour'] ?? null, 'the preset text colour replaces the form\'s default' );
+same( false, isset( $a1['submitBackground'] ), 'a background equal to the form\'s default writes nothing' );
+same( false, isset( $a1['submitFontSize'] ), 'a font size that the form reads from the same preset token writes nothing' );
+same( false, isset( $a1['submitFontWeight'] ), 'and so does the weight' );
+same( 48, $a1['submitMinHeight'] ?? null, 'the button\'s 48px minimum height replaces the form\'s 44px' );
+same( false, F::fold( $bare, array( 'formId' => 'f' ), $look, true )['attrs']['stretchButtonsNarrow'] ?? null, 'a button that fits its text, in a form with no steps, stops the form stretching it in a narrow container' );
+same( array(), array_values( array_filter( array_keys( $a1 ), static fn( $k ) => false !== strpos( (string) $k, '.' ) ) ), 'no attribute name holds a dot (the motion move writes sgsMotion only)' );
+
+// A site with no preset tokens: the stylesheet's own fallbacks are the button's look.
+$bare_look = L::from_plugin( $plugin, array() );
+$r2        = F::fold( $bare, array( 'formId' => 'f' ), $bare_look );
+same( array( 'top' => '14px', 'right' => '24px', 'bottom' => '14px', 'left' => '24px' ), $r2['attrs']['submitPadding'] ?? null, 'no tokens: the stylesheet\'s 14px 24px padding' );
+same( array( 'desktop' => 15 ), $r2['attrs']['submitFontSize'] ?? null, 'no tokens: the button\'s 15px against the form\'s theme size' );
+
+// What the button states itself is never overwritten; a missing side is completed from the stylesheet.
+$stated = F::fold( $bare + array( 'padding' => array( 'desktop' => array( 'top' => '15px', 'right' => '30px', 'bottom' => '15px', 'left' => '30px' ) ) ), array( 'formId' => 'f' ), $look );
+same( array( 'top' => '15px', 'right' => '30px', 'bottom' => '15px', 'left' => '30px' ), $stated['attrs']['submitPadding'], 'a complete padding the button states stays as stated' );
+same( 0, count( array_filter( $stated['moved'], static fn( $m ) => 0 === strpos( $m, 'default padding' ) ) ), 'and is not reported as a default' );
+$partial = F::fold( $bare + array( 'padding' => array( 'desktop' => array( 'top' => '15px', 'bottom' => '15px' ) ) ), array( 'formId' => 'f' ), $look );
+same( array( 'top' => '15px', 'right' => '30px', 'bottom' => '15px', 'left' => '30px' ), $partial['attrs']['submitPadding'], 'a padding that states two sides takes the other two from the preset' );
+$sized = F::fold( $bare + array( 'fontSize' => array( 'desktop' => 16 ), 'fontSizeUnit' => 'px' ), array( 'formId' => 'f' ), $look );
+same( array( 'desktop' => 16 ), $sized['attrs']['submitFontSize'], 'a stated font size is the one that moves' );
+
+// A button with no floor (min-height auto): the form keeps its own floor and the report says so.
+$auto = F::fold( $bare + array( 'minHeight' => array( 'desktop' => 'auto' ) ), array( 'formId' => 'f' ), $look );
+same( false, isset( $auto['attrs']['submitMinHeight'] ), 'min-height auto writes no floor' );
+same( 1, count( array_filter( $auto['look'], static fn( $m ) => 0 === strpos( $m, 'min-height' ) ) ), 'and is reported (the form cannot drop its 44px floor)' );
+
+// Icon: a button icon with no size or gap of its own is 1em of the font and has no gap; the form defaults to 18px and 10px.
+$icon = F::fold( $bare + array( 'icon' => 'arrow-right' ), array( 'formId' => 'f' ), $look );
+same( 17, $icon['attrs']['navIconSize'] ?? null, 'an icon with no size is 1em of the button\'s font (17px)' );
+same( '0px', $icon['attrs']['navIconGap'] ?? null, 'an icon with no gap sits against the label' );
+$icon2 = F::fold( $bare + array( 'icon' => 'arrow-right', 'iconSize' => array( 'desktop' => 16 ), 'iconGap' => array( 'desktop' => '10px' ) ), array( 'formId' => 'f' ), $look );
+same( array( 16, '10px' ), array( $icon2['attrs']['navIconSize'], $icon2['attrs']['navIconGap'] ), 'a stated icon size and gap move as stated' );
+same( false, isset( F::fold( $bare, array( 'formId' => 'f' ), $look )['attrs']['navIconSize'] ), 'no icon: no icon size written' );
+same( 16, F::fold( $bare + array( 'icon' => 'x', 'fontSize' => array( 'desktop' => 16 ), 'fontSizeUnit' => 'px' ), array( 'formId' => 'f' ), $look )['attrs']['navIconSize'] ?? null, 'the icon follows the font size the button states, not the preset\'s' );
+
+// Width: stretching stays for a button that is full width on any device, and for a form with steps.
+$full = F::fold( $bare + array( 'widthType' => array( 'desktop' => 'fit', 'mobile' => 'full' ) ), array( 'formId' => 'f' ), $look, true );
+same( false, array_key_exists( 'stretchButtonsNarrow', $full['attrs'] ), 'a button that is full width on mobile keeps the form\'s narrow stretch' );
+$stepped = F::fold( $bare, array( 'formId' => 'f' ), $look, false );
+same( false, array_key_exists( 'stretchButtonsNarrow', $stepped['attrs'] ), 'a form with steps keeps the narrow stretch for its Next and Previous' );
+
+// A named preset the stylesheet does not hold is reported, not guessed.
+$named = F::fold( $bare + array( 'inheritStyle' => 'brand' ), array( 'formId' => 'f' ), $look );
+same( false, isset( $named['attrs']['submitPadding'] ), 'a named preset writes no look' );
+same( 1, count( $named['look'] ), 'and is reported' );
+
+// No look given: only the stated settings move, as before.
+same( false, isset( F::fold( $bare, array( 'formId' => 'f' ) )['attrs']['submitPadding'] ), 'with no look the fold carries nothing the button did not state' );
+
+// The folder passes a form's own steps to the fold.
+$stepform = '<!-- wp:sgs/form {"formId":"f"} --><!-- wp:sgs/form-step {"label":"A"} --><!-- /wp:sgs/form-step --><!-- wp:sgs/button {"label":"Go","isSubmit":true} /--><!-- /wp:sgs/form -->';
+$o9       = ( new F( $look ) )->migrate_content( $stepform );
+same( false, array_key_exists( 'stretchButtonsNarrow', parse_blocks( $o9['content'] )[0]['attrs'] ), 'the folder keeps the narrow stretch for a form with steps' );
+$o10 = ( new F( $look ) )->migrate_content( '<!-- wp:sgs/form {"formId":"f"} --><!-- wp:sgs/button {"label":"Go","isSubmit":true} /--><!-- /wp:sgs/form -->' );
+same( false, parse_blocks( $o10['content'] )[0]['attrs']['stretchButtonsNarrow'] ?? null, 'the folder stops the narrow stretch for a one-step form' );
+
+
 // A second run changes nothing.
 same( false, $folder->migrate_content( $out['content'] )['changed'], 'a second run changes nothing' );
 

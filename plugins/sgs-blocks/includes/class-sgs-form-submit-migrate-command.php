@@ -61,7 +61,35 @@ class Sgs_Form_Submit_Migrate_Command extends Sgs_Close_Standard_Migrate_Command
 	 * @return object
 	 */
 	protected function folder() {
-		return new Sgs_Form_Submit_Folder();
+		return new Sgs_Form_Submit_Folder( self::site_look() );
+	}
+
+	/**
+	 * What an `sgs/button` with no padding, border, radius, type or colour of its own looks like on this site: the plugin's two
+	 * stylesheets resolved against the site's own tokens (theme.json custom values and font sizes, as the global styles
+	 * hold them), so the converted submit can be given the same values.
+	 *
+	 * @return Sgs_Button_Effective_Look|null Null (reported) when the plugin's stylesheets or manifests cannot be read.
+	 */
+	private static function site_look(): ?Sgs_Button_Effective_Look {
+		$flatten = static function ( $origins, string $key ): array {
+			$out = array();
+			foreach ( is_array( $origins ) ? $origins : array() as $list ) {
+				foreach ( is_array( $list ) ? $list : array() as $item ) {
+					if ( is_array( $item ) && isset( $item['slug'] ) ) {
+						$out[ (string) $item['slug'] ] = isset( $item[ $key ] ) && is_scalar( $item[ $key ] ) ? (string) $item[ $key ] : '';
+					}
+				}
+			}
+			return $out;
+		};
+		$custom  = wp_get_global_settings( array( 'custom' ) );
+		$sizes   = array_filter( $flatten( wp_get_global_settings( array( 'typography', 'fontSizes' ) ), 'size' ), static fn( $size ) => '' !== $size );
+		$look    = Sgs_Button_Effective_Look::from_plugin( SGS_BLOCKS_PATH, Sgs_Button_Effective_Look::tokens( is_array( $custom ) ? $custom : array(), $sizes ) );
+		if ( null === $look ) {
+			\WP_CLI::warning( 'The button and form stylesheets could not be read: an unset padding, border, size or colour of the button is NOT carried onto the converted submit.' );
+		}
+		return $look;
 	}
 
 	/**
@@ -94,6 +122,10 @@ class Sgs_Form_Submit_Migrate_Command extends Sgs_Close_Standard_Migrate_Command
 				foreach ( $change['replaced'] as $line ) {
 					++$replaced;
 					\WP_CLI::warning( sprintf( '  REPLACED form %s: %s.', $change['path'], $line ) );
+				}
+				foreach ( $change['look'] ?? array() as $line ) {
+					++$unmapped;
+					\WP_CLI::warning( sprintf( '  LOOK NOT CARRIED form %s: %s.', $change['path'], $line ) );
 				}
 				foreach ( $change['dropped'] as $where => $value ) {
 					++$unmapped;

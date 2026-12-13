@@ -17,10 +17,28 @@ namespace SGS\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/class-sgs-button-effective-look.php';
+
 /**
  * Pure mapping plus the text patcher. Used by `wp sgs form-submit-migrate`.
  */
 final class Sgs_Form_Submit_Folder {
+
+	/**
+	 * The button's own stylesheet look, for the settings a button leaves unset (null: only the stated settings move).
+	 *
+	 * @var Sgs_Button_Effective_Look|null
+	 */
+	private ?Sgs_Button_Effective_Look $look;
+
+	/**
+	 * Set the effective look used for the button's unset padding, border, radius, type and colours.
+	 *
+	 * @param Sgs_Button_Effective_Look|null $look The look reader, or null for none.
+	 */
+	public function __construct( ?Sgs_Button_Effective_Look $look = null ) {
+		$this->look = $look;
+	}
 
 	const TIERS = array( 'desktop', 'tablet', 'mobile' );
 
@@ -142,11 +160,13 @@ final class Sgs_Form_Submit_Folder {
 	/**
 	 * What one submit button's stored settings become on the form.
 	 *
-	 * @param array<string,mixed> $button Stored attributes of the `sgs/button`.
-	 * @param array<string,mixed> $form   Stored attributes of the `sgs/form`.
-	 * @return array{attrs:array<string,mixed>,moved:string[],unmapped:array<string,string>,dropped:array<string,string>,replaced:string[]}
+	 * @param array<string,mixed>            $button Stored attributes of the `sgs/button`.
+	 * @param array<string,mixed>            $form   Stored attributes of the `sgs/form`.
+	 * @param Sgs_Button_Effective_Look|null $look The button stylesheet's look for unset settings, or null.
+	 * @param bool                           $single_step Whether the form has no steps.
+	 * @return array{attrs:array<string,mixed>,moved:string[],unmapped:array<string,string>,dropped:array<string,string>,replaced:string[],look:string[]}
 	 */
-	public static function fold( array $button, array $form ): array {
+	public static function fold( array $button, array $form, ?Sgs_Button_Effective_Look $look = null, bool $single_step = false ): array {
 		$set      = array();
 		$moved    = array();
 		$unmapped = array();
@@ -249,8 +269,8 @@ final class Sgs_Form_Submit_Folder {
 				$motion['elements']                  = is_array( $motion['elements'] ?? null ) ? $motion['elements'] : array();
 				$motion_held                         = $motion['elements']['submit-button'] ?? null;
 				$motion['elements']['submit-button'] = $elements[ $take ];
-				$note( 'sgsMotion.elements.' . $take, 'sgsMotion.elements.submit-button', $motion );
-				$set['sgsMotion'] = $motion;
+				$moved[]                             = 'sgsMotion.elements.' . $take . ' -> sgsMotion.elements.submit-button';
+				$set['sgsMotion']                    = $motion;
 			}
 		}
 		// Every other stored setting has no home on the form.
@@ -261,6 +281,18 @@ final class Sgs_Form_Submit_Folder {
 			$unmapped[ $key ] = (string) wp_json_encode( $value );
 		}
 		ksort( $unmapped );
+		// What the button's stylesheet painted where it stated no setting: written explicitly where the form's own default differs.
+		$unresolved = array();
+		if ( null !== $look ) {
+			$carried = $look->carry( $button, $set, $form, $single_step );
+			foreach ( $carried['writes'] as $key => $value ) {
+				$set[ $key ] = $value;
+			}
+			foreach ( $carried['notes'] as $line ) {
+				$moved[] = 'default ' . $line;
+			}
+			$unresolved = $carried['unresolved'];
+		}
 		$replaced = array();
 		if ( ! self::is_empty( $motion_held ) && ( $set['sgsMotion']['elements']['submit-button'] ?? null ) !== $motion_held ) {
 			$replaced[] = 'sgsMotion.elements.submit-button (form held ' . wp_json_encode( $motion_held ) . ', the button\'s motion is kept)';
@@ -276,6 +308,7 @@ final class Sgs_Form_Submit_Folder {
 			'unmapped' => $unmapped,
 			'dropped'  => $dropped,
 			'replaced' => $replaced,
+			'look'     => $unresolved,
 		);
 	}
 
@@ -411,7 +444,7 @@ final class Sgs_Form_Submit_Folder {
 			$run['left'][] = sprintf( 'block %s sgs/button: holds inner content, so the form at %s keeps it as a button block.', $first['path'], $path );
 			return;
 		}
-		$out                             = self::fold( is_array( $button['attrs'] ?? null ) ? $button['attrs'] : array(), is_array( $form['attrs'] ?? null ) ? $form['attrs'] : array() );
+		$out                             = self::fold( is_array( $button['attrs'] ?? null ) ? $button['attrs'] : array(), is_array( $form['attrs'] ?? null ) ? $form['attrs'] : array(), $this->look, ! self::has_steps( is_array( $form['innerBlocks'] ?? null ) ? $form['innerBlocks'] : array() ) );
 		$run['patches'][ $seq ]          = $out['attrs'];
 		$run['removed'][ $first['seq'] ] = true;
 		$run['changes'][]                = array(
@@ -422,8 +455,23 @@ final class Sgs_Form_Submit_Folder {
 			'unmapped' => $out['unmapped'],
 			'dropped'  => $out['dropped'],
 			'replaced' => $out['replaced'],
+			'look'     => $out['look'],
 			'refused'  => array(),
 		);
+	}
+
+	/**
+	 * Whether any block below is a form step (a multi-step form).
+	 *
+	 * @param array<int,array<string,mixed>> $blocks Parsed blocks.
+	 */
+	private static function has_steps( array $blocks ): bool {
+		foreach ( $blocks as $block ) {
+			if ( 'sgs/form-step' === ( $block['blockName'] ?? '' ) || ( is_array( $block['innerBlocks'] ?? null ) && self::has_steps( $block['innerBlocks'] ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
