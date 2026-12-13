@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );\n\tconst loneHold",
-		"replace": "true );\n\tconst loneHold",
+		"find": "slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );\n\t// An element's own colour",
+		"replace": "true );\n\t// An element's own colour",
 		"why": "a row of any element holds the hold back"
 	},
 	{
@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "const row = 'written' === res.status ? restOpen( prop, slots ) : null;",
+		"find": "const row = 'written' === res.status && ! ( ownHeld && 'color' === prop ) ? restOpen( prop, slots ) : null;",
 		"replace": "const row = null;",
 		"why": "an open resting row never refuses the hold"
 	}
