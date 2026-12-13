@@ -27,7 +27,7 @@ const OLD_GRID = '.x .sgs-account__wc form.woocommerce-form-login{display:grid;g
 
 // WooCommerce's login form markup (woocommerce/templates/myaccount/form-login.php) with a long tick label and link, as the Eye Care draft words them.
 const PAGE = ( styles, width ) => `<!doctype html><meta charset="utf-8"><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;font:16px/1.4 Arial,sans-serif}
-.woocommerce form .form-row{margin:0 0 12px;padding:0}.woocommerce form .form-row input.input-text{width:100%}.woocommerce .lost_password{margin:0}
+.woocommerce form .form-row{margin:0 0 12px;padding:0}.woocommerce form .form-row::before,.woocommerce form .form-row::after{content:" ";display:table}.woocommerce form .form-row::after{clear:both}.woocommerce form .form-row input.input-text{width:100%}.woocommerce .lost_password{margin:0}
 ${ styles }</style>
 <div class="x"><div class="sgs-account__wc woocommerce" style="width:${ width }px">
 <form class="woocommerce-form woocommerce-form-login login" method="post">
@@ -64,10 +64,12 @@ const wide = await boxes( NEW, 600 );
 check( Math.abs( wide.link.y - wide.remember.y ) < 8, `wide: the link shares the tick's row (link top ${ wide.link.y.toFixed( 1 ) }, tick top ${ wide.remember.y.toFixed( 1 ) })` );
 check( Math.abs( wide.link.r - wide.form.r ) < 1, `wide: the link ends at the form's right edge (${ wide.link.r.toFixed( 1 ) } of ${ wide.form.r.toFixed( 1 ) })` );
 check( 1 === wide.lines, `wide: the label is one line (${ wide.lines })` );
+check( Math.abs( wide.remember.x - wide.form.x ) < 1, `wide: the tick starts at the form's left edge, WooCommerce's clearfix pseudo-elements being no flex items (${ wide.remember.x.toFixed( 1 ) } of ${ wide.form.x.toFixed( 1 ) })` );
 check( wide.submit.y >= Math.max( wide.remember.b, wide.link.b ) - 1 && Math.abs( wide.submit.w - wide.form.w ) < 1, 'wide: the button is below the row at the form\'s full width' );
 
 const narrow = await boxes( NEW, 335 );
 check( narrow.link.y >= narrow.remember.b - 1, `narrow: the link is on its own row under the tick (link top ${ narrow.link.y.toFixed( 1 ) }, tick bottom ${ narrow.remember.b.toFixed( 1 ) })` );
+check( Math.abs( narrow.remember.x - narrow.form.x ) < 1, `narrow: the tick starts at the form's left edge (${ narrow.remember.x.toFixed( 1 ) } of ${ narrow.form.x.toFixed( 1 ) })` );
 check( Math.abs( narrow.link.x - narrow.form.x ) < 1, `narrow: the link starts at the form's left edge (${ narrow.link.x.toFixed( 1 ) } of ${ narrow.form.x.toFixed( 1 ) })` );
 check( 1 === narrow.lines && Math.abs( narrow.labelW - narrow.natural ) < 1, `narrow: the label is one line at its own width (${ narrow.labelW.toFixed( 1 ) } of ${ narrow.natural.toFixed( 1 ) }), not squeezed` );
 check( narrow.submit.y >= narrow.link.b - 1 && Math.abs( narrow.submit.w - narrow.form.w ) < 1, 'narrow: the button stays below both at the form\'s full width' );

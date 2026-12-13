@@ -34,6 +34,17 @@ final class AccountLoginRememberRowTest extends TestCase {
 		$this->assertStringContainsString( 'grid-template-columns:auto minmax(0,1fr)', $this->css( 'beside-button' ) );
 	}
 
+	public function test_both_layouts_hide_the_woocommerce_clearfix_of_the_dissolved_row(): void {
+		foreach ( array( 'remember-row', 'beside-button' ) as $placement ) {
+			$this->assertMatchesRegularExpression(
+				'/\.woocommerce-form-login > \.form-row:has\(\.woocommerce-form-login__submit\)::before,[^{}]*\.form-row:has\(\.woocommerce-form-login__submit\)::after\{display:none;\}/',
+				$this->css( $placement ),
+				$placement
+			);
+		}
+		$this->assertStringNotContainsString( '::before', $this->css( '' ) );
+	}
+
 	public function test_no_placement_prints_no_login_layout(): void {
 		$css = $this->css( '' );
 		$this->assertStringNotContainsString( 'display:grid', $css );

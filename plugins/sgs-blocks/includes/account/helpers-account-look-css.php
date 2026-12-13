@@ -540,6 +540,9 @@ if ( ! function_exists( 'sgs_account_login_look_css' ) ) {
 		$remind = $login . ' .woocommerce-form-login__rememberme';
 		$lost   = $login . ' .lost_password';
 		$submit = $login . ' .woocommerce-form-login__submit';
+		// WooCommerce's clearfix (`.woocommerce form .form-row::before/::after{content:" ";display:table}`) is a zero-width flex or grid item
+		// once the row dissolves into the form with `display:contents`, and under space-between it pushes the tick off the left edge.
+		$clearfix = $login . ' > .form-row:has(.woocommerce-form-login__submit)::before,' . $login . ' > .form-row:has(.woocommerce-form-login__submit)::after{display:none;}';
 		if ( 'remember-row' === $place ) {
 			// The row holding the checkbox and the button dissolves into the form's wrapping flex row: the checkbox and the link share
 			// the row above the full-width button while both fit at their own widths, and the link drops to its own row under the
@@ -548,12 +551,14 @@ if ( ! function_exists( 'sgs_account_login_look_css' ) ) {
 			$css[] = $login . '{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:1rem;}'
 				. $login . ' > *{flex:1 1 100%;}'
 				. $login . ' > .form-row:has(.woocommerce-form-login__submit){display:contents;}'
+				. $clearfix
 				. $remind . '{flex:0 1 auto;order:3;}' . $lost . '{flex:0 0 auto;order:3;margin:0;}'
 				. $submit . '{flex:1 1 100%;order:4;}';
 		} elseif ( 'beside-button' === $place ) {
 			$css[] = $login . '{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:1.5rem;}'
 				. $login . ' > *{grid-column:1/-1;}'
 				. $login . ' > .form-row:has(.woocommerce-form-login__submit){display:contents;}'
+				. $clearfix
 				. $remind . '{grid-column:1/-1;grid-row:3;}' . $submit . '{grid-column:1;grid-row:4;}' . $lost . '{grid-column:2;grid-row:4;margin:0;}';
 		}
 		if ( ! empty( $attributes['hideRememberMe'] ) ) {
