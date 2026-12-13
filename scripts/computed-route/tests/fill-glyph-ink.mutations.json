@@ -76,5 +76,17 @@
 		"find": "...( node.draftSlotGlyphs?.[ slot ] ? { glyph: true } : {} ), ...( reveal ? { reveal } : {} )",
 		"replace": "...( reveal ? { reveal } : {} )",
 		"why": "the glyph mark never reaches Fill's target"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "{ signal: ctl.signal }",
+		"replace": "{}",
+		"why": "the asset request has no cut-off, so one asset that never answers hangs the read"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "setTimeout( () => ctl.abort(), 3000 )",
+		"replace": "setTimeout( () => ctl.abort(), 3000000 )",
+		"why": "the cut-off is so long the read waits on a hung asset"
 	}
 ]

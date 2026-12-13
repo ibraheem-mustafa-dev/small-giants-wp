@@ -473,11 +473,16 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		} else if ( el.matches( 'svg' ) && snap.svg ) {
 			snap.glyphInk = { text: null, markup: snap.svg.markup };
 		} else if ( el.matches( 'img' ) && /\.svg(?:[?#]|$)|^data:image\/svg\+xml/i.test( el.currentSrc || el.getAttribute( 'src' ) || '' ) ) {
+			// A request that never answers is cut after three seconds, so a run with external requests on cannot hang on one asset.
+			const ctl = new AbortController();
+			const cut = setTimeout( () => ctl.abort(), 3000 );
 			try {
-				const body = await ( await fetch( el.currentSrc || el.src ) ).text();
+				const body = await ( await fetch( el.currentSrc || el.src, { signal: ctl.signal } ) ).text();
 				/<svg\b/i.test( body ) && ( snap.glyphInk = { text: null, markup: body } );
 			} catch ( e ) {
-				// An asset the page cannot fetch has no ink read: the box size stands.
+				// An asset the page cannot fetch (or that did not answer in time) has no ink read: the box size stands.
+			} finally {
+				clearTimeout( cut );
 			}
 		}
 		// The stroke of the one svg this element is or holds: its first stroked drawing element's computed stroke width (user units), the

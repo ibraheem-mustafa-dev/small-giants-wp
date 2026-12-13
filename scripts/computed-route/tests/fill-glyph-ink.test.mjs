@@ -127,6 +127,37 @@ test( 'the draft read carries the svg asset\'s source, an inline svg\'s markup a
 	}
 } );
 
+test( 'MUST FAIL: an svg asset that never answers is cut after a few seconds: the collect still returns, with no ink read for that glyph', { timeout: 60000 }, async () => {
+	const { default: net } = await import( 'node:net' );
+	const { loadChromium } = await import( '../lib/fill-read.mjs' );
+	const { collectMany } = await import( '../lib/fill-read-collect.mjs' );
+	const { chromium } = await loadChromium();
+	// A server that accepts the request and never writes a byte back: an external asset that hangs.
+	const sockets = new Set();
+	const hang = net.createServer( ( sock ) => { sockets.add( sock ); sock.on( 'error', () => {} ); sock.on( 'close', () => sockets.delete( sock ) ); } );
+	await new Promise( ( done ) => hang.listen( 0, '127.0.0.1', done ) );
+	const browser = await chromium.launch( { headless: true } );
+	try {
+		const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+		await page.setContent( `<body><img class="slow" src="http://127.0.0.1:${ hang.address().port }/slow.svg" width="21" height="21" alt=""></body>`, { waitUntil: 'commit' } );
+		await page.waitForSelector( '.slow', { state: 'attached' } );
+		const collect = String( () => ( { styles: {} } ) );
+		const resolve = String( ( f ) => document.querySelector( f ) );
+		const started = Date.now();
+		const read = await Promise.race( [
+			page.evaluate( collectMany, [ [ { id: 'a', finder: '.slow', mark: null } ], collect, resolve, null, [], null, 'data-x' ] ),
+			new Promise( ( done ) => setTimeout( () => done( 'HUNG' ), 20000 ) ),
+		] );
+		assert.notEqual( read, 'HUNG', 'the collect waited on an asset that never answers' );
+		assert.equal( read.a.glyphInk, null, 'a glyph whose asset never answered has no ink read' );
+		assert.ok( Date.now() - started < 15000, `the cut-off came after a few seconds (${ Date.now() - started }ms)` );
+	} finally {
+		await browser.close();
+		sockets.forEach( ( sock ) => sock.destroy() );
+		await new Promise( ( done ) => hang.close( done ) );
+	}
+} );
+
 test( 'the skeleton carries the glyph mark to Fill: draftSlotGlyphs sets target.glyph, and a mark on a path the node does not read is a problem', () => {
 	const node = ( extra ) => [ { name: 'sgs/accordion', draftRef: '.a', draftSlots: { '.c > .icons': 'g' }, attributes: {}, innerBlocks: [], ...extra } ];
 	const targets = ( tree ) => skeletonNodes( tree )[ 0 ].targets;

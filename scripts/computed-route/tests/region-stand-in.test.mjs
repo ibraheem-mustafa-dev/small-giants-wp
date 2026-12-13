@@ -21,12 +21,12 @@ const page = () => {
 	return { main, grid, byTpl: { 'Root/16#0': main, 'Root/17#0': grid } };
 };
 // collectMany in the planted page: its finders resolve by tpl, and its read finds nothing (only the stamps are under test).
-function collect( jobs, dom ) {
+async function collect( jobs, dom ) {
 	const saved = globalThis.document;
 	globalThis.document = { createElement: () => ( { getContext: () => ( {} ), remove: () => {} } ), head: { appendChild: () => {} }, documentElement: { getBoundingClientRect: () => ( {} ) } };
 	globalThis.__standInDom = dom.byTpl;
 	try {
-		return collectMany( [ jobs, '() => ( { missing: true } )', '( f ) => globalThis.__standInDom[ f.tpl ] || null', '', [], null, 'data-fill-scope' ] );
+		return await collectMany( [ jobs, '() => ( { missing: true } )', '( f ) => globalThis.__standInDom[ f.tpl ] || null', '', [], null, 'data-fill-scope' ] );
 	} finally {
 		globalThis.document = saved;
 		delete globalThis.__standInDom;
@@ -45,17 +45,17 @@ test( 'MUST FAIL: each node standing in for a draft element gives one stamp-only
 	assert.deepEqual( standInJobs( NODES.filter( ( n ) => 1 !== n.index ) ), [] );
 } );
 
-test( 'MUST FAIL: with the stand-in stamped, the main above the block reads its own layout, not the grid\'s column template', () => {
+test( 'MUST FAIL: with the stand-in stamped, the main above the block reads its own layout, not the grid\'s column template', async () => {
 	const dom = page();
-	const out = collect( [ MAIN_JOB, ...standInJobs( NODES ) ], dom );
+	const out = await collect( [ MAIN_JOB, ...standInJobs( NODES ) ], dom );
 	assert.equal( dom.grid.getAttribute( 'data-fill-owner' ), '1' );
 	assert.equal( layoutElement( dom.main, styleOf ), dom.main );
 	// The stand-in reads nothing: the read covers only the main.
 	assert.deepEqual( Object.keys( out ), [ '0:' ] );
 } );
 
-test( 'without a stand-in the main reads the grid as its layout (the fault the stamp prevents)', () => {
+test( 'without a stand-in the main reads the grid as its layout (the fault the stamp prevents)', async () => {
 	const dom = page();
-	collect( [ MAIN_JOB ], dom );
+	await collect( [ MAIN_JOB ], dom );
 	assert.equal( layoutElement( dom.main, styleOf ), dom.grid );
 } );

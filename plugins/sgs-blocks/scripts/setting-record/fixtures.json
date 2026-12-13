@@ -543,14 +543,16 @@
 				"accordionStyle": "flush",
 				"openIcon": "plus",
 				"closeIcon": "x"
+			},
+			{
+				"iconCircleSize": {
+					"desktop": 37
+				}
 			}
 		],
 		"checkAttributes": {
 			"iconPosition": "right",
-			"iconRotation": 90,
-			"iconCircleSize": {
-				"desktop": 36
-			}
+			"iconRotation": 90
 		},
 		"inner": [
 			{
