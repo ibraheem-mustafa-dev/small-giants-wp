@@ -592,7 +592,8 @@
 					"heldSpace": true
 				},
 				"step-heading-container": {
-					"sameAs": "legends"
+					"sameAs": "legends",
+					"cutsBorder": true
 				},
 				"payment-method": {
 					"any": [

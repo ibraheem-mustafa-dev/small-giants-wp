@@ -259,6 +259,11 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( 'margin' === property && isZero( box.top ) && px( s( 'stack:gap-before' ) ) ) {
 				box.top = px( s( 'stack:gap-before' ) );
 			}
+			// A heading the draft draws cut out of its box's top border (cutsBorder: a fieldset's legend): the live heading's box rides up the
+			// same distance, a negative top margin, so the box's line runs behind it.
+			if ( 'margin' === property && px( s( 'border:cut' ) ) < -PX_TOL ) {
+				box.top = px( s( 'border:cut' ) );
+			}
 			// A choice tile that draws its mark in flow (a dot, then the words): WooCommerce draws its own mark inside the left padding,
 			// so the tile's left padding is where the draft's words start.
 			if ( 'padding' === property && px( s( 'mark:text-left' ) ) ) {

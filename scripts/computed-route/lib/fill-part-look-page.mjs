@@ -13,6 +13,9 @@
 //             steps a setting paints as each copy's bottom margin); every other part reads ''
 //   stackGapBefore  (a part) read the row gap of the column or grid it sits in below an earlier sibling, as `stack:gap-before` (the space
 //             above a box that stands alone under the basket's lines, which a setting paints as its top margin); every other part reads ''
+//   cutsBorder (a part) a heading the draft draws cut out of its box's top border (a fieldset's legend, with the box's line running behind
+//             it): read as `border:cut`, how far above the box's own content start it sits (the heading's top less the box's border-box top,
+//             border and top padding), which the live heading's box takes as its negative top margin
 //   keepInitial (a part) the properties on which the live block's own stylesheet paints something other than the CSS initial (a text link's
 //             24px tap floor, its underline): the draft's value there is written even when it is the initial (`keep:initial`)
 //   glyphInk  (a part) the share of its box that the live block's own glyph fills with ink (a number from 0 to 1: the x of the drawer's close
@@ -822,6 +825,27 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		const p = el.parentElement;
 		return p && el.previousElementSibling ? columnGap( p ) : '';
 	};
+	// How far a heading drawn cut out of its box's top border sits above where its box's own content would start: a heading (a
+	// fieldset's legend, a section's first child pulled up) whose box crosses the top border line of its parent, so the line runs behind
+	// it. The offset, in px, is the heading's top less the parent's border-box top, the border and the parent's top padding: negative
+	// where the heading rides up into the border. '' where the heading starts inside the border (an ordinary heading in the box).
+	const borderCut = ( el ) => {
+		const p = el.parentElement;
+		if ( ! p ) {
+			return '';
+		}
+		const ps = styleOf( p );
+		const bw = parseFloat( ps.borderTopWidth ) || 0;
+		if ( ! bw || /none|hidden/.test( ps.borderTopStyle ) ) {
+			return '';
+		}
+		const e = box( el );
+		const c = box( p );
+		if ( e.top > c.top + bw - 0.5 || e.bottom < c.top + bw ) {
+			return '';
+		}
+		return `${ Math.round( ( e.top - c.top - bw - ( parseFloat( ps.paddingTop ) || 0 ) ) * 100 ) / 100 }px`;
+	};
 	// The row gap of a flex or grid element where it draws its children on more than one row (one shown child starts below another: a
 	// grid stacked into one column, a wrapped row): `rows:gap`. '' where every child shares one row, since a row gap then paints nothing
 	// (the basket grid at a wide screen, its column and summary card side by side). Children taken out of flow are not rows.
@@ -1020,7 +1044,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;
