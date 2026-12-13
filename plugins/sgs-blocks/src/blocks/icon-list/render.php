@@ -366,7 +366,7 @@ if ( function_exists( 'sgs_typography_css_rule' ) ) {
 	}
 	// How the list's links are underlined; an explicit choice here replaces the row's inherited decoration and the
 	// theme's site-wide link sweep (utilities.css), so one link never carries two. The doubled class outranks both.
-	$sgs_ilist_link_underline = sgs_link_underline_css( $attributes, '', $root_sel . $root_sel );
+	$sgs_ilist_link_underline = sgs_link_underline_css( $attributes, '', $root_sel . $root_sel, '', false, $root_sel . $root_sel . ' .sgs-icon-list__item' );
 	if ( '' !== $sgs_ilist_link_underline ) {
 		$scoped_css[] = $sgs_ilist_link_underline;
 		if ( in_array( $attributes['linkUnderline'] ?? '', array( 'none', 'always', 'hover' ), true ) ) {
@@ -496,12 +496,17 @@ $sgs_ilist_text_hover_resolved  = sgs_resolve_text_colour_or_gradient(
 $sgs_ilist_text_normal_decl     = sgs_text_colour_decl( $sgs_ilist_text_normal_resolved );
 $sgs_ilist_text_hover_decl      = sgs_text_colour_decl( $sgs_ilist_text_hover_resolved );
 if ( '' !== $sgs_ilist_text_normal_decl || '' !== $sgs_ilist_text_hover_decl ) {
-	foreach ( array( $text_sel, $text_link_sel ) as $sgs_ilist_text_colour_sel ) {
+	// The hover colour is keyed on the row, the one hover area the text shift (itemTextShiftHover) and the link underline also use:
+	// a shifted text moves out from under the pointer, and a padded row is a bigger target than its text.
+	foreach ( array( $text_sel => ' .sgs-icon-list__text', $text_link_sel => ' .sgs-icon-list__text .sgs-icon-list__item-link' ) as $sgs_ilist_text_colour_sel => $sgs_ilist_text_hover_suffix ) {
 		$scoped_css[] = sgs_emit_state_colour_css(
 			$sgs_ilist_text_colour_sel,
 			'' !== $sgs_ilist_text_normal_decl ? array( $sgs_ilist_text_normal_decl ) : array(),
-			'' !== $sgs_ilist_text_hover_decl ? array( $sgs_ilist_text_hover_decl ) : array()
+			array()
 		);
+		if ( '' !== $sgs_ilist_text_hover_decl ) {
+			$scoped_css[] = sgs_hover_state_rules( $item_row_sel, $sgs_ilist_text_hover_decl, ':focus-within', $sgs_ilist_text_hover_suffix );
+		}
 	}
 }
 // Gradient companion rule — a no-op for a flat colour, MANDATORY beside
@@ -515,10 +520,10 @@ if ( '' !== $sgs_ilist_text_grad_css ) {
 }
 if ( '' !== $sgs_ilist_text_hover_resolved && $sgs_ilist_text_hover_resolved !== $sgs_ilist_text_normal_resolved ) {
 	$sgs_ilist_text_grad_hover_css = sgs_hover_media_wrap(
-		sgs_text_colour_gradient_fallback_rule( SGS_HOVER_NOT_TOUCH . ' ' . $text_sel . ':hover', $sgs_ilist_text_hover_resolved )
-		. sgs_text_colour_gradient_fallback_rule( SGS_HOVER_NOT_TOUCH . ' ' . $text_link_sel . ':hover', $sgs_ilist_text_hover_resolved )
-	) . sgs_text_colour_gradient_fallback_rule( $text_sel . ':focus-visible', $sgs_ilist_text_hover_resolved )
-		. sgs_text_colour_gradient_fallback_rule( $text_link_sel . ':focus-visible', $sgs_ilist_text_hover_resolved );
+		sgs_text_colour_gradient_fallback_rule( SGS_HOVER_NOT_TOUCH . ' ' . $item_row_sel . ':hover .sgs-icon-list__text', $sgs_ilist_text_hover_resolved )
+		. sgs_text_colour_gradient_fallback_rule( SGS_HOVER_NOT_TOUCH . ' ' . $item_row_sel . ':hover .sgs-icon-list__text .sgs-icon-list__item-link', $sgs_ilist_text_hover_resolved )
+	) . sgs_text_colour_gradient_fallback_rule( $item_row_sel . ':has(:focus-visible) .sgs-icon-list__text', $sgs_ilist_text_hover_resolved )
+		. sgs_text_colour_gradient_fallback_rule( $item_row_sel . ':has(:focus-visible) .sgs-icon-list__text .sgs-icon-list__item-link', $sgs_ilist_text_hover_resolved );
 	if ( '' !== $sgs_ilist_text_grad_hover_css ) {
 		$scoped_css[] = $sgs_ilist_text_grad_hover_css;
 	}

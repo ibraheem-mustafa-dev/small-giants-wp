@@ -1,0 +1,44 @@
+[
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "$scoped_css[] = sgs_hover_state_rules( $item_row_sel, $sgs_ilist_text_hover_decl, ':focus-within', $sgs_ilist_text_hover_suffix );",
+  "replace": "$scoped_css[] = sgs_hover_state_rules( $sgs_ilist_text_colour_sel, $sgs_ilist_text_hover_decl );",
+  "why": "the hover colour goes back to the text or link hover"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "$sgs_ilist_text_colour_sel => $sgs_ilist_text_hover_suffix ) {",
+  "replace": "$sgs_ilist_text_colour_sel => $sgs_ilist_text_hover_suffix ) { $sgs_ilist_text_hover_suffix = ' .sgs-icon-list__text';",
+  "why": "the link gets the text's suffix: the link keeps its own colour on row hover"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "$sgs_ilist_text_colour_sel => $sgs_ilist_text_hover_suffix ) {",
+  "replace": "$sgs_ilist_text_colour_sel => $sgs_ilist_text_hover_suffix ) { if ( $sgs_ilist_text_colour_sel === $text_link_sel ) { continue; }",
+  "why": "the link's colour rule is dropped"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "$scoped_css[] = sgs_hover_state_rules( $item_row_sel, $sgs_ilist_text_hover_decl, ':focus-within', $sgs_ilist_text_hover_suffix );",
+  "replace": "$scoped_css[] = sgs_hover_state_rules( $item_row_sel, $sgs_ilist_text_hover_decl, ':focus-visible', $sgs_ilist_text_hover_suffix );",
+  "why": "keyboard focus inside the row no longer paints the hover colour"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "sgs_link_underline_css( $attributes, '', $root_sel . $root_sel, '', false, $root_sel . $root_sel . ' .sgs-icon-list__item' );",
+  "replace": "sgs_link_underline_css( $attributes, '', $root_sel . $root_sel );",
+  "why": "the underline goes back to the link hover"
+ },
+ {
+  "file": "includes/helpers-link-underline.php",
+  "find": "$hs         = '' === $hover_host ? $link : $hover_host;",
+  "replace": "$hs         = $link;",
+  "why": "the hover host is ignored"
+ },
+ {
+  "file": "src/blocks/icon-list/render.php",
+  "find": "SGS_HOVER_NOT_TOUCH . ' ' . $item_row_sel . ':hover .sgs-icon-list__text', $sgs_ilist_text_hover_resolved )",
+  "replace": "SGS_HOVER_NOT_TOUCH . ' ' . $text_sel . ':hover', $sgs_ilist_text_hover_resolved )",
+  "why": "the gradient hover fallback goes back to the text hover"
+ }
+]

@@ -54,9 +54,12 @@ if ( ! function_exists( 'sgs_link_underline_css' ) ) {
 	 * @param bool   $self       True when `$selector` IS the link (a button is itself the `<a>`): the rules then style
 	 *                           `$selector` rather than `$selector a`, and the stylesheet's own hover and focus resets
 	 *                           are beaten variant by variant (see `sgs_link_underline_self_css`).
+	 * @param string $hover_host Optional selector of a larger hover area (a list row) that drives the hover and keyboard-focus
+	 *                           look of the links inside `$selector`: the line then appears while the pointer is anywhere on that
+	 *                           element, as its other hover looks do. '' keeps the hover on the link itself. Ignored with `$self`.
 	 * @return string CSS, or '' when the setting is unset or unknown.
 	 */
-	function sgs_link_underline_css( array $attributes, $prefix, $selector, $paint = '', $self = false ): string {
+	function sgs_link_underline_css( array $attributes, $prefix, $selector, $paint = '', $self = false, $hover_host = '' ): string {
 		$mode = (string) ( $attributes[ sgs_typography_attr( $prefix, 'LinkUnderline' ) ] ?? '' );
 		if ( ! in_array( $mode, array( 'none', 'always', 'hover', 'sweep' ), true ) || '' === trim( (string) $selector ) ) {
 			return '';
@@ -66,6 +69,11 @@ if ( ! function_exists( 'sgs_link_underline_css' ) ) {
 		}
 
 		$link = $selector . ' a';
+		// The element the hover and focus rules key on, its focus pseudo-class and its suffix to the link: the link itself, or a hover host that holds it.
+		$hover_host = trim( (string) $hover_host );
+		$hs         = '' === $hover_host ? $link : $hover_host;
+		$hf         = '' === $hover_host ? ':focus-visible' : ':focus-within';
+		$hsuf       = '' === $hover_host ? '' : ' a';
 		// Forced-colours mode paints links in the system colour only: the line comes back at rest.
 		$forced = '@media (forced-colors: active){' . $link . '{text-decoration:underline;}}';
 		if ( 'none' === $mode ) {
@@ -84,10 +92,10 @@ if ( ! function_exists( 'sgs_link_underline_css' ) ) {
 				. ( '' !== $colour ? 'text-decoration-color:' . $colour . ';' : '' )
 				. ( '' !== $offset ? 'text-underline-offset:' . $offset . ';' : '' ) . '}';
 			if ( 'always' === $mode ) {
-				return $css . ( '' !== $colour_hover ? sgs_hover_state_rules( $link, 'text-decoration-color:' . $colour_hover ) : '' );
+				return $css . ( '' !== $colour_hover ? sgs_hover_state_rules( $hs, 'text-decoration-color:' . $colour_hover, $hf, $hsuf ) : '' );
 			}
 			return $css
-				. sgs_hover_state_rules( $link, 'text-decoration-line:underline' . ( '' !== $colour_hover ? ';text-decoration-color:' . $colour_hover : '' ) )
+				. sgs_hover_state_rules( $hs, 'text-decoration-line:underline' . ( '' !== $colour_hover ? ';text-decoration-color:' . $colour_hover : '' ), $hf, $hsuf )
 				. '@media (forced-colors: active){' . $link . '{text-decoration-line:underline;}}';
 		}
 
@@ -106,10 +114,10 @@ if ( ! function_exists( 'sgs_link_underline_css' ) ) {
 			. 'transition:background-size var(--wp--custom--link-sweep--duration, 0.25s) var(--wp--custom--easing--ease-out, ease-out);}';
 		$css .= $line . ':dir(rtl){background-position:100% 100%;}';
 		$css .= sgs_hover_state_rules(
-			$link,
+			$hs,
 			'background-size:100% ' . $size . ( '' !== $colour_hover ? ';background-image:linear-gradient(' . $colour_hover . ',' . $colour_hover . ')' : '' ),
-			':focus-visible',
-			$paint
+			$hf,
+			$hsuf . $paint
 		);
 		$css .= '@media (prefers-reduced-motion: reduce){' . $line . '{transition:none;}}';
 		$css .= $forced;
