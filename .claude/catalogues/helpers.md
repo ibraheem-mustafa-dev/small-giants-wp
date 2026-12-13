@@ -132,12 +132,14 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_button_icon_circle_css` | `function sgs_button_icon_circle_css( string $uid, array $attributes ): array` | The scoped CSS rules for the circle behind a button's icon. | no markup |
 
-#### `includes/helpers-button-icon-gap-hover.php` — 2 function(s)
+#### `includes/helpers-button-icon-gap-hover.php` — 4 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_button_icon_gap_hover_values` | `function sgs_button_icon_gap_hover_values( $tiers ): array` | The effective hover gap per tier, sanitised; a tier that equals the one above it is dropped. | no markup |
 | `sgs_button_icon_gap_hover_css` | `function sgs_button_icon_gap_hover_css( string $selector, $tiers ): string` | The hover gap rules for one button. | no markup |
+| `sgs_button_icon_gap_hover_timing` | `function sgs_button_icon_gap_hover_timing( $motion ): array` | The hover movement timing the instance's `sgsMotion` states on its root element, as CSS values. | no markup |
+| `sgs_button_icon_gap_hover_transition_css` | `function sgs_button_icon_gap_hover_transition_css( string $selector, $motion ): string` | The rule that makes the root transition `gap` while a hover gap is set: the duration (the instance's hover movement duration, else the… | no markup |
 
 #### `includes/helpers-button-inner-kses.php` — 2 function(s)
 
@@ -260,10 +262,11 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_instalment_minor` | `function sgs_instalment_minor( int $total_minor, int $count ): int` | One instalment of a total: the total in minor units divided by the count, rounded to the nearest minor unit (£139 over 3 is 4633). The JS… | no markup |
 | `sgs_instalments_note_fill` | `function sgs_instalments_note_fill( string $note, string $amount_html ): string` | A typed instalments note with its amount in place, for a note the server prints whole (the buy box's): the note through… | no markup |
 
-#### `includes/helpers-close-offset.php` — 2 function(s)
+#### `includes/helpers-close-offset.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
+| `sgs_close_offset_end_margin` | `function sgs_close_offset_end_margin(): string` | The physical margin property that is the inline end of a close button's header row: `margin-right` on a left-to-right site (the property… | no markup |
 | `sgs_close_offset_resolve` | `function sgs_close_offset_resolve( $raw, string $tier ): array` | The offset in force at one device tier. | no markup |
 | `sgs_close_offset_css` | `function sgs_close_offset_css( $raw, string $selector ): string` | The scoped CSS that moves one close part: a rule at desktop, and a media rule only at a tier whose offset differs from the tier above.… | no markup |
 
@@ -741,6 +744,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_order_is_pickup` | `function sgs_order_is_pickup( $order ): bool` | Whether the order's shipping line is a local pickup method: WooCommerce's block `pickup_location`, the classic `local_pickup`, or an id… | no markup |
 
+#### `includes/helpers-painted-stroke.php` — 1 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_painted_stroke_width_rules` | `function sgs_painted_stroke_width_rules( string $svg_selector, $raw ): array` | The two scoped rules that paint a glyph's line width. | no markup |
+
 #### `includes/helpers-preselect-url.php` — 2 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1215,7 +1224,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**116 files, 620 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**117 files, 624 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
