@@ -1,0 +1,17 @@
+[
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "{ 2: 'half', 3: 'third' }[ members.length ]", "replace": "{ 2: 'third', 3: 'third' }[ members.length ]", "why": "a row of two is a third"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "{ 2: 'half', 3: 'third' }[ members.length ]", "replace": "{ 1: 'full', 2: 'half', 3: 'third', 4: 'third' }[ members.length ]", "why": "a lone box or a row of four is a grid"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "const unseen = !! aria && ! BOUND.test( aria ) && ! wrap;", "replace": "const unseen = !! aria && ! BOUND.test( aria );", "why": "a label a visible label element gives is hidden"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "const unseen = !! aria && ! BOUND.test( aria ) && ! wrap;", "replace": "const unseen = ! wrap;", "why": "a field with no label of its own is hidden"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "cells( c ).length === own.length && members.every(", "replace": "members.every(", "why": "a header row with another cell count heads the boxes"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "if ( above && ! headed.has( above ) &&", "replace": "if ( above &&", "why": "every row under the header repeats its headings"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "( members[ 0 ].attributes.rowHeading = words( gutter ) )", "replace": "members.forEach( ( f ) => ( f.attributes.rowHeading = words( gutter ) ) )", "why": "every box of a row carries the row's heading"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "const gutter = own.find( ( c ) => ! holdsField( c ) && words( c ) );", "replace": "const gutter = own.find( ( c ) => words( c ) );", "why": "the cell holding a field leads the row"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "members.forEach( ( f ) => ( f.attributes.columnHeading = words( cells( above )[ at( f ) ] ) ) );", "replace": "members.forEach( ( f ) => ( f.attributes.columnHeading = words( cells( above )[ 1 ] ) ) );", "why": "each box takes the first heading"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "! holdsField( c ) && cells( c ).length === own.length", "replace": "cells( c ).length === own.length", "why": "a row of boxes is read as the heading row"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "return { block, label, key: k, ...( unseen && has( block, 'labelStyle' ) ? { attributes: { labelStyle: 'hidden' } } : {} ) };", "replace": "return { block, label, key: k, ...( unseen ? { attributes: { labelStyle: 'hidden' } } : {} ) };", "why": "a block with no label style setting is given one"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "members.every( ( f ) => has( f.block, 'columnHeading' ) )", "replace": "true", "why": "a block with no column heading setting is given one"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "if ( ! width || ! members.every( ( f ) => has( f.block, 'width' ) ) ) {", "replace": "if ( ! width ) {", "why": "a block with no width setting is given one"},
+	{"file": "lib/skeleton-choice-flow-tree.mjs", "find": "attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }", "replace": "attributes: { ...( f.label ? { label: f.label } : {} ) }", "why": "the field's settings never reach its node"},
+	{"file": "lib/skeleton-rules.mjs", "find": "has: ( block, attr ) => !! facts.attr?.( block, attr ) } )", "replace": "has: () => true } )", "why": "the database is not asked whether the block has the setting"}
+]

@@ -1598,7 +1598,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	pictureGrids.notes.push( ...textGrids.notes );
 	// A surface the page map holds as an sgs_choice_flow row: what the flow holds, read from the fact record.
 	const role = surface.role ?? null;
-	const flow = R.choiceFlow && 'choiceFlow' === role?.role ? choiceFlowModel( { view, rootKey: view.entry( m.root )?.template.key ?? null, R: R.choiceFlow, formControl: R.formControl, brands: facts.brands || [], surfaceKind: surface.kind, parts: scope?.surfaceParts ?? [], folder: handoffOf( facts ), sale: surface.saleOf?.( view.entry( m.root )?.template.component ) ?? null, slug: role.row.slug, effects: blockEffects( R.choiceFlow.block ) } ) : null;
+	const flow = R.choiceFlow && 'choiceFlow' === role?.role ? choiceFlowModel( { view, rootKey: view.entry( m.root )?.template.key ?? null, R: R.choiceFlow, formControl: R.formControl, brands: facts.brands || [], surfaceKind: surface.kind, parts: scope?.surfaceParts ?? [], folder: handoffOf( facts ), sale: surface.saleOf?.( view.entry( m.root )?.template.component ) ?? null, slug: role.row.slug, effects: blockEffects( R.choiceFlow.block ), has: ( block, attr ) => !! facts.attr?.( block, attr ) } ) : null;
 	// The surface's accordions, sliders and tabs, recognised by what the draft's code does (lib/skeleton-widgets.mjs), read
 	// once on first use.
 	let widgetsRead = null;

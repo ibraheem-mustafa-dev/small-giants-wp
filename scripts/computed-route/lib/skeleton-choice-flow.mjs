@@ -64,14 +64,14 @@ function recordTree( els, rootKey ) {
 // o: { view (lib/skeleton-record.mjs::recordView), rootKey (the flow root's record key), R (rules.choiceFlow), formControl
 // (rules.formControl), brands (lib/brand-registry.mjs), surfaceKind, parts (the surface's surfaces.json parts, from
 // surfaceContext), folder (the handoff folder, for the logic of the flow's and a mounted component), sale (lib/flow-product.mjs::flowSale's answer for the flow's component),
-// slug (the flow's page-map slug: its price groups are named after it), effects (lib/choice-flow-options.mjs::stageEffects) }. Returns { attributes (the root's settings), steps [{ key, label, question?, fields [{ block, label, key }],
+// slug (the flow's page-map slug: its price groups are named after it), effects (lib/choice-flow-options.mjs::stageEffects), has ( block, attribute => whether the block has the setting: the database's) }. Returns { attributes (the root's settings), steps [{ key, label, question?, fields [{ block, label, key, attributes? }],
 // result?, parts? (the record keys of the question's own pieces: heading, intro, description, badge, toggle), wrapper? (the
 // record key of the step's own element: a panel's), resultAt? (the record key a result part's result is drawn from) }], covered (record key -> what draws it), copies
 // [{ words, reason }], pieces (lib/skeleton-choice-flow-refs.mjs::flowPieces: the record keys of the flow's own pieces),
 // handovers, notes, missing [{ key, why }] (what a question cannot draw: a missing feature on the question's row), prices (the question price groups for the site's
 // add-on price list: [{ key, label, options: [{ key, label, price }] }]), pictures (each option picture drawn in code:
 // [{ step, option, file, svg }], placed by lib/choice-flow-pictures.mjs::placePictures) }.
-export function choiceFlowModel( { view, rootKey, R, formControl = null, brands = [], surfaceKind = null, parts = [], folder = null, sale = null, slug: flowSlug = 'flow', effects = new Map() } ) {
+export function choiceFlowModel( { view, rootKey, R, formControl = null, brands = [], surfaceKind = null, parts = [], folder = null, sale = null, slug: flowSlug = 'flow', effects = new Map(), has = () => true } ) {
 	const els = view.elements || {};
 	const out = { attributes: {}, steps: [], covered: new Map(), copies: [], handovers: [], notes: [], missing: [], prices: [], pictures: [] };
 	if ( ! rootKey || ! els[ rootKey ] ) {
@@ -335,7 +335,7 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 	};
 	// A panel a question opens: a step holding the panel's fields and a result worded by its texts.
 	function panelStep( p, label, why ) {
-		const fields = t.desc( p ).filter( ( k ) => FIELD_TAGS.has( rec( k ).realTag ) && 'hidden' !== String( rec( k ).attrs?.type ?? '' ).toLowerCase() ).map( ( k ) => fieldOf( k, p ) ).filter( Boolean );
+		const fields = fieldGrid( t.desc( p ).filter( ( k ) => FIELD_TAGS.has( rec( k ).realTag ) && 'hidden' !== String( rec( k ).attrs?.type ?? '' ).toLowerCase() ).map( ( k ) => fieldOf( k, p ) ).filter( Boolean ) );
 		const texts = t.desc( p ).filter( ( k ) => real( k ) && literal( k ) ).map( literal );
 		const paras = t.desc( p ).filter( ( k ) => 'p' === rec( k ).realTag && literal( k ) ).map( literal );
 		const result = fields.length ? { heading: '', ...( paras.length ? { body: paras.join( ' ' ) } : {} ) } : { heading: texts[ 0 ] || '', ...( texts.length > 1 ? { body: texts.slice( 1 ).join( ' ' ) } : {} ) };
@@ -392,7 +392,53 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 			'label' === rec( p ).realTag && ( wrap = p );
 		}
 		const label = ( aria && ! BOUND.test( aria ) ? aria : '' ) || ( wrap ? t.desc( wrap ).map( literal ).find( Boolean ) : '' ) || t.desc( panel ).map( literal ).find( Boolean ) || '';
-		return { block, label, key: k };
+		// A label only the control's aria-label gives is read by screen readers: the draft shows no label for the field.
+		const unseen = !! aria && ! BOUND.test( aria ) && ! wrap;
+		return { block, label, key: k, ...( unseen && has( block, 'labelStyle' ) ? { attributes: { labelStyle: 'hidden' } } : {} ) };
+	}
+
+	// The fields laid out as a small table (a prescription: sphere, cylinder and axis of each eye): fields that share one row element
+	// (two or three of them) are that row's half or third boxes. The row above that holds no field and one cell for each of the row's
+	// is the column headings, shown once, over the first row that sits under it; a cell of a row that holds no field and says
+	// something (R, L) is the row's heading. The block prints each heading with its own box (columnHeading, rowHeading), the
+	// row heading on the row's first box, and the box's label stays the accessible name.
+	function fieldGrid( list ) {
+		const up = ( k ) => {
+			for ( let x = t.parent( k ); x; x = t.parent( x ) ) {
+				if ( real( x ) ) {
+					return x;
+				}
+			}
+			return null;
+		};
+		// A row's cells: its real children, looking through conditions and loops.
+		const cells = ( row ) => t.kids( row ).flatMap( ( c ) => ( real( c ) ? [ c ] : cells( c ) ) );
+		const holdsField = ( k ) => [ k, ...t.desc( k ) ].some( ( d ) => FIELD_TAGS.has( rec( d ).realTag ) );
+		const rows = new Map();
+		list.forEach( ( f ) => {
+			const row = up( f.key );
+			row && ( rows.get( row ) ?? rows.set( row, [] ).get( row ) ).push( f );
+		} );
+		const headed = new Set();
+		for ( const [ row, members ] of rows ) {
+			const width = { 2: 'half', 3: 'third' }[ members.length ];
+			if ( ! width || ! members.every( ( f ) => has( f.block, 'width' ) ) ) {
+				continue;
+			}
+			const own = cells( row );
+			const at = ( f ) => own.findIndex( ( c ) => c === f.key || t.desc( c ).includes( f.key ) );
+			members.forEach( ( f ) => ( f.attributes = { ...f.attributes, width } ) );
+			const holder = up( row );
+			const rowsAbove = holder ? cells( holder ).slice( 0, Math.max( 0, cells( holder ).indexOf( row ) ) ).reverse() : [];
+			const above = rowsAbove.find( ( c ) => ! holdsField( c ) && cells( c ).length === own.length && members.every( ( f ) => words( cells( c )[ at( f ) ] ?? '' ) ) );
+			if ( above && ! headed.has( above ) && members.every( ( f ) => has( f.block, 'columnHeading' ) ) ) {
+				headed.add( above );
+				members.forEach( ( f ) => ( f.attributes.columnHeading = words( cells( above )[ at( f ) ] ) ) );
+			}
+			const gutter = own.find( ( c ) => ! holdsField( c ) && words( c ) );
+			gutter && has( members[ 0 ].block, 'rowHeading' ) && ( members[ 0 ].attributes.rowHeading = words( gutter ) );
+		}
+		return list;
 	}
 
 	// Result parts of the surface (surfaces.json kind result) are result steps.
