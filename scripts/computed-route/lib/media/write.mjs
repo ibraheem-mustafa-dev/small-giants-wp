@@ -122,6 +122,9 @@ export function mediaWrites( { slots, attributes = {}, reads, resolve, fact = nu
 				( out.writes.some( ( w ) => w.attr === slot[ key ] ) || JSON.stringify( attributes[ slot[ key ] ] ) === JSON.stringify( composed.slot[ key ] ) ) && ( out.decided[ slot[ key ] ] = composed.slot[ key ] );
 			}
 		} );
+		// A height the draft states but computes to nothing (height:100% of an indefinite parent) writes no Height, and the setting is still
+		// the writer's own: held empty, so the property route cannot write the declared 100% ("Match its space") over the verdict.
+		slot.height && composed.inert?.includes( 'height' ) && undefined === composed.slot.height && ( out.decided[ slot.height ] = {} );
 		// What the draft states for the picture and no setting of this slot takes (a `width: auto` beside a declared height) is said,
 		// never dropped. A look of the picture's own element (its fit, focal point, shape, filter, border, shadow, padding, opacity,
 		// blend) is written by the universal property route from the element's computed styles, so it is no gap of this writer.

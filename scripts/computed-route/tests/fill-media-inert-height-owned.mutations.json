@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/media/write.mjs", "find": "slot.height && composed.inert?.includes( 'height' ) && undefined === composed.slot.height && ( out.decided[ slot.height ] = {} );", "replace": "", "why": "an inert height registers nothing, so the property route writes 100% over the verdict" },
+	{ "file": "lib/media/write.mjs", "find": "undefined === composed.slot.height && ( out.decided[ slot.height ] = {} );", "replace": "( out.decided[ slot.height ] = {} );", "why": "a width with a px height is held empty over the written Height" },
+	{ "file": "lib/media/write.mjs", "find": "slot.height && composed.inert?.includes( 'height' )", "replace": "composed.inert?.includes( 'height' )", "why": "a slot with no Height setting registers a Height" },
+	{ "file": "lib/media/index.mjs", "find": "fill.inertHeight && ! inert.includes( 'height' ) && inert.push( 'height' );", "replace": "fill.inertHeight && inert.push( 'height' ); inert.length = 0;", "why": "the inert verdict is not carried out of the slot document" }
+]

@@ -17,7 +17,7 @@ const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
 /**
  * @param {Object} o { reads, wrapper, schema, shapes }.
- * @return {{target:string, slot:Object, reported:Object[], notes:string[]}} The slot document.
+ * @return {{target:string, slot:Object, reported:Object[], notes:string[], inert:string[]}} The slot document; `inert` names the sizing keys the draft states but computes to nothing (`height` for a height:100% of an indefinite parent).
  */
 export function slotFromReads( { reads, wrapper = null, schema, shapes = null } ) {
 	const reported = [];
@@ -37,12 +37,14 @@ export function slotFromReads( { reads, wrapper = null, schema, shapes = null } 
 		verdict.absorb || notes.push( `wrapper not merged: ${ verdict.reason }` );
 	}
 	const perTier = {};
+	const inert = [];
 	for ( const [ w, tier ] of TIERS ) {
 		const element = reads?.[ w ]?.element;
 		if ( ! element ) {
 			continue;
 		}
 		const fill = heightFill( element );
+		fill.inertHeight && ! inert.includes( 'height' ) && inert.push( 'height' );
 		const rows = styleRows( element, fill, shapes );
 		perTier[ tier ] = rows.writes;
 		reported.push( ...rows.reported.map( ( r ) => ( { ...r, width: w } ) ) );
@@ -69,7 +71,7 @@ export function slotFromReads( { reads, wrapper = null, schema, shapes = null } 
 			v !== undefined && ( slot[ key ] = v );
 		}
 	}
-	return { target, slot, reported, notes };
+	return { target, slot, reported, notes, inert };
 }
 
 export { heightFill, absorbs, placement, kindPerWidth, styleRows, WIDTH_TIER };
