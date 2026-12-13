@@ -1122,7 +1122,8 @@
 							}
 						},
 						{
-							"sameAs": "lines"
+							"sameAs": "lines",
+							"fallback": true
 						}
 					],
 					"neighbours": [

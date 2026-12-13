@@ -30,7 +30,8 @@
 //   placeholder  with rel 'label': a field that shows no label but holds placeholder words stands for its label, read as its
 //             ::placeholder (the words a floating label shows inside an empty field); a shown label always wins
 //   perRoot   apply smallest and pick to each search root's matches on their own (one result per basket line, say)
-//   any       a list of locators: the first that finds something answers
+//   any       a list of locators: the first that finds something answers (a branch with `fallback: true` stands in for a part the draft does
+//             not draw: its elements carry `fallback`, so a visibility switch still reads the part as absent)
 //   rel       what to return for each match: 'self' (default), 'label', 'wrapper', 'parent', { childIndex, deepest },
 //             { child: matcher, deepest }, { ancestor: matcher }, { climb: matcher } (the outermost ancestor that satisfies the matcher
 //             through an unbroken chain of parents each holding the element below it alone: a picture's tile), { sibling: -1 or 1, deepest },
@@ -672,6 +673,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			for ( const [ i, alt ] of loc.any.entries() ) {
 				done = locate( alt, `${ key }#${ i }` );
 				if ( done.length ) {
+					// A branch marked `fallback` stands in for a part the draft does not draw (the line itself where no rule divides the lines):
+					// its elements are read for their look, and each carries `fallback`, so nothing treats the part as drawn.
+					alt.fallback && ( done = Object.assign( [ ...done ], { fallback: true } ) );
 					break;
 				}
 			}
@@ -1011,7 +1015,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;

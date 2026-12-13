@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test, { after, before } from 'node:test';
-import { findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
+import { buildLook, findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
 const LOC = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups;
@@ -101,4 +101,34 @@ test( 'the checkout summary\'s shipping-via part is the summary\'s own 13px item
 	} finally {
 		served.close();
 	}
+} );
+
+// A row drawn as a boxed card with no rule between rows stands in for the item cell (`fallback`): its padding is the cell's, and the
+// separators the draft does not draw are still hidden (sgsItemHideSeparators true).
+const CELL_ROWS = [
+	{ attr_name: 'sgsItemCellPadding', attr_type: 'object', role: 'layout', css_property: 'padding', css_element: 'line-item-cell', css_state: null, css_tier: null, is_responsive: 1, tier_shape: 'tier_object', enum_values: null, default_value: null },
+	{ attr_name: 'sgsItemHideSeparators', attr_type: 'boolean', role: 'boolean-visibility', css_property: 'border-top-width', css_element: 'line-item-cell', css_state: null, css_tier: null, is_responsive: 0, tier_shape: null, enum_values: null, default_value: null },
+];
+const SWITCHES = JSON.parse( fs.readFileSync( new URL( '../data/part-look-switches.json', import.meta.url ), 'utf8' ) );
+const cellLook = async ( html ) => {
+	const r = await read( html, 'wc', [ 'line-item', 'line-item-cell' ] );
+	const reads = Object.fromEntries( Object.entries( r ).map( ( [ part, list ] ) => [ part, { 1440: list, 768: list, 375: list } ] ) );
+	return { r, built: buildLook( { block: 'woocommerce/cart', rows: CELL_ROWS, names: CELL_ROWS.map( ( x ) => x.attr_name ), locators: LOC.wc, reads, switches: SWITCHES } ) };
+};
+
+test( 'a boxed-card row with no rule between rows gives the cell padding 14px and still writes sgsItemHideSeparators true', async () => {
+	const { r, built } = await cellLook( BASKET );
+	assert.ok( r[ 'line-item-cell' ].length >= 1 && r[ 'line-item-cell' ].every( ( i ) => true === i.fallback ), 'the cell is the row itself, flagged as a stand-in' );
+	const pad = built.writes.find( ( w ) => 'sgsItemCellPadding' === w.attr );
+	assert.deepEqual( pad?.value?.desktop, { top: '14px', right: '14px', bottom: '14px', left: '14px' }, JSON.stringify( built.settings.sgsItemCellPadding ) );
+	assert.equal( built.writes.find( ( w ) => 'sgsItemHideSeparators' === w.attr )?.value, true, JSON.stringify( built.settings.sgsItemHideSeparators ) );
+} );
+
+test( 'control: rows divided by a drawn rule are the cell as before (no fallback flag) and keep their separators', async () => {
+	const rows = `<div style="display:flex;flex-direction:column">${ [ 'Taster Trio', 'Build your box' ].map( ( n ) => `<div style="display:grid;grid-template-columns:120px 1fr auto;gap:16px;padding:14px 0;border-bottom:1px solid #ccc"><div style="width:120px;height:120px;background:#eee"></div><div><div>${ n }</div><div>Box of 4</div><button>Remove</button></div><div>£18.00</div></div>` ).join( '' ) }</div>`;
+	const { r, built } = await cellLook( `<!doctype html><body style="margin:0;font:16px sans-serif"><main style="width:900px">${ rows }</main></body>` );
+	assert.ok( r[ 'line-item-cell' ].length >= 1, 'the divided rows are found as the cell' );
+	assert.ok( r[ 'line-item-cell' ].every( ( i ) => ! i.fallback ), JSON.stringify( r[ 'line-item-cell' ].map( ( i ) => i.fallback ) ) );
+	assert.equal( built.writes.find( ( w ) => 'sgsItemHideSeparators' === w.attr ), undefined, 'a drawn rule keeps the block\'s separators' );
+	assert.equal( built.settings.sgsItemHideSeparators.code, 'drawn' );
 } );

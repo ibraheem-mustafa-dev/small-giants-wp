@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "} else if ( found() ) {\n\t\t\t\tmark( row, 'not-written', 'the draft draws this part, so it stays'",
+		"find": "} else if ( WIDTHS.some( drawn ) ) {\n\t\t\t\tmark( row, 'not-written', 'the draft draws this part, so it stays'",
 		"replace": "} else if ( false ) {\n\t\t\t\tmark( row, 'not-written', 'the draft draws this part, so it stays'",
 		"why": "a part the draft draws is hidden"
 	},
@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( found() && ( loc.neighbours || [] ).every( found ) ) {",
+		"find": "if ( WIDTHS.some( drawn ) && ( loc.neighbours || [] ).every( found ) ) {",
 		"replace": "if ( true ) {",
 		"why": "a wrapping switch is set though the draft does not draw the part"
 	},

@@ -679,21 +679,24 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		const found = ( name ) => WIDTHS.some( ( w ) => ( ( 'string' === typeof name ? reads[ name ] : instances )?.[ w ] || [] ).length );
 		// A visibility switch hides its part when the draft draws no such element at any width, and only where the part's
 		// neighbours are found (a failed read never hides anything). Which value hides comes from the data file, never the name.
+		// An instance read only as a stand-in for a part the draft does not draw (`fallback`, the row for the rule between rows) does not count as
+		// the part drawn: its look is read, but the switch still hides the part.
+		const drawn = ( w ) => ( instances[ w ] || [] ).some( ( i ) => ! i.fallback );
 		const isSwitch = ( r ) => 'boolean' === r.attr_type && ( 'boolean-visibility' === r.role || undefined !== switches?.roles?.[ r.role ]?.[ r.css_property ]?.setWhenDrawn );
 		for ( const row of partRows.filter( isSwitch ) ) {
 			const hides = switches?.roles?.[ row.role ]?.[ row.css_property ];
-			const draft = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( instances[ w ] || [] ).length ? 'drawn' : 'absent' ] ) );
+			const draft = Object.fromEntries( WIDTHS.map( ( w ) => [ w, drawn( w ) ? 'drawn' : 'absent' ] ) );
 			if ( ! hides ) {
 				mark( row, 'not-written', 'the database does not say which value hides this part and the switches data names none', { code: 'switchDirection' } );
 			} else if ( hides.setWhenDrawn ) {
-				if ( found() && ( loc.neighbours || [] ).every( found ) ) {
+				if ( WIDTHS.some( drawn ) && ( loc.neighbours || [] ).every( found ) ) {
 					const fault = faultOf( row.attr_name );
 					out.writes.push( { attr: row.attr_name, value: true, part, property: row.css_property, draft, visibility: false, structure: true, ...( fault ? { knownFault: fault } : {} ) } );
 					mark( row, 'written', null, { code: 'drawn' } );
 				} else {
 					mark( row, 'not-written', 'the draft does not draw this part (or its neighbours are not found), so the switch stays off', { code: 'notDrawn' } );
 				}
-			} else if ( found() ) {
+			} else if ( WIDTHS.some( drawn ) ) {
 				mark( row, 'not-written', 'the draft draws this part, so it stays', { code: 'drawn' } );
 			} else if ( ! ( loc.neighbours || [] ).length || ! loc.neighbours.every( found ) ) {
 				mark( row, 'not-written', 'the neighbours of the part are not found in the draft, so nothing is hidden', { code: 'neighboursNotFound' } );

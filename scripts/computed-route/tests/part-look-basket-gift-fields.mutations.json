@@ -1,0 +1,26 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"sameAs\": \"lines\",\r\n\t\t\t\t\t\t\t\"fallback\": true",
+		"replace": "\"sameAs\": \"lines\"",
+		"why": "the row standing in for the item cell is flagged as a stand-in"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "alt.fallback && ( done = Object.assign( [ ...done ], { fallback: true } ) );",
+		"replace": "",
+		"why": "the flag reaches the located elements"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const drawn = ( w ) => ( instances[ w ] || [] ).some( ( i ) => ! i.fallback );",
+		"replace": "const drawn = ( w ) => ( instances[ w ] || [] ).length > 0;",
+		"why": "a stand-in row does not count as the part drawn"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "...( els.fallback ? { fallback: true } : {} ), tag:",
+		"replace": "tag:",
+		"why": "each read instance carries the stand-in flag"
+	}
+]
