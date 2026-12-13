@@ -106,6 +106,14 @@ def arrow_groups(block: dict) -> list[str]:
     return []
 
 
+def arrow_row(block: dict) -> dict:
+    sgs = (block.get("supports") or {}).get("sgs") or {}
+    for b in sgs.get("builtinButtons") or []:
+        if isinstance(b, dict) and b.get("prefix") == "arrow":
+            return b.get("arrowRow") or {}
+    return {}
+
+
 def placement_findings(block_dir: Path, block: dict) -> list[str]:
     """The PLACEMENT rule: the arrows' placement is the package's, never a block's own."""
     out = []
@@ -125,6 +133,11 @@ def placement_findings(block_dir: Path, block: dict) -> list[str]:
     if "placement" in arrow_groups(block):
         if "sgs_carousel_arrows_header_css(" not in php_text or not ("sgs_carousel_arrows_row(" in php_text or "sgs_slider_nav_render(" in php_text):
             out.append("PLACEMENT: declares the placement group but its PHP does not print the row and its gap through includes/helpers-carousel-arrows.php")
+        host = arrow_row(block).get("host")
+        if host:
+            calls = [m.group(0) for m in re.finditer(r"sgs_carousel_arrows_header_css\([^;]*;", php_text, re.S)]
+            if not any("__" + host in c for c in calls):
+                out.append("PLACEMENT: arrowRow.host is `%s` but the gap rule (sgs_carousel_arrows_header_css) is not printed on that part, so the cloner would measure a gap the block does not paint" % host)
         editor = "".join(read(p) for p in sorted(block_dir.rglob("*.js")) if not p.name.startswith("view"))
         if "CarouselArrowPlacementItems" not in editor:
             out.append("PLACEMENT: declares the placement group but its editor does not mount CarouselArrowPlacementItems")
@@ -214,12 +227,12 @@ def self_test() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="carousel-pkg-"))
     failures = []
     try:
-        def make(slug, kits, markup=True, view=None, attrs=None, groups=None, php=None, editor=None):
+        def make(slug, kits, markup=True, view=None, attrs=None, groups=None, php=None, editor=None, row=None):
             d = tmp / slug
             d.mkdir()
             sgs = {}
             if kits:
-                sgs = {"builtinButtons": [{"prefix": "arrow", "groups": groups or ["colour"]}], "carouselDots": {"prefix": "dot"}}
+                sgs = {"builtinButtons": [{"prefix": "arrow", "groups": groups or ["colour"], **({"arrowRow": row} if row else {})}], "carouselDots": {"prefix": "dot"}}
             attributes = {"showArrows": {"type": "boolean"}}
             attributes.update(attrs or {})
             (d / "block.json").write_text(json.dumps({"supports": {"sgs": sgs}, "attributes": attributes}), encoding="utf-8")
@@ -246,11 +259,16 @@ def self_test() -> int:
         make("placement-own-attr", True, attrs={"arrowHeaderGap": {"type": "string", "default": ""}})
         make("placement-slider-nav", True, groups=["colour", "placement"], editor="<CarouselArrowPlacementItems />",
              php="sgs_carousel_arrows_header_css(); sgs_slider_nav_render();")
+        host_php = "sgs_carousel_arrows_header_css( $attributes, $root . ' .sgs-x__slider' ); sgs_slider_nav_render();"
+        make("placement-host-wired", True, groups=["colour", "placement"], editor="<CarouselArrowPlacementItems />", php=host_php,
+             row={"showAttr": "showArrows", "host": "slider"})
+        make("placement-host-unprinted", True, groups=["colour", "placement"], editor="<CarouselArrowPlacementItems />", row={"showAttr": "showArrows", "host": "slider"},
+             php="sgs_carousel_arrows_header_css( $attributes, $root ); sgs_slider_nav_render();")
         (tmp / "not-a-carousel" / "block.json").write_text(json.dumps({"attributes": {"dotColour": {"type": "string"}}}), encoding="utf-8")
         got = {r["block"]: r["status"] for r in inspect(tmp)}
         want = {"hand-view": "FINDING", "pkg-view": "OK", "undeclared": "FINDING", "declared": "OK", "gallery": "EXCLUDED", "attrs-only": "FINDING",
                 "placement-wired": "OK", "placement-unprinted": "FINDING", "placement-no-editor": "FINDING", "placement-own-php": "FINDING",
-                "placement-own-attr": "FINDING", "placement-slider-nav": "OK"}
+                "placement-own-attr": "FINDING", "placement-slider-nav": "OK", "placement-host-wired": "OK", "placement-host-unprinted": "FINDING"}
         got.pop("not-a-carousel", None) if "not-a-carousel" not in got else failures.append("not-a-carousel was treated as a carousel")
         for slug, status in want.items():
             if got.get(slug) != status:
@@ -260,7 +278,7 @@ def self_test() -> int:
     if failures:
         print("self-test FAILED:\n  " + "\n  ".join(failures))
         return 1
-    print("self-test passed (13 cases)")
+    print("self-test passed (15 cases)")
     return 0
 
 

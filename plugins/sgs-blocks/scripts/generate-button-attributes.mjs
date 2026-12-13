@@ -259,6 +259,27 @@ function selfTest() {
 		} )()
 	);
 	ck(
+		'declaration: the placement group needs arrowRow (its show attribute, and the part its row is printed above), and arrowRow is refused without the group',
+		( () => {
+			const mk = ( entry ) => {
+				const b = JSON.parse( fixText );
+				b.attributes = { ...b.attributes, showArrows: { type: 'boolean' }, label: { type: 'string' } };
+				b.supports.sgs.builtinButtons = [ { prefix: 'arrow', part: 'arrow', label: 'Arrow', groups: [ 'colour', 'placement' ], showWhen: [ { attr: 'showArrows', op: 'on', default: true } ], ...entry } ];
+				return b;
+			};
+			const good = declaredButtons( mk( { arrowRow: { showAttr: 'showArrows', host: 'slider' } } ), registry )[ 0 ].arrowRow;
+			const msg = ( entry ) => throws( () => declaredButtons( mk( entry ), registry ) );
+			return good?.showAttr === 'showArrows' && good.host === 'slider'
+				&& declaredButtons( mk( { arrowRow: { showAttr: 'showArrows' } } ), registry )[ 0 ].arrowRow.host === undefined
+				&& msg( {} ).includes( '"arrowRow"' )
+				&& msg( { arrowRow: { showAttr: 'label' } } ).includes( 'not a boolean attribute' )
+				&& msg( { arrowRow: { showAttr: 'showArrows' }, showWhen: [] } ).includes( 'showWhen' )
+				&& msg( { arrowRow: { showAttr: 'showArrows', host: 'Slider Row' } } ).includes( 'arrowRow.host' )
+				&& msg( { arrowRow: { showAttr: 'showArrows', hosts: 'slider' } } ).includes( 'unknown keys' )
+				&& msg( { groups: [ 'colour' ], arrowRow: { showAttr: 'showArrows' } } ).includes( 'without the "placement" group' );
+		} )()
+	);
+	ck(
 		'declaration: showWhen takes known ops and declared attributes, an empty list is allowed, and each fault is named',
 		( () => {
 			const withWhen = ( when ) => {

@@ -133,11 +133,47 @@ export function loadRegistry( file ) {
 }
 
 /**
+ * What a carousel block's `placement` group needs to say about its arrows row, in the entry's `arrowRow`:
+ * `showAttr`, the boolean attribute that switches the arrows on (a draft whose arrows are off gets no placement), and
+ * `host`, the part the row is printed above (the block root when omitted: google-reviews prints it above its slider part,
+ * below the aggregate header). The arrows themselves are the entry's `part` and `elements` (less the sibling `pause`
+ * control), so nothing here names them twice. `arrowRow` is refused where the entry does not name `placement`.
+ *
+ * @param {Object}   entry      The builtinButtons entry.
+ * @param {string}   at         Where it sits, for the messages.
+ * @param {string[]} groups     The entry's groups.
+ * @param {Object}   attributes The block's declared attributes (checked when given).
+ * @param {string[]} problems   Receives the problems.
+ */
+function checkArrowRow( entry, at, groups, attributes, problems ) {
+	const row = entry?.arrowRow;
+	if ( ! ( Array.isArray( groups ) && groups.includes( 'placement' ) ) ) {
+		undefined !== row && problems.push( `${ at } has an "arrowRow" without the "placement" group` );
+		return;
+	}
+	if ( ! row || 'object' !== typeof row || Array.isArray( row ) || 'string' !== typeof row.showAttr || ! row.showAttr ) {
+		problems.push( `${ at } names the "placement" group, so it needs "arrowRow": { "showAttr": the boolean attribute that switches the arrows on, "host": the part the row is printed above (optional; the block root when omitted) }` );
+		return;
+	}
+	const extra = Object.keys( row ).filter( ( k ) => ! [ 'showAttr', 'host' ].includes( k ) );
+	extra.length && problems.push( `${ at } arrowRow has unknown keys: ${ extra.join( ', ' ) }` );
+	if ( attributes && 'boolean' !== attributes[ row.showAttr ]?.type ) {
+		problems.push( `${ at } arrowRow.showAttr "${ row.showAttr }" is not a boolean attribute of the block` );
+	}
+	if ( ! JSON.stringify( entry.showWhen || [] ).includes( `"attr":"${ row.showAttr }"` ) ) {
+		problems.push( `${ at } arrowRow.showAttr "${ row.showAttr }" is not an attribute its showWhen reads, so the editor would offer the placement while the arrows are off` );
+	}
+	if ( undefined !== row.host && ( 'string' !== typeof row.host || ! PART_RE.test( row.host ) ) ) {
+		problems.push( `${ at } arrowRow.host needs a kebab-case part (${ JSON.stringify( row.host ) })` );
+	}
+}
+
+/**
  * The buttons a block declares, validated.
  *
  * @param {Object} block    Parsed block.json.
  * @param {Object} registry Validated registry.
- * @return {Array<{prefix:string, part:string, label:string, groups:string[], elements:string[]}>} Declared buttons; empty when none.
+ * @return {Array<{prefix:string, part:string, label:string, groups:string[], elements:string[], arrowRow:?{showAttr:string, host?:string}}>} Declared buttons; empty when none.
  */
 export function declaredButtons( block, registry ) {
 	const declared = block?.supports?.sgs?.builtinButtons;
@@ -181,7 +217,8 @@ export function declaredButtons( block, registry ) {
 			}
 		}
 		checkShowWhen( entry, at, block?.attributes, problems );
-		return { prefix: entry?.prefix, part: entry?.part, label: entry?.label, groups, elements: entry?.elements || [] };
+		checkArrowRow( entry, at, groups, block?.attributes, problems );
+		return { prefix: entry?.prefix, part: entry?.part, label: entry?.label, groups, elements: entry?.elements || [], arrowRow: entry?.arrowRow ?? null };
 	} );
 	if ( problems.length ) {
 		throw new Error( problems.join( '; ' ) );

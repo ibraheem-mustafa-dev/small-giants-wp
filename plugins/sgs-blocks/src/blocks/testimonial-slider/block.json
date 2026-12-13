@@ -22,7 +22,7 @@
 			"collection": true,
 			"iconPicker": true,
 			"builtinButtons": [
-				{ "prefix": "arrow", "showWhen": [ { "any": [ { "attr": "showArrows", "op": "on", "default": true }, { "all": [ { "attr": "autoplay", "op": "on", "default": true }, { "attr": "pauseButton", "op": "on" } ] } ] } ], "part": "arrow", "label": "Carousel arrows and pause button", "groups": [ "colour", "border", "size", "float", "shadow", "placement" ], "elements": [ "pause" ] }
+				{ "prefix": "arrow", "showWhen": [ { "any": [ { "attr": "showArrows", "op": "on", "default": true }, { "all": [ { "attr": "autoplay", "op": "on", "default": true }, { "attr": "pauseButton", "op": "on" } ] } ] } ], "part": "arrow", "arrowRow": { "showAttr": "showArrows" }, "label": "Carousel arrows and pause button", "groups": [ "colour", "border", "size", "float", "shadow", "placement" ], "elements": [ "pause" ] }
 			],
 			"carouselDots": { "prefix": "dot", "showWhen": [ { "attr": "showDots", "op": "on", "default": true } ], "part": "dot", "label": "Carousel dots" },
 			"containerKind": "layout",

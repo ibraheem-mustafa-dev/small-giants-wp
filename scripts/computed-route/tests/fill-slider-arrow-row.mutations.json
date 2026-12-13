@@ -4,5 +4,15 @@
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "Math.max( ...seen.map(", "replace": "Math.min( ...seen.map(", "why": "the gap would read from the highest arrow" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( beside.length ) {", "replace": "if ( beside.length === verdicts.length ) {", "why": "one width where the arrows are not above would no longer hold the placement" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "undefined !== node.attributes?.[ ARROW_PLACEMENT ] ||", "replace": "", "why": "a placement already set would be overwritten" },
-	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "value !== defaultOf( rec.name, ARROW_GAP ) && gap > 0", "replace": "gap > 0", "why": "the block's own gap would be written" }
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "value !== defaultOf( rec.name, ARROW_GAP ) && gap > 0", "replace": "gap > 0", "why": "the block's own gap would be written" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "const track = kit.host ? rec.targets.find( ( t ) => atPart( t.slot, rec.name, kit.host ) ) : root;", "replace": "const track = root;", "why": "a block that prints its row above its slider part would read the gap to the block root" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( outside.length ) {", "replace": "if ( false ) {", "why": "arrows above the whole block would be written as a gap to the slider part" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "false === ( node.attributes?.[ kit.showAttr ] ?? defaultOf( rec.name, kit.showAttr ) )", "replace": "false === node.attributes?.arrows", "why": "the guard would read an attribute no block has, so arrows switched off would get a placement" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": " ?? defaultOf( rec.name, kit.showAttr )", "replace": "", "why": "arrows a block draws off by default and the draft leaves unset would get a placement" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "kit.parts.some( ( part ) => atPart( t.slot, rec.name, part ) )", "replace": "/__arrow(?::nth-of-type\\(\\d+\\))?$/.test( String( t.slot ?? '' ) )", "why": "the arrow parts would come from a class pattern again, and post-grid's carousel-prev and carousel-next would never match" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": ".filter( ( p ) => PAUSE !== p )", "replace": ".filter( () => true )", "why": "the pause control would count as an arrow" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": ".split( ' > ' ).pop()", "replace": ".split( ' > ' )[ 0 ]", "why": "an arrow nested under the slider part would not be found, and the host part would match its own children" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( ! track ) {", "replace": "if ( false ) {", "why": "a host part the draft read no element for would crash or write a gap to the wrong element" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "arrowRowOf = declaredArrowRow", "replace": "arrowRowOf = () => null", "why": "the real block.json declarations would not be read" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "host: entry.arrowRow.host ?? null", "replace": "host: null", "why": "google-reviews would be read to its block root again" }
 ]

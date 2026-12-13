@@ -3,16 +3,25 @@
 // where the draft does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sliderArrowRowWrites, rowAt } from '../lib/fill-slider-arrow-row.mjs';
+import { sliderArrowRowWrites, rowAt, arrowRowFacts, declaredArrowRow } from '../lib/fill-slider-arrow-row.mjs';
 
 const R = ( x, y, w, h ) => ( { rect: { x, y, w, h } } );
 const NAME = 'sgs/testimonial-slider';
 const DEFAULTS = { arrowPlacement: 'beside', arrowHeaderGap: '' };
-function run( { widths, set = {}, name = NAME, declared = [ 'arrowPlacement', 'arrowHeaderGap' ], gapDefault } = {} ) {
-	const nodes = [ { index: 0, name, targets: [ { id: 'track', slot: '' }, { id: 'a1', slot: '.sgs-testimonial-slider__arrow:nth-of-type(1)' }, { id: 'a2', slot: '.sgs-testimonial-slider__arrow:nth-of-type(2)' } ] } ];
+// What each block's kit declaration says (block.json supports.sgs.builtinButtons, the arrow entry): the show attribute, the arrow
+// classes and the part its row is printed above. The real declarations are checked against block.json in the last test.
+const FACTS = {
+	'sgs/testimonial-slider': { showAttr: 'showArrows', parts: [ 'arrow' ], host: null },
+	'sgs/google-reviews': { showAttr: 'showArrows', parts: [ 'arrow' ], host: 'slider' },
+	'sgs/post-grid': { showAttr: 'carouselShowArrows', parts: [ 'arrow', 'carousel-prev', 'carousel-next' ], host: null },
+};
+const slug = ( name ) => name.replace( /^sgs\//, '' );
+const nth = ( name, cls, n ) => `.sgs-${ slug( name ) }__${ cls }:nth-of-type(${ n })`;
+function run( { widths, set = {}, name = NAME, declared = [ 'arrowPlacement', 'arrowHeaderGap' ], gapDefault, targets, showDefault = true } = {} ) {
+	const nodes = [ { index: 0, name, targets: targets ?? [ { id: 'track', slot: '' }, { id: 'a1', slot: nth( name, 'arrow', 1 ) }, { id: 'a2', slot: nth( name, 'arrow', 2 ) } ] } ];
 	const flat = [ { ref: 's', attributes: { ...set } } ];
 	const reads = { widths };
-	const out = sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: ( b, a ) => NAME === b && declared.includes( a ), defaultOf: ( b, a ) => ( 'arrowHeaderGap' === a ? gapDefault ?? DEFAULTS[ a ] : DEFAULTS[ a ] ) } );
+	const out = sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: ( b, a ) => name === b && declared.includes( a ), defaultOf: ( b, a ) => ( FACTS[ b ]?.showAttr === a ? showDefault : 'arrowHeaderGap' === a ? gapDefault ?? DEFAULTS[ a ] : DEFAULTS[ a ] ), arrowRowOf: ( b ) => FACTS[ b ] ?? null } );
 	return { out, attrs: flat[ 0 ].attributes };
 }
 // Track at y 400, x 100 to 1300; the arrows in the header row, their bottom at y 362 (38px above the track), at the track's end edge.
@@ -44,7 +53,7 @@ test( 'negative controls: arrows beside, inside or at the start edge, a set plac
 	assert.equal( run( { widths: { 1440: header }, set: { arrowPlacement: 'beside' } } ).attrs.arrowHeaderGap, undefined );
 	assert.deepEqual( run( { widths: { 1440: header }, declared: [] } ).out, { writes: [], notes: [] } );
 	assert.deepEqual( run( { widths: { 1440: { track: header.track } } } ).out, { writes: [], notes: [] }, 'arrows not read' );
-	assert.equal( run( { widths: { 1440: header }, set: { arrows: false } } ).attrs.arrowPlacement, undefined );
+	assert.equal( run( { widths: { 1440: header }, set: { showArrows: false } } ).attrs.arrowPlacement, undefined, 'arrows switched off (the kit\'s show attribute) get no placement' );
 	const sixteen = run( { widths: { 1440: { ...header, a1: R( 1180, 332, 52, 52 ), a2: R( 1248, 332, 52, 52 ) } }, gapDefault: '16px' } );
 	assert.equal( sixteen.attrs.arrowPlacement, 'header' );
 	assert.equal( sixteen.attrs.arrowHeaderGap, undefined, 'a gap the block already paints is not written' );
@@ -53,4 +62,87 @@ test( 'negative controls: arrows beside, inside or at the start edge, a set plac
 test( 'rowAt: an arrow whose bottom edge touches the track top is in the header row with a zero gap, and a missing read says nothing', () => {
 	assert.deepEqual( rowAt( { arrows: [ R( 1200, 348, 52, 52 ) ], track: header.track } ), { above: true, gap: 0 } );
 	assert.equal( rowAt( { arrows: [ { missing: true } ], track: header.track } ), null );
+} );
+
+// Fault 1: the row is printed above the part the block's kit declaration names, not always above the block root. Reviews put it above
+// `.sgs-google-reviews__slider`, below the aggregate header, so the gap is read to the slider.
+const GR = 'sgs/google-reviews';
+const grTargets = [ { id: 'root', slot: '' }, { id: 'slider', slot: '.sgs-google-reviews__slider' }, { id: 'a1', slot: `.sgs-google-reviews__slider > ${ nth( GR, 'arrow', 1 ) }` }, { id: 'a2', slot: `.sgs-google-reviews__slider > ${ nth( GR, 'arrow', 2 ) }` } ];
+// The block starts at y 100 with its aggregate header; the slider starts at y 300; the arrows' bottom is at y 270 (30px above the slider).
+const grDraft = { root: R( 100, 100, 1200, 700 ), slider: R( 100, 300, 1200, 500 ), a1: R( 1180, 218, 52, 52 ), a2: R( 1248, 218, 52, 52 ) };
+
+test( 'MUST FAIL: a block that prints its row above its slider part reads the gap to that part, not to the block root', () => {
+	const { out, attrs } = run( { name: GR, targets: grTargets, widths: { 1440: grDraft } } );
+	assert.equal( attrs.arrowPlacement, 'header' );
+	assert.equal( attrs.arrowHeaderGap, '30px', 'the gap to the slider (300 - 270), not to the root (100 - 270 is not above)' );
+	assert.match( out.notes[ 0 ], /30px above the slider part at 1440/ );
+} );
+
+test( 'MUST FAIL: arrows above the whole block are reported, not written as a gap to the slider', () => {
+	const above = { ...grDraft, a1: R( 1180, 20, 52, 52 ), a2: R( 1248, 20, 52, 52 ) };
+	const { out, attrs } = run( { name: GR, targets: grTargets, widths: { 1440: above } } );
+	assert.equal( attrs.arrowPlacement, undefined );
+	assert.equal( attrs.arrowHeaderGap, undefined );
+	assert.deepEqual( out.writes, [] );
+	assert.match( out.notes[ 0 ], /above the whole block/ );
+} );
+
+test( 'a block whose slider part the draft read no element for writes nothing and says why', () => {
+	const { out, attrs } = run( { name: GR, targets: grTargets.filter( ( t ) => 'slider' !== t.id ), widths: { 1440: grDraft } } );
+	assert.equal( attrs.arrowPlacement, undefined );
+	assert.match( out.notes[ 0 ], /no element for the slider part/ );
+} );
+
+// Fault 2: the arrows-off guard reads the kit's show attribute (showArrows, carouselShowArrows), which is what blocks call it.
+test( 'MUST FAIL: arrows switched off write no placement, whatever the block calls the setting', () => {
+	assert.equal( run( { widths: { 1440: header }, set: { showArrows: false } } ).attrs.arrowPlacement, undefined );
+	const PG = 'sgs/post-grid';
+	const pgTargets = [ { id: 'track', slot: '' }, { id: 'a1', slot: '.sgs-post-grid__carousel-prev' }, { id: 'a2', slot: '.sgs-post-grid__carousel-next' } ];
+	assert.equal( run( { name: PG, targets: pgTargets, widths: { 1440: header }, set: { carouselShowArrows: false } } ).attrs.arrowPlacement, undefined );
+	assert.equal( run( { name: PG, targets: pgTargets, widths: { 1440: header }, set: { showArrows: false } } ).attrs.arrowPlacement, 'header', 'post-grid has no showArrows: only its own show attribute counts' );
+	assert.equal( run( { widths: { 1440: header }, showDefault: false } ).attrs.arrowPlacement, undefined, 'arrows the block does not draw by default and the draft leaves unset are off' );
+} );
+
+// Fault 3: the arrow parts are the kit's (the entry's part and elements, less the pause control), not one class pattern.
+test( 'MUST FAIL: post-grid\'s carousel-prev and carousel-next are its arrows, so it is cloned as header', () => {
+	const PG = 'sgs/post-grid';
+	const targets = [ { id: 'track', slot: '' }, { id: 'a1', slot: '.sgs-post-grid__carousel-prev' }, { id: 'a2', slot: '.sgs-post-grid__carousel-next' } ];
+	const { attrs } = run( { name: PG, targets, widths: { 1440: header } } );
+	assert.equal( attrs.arrowPlacement, 'header' );
+	assert.equal( attrs.arrowHeaderGap, '38px' );
+} );
+
+test( 'the pause control and an arrow\'s icon are not arrows', () => {
+	const targets = [ { id: 'track', slot: '' }, { id: 'a1', slot: nth( NAME, 'arrow', 1 ) }, { id: 'a2', slot: nth( NAME, 'arrow', 2 ) }, { id: 'p', slot: '.sgs-testimonial-slider__pause' }, { id: 'i', slot: '.sgs-testimonial-slider__arrow > .sgs-testimonial-slider__arrow-icon' } ];
+	const stray = { ...header, p: R( 100, 560, 40, 40 ), i: R( 1190, 320, 20, 20 ) };
+	assert.equal( run( { targets, widths: { 1440: stray } } ).attrs.arrowPlacement, 'header', 'a pause button below the header row does not turn the arrows beside' );
+	assert.equal( run( { targets: targets.filter( ( t ) => 'a1' !== t.id && 'a2' !== t.id ), widths: { 1440: stray } } ).attrs.arrowPlacement, undefined, 'a pause control and an icon alone are no arrows' );
+} );
+
+// The declaration is read from each block's own block.json (the kit's arrow entry), never a cloner dictionary.
+test( 'arrowRowFacts reads the arrow entry: show attribute, arrow parts without the pause control, and the host part', () => {
+	const entry = ( extra ) => ( { supports: { sgs: { builtinButtons: [ { prefix: 'color', part: 'x', label: 'x' }, { prefix: 'arrow', part: 'arrow', label: 'Arrows', groups: [ 'placement' ], elements: [ 'carousel-prev', 'carousel-next', 'pause' ], arrowRow: { showAttr: 'carouselShowArrows', ...extra } } ] } } } );
+	assert.deepEqual( arrowRowFacts( entry( {} ) ), { showAttr: 'carouselShowArrows', parts: [ 'arrow', 'carousel-prev', 'carousel-next' ], host: null } );
+	assert.equal( arrowRowFacts( entry( { host: 'slider' } ) ).host, 'slider' );
+	assert.equal( arrowRowFacts( { supports: { sgs: { builtinButtons: [ { prefix: 'arrow', part: 'arrow', label: 'a', groups: [ 'colour' ] } ] } } } ), null, 'an arrow entry without the placement group offers no placement' );
+	assert.equal( arrowRowFacts( { supports: {} } ), null );
+} );
+
+test( 'the real declarations: google-reviews prints its row above the slider, post-grid reads carouselShowArrows and its prev and next, testimonial-slider is the block root', () => {
+	assert.deepEqual( declaredArrowRow( 'sgs/google-reviews' ), { showAttr: 'showArrows', parts: [ 'arrow' ], host: 'slider' } );
+	assert.deepEqual( declaredArrowRow( 'sgs/post-grid' ), { showAttr: 'carouselShowArrows', parts: [ 'arrow', 'carousel-prev', 'carousel-next' ], host: null } );
+	assert.deepEqual( declaredArrowRow( 'sgs/testimonial-slider' ), { showAttr: 'showArrows', parts: [ 'arrow' ], host: null } );
+	assert.equal( declaredArrowRow( 'sgs/heading' ), null );
+} );
+
+test( 'with no declaration passed, each block\'s own block.json is read: post-grid\'s prev and next write header, a block with no placement writes nothing', () => {
+	const run1 = ( name, targets, set = {} ) => {
+		const flat = [ { ref: 's', attributes: { ...set } } ];
+		const out = sliderArrowRowWrites( { nodes: [ { index: 0, name, targets } ], flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: header } }, declares: () => true, defaultOf: ( b, a ) => ( /^(show|carouselShow)Arrows$/.test( a ) ? true : undefined ) } );
+		return { out, attrs: flat[ 0 ].attributes };
+	};
+	const pg = [ { id: 'track', slot: '' }, { id: 'a1', slot: '.sgs-post-grid__carousel-prev' }, { id: 'a2', slot: '.sgs-post-grid__carousel-next' } ];
+	assert.equal( run1( 'sgs/post-grid', pg ).attrs.arrowPlacement, 'header' );
+	assert.equal( run1( 'sgs/post-grid', pg, { carouselShowArrows: false } ).attrs.arrowPlacement, undefined );
+	assert.deepEqual( run1( 'sgs/heading', pg ).out, { writes: [], notes: [] } );
 } );
