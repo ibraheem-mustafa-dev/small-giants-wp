@@ -30,11 +30,10 @@ Accept all: [ ]
 
 | Row | Shows | Proposed | Confidence or reason | Mark |
 |---|---|---|---|---|
-| `page:shop:shop` | **changed** shop → Sunglasses (shop, live, archive-product) | shop | header #1, drawer-1 #1 |  |
+| `page:page:contact` | **changed** contact → Contact (page, static, page) | contact | drawer-2 #4 |  |
 | `page:page:about` | about → About (page, static, page) | about | header #4, drawer-2 #1 |  |
 | `page:page:cart` | (no route) → Your bag (page, static, cart) | cart |  | accept |
 | `page:page:checkout` | checkout → Checkout (page, static, checkout) | checkout |  | accept |
-| `page:page:contact` | contact → Contact (page, static, page) | contact | drawer-2 #3 | accept |
 | `page:page:help` | help → Help (page, static, page) | help | header #5, drawer-2 #2 |  |
 | `page:page:home` | home → Home (page, static, front-page) | home |  | accept |
 | `page:page:my-account` | signin → Sign in / register (page, static, page) | my-account |  | accept |
@@ -50,6 +49,7 @@ Accept all: [ ]
 | `page:sgs_mega_menu:mega-menu-lenses` | (no route) → Lenses mega menu (sgs_mega_menu, static) | mega-menu-lenses | header #3 | accept |
 | `page:sgs_mega_menu:mega-menu-sunglasses` | (no route) → Sunglasses mega menu (sgs_mega_menu, static) | mega-menu-sunglasses | header #1 | accept |
 | `page:sgs_modal:modal-size-guide` | (no route) → Size guide (sgs_modal, static) | modal-size-guide |  | accept |
+| `page:shop:shop` | shop → Sunglasses (shop, live, archive-product) | shop | header #1, drawer-1 #1 |  |
 | `page:template:order-confirmation` | done → Order confirmed (template, static, order-confirmation) | order-confirmation |  | accept |
 
 ## Draft catalogue (catalogue)
