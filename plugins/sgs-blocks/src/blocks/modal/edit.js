@@ -20,6 +20,7 @@ import {
 	SgsColourPanel,
 	ScrimControls,
 	scrimColourRow,
+	CloseOffsetControl,
 } from '../../components';
 import {
 	ToggleGroupControl,
@@ -639,6 +640,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<DialogSizeBorderControls
 						attributes={ attributes }
 						setAttributes={ setAttributes }
+					/>
+				</PanelBody>
+				{ /* Close button position: the shared close-offset shape (nav-drawer's closeOffset), a nudge from the 1rem corner per device. Empty keeps the corner. */ }
+				<PanelBody
+					title={ __( 'Close button position', 'sgs-blocks' ) }
+					initialOpen={ false }
+				>
+					<CloseOffsetControl
+						value={ attributes.closeOffset }
+						onChange={ ( obj ) =>
+							setAttributes( { closeOffset: obj } )
+						}
 					/>
 				</PanelBody>
 				{ /* Dialog shadow — the shared layered ShadowControl. Empty shape

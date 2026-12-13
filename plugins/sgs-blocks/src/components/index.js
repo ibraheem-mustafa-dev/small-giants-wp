@@ -1,6 +1,7 @@
 export { default as ResponsiveControl } from './ResponsiveControl';
 export { default as BooleanResponsiveControl } from './BooleanResponsiveControl';
 export { default as ResponsiveOverride } from './ResponsiveOverride';
+export { default as CloseOffsetControl, closeOffsetAt, closeOffsetTransform } from './CloseOffsetControl';
 export { default as ResponsiveLengthControl } from './ResponsiveLengthControl';
 export { default as ResponsiveTriStateControl } from './ResponsiveTriStateControl';
 export {

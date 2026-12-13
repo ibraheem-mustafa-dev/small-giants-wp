@@ -920,24 +920,10 @@ $sgs_nd_any_same_slot = in_array(
 );
 
 // closeOffset (§4.3) — {x,y} px, -40..40. x is on the INLINE axis (mirrors RTL).
-$sgs_nd_offset_raw     = is_array( $attributes['closeOffset'] ?? null ) ? $attributes['closeOffset'] : array();
-$sgs_nd_clamp_offset   = function ( $raw ) {
-	if ( ! is_numeric( $raw ) ) {
-		return 0.0;
-	}
-	return max( -40.0, min( 40.0, (float) $raw ) );
-};
-$sgs_nd_resolve_offset = function ( $tier ) use ( $sgs_nd_offset_raw, $sgs_nd_clamp_offset ) {
-	$resolved = sgs_resolve_tier( $sgs_nd_offset_raw, $tier, array() )['value'];
-	$resolved = is_array( $resolved ) ? $resolved : array();
-	return array(
-		'x' => $sgs_nd_clamp_offset( $resolved['x'] ?? 0 ),
-		'y' => $sgs_nd_clamp_offset( $resolved['y'] ?? 0 ),
-	);
-};
-$sgs_nd_offset_desktop = $sgs_nd_resolve_offset( 'desktop' );
-$sgs_nd_offset_tablet  = $sgs_nd_resolve_offset( 'tablet' );
-$sgs_nd_offset_mobile  = $sgs_nd_resolve_offset( 'mobile' );
+// The shape and its clamp are shared (includes/helpers-close-offset.php), so every block that draws a close part reads it alike.
+$sgs_nd_offset_desktop = sgs_close_offset_resolve( $attributes['closeOffset'] ?? array(), 'desktop' );
+$sgs_nd_offset_tablet  = sgs_close_offset_resolve( $attributes['closeOffset'] ?? array(), 'tablet' );
+$sgs_nd_offset_mobile  = sgs_close_offset_resolve( $attributes['closeOffset'] ?? array(), 'mobile' );
 
 // Spec 35 audit SHOULD 2 (2026-09-24) — ONE source for the 12px top/inline
 // edge inset AND the same-slot fallback centre, instead of twinning the

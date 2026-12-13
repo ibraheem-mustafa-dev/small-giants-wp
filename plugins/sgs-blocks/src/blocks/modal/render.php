@@ -306,6 +306,11 @@ $close_button_css = sgs_button_element_style_css( $attributes, 'close', $root_se
 if ( $close_button_css ) {
 	$scoped_css_rules[] = $close_button_css;
 }
+// closeOffset: the shared close-offset shape (includes/helpers-close-offset.php); unset prints nothing, so the corner stays 1rem.
+$close_offset_css = sgs_close_offset_css( $attributes['closeOffset'] ?? array(), $root_sel . ' .sgs-modal__close' );
+if ( '' !== $close_offset_css ) {
+	$scoped_css_rules[] = $close_offset_css;
+}
 // Scrim CSS ($scrim_css, built above via sgs_scrim_render()) is scoped to the
 // uid'd dialog selector already, so it is appended here alongside every other
 // scoped rule rather than kept as a separate <style> tag.

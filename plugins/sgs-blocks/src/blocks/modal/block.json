@@ -118,7 +118,8 @@
 						"css:background-color": "closeColourBackground",
 						"css:background-image": "closeColourBackgroundGradient",
 						"css:color": "closeColourText",
-						"css:color-gradient": "closeColourTextGradient"
+						"css:color-gradient": "closeColourTextGradient",
+						"css:transform": "closeOffset"
 					},
 					"states": {
 						"hover": {
@@ -250,6 +251,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Shadow colour/opacity sibling of dialogShadow, e.g. 'site 30%'. Only consulted when dialogShadow is set."
+		},
+		"closeOffset": {
+			"type": "object",
+			"default": {},
+			"description": "Where the close button sits against its 1rem corner: a {desktop,tablet,mobile} tier object of {x,y} in px, -40 to 40 (x on the inline axis: positive moves right, y positive moves down). Empty keeps the corner. The shared close-offset shape (includes/helpers-close-offset.php), as sgs/nav-drawer's closeOffset."
 		},
 		"closeStyle": {
 			"type": "string",

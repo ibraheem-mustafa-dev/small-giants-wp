@@ -483,6 +483,8 @@ Variant background, border and colour are overridable via `:where()` (E9). `icon
 
 **Open state and focus.** The dialog publishes `open` on every open and clears it on close (`modal-motion-state.js`, Spec 38A FR-38A-51). `openDuration`, `openEasing`, `openStartScale` and `scrimFadeDuration` set the open animation and the backdrop fade; unset keeps the stylesheet values. On open the modal saves the page's real scroll position (`modal-core.js::pageScrollY`, which reads past a nav drawer's body scroll lock) and restores it on close; `modal-core.js::restoreModalFocus` returns focus to the control that opened it, and treats focus still on the dialog's own control as stranded, so a modal opened from a closing nav drawer returns focus to the burger.
 
+**Close button position.** `closeOffset` moves the close button off its 1rem corner: a `{desktop,tablet,mobile}` tier object of `{x,y}` in px, -40 to 40, printed as a `translate()` on `.sgs-modal__close`. It is the one close-offset shape every block that draws a close part shares (`includes/helpers-close-offset.php::sgs_close_offset_resolve` and `sgs_close_offset_css`; the inspector control is `src/components/CloseOffsetControl.js`); `sgs/nav-drawer` reads its own `closeOffset` through the same helper. Empty prints nothing, so no existing modal moves. The draft's close position is not read by the route: none of the three clients' drafts declares a position on a close button (the close sits in a header row), and the modal frame is never measured, so the offset is set by hand.
+
 ---
 
 ### Icon List (`sgs/icon-list`)

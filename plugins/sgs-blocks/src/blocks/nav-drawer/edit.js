@@ -57,6 +57,7 @@ import {
 	LogicalAlignControl,
 	ResponsiveControl,
 	ResponsiveOverride,
+	CloseOffsetControl,
 	ResponsiveBoxControl,
 	resolveColourToken,
 	SgsColourPanel,
@@ -1529,60 +1530,12 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 							setAttributes( { closeOffset: {} } )
 						}
 					>
-						<ResponsiveOverride
-							label={ __( 'Position offset', 'sgs-blocks' ) }
+						<CloseOffsetControl
 							value={ closeOffset }
 							onChange={ ( obj ) =>
 								setAttributes( { closeOffset: obj } )
 							}
-						>
-							{ ( { ownValue, setOwnValue } ) => (
-								<>
-									<RangeControl
-										label={ __(
-											'Nudge sideways',
-											'sgs-blocks'
-										) }
-										help={ __(
-											'Pixels — positive moves right, negative moves left.',
-											'sgs-blocks'
-										) }
-										min={ -40 }
-										max={ 40 }
-										value={ ownValue?.x ?? 0 }
-										onChange={ ( value ) =>
-											setOwnValue( {
-												...( ownValue || {} ),
-												x: value ?? 0,
-											} )
-										}
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
-									/>
-									<RangeControl
-										label={ __(
-											'Nudge up/down',
-											'sgs-blocks'
-										) }
-										help={ __(
-											'Pixels — positive moves down, negative moves up.',
-											'sgs-blocks'
-										) }
-										min={ -40 }
-										max={ 40 }
-										value={ ownValue?.y ?? 0 }
-										onChange={ ( value ) =>
-											setOwnValue( {
-												...( ownValue || {} ),
-												y: value ?? 0,
-											} )
-										}
-										__nextHasNoMarginBottom
-										__next40pxDefaultSize
-									/>
-								</>
-							) }
-						</ResponsiveOverride>
+						/>
 					</ToolsPanelItem>
 
 					<ToolsPanelItem
