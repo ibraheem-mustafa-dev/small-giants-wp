@@ -1,12 +1,11 @@
-// R119 (route half): the words a draft's submit button shows while the form is sending become the own-submit sgs/button's
-// `sendingLabel` (lib/fill-form-buttons.mjs::sendingWords, written by lib/fill-form.mjs). The sending test is read by what the
+// R119 (route half): the words a draft's submit button shows while the form is sending are read from the draft's logic
+// (lib/fill-form-buttons.mjs::sendingWords) and become the form's `sendingLabel` (R242: lib/fill-form.mjs). The sending test is read by what the
 // draft's handlers do with its state key (set true by a handler, set false by a callback nested in it), never by the key's name
 // or the words. Two fixtures with different keys and words, a negated test, and negatives for an outcome flag and a plain label.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { sendingKeys, sendingWords, sendingWordsOf } from '../lib/fill-form-buttons.mjs';
-import { formWrites } from '../lib/fill-form.mjs';
 
 // Fixture A (the Indus enquiry form's shape): a timer callback ends the sending state, `sent` is the outcome.
 const A = ( label = "sending ? 'Sending…' : 'Send message'" ) => parseLogic( `class C { submit = (e) => { this.setState({ sending: true }); setTimeout(() => this.setState({ sending: false, sent: true }), 900); }; reset = () => this.setState({ sent: false }); renderVals() { const { sending, sent } = this.state; return { sendLabel: ${ label }, other: sent ? 'Thanks' : 'Send' }; } }` );
@@ -40,25 +39,5 @@ test( 'MUST FAIL: sendingWordsOf reads the one text hole of a button template', 
 	assert.equal( sendingWordsOf( undefined, A() ), null );
 } );
 
-// Fill: the own-submit sgs/button gets `sendingLabel`.
-const db = ( held ) => ( { prepare: () => ( { get: ( block, attr ) => ( 'sgs/button' === block && held.includes( attr ) ? { default_value: null } : undefined ) } ) } );
-const TPL = 'Enquiry/60#0';
-const FACTS = { elements: { [ TPL ]: { template: { key: TPL, tag: 'button', realTag: 'button', attrs: { type: 'submit' }, words: '{{ sendLabel }}', holes: [ { id: 't#0', where: 'text', path: 'sendLabel', expr: 'sendLabel' } ] }, logic: { holes: {} } } } };
-const fill = ( held, logic = A() ) => {
-	const node = { name: 'sgs/button', attributes: { label: 'Send message' }, innerBlocks: [] };
-	const reads = { widths: { 1440: { 'e#1': { form: { tag: 'button', type: 'submit' } } } } };
-	const out = formWrites( { nodes: [ { index: 0, name: 'sgs/button', targets: [ { id: 'e#1', slot: '', finder: { tpl: TPL } } ] } ], flat: [ node ], refOf: () => 'btn', reads, facts: FACTS, db: db( held ), component: 'Enquiry', idxFor: ( c ) => ( 'Enquiry' === c ? logic : null ) } );
-	return { node, out };
-};
-
-test( 'MUST FAIL: Fill writes sendingLabel on the own-submit button from the draft', () => {
-	const { node, out } = fill( [ 'isSubmit', 'sendingLabel' ] );
-	assert.equal( node.attributes.sendingLabel, 'Sending…' );
-	assert.equal( node.attributes.isSubmit, true );
-	assert.deepEqual( out.writes.map( ( w ) => w.attr ).sort(), [ 'isSubmit', 'sendingLabel' ] );
-} );
-
-test( 'NEGATIVE: a draft without a sending label, or a block without the setting, writes no sendingLabel', () => {
-	assert.equal( fill( [ 'isSubmit', 'sendingLabel' ], A( "'Send message'" ) ).node.attributes.sendingLabel, undefined );
-	assert.equal( fill( [ 'isSubmit' ] ).node.attributes.sendingLabel, undefined );
-} );
+// The words reach the form, not a button block: the skeleton keeps them with the form's submit part and Fill writes sgs/form's `sendingLabel`
+// (tests/fix-R242.test.mjs).

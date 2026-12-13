@@ -1,13 +1,13 @@
 [
 	{
 		"file": "lib/skeleton-form-step-parts.mjs",
-		"find": "return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x ) ? 'note' : null;",
+		"find": "return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x || 'submit' === x ) ? 'note' : null;",
 		"replace": "return null;",
 		"why": "a text beside the count or the buttons is left as a stray text block"
 	},
 	{
 		"file": "lib/skeleton-form-step-parts.mjs",
-		"find": "return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x ) ? 'note' : null;",
+		"find": "return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x || 'submit' === x ) ? 'note' : null;",
 		"replace": "return row.includes( 'count' ) || row.some( ( x ) => 'next' === x || 'back' === x ) ? 'saved' : null;",
 		"why": "the note beside the buttons is taken for the saved-progress notice"
 	},
@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/skeleton-form-steps.mjs",
-		"find": "draftOf( n )?.stateText ?? null, draftOf( n )?.dot ?? null );",
-		"replace": "null, draftOf( n )?.dot ?? null );",
+		"find": "d?.stateText ?? null, d?.dot ?? null, 'submit' === role",
+		"replace": "null, d?.dot ?? null, 'submit' === role",
 		"why": "the words kept are the rendered ones, not the resting ones"
 	},
 	{

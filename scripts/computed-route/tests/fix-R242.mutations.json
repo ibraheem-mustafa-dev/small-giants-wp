@@ -1,0 +1,140 @@
+[
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "( true === draftOf( n )?.submit ? 'submit' : null )",
+		"replace": "null",
+		"why": "no button is the form's Submit"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "row.some( ( x ) => 'next' === x || 'back' === x || 'submit' === x ) ? 'note'",
+		"replace": "row.some( ( x ) => 'next' === x || 'back' === x ) ? 'note'",
+		"why": "the note beside the submit button is left as a stray text block"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "if ( steps.length && listsSteps( n )",
+		"replace": "if ( listsSteps( n )",
+		"why": "a form with no steps takes every text for a step list"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "return ( steps.length ? navRole( w, draftOf( n )?.handlers || [], R ) : null ) ?? ( true === draftOf( n )?.submit ? 'submit' : null );",
+		"replace": "return true === draftOf( n )?.submit ? 'submit' : navRole( w, draftOf( n )?.handlers || [], R );",
+		"why": "a Next button that is also type=submit is taken for the Submit button"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const first = 'submit' !== role || ! submitSeen;",
+		"replace": "const first = true;",
+		"why": "every submit button of a form is its Submit"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "! n.attributes?.formIsLinked && absorbChrome( n, [], ctx );",
+		"replace": "absorbChrome( n, [], ctx );",
+		"why": "a linked form reference has its buttons absorbed"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "if ( rows.has( row ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a wrapper that only held the row is recorded as the actions row"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "undefined === t?.attrs?.type && ! handlers.length",
+		"replace": "undefined === t?.attrs?.type",
+		"why": "an untyped button with a click handler submits the form"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "( d.loops || [] ).some( ( l ) => ! hostLoops.has( l ) )",
+		"replace": "false",
+		"why": "a submit button repeated by a loop the form is not in is the Submit"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "t?.inFor && ! loops.length && loops.push( 'loop' );",
+		"replace": "",
+		"why": "a button the draft marks as in a loop with no named list is a loop copy"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "const hostLoops = new Set( draftOf( host )?.loops || [] );",
+		"replace": "const hostLoops = new Set();",
+		"why": "a form drawn once per list item takes its own submit button from the same loop"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "...( d?.sending?.sending ? { sending: d.sending.sending } : {} )",
+		"replace": "",
+		"why": "the sending words are lost"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "...( slot ? { submitSlot: slot } : {} ), ",
+		"replace": "",
+		"why": "Fill cannot find the element the icon is read at"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "return singleStepForms( skeleton, { rules, draftOf, absorb, note, slotOf } );",
+		"replace": "return skeleton;",
+		"why": "a single-step form keeps its submit button as a button block"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"submit\": \"submit-button\", \"actions\": \"submit-actions\" }",
+		"replace": "\"x\": \"y\" }",
+		"why": "the rules name no submit or actions part"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "chrome.submit && want.push( [ 'submitLabel', chrome.submit ] );",
+		"replace": "void 0;",
+		"why": "the submit words are not written"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "chrome.sending && want.push( [ 'sendingLabel', chrome.sending ] );",
+		"replace": "void 0;",
+		"why": "the sending words are not written"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "stroke && 2 !== stroke",
+		"replace": "stroke",
+		"why": "the icon's own stroke of 2 is written"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "const want = [ slug ? [ 'navIcon', slug ] : [ 'navIconSvg', svg ],",
+		"replace": "const want = [ [ 'navIcon', slug ],",
+		"why": "a drawing that is no Lucide icon is not written"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "if ( reason ) {",
+		"replace": "if ( false ) {",
+		"why": "markup with no drawing is written as an icon"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "return slug ? { slug } : { svg: render( kept ) };",
+		"replace": "return { slug };",
+		"why": "a custom drawing is named no icon"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "rec.targets.find( ( t ) => t.slot === node.draftChrome.submitSlot )",
+		"replace": "rec.targets.find( ( t ) => '' === t.slot )",
+		"why": "the icon is read at the form's own element"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "node.draftChrome && take( chromeWrites(",
+		"replace": "false && take( chromeWrites(",
+		"why": "the recorded words are never written"
+	}
+]

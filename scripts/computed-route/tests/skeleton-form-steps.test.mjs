@@ -151,7 +151,7 @@ test( 'MUST FAIL: the draft\'s step list, step count and Continue button are abs
 	const { form, absorbed } = run();
 	const outside = all( form.innerBlocks.filter( ( n ) => 'sgs/form-step' !== n.name ) );
 	assert.ok( ! outside.some( ( n ) => [ 'Step 1 of 3', 'How you order', 'Review' ].includes( n.attributes.text ) || 'Continue' === n.attributes.label ), JSON.stringify( outside.map( ( n ) => n.attributes ) ) );
-	assert.deepEqual( [ ...new Set( absorbed.map( ( a ) => a.role ) ) ].sort(), [ 'count', 'indicator', 'next', 'note', 'saved' ], 'the plain text in the count row is the saved-progress notice and the one in the Next row is the note' );
+	assert.deepEqual( [ ...new Set( absorbed.map( ( a ) => a.role ) ) ].sort(), [ 'actions', 'count', 'indicator', 'next', 'note', 'saved' ], 'the plain text in the count row is the saved-progress notice and the one in the Next row is the note; the row holding only the buttons and the note is the form\'s actions row' );
 	assert.equal( absorbed.filter( ( a ) => 'indicator' === a.role ).length, 7, 'the list and each node inside it' );
 	assert.ok( absorbed.every( ( a ) => a.reason === RULES.formSteps.reasons[ a.role ] ) );
 	assert.ok( ! outside.some( ( n ) => [ 'Saves as you go', 'Takes 5 minutes' ].includes( n.attributes.text ) ), 'the saved notice and the note are the form\'s own' );

@@ -31,7 +31,10 @@ export function navRole( words, handlers = [], rules = null ) {
 //   next/back  a button (rules.formSteps.navBlock) whose words or click handler name moving to the next or previous step;
 //   saved      a plain text (rules.formSteps.textBlock, no holes, or one state-ternary hole) or the container holding that text and the
 //              notice's dot (rules.formSteps.noticeBlock) in the same row as the step count: the saved-progress notice;
-//   note       a plain text in the same row as the Next or Back button: the note beside the buttons.
+//   submit     a button (rules.formSteps.navBlock) whose draft element submits the form (`draftOf( node ).submit`: type="submit", or no
+//              type and no click handler): the form's own Submit button, in a single-step or a multi-step form (no steps: only this
+//              role and the note beside it are read);
+//   note       a plain text in the same row as the Next, Back or Submit button: the note beside the buttons.
 // `saved` and `note` are read by where the text sits, never by its words. A node holding a field is never navigation.
 // parentOf( node ): the node's parent in the form's tree, or null (a text's row is its parent's children).
 export function stepChrome( { steps, rules = null, draftOf = () => null, parentOf = () => null } ) {
@@ -57,17 +60,18 @@ export function stepChrome( { steps, rules = null, draftOf = () => null, parentO
 		if ( ! R.reasons || anyField( n ) ) {
 			return null;
 		}
-		if ( listsSteps( n ) && ! ( n.innerBlocks || [] ).some( listsSteps ) ) {
+		if ( steps.length && listsSteps( n ) && ! ( n.innerBlocks || [] ).some( listsSteps ) ) {
 			return 'indicator';
 		}
 		const w = wordsOf( n );
-		if ( w && count( w ) && total( w ) === steps.length ) {
+		if ( steps.length && w && count( w ) && total( w ) === steps.length ) {
 			return 'count';
 		}
 		if ( R.navBlock !== n.name ) {
 			return null;
 		}
-		return navRole( w, draftOf( n )?.handlers || [], R );
+		// A button that moves between steps is Next or Back whatever its type says; any other button that submits the form is its Submit.
+		return ( steps.length ? navRole( w, draftOf( n )?.handlers || [], R ) : null ) ?? ( true === draftOf( n )?.submit ? 'submit' : null );
 	};
 	// A plain text (a text block with words, outside a loop, with no hole or whose one hole is a ternary of two strings on a draft
 	// state key: `draftOf( n ).stateText`, `saved ? 'Progress saved' : 'Saves as you go'`) is the saved-progress notice beside the
@@ -82,7 +86,7 @@ export function stepChrome( { steps, rules = null, draftOf = () => null, parentO
 			return r;
 		}
 		const row = ( parentOf( n )?.innerBlocks || [] ).filter( ( k ) => k !== n ).map( own );
-		return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x ) ? 'note' : null;
+		return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x || 'submit' === x ) ? 'note' : null;
 	};
 	return { is: ( n ) => null !== role( n ), roleOf: role, reasonOf: ( n ) => R.reasons?.[ role( n ) ] ?? null };
 }

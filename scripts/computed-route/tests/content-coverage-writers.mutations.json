@@ -54,10 +54,10 @@
 		"why": "conditionalValue is never written"
 	},
 	{
-		"file": "lib/fill-form.mjs",
-		"find": "apply( out, node, ref, rec, { attr: 'isSubmit', value: true, merge: 'replace' } );",
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "chrome.sending && want.push( [ 'sendingLabel', chrome.sending ] );",
 		"replace": "void 0;",
-		"why": "isSubmit is never written"
+		"why": "the form's sendingLabel is never written from the draft's sending words"
 	},
 	{
 		"file": "lib/fill-form.mjs",
@@ -184,5 +184,11 @@
 		"find": "linkAttr && linkSettings( block, e, top, linkAttr, a, handover );",
 		"replace": "false && linkSettings( block, e, top, linkAttr, a, handover );",
 		"why": "the first link setting is never written"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "const want = [ slug ? [ 'navIcon', slug ] : [ 'navIconSvg', svg ],",
+		"replace": "const want = [ [ 'navIcon', slug ],",
+		"why": "a drawing that is no Lucide icon is never written as the form's navIconSvg"
 	}
 ]

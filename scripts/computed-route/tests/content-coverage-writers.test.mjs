@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 import { openDb } from '../lib/db.mjs';
 import { formFieldWrites, formWrites, FORM_FIELD_SETTINGS, FORM_BLOCK_SETTINGS, formSettings } from '../lib/fill-form.mjs';
-import { stepButtonWrites, stepButtonLabels, chromeWrites } from '../lib/fill-form-buttons.mjs';
+import { stepButtonWrites, stepButtonLabels, chromeWrites, submitIconWrites } from '../lib/fill-form-buttons.mjs';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { iconDecisions, ICON_SETTINGS, iconSettings, LUCIDE_FILE, BRAND_FILE } from '../lib/fill-icon.mjs';
 import { makeContent, skeletonSettings } from '../lib/skeleton-write-content.mjs';
@@ -53,10 +53,7 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 		{ name: 'sgs/button', attributes: {}, innerBlocks: [], ref: 'btn' },
 	];
 	const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, targets: [ { id: `${ i }:`, slot: '', ...( 'sgs/button' === n.name ? { finder: { tpl: 'Apply/send' } } : {} ) } ] } ) );
-	// The submit button's sending words come from the draft's logic (lib/fill-form-buttons.mjs::sendingWords).
-	const sending = parseLogic( "class C { go() { this.setState({ sending: true }); setTimeout(() => this.setState({ sending: false }), 900); } renderVals() { const { sending } = this.state; return { sendLabel: sending ? 'Sending…' : 'Send' }; } }" );
-	const reads = { widths: { 1440: { '3:': { form: { tag: 'button', type: 'submit' } } } } };
-	const out = formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, facts: FACTS, flags, db, component: 'Apply', idxFor: ( c ) => ( 'Apply' === c ? sending : null ) } );
+	const out = formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads: { widths: { 1440: {} } }, facts: FACTS, flags, db, component: 'Apply', idxFor: () => null } );
 	const written = new Set( out.writes.map( ( w ) => `${ w.block }.${ w.attr }` ) );
 	// The form's button words come from the draft's Next and Back buttons (lib/fill-form-buttons.mjs::stepButtonLabels).
 	const str = ( v ) => ( { 1440: { v: [ { t: 'string', v } ] } } );
@@ -68,9 +65,14 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	const idx = parseLogic( "class C { get schema() { return []; } renderVals() { const step = this.state.step; const S = this.schema, isReview = step === S.length - 1; return { nextLabel: isReview ? 'Send' : 'Continue' }; } }" );
 	const rules = { next: { words: { patterns: [ '^(?:next|continue)$' ], flags: 'i' }, handlers: { patterns: [ '^next$' ] } }, back: { words: { patterns: [ '^back$' ], flags: 'i' }, handlers: { patterns: [ '^back$' ] } } };
 	const { labels } = stepButtonLabels( { facts: { elements: Object.fromEntries( els.map( ( e ) => [ e.template.key, e ] ) ) }, component: 'Apply', idx, rules } );
+	assert.equal( labels.submitLabel, 'Send', 'the Next button that reads Send on the last step gives the form its submitLabel' );
 	stepButtonWrites( { labels, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	// The form's own chrome comes from the words the skeleton kept of the draft's absorbed parts (lib/fill-form-buttons.mjs::chromeWrites).
-	chromeWrites( { chrome: { count: 'Page 1 of 2', saved: 'Autosaved', savedOther: 'Kept', note: 'Takes 5 minutes' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
+	chromeWrites( { chrome: { count: 'Page 1 of 2', saved: 'Autosaved', savedOther: 'Kept', note: 'Takes 5 minutes', submit: 'Send', sending: 'Sending…' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
+	// The form's button icon comes from the draft's Submit button (lib/fill-form-buttons.mjs::submitIconWrites): a Lucide icon, or a drawing of the client's own.
+	const icon = ( markup, o ) => submitIconWrites( { snap: { svg: { markup }, stroke: { width: o.width, size: [ o.size, o.size ] }, styles: { 'column-gap': o.gap } }, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
+	icon( lucideMarkup( 'arrow-right' ), { width: 2, size: 20, gap: '6px' } );
+	icon( '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>', { width: 2.2, size: 18, gap: '10px' } );
 	const claimed = Object.entries( FORM_BLOCK_SETTINGS ).flatMap( ( [ block, list ] ) => list.map( ( a ) => `${ block }.${ a }` ) );
 	assert.deepEqual( claimed.filter( ( c ) => ! written.has( c ) ), [], 'a claimed setting the form pass never writes' );
 } );

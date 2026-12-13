@@ -28,17 +28,5 @@
 		"find": "return 1 === new Set( read.map( ( r ) => JSON.stringify( r ) ) ).size ? read[ 0 ] : null;",
 		"replace": "return read[ 0 ] ?? null;",
 		"why": "holes that read differently still give words"
-	},
-	{
-		"file": "lib/fill-form.mjs",
-		"find": "words && attrDef( db, 'sgs/button', 'sendingLabel' ) && apply(",
-		"replace": "words && apply(",
-		"why": "sendingLabel is written on a block that holds no such setting"
-	},
-	{
-		"file": "lib/fill-form.mjs",
-		"find": "value: words.sending, merge: 'replace' }",
-		"replace": "value: words.resting, merge: 'replace' }",
-		"why": "the resting words are written as the sending words"
 	}
 ]

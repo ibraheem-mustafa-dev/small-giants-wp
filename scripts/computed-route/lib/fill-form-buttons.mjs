@@ -17,6 +17,7 @@ import { ref, resolveRefs, propRefs, oneString } from './intake-ast-eval.mjs';
 import { rootData } from './fill-list-items.mjs';
 import { navRole } from './skeleton-form-step-parts.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
+import { navIconOf } from './fill-icon.mjs';
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const HOLE = /\{\{[^}]*\}\}/g;
@@ -272,8 +273,9 @@ export function counterFormat( words, total ) {
 	return m && Number( m[ 4 ] ) === total ? { label: `${ m[ 1 ] }%1$d${ m[ 3 ] }%2$d`, rest: squash( m[ 5 ] ) } : null;
 }
 
-// The writes of a multi-step form's own chrome from the words the skeleton kept of the draft's absorbed parts (`draftChrome`:
-// count, saved, note): the step counter on with its wording, the saved-progress notice's words and the note beside the buttons.
+// The writes of a form's own chrome from the words the skeleton kept of the draft's absorbed parts (`draftChrome`: count, saved,
+// note, submit, sending): the step counter on with its wording, the saved-progress notice's words, the note beside the buttons and the
+// Submit button's words and sending words.
 // Each value that differs from what the node reads as now (its value, else the block's default) is a write; a setting the block
 // lacks is an UNMAPPED row. def( attr ): the attribute's definition ({ default }) or null. Returns { writes, unmapped, notes }.
 export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
@@ -293,10 +295,43 @@ export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
 	chrome.saved && want.push( [ 'savedProgress', true ], [ 'savedProgressLabel', chrome.saved ] );
 	chrome.savedOther && want.push( [ 'savedProgressSavedLabel', chrome.savedOther ] );
 	chrome.note && want.push( [ 'actionsNote', chrome.note ] );
+	// The Submit button is the form's own: its words and the words it shows while sending (`sendingLabel`, empty = no swap).
+	chrome.submit && want.push( [ 'submitLabel', chrome.submit ] );
+	chrome.sending && want.push( [ 'sendingLabel', chrome.sending ] );
 	for ( const [ attr, value ] of want ) {
 		const d = def( attr );
 		if ( ! d ) {
 			out.unmapped.push( { property: attr, value: JSON.stringify( value ), slot: '', reason: `sgs/form holds no setting ${ attr } for the draft's step chrome` } );
+		} else if ( value !== ( undefined === attributes[ attr ] ? d.default : attributes[ attr ] ) ) {
+			out.writes.push( { attr, value, merge: 'replace' } );
+		}
+	}
+	return out;
+}
+
+// The writes of the form's button icon (`navIcon`, a Lucide icon slug, or `navIconSvg`, a drawing of the client's own, printed on the
+// Next and Submit buttons) from the draft's Submit button: `snap` is the read of the button's element (`svg` the one icon it holds,
+// `stroke` its drawn size and stroke width, `styles` its column gap). The size, stroke width and gap are written when they differ from the
+// form's own (18px, the icon's 2, 10px). def( attr ): the attribute's definition ({ default }) or null. Returns { writes, unmapped, notes }.
+export function submitIconWrites( { snap, attributes = {}, def } ) {
+	const out = { writes: [], unmapped: [], notes: [] };
+	if ( ! snap?.svg?.markup ) {
+		return out;
+	}
+	const { slug, svg, reason } = navIconOf( snap.svg.markup );
+	if ( reason ) {
+		out.unmapped.push( { property: 'navIcon', value: String( snap.svg.markup ).slice( 0, 60 ), slot: '', reason: `sgs/form's button icon is not written: ${ reason }` } );
+		return out;
+	}
+	const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ).trim() ) ? parseFloat( v ) : null );
+	const size = snap.stroke?.size?.[ 0 ] ? Math.round( snap.stroke.size[ 0 ] ) : null;
+	const stroke = snap.stroke?.width ? Math.round( snap.stroke.width * 10 ) / 10 : null;
+	const gap = px( snap.styles?.[ 'column-gap' ] );
+	const want = [ slug ? [ 'navIcon', slug ] : [ 'navIconSvg', svg ], ...( size ? [ [ 'navIconSize', size ] ] : [] ), ...( stroke && 2 !== stroke ? [ [ 'navIconStrokeWidth', stroke ] ] : [] ), ...( null !== gap ? [ [ 'navIconGap', `${ gap }px` ] ] : [] ) ];
+	for ( const [ attr, value ] of want ) {
+		const d = def( attr );
+		if ( ! d ) {
+			out.unmapped.push( { property: attr, value: JSON.stringify( value ), slot: '', reason: `sgs/form holds no setting ${ attr } for the draft's button icon` } );
 		} else if ( value !== ( undefined === attributes[ attr ] ? d.default : attributes[ attr ] ) ) {
 			out.writes.push( { attr, value, merge: 'replace' } );
 		}

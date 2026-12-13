@@ -10907,7 +10907,7 @@
 			"write": "scripts/computed-route/lib/fill-form.mjs#formWrites",
 			"check": "scripts/computed-route/lib/fill-form.mjs#formReadback",
 			"test": "scripts/computed-route/tests/u9-planted-draft.test.mjs",
-			"note": "type=\"submit\" on a button written as sgs/button isSubmit; type=\"button\" is the block's own default"
+			"note": "type=\"submit\" on a form's button is the form's own Submit part (R242): absorbed by the skeleton, written as the form's submitLabel, sendingLabel and icon; type=\"button\" is the block's own default"
 		},
 		"html-attr:button.value": {
 			"recognise": null,
@@ -14130,7 +14130,7 @@
 			"write": "scripts/computed-route/lib/fill-form.mjs#formWrites",
 			"check": "scripts/computed-route/lib/fill-form.mjs#formReadback",
 			"test": "scripts/computed-route/tests/u9-planted-draft.test.mjs",
-			"note": "a draft button: submit type written as isSubmit; a choice chip is a tile of the tiles field"
+			"note": "a draft button: a form's submit button is the form's own Submit part (R242); a choice chip is a tile of the tiles field"
 		},
 		"html:canvas": {
 			"recognise": null,

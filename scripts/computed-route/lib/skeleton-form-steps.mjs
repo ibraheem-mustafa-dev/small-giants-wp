@@ -14,15 +14,18 @@
 //   chrome   the draft's own step indicator, "Step n of m" count and Next / Back buttons are what the form block draws for
 //            itself (its progress bar, step list and Previous / Next buttons), so they are absorbed, never copied as static
 //            blocks (lib/skeleton-form-step-parts.mjs::stepChrome; rules.formSteps).
+//   submit   the draft's submit button, in a single-step form as in a multi-step one, is the form's own Submit button: absorbed and
+//            recorded at the form's submit-button part with its words and sending words (the cloner never writes an `sgs/button`
+//            with `isSubmit` for a form's submit). The row that held only the buttons and their note is the form's actions row.
 // lib/fill-form.mjs::formWrites reads the same order: steps by schema order, then the review.
 import { formSchemaOf } from './fill-form-schema.mjs';
 import { stepChrome, schemaFieldNode, pairFields, boundKey, boundCopy, isField } from './skeleton-form-step-parts.mjs';
-import { restingWords, savesProgressKey } from './fill-form-buttons.mjs';
+import { restingWords, savesProgressKey, sendingWordsOf } from './fill-form-buttons.mjs';
 
 // Records an absorbed chrome node as the form's part: host.draftSlots[ <the part's slot> ] = the node's draft finder, and
 // host.draftChrome[ role ] = its rendered words (the first node of a role wins). A node with no draft element, or a role the
 // rules name no part for, records nothing.
-function recordPart( host, n, role, parts, slotOf, note, stateText = null, dot = null ) {
+function recordPart( host, n, role, parts, slotOf, note, stateText = null, dot = null, more = {} ) {
 	const part = parts?.[ role ];
 	if ( ! part || ! n.draftRef?.tpl || host.draftChrome?.[ role ] !== undefined ) {
 		return;
@@ -39,7 +42,7 @@ function recordPart( host, n, role, parts, slotOf, note, stateText = null, dot =
 	dot && parts?.dot && ! dotSlot && note( `the calibration holds no slot for the ${ parts.dot } part of sgs/form, so the draft's dot is not read for its colour` );
 	dotSlot && ( host.draftSlots[ dotSlot ] = { tpl: dot } );
 	const words = stateText?.resting ?? squash( [ 'text', 'content', 'label' ].map( ( a ) => n.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
-	host.draftChrome = { ...host.draftChrome, [ role ]: words, ...( stateText?.other ? { [ `${ role }Other` ]: stateText.other } : {} ) };
+	host.draftChrome = { ...host.draftChrome, [ role ]: words, ...( stateText?.other ? { [ `${ role }Other` ]: stateText.other } : {} ), ...more };
 }
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
@@ -60,7 +63,7 @@ function findForm( list ) {
 
 // Removes every node `take` picks from `list` (depth first, a picked node with everything in it); an ancestor left with no
 // children goes too. Returns the picked nodes in document order.
-function takeWhere( list, take, out = [] ) {
+function takeWhere( list, take, out = [], emptied = () => {} ) {
 	for ( let i = 0; i < list.length; i++ ) {
 		const n = list[ i ];
 		if ( take( n ) ) {
@@ -69,14 +72,95 @@ function takeWhere( list, take, out = [] ) {
 			continue;
 		}
 		if ( n.innerBlocks?.length ) {
-			takeWhere( n.innerBlocks, take, out );
-			! n.innerBlocks.length && list.splice( i--, 1 );
+			takeWhere( n.innerBlocks, take, out, emptied );
+			if ( ! n.innerBlocks.length ) {
+				emptied( n );
+				list.splice( i--, 1 );
+			}
 		}
 	}
 	return out;
 }
 
 const holds = ( n, pick ) => pick( n ) || ( n.innerBlocks || [] ).some( ( k ) => holds( k, pick ) );
+
+// The chrome the form draws itself, absorbed from `host` (an `sgs/form` node, or the host standing for it): the draft's step list,
+// step count, saved-progress notice, note, Next and Back buttons (steps given) and its Submit button (always), each taken out with
+// everything inside it, `absorb`ed (its row settled as drawn by the form) and recorded as the form's part (recordPart). `steps` empty
+// reads a single-step form: only the Submit button and the note in its row. The row that held only those parts and is left empty is
+// the form's own actions row: recorded at its part too (rules.formSteps.parts.actions), so its look (top line, space above, placement)
+// reaches the form's actions settings through the normal part pairing.
+function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
+	const parents = new Map();
+	const roles = new Map();
+	// Each node's chrome role is read before anything is taken out: a note or saved-progress text is placed by its row.
+	const index = ( list, parent ) => list.forEach( ( n ) => {
+		parents.set( n, parent );
+		index( n.innerBlocks || [], n );
+	} );
+	index( host.innerBlocks, host );
+	// A button drawn in a loop the form itself is not in is one of many copies, never the form's Submit.
+	const hostLoops = new Set( draftOf( host )?.loops || [] );
+	const submitDraftOf = ( n ) => {
+		const d = draftOf( n );
+		return d?.submit && ( d.loops || [] ).some( ( l ) => ! hostLoops.has( l ) ) ? { ...d, submit: false } : d;
+	};
+	const chrome = stepChrome( { steps, rules: rules.formSteps, draftOf: submitDraftOf, parentOf: ( n ) => parents.get( n ) ?? null } );
+	let submitSeen = false;
+	parents.forEach( ( p, n ) => {
+		const role = chrome.roleOf( n );
+		// A form has one Submit button: the first button that submits it is the form's, a later one stays what it is.
+		const first = 'submit' !== role || ! submitSeen;
+		submitSeen = submitSeen || 'submit' === role;
+		roles.set( n, first ? role : null );
+	} );
+	const R = rules.formSteps || {};
+	const rowRoles = [ 'next', 'back', 'submit', 'note' ];
+	// The rows that hold a button or the note beside them: a row left empty once those are taken out is the form's actions row.
+	const rows = new Set( [ ...roles ].filter( ( [ n, role ] ) => rowRoles.includes( role ) && parents.get( n ) !== host ).map( ( [ n ] ) => parents.get( n ) ) );
+	const all = ( k, reason, role ) => {
+		absorb( k, reason, role );
+		( k.innerBlocks || [] ).forEach( ( c ) => all( c, reason, role ) );
+	};
+	// Each part the form draws itself that the draft showed as its own element (the step count, the saved-progress notice, the
+	// note beside the buttons, the Next, Back and Submit buttons) is recorded as a draftSlots finder at the form's part, so Fill reads
+	// that element's look (the Next button's radius and colours) through the normal part pairing, and its words are kept for
+	// Fill to write the form's own settings (lib/fill-form.mjs::formWrites).
+	takeWhere( host.innerBlocks, ( n ) => null !== ( roles.get( n ) ?? null ), [], ( row ) => {
+		if ( rows.has( row ) ) {
+			all( row, R.reasons?.actions ?? null, 'actions' );
+			recordPart( host, row, 'actions', R.parts, slotOf, note );
+		}
+	} ).forEach( ( n ) => {
+		const role = roles.get( n );
+		all( n, R.reasons?.[ role ] ?? null, role );
+		const d = draftOf( n );
+		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf ) : {} );
+	} );
+}
+
+// What Fill needs of a recorded Submit button beyond its slot: the slot it is recorded at (`submitSlot`, so Fill reads that element's
+// icon) and the words it shows while the form is sending (`sending`).
+function submitWords( d, parts, slotOf ) {
+	const slot = parts?.submit ? slotOf( parts.submit ) : null;
+	return { ...( slot ? { submitSlot: slot } : {} ), ...( d?.sending?.sending ? { sending: d.sending.sending } : {} ) };
+}
+
+// A form with no steps of its own (a draft form that is one page): the form block draws its Submit button, so the draft's submit
+// button, the note beside it and the row holding only those are absorbed from every `sgs/form` in the skeleton (a linked form
+// reference, `formIsLinked`, holds nothing of its own, and a form inside another form is read by the one it sits in). The skeleton
+// itself comes back.
+function singleStepForms( skeleton, ctx ) {
+	const visit = ( list ) => list.forEach( ( n ) => {
+		if ( 'sgs/form' === n.name ) {
+			! n.attributes?.formIsLinked && absorbChrome( n, [], ctx );
+			return;
+		}
+		visit( n.innerBlocks || [] );
+	} );
+	visit( skeleton );
+	return skeleton;
+}
 
 // The skeleton with the form's steps and review proposed, or the skeleton itself when the surface is not a form, the draft holds
 // no multi-step schema, or the form already carries step nodes. `component` is the draft component the form surface's record
@@ -89,7 +173,7 @@ const holds = ( n, pick ) => pick( n ) || ( n.innerBlocks || [] ).some( ( k ) =>
 export function formStepNodes( skeleton, { factRecord, surfaceKind, component = null, rules = {}, has = () => true, draftOf = () => null, absorb = () => {}, note = () => {}, slotOf = ( part ) => part } ) {
 	const schema = 'form' === surfaceKind ? formSchemaOf( factRecord, component ) : null;
 	if ( ! schema || schema.steps.length < 2 ) {
-		return skeleton;
+		return singleStepForms( skeleton, { rules, draftOf, absorb, note, slotOf } );
 	}
 	const form = findForm( skeleton );
 	if ( form && hasStepNodes( form ) ) {
@@ -108,30 +192,7 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 	// strip); a field or step content standing in the form itself moves into the steps.
 	const body = found >= 0 ? before[ found ] : null;
 	// The draft's own step navigation is the form's: absorbed, with every node inside it.
-	const parents = new Map();
-	const roles = new Map();
-	// Each node's chrome role is read before anything is taken out: a note or saved-progress text is placed by its row.
-	const index = ( list, parent ) => list.forEach( ( n ) => {
-		parents.set( n, parent );
-		index( n.innerBlocks || [], n );
-	} );
-	index( host.innerBlocks, host );
-	const chrome = stepChrome( { steps, rules: rules.formSteps, draftOf, parentOf: ( n ) => parents.get( n ) ?? null } );
-	parents.forEach( ( p, n ) => roles.set( n, chrome.roleOf( n ) ) );
-	// Each part the form draws itself that the draft showed as its own element (the step count, the saved-progress notice, the
-	// note beside the buttons, the Next and Back buttons) is recorded as a draftSlots finder at the form's part, so Fill reads
-	// that element's look (the Next button's radius and colours) through the normal part pairing, and its words are kept for
-	// Fill to write the form's own settings (lib/fill-form.mjs::formWrites).
-	takeWhere( host.innerBlocks, ( n ) => null !== ( roles.get( n ) ?? null ) ).forEach( ( n ) => {
-		const role = roles.get( n );
-		const reason = rules.formSteps?.reasons?.[ role ] ?? null;
-		const all = ( k ) => {
-			absorb( k, reason, role );
-			( k.innerBlocks || [] ).forEach( all );
-		};
-		all( n );
-		recordPart( host, n, role, rules.formSteps?.parts, slotOf, note, draftOf( n )?.stateText ?? null, draftOf( n )?.dot ?? null );
-	} );
+	absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } );
 	// The order the content and the fields sat in: content before the first field leads each step, the rest follows it.
 	const order = [];
 	const walk = ( list ) => list.forEach( ( n ) => {
@@ -178,7 +239,7 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 // attribute check). Returns { rules, has, draftOf, absorb, note }:
 //   draftOf  a node's draft element: its choices (the words of the buttons it holds), its template's holes, whether it sits in
 //            a loop, and the expressions of its event handlers (`{{ next }}` is `next`), and for a text that is the saved-progress
-//            notice its `stateText` and the element of its `dot`;
+//            notice its `stateText` and the element of its `dot`, and for a button that submits its form `submit` and its `sending` words;
 //   absorb   the node's row (and the rows absorbed into it) settled as drawn by the form; beside the step list or the step
 //            count, a wordless element no block fits (the progress line) is drawn by the form too;
 //   note     a line on the root row's slot notes;
@@ -204,7 +265,14 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		const stateText = read && savesProgressKey( idx, read.key ) ? read : null;
 		// The notice's dot: the wordless element inside the element (an 8px circle span beside the text).
 		const dot = stateText ? m.els.find( ( k ) => k.parentKey === e.key && ! m.words( k ) && ! String( k.allText ?? '' ).trim() )?.key ?? null : null;
-		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ) };
+		// Whether the element submits its form: type="submit", or a button with no type and no click handler (a button in a form submits
+		// by default). `loops`: the loops it is drawn in; a button drawn in a loop the form is not in is a copy, never the form's Submit
+		// (absorbChrome). The words it shows while the form is sending come from the draft's logic (sendingWordsOf).
+		const submit = 'button' === ( t?.realTag || t?.tag ) && ( 'submit' === t?.attrs?.type || ( undefined === t?.attrs?.type && ! handlers.length ) );
+		const loops = ( t?.membership?.scFor || [] ).map( ( l ) => l?.key ?? l );
+		t?.inFor && ! loops.length && loops.push( 'loop' );
+		const sending = submit ? sendingWordsOf( t, idxFor( t.component ) ) : null;
+		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ) };
 	};
 	const R = rules.formSteps || {};
 	const settle = ( row, reason ) => Object.assign( row, { action: 'absorbed', block: null, into: m.root.key, rule: 'formSteps', reason: `drawn by sgs/form: ${ reason }` } );

@@ -1048,7 +1048,7 @@
 		"formSteps": {
 			"id": "formSteps",
 			"taughtBy": { "client": "indus-foods", "key": "TradeApplication/16, TradeApplication/10, TradeApplication/85 and the schema getter", "runtime_sha256": "c60c49083997f51a592df118c0068475337afd20b8cfd8e1cd9d5eb0c7e254f6" },
-			"scope": "a form surface whose draft logic holds a form schema of two or more steps (lib/skeleton-form-steps.mjs): the draft's step list, step count and Next / Back buttons inside the form, and the schema fields the page never rendered",
+			"scope": "a form surface whose draft logic holds a form schema of two or more steps (lib/skeleton-form-steps.mjs): the draft's step list, step count and Next / Back buttons inside the form, and the schema fields the page never rendered; and, in a form of any number of steps, the draft's submit button, the note beside it and the row that held only those",
 			"clients": [ "indus-foods" ],
 			"navBlock": "sgs/button",
 			"countLabel": { "patterns": [ "^\\S.*?\\s\\d+\\s+of\\s+\\d+(?:\\s*[·•|:-].*)?$" ], "flags": "i" },
@@ -1073,11 +1073,13 @@
 				"progress": "a wordless element beside the draft's step list or step count (its progress line): the form block draws its own progress bar",
 				"saved": "the draft's saved-progress notice (a plain text beside the step count): the form block draws its own saved-progress notice",
 				"dot": "the draft's dot beside the saved-progress notice: the form block draws its own dot (savedProgressDot, painted by savedProgressDotColour)",
-				"note": "the draft's note beside the Next and Back buttons (a plain text in their row): the form block draws its own note beside its buttons"
+				"note": "the draft's note beside the Next, Back or Submit button (a plain text in their row): the form block draws its own note beside its buttons",
+				"submit": "the draft's submit button: the form block draws its own Submit button (submitLabel, sendingLabel, the submit look settings), so the clone never places a button block for it",
+				"actions": "the draft's row of the form's buttons and their note: the form block draws its own buttons row (the row's top line, space above and placement are the form's actions settings)"
 			},
 			"textBlock": "sgs/text",
 			"noticeBlock": "sgs/container",
-			"parts": { "count": "step-counter", "saved": "saved-notice", "dot": "saved-dot", "note": "actions-note", "next": "next-button", "back": "prev-button" },
+			"parts": { "count": "step-counter", "saved": "saved-notice", "dot": "saved-dot", "note": "actions-note", "next": "next-button", "back": "prev-button", "submit": "submit-button", "actions": "submit-actions" },
 			"reason": "a multi-step draft form is the form block with one sgs/form-step per schema step (Spec 42, Spec 48 FR-48-57): each step holds its schema fields, those the page never rendered built from the schema by their type (an input type or tag of rules.formControl, else the draft's own type word here), and the draft's step list, step count and Next / Back buttons are the form's own progress and step navigation, never static blocks beside it (2026-10-27)"
 		},
 		"formPrefillOpener": {

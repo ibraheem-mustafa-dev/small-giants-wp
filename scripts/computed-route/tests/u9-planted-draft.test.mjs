@@ -242,8 +242,8 @@ test( 'MUST FAIL WITHOUT THE WRITER: a draft that keeps answers in the browser s
 	assert.equal( run( { flags: [] } ).attrs( 'sgs/form' ).savedProgress, undefined, 'no storage write, no saved progress' );
 } );
 
-test( 'MUST FAIL WITHOUT THE WRITER: a submit button is isSubmit', () => {
-	assert.equal( run().attrs( 'sgs/button' ).isSubmit, true );
+test( 'NEGATIVE: the cloner writes no isSubmit on a button block (the form\'s own Submit is the skeleton\'s part, R242)', () => {
+	assert.equal( run().attrs( 'sgs/button' ).isSubmit, undefined );
 } );
 
 test( 'a setting the block does not hold is a named UNMAPPED row, and nothing is written for it', () => {

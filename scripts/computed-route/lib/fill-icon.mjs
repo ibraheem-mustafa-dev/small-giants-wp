@@ -580,6 +580,21 @@ export function otherDrawingPaint( { attributes, slot, prop, siblings } ) {
 	return outline ? `the draft draws an outline, and the ${ attributes.iconSource } glyph is another drawing with its own paint` : null;
 }
 
+// The icon a draft mark is for a block whose icon is one drawing beside the label (the form's button icon): { slug } for a Lucide
+// icon drawn the way Lucide draws it (the test iconDecisions' lucide branch applies), { svg } for any other drawing that is drawable
+// (the markup the icon's sanitiser keeps, the way sgs/button's `iconSvg` holds it), or { reason } for markup that does not parse or
+// holds no drawing element the sanitiser keeps.
+export function navIconOf( markup ) {
+	const tree = markup ? parseTree( markup ) : null;
+	const kept = tree ? clean( tree, allowedSvg(), new Set() ) : null;
+	if ( ! kept || ! shapesOf( kept ).length ) {
+		return { reason: 'the draft icon has no drawing element the icon keeps' };
+	}
+	const { lucideStyle } = markKind( kept );
+	const slug = lucideStyle ? lucideSignatures().get( signature( kept ) ) : null;
+	return slug ? { slug } : { svg: render( kept ) };
+}
+
 // The settings iconDecisions can write: the icon's source, its brand, its Lucide name, its own markup, whether the markup is
 // filled and which side of the label it sits. The decisions write nothing for a block that declares no `iconSvg`, and only
 // the settings the block declares; lib/content-coverage.mjs asks here which settings a re-clone writes.
