@@ -541,13 +541,15 @@ if ( ! function_exists( 'sgs_account_login_look_css' ) ) {
 		$lost   = $login . ' .lost_password';
 		$submit = $login . ' .woocommerce-form-login__submit';
 		if ( 'remember-row' === $place ) {
-			// The row holding the checkbox and the button dissolves into the form grid: the checkbox and the link share
-			// the row above the full-width button.
-			$css[] = $login . '{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:1rem;}'
-				. $login . ' > *{grid-column:1/-1;}'
+			// The row holding the checkbox and the button dissolves into the form's wrapping flex row: the checkbox and the link share
+			// the row above the full-width button while both fit at their own widths, and the link drops to its own row under the
+			// checkbox when they do not. The form's other rows and the button are full-width items; `order` keeps the tick row
+			// between them and the button last.
+			$css[] = $login . '{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:1rem;}'
+				. $login . ' > *{flex:1 1 100%;}'
 				. $login . ' > .form-row:has(.woocommerce-form-login__submit){display:contents;}'
-				. $remind . '{grid-column:1;grid-row:3;}' . $lost . '{grid-column:2;grid-row:3;margin:0;}'
-				. $submit . '{grid-column:1/-1;grid-row:4;}';
+				. $remind . '{flex:0 1 auto;order:3;}' . $lost . '{flex:0 0 auto;order:3;margin:0;}'
+				. $submit . '{flex:1 1 100%;order:4;}';
 		} elseif ( 'beside-button' === $place ) {
 			$css[] = $login . '{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:1.5rem;}'
 				. $login . ' > *{grid-column:1/-1;}'
