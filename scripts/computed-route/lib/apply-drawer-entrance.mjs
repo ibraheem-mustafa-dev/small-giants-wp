@@ -10,7 +10,7 @@ import { elementMotion } from './fill-motion-element.mjs';
 import { LIMITS } from './fill-motion-stagger.mjs';
 import { draftId } from './apply-records.mjs';
 import { callsAt } from './apply-motion-calls.mjs';
-import { delayAt, idsOfRecord, innerIdsOf, isOpenRecord, isPanelRecord, motionItem, neutralise, openLayer, positionOf, recordsIn, sameEntrance, staggerOf } from './apply-drawer-core.mjs';
+import { delayAt, idsOfRecord, innerIdsOf, isOpenRecord, isPanelRecord, motionItem, neutralise, openLayer, positionOf, recordsIn, sameEntrance, staggerOf, withClose } from './apply-drawer-core.mjs';
 
 const BODY = /-body$/;
 
@@ -46,12 +46,14 @@ export function entranceItems( { c, target, block, saved, aux, records, animate 
 	let stagger = null;
 	const whys = [];
 	const ids = [];
-	const place = ( part, layer, why, rec ) => {
-		if ( sameEntrance( held( part ), layer ) && ( ! stagger || JSON.stringify( saved.sgsMotion?.stagger ) === JSON.stringify( stagger ) ) ) {
+	const place = ( part, written, why, rec ) => {
+		const savedBase = saved.sgsMotion?.elements?.[ part ]?.entrance?.base;
+		const layer = withClose( written, savedBase );
+		if ( sameEntrance( savedBase, layer ) && ( ! stagger || JSON.stringify( saved.sgsMotion?.stagger ) === JSON.stringify( stagger ) ) ) {
 			items.push( { status: 'equal', prop: `${ part } open entrance`, why: `the saved ${ part } entrance holds ${ rec.id }` } );
 			return;
 		}
-		parts[ part ] = { entrance: { base: neutralise( held( part ), layer ) } };
+		parts[ part ] = { entrance: { base: neutralise( savedBase, layer ) } };
 		whys.push( `${ part } ${ why }` );
 		ids.push( rec.id );
 	};
@@ -96,17 +98,19 @@ export function entranceItems( { c, target, block, saved, aux, records, animate 
 		place( bodyPart, o.layer, `opens the section body: ${ JSON.stringify( o.layer.values.from ) }, ${ o.layer.values.duration }ms, delay ${ o.layer.values.delay ?? 0 } (the per-item step of ${ r.id } has no home: the stagger helper staggers the menu's own rows)`, r );
 	}
 	for ( const r of ( recs || [] ).filter( ( x ) => 'press' === x.trigger?.type && 'waapi' === x.mechanism && idsOfRecord( x ).includes( myId ) && ( x.trigger.state_keys || [] ).length ) ) {
-		const base = held( 'root' );
+		// The open entrance of this run (written above) or the saved one: the draft's slide-out replaces its instant close.
+		const base = parts.root?.entrance?.base ?? held( 'root' );
 		if ( ! base || 'open' !== base.trigger ) {
 			continue;
 		}
 		const k = closeOf( r, { part: 'root', mdb, ctx: tctx, open } );
+		const stated = parts.root ? parts.root.entrance.base.close : saved.sgsMotion?.elements?.root?.entrance?.base?.close;
 		if ( k.reason ) {
 			items.push( { status: 'no-setting', prop: r.id, why: k.reason } );
-		} else if ( JSON.stringify( saved.sgsMotion?.elements?.root?.entrance?.base?.close ) === JSON.stringify( k.close ) ) {
+		} else if ( JSON.stringify( stated ) === JSON.stringify( k.close ) ) {
 			items.push( { status: 'equal', prop: `${ r.id } close`, why: 'the saved close values hold the draft slide-out' } );
 		} else {
-			parts.root = { entrance: { base: { ...( parts.root?.entrance?.base || base ), close: k.close } } };
+			parts.root = { entrance: { base: { ...base, close: k.close } } };
 			whys.push( `root closes ${ JSON.stringify( k.close ) }` );
 			ids.push( r.id );
 		}

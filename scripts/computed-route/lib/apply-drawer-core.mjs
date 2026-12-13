@@ -56,6 +56,12 @@ export function recordsIn( recordsIndex, ids ) {
 	return out;
 }
 
+// An open entrance with no close values plays back in reverse on close, and the dialog waits for it (a menu's item at 520ms
+// holds the drawer open that long where the draft closes at once). So every open entrance the route writes states its close:
+// the layer's own, else the one already saved (the draft's slide-out from its exit record, lib/apply-drawer-entrance.mjs), else an explicit instant close (`closeDuration: 0`).
+export const INSTANT_CLOSE = Object.freeze( { closeDuration: 0 } );
+export const withClose = ( layer, savedBase ) => ( 'open' !== layer.trigger || layer.close ? layer : { ...layer, close: savedBase?.close ?? { ...INSTANT_CLOSE } } );
+
 // The open entrance layer a record makes on `part` of a block: { layer } or { reason }. The record's own start delay is the
 // layer's; a stagger the record states is written by the caller.
 export function openLayer( rec, { part, mdb, ctx, open } ) {

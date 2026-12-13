@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/apply-drawer-core.mjs",
+		"find": "export const withClose = ( layer, savedBase ) => ( 'open' !== layer.trigger || layer.close ? layer :",
+		"replace": "export const withClose = ( layer, savedBase ) => ( true ? layer :",
+		"why": "no open entrance states a close any more"
+	},
+	{
+		"file": "lib/apply-drawer-core.mjs",
+		"find": "close: savedBase?.close ?? { ...INSTANT_CLOSE } }",
+		"replace": "close: { ...INSTANT_CLOSE } }",
+		"why": "a close already saved is replaced by the instant one"
+	},
+	{
+		"file": "lib/apply-drawer-core.mjs",
+		"find": "'open' !== layer.trigger || layer.close ? layer",
+		"replace": "layer.close ? layer",
+		"why": "a scroll or load entrance gets a close too"
+	},
+	{
+		"file": "lib/apply-drawer-core.mjs",
+		"find": "export const INSTANT_CLOSE = Object.freeze( { closeDuration: 0 } );",
+		"replace": "export const INSTANT_CLOSE = Object.freeze( { closeDuration: 1 } );",
+		"why": "the stated close is no longer instant"
+	},
+	{
+		"file": "lib/apply-drawer-entrance.mjs",
+		"find": "const layer = withClose( written, savedBase );",
+		"replace": "const layer = written;",
+		"why": "the drawer family's entrance writer skips the close"
+	},
+	{
+		"file": "lib/apply-drawer-entrance.mjs",
+		"find": "if ( sameEntrance( savedBase, layer ) && ( ! stagger",
+		"replace": "if ( sameEntrance( held( part ), layer ) && ( ! stagger",
+		"why": "the saved close is ignored in the equal check, so a rerun rewrites it"
+	},
+	{
+		"file": "lib/apply-drawer-entrance.mjs",
+		"find": "const base = parts.root?.entrance?.base ?? held( 'root' );",
+		"replace": "const base = held( 'root' );",
+		"why": "the draft's slide-out waits for a second pass instead of replacing the instant close in the first"
+	},
+	{
+		"file": "lib/apply-drawer-misc.mjs",
+		"find": "const layer = o.layer && withClose( o.layer, held );",
+		"replace": "const layer = o.layer;",
+		"why": "a floating menu's panel entrance states no close"
+	}
+]

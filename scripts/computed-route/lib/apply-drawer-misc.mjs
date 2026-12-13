@@ -5,7 +5,7 @@ import { surfaceFor } from './apply-skeleton.mjs';
 import { callsAt } from './apply-motion-calls.mjs';
 import { draftId } from './apply-records.mjs';
 import { loopOp, ringScale } from './apply-motion-loops.mjs';
-import { idsOfRecord, isOpenRecord, isPanelRecord, motionItem, openLayer, sameEntrance, staggerOf } from './apply-drawer-core.mjs';
+import { idsOfRecord, isOpenRecord, isPanelRecord, motionItem, openLayer, sameEntrance, staggerOf, withClose } from './apply-drawer-core.mjs';
 
 const stem = ( w ) => w.replace( /(?:ed|es|s|d)$/, '' );
 const wordsOf = ( t ) => String( t ?? '' ).replace( /([a-z0-9])([A-Z])/g, '$1 $2' ).toLowerCase().split( /[^a-z0-9]+/ ).filter( Boolean ).map( stem );
@@ -123,12 +123,13 @@ export function panelItems( { c, saved, block, reach, owns, reachRecs, records }
 	for ( const r of ( reachRecs || [] ).filter( ( x ) => isOpenRecord( x, open, records || [] ) && ! staggerOf( x ) && isPanelRecord( x ) && idsOfRecord( x ).some( ( id ) => reach.has( id ) || owns.has( id ) ) ) ) {
 		const o = openLayer( r, { part: 'panel', mdb, ctx: tctx, open } );
 		const held = saved.sgsMotion?.elements?.panel?.entrance?.base;
+		const layer = o.layer && withClose( o.layer, held );
 		if ( o.reason ) {
 			items.push( { status: 'no-setting', prop: r.id, why: o.reason } );
-		} else if ( held && sameEntrance( held, o.layer ) ) {
+		} else if ( held && sameEntrance( held, layer ) ) {
 			items.push( { status: 'equal', prop: `${ r.id } panel`, why: 'the saved panel entrance holds the record' } );
 		} else {
-			items.push( motionItem( { saved, parts: { panel: { entrance: { base: o.layer } } }, schema, prop: 'panel entrance', why: `panel opens ${ JSON.stringify( o.layer.values.from ) }, ${ o.layer.values.duration }ms`, record: r.id } ) );
+			items.push( motionItem( { saved, parts: { panel: { entrance: { base: layer } } }, schema, prop: 'panel entrance', why: `panel opens ${ JSON.stringify( o.layer.values.from ) }, ${ o.layer.values.duration }ms`, record: r.id } ) );
 		}
 	}
 	return items;
