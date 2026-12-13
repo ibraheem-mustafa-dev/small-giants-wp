@@ -207,8 +207,10 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			}
 			let v;
 			if ( 'gap' === property ) {
+				// A flex or grid element reads its own gap. An element laid out any other way (block flow) has none: its children are spaced by
+				// their own margins, so its gap is 0, and the block's default gap stops adding to them. No display read: nothing is said.
 				const flex = /flex|grid/.test( s( 'display' ) );
-				v = flex ? px( s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' ) ) : null;
+				v = flex ? px( s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' ) ) : s( 'display' ) ? 0 : null;
 			} else if ( 'row-gap' === property ) {
 				// A row gap is the look only where the element draws more than one row (`rows:gap`): on one row it paints nothing, so
 				// the width states none (undefined), and a setting is written only for the widths that stack (tiersFor).

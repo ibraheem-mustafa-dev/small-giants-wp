@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": ": s( 'display' ) ? 0 : null;",
+		"replace": ": null;",
+		"why": "a block-flow element still reads no gap, so the block's default gap adds to the copied margins"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": ": s( 'display' ) ? 0 : null;",
+		"replace": ": 0;",
+		"why": "an element whose display was not read is told it has no gap"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "v = flex ? px( s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' ) )",
+		"replace": "v = flex ? 0",
+		"why": "a flex or grid element no longer reads its own gap"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' )",
+		"replace": "s( 'column-gap' )",
+		"why": "a column flex box reads its column gap instead of the row gap that spaces its children"
+	}
+]
