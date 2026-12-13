@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/site-build-catalogue.mjs",
-		"find": "...( Object.keys( texts ).length ? { texts } : {} ), ...( navCurrent ? { navCurrent } : {} ) };",
-		"replace": "...( navCurrent ? { navCurrent } : {} ) };",
+		"find": "return Object.keys( texts ).length ? { ...p, texts } : p;",
+		"replace": "return p;",
 		"why": "the catalogue's texts never reach a product"
 	},
 	{

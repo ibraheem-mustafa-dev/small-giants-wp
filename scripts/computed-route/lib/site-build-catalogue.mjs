@@ -46,7 +46,6 @@ import { fileURLToPath } from 'node:url';
 import { catalogueFile, loadCatalogue, productAddress } from './catalogue-read.mjs';
 import { catalogueProblems } from './intake-catalogue-run.mjs';
 import { textsOf } from './catalogue-texts.mjs';
-import { navCurrentForSite } from './nav-current-item.mjs';
 import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from './site-build-catalogue-php.mjs';
 import { stockFileName, stockKey } from './media-stock.mjs';
 import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets, writtenFacets } from './site-build-catalogue-facets.mjs';
@@ -91,8 +90,7 @@ export const heldDraft = ( p ) => 'variable' === p.type && p.attributes.length >
 // A product carries `texts` ({ meta key: text }, catalogue.json's `texts` for its draft id) when the catalogue holds any for it (lib/catalogue-texts.mjs).
 export const catalogueProducts = ( catalogue ) => catalogue.products.filter( ( p ) => ! ( catalogue.dropped || [] ).includes( p.draftId ) ).map( ( p ) => {
 	const texts = textsOf( catalogue, p.draftId );
-	const navCurrent = catalogue.navCurrent?.[ p.draftId ];
-	return { ...p, ...( Object.keys( texts ).length ? { texts } : {} ), ...( navCurrent ? { navCurrent } : {} ) };
+	return Object.keys( texts ).length ? { ...p, texts } : p;
 } );
 
 // What one found product lacks of its catalogue record (names, for the plan line).
@@ -147,8 +145,6 @@ function missing( p, s, state, catalogue ) {
 	const cardLack = ours ? Object.entries( p.card || {} ).filter( ( [ k ] ) => s.card && '' === s.card[ k ] ) : [];
 	cardLack.length && out.push( `its card ${ cardLack.map( ( [ k, v ] ) => `${ k } "${ v }"` ).join( ', ' ) }` );
 	// The product page's per-product texts (lib/catalogue-texts.mjs): a product the route made holds the catalogue's text under each meta key.
-	// The header item the product's page marks as its own (lib/nav-current-item.mjs), on a product the route made.
-	ours && p.navCurrent && ( s.navCurrent || '' ) !== p.navCurrent && out.push( 'its current menu item' );
 	const textLack = ours ? Object.entries( p.texts || {} ).filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] !== v ) : [];
 	textLack.length && out.push( `${ textLack.length } product page text${ 1 === textLack.length ? '' : 's' } (${ textLack.map( ( [ k ] ) => k ).join( ', ' ) })` );
 	if ( 'variable' === p.type && s.type === p.type && ( ours || ! s.variations.length ) ) {
@@ -311,9 +307,6 @@ export function runCatalogue( { repo, client, site, runPhp, apply, log = console
 		error( `FAILED: sites/${ client }/build/catalogue.json is missing (run intake.mjs --catalogue ${ client } first)` );
 		return 1;
 	}
-	const current = navCurrentForSite( { repo, client, site } );
-	catalogue.navCurrent = current.products;
-	current.notes.filter( ( n ) => n.startsWith( 'product ' ) ).forEach( ( n ) => log( `note: ${ n }` ) );
 	if ( ! catalogueProducts( catalogue ).length ) {
 		log( 'catalogue: the draft catalogue has no product to make' );
 		return 0;

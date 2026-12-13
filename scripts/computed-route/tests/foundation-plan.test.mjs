@@ -127,12 +127,12 @@ test( 'MUST FAIL: a new client\'s chain runs every step in order, builds the sit
 	const w = world();
 	const r = await w.go();
 	assert.equal( r.ok, true, r.lines.join( '\n' ) );
-	assert.deepEqual( ids( w.execs ), [ 'handoff-check', 'intake', 'apply-review', 'tokens', 'plugin-build', 'sync', 'site-info', 'media', 'site-build', 'manifest', 'looks', 'skeletons', 'skeletons' ] );
+	assert.deepEqual( ids( w.execs ), [ 'handoff-check', 'intake', 'apply-review', 'tokens', 'plugin-build', 'sync', 'site-info', 'media', 'nav-current', 'site-build', 'manifest', 'looks', 'skeletons', 'skeletons' ] );
 	assert.ok( ids( w.execs ).indexOf( 'looks' ) > ids( w.execs ).indexOf( 'tokens' ), 'the looks are drawn from the snapshot the tokens step wrote' );
 	assert.deepEqual( w.execs.find( ( e ) => 'looks' === e.id ).args.slice( 1, 5 ), [ '--snapshot', 'sites/acme/theme-snapshot.json', '--site', 'acme' ] );
 	assert.equal( w.execs.find( ( e ) => 'intake' === e.id ).args.includes( '--record' ), true, 'no replay file yet, so the draft is recorded' );
 	assert.deepEqual( w.execs.filter( ( e ) => 'skeletons' === e.id ).map( ( e ) => e.args[ 1 ] ), [ '--rerun-skeletons', '--apply-review' ] );
-	assert.deepEqual( statusOf( r ), { preflight: 'ok', 'handoff-check': 'ok', 'intake-files': 'ok', intake: 'ok', 'apply-review': 'ok', tokens: 'ok', 'plugin-build': 'ok', sync: 'ok', 'snapshot-push': 'skip', 'site-info': 'ok', media: 'ok', catalogue: 'skip', 'site-build': 'ok', manifest: 'ok', fixtures: 'skip', looks: 'ok', skeletons: 'ok', surfaces: 'ok' } );
+	assert.deepEqual( statusOf( r ), { preflight: 'ok', 'handoff-check': 'ok', 'intake-files': 'ok', intake: 'ok', 'apply-review': 'ok', tokens: 'ok', 'plugin-build': 'ok', sync: 'ok', 'snapshot-push': 'skip', 'site-info': 'ok', media: 'ok', catalogue: 'skip', 'nav-current': 'ok', 'nav-current-write': 'skip', 'site-build': 'ok', manifest: 'ok', fixtures: 'skip', looks: 'ok', skeletons: 'ok', surfaces: 'ok' } );
 	assert.equal( w.launches.filter( ( a ) => 'inventory,propose' === a[ a.indexOf( '--stages' ) + 1 ] ).length, 0, 'no propose pass hunts for blocks to measure' );
 	const surfaces = w.launches.at( -1 );
 	assert.deepEqual( surfaces.slice( 0, 4 ), [ 'acme', '--site', SITE, '--only' ] );

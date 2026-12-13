@@ -187,8 +187,8 @@
 	},
 	{
 		"file": "lib/foundation-plan.mjs",
-		"find": "\t\t\tid: 'skeletons', deps: [ 'looks' ],",
-		"replace": "\t\t\tid: 'skeletons', deps: [],",
+		"find": "\t\t\tid: 'skeletons', deps: [ 'looks', 'nav-current' ],",
+		"replace": "\t\t\tid: 'skeletons', deps: [ 'nav-current' ],",
 		"why": "the skeletons are proposed from looks that failed to build"
 	},
 	{
@@ -235,8 +235,8 @@
 	},
 	{
 		"file": "lib/foundation-plan.mjs",
-		"find": "'site-info', 'media', 'catalogue', 'site-build', 'manifest', 'fixtures', 'looks',",
-		"replace": "'site-info', 'media', 'site-build', 'manifest', 'catalogue', 'fixtures', 'looks',",
+		"find": "'site-info', 'media', 'catalogue', 'nav-current', 'site-build', 'nav-current-write', 'manifest', 'fixtures', 'looks',",
+		"replace": "'site-info', 'media', 'nav-current', 'site-build', 'nav-current-write', 'manifest', 'catalogue', 'fixtures', 'looks',",
 		"why": "the catalogue runs after the site build, whose product menu links read its ids"
 	},
 	{

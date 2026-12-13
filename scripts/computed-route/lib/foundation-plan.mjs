@@ -47,7 +47,7 @@ import { fixtureDefs } from './shop-fixtures.mjs';
 import { mediaAssets } from './media-upload.mjs';
 import { catalogueProducts } from './site-build-catalogue.mjs';
 
-export const STEP_IDS = [ 'preflight', 'handoff-check', 'intake-files', 'intake', 'apply-review', 'tokens', 'plugin-build', 'sync', 'snapshot-push', 'site-info', 'media', 'catalogue', 'site-build', 'manifest', 'fixtures', 'looks', 'skeletons', 'surfaces' ];
+export const STEP_IDS = [ 'preflight', 'handoff-check', 'intake-files', 'intake', 'apply-review', 'tokens', 'plugin-build', 'sync', 'snapshot-push', 'site-info', 'media', 'catalogue', 'nav-current', 'site-build', 'nav-current-write', 'manifest', 'fixtures', 'looks', 'skeletons', 'surfaces' ];
 const ROUTE = 'scripts/computed-route';
 // The site look builder's worker processes (each renders a block's instances offline).
 
@@ -70,6 +70,8 @@ export const commands = {
 	siteInfo: ( { client, site } ) => [ 'python', [ 'plugins/sgs-blocks/scripts/provision-site-info-from-draft.py', '--site', site, '--intake', `sites/${ client }/build/intake/intake.json`, '--handoff', `sites/${ client }/handoff`, '--apply' ] ],
 	media: ( { client, site } ) => [ 'node', [ `${ ROUTE }/media-upload.mjs`, client, '--site', site, '--apply' ] ],
 	catalogue: ( { client, site } ) => [ 'node', [ `${ ROUTE }/site-build.mjs`, client, '--site', site, '--catalogue', '--apply' ] ],
+	navCurrent: ( { client } ) => [ 'node', [ `${ ROUTE }/intake.mjs`, '--nav-current', client ] ],
+	navCurrentWrite: ( { client, site } ) => [ 'node', [ `${ ROUTE }/site-build.mjs`, client, '--site', site, '--nav-current', '--apply' ] ],
 	siteBuild: ( { client, site } ) => [ 'node', [ `${ ROUTE }/site-build.mjs`, client, '--site', site, '--apply' ] ],
 	manifest: ( { client, site } ) => [ 'node', [ `${ ROUTE }/manifest.mjs`, client, '--site', site, '--apply' ] ],
 	hideFixtures: ( { client, site } ) => [ 'node', [ `${ ROUTE }/shop-fixtures.mjs`, client, '--site', site, '--apply' ] ],
@@ -101,6 +103,8 @@ export function buildSteps( ctx ) {
 		pageMapSite: path.join( build, 'page-map.site' ),
 		surfaces: path.join( build, 'surfaces.json' ),
 		catalogue: path.join( build, 'catalogue.json' ),
+		navCurrent: path.join( build, 'nav-current.json' ),
+		menuMap: path.join( build, 'menu-map.json' ),
 		snapshot: at( 'sites', client, 'theme-snapshot.json' ),
 		scratchSnapshot: path.join( build, 'foundation', 'theme-snapshot.extracted.json' ),
 		scratchTrace: path.join( build, 'foundation', 'theme-snapshot.extracted.trace.json' ),
@@ -147,6 +151,15 @@ export function buildSteps( ctx ) {
 		const { sites = {}, ...draft } = c ?? {};
 		return joinFp( site, sha( JSON.stringify( draft ) ), fileSha( path.join( build, 'media-map.json' ) ), sha( JSON.stringify( [ sites[ site ]?.products ?? null, sites[ site ]?.attributes ?? null ] ) ) );
 	};
+	// nav-current.json's inputs: the draft (the manifest), the page map's rows and the catalogue without its per-site records.
+	const navCurrentFp = () => {
+		const { sites: _sites, ...draft } = catalogueOf() ?? {};
+		// The page map's rows that have a draft route, by their draft facts only: the site build writes each row's post id into the file, which changes nothing the read depends on.
+		const rows = ( readJson( p.pageMap ) ?? [] ).filter( ( r ) => r.route ).map( ( r ) => [ r.route, r.slug, r.postType ] );
+		return joinFp( fileSha( p.manifest ), sha( JSON.stringify( rows ) ), sha( JSON.stringify( draft ) ), fs.existsSync( p.navCurrent ) );
+	};
+	// What the write reads: the file and the header items the build recorded for this site.
+	const navCurrentWriteFp = () => joinFp( site, fileSha( p.navCurrent ), sha( JSON.stringify( readJson( p.menuMap )?.sites?.[ site ]?.items ?? null ) ), fileSha( p.pageMap ) );
 	const looksFp = async () => joinFp( client, snapshotSha(), await ports.buildDigest(), ...builderFiles().map( ( f ) => `${ path.relative( repo, f ) }:${ fileSha( f ) }` ), runsShop( client, repo ) );
 	const localOnly = ( what ) => ( local ? null : `${ site } is a hosted site: ${ what }` );
 
@@ -288,10 +301,29 @@ export function buildSteps( ctx ) {
 			run: () => cmd( 'catalogue', commands.catalogue( { client, site } ), 'it names each product step a fresh read still plans; rerun it: it finds the products already made by their SKU' ),
 		},
 		{
+			// The header item each draft page and product marks as its own (R104), read in the replayed draft into nav-current.json. It reads only
+			// the draft, the page map and the catalogue's draft part (its per-site records change with every build), so it runs before the site
+			// build and before any surface is proposed: the menu blocks the surfaces draw carry the setting only when this file marks an item.
+			id: 'nav-current', deps: [ 'apply-review' ], title: 'intake.mjs --nav-current: the header item each page and product marks as its own',
+			fingerprint: () => navCurrentFp(),
+			holds: () => heldBy( 'nav-current', navCurrentFp(), 'nav-current.json was read for this handoff, page map and catalogue' ),
+			run: () => cmd( 'nav-current', commands.navCurrent( { client } ), `it reads the replayed draft; if the replay file is missing run: node ${ ROUTE }/intake.mjs ${ client } --record` ),
+		},
+		{
 			id: 'site-build', deps: [ 'media', 'site-info', 'catalogue' ], title: 'site-build.mjs --apply: every page-map row\'s post, the menus and the layout',
 			fingerprint: () => joinFp( fileSha( p.pageMap ), site ),
 			holds: () => ( pageMapBuilt( { rows: readJson( p.pageMap ), siteFile: fs.existsSync( p.pageMapSite ) ? fs.readFileSync( p.pageMapSite, 'utf8' ) : '', site, targets } ) ? `every page-map row has its id on ${ site }'s post ids` : null ),
 			run: () => cmd( 'site-build', commands.siteBuild( { client, site } ), 'the build writes each row\'s id as it goes, so rerun it: it adopts the posts already made' ),
+		},
+		{
+			// After the site build has recorded the header menu's item identifiers (menu-map.json), the label the draft marks becomes the
+			// identifier of that item on each page's and product's own meta. The whole build runs the same writer; this step makes the order
+			// hold when the build itself was skipped as already done.
+			id: 'nav-current-write', deps: [ 'site-build', 'nav-current' ], title: 'site-build.mjs --nav-current --apply: each page\'s and product\'s own header item',
+			applicable: () => ( fs.existsSync( p.navCurrent ) && ( readJson( p.navCurrent ) ?? {} ).pages && ( Object.keys( readJson( p.navCurrent ).pages ).length || Object.keys( readJson( p.navCurrent ).products || {} ).length ) ? null : 'the draft marks no header item as a page\'s own' ),
+			fingerprint: () => navCurrentWriteFp(),
+			holds: () => heldBy( 'nav-current-write', navCurrentWriteFp(), `the pages' and products' own header items were written for ${ site }` ),
+			run: () => cmd( 'nav-current-write', commands.navCurrentWrite( { client, site } ), 'it names each label the header menu holds no item for and each post it could not write; rerun it' ),
 		},
 		{
 			id: 'manifest', deps: [ 'site-build' ], title: 'manifest.mjs --apply: surfaces.json',
@@ -321,7 +353,7 @@ export function buildSteps( ctx ) {
 			},
 		},
 		{
-			id: 'skeletons', deps: [ 'looks' ], title: 'intake.mjs --rerun-skeletons, then --apply-review --go-through',
+			id: 'skeletons', deps: [ 'looks', 'nav-current' ], title: 'intake.mjs --rerun-skeletons, then --apply-review --go-through',
 			applicable: () => ( ran.intake || ran.looks ? null : 'this run neither read the draft nor rebuilt the site looks, so the skeleton records already carry their keys' ),
 			run: async () => {
 				await cmd( 'skeletons', commands.rerunSkeletons( { client } ), 'it proposes offline from the saved inventories: rerun it' );
@@ -329,9 +361,9 @@ export function buildSteps( ctx ) {
 			},
 		},
 		{
-			id: 'surfaces', deps: [ 'skeletons', 'looks', 'manifest' ], title: 'clone-surface: the header, footer and nav drawer',
-			fingerprint: () => joinFp( site, fileSha( p.intake ), fileSha( p.surfaces ), snapshotSha() ),
-			holds: () => heldBy( 'surfaces', joinFp( site, fileSha( p.intake ), fileSha( p.surfaces ), snapshotSha() ), 'the layout surfaces passed every stage for this intake.json and snapshot' ),
+			id: 'surfaces', deps: [ 'skeletons', 'looks', 'manifest', 'nav-current-write' ], title: 'clone-surface: the header, footer and nav drawer',
+			fingerprint: () => joinFp( site, fileSha( p.intake ), fileSha( p.surfaces ), snapshotSha(), fileSha( p.navCurrent ) ),
+			holds: () => heldBy( 'surfaces', joinFp( site, fileSha( p.intake ), fileSha( p.surfaces ), snapshotSha(), fileSha( p.navCurrent ) ), 'the layout surfaces passed every stage for this intake.json and snapshot' ),
 			run: async () => {
 				const { found, missing } = layout();
 				if ( missing.length || ! found.length ) {

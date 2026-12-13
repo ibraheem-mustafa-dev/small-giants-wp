@@ -37,6 +37,9 @@
 //   node scripts/computed-route/intake.mjs --catalogue <client>     reads the draft catalogue (FR-48-92) offline from the
 //     export and the page map into build/catalogue.json, puts its summary into intake.json and re-renders review.md
 //     (lib/intake-catalogue-run.mjs).
+//   node scripts/computed-route/intake.mjs --nav-current <client>   reads, in the replayed draft, the header item each page and
+//     product marks as its own (aria-current on a link that is not the page's own address) into build/nav-current.json
+//     (lib/nav-current-run.mjs); the site build writes it to the posts (lib/site-build-nav-current.mjs).
 // Exit 0 pass, 1 a failure (named on stderr), 2 usage. --repo points every path at another repository root (tests).
 import { parseArgs, runIntake, applyIntakeReview, recordProblems, pathsFor, USAGE } from './lib/intake-run.mjs';
 import { runFinalise, runApplyPicks, runRender, runRerunSkeletons } from './lib/intake-run-finalise.mjs';
@@ -44,6 +47,7 @@ import { runFacts } from './lib/intake-facts-run.mjs';
 import { runPageMap } from './lib/intake-pagemap-regen.mjs';
 import { runPaletteOnly } from './lib/intake-palette-run.mjs';
 import { runCatalogue } from './lib/intake-catalogue-run.mjs';
+import { runNavCurrentRead } from './lib/nav-current-run.mjs';
 
 const o = parseArgs( process.argv.slice( 2 ) );
 if ( o.error ) {
@@ -62,6 +66,7 @@ const modes = {
 	'page-map': () => runPageMap( o, { log } ),
 	'palette-only': () => runPaletteOnly( o, { log } ),
 	catalogue: () => runCatalogue( o, { log } ),
+	'nav-current': () => runNavCurrentRead( o, { log } ),
 	run: () => runIntake( o ),
 };
 process.exitCode = await modes[ o.mode ]();

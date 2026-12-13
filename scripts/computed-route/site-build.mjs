@@ -6,6 +6,7 @@
 //   node site-build.mjs <client> --site <site> --catalogue [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --store-visible [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --account-registration [--apply] [--repo <root>]
+//   node site-build.mjs <client> --site <site> --nav-current [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]
@@ -50,6 +51,9 @@
 // A `product` row's menu entry becomes a custom link item (the draft's link text, the product's recorded permalink and the
 // draft href's own query) once --catalogue has built the products on the site (lib/site-build-menu-links.mjs); until then it
 // is a note naming that step, so the order is --catalogue --apply, then the whole build or --menus (the foundation command runs them in that order).
+// --nav-current runs only the header item each page and product marks as its own (lib/site-build-nav-current.mjs): the label the draft's header marks
+// (sites/<client>/build/nav-current.json, written by `intake.mjs --nav-current`) turned into the identifier of the item the header menu holds
+// for it (menu-map.json) and written to the post's `sgs_nav_current_item` meta, read back with --apply. A whole build runs it after it records the menus.
 // Exit 0 done, 1 failure or a stopped run, 2 usage.
 import fs from 'fs';
 import path from 'path';
@@ -67,7 +71,7 @@ import { runFlowLinks } from './lib/site-build-flow-links.mjs';
 import { openerControlsOf, runOpenerLabels } from './lib/site-build-flow-opener-label.mjs';
 import { flowProductIdsFor } from './lib/site-build-flow-product.mjs';
 import { runCatalogue } from './lib/site-build-catalogue.mjs';
-import { navCurrentForSite } from './lib/nav-current-item.mjs';
+import { runNavCurrent } from './lib/site-build-nav-current.mjs';
 import { runStoreVisible } from './lib/site-build-store-visible.mjs';
 import { runAccountRegistration } from './lib/site-build-account-registration.mjs';
 import { runMenus, supersededItems } from './lib/site-build-menus-step.mjs';
@@ -90,6 +94,7 @@ if ( ! client || ( ! site && ! promote && ! contentFile ) ) {
 	console.error( '       node site-build.mjs <client> --site <site> --catalogue [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --store-visible [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --account-registration [--apply] [--repo <root>]' );
+	console.error( '       node site-build.mjs <client> --site <site> --nav-current [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]' );
@@ -147,6 +152,14 @@ if ( args.includes( '--catalogue' ) ) {
 if ( args.includes( '--store-visible' ) ) {
 	try {
 		process.exit( runStoreVisible( { rows: readPageMap( mapFile ), runPhp: wpEvalRunner( target, site, repo, { readOnly: ! apply } ), apply } ) );
+	} catch ( e ) {
+		console.error( `FAILED: ${ e.message }` );
+		process.exit( 1 );
+	}
+}
+if ( args.includes( '--nav-current' ) ) {
+	try {
+		process.exit( runNavCurrent( { repo, client, site, rows: readPageMap( mapFile ), runPhp: wpEvalRunner( target, site, repo, { readOnly: ! apply } ), apply } ) );
 	} catch ( e ) {
 		console.error( `FAILED: ${ e.message }` );
 		process.exit( 1 );
@@ -265,9 +278,8 @@ try {
 	const shopSwitchTerm = () => ( switchTerm ??= switchTermSlug( { repo, client, runPhp } ) );
 	const plan = () => {
 		const link = readLinkTextReport( { repo, client } );
-		const current = navCurrentForSite( { repo, client, site } );
-		const p = planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: link.text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, navCurrent: current.pages, provisionalIds, shopSwitchTerm: shopSwitchTerm() } );
-		p.notes.push( ...link.conflicts, ...current.notes );
+		const p = planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: link.text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, provisionalIds, shopSwitchTerm: shopSwitchTerm() } );
+		p.notes.push( ...link.conflicts );
 		if ( p.problems.length ) {
 			p.problems.forEach( ( m ) => console.error( `STOP ${ m }` ) );
 			throw new Error( `${ p.problems.length } problem(s); nothing was written` );
@@ -310,6 +322,10 @@ try {
 	}
 	console.log( 'a fresh read plans 0 creates and 0 changes' );
 	writeMenuMap( path.join( repo, 'sites', client, 'build', 'menu-map.json' ), site, readState( runPhp, rows ).menus );
+	// The header item each page and product marks as its own (R104), now that the menus and their item identifiers are recorded (lib/site-build-nav-current.mjs).
+	if ( ! templatesOnly && ! onlyRows && 0 !== runNavCurrent( { repo, client, site, rows, runPhp, apply: true } ) ) {
+		throw new Error( 'the pages\' and products\' own menu items did not complete' );
+	}
 	// The product flow links last, once the posts phase has made the flow posts they name.
 	if ( ! templatesOnly && ! onlyRows && 0 !== ( runFlowLinks( { rows, runPhp, apply: true } ) || runOpenerLabels( { rows, controlsOf: openerControlsOf( { repo, client } ), runPhp, apply: true } ) ) ) {
 		throw new Error( 'the product flow links or the opener labels did not complete' );

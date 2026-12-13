@@ -10,7 +10,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { readTargets, secretsOf, secretsPath } from './site-targets.mjs';
-import { NAV_CURRENT_META, CONTENT_META, FIELDS_META, MENU_META, ROW_META, SECTION_META, TEMPLATE_CONTENT_OPTION, TEMPLATE_OPTION, TREE_META } from './site-build-state.mjs';
+import { CONTENT_META, FIELDS_META, MENU_META, ROW_META, SECTION_META, TEMPLATE_CONTENT_OPTION, TEMPLATE_OPTION, TREE_META } from './site-build-state.mjs';
 
 // How long each editor load and save may take: twice wp-build-page.js's 60 s default, since a shared host can stall an
 // admin page past it; a run stopped by a stall resumes from the posts already made.
@@ -363,8 +363,6 @@ export function applyPhase( actions, phase, { wp, build, onId, log = () => {}, r
 			again( () => wp( [ 'eval-file', '-' ], templateForgetPhp( a.template ) ) );
 		} else if ( 'section' === a.type ) {
 			wp( [ 'post', 'meta', 'update', String( val( a.id ) ), SECTION_META, String( val( a.page ) ) ] );
-		} else if ( 'nav-current' === a.type ) {
-			wp( [ 'post', 'meta', 'update', String( val( a.id ) ), NAV_CURRENT_META, String( a.value ) ] );
 		} else if ( 'update' === a.type ) {
 			wp( [ 'post', 'update', String( a.id ), ...fieldArgs( a.fields ) ] );
 			// What the update changed is read back; the fields it left alone keep the record the planner carried.

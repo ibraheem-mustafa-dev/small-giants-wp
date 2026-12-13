@@ -157,7 +157,6 @@ foreach ( $in as $p ) {
 		$texts = array();
 		foreach ( (array) ( $p['texts'] ?? array() ) as $k ) { if ( preg_match( '/^_sgs_(pt|opt)_[a-z0-9_]+$/', (string) $k ) ) { $texts[ (string) $k ] = (string) get_post_meta( $id, (string) $k, true ); } }
 		$row['texts'] = (object) $texts;
-		$row['navCurrent'] = (string) get_post_meta( $id, 'sgs_nav_current_item', true );
 		$row['card'] = (object) array( 'badge' => (string) get_post_meta( $id, '_sgs_card_badge', true ), 'note' => (string) get_post_meta( $id, '_sgs_card_price_note', true ), 'label' => (string) get_post_meta( $id, '_sgs_card_cta_label', true ), 'action' => (string) get_post_meta( $id, '_sgs_card_cta_action', true ) );
 	}
 	$out[] = $row;
@@ -394,8 +393,6 @@ foreach ( $steps as $s ) {
 	foreach ( $ours ? (array) ( $p['texts'] ?? array() ) : array() as $k => $v ) {
 		if ( preg_match( '/^_sgs_(pt|opt)_[a-z0-9_]+$/', (string) $k ) && (string) $v !== (string) get_post_meta( $id, $k, true ) ) { update_post_meta( $id, $k, sanitize_text_field( (string) $v ) ); }
 	}
-	// The header menu item the product's page marks as its own (the menu blocks read it), on a product the route made.
-	if ( $ours && '' !== (string) ( $p['navCurrent'] ?? '' ) && (string) $p['navCurrent'] !== (string) get_post_meta( $id, 'sgs_nav_current_item', true ) ) { update_post_meta( $id, 'sgs_nav_current_item', sanitize_text_field( (string) $p['navCurrent'] ) ); }
 	if ( ! $ours ) {
 		$done[] = $p['draftId'] . ': adopted product ' . $id . ' (its name, price and choices left as they are)';
 	}
