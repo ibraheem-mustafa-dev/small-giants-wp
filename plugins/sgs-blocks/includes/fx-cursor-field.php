@@ -268,6 +268,12 @@ function sgs_fx_cursor_field_reveal( \WP_HTML_Tag_Processor $p ): array {
 		$out['root'][] = '--sgs-cursor-field-image:' . $image;
 	}
 
+	// The colour the revealed circle shows under the image (and where no image is set). Unset prints nothing, so the circle shows only the image.
+	$layer_colour = sgs_fx_cursor_field_colour( (string) $attr( 'data-sgs-fx-cursor-field-layer-colour' ) );
+	if ( '' !== $layer_colour ) {
+		$out['root'][] = '--sgs-cursor-field-layer-colour:' . $layer_colour;
+	}
+
 	if ( \in_array( $attr( 'data-sgs-fx-cursor-field-ring' ), array( 'true', '1' ), true ) ) {
 		$size  = sgs_fx_cursor_field_length( $attr( 'data-sgs-fx-cursor-field-ring-size' ) );
 		$width = sgs_fx_cursor_field_length( $attr( 'data-sgs-fx-cursor-field-ring-width' ) );

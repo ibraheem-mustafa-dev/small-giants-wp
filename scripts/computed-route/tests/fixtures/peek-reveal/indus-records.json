@@ -528,6 +528,10 @@
       "0"
      ],
      [
+      "background-color",
+      "rgb(234, 244, 247)"
+     ],
+     [
       "clip-path",
       "circle(0px at 50% 50%)"
      ],

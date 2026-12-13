@@ -6340,6 +6340,16 @@
 						"dataAttr": "data-sgs-fx-cursor-field-image"
 					}
 				},
+				"layerColour": {
+					"$ref": "#/$defs/colourReference",
+					"x-sgs-field": {
+						"fieldType": "colourReference",
+						"cssProperty": null,
+						"state": "active",
+						"perDevice": false,
+						"dataAttr": "data-sgs-fx-cursor-field-layer-colour"
+					}
+				},
 				"edge": {
 					"$ref": "#/$defs/distance",
 					"minimum": 0,

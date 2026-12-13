@@ -42,8 +42,15 @@ function ringOf( e ) {
 	return Object.fromEntries( Object.entries( { ring: true, ringSize: size, ringWidth: width, ringColour: colour?.hex ?? null, ringShadow: 'none' === shadow || '' === shadow ? null : true, ringLag: lag } ).filter( ( [ , v ] ) => null !== v ) );
 }
 
-// The reveal's pieces under the template element `host`: { layer, ring, ringValues, image } with template keys (ring and image null
-// when the draft draws none), or null when the host holds no layer. template: lib/motion-behaviour-settings.mjs::templateOf.
+// The colour the layer is painted with under its image (the effect's Layer colour): its opaque background colour as a hex, else
+// nothing (a transparent or translucent background is no colour the reveal can print).
+function layerColourOf( e ) {
+	const c = colourOf( decl( e, 'background-color' ) );
+	return c && 1 === c.alpha ? c.hex : null;
+}
+
+// The reveal's pieces under the template element `host`: { layer, ring, ringValues, layerValues, image } with template keys (ring and
+// image null when the draft draws none), or null when the host holds no layer. template: lib/motion-behaviour-settings.mjs::templateOf.
 export function peekParts( { host, template } ) {
 	const elements = template?.elements || {};
 	const under = Object.entries( elements ).filter( ( [ key, e ] ) => key !== host && ( e.parentChain || [] ).includes( host ) );
@@ -58,6 +65,7 @@ export function peekParts( { host, template } ) {
 		layer,
 		ring: ringAt ? ringAt[ 0 ] : null,
 		ringValues: ringAt ? ringOf( ringAt[ 1 ] ) : null,
+		layerValues: layerColourOf( layerEl ) ? { layerColour: layerColourOf( layerEl ) } : null,
 		image: imageAt ? { key: imageAt[ 0 ], id: imageAt[ 1 ].attrs?.id ?? imageAt[ 1 ].attrs?.src ?? null } : null,
 	};
 }

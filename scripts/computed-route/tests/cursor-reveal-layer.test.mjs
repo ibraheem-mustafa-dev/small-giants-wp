@@ -31,12 +31,12 @@ const PEEK = {
 // card (tpl 2) > text div (3) > heading (4); layer span (5, absolute, inset 0, clip-path circle) > image (6); ring span (7: square, bordered, shadowed).
 const ring = 'position:absolute;width:180px;height:180px;border:3px solid #fff;box-shadow:rgba(20,40,60,0.45) 0 12px 30px -8px;transform:scale(0);transition:transform .4s,left .4s,top .4s';
 // What the fact record holds for the two pieces (the computed declarations, as the real record of the range card does).
-const layerRecord = [ [ 'position', 'absolute' ], [ 'z-index', '0' ], [ 'clip-path', 'circle(0px at 50% 50%)' ] ];
+const layerRecord = [ [ 'position', 'absolute' ], [ 'z-index', '0' ], [ 'background-color', 'rgb(234, 244, 247)' ], [ 'clip-path', 'circle(0px at 50% 50%)' ] ];
 const ringRecord = [ [ 'position', 'absolute' ], [ 'width', '180px' ], [ 'height', '180px' ], [ 'border-top-width', '3px' ], [ 'border-top-style', 'solid' ], [ 'border-top-color', 'rgb(255, 255, 255)' ], [ 'box-shadow', 'rgba(20, 40, 60, 0.45) 0px 12px 30px -8px' ], [ 'transition-property', 'transform, left, top' ], [ 'transition-duration', '0.4s, 0.4s, 0.4s' ] ];
 const card = ( attrs = { 'data-peek': '' } ) => N( 'main', {}, [
 	N( 'div', { attrs, style: 'position:relative;padding:24px;background:#fff', box: [ 400, 150 ] }, [
 		N( 'div', { box: [ 300, 60 ] }, [ N( 'h3', { words: 'Herbs', box: [ 300, 30 ] } ) ] ),
-		N( 'span', { attrs: { 'data-peek-layer': '' }, style: 'position:absolute;inset:0;clip-path:circle(0px at 50% 50%)', recordStyle: layerRecord, box: [ 400, 150 ] }, [ N( 'img', { attrs: { src: 'herbs.jpg', alt: '' }, style: 'width:100%;height:100%;object-fit:cover', box: [ 400, 150 ] } ) ] ),
+		N( 'span', { attrs: { 'data-peek-layer': '' }, style: 'position:absolute;inset:0;background:#EAF4F7;clip-path:circle(0px at 50% 50%)', recordStyle: layerRecord, box: [ 400, 150 ] }, [ N( 'img', { attrs: { src: 'herbs.jpg', alt: '' }, style: 'width:100%;height:100%;object-fit:cover', box: [ 400, 150 ] } ) ] ),
 		N( 'span', { style: ring, recordStyle: ringRecord, box: [ 180, 180 ] } ),
 	] ),
 ] );
@@ -88,7 +88,7 @@ test( 'the effect carries the draft\'s ring size, width, colour, shadow and lag,
 	const css = [ '[data-peek]:hover{--pr:90px;--pk:1}', '[data-peek-layer]{clip-path:circle(var(--pr,0px) at var(--mx,50%) var(--my,50%));transition:clip-path .4s cubic-bezier(.16,.84,.32,1);}' ];
 	const b = recogniseBehaviour( f.records.find( ( r ) => 'J-43' === r.id ), { records: f.records, template, css } );
 	assert.equal( b.kind, 'effect' );
-	assert.deepEqual( b.effects[ 0 ].values, { field: 'image-reveal', radius: 0, radiusDuration: 400, radiusEasing: 'cubic-bezier(.16,.84,.32,1)', hoverRadius: 90, ring: true, ringSize: 180, ringWidth: 3, ringColour: '#ffffff', ringShadow: true, ringLag: 400 } );
+	assert.deepEqual( b.effects[ 0 ].values, { field: 'image-reveal', radius: 0, radiusDuration: 400, radiusEasing: 'cubic-bezier(.16,.84,.32,1)', hoverRadius: 90, ring: true, ringSize: 180, ringWidth: 3, ringColour: '#ffffff', ringShadow: true, ringLag: 400, layerColour: '#eaf4f7' } );
 	assert.equal( b.unread.length, 1 );
 	assert.equal( b.unread[ 0 ].field, 'image' );
 	assert.match( b.unread[ 0 ].reason, /peekImg/, 'the row names the draft\'s image slot' );
@@ -189,4 +189,32 @@ test( 'control: a card that reads no reveal picture keeps the effect\'s unread i
 	const { doc, rows } = indusMotion( new Map(), { map: mediaMap, site: 'indus-test' } );
 	assert.equal( doc.elements.root.effects.find( ( l ) => 'cursor-field' === l.effect ).values.image, undefined );
 	assert.equal( rows.filter( ( r ) => /^image: the reveal's image is the draft's image/.test( r ) ).length, 1, rows.join( ' | ' ) );
+} );
+
+test( 'the layer\'s flat colour is the effect\'s Layer colour, and the absorbed layer and ring rows record the card\'s cursor field as what paints them', () => {
+	const r = run( card(), 'class Component {}', { animations: { records: [ PEEK ] } } );
+	for ( const key of [ 'Root/5#0', 'Root/7#0' ] ) {
+		const row = r.proposal.rows.find( ( x ) => key === x.key );
+		assert.equal( row.conserve?.[ 0 ]?.kind, 'handover', `${ key } records where its paint goes` );
+		assert.match( row.conserve[ 0 ].delivers, /cursor-field effect.*Layer colour/ );
+	}
+	assert.deepEqual( r.proposal.problems.filter( ( p ) => /host-unread/.test( p ) ), [], 'no painted element of the reveal is left unread' );
+} );
+
+test( 'Indus range card (real template): the effect writes the layer\'s #EAF4F7 as its Layer colour', () => {
+	const { doc } = indusMotion( new Map(), { map: mediaMap, site: 'indus-test' } );
+	assert.equal( doc.elements.root.effects.find( ( l ) => 'cursor-field' === l.effect ).values.layerColour, '#eaf4f7' );
+} );
+
+test( 'controls: a layer with no background of its own, or a translucent one, gives the effect no Layer colour', () => {
+	const f = fixture( 'indus' );
+	const css = [ '[data-peek]:hover{--pr:90px}', '[data-peek-layer]{clip-path:circle(var(--pr,0px) at var(--mx,50%) var(--my,50%))}' ];
+	const at = ( style ) => {
+		const els = structuredClone( f.elements );
+		els[ `${ P }495` ].style.static = els[ `${ P }495` ].style.static.filter( ( [ n ] ) => 'background-color' !== n ).concat( style );
+		return recogniseBehaviour( f.records.find( ( r ) => 'J-43' === r.id ), { records: f.records, template: { elements: els }, css } ).effects[ 0 ].values.layerColour;
+	};
+	assert.equal( at( [] ), undefined );
+	assert.equal( at( [ [ 'background-color', 'rgba(234, 244, 247, 0.5)' ] ] ), undefined );
+	assert.equal( at( [ [ 'background-color', 'rgb(1, 2, 3)' ] ] ), '#010203' );
 } );

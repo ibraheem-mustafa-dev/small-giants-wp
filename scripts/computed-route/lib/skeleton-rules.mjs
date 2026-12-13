@@ -166,6 +166,8 @@ export const DISSOLVED_LOOKS = {
 	commerceRegion: { kind: 'own-surface' },
 	filterRail: { kind: 'own-surface' },
 	clientBuiltSurface: { kind: 'site-decision' },
+	// A cursor-field image reveal's layer and ring are painted by the card's effect (its Layer colour, ring and Image settings: lib/motion-peek-parts.mjs).
+	cursorRevealLayer: { kind: 'handover', delivers: "the card's cursor-field effect (its Layer colour, Image and ring settings)" },
 };
 
 export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), view = recordView( null ), scope = null } ) {

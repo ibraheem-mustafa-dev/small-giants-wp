@@ -118,5 +118,29 @@
 		"find": "revealImage: () => revealImageFor( revealImages.get( n.index ), media ),",
 		"replace": "",
 		"why": "the effect writer is never told the card's reveal picture"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "\tcursorRevealLayer: { kind: 'handover', delivers: \"the card's cursor-field effect (its Layer colour, Image and ring settings)\" },\n",
+		"replace": "",
+		"why": "the absorbed layer's flat colour is a painted element no node reads and no record carries"
+	},
+	{
+		"file": "lib/motion-peek-parts.mjs",
+		"find": "return c && 1 === c.alpha ? c.hex : null;",
+		"replace": "return c ? c.hex : null;",
+		"why": "a translucent layer background is printed as an opaque colour"
+	},
+	{
+		"file": "lib/motion-peek-parts.mjs",
+		"find": "layerValues: layerColourOf( layerEl ) ? { layerColour: layerColourOf( layerEl ) } : null,",
+		"replace": "layerValues: null,",
+		"why": "the layer's colour never reaches the effect"
+	},
+	{
+		"file": "lib/motion-behaviours.mjs",
+		"find": "\t\t...( parts?.layerValues || {} ),\n",
+		"replace": "",
+		"why": "the recogniser drops the layer colour"
 	}
 ]

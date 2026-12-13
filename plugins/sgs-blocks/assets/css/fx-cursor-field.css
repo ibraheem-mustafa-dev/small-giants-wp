@@ -555,6 +555,7 @@
 			color-mix(in srgb, var(--sgs-cursor-field-wash-colour, #fff) calc(var(--sgs-cursor-field-wash) * 100%), transparent)
 		),
 		var(--sgs-cursor-field-image, none);
+	background-color: var(--sgs-cursor-field-layer-colour, transparent);
 	background-size: cover;
 	background-repeat: no-repeat;
 	opacity: 1;

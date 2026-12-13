@@ -186,6 +186,7 @@ function peekOf( r, ctx ) {
 	return { effect: 'cursor-field', panel: 'effects', trigger: 'hover', ...( image ? { unread: [ image ] } : {} ), values: compact( {
 		field: 'image-reveal', radius: use.radiusRest, hoverRadius: hover, radiusDuration: use.duration, radiusEasing: use.easing, ring: /\bring\b/i.test( words( r.notes ) ) ? true : null,
 		...( parts?.ringValues || {} ),
+		...( parts?.layerValues || {} ),
 	} ) };
 }
 
