@@ -47,25 +47,31 @@ export function SiteInfoLabelToggle( { attributes, setAttributes } ) {
 }
 
 /**
- * The circle-diameter item for the Icon appearance panel (the circle's fill is a colour row).
+ * The circle-diameter item for the Icon appearance panel (the circle's fill is a colour row). `attribute` names the setting
+ * (sgs/form's Submit button icon passes `submitIconShapeSize`).
  *
  * @param {Object}   props               Props.
  * @param {Object}   props.attributes    Block attributes.
  * @param {Function} props.setAttributes Attribute setter.
+ * @param {string}   props.attribute     The per-device diameter setting; default `iconShapeSize`.
  * @return {JSX.Element} The tools-panel item.
  */
-export function IconShapeSizeItem( { attributes, setAttributes } ) {
-	const { iconShapeSize } = attributes;
+export function IconShapeSizeItem( {
+	attributes,
+	setAttributes,
+	attribute = 'iconShapeSize',
+} ) {
+	const iconShapeSize = attributes[ attribute ];
 	return (
 		<ToolsPanelItem
 			label={ __( 'Icon circle size', 'sgs-blocks' ) }
 			hasValue={ () => !! iconShapeSize?.desktop }
-			onDeselect={ () => setAttributes( { iconShapeSize: {} } ) }
+			onDeselect={ () => setAttributes( { [ attribute ]: {} } ) }
 		>
 			<ResponsiveOverride
 				label={ __( 'Icon circle size (px)', 'sgs-blocks' ) }
 				value={ iconShapeSize }
-				onChange={ ( obj ) => setAttributes( { iconShapeSize: obj } ) }
+				onChange={ ( obj ) => setAttributes( { [ attribute ]: obj } ) }
 			>
 				{ ( { ownValue, effectiveValue, inherited, setOwnValue } ) => (
 					<RangeControl

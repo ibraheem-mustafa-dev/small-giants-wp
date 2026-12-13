@@ -1229,6 +1229,23 @@
 					},
 					"_note": "Lucide icon (navIcon) or custom drawing (navIconSvg) on Next and Submit, mirrored before the label on Previous. The same size sets the height."
 				},
+				"submit-icon": {
+					"selector": ".sgs-form__button--submit .sgs-form__button-icon",
+					"motion": false,
+					"label": "Submit button icon",
+					"order": 34,
+					"clusters": [
+						"text",
+						"fill",
+						"layout"
+					],
+					"attrMap": {
+						"css:color": "submitIconColour",
+						"css:background-color": "submitIconBackground",
+						"css:width": "submitIconShapeSize"
+					},
+					"_note": "The icon on the Submit button only (Next and Previous keep nav-icon). A circle fill or a diameter turns the icon into a round chip through sgs_button_icon_circle_css(), the helper sgs/button uses; the glyph keeps navIconSize. submitIconPosition (before or after the label) is markup order, not CSS."
+				},
 				"file-button": {
 					"selector": ".sgs-form-field__file-button",
 					"motion": false,
@@ -4183,8 +4200,7 @@
 		},
 		"navIconSvg": {
 			"type": "string",
-			"default": "",
-			"description": "A custom SVG drawing printed on the Next and Submit buttons in place of the Lucide navIcon (the IconPicker's Custom SVG source), re-sanitised on output. Empty = the navIcon slug is used."
+			"description": "A custom SVG drawing printed on the Next and Submit buttons in place of the Lucide navIcon (the IconPicker's Custom SVG source), re-sanitised on output. Unset = the navIcon slug is used. No stored default: a default would change the form's content-hash class on every saved form."
 		},
 		"navIconSize": {
 			"type": "number",
@@ -4200,6 +4216,23 @@
 			"type": [ "number", "string" ],
 			"default": "",
 			"description": "Stroke width of the step-button icon. Empty = the icon's own 2."
+		},
+		"submitIconPosition": {
+			"type": "string",
+			"enum": [ "before", "after" ],
+			"description": "Where the icon sits on the Submit button: before or after its label. Unset = after. Applies to the Submit button only; Next and Previous keep their own placement. No stored default."
+		},
+		"submitIconColour": {
+			"type": "string",
+			"description": "Colour of the icon on the Submit button: a palette slug or a custom colour. Unset = the button's text colour. No stored default."
+		},
+		"submitIconBackground": {
+			"type": "string",
+			"description": "Fill of the circle behind the Submit button's icon: a palette slug or a custom colour. Unset = no circle fill. No stored default."
+		},
+		"submitIconShapeSize": {
+			"type": "object",
+			"description": "Diameter in px of the circle behind the Submit button's icon, per device: {desktop,tablet,mobile}. The icon glyph keeps navIconSize. Unset = 1.8 times the icon size once a circle fill is set. No stored default."
 		},
 		"nextButtonFill": {
 			"type": "object",

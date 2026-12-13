@@ -1092,6 +1092,39 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						setAttributes,
 					} ),
 					{
+						key: 'submit-icon',
+						label: __( 'Submit button icon colour', 'sgs-blocks' ),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.submitIconColour,
+								onChange: ( val ) =>
+									setAttributes( {
+										submitIconColour: val ?? '',
+									} ),
+							},
+						],
+					},
+					{
+						key: 'submit-icon-circle',
+						label: __(
+							'Submit button icon circle fill',
+							'sgs-blocks'
+						),
+						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: attributes.submitIconBackground,
+								onChange: ( val ) =>
+									setAttributes( {
+										submitIconBackground: val ?? '',
+									} ),
+							},
+						],
+					},
+					{
 						key: 'submit-background',
 						label: __(
 							'Submit button background colour',

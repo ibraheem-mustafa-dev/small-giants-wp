@@ -6,7 +6,14 @@ import {
 	ResponsiveOverride,
 	SgsLengthControl,
 } from '../../components';
-import { NumberControl } from '../../components/primitives';
+import {
+	NumberControl,
+	ToggleGroupControl,
+	ToggleGroupControlOption,
+	ToolsPanel,
+	ToolsPanelItem,
+} from '../../components/primitives';
+import { IconShapeSizeItem } from '../button/ButtonExtraControls';
 
 /**
  * The words on the form's own buttons (Submit, and a multi-step form's Next and Previous; an emptied field shows the
@@ -126,6 +133,54 @@ export default function ButtonLabelControls( { attributes, setAttributes } ) {
 						}
 						__next40pxDefaultSize
 					/>
+					{ /* The Submit button's own icon look; Next and Previous keep the icon as set above. The icon colour and
+					   circle fill are colour rows of the form's colour panel (edit.js). */ }
+					<ToolsPanel
+						label={ __( 'Submit button icon', 'sgs-blocks' ) }
+						resetAll={ () =>
+							setAttributes( {
+								submitIconPosition: undefined,
+								submitIconShapeSize: undefined,
+							} )
+						}
+					>
+						<ToolsPanelItem
+							label={ __( 'Icon position', 'sgs-blocks' ) }
+							hasValue={ () => !! attributes.submitIconPosition }
+							onDeselect={ () =>
+								setAttributes( {
+									submitIconPosition: undefined,
+								} )
+							}
+						>
+							<ToggleGroupControl
+								label={ __( 'Icon position', 'sgs-blocks' ) }
+								value={
+									attributes.submitIconPosition || 'after'
+								}
+								onChange={ ( val ) =>
+									setAttributes( { submitIconPosition: val } )
+								}
+								isBlock
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							>
+								<ToggleGroupControlOption
+									value="before"
+									label={ __( 'Before', 'sgs-blocks' ) }
+								/>
+								<ToggleGroupControlOption
+									value="after"
+									label={ __( 'After', 'sgs-blocks' ) }
+								/>
+							</ToggleGroupControl>
+						</ToolsPanelItem>
+						<IconShapeSizeItem
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							attribute="submitIconShapeSize"
+						/>
+					</ToolsPanel>
 				</>
 			) }
 			<ResponsiveOverride

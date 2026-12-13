@@ -39,6 +39,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-container-wrapper.php'
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-form-submit-motion.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-button-preset.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-form-own-submit.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-button-icon-circle.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/field-edge-colour.php';
 require_once dirname( __DIR__, 3 ) . '/includes/forms/file-zone-native-border.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-border-style.php';
@@ -921,6 +922,7 @@ if ( '' === $sgs_nav_icon_svg && '' !== $sgs_nav_icon_name ) {
 $sgs_nav_icon_class      = '';
 $sgs_nav_icon_html_start = '';
 $sgs_nav_icon_html_end   = '';
+$sgs_submit_icon_before  = false;
 if ( '' !== $sgs_nav_icon_svg ) {
 	$sgs_nav_icon_class      = ' sgs-form__button--has-icon';
 	$sgs_nav_icon_html_start = '<span class="sgs-form__button-icon" aria-hidden="true">' . $sgs_nav_icon_svg . '</span>';
@@ -933,6 +935,32 @@ if ( '' !== $sgs_nav_icon_svg ) {
 	if ( is_numeric( $attributes['navIconStrokeWidth'] ?? null ) && (float) $attributes['navIconStrokeWidth'] > 0 ) {
 		$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__button-icon svg{stroke-width:' . (float) $attributes['navIconStrokeWidth'] . ';}';
 	}
+	// The Submit button's own icon look (submitIconColour, submitIconBackground, submitIconShapeSize, submitIconPosition): only the
+	// Submit button, never Next or Previous. The circle is the one sgs/button draws (sgs_button_icon_circle_css), on the form's
+	// own icon element; with a circle the glyph keeps navIconSize inside it. All unset prints nothing and keeps the markup order.
+	$sgs_submit_icon_sel   = '.' . $sgs_form_uid . ' .sgs-form__button--submit';
+	$sgs_submit_icon_color = is_string( $attributes['submitIconColour'] ?? null ) ? $attributes['submitIconColour'] : '';
+	if ( '' !== $sgs_submit_icon_color ) {
+		$sgs_field_css .= $sgs_submit_icon_sel . ' .sgs-form__button-icon{color:' . sgs_colour_value( $sgs_submit_icon_color ) . ';}';
+	}
+	$sgs_submit_icon_circle = sgs_button_icon_circle_css(
+		$sgs_form_uid,
+		$attributes,
+		array(
+			'root'         => $sgs_submit_icon_sel,
+			'icon'         => ' .sgs-form__button-icon',
+			'fill'         => (string) ( $attributes['submitIconBackground'] ?? '' ),
+			'fill_hover'   => '',
+			'shape'        => $attributes['submitIconShapeSize'] ?? array(),
+			'size_var'     => '--sgs-form-submit-icon-shape-size',
+			'default_size' => 'calc(' . $sgs_nav_icon_size . 'px*1.8)',
+			'glyph_motion' => false,
+		)
+	);
+	if ( array() !== $sgs_submit_icon_circle ) {
+		$sgs_field_css .= implode( '', $sgs_submit_icon_circle ) . $sgs_submit_icon_sel . ' .sgs-form__button-icon svg{width:' . $sgs_nav_icon_size . 'px;height:' . $sgs_nav_icon_size . 'px;}';
+	}
+	$sgs_submit_icon_before = 'before' === ( $attributes['submitIconPosition'] ?? '' );
 }
 
 // A note at the left of the buttons row ("Takes about 5 minutes"). With actionsNoteFirstStepOnly
@@ -1451,9 +1479,9 @@ $sgs_form_label_attr = '' !== $sgs_form_label
 			<?php endif; ?>
 		>
 			<?php if ( '' !== $sgs_sending_label ) : ?>
-				<span class="sgs-form__button-label sgs-form__button-label--resting"><?php echo sgs_rich_text_kses( (string) $submit_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><span class="sgs-form__button-label sgs-form__button-label--sending"><?php echo sgs_rich_text_kses( $sgs_sending_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><?php echo $sgs_nav_icon_html_end; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is sgs_get_lucide_icon() SVG or empty. ?>
+				<?php echo $sgs_submit_icon_before ? $sgs_nav_icon_html_start : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is sgs_get_lucide_icon() SVG or kses'd custom SVG. ?><span class="sgs-form__button-label sgs-form__button-label--resting"><?php echo sgs_rich_text_kses( (string) $submit_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><span class="sgs-form__button-label sgs-form__button-label--sending"><?php echo sgs_rich_text_kses( $sgs_sending_label, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd. ?></span><?php echo $sgs_submit_icon_before ? '' : $sgs_nav_icon_html_end; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is sgs_get_lucide_icon() SVG or empty. ?>
 			<?php else : ?>
-				<?php echo sgs_rich_text_kses( (string) $submit_label, false ) . $sgs_nav_icon_html_end; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd, the icon is sgs_get_lucide_icon() SVG or empty. ?>
+				<?php echo ( $sgs_submit_icon_before ? $sgs_nav_icon_html_start : '' ) . sgs_rich_text_kses( (string) $submit_label, false ) . ( $sgs_submit_icon_before ? '' : $sgs_nav_icon_html_end ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the label is kses'd, the icon is sgs_get_lucide_icon() SVG or empty. ?>
 			<?php endif; ?>
 		</button>
 		<?php endif; ?>

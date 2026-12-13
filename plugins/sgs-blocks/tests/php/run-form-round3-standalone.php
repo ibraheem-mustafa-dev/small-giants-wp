@@ -157,6 +157,29 @@ check( 'navIconSvg: size and stroke rules print for it', false !== strpos( $cust
 $none = render_block_case( 'sgs/form', array( 'formId' => 'f1' ), '', true );
 check( 'navIconSvg: unset prints no icon', false === strpos( $none['html'], 'has-icon' ) );
 
+// --- The Submit button's icon circle (submitIconPosition, submitIconColour, submitIconBackground, submitIconShapeSize): opt-in with no stored default, because render.php hashes the attributes into the form's scope class, so a default would rename every saved form's class.
+$manifest = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/form/block.json' ), true );
+foreach ( array( 'submitIconPosition', 'submitIconColour', 'submitIconBackground', 'submitIconShapeSize', 'navIconSvg' ) as $key ) {
+	check( "submit icon: $key is declared with no default", isset( $manifest['attributes'][ $key ] ) && ! array_key_exists( 'default', $manifest['attributes'][ $key ] ) );
+}
+$plain = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'submitLabel' => 'Send', 'navIcon' => 'arrow-right', 'navIconSize' => 20, 'submitBackground' => 'accent', 'submitPadding' => array( 'top' => '10px', 'right' => '20px', 'bottom' => '10px', 'left' => '20px' ) ) );
+check( 'submit icon unset: the form scope class is the one saved forms already carry', false !== strpos( $plain['css'], '.sgs-form-47d9e442 ' ) );
+check( 'submit icon unset: no circle, no colour rule, the icon stays after the label', false === strpos( $plain['css'], 'submit-icon-shape-size' ) && false === strpos( $plain['css'], '.sgs-form__button--submit .sgs-form__button-icon' ) && 1 === preg_match( '/Send\s*<span class="sgs-form__button-icon"/', $plain['html'] ) );
+$circ_attrs = array( 'formId' => 'f1', 'submitLabel' => 'Send', 'navIcon' => 'arrow-right', 'navIconSize' => 16, 'navIconGap' => '10px', 'submitIconColour' => 'mm-paper', 'submitIconBackground' => 'mm-cocoa', 'submitIconShapeSize' => array( 'desktop' => 32, 'tablet' => 28, 'mobile' => 24 ) );
+$circ       = render_block_case( 'sgs/form', $circ_attrs, '', true );
+$sub        = '\.sgs-form-[0-9a-f]{8} \.sgs-form__button--submit';
+check( 'submit icon: the circle is round, sized by the per-device variable, filled and centred', 1 === preg_match( '/' . $sub . ' \.sgs-form__button-icon\{display:inline-flex;[^}]*border-radius:50%;width:var\(--sgs-form-submit-icon-shape-size,calc\(16px\*1\.8\)\);height:var\(--sgs-form-submit-icon-shape-size,calc\(16px\*1\.8\)\);background-color:var\(--wp--preset--color--mm-cocoa/', $circ['css'] ) );
+check( 'submit icon: the diameter is set per device', 1 === preg_match( '/' . $sub . '\{--sgs-form-submit-icon-shape-size:32px;/', $circ['css'] ) && 1 === preg_match( '/max-width:1023\.98px\)\{[^}]*' . $sub . '\{--sgs-form-submit-icon-shape-size:28px;/', $circ['css'] ) && 1 === preg_match( '/max-width:767\.98px\)\{[^}]*' . $sub . '\{--sgs-form-submit-icon-shape-size:24px;/', $circ['css'] ) );
+check( 'submit icon: the glyph keeps navIconSize inside the circle and takes the icon colour', 1 === preg_match( '/' . $sub . ' \.sgs-form__button-icon svg\{width:16px;height:16px;/', $circ['css'] ) && 1 === preg_match( '/' . $sub . ' \.sgs-form__button-icon\{color:var\(--wp--preset--color--mm-paper/', $circ['css'] ) );
+check( 'submit icon: the form draws no hover-slide rules (its icon takes no motion)', false === strpos( $circ['css'], 'data-sgs-mc' ) && false === strpos( $circ['css'], 'sgs-icon-glyph' ) );
+check( 'submit icon: Next and Previous keep the plain icon (the circle is scoped to Submit)', 0 === preg_match( '/sgs-form__button--(next|prev)[^{]*\{[^}]*border-radius:50%/', $circ['css'] ) );
+check( 'submit icon: a colour with no circle prints the colour and no circle', false === strpos( render_block_case( 'sgs/form', array( 'formId' => 'f1', 'navIcon' => 'arrow-right', 'submitIconColour' => '#fff' ) )['css'], 'border-radius:50%' ) );
+check( 'submit icon: a circle size with no fill draws the round box only', false !== strpos( render_block_case( 'sgs/form', array( 'formId' => 'f1', 'navIcon' => 'arrow-right', 'submitIconShapeSize' => array( 'desktop' => 30 ) ) )['css'], 'border-radius:50%' ) );
+$front = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'submitLabel' => 'Send', 'navIcon' => 'arrow-right', 'submitIconPosition' => 'before' ) );
+check( 'submit icon before: the icon prints ahead of the label', 1 === preg_match( '/sgs-form__button--has-icon"[^>]*>\s*<span class="sgs-form__button-icon"[^>]*>.*?<\/span>\s*Send\s*<\/button>/s', $front['html'] ) );
+check( 'submit icon after (the default) is not changed by the setting being absent', 1 === preg_match( '/Send\s*<span class="sgs-form__button-icon"/', $plain['html'] ) );
+check( 'submit icon: with no icon at all the settings print nothing', false === strpos( render_block_case( 'sgs/form', array( 'formId' => 'f1', 'submitIconBackground' => 'x', 'submitIconPosition' => 'before' ) )['css'], 'submit-icon-shape-size' ) );
+
 // --- actionsNote and submitAlign space-between.
 $note = render_block_case(
 	'sgs/form',
