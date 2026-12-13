@@ -62,6 +62,33 @@ export function hoursRowSeparator( rows = [] ) {
 	return { row: { style: desktop.style, width, colour: desktop.colour } };
 }
 
+// The look the draft gives today's row against the usual rows, as the block's today settings (`hoursTodayColour`, `hoursTodayWeight`,
+// `hoursTodayBackground`: the block marks today's row from the clock and paints it with these, so the usual rows keep the block's own
+// colour and weight). `today` and `usual` are row elements ( { resolved, attrs: { style } } ): a value is the row's resolved value at
+// 1440 or else its inline declaration (the draft's `color:{{ hr.color }}` is written on the row), and a setting is written only where
+// today's value differs from the usual row's (a colour with no alpha, a weight the block's setting offers, a background that paints).
+const TODAY_WEIGHTS = [ '300', '400', '500', '600', '700', '800', '900' ];
+const inlineValue = ( e, prop ) => String( e?.attrs?.style ?? '' ).split( ';' ).map( ( d ) => d.split( ':' ) ).filter( ( [ k ] ) => k?.trim().toLowerCase() === prop ).map( ( [ , ...v ] ) => v.join( ':' ).trim() ).pop();
+const rowValue = ( e, prop ) => e?.resolved?.[ 1440 ]?.[ prop ] ?? inlineValue( e, prop );
+export function hoursTodayLook( { today, usual } = {} ) {
+	if ( ! today || ! usual ) {
+		return {};
+	}
+	const out = {};
+	const paint = ( prop ) => {
+		const now = parseColour( rowValue( today, prop ) ?? '' );
+		const was = parseColour( rowValue( usual, prop ) ?? '' );
+		return now && now.a > 0 && ( ! was || toHex( now ) !== toHex( was ) ) ? toHex( now ) : null;
+	};
+	const colour = paint( 'color' );
+	colour && ( out.hoursTodayColour = colour );
+	const weight = String( rowValue( today, 'font-weight' ) ?? '' ).trim();
+	TODAY_WEIGHTS.includes( weight ) && weight !== String( rowValue( usual, 'font-weight' ) ?? '' ).trim() && ( out.hoursTodayWeight = weight );
+	const ground = paint( 'background-color' );
+	ground && ( out.hoursTodayBackground = ground );
+	return out;
+}
+
 // The time format the draft prints its hours in. A clock written with am or pm ("9:30am – 5pm") is the block's twelve-hour format
 // (`hoursTimeFormat: '12h'`), which turns saved 24-hour times into that text and leaves times already written that way as they
 // are; times with no am or pm write nothing (the block prints the saved text). rows: the same rows as hoursLayoutOf; text: the

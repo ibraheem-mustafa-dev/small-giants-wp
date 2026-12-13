@@ -21,7 +21,7 @@ import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
 import { attrsFor } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
-import { hoursRowSeparator } from './skeleton-hours-layout.mjs';
+import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
@@ -505,6 +505,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			R.hoursRows?.parts?.rootApart?.length && node.draftSlots?.[ R.hoursRows.parts.row ] && ( node.draftRootApart = [ ...R.hoursRows.parts.rootApart ] );
 			const separator = hoursRowSeparator( r.hoursRun.map( ( k ) => m.byKey[ k ] ).filter( Boolean ) );
 			separator && ( node.attributes = { ...node.attributes, separators: separator } );
+			// Today's row is the block's today settings (colour, weight, ground), written where it differs from the usual row.
+			node.attributes = { ...node.attributes, ...hoursTodayLook( { today: hoursRead.today, usual: hoursRead.usual } ) };
 		}
 		const hoursWords = 'hoursRows' === r.rule && r.hoursExtras ? r.hoursExtras : null;
 		const textBlock = R.wrappedWords?.block;

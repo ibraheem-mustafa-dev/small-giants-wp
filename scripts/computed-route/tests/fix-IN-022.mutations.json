@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "...hoursTodayLook( { today: hoursRead.today, usual: hoursRead.usual } )",
+		"replace": "...{}",
+		"why": "the skeleton never writes the today settings"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "{ today: hoursRead.today, usual: hoursRead.usual }",
+		"replace": "{ today: hoursRead.usual, usual: hoursRead.today }",
+		"why": "the usual row is taken for today's and today's for the usual"
+	},
+	{
+		"file": "lib/skeleton-hours-parts.mjs",
+		"find": "ref: usual !== rows[ 0 ] ? usual : null, today, usual, notes",
+		"replace": "ref: usual !== rows[ 0 ] ? usual : null, today, notes",
+		"why": "the reading no longer names the usual row"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "now && now.a > 0 && ( ! was || toHex( now ) !== toHex( was ) )",
+		"replace": "now && now.a > 0",
+		"why": "a colour equal to the usual row's is written"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "now && now.a > 0 &&",
+		"replace": "now &&",
+		"why": "a transparent ground is written"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "TODAY_WEIGHTS.includes( weight ) && weight !==",
+		"replace": "weight !==",
+		"why": "a weight the setting does not list is written"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "weight !== String( rowValue( usual, 'font-weight' ) ?? '' ).trim() && ( out.hoursTodayWeight = weight )",
+		"replace": "( out.hoursTodayWeight = weight )",
+		"why": "a weight equal to the usual row's is written"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "e?.resolved?.[ 1440 ]?.[ prop ] ?? inlineValue( e, prop )",
+		"replace": "e?.resolved?.[ 1440 ]?.[ prop ]",
+		"why": "the draft's inline colour is not read"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "out.hoursTodayBackground = ground",
+		"replace": "out.hoursTodayBackgroundX = ground",
+		"why": "the ground is written under another name"
+	}
+]

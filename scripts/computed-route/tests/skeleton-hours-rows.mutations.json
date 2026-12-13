@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/skeleton-hours-parts.mjs",
-		"find": "return { slots, ref: usual !== rows[ 0 ] ? usual : null, today, notes };",
-		"replace": "return { slots, ref: null, today, notes };",
+		"find": "return { slots, ref: usual !== rows[ 0 ] ? usual : null, today, usual, notes };",
+		"replace": "return { slots, ref: null, today, usual, notes };",
 		"why": "the block reads the usual row when the first row is not it"
 	},
 	{

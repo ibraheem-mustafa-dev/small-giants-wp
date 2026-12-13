@@ -19,7 +19,7 @@ function oneLook( e ) {
 // The look of one row: its own and each of its cells'. kids( e ): the row's cell elements.
 export const rowLook = ( e, kids ) => [ oneLook( e ), ...kids( e ).map( oneLook ) ].join( '|' );
 
-// The reading of a run of hours rows: { slots, ref, today, notes }, or null for fewer than two rows. `rows`: the run's row elements
+// The reading of a run of hours rows: { slots, ref, today, usual, notes }, or null for fewer than two rows. `rows`: the run's row elements
 // in draft order; `cfg`: rules.hoursRows.parts ({ row, today } slot paths); `calKeys`: the block's calibrated element paths (empty
 // when no look is known: the row path is then taken on trust); `finder( e )`: the draft finder of a row. `ref` is the row the block
 // reads as its own element when that is not the first row (the first row is not a usual one), else null.
@@ -54,5 +54,5 @@ export function hoursParts( { rows, kids, cfg, calKeys = [], finder } ) {
 	} else if ( odd.length > 1 ) {
 		notes.push( `${ odd.length } of the ${ rows.length } hours rows (${ odd.map( ( x ) => x.key ).join( ', ' ) }) differ from the usual look: no one of them is today's row` );
 	}
-	return { slots, ref: usual !== rows[ 0 ] ? usual : null, today, notes };
+	return { slots, ref: usual !== rows[ 0 ] ? usual : null, today, usual, notes };
 }
