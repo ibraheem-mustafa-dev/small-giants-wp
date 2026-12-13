@@ -2103,10 +2103,10 @@
 					"pick": "last"
 				},
 				"panelNote": {
-					"sameAs": "panelTaxNote"
+					"sameAs": "panelInstalments"
 				},
 				"panel-note": {
-					"sameAs": "panelTaxNote"
+					"sameAs": "panelInstalments"
 				},
 				"panel-tax-note": {
 					"sameAs": "panelTaxNote"
