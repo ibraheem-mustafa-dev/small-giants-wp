@@ -589,6 +589,12 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		if ( props.includes( 'color' ) && ! snap.styles.color ) {
 			snap.styles.color = srgb( getComputedStyle( el ).color );
 		}
+		// The element's own colour, beside the carrier's: an element with no words of its own (a timeline's list of entries) reads the colour of
+		// its first text, a part's (an outlined date: transparent), while `currentcolor`, its hover colour and the colour it hands down are its own
+		// (lib/fill-state.mjs::holdDefaults holds that one).
+		if ( props.includes( 'color' ) ) {
+			snap.ownColour = srgb( getComputedStyle( el ).color );
+		}
 		out[ j.id ] = snap;
 	}
 	// Each read element's layout box (`layoutRect`, page coordinates): its border box with every transform switched off, as

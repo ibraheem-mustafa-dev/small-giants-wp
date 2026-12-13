@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "snap?.ownColour && ( ( out.color ??= {} )[ w ] = snap.ownColour );",
+		"replace": "",
+		"why": "the hold takes the nested carrier's colour again (the date's gold)"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "'written' === res.status && ! ( ownHeld && 'color' === prop ) ? restOpen( prop, slots ) : null;",
+		"replace": "'written' === res.status ? restOpen( prop, slots ) : null;",
+		"why": "a resting row read from the nested carrier holds the element's own colour back"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "snap.ownColour !== snap.styles.color;",
+		"replace": "false;",
+		"why": "an own colour apart from the carrier's is never noticed"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "snap.ownColour !== snap.styles.color;",
+		"replace": "true;",
+		"why": "every colour counts as apart from the carrier's, so an open resting row never holds a colour hold back"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "snap.ownColour = srgb( getComputedStyle( el ).color );",
+		"replace": "snap.ownColour = snap.styles.color;",
+		"why": "the page read keeps the carrier's colour as the element's own"
+	}
+]

@@ -187,8 +187,18 @@ function restingOf( reads, id ) {
 		for ( const [ prop, v ] of Object.entries( styles ) ) {
 			v && ! notPainted( prop, styles, snap ) && ( ( out[ prop ] ??= {} )[ w ] = v );
 		}
+		// The colour held is the element's own, not the nested carrier's (lib/fill-read-collect.mjs, snap.ownColour).
+		snap?.ownColour && ( ( out.color ??= {} )[ w ] = snap.ownColour );
 	}
 	return out;
+}
+
+// Whether the element's own colour differs from the colour read off its nested carrier at some width it is read at.
+function ownColourApart( reads, id ) {
+	return READ_WIDTHS.some( ( w ) => {
+		const snap = reads.widths?.[ w ]?.[ id ];
+		return !! snap?.ownColour && !! snap.styles?.color && snap.ownColour !== snap.styles.color;
+	} );
 }
 
 // The draft's own resting value of `prop` on a target, per width the element is drawn at: { width: value }. Its rendered read,
@@ -277,8 +287,11 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 	const pair = [ 'color', ground ];
 	// An open resting row of `prop` on one of the slots a hold of it is written for.
 	const restOpen = ( prop, slots ) => open.find( ( r ) => r.node === ref && ! r.state && ( r.property === prop || longhands( r.property ).includes( prop ) ) && slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );
+	// An element's own colour apart from its nested carrier's is held on its own: the open resting row was read from the carrier, another
+	// element's colour (the element's own is the one it inherits and hands down).
+	const ownHeld = ownColourApart( reads, target.id );
 	const loneHold = ( prop, slots, res ) => {
-		const row = 'written' === res.status ? restOpen( prop, slots ) : null;
+		const row = 'written' === res.status && ! ( ownHeld && 'color' === prop ) ? restOpen( prop, slots ) : null;
 		return row ? { status: 'gap', gap: 'rest-open', detail: `its resting ${ prop } on ${ '' === row.slot ? 'the root' : row.slot } is not written (${ String( row.reason ?? 'an open row' ).slice( 0, 120 ) }), and a held value is written only with the resting value it holds against` } : res;
 	};
 	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
