@@ -193,7 +193,7 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 			ids[ key ] ??= null;
 		}
 	}
-	const wanted = desiredMenus( rows, linkText, readSurfaces( repo, client ), menuLinks, { registered: state.registeredLocations || [], menuItems, menus: state.menus } );
+	const wanted = desiredMenus( rows, linkText, readSurfaces( repo, client ), menuLinks, { registered: state.registeredLocations || [], menuItems, menus: state.menus, liveTitles: Object.fromEntries( Object.entries( ids ).filter( ( [ , id ] ) => id && state.posts?.[ id ] ).map( ( [ k, id ] ) => [ k, state.posts[ id ].title ] ) ) } );
 	wanted.problems.forEach( ( say ) => stop( 'menus', say ) );
 	notes.push( ...wanted.notes );
 	if ( problems.length ) {

@@ -266,9 +266,11 @@ export function anchorWords( text, a ) {
 
 // The items of a menu scope in document order: each sc-for's elements, with nested sc-for lists over the item
 // (`item.links`) as children, and, inside a <nav> (`mode` 'nav'), its static anchors and, where `labels` holds, its
-// link-less labels (a disabled item: no targets, `disabled: true`, the chip words as `badge`). `mode` 'list' reads one
-// nested list.
-function readItems( d, tree, node, scope, roots, mode, labels = false ) {
+// link-less labels (a disabled item: no targets, `disabled: true`, the chip words as `badge`), and a control whose click
+// handler reaches no address (`controls`, a drawer's or footer's menu: a <button>, or an anchor with a handler and no href) as an item with `opener: 'file:line:col'`:
+// lib/intake-pagemap.mjs::proposePageMap gives it the address '#<modal slug>' when the page map's openers say the control
+// opens a modal, and drops it otherwise. `mode` 'list' reads one nested list.
+function readItems( d, tree, node, scope, roots, mode, labels = false, controls = false ) {
 	const inList = 'list' === mode;
 	const items = [];
 	for ( const c of node.children ) {
@@ -290,10 +292,14 @@ function readItems( d, tree, node, scope, roots, mode, labels = false ) {
 			}
 		} else if ( 'a' === c.name && 'nav' === mode ) {
 			const targets = targetsOf( d, c, scope, roots );
+			const own = attrOf( c, 'aria-label' ) ? { label: attrOf( c, 'aria-label' ) } : anchorWords( tree.text, c );
 			if ( targets.length ) {
-				const own = attrOf( c, 'aria-label' ) ? { label: attrOf( c, 'aria-label' ) } : anchorWords( tree.text, c );
 				items.push( anchored( { ...own, targets, children: [] }, c ) );
+			} else if ( controls && own.label && undefined !== attrOf( c, 'onClick' ) ) {
+				items.push( anchored( { ...own, targets: [], children: [], opener: `${ d.file }:${ c.line }:${ c.col }` }, c ) );
 			}
+		} else if ( controls && 'button' === c.name && 'nav' === mode && undefined !== attrOf( c, 'onClick' ) && ( attrOf( c, 'aria-label' ) || innerText( tree.text, c ) ) ) {
+			items.push( anchored( { label: attrOf( c, 'aria-label' ) || innerText( tree.text, c ), targets: [], children: [], opener: `${ d.file }:${ c.line }:${ c.col }` }, c ) );
 		} else if ( 'a' !== c.name ) {
 			const plain = labels && 'nav' === mode ? plainLabel( tree.text, c ) : null;
 			if ( plain && isSoonEntry( plain ) ) {
@@ -305,7 +311,7 @@ function readItems( d, tree, node, scope, roots, mode, labels = false ) {
 				items.push( anchored( { label: plain.label, targets: [], children: [], disabled: true, ...( plain.badge ? { badge: plain.badge } : {} ) }, c ) );
 			} else {
 				// A control's own words are its label, never a menu item beside it.
-				items.push( ...readItems( d, tree, c, scope, roots, mode, labels && ! CONTROLS.has( c.name ) ) );
+				items.push( ...readItems( d, tree, c, scope, roots, mode, labels && ! CONTROLS.has( c.name ), controls ) );
 			}
 		}
 	}
@@ -654,7 +660,7 @@ export function codeSurfaces( exp, routeOf = () => null, routeKeys = new Set(), 
 			const navs = descendants( r.node ).filter( ( x ) => 'nav' === x.name && ! ancestors( x ).some( ( u ) => 'nav' === u.name ) );
 			const scopes = navs.length ? navs : [ r.node ];
 			scopes.forEach( ( s, i ) => {
-				const items = numbered( readItems( d, tree, s, new Map(), roots, 'nav' === s.name || ( 'drawer' === r.kind && isNav( s ) && ! showsOrderLines( d.text, L, s ) ) ? 'nav' : 'region', 'header' === r.kind || 'drawer' === r.kind ) );
+				const items = numbered( readItems( d, tree, s, new Map(), roots, 'nav' === s.name || ( 'drawer' === r.kind && isNav( s ) && ! showsOrderLines( d.text, L, s ) ) ? 'nav' : 'region', 'header' === r.kind || 'drawer' === r.kind, [ 'drawer', 'footer' ].includes( r.kind ) ) );
 				const many = scopes.length > 1 || named( r.kind ).length > 1;
 				const name = many ? `${ r.kind }-${ kebab( attrOf( s, 'aria-label' ) || '' ) || i + 1 }` : r.kind;
 				if ( items.length ) {

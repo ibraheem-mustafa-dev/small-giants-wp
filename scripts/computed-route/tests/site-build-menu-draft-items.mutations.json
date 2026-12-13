@@ -27,7 +27,7 @@
 	{"file": "lib/site-build-menus.mjs", "find": "Object.values( LAYOUT_TYPES ).includes( name ) ||", "replace": "", "why": "the footer menu counts as bound by no surface"},
 	{"file": "lib/site-build-menus.mjs", "find": "const hand = ( site.menus || [] ).find( ( x ) => x.slug === m && x.owner !== m );", "replace": "const hand = null;", "why": "a hand-made menu of outside links is planned over, so the plan stops"},
 	{"file": "lib/site-build-menus.mjs", "find": "x.slug === m && x.owner !== m );", "replace": "x.slug === m );", "why": "a menu the site build made is taken for a hand-made one and never rebuilt"},
-	{"file": "lib/site-build-plan.mjs", "find": "menuItems, menus: state.menus } );", "replace": "menuItems } );", "why": "the plan does not tell desiredMenus the site's menus, so a hand-made menu of outside links stops the plan"},
+	{"file": "lib/site-build-plan.mjs", "find": "menus: state.menus, liveTitles", "replace": "liveTitles", "why": "the plan does not tell desiredMenus the site's menus, so a hand-made menu of outside links stops the plan"},
 	{"file": "lib/site-build-menus.mjs", "find": "} else if ( parents.has( d.text ) ) {", "replace": "} else if ( false ) {", "why": "a parent item whose row the page map left out of the menu is reported as left out, though it is built as its children's parent"},
 	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "|#[0-9a-f]{3}0(?![0-9a-f])|", "replace": "|", "why": "a four-digit hex colour with zero alpha (#fff0) is read as a painted background"},
 	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "|#[0-9a-f]{6}00(?![0-9a-f])`;", "replace": "`;", "why": "an eight-digit hex colour with zero alpha (#ffffff00) is read as a painted background"},

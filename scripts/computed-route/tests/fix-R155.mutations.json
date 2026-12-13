@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/site-build-menus.mjs",
+		"find": "e.text !== ( site.liveTitles?.[ rowKey( e.row ) ] ?? e.row.title ) ? e.text : ''",
+		"replace": "e.text !== e.row.title ? e.text : ''",
+		"why": "the title is judged against the row title, not the live post's title"
+	},
+	{
+		"file": "lib/intake-pagemap.mjs",
+		"find": "! it.opener || modals.has( it.opener )",
+		"replace": "true",
+		"why": "a control that opens no modal stays a menu item"
+	},
+	{
+		"file": "lib/intake-pagemap.mjs",
+		"find": "it.position = i + 1;\n",
+		"replace": "",
+		"why": "the items after a kept control keep their old positions"
+	},
+	{
+		"file": "lib/intake-pagemap-surfaces.mjs",
+		"find": "} else if ( controls && 'button' === c.name",
+		"replace": "} else if ( false && 'button' === c.name",
+		"why": "a nav button is never read as an item"
+	},
+	{
+		"file": "lib/intake-pagemap.mjs",
+		"find": "} else if ( ! row && ! it.opens && it.targets.some(",
+		"replace": "} else if ( ! row && it.targets.some(",
+		"why": "a modal address is reported as a link no row holds"
+	}
+]

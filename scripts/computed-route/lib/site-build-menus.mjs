@@ -163,8 +163,9 @@ export function desiredMenus( rows, linkText = {}, surfaces = {}, menuLinks = { 
 			postType: wpType( e.row ),
 			label: e.text || labelOf( e.row ),
 			// The stored item title: a mega item carries its label, a post item shows the post's own title ('') unless the
-			// draft's link text differs from it.
-			title: 'sgs_mega_menu' === e.row.postType ? e.text || labelOf( e.row ) : e.text && e.text !== e.row.title ? e.text : '',
+			// draft's link text differs from the live post's title (the site's own, which a page the build did not rename keeps: the
+			// row's title is the draft's name for it, not what the post shows).
+			title: 'sgs_mega_menu' === e.row.postType ? e.text || labelOf( e.row ) : e.text && e.text !== ( site.liveTitles?.[ rowKey( e.row ) ] ?? e.row.title ) ? e.text : '',
 			...badge( e ),
 			position: e.position,
 			parentItem: e.parentItem,

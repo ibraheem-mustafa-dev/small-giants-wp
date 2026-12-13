@@ -1,7 +1,7 @@
 [
 	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "const plain = labels && 'nav' === mode ? plainLabel( tree.text, c ) : null;", "replace": "const plain = null;", "why": "no nav label is read"},
-	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "'header' === r.kind || 'drawer' === r.kind ) );", "replace": "true ) );", "why": "a footer nav reads labels too"},
-	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "labels && ! CONTROLS.has( c.name ) ) );", "replace": "labels ) );", "why": "a control's own words (the burger) become an item"},
+	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "'header' === r.kind || 'drawer' === r.kind, [ 'drawer', 'footer' ].includes( r.kind ) ) );", "replace": "true, [ 'drawer', 'footer' ].includes( r.kind ) ) );", "why": "a footer nav reads labels too"},
+	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "labels && ! CONTROLS.has( c.name ), controls ) );", "replace": "labels, controls ) );", "why": "a control's own words (the burger) become an item"},
 	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "|| /^h[1-6]$/.test( c.name ) ||", "replace": "||", "why": "a heading becomes an item"},
 	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "if ( /\\{\\{/.test( text.slice( c.end, c.close ?? c.end ) ) ) {", "replace": "if ( false ) {", "why": "bound text becomes a label"},
 	{"file": "lib/intake-pagemap-surfaces.mjs", "find": "'true' === attrOf( c, 'aria-hidden' ) || /display:none|visibility:hidden/.test( style( c ) ) ||", "replace": "false ||", "why": "a hidden element becomes an item"},

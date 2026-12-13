@@ -246,6 +246,28 @@ function unique( base, used ) {
 // FR-36-6), so the page map gives it no menu of its own.
 export const drawerRepeatsHeader = ( menu, megaLabels ) => 'drawer' === menu.region && menu.items.some( ( it ) => ! it.disabled ) && menu.items.filter( ( it ) => ! it.disabled ).every( ( it ) => megaLabels.has( it.label ) );
 
+// A menu item read from a control that reaches no address (`opener`, lib/intake-pagemap-surfaces.mjs::readItems) is the link to
+// the modal the control opens, '#<modal slug>' (`opens`: the slug), when the openers name that control; any other such control
+// is no menu item. Positions are renumbered over what stays.
+function openerItems( menus, modals ) {
+	const keep = ( items ) => {
+		const kept = items.filter( ( it ) => ! it.opener || modals.has( it.opener ) );
+		kept.forEach( ( it, i ) => {
+			it.position = i + 1;
+			if ( it.opener ) {
+				it.opens = modals.get( it.opener );
+				it.targets = [ `#${ it.opens }` ];
+				delete it.opener;
+			}
+			it.children = keep( it.children );
+		} );
+		return kept;
+	};
+	menus.forEach( ( m ) => {
+		m.items = keep( m.items );
+	} );
+}
+
 // FR-48-30: proposes the page map for one export folder. `routing` defaults to readRouting( { folder } );
 // `surfacesHint` is handoff/surfaces.json's parsed object (read from the folder when undefined, none when null).
 // `census` (FR-48-24) is accepted for the intake record's cross-reference and not needed here.
@@ -325,7 +347,9 @@ export function proposePageMap( { folder, routing = null, census = null, surface
 	// A product page whose control opens a choice flow names it (`opensFlow`), for the product's flow link (Spec 43 FR-43-25).
 	gaps.push( ...flowOpeners( { exp, rows, hint, pageOfTag: code.pageOfTag } ) );
 	// Every control opening a modal, flow or form row is recorded on the row holding it (`opens`, Spec 48 FR-48-95).
-	gaps.push( ...surfaceOpeners( { exp, rows, hint, pageOfTag: code.pageOfTag, surfaces: checked.surfaces } ).gaps );
+	const opened = surfaceOpeners( { exp, rows, hint, pageOfTag: code.pageOfTag, surfaces: checked.surfaces } );
+	gaps.push( ...opened.gaps );
+	openerItems( code.menus, new Map( opened.list.filter( ( o ) => 'modal' === o.kind ).map( ( o ) => [ o.control, o.slug ] ) ) );
 	const bySlug = new Map( rows.map( ( r ) => [ r.slug, r ] ) );
 	const rowOf = ( href, file ) => {
 		const k = routeOfHref( href, file, routeSlug, home );
@@ -343,7 +367,7 @@ export function proposePageMap( { folder, routing = null, census = null, surface
 			if ( row && listed && ! row.menus.some( ( x ) => x.menu === m.menu && x.parentItem === it.parentItem ) ) {
 				row.menus.push( { menu: m.menu, position: it.position, parentItem: it.parentItem } );
 				shopTitle( row, it.label );
-			} else if ( ! row && it.targets.some( ( t ) => /^#.|\.dc\.html|^\//.test( t ) ) ) {
+			} else if ( ! row && ! it.opens && it.targets.some( ( t ) => /^#.|\.dc\.html|^\//.test( t ) ) ) {
 				gaps.push( gap( 'menu', m.draftId, `${ m.menu } item "${ it.label }" links to ${ it.targets.join( ', ' ) }, which no page-map row holds` ) );
 			}
 			walk( it.children );
