@@ -1,0 +1,26 @@
+[
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "out.slots[ own ] = dotFinder( d.key, cur );",
+  "replace": "void own;",
+  "why": "the dot button's own slot is no longer read at the draft dot"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "state && ( out.states[ own ] = state );",
+  "replace": "void state;",
+  "why": "the button is read in a different state from its painted layer"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "pairs.slice( 0, 1 ).forEach(",
+  "replace": "pairs.forEach(",
+  "why": "every dot's button is read, not only the first"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "const own = p.replace( PSEUDO_END, '' );",
+  "replace": "const own = p;",
+  "why": "the slot's pseudo-element is left on, so no button slot is written"
+ }
+]

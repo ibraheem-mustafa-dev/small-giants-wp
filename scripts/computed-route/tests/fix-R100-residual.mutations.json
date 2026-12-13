@@ -1,0 +1,8 @@
+[
+ {
+  "file": "lib/fill-residual-css.mjs",
+  "find": "if ( /:nth-of-type\\(/.test( cssSlot ) && ! staticSet ) {",
+  "replace": "if ( false ) {",
+  "why": "a rule on one dot copy is written, so the button's width row can take the painted dot's width"
+ }
+]

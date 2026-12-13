@@ -69,7 +69,8 @@ export function absorbDecidedRemovals( { e, card, block, slideBlock, rowOf, kids
 // document order. `arrow`: each arrow at the setting's slots in their `:nth-of-type` order; `arrowRow` (true): the element holding
 // both arrows, at the arrow slots' shared parent path; `dot`: the first dot at the setting's slot with its pseudo-element layer
 // left off (a layer is read from its element, lib/skeleton-part-slots.mjs::partSlots), or, with `dotLayer` (a state word), the
-// dots read as the layer the setting's slots name, the current dot in that state; `dotRow`: the element holding the dots, at the
+// dots read as the layer the setting's slots name, the current dot in that state, and the first slot also with its pseudo-element left
+// off (the dot button's own box, read at the same draft dot); `dotRow`: the element holding the dots, at the
 // setting's slot. A role the draft draws no element for, or a setting with no slot, is a note. Returns { slots: { <calibrated
 // path>: finder }, layers: { <slot read as a layer>: [ the tpl finder of every copy it may be read at ] }, states: { slot: state },
 // notes: [text] }. `controls`: the draft's controls already told apart by the handlers they call (lib/skeleton-widgets.mjs: the buttons
@@ -150,6 +151,14 @@ export function controlSlots( { cfg, e, card, m, finder, settings = {}, controls
 		const rest = dots.find( ( d ) => d !== current );
 		const pairs = [ [ at[ 0 ], current, cfg.dotLayer, true ], [ at[ 1 ], rest, null, false ] ].filter( ( [ p, d ] ) => p && d && PSEUDO_END.test( p ) );
 		pairs.forEach( ( [ p, d, state, cur ] ) => ( out.slots[ p ] = dotFinder( d.key, cur ), out.layers[ p ] = dots.map( ( x ) => finder( x ) ), state && ( out.states[ p ] = state ) ) );
+		// The dot button's own box (the slot with the pseudo-element left off) is the draft's dot too: the draft draws the button itself
+		// where the block draws a button round the painted dot, so its box (size, spacing) is read at the draft dot as well. Where both
+		// slots read one draft element, Fill's residual pass writes each property once, on the part a setting paints.
+		pairs.slice( 0, 1 ).forEach( ( [ p, d, state, cur ] ) => {
+			const own = p.replace( PSEUDO_END, '' );
+			out.slots[ own ] = dotFinder( d.key, cur );
+			state && ( out.states[ own ] = state );
+		} );
 		! current && out.notes.push( 'no dot is drawn unlike the others, so the current dot is not read' );
 	} else if ( cfg.dot && dots.length ) {
 		const [ p ] = slotsOf( 'dot' );

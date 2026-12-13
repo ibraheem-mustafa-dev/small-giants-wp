@@ -151,10 +151,10 @@ const goControls = () => go( page( { dots: true } ), { clientDecisions: decideDo
 test( 'MUST FAIL BEFORE: a current-item slider reads its arrows, their row, its first dot and the dots row at its calibrated slots', () => {
 	const s = slider( goControls() );
 	const at = Object.fromEntries( Object.entries( s.draftSlots || {} ).map( ( [ p, f ] ) => [ p, f.tpl ?? f.js ] ) );
-	assert.deepEqual( at, { '.st > .arrow:nth-of-type(1)': 'Root/4#0', '.st > .arrow:nth-of-type(2)': 'Root/9#0', '.st': 'Root/3#0', '.dots > .dot:nth-of-type(1)::before': dotFinder( 'Root/11#1', true ).js, '.dots > .dot:nth-of-type(2)::before': dotFinder( 'Root/11#0', false ).js, '.dots': 'Root/10#0' }, 'the current dot at the first dot, a resting dot at the second, each found where it is read' );
+	assert.deepEqual( at, { '.st > .arrow:nth-of-type(1)': 'Root/4#0', '.st > .arrow:nth-of-type(2)': 'Root/9#0', '.st': 'Root/3#0', '.dots > .dot:nth-of-type(1)::before': dotFinder( 'Root/11#1', true ).js, '.dots > .dot:nth-of-type(1)': dotFinder( 'Root/11#1', true ).js, '.dots > .dot:nth-of-type(2)::before': dotFinder( 'Root/11#0', false ).js, '.dots': 'Root/10#0' }, 'the current dot at the first dot, a resting dot at the second, each found where it is read' );
 	const copies = [ { tpl: 'Root/11#0' }, { tpl: 'Root/11#1' }, { tpl: 'Root/11#2' } ];
 	assert.deepEqual( s.draftLayers, { '.dots > .dot:nth-of-type(1)::before': copies, '.dots > .dot:nth-of-type(2)::before': copies }, 'the draft’s dots are read as the block’s dot layer, at any of their copies' );
-	assert.deepEqual( s.draftSlotStates, { '.dots > .dot:nth-of-type(1)::before': 'current' } );
+	assert.deepEqual( s.draftSlotStates, { '.dots > .dot:nth-of-type(1)::before': 'current', '.dots > .dot:nth-of-type(1)': 'current' } );
 } );
 
 // A stand-in for the draft page: the top import host `Root` holding dots stamped from template 11, one drawn unlike the others,
