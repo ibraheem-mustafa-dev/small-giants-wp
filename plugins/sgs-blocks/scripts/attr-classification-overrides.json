@@ -93,9 +93,12 @@
 			"slug": "sgs/form",
 			"attr": "validationDisplay",
 			"fields": {
-				"role": "enum-mode"
+				"role": "enum-mode",
+				"css_property": null,
+				"css_layer": null,
+				"css_element": "field-input"
 			},
-			"_reason": "2026-12-12: chooses whether a wrong field shows the browser's own popup as well as the inline message (both) or only the inline message (inline); a behaviour switch, no CSS value of its own."
+			"_reason": "2026-12-12: chooses whether a wrong field shows the browser's own popup as well as the inline message (both) or only the inline message (inline); a behaviour switch, no CSS value of its own. 2026-12-13: it names the field control part (field-input) with no css_property, as sgs/button::inheritStyle does, because its :user-invalid rules paint that part (setting_placements) and a setting a placement paints needs a part (check-element-map-attributes); a property here would let a draft's background-image or border write into a switch."
 		},
 		{
 			"slug": "sgs/form",
