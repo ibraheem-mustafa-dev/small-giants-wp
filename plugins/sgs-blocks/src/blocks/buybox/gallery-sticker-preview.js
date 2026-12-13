@@ -58,12 +58,20 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
 	if ( cartShadow && ! UNSAFE.test( cartShadow ) ) {
 		css += `${ root } .buybox__add-to-cart{box-shadow:${ cartShadow };}`;
 	}
+	// Each label's typography is called with its prefix as a literal, so the editor's wiring gate can read which
+	// settings the canvas shows (a prefix held in a variable reaches the helpers but not the gate).
 	if ( attributes.galleryStickerText ) {
 		css += photoLabelPreviewCss(
 			attributes,
 			'gallerySticker',
 			root,
 			palette,
+			tier
+		);
+		css += typographyPreviewCss(
+			attributes,
+			'gallerySticker',
+			photoLabelSelector( root, 'gallerySticker' ),
 			tier
 		);
 	}
@@ -75,12 +83,33 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
 			palette,
 			tier
 		);
+		css += typographyPreviewCss(
+			attributes,
+			'galleryTag',
+			photoLabelSelector( root, 'galleryTag' ),
+			tier
+		);
 	}
 	return css;
 }
 
 /**
- * Preview CSS for one label over the photo: the sticker or the tag.
+ * The scoped selector of one label over the photo.
+ *
+ * @param {string} root   Scoped root selector of the editor instance.
+ * @param {string} prefix Settings prefix: gallerySticker or galleryTag.
+ * @return {string} Selector.
+ */
+function photoLabelSelector( root, prefix ) {
+	return `${ root } .${
+		'galleryTag' === prefix
+			? 'sgs-buybox__gallery-tag'
+			: 'sgs-buybox__gallery-sticker'
+	}`;
+}
+
+/**
+ * Preview CSS for one label over the photo (everything but its typography): the sticker or the tag.
  *
  * @param {Object} attributes Block attributes.
  * @param {string} prefix     Settings prefix: gallerySticker or galleryTag.
@@ -89,7 +118,7 @@ export function galleryStickerPreviewCss( attributes, root, palette, tier ) {
  * @param {string} tier       Previewed tier.
  * @return {string} CSS text.
  */
-function photoLabelPreviewCss( attributes, prefix, root, palette, tier ) {
+export function photoLabelPreviewCss( attributes, prefix, root, palette, tier ) {
 	const colourOf = ( value ) => {
 		const resolved = value
 			? resolveColourToken( value, palette ) || value
@@ -97,11 +126,7 @@ function photoLabelPreviewCss( attributes, prefix, root, palette, tier ) {
 		return resolved && ! UNSAFE.test( resolved ) ? resolved : '';
 	};
 	let css = '';
-	const sel = `${ root } .${
-		'galleryTag' === prefix
-			? 'sgs-buybox__gallery-tag'
-			: 'sgs-buybox__gallery-sticker'
-	}`;
+	const sel = photoLabelSelector( root, prefix );
 	const decls = [];
 	const fill = colourOf( attributes[ `${ prefix }BackgroundColour` ] );
 	if ( fill ) {
@@ -173,5 +198,5 @@ function photoLabelPreviewCss( attributes, prefix, root, palette, tier ) {
 	if ( decls.length ) {
 		css += `${ sel }{${ decls.join( ';' ) };}`;
 	}
-	return css + typographyPreviewCss( attributes, prefix, sel, tier );
+	return css;
 }

@@ -1,12 +1,12 @@
 {
  "_comment": "Wiring-fingerprint ratchet baseline (check-wiring-fingerprint.py). Each entry is <block>::<attr>::<link>. --check fails only for a blocking gap not listed here; regenerate with --update-baseline after fixing gaps, or add named gaps with --accept. Advisory links (L3-state, L6-token) are never listed.",
  "counts": {
-  "L3": 314,
+  "L3": 312,
   "L5": 21,
   "L2": 4,
   "C1": 3,
-  "L7": 2,
-  "L3-tier": 1
+  "L3-tier": 1,
+  "L7": 1
  },
  "gaps": [
   "ext/shop-settings/attributes.generated.js::sgsShopActivePlacement::L3",
@@ -157,7 +157,6 @@
   "sgs/container::dotRadius::L3",
   "sgs/container::dotSize::L3",
   "sgs/counter::duration::L3",
-  "sgs/form::actionsSticky::L7",
   "sgs/form::submitStyle::L7",
   "sgs/form::validationDisplay::L3",
   "sgs/gallery::arrowBorderRadius::L3",
@@ -284,12 +283,10 @@
   "sgs/testimonial-slider::arrowColourBackground::L3",
   "sgs/testimonial-slider::arrowColourBorder::L3",
   "sgs/testimonial-slider::arrowColourText::L3",
-  "sgs/testimonial-slider::arrowHeaderGap::L3",
   "sgs/testimonial-slider::arrowInsetBottom::L3",
   "sgs/testimonial-slider::arrowInsetLeft::L3",
   "sgs/testimonial-slider::arrowInsetRight::L3",
   "sgs/testimonial-slider::arrowInsetTop::L3",
-  "sgs/testimonial-slider::arrowPlacement::L3",
   "sgs/testimonial-slider::arrowPosition::L3",
   "sgs/testimonial-slider::arrowShadow::L3",
   "sgs/testimonial-slider::arrowShadowColour::L3",
