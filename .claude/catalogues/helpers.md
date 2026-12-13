@@ -93,10 +93,11 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_brand_logo_for_product` | `function sgs_brand_logo_for_product( $product_id )` | Everything a surface needs to print one product's brand: the name, its logo when the brand has one, and the brand archive URL. | no markup |
 | `sgs_brand_logo_img_markup` | `function sgs_brand_logo_img_markup( array $logo, string $class_name )` | One brand logo as an `<img>`, with the BRAND NAME as its text alternative. | tags img |
 
-#### `includes/helpers-business-info-map.php` — 1 function(s)
+#### `includes/helpers-business-info-map.php` — 2 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
+| `sgs_business_info_map_bar_html` | `function sgs_business_info_map_bar_html( array $attributes ): string` | The bar attached under the map (`mapAddressBar`): the Site Info address and a Directions link, or '' when the setting is off or Site Info… | tags a, address, div |
 | `sgs_business_info_map_url` | `function sgs_business_info_map_url( string $source, string $address, string $business_name ): string` | The iframe src for the map, or '' when there is nothing to search for. | no markup |
 
 #### `includes/helpers-business-info-open-status.php` — 3 function(s)
@@ -259,6 +260,13 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_instalment_minor` | `function sgs_instalment_minor( int $total_minor, int $count ): int` | One instalment of a total: the total in minor units divided by the count, rounded to the nearest minor unit (£139 over 3 is 4633). The JS… | no markup |
 | `sgs_instalments_note_fill` | `function sgs_instalments_note_fill( string $note, string $amount_html ): string` | A typed instalments note with its amount in place, for a note the server prints whole (the buy box's): the note through… | no markup |
 
+#### `includes/helpers-close-offset.php` — 2 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_close_offset_resolve` | `function sgs_close_offset_resolve( $raw, string $tier ): array` | The offset in force at one device tier. | no markup |
+| `sgs_close_offset_css` | `function sgs_close_offset_css( $raw, string $selector ): string` | The scoped CSS that moves one close part: a rule at desktop, and a media rule only at a tier whose offset differs from the tier above.… | no markup |
+
 #### `includes/helpers-colour-parse.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -326,7 +334,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_container_separators_root` | `function sgs_container_separators_root( array $attributes, string $layout, bool $grid_on_inner, string…` | The class and data attribute the root carries so the runtime fallback finds the list. | no markup |
 | `sgs_container_separators_css` | `function sgs_container_separators_css( array $attributes, string $layout, string $grid_sel, bool $container =…` | The scoped CSS for the container's separators. | no markup |
 
-#### `includes/helpers-container.php` — 8 function(s)
+#### `includes/helpers-container.php` — 9 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -335,6 +343,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_serialise_box_corners` | `function sgs_serialise_box_corners( $box ): string` | Serialise a 4-corner box-object attr ({topLeft,topRight,bottomLeft,bottomRight}) to a CSS border-radius shorthand string. CSS border-radius… | no markup |
 | `sgs_container_gap_value` | `function sgs_container_gap_value( $gap )` | Resolve a gap attribute value to a safe CSS declaration fragment (the part after "gap:"). | no markup |
 | `sgs_container_tier_gap` | `function sgs_container_tier_gap( array $attributes, string $tier ): string` | Resolve the effective gap for one device tier, under EITHER responsive model. | no markup |
+| `sgs_container_column_gap` | `function sgs_container_column_gap( string $gap_value ): string` | The column half of a gap value. A CSS `gap` of two values is `<row> <column>`; one value serves both axes. The width of a column in an… | no markup |
 | `sgs_intrinsic_columns_track` | `function sgs_intrinsic_columns_track( int $count, string $gap_value, ?string $basis = null ): string` | Build a track list where the operator's column count is a CEILING, not a fixed number — so columns fall away when content genuinely stops… | no markup |
 | `sgs_container_tier_min_column_width` | `function sgs_container_tier_min_column_width( array $attributes, string $tier ): ?string` | Resolve the effective intrinsic-columns BASIS (minimum column width) for one device tier, from `sgs/container`'s client-configurable… | no markup |
 | `sgs_block_wants_intrinsic_columns` | `function sgs_block_wants_intrinsic_columns( $block ): bool` | Does this block type opt in to content-aware column collapse? | no markup |
@@ -843,11 +852,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_separators_line_geometry` | `function sgs_separators_line_geometry( string $axis ): array` | The logical-property names for one axis of a line. | no markup |
 | `sgs_separators_line_css` | `function sgs_separators_line_css( array $n, array $list ): string` | The item-drawn rules for a line-mode list. | no markup |
 
-#### `includes/helpers-separators.php` — 9 function(s)
+#### `includes/helpers-separators.php` — 10 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_separators_axes` | `function sgs_separators_axes(): array` | The two axes a separators object can carry. | no markup |
+| `sgs_separators_edge_values` | `function sgs_separators_edge_values(): array` | The outer-lines choices beyond the default `between`, for a block that offers `edges`. | no markup |
 | `sgs_separators_marker_class` | `function sgs_separators_marker_class(): string` | The class a list's root carries when it draws separators on the flow path, so the runtime fallback can find it. | no markup |
 | `sgs_separators_style` | `function sgs_separators_style( $raw ): string` | A line style keyword. An empty or unknown style paints solid; `none` draws nothing. | no markup |
 | `sgs_separators_normalise_axis` | `function sgs_separators_normalise_axis( $raw ): ?array` | One axis, sanitised and resolved. | no markup |
@@ -942,11 +952,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_bound_site_info_key` | `function sgs_bound_site_info_key( $block, string $attr ): ?string` | The Site Info key an attribute is bound to through the `sgs/site-info` source, or null. | no markup |
 | `sgs_bound_site_info_is_empty` | `function sgs_bound_site_info_is_empty( $block, string $attr ): bool` | True when an attribute is bound to Site Info and that key makes no link (a link attribute) or holds no value. | no markup |
 
-#### `includes/helpers-site-info-items.php` — 5 function(s)
+#### `includes/helpers-site-info-items.php` — 6 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_site_info_item_sources` | `function sgs_site_info_item_sources(): array` | The Site Info sources an icon-list item can take its text from. | no markup |
+| `sgs_site_info_hours_time_text` | `function sgs_site_info_hours_time_text( string $value, string $format = 'stored' ): string` | An opening-hours string with its times written in the chosen format. `12h` turns each "09:30-17:00" range into "9:30am - 5pm" (twelve-hour… | no markup |
 | `sgs_site_info_hours_groups` | `function sgs_site_info_hours_groups( bool $show_closed = false, string $closed_label = '', bool $long_names =…` | Opening hours with consecutive days that share the same hours folded into one group, e.g. Mon to Sat all "9.30-17.30" is one group. A day… | no markup |
 | `sgs_site_info_hours_day_text` | `function sgs_site_info_hours_day_text( array $group, bool $long_names = false ): string` | The day span of one hours group: "Mon" for a single day, "Mon–Sat" for a run; with $long_names (a group built with full day names) a run… | no markup |
 | `sgs_site_info_hours_text` | `function sgs_site_info_hours_text(): string` | Opening hours as one plain line, e.g. "Mon–Sat 9.30-17.30; Sun 10-14". '' when no day has hours. | no markup |
@@ -1105,13 +1116,15 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_tiered_border_specs` | `function sgs_tiered_border_specs( $raw, string $prefix = 'border' ): array` | Responsive property specs for sgs_emit_responsive_css(): width a CSS length, style one of the nine sgs_border_style_allowed() keywords… | no markup |
 
-#### `includes/helpers-timeline-switch.php` — 3 function(s)
+#### `includes/helpers-timeline-switch.php` — 5 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_timeline_switch_width` | `function sgs_timeline_switch_width( $attributes )` | The switch width a timeline sets: a whole number of pixels, or 0 when it keeps the stylesheet's 768. | no markup |
 | `sgs_timeline_switch_template` | `function sgs_timeline_switch_template( $path = null )` | The compiled template, read once per request; '' when the build has not produced it. | no markup |
 | `sgs_timeline_switch_css` | `function sgs_timeline_switch_css( $scope_class, $width, $template = null )` | The template filled in for one instance: the wide form from `$width`, the narrow form below it, scoped to the instance. | no markup |
+| `sgs_timeline_switch_editor_data` | `function sgs_timeline_switch_editor_data( $template = null )` | What the block editor needs to print the same switch rules on its canvas: the compiled template and the sentinels in it… | no markup |
+| `sgs_timeline_switch_enqueue_editor_data` | `function sgs_timeline_switch_enqueue_editor_data()` | Publish the switch data to the block editor (`window.sgsBlocksData.timelineSwitch`), on the handle every block script shares. | no markup |
 
 #### `includes/helpers-tokens.php` — 35 function(s)
 
@@ -1202,7 +1215,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**115 files, 612 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**116 files, 620 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1217,6 +1230,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `BuiltinButtonPanel.js` | `BuiltinButtonPanel (default)`, `builtinButtonAttrName`, `builtinButtonAttrKeys`… | The built-in button kit's editor panel mount. |
 | `CarouselControls.js` | `CarouselControls (default)`, `carouselControlsAttrKeys`, `carouselControlsColourRows` | The carousel controls mount: one component for a slider block's arrows (and its pause button) and its dots. |
 | `CarouselDotsPanel.js` | `CarouselDotsPanel (default)`, `carouselDotsAttrName`, `carouselDotsAttrKeys`… | The carousel dots kit's editor panel mount. |
+| `CloseOffsetControl.js` | `CloseOffsetControl (default)`, `closeOffsetAt`, `closeOffsetTransform` | CloseOffsetControl: the inspector control for the shared close-offset shape (includes/helpers-close-offset.php). |
 | `ColumnShapePicker.js` | `ColumnShapePicker (default)`, `weightsToTrack`, `activeShapeKey`, `ColumnShapePicker` | ColumnShapePicker — pick a column SHAPE by clicking a diagram (FR-37-42). |
 | `ControlLabelContext.js` | `ControlLabelContext` | The visible label of the wrapper a control sits in (`ResponsiveOverride`). A control mounted without its own label takes this as… |
 | `DateTimePickerField.js` | `DateTimePickerField (default)` | DateTimePickerField — the SGS standard DATE control (golden-controls.json goldens/input.json `date` row, Bean-approved live… |
@@ -1289,7 +1303,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**78 files.**
+**79 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 
