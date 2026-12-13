@@ -25,6 +25,7 @@ import { loadDraft } from './intake-ast.mjs';
 import { listItems } from './fill-list-items.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
+import { variantSpec, coveringVariant } from './fill-item-variant.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it).
 export const COVERAGE_WRITES = [
@@ -455,6 +456,21 @@ export function listContentWrites( { nodes, flat, refOf, facts, inventory, idxFo
 			const kid = node.innerBlocks[ w.position ];
 			const { before, after } = setAttr( kid, { attr: w.attr, value: w.value, merge: 'replace' } );
 			out.writes.push( { node: refOf( kid ) ?? ref, index: rec.index, block: kid.name, slot: '', prop: '(content)', attr: w.attr, before, after, widths: [], how: 'content' } );
+		}
+		// The variant of the item block that prints every setting the items write (the headline and the date only some variants print).
+		const spec = d.children && 'children' === target.kind && target.child ? variantSpec( db, target.child ) : null;
+		if ( spec ) {
+			const slide = template ? flat[ nodes[ rec.children[ 0 ] ].index ] : null;
+			const written = {};
+			for ( const attrs of [ slide?.attributes, ...d.children.map( ( c ) => c.attributes ) ] ) {
+				Object.entries( attrs || {} ).forEach( ( [ k, v ] ) => ! written[ k ] && ( written[ k ] = v ) );
+			}
+			const pick = coveringVariant( { spec, written, held: slide?.attributes?.[ spec.attr ] || node.attributes?.[ spec.attr ] || '' } );
+			if ( pick?.value ) {
+				d.children.forEach( ( c ) => ( c.attributes[ spec.attr ] = pick.value ) );
+				out.writes.push( { node: ref, index: rec.index, block: target.child, slot: '', prop: '(variant the drawn items need)', attr: spec.attr, before: slide?.attributes?.[ spec.attr ] ?? '', after: pick.value, widths: [], how: 'content' } );
+			}
+			pick && out.notes.push( `${ ref } ${ rec.name }: ${ pick.note }` );
 		}
 		// A current-item display shows one item at a time: the slider block holding it shows one slide.
 		if ( list.current && oneAtATime?.blocks.includes( rec.name ) && ( d.children || d.writes.length ) && undefined === node.attributes?.[ oneAtATime.attr ] && Object.hasOwn( schemaOf( rec.name ) || {}, oneAtATime.attr ) ) {

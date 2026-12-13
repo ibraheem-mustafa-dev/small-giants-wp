@@ -1,0 +1,10 @@
+[
+ {"file": "lib/fill-list-content.mjs", "find": "if ( spec ) {", "replace": "if ( false ) {", "why": "the list pass never chooses the variant the drawn items need"},
+ {"file": "lib/fill-list-content.mjs", "find": "d.children.forEach( ( c ) => ( c.attributes[ spec.attr ] = pick.value ) );", "replace": "", "why": "the chosen variant is never put on the slides"},
+ {"file": "lib/fill-list-content.mjs", "find": "slide?.attributes?.[ spec.attr ] || node.attributes?.[ spec.attr ] || ''", "replace": "slide?.attributes?.[ spec.attr ] || ''", "why": "the slider's own variant is ignored, so a slide inheriting a covering variant is overwritten"},
+ {"file": "lib/fill-item-variant.mjs", "find": "if ( prints( current ) ) {", "replace": "if ( false ) {", "why": "a variant that already prints every drawn setting is replaced"},
+ {"file": "lib/fill-item-variant.mjs", "find": "const needed = drawn.filter( ( name ) => owners( name ).length );", "replace": "const needed = drawn;", "why": "a setting no variant owns (the quote, the name) is demanded of the variant"},
+ {"file": "lib/fill-item-variant.mjs", "find": " && ! drawn.some( ( n ) => spec.absentIn[ kebab( n ) ]?.includes( value ) )", "replace": "", "why": "a variant that leaves out a drawn part (the review-card's role) is chosen"},
+ {"file": "lib/fill-item-variant.mjs", "find": "if ( 1 === fits.length ) {", "replace": "if ( fits.length >= 1 ) {", "why": "a tie between variants is guessed"},
+ {"file": "lib/fill-item-variant.mjs", "find": "const current = held || Object.keys( spec.variants )[ 0 ];", "replace": "const current = held;", "why": "an empty variant is read as no variant, not the block's first listed (default) one"}
+]
