@@ -130,7 +130,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_button_icon_circle_css` | `function sgs_button_icon_circle_css( string $uid, array $attributes ): array` | The scoped CSS rules for the circle behind a button's icon. | no markup |
+| `sgs_button_icon_circle_css` | `function sgs_button_icon_circle_css( string $uid, array $attributes, array $scope = array() ): array` | The scoped CSS rules for the circle behind a button's icon. | no markup |
 
 #### `includes/helpers-button-icon-gap-hover.php` — 4 function(s)
 
@@ -652,7 +652,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_link_underline_css` | `function sgs_link_underline_css( array $attributes, $prefix, $selector, $paint = '', $self = false ): string` | CSS for how the links inside `$selector` are underlined. | no markup |
+| `sgs_link_underline_css` | `function sgs_link_underline_css( array $attributes, $prefix, $selector, $paint = '', $self = false…` | CSS for how the links inside `$selector` are underlined. | no markup |
 | `sgs_link_underline_self_css` | `function sgs_link_underline_self_css( array $attributes, $prefix, string $selector, string $mode, string…` | `sgs_link_underline_css()` for an element that is itself the link (`sgs/button`). | no markup |
 
 #### `includes/helpers-link.php` — 1 function(s)
@@ -679,7 +679,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_logo_device_entry` | `function sgs_logo_device_entry( $source, string $device ): ?array` | One device's stored Source entry when it names a file (an attachment id or an address). | no markup |
 | `sgs_logo_entry_url` | `function sgs_logo_entry_url( ?array $entry ): string` | The address of a stored Source entry: the attachment's current file when it has an id, else the stored address. | no markup |
 | `sgs_logo_switched_source` | `function sgs_logo_switched_source( $source, string $mode, int $custom_px ): array` | The Source the renderer prints for a logo with a compact alternative, and the media conditions that place it. | no markup |
-| `sgs_logo_render` | `function sgs_logo_render( array $slot, array $attrs, string $uid, string $block, array $context = array() )…` | Print one logo slot through the shared media renderer. | tags a, button, div, figure, foreignObject, iframe, img, link, picture, source, span, style, svg, track, video; roles img; aria aria-hidden, aria-label… |
+| `sgs_logo_render` | `function sgs_logo_render( array $slot, array $attrs, string $uid, string $block, array $context = array() )…` | Print one logo slot through the shared media renderer. | tags a, button, circle, div, figure, foreignObject, iframe, img, link, path, picture, rect, source, span, style, svg, track, video; roles img; aria… |
 
 #### `includes/helpers-measured-diagram.php` — 11 function(s)
 
@@ -992,7 +992,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_bound_site_info_key` | `function sgs_bound_site_info_key( $block, string $attr ): ?string` | The Site Info key an attribute is bound to through the `sgs/site-info` source, or null. | no markup |
 | `sgs_bound_site_info_is_empty` | `function sgs_bound_site_info_is_empty( $block, string $attr ): bool` | True when an attribute is bound to Site Info and that key makes no link (a link attribute) or holds no value. | no markup |
 
-#### `includes/helpers-site-info-items.php` — 6 function(s)
+#### `includes/helpers-site-info-items.php` — 5 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -1254,7 +1254,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**121 files, 635 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**121 files, 634 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1356,6 +1356,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 |---|---|---|
 | `box-shape.js` | `normaliseRatio`, `resolveSizingMode`, `validateShape`, `resolveHeight`, `resolveWidth`… | `box-shape` atom — L2b control + disclosure + validator + value-setter. |
 | `caption.js` | `attrKeys`, `validateTag`, `disclosure`, `validate`, `emit` | `caption` atom — L2b control + disclosure + validator + value-setter. |
+| `empty-state.js` | `emit`, `validate`, `disclosure` | `empty-state` atom: what an empty picture slot draws, logic half (Spec 49 §8, `EmptyState` and `EmptyLabel`). PHP twin… |
 | `filter.js` | `emit`, `validate`, `disclosure` | `filter` atom: the colour treatment (Natural, Black and white with a strength, White, and the tone presets Dim, Deepen, Soften… |
 | `focal-point.js` | `resolvePosition`, `validate`, `disclosure`, `emit` | `focal-point` atom — LOGIC half (L2b value-setter + validator + disclosure). |
 | `layout.js` | `emit`, `validate`, `disclosure` | `layout` atom: Alignment and Order on the layout box, logic half. PHP twin: `includes/media/atoms/layout.php`. |
@@ -1373,6 +1374,6 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `svg-presentation.js` | `validatePosition`, `validateAnimation`, `validateSpeed`, `attrKeys`, `disclosure`… | `svg-presentation` atom — L2b control + disclosure + validator + value-setter. |
 | `video-behaviour.js` | `validate`, `disclosure`, `emit` | `video-behaviour` atom — LOGIC half (pure: css/validate/disclosure). |
 
-**18 files.**
+**19 files.**
 
 <!-- HELPER-CATALOGUE:END -->

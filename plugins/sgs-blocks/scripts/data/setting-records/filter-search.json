@@ -1593,8 +1593,7 @@
    "unproved": "part-not-rendered",
    "values": [
     true
-   ],
-   "accepted": "proved on sgs/choice-flow, sgs/choice-flow-question, sgs/form-step"
+   ]
   },
   {
    "setting": "sgsFocusRests",
@@ -1609,8 +1608,7 @@
    "unproved": "part-not-rendered",
    "values": [
     true
-   ],
-   "accepted": "proved on sgs/choice-flow, sgs/choice-flow-question, sgs/form-step"
+   ]
   },
   {
    "setting": "sgsHideOnDesktop",
@@ -2597,82 +2595,82 @@
  ],
  "proofCache": [
   {
-   "fp": "476a3bcbce68e104",
+   "fp": "fdb27060bf0cac74",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6fce05bb05a2e50f",
+   "fp": "97634cef01176d89",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a1e68e6681bece1c",
+   "fp": "95036521bdbb68da",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "79cd499edc1792a1",
+   "fp": "602f1739c5489d25",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "90a3964194b1d195",
+   "fp": "e55ad14f1172d694",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4d7ca53cba33b286",
+   "fp": "2bfe4bcc5e2c0766",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f5c247a3d5912c18",
+   "fp": "5d6e6f2e23d32b71",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "20ad5688f6b6887d",
+   "fp": "2b53267f5213011c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "ab6361a295f9e1e5",
+   "fp": "26c59de3cf3e7a5a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "763e1eb5d53b610d",
+   "fp": "460eaf22805a6288",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "48c83cf87bdbff79",
+   "fp": "b0ff449e6a080bfa",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3e43882648551ddc",
+   "fp": "e44277590903d15c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "725aec5f600054c7",
+   "fp": "8d710788f867e509",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a4843e8620dc4d4e",
+   "fp": "de10b3c654bf38f6",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1fad9dd98f5781a9",
+   "fp": "54e79094c1fe84b1",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "29480396015adec2",
+   "fp": "390dd42af6e0ac48",
    "v": "proved",
    "kind": "value"
   },
@@ -2683,20 +2681,20 @@
    "cause": "part-not-rendered"
   },
   {
-   "fp": "a3b0e10137877707",
+   "fp": "acccd2d2b5c02dd0",
    "v": "removed"
   },
   {
-   "fp": "a93e52d76d669436",
+   "fp": "850d4514e6fb6b56",
    "v": "removed"
   },
   {
-   "fp": "2cce1aab9c50c39e",
+   "fp": "1f525bf5f8e48dce",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d44482f0dab083ce",
+   "fp": "9ffbf7bc92ebdbf5",
    "v": "proved",
    "kind": "value"
   },
@@ -2707,48 +2705,48 @@
    "cause": "part-not-rendered"
   },
   {
-   "fp": "9e267105b87771d9",
+   "fp": "75d3d783a18c79b8",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "08a544d7db203277",
+   "fp": "9783650e3b1bbb38",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "553a047023692fce",
+   "fp": "fb7c87064350cb28",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "79af2f37eeda4c99",
+   "fp": "2d4cd834ee037c89",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f037dfde89459408",
+   "fp": "a4e5149b80ad392c",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f94f388488dedbec",
+   "fp": "7c5642ce503ec46a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f981bee621bf9c0e",
+   "fp": "4966a0c5c6bb6d1b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "265b26cc7c82817d",
+   "fp": "dbdf317781614ecb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "467cf8acda018171",
+   "fp": "56ac3d2762e3dcae",
    "v": "proved",
    "kind": "value"
   },
@@ -3020,7 +3018,7 @@
    "kind": "switched-on"
   },
   {
-   "fp": "2e3807712f37be0e",
+   "fp": "a773a80b4f336bad",
    "v": "proved",
    "kind": "value"
   },
@@ -3125,7 +3123,7 @@
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
    "includes/helpers-button-style.php": "c63ccf1d7b9f0d18",
-   "includes/helpers-carousel-dots.php": "3238e8224073ea12",
+   "includes/helpers-carousel-dots.php": "10e0544e3650bef8",
    "includes/helpers-cart-panel-css.php": "64088785ac810111",
    "includes/helpers-cart-panel-extras.php": "1e0a7279e3e5a4fd",
    "includes/helpers-cart-panel-items-css.php": "d9d32c09a864cb47",
