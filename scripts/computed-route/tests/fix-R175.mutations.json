@@ -1,0 +1,9 @@
+[
+	{"file": "lib/motion-behaviours.mjs", "find": "if ( 'css-pseudo' !== r.mechanism || 'hover' !== triggerOf( r ) ||", "replace": "if ( 'css-pseudo' !== r.mechanism ||", "why": "a pause on focus is a hover pause"},
+	{"file": "lib/motion-behaviours.mjs", "find": "'paused' !== String( p.to ).trim().toLowerCase() ||", "replace": "", "why": "a play-state of running is a pause"},
+	{"file": "lib/motion-behaviours.mjs", "find": "if ( 'css-pseudo' !== r.mechanism ||", "replace": "if ( false ||", "why": "the pause is not read only from a css-pseudo record"},
+	{"file": "lib/motion-behaviours.mjs", "find": "String( q.element?.template_tpl_id ) === String( tpl ) && endless( q ) );\n\treturn record ? { of: record.id, rate: 0 } : null;", "replace": "endless( q ) );\n\treturn record ? { of: record.id, rate: 0 } : null;", "why": "the loop on another element is the pause's loop"},
+	{"file": "lib/motion-behaviours.mjs", "find": "return record ? { of: record.id, rate: 0 } : null;", "replace": "return { of: record?.id ?? `tpl:${ tpl }`, rate: 0 };", "why": "a pause with no loop record is a control"},
+	{"file": "lib/motion-behaviours.mjs", "find": "return record ? { of: record.id, rate: 0 } : null;", "replace": "return record ? { of: record.id, rate: 1 } : null;", "why": "the pause is not rate 0"},
+	{"file": "lib/motion-behaviours.mjs", "find": "const paused = pauseControlOf( r, records );\n\tif ( paused ) {\n\t\treturn paused;\n\t}", "replace": "", "why": "the pause is never read"}
+]

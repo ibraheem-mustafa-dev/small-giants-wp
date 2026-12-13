@@ -234,12 +234,30 @@ function scrollOf( r, ctx = {} ) {
 	return { effect: 'parallax', panel: 'effects', trigger: 'scroll', values: { axis: xOnly ? 'x' : 'y', basis: view ? 'view' : 'page', speedRatio: ratio } };
 }
 
-// A Web Animation control that sets another animation's playback rate on hover: the marquee's hover rate. The record names
-// the animation it controls in its property (`playbackRate (of A-12)`), or, in the shape the intake census writes (property
-// `playback-rate`, no named animation), it is the control of the loop on the template element nearest the written element
-// (`nearest_tpl_id`): that lane's record when `records` holds one, else the lane's template element (`lane`), which the
-// writer resolves to the layer it wrote there. A rate set on mount or on a state change is the loop's own speed, not a hover.
+// A control that sets another animation's playback rate on hover: the marquee's hover rate. Two shapes:
+//   - a Web Animation control (`waapi-control`). The record names the animation it controls in its property
+//     (`playbackRate (of A-12)`), or, in the shape the intake census writes (property `playback-rate`, no named animation), it is
+//     the control of the loop on the template element nearest the written element (`nearest_tpl_id`): that lane's record when
+//     `records` holds one, else the lane's template element (`lane`), which the writer resolves to the layer it wrote there. A rate
+//     set on mount or on a state change is the loop's own speed, not a hover.
+//   - a hover rule that pauses the CSS animation of its own element (`style-hover="animation-play-state:paused"`, a `css-pseudo`
+//     record): rate 0, linked to the endless loop on that same template element; with no such loop record there is nothing to pause.
+const endless = ( q ) => Infinity === Number( q.iterations ) || 'infinite' === String( q.iterations ).toLowerCase();
+function pauseControlOf( r, records ) {
+	const p = props( r ).find( ( q ) => 'animation-play-state' === nameOf( q ) );
+	const tpl = r.element?.template_tpl_id;
+	if ( 'css-pseudo' !== r.mechanism || 'hover' !== triggerOf( r ) || ! p || 'paused' !== String( p.to ).trim().toLowerCase() || null == tpl || Array.isArray( tpl ) ) {
+		return null;
+	}
+	const record = ( records || [] ).find( ( q ) => q !== r && 'css-pseudo' !== q.mechanism && 'waapi-control' !== q.mechanism && String( q.element?.template_tpl_id ) === String( tpl ) && endless( q ) );
+	return record ? { of: record.id, rate: 0 } : null;
+}
+
 function controlOf( r, records = [] ) {
+	const paused = pauseControlOf( r, records );
+	if ( paused ) {
+		return paused;
+	}
 	const p = props( r ).find( ( q ) => /playback-?rate/i.test( nameOf( q ) ) );
 	const rate = Number( p?.to );
 	if ( 'waapi-control' !== r.mechanism || ! p || ! Number.isFinite( rate ) || rate < 0 || rate > 1 ) {
@@ -253,7 +271,7 @@ function controlOf( r, records = [] ) {
 	if ( ! lane || 'hover' !== triggerOf( r ) || rate >= 1 ) {
 		return null;
 	}
-	const record = ( records || [] ).find( ( q ) => q !== r && 'waapi-control' !== q.mechanism && null != q.element?.template_tpl_id && String( q.element.template_tpl_id ) === lane && ( Infinity === Number( q.iterations ) || 'infinite' === String( q.iterations ).toLowerCase() ) );
+	const record = ( records || [] ).find( ( q ) => q !== r && 'waapi-control' !== q.mechanism && null != q.element?.template_tpl_id && String( q.element.template_tpl_id ) === lane && endless( q ) );
 	return { of: record?.id ?? `tpl:${ lane }`, rate, lane };
 }
 

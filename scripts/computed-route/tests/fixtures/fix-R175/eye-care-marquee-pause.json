@@ -1,0 +1,97 @@
+{
+ "PS-005": {
+  "id": "PS-005",
+  "name": "Instant pseudo rule on <div> Eye Care Birmingham:125",
+  "mechanism": "css-pseudo",
+  "element": {
+   "dc": "Eye Care Birmingham",
+   "template_tpl_id": "125",
+   "selector": "template element data-dc-tpl=125",
+   "description": "<div> Eye Care Birmingham:125"
+  },
+  "source": {
+   "file": "Eye Care Birmingham.dc.html",
+   "function": "template",
+   "ref": null,
+   "line": null,
+   "code": "style-hover=\"animation-play-state:paused\""
+  },
+  "trigger": {
+   "type": "hover",
+   "detail": "style-hover rule, no transition (instant)"
+  },
+  "properties": [
+   {
+    "property": "animation-play-state",
+    "from": null,
+    "to": "paused"
+   }
+  ],
+  "duration_ms": 0,
+  "delay_ms": 0,
+  "stagger": null,
+  "easing": null,
+  "iterations": 1,
+  "direction": null,
+  "fill": null,
+  "reduced_motion": {
+   "behaviour": "unchanged",
+   "detail": "not motion-gated"
+  },
+  "status": "active",
+  "trace": {
+   "observed": "not-instrumented",
+   "note": "real :hover/:focus is not produced by the runtime pass"
+  }
+ },
+ "K-09": {
+  "id": "K-09",
+  "name": "CSS animation marquee on <div> Eye Care Birmingham:125",
+  "mechanism": "css-animation",
+  "element": {
+   "dc": "Eye Care Birmingham",
+   "template_tpl_id": "125",
+   "selector": "template element data-dc-tpl=125",
+   "description": "<div> Eye Care Birmingham:125"
+  },
+  "source": {
+   "file": "Eye Care Birmingham.dc.html",
+   "function": "template",
+   "ref": null,
+   "line": null,
+   "code": "animation:marquee 64s linear infinite"
+  },
+  "trigger": {
+   "type": "load",
+   "detail": "runs while the declaration applies"
+  },
+  "properties": [
+   {
+    "property": "animation-name",
+    "from": null,
+    "to": "marquee"
+   },
+   {
+    "property": "transform",
+    "from": "translateX(0px)",
+    "to": "translateX(-50%)"
+   }
+  ],
+  "duration_ms": 64000,
+  "delay_ms": 0,
+  "stagger": null,
+  "easing": "linear",
+  "iterations": "infinite",
+  "direction": "normal",
+  "fill": "none",
+  "reduced_motion": {
+   "behaviour": "final-state",
+   "detail": "RM-01 shortens it under prefers-reduced-motion: reduce"
+  },
+  "status": "active",
+  "trace": {
+   "observed": "yes",
+   "note": "reached in the census runtime pass"
+  }
+ }
+}

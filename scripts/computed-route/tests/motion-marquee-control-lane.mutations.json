@@ -3,7 +3,7 @@
 	{"file": "lib/motion-behaviours.mjs", "find": "if ( ! lane || 'hover' !== triggerOf( r ) || rate >= 1 ) {", "replace": "if ( ! lane || 'hover' !== triggerOf( r ) ) {", "why": "a rate of 1 is a hover rate"},
 	{"file": "lib/motion-behaviours.mjs", "find": "q !== r && 'waapi-control' !== q.mechanism &&", "replace": "q !== r &&", "why": "another control is the control's loop"},
 	{"file": "lib/motion-behaviours.mjs", "find": "String( q.element.template_tpl_id ) === lane &&", "replace": "", "why": "any endless loop is the control's loop"},
-	{"file": "lib/motion-behaviours.mjs", "find": "( Infinity === Number( q.iterations ) || 'infinite' === String( q.iterations ).toLowerCase() )", "replace": "true", "why": "a loop that stops is the control's loop"},
+	{"file": "lib/motion-behaviours.mjs", "find": "const endless = ( q ) => Infinity === Number( q.iterations ) || 'infinite' === String( q.iterations ).toLowerCase();", "replace": "const endless = ( q ) => true;", "why": "a loop that stops is the control's loop"},
 	{"file": "lib/motion-behaviours.mjs", "find": "return { of: record?.id ?? `tpl:${ lane }`, rate, lane };", "replace": "return { of: record?.id ?? `tpl:${ lane }`, rate };", "why": "the lane is not handed to the writer"},
 	{"file": "lib/motion-behaviours.mjs", "find": "if ( of ) {", "replace": "if ( false ) {", "why": "the named animation is ignored"},
 	{"file": "lib/fill-behaviour.mjs", "find": "const laneId = b.lane && ! written.has( b.of ) ?", "replace": "const laneId = false ?", "why": "the lane is never resolved to a written layer"}
