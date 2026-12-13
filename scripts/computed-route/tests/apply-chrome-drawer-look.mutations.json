@@ -181,8 +181,8 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "&& /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );",
-		"replace": "&& true );",
+		"find": "const over = below( media ).some( ( e ) => ! wordless( e, below ) && /^(?:absolute|fixed)$/.test( declared( e.attrs?.style, 'position' ) ?? '' ) );",
+		"replace": "const over = below( media ).some( ( e ) => ! wordless( e, below ) && true );",
 		"why": "a tag in the flow is over the picture"
 	},
 	{
