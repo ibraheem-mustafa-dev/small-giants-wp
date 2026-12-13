@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'margin-left': 'length', 'margin-right': 'length', ",
+		"replace": "'margin-left': 'length', ",
+		"why": "the end margin is read"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'margin-left': 'length', 'margin-right': 'length', ",
+		"replace": "'margin-right': 'length', ",
+		"why": "the start margin is read"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'margin-left': 'length', 'margin-right': 'length', ",
+		"replace": "'margin-left': 'keyword', 'margin-right': 'keyword', ",
+		"why": "a side margin is a keyword, not a length"
+	}
+]

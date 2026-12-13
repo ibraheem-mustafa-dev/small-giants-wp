@@ -42,7 +42,7 @@ const FAMILY = {
 	'font-weight': 'keyword', 'font-style': 'keyword', 'text-transform': 'keyword', 'text-decoration': 'keyword', 'text-align': 'keyword', 'border-style': 'keyword', 'font-family': 'font',
 	'align-items': 'keyword', 'align-self': 'keyword', 'justify-content': 'keyword', 'flex-grow': 'keyword', position: 'keyword',
 	'font-size': 'number', 'line-height': 'number', 'letter-spacing': 'number',
-	'stroke-width': 'length', width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'padding-top': 'length', 'border-top-width': 'length', 'border-bottom-width': 'length',
+	'stroke-width': 'length', width: 'length', height: 'length', 'min-height': 'length', 'min-width': 'length', 'max-width': 'length', gap: 'length', 'column-gap': 'length', 'row-gap': 'length', 'margin-top': 'length', 'margin-bottom': 'length', 'margin-left': 'length', 'margin-right': 'length', 'padding-top': 'length', 'border-top-width': 'length', 'border-bottom-width': 'length',
 	margin: 'box', padding: 'box', 'border-width': 'box', 'padding-inline': 'inline',
 	'border-radius': 'radius',
 	border: 'border', 'border-top': 'border', 'border-bottom': 'border', 'border-top-style': 'border',
