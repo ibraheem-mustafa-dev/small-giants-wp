@@ -195,12 +195,14 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 				</PanelBody>
 
-				<FilterSearchInputTextPanel
+				<ResponsiveBoxControls
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>
+			</InspectorControls>
 
-				<ResponsiveBoxControls
+			<InspectorControls group="styles">
+				<FilterSearchInputTextPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>
