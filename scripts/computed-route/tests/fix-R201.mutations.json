@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "R.megaGridContainer && root !== e && ! layoutOf( root )",
+		"replace": "false && root !== e && ! layoutOf( root )",
+		"why": "the rule never fires"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "&& ! layoutOf( root ) && 1 === shellKids.length",
+		"replace": "&& 1 === shellKids.length",
+		"why": "a root that lays out is a shell"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "&& 1 === shellKids.length && shellKids[ 0 ] === e",
+		"replace": "&& shellKids[ 0 ] === e",
+		"why": "a root with several children is a shell for the first"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "&& shellKids[ 0 ] === e && view.has( e )",
+		"replace": "&& view.has( e )",
+		"why": "any element is the sole child"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "&& 'grid' === layoutOf( e ) && view.ownPaint( e ) && hasPadding( e ) && m.blockKids( e ).length",
+		"replace": "&& view.ownPaint( e ) && hasPadding( e ) && m.blockKids( e ).length",
+		"why": "a flex row is a grid"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "&& view.ownPaint( e ) && hasPadding( e ) && m.blockKids( e ).length",
+		"replace": "&& hasPadding( e ) && m.blockKids( e ).length",
+		"why": "an unpainted grid is a container"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "&& hasPadding( e ) && m.blockKids( e ).length && m.blockKids( e ).every",
+		"replace": "&& m.blockKids( e ).length && m.blockKids( e ).every",
+		"why": "an unpadded grid is a container"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "m.blockKids( e ).every( ( k ) => 'a' === k.tag && view.repeated( k ) )",
+		"replace": "true",
+		"why": "static columns count as whole-card links"
+	},
+	{
+		"file": "lib/skeleton-panel-rules.mjs",
+		"find": "'a' === k.tag && view.repeated( k ) ) ) {\n\t\t\treturn { rule: 'megaGridContainer'",
+		"replace": "view.repeated( k ) ) ) {\n\t\t\treturn { rule: 'megaGridContainer'",
+		"why": "a repeated non-link counts as a whole-card link"
+	}
+]

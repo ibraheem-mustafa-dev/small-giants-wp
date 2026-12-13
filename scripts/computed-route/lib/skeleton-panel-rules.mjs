@@ -280,7 +280,8 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 	};
 
 	// The verdict for an element of a header disclosure panel, or null. A direct child of the panel's root that lays its own
-	// grid out and carries its own padding or paint is a container, not the shell. A wrapper above the panel's row is unwrapped
+	// grid out and carries its own padding or paint is a container, not the shell (`megaGridContainer`; so is the sole child of a shell
+	// root that lays a padded, painted grid of whole-card links out). A wrapper above the panel's row is unwrapped
 	// (`megaPanelRow`). A child of the row is read by rowChild; a loop's repeated item (a card with its own paint) is the card
 	// grid's, as before.
 	const panelChild = ( e ) => {
@@ -289,6 +290,12 @@ export function makePanelRules( { m, view, scope, R, facts, surface = {}, declar
 		}
 		if ( ! scope?.headerDisclosure ) {
 			return null;
+		}
+		// A shell root (it lays nothing out) whose only block child lays a padded, painted grid of whole-card links out: that grid is the
+		// container holding the cards, as a root that is such a grid is (a painted row of headed columns is the panel's row, below).
+		const shellKids = m.blockKids( root );
+		if ( R.megaGridContainer && root !== e && ! layoutOf( root ) && 1 === shellKids.length && shellKids[ 0 ] === e && view.has( e ) && 'grid' === layoutOf( e ) && view.ownPaint( e ) && hasPadding( e ) && m.blockKids( e ).length && m.blockKids( e ).every( ( k ) => 'a' === k.tag && view.repeated( k ) ) ) {
+			return { rule: 'megaGridContainer', block: R.megaGridContainer.block };
 		}
 		const wrapped = panelRow();
 		if ( wrapped?.column === e ) {
