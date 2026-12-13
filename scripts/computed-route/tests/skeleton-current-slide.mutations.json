@@ -83,7 +83,7 @@
 		"replace": "'draftSlotReveals', 'draftReveal',",
 		"why": "the template key leaks into the built tree"
 	},
-	{"file": "lib/skeleton-propose.mjs", "find": "absorbDecidedRemovals( { e, card, block, slideBlock: lone, rowOf, kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ) } );", "replace": "", "why": "the decided removals inside a current-item slider stay removed"},
+	{"file": "lib/skeleton-propose.mjs", "find": "absorbDecidedRemovals( { e, card, block, slideBlock: lone, rowOf, kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ), drawn: drawnBadge } );", "replace": "", "why": "the decided removals inside a current-item slider stay removed"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "const decided = ( row ) => 'remove' === row?.action && 'client decision' === row.source;", "replace": "const decided = ( row ) => 'remove' === row?.action;", "why": "a row a rule removed is absorbed too"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "const into = k.key === card.key || ! here ? e.key : card.key;", "replace": "const into = e.key;", "why": "the card's parts are absorbed into the slider, not the card"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "removedBy && row && 'remove' === row.action && row.reason === `inside a removed element (${ removedBy })` ? removedBy : null;", "replace": "null;", "why": "the rows inside a decided removal stay removed"},
@@ -100,7 +100,7 @@
 	{"file": "lib/skeleton-propose.mjs", "find": "Object.keys( mark.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...mark.slots }, Object.assign( slide.attributes, mark.attributes ) );", "replace": "", "why": "the card's mark is never read"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "const mark = kids.slice( 0, first < 0 ? kids.length : first ).find(", "replace": "const mark = kids.find(", "why": "a glyph after the fields is taken as the mark"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "&& ! /[\\p{L}\\p{N}]/u.test( m.words( k ) ) );", "replace": ");", "why": "a short word with letters is taken as the mark"},
-	{"file": "lib/skeleton-current-slide.mjs", "find": "if ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) ) {", "replace": "if ( 'string' !== typeof slot || '' === slot ) {", "why": "a pseudo-element slot is read as the mark's element"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "|| slot.includes( '::' ) ) {\n\t\tout.notes.push( `the calibration has no element slot for ${ cfg.slot }, so the card's mark", "replace": ") {\n\t\tout.notes.push( `the calibration has no element slot for ${ cfg.slot }, so the card's mark", "why": "a pseudo-element slot is read as the mark's element"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "out.attributes[ cfg.text ] = String( m.words( mark ) ).trim();", "replace": "", "why": "the mark's characters are not written"},
 	{"file": "lib/fill-skeleton.mjs", "find": "/::(before|after)$/.test( slot ) && ! Object.hasOwn( layers || {}, slot ) && (", "replace": "/::(before|after)$/.test( slot ) && (", "why": "a layer slot the node reads as a layer is refused"},
 	{"file": "lib/fill-skeleton.mjs", "find": "\t\t\tif ( refusedLayer( slot, finder, node.draftRef, node.draftLayers ) ) {", "replace": "\t\t\tif ( refusedLayer( slot, finder, node.draftRef ) ) {", "why": "a proposed skeleton loses its named layer slots"},

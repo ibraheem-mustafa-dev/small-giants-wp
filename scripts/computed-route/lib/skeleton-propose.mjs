@@ -18,7 +18,7 @@ import { collapsePoint, childSlots, unitSlots, slideSlots, trailSlots } from './
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
-import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark } from './skeleton-current-slide.mjs';
+import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark, avatarBadge } from './skeleton-current-slide.mjs';
 import { attrsFor } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
@@ -644,11 +644,17 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const mark = cardMark( { cfg: R.slider?.cardMark, card, m, finder, settings: calSettings( lone ), fieldKeys: cur.slideFields.map( ( f ) => f.element ), entry: ( x ) => view.entry( x ) } );
 			Object.keys( mark.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...mark.slots }, Object.assign( slide.attributes, mark.attributes ) );
 			parts.notes.push( ...mark.notes );
+			// The empty round photo badge (a draft image slot with no picture): the slide draws it, switched on, and its look is read at its slot.
+			const badge = avatarBadge( { cfg: R.slider?.avatarBadge, card, m, finder, settings: calSettings( lone ), imageFields: cur.imageFields } );
+			Object.keys( badge.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...badge.slots } );
+			Object.assign( slide.attributes, badge.attributes );
+			parts.notes.push( ...badge.notes );
+			const drawnBadge = Object.fromEntries( badge.absorb.map( ( x ) => [ x.key, `drawn by ${ lone }: its empty round photo (${ R.slider.avatarBadge.on } on)${ Object.keys( badge.slots ).length ? `, read at ${ Object.keys( badge.slots )[ 0 ] }` : '' }` ] ) );
 			node.innerBlocks = [ slide ];
 			row.slotNotes = [ ...( row.slotNotes || [] ), ...parts.notes, `the draft shows one item at a time: ${ card.key } is the slide's wrapper and stands for every item` ];
 			// The controls and the card's parts a client decision removed are the slider's and the slide's to draw: absorbed, so
 			// paint conservation pairs them with the blocks' parts below.
-			absorbDecidedRemovals( { e, card, block, slideBlock: lone, rowOf, kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ) } );
+			absorbDecidedRemovals( { e, card, block, slideBlock: lone, rowOf, kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ), drawn: drawnBadge } );
 			// The slider's own arrows and dots, told apart by the draft's code, are read at the slider's calibrated control slots.
 			const ctl = controlSlots( { cfg: R.slider?.controlSlots, e, card, m, finder, settings: calSettings( block ) } );
 			Object.keys( ctl.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...ctl.slots }, row.slots = { ...row.slots, ...ctl.slots } );

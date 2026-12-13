@@ -55,7 +55,7 @@ export function build( root ) {
 	const html = [];
 	const style = ( node, at = 0 ) => ( 'function' === typeof node.o.style ? node.o.style( at ) : node.o.style || '' );
 	const tplHtml = ( node ) => {
-		const attrs = Object.entries( node.o.attrs || {} ).map( ( [ k, v ] ) => ` ${ k }="${ v }"` ).join( '' ) + ( style( node ) ? ` style="${ style( node ) }"` : '' );
+		const attrs = Object.entries( { ...( node.o.attrs || {} ), ...( node.o.idHole ? { id: `{{ ${ node.o.idHole } }}` } : {} ) } ).map( ( [ k, v ] ) => ` ${ k }="${ v }"` ).join( '' ) + ( style( node ) ? ` style="${ style( node ) }"` : '' );
 		const words = node.o.text ? `{{ ${ node.o.text } }}` : node.o.words || '';
 		// A void element (an image, a line break) has no end tag, as in a draft file.
 		if ( [ 'img', 'br', 'wbr', 'hr', 'input' ].includes( node.tag ) ) {
@@ -75,8 +75,9 @@ export function build( root ) {
 		node.o.loop && ( recs[ `Root/f${ node.id }` ] = entry( `Root/f${ node.id }`, 'sc-for', {}, ctx.parent, ctx.chain, { scIf: ctx.scIf, scFor: ctx.scFor } ) );
 		node.o.ifOn && ( recs[ `Root/i${ node.id }` ] = entry( `Root/i${ node.id }`, 'sc-if', { value: node.o.ifOn }, node.o.loop ? `Root/f${ node.id }` : ctx.parent, node.o.loop ? [ `Root/f${ node.id }`, ...ctx.chain ] : ctx.chain, { scIf: ctx.scIf, scFor } ) );
 		const events = [ ...( node.o.click ? [ { name: 'onClick', expr: node.o.click } ] : [] ), ...( node.o.events || [] ).map( ( [ name, expr ] ) => ( { name, expr } ) ) ];
-		const holes = node.o.text ? [ { id: 'text#0', where: 'text', expr: node.o.text, path: node.o.text, whole: false } ] : [];
-		recs[ tk ] = entry( tk, node.tag, { ...( node.o.attrs || {} ), ...( node.o.ref ? { ref: `{{ ${ node.o.ref } }}` } : {} ), ...( node.o.click ? { onClick: `{{ ${ node.o.click } }}` } : {} ) }, parent, chain, { scIf, scFor }, { events, holes, n: String( node.id ), style: node.o.recordStyle } );
+		// `idHole`: the element's `id` is the whole of one binding (an image slot naming the picture a field holds).
+		const holes = [ ...( node.o.text ? [ { id: 'text#0', where: 'text', expr: node.o.text, path: node.o.text, whole: false } ] : [] ), ...( node.o.idHole ? [ { id: 'attr:id#0', where: 'attr:id', expr: node.o.idHole, path: node.o.idHole, whole: true } ] : [] ) ];
+		recs[ tk ] = entry( tk, node.tag, { ...( node.o.attrs || {} ), ...( node.o.idHole ? { id: `{{ ${ node.o.idHole } }}` } : {} ), ...( node.o.ref ? { ref: `{{ ${ node.o.ref } }}` } : {} ), ...( node.o.click ? { onClick: `{{ ${ node.o.click } }}` } : {} ) }, parent, chain, { scIf, scFor }, { events, holes, n: String( node.id ), style: node.o.recordStyle } );
 		node.kids.forEach( ( k ) => record( k, { scFor, scIf, parent: tk, chain: [ tk, ...chain ] } ) );
 	};
 	record( root, { scFor: [], scIf: [], parent: null, chain: [] } );

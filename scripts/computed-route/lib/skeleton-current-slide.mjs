@@ -10,7 +10,8 @@ import { matchFields } from './fill-list-content.mjs';
 import { glyphy } from './skeleton-part-pairing.mjs';
 
 // Returns { card: the inventory element that is the slide's wrapper, slideFields: [ { key: the slide block's content setting the
-// field fills, element: the template key of the element printing it } ] } or null. facts: the skeleton facts (`q`); factRecord:
+// field fills, element: the template key of the element printing it } ], imageFields: [ { key: the slide block's picture setting,
+// element: the inventory element drawing the picture } ] } or null. facts: the skeleton facts (`q`); factRecord:
 // the draft's fact record; entry( element ): the record's entry of an inventory element (lib/skeleton-record.mjs::recordView);
 // slideBlock: the slider's one child block.
 export function currentSlide( { facts, factRecord, inventory, rootKey, rootComponent = null, slideBlock, entry } ) {
@@ -23,7 +24,11 @@ export function currentSlide( { facts, factRecord, inventory, rootKey, rootCompo
 	const { map } = matchFields( cur.fields.map( ( f ) => ( { name: f.name, image: f.image } ) ), keys );
 	const slideFields = cur.fields.filter( ( f ) => ! f.image && map[ f.name ] && entry( f.element )?.template?.key )
 		.map( ( f ) => ( { key: map[ f.name ], element: entry( f.element ).template.key } ) );
-	return { card: cur.card, slideFields };
+	// The picture fields the slide block has a setting for (the reviewer's photo, `avatarSource`): the element drawing each stays
+	// with the list pass, which writes a picture the draft ships; `avatarBadge` reads the one the draft leaves empty.
+	const imageFields = cur.fields.filter( ( f ) => f.image && map[ f.name ] && entry( f.element )?.template?.key )
+		.map( ( f ) => ( { key: map[ f.name ], element: f.element } ) );
+	return { card: cur.card, slideFields, imageFields };
 }
 
 // The elements inside a current-item slider that a client decision removed (the intake review's remove mark, whose meaning is
@@ -33,9 +38,10 @@ export function currentSlide( { facts, factRecord, inventory, rootKey, rootCompo
 // part pairing reads it at the host's calibrated slot (lib/skeleton-conserve-slots.mjs::absorbedSlots, lib/skeleton-part-pairing.mjs
 // ::pairAbsorbed), as the slider rule's own path absorbs the controls of a slider no decision names (rules.slider). An element
 // inside the card is absorbed into the card (the slide node reads there), every other into the slider. A row removed by a rule
-// (a brief-only line) is left alone. rows: the proposal's rows by key (rowOf); kids( x ): an element's child elements.
+// (a brief-only line) is left alone. rows: the proposal's rows by key (rowOf); kids( x ): an element's child elements; drawn: the
+// reason of a row whose element the slide draws as a part of its own (the empty round photo badge, `avatarBadge`), by key.
 // Returns the keys re-recorded.
-export function absorbDecidedRemovals( { e, card, block, slideBlock, rowOf, kids } ) {
+export function absorbDecidedRemovals( { e, card, block, slideBlock, rowOf, kids, drawn = {} } ) {
 	const decided = ( row ) => 'remove' === row?.action && 'client decision' === row.source;
 	const done = [];
 	const visit = ( x, removedBy, inCard ) => {
@@ -47,7 +53,7 @@ export function absorbDecidedRemovals( { e, card, block, slideBlock, rowOf, kids
 				const into = k.key === card.key || ! here ? e.key : card.key;
 				const owner = here && k.key !== card.key ? slideBlock : block;
 				const stale = decided( row ) ? `the client decision for ${ k.key } (remove) is read as its meaning: ${ owner } draws this element` : null;
-				Object.assign( row, { action: 'absorbed', reason: k.key === card.key ? `the slide's wrapper: ${ slideBlock } reads it and stands for every item` : `drawn by ${ owner }: the current-item slider draws its controls and the slide its own parts`, source: null, rule: 'slider', into, stale } );
+				Object.assign( row, { action: 'absorbed', reason: k.key === card.key ? `the slide's wrapper: ${ slideBlock } reads it and stands for every item` : drawn[ k.key ] ?? `drawn by ${ owner }: the current-item slider draws its controls and the slide its own parts`, source: null, rule: 'slider', into, stale } );
 				done.push( k.key );
 			}
 			visit( k, by, here );
@@ -183,5 +189,35 @@ export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [],
 	}
 	out.slots[ slot ] = finder( mark );
 	out.attributes[ cfg.text ] = String( m.words( mark ) ).trim();
+	return out;
+}
+
+// The round badge a review card draws beside the reviewer's name for a picture the draft has not got yet (rules.slider.avatarBadge:
+// { image: <the slide's picture setting>, on: <its boolean that draws an empty round badge when the card has no picture>, slot: <a
+// setting calibrated on that badge> }). The picture's element is the draft's own empty image slot (an `image-slot` with no `src`,
+// whose id the item's field fills and no uploaded file answers), so the card draws a circle there, never a picture. The badge is the
+// element round the slot when it holds nothing else (a span with the circle's size, border and fill), else the slot itself. It is
+// read at the setting's slot (the size, fill and border the draft gives it) and `on` is written true on the slide; a picture
+// the item does have (Fill's list pass writes it into the picture setting) is drawn instead, and the badge stays off the page.
+// A picture field drawn by anything but an empty image slot (a real `img`, a slot with a `src`) is left to the list pass.
+// Returns { slots, attributes, absorb: [ the badge's element and the slot inside it ], notes }.
+export function avatarBadge( { cfg, card, m, finder, settings = {}, imageFields = [] } ) {
+	const out = { slots: {}, attributes: {}, absorb: [], notes: [] };
+	const field = cfg?.image ? imageFields.find( ( f ) => f.key === cfg.image ) : null;
+	const el = field ? m.byKey[ field.element.key ] : null;
+	if ( ! cfg?.on || ! cfg?.slot || ! el || 'image-slot' !== el.tag || el.attrs?.src ) {
+		return out;
+	}
+	const up = m.byKey[ el.parentKey ];
+	const holder = up && up !== card && ! m.words( up ) && 1 === m.kids( up ).filter( ( k ) => ! m.isPart( k ) ).length ? up : null;
+	const badge = holder ?? el;
+	const slot = settings[ cfg.slot ]?.slot;
+	out.attributes[ cfg.on ] = true;
+	out.absorb = [ badge, ...( holder ? [ el ] : [] ) ];
+	if ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) ) {
+		out.notes.push( `the calibration has no element slot for ${ cfg.slot }, so the empty round badge ${ badge.key } is drawn at the block's own size and fill, not the draft's` );
+		return out;
+	}
+	out.slots[ slot ] = finder( badge );
 	return out;
 }
