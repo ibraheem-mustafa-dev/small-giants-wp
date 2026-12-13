@@ -127,8 +127,8 @@
 	},
 	{
 		"file": "lib/fill-form.mjs",
-		"find": "'sgs/form': [ 'savedProgress', 'nextLabel',",
-		"replace": "'sgs/form': [ 'nextLabel',",
+		"find": "'sgs/form': [ 'savedProgress', 'savedProgressLabel',",
+		"replace": "'sgs/form': [ 'savedProgressLabel',",
 		"why": "the saved-progress flag is not claimed"
 	},
 	{

@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x ) ? 'note' : null;",
+		"replace": "return null;",
+		"why": "a text beside the count or the buttons is left as a stray text block"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x ) ? 'note' : null;",
+		"replace": "return row.includes( 'count' ) || row.some( ( x ) => 'next' === x || 'back' === x ) ? 'saved' : null;",
+		"why": "the note beside the buttons is taken for the saved-progress notice"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "&& ! ( draftOf( n )?.holes || [] ).length && ! draftOf( n )?.inLoop;",
+		"replace": ";",
+		"why": "a text bound to the draft's data is taken for chrome"
+	},
+	{
+		"file": "lib/skeleton-form-step-parts.mjs",
+		"find": "const row = ( parentOf( n )?.innerBlocks || [] ).filter( ( k ) => k !== n ).map( own );",
+		"replace": "const row = [ 'count', 'next' ];",
+		"why": "every plain text is chrome, wherever it sits"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "if ( ! part || ! n.draftRef?.tpl || host.draftChrome?.[ role ] !== undefined ) {",
+		"replace": "if ( ! part || ! n.draftRef?.tpl ) {",
+		"why": "a second node of one role overwrites the first"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "host.draftSlots = { ...host.draftSlots, [ slot ]: { tpl: n.draftRef.tpl } };",
+		"replace": "host.draftSlots = { ...host.draftSlots };",
+		"why": "the absorbed part is not recorded as a slot"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "if ( ! slot ) {",
+		"replace": "if ( false ) {",
+		"why": "a part with no calibrated slot is recorded anyway"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "host.draftChrome = { ...host.draftChrome, [ role ]: words };",
+		"replace": "host.draftChrome = { ...host.draftChrome };",
+		"why": "the words of the absorbed part are not kept"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "return m && Number( m[ 4 ] ) === total ? {",
+		"replace": "return m ? {",
+		"why": "a count whose total is not the step count is read"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "chrome.saved && want.push( [ 'savedProgress', true ], [ 'savedProgressLabel', chrome.saved ] );",
+		"replace": "chrome.saved && want.push( [ 'savedProgressLabel', chrome.saved ] );",
+		"why": "the saved-progress notice is written without turning it on"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "reason: `sgs/form holds no setting ${ attr } for the draft's step chrome` } );\n\t\t} else if ( value !== ( undefined === attributes[ attr ] ? d.default : attributes[ attr ] ) ) {",
+		"replace": "reason: `sgs/form holds no setting ${ attr } for the draft's step chrome` } );\n\t\t} else if ( true ) {",
+		"why": "a value the node already reads as is written again"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "node.draftChrome && take( chromeWrites(",
+		"replace": "false && take( chromeWrites(",
+		"why": "Fill never writes the recorded chrome"
+	}
+]

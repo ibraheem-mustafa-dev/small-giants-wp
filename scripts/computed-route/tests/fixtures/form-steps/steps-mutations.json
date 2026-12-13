@@ -5,7 +5,7 @@
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "const content = ( n ) => isField( n ) || null !== keyOf( n );", "replace": "const content = ( n ) => isField( n );", "why": "bound step content moves into the steps" },
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "const at = Math.max( 0, found );", "replace": "const at = 0;", "why": "the steps go where the first field sat" },
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "const holds = ( n, pick ) => pick( n ) || ( n.innerBlocks || [] ).some( ( k ) => holds( k, pick ) );", "replace": "const holds = ( n, pick ) => pick( n );", "why": "a child holding a field deep inside is where the steps go" },
-	{ "file": "lib/skeleton-form-steps.mjs", "find": "absorb( k, chrome.reasonOf( n ), role );", "replace": "absorb( k, chrome.reasonOf( n ), 'next' );", "why": "each absorbed node carries its own role" },
+	{ "file": "lib/skeleton-form-steps.mjs", "find": "absorb( k, reason, role );", "replace": "absorb( k, reason, 'next' );", "why": "each absorbed node carries its own role" },
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "( k.innerBlocks || [] ).forEach( all );", "replace": "", "why": "every node inside an absorbed one is absorbed too" },
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "lead: order.indexOf( n ) < firstField", "replace": "lead: true", "why": "bound content after the fields follows them" },
 	{ "file": "lib/skeleton-form-steps.mjs", "find": "const firstField = fields.length ? order.indexOf( fields[ 0 ] ) : Infinity;", "replace": "const firstField = Infinity;", "why": "the first field's place splits leading from trailing content" },

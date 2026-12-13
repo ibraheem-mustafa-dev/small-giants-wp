@@ -26,6 +26,8 @@ import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemPartSlot, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
+import { partHome } from './fill-part-pairing.mjs';
+import { LOOSE } from './resolve.mjs';
 import { scIfFields } from './form-scif-fields.mjs';
 import { megaOpenerMenus } from './skeleton-mega-opener.mjs';
 import { splitMenuOf, splitSlots } from './skeleton-split-menu.mjs';
@@ -130,6 +132,13 @@ export const COVERAGE_WRITES = [
 ];
 
 const count = ( list ) => list.reduce( ( a, n ) => a + 1 + count( n.innerBlocks || [] ), 0 );
+
+// The calibrated slot of a part of the form block (a framework DB css_element: the step counter, the Next button), the slot most
+// of that part's settings are calibrated at, or null when the calibration has none (lib/fill-part-pairing.mjs::partHome).
+const formPartSlot = ( db, settings, part ) => {
+	const home = db ? partHome( db, 'sgs/form', { settings }, part, null ) : null;
+	return null === home ? null : Object.values( settings ).map( ( s ) => s.slot ).find( ( p ) => 'string' === typeof p && LOOSE( p ) === home ) ?? null;
+};
 
 // o: { inventory, facts, surface, surfaceKind, surfaceName, built (the client's own built post for this surface, from
 // sites/<client>/build/skeleton/built-surfaces.json), motion (template keys whose own animation loops a translate), clientDecisions, picks ({ key: decision }), calKeys (slug ->
@@ -766,7 +775,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		rootRow && cls.choiceFlow.notes.length && ( rootRow.slotNotes = [ ...( rootRow.slotNotes || [] ), ...cls.choiceFlow.notes ] );
 	}
-	const skeleton = flowNode ? [ ...flowSides.before, ...[].concat( rootNode || [] ), ...flowSides.after ] : formStepNodes( formHostNodes( [].concat( rootNode || [] ), { factRecord } ), { factRecord, surfaceKind, component: 'form' === surfaceKind ? view.recordOf( scope?.id )?.dc ?? null : null, ...formStepContext( { m, view, nodeOfKey, rowOf, rows, rules: R, attr: facts.attr } ) } );
+	const skeleton = flowNode ? [ ...flowSides.before, ...[].concat( rootNode || [] ), ...flowSides.after ] : formStepNodes( formHostNodes( [].concat( rootNode || [] ), { factRecord } ), { factRecord, surfaceKind, component: 'form' === surfaceKind ? view.recordOf( scope?.id )?.dc ?? null : null, ...formStepContext( { m, view, nodeOfKey, rowOf, rows, rules: R, attr: facts.attr, slotOf: ( part ) => formPartSlot( db, calSettings( 'sgs/form' ), part ) } ) } );
 	// The drawer's top-row icon slot: a group of icon-only Site Info links in the top row (lib/skeleton-drawer-slot.mjs).
 	const iconGroups = rootNode && R.drawerIconRun && rootNode.name === R.drawerIconRun.slot.block ? Object.entries( nodeOfKey ).filter( ( [ k, n ] ) => R.drawerIconRun.block === n.name && n.siteInfoRow?.length && cls.inTopRow( m.byKey[ k ] ) ).map( ( [ k ] ) => k ) : [];
 	const iconSlot = drawerSlot( { D: R.drawerIconRun, groups: iconGroups, rows, root: m.root, m } );

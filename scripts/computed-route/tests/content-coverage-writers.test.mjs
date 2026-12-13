@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 import { openDb } from '../lib/db.mjs';
 import { formFieldWrites, formWrites, FORM_FIELD_SETTINGS, FORM_BLOCK_SETTINGS, formSettings } from '../lib/fill-form.mjs';
-import { stepButtonWrites, stepButtonLabels } from '../lib/fill-form-buttons.mjs';
+import { stepButtonWrites, stepButtonLabels, chromeWrites } from '../lib/fill-form-buttons.mjs';
 import { parseLogic } from '../lib/intake-ast.mjs';
 import { iconDecisions, ICON_SETTINGS, iconSettings, LUCIDE_FILE, BRAND_FILE } from '../lib/fill-icon.mjs';
 import { makeContent, skeletonSettings } from '../lib/skeleton-write-content.mjs';
@@ -40,7 +40,10 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	const steps = [ { key: 'a', label: 'Business', fields: [ { name: 'x', label: 'X' } ] }, { key: 'review', label: 'Review', intro: 'Check your answers', fields: [] } ];
 	const FACTS = {
 		logic: { statics: { Apply: { entries: [ { name: 'schema', source: 'getter', kind: 'array', length: 2, value: steps } ] } } },
-		elements: { 'Apply/edit': { template: { key: 'Apply/edit', tag: 'button', words: 'Edit section', membership: { scFor: [ 'step' ] } } } },
+		elements: {
+			'Apply/edit': { template: { key: 'Apply/edit', tag: 'button', words: 'Edit section', membership: { scFor: [ 'step' ] } } },
+			'Apply/send': { template: { key: 'Apply/send', tag: 'button', realTag: 'button', words: '{{ sendLabel }}', holes: [ { id: 'text#0', where: 'text', path: 'sendLabel', expr: 'sendLabel' } ] }, logic: { holes: {} } },
+		},
 	};
 	const flags = [ { kind: 'prototype-only', draftId: 'Apply.dc.html:js:1:1', text: 'localStorage.setItem(KEY, v)', why: 'browser storage write' } ];
 	const flat = [
@@ -49,9 +52,11 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 		{ name: 'sgs/form-review', attributes: {}, innerBlocks: [], ref: 'review' },
 		{ name: 'sgs/button', attributes: {}, innerBlocks: [], ref: 'btn' },
 	];
-	const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, targets: [ { id: `${ i }:`, slot: '' } ] } ) );
+	const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, targets: [ { id: `${ i }:`, slot: '', ...( 'sgs/button' === n.name ? { finder: { tpl: 'Apply/send' } } : {} ) } ] } ) );
+	// The submit button's sending words come from the draft's logic (lib/fill-form-buttons.mjs::sendingWords).
+	const sending = parseLogic( "class C { go() { this.setState({ sending: true }); setTimeout(() => this.setState({ sending: false }), 900); } renderVals() { const { sending } = this.state; return { sendLabel: sending ? 'Sending…' : 'Send' }; } }" );
 	const reads = { widths: { 1440: { '3:': { form: { tag: 'button', type: 'submit' } } } } };
-	const out = formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, facts: FACTS, flags, db, component: 'Apply' } );
+	const out = formWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, facts: FACTS, flags, db, component: 'Apply', idxFor: ( c ) => ( 'Apply' === c ? sending : null ) } );
 	const written = new Set( out.writes.map( ( w ) => `${ w.block }.${ w.attr }` ) );
 	// The form's button words come from the draft's Next and Back buttons (lib/fill-form-buttons.mjs::stepButtonLabels).
 	const str = ( v ) => ( { 1440: { v: [ { t: 'string', v } ] } } );
@@ -64,6 +69,8 @@ test( 'every FORM_BLOCK_SETTINGS name is written by the form pass', () => {
 	const rules = { next: { words: { patterns: [ '^(?:next|continue)$' ], flags: 'i' }, handlers: { patterns: [ '^next$' ] } }, back: { words: { patterns: [ '^back$' ], flags: 'i' }, handlers: { patterns: [ '^back$' ] } } };
 	const { labels } = stepButtonLabels( { facts: { elements: Object.fromEntries( els.map( ( e ) => [ e.template.key, e ] ) ) }, component: 'Apply', idx, rules } );
 	stepButtonWrites( { labels, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
+	// The form's own chrome comes from the words the skeleton kept of the draft's absorbed parts (lib/fill-form-buttons.mjs::chromeWrites).
+	chromeWrites( { chrome: { count: 'Page 1 of 2', saved: 'Autosaved', note: 'Takes 5 minutes' }, total: 2, def: () => ( {} ) } ).writes.forEach( ( w ) => written.add( `sgs/form.${ w.attr }` ) );
 	const claimed = Object.entries( FORM_BLOCK_SETTINGS ).flatMap( ( [ block, list ] ) => list.map( ( a ) => `${ block }.${ a }` ) );
 	assert.deepEqual( claimed.filter( ( c ) => ! written.has( c ) ), [], 'a claimed setting the form pass never writes' );
 } );

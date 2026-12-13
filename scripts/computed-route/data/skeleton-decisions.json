@@ -1070,8 +1070,12 @@
 				"count": "the draft's step count: the form block draws its own progress (its step list numbers each step)",
 				"next": "the draft's Next button: the form block draws its own Next button between steps",
 				"back": "the draft's Back button: the form block draws its own Previous button between steps",
-				"progress": "a wordless element beside the draft's step list or step count (its progress line): the form block draws its own progress bar"
+				"progress": "a wordless element beside the draft's step list or step count (its progress line): the form block draws its own progress bar",
+				"saved": "the draft's saved-progress notice (a plain text beside the step count): the form block draws its own saved-progress notice",
+				"note": "the draft's note beside the Next and Back buttons (a plain text in their row): the form block draws its own note beside its buttons"
 			},
+			"textBlock": "sgs/text",
+			"parts": { "count": "step-counter", "saved": "saved-notice", "note": "actions-note", "next": "next-button", "back": "prev-button" },
 			"reason": "a multi-step draft form is the form block with one sgs/form-step per schema step (Spec 42, Spec 48 FR-48-57): each step holds its schema fields, those the page never rendered built from the schema by their type (an input type or tag of rules.formControl, else the draft's own type word here), and the draft's step list, step count and Next / Back buttons are the form's own progress and step navigation, never static blocks beside it (2026-10-27)"
 		},
 		"formPrefillOpener": {

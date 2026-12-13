@@ -12,7 +12,7 @@
 // A button whose words cannot be read (static text beside a hole, a hole the logic does not resolve, a test it cannot
 // place) writes nothing and is a note; a button with no words writes nothing.
 import fs from 'node:fs';
-import { propName } from './intake-ast.mjs';
+import { propName, enclosingFn } from './intake-ast.mjs';
 import { ref, resolveRefs, propRefs, oneString } from './intake-ast-eval.mjs';
 import { rootData } from './fill-list-items.mjs';
 import { navRole } from './skeleton-form-step-parts.mjs';
@@ -134,6 +134,114 @@ export function stepButtonWrites( { labels, notes = [], attributes = {}, def } )
 		const d = def( attr );
 		if ( ! d ) {
 			out.unmapped.push( { property: attr, value: JSON.stringify( value ), slot: '', reason: `sgs/form holds no setting for the words of its ${ attr.replace( /Label$/, '' ) } button` } );
+		} else if ( value !== ( undefined === attributes[ attr ] ? d.default : attributes[ attr ] ) ) {
+			out.writes.push( { attr, value, merge: 'replace' } );
+		}
+	}
+	return out;
+}
+
+// The state keys of the draft's logic that mean "the form is sending": a key one handler sets true (`this.setState( { k: true } )`)
+// and a function nested inside that handler (a timer or promise callback: the request finishing) sets false. A key set true only
+// inside such a callback (a `sent` flag) is the outcome, not the sending state, so it is not one.
+export function sendingKeys( idx ) {
+	const sets = [];
+	for ( const n of idx.all ) {
+		if ( 'CallExpression' === n.type && 'setState' === propName( n.callee ) && 'ObjectExpression' === n.arguments[ 0 ]?.type ) {
+			for ( const p of n.arguments[ 0 ].properties ) {
+				'BooleanLiteral' === p.value?.type && p.key && sets.push( { key: p.key.name ?? p.key.value, value: p.value.value, fn: enclosingFn( idx, n ) } );
+			}
+		}
+	}
+	const within = ( inner, outer ) => {
+		for ( let f = inner; f; f = enclosingFn( idx, f ) ) {
+			if ( f === outer ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	const keys = new Set();
+	for ( const on of sets.filter( ( x ) => true === x.value ) ) {
+		if ( sets.some( ( off ) => off.key === on.key && false === off.value && off.fn !== on.fn && within( off.fn, on.fn ) ) ) {
+			keys.add( on.key );
+		}
+	}
+	return keys;
+}
+
+// The words a button shows while its form is sending: { sending, resting } when the text hole at `path` picks between two readable
+// strings by a test on a sending key (sendingKeys; plain, or negated with `!`), else null. The test is read by what the draft's
+// handlers do with the key, never by its name or the words.
+export function sendingWords( idx, path ) {
+	if ( ! idx ) {
+		return null;
+	}
+	const keys = sendingKeys( idx );
+	if ( ! keys.size ) {
+		return null;
+	}
+	const refs = String( path ).split( '.' ).reduce( ( acc, k ) => propRefs( idx, acc, k ), rootData( idx ) );
+	const found = new Set();
+	for ( const r of refs ) {
+		const cond = idx.parent.get( r.node );
+		if ( 'ConditionalExpression' !== cond?.type || cond.test === r.node ) {
+			continue;
+		}
+		let test = cond.test;
+		let flip = false;
+		while ( 'UnaryExpression' === test.type && '!' === test.operator ) {
+			test = test.argument;
+			flip = ! flip;
+		}
+		const name = 'Identifier' === test.type ? test.name : propName( test );
+		if ( ! keys.has( name ) ) {
+			continue;
+		}
+		const on = oneString( idx, flip ? cond.alternate : cond.consequent, r.env );
+		const off = oneString( idx, flip ? cond.consequent : cond.alternate, r.env );
+		null !== on && null !== off && on !== off && found.add( JSON.stringify( { sending: on, resting: off } ) );
+	}
+	return 1 === found.size ? JSON.parse( [ ...found ][ 0 ] ) : null;
+}
+
+// The sending words of one submit button template (its fact-record template `t`): the one text hole whose path sendingWords
+// reads, else null (no hole, or several holes that read differently).
+export function sendingWordsOf( t, idx ) {
+	const read = ( t?.holes || [] ).filter( ( h ) => 'text' === h.where ).map( ( h ) => sendingWords( idx, h.path ) ).filter( Boolean );
+	return 1 === new Set( read.map( ( r ) => JSON.stringify( r ) ) ).size ? read[ 0 ] : null;
+}
+
+// The step counter's wording as the form block formats it ("Step %1$d of %2$d"): the draft's count text (`Step 1 of 5`) with
+// the current step and the step total replaced; null when the text holds no "<n> of <total>" with the schema's total. Words
+// after the total ("Step 1 of 5 · Business") are not the counter's: they are returned as `rest`.
+export function counterFormat( words, total ) {
+	const m = /^(.*?)(\d+)(\s+of\s+)(\d+)(.*)$/i.exec( squash( words ) );
+	return m && Number( m[ 4 ] ) === total ? { label: `${ m[ 1 ] }%1$d${ m[ 3 ] }%2$d`, rest: squash( m[ 5 ] ) } : null;
+}
+
+// The writes of a multi-step form's own chrome from the words the skeleton kept of the draft's absorbed parts (`draftChrome`:
+// count, saved, note): the step counter on with its wording, the saved-progress notice's words and the note beside the buttons.
+// Each value that differs from what the node reads as now (its value, else the block's default) is a write; a setting the block
+// lacks is an UNMAPPED row. def( attr ): the attribute's definition ({ default }) or null. Returns { writes, unmapped, notes }.
+export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
+	const out = { writes: [], unmapped: [], notes: [] };
+	const want = [];
+	if ( chrome.count ) {
+		const f = counterFormat( chrome.count, total );
+		if ( f ) {
+			want.push( [ 'stepCounter', true ], [ 'stepCounterLabel', f.label ] );
+			f.rest && out.notes.push( `the draft's step count also says "${ f.rest }", which the counter's wording does not hold` );
+		} else {
+			out.notes.push( `the draft's step count "${ chrome.count }" is not "<n> of ${ total }", so the form keeps its own counter wording` );
+		}
+	}
+	chrome.saved && want.push( [ 'savedProgress', true ], [ 'savedProgressLabel', chrome.saved ] );
+	chrome.note && want.push( [ 'actionsNote', chrome.note ] );
+	for ( const [ attr, value ] of want ) {
+		const d = def( attr );
+		if ( ! d ) {
+			out.unmapped.push( { property: attr, value: JSON.stringify( value ), slot: '', reason: `sgs/form holds no setting ${ attr } for the draft's step chrome` } );
 		} else if ( value !== ( undefined === attributes[ attr ] ? d.default : attributes[ attr ] ) ) {
 			out.writes.push( { attr, value, merge: 'replace' } );
 		}

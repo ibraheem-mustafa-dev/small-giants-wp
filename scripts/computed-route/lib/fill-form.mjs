@@ -28,7 +28,7 @@ import { formSchemaOf, schemaFieldOf, schemaFieldByName, schemaChipsOf, conditio
 import { parseTplKey } from './fill-skeleton.mjs';
 import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
-import { stepButtonLabels, stepButtonWrites, stepRules } from './fill-form-buttons.mjs';
+import { stepButtonLabels, stepButtonWrites, stepRules, sendingWordsOf, chromeWrites } from './fill-form-buttons.mjs';
 import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf } from './fill-form-behaviour.mjs';
 import { blockSchema } from './resolve.mjs';
 
@@ -66,7 +66,7 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
 export const FORM_FIELD_SETTINGS = [ 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/button': [ 'isSubmit' ], 'sgs/form': [ 'savedProgress', 'nextLabel', 'submitLabel', 'prevLabel' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/button': [ 'isSubmit', 'sendingLabel' ], 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
 // The attribute definition of a block by framework-DB query: { default } or null when the block holds no such attribute.
@@ -364,8 +364,12 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			out.unmapped.push( ...readback( { writes: made.writes, el: control, field: hit, copy } ).map( ( reason ) => ( { node: ref, block: rec.name, property: 'form read-back', value: '', slot: '', reason } ) ) );
 		} else if ( 'sgs/button' === rec.name && el && 'button' === el.tag && 'submit' === el.type && attrDef( db, 'sgs/button', 'isSubmit' ) ) {
 			apply( out, node, ref, rec, { attr: 'isSubmit', value: true, merge: 'replace' } );
+			// The words the draft's submit button shows while the form is sending (`sending ? 'Sending…' : 'Send message'`).
+			const words = sendingWordsOf( facts?.elements?.[ target?.finder?.tpl ]?.template, idxFor( draftComponentOf( slotTarget( rec ), facts, component ) ) );
+			words && attrDef( db, 'sgs/button', 'sendingLabel' ) && apply( out, node, ref, rec, { attr: 'sendingLabel', value: words.sending, merge: 'replace' } );
 		} else if ( 'sgs/form' === rec.name && schema ) {
 			savesProgress( flags, schema.component ) && apply( out, node, ref, rec, { attr: 'savedProgress', value: true, merge: 'replace' } );
+			node.draftChrome && take( chromeWrites( { chrome: node.draftChrome, total: steps.length, attributes: node.attributes || {}, def: ( attr ) => attrDef( db, rec.name, attr ) } ) );
 			if ( ( node.innerBlocks || [] ).some( ( k ) => 'sgs/form-step' === k.name ) ) {
 				const read = stepButtonLabels( { facts, component: schema.component, idx: idxFor( schema.component ), rules: buttonRules || stepRules() } );
 				take( stepButtonWrites( { ...read, attributes: node.attributes || {}, def: ( attr ) => attrDef( db, rec.name, attr ) } ) );

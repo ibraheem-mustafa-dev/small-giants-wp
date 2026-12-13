@@ -28,9 +28,12 @@ export function navRole( words, handlers = [], rules = null ) {
 // node's draft facts ({ handlers }). Returns { is( node ), reasonOf( node ) }:
 //   indicator  the lowest node whose texts hold every step's label in schema order (a list of the steps);
 //   count      a node whose text is a step count ("Step 1 of 5") whose total is the number of steps;
-//   next/back  a button (rules.formSteps.navBlock) whose words or click handler name moving to the next or previous step.
-// A node holding a field is never navigation.
-export function stepChrome( { steps, rules = null, draftOf = () => null } ) {
+//   next/back  a button (rules.formSteps.navBlock) whose words or click handler name moving to the next or previous step;
+//   saved      a plain text (rules.formSteps.textBlock, no holes) in the same row as the step count: the saved-progress notice;
+//   note       a plain text in the same row as the Next or Back button: the note beside the buttons.
+// `saved` and `note` are read by where the text sits, never by its words. A node holding a field is never navigation.
+// parentOf( node ): the node's parent in the form's tree, or null (a text's row is its parent's children).
+export function stepChrome( { steps, rules = null, draftOf = () => null, parentOf = () => null } ) {
 	const R = rules || {};
 	const labels = steps.map( ( s ) => squash( s.label ) );
 	const texts = ( n, out = [] ) => {
@@ -49,7 +52,7 @@ export function stepChrome( { steps, rules = null, draftOf = () => null } ) {
 	const anyField = ( n ) => isField( n ) || ( n.innerBlocks || [] ).some( anyField );
 	const count = matcher( R.countLabel );
 	const total = ( w ) => Number( ( w.match( /\d+/g ) || [] ).pop() );
-	const role = ( n ) => {
+	const own = ( n ) => {
 		if ( ! R.reasons || anyField( n ) ) {
 			return null;
 		}
@@ -64,6 +67,17 @@ export function stepChrome( { steps, rules = null, draftOf = () => null } ) {
 			return null;
 		}
 		return navRole( w, draftOf( n )?.handlers || [], R );
+	};
+	// A plain text (a static text block with words, no holes, outside a loop) is the saved-progress notice beside the step
+	// count, or the note beside the buttons: by the row it sits in.
+	const plainText = ( n ) => R.textBlock === n.name && ! ( n.innerBlocks || [] ).length && '' !== wordsOf( n ) && ! ( draftOf( n )?.holes || [] ).length && ! draftOf( n )?.inLoop;
+	const role = ( n ) => {
+		const r = own( n );
+		if ( null !== r || ! R.reasons?.saved || ! plainText( n ) ) {
+			return r;
+		}
+		const row = ( parentOf( n )?.innerBlocks || [] ).filter( ( k ) => k !== n ).map( own );
+		return row.includes( 'count' ) ? 'saved' : row.some( ( x ) => 'next' === x || 'back' === x ) ? 'note' : null;
 	};
 	return { is: ( n ) => null !== role( n ), roleOf: role, reasonOf: ( n ) => R.reasons?.[ role( n ) ] ?? null };
 }

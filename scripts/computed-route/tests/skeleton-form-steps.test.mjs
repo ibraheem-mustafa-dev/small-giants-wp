@@ -147,14 +147,15 @@ test( 'NEGATIVE bound content: an element in a loop, one bound to no step key, o
 	}
 } );
 
-test( 'MUST FAIL: the draft\'s step list, step count and Continue button are absorbed with their reasons; the words beside them stay', () => {
+test( 'MUST FAIL: the draft\'s step list, step count and Continue button are absorbed with their reasons; the plain texts in their rows are the saved notice and note', () => {
 	const { form, absorbed } = run();
 	const outside = all( form.innerBlocks.filter( ( n ) => 'sgs/form-step' !== n.name ) );
 	assert.ok( ! outside.some( ( n ) => [ 'Step 1 of 3', 'How you order', 'Review' ].includes( n.attributes.text ) || 'Continue' === n.attributes.label ), JSON.stringify( outside.map( ( n ) => n.attributes ) ) );
-	assert.deepEqual( [ ...new Set( absorbed.map( ( a ) => a.role ) ) ].sort(), [ 'count', 'indicator', 'next' ] );
+	assert.deepEqual( [ ...new Set( absorbed.map( ( a ) => a.role ) ) ].sort(), [ 'count', 'indicator', 'next', 'note', 'saved' ], 'the plain text in the count row is the saved-progress notice and the one in the Next row is the note' );
 	assert.equal( absorbed.filter( ( a ) => 'indicator' === a.role ).length, 7, 'the list and each node inside it' );
 	assert.ok( absorbed.every( ( a ) => a.reason === RULES.formSteps.reasons[ a.role ] ) );
-	assert.ok( outside.some( ( n ) => 'Saves as you go' === n.attributes.text ) && outside.some( ( n ) => 'Takes 5 minutes' === n.attributes.text ), 'other words stay' );
+	assert.ok( ! outside.some( ( n ) => [ 'Saves as you go', 'Takes 5 minutes' ].includes( n.attributes.text ) ), 'the saved notice and the note are the form\'s own' );
+	assert.ok( outside.some( ( n ) => 'Welcome' === n.attributes.text ), 'other words stay' );
 } );
 
 test( 'a Back button is found by its words or its handler; Next by its handler alone', () => {

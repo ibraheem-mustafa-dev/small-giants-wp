@@ -18,6 +18,25 @@
 import { formSchemaOf } from './fill-form-schema.mjs';
 import { stepChrome, schemaFieldNode, pairFields, boundKey, boundCopy, isField } from './skeleton-form-step-parts.mjs';
 
+// Records an absorbed chrome node as the form's part: host.draftSlots[ <the part's slot> ] = the node's draft finder, and
+// host.draftChrome[ role ] = its rendered words (the first node of a role wins). A node with no draft element, or a role the
+// rules name no part for, records nothing.
+function recordPart( host, n, role, parts, slotOf, note ) {
+	const part = parts?.[ role ];
+	if ( ! part || ! n.draftRef?.tpl || host.draftChrome?.[ role ] !== undefined ) {
+		return;
+	}
+	const slot = slotOf( part );
+	if ( ! slot ) {
+		note( `the calibration holds no slot for the ${ part } part of sgs/form, so the draft's ${ role } element is not read for its look` );
+		return;
+	}
+	host.draftSlots = { ...host.draftSlots, [ slot ]: { tpl: n.draftRef.tpl } };
+	const words = squash( [ 'text', 'content', 'label' ].map( ( a ) => n.attributes?.[ a ] ).find( ( v ) => 'string' === typeof v && v.trim() ) );
+	host.draftChrome = { ...host.draftChrome, [ role ]: words };
+}
+
+const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const hasStepNodes = ( n ) => ( n.innerBlocks || [] ).some( ( k ) => 'sgs/form-step' === k.name || 'sgs/form-review' === k.name );
 
 function findForm( list ) {
@@ -59,8 +78,9 @@ const holds = ( n, pick ) => pick( n ) || ( n.innerBlocks || [] ).some( ( k ) =>
 // rules (formControl, optionSetForm, cardHeading, formSteps); has( block, attr ): whether the block holds the attribute;
 // draftOf( node ): { chips, holes, inLoop, handlers } of the node's draft element (formStepContext), or null; absorb( node,
 // reason, role ): told of each node the form draws itself (and each node inside it), so its row is settled; note( text ): a
-// schema field the form blocks hold no field for, or a setting a built node cannot hold.
-export function formStepNodes( skeleton, { factRecord, surfaceKind, component = null, rules = {}, has = () => true, draftOf = () => null, absorb = () => {}, note = () => {} } ) {
+// schema field the form blocks hold no field for, or a setting a built node cannot hold; slotOf( part ): the calibrated slot of a
+// part of the form block (a framework DB css_element), or null when the calibration has none (the default is the part's own name).
+export function formStepNodes( skeleton, { factRecord, surfaceKind, component = null, rules = {}, has = () => true, draftOf = () => null, absorb = () => {}, note = () => {}, slotOf = ( part ) => part } ) {
 	const schema = 'form' === surfaceKind ? formSchemaOf( factRecord, component ) : null;
 	if ( ! schema || schema.steps.length < 2 ) {
 		return skeleton;
@@ -82,14 +102,29 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 	// strip); a field or step content standing in the form itself moves into the steps.
 	const body = found >= 0 ? before[ found ] : null;
 	// The draft's own step navigation is the form's: absorbed, with every node inside it.
-	const chrome = stepChrome( { steps, rules: rules.formSteps, draftOf } );
-	takeWhere( host.innerBlocks, chrome.is ).forEach( ( n ) => {
-		const role = chrome.roleOf( n );
+	const parents = new Map();
+	const roles = new Map();
+	// Each node's chrome role is read before anything is taken out: a note or saved-progress text is placed by its row.
+	const index = ( list, parent ) => list.forEach( ( n ) => {
+		parents.set( n, parent );
+		index( n.innerBlocks || [], n );
+	} );
+	index( host.innerBlocks, host );
+	const chrome = stepChrome( { steps, rules: rules.formSteps, draftOf, parentOf: ( n ) => parents.get( n ) ?? null } );
+	parents.forEach( ( p, n ) => roles.set( n, chrome.roleOf( n ) ) );
+	// Each part the form draws itself that the draft showed as its own element (the step count, the saved-progress notice, the
+	// note beside the buttons, the Next and Back buttons) is recorded as a draftSlots finder at the form's part, so Fill reads
+	// that element's look (the Next button's radius and colours) through the normal part pairing, and its words are kept for
+	// Fill to write the form's own settings (lib/fill-form.mjs::formWrites).
+	takeWhere( host.innerBlocks, ( n ) => null !== ( roles.get( n ) ?? null ) ).forEach( ( n ) => {
+		const role = roles.get( n );
+		const reason = rules.formSteps?.reasons?.[ role ] ?? null;
 		const all = ( k ) => {
-			absorb( k, chrome.reasonOf( n ), role );
+			absorb( k, reason, role );
 			( k.innerBlocks || [] ).forEach( all );
 		};
 		all( n );
+		recordPart( host, n, role, rules.formSteps?.parts, slotOf, note );
 	} );
 	// The order the content and the fields sat in: content before the first field leads each step, the rest follows it.
 	const order = [];
@@ -139,8 +174,9 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 //            a loop, and the expressions of its event handlers (`{{ next }}` is `next`);
 //   absorb   the node's row (and the rows absorbed into it) settled as drawn by the form; beside the step list or the step
 //            count, a wordless element no block fits (the progress line) is drawn by the form too;
-//   note     a line on the root row's slot notes.
-export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, attr = null } ) {
+//   note     a line on the root row's slot notes;
+//   slotOf   the calibrated slot of a part of the form block (the part's own name when none is given: lib/skeleton-form-steps.mjs).
+export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, attr = null, slotOf = undefined } ) {
 	const keyOf = new Map( Object.entries( nodeOfKey ).map( ( [ k, n ] ) => [ n, k ] ) );
 	const draftOf = ( n ) => {
 		const e = m.byKey[ keyOf.get( n ) ];
@@ -171,5 +207,5 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		const root = rowOf[ m.root.key ];
 		root && ( root.slotNotes = [ ...( root.slotNotes || [] ), text ] );
 	};
-	return { rules, has: attr ? ( b, a ) => !! attr( b, a ) : () => true, draftOf, absorb, note };
+	return { rules, has: attr ? ( b, a ) => !! attr( b, a ) : () => true, draftOf, absorb, note, ...( slotOf ? { slotOf } : {} ) };
 }
