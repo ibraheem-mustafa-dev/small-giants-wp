@@ -4874,6 +4874,37 @@
 			},
 			{
 				"orientation": "horizontal",
+				"contentLayout": "same-side",
+				"cardLayout": {
+					"desktop": "stacked"
+				},
+				"entries": [
+					{
+						"date": "1962",
+						"title": "A shop",
+						"description": "<p>Words beside a picture.</p>",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": 21
+							}
+						}
+					},
+					{
+						"date": "1972",
+						"title": "A wholesaler",
+						"description": "<p>Words beside a picture.</p>",
+						"source": {
+							"desktop": {
+								"kind": "image",
+								"id": 21
+							}
+						}
+					}
+				]
+			},
+			{
+				"orientation": "horizontal",
 				"scrollEffect": "pinned-horizontal",
 				"panelCounter": true,
 				"panelProgressBar": true,

@@ -305,7 +305,8 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const { attrs: carry, said, missing } = carriedAttrs( block, e, top );
 		carryProblems.push( ...missing );
 		// How the draft lays out the units the block draws (a timeline's entries in one row): the block's own setting, under the decision's.
-		const arranged = listArrangement( { rule: R.listArrangement, block, items: m.blockKids( e ), box: m.box } );
+		const pictureIn = ( x ) => /^(image-slot|img|picture)$/.test( x.tag ) || m.blockKids( x ).some( pictureIn );
+		const arranged = listArrangement( { rule: R.listArrangement, block, items: m.blockKids( e ), box: m.box, parts: m.blockKids, pictureIn } );
 		Object.assign( a, arranged, carry, null != collapse?.value ? { [ collapseAttr ]: collapse.value } : {}, top.attributes || {}, carry );
 		const clash = Object.keys( carry ).filter( ( k ) => undefined !== top.attributes?.[ k ] && shown( top.attributes[ k ] ) !== shown( carry[ k ] ) );
 		r.handovers ? handover.push( ...r.handovers ) : r.handover && handover.push( r.handover );

@@ -16,14 +16,39 @@ export function equalWidths( items, box ) {
 	return widths.length >= 2 && widths.every( ( w ) => Number.isFinite( w ) && Math.abs( w - widths[ 0 ] ) <= 1 );
 }
 
+// Whether two boxes sit side by side: one starts at or beyond the other's right edge and they overlap vertically.
+const beside = ( a, b ) => ( a.x >= b.x + b.w - 1 || b.x >= a.x + a.w - 1 ) && a.y < b.y + b.h && b.y < a.y + a.h;
+
+// How every item lays its picture and its words: 'text-first' (the words left of the picture), 'picture-first', or null when some item does
+// not set the two side by side (a picture above its words, a card with no picture). parts( item ): the item's own block children;
+// pictureIn( element ): whether the element is or holds a picture; box: as above.
+export function pictureBesideWords( { items, parts, pictureIn, box } ) {
+	const order = items.map( ( it ) => {
+		const kids = parts( it );
+		const pic = kids.find( ( k ) => pictureIn( k ) );
+		const txt = kids.find( ( k ) => k !== pic && ! pictureIn( k ) );
+		const [ pb, tb ] = [ pic, txt ].map( ( k ) => ( k ? box( k ) : null ) );
+		return pb && tb && beside( pb, tb ) ? ( tb.x < pb.x ? 'text-first' : 'picture-first' ) : null;
+	} );
+	return order.length >= 2 && order.every( ( o ) => o && o === order[ 0 ] ) ? order[ 0 ] : null;
+}
+
 // The settings a listed block takes for its items' arrangement: { [setting]: value } when the draft sets them in one row, else {};
-// with the entry's `equalShare` ({ setting, value }) also when that row is of equal columns.
-// rule: `rules.listArrangement` ({ blocks: [ { block, setting, value, equalShare? } ] }); items: the draft's repeated units under the
-// block's element; box: lib/skeleton-model.mjs::inventoryModel's `box`.
-export function listArrangement( { rule, block, items, box } ) {
+// with the entry's `equalShare` ({ setting, value }) also when that row is of equal columns, and with the rule's `sideCard`
+// ({ setting, value, textFirst?: { setting, value } }) when every item sets its picture and its words side by side (the card's
+// own side layout, the words first when the draft puts them first).
+// rule: `rules.listArrangement` ({ blocks: [ { block, setting, value, equalShare?, sideCard? } ] }); items: the draft's repeated units under the
+// block's element; box: lib/skeleton-model.mjs::inventoryModel's `box`; parts, pictureIn: as pictureBesideWords (needed for sideCard only).
+export function listArrangement( { rule, block, items, box, parts = null, pictureIn = null } ) {
 	const hit = ( rule?.blocks || [] ).find( ( b ) => b.block === block );
 	if ( ! hit || ! inOneRow( items, box ) ) {
 		return {};
 	}
-	return { [ hit.setting ]: hit.value, ...( hit.equalShare && equalWidths( items, box ) ? { [ hit.equalShare.setting ]: hit.equalShare.value } : {} ) };
+	const side = hit.sideCard && parts && pictureIn ? pictureBesideWords( { items, parts, pictureIn, box } ) : null;
+	return {
+		[ hit.setting ]: hit.value,
+		...( hit.equalShare && equalWidths( items, box ) ? { [ hit.equalShare.setting ]: hit.equalShare.value } : {} ),
+		...( side ? { [ hit.sideCard.setting ]: hit.sideCard.value } : {} ),
+		...( 'text-first' === side && hit.sideCard.textFirst ? { [ hit.sideCard.textFirst.setting ]: hit.sideCard.textFirst.value } : {} ),
+	};
 }

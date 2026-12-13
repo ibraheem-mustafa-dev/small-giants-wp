@@ -163,6 +163,8 @@ export function decisionsProblems( facts ) {
 		const values = facts.enumOf?.( x.block, x.setting ) ?? null;
 		! values?.includes( x.value ) && problems.push( `rules.listArrangement.blocks[${ i }] must name a setting ${ x.block } has and one of its values (${ x.setting } ${ x.value })` );
 		x.equalShare && ( ! facts.attr( x.block, x.equalShare.setting ) || 'boolean' !== typeof x.equalShare.value ) && problems.push( `rules.listArrangement.blocks[${ i }].equalShare must name an on or off setting ${ x.block } has (${ x.equalShare.setting })` );
+		x.sideCard && ! facts.enumOf?.( x.block, x.sideCard.setting )?.includes( x.sideCard.value ) && problems.push( `rules.listArrangement.blocks[${ i }].sideCard must name a setting ${ x.block } has and one of its values (${ x.sideCard.setting } ${ x.sideCard.value })` );
+		x.sideCard?.textFirst && ! facts.enumOf?.( x.block, x.sideCard.textFirst.setting )?.includes( x.sideCard.textFirst.value ) && problems.push( `rules.listArrangement.blocks[${ i }].sideCard.textFirst must name a setting ${ x.block } has and one of its values (${ x.sideCard.textFirst.setting } ${ x.sideCard.textFirst.value })` );
 	} );
 	// A dissolved link's slot names a block, a setting of it and the calibrated slot path the link is read at.
 	( r.homeLink?.linkSlots || [] ).forEach( ( x, i ) => {

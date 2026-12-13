@@ -73,8 +73,8 @@
 	},
 	{
 		"file": "data/skeleton-decisions.json",
-		"find": ", \"equalShare\": { \"setting\": \"cardsShareRow\", \"value\": true } } ],",
-		"replace": " } ],",
+		"find": ", \"equalShare\": { \"setting\": \"cardsShareRow\", \"value\": true }, \"sideCard\"",
+		"replace": ", \"sideCard\"",
 		"why": "the rule never sets the equal-share setting"
 	}
 ]

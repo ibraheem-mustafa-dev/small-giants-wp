@@ -20,7 +20,7 @@ const el = ( b ) => ( { b } );
 const boxOf = ( e ) => e.b;
 
 test( 'the rule names a setting the timeline has and one of its values', () => {
-	assert.deepEqual( RULE.blocks, [ { block: 'sgs/timeline', setting: 'orientation', value: 'horizontal', equalShare: { setting: 'cardsShareRow', value: true } } ] );
+	assert.deepEqual( RULE.blocks, [ { block: 'sgs/timeline', setting: 'orientation', value: 'horizontal', equalShare: { setting: 'cardsShareRow', value: true }, sideCard: { setting: 'contentLayout', value: 'same-side', textFirst: { setting: 'contentSide', value: 'start' } } } ] );
 	assert.deepEqual( decisionsProblems( facts( REPO ) ).filter( ( p ) => /listArrangement/.test( p ) ), [] );
 } );
 

@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/skeleton-propose.mjs", "find": "box: m.box, parts: m.blockKids, pictureIn } );", "replace": "box: m.box } );", "why": "the writer hands the arrangement no reader for the cards" },
+	{ "file": "lib/skeleton-arrangement.mjs", "find": "...( side ? { [ hit.sideCard.setting ]: hit.sideCard.value } : {} ),", "replace": "", "why": "the side layout is never written" },
+	{ "file": "lib/skeleton-arrangement.mjs", "find": "...( 'text-first' === side && hit.sideCard.textFirst ?", "replace": "...( side && hit.sideCard.textFirst ?", "why": "the words-first side is written when the picture comes first" },
+	{ "file": "lib/skeleton-arrangement.mjs", "find": "return pb && tb && beside( pb, tb ) ?", "replace": "return pb && tb ?", "why": "a picture above its words counts as beside" },
+	{ "file": "lib/skeleton-arrangement.mjs", "find": "return order.length >= 2 && order.every( ( o ) => o && o === order[ 0 ] ) ? order[ 0 ] : null;", "replace": "return order.length >= 2 && order.every( Boolean ) ? order[ 0 ] : null;", "why": "cards that put the picture on different sides count as one layout" },
+	{ "file": "lib/skeleton-arrangement.mjs", "find": "const txt = kids.find( ( k ) => k !== pic && ! pictureIn( k ) );", "replace": "const txt = kids.find( ( k ) => k !== pic );", "why": "a second picture counts as the words" },
+	{ "file": "lib/skeleton-facts.mjs", "find": "x.sideCard && ! facts.enumOf?.( x.block, x.sideCard.setting )?.includes( x.sideCard.value ) &&", "replace": "false &&", "why": "a bad sideCard value is no decisions problem" },
+	{ "file": "lib/skeleton-facts.mjs", "find": "x.sideCard?.textFirst && ! facts.enumOf?.(", "replace": "false && ! facts.enumOf?.(", "why": "a bad words-first value is no decisions problem" },
+	{ "file": "data/skeleton-decisions.json", "find": ", \"sideCard\": { \"setting\": \"contentLayout\", \"value\": \"same-side\", \"textFirst\": { \"setting\": \"contentSide\", \"value\": \"start\" } } } ],", "replace": " } ],", "why": "the rule no longer names the side layout" }
+]
