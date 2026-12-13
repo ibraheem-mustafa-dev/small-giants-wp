@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "const ariaNames = target.named ? list.fields.filter( ( f ) => f.nameOnly ).map( ( f ) => f.name ) : [];",
+		"replace": "const ariaNames = [];",
+		"why": "a name-only field is the visible label again"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "const ariaNames = target.named ? list.fields.filter( ( f ) => f.nameOnly ).map( ( f ) => f.name ) : [];",
+		"replace": "const ariaNames = list.fields.filter( ( f ) => f.nameOnly ).map( ( f ) => f.name );",
+		"why": "a child block with no accessible-name setting loses its label"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "const ariaNames = target.named ? list.fields.filter( ( f ) => f.nameOnly ).map( ( f ) => f.name ) : [];",
+		"replace": "const ariaNames = target.named ? list.fields.map( ( f ) => f.name ) : [];",
+		"why": "a field printed as words is dropped"
+	}
+]

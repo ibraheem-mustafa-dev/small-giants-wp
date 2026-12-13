@@ -211,7 +211,7 @@ export function loopItems( o ) {
 			const own = l.holes( e );
 			const texts = own.filter( ( f ) => f.text );
 			for ( const f of own ) {
-				fields.set( f.name, { name: f.name, image: f.image, text: !! ( fields.get( f.name )?.text || f.text ), ...( f.background ? { background: true } : {} ) } );
+				fields.set( f.name, { name: f.name, image: f.image, text: !! ( fields.get( f.name )?.text || f.text ), ...( f.background ? { background: true } : {} ), ...( 'aria-label' === f.attr && ( ! fields.has( f.name ) || fields.get( f.name ).nameOnly ) ? { nameOnly: true } : {} ) } );
 				if ( f.image ) {
 					// The rendered inventory keeps no image address: the item names its field, its value unread.
 					item[ f.name ] ??= null;

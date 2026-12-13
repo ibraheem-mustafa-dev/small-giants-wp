@@ -169,7 +169,10 @@ export function listTarget( db, block, schemaOf ) {
 	const child = allowed[ 0 ];
 	const keys = db.prepare( "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( css_property IS NULL OR css_property = '' ) AND attr_type IN ( 'string', 'object', 'number', 'integer' ) ORDER BY rowid" ).all( child )
 		.map( ( r ) => ( { key: r.attr_name, type: r.attr_type, role: r.role, html: false } ) );
-	return keys.length ? { kind: 'children', child, keys } : null;
+	// A child block with an accessible-name setting of its own (`ariaLabel`, `...AriaLabel`) keeps a name-only draft field there
+	// (lib/fill-link-attrs.mjs), so the field is no visible words for its text keys.
+	const named = db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_type = 'string'" ).all( child ).some( ( r ) => /^(aria[-_]?label|.*AriaLabel)$/i.test( r.attr_name ) );
+	return keys.length ? { kind: 'children', child, keys, ...( named ? { named: true } : {} ) } : null;
 }
 
 // Whether matchFields can take a draft field into the item key: the key plays a role a draft field names (keyRoles), or is a colour
@@ -321,7 +324,11 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 	if ( kids.some( ( k ) => k.name !== target.child ) ) {
 		return out;
 	}
-	const { map, unmatched } = matchFields( list.fields, target.keys );
+	// A draft field only an aria-label prints (a wordless dot or arrow button) is the item's accessible name, never its visible words,
+	// where the child block has a setting for the name: it goes to that setting (lib/fill-link-attrs.mjs), not to the label key.
+	const ariaNames = target.named ? list.fields.filter( ( f ) => f.nameOnly ).map( ( f ) => f.name ) : [];
+	ariaNames.length && out.notes.push( `the draft's ${ ariaNames.join( ', ' ) } name${ 1 === ariaNames.length ? 's' : '' } wordless ${ target.child } items by aria-label only: it is their accessible name, not visible words` );
+	const { map, unmatched } = matchFields( list.fields.filter( ( f ) => ! ariaNames.includes( f.name ) ), target.keys );
 	const built = withIdentity( list.items.map( ( item, i ) => itemAttrs( item, { map, keys: target.keys, media, pages, label: `draft item ${ i + 1 }`, snapshot } ) ), target.keys );
 	const fields = Object.entries( map ).map( ( [ f, k ] ) => `${ f } -> ${ k }` ).join( ', ' ) || 'none matched';
 	if ( kids.length ) {
