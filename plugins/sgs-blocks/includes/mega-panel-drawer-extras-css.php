@@ -492,7 +492,7 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_whole_link_css' ) ) {
 		return $aside_sel . '{position:relative;}'
 			. $aside_sel . ' :is(.sgs-container,.sgs-container__inner):has(a.sgs-button){position:static;}'
 			. $link . '::after{content:"";position:absolute;inset:0;z-index:2;}'
-			. $link . ':is(:hover,:focus-visible){transform:none;}';
+			. sgs_hover_state_rules( $link, 'transform:none', ':focus-visible' );
 	}
 }
 

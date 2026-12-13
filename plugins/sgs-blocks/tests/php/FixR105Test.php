@@ -70,7 +70,8 @@ final class FixR105Test extends TestCase {
 		$this->assertStringContainsString( '.aside{position:relative;}', $css, 'the card is the cover\'s containing block' );
 		$this->assertStringContainsString( '.aside a.sgs-button::after{content:"";position:absolute;inset:0;z-index:2;}', $css, 'the link button covers the card' );
 		$this->assertStringContainsString( ':has(a.sgs-button){position:static;}', $css, 'only the wrappers that hold the button stop being positioned' );
-		$this->assertStringContainsString( '.aside a.sgs-button:is(:hover,:focus-visible){transform:none;}', $css, 'the link takes no transform of its own, which would shrink the cover' );
+		$this->assertStringContainsString( ':where(:root:not(.sgs-touch-input)) .aside a.sgs-button:hover{transform:none}', $css, 'the link takes no transform of its own on hover, which would shrink the cover (through the shared touch-guarded hover rule)' );
+		$this->assertStringContainsString( '.aside a.sgs-button:focus-visible{transform:none}', $css, 'nor on keyboard focus' );
 	}
 
 	public function test_the_whole_card_link_is_off_unless_switched_on(): void {
