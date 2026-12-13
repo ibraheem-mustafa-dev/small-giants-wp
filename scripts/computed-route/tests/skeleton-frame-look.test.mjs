@@ -27,7 +27,8 @@ const ROWS = [
 const [ BACKDROP, PANEL, CLOSE, FULL, INNER ] = [ 'Shop/11', 'Shop/12', 'Shop/15', 'Shop/18', 'Shop/19' ];
 
 // The page's frames by anchor, with `edits` ({ key: { property: value, words?, holes? } }) laid over the fixture's declarations.
-function frames( edits = {}, has = ( b, a ) => !! attr( b, a ) ) {
+// `dialogPadding` is the R115 setting the reseed adds to the framework database, so the default `has` counts it as the block's.
+function frames( edits = {}, has = ( b, a ) => 'dialogPadding' === a || !! attr( b, a ) ) {
 	const factRecord = JSON.parse( FACTS );
 	for ( const [ key, { words, holes, ...css } ] of Object.entries( edits ) ) {
 		const t = factRecord.elements[ key ].template;
@@ -47,6 +48,7 @@ test( 'MUST FAIL: a page\'s modal frame holds the draft\'s backdrop, panel and c
 		scrimColour: '#141414', scrimOpacity: { desktop: 0.7 }, scrimBlur: { desktop: '4px' },
 		borderColour: '#010203', borderWidth: { top: '1px', right: '1px', bottom: '1px', left: '1px' }, modalBackground: '#faf8f5',
 		dialogWidth: { desktop: '720px' }, dialogShadow: '0 30px 70px', dialogShadowColour: 'rgba(0, 0, 0, 0.3)',
+		dialogPadding: { desktop: { top: '0', right: '0', bottom: '0', left: '0' } },
 		closeColourText: '#141414', closeStyle: 'glyph',
 	} );
 	assert.match( r.notes[ 0 ], /the modal-size-guide frame takes the draft's backdrop, panel and close look \(Shop\/11, Shop\/12, Shop\/15\)/ );
@@ -91,4 +93,27 @@ test( 'MUST FAIL: a full-screen frame covers its scrim, so its opaque backdrop i
 	assert.deepEqual( Object.keys( flow ).filter( ( k ) => /^scrim|^dialog/.test( k ) ), [], 'no scrim, width or shadow on a dialog that fills the screen' );
 	assert.equal( frames( { [ INNER ]: { 'background-color': 'rgb(1, 2, 3)' } } ).flow.modalBackground, '#010203', 'the panel\'s own background wins' );
 	assert.equal( frames( { [ FULL ]: { 'background-color': 'rgb(1, 2, 3)' }, [ INNER ]: { 'background-color': 'rgb(255, 255, 255)' } } ).flow.modalBackground, '#ffffff' );
+} );
+
+test( 'MUST FAIL: the panel\'s own padding is the dialog\'s padding setting, and a panel that declares none (its header and body carry their own) is 0 on every side (R115, EC-146)', () => {
+	const padding = ( css, holes ) => frames( { [ PANEL ]: { ...css, ...( holes ? { holes } : {} ) } } ).modal.dialogPadding;
+	const sides = ( t, r, b, l ) => ( { desktop: { top: t, right: r, bottom: b, left: l } } );
+	assert.deepEqual( padding( {} ), sides( '0', '0', '0', '0' ), 'no padding declared is 0, not the stylesheet\'s' );
+	assert.deepEqual( padding( { padding: '24px' } ), sides( '24px', '24px', '24px', '24px' ) );
+	assert.deepEqual( padding( { padding: '24px 32px' } ), sides( '24px', '32px', '24px', '32px' ) );
+	assert.deepEqual( padding( { padding: '10px 20px 30px' } ), sides( '10px', '20px', '30px', '20px' ) );
+	assert.deepEqual( padding( { padding: '1px 2px 3px 4px' } ), sides( '1px', '2px', '3px', '4px' ) );
+	assert.deepEqual( padding( { 'padding-top': '2rem', 'padding-bottom': '1rem' } ), sides( '2rem', '0', '1rem', '0' ), 'longhands alone' );
+	assert.deepEqual( padding( { padding: '8px 16px', 'padding-left': '40px' } ), sides( '8px', '16px', '8px', '40px' ), 'a longhand wins over the shorthand' );
+	assert.deepEqual( padding( { padding: '0px' } ), sides( '0', '0', '0', '0' ) );
+} );
+
+test( 'negative controls: a padding the draft\'s code fills, a calc or a variable, a full-screen frame and a block without the setting write no dialog padding', () => {
+	const modal = ( css, holes, has ) => frames( { [ PANEL ]: { ...css, ...( holes ? { holes } : {} ) } }, has ).modal;
+	assert.equal( modal( {}, [ 'style:padding#0' ] ).dialogPadding, undefined, 'a padding the draft\'s code fills is not read' );
+	assert.equal( modal( { padding: 'calc(1rem + 2px)' } ).dialogPadding, undefined );
+	assert.equal( modal( { padding: 'var(--pad)' } ).dialogPadding, undefined );
+	assert.equal( modal( { padding: '1px 2px 3px 4px 5px' } ).dialogPadding, undefined );
+	assert.equal( modal( {}, undefined, ( b, a ) => 'dialogPadding' !== a && !! attr( b, a ) ).dialogPadding, undefined, 'a block that has no such setting is not written one' );
+	assert.equal( frames().flow.dialogPadding, undefined, 'a frame that fills the screen has no padded panel to match' );
 } );

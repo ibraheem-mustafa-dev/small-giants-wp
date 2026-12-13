@@ -202,5 +202,53 @@
 		"find": ", \"glyph\": { \"closeStyle\": \"glyph\" }",
 		"replace": "",
 		"why": "no glyph rule"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "/^style:padding/.test( h )",
+		"replace": "/^style:paddingx/.test( h )",
+		"why": "a padding the draft's code fills is read as a plain value"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "const padding = full || padded ||",
+		"replace": "const padding = padded ||",
+		"why": "a full-screen frame is given a dialog padding"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "dialog[ `padding-${ side }` ] ?? [ t, r, b, l ][ i ]",
+		"replace": "[ t, r, b, l ][ i ] ?? dialog[ `padding-${ side }` ]",
+		"why": "a side's own longhand loses to the shorthand"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "[ t = '0', r = t, b = t, l = r ]",
+		"replace": "[ t = '0', r = '0', b = t, l = r ]",
+		"why": "a two-value padding's right side is 0"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "parts.length > 4 || lengths.includes( null )",
+		"replace": "lengths.includes( null )",
+		"why": "a five-value padding is read"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "LENGTH.test( box[ side ] ) ? box[ side ] : null",
+		"replace": "LENGTH.test( box[ side ] ) ? box[ side ] : box[ side ]",
+		"why": "a calc or a variable is written as a length"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "put( L.padding, { desktop: padding } )",
+		"replace": "put( L.padding, padding )",
+		"why": "the padding is not a per-device value"
+	},
+	{
+		"file": "lib/skeleton-frame-look.mjs",
+		"find": "/^0(?:px|rem|em)?$/.test( box[ side ] ) ? '0' :",
+		"replace": "/^0(?:px|rem|em)?$/.test( box[ side ] ) ? box[ side ] :",
+		"why": "a zero keeps its unit"
 	}
 ]
