@@ -40,6 +40,8 @@ import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf } from './shop-parts-logic.mjs';
 import { cutTo } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
+import { noteLookAttrs } from './site-build-note-look.mjs';
+import { blockRows } from './part-look-run.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
 import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent, wrapBlocks } from './checkout-content-markup.mjs';
 
@@ -260,7 +262,8 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const href = a ? srcAttrs( a ).href ?? '' : '';
 		const url = a ? safeLink( link( href, el( a ) ) ) : null;
 		a && null === url && gaps.push( `note ${ n.key }: its link "${ href }" goes to no page of the site, so the note is written without it` );
-		return { key: n.key, text: words( n ), ...( a && null !== url ? { linkLabel: words( a ), linkUrl: url } : {} ) };
+		const { resolved, visible, tag } = el( n ) ?? {};
+		return { key: n.key, text: words( n ), ...( a && null !== url ? { linkLabel: words( a ), linkUrl: url } : {} ), look: { key: n.key, tag, words: rendered( n ), resolved, visible } };
 	};
 	const notesBefore = outer.filter( ( n ) => ! afterPay( n ) && ! steps.some( ( s ) => s === n || inside( n, ( a ) => a === s ) ) ).map( noteOf );
 	const after = outer.filter( afterPay );
@@ -394,7 +397,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 
 // The plan from what the draft draws: { sets: [ { block, attrs, why } ], removes: [ { block, why } ], moves: [ { block, after,
 // why } ], inserts: [ { block, attrs, parent, anchor, before, why } ], options: [ { name, value, why } ] }. Every block is named by WooCommerce's or SGS's block name.
-export function planCheckoutContent( draft ) {
+export function planCheckoutContent( draft, { noteRows = null } = {} ) {
 	const sets = [];
 	const removes = [];
 	const inserts = [];
@@ -428,7 +431,8 @@ export function planCheckoutContent( draft ) {
 		const next = mapped.slice( at + 1 ).find( ( s ) => ! s.gift );
 		inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: WC.fields, anchor: before ? before.blocks[ before.blocks.length - 1 ] : next?.blocks[ 0 ] ?? null, before: ! before, why: `the gift step ${ draft.gift.key }` } );
 	}
-	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ) } );
+	// A note's words and link, and the text look its draft line has (size, weight, line height, spacing, case, style, alignment per device).
+	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ), ...( noteRows ? noteLookAttrs( { block: NOTE, rows: noteRows.rows, names: noteRows.names, element: n.look } ).attrs : {} ) } );
 	draft.notesBefore.forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) );
 	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) );
 	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.totals, anchor: null, before: false, why: 'the summary\'s line carrying an instalment amount' } );
@@ -526,7 +530,19 @@ export function applyCheckoutPlan( text, plan, { firstRun = true, root = WC.chec
 			notes.push( `${ GIFT}: the page already holds one, so it is not placed again (its words are left as they are)` );
 			continue;
 		}
-		if ( NOTE === ins.block && existing.some( ( b ) => b.attrs.text === ins.attrs.text ) ) {
+		const held = NOTE === ins.block ? existing.find( ( b ) => b.attrs.text === ins.attrs.text ) : null;
+		if ( held ) {
+			// A note the page already holds with these words takes the look it lacks; a look it holds with another value is kept.
+			for ( const [ key, value ] of Object.entries( ins.attrs ) ) {
+				if ( 'text' === key || 'linkLabel' === key || 'linkUrl' === key ) {
+					continue;
+				}
+				if ( undefined === held.attrs[ key ] ) {
+					write( held, key, value );
+				} else if ( ! same( held.attrs[ key ], value ) ) {
+					notes.push( `${ held.name } ${ key }: the page holds ${ JSON.stringify( held.attrs[ key ] ) }, kept (the draft says ${ JSON.stringify( value ) }: ${ ins.why })` );
+				}
+			}
 			continue;
 		}
 		if ( PAY_LATER === ins.block && existing.length ) {
@@ -578,6 +594,16 @@ export function outlineContent( text ) {
 }
 
 // The draft read and the plan for a client: { draft, plan } or { why } when there is nothing to read.
+// The placed note's attribute rows from the framework database (read only); null when the database is not there, so the note keeps its
+// words and link only.
+function noteRowsOf() {
+	try {
+		return blockRows( NOTE );
+	} catch {
+		return null;
+	}
+}
+
 export function checkoutPlanFor( { repo, client } ) {
 	const a = readCheckoutArtefacts( { repo, client } );
 	if ( ! a ) {
@@ -592,7 +618,7 @@ export function checkoutPlanFor( { repo, client } ) {
 		return 'address' === r.kind || 'external' === r.kind ? r.value : null;
 	};
 	const draft = checkoutDraft( { inventory: a.inventory, source: a.source, link } );
-	return { draft, plan: planCheckoutContent( draft ) };
+	return { draft, plan: planCheckoutContent( draft, { noteRows: noteRowsOf() } ) };
 }
 
 // The checkout page's record that this step has written it (the SHA-256 of the markup it wrote), as the site build records
