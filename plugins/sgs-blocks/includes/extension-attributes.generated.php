@@ -47,6 +47,7 @@ return array(
 	'sgsButtonPadding' => array( 'type' => 'object' ),
 	'sgsButtonTextDecoration' => array( 'type' => 'string' ),
 	'sgsButtonTextTransform' => array( 'type' => 'string' ),
+	'sgsCardGap' => array( 'type' => 'object' ),
 	'sgsCardMinWidth' => array( 'type' => 'object' ),
 	'sgsCartItemsWrapPadding' => array( 'type' => 'object' ),
 	'sgsCheckboxInputHeight' => array( 'type' => 'object' ),
@@ -973,4 +974,5 @@ return array(
 	'sgsTotalValueTextDecoration' => array( 'type' => 'string' ),
 	'sgsTotalValueTextTransform' => array( 'type' => 'string' ),
 	'sgsUseBillingMargin' => array( 'type' => 'object' ),
+	'sgsVisibleCards' => array( 'type' => 'object' ),
 );

@@ -133,7 +133,9 @@
 			"file": "product-collection-card-min.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-collection" ] },
 			"attributes": {
-				"sgsCardMinWidth": { "type": "object", "default": {}, "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" }
+				"sgsCardMinWidth": { "type": "object", "default": {}, "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
+				"sgsCardGap": { "type": "object", "default": {}, "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
+				"sgsVisibleCards": { "type": "object", "default": {}, "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" }
 			}
 		},
 		{

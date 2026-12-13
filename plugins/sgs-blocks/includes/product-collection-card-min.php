@@ -12,6 +12,12 @@
  * (auto-fill, never auto-fit). An unset value (the default) emits nothing, so WooCommerce's fixed
  * columns stay.
  *
+ * Two more per-device settings sit beside it in the same panel, each unset by default and printing nothing then:
+ * `sgsCardGap` (a length per device, the space between the cards, printed as `gap` and WooCommerce's own
+ * `--wp--style--block-gap`, which its fixed-column item widths are computed from) and `sgsVisibleCards` (a whole number
+ * per device, how many cards show: the cards after the first N are hidden by an `:nth-child(n+N+1)` rule inside that
+ * device's own range, 0 or empty showing every card; the editor canvas keeps every card visible so each stays editable).
+ *
  * The frontend rules are a scoped `<style>` tag, never a style="" attribute (Spec 32), scoped to
  * the block's own uid class when it has one, otherwise a freshly minted `sgs-card-min-<8hex>`.
  *
@@ -103,6 +109,77 @@ function sgs_card_min_width_css( $value, string $scope ): string {
 }
 
 /**
+ * The scoped CSS for the space between the cards (`sgsCardGap`, a length per device).
+ *
+ * @param mixed  $value Stored `sgsCardGap` value ({desktop,tablet,mobile}).
+ * @param string $scope Scope class name, no leading dot.
+ * @return string CSS text without a <style> wrapper; '' when no tier holds a safe length.
+ */
+function sgs_card_gap_css( $value, string $scope ): string {
+	if ( ! is_array( $value ) || '' === $scope ) {
+		return '';
+	}
+	require_once __DIR__ . '/render-helpers.php';
+
+	$list = '.sgs-card-min.' . $scope . ' .wc-block-product-template.wc-block-product-template';
+	$spec = static fn( string $property ): array => array(
+		'value'     => $value,
+		'css'       => $property,
+		'transform' => 'sgs_length_transform',
+	);
+	return sgs_emit_responsive_css( $list, array( $spec( 'gap' ), $spec( '--wp--style--block-gap' ) ) );
+}
+
+/**
+ * The scoped CSS for how many cards show (`sgsVisibleCards`, a whole number per device).
+ *
+ * A tier with no value inherits the wider one; 0 shows every card. The ranges are disjoint (SGS_Breakpoints::query), so
+ * each device's rule stands alone and no rule has to undo another.
+ *
+ * @param mixed  $value Stored `sgsVisibleCards` value ({desktop,tablet,mobile}).
+ * @param string $scope Scope class name, no leading dot.
+ * @return string CSS text without a <style> wrapper; '' when no tier hides a card.
+ */
+function sgs_card_visible_css( $value, string $scope ): string {
+	if ( ! is_array( $value ) || '' === $scope ) {
+		return '';
+	}
+	require_once __DIR__ . '/render-helpers.php';
+
+	$tiers = sgs_responsive_normalise_object( $value );
+	$item  = '.sgs-card-min.' . $scope . ' .wc-block-product-template.wc-block-product-template > li';
+	$count = null;
+	$css   = '';
+	foreach ( array(
+		'desktop' => 'desktop',
+		'tablet'  => 'tablet-only',
+		'mobile'  => 'mobile',
+	) as $tier => $range ) {
+		$raw = $tiers[ $tier ] ?? '';
+		if ( '' !== $raw && null !== $raw && is_numeric( $raw ) ) {
+			$count = absint( $raw );
+		}
+		if ( null !== $count && $count > 0 ) {
+			$css .= \SGS_Breakpoints::media( $range ) . '{' . $item . ':nth-child(n+' . ( $count + 1 ) . '){display:none;}}';
+		}
+	}
+	return $css;
+}
+
+/**
+ * Every rule this block's card settings print: the minimum card width, the gap and the number of cards shown.
+ *
+ * @param array<string, mixed> $attrs Block attributes.
+ * @param string               $scope Scope class name, no leading dot.
+ * @return string CSS text without a <style> wrapper; '' when none of the three is set.
+ */
+function sgs_card_layout_css( array $attrs, string $scope ): string {
+	return sgs_card_min_width_css( $attrs['sgsCardMinWidth'] ?? null, $scope )
+		. sgs_card_gap_css( $attrs['sgsCardGap'] ?? null, $scope )
+		. sgs_card_visible_css( $attrs['sgsVisibleCards'] ?? null, $scope );
+}
+
+/**
  * Render-block filter: add the scope classes and the scoped grid rules.
  *
  * @param mixed $block_content Rendered block HTML.
@@ -116,8 +193,8 @@ function sgs_inject_card_min_width( $block_content, $block ) {
 	if ( SGS_CARD_MIN_BLOCK_NAME !== ( $block['blockName'] ?? '' ) ) {
 		return $block_content;
 	}
-	$value = $block['attrs']['sgsCardMinWidth'] ?? null;
-	if ( ! is_array( $value ) ) {
+	$attrs = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
+	if ( ! is_array( $attrs['sgsCardMinWidth'] ?? null ) && ! is_array( $attrs['sgsCardGap'] ?? null ) && ! is_array( $attrs['sgsVisibleCards'] ?? null ) ) {
 		return $block_content;
 	}
 
@@ -131,9 +208,9 @@ function sgs_inject_card_min_width( $block_content, $block ) {
 	$scope = sgs_scope_class_for_root(
 		$root_tag,
 		'sgs-card-min',
-		static fn( string $scope_class ): string => sgs_card_min_width_css( $value, $scope_class )
+		static fn( string $scope_class ): string => sgs_card_layout_css( $attrs, $scope_class )
 	);
-	$css   = sgs_card_min_width_css( $value, $scope );
+	$css   = sgs_card_layout_css( $attrs, $scope );
 	if ( '' === $css ) {
 		return $block_content;
 	}

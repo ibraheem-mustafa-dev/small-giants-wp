@@ -1,20 +1,22 @@
 /**
- * "Minimum card width" extension for WooCommerce's Product Collection.
+ * "Card layout" extension for WooCommerce's Product Collection.
  *
- * Adds one per-device attribute, `sgsCardMinWidth` ({desktop,tablet,mobile}; a blank
- * tablet/mobile tier inherits the tier above), to the `woocommerce/product-collection`
- * block ONLY. Product Collection lays products out in a fixed column count, so a row
- * with one product draws one narrow card. When this length is set the product list fits
- * as many cards as fit at that minimum width (auto-fill) instead. An empty value changes
- * nothing; a set value is painted on the frontend by
- * includes/product-collection-card-min.php as a scoped rule on the product list.
+ * Adds three per-device attributes ({desktop,tablet,mobile}; a blank tablet/mobile tier
+ * inherits the tier above) to the `woocommerce/product-collection` block ONLY:
+ * `sgsCardMinWidth`, `sgsCardGap` and `sgsVisibleCards`. Product Collection lays products
+ * out in a fixed column count, so a row with one product draws one narrow card. When the
+ * minimum card width is set the product list fits as many cards as fit at that width
+ * (auto-fill) instead; the gap is the space between the cards; the visible count hides the
+ * cards after the first N on that device. An empty value changes nothing; a set value is
+ * painted on the frontend by includes/product-collection-card-min.php as a scoped rule on
+ * the product list.
  *
  * @package SGS\Blocks
  */
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { InspectorControls } from '@wordpress/block-editor';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, RangeControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import ResponsiveOverride from '../../components/ResponsiveOverride';
 import SgsLengthControl from '../../components/SgsLengthControl';
@@ -47,6 +49,8 @@ if ( ! window.__sgsCardMinRegistered ) {
 				attributes: {
 					...settings.attributes,
 					sgsCardMinWidth: { type: 'object', default: {} },
+					sgsCardGap: { type: 'object', default: {} },
+					sgsVisibleCards: { type: 'object', default: {} },
 				},
 			};
 		}
@@ -63,7 +67,7 @@ if ( ! window.__sgsCardMinRegistered ) {
 					<BlockEdit { ...props } />
 					<InspectorControls group="styles">
 						<PanelBody
-							title={ __( 'Card width', 'sgs-blocks' ) }
+							title={ __( 'Card layout', 'sgs-blocks' ) }
 							initialOpen={ false }
 						>
 							<ResponsiveOverride
@@ -102,6 +106,72 @@ if ( ! window.__sgsCardMinRegistered ) {
 									/>
 								) }
 							</ResponsiveOverride>
+							<ResponsiveOverride
+								label={ __( 'Space between cards', 'sgs-blocks' ) }
+								value={ attributes.sgsCardGap }
+								onChange={ ( obj ) =>
+									setAttributes( { sgsCardGap: obj } )
+								}
+							>
+								{ ( { tier, ownValue, setOwnValue } ) => (
+									<SgsLengthControl
+										label={ __(
+											'Space between cards',
+											'sgs-blocks'
+										) }
+										hideLabelFromVision
+										value={ ownValue }
+										placeholder={
+											ownValue
+												? undefined
+												: resolveResponsiveTier(
+														attributes.sgsCardGap ||
+															{},
+														tier
+												  ).value || ''
+										}
+										units={ CARD_MIN_UNITS }
+										onChange={ setOwnValue }
+										help={ __(
+											'The gap between neighbouring cards. Leave empty to keep the theme\'s gap. Clear a value to reset it.',
+											'sgs-blocks'
+										) }
+									/>
+								) }
+							</ResponsiveOverride>
+							<ResponsiveOverride
+								label={ __( 'Cards shown', 'sgs-blocks' ) }
+								value={ attributes.sgsVisibleCards }
+								onChange={ ( obj ) =>
+									setAttributes( { sgsVisibleCards: obj } )
+								}
+							>
+								{ ( { ownValue, effectiveValue, setOwnValue } ) => (
+									<RangeControl
+										label={ __(
+											'Cards shown',
+											'sgs-blocks'
+										) }
+										hideLabelFromVision
+										help={ __(
+											'How many cards show on this device; the rest are hidden. 0 shows every card. The editor always shows them all.',
+											'sgs-blocks'
+										) }
+										value={
+											'' !== ownValue
+												? ownValue
+												: '' !== effectiveValue
+												? effectiveValue
+												: 0
+										}
+										onChange={ setOwnValue }
+										min={ 0 }
+										max={ 24 }
+										__nextHasNoMarginBottom
+										__next40pxDefaultSize
+									/>
+								) }
+							</ResponsiveOverride>
 						</PanelBody>
 					</InspectorControls>
 				</>
@@ -117,35 +187,49 @@ if ( ! window.__sgsCardMinRegistered ) {
 	);
 
 	/**
-	 * Editor preview: the minimum width of the tier the canvas previews, as the custom property
-	 * product-collection-card-min.scss reads (custom properties only: Spec 32 forbids inline
+	 * Editor preview: the minimum width and the gap of the tier the canvas previews, as the custom properties
+	 * product-collection-card-min.scss reads, and the number of cards shown as a class that dims the rest (custom properties only: Spec 32 forbids inline
 	 * declarations; the front end gets its scoped rule from includes/product-collection-card-min.php).
 	 */
 	const withCardMinPreview = createHigherOrderComponent(
 		( BlockListBlock ) => ( props ) => {
 			const tier = usePreviewTier();
 			const { attributes, name } = props;
-			const min =
-				TARGET_BLOCK_NAME === name && attributes
-					? resolveResponsiveTier(
-							attributes.sgsCardMinWidth || {},
-							tier
-					  ).value
-					: '';
-			if ( ! min ) {
+			const target = TARGET_BLOCK_NAME === name && attributes;
+			const min = target
+				? resolveResponsiveTier( attributes.sgsCardMinWidth || {}, tier )
+						.value
+				: '';
+			const gap = target
+				? resolveResponsiveTier( attributes.sgsCardGap || {}, tier )
+						.value
+				: '';
+			// The cards past the number shown on the tier the canvas previews are dimmed, never hidden, so each stays editable.
+			const shown = target
+				? parseInt(
+						resolveResponsiveTier( attributes.sgsVisibleCards || {}, tier )
+							.value,
+						10
+				  )
+				: 0;
+			const dimFrom = shown > 0 && shown <= 24 ? shown : 0;
+			if ( ! min && ! gap && ! dimFrom ) {
 				return <BlockListBlock { ...props } />;
 			}
 			const wrapperProps = {
 				...( props.wrapperProps || {} ),
 				className: [
 					props.wrapperProps?.className,
-					'sgs-card-min-preview',
+					min && 'sgs-card-min-preview',
+					gap && 'sgs-card-gap-preview',
+					dimFrom && `sgs-card-shown-${ dimFrom }`,
 				]
 					.filter( Boolean )
 					.join( ' ' ),
 				style: {
 					...( props.wrapperProps?.style || {} ),
-					'--sgs-card-min': min,
+					...( min ? { '--sgs-card-min': min } : {} ),
+					...( gap ? { '--sgs-card-gap': gap } : {} ),
 				},
 			};
 			return (

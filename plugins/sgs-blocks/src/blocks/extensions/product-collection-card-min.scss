@@ -1,4 +1,4 @@
-// Editor-canvas preview for the minimum card width extension (product-collection-card-min.js).
+// Editor-canvas preview for the card layout extension (product-collection-card-min.js): the minimum card width and the gap.
 // The front-end rule is emitted per instance by includes/product-collection-card-min.php;
 // this mirrors it for the tier the editor is previewing.
 .sgs-card-min-preview .wc-block-product-template {
@@ -9,5 +9,17 @@
 		width: 100%;
 		max-width: 100%;
 		min-width: 0;
+	}
+}
+
+.sgs-card-gap-preview .wc-block-product-template.wc-block-product-template {
+	--wp--style--block-gap: var(--sgs-card-gap);
+	gap: var(--sgs-card-gap);
+}
+
+// Cards past the number shown on the previewed device stay in the canvas, dimmed, so each can still be edited.
+@for $shown from 1 through 24 {
+	.sgs-card-shown-#{$shown} .wc-block-product-template > li:nth-child(n + #{$shown + 1}) {
+		opacity: 0.35;
 	}
 }

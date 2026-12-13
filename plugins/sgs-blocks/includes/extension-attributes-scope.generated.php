@@ -37,7 +37,7 @@ return array(
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-collection' ),
-		'attributes' => array( 'sgsCardMinWidth', 'sgsSameTermAs', 'sgsShopBatchSize', 'sgsShopDesktopFirstLoad', 'sgsShopLoadMoreCountLabel', 'sgsShopLoadMoreLabel', 'sgsShopLoadMoreLoadingLabel', 'sgsShopPaginationMode' ),
+		'attributes' => array( 'sgsCardGap', 'sgsCardMinWidth', 'sgsSameTermAs', 'sgsShopBatchSize', 'sgsShopDesktopFirstLoad', 'sgsShopLoadMoreCountLabel', 'sgsShopLoadMoreLabel', 'sgsShopLoadMoreLoadingLabel', 'sgsShopPaginationMode', 'sgsVisibleCards' ),
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-filter-active' ),
