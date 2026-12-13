@@ -328,13 +328,16 @@ test( 'MUST FAIL: a key\'s later role takes a field when the block\'s item has n
 	assert.deepEqual( matchFields( [ { name: 'customer', image: false }, { name: 'heading', image: false } ], [ { key: 'name' }, { key: 'title' } ] ).map, { customer: 'name', heading: 'title' } );
 } );
 
-test( 'MUST FAIL: a key takes the field named for it first: a review loop printing title, text, name and date gives the name field to the reviewer name key, and no key takes the headline by a word that only qualifies it', () => {
+test( 'MUST FAIL: a key takes the field named for it first: a review loop printing title, text, name and date gives the name field to the reviewer name key and the headline to the summary phrase, and no other key takes the headline by a word that only qualifies it', () => {
 	// The fields a review loop prints in document order, and sgs/testimonial's content keys as the database lists them.
 	const fields = [ 'title', 'text', 'name', 'date' ].map( ( name ) => ( { name, image: false, text: true } ) );
 	const keys = [ 'quote', 'summaryPhrase', 'reviewerName', 'reviewerRole', 'orgName', 'reviewDate', 'sourcePlatform' ].map( ( key ) => ( { key } ) );
 	const got = matchFields( fields, keys );
-	assert.deepEqual( got.map, { text: 'quote', name: 'reviewerName', date: 'reviewDate' } );
-	assert.deepEqual( got.unmatched, [ 'title' ], 'the headline is a named row, never the organisation' );
+	assert.deepEqual( got.map, { title: 'summaryPhrase', text: 'quote', name: 'reviewerName', date: 'reviewDate' }, 'the headline is the summary phrase (a phrase is a headline), never the organisation' );
+	assert.deepEqual( got.unmatched, [] );
+	// Without the summary phrase key the headline stays a named row, and never goes to the organisation.
+	const without = matchFields( fields, keys.filter( ( k ) => 'summaryPhrase' !== k.key ) );
+	assert.deepEqual( without.unmatched, [ 'title' ], 'the headline is a named row, never the organisation' );
 	// Negative controls: a key whose word gives it both roles still takes the later one; a picture key is the image key whatever its name.
 	assert.deepEqual( matchFields( [ { name: 'title', image: false } ], [ { key: 'name' } ] ).map, { title: 'name' } );
 	assert.equal( laterRole( { key: 'orgName' }, 'title' ), false );
