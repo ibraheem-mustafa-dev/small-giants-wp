@@ -174,6 +174,17 @@ Done when: every named surface improves and none gets worse, and Bean's eye chec
 
 Depends on: Tasks 34 and 35 for the SGS and MIC clones. Status: the proof, the three deploys, the timed run and the `eye-care-test` redeploy are done; the `eye-care-clone-test` copy and deploy are parked (above) and the register, its designs and fixes, and the checks above are open.
 
+### Task 10b: Follow-ups after the register rerun (Bean, 13 December: essentials only, after Front H's rerun and review)
+
+Bean's usage is limited, so these run after the rerun and his review, in this order, each as one builder with a verifier. None blocks the rerun.
+
+1. **Parts-shadow check (built first; it would have caught the forms group's shortcuts).** After propose, for every general block (`sgs/button`, `sgs/text`, `sgs/container`, `sgs/image`...) placed inside a host block with its own parts (form, slider, accordion, buy box, header...), compare the draft element's kind with the host's parts in the framework DB (element manifest and `setting_placements` parts); a match is a named skeleton problem ("the draft's submit button became sgs/button, but sgs/form draws its own submit"), so `tools/route-sweep.mjs` fails a landing that adds one and the run report lists the rest. Record a part's kind in the DB where it is missing. Done when: the check flags the pre-R242 form submit and the pre-R130 saved notice on saved Indus and Mama's skeletons (MUST FAIL), passes on current main, and the sweep lists the remaining cases for fixing. About 1 hour.
+2. **Editor preview matches the live page.** `plugins/sgs-blocks/scripts/wiring-fingerprint-baseline.json` accepts 315 settings whose look the block-editor canvas does not show (L3), led by sgs/choice-flow 90, the shop-settings extension 28, sgs/post-grid 28, sgs/timeline 26, sgs/gallery 23, sgs/testimonial-slider 22 and sgs/container 21 (the carousel dot kit: `dotSize`, `dotGap`, `dotButtonSize`; buy box `pickerSubLabelSource`). Work through them by shared kit first (one canvas reader per kit covers every block that opts in), largest block next, shrinking the baseline with each; never add a canvas-only copy of render logic (FP-9). Done when: the L3 count falls to the settings that genuinely cannot preview (each listed with why).
+3. **Fluid heights everywhere (R110 follow-on, only if the rerun shows a gap).** R110's route half writes a declared `min()`/`clamp()` height to a min-height setting when it agrees with the draft; check the rerun's residual Custom CSS rows for other fluid heights it did not take.
+4. **Undiagnosed halves:** R073 (2) the card caption margin and (3) the SVG glyph upload; R191 why the timeline's resting colour row stayed open (R191's built half only stops a lone hover colour); R119's sending label from a hooks-style draft (`setSending(true)`), read only if a client draft uses it. Each starts with a diagnosis on its card.
+5. **Media kit part names.** `sgs/card-grid` names its picture part for the ten media-kit settings (R073); check the other media-kit blocks name theirs too, so `check-element-map-attributes` can only fall.
+6. **Pre-existing inspector ratchets.** `inspector-scan-run` fails on `03-dense-panel-candidate` (29 against 27) and `31-golden-colour-control` (6 against 4) on main itself; find the blocks that raised them and fix or reset with reasons.
+
 ## Editor lane (merged into `main` with release batch 1)
 
 ### Task 11: Stage E1, shared components and packages
