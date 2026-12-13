@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 import { attrOf, evalStr, keyName, resolveName, snippet } from './intake-ast.mjs';
 import { loadExport, readRouting } from './intake-routing.mjs';
 import { brandRegistry } from './brand-registry.mjs';
-import { DAYS, POSTCODE, samePlace, validate, socialKey, brandByLabel, locator, textRuns, parseHoursText, hoursWritten } from './intake-siteinfo-shape.mjs';
+import { DAYS, POSTCODE, samePlace, validate, socialKey, brandByLabel, locator, textRuns, parseHoursText, hoursWritten, printedHoursRow } from './intake-siteinfo-shape.mjs';
 import { readHead } from './intake-head.mjs';
 
 export const COVERAGE_WRITES = [
@@ -108,6 +108,14 @@ function logicCandidates( d, loc, add ) {
 				const where = idx.parent.get( idx.parent.get( idx.parent.get( n ) ) );
 				const via = where && 'get' === where.kind ? `get ${ keyName( where ) }()` : snippet( idx, n, 60 );
 				Object.entries( hours ).forEach( ( [ day, ranges ] ) => add( `hours.${ day }`, ranges, `logic hours object ${ via }`, loc.node( d, n ) ) );
+				continue;
+			}
+			// A row the draft prints its hours from: a day (or a run of days) and the times as written, whatever the properties are
+			// called. Each day takes the draft's own wording, so it joins the same hours read from the minute pairs and replaces them.
+			const strings = n.properties.filter( ( p ) => 'ObjectProperty' === p.type ).map( ( p ) => [ keyName( p ), str( p.value ) ] ).filter( ( [ , v ] ) => null !== v );
+			const printed = strings.length >= 2 ? strings.map( ( [ , day ], i ) => strings.map( ( [ , times ], j ) => ( i === j ? null : { day, times, row: printedHoursRow( day, times ) } ) ) ).flat().find( ( x ) => x?.row ) : null;
+			if ( printed ) {
+				Object.entries( printed.row ).forEach( ( [ day, times ] ) => add( `hours.${ day }`, times, `logic hours row { '${ printed.day }': '${ times }' }`, loc.node( d, n ) ) );
 				continue;
 			}
 			const label = str( prop( 'label' ) );

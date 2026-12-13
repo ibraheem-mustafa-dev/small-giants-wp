@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/intake-siteinfo-shape.mjs",
+		"find": "(?:-|–|—|to|through|thru)\\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\.?)?\\s*$/i;",
+		"replace": "(?:-|to|through|thru)\\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\.?)?\\s*$/i;",
+		"why": "a run written with an en or em dash (\"Monday – Thursday\", the Indus footer) names no days"
+	},
+	{
+		"file": "lib/intake-siteinfo-shape.mjs",
+		"find": "if ( ! days || ! times || /\\b(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\\b/i.test( times ) ) {",
+		"replace": "if ( ! days || ! times ) {",
+		"why": "times that name days of their own (another format) are taken as one day's times"
+	},
+	{
+		"file": "lib/intake-siteinfo-shape.mjs",
+		"find": "return names.every( ( day ) => parseHoursText( times, day )?.[ day ] ) ?",
+		"replace": "return true ?",
+		"why": "words that hold no time range (\"By appointment\", \"Full-time\") become a day's hours"
+	},
+	{
+		"file": "lib/intake-siteinfo-shape.mjs",
+		"find": "const names = Array.from( { length: ( ( to - from + 7 ) % 7 ) + 1 }",
+		"replace": "const names = Array.from( { length: ( to - from ) + 1 }",
+		"why": "a run that wraps the week (Fri to Mon) names no days"
+	},
+	{
+		"file": "lib/intake-siteinfo.mjs",
+		"find": "if ( printed ) {",
+		"replace": "if ( false ) {",
+		"why": "the printed row is never read, so Site Info keeps the 24-hour minute pairs"
+	}
+]

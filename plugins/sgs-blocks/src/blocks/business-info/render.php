@@ -241,7 +241,6 @@ switch ( $display_type ) {
 		$hours_closed_label     = '' !== $hours_closed_label_raw ? $hours_closed_label_raw : __( 'Closed', 'sgs-blocks' );
 		$hours_condensed_inline = ! empty( $attributes['hoursCondensedInline'] );
 		$hours_long_names       = 'long' === ( $attributes['hoursDayNames'] ?? 'short' );
-		$hours_time_format      = (string) ( $attributes['hoursTimeFormat'] ?? 'stored' );
 
 		$rows     = '';
 		$has_rows = false;
@@ -264,7 +263,7 @@ switch ( $display_type ) {
 					'<div class="sgs-business-hours__row" data-days="%s"><dt class="sgs-business-hours__day">%s</dt><dd class="sgs-business-hours__time">%s</dd></div>',
 					esc_attr( implode( ' ', array_slice( $hours_slugs, $hours_first, $hours_last - $hours_first + 1 ) ) ),
 					esc_html( $hours_day_text ),
-					esc_html( sgs_site_info_hours_time_text( (string) $hours_group['value'], $hours_time_format ) )
+					esc_html( $hours_group['value'] )
 				);
 			}
 		} else {
@@ -278,7 +277,7 @@ switch ( $display_type ) {
 					'<div class="sgs-business-hours__row" data-days="%s"><dt class="sgs-business-hours__day">%s</dt><dd class="sgs-business-hours__time">%s</dd></div>',
 					esc_attr( $slug ),
 					esc_html( $label ),
-					esc_html( sgs_site_info_hours_time_text( $value, $hours_time_format ) )
+					Sgs_Site_Info::get_esc_html( "opening_hours.{$slug}" )
 				);
 			}
 		}

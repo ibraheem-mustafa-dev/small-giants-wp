@@ -185,3 +185,15 @@ describe( 'buildLine word order', () => {
 		expect( buildLine( change( 'opens', 1 ), LABELS ) ).toBe( 'Opens at 9:30am tomorrow' );
 	} );
 } );
+
+describe( 'parseDay: the twelve-hour wording the cloner stores from a draft that prints it', () => {
+	it( 'reads "9:30am \u2013 5pm" and the split day "9:30am \u2013 12pm, 2:30 \u2013 5pm" (the second range takes its pm from the end)', () => {
+		expect( parseDay( '9:30am \u2013 5pm' ) ).toEqual( [ { start: 570, end: 1020 } ] );
+		expect( parseDay( '9:30am \u2013 12pm, 2:30 \u2013 5pm' ) ).toEqual( [
+			{ start: 570, end: 720 },
+			{ start: 870, end: 1020 },
+		] );
+		expect( parseDay( '10am \u2013 3pm' ) ).toEqual( [ { start: 600, end: 900 } ] );
+		expect( parseDay( 'Closed' ) ).toEqual( [] );
+	} );
+} );

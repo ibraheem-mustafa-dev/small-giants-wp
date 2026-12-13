@@ -79,7 +79,6 @@ export default function Edit( { attributes, setAttributes } ) {
 		hoursClosedLabel,
 		hoursCondensedInline,
 		hoursDayNames,
-		hoursTimeFormat,
 		hoursRowJustify,
 		addressLink,
 		linkUnderline,
@@ -522,35 +521,6 @@ export default function Edit( { attributes, setAttributes } ) {
 							] }
 							onChange={ ( val ) =>
 								setAttributes( { hoursLayout: val } )
-							}
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-						/>
-						<SelectControl
-							label={ __( 'Time format', 'sgs-blocks' ) }
-							help={ __(
-								'Changes how the saved times print. The saved hours are not edited.',
-								'sgs-blocks'
-							) }
-							value={ hoursTimeFormat || 'stored' }
-							options={ [
-								{
-									label: __(
-										'As saved (09:30–17:00)',
-										'sgs-blocks'
-									),
-									value: 'stored',
-								},
-								{
-									label: __(
-										'12-hour (9:30am – 5pm)',
-										'sgs-blocks'
-									),
-									value: '12h',
-								},
-							] }
-							onChange={ ( val ) =>
-								setAttributes( { hoursTimeFormat: val } )
 							}
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize

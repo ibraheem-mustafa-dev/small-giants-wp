@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<x-dc>
+<main>
+  <div><span>Opening hours</span><sc-for list="{{ hours }}" as="hr"><div><span>{{ hr.d }}</span><span>{{ hr.t }}</span></div></sc-for></div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { page: 'home' };
+  get pages() { return { home: {} }; }
+  get slots() { const w = [[570, 1020]]; return { 0: [], 1: w, 2: w, 3: w, 4: w, 5: [[570, 720], [870, 1020]], 6: [[600, 900]] }; }
+  hoursRows() {
+    return [{ d: 'Monday \u2013 Thursday', t: '9:30am \u2013 5pm' }, { d: 'Friday', t: '9:30am \u2013 12pm, 2:30 \u2013 5pm' }, { d: 'Saturday', t: '10am \u2013 3pm' }, { d: 'Sunday', t: 'Closed' }];
+  }
+  jobs() { return [{ title: 'Driver', hours: 'Full-time' }, { label: 'Opening hours', value: 'By appointment' }]; }
+  renderVals() { return { hours: this.hoursRows() }; }
+}
+</script>
+</body></html>

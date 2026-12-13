@@ -239,8 +239,8 @@ test( 'MUST FAIL: an open-status line the hours table sets apart from the pill i
 
 test( 'MUST FAIL: hours rows whose day cell names a range are the condensed table, with the draft\'s day names and its closed row (IN-021)', () => {
 	const hours = ( rows ) => propose( REPO, INDUS, CARD( rows ) ).proposal.rows.find( ( x ) => 'hours' === x.attributes?.displayType )?.attributes;
-	assert.deepEqual( hours(), { displayType: 'hours', hoursLayout: 'condensed', hoursDayNames: 'long', hoursShowClosed: true, hoursClosedLabel: 'Closed', hoursTimeFormat: '12h' } );
-	assert.deepEqual( hours( [ [ 'Mon–Fri', '9am – 5pm' ], [ 'Sat', '10am – 2pm' ] ] ), { displayType: 'hours', hoursLayout: 'condensed', hoursDayNames: 'short', hoursTimeFormat: '12h' } );
+	assert.deepEqual( hours(), { displayType: 'hours', hoursLayout: 'condensed', hoursDayNames: 'long', hoursShowClosed: true, hoursClosedLabel: 'Closed' } );
+	assert.deepEqual( hours( [ [ 'Mon–Fri', '9am – 5pm' ], [ 'Sat', '10am – 2pm' ] ] ), { displayType: 'hours', hoursLayout: 'condensed', hoursDayNames: 'short' } );
 	// Negative control: one day a row stays the rows layout, closed row or not.
-	assert.deepEqual( hours( [ [ 'Monday', '9am – 5pm' ], [ 'Tuesday', '9am – 5pm' ], [ 'Sunday', 'Closed' ] ] ), { displayType: 'hours', hoursLayout: 'rows', hoursTimeFormat: '12h' } );
+	assert.deepEqual( hours( [ [ 'Monday', '9am – 5pm' ], [ 'Tuesday', '9am – 5pm' ], [ 'Sunday', 'Closed' ] ] ), { displayType: 'hours', hoursLayout: 'rows' } );
 } );

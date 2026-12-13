@@ -988,7 +988,6 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
 | `sgs_site_info_item_sources` | `function sgs_site_info_item_sources(): array` | The Site Info sources an icon-list item can take its text from. | no markup |
-| `sgs_site_info_hours_time_text` | `function sgs_site_info_hours_time_text( string $value, string $format = 'stored' ): string` | An opening-hours string with its times written in the chosen format. `12h` turns each "09:30-17:00" range into "9:30am - 5pm" (twelve-hour… | no markup |
 | `sgs_site_info_hours_groups` | `function sgs_site_info_hours_groups( bool $show_closed = false, string $closed_label = '', bool $long_names =…` | Opening hours with consecutive days that share the same hours folded into one group, e.g. Mon to Sat all "9.30-17.30" is one group. A day… | no markup |
 | `sgs_site_info_hours_day_text` | `function sgs_site_info_hours_day_text( array $group, bool $long_names = false ): string` | The day span of one hours group: "Mon" for a single day, "Mon–Sat" for a run; with $long_names (a group built with full day names) a run… | no markup |
 | `sgs_site_info_hours_text` | `function sgs_site_info_hours_text(): string` | Opening hours as one plain line, e.g. "Mon–Sat 9.30-17.30; Sun 10-14". '' when no day has hours. | no markup |

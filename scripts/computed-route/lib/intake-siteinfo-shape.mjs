@@ -212,6 +212,23 @@ export function hoursWritten( text ) {
 	return Object.keys( out ).length ? out : null;
 }
 
+// A draft data row that pairs a day, or a run of days, with the times it prints for them (`{ d: 'Monday – Thursday', t: '9:30am – 5pm' }`):
+// { day: times } for each day the text names, the times exactly as the draft prints them, or null when the pair is no hours row (the
+// day text names no day or day run, or the times hold no time range and are not "Closed"). The wording is the draft's own, so Site
+// Info holds what the page prints and the hours block needs no format setting of its own.
+const DAY_TEXT = /^\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?(?:\s*(?:-|–|—|to|through|thru)\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?)?\s*$/i;
+export function printedHoursRow( dayText, timeText ) {
+	const days = DAY_TEXT.exec( String( dayText ?? '' ) );
+	const times = String( timeText ?? '' ).trim();
+	if ( ! days || ! times || /\b(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/i.test( times ) ) {
+		return null;
+	}
+	const from = DAYS.findIndex( ( d ) => d.startsWith( days[ 1 ].toLowerCase() ) );
+	const to = days[ 2 ] ? DAYS.findIndex( ( d ) => d.startsWith( days[ 2 ].toLowerCase() ) ) : from;
+	const names = Array.from( { length: ( ( to - from + 7 ) % 7 ) + 1 }, ( _, i ) => DAYS[ ( from + i ) % 7 ] );
+	return names.every( ( day ) => parseHoursText( times, day )?.[ day ] ) ? Object.fromEntries( names.map( ( day ) => [ day, times ] ) ) : null;
+}
+
 // Validates one candidate: { valid, normalised, reason }. `hours.<day>` values are range lists or hours text.
 export function validate( key, raw ) {
 	const refused = 'object' === typeof raw ? null : refusal( raw );
