@@ -893,22 +893,18 @@
 		},
 		"drawerCardShadow": {
 			"type": "string",
-			"default": "",
 			"description": "In the drawer: the aside card's resting shadow (ShadowControl shape, or a preset slug). '' emits nothing; the shared aside's own shadow (asideShadow) is not used by the drawer card."
 		},
 		"drawerCardShadowColour": {
 			"type": "string",
-			"default": "",
 			"description": "Shadow colour for drawerCardShadow."
 		},
 		"drawerCardShadowHover": {
 			"type": "string",
-			"default": "",
 			"description": "In the drawer: the aside card's shadow while hovered or keyboard-focused, in place of the resting shape; colour comes from drawerCardShadowColourHover, else drawerCardShadowColour. '' keeps the resting shadow."
 		},
 		"drawerCardShadowColourHover": {
 			"type": "string",
-			"default": "",
 			"description": "Shadow colour for drawerCardShadowHover."
 		},
 		"drawerCardHoverLift": {
