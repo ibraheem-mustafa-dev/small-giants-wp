@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "} else if ( 'width' === row.property && ! row.state && ( result = pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a width row whose reason is not used-value is never sent to the edge panel rule"
+	}
+]

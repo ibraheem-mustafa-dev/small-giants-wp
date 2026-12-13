@@ -209,6 +209,9 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			result ??= pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ?? fullWidthItem( { row, nodes, flat, refOf, reads, db, calFor, out } );
 			// A box the draft sizes to its content, narrower than the block's minimum width, releases that floor (contentSizedFloor).
 			result ??= contentSizedFloor( { row, nodes, flat, refOf, ctx, out, resolver } );
+		} else if ( 'width' === row.property && ! row.state && ( result = pinnedPanel( { row, nodes, flat, refOf, reads, db, out, memo: panels } ) ) ) {
+			// The same edge panel whatever the row's reason says (a plain length at each width is a `no-setting` or `not-plain` row, not a
+			// used value); a row of a block with no edge-panel settings, or a panel the draft does not pin, falls to the ladder below.
 		} else {
 			const size = sizeOf( row.property ?? '' );
 			const gapRow = ONLY_GAPS.test( row.reason ?? '' ) || ( 'exact' === size?.kind && /^not-plain\b/.test( row.reason ?? '' ) );
