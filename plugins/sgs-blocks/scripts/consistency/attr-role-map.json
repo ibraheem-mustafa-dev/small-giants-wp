@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15017,
+    "row_count": 15019,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -2893,6 +2893,7 @@
     "sgs/buybox::pickerShowSelectedValue": "boolean-visibility",
     "sgs/buybox::pickerStyle": "behaviour",
     "sgs/buybox::pickerSubLabelMetaKey": "technical",
+    "sgs/buybox::pickerSubLabelSource": "enum-mode",
     "sgs/buybox::pickerSwatchStyle": "behaviour",
     "sgs/buybox::pickerValueColour": "color",
     "sgs/buybox::pickerValueFontSize": "typography",
@@ -9412,6 +9413,7 @@
     "sgs/option-picker::showSelectedTick": "boolean-visibility",
     "sgs/option-picker::showTermDetails": "boolean-visibility",
     "sgs/option-picker::subLabelMetaKey": "technical",
+    "sgs/option-picker::subLabelSource": "enum-mode",
     "sgs/option-picker::swatchBorderColour": "layout",
     "sgs/option-picker::swatchBorderColourGradient": "colour-gradient",
     "sgs/option-picker::swatchBorderColourHover": "color",
