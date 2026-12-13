@@ -1,5 +1,6 @@
 // R105: the draft's mobile-drawer feature card shadow goes to the mega panel's drawer-only card shadow settings, not to the shared
-// aside (which paints the desktop panel too). Run: node --test tests/fix-R105.test.mjs
+// aside (which paints the desktop panel too); the card is one link: the card's button carries the address as a normal link and the
+// panel's drawer-only switch drawerCardWholeLink stretches it over the card (no sgsBlockLink on the shared aside, no visualOnly). Run: node --test tests/fix-R105.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { asideCard } from '../lib/apply-chrome-aside.mjs';
@@ -15,7 +16,7 @@ const stub = { goRoutes: new Map(), routes: [], pages: [], site: 'x' };
 const ctx = ( over = {} ) => ( {
 	surface: { name: 'mega-trade' }, target: { tpl: 'Root/67#0' }, saved: {}, recordsIndex: recordIndex( [ glow ], 'D' ), links: stub,
 	clientData: { inventory: [ card( 'display: block; box-shadow: rgba(0, 0, 0, 0.3) 0px 4px 10px 0px;' ) ] },
-	all: { blocks: { 'cr-a': { block: 'sgs/mega-aside', attrs: {} } }, lives: { 1440: { facts: { 'cr-a': { box: { x: 0, y: 0, w: 300, h: 400 } } } } } },
+	all: { blocks: { 'cr-a': { block: 'sgs/mega-aside', attrs: {} }, 'cr-b': { block: 'sgs/button', attrs: {} }, 'cr-far': { block: 'sgs/button', attrs: {} } }, lives: { 1440: { facts: { 'cr-a': { box: { x: 0, y: 0, w: 300, h: 400 } }, 'cr-b': { box: { x: 20, y: 300, w: 100, h: 40 } }, 'cr-far': { box: { x: 900, y: 0, w: 100, h: 40 } } } } } },
 	...over,
 } );
 const shadowRow = ( over ) => asideCard( ctx( over ), nodes ).find( ( r ) => 'aside card shadow' === r.prop );
@@ -46,4 +47,39 @@ test( 'negative controls: a card with no resting shadow writes only its hover pa
 	assert.deepEqual( bare.writes.map( ( w ) => w.attr ), [ 'drawerCardShadowHover', 'drawerCardShadowColourHover' ] );
 	const list = rec( 'TR-030', 139, 'a {{ item.mobileFeature.tag }}', [ { property: 'box-shadow', from: null, to: '0 2px 4px rgba(0,0,0,.2), 0 8px 16px rgba(0,0,0,.2)' } ] );
 	assert.equal( shadowRow( { recordsIndex: recordIndex( [ list ], 'D' ) } ).status, 'no-setting' );
+} );
+
+const rowOf = ( prop, over ) => asideCard( ctx( { links: { ...stub, site: 'x' }, ...over } ), nodes ).find( ( r ) => prop === r.prop );
+const withBlocks = ( cb ) => { const a = ctx().all; cb( a.blocks ); return a; };
+
+test( 'the card is one link: its button takes the address, the panel takes the whole-card switch, and the shared aside and visualOnly are never written', () => {
+	const rows = asideCard( ctx(), nodes );
+	const btn = rows.find( ( r ) => 'card button link' === r.prop );
+	assert.equal( btn.status, 'op' );
+	assert.equal( btn.ref, 'cr-b', 'the button inside the aside box, never the one outside it' );
+	assert.deepEqual( btn.writes, [ { attr: 'url', value: 'https://example.org/apply/' } ] );
+	assert.deepEqual( rowOf( 'drawer card whole link' ).writes, [ { attr: 'drawerCardWholeLink', value: true } ] );
+	assert.equal( rowOf( 'drawer card whole link' ).ref, undefined, 'the switch lands on the panel' );
+	assert.ok( ! rows.some( ( r ) => ( r.writes ?? [] ).some( ( w ) => [ 'sgsBlockLink', 'sgsBlockLinkLabel', 'asideShadowHover' ].includes( w.attr ) || 'visualOnly' === w.attr && ! w.unset ) ), 'nothing the old way' );
+} );
+
+test( 'a button that is already the link, with the switch saved, is equal; a visualOnly button is turned back into a link', () => {
+	const done = withBlocks( ( b ) => { b[ 'cr-b' ].attrs = { url: 'https://example.org/apply/' }; } );
+	assert.equal( rowOf( 'card button link', { all: done } ).status, 'equal' );
+	assert.equal( rowOf( 'drawer card whole link', { all: done, saved: { drawerCardWholeLink: true } } ).status, 'equal' );
+	const cue = withBlocks( ( b ) => { b[ 'cr-b' ].attrs = { url: 'https://example.org/apply/', visualOnly: true }; } );
+	assert.deepEqual( rowOf( 'card button link', { all: cue } ).writes, [ { attr: 'visualOnly', unset: true } ] );
+} );
+
+test( 'negative controls: with several buttons only the lowest one in the card carries the link; no button inside the card, no link address, no card write nothing', () => {
+	const two = withBlocks( ( b ) => { b[ 'cr-top' ] = { block: 'sgs/button', attrs: {} }; } );
+	two.lives[ 1440 ].facts[ 'cr-top' ] = { box: { x: 20, y: 100, w: 100, h: 40 } };
+	assert.equal( rowOf( 'card button link', { all: two } ).ref, 'cr-b' );
+	const none = withBlocks( ( b ) => { delete b[ 'cr-b' ]; } );
+	assert.equal( rowOf( 'drawer card whole link', { all: none } ).status, 'no-setting' );
+	assert.equal( rowOf( 'card button link', { all: none } ), undefined );
+	const dead = rowOf( 'aside card link', { clientData: { inventory: [ { key: 'Root/139#0', tag: 'a', attrs: { href: '#' } } ] } } );
+	assert.equal( dead.status, 'no-setting' );
+	assert.equal( rowOf( 'drawer card whole link', { clientData: { inventory: [ { key: 'Root/139#0', tag: 'a', attrs: { href: '#' } } ] } } ), undefined );
+	assert.deepEqual( asideCard( ctx( { clientData: { inventory: [] } } ), nodes ), [] );
 } );

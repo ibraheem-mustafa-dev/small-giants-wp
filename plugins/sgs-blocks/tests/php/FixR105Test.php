@@ -5,6 +5,9 @@
  * sgs_mega_panel_drawer_hover_css (includes/mega-panel-drawer-extras-css.php) on the drawer aside selector, behind the
  * touch guard like the lift and tilt. Unset prints nothing new.
  *
+ * `drawerCardWholeLink` stretches the card's own link button over the drawer card (sgs_mega_panel_drawer_card_whole_link_css),
+ * off by default and never printed for the desktop aside.
+ *
  * Run: php vendor/bin/phpunit --filter FixR105Test
  *
  * @package SGS\Blocks\Tests
@@ -61,5 +64,25 @@ final class FixR105Test extends TestCase {
 		$css = $this->css( array( 'drawerCardHoverLift' => 4 ) );
 		$this->assertStringContainsString( 'translateY(-4px)', $css, 'control: the existing card lift prints' );
 		$this->assertStringNotContainsString( 'box-shadow', $css );
+	}
+	public function test_the_whole_card_link_stretches_the_card_button_over_the_card_when_on(): void {
+		$css = $this->css( array( 'drawerCardWholeLink' => true ), 'sgs_mega_panel_drawer_card_whole_link_css', ', ".aside"' );
+		$this->assertStringContainsString( '.aside{position:relative;}', $css, 'the card is the cover\'s containing block' );
+		$this->assertStringContainsString( '.aside a.sgs-button::after{content:"";position:absolute;inset:0;z-index:2;}', $css, 'the link button covers the card' );
+		$this->assertStringContainsString( ':has(a.sgs-button){position:static;}', $css, 'only the wrappers that hold the button stop being positioned' );
+		$this->assertStringContainsString( '.aside a.sgs-button:is(:hover,:focus-visible){transform:none;}', $css, 'the link takes no transform of its own, which would shrink the cover' );
+	}
+
+	public function test_the_whole_card_link_is_off_unless_switched_on(): void {
+		$this->assertSame( '', $this->css( array(), 'sgs_mega_panel_drawer_card_whole_link_css', ', ".aside"' ), 'control: unset prints nothing' );
+		$this->assertSame( '', $this->css( array( 'drawerCardWholeLink' => false ), 'sgs_mega_panel_drawer_card_whole_link_css', ', ".aside"' ), 'control: false prints nothing' );
+	}
+
+	public function test_the_link_nudge_moves_the_icon_not_the_link_when_the_card_is_one_link(): void {
+		$off = $this->css( array( 'drawerCardLinkShiftHover' => 6 ) );
+		$on  = $this->css( array( 'drawerCardLinkShiftHover' => 6, 'drawerCardWholeLink' => true ) );
+		$this->assertMatchesRegularExpression( '/\.sgs-button:nth-last-child\(1 of :not\(\.sgs-block-link-overlay\)\)[,{:]/', $off, 'control: without the switch the link button itself moves' );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-button:nth-last-child\(1 of :not\(\.sgs-block-link-overlay\)\)[,{:]/', $on, 'with the switch the link button takes no transform' );
+		$this->assertStringContainsString( '.sgs-button:nth-last-child(1 of :not(.sgs-block-link-overlay)) .sgs-button__icon', $on, 'its icon moves instead' );
 	}
 }

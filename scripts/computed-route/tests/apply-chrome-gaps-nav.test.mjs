@@ -60,17 +60,18 @@ const aside = ( over = {} ) => ( {
 	...over,
 } );
 
-test( 'drawer feature card: the address, hover shadow and the aside buttons are written; a rest shadow is written when the draft card has one', () => {
+test( 'drawer feature card: the address is the card button link, the panel whole-card switch and hover shadow are written; a rest shadow is written when the draft card has one', () => {
 	const stub = { goRoutes: new Map(), routes: [], pages: [], site: 'x' };
 	const out = ( over ) => asideCard( aside( { links: stub, ...over } ), nodes );
 	const rows = out( { clientData: { inventory: [ card( 0, 'https://example.org/apply/' ), card( 1, 'https://example.org/apply/' ) ] } } );
-	const link = rows.find( ( r ) => 'aside card link' === r.prop );
-	assert.equal( link.ref, 'cr-a' );
-	assert.equal( link.writes[ 0 ].attr, 'sgsBlockLink' );
+	const link = rows.find( ( r ) => 'card button link' === r.prop );
+	assert.equal( link.ref, 'cr-b' );
+	assert.deepEqual( link.writes, [ { attr: 'url', value: 'https://example.org/apply/' } ] );
+	assert.deepEqual( rows.find( ( r ) => 'drawer card whole link' === r.prop ).writes, [ { attr: 'drawerCardWholeLink', value: true } ] );
+	assert.ok( ! rows.some( ( r ) => [ 'sgsBlockLink', 'visualOnly' ].includes( r.writes?.[ 0 ]?.attr ) ), 'the shared aside takes no block link and the button no visualOnly' );
 	const shadowOp = rows.find( ( r ) => 'aside card shadow' === r.prop );
 	assert.deepEqual( shadowOp.writes, [ { attr: 'drawerCardShadowHover', value: '0 18px 30px -18px' }, { attr: 'drawerCardShadowColourHover', value: 'rgba(0,0,0,.6)' } ] );
 	assert.equal( shadowOp.ref, undefined, 'the shadow goes to the panel, not the shared aside' );
-	assert.deepEqual( rows.filter( ( r ) => 'visualOnly' === r.prop ).map( ( r ) => r.ref ), [ 'cr-b' ] );
 	const resting = out( { clientData: { inventory: [ card( 0, 'https://example.org/a/' ), card( 1, 'https://example.org/a/', 'box-shadow: rgba(0, 0, 0, 0.3) 0px 4px 10px 0px;' ) ] } } ).find( ( r ) => 'aside card shadow' === r.prop );
 	assert.equal( resting.writes[ 0 ].value, '0px 4px 10px 0px' );
 	assert.equal( resting.writes[ 1 ].value, 'rgba(0, 0, 0, 0.3)' );
@@ -87,9 +88,8 @@ test( 'drawer feature card negative controls: no inventory card, an unwanted pan
 	const list = rec( 'TR-030', 139, 'a', [ { property: 'box-shadow', from: null, to: '0 2px 4px rgba(0,0,0,.2), 0 8px 16px rgba(0,0,0,.2)' } ] );
 	const inv = [ card( 0, 'https://example.org/a/' ), card( 1, 'https://example.org/a/' ) ];
 	assert.ok( base( { clientData: { inventory: inv }, recordsIndex: recordIndex( [ list ], 'D' ) } ).some( ( r ) => 'aside card shadow' === r.prop && 'no-setting' === r.status ) );
-	const saved = { sgsBlockLink: 'https://example.org/a/', sgsBlockLinkLabel: '' };
-	const done = base( { saved: { drawerCardShadowHover: '0 18px 30px -18px', drawerCardShadowColourHover: 'rgba(0,0,0,.6)' }, clientData: { inventory: inv }, all: { ...aside().all, blocks: { ...aside().all.blocks, 'cr-a': { block: 'sgs/mega-aside', attrs: saved }, 'cr-b': { block: 'sgs/button', attrs: { visualOnly: true } } } } } );
-	assert.deepEqual( done.map( ( r ) => r.status ), [ 'equal', 'equal' ] );
+	const done = base( { saved: { drawerCardWholeLink: true, drawerCardShadowHover: '0 18px 30px -18px', drawerCardShadowColourHover: 'rgba(0,0,0,.6)' }, clientData: { inventory: inv }, all: { ...aside().all, blocks: { ...aside().all.blocks, 'cr-b': { block: 'sgs/button', attrs: { url: 'https://example.org/a/' } } } } } );
+	assert.deepEqual( done.map( ( r ) => r.status ), [ 'equal', 'equal', 'equal' ] );
 } );
 
 test( 'row arrow: a draft row that ends in an arrow gets the arrow icon even when the saved panel holds no row colour to keep it at', () => {

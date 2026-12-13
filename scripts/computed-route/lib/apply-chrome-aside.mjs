@@ -1,9 +1,9 @@
 // Chrome rule: the drawer's feature card (the mega panel's aside) is one link with a hover shadow in the draft. The card's address
-// and its resting and hover box-shadow are read from the draft card, then written to the aside's own settings: the standard block link
-// (sgsBlockLink), and `visualOnly` on the aside's own buttons so the card has one link. The shadow shape and colour for rest and
-// hover go to the panel's drawer-only settings (drawerCardShadow, drawerCardShadowColour, drawerCardShadowHover,
-// drawerCardShadowColourHover), so the desktop aside keeps its own. The card is the n-th feature card of
-// the draft's drawer, counted over the panels that draw an aside, the order the panels sit in the drawer.
+// is read from the draft card and written as the card's own call-to-action button's link (a normal link), and the panel's drawer-only
+// switch `drawerCardWholeLink` stretches that one link over the whole card, so the card has one link and the desktop panel's aside is
+// left as it was (no sgsBlockLink, no `visualOnly`, no asideShadow* on the shared aside). The resting and hover box-shadow go to the
+// panel's drawer-only settings (drawerCardShadow, drawerCardShadowColour, drawerCardShadowHover, drawerCardShadowColourHover). The card
+// is the n-th feature card of the draft's drawer, counted over the panels that draw an aside, the order the panels sit in the drawer.
 import { hoverTo, recordsOf, settle } from './apply-chrome-records.mjs';
 import { resolveDraftLink } from './draft-link.mjs';
 import { singleShadow } from './apply-chrome-cards.mjs';
@@ -54,16 +54,21 @@ export function asideCard( ctx, nodes ) {
 	const hrefRow = resolveDraftLink( card.attrs?.href, ctx.links );
 	const url = [ 'address', 'site', 'external', 'anchor' ].includes( hrefRow.kind ) ? hrefRow.value ?? hrefRow.address : null;
 	if ( url ) {
-		const link = all.blocks[ asideRef ].attrs;
-		const done = link.sgsBlockLink === url && ! link.sgsBlockLinkLabel;
-		out.push( row( done ? { status: 'equal', prop: 'aside card link', why: `${ asideRef } is one link to ${ url }: already saved` } : { status: 'op', prop: 'aside card link', why: `${ target.tpl } the draft's feature card ${ card.key } is one link to ${ url }`, writes: [ { attr: 'sgsBlockLink', value: url }, { attr: 'sgsBlockLinkLabel', value: '' } ], checks: [] } ) );
-		// The aside's own buttons: the live buttons whose box lies inside the aside's box at 1440.
+		// The card's call-to-action: the lowest live button whose box lies inside the aside's box at 1440 (the card's last slot).
 		const boxOf = ( ref ) => all.lives?.[ 1440 ]?.facts?.[ ref ]?.layout ?? all.lives?.[ 1440 ]?.facts?.[ ref ]?.box;
 		const frame = boxOf( asideRef );
 		const fits = ( b ) => b && frame && b.x >= frame.x - 1 && b.y >= frame.y - 1 && b.x + b.w <= frame.x + frame.w + 1 && b.y + b.h <= frame.y + frame.h + 1;
-		const after = Object.keys( all.blocks ).filter( ( r ) => 'sgs/button' === all.blocks[ r ].block && fits( boxOf( r ) ) );
-		for ( const ref of after.filter( ( r ) => ! all.blocks[ r ].attrs.visualOnly ) ) {
-			out.push( { status: 'op', prop: 'visualOnly', ref, block: 'sgs/button', why: `${ ref } is the cue of the linked card ${ asideRef }`, writes: [ { attr: 'visualOnly', value: true } ], checks: [] } );
+		const cta = Object.keys( all.blocks ).filter( ( r ) => 'sgs/button' === all.blocks[ r ].block && fits( boxOf( r ) ) ).sort( ( p, q ) => boxOf( p ).y - boxOf( q ).y || boxOf( p ).x - boxOf( q ).x ).pop();
+		if ( ! cta ) {
+			out.push( row( { status: 'no-setting', prop: 'drawer card whole link', why: `${ target.tpl } the aside holds no button to carry the card's one link to ${ url }` } ) );
+		} else {
+			const attrs = all.blocks[ cta ].attrs;
+			const writes = [ ...( attrs.url === url ? [] : [ { attr: 'url', value: url } ] ), ...( attrs.visualOnly ? [ { attr: 'visualOnly', unset: true } ] : [] ) ];
+			out.push( writes.length
+				? { status: 'op', prop: 'card button link', ref: cta, block: 'sgs/button', why: `${ target.tpl } the draft's feature card ${ card.key } is one link to ${ url }, carried by its button ${ cta } as a normal link`, writes, checks: [] }
+				: { status: 'equal', prop: 'card button link', ref: cta, block: 'sgs/button', why: `${ cta } is the card's link to ${ url }: already saved` } );
+			// The panel's drawer-only switch stretches that link over the card.
+			out.push( settle( { prop: 'drawer card whole link', why: `${ target.tpl } the draft's feature card ${ card.key } is one link, so the drawer card's button covers the whole card`, saved: ctx.saved ?? {}, writes: [ { attr: 'drawerCardWholeLink', value: true } ] } ) );
 		}
 	} else {
 		out.push( row( { status: 'no-setting', prop: 'aside card link', why: `${ target.tpl } the draft card's link "${ card.attrs?.href }" has no live address (${ hrefRow.kind })` } ) );

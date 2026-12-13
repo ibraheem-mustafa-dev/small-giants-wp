@@ -19,6 +19,9 @@
  *   description, link).
  * - The aside card's link in every layout: its colours (`drawerCardLinkBg`,
  *   `drawerCardLinkColour`).
+ * - `drawerCardWholeLink`: the aside's own link button is stretched over the whole card, so the card is one link
+ *   (the same stretched-link idea as `includes/hover-effects/block-link.php`, drawn here with the link's own
+ *   `::after` because the drawer copy is the only place it applies; the desktop aside keeps just its button).
  * - The aside card's description colour (`drawerCardDescColour`) in every
  *   layout that shows the description (stacked and the default card).
  * - The card tag's font family and letter spacing (`drawerCardTagFontFamily`,
@@ -468,6 +471,31 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_link_css' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_mega_panel_drawer_card_whole_link_css' ) ) {
+	/**
+	 * The whole aside card is one link (`drawerCardWholeLink`): the card's own link button (a real `<a class="sgs-button">`
+	 * with a destination) grows an empty `::after` that covers the card, so a tap anywhere on it follows the one link and
+	 * the card carries no second link. Only the wrappers that hold the button stop being positioned, so the cover reaches
+	 * out to the card itself; the media frame keeps its own positioning. While the card is hovered the link takes no
+	 * transform of its own (a transform would turn the link into the cover's containing block and shrink it), because the
+	 * card's lift, tilt and shadow carry the hover.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $aside_sel  The in-drawer aside selector.
+	 * @return string CSS, or '' when the switch is off.
+	 */
+	function sgs_mega_panel_drawer_card_whole_link_css( array $attributes, string $aside_sel ): string {
+		if ( empty( $attributes['drawerCardWholeLink'] ) ) {
+			return '';
+		}
+		$link = $aside_sel . ' a.sgs-button';
+		return $aside_sel . '{position:relative;}'
+			. $aside_sel . ' :is(.sgs-container,.sgs-container__inner):has(a.sgs-button){position:static;}'
+			. $link . '::after{content:"";position:absolute;inset:0;z-index:2;}'
+			. $link . ':is(:hover,:focus-visible){transform:none;}';
+	}
+}
+
 if ( ! function_exists( 'sgs_mega_panel_drawer_trailing_css' ) ) {
 	/**
 	 * The link rows' trailing arrow (`drawerLinkTrailingIcon` = arrow): a
@@ -629,10 +657,12 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_hover_css' ) ) {
 			// last slot moves the icon of the button it holds. "Last" skips the whole-card link overlay, which the card
 			// appends after its slots. The transition rides on exactly the elements the hover moves.
 			$last  = ':nth-last-child(1 of :not(.sgs-block-link-overlay))';
+			// With the whole card as one link (`drawerCardWholeLink`) the link keeps no transform of its own, so its icon moves.
+			$whole = ! empty( $attributes['drawerCardWholeLink'] ) ? ' .sgs-button__icon' : '';
 			$icons = array(
-				' > .sgs-button' . $last,
+				' > .sgs-button' . $last . $whole,
 				' > ' . $last . ':not(.sgs-button):not(.wp-block-sgs-container) .sgs-button__icon',
-				' > .wp-block-sgs-container:nth-child(2)' . $last . ' > .sgs-container__inner > .sgs-button:last-child',
+				' > .wp-block-sgs-container:nth-child(2)' . $last . ' > .sgs-container__inner > .sgs-button:last-child' . $whole,
 				' > .wp-block-sgs-container:nth-child(2)' . $last . ' > .sgs-container__inner > :last-child:not(.sgs-button) .sgs-button__icon',
 			);
 			$icon_sel = implode( ',', array_map( static fn( string $t ): string => $aside_sel . $t, $icons ) );

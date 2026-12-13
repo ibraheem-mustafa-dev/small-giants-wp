@@ -28,5 +28,41 @@
 		"find": "'' !== value || ctx.saved?.[ attr ] )",
 		"replace": "true )",
 		"why": "an empty value is written even where nothing is saved"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "writes: [ { attr: 'drawerCardWholeLink', value: true } ]",
+		"replace": "writes: [ { attr: 'drawerCardWholeLinkX', value: true } ]",
+		"why": "the switch is written under another name"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "attrs.url === url ? [] : [ { attr: 'url', value: url } ]",
+		"replace": "true ? [] : [ { attr: 'url', value: url } ]",
+		"why": "the button never takes the card's address"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "attrs.visualOnly ? [ { attr: 'visualOnly', unset: true } ] : []",
+		"replace": "[]",
+		"why": "a cue button is left visual-only"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": ".sort( ( p, q ) => boxOf( p ).y - boxOf( q ).y || boxOf( p ).x - boxOf( q ).x ).pop()",
+		"replace": ".sort( ( p, q ) => boxOf( p ).y - boxOf( q ).y || boxOf( p ).x - boxOf( q ).x ).shift()",
+		"why": "the highest button in the card carries the link, not the last slot's"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "'sgs/button' === all.blocks[ r ].block && fits( boxOf( r ) ) ).sort",
+		"replace": "'sgs/button' === all.blocks[ r ].block ).sort",
+		"why": "a button outside the aside's box is taken for the card's"
+	},
+	{
+		"file": "lib/apply-chrome-aside.mjs",
+		"find": "status: 'no-setting', prop: 'drawer card whole link'",
+		"replace": "status: 'equal', prop: 'drawer card whole link'",
+		"why": "a card with no button reads as already done instead of a named gap"
 	}
 ]

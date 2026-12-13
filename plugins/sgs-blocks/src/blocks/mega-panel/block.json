@@ -844,6 +844,10 @@
 			"default": false,
 			"description": "Renders the aside as a compact horizontal card in the drawer: the media frame becomes a thumbnail beside the tag, title and link; the description is hidden. Uses the aside's five-slot order (media, tag, title, description, link)."
 		},
+		"drawerCardWholeLink": {
+			"type": "boolean",
+			"description": "In the drawer: the whole aside card is one link, the card's own link button stretched over the card (the button needs a destination). Off by default. The desktop panel's aside is not changed."
+		},
 		"drawerCardLayout": {
 			"type": "string",
 			"default": "",

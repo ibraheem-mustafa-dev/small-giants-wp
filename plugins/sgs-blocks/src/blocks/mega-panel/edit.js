@@ -291,6 +291,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		drawerLinkMinHeight,
 		drawerLinkPaddingY,
 		drawerCardCompact,
+		drawerCardWholeLink,
 		drawerCardBg,
 		drawerCardBgGradient,
 		drawerCardBorderColour,
@@ -1624,6 +1625,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						resetAll={ () =>
 							setAttributes( {
 								drawerCardCompact: false,
+								drawerCardWholeLink: false,
 								drawerCardSpacing: '',
 								drawerCardRadius: '',
 								drawerCardPadding: '',
@@ -1651,6 +1653,31 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								onChange={ ( value ) =>
 									setAttributes( {
 										drawerCardCompact: !! value,
+									} )
+								}
+								__nextHasNoMarginBottom
+							/>
+						</ToolsPanelItem>
+						<ToolsPanelItem
+							label={ __( 'Whole side card is a link', 'sgs-blocks' ) }
+							hasValue={ () => !! drawerCardWholeLink }
+							onDeselect={ () =>
+								setAttributes( { drawerCardWholeLink: false } )
+							}
+						>
+							<ToggleControl
+								label={ __(
+									'Whole side card is a link',
+									'sgs-blocks'
+								) }
+								help={ __(
+									'Makes the side card\'s button cover the whole card, so a tap anywhere on the card follows it. The button needs a link. Only the drawer is changed.',
+									'sgs-blocks'
+								) }
+								checked={ !! drawerCardWholeLink }
+								onChange={ ( value ) =>
+									setAttributes( {
+										drawerCardWholeLink: !! value,
 									} )
 								}
 								__nextHasNoMarginBottom
