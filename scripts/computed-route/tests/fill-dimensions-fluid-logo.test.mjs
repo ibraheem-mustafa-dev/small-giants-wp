@@ -65,7 +65,9 @@ test( 'negative control: a fluid height on a div is left as its not-plain row, u
 	const w = world( { tag: 'div' } );
 	const r = run( w );
 	assert.equal( w.flat[ 0 ].attributes.maxHeight, undefined );
-	assert.deepEqual( r.unmapped.filter( ( u ) => /^not-plain/.test( u.reason ) ).map( ( u ) => u.reason.includes( 'dimension:' ) ), [ false, false ] );
+	// The not-plain rows stay with their reason; a fluid height held as a minimum would grow a box whose content is unknown, so each
+	// now also says that (lib/fill-dimensions.mjs rule 2 reads a not-plain row where the block has no height setting).
+	assert.deepEqual( r.unmapped.filter( ( u ) => /^not-plain/.test( u.reason ) ).map( ( u ) => /dimension: the content is of unknown height.*not written$/.test( u.reason ) ), [ true, true ] );
 } );
 
 test( 'negative control: a picture with both sides declared, or a block with no inner image, gets no ceiling', () => {

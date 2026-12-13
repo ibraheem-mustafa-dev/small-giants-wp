@@ -26,6 +26,7 @@ import { controlsInPage } from './opener-offered.mjs';
 import { fireScrollReveals } from './scroll-reveals.mjs';
 import { showBranches } from './fill-data-branches.mjs';
 import { setDraftState, snapshotDraftState, restoreDraftState, draftStateChanged } from './intake-state.mjs';
+import { viewportAt } from './length-expression.mjs';
 
 const RESOLVE = resolveFinder.toString();
 const COLLECT = collectPair.toString();
@@ -240,7 +241,7 @@ export function applyFlexItems( widths, jobs, items ) {
 // (lib/fill-open.mjs::openState: `opened` is its verdict, null without one) and waits for its animations to finish.
 async function openPage( browser, devices, { url, open, opener = null, width, origin, external, mirror, aborted, branches = [] } ) {
 	const phone = width < 500 ? devices[ 'iPhone 13' ] : {};
-	const ctx = await browser.newContext( { ...phone, viewport: { width, height: width < 500 ? 812 : 900 } } );
+	const ctx = await browser.newContext( { ...phone, viewport: viewportAt( width ) } );
 	await routeDraft( ctx, { origin, external, mirror, aborted } );
 	const page = await ctx.newPage();
 	const h = makeHelpers( page, 'draft', { cb: ( u ) => u, RESOLVE, onAction: null } );

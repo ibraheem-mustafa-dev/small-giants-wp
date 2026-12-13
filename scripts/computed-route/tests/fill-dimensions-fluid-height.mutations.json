@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "if ( ! Number.isFinite( rendered[ w ] ) || Math.abs( at.px - rendered[ w ] ) > PX_TOL ) {",
+		"replace": "if ( false ) {",
+		"why": "an expression is held without agreeing with the rendered size in the draft's viewport"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "if ( safe.error || at.error ) {",
+		"replace": "if ( false ) {",
+		"why": "an expression the sanitiser or the evaluator refuses is not stopped"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "if ( ! isLengthExpression( text ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a run-time token is judged as an expression instead of left as not a plain length"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "touched.length || home ? { raise:",
+		"replace": "false ? { raise:",
+		"why": "an expression is held after the touch-target floor or the root's padding changed the size it states"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "( res.writes || [] ).some( ( x ) => x.unit ) || 1 !== main.length ||",
+		"replace": "1 !== main.length ||",
+		"why": "an expression is written beside a unit setting that cannot print it"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "|| ! main[ 0 ].value || 'object' !== typeof main[ 0 ].value ) {",
+		"replace": "|| ! main[ 0 ].value ) {",
+		"why": "an expression is written into a setting that stores a number of px"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "if ( v !== carried || undefined !== own[ t ] ) {",
+		"replace": "if ( v !== carried ) {",
+		"why": "a tier the node already holds survives under an expression that equals the one above it"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "if ( v !== carried || undefined !== own[ t ] ) {",
+		"replace": "if ( true ) {",
+		"why": "every tier is written even where it equals the one above"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const at = ( w ) => expr[ w ] ?? WIDER[ w ].map( ( t ) => held[ t ] ).find( ( v ) => undefined !== v && '' !== v );",
+		"replace": "const at = ( w ) => expr[ w ];",
+		"why": "a plain-px width beside an expression loses its value"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "( notPlain && noSetting() ) ) ) {",
+		"replace": "( notPlain ) ) ) {",
+		"why": "a not-plain row on a block that has its own height setting is taken over by the minimum"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const expr = Object.keys( sized.expr ).length ? sized.expr : null;",
+		"replace": "const expr = null;",
+		"why": "the expression is never held (today's behaviour)"
+	}
+]

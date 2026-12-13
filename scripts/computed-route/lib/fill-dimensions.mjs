@@ -45,6 +45,7 @@ import { attrRow } from './db.mjs';
 import { centredLine, CENTRED_ROWS, boxKey } from './fill-centred-line.mjs';
 import { paintedProps } from './css-families.mjs';
 import { inlineBox, declaredInlineBox, INLINE_LEVEL } from './fill-inline-box.mjs';
+import { isLengthExpression, safeLengthExpression, evaluateLength, viewportAt } from './length-expression.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
 import { itemGrowth, fullWidthItem } from './fill-parent-item.mjs';
@@ -274,6 +275,70 @@ export function contentSizedFloor( { row, nodes, flat, refOf, ctx, out, resolver
 	return { answered: small };
 }
 
+// A declared size that is a length EXPRESSION (`min(84vh, 820px)`, `82vh`, `clamp(...)`) at the widths where it is no plain px, held as
+// that expression (Bean 2026-12-13): a fluid height frozen at the px one viewport renders is wrong at every other. It is held
+// only where (a) the sanitiser the setting prints through keeps it whole and the grammar of lib/length-expression.mjs reads all
+// of it, and (b) it agrees with the draft: evaluated at the width against the draft's own viewport, it equals the rendered size
+// within PX_TOL. Returns { px: { width: px }, expr: { width: expression } } for the widths it holds, or { raise } (the row stays,
+// with the reason). `plain` is a width's plain px declared size, `stated` its declared text, `fontOf` the element's font size.
+export function fluidSizes( { widths, plain, stated, rendered, fontOf, prop } ) {
+	const px = {};
+	const expr = {};
+	for ( const w of widths ) {
+		if ( null !== plain( w ) ) {
+			px[ w ] = plain( w );
+			continue;
+		}
+		const text = String( stated( w ) ?? '' ).trim();
+		if ( ! isLengthExpression( text ) ) {
+			return { raise: `the code declares ${ prop } as ${ widths.map( ( x ) => stated( x ) ).join( ' / ' ) }, which is not a plain length` };
+		}
+		const safe = safeLengthExpression( text );
+		const at = safe.error ? null : evaluateLength( safe.value, w, fontOf( w ) );
+		if ( safe.error || at.error ) {
+			return { raise: `the code declares ${ prop } as ${ text } at ${ w }, a length expression that cannot be held: ${ safe.error ?? at.error }; not written` };
+		}
+		if ( ! Number.isFinite( rendered[ w ] ) || Math.abs( at.px - rendered[ w ] ) > PX_TOL ) {
+			return { raise: `the code declares ${ prop } as ${ text } at ${ w }, which is ${ Math.round( at.px * 100 ) / 100 }px in the draft's ${ viewportAt( w ).height }px-tall viewport against the rendered ${ Number.isFinite( rendered[ w ] ) ? `${ Math.round( rendered[ w ] * 100 ) / 100 }px` : 'unknown size' }, so the expression is not what sizes the box; not written` };
+		}
+		px[ w ] = at.px;
+		expr[ w ] = safe.value;
+	}
+	return { px, expr };
+}
+
+// A resolver result for a size setting, its px values replaced by the draft's expressions where it has them (`expr`: { width:
+// expression }): { res } with the writes carried per tier (a tier equal to the one above is omitted; a tier the node already
+// holds that the carry would leave behind is written), or { raise: why }. A setting stored as a number, or beside a unit setting,
+// cannot print an expression.
+const TIER_WIDTH = { desktop: 1440, tablet: 768, mobile: 375 };
+function holdExpressions( res, expr, widths, current ) {
+	const main = ( res.writes || [] ).filter( ( x ) => ! x.unit );
+	if ( ( res.writes || [] ).some( ( x ) => x.unit ) || 1 !== main.length || ! main[ 0 ].value || 'object' !== typeof main[ 0 ].value ) {
+		return { raise: `the setting that holds the size stores a number or a unit beside it, which cannot print the draft's ${ Object.values( expr ).join( ' / ' ) }; not written` };
+	}
+	const held = main[ 0 ].value;
+	const at = ( w ) => expr[ w ] ?? WIDER[ w ].map( ( t ) => held[ t ] ).find( ( v ) => undefined !== v && '' !== v );
+	const own = current?.[ main[ 0 ].attr ] && 'object' === typeof current[ main[ 0 ].attr ] ? current[ main[ 0 ].attr ] : {};
+	const value = {};
+	let carried;
+	for ( const t of [ 'desktop', 'tablet', 'mobile' ] ) {
+		const w = TIER_WIDTH[ t ];
+		if ( ! widths.includes( w ) ) {
+			continue;
+		}
+		const v = at( w );
+		if ( undefined === v ) {
+			return { raise: `the setting holds no value at ${ w } beside the draft's expression; not written` };
+		}
+		if ( v !== carried || undefined !== own[ t ] ) {
+			value[ t ] = v;
+		}
+		carried = v;
+	}
+	return { res: { ...res, writes: res.writes.map( ( x ) => ( x === main[ 0 ] ? { ...x, value } : x ) ) } };
+}
+
 // Returns { answered: the read widths the row is settled at }, { raise: reason } (the row stays with a reason), or null
 // (not this pass's row).
 function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, resolver } ) {
@@ -308,9 +373,9 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 	// check( res ): a reason the result must not be written, or null.
 	// here: ask on the element read itself (a setting calibrated on it), never on the root it may be the content box of.
 	// at: the slot asked when `here` (the element's own slot by default).
-	const settle = ( p, perWidth, why, check = null, here = false, at = slot ) => {
+	const settle = ( p, perWidth, why, check = null, here = false, at = slot, expr = null ) => {
 		const draft = Object.fromEntries( widths.map( ( w ) => [ w, `${ guard( Math.round( ( perWidth[ w ] + ( here ? 0 : home?.extra[ w ] ?? 0 ) ) * 100 ) / 100, w, p ) }px` ] ) );
-		const res = here ? reresolve( { rec, node, target, slot: at, prop: p, draft, ctx, resolver } ) : ask( p, draft );
+		let res = here ? reresolve( { rec, node, target, slot: at, prop: p, draft, ctx, resolver } ) : ask( p, draft );
 		if ( 'written' !== res.status && 'equal' !== res.status ) {
 			return { raise: `the block has no setting that holds ${ p } ${ Object.values( draft ).join( ' / ' ) } (${ res.gap ?? 'gap' }: ${ res.detail ?? '' }); a framework setting is needed` };
 		}
@@ -318,6 +383,12 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 		if ( refused ) {
 			return { raise: refused };
 		}
+		// A draft expression is held as the expression; a size raised to the touch target is no longer the expression's value.
+		const held = 'written' === res.status && expr ? ( touched.length || home ? { raise: `the ${ touched.length ? 'touch-target floor' : 'root\'s own padding and border' } changes the size the draft's ${ Object.values( expr ).join( ' / ' ) } states; not written` } : holdExpressions( res, expr, widths, node.attributes ) ) : null;
+		if ( held?.raise ) {
+			return { raise: held.raise };
+		}
+		held?.res && ( res = held.res );
 		'written' === res.status && commit( out, { rec, node, row, prop: p, res, how: 'dimension', note: why } );
 		touched.length && ledger( p );
 		out.notes.push( `${ row.node } ${ rec.name }${ slot ? ` (${ slot })` : '' } ${ p }: ${ why }${ touched.length ? `; ${ touched.map( ( t ) => `${ t.from }px at ${ t.w } raised to ${ MIN_TARGET }px (touch target)` ).join( ', ' ) }` : '' }` );
@@ -385,16 +456,25 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 		}
 	}
 	// 2: a declared size in a dimension with no setting of its own.
-	if ( 'exact' === size.kind && /^no-setting/.test( row.reason ) ) {
-		const declared = Object.fromEntries( widths.map( ( w ) => [ w, pxOf( declaredAt( w ) ?? given[ w ] ) ] ).filter( ( [ , v ] ) => null !== v ) );
-		if ( Object.keys( declared ).length !== widths.length ) {
-			return { raise: `the code declares ${ prop } as ${ widths.map( ( w ) => declaredAt( w ) ?? given[ w ] ).join( ' / ' ) }, which is not a plain length` };
+	// A size every width of which the draft declares as an expression is raised as `not-plain` rows only (lib/fill-resolve-element.mjs:
+	// nothing plain is left to resolve), so such a row is this rule's where the block has no setting for the size itself.
+	const noSetting = () => {
+		const probe = Object.fromEntries( widths.map( ( w ) => [ w, `${ Math.round( rendered[ w ] * 100 ) / 100 }px` ] ) );
+		const res = reresolve( { rec, node, target, slot, prop, draft: probe, ctx, resolver } );
+		return 'gap' === res.status && /^no-setting/.test( `${ res.gap ?? '' }` );
+	};
+	if ( 'exact' === size.kind && ( /^no-setting/.test( row.reason ) || ( notPlain && noSetting() ) ) ) {
+		const sized = fluidSizes( { widths, plain: ( w ) => pxOf( declaredAt( w ) ?? given[ w ] ), stated: ( w ) => declaredAt( w ) ?? given[ w ], rendered, fontOf: ( w ) => parseFloat( reads.widths?.[ w ]?.[ target.id ]?.styles?.[ 'font-size' ] ), prop } );
+		if ( sized.raise ) {
+			return { raise: sized.raise };
 		}
+		const declared = sized.px;
+		const expr = Object.keys( sized.expr ).length ? sized.expr : null;
 		const taller = widths.map( ( w ) => [ w, contentExtent( { nodes, reads }, rec, target, size.axis, w ) ] ).filter( ( [ w, e ] ) => null === e || e > declared[ w ] + PX_TOL );
 		if ( taller.length ) {
 			return { raise: `the content is ${ taller.map( ( [ w, e ] ) => ( null === e ? `of unknown ${ 'h' === size.axis ? 'height' : 'width' } at ${ w }` : `${ Math.round( e ) }px at ${ w }` ) ).join( ', ' ) } against a declared ${ prop } of ${ taller.map( ( [ w ] ) => `${ declared[ w ] }px` ).join( ' / ' ) }, so a minimum would grow the box the draft overflows; not written` };
 		}
-		return settle( `min-${ prop }`, declared, `the draft declares ${ prop } ${ widths.map( ( w ) => `${ declared[ w ] }px` ).join( ' / ' ) }, no setting holds ${ prop } and the content fits, so it is the block's minimum${ home ? `, written on the root (the draft's ${ slot } is the root's content box; the root's own ${ widths.map( ( w ) => `${ home.extra[ w ] }px` ).join( ' / ' ) } of padding and border is added)` : '' }` );
+		return settle( `min-${ prop }`, declared, `the draft declares ${ prop } ${ widths.map( ( w ) => expr?.[ w ] ?? `${ declared[ w ] }px` ).join( ' / ' ) }${ expr ? ' (a length expression, held as written: it agrees with the rendered size in the draft\'s own viewport)' : '' }, no setting holds ${ prop } and the content fits, so it is the block's minimum${ home ? `, written on the root (the draft's ${ slot } is the root's content box; the root's own ${ widths.map( ( w ) => `${ home.extra[ w ] }px` ).join( ' / ' ) } of padding and border is added)` : '' }`, null, false, slot, expr );
 	}
 	// A declared minimum or ceiling on the inner element that is the root's content box: the same size on the root.
 	if ( home && ( 'min' === size.kind || 'max' === size.kind ) ) {

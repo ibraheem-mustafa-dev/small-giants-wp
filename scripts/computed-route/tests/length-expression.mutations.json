@@ -1,0 +1,86 @@
+[
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "height: width < 500 ? 812 : 900",
+		"replace": "height: 900",
+		"why": "the phone viewport is as tall as the tablet's"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "return { px: n * FONT_PX };",
+		"replace": "return { px: n * 10 };",
+		"why": "rem is not 16px"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "clamp: () => Math.max( px[ 0 ], Math.min( px[ 1 ], px[ 2 ] ) )",
+		"replace": "clamp: () => Math.min( px[ 0 ], Math.max( px[ 1 ], px[ 2 ] ) )",
+		"why": "clamp takes its bounds the wrong way"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "{ min: () => Math.min( ...px ), max: () => Math.max( ...px ),",
+		"replace": "{ min: () => Math.max( ...px ), max: () => Math.min( ...px ),",
+		"why": "min and max are swapped"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "{ px: '+' === node.op ? a.px + b.px : a.px - b.px }",
+		"replace": "{ px: '+' === node.op ? a.px - b.px : a.px + b.px }",
+		"why": "a sum subtracts and a difference adds"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "if ( undefined === b.number || 0 === b.number ) {",
+		"replace": "if ( undefined === b.number ) {",
+		"why": "a division by zero is evaluated"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "if ( undefined !== a.px && undefined !== b.px ) {\n\t\t\tthrow new Error( 'two lengths multiplied' );",
+		"replace": "if ( false ) {\n\t\t\tthrow new Error( 'two lengths multiplied' );",
+		"why": "two lengths are multiplied"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "if ( ! Number.isFinite( env.fontPx ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an em length with no font size is evaluated"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "vmin: Math.min( env.width, env.height )",
+		"replace": "vmin: Math.max( env.width, env.height )",
+		"why": "vmin is the larger side"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "const key = unit.replace( /^[sld]/, '' );",
+		"replace": "const key = unit;",
+		"why": "the small, large and dynamic viewport units are not read"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "if ( '' === text || cssLengthValue( text ) !== text ) {",
+		"replace": "if ( '' === text ) {",
+		"why": "an expression the PHP sanitiser's twin refuses is held"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "if ( args.some( ( a ) => undefined === a.px ) ) {",
+		"replace": "if ( false ) {",
+		"why": "min() of a length and a bare number is evaluated"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "'%' === unit ) {\n\t\t\tthrow new Error( 'a percentage",
+		"replace": "false ) {\n\t\t\tthrow new Error( 'a percentage",
+		"why": "a percentage is evaluated against nothing"
+	},
+	{
+		"file": "lib/length-expression.mjs",
+		"find": "/^(?:calc|min|max|clamp)\\(/i.test( String( v ?? '' ).trim() ) ||",
+		"replace": "false ||",
+		"why": "a function call is not a length expression"
+	}
+]
