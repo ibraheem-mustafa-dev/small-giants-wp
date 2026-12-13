@@ -1286,7 +1286,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// marker drawn as an icon (rules.label.leadingIcon); its layer is read at the element's first <svg> child (`leadSvg`,
 			// lib/skeleton-propose.mjs), and the icon is named only where the drawing is a Lucide icon (a hand-drawn copy).
 			const icon = ! leads && e.drawnLead ? R.label?.leadingIcon : null;
-			const named = icon && facts.attr?.( R.label.block, 'markerIcon' ) ? lucideNearest( e.drawnLead.svg, icon.tolerance ) : null;
+			const named = icon && facts.attr?.( R.label.block, 'markerIcon' ) ? lucideNearest( e.drawnLead.svg, icon.tolerance, undefined, icon.outlineTolerance ) : null;
 			const dotted = leads ? { attributes: structuredClone( leads.attributes ), wordsOwn: true } : icon ? { attributes: { ...structuredClone( icon.attributes ), ...( named ? { markerIcon: named } : {} ) }, leadSvg: icon.slot } : {};
 			const label = ( caps || pill || line || kicker ) && ! hooks.isColumnLabel( e ) && v( 'label', { block: R.label?.block, ...dotted, ...( kicker && ! ( caps || pill || line ) ? { reason: R.label.beforeHeading.reason } : {} ) } );
 			if ( label ) {

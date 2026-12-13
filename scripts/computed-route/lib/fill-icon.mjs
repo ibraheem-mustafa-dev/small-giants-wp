@@ -218,6 +218,154 @@ function shapeGap( a, b ) {
 	return gap;
 }
 
+// ---------------------------------------------------------------- outline matching
+
+// The Lucide frame every outline is compared in: a mark drawn in another viewBox (a 20 by 20 pin) is scaled to it first.
+const FRAME = 24;
+const NUMBER = /[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g;
+
+// The points an SVG arc passes through (SVG 1.1 F.6.5: end point to centre form), from (x1, y1) to (x2, y2).
+function arcPoints( x1, y1, rx, ry, turn, large, sweep, x2, y2, steps = 16 ) {
+	if ( ( x1 === x2 && y1 === y2 ) || 0 === rx || 0 === ry ) {
+		return [ [ x2, y2 ] ];
+	}
+	const phi = ( turn * Math.PI ) / 180;
+	const [ c, sn ] = [ Math.cos( phi ), Math.sin( phi ) ];
+	const [ dx, dy ] = [ ( x1 - x2 ) / 2, ( y1 - y2 ) / 2 ];
+	const [ px, py ] = [ c * dx + sn * dy, -sn * dx + c * dy ];
+	let [ ax, ay ] = [ Math.abs( rx ), Math.abs( ry ) ];
+	const grow = ( px * px ) / ( ax * ax ) + ( py * py ) / ( ay * ay );
+	grow > 1 && ( ( ax *= Math.sqrt( grow ) ), ( ay *= Math.sqrt( grow ) ) );
+	const num = ax * ax * ay * ay - ax * ax * py * py - ay * ay * px * px;
+	const den = ax * ax * py * py + ay * ay * px * px;
+	const k = ( large === sweep ? -1 : 1 ) * Math.sqrt( Math.max( 0, num / den ) );
+	const [ cxp, cyp ] = [ ( k * ax * py ) / ay, ( -k * ay * px ) / ax ];
+	const [ cx, cy ] = [ c * cxp - sn * cyp + ( x1 + x2 ) / 2, sn * cxp + c * cyp + ( y1 + y2 ) / 2 ];
+	const angle = ( ux, uy, vx, vy ) => Math.atan2( ux * vy - uy * vx, ux * vx + uy * vy );
+	const start = angle( 1, 0, ( px - cxp ) / ax, ( py - cyp ) / ay );
+	let span = angle( ( px - cxp ) / ax, ( py - cyp ) / ay, ( -px - cxp ) / ax, ( -py - cyp ) / ay );
+	! sweep && span > 0 && ( span -= 2 * Math.PI );
+	sweep && span < 0 && ( span += 2 * Math.PI );
+	return Array.from( { length: steps }, ( _, i ) => {
+		const t = start + ( span * ( i + 1 ) ) / steps;
+		return [ c * ax * Math.cos( t ) - sn * ay * Math.sin( t ) + cx, sn * ax * Math.cos( t ) + c * ay * Math.sin( t ) + cy ];
+	} );
+}
+
+// The points along a path's `d`: its lines, curves (cubic, quadratic and their shorthands) and arcs, sampled, in the path's own units.
+// Arc flags must be separated from their neighbours by a space or comma, as Lucide and design tools write them.
+export function pathPoints( d, steps = 12 ) {
+	const tokens = String( d ?? '' ).match( NUMBER ) || [];
+	const out = [];
+	let [ i, cmd, x, y, sx, sy, cx2, cy2, qx, qy ] = [ 0, '', 0, 0, 0, 0, null, null, null, null ];
+	const next = () => Number( tokens[ i++ ] );
+	const take = ( n ) => Array.from( { length: n }, next );
+	const curve = ( f ) => Array.from( { length: steps }, ( _, k ) => f( ( k + 1 ) / steps ) );
+	while ( i < tokens.length ) {
+		/^[a-zA-Z]$/.test( tokens[ i ] ) && ( cmd = tokens[ i++ ] );
+		const rel = cmd === cmd.toLowerCase();
+		const upper = cmd.toUpperCase();
+		const [ ox, oy ] = rel ? [ x, y ] : [ 0, 0 ];
+		let reflected = false;
+		if ( 'Z' === upper ) {
+			out.push( [ sx, sy ] );
+			[ x, y ] = [ sx, sy ];
+		} else if ( 'M' === upper || 'L' === upper ) {
+			const [ a, b ] = take( 2 );
+			[ x, y ] = [ ox + a, oy + b ];
+			'M' === upper && ( [ sx, sy ] = [ x, y ] );
+			out.push( [ x, y ] );
+			'M' === upper && ( cmd = rel ? 'l' : 'L' );
+		} else if ( 'H' === upper ) {
+			x = ox + next();
+			out.push( [ x, y ] );
+		} else if ( 'V' === upper ) {
+			y = oy + next();
+			out.push( [ x, y ] );
+		} else if ( 'C' === upper || 'S' === upper ) {
+			const [ a, b ] = 'C' === upper ? take( 2 ) : [ null, null ];
+			const first = 'C' === upper ? [ ox + a, oy + b ] : null !== cx2 ? [ 2 * x - cx2, 2 * y - cy2 ] : [ x, y ];
+			const [ c1, c2, e1, e2 ] = take( 4 );
+			const [ p1, p2 ] = [ [ ox + c1, oy + c2 ], [ ox + e1, oy + e2 ] ];
+			const [ x0, y0 ] = [ x, y ];
+			out.push( ...curve( ( t ) => {
+				const u = 1 - t;
+				return [ u ** 3 * x0 + 3 * u * u * t * first[ 0 ] + 3 * u * t * t * p1[ 0 ] + t ** 3 * p2[ 0 ], u ** 3 * y0 + 3 * u * u * t * first[ 1 ] + 3 * u * t * t * p1[ 1 ] + t ** 3 * p2[ 1 ] ];
+			} ) );
+			[ cx2, cy2 ] = [ p1[ 0 ], p1[ 1 ] ];
+			[ x, y ] = p2;
+			reflected = true;
+		} else if ( 'Q' === upper || 'T' === upper ) {
+			const ctl = 'Q' === upper ? ( ( [ a, b ] ) => [ ox + a, oy + b ] )( take( 2 ) ) : null !== qx ? [ 2 * x - qx, 2 * y - qy ] : [ x, y ];
+			const [ e1, e2 ] = take( 2 );
+			const [ x0, y0, end ] = [ x, y, [ ox + e1, oy + e2 ] ];
+			out.push( ...curve( ( t ) => {
+				const u = 1 - t;
+				return [ u * u * x0 + 2 * u * t * ctl[ 0 ] + t * t * end[ 0 ], u * u * y0 + 2 * u * t * ctl[ 1 ] + t * t * end[ 1 ] ];
+			} ) );
+			[ qx, qy ] = ctl;
+			[ x, y ] = end;
+		} else if ( 'A' === upper ) {
+			const [ rx, ry, turn, large, sweep, e1, e2 ] = take( 7 );
+			out.push( ...arcPoints( x, y, rx, ry, turn, 1 === large, 1 === sweep, ox + e1, oy + e2, steps + 4 ) );
+			[ x, y ] = [ ox + e1, oy + e2 ];
+		} else {
+			return out;
+		}
+		! reflected && ( [ cx2, cy2 ] = [ null, null ] );
+		! [ 'Q', 'T' ].includes( upper ) && ( [ qx, qy ] = [ null, null ] );
+	}
+	return out;
+}
+
+// The points along the outline of one drawing element, in its own units: a path, circle, ellipse, rect, line, polyline or polygon.
+function shapePoints( el ) {
+	const n = ( k ) => Number( el.attrs[ k ] ?? 0 );
+	const ring = ( cx, cy, rx, ry ) => Array.from( { length: 32 }, ( _, k ) => [ cx + rx * Math.cos( ( k / 32 ) * 2 * Math.PI ), cy + ry * Math.sin( ( k / 32 ) * 2 * Math.PI ) ] );
+	const along = ( pts ) => pts.flatMap( ( p, k ) => ( k ? Array.from( { length: 6 }, ( _, j ) => [ pts[ k - 1 ][ 0 ] + ( ( p[ 0 ] - pts[ k - 1 ][ 0 ] ) * ( j + 1 ) ) / 6, pts[ k - 1 ][ 1 ] + ( ( p[ 1 ] - pts[ k - 1 ][ 1 ] ) * ( j + 1 ) ) / 6 ] ) : [ p ] ) );
+	switch ( el.name ) {
+		case 'path':
+			return along( pathPoints( el.attrs.d ) );
+		case 'circle':
+			return ring( n( 'cx' ), n( 'cy' ), n( 'r' ), n( 'r' ) );
+		case 'ellipse':
+			return ring( n( 'cx' ), n( 'cy' ), n( 'rx' ), n( 'ry' ) );
+		case 'rect':
+			return along( [ [ n( 'x' ), n( 'y' ) ], [ n( 'x' ) + n( 'width' ), n( 'y' ) ], [ n( 'x' ) + n( 'width' ), n( 'y' ) + n( 'height' ) ], [ n( 'x' ), n( 'y' ) + n( 'height' ) ], [ n( 'x' ), n( 'y' ) ] ] );
+		case 'line':
+			return along( [ [ n( 'x1' ), n( 'y1' ) ], [ n( 'x2' ), n( 'y2' ) ] ] );
+		default: {
+			const pts = ( String( el.attrs.points ?? '' ).match( /-?\d*\.?\d+/g ) || [] ).map( Number );
+			const list = Array.from( { length: Math.floor( pts.length / 2 ) }, ( _, k ) => [ pts[ 2 * k ], pts[ 2 * k + 1 ] ] );
+			return along( 'polygon' === el.name && list.length ? [ ...list, list[ 0 ] ] : list );
+		}
+	}
+}
+
+// The scale from a mark's own viewBox to the Lucide frame (a mark with no square viewBox is taken as drawn in the frame).
+function frameScale( tree ) {
+	const box = String( tree?.attrs?.viewBox ?? '' ).trim().split( /[\s,]+/ ).map( Number );
+	return 4 === box.length && box.every( Number.isFinite ) && box[ 2 ] > 0 && box[ 2 ] === box[ 3 ] ? { k: FRAME / box[ 2 ], x: box[ 0 ], y: box[ 1 ] } : { k: 1, x: 0, y: 0 };
+}
+
+const outlineCache = new WeakMap();
+// A shape's outline points in the Lucide frame, cached on the shape.
+function outlineOf( shape, scale ) {
+	if ( ! outlineCache.has( shape ) ) {
+		outlineCache.set( shape, shapePoints( shape ).filter( ( p ) => p.every( Number.isFinite ) ).map( ( [ px, py ] ) => [ ( px - scale.x ) * scale.k, ( py - scale.y ) * scale.k ] ) );
+	}
+	return outlineCache.get( shape );
+}
+
+// How far apart two outlines are: the largest distance from a point of either to the other outline (Hausdorff), Infinity for an empty one.
+function outlineGap( a, b ) {
+	if ( ! a.length || ! b.length ) {
+		return Infinity;
+	}
+	const reach = ( from, to ) => Math.max( ...from.map( ( p ) => Math.min( ...to.map( ( q ) => Math.hypot( p[ 0 ] - q[ 0 ], p[ 1 ] - q[ 1 ] ) ) ) ) );
+	return Math.max( reach( a, b ), reach( b, a ) );
+}
+
 let lucideShapesCache = null;
 // { name, shapes } for every Lucide icon the block ships, read from includes/lucide-icons.php.
 function lucideShapes( file = LUCIDE_FILE ) {
@@ -237,17 +385,14 @@ function lucideShapes( file = LUCIDE_FILE ) {
 // the same geometry attributes and path commands, every number within `tolerance` of the other, in any order of drawing), or null
 // when none does, or two different icons are equally close. An exact drawing is found by lucideSignatures; this reads a hand-drawn
 // copy of an icon (a circle of radius 7 and a path "m20 20-4-4" for Lucide's search). markup is the mark's `<svg>` source.
-export function lucideNearest( markup, tolerance = 1, file = LUCIDE_FILE ) {
+export function lucideNearest( markup, tolerance = 1, file = LUCIDE_FILE, outline = 0 ) {
 	const tree = parseTree( String( markup ?? '' ) );
 	const mine = tree ? shapesOf( tree ) : [];
 	if ( ! mine.length ) {
 		return null;
 	}
 	const scored = [];
-	for ( const icon of lucideShapes( file ) ) {
-		if ( icon.shapes.length !== mine.length ) {
-			continue;
-		}
+	for ( const icon of sameCount( file, mine ) ) {
 		const free = [ ...icon.shapes ];
 		let worst = 0;
 		for ( const s of mine ) {
@@ -266,6 +411,40 @@ export function lucideNearest( markup, tolerance = 1, file = LUCIDE_FILE ) {
 		}
 		Number.isFinite( worst ) && scored.push( { name: icon.name, worst } );
 	}
+	const named = nearestOf( scored );
+	return named ?? ( outline > 0 && ! scored.length ? lucideByOutline( tree, mine, outline, file ) : null );
+}
+
+// The Lucide icon whose drawing the mark follows though it is built from other commands (a pin drawn in a 20 by 20 box with
+// smooth curves where Lucide uses arcs): every drawing element of the mark has an outline within `outline` units (of the 24 unit
+// Lucide frame) of one of the icon's, and the mark scaled to that frame. The one icon that is nearest wins; two equally near, or
+// none within the limit, name none.
+function lucideByOutline( tree, mine, outline, file ) {
+	const scale = frameScale( tree );
+	const scored = [];
+	for ( const icon of sameCount( file, mine ) ) {
+		const free = [ ...icon.shapes ];
+		let worst = 0;
+		for ( const s of mine ) {
+			const gaps = free.map( ( c ) => outlineGap( outlineOf( s, scale ), outlineOf( c, { k: 1, x: 0, y: 0 } ) ) );
+			const best = gaps.indexOf( Math.min( ...gaps ) );
+			if ( best < 0 || gaps[ best ] > outline ) {
+				worst = Infinity;
+				break;
+			}
+			worst = Math.max( worst, gaps[ best ] );
+			free.splice( best, 1 );
+		}
+		Number.isFinite( worst ) && scored.push( { name: icon.name, worst } );
+	}
+	return nearestOf( scored );
+}
+
+// The Lucide icons drawn with as many elements as the mark.
+const sameCount = ( file, mine ) => lucideShapes( file ).filter( ( icon ) => icon.shapes.length === mine.length );
+
+// The name of the one nearest of the scored icons ({ name, worst }), or null when none scored or two are equally near.
+function nearestOf( scored ) {
 	scored.sort( ( a, b ) => a.worst - b.worst || ( a.name < b.name ? -1 : 1 ) );
 	return scored.length && ( 1 === scored.length || scored[ 0 ].worst < scored[ 1 ].worst ) ? scored[ 0 ].name : null;
 }

@@ -37,6 +37,19 @@ test( 'MUST FAIL: a pill whose first child is an unstamped svg and whose words f
 	assert.match( JSON.stringify( label.draftSlots || {} ), /:scope > svg/, `the marker part has no ':scope > svg' finder (draftSlots ${ JSON.stringify( label.draftSlots || {} ) })` );
 } );
 
+test( 'the draft\'s 20 by 20 pin, drawn from smooth curves, is named as the Lucide map-pin (outline match), not left to the default mark', async () => {
+	const label = labelOf( await proposal( `${ PIN }Birmingham B11` ) );
+	// markerIcon paints the marker (css:mask-image), so the skeleton holds it as a decided setting that Fill writes, not as an attribute.
+	assert.equal( label.decided?.markerIcon, 'map-pin', `markerIcon is ${ label.decided?.markerIcon } (decided ${ JSON.stringify( label.decided ) }, attributes ${ JSON.stringify( label.attributes ) })` );
+} );
+
+test( 'negative control: a pill with a pin drawn as a plain box and dot names no marker icon', async () => {
+	const box = '<svg width="14" height="14" viewBox="0 0 20 20"><path d="M2 2h16v16H2z" stroke="currentColor" fill="none"></path><circle cx="10" cy="10" r="1" stroke="currentColor" fill="none"></circle></svg>';
+	const label = labelOf( await proposal( `${ box }Birmingham B11` ) );
+	assert.equal( 'icon', label.attributes.markerShape, 'the marker is still an icon' );
+	assert.equal( label.decided?.markerIcon, undefined, `a Lucide icon is named for a box: ${ JSON.stringify( label.decided ) }` );
+} );
+
 test( 'negative control: a pill with no svg child writes no marker', async () => {
 	const label = labelOf( await proposal( 'Birmingham B11' ) );
 	assert.ok( label, 'the pill is proposed as sgs/label' );

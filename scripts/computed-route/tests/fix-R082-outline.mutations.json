@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "gaps[ best ] > outline",
+		"replace": "gaps[ best ] > outline * 10",
+		"why": "the outline limit is far too loose"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "gaps[ best ] > outline",
+		"replace": "false",
+		"why": "no limit applies"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "return named ?? ( outline > 0 && ! scored.length ?",
+		"replace": "return named ?? ( false && ! scored.length ?",
+		"why": "the outline match never runs"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "sameCount( file, mine ) ) {\n\t\tconst free = [ ...icon.shapes ];\n\t\tlet worst = 0;\n\t\tfor ( const s of mine ) {\n\t\t\tconst gaps",
+		"replace": "lucideShapes( file ) ) {\n\t\tconst free = [ ...icon.shapes ];\n\t\tlet worst = 0;\n\t\tfor ( const s of mine ) {\n\t\t\tconst gaps",
+		"why": "icons with another number of drawing elements are compared"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "{ k: FRAME / box[ 2 ], x: box[ 0 ], y: box[ 1 ] }",
+		"replace": "{ k: 1, x: 0, y: 0 }",
+		"why": "a mark in another viewBox is not scaled to the Lucide frame"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "scored.length && ( 1 === scored.length || scored[ 0 ].worst < scored[ 1 ].worst ) ? scored[ 0 ].name : null;\n}",
+		"replace": "scored.length ? scored[ 0 ].name : null;\n}",
+		"why": "two equally near icons name the first"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "Math.max( reach( a, b ), reach( b, a ) )",
+		"replace": "reach( a, b )",
+		"why": "only one direction of the outline gap is read"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "! sweep && span > 0 && ( span -= 2 * Math.PI );",
+		"replace": "! sweep && span > 0 && ( span += 0 );",
+		"why": "an arc swept the other way is not turned back"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "4 === box.length && box.every( Number.isFinite ) && box[ 2 ] > 0 && box[ 2 ] === box[ 3 ]",
+		"replace": "4 === box.length",
+		"why": "a non-square viewBox is scaled by its width"
+	}
+]

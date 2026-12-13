@@ -58,5 +58,11 @@
 		"find": "\"attributes\": { \"dot\": true, \"markerShape\": \"icon\" },",
 		"replace": "\"attributes\": { \"markerShape\": \"icon\" },",
 		"why": "the dot setting is left off, so no marker shows"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "icon.tolerance, undefined, icon.outlineTolerance )",
+		"replace": "icon.tolerance )",
+		"why": "the label rule names a drawn glyph by exact commands only, so the pin keeps the default mark"
 	}
 ]

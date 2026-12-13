@@ -716,7 +716,8 @@
 				"attributes": { "dot": true, "markerShape": "icon" },
 				"slot": "::before",
 				"tolerance": 1,
-				"reason": "a glyph the draft's code draws as the label's first content, with no stamp of its own (a map pin built at run time: the inventory's `drawnLead`), is the label's own leading marker drawn as an icon: the dot setting is on with the icon marker shape, and the marker layer is read at the label's first direct <svg> child (the plain finder `:scope > svg`); the icon is named when the drawing is a Lucide icon (a hand-drawn copy within the tolerance), else the marker stays unnamed and the label draws its default mark"
+				"outlineTolerance": 1.5,
+				"reason": "a glyph the draft's code draws as the label's first content, with no stamp of its own (a map pin built at run time: the inventory's `drawnLead`), is the label's own leading marker drawn as an icon: the dot setting is on with the icon marker shape, and the marker layer is read at the label's first direct <svg> child (the plain finder `:scope > svg`); the icon is named when the drawing is a Lucide icon: a hand-drawn copy within the tolerance, or the same outline drawn from other commands in another viewBox (a pin of smooth curves in a 20 by 20 box) within outlineTolerance units of the 24 unit Lucide frame (lib/fill-icon.mjs::lucideNearest); else the marker stays unnamed and the label draws its default mark"
 			},
 			"beforeHeading": {
 				"maxWords": 10,
