@@ -38,6 +38,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-container-wrapper.php'
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-motion-pause.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-motion-easing.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-carousel-arrows.php';
 
 // CSS-keyword sanitiser — for free-text attrs concatenated into raw CSS
 // declarations (textTransform / fontWeight / fontStyle / border-style) —
@@ -49,9 +50,6 @@ $autoplay       = $attributes['autoplay'] ?? false;
 $autoplay_speed = $attributes['autoplaySpeed'] ?? 5000;
 $show_dots      = $attributes['showDots'] ?? true;
 $show_arrows    = $attributes['showArrows'] ?? true;
-// Where the arrows sit: beside the track (the default) or in a row above it, at the end of the section header's row. Any other
-// value keeps them beside the track.
-$arrows_in_header = 'header' === ( $attributes['arrowPlacement'] ?? 'beside' );
 // slidesVisible is a TIER OBJECT; a saved scalar reads as the desktop count. Tablet inherits desktop, mobile is one
 // slide, unless the tier is set.
 $slides_tiers   = sgs_responsive_normalise_object( $attributes['slidesVisible'] ?? 1 );
@@ -374,12 +372,9 @@ $slider_scoped_css .= sgs_carousel_controls_css(
 		'dot_pseudo' => '::before',
 	)
 );
-// The arrows row's distance above the track (header placement only): a scoped rule on the row, so a slider that keeps its arrows
-// beside the track prints none.
-$arrows_header_gap = $arrows_in_header ? sgs_css_length_value( $attributes['arrowHeaderGap'] ?? '' ) : '';
-if ( '' !== $arrows_header_gap ) {
-	$slider_scoped_css .= $root_sel . '>.sgs-testimonial-slider__arrows{margin-bottom:' . $arrows_header_gap . ';}';
-}
+// The arrows row's distance above the track (header placement only), printed through the shared carousel arrows helper: a slider
+// that keeps its arrows beside the track prints none.
+$slider_scoped_css .= sgs_carousel_arrows_header_css( $attributes, $root_sel, 'sgs-testimonial-slider__arrows' );
 $track_style_attr   = '';
 
 // ── Unique prefix for slide/dot IDs ────────────────────────────────────────
@@ -541,14 +536,11 @@ if ( ! empty( $schema_items ) ) {
  * Controls bar sits beneath the full-width card row, centred.
  */
 // Header placement: the two arrows are one row before the stage (absolutely placed above the track by style.css), so the stage
-// holds the track alone; with the arrows off there is no row.
-$arrows_row = ( $arrows_in_header && '' !== $arrow_prev_html )
-	? '<div class="sgs-testimonial-slider__arrows">' . $arrow_prev_html . $arrow_next_html . '</div>'
-	: '';
-if ( '' !== $arrows_row ) {
-	$arrow_prev_html = '';
-	$arrow_next_html = '';
-}
+// holds the track alone; with the arrows off there is no row (includes/helpers-carousel-arrows.php).
+$arrows          = sgs_carousel_arrows_row( $attributes, 'sgs-testimonial-slider__arrows', $arrow_prev_html, $arrow_next_html );
+$arrows_row      = $arrows['row'];
+$arrow_prev_html = $arrows['prev'];
+$arrow_next_html = $arrows['next'];
 $slider_inner = sprintf(
 	'%s<div class="sgs-testimonial-slider__stage">%s<div class="sgs-testimonial-slider__track" aria-live="polite" tabindex="0"%s%s>%s</div>%s</div>%s',
 	$arrows_row,

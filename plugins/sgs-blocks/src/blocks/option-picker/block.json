@@ -396,7 +396,7 @@
 		"tileGap": {
 			"type": "string",
 			"default": "",
-			"description": "Gap between tiles, tile pill style only (CSS length, e.g. \"12px\"). Empty = the framework default (8px)."
+			"description": "Gap between tiles, tile pill style only (CSS length, e.g. \"12px\"). Empty = the framework default (8px). A picker a Buy box draws takes its gap from the Buy box's pickerPillGap instead."
 		},
 		"pillSize": {
 			"type": "string",

@@ -31,7 +31,7 @@ import {
 	TypographyControls,
 	resolveColourToken,
 	ResponsiveBoxControls,
-	SgsLengthControl,
+	CarouselArrowPlacementItems,
 	IconPreview,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
@@ -629,62 +629,10 @@ export default function Edit( { attributes, setAttributes } ) {
 							__nextHasNoMarginBottom
 						/>
 					</ToolsPanelItem>
-					<ToolsPanelItem
-						label={ __( 'Arrow placement', 'sgs-blocks' ) }
-						hasValue={ () => 'header' === arrowPlacement }
-						onDeselect={ () =>
-							setAttributes( {
-								arrowPlacement: 'beside',
-								arrowHeaderGap: '',
-							} )
-						}
-					>
-						<SelectControl
-							label={ __( 'Arrow placement', 'sgs-blocks' ) }
-							help={ __(
-								'Beside the track keeps the arrows either side of the cards. In the header row puts both in a row above the track, at the end of the slider, so the cards run the full width.',
-								'sgs-blocks'
-							) }
-							value={ arrowPlacement || 'beside' }
-							options={ [
-								{
-									label: __( 'Beside the track', 'sgs-blocks' ),
-									value: 'beside',
-								},
-								{
-									label: __( 'In the header row', 'sgs-blocks' ),
-									value: 'header',
-								},
-							] }
-							onChange={ ( val ) =>
-								setAttributes( { arrowPlacement: val } )
-							}
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-						/>
-					</ToolsPanelItem>
-					{ 'header' === arrowPlacement && (
-						<ToolsPanelItem
-							label={ __( 'Gap above the track', 'sgs-blocks' ) }
-							hasValue={ () => !! arrowHeaderGap }
-							onDeselect={ () =>
-								setAttributes( { arrowHeaderGap: '' } )
-							}
-						>
-							<SgsLengthControl
-								label={ __( 'Gap above the track', 'sgs-blocks' ) }
-								help={ __(
-									'How far the arrows row sits above the top of the cards. Empty keeps the default.',
-									'sgs-blocks'
-								) }
-								value={ arrowHeaderGap || '' }
-								onChange={ ( val ) =>
-									setAttributes( { arrowHeaderGap: val || '' } )
-								}
-								presets={ false }
-							/>
-						</ToolsPanelItem>
-					) }
+					<CarouselArrowPlacementItems
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
 					<ToolsPanelItem
 						label={ __( 'Previous arrow icon', 'sgs-blocks' ) }
 						hasValue={ () =>

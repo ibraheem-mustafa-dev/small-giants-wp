@@ -6,6 +6,13 @@
  * Each is an off-by-default setting: an empty value prints nothing, so the stylesheet's own spacing governs. Split out of
  * render.php so that file does not grow (its size cap).
  *
+ * The gap of a picker's options row has one owner inside a buy box: `pickerPillGap` here. sgs/option-picker's own `tileGap`
+ * (a custom property its tile style reads) is the gap of a standalone picker; the buy box forwards no `tileGap` to the pickers it
+ * draws, and this rule's selector (the buy box's scope class, `.sgs-option-picker`, then the options row) outranks the picker's own
+ * gap rule, so a picker inside a buy box takes its gap from `pickerPillGap` alone. The configurator's pick-box settings
+ * (`pickTileGap`, `pickPricedGap`, `pickOptionGap`) are narrower scopes with their own rules (configurator.php). Pinned by
+ * tests/php/BuyboxPickerGapPrecedenceTest.php.
+ *
  * @package SGS\Blocks
  */
 

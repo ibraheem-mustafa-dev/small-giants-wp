@@ -1050,7 +1050,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								setAttributes( { tileGap: val ?? '' } )
 							}
 							help={ __(
-								'Space between tiles. Empty uses the framework default (8px).',
+								'Space between tiles. Empty uses the framework default (8px). A picker inside a Buy box takes its gap from the Buy box’s “Space between options” instead.',
 								'sgs-blocks'
 							) }
 						/>

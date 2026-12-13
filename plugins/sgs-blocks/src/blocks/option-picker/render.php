@@ -364,7 +364,9 @@ if ( '' !== $pill_sel_radius_vals['desktop'] ) {
 }
 // Tile gap (Wave B, tile pill style only) — CSS-length string, same shape as
 // the border-radius vars above. Empty = unset, style.css's own
-// `var(--sgs-option-picker-tile-gap, 8px)` fallback governs.
+// `var(--sgs-option-picker-tile-gap, 8px)` fallback governs. This is a standalone
+// picker's gap: a picker a buy box draws gets no tileGap (the buy box forwards none) and
+// takes its gap from the buy box's pickerPillGap rule instead (buybox/spacing.php).
 if ( '' !== $tile_gap_raw ) {
 	$tile_gap_safe = sgs_css_length_value( $tile_gap_raw );
 	if ( '' !== $tile_gap_safe ) {

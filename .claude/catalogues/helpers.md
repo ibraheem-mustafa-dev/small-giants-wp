@@ -214,6 +214,14 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_button_kit_classes` | `function sgs_button_kit_classes( array $attrs, string $prefix, string $element = '' ): string` | The classes a built-in button carries so its shared preset rules apply: ' sgs-btn-kit-<hash>' and, where the preset sets a pressed look, '… | no markup |
 | `sgs_button_kit_css` | `function sgs_button_kit_css( array $attrs, string $prefix, string $selector, array $opts = array() ): string` | Scoped CSS for one built-in button (a button a block renders itself in PHP) from its prefixed look set: the preset choice, colours and… | no markup |
 
+#### `includes/helpers-carousel-arrows.php` — 3 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_carousel_arrows_in_header` | `function sgs_carousel_arrows_in_header( array $attributes ): bool` | Whether the arrows sit in the header row. | no markup |
+| `sgs_carousel_arrows_header_css` | `function sgs_carousel_arrows_header_css( array $attributes, string $root_sel, string $row_class ): string` | The arrows row's distance above the track (header placement only): one scoped rule on the row, '' for a carousel that keeps its arrows… | no markup |
+| `sgs_carousel_arrows_row` | `function sgs_carousel_arrows_row( array $attributes, string $row_class, string $prev_html, string $next_html…` | The arrows row, and the two arrows left for beside the track. | tags div |
+
 #### `includes/helpers-carousel-dots.php` — 4 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -769,7 +777,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_quote_mark` | `function sgs_quote_mark( array $attributes, string $root_sel, string $mark_class, $block ): array` | The quote mark's element and the scoped rules that carry its look. | tags span; aria aria-hidden |
+| `sgs_quote_mark` | `function sgs_quote_mark( array $attributes, string $root_sel, string $mark_class, $block ): array` | The quote mark's glyph text and the scoped rules that carry its look. | no markup |
 
 #### `includes/helpers-responsive.php` — 19 function(s)
 
@@ -1238,7 +1246,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**119 files, 628 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**120 files, 631 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1251,6 +1259,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `BorderSidesSwitch.js` | `BorderSidesSwitch (default)` | BorderSidesSwitch: the linked/unlinked sides toggle for a border's style and colour, drawn as the width's own |
 | `BorderStyleControl.js` | `BorderStyleControl (default)`, `ICON_BORDER_STYLES`, `ALL_BORDER_STYLES` | BorderStyleControl — thin SGS wrapper matching WP core's native `BorderControlStylePicker` exactly (Bean-directed, 2026-08-19). |
 | `BuiltinButtonPanel.js` | `BuiltinButtonPanel (default)`, `builtinButtonAttrName`, `builtinButtonAttrKeys`… | The built-in button kit's editor panel mount. |
+| `CarouselArrowPlacement.js` | `CarouselArrowPlacementItems (default)` | Where a carousel's previous and next arrows sit: the two inspector items for `arrowPlacement` and `arrowHeaderGap`. |
 | `CarouselControls.js` | `CarouselControls (default)`, `carouselControlsAttrKeys`, `carouselControlsColourRows` | The carousel controls mount: one component for a slider block's arrows (and its pause button) and its dots. |
 | `CarouselDotsPanel.js` | `CarouselDotsPanel (default)`, `carouselDotsAttrName`, `carouselDotsAttrKeys`… | The carousel dots kit's editor panel mount. |
 | `CloseOffsetControl.js` | `CloseOffsetControl (default)`, `closeOffsetAt`, `closeOffsetTransform` | CloseOffsetControl: the inspector control for the shared close-offset shape (includes/helpers-close-offset.php). |
@@ -1267,7 +1276,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `GradientCapableColourControl.js` | `GradientCapableColourControl (default)`, `isGradientValue` | GradientCapableColourControl — the text-colour gradient rollout's shared control (D636 Task 1b, "text" builder). |
 | `GradientOverlayControl.js` | `GradientOverlayControl (default)`, `gradientOverlayAttrName`, `gradientOverlayAttrKeys` | GradientOverlayControl |
 | `hideDuplicateLabels.js` | `markDuplicateLabels`, `useHideDuplicateLabels`, `DUPLICATE_LABEL_CLASS` | Hides, by the visually-hidden technique, the label an inner control draws when it repeats the label its `ResponsiveOverride`… |
-| `ImageFallbackControls.js` | `imageFallbackFill`, `imageFallbackColourRow`, `ImageFallbackToggle` | The image fallback controls (`imageFallback`, `imageFallbackColour`): the switch that draws a neutral tile where a picture is… |
+| `ImageFallbackControls.js` | `imageFallbackAttrKeys`, `imageFallbackFill`, `imageFallbackColourRow`… | The image fallback controls (`imageFallback`, `imageFallbackColour`): the switch that draws a neutral tile where a picture is… |
 | `index.js` | `ResponsiveControl`, `BooleanResponsiveControl`, `ResponsiveOverride`… | export { default as ResponsiveControl } from './ResponsiveControl'; export { default as BooleanResponsiveControl } from… |
 | `InheritedBoxContext.js` | `InheritedBoxContext` | What each side or corner of a box takes from a wider device tier, for the box control inside a `ResponsiveOverride`. The override… |
 | `KitColourPanel.js` | `KitColourPanel (default)` | KitColourPanel: a kit's own Colour panel, for a block that keeps the kit's colour rows apart. |
@@ -1283,7 +1292,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `MotionPausePreview.js` | `MotionPausePreview (default)` | Editor-canvas twin of the shared pause / play button (includes/helpers-motion-pause.php). |
 | `PlacedSuspense.js` | `PlacedSuspense (default)` | PlacedSuspense: a `Suspense` whose late content lands where the JSX puts it, inside an inspector fill. |
 | `ProductPickerControl.js` | `ProductPickerControl (default)` | Picks one WooCommerce product for a one-tap add-to-basket button: the cart drawer's empty state (`emptyProductId`) and… |
-| `QuoteMarkPanel.js` | `QuoteMarkPanel (default)`, `quoteMarkPreviewStyle`, `quoteMarkColourRow`… | The decorative quote mark group (quoteMarkGlyph, quoteMarkColour, quoteMarkSize, quoteMarkFontWeight, quoteMarkFontFamily) that… |
+| `QuoteMarkPanel.js` | `QuoteMarkPanel (default)`, `quoteMarkAttrKeys`, `quoteMarkPreviewStyle`… | The decorative quote mark group (quoteMarkGlyph, quoteMarkColour, quoteMarkSize, quoteMarkFontWeight, quoteMarkFontFamily) that… |
 | `ResponsiveBoxControl.js` | `ResponsiveBoxControl (default)`, `ResponsiveBorderRadiusControl`, `BOX_UNITS`… | ResponsiveBoxControl / ResponsiveBorderRadiusControl — shared responsive box-family editor controls (Box-object interface… |
 | `ResponsiveBoxControls.js` | `ResponsiveBoxControls (default)` | ResponsiveBoxControls: the one shared "Spacing" inspector panel (Spec 37 FR-37-16, Spec 49 §9.5). |
 | `ResponsiveControl.js` | `ResponsiveControl (default)` | Responsive breakpoint switcher for block sidebar controls. |
@@ -1328,7 +1337,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**81 files.**
+**82 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

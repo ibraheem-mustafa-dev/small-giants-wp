@@ -4217,7 +4217,7 @@
 		"pickerPillGap": {
 			"type": "string",
 			"default": "",
-			"description": "Space between a picker's options (pills or tiles), as a CSS length. Empty keeps the stylesheet's 8px."
+			"description": "Space between a picker's options (pills or tiles), as a CSS length. Empty keeps the stylesheet's 8px. The one owner of this gap inside a Buy box: it outranks a standalone option picker's own tileGap."
 		},
 		"configColGap": {
 			"type": "string",
