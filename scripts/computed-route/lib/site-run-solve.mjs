@@ -23,10 +23,12 @@ const REFUSED = 2;
 // header, footer, forms and template in place) and no apply before every Solve ended; without Solve in the run, `solve` hands each surface
 // on. Solves and applies go wave by wave (`waves`), an apply wave reading side by side and writing in order (lib/apply-lanes.mjs). The verify
 // stage reads the pages once nothing is left to apply. The shop look then writes into the finished posts, and the walks measure the result.
-export async function runPasses( { ready, pool, build, toast = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, shopLook, walk } ) {
+export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, shopLook, walk } ) {
 	const kept = async ( list, fn ) => ( await pool( list, fn ) ).filter( Boolean );
 	const built = await kept( ready, build );
 	await toast();
+	// The pages and products are built: each one's own menu item is written before Solve measures the header (lib/site-run-nav-current.mjs).
+	await navCurrent();
 	const solved = [];
 	for ( const wave of waves( built ) ) {
 		solved.push( ...await kept( wave, solve ) );

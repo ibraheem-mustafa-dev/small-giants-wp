@@ -1,0 +1,11 @@
+[
+	{"file": "lib/site-run-nav-current.mjs", "find": "read: stages.includes( 'inventory' ) || stages.includes( 'propose' ),", "replace": "read: false,", "why": "the full rerun never reads the draft's header marks"},
+	{"file": "lib/site-run-nav-current.mjs", "find": "read: stages.includes( 'inventory' ) || stages.includes( 'propose' ),", "replace": "read: true,", "why": "a run of the later stages reads the draft too"},
+	{"file": "lib/site-run-nav-current.mjs", "find": "write: stages.includes( 'build' ),", "replace": "write: false,", "why": "the full rerun never writes the pages' own menu items"},
+	{"file": "lib/site-run-nav-current.mjs", "find": "write: stages.includes( 'build' ),", "replace": "write: true,", "why": "a run with no build stage writes the menu items"},
+	{"file": "lib/site-run-nav-current.mjs", "find": "\twriteMenuMap( path.join( repo, 'sites', client, 'build', 'menu-map.json' ), site, readState( runPhp, rows ).menus );\n", "replace": "", "why": "the header items are not recorded before they are read, so no label finds its item"},
+	{"file": "lib/site-run-nav-current.mjs", "find": "const code = await read( { repo, client }, { log: ( l ) => lines.push( l ) } );", "replace": "const code = 0;", "why": "the reader never runs"},
+	{"file": "lib/site-run-solve.mjs", "find": "\tawait navCurrent();\n", "replace": "", "why": "Solve runs without the own menu items written"},
+	{"file": "site-run.mjs", "find": "\t\tif ( navCurrentSteps( stages ).read ) {", "replace": "\t\tif ( false ) {", "why": "the run never reads the draft's header marks"},
+	{"file": "site-run.mjs", "find": "\t\t\t\tif ( ! navCurrentSteps( stages ).write ) {\n\t\t\t\t\treturn;\n\t\t\t\t}", "replace": "\t\t\t\treturn;", "why": "the run never writes the own menu items"}
+]

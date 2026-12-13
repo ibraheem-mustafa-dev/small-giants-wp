@@ -144,8 +144,12 @@ import { turnWaitIn, withBuildTurn } from './lib/build-turn.mjs';
 import { writeInPlace } from './lib/apply-hold.mjs';
 import { workerPool, jobsFlag, siteCeiling, MIN_WORKERS } from './lib/worker-pool.mjs';
 import { commitOf, exclusiveQueue, recordedRun } from './lib/site-run-timing.mjs';
+import { navCurrentReadStep, navCurrentSteps, navCurrentWriteStep } from './lib/site-run-nav-current.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
+// The run-level stage names of R104's two steps in status.json.
+const NAV_CURRENT_READ = 'nav-current';
+const NAV_CURRENT_WRITE = 'nav-current-write';
 const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk' ];
 // The stages that open, write or read a surface's post on the site (the others read the draft alone): only a run with one of them needs a
 // layout surface's post to exist on the site.
@@ -1037,6 +1041,12 @@ async function siteRun( argv, openRecord ) {
 		console.log( reply.error ? `test order: none (${ reply.error }); the order confirmation is not read` : `test order ${ reply.id }: ${ shown[ 'order-confirmation' ] }` );
 	}
 	try {
+		// R104: the header item each page and product marks as its own is read from the draft before the surfaces are proposed (lib/site-run-nav-current.mjs).
+		if ( navCurrentSteps( stages ).read ) {
+			const t = Date.now();
+			const r = await navCurrentReadStep( { repo: REPO, client, stages } ).catch( ( e ) => ( { code: 1, lines: [ String( e.message || e ) ] } ) );
+			note( 'run', NAV_CURRENT_READ, 0 === r.code, Date.now() - t, r.lines.slice( -3 ).join( ' | ' ).slice( 0, 400 ) );
+		}
 		const looked = stages.some( ( s ) => [ 'propose', 'fill' ].includes( s ) ) ? looks().catch( ( e ) => note( 'run', 'looks', false, 0, String( e.message || e ).slice( 0, 400 ) ) ) : null;
 		const ready = ( await pool( hostsFirst( keys, hostOf ), async ( key ) => {
 			try {
@@ -1079,6 +1089,18 @@ async function siteRun( argv, openRecord ) {
 		await runPasses( {
 			ready: ready.sort( ( a, b ) => rank( a ) - rank( b ) ), pool, waves: ( list ) => solveWaves( list, rank ),
 			build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass, closeSession: async () => session && await session.close(),
+			navCurrent: async () => {
+				if ( ! navCurrentSteps( stages ).write ) {
+					return;
+				}
+				const t = Date.now();
+				try {
+					const r = navCurrentWriteStep( { repo: REPO, client, site, targets: readTargets(), stages, runPhp } );
+					note( 'run', NAV_CURRENT_WRITE, 0 === r.code, Date.now() - t, r.lines.slice( -3 ).join( ' | ' ).slice( 0, 400 ) );
+				} catch ( e ) {
+					note( 'run', NAV_CURRENT_WRITE, false, Date.now() - t, String( e.message || e ).slice( 0, 400 ) );
+				}
+			},
 			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			shopLook: () => shopLookStage().catch( ( e ) => note( 'run', SHOP_LOOK, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,
