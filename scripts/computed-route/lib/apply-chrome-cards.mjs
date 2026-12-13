@@ -4,8 +4,9 @@
 //     item's lift or scale as that part's sgsMotion hover and the item's shadow as the part's hover shadow settings. The block's
 //     built-in lift switches (`builtInHoverLift`, `shadowLiftOnHover`, whichever it declares) are turned off, so the draft's lift is not added to them. A strip whose own element has no hover but whose
 //     saved root hover moves it loses that root hover: the draft's strip does not move.
-//   - arrowHover: a block with an `icon` motion part takes the draft arrow's parent-driven slide as the icon part's hover,
-//     driven by the group (the whole row or card).
+//   - arrowHover: a block with an `icon` motion part takes the draft arrow's parent-driven slide as the icon part's hover. Its source
+//     is the block's own hover (`root`), the hover group the draft drives it from when that row or card is a linked block (`group`),
+//     else none: the layer plays on the icon's own hover.
 // The part, the shadow attributes and the built-in lift switch are found in the framework DB (block_attributes, motion_targets).
 import { elementMotion } from './fill-motion-element.mjs';
 import { motionTools } from './apply-family-statemotion.mjs';
@@ -113,5 +114,19 @@ export function arrowHover( ctx ) {
 	if ( ! m.element.hover ) {
 		return [ { status: 'no-setting', prop: 'icon hover', state: 'hover', why: m.unmapped.map( ( u ) => u.reason ).join( '; ' ) || 'no hover layer came from the arrow record' } ];
 	}
-	return partWrite( { ctx, part: 'icon', hover: m.element.hover, source: 'group', prop: 'icon hover', why: `${ target.tpl } the arrow slides with its row or card (${ records[ 0 ].id })`, record: records[ 0 ].id } );
+	const { source, how } = arrowSource( ctx, records[ 0 ] );
+	return partWrite( { ctx, part: 'icon', hover: m.element.hover, source, prop: 'icon hover', why: `${ target.tpl } the arrow slides with ${ how } (${ records[ 0 ].id })`, record: records[ 0 ].id } );
+}
+
+// What drives a parent-driven arrow slide (`--ax set by :hover on tpl N`): the hover source the icon's layer takes (Spec 38A §6.2).
+// The block itself hovered is `root`; a row or card that is a live block carrying a whole-block link (a hover group) is `group`;
+// anything else has no host the layer can listen to, so the layer plays on the icon's own hover (no source).
+function arrowSource( ctx, record ) {
+	const driver = Number( /set by :hover on tpl (\d+)/.exec( record.trigger?.detail ?? '' )?.[ 1 ] ?? NaN );
+	if ( driver === idOf( ctx.target.tpl ) ) {
+		return { source: 'root', how: 'the block\'s own hover' };
+	}
+	const host = ( ctx.surface?.pairs ?? [] ).find( ( p ) => ! p.slot && idOf( p.tpl ) === driver );
+	const attrs = host ? ctx.all?.blocks?.[ host.ref ]?.attrs : null;
+	return attrs?.sgsBlockLink || attrs?.sgsBlockLinkAuto ? { source: 'group', how: 'its row or card' } : { source: null, how: 'the icon\'s own hover (no hover group holds the row or card the draft drives it from)' };
 }

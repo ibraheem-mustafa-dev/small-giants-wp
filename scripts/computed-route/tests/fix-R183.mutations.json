@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/apply-chrome-cards.mjs",
+		"find": "attrs?.sgsBlockLink || attrs?.sgsBlockLinkAuto ? { source: 'group'",
+		"replace": "true ? { source: 'group'",
+		"why": "every parent-driven arrow takes the group source again"
+	},
+	{
+		"file": "lib/apply-chrome-cards.mjs",
+		"find": "attrs?.sgsBlockLink || attrs?.sgsBlockLinkAuto ? { source: 'group'",
+		"replace": "attrs?.sgsBlockLink ? { source: 'group'",
+		"why": "an automatic block link is no hover group"
+	},
+	{
+		"file": "lib/apply-chrome-cards.mjs",
+		"find": "attrs?.sgsBlockLink || attrs?.sgsBlockLinkAuto ? { source: 'group'",
+		"replace": "attrs?.sgsBlockLinkAuto ? { source: 'group'",
+		"why": "a whole-block link is no hover group"
+	},
+	{
+		"file": "lib/apply-chrome-cards.mjs",
+		"find": "if ( driver === idOf( ctx.target.tpl ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the block's own hover is not the root source"
+	},
+	{
+		"file": "lib/apply-chrome-cards.mjs",
+		"find": "const host = ( ctx.surface?.pairs ?? [] ).find( ( p ) => ! p.slot && idOf( p.tpl ) === driver );",
+		"replace": "const host = ( ctx.surface?.pairs ?? [] ).find( ( p ) => ! p.slot );",
+		"why": "any block on the surface counts as the driving card"
+	}
+]
