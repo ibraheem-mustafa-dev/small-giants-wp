@@ -81,12 +81,65 @@ export function panelRowFor( { e, plans, m, tplOf } ) {
 	return { plan, track, pieces };
 }
 
+// The touch strips of a pinned track as inventory elements: the ones their template key names once. pin: pinnedTracks' entry;
+// tplOf( element ): the element's template key.
+export const stripElements = ( { pin, m, tplOf } ) => pin.strips.map( ( k ) => m.els.filter( ( x ) => tplOf( x ) === k ) ).filter( ( list ) => 1 === list.length ).map( ( [ x ] ) => x );
+
+// The prompt a draft prints beside its touch strip (a swipe hint where the pinned form says "scroll"): an element in the strip's
+// parent that prints words with no wordy child of its own (an arrow glyph beside the words is fine), drawn at exactly the widths the
+// strip is and at none the track is. Read only where the pinned form has a hint of its own, so a paragraph that happens to be drawn
+// on narrow screens only is never taken for one. panel: panelRowFor's answer; strips: stripElements' answer; own: the widths the
+// track is shown at. Each element once, in document order.
+export function stripHints( { panel, strips, own, m } ) {
+	if ( ! panel?.pieces.hint ) {
+		return [];
+	}
+	const found = [];
+	for ( const s of strips ) {
+		const shown = m.shownAt( s );
+		if ( ! shown.length || shown.some( ( w ) => own.includes( w ) ) ) {
+			continue;
+		}
+		for ( const x of m.els ) {
+			const widths = m.shownAt( x );
+			x !== s && ! strips.includes( x ) && x.parentKey === s.parentKey && ! found.includes( x ) && m.words( x ) && m.kids( x ).every( ( k ) => ! m.words( k ) )
+				&& widths.length === shown.length && widths.every( ( w, i ) => w === shown[ i ] ) && found.push( x );
+		}
+	}
+	return found;
+}
+
+// The hint's words per device tier, `{ desktop?, tablet?, mobile? }`, or null when the draft prints none: the words drawn at 1440,
+// at 768 only where they differ from what tablet takes from desktop, and at 375 only where they differ from what mobile takes
+// from tablet (an unset device takes the wider device's words). The candidates are the pinned row's hint and the strip's prompts
+// (stripHints); a width that two of them are drawn at is ambiguous and reads nothing, with a note. A hint the inventory records
+// at no width keeps its words for desktop. hint: the row's hint element; prompts: stripHints' answer.
+export function hintWords( { hint, prompts = [], m } ) {
+	const out = { words: {}, notes: [] };
+	if ( ! hint ) {
+		return out;
+	}
+	const all = [ hint, ...prompts ];
+	let before = '';
+	for ( const [ tier, w ] of [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ] ) {
+		const drawn = all.filter( ( x ) => m.shownAt( x ).includes( w ) );
+		if ( drawn.length > 1 ) {
+			out.notes.push( `${ drawn.map( ( x ) => x.key ).join( ' and ' ) } are all drawn at ${ w }px, so the hint's ${ tier } words are not read` );
+			continue;
+		}
+		const words = drawn.length ? m.words( drawn[ 0 ] ) : 'desktop' === tier && ! m.shownAt( hint ).length ? m.words( hint ) : '';
+		words && words !== before && ( out.words[ tier ] = words );
+		before = words || before;
+	}
+	return out;
+}
+
 // What the block built at a pinned track reads beyond its own element: { slots, notes, attributes, widthAlternatives }.
 // panel: panelRowFor's answer for the row absorbed into it (null when none was); strips: the touch strips' inventory elements.
 // own: the slots the block already reads at the pinned form's elements ({ path: finder }); partsOf( strip ): the slots the same
 // rules read at that strip's own elements ({ path: finder }, lib/skeleton-item-field-slots.mjs at the strip's loop).
 // Each piece is read at the calibrated slot of every resting setting the framework DB places on its part (`rules.pinnedPanelRow.parts`);
-// the hint's words are the block's hint setting. A touch strip drawn only where the track is not is a width alternative, and each part
+// the hint's words per device are the block's hint setting (hintWords). A touch strip drawn only where the track is not is a width alternative, and each part
 // the pinned form reads at one of its elements (the year, the title, the card, the photo's frame, the row of cards) is read at the
 // strip's own element for that part where the strip is drawn: the alternative's `slots` ({ path: the strip element's key }).
 export function trackReads( { rule, db, block, e, panel = null, strips = [], m, finder, calibrated = {}, own: pinned = {}, partsOf = () => ( {} ) } ) {
@@ -102,8 +155,9 @@ export function trackReads( { rule, db, block, e, panel = null, strips = [], m, 
 			paths.forEach( ( p ) => ( out.slots[ p ] = finder( el ) ) );
 			! paths.length && out.notes.push( `${ el.key } is the ${ part } part of ${ block }, but the setting record has no drawn slot for its settings, so its look is not read` );
 		}
-		const words = panel.pieces.hint ? m.words( panel.pieces.hint ) : '';
-		words && rule.hint && ( out.attributes[ rule.hint ] = words );
+		const read = hintWords( { hint: panel.pieces.hint, prompts: stripHints( { panel, strips, own: m.shownAt( e ), m } ), m } );
+		Object.keys( read.words ).length && rule.hint && ( out.attributes[ rule.hint ] = read.words );
+		out.notes.push( ...read.notes );
 	}
 	const own = new Set( m.shownAt( e ) );
 	for ( const s of strips ) {

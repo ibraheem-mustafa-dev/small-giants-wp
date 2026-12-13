@@ -16,7 +16,7 @@ import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
 import { collapsePoint, childSlots, unitSlots, slideSlots, trailSlots } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
-import { pinnedTracks, panelRowFor, trackReads } from './skeleton-pinned-track.mjs';
+import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, cardMark, avatarBadge } from './skeleton-current-slide.mjs';
 import { attrsFor } from './db.mjs';
@@ -200,6 +200,13 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		panel && 'client decision' !== overrides( x, m.words( x ) )?.source && cls.classify( panel.track, null ).candidates[ 0 ]?.block === R.pinnedPanelRow.block && panelRows.set( x.key, panel );
 	} );
 	const panelOfTrack = new Map( [ ...panelRows.values() ].map( ( p ) => [ p.track.key, p ] ) );
+	// The prompt a draft prints beside a touch strip ("Swipe through our story"): the track's hint on the widths the strip is drawn at, so it is
+	// the timeline's hint for those devices and never a text block of its own (keyed by the prompt's element).
+	const stripPrompts = new Map();
+	panelOfTrack.forEach( ( panel ) => {
+		const pin = pins.find( ( p ) => p.track === tplOf( panel.track ) );
+		pin && stripHints( { panel, strips: stripElements( { pin, m, tplOf } ), own: m.shownAt( panel.track ), m } ).forEach( ( x ) => stripPrompts.set( x.key, panel ) );
+	} );
 	// The layer and ring of a pointer-tracked image reveal, by template key (lib/skeleton-peek-layer.mjs, `rules.cursorRevealLayer`): the card's cursor-field effect draws them.
 	const reveals = R.cursorRevealLayer ? peekReveals( { records: animations?.records || [], factRecord } ) : new Map();
 	// The layers absorbed into a card, each with the card and the layer's image: { layer, card, image: { key, id } | null }.
@@ -223,6 +230,14 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const why = R.pinnedPanelRow.reason;
 			record( e, { action: 'absorbed', reason: `drawn by ${ R.pinnedPanelRow.block }: ${ why }`, source: 'rule pinnedPanelRow', rule: 'pinnedPanelRow', confidence: 1, candidates: [], into: panel.track.key } );
 			absorbSubtree( e, { block: R.pinnedPanelRow.block, key: panel.track.key }, why, 'pinnedPanelRow' );
+			return null;
+		}
+		// The prompt beside the track's touch strip is the track's hint for the widths the strip is drawn at (rules.pinnedPanelRow).
+		const prompt = 'client decision' !== overrides( e, m.words( e ) )?.source ? stripPrompts.get( e.key ) : null;
+		if ( prompt ) {
+			const why = R.pinnedPanelRow.reason;
+			record( e, { action: 'absorbed', reason: `drawn by ${ R.pinnedPanelRow.block }: the hint it shows on the widths the swipe strip is drawn at; ${ why }`, source: 'rule pinnedPanelRow', rule: 'pinnedPanelRow', confidence: 1, candidates: [], into: prompt.track.key } );
+			absorbSubtree( e, { block: R.pinnedPanelRow.block, key: prompt.track.key }, why, 'pinnedPanelRow' );
 			return null;
 		}
 		// The layer and ring of a card's pointer-tracked image reveal are drawn by the card's cursor-field effect (rules.cursorRevealLayer).
@@ -436,7 +451,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		// the draft swaps in on narrow screens as its width alternative (lib/skeleton-pinned-track.mjs).
 		const pin = block === R.pinnedPanelRow?.block ? pins.find( ( p ) => p.track === tplOf( e ) ) : null;
 		if ( pin ) {
-			const strips = pin.strips.map( ( k ) => m.els.filter( ( x ) => tplOf( x ) === k ) ).filter( ( list ) => 1 === list.length ).map( ( [ x ] ) => x );
+			const strips = stripElements( { pin, m, tplOf } );
 			// The strip draws the same entries in a loop of its own: each part the pinned form reads at its first card is read at the strip's
 			// first card for the widths the strip is drawn at (lib/fill-read-alternates.mjs).
 			const partsOf = ( s ) => itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: s.key, inventory, factRecord, rootComponent, calibrated: calSettings( block ), finder, byKey: m.byKey } ).slots;

@@ -49,7 +49,7 @@
 	},
 	{
 		"file": "lib/skeleton-pinned-track.mjs",
-		"find": "words && rule.hint && ( out.attributes[ rule.hint ] = words );",
+		"find": "Object.keys( read.words ).length && rule.hint && ( out.attributes[ rule.hint ] = read.words );",
 		"replace": "",
 		"why": "the hint's words are not written"
 	},
@@ -112,5 +112,77 @@
 		"find": "Object.keys( pp.roles || {} ).filter( ( a ) => ! facts.attr( pp.block, a ) )",
 		"replace": "[].filter( ( a ) => ! facts.attr( pp.block, a ) )",
 		"why": "a rule naming settings the block lacks is valid"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "if ( ! panel?.pieces.hint ) {\n\t\treturn [];\n\t}",
+		"replace": "if ( false ) {\n\t\treturn [];\n\t}",
+		"why": "a prompt is paired with a pinned form that has no hint of its own"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "x !== s && ! strips.includes( x ) && x.parentKey === s.parentKey",
+		"replace": "x !== s && ! strips.includes( x )",
+		"why": "an element anywhere in the page drawn at the strip's widths is taken for its prompt"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "&& m.words( x ) && m.kids( x ).every( ( k ) => ! m.words( k ) )",
+		"replace": "&& m.words( x )",
+		"why": "an element holding wordy children is taken for a prompt"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "&& widths.length === shown.length && widths.every( ( w, i ) => w === shown[ i ] ) && found.push( x );",
+		"replace": "&& found.push( x );",
+		"why": "an element drawn at other widths than the strip is taken for its prompt"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "if ( ! shown.length || shown.some( ( w ) => own.includes( w ) ) ) {\n\t\t\tcontinue;",
+		"replace": "if ( ! shown.length ) {\n\t\t\tcontinue;",
+		"why": "a strip drawn where the track is too gives its prompt as well"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "words && words !== before && ( out.words[ tier ] = words );",
+		"replace": "words && ( out.words[ tier ] = words );",
+		"why": "every device's words are written even where they equal the wider device's"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "before = words || before;",
+		"replace": "before = words;",
+		"why": "a device with no words resets what the next device compares with"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "if ( drawn.length > 1 ) {",
+		"replace": "if ( false ) {",
+		"why": "two elements drawn at one width are both read"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "const all = [ hint, ...prompts ];",
+		"replace": "const all = [ hint ];",
+		"why": "the strip's prompt never reaches the hint"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "Object.keys( read.words ).length && rule.hint && ( out.attributes[ rule.hint ] = read.words );",
+		"replace": "Object.keys( read.words ).length && rule.hint && ( out.attributes[ rule.hint ] = read.words.desktop );",
+		"why": "the hint is written as the desktop string again"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "if ( prompt ) {\n\t\t\tconst why",
+		"replace": "if ( false ) {\n\t\t\tconst why",
+		"why": "the prompt is built as a text block as well as being the hint"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "'client decision' !== overrides( e, m.words( e ) )?.source ? stripPrompts.get( e.key ) : null;",
+		"replace": "stripPrompts.get( e.key );",
+		"why": "a client's decision on the prompt is overruled"
 	}
 ]

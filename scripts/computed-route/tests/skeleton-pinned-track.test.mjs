@@ -29,10 +29,14 @@ const page = ( o = {} ) => N( 'section', { recordStyle: [ [ 'position', 'relativ
 		N( 'div', { style: 'display:flex' }, [
 			N( 'span', { words: '01 / 04' } ),
 			N( 'div', { box: [ 200, 4 ] }, [ N( 'div', { box: [ 50, 4 ] } ) ] ),
-			N( 'span', { words: 'Scroll to explore' } ),
+			...( o.noHint ? [] : [ N( 'span', { words: 'Scroll to explore', shown: o.hintShown } ) ] ),
 			...( o.extra ? [ N( 'a', { words: 'Skip the story', attrs: { href: '#next' } } ) ] : [] ),
 		] ),
 	] ),
+	...( o.prompts || [] ).map( ( q ) => {
+		const el = N( 'div', { style: 'display:flex', words: q.words, shown: q.shown, ...( q.over || {} ) }, q.kids ?? [ N( 'span', { box: [ 16, 16 ] } ) ] );
+		return q.wrap ? N( 'div', {}, [ el ] ) : el;
+	} ),
 	N( 'div', { recordStyle: [ [ 'overflow-x', 'auto' ], [ 'scroll-snap-type', 'x mandatory' ] ], shown: o.stripShown || [ 375, 768 ] }, [ N( 'div', { words: '1962 A shop' } ) ] ),
 ] );
 const TRACK_KEY = 'Root/3#0';
@@ -50,7 +54,7 @@ test( 'MUST FAIL: the header row beside a pinned track is absorbed into the trac
 	assert.equal( header?.action, 'absorbed', `the header row is drawn by the timeline (got ${ header?.action })` );
 	assert.equal( header.rule, 'pinnedPanelRow' );
 	assert.equal( header.into, TRACK_KEY, 'into the block built at the track' );
-	assert.equal( timelineOf( r ).attributes.panelHint, 'Scroll to explore' );
+	assert.deepEqual( timelineOf( r ).attributes.panelHint, { desktop: 'Scroll to explore' }, 'the hint is words per device: the one the draft prints, for desktop' );
 	assert.deepEqual( [ 'Root/9#0', 'Root/11#0', 'Root/12#0' ].map( ( k ) => [ row( r, k )?.action, row( r, k )?.into ] ), [ [ 'absorbed', TRACK_KEY ], [ 'absorbed', TRACK_KEY ], [ 'absorbed', TRACK_KEY ] ], 'the counter, the bar and the hint are recorded as drawn by the timeline' );
 	assert.deepEqual( texts( r ).filter( ( k ) => /^Root\/(?:9|12)#/.test( k || '' ) ), [], 'neither the counter nor the hint is built as a text block' );
 } );
@@ -90,7 +94,7 @@ test( 'negative controls: a strip drawn where the stage is too is no alternative
 	const r = propose( { cal: { counterColour: { slot: SLOTS.counter } } } );
 	assert.deepEqual( Object.keys( timelineOf( r ).draftSlots || {} ).filter( ( k ) => Object.values( SLOTS ).includes( k ) ), [ SLOTS.counter ], 'only the calibrated part is read' );
 	assert.ok( row( r, TRACK_KEY ).slotNotes.some( ( t ) => /Root\/12#0 is the hint part of sgs\/timeline, but the setting record has no drawn slot/.test( t ) ), 'the hint with no slot is noted' );
-	assert.equal( timelineOf( r ).attributes.panelHint, 'Scroll to explore', 'the hint\'s words are read without a look slot' );
+	assert.deepEqual( timelineOf( r ).attributes.panelHint, { desktop: 'Scroll to explore' }, 'the hint\'s words are read without a look slot' );
 } );
 
 test( 'MUST FAIL: the rule names settings, a track role, a hint setting and css_elements the block has', () => {
@@ -105,4 +109,52 @@ test( 'MUST FAIL: the rule names settings, a track role, a hint setting and css_
 	assert.equal( bad( { hint: 'noSuchHint' } ).length, 1 );
 	assert.equal( bad( { parts: { row: 'noSuchPart' } } ).length, 1 );
 	assert.ok( bad( { block: 'sgs/noSuchBlock' } ).length >= 1 );
+} );
+
+// The prompt a draft prints beside its swipe strip ("Swipe through our story") is the timeline's hint for the devices the strip is
+// drawn at: the hint is words per device, desktop from the pinned row at 1440, tablet from 768 and mobile from 375 only where they
+// differ from what the device would take from the wider one (Indus Our Story, 2026-12-13).
+const SWIPE = 'Swipe through our story';
+const prompt = ( over = {} ) => ( { words: SWIPE, shown: [ 375, 768 ], ...over } );
+const IN = { hintShown: [ 1440 ] };
+const hintOf = ( r ) => timelineOf( r ).attributes.panelHint;
+
+test( 'MUST FAIL: the strip\'s prompt is the timeline\'s hint for the widths the strip is drawn at, the pinned row\'s hint for desktop', () => {
+	const r = propose( { ...IN, prompts: [ prompt() ] } );
+	assert.deepEqual( hintOf( r ), { desktop: 'Scroll to explore', tablet: SWIPE }, 'mobile takes the tablet words, so it is not written' );
+	assert.equal( row( r, 'Root/13#0' )?.action, 'absorbed', 'the prompt is drawn by the timeline' );
+	assert.equal( row( r, 'Root/13#0' ).rule, 'pinnedPanelRow' );
+	assert.equal( row( r, 'Root/13#0' ).into, TRACK_KEY );
+	assert.deepEqual( texts( r ).filter( ( k ) => /^Root\/13#/.test( k || '' ) ), [], 'the prompt is not built as a text block as well' );
+	assert.deepEqual( timelineOf( r ).widthAlternatives.map( ( a ) => a.key ), [ 'Root/15#0' ], 'the strip stays the width alternative' );
+} );
+
+test( 'MUST FAIL: a prompt drawn at mobile only is the mobile words, and one at tablet and one at mobile are each their device\'s', () => {
+	const mobile = propose( { ...IN, stripShown: [ 375 ], prompts: [ prompt( { shown: [ 375 ] } ) ] } );
+	assert.deepEqual( hintOf( mobile ), { desktop: 'Scroll to explore', mobile: SWIPE }, 'the hint is drawn at 768 by neither, so tablet takes desktop and is not written' );
+	const kept = propose( { ...IN, stripShown: [ 375 ], prompts: [ prompt( { shown: [ 375 ], words: 'Scroll to explore' } ) ] } );
+	assert.deepEqual( hintOf( kept ), { desktop: 'Scroll to explore' }, 'a device with no hint drawn takes the wider device\'s words, so mobile with those words writes nothing' );
+	const same = propose( { ...IN, prompts: [ prompt( { words: 'Scroll to explore' } ) ] } );
+	assert.deepEqual( hintOf( same ), { desktop: 'Scroll to explore' }, 'the same words on every device are written once' );
+} );
+
+test( 'negative controls: a prompt with no pinned hint, one with words of its own inside, one drawn at other widths than the strip, one elsewhere in the page, and an ambiguous pair', () => {
+	const noHint = propose( { ...IN, noHint: true, prompts: [ prompt() ] } );
+	assert.equal( hintOf( noHint ), undefined, 'a pinned form with no hint of its own pairs no prompt' );
+	assert.notEqual( row( noHint, 'Root/12#0' )?.action, 'absorbed', 'the prompt is Root/12 here: the row has no hint element' );
+	const wordy = propose( { ...IN, prompts: [ prompt( { kids: [ N( 'span', { words: 'then this' } ) ] } ) ] } );
+	assert.deepEqual( hintOf( wordy ), { desktop: 'Scroll to explore' }, 'an element with a wordy child is a block of content, not a prompt' );
+	assert.notEqual( row( wordy, 'Root/13#0' )?.action, 'absorbed' );
+	const other = propose( { ...IN, prompts: [ prompt( { shown: [ 375 ] } ) ] } );
+	assert.deepEqual( hintOf( other ), { desktop: 'Scroll to explore' }, 'a prompt drawn at fewer widths than the strip is not the strip\'s' );
+	const both = propose( { ...IN, prompts: [ prompt(), prompt( { words: 'Or just scroll' } ) ] } );
+	assert.deepEqual( hintOf( both ), { desktop: 'Scroll to explore' }, 'two prompts at one width say nothing for it' );
+	assert.ok( row( both, TRACK_KEY ).slotNotes.some( ( t ) => /Root\/13#0 and Root\/15#0 are all drawn at 768px/.test( t ) ), 'the clash is noted' );
+	const wrapped = propose( { ...IN, prompts: [ prompt( { wrap: true } ) ] } );
+	assert.deepEqual( hintOf( wrapped ), { desktop: 'Scroll to explore' }, 'an element that is not beside the strip is not its prompt' );
+	const everywhere = propose( { ...IN, stripShown: [ 375, 768, 1440 ], prompts: [ prompt( { shown: [ 375, 768, 1440 ] } ) ] } );
+	assert.deepEqual( hintOf( everywhere ), { desktop: 'Scroll to explore' }, 'a strip drawn where the track is too has no prompt of its own' );
+	const decided768 = propose( { ...IN, prompts: [ prompt() ], decisions: decided( { 'Root/13#0': { block: 'sgs/container' } } ) } );
+	assert.deepEqual( hintOf( decided768 ), { desktop: 'Scroll to explore', tablet: SWIPE }, 'the words are still the hint\'s; the client\'s decision keeps the element' );
+	assert.notEqual( row( decided768, 'Root/13#0' )?.action, 'absorbed', 'the client decided the element itself' );
 } );

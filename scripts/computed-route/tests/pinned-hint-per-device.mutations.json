@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "const all = [ hint, ...prompts ];",
+		"replace": "const all = [ hint ];",
+		"why": "the swipe prompt never reaches the hint, so tablet keeps no words of its own"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "words && words !== before && ( out.words[ tier ] = words );",
+		"replace": "words && ( out.words[ tier ] = words );",
+		"why": "mobile writes the tablet words again"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "if ( ! hint ) {\n\t\treturn out;",
+		"replace": "if ( false ) {\n\t\treturn out;",
+		"why": "a prompt with no hint is read"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "[ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ]",
+		"replace": "[ [ 'desktop', 1440 ], [ 'tablet', 375 ], [ 'mobile', 768 ] ]",
+		"why": "tablet reads the phone width and mobile the tablet width"
+	},
+	{
+		"file": "lib/skeleton-pinned-track.mjs",
+		"find": "x.parentKey === s.parentKey",
+		"replace": "true",
+		"why": "any element drawn at the strip's widths is its prompt"
+	}
+]
