@@ -250,6 +250,10 @@ OLD_SHAPE_DRAWN = {
     "sgs/brand-strip": {"circle": "circle", "none": "none"},
 }
 
+# Frozen rows that no longer describe the block: (block, old name) pairs `rows()` leaves out. The name is now one of the block's own
+# declared attributes (see STAYS), so a saved block carrying it is in the current shape and `check` must not count it as old.
+RETIRED_ROWS = {("sgs/decorative-image", "backgroundColourGradient")}
+
 # Old attributes outside the prefix grammar: (block, old name) -> (family, full new attribute name or note).
 EXTRA = {
     ("sgs/media", "displayWidth"): ("delete", "deleted (§13): sizes are derived"),
@@ -336,7 +340,6 @@ EXTRA = {
     ("sgs/decorative-image", "boxShadowColourHover"): ("rename", "layerBoxShadowColourHover"),
     ("sgs/decorative-image", "boxShadowHover"): ("report", "the Hover panel owns lift: shadow on hover is Effects data (WP-10a)"),
     ("sgs/decorative-image", "backgroundColour"): ("rename", "layerBackground"),
-    ("sgs/decorative-image", "backgroundColourGradient"): ("report", "no Background gradient form in §8"),
     ("sgs/decorative-image", "hideOnTablet"): ("hideon", "sgsHideOnTablet"),
     ("sgs/decorative-image", "hideOnMobile"): ("hideon", "sgsHideOnMobile"),
     ("sgs/responsive-logo", "logoId"): ("source", "logoSource"),
@@ -438,6 +441,8 @@ _STAYS_GROUPS = (
     ("sgs/option-picker", "the colour dot's own length: it draws a colour chip, not a picture, so it is no Width or Fit (W3c)", ("swatchSize",)),
     ("sgs/option-picker", "swatch selected-state ring and tick are picker UI, not media",
      ("swatchRingWidth", "swatchRingColour", "swatchTickInside", "swatchTickColour")),
+    ("sgs/decorative-image", "the layer's own box gradient fill, still declared in block.json and printed by render.php under the same name (the fill's gradient form beside layerBackground)",
+     ("backgroundColourGradient",)),
     ("sgs/decorative-image", "a floating layer's position, rotation, order and visibility describe the layer, not its media (Appendix A)",
      ("positionX", "positionY", "anchorTo", "positionTop", "positionRight", "positionBottom", "positionLeft", "rotation", "zIndex",
       "flipX", "fadeOnScroll", "overflow")),
@@ -617,6 +622,8 @@ def rows() -> list[dict]:
     seen = set()
     for row in frozen()["rows"]:
         key = (row["block"], row["old"])
+        if key in RETIRED_ROWS:
+            continue
         if row.get("base") is None and row.get("new_prefix") is None and key in EXTRA:
             family, target = EXTRA[key]
             row = {**row, "family": family, "target": target}
