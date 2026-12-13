@@ -129,7 +129,7 @@ export function fillReport( r ) {
 	const L = [
 		`# Fill: ${ r.surface }`, '',
 		`Client ${ r.client }. Draft: ${ r.draft }. ${ r.nodes } nodes, ${ r.targets } measured elements (draftRef and draftSlots). Fill writes rest-state styles, spacing, presence, words, links and motion (each node's sgsMotion: entrances and hover moves) in one root-down pass; hover, focus and active colour states are Solve's.`, '',
-		...( emptyPictures.length ? [ '## Picture placeholders with no picture', '', 'The draft shows these image placeholders empty: the client supplies the pictures later, so the blocks were given none.', '', '| Node | Block | Placeholder id | Label |', '|---|---|---|---|', ...emptyPictures.map( ( e ) => `| ${ e.node } | ${ e.block } | ${ e.id ?? '' } | ${ e.placeholder ?? '' } |` ), '' ] : [] ),
+		...( emptyPictures.length ? [ '## Picture placeholders with no picture', '', 'The draft shows these image placeholders empty: the client supplies the pictures later, so the blocks were given none (a block whose slot holds the empty-state atom draws the no-photo tile: lib/fill-empty-slot.mjs).', '', '| Node | Block | Placeholder id | Label |', '|---|---|---|---|', ...emptyPictures.map( ( e ) => `| ${ e.node } | ${ e.block } | ${ e.id ?? '' } | ${ e.placeholder ?? '' } |` ), '' ] : [] ),
 		...( missingPaint.length ? [ '## Resolved without default paint', '', `These blocks have no default paint on this site and were named in --allow-missing-paint, so their settings were resolved without it: ${ missingPaint.join( ', ' ) }.`, '' ] : [] ),
 		'| What | Count |', '|---|---|',
 		`| Settings written | ${ live } (and ${ replaced.size } a later write on the same setting replaced, marked \`supersededBy\`) |`,

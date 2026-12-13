@@ -1,0 +1,10 @@
+[
+	{"file": "lib/fill-empty-slot.mjs", "find": "if ( 'split' === prefix && 'split' !== ( node.attributes?.variant ?? 'standard' ) ) {", "replace": "if ( false ) {", "why": "a hero that is not the split variant is given a tile"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "if ( source && ( 'string' === typeof source ? source.trim() : Object.keys( source ).length ) ) {", "replace": "if ( false ) {", "why": "a slot holding its own picture is turned into a tile"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "if ( 1 !== states.length ) {", "replace": "if ( 0 === states.length ) {", "why": "a block with two empty-state slots is written the first"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "...( hasLabel && label ? [", "replace": "...( hasLabel ? [", "why": "a placeholder with no caption writes an empty label"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "{ attr: states[ 0 ], value: 'tile' }", "replace": "{ attr: states[ 0 ], value: 'tiles' }", "why": "the tile is written as another value"},
+	{"file": "lib/fill-empty-slot.mjs", "find": "const states = db.prepare( \"SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%EmptyState'\" )", "replace": "const states = db.prepare( \"SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%EmptyStatx'\" )", "why": "the block's empty-state setting is not looked up"},
+	{"file": "fill.mjs", "find": "const emptySlots = emptySlotWrites( { reads, nodes, flat, refOf, db } );", "replace": "const emptySlots = { writes: [], notes: [] };", "why": "Fill never calls the pass"},
+	{"file": "fill.mjs", "find": "'centred-line', EMPTY_SLOT, PASS_RESIDUAL", "replace": "'centred-line', PASS_RESIDUAL", "why": "the tile is confirmed against the draft's styles"}
+]
