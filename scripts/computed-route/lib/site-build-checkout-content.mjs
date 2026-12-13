@@ -51,6 +51,7 @@ export const WC = {
 	summaryTotals: 'woocommerce/checkout-order-summary-totals-block',
 	contact: 'woocommerce/checkout-contact-information-block',
 	address: 'woocommerce/checkout-shipping-address-block',
+	billing: 'woocommerce/checkout-billing-address-block',
 	methods: 'woocommerce/checkout-shipping-methods-block',
 	payment: 'woocommerce/checkout-payment-block',
 	actions: 'woocommerce/checkout-actions-block',
@@ -219,7 +220,11 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 			return [ WC.payment ];
 		}
 		if ( fieldsIn( s ).length ) {
-			return choicesIn( s ).length ? [ WC.address, WC.methods ] : [ WC.address ];
+			// WooCommerce draws the address before the delivery options; a step whose first choice comes before its first field in
+			// the draft puts the options first (the plan moves the address blocks after them).
+			const inStep = below( s );
+			const choicesFirst = choicesIn( s ).length && inStep.indexOf( choicesIn( s )[ 0 ] ) < inStep.indexOf( fieldsIn( s )[ 0 ] );
+			return choicesIn( s ).length ? ( choicesFirst ? [ WC.methods, WC.address ] : [ WC.address, WC.methods ] ) : [ WC.address ];
 		}
 		return choicesIn( s ).length ? [ WC.methods ] : [];
 	};
@@ -404,6 +409,9 @@ export function planCheckoutContent( draft ) {
 	const mapped = draft.steps.filter( ( s ) => s.blocks.length );
 	for ( const s of mapped.filter( ( x ) => ! x.gift ) ) {
 		s.blocks.forEach( ( block, i ) => sets.push( { block, attrs: { title: i ? '' : s.title }, why: i ? `step ${ s.key } draws this part inside "${ s.title }", so it has no heading of its own` : `step ${ s.key }'s heading` } ) );
+	}
+	for ( const s of mapped.filter( ( x ) => ! x.gift && WC.methods === x.blocks[ 0 ] && x.blocks.includes( WC.address ) ) ) {
+		moves.push( { block: WC.address, after: WC.methods, why: `step ${ s.key } draws its delivery options before its address fields` }, { block: WC.billing, after: WC.address, why: `step ${ s.key } draws its delivery options before its address fields` } );
 	}
 	if ( draft.pay ) {
 		const attrs = { placeOrderButtonLabel: draft.pay.label };

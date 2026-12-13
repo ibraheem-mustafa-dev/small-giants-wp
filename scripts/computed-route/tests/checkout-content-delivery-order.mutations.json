@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "const choicesFirst = choicesIn( s ).length && inStep.indexOf( choicesIn( s )[ 0 ] ) < inStep.indexOf( fieldsIn( s )[ 0 ] );", "replace": "const choicesFirst = false;", "why": "a step that draws its options first still gets the address first" },
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "const choicesFirst = choicesIn( s ).length && inStep.indexOf( choicesIn( s )[ 0 ] ) < inStep.indexOf( fieldsIn( s )[ 0 ] );", "replace": "const choicesFirst = true;", "why": "a step that draws its address first still gets the options first" },
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "{ block: WC.billing, after: WC.address, why: `step ${ s.key } draws its delivery options before its address fields` } );", "replace": ");", "why": "the billing address is left above the delivery options" },
+	{ "file": "lib/site-build-checkout-content.mjs", "find": "moves.push( { block: WC.address, after: WC.methods,", "replace": "false && moves.push( { block: WC.address, after: WC.methods,", "why": "the address blocks are not moved after the options" }
+]

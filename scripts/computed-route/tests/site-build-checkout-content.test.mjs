@@ -46,8 +46,8 @@ test( 'MUST FAIL: Eye Care\'s from-blank checkout gets 1 CONTACT / 2 DELIVERY / 
 	const checkout = attrsOf( p, WC.checkout );
 	assert.equal( checkout.showFormStepNumbers, true, 'the step headings lead with a number child: WooCommerce numbers the steps' );
 	assert.equal( attrsOf( p, WC.contact ).title, 'Contact' );
-	assert.equal( attrsOf( p, WC.address ).title, 'Delivery' );
-	assert.equal( attrsOf( p, WC.methods ).title, '', 'the delivery options sit inside the Delivery step: no heading and no number of their own' );
+	assert.equal( attrsOf( p, WC.methods ).title, 'Delivery', 'the Delivery step draws its options first: they carry its heading' );
+	assert.equal( attrsOf( p, WC.address ).title, '', 'the address fields sit inside the Delivery step: no heading and no number of their own' );
 	assert.equal( attrsOf( p, WC.payment ).title, 'Payment' );
 	assert.deepEqual( attrsOf( p, WC.actions ), { placeOrderButtonLabel: 'Pay now', className: 'is-style-with-price', priceSeparator: '' } );
 	assert.match( p.content, /<div class="wp-block-woocommerce-checkout-actions-block is-style-with-price"><\/div>/, 'the saved wrapper carries the class the attribute names' );
