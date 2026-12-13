@@ -324,13 +324,17 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			delete node.draftFingerprint;
 		}
 		// A row of chips that is the shop's category filter (rules.optionSetFilter.categoryFilter) draws that filter's own inner block.
-		// The wrapper holds nothing to paint: the taxonomy filter inside it reads the chip row's look.
+		// The container keeps the chip row's own box (its margin, width limit and padding: it stays anchored on the chip row); the
+		// wrapper inside it holds nothing to paint, and the taxonomy filter inside that reads the chip row's look.
 		if ( 'optionSetFilter' === r.rule && r.inner ) {
 			const copy = ( n ) => ( { name: n.name, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) } );
 			node.innerBlocks = r.inner.map( copy );
-			Object.assign( node.innerBlocks[ 0 ], { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
-			delete node.draftRef;
-			delete node.draftFingerprint;
+			const taxonomy = [ ...( ( n ) => { const all = ( x ) => [ x, ...x.innerBlocks.flatMap( all ) ]; return all( n ); } )( node ) ].find( ( n ) => n.name === R.filterRail?.groups?.category?.name );
+			Object.assign( taxonomy ?? node.innerBlocks[ 0 ], { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );
+			if ( ! R.optionSetFilter?.categoryFilter?.rowBox ) {
+				delete node.draftRef;
+				delete node.draftFingerprint;
+			}
 		}
 		if ( 'commerceRegion' === r.rule && r.inner ) {
 			const item = r.card ? m.byKey[ r.card ] : r.item ? m.byKey[ r.item ] : null;

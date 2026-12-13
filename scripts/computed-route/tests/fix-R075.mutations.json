@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return C.rowBox ? { name: C.rowBox.name, attributes: { ...( C.rowBox.attributes || {} ) }, innerBlocks: [ wrapper ], reason: C.reason } : { ...wrapper, reason: C.reason };",
+		"replace": "return { ...wrapper, reason: C.reason };",
+		"why": "R075: the chip row's box is lost (no container around the wrapper)"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "\t\t\tif ( ! R.optionSetFilter?.categoryFilter?.rowBox ) {\n\t\t\t\tdelete node.draftRef;\n\t\t\t\tdelete node.draftFingerprint;\n\t\t\t}\n",
+		"replace": "\t\t\tdelete node.draftRef;\n\t\t\tdelete node.draftFingerprint;\n",
+		"why": "R075: the row's container is not anchored on the chip row"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "Object.assign( taxonomy ?? node.innerBlocks[ 0 ], { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );",
+		"replace": "Object.assign( node.innerBlocks[ 0 ], { draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } );",
+		"why": "R075: the chip row's look is read at the container's first child, not at the taxonomy filter"
+	}
+]

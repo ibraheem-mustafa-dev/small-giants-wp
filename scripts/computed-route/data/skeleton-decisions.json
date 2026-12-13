@@ -1163,6 +1163,7 @@
 			"categoryFilter": {
 				"wrapper": { "name": "woocommerce/product-filters", "attributes": { "overlayMode": "off" } },
 				"taxonomyAttributes": { "sortOrder": "menu_order-asc" },
+				"rowBox": { "name": "sgs/container", "attributes": { "layout": "stack" }, "reason": "the chip row's own box (its margin, width limit and padding) is a container around the wrapper, anchored on the chip row, as the hand-built shop template holds it: WooCommerce's filter blocks have no box settings, so a wrapper alone would lose the row's spacing" },
 				"reason": "on the shop template, a row of chips that narrows the product listing by the catalogue's categories is the shop's category filter: WooCommerce's product_cat taxonomy filter in the chips display style (built from rules.filterRail's category group and choice style), so it filters the listing; the option picker would hand the wiring to a site build that nothing carries out on the shop template (shop-5). The chips keep the draft's order: the filter sorts by the categories' own order (taxonomyAttributes sortOrder menu_order-asc, WooCommerce's term `order` meta), which the catalogue step writes from the draft's chip list (catalogue.json `categories`); WooCommerce's default, by product count, reorders them"
 			}
 		},

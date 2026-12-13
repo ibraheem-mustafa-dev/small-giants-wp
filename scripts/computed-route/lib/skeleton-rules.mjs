@@ -1308,7 +1308,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const narrowsRegionLoop = ( chip ) => !! region?.item && narrowsList( chip, () => ( view.entry( region.item )?.template.membership.scFor ?? [] ).map( ( f ) => f.list ) );
 	// A row of chips that narrows the shop's product listing by the catalogue's categories is the shop template's own category
 	// filter (rules.optionSetFilter.categoryFilter): WooCommerce's taxonomy filter for product_cat in the chips' display style, built
-	// from rules.filterRail's category group and choice display style. At most one chip is no category (the one that clears the choice);
+	// from rules.filterRail's category group and choice display style, inside a container that keeps the chip row's own box. At most one chip is no category (the one that clears the choice);
 	// the counts show only when the draft's chips carry a number. Null anywhere else: another surface, a loop that is not the listing's,
 	// or chips that are not the catalogue's categories.
 	const categoryFilter = ( chips ) => {
@@ -1333,7 +1333,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const placed = ( surface.commerce.filters?.categoryOrder || [] ).map( norm );
 		const ordered = chips.filter( ( c ) => names.has( norm( m.words( c ) ) ) ).every( ( c ) => placed.includes( norm( m.words( c ) ) ) );
 		const taxonomy = { name: group.name, attributes: { taxonomy: group.attributes.taxonomy, displayStyle: style, showCounts: counted, ...( ordered ? structuredClone( C.taxonomyAttributes || {} ) : {} ) }, innerBlocks: [ { name: style, attributes: {}, innerBlocks: [] } ] };
-		return { name: C.wrapper.name, attributes: { ...( C.wrapper.attributes || {} ) }, innerBlocks: [ taxonomy ], reason: C.reason };
+		const wrapper = { name: C.wrapper.name, attributes: { ...( C.wrapper.attributes || {} ) }, innerBlocks: [ taxonomy ] };
+		// The chip row's own box (its margin, width limit and padding) is a container around the wrapper, anchored on the chip row, as the
+		// hand-built shop template holds it (rules.optionSetFilter.categoryFilter.rowBox).
+		return C.rowBox ? { name: C.rowBox.name, attributes: { ...( C.rowBox.attributes || {} ) }, innerBlocks: [ wrapper ], reason: C.reason } : { ...wrapper, reason: C.reason };
 	};
 
 	// The blocks already proposed for the element's ancestors, nearest first (an unwrapped ancestor has none).
