@@ -1,0 +1,8 @@
+[
+	{ "file": "lib/intake-inventory-target.mjs", "find": "return observedTargets( model, comp, expr, depth, path ) ?? none(", "replace": "return none(", "why": "an observer entry's target is resolved at runtime again" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "return collectionTargets( model, comp, decl, depth, path ) ?? targetOf( model, comp, decl.init, depth + 1, path );", "replace": "return targetOf( model, comp, decl.init, depth + 1, path );", "why": "a collection the observer observes is not followed to what was added to it" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "if ( 'IfStatement' === a.type && a.consequent === child ) {", "replace": "if ( false ) {", "why": "a guard on the call no longer narrows the observed elements" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "if ( kept.length && kept.length < t.sites.length ) {", "replace": "if ( false ) {", "why": "the narrowed set is never applied" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "'observe' === prop( n.callee ) && name === textOf( p, n.callee.object )", "replace": "'observe' === prop( n.callee )", "why": "any observe call counts, not the callback's own observer" },
+	{ "file": "lib/intake-inventory-target.mjs", "find": "/^(add|push)$/.test( prop( n.callee ) ?? '' ) && decl.id.name === n.callee.object?.name", "replace": "/^(add|push)$/.test( prop( n.callee ) ?? '' )", "why": "adds to any collection count" }
+]

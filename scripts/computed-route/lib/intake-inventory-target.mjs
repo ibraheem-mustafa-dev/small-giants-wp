@@ -85,7 +85,10 @@ export function targetOf( model, comp, expr, depth = 0, path = null ) {
 	if ( 'MemberExpression' === expr.type && /^(currentTarget|target)$/.test( prop( expr ) ?? '' ) ) {
 		const m = memberOf( p, expr );
 		const rows = ( model.rowsByComp.get( comp ) || [] ).filter( ( r ) => 'handler' === r.kind && 'template' === r.detail.wiring && m && r.detail.method === m.name );
-		return rows.length ? { tpl: rows.map( ( r ) => r.draftId.slice( r.draftId.lastIndexOf( ':' ) + 1 ) ), comp, selector: `${ textOf( p, expr ) } of ${ rows[ 0 ].detail.event }` } : none( `the event or observer entry target ${ textOf( p, expr ) }, resolved at runtime` );
+		if ( rows.length ) {
+			return { tpl: rows.map( ( r ) => r.draftId.slice( r.draftId.lastIndexOf( ':' ) + 1 ) ), comp, selector: `${ textOf( p, expr ) } of ${ rows[ 0 ].detail.event }` };
+		}
+		return observedTargets( model, comp, expr, depth, path ) ?? none( `the event or observer entry target ${ textOf( p, expr ) }, resolved at runtime` );
 	}
 	// The two operands of `a || b` (or `a ?? b`) are the elements the code may reach: those that resolve are the target.
 	if ( 'LogicalExpression' === expr.type && /^(\|\||\?\?)$/.test( expr.operator ) ) {
@@ -134,12 +137,82 @@ export function targetOf( model, comp, expr, depth = 0, path = null ) {
 					}
 				} );
 				if ( decl ) {
-					return targetOf( model, comp, decl.init, depth + 1, path );
+					return collectionTargets( model, comp, decl, depth, path ) ?? targetOf( model, comp, decl.init, depth + 1, path );
 				}
 			}
 		}
 	}
 	return none( 'resolved at runtime' );
+}
+
+// The elements an observer's entry names. `entry.target` inside the callback of `new IntersectionObserver( cb )` (or a
+// Resize or Mutation observer) is any element the code hands that observer's `observe( x )`: the union of what those `x`
+// resolve to. `sites` keeps each add site's tags (see collectionTargets) so a guard on the call can narrow the union
+// (animatedTarget). null when the expression is not an observer entry's target.
+function observedTargets( model, comp, expr, depth, path ) {
+	const p = model.progs.get( comp );
+	if ( 'Identifier' !== expr.object?.type ) {
+		return null;
+	}
+	const made = ancestors( p, expr ).filter( isFn ).map( ( fn ) => p.parents.get( fn ) ).find( ( up ) => 'NewExpression' === up?.type && /Observer$/.test( up.callee?.name ?? '' ) );
+	if ( ! made ) {
+		return null;
+	}
+	const holder = p.parents.get( made );
+	const name = 'AssignmentExpression' === holder?.type ? textOf( p, holder.left ) : 'VariableDeclarator' === holder?.type ? holder.id?.name : null;
+	const calls = name ? p.nodes.filter( ( n ) => 'CallExpression' === n.type && 'observe' === prop( n.callee ) && name === textOf( p, n.callee.object ) ) : [];
+	const parts = calls.map( ( c ) => targetOf( model, comp, c.arguments[ 0 ], depth + 1, path ) ).filter( ( x ) => x.tpl.length );
+	if ( ! parts.length ) {
+		return null;
+	}
+	const tpl = [ ...new Set( parts.flatMap( ( x ) => x.tpl ) ) ];
+	return { tpl, comp: parts[ 0 ].comp, selector: textOf( p, expr ), rule: `the elements handed to ${ name }.observe(): ${ [ ...new Set( parts.map( ( x ) => x.selector ) ) ].join( ' or ' ) }`, sites: parts.flatMap( ( x ) => x.sites ?? [ { tpl: x.tpl, tags: [] } ] ) };
+}
+
+// The elements a local collection (`const targets = new Set()` or an array literal) holds: what each `targets.add( x )` or
+// `.push( x )` in the program adds. Each add site is `{ tpl, tags }`, its tags the `key:value` pairs of an object literal
+// the add's own function assigns (`el._rv = { kind: 'draw' }` gives 'kind:draw'), which tell the add sites apart. null for
+// any other declaration.
+function collectionTargets( model, comp, decl, depth, path ) {
+	const p = model.progs.get( comp );
+	const init = decl.init;
+	if ( ! ( ( 'NewExpression' === init.type && /^(Set|Array)$/.test( init.callee?.name ?? '' ) ) || 'ArrayExpression' === init.type ) ) {
+		return null;
+	}
+	const adds = p.nodes.filter( ( n ) => 'CallExpression' === n.type && /^(add|push)$/.test( prop( n.callee ) ?? '' ) && decl.id.name === n.callee.object?.name && n.arguments.length );
+	const sites = adds.map( ( a ) => {
+		const t = targetOf( model, comp, a.arguments[ 0 ], depth + 1, path );
+		const fn = ancestors( p, a ).find( isFn );
+		const tags = [];
+		walkAst( fn?.body ?? a, ( n ) => {
+			if ( 'AssignmentExpression' === n.type && 'ObjectExpression' === n.right?.type ) {
+				n.right.properties.filter( ( x ) => 'ObjectProperty' === x.type && ! x.computed && 'string' === typeof literalOf( x.value ) ).forEach( ( x ) => tags.push( `${ x.key.name ?? x.key.value }:${ literalOf( x.value ) }` ) );
+			}
+		} );
+		return { tpl: t.tpl, comp: t.comp, selector: t.selector, tags };
+	} ).filter( ( x ) => x.tpl.length );
+	if ( ! sites.length ) {
+		return null;
+	}
+	return { tpl: [ ...new Set( sites.flatMap( ( x ) => x.tpl ) ) ], comp: sites[ 0 ].comp, selector: decl.id.name, rule: `the elements added to ${ decl.id.name }: ${ [ ...new Set( sites.map( ( x ) => x.selector ) ) ].join( ' or ' ) }`, sites };
+}
+
+// `key:value` pairs the guards around a node compare with `===` or `==` (`if ( rv.kind === 'draw' )` gives 'kind:draw'), for the
+// branch the node sits in, not its else.
+function guardTags( p, node ) {
+	const tags = [];
+	let child = node;
+	for ( const a of ancestors( p, node ) ) {
+		if ( 'IfStatement' === a.type && a.consequent === child ) {
+			walkAst( a.test, ( n ) => {
+				if ( 'BinaryExpression' === n.type && /^===?$/.test( n.operator ) && 'string' === typeof literalOf( n.right ) && prop( n.left ) ) {
+					tags.push( `${ prop( n.left ) }:${ literalOf( n.right ) }` );
+				}
+			} );
+		}
+		child = a;
+	}
+	return tags;
 }
 
 const isScope = ( x ) => isFn( x ) || 'BlockStatement' === x.type || 'Program' === x.type;
@@ -278,7 +351,13 @@ function objectConst( p, n ) {
 // the host's selector in its own.
 export function animatedTarget( model, comp, call, path = null ) {
 	const p = model.progs.get( comp );
-	const t = targetOf( model, comp, call.callee.object, 0, path );
+	let t = targetOf( model, comp, call.callee.object, 0, path );
+	// An observer's elements added under different tags: the call's own guard (`if ( rv.kind === 'draw' )`) keeps those with the tag.
+	const guards = t.sites ? guardTags( p, call ) : [];
+	const kept = guards.length ? t.sites.filter( ( s ) => guards.some( ( g ) => s.tags.includes( g ) ) ) : [];
+	if ( kept.length && kept.length < t.sites.length ) {
+		t = { ...t, tpl: [ ...new Set( kept.flatMap( ( s ) => s.tpl ) ) ], rule: `${ t.rule } tagged ${ guards.filter( ( g ) => kept.some( ( s ) => s.tags.includes( g ) ) ).join( ' or ' ) }` };
+	}
 	const into = t.created ? insertedInto( p, call.callee.object, path ) : null;
 	if ( ! into ) {
 		return t;
