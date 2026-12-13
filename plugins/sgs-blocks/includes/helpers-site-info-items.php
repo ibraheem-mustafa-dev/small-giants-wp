@@ -22,6 +22,40 @@ if ( ! function_exists( 'sgs_site_info_item_sources' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_site_info_hours_time_text' ) ) {
+	/**
+	 * An opening-hours string with its times written in the chosen format. `12h` turns each "09:30-17:00" range into
+	 * "9:30am - 5pm" (twelve-hour clock, am or pm, ":00" dropped, a spaced en dash), range by range, so a split day
+	 * ("09:30-12:00, 14:30-17:00") formats each range. Text that holds no range ("Closed", "By appointment") and any other
+	 * format value return the string as stored.
+	 *
+	 * @param string $value  The stored hours text for a day.
+	 * @param string $format 'stored' (the default) or '12h'.
+	 * @return string The text to print (not yet escaped).
+	 */
+	function sgs_site_info_hours_time_text( string $value, string $format = 'stored' ): string {
+		if ( '12h' !== $format ) {
+			return $value;
+		}
+		$clock = static function ( int $hour, int $minute ): string {
+			$suffix = ( $hour % 24 ) < 12 ? 'am' : 'pm';
+			$twelve = $hour % 12;
+			return ( 0 === $twelve ? 12 : $twelve ) . ( 0 === $minute ? '' : sprintf( ':%02d', $minute ) ) . $suffix;
+		};
+		$text   = preg_replace_callback(
+			'/\b(\d{1,2})[:.](\d{2})\s*[\x{2013}\x{2014}-]\s*(\d{1,2})[:.](\d{2})\b/u',
+			static function ( array $m ) use ( $clock ): string {
+				if ( (int) $m[1] > 24 || (int) $m[3] > 24 || (int) $m[2] > 59 || (int) $m[4] > 59 ) {
+					return $m[0];
+				}
+				return $clock( (int) $m[1], (int) $m[2] ) . " \u{2013} " . $clock( (int) $m[3], (int) $m[4] );
+			},
+			$value
+		);
+		return is_string( $text ) ? $text : $value;
+	}
+}
+
 if ( ! function_exists( 'sgs_site_info_hours_groups' ) ) {
 	/**
 	 * Opening hours with consecutive days that share the same hours folded into one group, e.g. Mon to Sat all

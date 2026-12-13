@@ -353,6 +353,15 @@
 			],
 			"description": "Only read by displayType 'hours'. 'rows' is one <dl> row per day (today's behaviour). 'condensed' groups consecutive days sharing the same hours string into one row, e.g. 'Mon–Sat 9.30–17.30'."
 		},
+		"hoursTimeFormat": {
+			"type": "string",
+			"default": "stored",
+			"enum": [
+				"stored",
+				"12h"
+			],
+			"description": "Only read by displayType 'hours'. 'stored' prints each day's hours as they are saved in Site Info. '12h' writes each time range on the twelve-hour clock with am or pm, whole hours without minutes and a spaced dash, e.g. '9:30am – 5pm'; text that holds no time range ('Closed') prints as stored."
+		},
 		"hoursDayNames": {
 			"type": "string",
 			"default": "short",
