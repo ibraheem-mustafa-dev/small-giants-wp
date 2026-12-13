@@ -18,6 +18,8 @@ const ws = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const NOT_TYPED = [ 'checkbox', 'radio', 'hidden', 'submit', 'button', 'reset', 'image', 'file', 'range', 'color' ];
 const HEADING = /^h[1-6]$/;
 const CONDITIONS = [ 'sc-if', 'sc-else' ];
+// A panel: a condition whose parent holds two or more conditions (one panel each).
+const isPanel = ( c ) => CONDITIONS.includes( c.tag ) && c.parent && c.parent.children.filter( ( s ) => CONDITIONS.includes( s.tag ) ).length >= 2;
 const camel = ( name ) => ( name.startsWith( 'sc-camel-' ) ? name.slice( 9 ).replace( /-/g, '' ) : name );
 
 // An opening tag's attributes, names lower-cased and the runtime's `sc-camel-<kebab>` spelling read as the property's name.
@@ -215,7 +217,6 @@ export function signedInWords( root, tokens, idx = null ) {
 	if ( 1 !== change.length ) {
 		return { found, gaps: [ `signed-in view: ${ change.length } password-change forms in the account draft, so its panels are not read` ] };
 	}
-	const isPanel = ( c ) => CONDITIONS.includes( c.tag ) && c.parent && c.parent.children.filter( ( s ) => CONDITIONS.includes( s.tag ) ).length >= 2;
 	const details = ancestors( change[ 0 ] ).find( isPanel );
 	if ( ! details ) {
 		return { found, gaps: [ 'signed-in view: the password-change form stands in no panel beside other panels, so the panels are not read' ] };
@@ -255,7 +256,6 @@ export function viewWords( root, idx, tokens ) {
 	if ( ! idx ) {
 		return { found, gaps: [ 'lost-password view: the draft has no logic to read the page band\'s words per view from' ] };
 	}
-	const isPanel = ( c ) => CONDITIONS.includes( c.tag ) && c.parent && c.parent.children.filter( ( s ) => CONDITIONS.includes( s.tag ) ).length >= 2;
 	const request = below( root ).filter( ( p ) => isPanel( p ) && below( p ).filter( ( n ) => 'form' === n.tag ).some( ( f ) => {
 		const fields = below( f ).filter( isField );
 		return fields.some( ( n ) => tokens.identity.includes( tokenOf( n ) ) || 'email' === typeOf( n ) ) && ! below( f ).some( ( n ) => 'input' === n.tag && 'password' === typeOf( n ) );
