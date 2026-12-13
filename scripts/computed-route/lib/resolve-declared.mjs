@@ -145,6 +145,56 @@ export function sizeShape( { prop, raw, def } ) {
 	return null;
 }
 
+// A shift as the `{x,y}` pair of lengths a setting holds it in (form-field-tiles' tileSelectedOffset, the chosen tile's move): { value: { x, y } }
+// for a draft transform that is a pure translation, as the browser reports it (`matrix(1, 0, 0, 1, 2, 2)`, `matrix3d(...)`) or as the
+// draft writes it (`translate(2px, 2px)`, `translate3d()`, `translateX()`, `translateY()`), in px; `none` is the empty pair, the tile
+// staying put. { error } where the transform also scales, rotates, skews or is not in px, and null where `prop` is not transform or the
+// setting's description does not name an {x,y} pair (a string setting takes the string; any other object keeps its own shape).
+const XY_PAIR = /\{\s*x\s*,\s*y\s*\}/;
+const px = ( n ) => `${ Math.round( n * 1000 ) / 1000 }px`;
+const near = ( n, to ) => Math.abs( n - to ) < 1e-6;
+export function offsetShape( { prop, raw, def } ) {
+	if ( 'transform' !== prop || ! [].concat( def?.type || [] ).includes( 'object' ) || ! XY_PAIR.test( String( def?.description ?? '' ) ) ) {
+		return null;
+	}
+	const text = String( raw ?? '' ).trim();
+	const bad = { error: `${ raw } cannot be held (${ prop } is a shift of {x,y} lengths here: only a pure translation in px is one)` };
+	if ( 'none' === text ) {
+		return { value: {} };
+	}
+	const call = /^(matrix3d|matrix|translate3d|translateX|translateY|translate)\(([^()]*)\)$/.exec( text );
+	if ( ! call ) {
+		return bad;
+	}
+	const [ , fn, body ] = call;
+	const args = body.split( ',' ).map( ( v ) => v.trim() );
+	const num = args.map( ( v ) => Number( v.replace( /px$/, '' ) ) );
+	const lengths = fn.startsWith( 'matrix' ) || args.every( ( v ) => /^-?(\d+\.?\d*|\.\d+)(px)?$/.test( v ) );
+	if ( ! lengths || num.some( ( n ) => Number.isNaN( n ) ) ) {
+		return bad;
+	}
+	if ( 'matrix' === fn && 6 === num.length ) {
+		return near( num[ 0 ], 1 ) && near( num[ 1 ], 0 ) && near( num[ 2 ], 0 ) && near( num[ 3 ], 1 ) ? { value: { x: px( num[ 4 ] ), y: px( num[ 5 ] ) } } : bad;
+	}
+	if ( 'matrix3d' === fn && 16 === num.length ) {
+		const identity = [ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, null, null, null, 1 ];
+		return identity.every( ( v, i ) => null === v || near( num[ i ], v ) ) && near( num[ 14 ], 0 ) ? { value: { x: px( num[ 12 ] ), y: px( num[ 13 ] ) } } : bad;
+	}
+	if ( 'translate' === fn && num.length <= 2 ) {
+		return { value: { x: px( num[ 0 ] ), y: px( num[ 1 ] ?? 0 ) } };
+	}
+	if ( 'translate3d' === fn && 3 === num.length && near( num[ 2 ], 0 ) ) {
+		return { value: { x: px( num[ 0 ] ), y: px( num[ 1 ] ) } };
+	}
+	if ( 'translateX' === fn && 1 === num.length ) {
+		return { value: { x: px( num[ 0 ] ), y: '0px' } };
+	}
+	if ( 'translateY' === fn && 1 === num.length ) {
+		return { value: { x: '0px', y: px( num[ 0 ] ) } };
+	}
+	return bad;
+}
+
 // A size keyword as a setting's value: { value } where the setting's emitter prints a bare keyword, { error } where the
 // property does not take the keyword (`none` on a min-height) or this setting cannot print it, and null where `prop` is not a
 // size property or `raw` is not a size keyword. A setting prints a keyword when it is a tier object (includes/helpers-responsive.php::

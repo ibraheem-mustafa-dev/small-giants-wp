@@ -13,7 +13,7 @@ import { candidates, siblings, isPseudoProperty, listedProperties } from './db.m
 import { parseLength, toPx, pxTo, snapColour, snapFontFamily, ratioSetting, tracksSetting, trackCount, declaredTracks, equalFlexTracks, round } from './normalise.mjs';
 import { applyClamp } from './fill-values.mjs';
 import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalOf, storedKeys, reachedBy, canonicalName, paintedProps } from './css-families.mjs';
-import { declaredTiers, declaredUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
+import { declaredTiers, declaredUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, offsetShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
 import { consult } from './css-equivalence/index.mjs';
 import { valueBlind } from './css-equivalence/effect.mjs';
 import { holdsValue, mapTiers, pinEdges } from './resolve-enum.mjs';
@@ -319,6 +319,11 @@ function formatValue( { prop, raw, def, unit, fontPx, forms, prefer, snapshot, l
 	const shaped = sizeShape( { prop, raw, def } );
 	if ( shaped ) {
 		return shaped;
+	}
+	// A shift setting holds an {x,y} pair of lengths, not the computed matrix string (lib/resolve-declared.mjs::offsetShape).
+	const offset = offsetShape( { prop, raw, def } );
+	if ( offset ) {
+		return offset;
 	}
 	const keyword = sizeKeyword( { prop, raw, def } ) ?? marginKeyword( { prop, raw, def } ) ?? sizePercent( { prop, raw, def, unit } );
 	if ( keyword ) {

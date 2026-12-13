@@ -1,0 +1,15 @@
+[
+	{ "file": "lib/resolve.mjs", "find": "if ( offset ) {\n\t\treturn offset;", "replace": "if ( false ) {\n\t\treturn offset;", "why": "the resolver asks the shape helper before the keyword forms" },
+	{ "file": "lib/resolve-declared.mjs", "find": "'transform' !== prop || ! [].concat( def?.type || [] ).includes( 'object' )", "replace": "! [].concat( def?.type || [] ).includes( 'object' )", "why": "only transform is a shift" },
+	{ "file": "lib/resolve-declared.mjs", "find": "|| ! XY_PAIR.test( String( def?.description ?? '' ) ) ) {", "replace": ") {", "why": "an object setting that names no {x,y} pair is left alone" },
+	{ "file": "lib/resolve-declared.mjs", "find": "if ( 'none' === text ) {\n\t\treturn { value: {} };", "replace": "if ( 'none' === text ) {\n\t\treturn bad;", "why": "no transform is the empty pair" },
+	{ "file": "lib/resolve-declared.mjs", "find": "near( num[ 3 ], 1 ) ? { value: { x: px( num[ 4 ] ), y: px( num[ 5 ] ) } } : bad", "replace": "true ? { value: { x: px( num[ 4 ] ), y: px( num[ 5 ] ) } } : bad", "why": "a scale or rotation in the matrix is no offset" },
+	{ "file": "lib/resolve-declared.mjs", "find": "{ value: { x: px( num[ 4 ] ), y: px( num[ 5 ] ) } }", "replace": "{ value: { x: px( num[ 5 ] ), y: px( num[ 4 ] ) } }", "why": "x is the fifth matrix entry, y the sixth" },
+	{ "file": "lib/resolve-declared.mjs", "find": "{ value: { x: px( num[ 12 ] ), y: px( num[ 13 ] ) } }", "replace": "{ value: { x: px( num[ 13 ] ), y: px( num[ 12 ] ) } }", "why": "x and y of matrix3d" },
+	{ "file": "lib/resolve-declared.mjs", "find": "&& near( num[ 14 ], 0 ) ?", "replace": "?", "why": "a z translation is no offset" },
+	{ "file": "lib/resolve-declared.mjs", "find": "y: px( num[ 1 ] ?? 0 ) } };", "replace": "y: px( num[ 1 ] ?? 1 ) } };", "why": "translate with one argument shifts y by zero" },
+	{ "file": "lib/resolve-declared.mjs", "find": "'translate3d' === fn && 3 === num.length && near( num[ 2 ], 0 )", "replace": "'translate3d' === fn && 3 === num.length", "why": "translate3d with a z shift is no offset" },
+	{ "file": "lib/resolve-declared.mjs", "find": "{ value: { x: px( num[ 0 ] ), y: '0px' } }", "replace": "{ value: { x: px( num[ 0 ] ), y: px( num[ 0 ] ) } }", "why": "translateX leaves y at zero" },
+	{ "file": "lib/resolve-declared.mjs", "find": "{ value: { x: '0px', y: px( num[ 0 ] ) } }", "replace": "{ value: { x: px( num[ 0 ] ), y: px( num[ 0 ] ) } }", "why": "translateY leaves x at zero" },
+	{ "file": "lib/resolve-declared.mjs", "find": "if ( ! lengths || num.some( ( n ) => Number.isNaN( n ) ) ) {", "replace": "if ( false ) {", "why": "a percentage or a non-px length is no px offset" }
+]
