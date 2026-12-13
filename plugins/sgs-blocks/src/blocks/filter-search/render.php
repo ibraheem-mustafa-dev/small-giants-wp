@@ -164,6 +164,10 @@ if ( $input_border['mobile'] ) {
 	$scoped_css[] = sgs_emit_tier_decls( "{$root_sel} .sgs-filter-search__input", array( 'mobile' => $input_border['mobile'] ) );
 }
 
+// Search input text: font, size and weight of the typed text and the placeholder. Unset prints nothing (the stylesheet's
+// `font: inherit` stands).
+$scoped_css[] = sgs_typography_css_rule( $attributes, 'input', "{$root_sel} .sgs-filter-search__input", '', false, false, sgs_object_attr_keys( $block ) );
+
 // Base margin — `margin` is a single block-owned TIER-of-BOXES envelope attr
 // {desktop,tablet,mobile} (folded 2026-09-11 from the wrong 3-sibling shape
 // margin/marginTablet/marginMobile), read once via

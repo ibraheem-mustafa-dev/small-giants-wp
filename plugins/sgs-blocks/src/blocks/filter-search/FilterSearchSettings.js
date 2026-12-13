@@ -16,6 +16,41 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { TypographyControls } from '../../components';
+
+// The search input's own text settings (`inputFontSize`, `inputFontSizeUnit`, `inputFontWeight`, `inputFontFamily`).
+const INPUT_TEXT_TARGETS = [
+	{
+		key: 'input',
+		prefix: 'input',
+		label: __( 'Search input text', 'sgs-blocks' ),
+		showStyle: false,
+		showLineHeight: false,
+		showFontFamily: true,
+	},
+];
+
+/**
+ * The "Input text" panel: size, weight and font of the typed text and the placeholder, the shared typography control.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Block editor setAttributes.
+ */
+export function FilterSearchInputTextPanel( { attributes, setAttributes } ) {
+	return (
+		<PanelBody
+			title={ __( 'Input text', 'sgs-blocks' ) }
+			initialOpen={ false }
+		>
+			<TypographyControls
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				targets={ INPUT_TEXT_TARGETS }
+			/>
+		</PanelBody>
+	);
+}
 
 // Guard the experimental NumberControl import — it may not exist on older WP
 // versions. Falls back to a plain text input (type=number) via TextControl.

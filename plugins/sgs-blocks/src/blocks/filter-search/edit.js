@@ -26,6 +26,7 @@ import {
 	sgsBorderPreview,
 	textPaintPreview,
 	tierBoxLonghands,
+	typographyPreviewStyle,
 	usePreviewTier,
 	isCssGradient,
 } from '../../utils';
@@ -33,7 +34,9 @@ import {
 	borderGradientForTier,
 	borderPropertyList,
 } from '../../utils/border-sides';
-import FilterSearchSettings from './FilterSearchSettings';
+import FilterSearchSettings, {
+	FilterSearchInputTextPanel,
+} from './FilterSearchSettings';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
@@ -73,6 +76,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			{ defaultBorder: true }
 		),
 		...textPaintPreview( textColour, '', colourPalette ),
+		...typographyPreviewStyle( attributes, 'input', previewTier ),
 	};
 
 	/*
@@ -190,6 +194,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						] }
 					/>
 				</PanelBody>
+
+				<FilterSearchInputTextPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 
 				<ResponsiveBoxControls
 					attributes={ attributes }

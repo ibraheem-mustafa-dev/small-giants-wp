@@ -1,0 +1,20 @@
+[
+ {
+  "file": "src/blocks/filter-search/render.php",
+  "find": "$scoped_css[] = sgs_typography_css_rule( $attributes, 'input', \"{$root_sel} .sgs-filter-search__input\", '', false, false, sgs_object_attr_keys( $block ) );",
+  "replace": "",
+  "why": "the input's text settings are never printed"
+ },
+ {
+  "file": "src/blocks/filter-search/render.php",
+  "find": "$scoped_css[] = sgs_typography_css_rule( $attributes, 'input', \"{$root_sel} .sgs-filter-search__input\", '', false, false, sgs_object_attr_keys( $block ) );",
+  "replace": "$scoped_css[] = sgs_typography_css_rule( $attributes, 'input', \"{$root_sel}\", '', false, false, sgs_object_attr_keys( $block ) );",
+  "why": "the settings land on the block root, not the input"
+ },
+ {
+  "file": "src/blocks/filter-search/block.json",
+  "find": "\t\t\"inputFontWeight\": {",
+  "replace": "\t\t\"inputFontWeightX\": {",
+  "why": "an attribute is missing"
+ }
+]

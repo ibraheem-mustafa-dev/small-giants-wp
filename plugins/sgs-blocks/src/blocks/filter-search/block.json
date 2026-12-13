@@ -49,7 +49,7 @@
 				"input": {
 					"label": "Search input",
 					"order": 2,
-					"clusters": [ "layout" ],
+					"clusters": [ "layout", "text" ],
 					"prefix": "input",
 					"attrMap": {
 						"css:border-color": "inputBorderColour",
@@ -107,6 +107,25 @@
 		"placeholder": {
 			"type": "string",
 			"default": ""
+		},
+		"inputFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Font of the search input's typed text and placeholder. Empty = the input inherits the surrounding font."
+		},
+		"inputFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the search input's text per device. Empty = the input inherits the surrounding size."
+		},
+		"inputFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"inputFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the search input's text. Empty = the input inherits the surrounding weight."
 		},
 		"inputBorderColour": {
 			"type": [

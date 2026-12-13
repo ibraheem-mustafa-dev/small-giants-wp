@@ -1216,7 +1216,7 @@ Type-to-find input that narrows a WooCommerce attribute filter's visible options
 
 **Parent constraint:** `ancestor: ["woocommerce/product-filter-attribute"]` — must be nested inside a WC Product Filter (Attribute) block, before its chips.
 
-Attributes: `/wp-blocks schema sgs/filter-search`. `threshold` (default 16, minimum 2) is the term count below which the block renders nothing; `attributeId` 0 auto-detects the ancestor's attribute.
+Attributes: `/wp-blocks schema sgs/filter-search`. `threshold` (default 16, minimum 2) is the term count below which the block renders nothing; `attributeId` 0 auto-detects the ancestor's attribute. The search input's text takes its own size (per device), weight and font (`inputFontSize`, `inputFontSizeUnit`, `inputFontWeight`, `inputFontFamily`, empty by default so the input keeps inheriting the surrounding font; the "Input text" panel; `tests/php/FixR118Test.php`).
 
 **Visibility behaviour:** render.php counts published-only terms via `get_terms` with `hide_empty=true`. Block renders nothing when the term count is below `threshold` — no empty wrapper emitted.
 
