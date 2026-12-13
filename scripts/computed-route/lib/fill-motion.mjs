@@ -457,6 +457,28 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 				continue;
 			}
 			let target = targetName( n, t, targets, home );
+			// An endless animation's effects as layers of this node's document, as read at `from` ('' for a lane no declared part is).
+			const writeEffects = ( effects, from ) => {
+				for ( const e of effects ) {
+					const list = ( where ) => doc.elements[ where ]?.effects || [];
+					const id = `${ e.effect }-${ [ 'root', from ].reduce( ( k, where ) => Math.max( k, list( where ).filter( ( l ) => l.effect === e.effect ).length ), 0 ) + 1 }`;
+					const w = finishedEffect( e, { block: n.name, target: from, mdb, schema, offers, ctx, id } );
+					if ( w.refused ) {
+						out.unmapped.push( { ...where, property: 'motion', value: e.record, reason: `${ e.effect }: ${ w.refused }` } );
+						continue;
+					}
+					const p = place( doc, w.target, w );
+					written.set( e.record, { at: w.target, layer: p.layer, list: w.list, where } );
+					used.push( e.record );
+					pending.push( w.target );
+					if ( ! p.placed ) {
+						const row = sharedLayerRow( e.record, e.effect, p );
+						'note' === row.kind ? out.notes.push( { ...where, text: `${ e.record }: ${ row.text }` } ) : out.unmapped.push( { ...where, property: 'motion', value: e.record, reason: row.reason } );
+						continue;
+					}
+					out.notes.push( ...[ ...e.notes, ...( w.dropped.length ? [ `no ${ e.effect } field for ${ w.dropped.join( ', ' ) }` ] : [] ), ...( w.target !== from && from ? [ `${ e.effect } sits on the block, so the ${ from } loop is written on root` ] : [] ) ].map( ( text ) => ( { ...where, text: `${ e.record }: ${ text }` } ) ) );
+				}
+			};
 			// A turn of an element no declared part is goes to the part holding what it holds, where turning the element's own
 			// box shows nothing (lib/fill-motion-carried-turn.mjs); its other records stay rows below.
 			const carried = target ? [] : own.map( ( r ) => ( { r, c: carriedTurn( r, { key, slot: t.slot, targets, cal, template, reads, targetId: t.id, rows: stateVocab || stateRows() } ) } ) );
@@ -469,12 +491,21 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 				target = turns[ 0 ].c.target;
 			}
 			if ( ! target ) {
+				// An endless marquee on a lane no declared part is drives the block's own lane: the block-level effect goes to the root
+				// (lib/motion-effects.mjs::placeEffect, called through finishedEffect with no target name), its values the measured run where the code computes them.
+				const lane = elementEffects( own, { mdb, loops: loops[ t.id ] || null, runtimeLoops, cls } );
+				const atRoot = lane.effects.filter( ( e ) => 'marquee' === e.effect );
+				if ( atRoot.length ) {
+					writeEffects( atRoot, '' );
+					out.notes.push( ...lane.notes.map( ( text ) => ( { ...where, text } ) ) );
+					own = own.filter( ( r ) => ! atRoot.some( ( e ) => e.record === r.id ) );
+				}
 				const turnWhy = new Map( carried.filter( ( x ) => x.c?.refused ).map( ( x ) => [ x.r, x.c.refused ] ) );
 				const reason = targets.length ? `no declared part of ${ n.name } is this element (${ t.slot })` : `${ n.name } has no motion support`;
 				const why = ( r ) => ( turnWhy.has( r ) ? `${ reason }, and its turn does not pass to a part: ${ turnWhy.get( r ) }` : reason );
 				out.unmapped.push( ...own.map( ( r ) => ( { ...where, property: 'motion', value: r.id, reason: 'skip' === classify( r, cls ).kind ? `${ why( r ) }; the record is also skipped: ${ classify( r, cls ).reason }` : why( r ) } ) ) );
 				const shown = Object.values( loops[ t.id ] || {} ).some( ( l ) => l.loops?.length || l.marquee || l.smil?.length );
-				if ( shown && ! own.length ) {
+				if ( shown && ! own.length && ! atRoot.length ) {
 					out.unmapped.push( { ...where, property: 'motion', value: t.id, reason: `the render shows motion (an endless animation, a marquee or an SVG animation) on this element, whose block has no motion support to write it to (${ reason })` } );
 				}
 				continue;
@@ -513,25 +544,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			} else {
 				out.unmapped.push( ...fx.css.map( ( c ) => ( { ...where, property: 'motion', value: c.record.id, reason: `an endless keyframe animation on the ${ target } part: the block's Additional CSS box styles the block itself, not a part` } ) ) );
 			}
-			for ( const e of fx.effects ) {
-				const list = ( at ) => doc.elements[ at ]?.effects || [];
-				const id = `${ e.effect }-${ [ 'root', target ].reduce( ( k, at ) => Math.max( k, list( at ).filter( ( l ) => l.effect === e.effect ).length ), 0 ) + 1 }`;
-				const w = finishedEffect( e, { block: n.name, target, mdb, schema, offers, ctx, id } );
-				if ( w.refused ) {
-					out.unmapped.push( { ...where, property: 'motion', value: e.record, reason: `${ e.effect }: ${ w.refused }` } );
-					continue;
-				}
-				const p = place( doc, w.target, w );
-				written.set( e.record, { at: w.target, layer: p.layer, list: w.list, where } );
-				used.push( e.record );
-				pending.push( w.target );
-				if ( ! p.placed ) {
-					const row = sharedLayerRow( e.record, e.effect, p );
-					'note' === row.kind ? out.notes.push( { ...where, text: `${ e.record }: ${ row.text }` } ) : out.unmapped.push( { ...where, property: 'motion', value: e.record, reason: row.reason } );
-					continue;
-				}
-				out.notes.push( ...[ ...e.notes, ...( w.dropped.length ? [ `no ${ e.effect } field for ${ w.dropped.join( ', ' ) }` ] : [] ), ...( w.target !== target ? [ `${ e.effect } sits on the block, so the ${ target } loop is written on root` ] : [] ) ].map( ( text ) => ( { ...where, text: `${ e.record }: ${ text }` } ) ) );
-			}
+			writeEffects( fx.effects, target );
 			const behaviours = own.map( ( r ) => idx.found.find( ( x ) => x.r === r ) ).filter( Boolean );
 			if ( behaviours.length ) {
 				applyBehaviours( { items: behaviours, n, target, doc, pending, written, controls, out, where, flat, finish: ( e, id ) => finishedEffect( e, { block: n.name, target, mdb, schema, offers, ctx, id } ), revealImage: () => revealImageFor( revealImages.get( n.index ), media ), mdb, hasAttr } );

@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-motion.mjs", "find": "lane.effects.filter( ( e ) => 'marquee' === e.effect )", "replace": "lane.effects", "why": "any effect of a non-part lane is written at the root"},
+	{"file": "lib/fill-motion.mjs", "find": "if ( atRoot.length ) {\n\t\t\t\t\twriteEffects( atRoot, '' );", "replace": "if ( false ) {\n\t\t\t\t\twriteEffects( atRoot, '' );", "why": "the lane is never written"},
+	{"file": "lib/fill-motion.mjs", "find": "own = own.filter( ( r ) => ! atRoot.some( ( e ) => e.record === r.id ) );", "replace": "", "why": "a written lane also stays a row"},
+	{"file": "lib/fill-motion.mjs", "find": "if ( shown && ! own.length && ! atRoot.length ) {", "replace": "if ( shown && ! own.length ) {", "why": "a written lane is also reported as no motion support"}
+]
