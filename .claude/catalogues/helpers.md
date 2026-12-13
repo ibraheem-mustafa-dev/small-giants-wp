@@ -757,6 +757,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_preselect_axes_from_url` | `function sgs_preselect_axes_from_url( array $axes ): array` | The requested term slug per axis, keyed by taxonomy. | no markup |
 | `sgs_preselect_apply_to_manifest` | `function sgs_preselect_apply_to_manifest( array $manifest ): array` | Point a manifest's default at the combination the URL asks for. | no markup |
 
+#### `includes/helpers-quote-mark.php` — 1 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_quote_mark` | `function sgs_quote_mark( array $attributes, string $root_sel, string $mark_class, $block ): array` | The quote mark's element and the scoped rules that carry its look. | tags span; aria aria-hidden |
+
 #### `includes/helpers-responsive.php` — 19 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1224,7 +1230,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**117 files, 624 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**118 files, 625 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1268,6 +1274,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `MotionPausePreview.js` | `MotionPausePreview (default)` | Editor-canvas twin of the shared pause / play button (includes/helpers-motion-pause.php). |
 | `PlacedSuspense.js` | `PlacedSuspense (default)` | PlacedSuspense: a `Suspense` whose late content lands where the JSX puts it, inside an inspector fill. |
 | `ProductPickerControl.js` | `ProductPickerControl (default)` | Picks one WooCommerce product for a one-tap add-to-basket button: the cart drawer's empty state (`emptyProductId`) and… |
+| `QuoteMarkPanel.js` | `QuoteMarkPanel (default)`, `quoteMarkPreviewStyle`, `quoteMarkColourRow`… | The decorative quote mark group (quoteMarkGlyph, quoteMarkColour, quoteMarkSize, quoteMarkFontWeight, quoteMarkFontFamily) that… |
 | `ResponsiveBoxControl.js` | `ResponsiveBoxControl (default)`, `ResponsiveBorderRadiusControl`, `BOX_UNITS`… | ResponsiveBoxControl / ResponsiveBorderRadiusControl — shared responsive box-family editor controls (Box-object interface… |
 | `ResponsiveBoxControls.js` | `ResponsiveBoxControls (default)` | ResponsiveBoxControls: the one shared "Spacing" inspector panel (Spec 37 FR-37-16, Spec 49 §9.5). |
 | `ResponsiveControl.js` | `ResponsiveControl (default)` | Responsive breakpoint switcher for block sidebar controls. |
@@ -1312,7 +1319,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**79 files.**
+**80 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

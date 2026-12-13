@@ -110,6 +110,12 @@ export { default as StarterLookPresetControl } from './StarterLookPresetControl'
 export { default as SsrPreviewGuard } from './SsrPreviewGuard';
 export { default as SurfaceGroundControls } from './SurfaceGroundControls';
 export { default as ScrimControls, scrimColourRow } from './ScrimControls';
+export {
+	default as QuoteMarkPanel,
+	QuoteMarkGlyph,
+	quoteMarkColourRow,
+	quoteMarkPreviewStyle,
+} from './QuoteMarkPanel';
 export { default as SgsSeparatorControl } from './SgsSeparatorControl';
 export { default as SeparatorsPanel } from './SeparatorsPanel';
 export { default as SweepAngleControl } from './SweepAngleControl';

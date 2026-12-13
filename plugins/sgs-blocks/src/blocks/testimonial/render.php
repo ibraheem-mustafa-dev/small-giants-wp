@@ -61,6 +61,7 @@ defined( 'ABSPATH' ) || exit;
 // other block's render.php has had a chance to load it. Requiring the
 // defining file directly, here, removes the load-order dependency.
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-responsive.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-quote-mark.php';
 $sgs_tor_padding_tiers  = sgs_responsive_normalise_object( $attributes['padding'] ?? null, true );
 $sgs_tor_margin_tiers   = sgs_responsive_normalise_object( $attributes['margin'] ?? null, true );
 $sgs_tor_padding_desktop = is_array( $sgs_tor_padding_tiers['desktop'] ) ? $sgs_tor_padding_tiers['desktop'] : array();
@@ -167,11 +168,10 @@ $hover_shadow_colour   = $attributes['shadowColourHover'] ?? '';
 // ── Width (WS-4 container-wrapper, content kind: kept-scalar, no tiers) ─────
 $max_width = $attributes['maxWidth'] ?? '';
 
-// ── Resting card shadow (boxShadow + boxShadowColour) and the decorative quote mark ─────────────────────────────
+// ── Resting card shadow (boxShadow + boxShadowColour) ─────────────────────────────
 // Set, the resting shadow replaces the native Shadow support's value (one writer for the card's resting box-shadow); the
-// hover shadow keeps its own attributes. The glyph is at most 8 characters, like the trust bar's separator.
+// hover shadow keeps its own attributes.
 $sgs_tm_has_box_shadow = '' !== trim( (string) ( $attributes['boxShadow'] ?? '' ) );
-$sgs_tm_mark_glyph     = is_string( $attributes['quoteMarkGlyph'] ?? null ) ? mb_substr( trim( sanitize_text_field( $attributes['quoteMarkGlyph'] ) ), 0, 8 ) : '';
 
 // ── Anchor + scope id (contract §B3: uid is a CLASS, not an id, so the anchor
 // element `id` stays free for ToC targets). ─────────────────────────────────
@@ -730,28 +730,10 @@ if ( $hover_decls ) {
 	$scoped_css[] = sgs_emit_state_colour_css( $root_sel, array(), $hover_decls );
 }
 
-// ── Quote mark: the decorative glyph's colour and per-device size (the element is printed below). ──
-$sgs_tm_mark_html = '';
-if ( '' !== $sgs_tm_mark_glyph ) {
-	$sgs_tm_mark_sel    = $root_sel . ' .sgs-testimonial__mark';
-	$sgs_tm_mark_colour = sgs_colour_value( is_string( $attributes['quoteMarkColour'] ?? null ) ? $attributes['quoteMarkColour'] : '' );
-	if ( '' !== $sgs_tm_mark_colour ) {
-		$scoped_css[] = $sgs_tm_mark_sel . '{color:' . $sgs_tm_mark_colour . ';}';
-	}
-	$scoped_css[]     = sgs_emit_responsive_css(
-		$sgs_tm_mark_sel,
-		array(
-			array(
-				'value'        => $attributes['quoteMarkSize'] ?? null,
-				'css'          => 'font-size',
-				'unit_default' => 'px',
-			),
-		)
-	);
-	// The mark's own weight and font (quoteMarkFontWeight, quoteMarkFontFamily); unset prints neither, so the mark keeps the card's.
-	$scoped_css[]     = sgs_typography_css_rule( $attributes, 'quoteMark', $sgs_tm_mark_sel, '', false, false, sgs_object_attr_keys( $block ) );
-	$sgs_tm_mark_html = '<span class="sgs-testimonial__mark" aria-hidden="true">' . esc_html( $sgs_tm_mark_glyph ) . '</span>';
-}
+// ── Quote mark: the decorative glyph, its element and its look (includes/helpers-quote-mark.php). ──
+$sgs_tm_mark      = sgs_quote_mark( $attributes, $root_sel, 'sgs-testimonial__mark', $block );
+$sgs_tm_mark_html = $sgs_tm_mark['html'];
+array_push( $scoped_css, ...$sgs_tm_mark['css'] );
 
 // ── Rating node (fully gated) ───────────────────────────────────────────────
 $rating_html = '';

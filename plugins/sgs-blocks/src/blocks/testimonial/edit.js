@@ -34,6 +34,9 @@ import {
 	ResponsiveOverride,
 	LinkUnderlineControl,
 	ResponsiveBoxControls,
+	QuoteMarkPanel,
+	QuoteMarkGlyph,
+	quoteMarkColourRow,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import SlotPicture from '../../components/media/SlotPicture';
@@ -62,7 +65,6 @@ import {
 } from '../../utils/rich-text-formats';
 
 import { cssLengthValue } from '../../utils/css-length';
-import { fontFamilyCssValue } from '../../utils/typography-preview';
 import { resolveTier } from '../../utils/responsive';
 import { composeShadow } from '../../utils/shadow-layers';
 import AuthoredText from '../../components/AuthoredText';
@@ -447,11 +449,6 @@ export default function Edit( {
 		ratingColourHover,
 		boxShadow,
 		boxShadowColour,
-		quoteMarkGlyph,
-		quoteMarkColour,
-		quoteMarkSize,
-		quoteMarkFontWeight,
-		quoteMarkFontFamily,
 		avatarSource,
 		avatarPlaceholder,
 		avatarPlaceholderSize,
@@ -617,19 +614,6 @@ export default function Edit( {
 	const ratingStyle = {
 		...resolveTextColourPreviewStyle( ratingColour, ratingColourGradient ),
 		fontSize: ratingSize ? ratingSize + 'px' : undefined,
-	};
-
-	// The decorative quote mark: colour and per-device size, as render.php prints them.
-	const markStyle = {
-		...( quoteMarkColour && {
-			color: colourVar( quoteMarkColour ) || quoteMarkColour,
-		} ),
-		fontWeight: quoteMarkFontWeight || undefined,
-		fontFamily: fontFamilyCssValue( quoteMarkFontFamily ),
-		fontSize:
-			cssLengthValue(
-				resolveTier( quoteMarkSize, previewTier, '' ).value ?? ''
-			) || undefined,
 	};
 
 	// The empty round photo (render.php draws it when there is no photo and `avatarPlaceholder` is on): size and fill as printed.
@@ -963,22 +947,7 @@ export default function Edit( {
 							},
 						],
 					},
-					{
-						key: 'quote-mark',
-						label: __( 'Quote mark colour', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Normal', 'sgs-blocks' ),
-								value: quoteMarkColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										quoteMarkColour: val ?? '',
-									} ),
-								linked: true,
-							},
-						],
-					},
+					quoteMarkColourRow( { attributes, setAttributes } ),
 				] }
 			/>
 			{ /* ── Settings tab (behaviour, content, structural choices) ── */ }
@@ -1506,52 +1475,10 @@ export default function Edit( {
 						} }
 					/>
 				</PanelBody>
-				<PanelBody
-					title={ __( 'Quote mark', 'sgs-blocks' ) }
-					initialOpen={ false }
-				>
-					<TextControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						label={ __( 'Quote mark glyph', 'sgs-blocks' ) }
-						help={ __(
-							'A decorative mark above the quote, for example an opening curly quote. Empty shows none. The colour is under Colour; the size is below.',
-							'sgs-blocks'
-						) }
-						value={ quoteMarkGlyph ?? '' }
-						maxLength={ 8 }
-						onChange={ ( val ) =>
-							setAttributes( { quoteMarkGlyph: val } )
-						}
-					/>
-					<ResponsiveOverride
-						label={ __( 'Quote mark size', 'sgs-blocks' ) }
-						value={ quoteMarkSize }
-						onChange={ ( obj ) =>
-							setAttributes( { quoteMarkSize: obj } )
-						}
-					>
-						{ ( { ownValue, setOwnValue } ) => (
-							<SgsLengthControl
-								label={ __( 'Quote mark size', 'sgs-blocks' ) }
-								hideLabelFromVision
-								scale="font-size"
-								value={ ownValue || '' }
-								onChange={ ( v ) => setOwnValue( v || '' ) }
-							/>
-						) }
-					</ResponsiveOverride>
-					<TypographyControls
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						prefix="quoteMark"
-						showSize={ false }
-						showWeight
-						showStyle={ false }
-						showLineHeight={ false }
-						showFontFamily
-					/>
-				</PanelBody>
+				<QuoteMarkPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				{ showAvatar && (
 					<PanelBody
 						title={ __( 'Empty photo circle', 'sgs-blocks' ) }
@@ -2228,15 +2155,11 @@ export default function Edit( {
 			      editable but render no node on the frontend (placeholder only
 			      shows in the editor). ── */ }
 			<div { ...blockProps }>
-				{ quoteMarkGlyph && (
-					<span
-						className="sgs-testimonial__mark"
-						style={ markStyle }
-						aria-hidden="true"
-					>
-						{ quoteMarkGlyph.trim().slice( 0, 8 ) }
-					</span>
-				) }
+				<QuoteMarkGlyph
+					attributes={ attributes }
+					previewTier={ previewTier }
+					className="sgs-testimonial__mark"
+				/>
 				{ showWork && (
 					<figure className="sgs-testimonial__work">
 						<SlotPicture

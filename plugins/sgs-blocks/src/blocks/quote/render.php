@@ -66,6 +66,7 @@ defined( 'ABSPATH' ) || exit;
 // other block's render.php has had a chance to load it. Requiring the
 // defining file directly, here, removes the load-order dependency.
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-responsive.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-quote-mark.php';
 $sgs_tor_padding_tiers  = sgs_responsive_normalise_object( $attributes['padding'] ?? null, true );
 $sgs_tor_margin_tiers   = sgs_responsive_normalise_object( $attributes['margin'] ?? null, true );
 $sgs_tor_padding_desktop = is_array( $sgs_tor_padding_tiers['desktop'] ) ? $sgs_tor_padding_tiers['desktop'] : array();
@@ -499,27 +500,9 @@ if ( $css_attrib_margin ) {
 // weight and font print on the mark's own selector; unset prints no element and no rule.
 // ---------------------------------------------------------------------------
 
-$mark_html  = '';
-$mark_glyph = is_string( $attributes['quoteMarkGlyph'] ?? null ) ? mb_substr( trim( sanitize_text_field( $attributes['quoteMarkGlyph'] ) ), 0, 8 ) : '';
-if ( '' !== $mark_glyph ) {
-	$mark_scope  = $root_sel . ' .wp-block-sgs-quote__mark';
-	$mark_colour = sgs_colour_value( is_string( $attributes['quoteMarkColour'] ?? null ) ? $attributes['quoteMarkColour'] : '' );
-	if ( '' !== $mark_colour ) {
-		$scoped_css[] = $mark_scope . '{color:' . $mark_colour . ';}';
-	}
-	$scoped_css[] = sgs_emit_responsive_css(
-		$mark_scope,
-		array(
-			array(
-				'value'        => $attributes['quoteMarkSize'] ?? null,
-				'css'          => 'font-size',
-				'unit_default' => 'px',
-			),
-		)
-	);
-	$scoped_css[] = sgs_typography_css_rule( $attributes, 'quoteMark', $mark_scope, '', false, false, sgs_object_attr_keys( $block ) );
-	$mark_html    = '<span class="wp-block-sgs-quote__mark" aria-hidden="true">' . esc_html( $mark_glyph ) . '</span>';
-}
+$mark      = sgs_quote_mark( $attributes, $root_sel, 'wp-block-sgs-quote__mark', $block );
+$mark_html = $mark['html'];
+array_push( $scoped_css, ...$mark['css'] );
 
 // ---------------------------------------------------------------------------
 // 9. Build the blockquote's interior HTML: InnerBlocks $content (body) +
