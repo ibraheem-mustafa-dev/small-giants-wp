@@ -84,6 +84,14 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 		$css .= sgs_emit_responsive_css( $stepper, array( array( 'value' => $attrs['sgsItemStepperWidth'] ?? null, 'css' => 'width', 'unit_default' => 'px' ) ) );
 	}
 
+	// The Remove link shows a word in place of WooCommerce's bin icon (cart only: the checkout summary has no link). The link
+	// keeps its aria-label, which is its name for assistive technology; the word is painted text.
+	$remove = sgs_commerce_look_selector( 'item_remove', $block, $root );
+	$word   = sgs_commerce_look_css_string( (string) ( $attrs['sgsItemRemoveWord'] ?? '' ) );
+	if ( '' !== $remove && '' !== $word ) {
+		$css .= $remove . ' svg{display:none;}' . $remove . '::after{content:' . $word . ';}';
+	}
+
 	// WooCommerce's 1px rules above the picture, name and total cells of each line item.
 	if ( '' !== $cell && true === ( $attrs['sgsItemHideSeparators'] ?? false ) ) {
 		$css .= $cell . '{border-top-width:0;}';

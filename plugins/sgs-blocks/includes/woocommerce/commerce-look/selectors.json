@@ -472,6 +472,36 @@
 				]
 			],
 			"label": "Offset from the right"
+		},
+		"opacity": {
+			"kind": "keyword",
+			"css": "opacity",
+			"role": "visual",
+			"attrs": [
+				[
+					"Opacity",
+					"object"
+				]
+			],
+			"label": "Strength",
+			"options": [
+				[
+					"1",
+					"Full strength"
+				],
+				[
+					"0.75",
+					"Soft"
+				],
+				[
+					"0.6",
+					"Faded"
+				],
+				[
+					"0.4",
+					"Light"
+				]
+			]
 		}
 	},
 	"rows": {
@@ -662,6 +692,35 @@
 			"label": "Item picture",
 			"prefix": "sgsItemImage"
 		},
+		"item_qty_input": {
+			"cart": ".wc-block-components-quantity-selector .wc-block-components-quantity-selector__input",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width",
+			"needs": {
+				"basket": "filled"
+			},
+			"columns": [
+				"text",
+				"colour"
+			],
+			"label": "Quantity number"
+		},
+		"item_qty_button": {
+			"cart": ".wc-block-components-quantity-selector .wc-block-components-quantity-selector__button",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width",
+			"needs": {
+				"basket": "filled"
+			},
+			"columns": [
+				"text",
+				"colour",
+				"width",
+				"height",
+				"opacity"
+			],
+			"label": "Quantity plus and minus buttons"
+		},
 		"item_stepper": {
 			"cart": ".wc-block-components-quantity-selector",
 			"wc_version": "11.2.1",
@@ -698,7 +757,8 @@
 				"basket": "filled"
 			},
 			"columns": [
-				"decoration"
+				"decoration",
+				"align_self"
 			],
 			"label": "Item price"
 		},

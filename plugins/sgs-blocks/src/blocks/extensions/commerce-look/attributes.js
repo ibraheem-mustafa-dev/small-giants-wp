@@ -268,6 +268,7 @@ export const COMMERCE_LOOK_ATTRIBUTES = {
 	sgsItemRemoveLetterSpacingUnit: { type: 'string' },
 	sgsItemRemoveTextTransform: { type: 'string' },
 	sgsItemRemoveColour: { type: 'string' },
+	sgsItemRemoveWord: { type: 'string' },
 	sgsSummaryRowDivider: { type: 'object' },
 	sgsSummaryFirstRowDivider: { type: 'object' },
 	sgsTotalDivider: { type: 'object' },

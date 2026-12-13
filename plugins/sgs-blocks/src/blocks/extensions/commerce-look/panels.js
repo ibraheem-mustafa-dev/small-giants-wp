@@ -4,7 +4,7 @@
  * @package SGS\Blocks
  */
 import { __ } from '@wordpress/i18n';
-import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
+import { PanelBody, SelectControl, TextControl, ToggleControl } from '@wordpress/components';
 import { ResponsiveBoxControl, ResponsiveLengthControl, SgsLengthControl, ShadowControl, TierBorderControl } from '../../../components';
 import { boxTiers, CardControls, ColourRow, TextControls, writeTier } from './controls';
 import { OptionDotSwitch, RadioCheckedFillControl, StepConnectorControls, SummaryPlacementControl } from './panels-checkout-switches';
@@ -159,6 +159,15 @@ export function LineItemsPanel( { attributes, setAttributes, isCart } ) {
 			</PanelBody>
 			{ isCart && (
 				<PanelBody title={ __( 'Remove link', 'sgs-blocks' ) } initialOpen={ false }>
+					<TextControl
+						label={ __( 'Remove word', 'sgs-blocks' ) }
+						help={ __( 'Shows this word in place of the bin icon. The link keeps its full accessible name. Leave empty to keep the icon.', 'sgs-blocks' ) }
+						value={ attributes.sgsItemRemoveWord || '' }
+						maxLength={ 40 }
+						onChange={ ( val ) => setAttributes( { sgsItemRemoveWord: val || undefined } ) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
 					<TextControls { ...shared } prefix="sgsItemRemove" />
 				</PanelBody>
 			) }

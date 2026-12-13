@@ -100,6 +100,19 @@ function sgs_commerce_look_card_css( array $attrs, string $prefix, string $selec
 }
 
 /**
+ * A word or short phrase as a quoted CSS string for a `content` declaration: tags and control characters removed, and the
+ * backslash, quote, braces, semicolon and angle brackets that could end the string or the style block left out, at most 40 characters.
+ *
+ * @param string $text The stored words.
+ * @return string The quoted string, or '' when nothing is left.
+ */
+function sgs_commerce_look_css_string( string $text ): string {
+	$text = trim( preg_replace( '/[\x00-\x1F\x7F<>"\\\\{};]+/u', '', strip_tags( $text ) ) ?? '' );
+	$text = function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 40 ) : substr( $text, 0, 40 );
+	return '' === $text ? '' : '"' . $text . '"';
+}
+
+/**
  * One text style's rules: the typography set under the prefix and its colour.
  *
  * @param array<string, mixed> $attrs    Set attributes.

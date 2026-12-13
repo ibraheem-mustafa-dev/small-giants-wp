@@ -1,0 +1,112 @@
+<?php
+/**
+ * The basket's item rows take the draft's price alignment, a Remove word, the quantity number's look and the plus and minus buttons' look
+ * (Mama's basket draft: price `align-self:start`, "Remove" 14px bold underlined, quantity number 16px bold, plus and minus 20px in 42x40
+ * buttons at full opacity). Each is a Cart look setting: sgsItemPriceAlignSelf, sgsItemRemoveWord, sgsItemQtyInput*, sgsItemQtyButton*.
+ * Unset, none prints anything, so no site changes until it sets them.
+ *
+ * @package SGS\Blocks\Tests
+ */
+
+declare( strict_types=1 );
+
+use PHPUnit\Framework\TestCase;
+
+final class CommerceLookBasketItemRowTest extends TestCase {
+
+	private function css( array $attrs, string $block = 'cart' ): string {
+		$root   = dirname( __DIR__, 2 ) . '/';
+		$script = tempnam( sys_get_temp_dir(), 'sgsbir' );
+		file_put_contents(
+			$script,
+			"<?php\ndefine( 'ABSPATH', " . var_export( $root, true ) . " );\ndefine( 'SGS_BLOCKS_PATH', ABSPATH );\n"
+			. "require ABSPATH . 'scripts/qa/lib/wp-stubs.php';\nrequire ABSPATH . 'includes/render-helpers.php';\n"
+			. "require ABSPATH . 'includes/woocommerce/commerce-look/writer.php';\n"
+			. 'echo \\SGS\\Blocks\\sgs_commerce_look_css( json_decode( ' . var_export( json_encode( $attrs ), true ) . ', true ), '
+			. var_export( $block, true ) . ", 'sgs-x' );\n"
+		);
+		try {
+			return (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $script ) . ' 2>&1' );
+		} finally {
+			unlink( $script );
+		}
+	}
+
+	/** The declarations of the rules whose selector contains `$needle`, joined with ';'. */
+	private function declarations( string $css, string $needle ): string {
+		preg_match_all( '/([^{}]+)\{((?:[^{}]|\{[^{}]*\})*)\}/', $css, $rules, PREG_SET_ORDER );
+		$found = array();
+		foreach ( $rules as $rule ) {
+			if ( false !== strpos( $rule[1], $needle ) ) {
+				$found[] = rtrim( $rule[2], ';' );
+			}
+		}
+		return implode( ';', $found );
+	}
+
+	private function draft_look(): array {
+		return array(
+			'sgsItemPriceAlignSelf'       => array( 'desktop' => 'flex-start' ),
+			'sgsItemRemoveWord'           => 'Remove',
+			'sgsItemRemoveFontSize'       => 14,
+			'sgsItemRemoveFontWeight'     => '700',
+			'sgsItemRemoveTextDecoration' => 'underline',
+			'sgsItemQtyInputFontSize'     => 16,
+			'sgsItemQtyInputFontWeight'   => '700',
+			'sgsItemQtyButtonFontSize'    => 20,
+			'sgsItemQtyButtonWidth'       => array( 'desktop' => '42px' ),
+			'sgsItemQtyButtonHeight'      => array( 'desktop' => '40px' ),
+			'sgsItemQtyButtonOpacity'     => array( 'desktop' => '1' ),
+		);
+	}
+
+	public function test_the_price_sits_at_the_top_of_its_cell(): void {
+		$d = $this->declarations( $this->css( $this->draft_look() ), '.wc-block-components-product-price' );
+		$this->assertStringContainsString( 'align-self:flex-start', $d, 'the price takes the draft\'s top alignment' );
+	}
+
+	public function test_remove_shows_the_word_instead_of_the_bin_icon_and_keeps_the_draft_text_look(): void {
+		$css = $this->css( $this->draft_look() );
+		$this->assertStringContainsString( 'wc-block-cart-item__remove-link::after{content:"Remove";}', $css );
+		$this->assertStringContainsString( 'wc-block-cart-item__remove-link svg{display:none;}', $css, 'the icon gives way to the word' );
+		$d = $this->declarations( $css, 'wc-block-cart-item__remove-link' );
+		$this->assertStringContainsString( 'font-size:14px', $d );
+		$this->assertStringContainsString( 'font-weight:700', $d );
+		$this->assertStringContainsString( 'text-decoration:underline', $d );
+	}
+
+	public function test_the_quantity_number_and_the_plus_minus_buttons_take_the_drafts_look(): void {
+		$css   = $this->css( $this->draft_look() );
+		$input = $this->declarations( $css, 'quantity-selector__input' );
+		$this->assertStringContainsString( 'font-size:16px', $input );
+		$this->assertStringContainsString( 'font-weight:700', $input );
+		$button = $this->declarations( $css, 'quantity-selector__button' );
+		foreach ( array( 'font-size:20px', 'width:42px', 'height:40px', 'opacity:1' ) as $want ) {
+			$this->assertStringContainsString( $want, $button, "the buttons print $want" );
+		}
+	}
+
+	public function test_control_unset_prints_none_of_it_and_a_checkout_never_prints_the_basket_only_rows(): void {
+		$css = $this->css( array() );
+		foreach ( array( 'remove-link', 'quantity-selector__input', 'quantity-selector__button', 'product-price' ) as $needle ) {
+			$this->assertStringNotContainsString( $needle, $css, "nothing set prints no $needle rule" );
+		}
+		$checkout = $this->css( $this->draft_look(), 'checkout' );
+		$this->assertStringNotContainsString( 'remove-link', $checkout, 'the checkout summary has no Remove link' );
+		$this->assertStringNotContainsString( 'quantity-selector__button', $checkout );
+	}
+
+	public function test_a_word_that_could_break_the_style_block_is_cleaned(): void {
+		foreach ( array( 'Remove</style><script>x</script>', "Re\"move;}body{x:y", 'Re\\move', "Rem\nove" ) as $bad ) {
+			$css = $this->css( array( 'sgsItemRemoveWord' => $bad ) );
+			$this->assertStringNotContainsString( '<', $css, "value $bad leaves no angle bracket" );
+			preg_match_all( '/::after\{content:([^}]*)\}/', $css, $m );
+			$this->assertCount( 1, $m[1], "value $bad prints one content declaration" );
+			$this->assertMatchesRegularExpression( '/^"[A-Za-z0-9 :]*";$/', $m[1][0], "value $bad prints a plain quoted word, nothing that could end the string or the rule" );
+			$this->assertStringNotContainsString( "\n", $css );
+		}
+		$this->assertStringNotContainsString( 'remove-link', $this->css( array( 'sgsItemRemoveWord' => '   ' ) ), 'a blank word prints nothing' );
+		$long = $this->css( array( 'sgsItemRemoveWord' => str_repeat( 'a', 90 ) ) );
+		$this->assertStringContainsString( 'content:"' . str_repeat( 'a', 40 ) . '"', $long, 'at most 40 characters' );
+	}
+}
