@@ -1,0 +1,7 @@
+[
+	{"file": "lib/fill-motion-home.mjs", "find": "if ( group.length < 2 ) {", "replace": "if ( group.length < 1 ) {", "why": "a target alone on its element is named an owner"},
+	{"file": "lib/fill-motion-home.mjs", "find": "const copies = group.filter( ( t ) => t.slot && POSITIONAL.test( t.slot ) );", "replace": "const copies = [];", "why": "a repeated copy is never told from the root"},
+	{"file": "lib/fill-motion-home.mjs", "find": "depth( b.slot ) - depth( a.slot )", "replace": "depth( a.slot ) - depth( b.slot )", "why": "the outermost copy owns the element"},
+	{"file": "lib/fill-motion-home.mjs", "find": "const root = group.find( ( t ) => ! t.slot );", "replace": "const root = group[ group.length - 1 ];", "why": "the last target stands for the root"},
+	{"file": "lib/fill-motion.mjs", "find": "if ( homes.has( key ) && homes.get( key ) !== t.id ) {", "replace": "if ( false ) {", "why": "every target of a shared element keeps its reading"}
+]

@@ -32,6 +32,7 @@ import { svgIdsOf } from './svg-parts-from-records.mjs';
 import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-parts.mjs';
 import { carriedTurn } from './fill-motion-carried-turn.mjs';
 import { defaultTicker } from './fill-default-ticker.mjs';
+import { homeTargets } from './fill-motion-home.mjs';
 
 export { elementMotion, elementEffects, renderRefutes } from './fill-motion-element.mjs';
 
@@ -379,6 +380,8 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 		const targets = mdb.targetsOf( n.name );
 		const cal = db && calFor ? calFor( n.name ) : null;
 		const home = cal ? ( element ) => exactHome( db, n.name, cal, element ) : null;
+		// The one target that holds each draft element several of this node's targets resolve to (lib/fill-motion-home.mjs).
+		const homes = homeTargets( n.targets, ( t ) => elementKey( t.finder, rootComponent ) );
 		const doc = { v: 1, elements: {} };
 		const pending = [];
 		const boxes = [];
@@ -441,6 +444,10 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 			// element's one hover layer (lib/fill-state-motion.mjs::withStateHover).
 			if ( reads && targetName( n, t, targets, home ) ) {
 				own = withStateHover( own, stateMotionRecords( reads, t ) );
+			}
+			// The draft element is another target's: its records, hover and sample are written there, so this one holds none.
+			if ( homes.has( key ) && homes.get( key ) !== t.id ) {
+				continue;
 			}
 			own.forEach( ( r ) => expected.set( r.id, { ...( expected.get( r.id ) || {} ), [ at.key ]: where } ) );
 			const lists = staggers.filter( ( p ) => p.at?.t === t && ! p.refused );
