@@ -4,6 +4,7 @@
 // gains `hover` (the computed HOVER_PROPS while hovered) and its resting `styles.transform` (a preset's hover lift is compared
 // with it). An element the pointer cannot reach (covered, off the page) keeps no `hover`, which the preset matcher treats as unread.
 import { HOVER_PROPS } from './fill-builtin-button.mjs';
+import { hoverRowsOf } from './fill-part-look.mjs';
 
 // The CSS selector of an instance's key (lib/fill-part-look-page.mjs::findPartsInPage's pathOf: `tag:childIndex` from the body down).
 export function selectorOfKey( key ) {
@@ -44,3 +45,7 @@ export async function readHover( { page, found, parts, settleMs = 450, log = () 
 		}
 	}
 }
+
+// The parts the page read puts the pointer on: each declared built-in button's, and every other part a hover-state setting of the block
+// paints (hoverRowsOf), whose hovered colours buildLook writes.
+export const hoverPartsOf = ( rows, builtin = [] ) => [ ...new Set( [ ...builtin.map( ( b ) => b.part ), ...hoverRowsOf( rows ).map( ( r ) => r.css_element ) ] ) ];

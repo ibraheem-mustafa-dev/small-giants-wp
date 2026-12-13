@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) )",
-		"replace": "true",
+		"find": "if ( 'hover' === stored.css_state && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).some( ( i ) => i.read ) ) ) {",
+		"replace": "if ( false ) {",
 		"why": "a hover setting is written from the resting read"
 	},
 	{
@@ -127,8 +127,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( ! found() ) {\n\t\t\tif ( partLook.length ) {",
-		"replace": "if ( false ) {\n\t\t\tif ( partLook.length ) {",
+		"find": "if ( ! found() ) {\n\t\t\tif ( partLook.length || hoverHere.length ) {",
+		"replace": "if ( false ) {\n\t\t\tif ( partLook.length || hoverHere.length ) {",
 		"why": "a located part with no draft element is not reported as unpaired"
 	}
 ]

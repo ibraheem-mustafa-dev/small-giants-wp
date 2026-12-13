@@ -175,7 +175,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( 'width' === row.css_property && widthOnlyFromTrack( instances ) && ! holdsColumn( part, reads, liveSelectors ) ) {",
+		"find": "if ( 'width' === row.css_property && widthOnlyFromTrack( inst ) && ! holdsColumn( part, reads, liveSelectors ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a grid track's width is written to every part paired with the column's draft element"
 	},

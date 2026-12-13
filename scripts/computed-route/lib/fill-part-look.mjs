@@ -540,6 +540,25 @@ export function readsCurrent( locators, part ) {
 // finds the current element itself (readsCurrent), read from that element as the hover reader reads a hovered one.
 export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) ) );
 
+// The hover-state rows of a located part the reader pairs: a hover setting for a colour the part's hovered instance shows (the page
+// read gains `hover` on each instance: lib/part-look-hover.mjs). Not part of lookRowsOf, whose rows the verify compares at rest.
+export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color' ];
+export const hoverRowsOf = ( rows ) => rows.filter( ( r ) => r.css_element && 'hover' === r.css_state && HOVER_LOOK_PROPS.includes( r.css_property ) && 'boolean' !== r.attr_type );
+
+// An instance as the pointer on it shows it: its resting styles with the hovered values over them (border-top-color stands for the
+// colour of every side), and `read` false for an instance no hover was read from.
+const hoveredView = ( instance ) => {
+	const h = instance.hover;
+	if ( ! h ) {
+		return { ...instance, read: false };
+	}
+	const over = { ...h };
+	if ( h[ 'border-top-color' ] ) {
+		[ 'right', 'bottom', 'left' ].forEach( ( side ) => ( over[ `border-${ side }-color` ] = h[ 'border-top-color' ] ) );
+	}
+	return { ...instance, styles: { ...instance.styles, ...over }, read: true };
+};
+
 // Whether every located instance of a part gets its width only from its grid column (statedSize's track: no width and no flex basis
 // of its own, and a track at some width).
 export function widthOnlyFromTrack( instances ) {
@@ -609,12 +628,14 @@ export function refutedHeld( settings = {}, held = {}, only = null ) {
 	return Object.entries( settings ).filter( ( [ name, st ] ) => REFUTED.includes( st?.code ) && undefined !== held?.[ name ] && ( ! only || only.includes( name ) ) ).map( ( [ name ] ) => name );
 }
 
-export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {} } ) {
+export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {}, hoverSkip = [] } ) {
 	const out = { block, writes: [], settings: {}, unpaired: [], noLocator: [], noSetting: [], conflicts: [], minority: [], gaps: [], unsupported: {}, widthVaries: [], atInitial: [], log: [] };
 	const nameSet = names instanceof Set ? names : new Set( names );
 	const look = lookRowsOf( rows, locators );
-	const stateful = rows.filter( ( r ) => r.css_element && r.css_property && r.css_state && ! look.includes( r ) );
-	const parts = [ ...new Set( look.map( ( r ) => r.css_element ) ) ].sort();
+	// `hoverSkip`: parts whose hover look another reader owns (a built-in button's preset match, lib/fill-builtin-button.mjs).
+	const hoverRows = hoverRowsOf( rows ).filter( ( r ) => ! hoverSkip.includes( r.css_element ) && ! look.includes( r ) );
+	const stateful = rows.filter( ( r ) => r.css_element && r.css_property && r.css_state && ! look.includes( r ) && ! hoverRows.includes( r ) );
+	const parts = [ ...new Set( [ ...look, ...hoverRows ].map( ( r ) => r.css_element ) ) ].sort();
 	const mark = ( row, status, reason, extra = {} ) => {
 		out.settings[ row.attr_name ] = { status, reason, part: row.css_element, ...extra };
 	};
@@ -623,11 +644,12 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 	}
 	for ( const part of parts ) {
 		const partRows = look.filter( ( r ) => r.css_element === part );
+		const hoverHere = hoverRows.filter( ( r ) => r.css_element === part );
 		const loc = locators.parts[ part ];
 		const onlyBlocks = loc?.blocks;
 		if ( ! loc || ( onlyBlocks && ! onlyBlocks.includes( block ) ) ) {
-			out.noLocator.push( { part, settings: partRows.length, tableRow: tableParts.includes( part ) } );
-			partRows.forEach( ( r ) => mark( r, 'not-written', 'no locator', { code: 'noLocator' } ) );
+			out.noLocator.push( { part, settings: partRows.length + hoverHere.length, tableRow: tableParts.includes( part ) } );
+			[ ...partRows, ...hoverHere ].forEach( ( r ) => mark( r, 'not-written', 'no locator', { code: 'noLocator' } ) );
 			continue;
 		}
 		const instances = reads[ part ] || {};
@@ -659,14 +681,15 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 		}
 		const partLook = partRows.filter( ( r ) => ! isSwitch( r ) );
+		const hovered = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( instances[ w ] || [] ).map( hoveredView ) ] ) );
 		if ( ! found() ) {
-			if ( partLook.length ) {
-				out.unpaired.push( { part, settings: partLook.length, tableRow: tableParts.includes( part ) } );
-				partLook.forEach( ( r ) => mark( r, 'not-written', 'the draft has no element for this part', { code: 'unpaired' } ) );
+			if ( partLook.length || hoverHere.length ) {
+				out.unpaired.push( { part, settings: partLook.length + hoverHere.length, tableRow: tableParts.includes( part ) } );
+				[ ...partLook, ...hoverHere ].forEach( ( r ) => mark( r, 'not-written', 'the draft has no element for this part', { code: 'unpaired' } ) );
 			}
 			continue;
 		}
-		for ( const stored of partLook ) {
+		for ( const [ stored, inst ] of [ ...partLook.map( ( r ) => [ r, instances ] ), ...hoverHere.map( ( r ) => [ r, hovered ] ) ] ) {
 			// A setting that paints several properties of one kind at once (an icon's `height,width`) is read as its first, and
 			// written only where the draft states the same value for every one of them.
 			const together = String( stored.css_property ).split( ',' );
@@ -678,7 +701,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `${ row.css_property } is not a look the route reads`, { code: 'unsupported' } );
 				continue;
 			}
-			if ( 'width' === row.css_property && widthOnlyFromTrack( instances ) && ! holdsColumn( part, reads, liveSelectors ) ) {
+			if ( 'width' === row.css_property && widthOnlyFromTrack( inst ) && ! holdsColumn( part, reads, liveSelectors ) ) {
 				mark( row, 'not-written', 'the draft gives this element its width only as a grid column, and on the live page this part is not that column (the column\'s own setting holds the width; the part fills it)', { code: 'notColumn' } );
 				continue;
 			}
@@ -686,7 +709,19 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `the draft draws this part and ${ loc.insideOf } as one element, and ${ loc.insideOf } holds ${ row.css_property } (the part sits inside it on the live page, so writing it again paints it twice)`, { code: 'heldByOuter' } );
 				continue;
 			}
-			const { perWidth, conflicts, minority } = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy );
+			if ( 'hover' === stored.css_state && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).some( ( i ) => i.read ) ) ) {
+				mark( row, 'not-written', `a state setting (${ stored.css_state }) the pointer was not put on in the draft, so it is not read from the resting look`, { code: 'state' } );
+				continue;
+			}
+			const { perWidth, conflicts, minority } = readPart( row.css_property, inst, row, !! force?.has( row.attr_name ), policy );
+			if ( 'hover' === stored.css_state && ! conflicts.length ) {
+				// Written only where the pointer changes the look: a hovered value equal to the resting one is nothing to set.
+				const rest = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy ).perWidth;
+				if ( WIDTHS.every( ( w ) => samePrimitive( rest[ w ], perWidth[ w ] ) ) ) {
+					mark( row, 'not-written', 'the draft shows the same look hovered as at rest', { code: 'noDifference' } );
+					continue;
+				}
+			}
 			minority.length && out.minority.push( { part, attr: row.attr_name, property: row.css_property, minority } );
 			if ( conflicts.length ) {
 				out.conflicts.push( { part, attr: row.attr_name, property: row.css_property, conflicts } );
@@ -695,7 +730,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			// (a property whose instances differ reads undefined at that width, so it differs from the first's value there)
 			const split = together.slice( 1 ).some( ( p ) => {
-				const other = readPart( p, instances, { ...stored, css_property: p }, !! force?.has( row.attr_name ), policy ).perWidth;
+				const other = readPart( p, inst, { ...stored, css_property: p }, !! force?.has( row.attr_name ), policy ).perWidth;
 				return WIDTHS.some( ( w ) => ! samePrimitive( other[ w ], perWidth[ w ] ) );
 			} );
 			if ( split ) {
@@ -709,9 +744,9 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				}
 				const size = SIZES.has( row.css_property );
 				// An element the draft does draw at 1440 whose value the route cannot read is not an absent element: say what it states.
-				const shown = t.skip.startsWith( 'the draft shows' ) && ( instances[ 1440 ] || [] ).length;
+				const shown = t.skip.startsWith( 'the draft shows' ) && ( inst[ 1440 ] || [] ).length;
 				if ( shown ) {
-					mark( row, 'not-written', unreadWhy( row.css_property, instances[ 1440 ][ 0 ].styles ), { code: 'unreadable' } );
+					mark( row, 'not-written', unreadWhy( row.css_property, inst[ 1440 ][ 0 ].styles ), { code: 'unreadable' } );
 					continue;
 				}
 				mark( row, 'not-written', t.skip, { code: 'initial value' === t.skip ? ( size ? 'undeclared' : 'initial' ) : ( t.skip.startsWith( 'the draft shows' ) ? 'absent' : 'noDifference' ) } );

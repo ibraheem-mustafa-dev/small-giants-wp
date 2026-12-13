@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color' ];",
+		"replace": "export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color', 'width' ];",
+		"why": "a hover row for a property the pointer read does not carry is not a hover look row"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "! hoverSkip.includes( r.css_element ) && ! look.includes( r )",
+		"replace": "! look.includes( r )",
+		"why": "a part whose hover another reader owns writes no hover setting"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( WIDTHS.every( ( w ) => samePrimitive( rest[ w ], perWidth[ w ] ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a hovered value equal to the resting one writes nothing"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( 'hover' === stored.css_state && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).some( ( i ) => i.read ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an instance the pointer was never put on writes nothing"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "return { ...instance, styles: { ...instance.styles, ...over }, read: true };",
+		"replace": "return { ...instance, read: true };",
+		"why": "the hovered values lie over the resting styles"
+	},
+	{
+		"file": "lib/part-look-hover.mjs",
+		"find": "...hoverRowsOf( rows ).map( ( r ) => r.css_element )",
+		"replace": "",
+		"why": "the pointer is put on every part a hover setting paints"
+	}
+]

@@ -16,7 +16,7 @@ test( 'part-look reads a built-in button\'s hover, adjusts the build for it and 
 	const run = text( 'lib/part-look-run.mjs' );
 	assert.match( run, /hover\.length && await readHover\( \{ page, found, parts: hover, log \} \)/ );
 	const look = text( 'part-look.mjs' );
-	assert.match( look, /hover: builtin\.map\( \( b \) => b\.part \)/ );
+	assert.match( look, /hover: hoverPartsOf\( blockRowsOf, builtin \)/ );
 	assert.match( look, /applyBuiltinButtons\( \{ block: loc\.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin \} \)/ );
 	assert.match( look, /Object\.assign\( shopParts, openerShopParts\( controls \) \)/ );
 } );
