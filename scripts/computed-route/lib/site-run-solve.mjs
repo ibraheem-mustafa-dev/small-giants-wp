@@ -1,7 +1,7 @@
 // The Solve stage of a site run and its place among the passes. Solve (solve.mjs) rebuilds the post from the tree file surfaces.json names, and
 // the applier and the shop look patch the saved post without writing that file, so Solve runs after every build and before any of them:
 // anything patched earlier would be erased. The decisions are here, so a test can prove each without a site.
-//   runPasses           the run after Fill: builds, Solves, applies, the shop look, walks
+//   runPasses           the run after Fill: builds, the toast read, Solves, applies, the shop look, walks
 //   solveStagesProblem  why a --stages list cannot hold Solve, or ''
 //   solveNone           why a surface has nothing for Solve to compare, or null
 //   solveWaves          the order surfaces are Solved and applied in
@@ -23,9 +23,10 @@ const REFUSED = 2;
 // header, footer, forms and template in place) and no apply before every Solve ended; without Solve in the run, `solve` hands each surface
 // on. Solves and applies go wave by wave (`waves`), an apply wave reading side by side and writing in order (lib/apply-lanes.mjs). The verify
 // stage reads the pages once nothing is left to apply. The shop look then writes into the finished posts, and the walks measure the result.
-export async function runPasses( { ready, pool, build, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, shopLook, walk } ) {
+export async function runPasses( { ready, pool, build, toast = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, shopLook, walk } ) {
 	const kept = async ( list, fn ) => ( await pool( list, fn ) ).filter( Boolean );
 	const built = await kept( ready, build );
+	await toast();
 	const solved = [];
 	for ( const wave of waves( built ) ) {
 		solved.push( ...await kept( wave, solve ) );

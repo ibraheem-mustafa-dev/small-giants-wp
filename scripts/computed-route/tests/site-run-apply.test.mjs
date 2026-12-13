@@ -17,7 +17,7 @@ const log = ( text ) => {
 test( 'apply sits after build and Solve and before the shop look and the walk in the stage list, and stops the surface when it fails', () => {
 	const m = /const ALL_STAGES = \[([^\]]*)\]/.exec( source );
 	const stages = m[ 1 ].split( ',' ).map( ( x ) => x.replace( /[\s']/g, '' ) ).filter( Boolean );
-	assert.deepEqual( stages, [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', 'shop-look', 'walk' ] );
+	assert.deepEqual( stages, [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk' ] );
 	assert.match( source, /if \( ! await applyStage\( [^)]*\) \) \{\s*return;\s*\}/ );
 } );
 

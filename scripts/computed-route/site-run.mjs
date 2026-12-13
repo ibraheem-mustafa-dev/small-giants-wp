@@ -20,7 +20,7 @@
 // before (lib/site-run-layout.mjs, FR-48-55); a run whose `--only` leaves it out changes no pointer.
 // A layout surface's post is the site's own, never the id surfaces.json recorded on another copy (lib/layout-posts.mjs, FR-48-55): prepareSite resolves it.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
-//        [--stages inventory,propose,fill,build,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
+//        [--stages inventory,propose,fill,build,toast,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
 //        [--fresh-draft] [--no-copies] [--strict] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]
 // --site is the only site the run reads or writes (prepareSite): every surfaces.json entry moves onto it, its address is the live
 // address (--live-base overrides it), and a protected site, a site with other post ids than the surfaces' and a scratch copy
@@ -46,6 +46,11 @@
 // the rules that read only the draft element, lib/site-run-template-apply.mjs, before it is written). Its failure stops the
 // surface like any stage; the stage result names the ops written and lists any no-setting row naming a setting the block has
 // (apply-gate's `unresolved`): a look the clone cannot place is listed there and never fails the stage or the applier.
+// The toast stage (Spec 48 FR-48-87, EC-027, lib/site-run-toast.mjs) runs once every surface is built and before any Solve or apply: it reads the
+// draft's add-to-bag message (toast-read.mjs: performs the draft's own add handler on the first draft page that has one, reads the status
+// element that appears, at 1440, 768 and 375) and leaves `theme-snapshot.patch.json` (`settings.custom.toast.*`, for the theme extractor's
+// `--patch`), `site-options.json` (the `addedToBag` words, for `site-build.mjs --promote-options`) and `toast-read.json` in the run's `toast`
+// folder. It reads the draft only and writes no site.
 // The shop-look stage (Spec 48 FR-48-87, lib/site-run-shop-look.mjs, shopLookStage) runs once all surfaces are built and applied and before
 // any walk, so the walk measures the finished look: part-look.mjs --surface <s> --write for each part-look surface the client has (the
 // Cart and Checkout blocks, `sgs/account` signed out and in, the header's basket, the product page's buy box, the shop's cards, chips,
@@ -128,6 +133,9 @@ import { ledgerTargets } from './lib/ledger-pairs.mjs';
 import { blockSchema } from './lib/resolve.mjs';
 import { summaryRows } from './lib/apply-summary.mjs';
 import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
+import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
+import { readToast } from './toast-read.mjs';
+import { loadSnapshot } from './lib/normalise.mjs';
 import { SHOP_LOOK, shopLookArgs, shopLookMayMark, shopLookOutcome, shopLookPlan, shopSeedOf } from './lib/site-run-shop-look.mjs';
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
@@ -138,7 +146,7 @@ import { workerPool, jobsFlag, siteCeiling, MIN_WORKERS } from './lib/worker-poo
 import { commitOf, exclusiveQueue, recordedRun } from './lib/site-run-timing.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
-const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', 'shop-look', 'walk' ];
+const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk' ];
 // The stages that open, write or read a surface's post on the site (the others read the draft alone): only a run with one of them needs a
 // layout surface's post to exist on the site.
 export const POST_STAGES = [ 'build', 'solve', 'apply', 'shop-look', 'walk', 'verify' ];
@@ -455,7 +463,7 @@ async function siteRun( argv, openRecord ) {
 	const flag = ( n, d = null ) => ( argv.includes( n ) ? argv[ argv.indexOf( n ) + 1 ] : d );
 	const site = flag( '--site' );
 	if ( ! client || ! site ) {
-		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]' );
+		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]' );
 	}
 	const stages = ( flag( '--stages' ) || ALL_STAGES.join( ',' ) ).split( ',' );
 	if ( unknownStages( stages ).length ) {
@@ -903,6 +911,23 @@ async function siteRun( argv, openRecord ) {
 		} );
 	}
 
+	// The toast stage (lib/site-run-toast.mjs): the draft's add-to-bag message into the run's `toast` folder; recorded once under `run`.
+	async function toastStage() {
+		const plan = toastPlan( { asked: stages.includes( TOAST ), rows, surfaces, keys } );
+		if ( plan.none ) {
+			return note( 'run', TOAST, true, 0, null, plan.none.reason, plan.none.na );
+		}
+		const t = Date.now();
+		const pages = await Promise.all( plan.pages.map( async ( p ) => ( { key: p.key, url: ( await serverFor( p.entry ) ).url } ) ) );
+		const snapFile = path.join( REPO, 'sites', client, 'theme-snapshot.json' );
+		const out = path.join( dir, TOAST );
+		const r = await runToastStage( { pages, readToast, out, snapshot: fs.existsSync( snapFile ) ? loadSnapshot( snapFile ) : null, widths: widths.split( ',' ).map( Number ) } );
+		if ( ! r.found ) {
+			return note( 'run', TOAST, true, Date.now() - t, null, r.notes[ 0 ], true );
+		}
+		note( 'run', TOAST, true, Date.now() - t, `read from ${ r.key }: ${ Object.keys( r.result.tokens ).length } tokens${ r.result.words ? `, words "${ r.result.words }"` : '' }, ${ r.files.join( ', ' ) } in ${ path.relative( REPO, out ) }${ r.result.unmapped.length ? `; ${ r.result.unmapped.length } unmapped` : '' }` );
+	}
+
 	// The shop-look stage (lib/site-run-shop-look.mjs): part-look.mjs --write for each part-look surface the plan takes, one at a time (each
 	// writes a post or template of the site). Every outcome is a record under the part-look surface's own name (`run` when the stage has
 	// nothing to do); the stage never fails the run for a refused site.
@@ -1054,6 +1079,7 @@ async function siteRun( argv, openRecord ) {
 		await runPasses( {
 			ready: ready.sort( ( a, b ) => rank( a ) - rank( b ) ), pool, waves: ( list ) => solveWaves( list, rank ),
 			build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass, closeSession: async () => session && await session.close(),
+			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			shopLook: () => shopLookStage().catch( ( e ) => note( 'run', SHOP_LOOK, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,
 		} );

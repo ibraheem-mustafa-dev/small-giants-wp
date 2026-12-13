@@ -271,7 +271,7 @@ test( 'a run that printed no totals read no block and passes nothing', () => {
 test( 'the stage is one of the run\'s stages, between apply and the walk, and the run takes it before any walk', () => {
 	const source = fs.readFileSync( fileURLToPath( new URL( '../site-run.mjs', import.meta.url ) ), 'utf8' );
 	const all = /const ALL_STAGES = \[([^\]]*)\]/.exec( source )[ 1 ].split( ',' ).map( ( s ) => s.trim().replace( /'/g, '' ) );
-	assert.deepEqual( all, [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', SHOP_LOOK, 'walk' ] );
+	assert.deepEqual( all, [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', SHOP_LOOK, 'walk' ] );
 	assert.deepEqual( unknownStages( [ 'shop-look', 'walk' ] ), [] );
 	assert.deepEqual( unknownStages( [ 'shop-lok' ] ), [ 'shop-lok' ] );
 	assert.match( source, /await runPasses\( \{[\s\S]*?shopLook: \(\) => shopLookStage\(\)[^\n]*\n\t+walk: walkStage,\n/, 'the passes take the shop look and the walks; their order is proved in site-run-solve.test.mjs' );

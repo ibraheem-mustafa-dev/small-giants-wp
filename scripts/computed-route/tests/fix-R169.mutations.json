@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/site-run-toast.mjs", "find": "if ( ! hasShop( rows ) ) {", "replace": "if ( false ) {", "why": "a brochure client's run looks for a message" },
+	{ "file": "lib/site-run-toast.mjs", "find": "const probe = await readToast( { draft: page.url, widths: [ widths[ 0 ] ] } );", "replace": "const probe = await readToast( { draft: page.url, widths } );", "why": "every page is read at all three widths before one is chosen" },
+	{ "file": "lib/site-run-toast.mjs", "find": "result.words ? json(", "replace": "true ? json(", "why": "an options file is written for a read with no words" },
+	{ "file": "lib/site-run-toast.mjs", "find": "Object.keys( result.tokens ).length ? json(", "replace": "false ? json(", "why": "the tokens are never written" },
+	{ "file": "lib/site-run-toast.mjs", "find": "differs && result.notes.push(", "replace": "false && result.notes.push(", "why": "a width that reads differently is not noted" },
+	{ "file": "lib/site-run-toast.mjs", "find": "if ( page && ! seen.has( page ) ) {", "replace": "if ( page ) {", "why": "a draft page shared by several surfaces is looked at once for each" },
+	{ "file": "lib/site-run-toast.mjs", "find": "if ( ! probe[ widths[ 0 ] ]?.found ) {", "replace": "if ( false ) {", "why": "the first page is taken whether or not it shows a message" },
+	{ "file": "site-run.mjs", "find": "'build', 'toast', 'solve'", "replace": "'build', 'solve'", "why": "the stage is not one of the run's stages" },
+	{ "file": "lib/site-run-solve.mjs", "find": "await toast();", "replace": "", "why": "the run never takes the stage" }
+]
