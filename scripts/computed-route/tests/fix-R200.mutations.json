@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/deep-merge.mjs",
+		"find": "const out = isObj( base ) ? { ...liftFlatSides( base, patch ) } : {};",
+		"replace": "const out = isObj( base ) ? { ...base } : {};",
+		"why": "flat sides stay beside the tier keys"
+	},
+	{
+		"file": "lib/deep-merge.mjs",
+		"find": "! TIERS.some( ( t ) => t in patch )",
+		"replace": "false",
+		"why": "a patch with no tier key lifts the flat sides too"
+	},
+	{
+		"file": "lib/deep-merge.mjs",
+		"find": "|| keys.some( ( k ) => ! SIDE.test( k ) && ! TIERS.includes( k ) )",
+		"replace": "",
+		"why": "a base holding other keys is lifted"
+	},
+	{
+		"file": "lib/deep-merge.mjs",
+		"find": "! keys.some( ( k ) => SIDE.test( k ) ) ||",
+		"replace": "",
+		"why": "a tiered base is rebuilt"
+	},
+	{
+		"file": "lib/deep-merge.mjs",
+		"find": "return { ...tiered, desktop: { ...flat, ...( isObj( tiered.desktop ) ? tiered.desktop : {} ) } };",
+		"replace": "return { ...tiered, desktop: { ...( isObj( tiered.desktop ) ? tiered.desktop : {} ), ...flat } };",
+		"why": "the flat side wins over a held desktop tier"
+	},
+	{
+		"file": "lib/deep-merge.mjs",
+		"find": "return { ...tiered, desktop:",
+		"replace": "return { desktop:",
+		"why": "held tablet and mobile tiers are dropped"
+	}
+]
