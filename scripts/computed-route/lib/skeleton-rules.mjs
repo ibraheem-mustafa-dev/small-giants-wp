@@ -36,7 +36,7 @@ import { handlerOpens, handlerCloses, handlerToggles, opensOn } from './skeleton
 import { makeFieldGroups } from './skeleton-field-groups.mjs';
 import { widgetModel } from './skeleton-widgets.mjs';
 import { makeClock } from './skeleton-clock.mjs';
-import { hoursLayoutOf, hoursLineLayout, hoursSplitLine } from './skeleton-hours-layout.mjs';
+import { hoursLayoutOf, hoursLineLayout, hoursSplitLine, hoursTimeFormatOf } from './skeleton-hours-layout.mjs';
 import { mapBar } from './skeleton-map-bar.mjs';
 import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
@@ -1097,7 +1097,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// A line of words with the hours in it: the block draws only the days and times, so a label kid before them and the words
 			// after them stay text blocks beside the block (R.hoursRows.siblings), in the draft's order.
 			const extras = R.hoursRows?.siblings && 1 === rows.length && ! rows[ 0 ].time ? hoursExtras( e ) : null;
-			return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...( line.hoursLayout ? line : hoursLayoutOf( rows ) ) }, absorb: true, hoursRun: run.map( ( x ) => x.key ), ...( extras ? { hoursExtras: extras } : {} ) } );
+			return v( 'hoursRows', { block: R.hoursRows?.block, attributes: { displayType: 'hours', ...( line.hoursLayout ? line : hoursLayoutOf( rows ) ), ...hoursTimeFormatOf( rows, 1 === rows.length && ! rows[ 0 ].time ? all( e ) : '' ) }, absorb: true, hoursRun: run.map( ( x ) => x.key ), ...( extras ? { hoursExtras: extras } : {} ) } );
 		},
 		// A blockquote with one cite is the quote block, and the cite its attribution (rules.quoteCite).
 		( { e } ) => {

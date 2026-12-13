@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "const TWELVE_HOUR = /\\d\\s*(?:am|pm)\\b/i;",
+		"replace": "const TWELVE_HOUR = /\\s*(?:am|pm)\\b/i;",
+		"why": "a word that merely ends in am or pm (Spam) is a twelve-hour time"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "rows.some( ( r ) => TWELVE_HOUR.test( r.time ?? '' ) ) || TWELVE_HOUR.test( String( text ?? '' ) ) ? { hoursTimeFormat: '12h' } : {}",
+		"replace": "rows.every( ( r ) => TWELVE_HOUR.test( r.time ?? '' ) ) || TWELVE_HOUR.test( String( text ?? '' ) ) ? { hoursTimeFormat: '12h' } : {}",
+		"why": "only when every row is am or pm (a later row alone is missed; no rows reads as all)"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "|| TWELVE_HOUR.test( String( text ?? '' ) ) ? { hoursTimeFormat: '12h' }",
+		"replace": "? { hoursTimeFormat: '12h' }",
+		"why": "the week on one line carries its format in the line's text"
+	},
+	{
+		"file": "lib/skeleton-hours-layout.mjs",
+		"find": "? { hoursTimeFormat: '12h' } : {}",
+		"replace": "? { hoursTimeFormat: '12h' } : { hoursTimeFormat: 'stored' }",
+		"why": "a 24-hour draft writes nothing, not the default value"
+	}
+]

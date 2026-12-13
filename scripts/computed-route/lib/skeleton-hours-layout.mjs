@@ -62,6 +62,16 @@ export function hoursRowSeparator( rows = [] ) {
 	return { row: { style: desktop.style, width, colour: desktop.colour } };
 }
 
+// The time format the draft prints its hours in. A clock written with am or pm ("9:30am – 5pm") is the block's twelve-hour format
+// (`hoursTimeFormat: '12h'`), which turns saved 24-hour times into that text and leaves times already written that way as they
+// are; times with no am or pm write nothing (the block prints the saved text). rows: the same rows as hoursLayoutOf; text: the
+// words of a one-line week (hoursLineLayout's input), used when there are no rows with a time cell.
+const TWELVE_HOUR = /\d\s*(?:am|pm)\b/i;
+
+export function hoursTimeFormatOf( rows = [], text = '' ) {
+	return rows.some( ( r ) => TWELVE_HOUR.test( r.time ?? '' ) ) || TWELVE_HOUR.test( String( text ?? '' ) ) ? { hoursTimeFormat: '12h' } : {};
+}
+
 // A day range directly before a clock time: "Mon–Sat 9.30–17.30", "Monday to Friday: 9am". One day or a list is no range.
 const RANGE_LINE = /\b(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\s*(?:-|–|—|to|through|thru|till|until)\s*(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*\b\W{0,3}\d/i;
 
