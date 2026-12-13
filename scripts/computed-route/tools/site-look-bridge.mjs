@@ -28,6 +28,7 @@ import { defOf } from '../lib/calibrate-markers.mjs';
 import { contentRowsFor, planContentInstances, collectContent } from '../lib/calibrate-content.mjs';
 import { RECORD_FIXTURES, recordRows } from '../lib/setting-record.mjs';
 import { enumReadInstances } from '../lib/enum-read-plan.mjs';
+import { setValue } from '../lib/discovered-reads.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
@@ -84,7 +85,7 @@ export function foldReadings( { discover = [], content = [] } ) {
 		for ( const [ prop, e ] of Object.entries( fx ) ) {
 			( d[ prop ] ??= { slots: [], values: {}, ...( inst.discover.tier ? { tier: inst.discover.tier } : {} ) } );
 			d[ prop ].slots = [ ...new Set( [ ...d[ prop ].slots, ...e.slots ] ) ];
-			d[ prop ].values[ inst.discover.value ] = e.value;
+			setValue( d[ prop ], inst.discover.value, e.value );
 		}
 	}
 	return { discovered, ...collectContent( content ) };

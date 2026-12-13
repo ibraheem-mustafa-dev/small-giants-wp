@@ -11,6 +11,7 @@
 // asks the resolver.
 import { LOOSE } from './resolve.mjs';
 import { LAYOUT_EFFECTS } from './discovered-layout.mjs';
+import { readAt, hasValue, valueNames, withoutValues } from './discovered-reads.mjs';
 import { paintedProps, reachedBy } from './css-families.mjs';
 import { gridTracks } from './skeleton-record.mjs';
 
@@ -39,8 +40,8 @@ export function contradicted( { cal, attr, value, rec, nodes, reads } ) {
 		}
 		return parseFloat( mine ) > 0 && 0 === parseFloat( snap.styles[ prop ] );
 	};
-	return Object.entries( props ).filter( ( [ p, e ] ) => ! e.state && ( 'grid-template-columns' === p || BORDER_WIDTH.test( p ) ) && e.values?.[ value ] ).some( ( [ p, e ] ) => ( e.slots || [] ).some( ( slot ) => ! held( slot, p ) && WIDTHS.some( ( w ) => {
-		const mine = e.values[ value ][ w ];
+	return Object.entries( props ).filter( ( [ p, e ] ) => ! e.state && ( 'grid-template-columns' === p || BORDER_WIDTH.test( p ) ) && hasValue( e, value ) ).some( ( [ p, e ] ) => ( e.slots || [] ).some( ( slot ) => ! held( slot, p ) && WIDTHS.some( ( w ) => {
+		const mine = readAt( e, value, slot, LOOSE )?.[ w ];
 		const drawn = undefined === mine ? [] : readsAt( { nodes, reads }, rec, slot, w );
 		return drawn.length > 0 && drawn.every( ( s ) => differs( p, mine, s ) );
 	} ) ) );
@@ -57,10 +58,10 @@ export function lookValues( { nodes, reads } ) {
 		if ( ! byNode.has( rec.index ) ) {
 			const out = {};
 			for ( const [ attr, props ] of Object.entries( cal.discovered ) ) {
-				const layout = new Set( LAYOUT_EFFECTS.flatMap( ( l ) => ( 'tier_object' === props[ l ]?.tier ? [] : Object.keys( props[ l ]?.values || {} ) ) ) );
+				const layout = new Set( LAYOUT_EFFECTS.flatMap( ( l ) => ( 'tier_object' === props[ l ]?.tier ? [] : valueNames( props[ l ] ) ) ) );
 				const gone = [ ...layout ].filter( ( value ) => contradicted( { cal, attr, value, rec, nodes, reads } ) );
 				if ( gone.length ) {
-					out[ attr ] = Object.fromEntries( Object.entries( props ).map( ( [ p, e ] ) => [ p, { ...e, values: Object.fromEntries( Object.entries( e.values || {} ).filter( ( [ v ] ) => ! gone.includes( v ) ) ) } ] ) );
+					out[ attr ] = Object.fromEntries( Object.entries( props ).map( ( [ p, e ] ) => [ p, withoutValues( e, gone ) ] ) );
 				}
 			}
 			byNode.set( rec.index, Object.keys( out ).length ? { ...cal, discovered: { ...cal.discovered, ...out } } : cal );

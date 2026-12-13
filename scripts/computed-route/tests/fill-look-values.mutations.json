@@ -48,7 +48,7 @@
 		"why": "a border drawn on hover rules the value out"
 	},
 	{
-		"file": "lib/fill-look-values.mjs",
+		"file": "lib/discovered-reads.mjs",
 		"find": "filter( ( [ v ] ) => ! gone.includes( v ) )",
 		"replace": "filter( () => false )",
 		"why": "every value of the setting is left out"

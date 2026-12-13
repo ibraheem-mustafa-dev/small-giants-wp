@@ -174,6 +174,21 @@ def test_read_longhands_takes_the_shallowest_placement_that_carries_the_property
     assert SL.read_longhands(reading, [''], ['gap']) == {}
 
 
+def test_fold_keeps_each_slots_own_read(tmp_path):
+    """MUST FAIL with one read per value: two items at the same depth read different widths, and each keeps its own
+    (discovered[attr][prop].values[value][slot] = { width: read }), the same as the route's fold (lib/discovered-reads.mjs)."""
+    a, b = '.l > .i:nth-of-type(1)', '.l > .i:nth-of-type(2)'
+    readings = {'discover': [{'discover': {'attr': 'mode', 'value': 'logos', 'tier': None},
+                              'def': {'375': {'': {'max-width': '9px'}, a: {'max-width': '150px'}, b: {'max-width': '150px'}}},
+                              'read': {'375': {'': {'max-width': '9px'}, a: {'max-width': 'none'}, b: {'max-width': '90px'}}}}],
+                'content': []}
+    p = subprocess.run(['node', str(SL.BRIDGE), 'fold'], input=json.dumps(readings), capture_output=True, text=True, cwd=str(SL.ROUTE))
+    assert p.returncode == 0, p.stderr
+    ours = SL.fold(readings['discover'], readings['content'])
+    assert ours == json.loads(p.stdout)
+    assert ours['discovered']['mode']['max-width']['values']['logos'] == {a: {'375': 'none'}, b: {'375': '90px'}}
+
+
 def test_fold_matches_the_route(tmp_path):
     """MUST FAIL with SITE_LOOK_MUTATE=fold-depth: the Python fold gives what the route's own fold
     (tools/site-look-bridge.mjs fold, calibration's functions) gives on the same readings."""

@@ -11,6 +11,7 @@ import { paintedProps } from './css-families.mjs';
 import { draftValues, plainLength, cssProp, settingState, effectiveState, openRows, writableGroups } from './solve-rows.mjs';
 import { entranceStart, groupRects } from './entrance.mjs';
 import { referenceOf } from './references.mjs';
+import { valueNames } from './discovered-reads.mjs';
 import { sourcePass } from './triage-source.mjs';
 import { USED_VALUES } from '../solve.mjs';
 // The kinds, classes, order and issue key are shared with lib/sweep.mjs so the two counts agree by construction.
@@ -379,7 +380,7 @@ export function fittingSettings( issue, ctx ) {
 		// An enum setting with no css_property that calibration saw change the property on this element (a layout mode).
 		for ( const [ attr, props ] of Object.entries( cal?.discovered || {} ) ) {
 			if ( ( props[ prop ]?.slots || [] ).map( loose ).includes( loose( r.path ) ) ) {
-				out.push( { check: 'discovered', block, setting: attr, values: Object.keys( props[ prop ].values || {} ) } );
+				out.push( { check: 'discovered', block, setting: attr, values: valueNames( props[ prop ] ) } );
 			}
 		}
 		for ( const ext of ctx.roster || [] ) {

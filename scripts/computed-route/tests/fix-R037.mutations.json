@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/equal-context.mjs",
+		"find": "readAt( d, value, slot ) : undefined;",
+		"replace": "Object.values( d.values?.[ value ] || {} )[ 0 ] : undefined;",
+		"why": "a held setting's read is the first slot's, so the root takes an item's"
+	},
+	{
+		"file": "lib/discovered-reads.mjs",
+		"find": "const key = Object.keys( rec ).find( ( k ) => lp( k ) === lp( slot ) );",
+		"replace": "const key = Object.keys( rec )[ 0 ];",
+		"why": "readAt hands every slot the first slot's read"
+	}
+]

@@ -1,4 +1,5 @@
 import { appliesIn } from './css-equivalence/inert.mjs';
+import { hasValue } from './discovered-reads.mjs';
 
 // Which discovered values may answer a row (lib/resolve.mjs::resolveDiscovered, lib/css-equivalence/effect.mjs::discoveredWrite). A
 // discovered setting's value that records a layout effect (display, flex-direction or grid tracks on any element) is a layout mode:
@@ -11,7 +12,7 @@ export const LAYOUT_ROW = /^(?:display|flex(?:-[a-z]+)?|grid(?:-[a-z]+)*|gap|row
 export const LAYOUT_EFFECTS = [ 'display', 'flex-direction', 'grid-template-columns', 'grid-template-rows' ];
 
 // Whether a discovered value (`props`: the setting's recorded effects by property) may answer a row for `prop`.
-export const mayAnswer = ( props, value, prop ) => LAYOUT_ROW.test( prop ) || ! LAYOUT_EFFECTS.some( ( l ) => props?.[ l ]?.values?.[ value ] );
+export const mayAnswer = ( props, value, prop ) => LAYOUT_ROW.test( prop ) || ! LAYOUT_EFFECTS.some( ( l ) => hasValue( props?.[ l ], value ) );
 
 // The properties that say where a box places its children: they are judged by the axis they give (childAxis), never by name.
 export const AXIS_PROPS = [ 'display', 'flex-direction', 'grid-template-columns' ];

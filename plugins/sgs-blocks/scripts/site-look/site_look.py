@@ -880,7 +880,7 @@ def _depth(p: str) -> int:
 
 def discover_effects(def_reads: dict, mark_reads: dict) -> dict:
     """lib/calibrate.mjs::discoverEffects: per property, the shallowest elements whose value the value changes and the
-    value there at each width (width and gaps are left out: they follow content)."""
+    value each one read at each width, { slot: { width: read } } (width and gaps are left out: they follow content)."""
     found = {}
     for w in (str(x) for x in WIDTHS):
         d = def_reads.get(w) or {}
@@ -896,7 +896,7 @@ def discover_effects(def_reads: dict, mark_reads: dict) -> dict:
                 if _depth(p) == f['depth']:
                     if p not in f['slots']:
                         f['slots'].append(p)
-                    f['value'][w] = v
+                    f['value'].setdefault(p, {})[w] = v
     return {k: {'slots': v['slots'], 'value': v['value']} for k, v in found.items()}
 
 

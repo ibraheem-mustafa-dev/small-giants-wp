@@ -16,6 +16,7 @@ import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalO
 import { declaredTiers, declaredUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, offsetShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
 import { consult } from './css-equivalence/index.mjs';
 import { valueBlind } from './css-equivalence/effect.mjs';
+import { readAt, readAny, hasValue, valueNames, readsAt } from './discovered-reads.mjs';
 import { holdsValue, mapTiers, pinEdges } from './resolve-enum.mjs';
 import { inForceAt } from './fill-device-mode.mjs';
 import { variantHeld } from './setting-variant.mjs';
@@ -366,13 +367,13 @@ const KEYWORD = /^[a-z]+(?:-[a-z]+)*(?: [a-z]+(?:-[a-z]+)*)*$/i;
 // draws there (`contradicts( value, width )`): a swipe row's item snap alignment is no swipe row at a width where the
 // draft's grid neither scrolls nor flows into columns. Returns { writes }, a gap when a tier fits two values, or null when
 // no tier fits any.
-function tierWrite( attr, d, perWidth, at, same, contradicts = () => false ) {
+function tierWrite( attr, d, perWidth, at, same, contradicts = () => false, slot = '', lp = undefined ) {
 	const value = {};
 	for ( const [ t, w ] of [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ] ) {
 		if ( undefined === at( perWidth, w ) ) {
 			continue;
 		}
-		const fit = Object.entries( d.values ).filter( ( [ v, values ] ) => undefined !== values[ w ] && same( values[ w ], at( perWidth, w ) ) && ! contradicts( v, w ) ).map( ( [ v ] ) => v );
+		const fit = readsAt( d, slot, lp ).filter( ( [ v, values ] ) => undefined !== values[ w ] && same( values[ w ], at( perWidth, w ) ) && ! contradicts( v, w ) ).map( ( [ v ] ) => v );
 		if ( fit.length > 1 ) {
 			return { gap: 'ambiguous', detail: `${ attr } values ${ fit.join( ', ' ) } all give the draft at ${ w }` };
 		}
@@ -432,8 +433,11 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 	// length, a number, a colour or a list, which depend on the box and the content) contradict the draft at width w on an
 	// element the draft was read at, the row's own property on its own element aside (lib/resolve.mjs::tierWrite).
 	const contradictsOf = ( props ) => ( value, w ) => Object.entries( props ).some( ( [ p2, e ] ) => {
-		const mine = e?.state ? undefined : e?.values?.[ value ]?.[ w ];
-		return undefined !== mine && KEYWORD.test( String( mine ) ) && ( e.slots || [] ).some( ( s ) => {
+		return ( e.slots || [] ).some( ( s ) => {
+			const mine = e?.state ? undefined : readAt( e, value, s, lp )?.[ w ];
+			if ( undefined === mine || ! KEYWORD.test( String( mine ) ) ) {
+				return false;
+			}
 			const got = p2 === prop && lp( s ) === lp( slot ) ? undefined : drawn( s, p2, w );
 			return undefined !== got && null !== got && KEYWORD.test( String( got ) ) && ! same( got, mine );
 		} );
@@ -468,7 +472,7 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 	// own element; an element whose display or axis property the draft does not state is not judged.
 	const drawnHere = ( s, p2, w ) => ( lp( s ) === lp( slot ) ? ( p2 === prop ? perWidth[ w ] : siblings[ p2 ]?.[ w ] ?? initials[ p2 ]?.[ w ] ) : drawnAt?.( s, p2, w ) );
 	const reshapes = ( attr, props, value, w ) => {
-		const recorded = ( p2, s ) => ( ! props[ p2 ]?.state && ( props[ p2 ]?.slots || [] ).map( lp ).includes( lp( s ) ) ? props[ p2 ].values?.[ value ]?.[ w ] : undefined );
+		const recorded = ( p2, s ) => ( ! props[ p2 ]?.state && ( props[ p2 ]?.slots || [] ).map( lp ).includes( lp( s ) ) ? readAt( props[ p2 ], value, s, lp )?.[ w ] : undefined );
 		const slots = [ ...new Set( LAYOUT_EFFECTS.flatMap( ( p2 ) => ( props[ p2 ]?.slots || [] ).filter( ( s ) => undefined !== recorded( p2, s ) ) ) ) ];
 		return slots.some( ( s ) => {
 			const own = lp( s ) === lp( slot );
@@ -483,6 +487,9 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 			return layoutContradicts( { prop, own, draft, mine } );
 		} );
 	};
+	// What a value of another property of the setting read on the row's element, else (that property recorded on other elements only)
+	// what it read anywhere: the row's draft is judged against the element's other properties either way.
+	const readOf = ( e, value ) => readAt( e, value, slot, lp ) ?? readAny( e, value ) ?? {};
 	const options = [];
 	for ( const [ attr, props ] of Object.entries( calibration?.discovered || {} ) ) {
 		const d = props[ prop ];
@@ -490,7 +497,7 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 			continue;
 		}
 		if ( 'tier_object' === d.tier ) {
-			const w = owned && attr in owned ? null : tierWrite( attr, d, perWidth, at, same, state ? undefined : contradictsOf( props ) );
+			const w = owned && attr in owned ? null : tierWrite( attr, d, perWidth, at, same, state ? undefined : contradictsOf( props ), slot, lp );
 			if ( w ) {
 				return w;
 			}
@@ -499,7 +506,8 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 		if ( valueBlind( d ) ) {
 			continue;
 		}
-		for ( const [ value, values ] of Object.entries( d.values ) ) {
+		for ( const value of valueNames( d ) ) {
+			const values = readAt( d, value, slot, lp ) || {};
 			if ( owned && attr in owned && String( owned[ attr ] ) !== value ) {
 				continue;
 			}
@@ -513,13 +521,13 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 				continue;
 			}
 			if ( rowWidths.some( ( w ) => undefined !== values[ w ] ) && fits( values, perWidth, baseOf( prop ) ) && ! rowWidths.some( ( w ) => reshapes( attr, props, value, w ) ) ) {
-				const matched = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! heldBySetting( attr, p2, atRow( pw ) ) && fits( props[ p2 ].values[ value ] || {}, atRow( pw ), baseOf( p2 ) ) ).map( ( [ p2 ] ) => p2 );
+				const matched = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! heldBySetting( attr, p2, atRow( pw ) ) && fits( readOf( props[ p2 ], value ), atRow( pw ), baseOf( p2 ) ) ).map( ( [ p2 ] ) => p2 );
 				const own = matched.filter( ( p2 ) => ( props[ p2 ].slots || [] ).map( lp ).includes( lp( slot ) ) ).length;
 				// The draft's other properties the value itself records and paints differently at a width the draft states (a value says
 				// nothing about a property it records nothing for): a value the draft contradicts more often than it agrees with is not the
 				// draft's look (lib/discovered-layout.mjs::outvoted).
 				const against = Object.entries( siblings ).filter( ( [ p2, pw ] ) => p2 !== prop && props[ p2 ] && ! props[ p2 ].state && ! matched.includes( p2 ) && ! heldBySetting( attr, p2, atRow( pw ) )
-					&& Object.keys( atRow( pw ) ).some( ( w ) => undefined !== props[ p2 ].values?.[ value ]?.[ w ] && ! same( props[ p2 ].values[ value ][ w ], atRow( pw )[ w ] ) ) ).length;
+					&& Object.keys( atRow( pw ) ).some( ( w ) => undefined !== readOf( props[ p2 ], value )[ w ] && ! same( readOf( props[ p2 ], value )[ w ], atRow( pw )[ w ] ) ) ).length;
 				if ( outvoted( matched.length, against ) ) {
 					continue;
 				}
@@ -559,7 +567,7 @@ export function shownThrough( { block, slot, lp, same, calibration }, attr, p2 )
 	if ( ! others.length || ! ( entry?.slots || [] ).map( lp ).includes( lp( slot ) ) ) {
 		return false;
 	}
-	return Object.values( entry.values || {} ).some( ( rec ) => Object.keys( rec || {} ).length > 0 && others.some( ( [ other ] ) => Object.values( rec ).every( ( v ) => same( v, defaultOf( other ) ) ) ) );
+	return readsAt( entry, slot, lp ).some( ( [ , rec ] ) => Object.keys( rec ).length > 0 && others.some( ( [ other ] ) => Object.values( rec ).every( ( v ) => same( v, defaultOf( other ) ) ) ) );
 }
 
 // The last tie rule of resolveDiscovered: the draft's whole read of the row's element decides, the values it holds at their
@@ -573,7 +581,7 @@ function initialTie( top, { slot, lp, rowWidths, siblings, initials, block, base
 	const props = [ ...new Set( top.flatMap( ( o ) => Object.keys( calibration.discovered[ o.attr ] || {} ).filter( ( p2 ) => onSlot( calibration.discovered[ o.attr ][ p2 ] ) && read[ p2 ] ) ) ) ];
 	const evidence = props.filter( ( p2 ) => ! top.some( ( o ) => shownThrough( { block, slot, lp, same, calibration }, o.attr, p2 ) ) );
 	const fitsAt = ( o, p2 ) => {
-		const rec = calibration.discovered[ o.attr ]?.[ p2 ]?.values?.[ o.value ] || {};
+		const rec = readAt( calibration.discovered[ o.attr ]?.[ p2 ], o.value, slot, lp ) || {};
 		const base = baseOf( p2 );
 		const ws = rowWidths.filter( ( w ) => undefined !== read[ p2 ][ w ] );
 		return ws.every( ( w ) => undefined !== ( rec[ w ] ?? base[ w ] ) && same( rec[ w ] ?? base[ w ], read[ p2 ][ w ] ) );
@@ -587,7 +595,7 @@ function initialTie( top, { slot, lp, rowWidths, siblings, initials, block, base
 // property calibration recorded for `value` on `slot`, so a write of it can be checked on each (lib/fill-confirm.mjs).
 export function discoveredEffects( calibration, attr, value, slot, anyIndex = false ) {
 	const lp = ( p ) => ( anyIndex ? LOOSE( p ) : String( p ?? '' ) );
-	return Object.fromEntries( Object.entries( calibration?.discovered?.[ attr ] || {} ).filter( ( [ , e ] ) => ! e.state && e.values?.[ value ] && ( e.slots || [] ).map( lp ).includes( lp( slot ) ) ).map( ( [ p, e ] ) => [ p, e.values[ value ] ] ) );
+	return Object.fromEntries( Object.entries( calibration?.discovered?.[ attr ] || {} ).filter( ( [ , e ] ) => ! e.state && hasValue( e, value ) && ( e.slots || [] ).map( lp ).includes( lp( slot ) ) ).map( ( [ p, e ] ) => [ p, readAt( e, value, slot, lp ) ?? {} ] ) );
 }
 
 // FR-47-1. input: { block, slot, prop, state, perWidth: { width: value }, fontPx: { width: px }, current: node attrs,

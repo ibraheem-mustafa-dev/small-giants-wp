@@ -289,7 +289,8 @@ export function foldReading( acc, inst, s ) {
 }
 
 // What one enum value of a setting with no css_property changes: every read property that differs from the default
-// instance, on the shallowest element(s) where it changes. Returns { prop: { slots, value: { width: v } } }.
+// instance, on the shallowest element(s) where it changes. Returns { prop: { slots, value: { slot: { width: v } } } }: each slot keeps
+// its own read, so an element the value did not change at a width is not given another element's read (lib/discovered-reads.mjs).
 export function discoverEffects( defReads, markReads ) {
 	const found = {};
 	const depth = ( p ) => ( '' === p ? 0 : p.split( ' > ' ).length );
@@ -310,7 +311,7 @@ export function discoverEffects( defReads, markReads ) {
 					if ( ! f.slots.includes( p ) ) {
 						f.slots.push( p );
 					}
-					f.value[ w ] = v;
+					( f.value[ p ] ??= {} )[ w ] = v;
 				}
 			}
 		}

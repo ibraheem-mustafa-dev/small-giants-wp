@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/calibrate.mjs",
+		"find": "( f.value[ p ] ??= {} )[ w ] = v;",
+		"replace": "f.value[ w ] = v;",
+		"why": "discovery keeps one read for all the slots again (the last slot's over the others)"
+	},
+	{
+		"file": "lib/discovered-reads.mjs",
+		"find": "const key = Object.keys( rec ).find( ( k ) => lp( k ) === lp( slot ) );",
+		"replace": "const key = Object.keys( rec )[ 0 ];",
+		"why": "readAt hands every slot the first slot's read"
+	},
+	{
+		"file": "lib/discovered-reads.mjs",
+		"find": "\tif ( isLegacyRead( rec ) ) {\n\t\treturn rec;\n\t}\n\tconst key",
+		"replace": "\tconst key",
+		"why": "an old record (one read per value) is no longer answered at a slot"
+	},
+	{
+		"file": "lib/discovered-reads.mjs",
+		"find": "w in out || ( out[ w ] = v );",
+		"replace": "out[ w ] = v;",
+		"why": "readAny lets the last slot's read win"
+	},
+	{
+		"file": "lib/discovered-reads.mjs",
+		"find": "entry.values[ value ] = reads;",
+		"replace": "entry.values[ value ] = Object.values( reads )[ 0 ];",
+		"why": "the fold keeps only the first slot's read"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const values = readAt( d, value, slot, lp ) || {};",
+		"replace": "const values = readAny( d, value ) || {};",
+		"why": "the resolver judges a row against every slot's read together"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "[ p, readAt( e, value, slot, lp ) ?? {} ] ) );",
+		"replace": "[ p, readAny( e, value ) ?? {} ] ) );",
+		"why": "a value's effects at a slot are every slot's reads"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "const fit = readsAt( d, slot, lp ).filter(",
+		"replace": "const fit = Object.entries( d.values ).filter(",
+		"why": "a per-device value reads the record's own level, not the slot's read"
+	},
+	{
+		"file": "lib/css-equivalence/effect.mjs",
+		"find": "const values = readAt( d, value, slot, key ) || {};",
+		"replace": "const values = Object.values( d.values[ value ] || {} )[ 0 ] || {};",
+		"why": "the equivalence engine judges a row against one slot's read for all"
+	},
+	{
+		"file": "lib/discovered-layout.mjs",
+		"find": "hasValue( props?.[ l ], value ) );",
+		"replace": "false );",
+		"why": "a recorded layout effect no longer makes a value a layout mode"
+	},
+	{
+		"file": "lib/equal-context.mjs",
+		"find": "readAt( d, value, slot ) : undefined;",
+		"replace": "Object.values( d.values?.[ value ] || {} )[ 0 ] : undefined;",
+		"why": "a held setting's read is the first slot's, so the root takes an item's"
+	},
+	{
+		"file": "lib/equal-context.mjs",
+		"find": "! ( d.slots || [] ).some( ( s ) => String( s ) === String( slot ) ) ) {",
+		"replace": "false ) {",
+		"why": "a slot the value was never read at is taken as read"
+	}
+]

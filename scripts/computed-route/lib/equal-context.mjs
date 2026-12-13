@@ -10,6 +10,7 @@
 // shared by Fill's baseline (lib/fill-resolve-state.mjs::baselineSourceFn) and the offline detector (tools/equal-context.mjs).
 import { initialOf, paintedProps, longhandsOf } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
+import { readAt } from './discovered-reads.mjs';
 
 // The kinds of difference. A non-inherited property's computed value depends on the element's context in four ways only:
 // a used value read off the layout (an inset of a positioned box), a display the parent's layout blockifies, a selector
@@ -97,7 +98,8 @@ export function contextDiffs( prop, slot, measured, node ) {
 
 // The settings a node holds, other than the block default and other than any paint state calibration laid over the
 // default for it (cal.paintState, lib/paint-state.mjs::calibrationForNode), that calibration discovered painting `prop` at
-// `slot` (cal.discovered[attr][prop].slots), with what calibration read that value painting there, where it read it:
+// `slot` (cal.discovered[attr][prop].slots), with what calibration read that value painting at that slot (its own read, lib/discovered-reads.mjs::readAt;
+// a slot no read was taken at has none), where it read it:
 // [ { attr, value, read: { width: value } } ]. Only a value calibration read painting something other than `calibrated` (the
 // default paint at width `w`) is a difference; a value it never read (one that removes the part, or one no fixture tried) is
 // no evidence either way and is left out, as is one whose read equals the default.
@@ -114,7 +116,7 @@ export function heldPainters( cal, schema, attributes, slot, prop, w = undefined
 		if ( JSON.stringify( value ) === JSON.stringify( dflt ) ) {
 			continue;
 		}
-		const read = 'string' === typeof value ? d.values?.[ value ] : undefined;
+		const read = 'string' === typeof value ? readAt( d, value, slot ) : undefined;
 		const at = read?.[ String( 1920 === w ? 1440 : w ) ];
 		if ( undefined === at || undefined === calibrated || String( at ).trim() === String( calibrated ).trim() ) {
 			continue;

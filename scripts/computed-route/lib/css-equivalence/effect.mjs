@@ -12,6 +12,7 @@ import { attrsFor, listedProperties } from '../db.mjs';
 import { projectLonghand, sameCanonical } from './values.mjs';
 import { mayAnswer, LAYOUT_EFFECTS, layoutContradicts, outvoted, heldElsewhere } from '../discovered-layout.mjs';
 import { shownThrough } from '../resolve.mjs';
+import { readAt, valueNames, recordsOf } from '../discovered-reads.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
 
@@ -27,7 +28,7 @@ const pathKey = ( anyIndex ) => ( p ) => ( anyIndex ? loosen( p ) : String( p ??
 // ones (display under flex and stack, with grid recorded apart) still decide.
 const BLIND_VALUES = 3;
 export function valueBlind( d ) {
-	const records = Object.values( d?.values || {} );
+	const records = recordsOf( d );
 	return records.length >= BLIND_VALUES && records.every( ( r ) => JSON.stringify( r ) === JSON.stringify( records[ 0 ] ) );
 }
 
@@ -128,7 +129,7 @@ export function discoveredWrite( calibration, { slot, prop, perWidth, state = nu
 		return heldElsewhere( { calibration, slot, lp: key, attr, p2, pw, fits } ) || ( Object.keys( pw ).length > 0 && shownThrough( { block: calibration?.block, slot, lp: key, same, calibration }, attr, p2 ) );
 	};
 	const reshapes = ( attr, props, value, w ) => {
-		const recorded = ( p2 ) => ( ! props[ p2 ]?.state && ( props[ p2 ]?.slots || [] ).map( key ).includes( key( slot ) ) ? props[ p2 ].values?.[ value ]?.[ w ] : undefined );
+		const recorded = ( p2 ) => ( ! props[ p2 ]?.state && ( props[ p2 ]?.slots || [] ).map( key ).includes( key( slot ) ) ? readAt( props[ p2 ], value, slot, key )?.[ w ] : undefined );
 		return LAYOUT_EFFECTS.some( ( p2 ) => undefined !== recorded( p2 ) ) && layoutContradicts( {
 			prop: canon,
 			own: true,
@@ -148,7 +149,7 @@ export function discoveredWrite( calibration, { slot, prop, perWidth, state = nu
 			if ( names.includes( p2 ) || e?.state || ! ( e.slots || [] ).map( key ).includes( key( slot ) ) || ! siblings[ p2 ] || heldBySetting( attr, p2, Object.fromEntries( ws.filter( ( w ) => undefined !== siblings[ p2 ][ w ] ).map( ( w ) => [ w, siblings[ p2 ][ w ] ] ) ) ) ) {
 				continue;
 			}
-			const seen = ws.filter( ( w ) => undefined !== siblings[ p2 ][ w ] ).map( ( w ) => [ siblings[ p2 ][ w ], e.values?.[ value ]?.[ w ] ] ).filter( ( [ , mine ] ) => undefined !== mine );
+			const seen = ws.filter( ( w ) => undefined !== siblings[ p2 ][ w ] ).map( ( w ) => [ siblings[ p2 ][ w ], readAt( e, value, slot, key )?.[ w ] ] ).filter( ( [ , mine ] ) => undefined !== mine );
 			if ( seen.length ) {
 				seen.every( ( [ draft, mine ] ) => sameCanonical( p2, draft, mine ) ) ? matched++ : contradicted++;
 			}
@@ -161,7 +162,8 @@ export function discoveredWrite( calibration, { slot, prop, perWidth, state = nu
 			if ( ! d || 'tier_object' === d.tier || valueBlind( d ) || ! ( d.slots || [] ).map( key ).includes( key( slot ) ) || ( d.state ?? null ) !== ( state || null ) ) {
 				continue;
 			}
-			for ( const [ value, values ] of Object.entries( d.values || {} ) ) {
+			for ( const value of valueNames( d ) ) {
+				const values = readAt( d, value, slot, key ) || {};
 				if ( ( owned && attr in owned && String( owned[ attr ] ) !== value ) || vetoed?.[ attr ]?.includes( value ) || ! mayAnswer( props, value, canon ) ) {
 					continue;
 				}
