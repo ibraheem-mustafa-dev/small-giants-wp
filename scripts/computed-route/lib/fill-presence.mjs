@@ -70,6 +70,29 @@ function margin( entry, evidence ) {
 	return { score, phrases };
 }
 
+// The values of a mode setting (a block's variant) that hide a part the draft draws: { attr: [ value ] }. A layout row of the draft
+// (its display) may be answered by a value of such a setting only while that value still shows every part the draft shows
+// (lib/resolve.mjs::resolveDiscovered `vetoed`), so a card's display never picks the variant that drops its stars or its reviewer.
+// A hidden path counts as drawn when the evidence says so at that path, or, for a row of hidden glyphs (a rating's stars), when the
+// draft's own element holds at least as many glyphs as the row (`glyphs`). A part the value shows elsewhere (the reviewer's name in
+// a footer rather than in its meta group) is not hidden by it.
+export function hidingValues( { calibration, evidence = {}, glyphs = null } ) {
+	const out = {};
+	const lastOf = ( p ) => LOOSE( p ).split( ' > ' ).pop();
+	const isGlyph = ( p ) => /(^| > )svg$/.test( LOOSE( p ) );
+	// What the evidence says of a path: read at the path itself, else at the first evidence path of the same part at any position.
+	const drawn = ( p ) => ( Object.prototype.hasOwnProperty.call( evidence, p ) ? evidence[ p ] : Object.entries( evidence ).find( ( [ k ] ) => same( k, p ) )?.[ 1 ] );
+	for ( const [ key, entry ] of Object.entries( calibration?.presence || {} ) ) {
+		const [ attr, ...rest ] = key.split( '=' );
+		const hides = entry.hides || [];
+		const row = hides.filter( isGlyph ).length;
+		const hidden = hides.filter( ( p ) => ! ( entry.shows || [] ).some( ( q ) => lastOf( q ) === lastOf( p ) ) );
+		const seen = ( p ) => true === drawn( p ) || ( isGlyph( p ) && row >= 2 && null !== glyphs && glyphs >= row && false !== drawn( p ) );
+		rest.length && hidden.some( seen ) && ( out[ attr ] ??= [] ).push( rest.join( '=' ) );
+	}
+	return out;
+}
+
 // Visibility and variant settings from `presence`. schema: the block's block.json attributes ({ type, default }).
 // attributes: what the node already holds (a skeleton's value is kept; a contradiction with the draft is reported).
 // evidence: { path: true | false } for each declared slot (true: the draft shows it, false: the draft has none).

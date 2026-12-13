@@ -107,8 +107,9 @@ export function measuredHomes( calibration, { slot, prop, state = null, anyIndex
 // width it did not record the value paints the block's default, which must equal the draft there too (paintAt); a width
 // with neither is unproven, and the value is not written. At least one draft width must be a recorded one.
 // `owned` ({ attr: value }, lib/fill-prop.mjs::OWNED): a setting a content writer decided offers only its decided value.
+// `vetoed` ({ attr: [ value ] }, lib/fill-prop.mjs::VETOED): a value that hides a part the draft draws never answers.
 // Returns { attr, value, name } for one match, { ambiguous: [ 'attr=value' ] } for several, or null.
-export function discoveredWrite( calibration, { slot, prop, perWidth, state = null, anyIndex = false, owned = null } ) {
+export function discoveredWrite( calibration, { slot, prop, perWidth, state = null, anyIndex = false, owned = null, vetoed = null } ) {
 	const key = pathKey( anyIndex );
 	const canon = physicalOf( canonicalName( prop ) );
 	const names = [ ...new Set( [ prop, canon, ...shorthandsOf( canon ) ] ) ];
@@ -120,7 +121,7 @@ export function discoveredWrite( calibration, { slot, prop, perWidth, state = nu
 				continue;
 			}
 			for ( const [ value, values ] of Object.entries( d.values || {} ) ) {
-				if ( ( owned && attr in owned && String( owned[ attr ] ) !== value ) || ! mayAnswer( props, value, canon ) ) {
+				if ( ( owned && attr in owned && String( owned[ attr ] ) !== value ) || vetoed?.[ attr ]?.includes( value ) || ! mayAnswer( props, value, canon ) ) {
 					continue;
 				}
 				const ws = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] );

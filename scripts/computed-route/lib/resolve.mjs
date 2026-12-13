@@ -463,7 +463,7 @@ export function childAxis( display, direction, columns ) {
 // never prove an open or hover value. `owned` ({ attr: value }) names the settings a content writer decided from the draft
 // (an icon's source from its mark, lib/fill-icon.mjs): no other value of them is ever an answer, so a look the draft's own
 // element paints (an SVG's display) is never held by turning the icon into a source that draws no SVG.
-export function resolveDiscovered( { block = null, slot, prop, perWidth, siblings = {}, initials = {}, anyIndex = false, state = null, owned = null, drawnAt = null }, calibration ) {
+export function resolveDiscovered( { block = null, slot, prop, perWidth, siblings = {}, initials = {}, anyIndex = false, state = null, owned = null, vetoed = null, drawnAt = null }, calibration ) {
 	const lp = ( p ) => ( anyIndex ? LOOSE( p ) : String( p ?? '' ) );
 	// The desktop tier is read at 1440 alone (FR-48-74): 1920 never stands in for it.
 	const at = ( pw, w ) => pw[ w ];
@@ -552,6 +552,10 @@ export function resolveDiscovered( { block = null, slot, prop, perWidth, sibling
 		}
 		for ( const [ value, values ] of Object.entries( d.values ) ) {
 			if ( owned && attr in owned && String( owned[ attr ] ) !== value ) {
+				continue;
+			}
+			// A value that hides a part the draft draws never answers a layout row (lib/fill-presence.mjs::hidingValues).
+			if ( vetoed?.[ attr ]?.includes( value ) ) {
 				continue;
 			}
 			// A colour, ground, border, shadow or size row is never answered by a value that also switches a layout mode on (an option

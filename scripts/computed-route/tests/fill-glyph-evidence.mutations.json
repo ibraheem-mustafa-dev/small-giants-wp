@@ -55,14 +55,14 @@
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => r !== rec )",
-		"replace": "readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => false )",
+		"find": "glyphEvidence( { cal, targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => r !== rec )",
+		"replace": "glyphEvidence( { cal, targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => false )",
 		"why": "Fill passes no other nodes"
 	},
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "const drawn = root || slots.length ?",
-		"replace": "const drawn = root ?",
+		"find": "return root || slots.length ? CONTENT_WIDTHS",
+		"replace": "return root ? CONTENT_WIDTHS",
 		"why": "a slots-only node (no root target) gives no glyph evidence"
 	},
 	{

@@ -432,9 +432,14 @@ export function tiersDiffering( prop, draft, baseline, defaultAt = baseline, con
 // and every resolver call on the node (or a copy registered with ownedCopy) leaves them as decided.
 export const OWNED = new WeakMap();
 
+// The values of a node's mode settings that hide a part the draft draws ({ attr: [ value ] }, lib/fill-presence.mjs::hidingValues), keyed
+// by the node object as OWNED is: no look the resolver answers is written through such a value.
+export const VETOED = new WeakMap();
+
 // Registers a working copy of a node as holding its source's decided settings.
 export function ownedCopy( from, copy ) {
 	OWNED.has( from ) && OWNED.set( copy, OWNED.get( from ) );
+	VETOED.has( from ) && VETOED.set( copy, VETOED.get( from ) );
 	return copy;
 }
 
@@ -598,7 +603,7 @@ function resolveOne( ctx ) {
 		const call = ( perWidth ) => {
 			sink.length = 0;
 			const declaredForm = Object.fromEntries( Object.keys( perWidth ).filter( ( w ) => undefined !== declared[ w ] ).map( ( w ) => [ w, declared[ w ] ] ) );
-			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), siblings, initials, ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ) }, { db, snapshot, calibration, log: sink } );
+			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), ...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ), siblings, initials, ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ) }, { db, snapshot, calibration, log: sink } );
 		};
 		let r = call( included );
 		const split = 'no-setting' === r.gap ? byMode( { calibration, included, draft, call, sink, log, slot } ) : null;

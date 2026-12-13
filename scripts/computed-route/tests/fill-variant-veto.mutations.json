@@ -1,0 +1,10 @@
+[
+ { "file": "lib/fill-presence.mjs", "find": "const hidden = hides.filter( ( p ) => ! ( entry.shows || [] ).some( ( q ) => lastOf( q ) === lastOf( p ) ) );", "replace": "const hidden = hides;", "why": "a part a value shows elsewhere is hidden by it, so the other variants' names veto every variant" },
+ { "file": "lib/fill-presence.mjs", "find": "glyphs >= row && false !== drawn( p ) )", "replace": "glyphs >= 0 && false !== drawn( p ) )", "why": "one decorative glyph vetoes a variant that hides a row of stars" },
+ { "file": "lib/fill-presence.mjs", "find": "isGlyph( p ) && row >= 2 &&", "replace": "isGlyph( p ) &&", "why": "a single hidden icon is read as a row" },
+ { "file": "lib/fill-presence.mjs", "find": "true === drawn( p ) || ( isGlyph", "replace": "false || ( isGlyph", "why": "a hidden part the evidence draws never vetoes" },
+ { "file": "lib/css-equivalence/effect.mjs", "find": "|| vetoed?.[ attr ]?.includes( value ) ||", "replace": "||", "why": "the equivalence engine answers a display with a vetoed variant" },
+ { "file": "lib/resolve.mjs", "find": "if ( vetoed?.[ attr ]?.includes( value ) ) {", "replace": "if ( false ) {", "why": "the discovered resolver answers a display with a vetoed variant" },
+ { "file": "lib/fill-resolve.mjs", "find": "Object.keys( hiding ).length && VETOED.set( node, hiding );", "replace": "", "why": "the veto never reaches the resolver" },
+ { "file": "lib/fill-prop.mjs", "find": "...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ),", "replace": "", "why": "the resolver call drops the veto" }
+]

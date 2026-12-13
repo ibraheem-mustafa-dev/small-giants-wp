@@ -1,0 +1,155 @@
+{
+ "block": "sgs/testimonial",
+ "text": {
+  "quote": {
+   "path": ".sgs-testimonial__quote",
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ]
+  },
+  "reviewerName": {
+   "path": ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__name",
+   "reachedAt": [
+    375,
+    768,
+    1440
+   ]
+  }
+ },
+ "settings": {},
+ "presence": {
+  "variant=avatar-spotlight": {
+   "shows": [
+    ".sgs-testimonial__meta",
+    ".sgs-testimonial__meta > .sgs-testimonial__name",
+    ".sgs-testimonial__meta > .sgs-testimonial__org",
+    ".sgs-testimonial__meta > .sgs-testimonial__role"
+   ],
+   "hides": [
+    ".sgs-testimonial__footer",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__name",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__org",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__role"
+   ]
+  },
+  "variant=case-study-media": {
+   "shows": [],
+   "hides": [
+    ".sgs-testimonial__rating",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(1)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(2)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(3)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(4)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(5)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(1) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(2) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(3) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(4) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(5) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(1) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(2) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(3) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(4) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(5) > svg > polygon"
+   ]
+  },
+  "variant=corporate-logo": {
+   "shows": [
+    ".sgs-testimonial__meta",
+    ".sgs-testimonial__meta > .sgs-testimonial__name",
+    ".sgs-testimonial__meta > .sgs-testimonial__org",
+    ".sgs-testimonial__meta > .sgs-testimonial__role"
+   ],
+   "hides": [
+    ".sgs-testimonial__footer",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__name",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__org",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__role"
+   ]
+  },
+  "variant=review-card": {
+   "shows": [
+    ".sgs-testimonial__footer > .sgs-testimonial__name"
+   ],
+   "hides": [
+    ".sgs-testimonial__footer > .sgs-testimonial__meta",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__name",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__org",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__role"
+   ]
+  },
+  "variant=minimal-quote": {
+   "shows": [
+    ".sgs-testimonial__meta",
+    ".sgs-testimonial__meta > .sgs-testimonial__name",
+    ".sgs-testimonial__meta > .sgs-testimonial__org",
+    ".sgs-testimonial__meta > .sgs-testimonial__role"
+   ],
+   "hides": [
+    ".sgs-testimonial__footer",
+    ".sgs-testimonial__rating",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(1)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(2)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(3)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(4)",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(5)",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__name",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__org",
+    ".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__role",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(1) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(2) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(3) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(4) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(5) > svg",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(1) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(2) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(3) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(4) > svg > polygon",
+    ".sgs-testimonial__rating > .sgs-testimonial__star:nth-of-type(5) > svg > polygon"
+   ]
+  }
+ },
+ "discovered": {
+  "variant": {
+   "display": {
+    "slots": [
+     ".sgs-testimonial__footer > .sgs-testimonial__name",
+     "",
+     ".sgs-testimonial__meta"
+    ],
+    "values": {
+     "review-card": {
+      "375": "block",
+      "768": "block",
+      "1440": "block"
+     },
+     "avatar-spotlight": {
+      "375": "grid",
+      "768": "grid",
+      "1440": "grid"
+     },
+     "corporate-logo": {
+      "375": "grid",
+      "768": "grid",
+      "1440": "grid"
+     },
+     "case-study-media": {
+      "375": "grid",
+      "768": "grid",
+      "1440": "grid"
+     },
+     "minimal-quote": {
+      "375": "flex",
+      "768": "flex",
+      "1440": "flex"
+     }
+    }
+   }
+  }
+ }
+}

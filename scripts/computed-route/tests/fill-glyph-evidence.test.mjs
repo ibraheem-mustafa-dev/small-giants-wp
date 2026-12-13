@@ -59,7 +59,7 @@ test( 'MUST FAIL: the page read counts glyphs and Fill adds their evidence to th
 	const src = ( f ) => fs.readFileSync( new URL( `../${ f }`, import.meta.url ), 'utf8' );
 	assert.match( src( 'lib/fill-read-collect.mjs' ), /snap\.glyphs = svgs\.length;/ );
 	assert.match( src( 'lib/fill-resolve.mjs' ), /Object\.assign\( drawn, glyphEvidence\( \{ cal, targets: rec\.targets,/ );
-	assert.match( src( 'lib/fill-resolve.mjs' ), /others: st\.nodes\.filter\( \( r \) => r !== rec \)\.map\( \( r \) => r\.targets\.find\( \( t \) => '' === t\.slot \) \)/ );
+	assert.match( src( 'lib/fill-resolve.mjs' ), /glyphEvidence\( \{ cal, targets: rec\.targets, readAt: \( t, w \) => st\.reads\.widths\[ w \]\?\.\[ t\.id \], others: st\.nodes\.filter\( \( r \) => r !== rec \)\.map\( \( r \) => r\.targets\.find\( \( t \) => '' === t\.slot \) \)/ );
 } );
 
 // The right half of a split menu is `draftSlotsOnly` (lib/skeleton-propose.mjs): it has no root target, only its slots (the

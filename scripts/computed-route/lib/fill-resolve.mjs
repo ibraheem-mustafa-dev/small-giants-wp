@@ -6,8 +6,8 @@ import { leadingGap } from './fill-leading-gap.mjs';
 import { LEADING_LAYER } from './skeleton-conserve-slots.mjs';
 import { blockSchema, LOOSE } from './resolve.mjs';
 import { setAttr, refOf } from './tree.mjs';
-import { knownPaths, OWNED } from './fill-prop.mjs';
-import { presenceDecisions, textDecisions, linkDecisions } from './fill-presence.mjs';
+import { knownPaths, OWNED, VETOED } from './fill-prop.mjs';
+import { hidingValues, presenceDecisions, textDecisions, linkDecisions } from './fill-presence.mjs';
 import { linkAttrDecisions, blockSupportsAnchor } from './fill-link-attrs.mjs';
 import { mediaDecisions, mediaAt, captionOf, factImage, pictureSlotOf, pictureSettles, withSizing, pictureRects } from './fill-media.mjs';
 import { loadLaterWrites } from './media/load-later.mjs';
@@ -72,6 +72,24 @@ const TEXT_GLYPH = /[\u2190-\u21FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\u{1F30
 // and bag) has no root target: the glyphs it holds are those of the elements its slots read (each less the other nodes' glyphs inside it),
 // summed, and a slot read with no glyph count gives no evidence.
 export function glyphEvidence( { cal, targets = [], readAt = () => null, others = [] } ) {
+	const drawn = ownGlyphReads( { targets, readAt, others } );
+	if ( ! drawn.length || drawn.some( ( s ) => ! Number.isInteger( s.glyphs ) || s.glyphs > 0 ) ) {
+		return {};
+	}
+	const named = new Set( targets.map( ( t ) => LOOSE( t.slot ?? '' ) ) );
+	const paths = Object.values( cal?.presence || {} ).flatMap( ( e ) => [ ...( e.shows || [] ), ...( e.hides || [] ) ] );
+	const glyph = ( p ) => / > svg(?: > |$)|^svg(?: > |$)/.test( LOOSE( p ) ) || paths.some( ( q ) => LOOSE( q ) === `${ LOOSE( p ) } > svg` );
+	return Object.fromEntries( paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) ).map( ( p ) => [ p, false ] ) );
+}
+
+// How many glyphs the draft's own element holds at its most (null when no read counts them): a row of stars is the count of its glyphs.
+export function glyphsHeld( { targets = [], readAt = () => null, others = [] } ) {
+	const counts = ownGlyphReads( { targets, readAt, others } ).map( ( s ) => s.glyphs );
+	return counts.length && counts.every( Number.isInteger ) ? Math.max( ...counts ) : null;
+}
+
+// The glyph count of the node's own element at each width it is drawn at (a read with a count; see glyphEvidence).
+function ownGlyphReads( { targets = [], readAt = () => null, others = [] } ) {
 	// A glyph the draft draws as a text character (a star, a tick, an arrow, a caret, a phone sign, an emoji) is the icon too:
 	// the element's words hold it, and no svg does.
 	const textGlyphs = ( s ) => ( String( s?.words ?? '' ).match( TEXT_GLYPH ) || [] ).length;
@@ -100,14 +118,7 @@ export function glyphEvidence( { cal, targets = [], readAt = () => null, others 
 		const reads = slots.map( ( t ) => ownOf( t, w ) ).filter( Boolean );
 		return reads.length ? { glyphs: reads.reduce( ( n, s ) => n + s.glyphs, 0 ) } : null; // a read with no count sums to NaN: no evidence
 	};
-	const drawn = root || slots.length ? CONTENT_WIDTHS.map( own ).filter( Boolean ) : [];
-	if ( ! drawn.length || drawn.some( ( s ) => ! Number.isInteger( s.glyphs ) || s.glyphs > 0 ) ) {
-		return {};
-	}
-	const named = new Set( targets.map( ( t ) => LOOSE( t.slot ?? '' ) ) );
-	const paths = Object.values( cal?.presence || {} ).flatMap( ( e ) => [ ...( e.shows || [] ), ...( e.hides || [] ) ] );
-	const glyph = ( p ) => / > svg(?: > |$)|^svg(?: > |$)/.test( LOOSE( p ) ) || paths.some( ( q ) => LOOSE( q ) === `${ LOOSE( p ) } > svg` );
-	return Object.fromEntries( paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) ).map( ( p ) => [ p, false ] ) );
+	return root || slots.length ? CONTENT_WIDTHS.map( own ).filter( Boolean ) : [];
 }
 
 // The settings a node's styling answers never change: what the skeleton's rule chose from the draft's structure (its
@@ -198,6 +209,9 @@ function fillContent( st, rec, ref, cal ) {
 	}
 	// A setting the node owns (a loop card's variant, lib/fill-item-template.mjs) counts as held: presence evidence never changes it.
 	take( presenceDecisions( { calibration: cal, schema: blockSchema( rec.name ), attributes: { ...owned, ...( node.attributes || {} ) }, evidence } ) );
+	// A value of a mode setting that hides a part the draft draws is never chosen for a look (a card's display picking the variant that drops its stars).
+	const hiding = hidingValues( { calibration: cal, evidence, glyphs: glyphsHeld( { targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => r !== rec ).map( ( r ) => r.targets.find( ( t ) => '' === t.slot ) ).filter( Boolean ) } ) } );
+	Object.keys( hiding ).length && VETOED.set( node, hiding );
 	take( textDecisions( { calibration: cal, attributes: node.attributes || {}, slots: words, leaf: 0 === rec.children.length, schema: blockSchema( rec.name ) } ) );
 	take( linkDecisions( { calibration: cal, attributes: node.attributes || {}, slots: hrefs, origin: st.origin, pages: st.pages, draftLink: st.draftLink ?? null } ) );
 	take( linkAttrDecisions( { calibration: cal, schema: blockSchema( rec.name ) || {}, anchor: blockSupportsAnchor( rec.name ), attributes: node.attributes || {}, slots: linkFacts, imageAlts: blockMediaSlots( rec.name ).filter( ( s ) => 'content' === s.context && s.alt ).map( ( s ) => s.alt ), pictureSlot: pictureSlotOf( atDesktop ) } ) );
