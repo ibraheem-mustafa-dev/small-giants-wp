@@ -61,39 +61,103 @@ test( 'R076: the rule is a decision, so removing rules.decorationLayer.worded tu
 	}
 } );
 
-// ---- R076 follow-up (Parts first): a product page's gallery is the buy box's own part, so a placed element in it is no decoration layer ----
-// Eye Care's product gallery frame (Root/344#0, relative) holds the "Photography to come" placeholder (Root/348#0) and the "Save" badge (Root/353#0), both
-// absolutely placed. sgs/buybox draws that gallery itself (photo frame, photo-to-come state, thumbnails, saving badge, sticker), so the rule must not take them.
-const PRODUCT_ROW = { slug: 'product', postType: 'product', template: 'single-product' };
-const gallery = ( pageMap, key = 'Root/348#0', edit = null ) => {
-	const inv = structuredClone( fixture( 'fix-R076', 'eye-product-gallery.inventory.json' ) );
-	edit?.( inv );
-	return rowAt( propose( inv, { client: 'eye', surface: 'product', pageMap } ), key );
+// ---- R076 on the real shape: Mama's Gifts note sits inside an sgs/hero, so the hero's collage path takes it ----
+// Root/29#0 "Dear Aisha" and the polaroid frame Root/26#0 are the two absolutely placed layers of the stage Root/25#0, which sits inside the hero Root/9#0. Neither layer
+// holds a picture the render shows as an image (the frame's picture is a background), so the hero's two-picture-layers test finds no collage and the note stayed a container.
+const HERO = 'mamas-gifts-hero.inventory.json';
+const heroRow = ( edit, key ) => {
+	const inv = structuredClone( fixture( 'fix-R076', HERO ) );
+	edit?.( inv, ( k ) => inv.elements.find( ( x ) => x.key === k ) );
+	const r = propose( inv, { client: 'mamas', surface: 'gifts' } );
+	return key ? rowAt( r, key ) : r;
 };
 
-test( 'R076 host: the control, with no page-map row naming the product page, the gallery placeholder is a decoration layer', () => {
-	assert.equal( gallery( [] )?.rule, 'decorationLayer' );
+test( 'R076 real shape: the note inside the Gifts hero is a collage layer holding its words, the stage a collage and the hero stays a hero', () => {
+	const r = heroRow();
+	assert.equal( rowAt( r, 'Root/9#0' )?.block, 'sgs/hero', 'control: the fixture holds the hero ancestors of the real page' );
+	assert.equal( rowAt( r, 'Root/25#0' )?.rule, 'heroCollage' );
+	for ( const key of [ 'Root/29#0', 'Root/26#0' ] ) {
+		assert.equal( rowAt( r, key )?.rule, 'heroCollageLayer', `${ key } took rule ${ rowAt( r, key )?.rule } (${ rowAt( r, key )?.block })` );
+		assert.equal( rowAt( r, key )?.block, 'sgs/decorative-image' );
+	}
+	assert.equal( rowAt( r, 'Root/31#0' )?.block, 'sgs/text', 'the words inside the layer are still classified as text' );
 } );
 
-test( 'R076 host: a product page (page-map post type product) leaves its gallery placeholder to the buy box, not a decoration layer', () => {
-	const row = gallery( [ PRODUCT_ROW ] );
-	assert.notEqual( row?.rule, 'decorationLayer', `the placeholder took rule ${ row?.rule } (${ row?.block })` );
-	assert.notEqual( row?.block, 'sgs/decorative-image' );
+test( 'R076 real shape negative: a stage with one placed layer is no collage', () => {
+	assert.notEqual( heroRow( ( inv, by ) => ( by( 'Root/26#0' ).position = { 375: 'static', 768: 'static', 1440: 'static' } ), 'Root/29#0' )?.rule, 'heroCollageLayer' );
 } );
 
-test( 'R076 host negative: a page of another post type with the same stage still gets its layers', () => {
-	assert.equal( gallery( [ { ...PRODUCT_ROW, postType: 'page' } ] )?.rule, 'decorationLayer' );
+test( 'R076 real shape negative: a layer holding a link or control is not a collage layer', () => {
+	assert.notEqual( heroRow( ( inv, by ) => ( by( 'Root/33#0' ).tag = 'a' ), 'Root/29#0' )?.rule, 'heroCollageLayer' );
+	assert.notEqual( heroRow( ( inv, by ) => ( by( 'Root/33#0' ).tag = 'input' ), 'Root/29#0' )?.rule, 'heroCollageLayer' );
 } );
 
-test( 'R076 host negative: a product row of another page does not take the exclusion', () => {
-	assert.equal( gallery( [ { ...PRODUCT_ROW, slug: 'shop' } ] )?.rule, 'decorationLayer' );
+test( 'R076 real shape negative: a stage that is a link, or not positioned, is no collage', () => {
+	assert.notEqual( heroRow( ( inv, by ) => ( by( 'Root/25#0' ).tag = 'a' ), 'Root/29#0' )?.rule, 'heroCollageLayer' );
+	assert.notEqual( heroRow( ( inv, by ) => ( by( 'Root/25#0' ).position = { 375: 'static', 768: 'static', 1440: 'static' } ), 'Root/29#0' )?.rule, 'heroCollageLayer' );
 } );
 
-test( 'R076 host negative: a cloned product row (it carries a draft id) is not the product page', () => {
-	assert.equal( gallery( [ { ...PRODUCT_ROW, draftId: 'surfaces.json S-1' } ] )?.rule, 'decorationLayer' );
+test( 'R076 real shape negative: a picture sitting in the stage outside a layer is the hero\'s own media, so the stage is no collage', () => {
+	const r = heroRow( ( inv, by ) => {
+		const img = { ...structuredClone( by( 'Root/30#0' ) ), key: 'Root/99#0', parentKey: 'Root/25#0', tag: 'img', attrs: { alt: 'a tray', srcBasename: 'tray.jpg' }, allText: '', words: '' };
+		img.position = { 375: 'static', 768: 'static', 1440: 'static' };
+		inv.elements.push( img );
+	} );
+	assert.notEqual( rowAt( r, 'Root/29#0' )?.rule, 'heroCollageLayer' );
 } );
 
-test( 'R076 host: the exclusion is a decision: without rules.decorationLayer.worded.hostRows the product page takes the layer again', () => {
+test( 'R076 real shape negative: a stage with one picture frame and a note is the hero\'s split media case, not a collage', () => {
+	const r = heroRow( ( inv, by ) => {
+		inv.elements.push( { ...structuredClone( by( 'Root/30#0' ) ), key: 'Root/98#0', parentKey: 'Root/26#0', tag: 'img', attrs: { alt: 'a tray', srcBasename: 'tray.jpg' }, allText: '', words: '', position: { 375: 'static', 768: 'static', 1440: 'static' } } );
+	} );
+	assert.notEqual( rowAt( r, 'Root/29#0' )?.rule, 'heroCollageLayer' );
+} );
+
+test( 'R076 real shape: the worded collage is one decision, so removing rules.decorationLayer.worded takes the note back to a container', () => {
+	const facts = loadFacts( { db, client: CLIENTS.mamas, repo: REPO } );
+	facts.decisions = structuredClone( facts.decisions );
+	delete facts.decisions.rules.decorationLayer.worded;
+	const log = console.log;
+	console.log = () => {};
+	try {
+		const r = proposeSkeleton( { inventory: fixture( 'fix-R076', HERO ), facts, surface: 'gifts', surfaceKind: 'page', db, factRecord: null } );
+		assert.notEqual( rowAt( r, 'Root/29#0' )?.rule, 'heroCollageLayer' );
+	} finally {
+		console.log = log;
+	}
+} );
+
+// ---- Parts first: a product page's gallery is the buy box's own part, so its placed elements are no decoration or collage layer ----
+// Eye Care's product gallery frame (Root/344#0, relative, inside the hero-like Root/342#0) holds the "Photography to come" placeholder (Root/348#0) and the "Save" badge
+// (Root/353#0), both absolutely placed. sgs/buybox draws that gallery itself (photo frame, photo-to-come state, thumbnails, saving badge, sticker), so no rule takes them.
+const PRODUCT_ROW = { slug: 'product', postType: 'product', template: 'single-product' };
+const gallery = ( pageMap, key = 'Root/348#0', surface = 'product' ) => rowAt( propose( structuredClone( fixture( 'fix-R076', 'eye-product-gallery.inventory.json' ) ), { client: 'eye', surface, pageMap } ), key );
+const isLayer = ( row ) => [ 'decorationLayer', 'heroCollageLayer' ].includes( row?.rule );
+
+test( 'R076 host: the control, with no page-map row naming the product page, the real gallery placeholder and badge become layers', () => {
+	assert.ok( isLayer( gallery( [] ) ), `the placeholder took rule ${ gallery( [] )?.rule }` );
+	assert.ok( isLayer( gallery( [], 'Root/353#0' ) ) );
+} );
+
+test( 'R076 host: a product page (page-map post type product) leaves its gallery to the buy box, under the site run\'s name and intake\'s page- name', () => {
+	for ( const surface of [ 'product', 'page-product' ] ) {
+		for ( const key of [ 'Root/348#0', 'Root/353#0', 'Root/344#0' ] ) {
+			const row = gallery( [ PRODUCT_ROW ], key, surface );
+			assert.ok( ! isLayer( row ) && 'heroCollage' !== row?.rule, `${ surface } ${ key } took rule ${ row?.rule } (${ row?.block })` );
+		}
+		assert.notEqual( gallery( [ PRODUCT_ROW ], 'Root/342#0', surface )?.block, 'sgs/hero', `${ surface }: the gallery's wrapper is no hero because of a collage` );
+	}
+} );
+
+test( 'R076 host negative: a page of another post type, another slug or a cloned row does not take the exclusion', () => {
+	assert.ok( isLayer( gallery( [ { ...PRODUCT_ROW, postType: 'page' } ] ) ) );
+	assert.ok( isLayer( gallery( [ { ...PRODUCT_ROW, slug: 'shop' } ] ) ) );
+	assert.ok( isLayer( gallery( [ { ...PRODUCT_ROW, draftId: 'surfaces.json S-1' } ] ) ) );
+	assert.ok( isLayer( gallery( [ PRODUCT_ROW ], 'Root/348#0', 'page-shop' ) ), 'a surface named for another page' );
+	assert.ok( isLayer( gallery( [ PRODUCT_ROW ], 'Root/348#0', 'product-flow' ) ), 'a surface that merely starts with the page\'s name' );
+} );
+
+test( 'R076 host: the exclusion is a decision: without rules.decorationLayer.worded.hostRows the product page takes the layers again', () => {
 	const facts = loadFacts( { db, client: CLIENTS.eye, repo: REPO } );
 	facts.decisions = structuredClone( facts.decisions );
 	delete facts.decisions.rules.decorationLayer.worded.hostRows;
@@ -101,7 +165,7 @@ test( 'R076 host: the exclusion is a decision: without rules.decorationLayer.wor
 	console.log = () => {};
 	try {
 		const r = proposeSkeleton( { inventory: fixture( 'fix-R076', 'eye-product-gallery.inventory.json' ), facts, surface: 'product', surfaceKind: 'page', db, factRecord: null, pageMap: [ PRODUCT_ROW ] } );
-		assert.equal( rowAt( r, 'Root/348#0' )?.rule, 'decorationLayer' );
+		assert.ok( isLayer( rowAt( r, 'Root/348#0' ) ) );
 	} finally {
 		console.log = log;
 	}

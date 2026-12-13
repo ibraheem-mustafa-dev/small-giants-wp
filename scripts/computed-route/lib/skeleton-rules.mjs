@@ -397,6 +397,10 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// A control the visitor operates: a button, anything with a click handler, a pressed or expanded state. It is never
 	// static text (a label, a heading, a card title).
 	const interactive = ( e ) => 'button' === e.tag || !! handlerOf( e ) || null != view.attr( e, 'aria-pressed' ) || null != view.attr( e, 'aria-expanded' );
+	// A page whose host block already draws its placed elements (rules.decorationLayer.worded.hostRows: a product page's gallery, which the buy box draws) owns them, so none of
+	// its placed elements is a decoration layer. The surface is named by the page map's slug when a site run builds it and by `page-<slug>` when intake proposes it again.
+	const hostRows = R.decorationLayer?.worded?.hostRows;
+	const hostedPage = !! hostRows && ( surface.pageMap || [] ).some( ( r ) => [ r.slug, `page-${ r.slug }` ].includes( surface.slug ) && ! r.draftId && hostRows.rows.includes( r.postType ) );
 	// The form a button or link opens: by its own click handler, else by the nearest row round it that holds a click handler and holds
 	// no other control (a row whose handler opens the form, with the button in it as the visible way in), as opensForm reads it.
 	const opensFormByRow = ( e ) => {
@@ -1303,9 +1307,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// is the same decorative image at its own position, size and tilt, holding what the draft puts in it (rules.decorationLayer.worded).
 		( { e } ) => {
 			const W = R.decorationLayer?.worded;
-			// A page whose host block already draws the gallery (rules.decorationLayer.worded.hostRows: a product page and the buy box) owns its placed elements.
-			const hosted = !! W?.hostRows && ( surface.pageMap || [] ).some( ( r ) => r.slug === surface.slug && ! r.draftId && W.hostRows.rows.includes( r.postType ) );
-			if ( ! W || hosted || ancestorBlocks( e ).some( ( a ) => a.block === R.hero?.block ) || ! wordedLayer( { e, m, desc, isMedia, interactive, minPlaced: W.minPlaced } ) ) {
+			if ( ! W || hostedPage || ancestorBlocks( e ).some( ( a ) => a.block === R.hero?.block ) || ! wordedLayer( { e, m, desc, isMedia, interactive, minPlaced: W.minPlaced } ) ) {
 				return null;
 			}
 			return v( 'decorationLayer', { block: R.decorationLayer.block || null, reason: W.reason } );
@@ -1423,7 +1425,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const collages = new Map();
 	const collageOf = ( hero ) => {
 		if ( ! collages.has( hero.key ) ) {
-			collages.set( hero.key, R.heroCollage ? heroCollage( { hero, m, desc, isMedia, minPictureLayers: R.heroCollage.minPictureLayers } ) : { stages: new Map(), layerOf: new Map(), rows: new Set() } );
+			collages.set( hero.key, R.heroCollage ? heroCollage( { hero, m, desc, isMedia, minPictureLayers: R.heroCollage.minPictureLayers, minPlaced: hostedPage ? null : R.decorationLayer?.worded?.minPlaced ?? null, interactive } ) : { stages: new Map(), layerOf: new Map(), rows: new Set() } );
 		}
 		return collages.get( hero.key );
 	};

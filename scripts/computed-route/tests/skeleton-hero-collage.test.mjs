@@ -145,6 +145,7 @@ test( 'one picture frame with a floating badge on it stays a split hero', () => 
 	assert.equal( heroOf( r ).attributes.variant, 'split' );
 	assert.notEqual( rowOf( r, 6 ).rule, 'heroCollage' );
 	assert.notEqual( rowOf( r, 7 ).rule, 'heroCollageLayer' );
+	assert.notEqual( rowOf( r, 7 ).rule, 'decorationLayer', 'a badge in a hero is no decoration layer outside the collage either (the hero\'s split media holds the picture)' );
 } );
 
 test( 'two framed pictures in a stage that is not positioned, or placed in the flow, are not a collage', () => {

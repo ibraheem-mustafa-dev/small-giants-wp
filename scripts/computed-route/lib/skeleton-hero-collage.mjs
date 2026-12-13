@@ -34,7 +34,12 @@ export function wordedLayer( { e, m, desc, isMedia, interactive, minPlaced = 2 }
 // a hero with a split media lays its columns out itself, but a hero holding a collage does not, so these stay containers.
 // m: the inventory model (byKey, blockKids, words, stacked), desc: an element's descendants, isMedia: whether an element is a
 // picture, minPictureLayers: how many absolutely placed children must hold a picture for the stage to be a collage.
-export function heroCollage( { hero, m, desc, isMedia, minPictureLayers = 2 } ) {
+// A stage that holds no two picture layers is a collage too when it holds `minPlaced` or more worded layers (rules.decorationLayer.worded.minPlaced: a note and
+// a photo frame pinned over one another, the frame's picture being a background the render does not show as an image), as `wordedLayer` reads outside a hero:
+// each layer is an absolutely placed non-picture child holding no link or control, the stage is no link or control, and no picture sits in the stage outside a
+// layer (that picture is the hero's own media), and no layer holds a picture (one picture frame and a badge stay the hero's split media). `minPlaced: null` leaves the worded path off (a page whose gallery its host block draws). `interactive`: whether
+// an element is a control or carries a handler.
+export function heroCollage( { hero, m, desc, isMedia, minPictureLayers = 2, minPlaced = null, interactive = () => false } ) {
 	const stages = new Map();
 	const layerOf = new Map();
 	const rows = new Set();
@@ -48,10 +53,19 @@ export function heroCollage( { hero, m, desc, isMedia, minPictureLayers = 2 } ) 
 		}
 		const layers = layersOf( s, w, m, isMedia );
 		const pictured = layers.filter( ( k ) => desc( k ).some( isMedia ) );
-		if ( pictured.length < minPictureLayers || desc( s ).some( ( k ) => 'h1' === k.tag ) ) {
+		if ( desc( s ).some( ( k ) => 'h1' === k.tag ) ) {
 			continue;
 		}
-		stages.set( s.key, layers.map( ( k ) => k.key ) );
+		let held = layers;
+		if ( pictured.length < minPictureLayers ) {
+			const clean = null === minPlaced || pictured.length || 'a' === s.tag || interactive( s ) ? [] : layers.filter( ( k ) => ! [ k, ...desc( k ) ].some( ( x ) => [ 'a', 'input', 'select', 'textarea' ].includes( x.tag ) || interactive( x ) ) );
+			const loose = desc( s ).filter( isMedia ).filter( ( p ) => ! clean.some( ( l ) => l === p || desc( l ).includes( p ) ) );
+			if ( null === minPlaced || clean.length < minPlaced || loose.length ) {
+				continue;
+			}
+			held = clean;
+		}
+		stages.set( s.key, held.map( ( k ) => k.key ) );
 		for ( let up = m.byKey[ s.parentKey ], on = s; up && up !== hero; on = up, up = m.byKey[ up.parentKey ] ) {
 			const kids = m.blockKids( up );
 			if ( kids.length >= 2 && ! m.stacked( kids ) ) {
@@ -59,7 +73,7 @@ export function heroCollage( { hero, m, desc, isMedia, minPictureLayers = 2 } ) 
 				kids.filter( ( k ) => k !== on && ! isMedia( k ) && m.blockKids( k ).length >= 2 ).forEach( ( k ) => rows.add( k.key ) );
 			}
 		}
-		for ( const l of layers ) {
+		for ( const l of held ) {
 			[ l, ...desc( l ) ].forEach( ( k ) => layerOf.set( k.key, l.key ) );
 		}
 	}
