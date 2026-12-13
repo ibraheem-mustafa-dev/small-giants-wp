@@ -1030,6 +1030,7 @@
 				{ "name": "required", "anchor": "requiredMarkColour", "words": "^\\*$" },
 				{ "name": "optional", "anchor": "optionalColour", "words": "^\\(?\\s*optional\\s*\\)?$" }
 			],
+			"counter": { "anchor": "counterFontSize", "words": "^\\d+\\s*/\\s*\\d+$", "reason": "a field block that draws a live character counter (sgs/form-field-textarea) has it styled by its own settings: the draft's \"0 / 800\" leaf beside the control is read at the part the anchor setting is calibrated at, whichever block holds the setting" },
 			"hidden": { "setting": "requiredMarkHidden", "value": { "desktop": true } }, "gap": { "setting": "requiredMarkGap", "defaultEm": 0.25, "tolerancePx": 0.75 },
 			"reason": "the draft draws a form's marks itself: the form block draws the required star and the optional tag from its own settings, so the draft's mark elements are read at those parts and the star is hidden when the draft shows none"
 		},

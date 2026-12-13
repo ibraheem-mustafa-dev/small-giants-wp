@@ -297,6 +297,15 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 			const slot = cal.settings?.[ mark.anchor ]?.slot;
 			slot && ! taken.has( LOOSE( slot ) ) && add( slot, markFinder( mark.words ), 'marker', longhandsOf( 'margin' ) );
 		}
+		// A field block's character counter (rules.formMarks.counter): the draft's "n / max" leaf beside the control, read at the part the
+		// anchor setting is calibrated at.
+		const counter = marks.counter;
+		const counterSlot = counter ? cal.settings?.[ counter.anchor ]?.slot : null;
+		if ( counterSlot && own && m && ! taken.has( LOOSE( counterSlot ) ) ) {
+			const wrapper = m.byKey[ own ]?.parentKey;
+			const leaf = wrapper ? m.kids( m.byKey[ wrapper ] ).find( ( k ) => k.key !== own && ! m.kids( k ).length && new RegExp( counter.words ).test( String( k.words ?? '' ).replace( /\s+/g, ' ' ).trim() ) ) : null;
+			leaf && add( counterSlot, { tpl: leaf.key }, 'counter' );
+		}
 		const host = cal.contentBand ? null : childHost( cal, n.name, isBlock );
 		const band = cal.contentBand || host;
 		if ( band && ! taken.has( LOOSE( band ) ) && ! calSameBox( cal, '', band ) && m ) {

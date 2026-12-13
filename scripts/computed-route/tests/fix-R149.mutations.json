@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "} else if ( attrDef( db, block, 'showCounter' ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a capped field with no drawn counter keeps the block's counter"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "k.key !== own && ! m.kids( k ).length && new RegExp( counter.words ).test(",
+		"replace": "k.key !== own && ! m.kids( k ).length && ! new RegExp( counter.words ).test(",
+		"why": "any leaf but a counter is taken for the counter"
+	},
+	{
+		"file": "lib/fill-derived-slots.mjs",
+		"find": "const wrapper = m.byKey[ own ]?.parentKey;",
+		"replace": "const wrapper = Object.keys( m.byKey )[ 0 ];",
+		"why": "the counter is searched in the page's first element, not the control's wrapper"
+	}
+]

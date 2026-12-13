@@ -136,6 +136,9 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 		put( 'maxLength', cap, 'maxlength' );
 		if ( null !== num( el.counterMax ) ) {
 			put( 'showCounter', true, 'counter', 'a live character counter' );
+		} else if ( attrDef( db, block, 'showCounter' ) ) {
+			// A capped field whose draft draws no counter: the block's own counter would be one more line the draft does not have.
+			put( 'showCounter', false, 'counter', 'the draft draws no character counter' );
 		}
 	}
 	if ( el.options?.length ) {
