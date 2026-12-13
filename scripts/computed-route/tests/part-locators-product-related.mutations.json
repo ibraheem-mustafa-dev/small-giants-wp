@@ -1,0 +1,20 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\"entryOf\": \"product\",\r\n\t\t\t\"group\": \"productcard\",",
+		"replace": "\t\t\t\"group\": \"productcard\",",
+		"why": "the related cards are read from the product page's draft file"
+	},
+	{
+		"file": "part-look.mjs",
+		"find": "'product', 'product-related'",
+		"replace": "'product'",
+		"why": "part-look runs the related-cards surface"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"template\": \"single-product\",\r\n\t\t\t\"basket\": false,\r\n\t\t\t\"instances\": \"majority\"\r\n\t\t},\r\n\t\t\"shop-chips\"",
+		"replace": "\"template\": \"single-product\",\r\n\t\t\t\"basket\": true,\r\n\t\t\t\"instances\": \"majority\"\r\n\t\t},\r\n\t\t\"shop-chips\"",
+		"why": "reading the related cards never adds a product to the basket"
+	}
+]

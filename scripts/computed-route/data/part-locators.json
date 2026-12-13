@@ -55,6 +55,16 @@
 			"basket": false,
 			"instances": "majority"
 		},
+		"product-related": {
+			"_comment": "The related products' cards on the product page: the shop's cards (the productcard group) read on the product page, every card taking the one look.",
+			"entryOf": "product",
+			"group": "productcard",
+			"block": "sgs/product-card",
+			"pageRole": "product",
+			"template": "single-product",
+			"basket": false,
+			"instances": "majority"
+		},
 		"shop-chips": {
 			"_comment": "The shop's filter chips (F-6): WooCommerce's chips block, its look settings (sgsChip*, data rows seeded from src/blocks/extensions/extension-roster.json's filterLook and chipGap) read from the draft's row of pressable chips on the shop page. Every chips block of the shop template takes the one look.",
 			"group": "shopchips",

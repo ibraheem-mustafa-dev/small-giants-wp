@@ -62,7 +62,7 @@ import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf 
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'my-account', 'header', 'product', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'my-account-in', 'confirmation' ];
+const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'my-account', 'header', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'my-account-in', 'confirmation' ];
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
 
