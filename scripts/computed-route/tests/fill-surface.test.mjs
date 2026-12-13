@@ -102,10 +102,11 @@ test( 'the filled tree carries a ref on every node, no draft keys, the draft\'s 
 	assert.equal( find( 0 ).attributes.textColour, '#FFFFFF' );
 	assert.equal( find( 0 ).attributes.backgroundColour, 'forest', 'the draft\'s ground snaps to the site\'s palette token' );
 	assert.equal( find( 0, 2 ).attributes.textColour, undefined, 'the heading inherits the container\'s white, so it repeats nothing' );
-	// The flex column's rendered gaps are unequal (the card's own margin adds to the last), so its children hold the spacing; the
-	// column gap, which separates flex lines and is the cross axis of a one-line column, paints nothing and writes no gap setting.
-	assert.equal( find( 0 ).attributes.gap, undefined, 'unequal rendered gaps: the children hold them, and the cross-axis column gap writes nothing' );
-	assert.ok( result.spacing.some( ( s ) => 'children' === s.owner && s.decisions.some( ( d ) => 'row-gap' === d.prop && '0px' === d.value ) ), 'the spacing owner is the children' );
+	// The flex column declares gap 16px; its rendered gaps are unequal only because the card's own margin-top (10px, 30px from 768px) adds to
+	// the one above it, so the parent keeps the declared gap and the card keeps its margin (the two add in the clone as in the draft). The
+	// column gap, which separates flex lines and is the cross axis of a one-line column, paints nothing and writes no setting of its own.
+	assert.deepEqual( find( 0 ).attributes.gap, { desktop: '16px' }, 'the parent holds the declared 16px gap' );
+	assert.ok( result.spacing.some( ( s ) => 'parent' === s.owner && s.decisions.some( ( d ) => 'row-gap' === d.prop && '16px' === d.value && 'declared' === d.source && d.ownMargins?.some( ( m ) => m > 0 ) ) ), 'the spacing owner is the parent, the card margin taken off the rendered gap' );
 } );
 
 test( 'a fluid size is a clamp() where calibration lists clamp, and the stepped margin is per-tier', () => {

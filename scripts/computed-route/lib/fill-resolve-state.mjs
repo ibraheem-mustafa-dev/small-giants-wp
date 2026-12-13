@@ -419,6 +419,9 @@ export const draftOf = ( snaps, get ) => Object.fromEntries( Object.entries( sna
 // can paint a gap is lib/fill-prop.mjs::gapPaintsNothing on the gap holder's own read, the question the element's resolution
 // asks of the same read before it writes a gap, so a gap is never decided here and dropped there. A parent with no
 // element of its own, or children without one, decides nothing.
+// A child's own margins as read, in px per side (a side the read gives no px length is left out: the pair is then unknown).
+const ownMargin = ( styles ) => Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].map( ( k ) => [ k, /^-?[\d.]+px$/.test( String( styles?.[ `margin-${ k }` ] ?? '' ).trim() ) ? parseFloat( styles[ `margin-${ k }` ] ) : null ] ).filter( ( [ , v ] ) => null !== v ) );
+
 export function planSpacing( st, rec ) {
 	const kids = rec.children;
 	if ( ! kids.length || ! rec.targets.length ) {
@@ -447,6 +450,11 @@ export function planSpacing( st, rec ) {
 		const rects = measured.map( ( c ) => {
 			const s = st.reads.widths[ w ]?.[ `${ c }:` ];
 			return s && ! s.missing ? { ...( s.layoutRect || s.rect ), inFlow: s.inFlow } : standIn( c, w );
+		} );
+		// Each measured child's own margins, which sit inside the rendered gaps beside the parent's gap (lib/fill-spacing.mjs::spacingOwnership).
+		measured.forEach( ( c, i ) => {
+			const s = st.reads.widths[ w ]?.[ `${ c }:` ];
+			rects[ i ] && s && ! s.missing && ( rects[ i ].margin = ownMargin( s.styles ) );
 		} );
 		const held = holder && st.reads.widths[ w ]?.[ holder.id ];
 		const gapPaints = ( prop ) => ( held && ! held.missing ? gapPaintsNothing( prop, held.styles || {}, held ) : null );

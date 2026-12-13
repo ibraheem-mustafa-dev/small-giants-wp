@@ -68,7 +68,7 @@ function decideRendered( prop, gaps ) {
 
 // One axis's decision: the children's margins where the parent's gap cannot paint, the declared gap when the render confirms
 // it, else the rendered gaps; null when the axis has none.
-function decide( prop, gaps, declared, gapPaints ) {
+function decide( prop, gaps, declared, gapPaints, own = null ) {
 	if ( ! gaps.length ) {
 		return null;
 	}
@@ -85,12 +85,18 @@ function decide( prop, gaps, declared, gapPaints ) {
 	if ( confirmed ) {
 		return { prop, owner: 'parent', value: `${ round2( want ) }px`, gaps, margins: MARGINS[ prop ], source: 'declared', ...( distributed ? { distributed: String( declared[ 'justify-content' ] ).trim() } : {} ) };
 	}
+	// A child's own margin on the axis sits inside the rendered gap beside the parent's gap (the two add in a flex or grid parent):
+	// where the rendered gaps are unequal, the parent still owns the declared gap if taking each child's own margin off leaves it
+	// at every gap. The children keep those margins, so none moves into the parent's gap.
+	if ( ! distributed && own && 'children' === decideRendered( prop, gaps ).owner && own.some( ( m ) => m > EQUAL_PX ) && gaps.every( ( g, i ) => Math.abs( g - own[ i ] - want ) <= EQUAL_PX + 1e-9 ) ) {
+		return { prop, owner: 'parent', value: `${ round2( want ) }px`, gaps, margins: [], source: 'declared', ownMargins: own };
+	}
 	return { ...decideRendered( prop, gaps ), disagree: { declared: `${ round2( want ) }px`, ...( distributed ? { distributed: String( declared[ 'justify-content' ] ).trim() } : {} ) } };
 }
 
 // rects: the parent's children's border boxes at one tier, in tree order: { x, y, w, h, inFlow? } for a rendered child,
 // null for one not rendered at this tier. unmeasured: how many children have no draft element to measure (the list is
-// partial, so nothing is decided). declared: the longhands the draft's code declares on the parent at this tier
+// partial, so nothing is decided; a rect's `margin` ({ top, right, bottom, left } in px) is that child's own margin). declared: the longhands the draft's code declares on the parent at this tier
 // (`display`, `column-gap`, `row-gap`, `justify-content`, `flex-direction`), or null. gapPaints( prop ): why a gap on that axis
 // paints nothing on the parent as the draft lays it out, or null where it may paint. Returns { owner, count, decisions }: owner is 'none' (fewer than two children render, no gap exists), 'unknown', 'parent', 'children' or
 // 'mixed' (one axis each, in a wrapped or grid layout); decisions holds one entry per axis that has gaps: { prop:
@@ -107,12 +113,19 @@ export function spacingOwnership( rects, { unmeasured = 0, declared = null, gapP
 		return { owner: 'none', count: shown.length, decisions: [] };
 	}
 	const rows = bands( shown );
-	const inline = rows.flatMap( ( b ) => {
+	// The child's own margins on each side the gap runs between (a rect's `margin`, in px): the margin pair at every inline gap, and at
+	// every block gap between two bands of one box each; null where a gap lies between boxes sharing a band, which no pair describes.
+	const side = ( r, k ) => ( Number.isFinite( r?.margin?.[ k ] ) ? r.margin[ k ] : null );
+	const sum = ( a, b ) => ( null === a || null === b ? null : a + b );
+	const pairs = rows.flatMap( ( b ) => {
 		const xs = [ ...b.members ].sort( ( p, q ) => p.x - q.x );
-		return xs.slice( 1 ).map( ( r, i ) => round2( r.x - ( xs[ i ].x + xs[ i ].w ) ) );
+		return xs.slice( 1 ).map( ( r, i ) => ( { gap: round2( r.x - ( xs[ i ].x + xs[ i ].w ) ), own: sum( side( xs[ i ], 'right' ), side( r, 'left' ) ) } ) );
 	} );
-	const block = rows.slice( 1 ).map( ( b, i ) => round2( b.top - rows[ i ].bottom ) );
-	const decisions = [ decide( 'column-gap', inline, declared, gapPaints ), decide( 'row-gap', block, declared, gapPaints ) ].filter( Boolean );
+	const stacked = rows.slice( 1 ).map( ( b, i ) => ( { gap: round2( b.top - rows[ i ].bottom ), own: 1 === b.members.length && 1 === rows[ i ].members.length ? sum( side( rows[ i ].members[ 0 ], 'bottom' ), side( b.members[ 0 ], 'top' ) ) : null } ) );
+	const ownOf = ( list ) => ( list.length && list.every( ( x ) => null !== x.own ) ? list.map( ( x ) => x.own ) : null );
+	const inline = pairs.map( ( x ) => x.gap );
+	const block = stacked.map( ( x ) => x.gap );
+	const decisions = [ decide( 'column-gap', inline, declared, gapPaints, ownOf( pairs ) ), decide( 'row-gap', block, declared, gapPaints, ownOf( stacked ) ) ].filter( Boolean );
 	if ( ! decisions.length ) {
 		return { owner: 'none', count: shown.length, decisions };
 	}
