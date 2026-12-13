@@ -12,12 +12,14 @@ trait CartPanelScopedCssTrait {
 
 	/**
 	 * @param array<string, mixed> $attributes Block attributes.
+	 * @param bool                 $rtl        Whether the site is right-to-left (WordPress's is_rtl()).
 	 * @return string The panel's scoped CSS, joined.
 	 */
-	private function cart_panel_css( array $attributes ): string {
+	private function cart_panel_css( array $attributes, bool $rtl = false ): string {
 		$root   = dirname( __DIR__, 2 );
 		$script = tempnam( sys_get_temp_dir(), 'sgspanel' );
 		$code   = '<?php define( "ABSPATH", "/" ); error_reporting( E_ERROR | E_PARSE );'
+			. ' function is_rtl() { return ' . ( $rtl ? 'true' : 'false' ) . '; }'
 			. ' require ' . var_export( $root . '/scripts/qa/lib/wp-stubs.php', true ) . ';'
 			. ' require ' . var_export( $root . '/scripts/qa/lib/motion-targets-stubs.php', true ) . ';'
 			. ' require ' . var_export( $root . '/includes/render-helpers.php', true ) . ';'

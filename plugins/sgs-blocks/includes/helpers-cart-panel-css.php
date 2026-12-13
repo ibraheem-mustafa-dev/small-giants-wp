@@ -12,6 +12,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/helpers-cart-panel-items-css.php';
+require_once __DIR__ . '/helpers-close-offset.php';
 
 /**
  * The page's own surface colour, for a panel whose fill is unset or names a palette colour the site does not define: the
@@ -230,7 +231,7 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 		array( ' .sgs-cart__item-remove--text', 'itemRemoveMinHeight', array( 'min-height' ) ),
 		array( ' .sgs-cart__panel-checkout', 'checkoutMinHeight', array( 'min-height' ) ),
 		array( ' .sgs-cart__panel-close', 'panelCloseTapSize', array( 'min-width', 'min-height' ) ),
-		array( ' .sgs-cart__panel-close', 'panelCloseOffset', array( 'margin-right' ) ),
+		array( ' .sgs-cart__panel-close', 'panelCloseOffset', array( sgs_close_offset_end_margin() ) ),
 		array( ' .sgs-cart__item-stepper .sgs-cart__item-qty-input', 'itemQtyNumberWidth', array( 'width', 'min-width' ) ),
 		array( ' .sgs-cart__panel-empty-body', 'emptyBodyMaxWidth', array( 'max-width' ) ),
 		array( ' .sgs-cart__panel-upsell-image', 'upsellImageSize', array( 'width', 'height' ) ),

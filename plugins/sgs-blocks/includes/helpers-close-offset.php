@@ -5,12 +5,26 @@
  * The attribute `closeOffset` is a {desktop,tablet,mobile} tier object of {x,y} in px, each clamped to -40..40 (x on the inline
  * axis: positive moves toward the inline end). A blank tier takes the tier above; unset or 0,0 is the block's own placement and
  * prints nothing, so a block that adopts the shape changes no existing site. sgs/nav-drawer resolves its offset here and joins
- * it to its placement; a block with a plain close button (sgs/modal) prints it as a translate() on the close selector.
+ * it to its placement; a block with a plain close button (sgs/modal) prints it as a translate() on the close selector. A block
+ * whose close offset is a margin length at the end of its header row (sgs/cart's panelCloseOffset) names that margin through
+ * sgs_close_offset_end_margin(), so it sits on the inline end of a right-to-left site as it does on a left-to-right one.
  *
  * @package SGS\Blocks
  */
 
 defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( 'sgs_close_offset_end_margin' ) ) {
+	/**
+	 * The physical margin property that is the inline end of a close button's header row: `margin-right` on a left-to-right site (the
+	 * property the cart always printed, so its CSS does not change there), `margin-left` on a right-to-left one.
+	 *
+	 * @return string 'margin-right' | 'margin-left'.
+	 */
+	function sgs_close_offset_end_margin(): string {
+		return function_exists( 'is_rtl' ) && is_rtl() ? 'margin-left' : 'margin-right';
+	}
+}
 
 if ( ! function_exists( 'sgs_close_offset_resolve' ) ) {
 	/**

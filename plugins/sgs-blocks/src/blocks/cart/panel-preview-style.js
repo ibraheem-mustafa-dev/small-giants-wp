@@ -171,7 +171,7 @@ export function panelElementStyles( attributes, tier, palette ) {
 			// The close button's own tap area, when set, wins over both.
 			minWidth: tierLengthPreview( attributes.panelCloseTapSize, tier ),
 			minHeight: tierLengthPreview( attributes.panelCloseTapSize, tier ),
-			marginRight: tierLengthPreview( attributes.panelCloseOffset, tier ),
+			marginInlineEnd: tierLengthPreview( attributes.panelCloseOffset, tier ),
 		},
 		footer: {
 			backgroundColor: colour( attributes.panelFooterBg ),
