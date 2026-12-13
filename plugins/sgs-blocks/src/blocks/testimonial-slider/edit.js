@@ -32,6 +32,7 @@ import {
 	resolveColourToken,
 	ResponsiveBoxControls,
 	SgsLengthControl,
+	IconPreview,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { resolveResponsiveTier } from '../../utils/responsive';
@@ -42,6 +43,7 @@ import {
 	typographyPreviewStyle,
 	usePreviewTier,
 	BandWrap,
+	sgsLengthPreview,
 } from '../../utils';
 import BuiltinButtonPanel, {
 	builtinButtonColourRows,
@@ -114,7 +116,13 @@ export default function Edit( { attributes, setAttributes } ) {
 		dragToScroll,
 	} = attributes;
 
-	const className = [ 'sgs-testimonial-slider' ]
+	// Header placement puts both arrows in one row above the track (style.css); the canvas draws that row, inert, so the
+	// choice and its gap show while editing. Beside the track the canvas keeps its arrows hidden, as before.
+	const arrowsInHeader = 'header' === arrowPlacement && false !== showArrows;
+	const className = [
+		'sgs-testimonial-slider',
+		arrowsInHeader && 'sgs-testimonial-slider--arrows-header',
+	]
 		.filter( Boolean )
 		.join( ' ' );
 
@@ -148,6 +156,9 @@ export default function Edit( { attributes, setAttributes } ) {
 				? `${ transitionDuration }ms`
 				: undefined,
 			'--sgs-transition-easing': transitionEasing || undefined,
+			'--sgs-arrows-header-gap': arrowsInHeader
+				? sgsLengthPreview( arrowHeaderGap )
+				: undefined,
 		},
 	} );
 
@@ -649,6 +660,7 @@ export default function Edit( { attributes, setAttributes } ) {
 								setAttributes( { arrowPlacement: val } )
 							}
 							__nextHasNoMarginBottom
+							__next40pxDefaultSize
 						/>
 					</ToolsPanelItem>
 					{ 'header' === arrowPlacement && (
@@ -972,6 +984,30 @@ export default function Edit( { attributes, setAttributes } ) {
 				 * wraps each inner block in .sgs-testimonial-slider__slide so view.js
 				 * querySelectorAll finds them correctly.
 				 */ }
+				{ arrowsInHeader && (
+					<div
+						className="sgs-testimonial-slider__arrows"
+						aria-hidden="true"
+					>
+						{ [
+							[ 'prev', arrowIconPrev || 'chevron-left' ],
+							[ 'next', arrowIconNext || 'chevron-right' ],
+						].map( ( [ dir, icon ] ) => (
+							<span
+								key={ dir }
+								className={ `sgs-testimonial-slider__arrow sgs-testimonial-slider__arrow--${ dir }` }
+							>
+								<span className="sgs-testimonial-slider__arrow-icon">
+									<IconPreview
+										source="lucide"
+										name={ icon }
+										size={ 20 }
+									/>
+								</span>
+							</span>
+						) ) }
+					</div>
+				) }
 				<BandWrap
 					hasBandProps={ wrapperPreview.hasBandProps }
 					bandStyle={ wrapperPreview.bandStyle }

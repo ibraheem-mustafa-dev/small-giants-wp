@@ -20,3 +20,11 @@
 .sgs-testimonial-slider__dots {
 	display: none;
 }
+
+/* Header placement (arrowPlacement: header): the arrows row is drawn, inert, above the track; arrowHeaderGap reaches it as
+   --sgs-arrows-header-gap, as render.php's scoped margin-bottom reaches the live row. */
+.sgs-testimonial-slider.sgs-testimonial-slider--arrows-header > .sgs-testimonial-slider__arrows {
+	display: flex;
+	margin-bottom: var(--sgs-arrows-header-gap, var(--wp--preset--spacing--30, 16px));
+	pointer-events: none;
+}
