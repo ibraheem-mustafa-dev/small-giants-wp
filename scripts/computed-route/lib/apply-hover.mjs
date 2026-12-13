@@ -5,7 +5,7 @@
 // extras.parts ({ key: { slot: [ prop ] } }, lib/apply-part-hover.mjs) it hovers the block's calibrated part and reads it: facts[ key ].parts.
 import { HOVER_PROPS, hoverPointOf, hoverStyles } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
-import { probeRead } from './apply-probes.mjs';
+import { errorRead, probeRead } from './apply-probes.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
 import { groupHosts, groupRead } from './apply-group-read.mjs';
 import { partReads } from './apply-part-hover.mjs';
@@ -102,6 +102,10 @@ export async function stateReads( page, { extras, finderOf, resolveSrc, side } )
 	const probes = extras?.probes?.length ? await probeRead( page, { keys: extras.probes, finderOf, resolveSrc, tpls: extras.tpls ?? {}, blocks: extras.blocks ?? {}, side } ) : {};
 	const groups = extras?.groups?.length ? await groupRead( page, { keys: extras.groups, finderOf, resolveSrc, side, settled } ) : {};
 	const parts = extras?.parts && Object.keys( extras.parts ).length ? await partReads( page, { parts: extras.parts, finderOf, resolveSrc, settled } ) : {};
+	// Last: pressing a form's button leaves it showing its errors.
+	for ( const [ key, look ] of Object.entries( extras?.probes?.length ? await errorRead( page, { keys: extras.probes, finderOf, resolveSrc, blocks: extras.blocks ?? {} } ) : {} ) ) {
+		probes[ key ] && ( probes[ key ].error = look );
+	}
 	return { hover, probes, groups, parts };
 }
 

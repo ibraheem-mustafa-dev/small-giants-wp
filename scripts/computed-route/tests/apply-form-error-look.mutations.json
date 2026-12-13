@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "route.abort() );",
+		"replace": "route.fallback() );",
+		"why": "a write request leaves the page while the button is pressed"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "keys.filter( ( k ) => 'sgs/form' === blocks?.[ k ] )",
+		"replace": "keys",
+		"why": "a block that is not a form has its button pressed"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "Object.keys( now ).filter( ( p ) => now[ p ] !== was[ p ] )",
+		"replace": "Object.keys( now )",
+		"why": "a property the draft did not change is read as part of the error look"
+	},
+	{
+		"file": "lib/apply-probes.mjs",
+		"find": "( el.isConnected ? [ look( el ), rest[ i ] ] : null )",
+		"replace": "[ look( el ), rest[ i ] ]",
+		"why": "a field the press removed is read"
+	},
+	{
+		"file": "lib/apply-hover.mjs",
+		"find": "probes[ key ] && ( probes[ key ].error = look );",
+		"replace": "probes[ key ] && ( probes[ key ].errorLook = look );",
+		"why": "the error look never reaches the form's probes"
+	},
+	{
+		"file": "lib/apply-family-form.mjs",
+		"find": "if ( have && JSON.stringify( parseColour( want ) ) === JSON.stringify( parseColour( have ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a live wrong field that already matches is written again"
+	},
+	{
+		"file": "lib/apply-family-form.mjs",
+		"find": "} else if ( ! attrRow( db, block, attr ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a block without the setting is written to anyway"
+	},
+	{
+		"file": "lib/apply-family-form.mjs",
+		"find": "} else if ( String( saved?.[ attr ] ?? '' ) === String( value ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "a setting that already holds the value is written again"
+	},
+	{
+		"file": "lib/apply-family-form.mjs",
+		"find": "const value = want ? colourValue( want, snapshot ) : null;",
+		"replace": "const value = colourValue( want ?? 'rgb(0, 0, 0)', snapshot );",
+		"why": "a property the draft did not change is written as black"
+	}
+]

@@ -404,6 +404,56 @@ function ariaMatchers() {
 	return vocabulary;
 }
 
+// In page: the look a form gives its wrong fields. Every real field is read at rest, the form's action button is pressed with
+// every field empty (a submit, or the step's Continue), and the first field whose border or background changed is read again:
+// { 'border-top-color'?, 'background-color'?, fields } (only the properties that changed; `fields` is how many fields changed), or
+// null where nothing changed (a draft that refuses nothing, or one whose form is replaced by its sent state).
+function errorProbe( [ finder, resolveSrc, selector ] ) {
+	// eslint-disable-next-line no-new-func
+	const root = new Function( `return (${ resolveSrc });` )()( finder );
+	if ( ! root ) {
+		return null;
+	}
+	const shown = ( el ) => {
+		const r = el.getBoundingClientRect();
+		return r.width > 0 && r.height > 0 && 'hidden' !== getComputedStyle( el ).visibility;
+	};
+	const look = ( el ) => ( { 'border-top-color': getComputedStyle( el ).borderTopColor, 'background-color': getComputedStyle( el ).backgroundColor } );
+	const fields = [ ...root.querySelectorAll( selector ) ].filter( ( el ) => ! el.closest( '.sgs-form__honeypot' ) && shown( el ) );
+	const buttons = [ ...root.querySelectorAll( 'button, input[type=submit]' ) ].filter( ( b ) => shown( b ) && ! b.disabled );
+	const action = buttons.find( ( b ) => 'submit' === b.type ) || buttons[ buttons.length - 1 ];
+	if ( ! fields.length || ! action ) {
+		return null;
+	}
+	const rest = fields.map( look );
+	action.click();
+	return new Promise( ( done ) => setTimeout( () => {
+		const changed = fields.map( ( el, i ) => ( el.isConnected ? [ look( el ), rest[ i ] ] : null ) ).filter( ( p ) => p && ( p[ 0 ][ 'border-top-color' ] !== p[ 1 ][ 'border-top-color' ] || p[ 0 ][ 'background-color' ] !== p[ 1 ][ 'background-color' ] ) );
+		if ( ! changed.length ) {
+			return done( null );
+		}
+		const [ now, was ] = changed[ 0 ];
+		done( { ...Object.fromEntries( Object.keys( now ).filter( ( p ) => now[ p ] !== was[ p ] ).map( ( p ) => [ p, now[ p ] ] ) ), fields: changed.length } );
+	}, 600 ) );
+}
+
+// The error look of each form key (`blocks[ key ]` is sgs/form): { key: look }, read last because it presses the form's button and
+// leaves the form showing its errors. Nothing leaves the page: a write request is refused while the button is pressed.
+export async function errorRead( page, { keys, finderOf, resolveSrc, blocks } ) {
+	const out = {};
+	const guard = ( route ) => ( [ 'GET', 'HEAD', 'OPTIONS' ].includes( route.request().method() ) ? route.fallback() : route.abort() );
+	await page.route( '**/*', guard );
+	try {
+		for ( const key of keys.filter( ( k ) => 'sgs/form' === blocks?.[ k ] ) ) {
+			const look = await page.evaluate( errorProbe, [ finderOf( key ), resolveSrc, FIELD_SELECTOR ] );
+			look && ( out[ key ] = look );
+		}
+	} finally {
+		await page.unroute( '**/*', guard );
+	}
+	return out;
+}
+
 export async function probeRead( page, { keys, finderOf, resolveSrc, tpls, blocks, side, matchers = null } ) {
 	const out = {};
 	const probeOf = { 'sgs/form-field-tiles': tileProbe, 'sgs/form-field-consent': consentBoxProbe };

@@ -5,6 +5,7 @@
 import { CONSENT_PROPS, FIELD_REST_PROPS, LABEL_PROPS } from './apply-probes.mjs';
 import { colourValue, partItems } from './apply-probe-items.mjs';
 import { fieldWidths } from './apply-form-width.mjs';
+import { attrRow } from './db.mjs';
 import { matches } from './apply-ops.mjs';
 import { parseColour } from './normalise.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -31,6 +32,32 @@ function focusRing( { saved, d, l } ) {
 		return [ { status: 'equal', prop: 'fieldFocusRingWidth', state: 'focus', why: 'the focus ring gives the draft ring' } ];
 	}
 	return [ { status: 'op', prop: 'fieldFocusRingWidth', state: 'focus', why: `focus ring ${ d.focus[ 'box-shadow' ] }`, writes: [ { attr: 'fieldFocusRingColour', value: ring.colour }, { attr: 'fieldFocusRingWidth', value: ring.width } ], checks: [] } ];
+}
+
+// The look the draft gives a field its own validation refuses (lib/apply-probes.mjs::errorProbe, read last): the border colour is
+// `errorColour` and the field's tint `errorFieldBackground`, each written only for the property the draft changed, and only where the
+// live form's wrong field differs from it. A draft whose form shows no error look reads none, and nothing is written.
+const ERROR_SETTINGS = [ [ 'errorColour', 'border-top-color', 'error border' ], [ 'errorFieldBackground', 'background-color', 'error tint' ] ];
+export function errorLook( { db, block, saved, d, l, snapshot } ) {
+	const items = [];
+	for ( const [ attr, prop, name ] of ERROR_SETTINGS ) {
+		const want = d.error?.[ prop ];
+		const value = want ? colourValue( want, snapshot ) : null;
+		if ( ! value ) {
+			continue;
+		}
+		const have = l.error?.[ prop ];
+		if ( have && JSON.stringify( parseColour( want ) ) === JSON.stringify( parseColour( have ) ) ) {
+			items.push( { status: 'equal', prop: attr, state: 'error', why: `the wrong field's ${ name } is ${ have }, as in the draft` } );
+		} else if ( ! attrRow( db, block, attr ) ) {
+			items.push( { status: 'no-setting', prop: attr, state: 'error', why: `${ block } holds no ${ attr } setting, and the draft's wrong field has ${ name } ${ want }` } );
+		} else if ( String( saved?.[ attr ] ?? '' ) === String( value ) ) {
+			items.push( { status: 'no-setting', prop: attr, state: 'error', why: `${ attr } already holds ${ value }, yet the live wrong field's ${ name } is ${ have ?? 'unchanged' }, not the draft's ${ want }: another rule wins` } );
+		} else {
+			items.push( { status: 'op', prop: attr, state: 'error', why: `the draft's wrong field has ${ name } ${ want }`, writes: [ { attr, value } ], checks: [ { width: 1440, prop, want, probe: [ 'error' ] } ] } );
+		}
+	}
+	return items;
 }
 
 // The floated label (the first floating label under focus) takes three settings, each written only where the live label differs from the
@@ -142,6 +169,6 @@ export const form = {
 		for ( const prop of FOCUS.filter( ( p ) => 'box-shadow' !== p || ! ringOf( d.focus?.[ p ] ) ).filter( () => d.focus && l.focus ) ) {
 			items.push( ...partItems( { ctx, element: 'field-input', prop, state: 'focus', drafts: [ d.focus[ prop ] ], lives: [ l.focus[ prop ] ], check: { probe: [ 'focus' ] } } ) );
 		}
-		return [ ...items, ...floatedLabel( { saved: ctx.saved, d, l, snapshot: ctx.snapshot, items } ), ...fieldWidths( ctx ) ];
+		return [ ...items, ...floatedLabel( { saved: ctx.saved, d, l, snapshot: ctx.snapshot, items } ), ...errorLook( { db: ctx.db, block, saved: ctx.saved, d, l, snapshot: ctx.snapshot } ), ...fieldWidths( ctx ) ];
 	},
 };
