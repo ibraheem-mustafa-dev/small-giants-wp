@@ -2849,14 +2849,6 @@
 			"reason": "copy shown only in a state the default render does not print (empty, open, success, closed states): calibration reads the default render, so Fill has no slot to write it into",
 			"owner": "Track S"
 		},
-		"content-setting:sgs/nav-drawer-menu.itemTrailingIcons": {
-			"recognise": null,
-			"write": null,
-			"check": null,
-			"wave": "content, media and icons",
-			"reason": "an icon chosen by name, emoji, dashicon or per item: the icon writer picks Lucide or brand names only for blocks with iconSvg",
-			"owner": "Track S"
-		},
 		"content-setting:sgs/nav-drawer.backgroundImage": {
 			"recognise": null,
 			"write": null,
