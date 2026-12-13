@@ -5,12 +5,15 @@
 import { colourValue } from './apply-probe-items.mjs';
 import { recordsOf, settle } from './apply-chrome-records.mjs';
 import { stateLook } from './apply-records.mjs';
+import { attrRow } from './db.mjs';
 
 const LITERAL = /^(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i;
 
 export function iconHoverColour( ctx ) {
-	const { saved, target, snapshot } = ctx;
-	if ( ! ( 'iconColourHover' in saved ) ) {
+	const { saved, target, snapshot, db, block } = ctx;
+	// A stored block omits a setting nobody has set, so the block's own schema says whether it holds iconColourHover; the saved key
+	// counts too, for a caller with no database.
+	if ( ! ( 'iconColourHover' in saved ) && ! ( db && block && attrRow( db, block, 'iconColourHover' ) ) ) {
 		return [];
 	}
 	for ( const r of recordsOf( ctx ) ) {
