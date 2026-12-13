@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15014,
+    "row_count": 15017,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -12208,6 +12208,9 @@
     "sgs/testimonial::borderWidth": "visual",
     "sgs/testimonial::boxShadow": "visual",
     "sgs/testimonial::boxShadowColour": "color",
+    "sgs/testimonial::imageFallback": "boolean-visibility",
+    "sgs/testimonial::imageFallbackColour": "color",
+    "sgs/testimonial::imageFallbackSize": "select-from-enum",
     "sgs/testimonial::linkColour": "color",
     "sgs/testimonial::linkColourGradient": "colour-gradient",
     "sgs/testimonial::linkColourHover": "color",
