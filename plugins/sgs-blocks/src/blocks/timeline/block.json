@@ -1239,6 +1239,10 @@
 			"default": false,
 			"description": "Pinned-horizontal only: entries scale and fade by distance from the centre.",
 			"sgs": {
+				"ownsCss": [
+					"opacity",
+					"scale"
+				],
 				"meaning": {
 					"what": "Scales and fades horizontal timeline entries by their distance from the centre of the view.",
 					"trigger": "scrolling while the horizontal timeline is pinned",

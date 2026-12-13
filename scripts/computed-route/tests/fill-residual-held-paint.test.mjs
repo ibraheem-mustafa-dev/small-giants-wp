@@ -5,40 +5,11 @@
 // Inputs are saved Fill outputs of each clone: Indus's footer and map, Mama's arrow buttons and product cards, Eye Care's cards.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
 import { world, row, calOf, css, db as realDb, W, snapshot } from './fixtures/fix-pipeline-world.mjs';
 import { residualCssWrites } from '../lib/fill-residual-css.mjs';
 import { paintedByHeld } from '../lib/fill-residual-owned.mjs';
-import { DB_PATH } from '../lib/db.mjs';
+import { seededDb } from './fixtures/owns-css-seeded-db.mjs';
 
-const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const BLOCKS = path.join( HERE, '..', '..', '..', 'plugins', 'sgs-blocks', 'src', 'blocks' );
-
-// The framework DB as /sgs-update seeds it from this checkout: a private copy whose `owns_css` column holds every setting's
-// `sgs.ownsCss` from block.json, the seeder's own rule (sorted, unique). The shared DB is only copied, never opened for writing.
-function seededDb() {
-	const file = path.join( process.env.TEMP || os.tmpdir(), `owns-css-${ process.pid }.db` );
-	fs.copyFileSync( DB_PATH, file );
-	const rw = new DatabaseSync( file );
-	rw.exec( 'UPDATE block_attributes SET owns_css = NULL' );
-	for ( const dir of fs.readdirSync( BLOCKS ) ) {
-		const bj = path.join( BLOCKS, dir, 'block.json' );
-		if ( ! fs.existsSync( bj ) ) {
-			continue;
-		}
-		const j = JSON.parse( fs.readFileSync( bj, 'utf8' ) );
-		for ( const [ attr, spec ] of Object.entries( j.attributes || {} ) ) {
-			const owns = spec?.sgs?.ownsCss;
-			Array.isArray( owns ) && owns.length && rw.prepare( 'UPDATE block_attributes SET owns_css = ? WHERE block_slug = ? AND attr_name = ?' ).run( JSON.stringify( [ ...new Set( owns ) ].sort() ), j.name, attr );
-		}
-	}
-	rw.close();
-	return new DatabaseSync( file, { readOnly: true } );
-}
 const seeded = seededDb();
 test.after( () => seeded.close() );
 

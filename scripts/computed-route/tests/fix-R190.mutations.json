@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "const owner = home ? ownedBySetting( db, row.block, row.property, flat[ home.index ].attributes ) : null;",
+		"replace": "const owner = null;",
+		"why": "the ownership lookup never answers"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "! row.state && db ? nodes.find",
+		"replace": "db ? nodes.find",
+		"why": "a hover or other state read is settled as the resting owned value"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "ownedBySetting( db, row.block, row.property,",
+		"replace": "ownedBySetting( db, row.block, 'opacity',",
+		"why": "every row is read as opacity"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "flat[ home.index ].attributes )",
+		"replace": "{ panelProximityFocus: true } )",
+		"why": "the node's own saved settings are ignored"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "settledDetail: `lib/fill-motion-settle.mjs: ${ owner } is set",
+		"replace": "settledDetail: `lib/fill-motion-settle.mjs: is set",
+		"why": "the detail no longer names the owning setting"
+	},
+	{
+		"file": "lib/fill-motion-settle.mjs",
+		"find": "widths: Object.keys( perWidth( row, declaredAt.length ? declaredAt : READ_WIDTHS ) ).map( Number ), settledDetail: `lib/fill-motion-settle.mjs: ${ owner }",
+		"replace": "widths: [], settledDetail: `lib/fill-motion-settle.mjs: ${ owner }",
+		"why": "the answer names no width"
+	},
+	{
+		"file": "lib/fill-residual-owned.mjs",
+		"find": ": holds( saved ) ) && props.some",
+		"replace": ": filled( saved ) ) && props.some",
+		"why": "a saved false counts as holding the setting"
+	}
+]

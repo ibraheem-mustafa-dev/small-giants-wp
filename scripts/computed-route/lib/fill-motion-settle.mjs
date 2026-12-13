@@ -19,6 +19,7 @@ import { READ_WIDTHS } from './fill-read.mjs';
 import { rowWidthValues } from './fill-row-widths.mjs';
 import { timingDuplicates } from './fill-timing.mjs';
 import { PX_TOL, READ_EPSILON } from './css-equivalence/tolerance.mjs';
+import { ownedBySetting } from './fill-residual-owned.mjs';
 
 // The sgsMotion document a node the motion pass or the rest-turn pass (lib/fill-rest-rotate.mjs) wrote holds now: a later writer (a
 // reveal mark's entrance, the rest turn) may have replaced the first one's, and a later pass may have cleared it (null). The write's
@@ -100,6 +101,16 @@ export function motionSettled( { unmapped, writes, nodes, flat, refOf, mdb, db, 
 		answered.push( { ...row, slot: row.slot ?? '', widths: Object.keys( perWidth( row, declaredAt.length ? declaredAt : READ_WIDTHS ) ).map( Number ), settledDetail: `lib/fill-timing.mjs: the state pass's ${ String( twin.reason ).split( ':' )[ 0 ] } row for the same ${ row.property } (${ twin.value }) holds it per property` } );
 	}
 	for ( const row of dup.unmapped ) {
+		// A resting value a setting this node holds already draws, named by its `sgs.ownsCss` in block.json and stored in
+		// `block_attributes.owns_css` (the proximity focus of a pinned timeline owns its entries' opacity and scale: the draft's
+		// value is one frame of that scroll-driven change, never a resting look to save as CSS): the setting answers the row.
+		const home = ! row.state && db ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
+		const owner = home ? ownedBySetting( db, row.block, row.property, flat[ home.index ].attributes ) : null;
+		if ( owner ) {
+			const declaredAt = READ_WIDTHS.filter( ( w ) => undefined !== reads?.declared?.[ w ] && Object.values( reads.declared[ w ] ).some( ( d ) => undefined !== d?.[ row.property ] ) );
+			answered.push( { ...row, slot: row.slot ?? '', widths: Object.keys( perWidth( row, declaredAt.length ? declaredAt : READ_WIDTHS ) ).map( Number ), settledDetail: `lib/fill-motion-settle.mjs: ${ owner } is set on this node and owns ${ row.property } (sgs.ownsCss), so the draft's value is not saved as CSS` } );
+			continue;
+		}
 		// A part's rows, and the root's resting transform (the hover state's rest pose is the root's own).
 		const n = ( row.slot || 'transform' === row.property ) && PROPS.includes( row.property ) && ! row.state ? nodes.find( ( x ) => refOf( flat[ x.index ] ) === row.node ) : null;
 		const t = n?.targets.find( ( x ) => x.slot === ( row.slot ?? '' ) );
