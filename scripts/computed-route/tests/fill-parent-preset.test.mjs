@@ -160,3 +160,113 @@ test( 'negative control: a heading inside a container (not directly in the group
 	assert.equal( written( out ).length, 0, 'the preset does not reach it, so `none` is what it already shows' );
 	assert.ok( out.settled.some( ( r ) => 'equal' === r.reason && 'text-transform' === r.property && r.node.endsWith( '-3' ) && 'parent-preset' !== r.baseline ) );
 } );
+
+// R234: the panel's columns style also pads the rows of an icon list placed in it (`padding: 11px 12px` on `.sgs-icon-list__item`), so a draft
+// row with no padding (the Brands menu's "All 40 brands" list, padding-left 0) differs from what the clone paints (12px) although it equals the
+// list block's own look (0) and its setting's default. The look of the block above holds the painted padding on the part's path.
+const LIST_ROOT = '.sgs-mega-panel__content > .sgs-mega-group > .sgs-icon-list';
+const ITEM_OF = ( k ) => `.sgs-icon-list > .sgs-icon-list__item:nth-of-type(${ k })`;
+const PART_NODES = [
+	{ index: 0, parent: null, name: 'sgs/mega-panel' },
+	{ index: 1, parent: 0, name: 'sgs/mega-group' },
+	{ index: 2, parent: 1, name: 'sgs/icon-list' },
+];
+const pad = ( l, r, v = '11px' ) => ( { ...BASE, 'padding-top': v, 'padding-right': r, 'padding-bottom': v, 'padding-left': l } );
+const PANEL_LIST = ( over = {} ) => ( {
+	block: 'sgs/mega-panel',
+	elements: {
+		'': widthsOf( BASE ),
+		'.sgs-mega-panel__content > .sgs-mega-group': widthsOf( BASE ),
+		[ LIST_ROOT ]: widthsOf( BASE ),
+		[ `${ LIST_ROOT } > .sgs-icon-list__item:nth-of-type(1)` ]: widthsOf( pad( '12px', '12px' ) ),
+		[ `${ LIST_ROOT } > .sgs-icon-list__item:nth-of-type(2)` ]: widthsOf( pad( '12px', '12px' ) ),
+	},
+	pathClasses: {
+		'': [ 'sgs-mega-panel', 'wp-block-sgs-mega-panel' ],
+		'.sgs-mega-panel__content > .sgs-mega-group': [ 'sgs-mega-group', 'wp-block-sgs-mega-group' ],
+		[ LIST_ROOT ]: [ 'sgs-icon-list', 'wp-block-sgs-icon-list' ],
+		[ `${ LIST_ROOT } > .sgs-icon-list__item:nth-of-type(1)` ]: [ 'sgs-icon-list__item' ],
+		[ `${ LIST_ROOT } > .sgs-icon-list__item:nth-of-type(2)` ]: [ 'sgs-icon-list__item' ],
+	},
+	settings: {},
+	discovered: {},
+	...over,
+} );
+const LIST_ALONE = {
+	block: 'sgs/icon-list',
+	elements: { '': widthsOf( BASE ), '.sgs-icon-list': widthsOf( BASE ), [ ITEM_OF( 1 ) ]: widthsOf( pad( '0px', '0px', '11px' ) ), [ ITEM_OF( 2 ) ]: widthsOf( pad( '0px', '0px', '11px' ) ) },
+	pathClasses: { '': [ 'sgs-container' ], '.sgs-icon-list': [ 'sgs-icon-list', 'wp-block-sgs-icon-list' ], [ ITEM_OF( 1 ) ]: [ 'sgs-icon-list__item' ], [ ITEM_OF( 2 ) ]: [ 'sgs-icon-list__item' ] },
+	settings: {},
+	discovered: {},
+};
+const partLooks = ( panel = PANEL_LIST() ) => ( b ) => ( 'sgs/mega-panel' === b ? panel : 'sgs/icon-list' === b ? LIST_ALONE : PLAIN( b ) );
+const partArgs = ( over = {} ) => ( { nodes: PART_NODES, rec: PART_NODES[ 2 ], calFor: partLooks(), ownPaint, prop: 'padding-left', width: 1440, fontPx: undefined, slot: ITEM_OF( 1 ), ...over } );
+
+test( 'MUST FAIL before the fix: the padding a block above paints on a part of the node is that part\'s baseline, not the block\'s own 0', () => {
+	assert.equal( parentPresetPaint( partArgs() ), '12px' );
+	assert.equal( parentPresetPaint( partArgs( { slot: ITEM_OF( 2 ), prop: 'padding-right', width: 375 } ) ), '12px' );
+	const st = { ...stub( { nodes: PART_NODES, flat: PART_NODES.map( () => ( { attributes: {} } ) ), calFor: partLooks() } ) };
+	assert.deepEqual( baselineSourceFn( st, PART_NODES[ 2 ], LIST_ALONE, 'padding-left' )( ITEM_OF( 1 ), 1440 ), { value: '12px', source: 'parent-preset' } );
+	assert.deepEqual( baselineSourceFn( st, PART_NODES[ 2 ], LIST_ALONE, 'padding-left' )( ITEM_OF( 1 ), 375 ), { value: '12px', source: 'parent-preset' } );
+} );
+
+test( 'negative controls: the node\'s root, a property the panel does not change, a padding the panel paints as the block alone does, and disagreeing items answer nothing', () => {
+	assert.equal( parentPresetPaint( partArgs( { slot: '' } ) ), undefined, 'the root keeps the text-property path' );
+	assert.equal( parentPresetPaint( partArgs( { prop: 'padding-top' } ) ), undefined, 'the panel paints the block\'s own 11px top padding: no preset' );
+	const same = PANEL_LIST();
+	same.elements[ `${ LIST_ROOT } > .sgs-icon-list__item:nth-of-type(1)` ] = widthsOf( pad( '0px', '0px' ) );
+	assert.equal( parentPresetPaint( partArgs( { calFor: partLooks( same ) } ) ), undefined, 'the panel paints the same 0 the block paints alone: no preset' );
+	const two = PANEL_LIST();
+	two.elements[ '.sgs-mega-panel__aside > .sgs-mega-group > .sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)' ] = widthsOf( pad( '0px', '0px' ) );
+	two.elements[ '.sgs-mega-panel__aside > .sgs-mega-group > .sgs-icon-list' ] = widthsOf( BASE );
+	two.elements[ '.sgs-mega-panel__aside > .sgs-mega-group' ] = widthsOf( BASE );
+	two.pathClasses[ '.sgs-mega-panel__aside > .sgs-mega-group' ] = [ 'wp-block-sgs-mega-group' ];
+	two.pathClasses[ '.sgs-mega-panel__aside > .sgs-mega-group > .sgs-icon-list' ] = [ 'wp-block-sgs-icon-list' ];
+	two.pathClasses[ '.sgs-mega-panel__aside > .sgs-mega-group > .sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)' ] = [ 'sgs-icon-list__item' ];
+	assert.equal( parentPresetPaint( partArgs( { calFor: partLooks( two ) } ) ), undefined, 'two places paint the part two ways' );
+	assert.equal( parentPresetPaint( partArgs( { prop: 'color' } ) ), undefined, 'a property the part\'s look carries identically' );
+	const tinted = PANEL_LIST();
+	tinted.elements[ `${ LIST_ROOT } > .sgs-icon-list__item:nth-of-type(1)` ] = widthsOf( { ...pad( '12px', '12px' ), color: 'rgb(255, 0, 0)' } );
+	assert.equal( parentPresetPaint( partArgs( { calFor: partLooks( tinted ), prop: 'color' } ) ), undefined, 'a part\'s colour is read by the text path, never as box spacing' );
+	assert.equal( parentPresetPaint( partArgs( { prop: 'row-gap' } ) ), undefined, 'a property outside the box spacing is not read for parts' );
+	assert.equal( parentPresetPaint( partArgs( { calFor: ( b ) => ( 'sgs/mega-panel' === b ? PLAIN( b ) : partLooks()( b ) ) } ) ), undefined, 'a panel look with no list in it' );
+} );
+
+// The whole Fill on the panel > group > list shape: the draft's rows are padded `pad` on the sides.
+function runList( pad ) {
+	const skeleton = [ { name: 'sgs/mega-panel', draftRef: '.p', attributes: {}, innerBlocks: [ { name: 'sgs/mega-group', draftRef: '.g', attributes: {}, innerBlocks: [ { name: 'sgs/icon-list', draftRef: '.l', draftSlots: { [ ITEM_OF( 1 ) ]: '.i' }, attributes: {} } ] } ] } ];
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'fx' );
+	const read = ( st ) => ( { styles: { ...BASE, ...st }, layoutDisplay: 'block', pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 40 }, inFlow: true, words: 'A', href: null } );
+	const row = read( { 'padding-left': pad, 'padding-right': pad, 'padding-top': '11px', 'padding-bottom': '11px' } );
+	const widths = Object.fromEntries( FIVE.map( ( w ) => [ w, { '0:': read( {} ), '1:': read( {} ), '2:': read( {} ), [ `2:${ ITEM_OF( 1 ) }` ]: row } ] ) );
+	const panel = PANEL_LIST();
+	delete panel.elements[ `${ LIST_ROOT } > .sgs-icon-list__item:nth-of-type(2)` ];
+	return fillTree( { tree, nodes: skeletonNodes( skeleton ), reads: { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: partLooks( panel ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+}
+const sideRows = ( out, rows ) => out[ rows ].filter( ( r ) => 'padding-left' === r.property );
+
+test( 'MUST FAIL before the fix: a draft row with no padding is not held as the list\'s own 0 where the panel pads it 12px; the painted 12px is equal', () => {
+	const none = runList( '0px' );
+	assert.equal( sideRows( none, 'settled' ).length, 0, 'the 0 is no settled-equal row' );
+	const gap = sideRows( none, 'unmapped' )[ 0 ];
+	assert.ok( gap, 'the row is open for the walker to judge' );
+	assert.doesNotMatch( gap.reason, /held \(default\)/, gap.reason );
+	assert.match( gap.reason, /default paint 12px/ );
+	const painted = sideRows( runList( '12px' ), 'settled' )[ 0 ];
+	assert.deepEqual( [ painted?.reason, painted?.baseline ], [ 'equal', 'parent-preset' ] );
+} );
+
+test( 'negative control: with no panel above, a draft row with no padding stays held as the list\'s own 0', () => {
+	const out = ( () => {
+		const skeleton = [ { name: 'sgs/icon-list', draftRef: '.l', draftSlots: { [ ITEM_OF( 1 ) ]: '.i' }, attributes: {} } ];
+		const tree = cleanTree( skeleton );
+		addRefs( tree, 'fx' );
+		const read = ( st ) => ( { styles: { ...BASE, ...st }, layoutDisplay: 'block', pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 40 }, inFlow: true, words: 'A', href: null } );
+		const widths = Object.fromEntries( FIVE.map( ( w ) => [ w, { '0:': read( {} ), [ `0:${ ITEM_OF( 1 ) }` ]: read( { 'padding-left': '0px', 'padding-right': '0px', 'padding-top': '11px', 'padding-bottom': '11px' } ) } ] ) );
+		return fillTree( { tree, nodes: skeletonNodes( skeleton ), reads: { widths, declared: {}, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: partLooks(), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	} )();
+	const left = [ ...sideRows( out, 'settled' ), ...sideRows( out, 'unmapped' ) ][ 0 ];
+	assert.ok( left, 'the row is settled or reported' );
+	assert.ok( 'equal' === left.reason || /held \(default\)/.test( left.reason ), left.reason );
+} );

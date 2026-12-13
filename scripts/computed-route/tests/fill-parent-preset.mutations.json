@@ -49,8 +49,56 @@
 	},
 	{
 		"file": "lib/fill-parent-preset.mjs",
-		"find": "return undefined !== ownPaint( calFor( rec.name ), '', width, prop, fontPx ) ? undefined : values[ 0 ];",
-		"replace": "return values[ 0 ];",
+		"find": "return found && undefined === ownPaint( calFor( rec.name ), '', width, prop, fontPx ) ? found.value : undefined;",
+		"replace": "return found ? found.value : undefined;",
 		"why": "a property the child's own stylesheet declares takes the parent's value"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "if ( '' !== slot ) {\n\t\treturn parentPartPaint(",
+		"replace": "if ( false ) {\n\t\treturn parentPartPaint(",
+		"why": "a part of the node is never read for the preset"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "return found && ! sameCanonical( prop, found.value, was ) ? found.value : undefined;",
+		"replace": "return found ? found.value : undefined;",
+		"why": "a padding the panel paints as the block alone does counts as a preset"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "if ( ! PART_PROPS.includes( prop ) ) {",
+		"replace": "if ( false ) {",
+		"why": "every property is read for a part, not only the box spacing"
+	},
+	{
+		"file": "lib/fill-parent-preset.mjs",
+		"find": "read: ( cal, e ) => cal.elements?.[ `${ e.path } > ${ tail }` ]?.[ at ]?.[ prop ] } );",
+		"replace": "read: ( cal, e ) => cal.elements?.[ e.path ]?.[ at ]?.[ prop ] } );",
+		"why": "the part's own steps are left off the path, so the child's root answers for it"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "const partPreset = '' !== slot && ! slot.includes( '::' ) && st.calFor ?",
+		"replace": "const partPreset = false ?",
+		"why": "the part baseline ignores the block above"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "return 'parent-preset' === r.source ? r.value : undefined;",
+		"replace": "return undefined;",
+		"why": "the equivalence engine is never told a block above paints the element"
+	},
+	{
+		"file": "lib/css-equivalence/index.mjs",
+		"find": "paintValues[ w ] = v;",
+		"replace": "",
+		"why": "the placed paint is not the one the draft is judged against"
+	},
+	{
+		"file": "lib/css-equivalence/index.mjs",
+		"find": "|| Object.keys( placed ).length ? null : sameBoxPart(",
+		"replace": "? null : sameBoxPart(",
+		"why": "a sibling part's own default holds the row though a block above paints the element"
 	}
 ]

@@ -46,7 +46,7 @@ const text = ( pw ) => {
 //   { verdict: 'gap', detail, layers, homes }
 // `layers` holds one line per layer tried; `detail` is the line of the deciding layer, or every line for a gap.
 export function consult( input, ctx ) {
-	const { slot = '', prop, state = null, perWidth = {}, siblings = {}, parent = null, rest = {}, anyIndex = false, owned = null, vetoed = null } = input;
+	const { slot = '', prop, state = null, perWidth = {}, siblings = {}, parent = null, rest = {}, anyIndex = false, owned = null, vetoed = null, placed = {} } = input;
 	const cal = ctx.calibration;
 	const widths = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] );
 	const layers = [];
@@ -60,6 +60,11 @@ export function consult( input, ctx ) {
 	// 2 values: the default paint, compared canonically.
 	const paint = Object.fromEntries( widths.map( ( w ) => [ w, paintAt( cal, slot, canon, w, anyIndex ) ] ).filter( ( [ , p ] ) => p ) );
 	const paintValues = Object.fromEntries( Object.entries( paint ).filter( ( [ , p ] ) => undefined !== p.value ).map( ( [ w, p ] ) => [ w, p.value ] ) );
+	// A block above the element paints it another way than the block's own look (lib/fill-parent-preset.mjs): at those widths that paint is the one a draft value is judged against.
+	Object.entries( placed ).forEach( ( [ w, v ] ) => {
+		paint[ w ] = { ...paint[ w ], value: v, via: canon };
+		paintValues[ w ] = v;
+	} );
 	// A paint measured under a shorthand the longhand cannot be read from still counts as measured for layer 3.
 	const measured = Object.fromEntries( Object.entries( paint ).map( ( [ w, p ] ) => [ w, p.value ?? p.raw ] ) );
 	const via = [ ...new Set( Object.values( paint ).map( ( p ) => p.via ) ) ].filter( ( n ) => n !== canon );
@@ -80,7 +85,7 @@ export function consult( input, ctx ) {
 	}
 	// A part of the block that is the same box as this element (the draft has one element where the block has a root and an
 	// inner part) paints it: the part's default paint is the element's.
-	const part = state || ! widths.length ? null : sameBoxPart( cal, slot, canon, perWidth, widths, anyIndex, ctxAt );
+	const part = state || ! widths.length || Object.keys( placed ).length ? null : sameBoxPart( cal, slot, canon, perWidth, widths, anyIndex, ctxAt );
 	if ( null !== part ) {
 		return held( `the block's calibrated default paint of ${ part }, the same box as this element, is already ${ canon } ${ text( perWidth ) }` );
 	}

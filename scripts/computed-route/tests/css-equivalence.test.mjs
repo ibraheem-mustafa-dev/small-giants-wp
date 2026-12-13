@@ -47,6 +47,17 @@ test( 'layer 2: the default paint read through a shorthand holds the row as defa
 	assert.match( r.detail, /read from white-space/ );
 } );
 
+test( 'R234: a draft value the block\'s own paint gives is not held when a block above paints the element another way at that width', () => {
+	const own = paintOf( { 'padding-left': '0px' } );
+	assert.deepEqual( [ ask( 'padding-left', '0px', { calibration: own } ).verdict, ask( 'padding-left', '0px', { calibration: own } ).reason ], [ 'held', 'default' ], 'nothing above paints it: the block\'s 0 holds the row' );
+	const placed = ask( 'padding-left', '0px', { calibration: own, placed: every( '12px' ) } );
+	assert.notEqual( placed.verdict, 'held', `the panel's 12px is what the clone paints, so the draft's 0 is not already painted: ${ placed.detail }` );
+	assert.match( placed.layers.join( ' | ' ), /default paint 12px/ );
+	const equal = ask( 'padding-left', '12px', { calibration: own, placed: every( '12px' ) } );
+	assert.equal( equal.verdict, 'held', 'a draft that equals the placed paint is held' );
+	assert.equal( ask( 'padding-left', '0px', { calibration: own, placed: { 375: '12px' } } ).verdict, 'gap', 'only the width the block above paints differently is judged against it' );
+} );
+
 test( 'MUST FAIL: a draft value the default paint does not give is never held as default', () => {
 	assert.equal( ask( 'white-space-collapse', 'preserve', { calibration: paintOf( { 'white-space': 'normal' } ) } ).verdict, 'gap' );
 	assert.equal( ask( 'border-top-left-radius', '2px', { calibration: paintOf( { 'border-radius': '1px' } ) } ).verdict, 'gap' );

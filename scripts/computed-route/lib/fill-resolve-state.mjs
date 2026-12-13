@@ -17,7 +17,7 @@ import { contextDiffs, heldPainters, measuredContext, settingPaints } from './eq
 import { elementContext } from './fill-held.mjs';
 import { ITEM_PROPS, nodeItemPaint } from './fill-parent-item.mjs';
 import { hostValue } from './fill-host-paint.mjs';
-import { parentPresetPaint } from './fill-parent-preset.mjs';
+import { parentPresetPaint, parentPartPaint } from './fill-parent-preset.mjs';
 
 export const GAP_PROPS = [ 'row-gap', 'column-gap' ];
 
@@ -273,7 +273,14 @@ function flexLayoutDefault( st, rec, cal, prop, slot, w ) {
 // weight) beats the parent. ownFontPx( width ): the element's own font size.
 export function baselineFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
 	const at = baselineSourceFn( st, rec, cal, prop, ownFontPx );
-	return ( slot, w ) => at( slot, w ).value;
+	const value = ( slot, w ) => at( slot, w ).value;
+	// What a block above paints on the node or on a part of it where the block's own look paints another value, or undefined: the
+	// equivalence engine judges the draft against that paint, not against the block's default (lib/css-equivalence/index.mjs).
+	value.placedAt = ( slot, w ) => {
+		const r = at( slot, w );
+		return 'parent-preset' === r.source ? r.value : undefined;
+	};
+	return value;
 }
 
 // The names a baseline's source takes: what a block above paints on the node (parent-preset), the block's own stylesheet paint, the theme's style for the element, the node's own
@@ -383,6 +390,12 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 				[ 'theme', () => page.value( prop, w, fs ) ],
 				[ 'calibrated-default', () => defaultPaint( cal, slot, w, prop ) ],
 			] );
+		}
+		// A block above the node can print spacing on a part of it (lib/fill-parent-preset.mjs::parentPartPaint): that paint is what the part
+		// shows with nothing written, ahead of the block's own look of the part.
+		const partPreset = '' !== slot && ! slot.includes( '::' ) && st.calFor ? parentPartPaint( { nodes: st.nodes, rec, calFor: ( b ) => aloneLook( st, b ), prop, width: w, slot } ) : undefined;
+		if ( undefined !== partPreset ) {
+			return { value: partPreset, source: 'parent-preset' };
 		}
 		const flexDefault = FLEX_ONLY.includes( prop ) ? flexLayoutDefault( st, rec, cal, prop, slot, w ) : undefined;
 		if ( undefined !== flexDefault ) {

@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/fill-resolve-state.mjs",
-		"find": "\treturn ( slot, w ) => at( slot, w ).value;",
-		"replace": "\treturn ( slot, w ) => at( slot, w ).source;",
+		"find": "\tconst value = ( slot, w ) => at( slot, w ).value;",
+		"replace": "\tconst value = ( slot, w ) => at( slot, w ).source;",
 		"why": "baselineFn returns the source, not the value"
 	},
 	{

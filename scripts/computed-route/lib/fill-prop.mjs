@@ -605,10 +605,15 @@ function resolveOne( ctx ) {
 		}
 		// Only the call whose writes are kept logs its token snaps.
 		const sink = [];
+		// The paint a block above puts on this element at a width where the block's own look paints another (the parent preset).
+		const placed = ( at, perWidth ) => {
+			const found = Object.fromEntries( Object.keys( perWidth ).map( ( w ) => [ w, baseline.placedAt?.( at, Number( w ) ) ] ).filter( ( [ , v ] ) => undefined !== v ) );
+			return Object.keys( found ).length ? found : null;
+		};
 		const call = ( perWidth ) => {
 			sink.length = 0;
 			const declaredForm = Object.fromEntries( Object.keys( perWidth ).filter( ( w ) => undefined !== declared[ w ] ).map( ( w ) => [ w, declared[ w ] ] ) );
-			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), ...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ), siblings, initials, ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ) }, { db, snapshot, calibration, log: sink } );
+			return resolve( { block, slot, anyIndex: false, tag: null, prop, state, perWidth, fontPx, current: node.attributes || {}, variants: node.drawnVariants || [], ...( owned ? { owned } : {} ), ...( VETOED.has( node ) ? { vetoed: VETOED.get( node ) } : {} ), siblings, initials, ...( drawnAt ? { drawnAt } : {} ), declaredForm, ...( placed( slot, perWidth ) ? { placed: placed( slot, perWidth ) } : {} ), ...( rest ? { rest } : {} ), ...( paintState ? { paintState } : {} ), ...( declaredFluid ? { declared: declaredFluid } : {} ) }, { db, snapshot, calibration, log: sink } );
 		};
 		let r = call( included );
 		const split = 'no-setting' === r.gap ? byMode( { calibration, included, draft, call, sink, log, slot } ) : null;
