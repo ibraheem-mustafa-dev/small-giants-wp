@@ -92,6 +92,11 @@ export function decisionsProblems( facts ) {
 		...Object.entries( r.blockOwnedPart?.byTemplate || {} ).map( ( [ k, x ] ) => [ `rules.blockOwnedPart.byTemplate.${ k }`, x.block ] ) ].forEach( ( [ where, slug ] ) => known( slug, where ) );
 	// The widget rules (lib/skeleton-widgets.mjs): each block is known and accepts exactly one child block, and each setting
 	// they write is one that block (or its child) has.
+	// The worded layer's host: the block that draws a page's gallery itself, and the settings that draw it.
+	const wh = r.decorationLayer?.worded?.hostRows;
+	wh && ( ! wh.rows?.length || ! wh.block ) && problems.push( 'rules.decorationLayer.worded.hostRows must name the page-map post types and the block' );
+	wh?.block && known( wh.block, 'rules.decorationLayer.worded.hostRows' );
+	wh?.block && ( wh.settings || [] ).filter( ( a ) => ! facts.attr( wh.block, a ) ).forEach( ( a ) => problems.push( `rules.decorationLayer.worded.hostRows names ${ a }, which ${ wh.block } does not have` ) );
 	const widget = ( where, block, settings, onChild = [] ) => {
 		if ( ! block ) {
 			return;

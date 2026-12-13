@@ -1303,7 +1303,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// is the same decorative image at its own position, size and tilt, holding what the draft puts in it (rules.decorationLayer.worded).
 		( { e } ) => {
 			const W = R.decorationLayer?.worded;
-			if ( ! W || ancestorBlocks( e ).some( ( a ) => a.block === R.hero?.block ) || ! wordedLayer( { e, m, desc, isMedia, interactive, minPlaced: W.minPlaced } ) ) {
+			// A page whose host block already draws the gallery (rules.decorationLayer.worded.hostRows: a product page and the buy box) owns its placed elements.
+			const hosted = !! W?.hostRows && ( surface.pageMap || [] ).some( ( r ) => r.slug === surface.slug && ! r.draftId && W.hostRows.rows.includes( r.postType ) );
+			if ( ! W || hosted || ancestorBlocks( e ).some( ( a ) => a.block === R.hero?.block ) || ! wordedLayer( { e, m, desc, isMedia, interactive, minPlaced: W.minPlaced } ) ) {
 				return null;
 			}
 			return v( 'decorationLayer', { block: R.decorationLayer.block || null, reason: W.reason } );

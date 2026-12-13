@@ -13,5 +13,5 @@
 	{"file": "lib/skeleton-hero-collage.mjs", "find": "if ( kids.length >= 2 && ! m.stacked( kids ) ) {", "replace": "if ( kids.length >= 2 ) {", "why": "a wrapper stacking the words above the stage would be kept as the row"},
 	{"file": "lib/skeleton-hero-collage.mjs", "find": ".forEach( ( k ) => rows.add( k.key ) );", "replace": ".forEach( () => {} );", "why": "the column of words beside the stage would be unwrapped into the grid's cells"},
 	{"file": "lib/skeleton-rules.mjs", "find": "if ( collage.rows.has( e.key ) ) {", "replace": "if ( false ) {", "why": "the wrapper laying the stage beside the words would be unwrapped"},
-	{"file": "lib/skeleton-rules.mjs", "find": "if ( ! W || ancestorBlocks( e ).some( ( a ) => a.block === R.hero?.block ) || ! wordedLayer(", "replace": "if ( ! W || ! wordedLayer(", "why": "the worded decoration layer rule fires inside a hero too (R076)"}
+	{"file": "lib/skeleton-rules.mjs", "find": "if ( ! W || hosted || ancestorBlocks( e ).some( ( a ) => a.block === R.hero?.block ) || ! wordedLayer(", "replace": "if ( ! W || hosted || ! wordedLayer(", "why": "the worded decoration layer rule fires inside a hero too (R076)"}
 ]

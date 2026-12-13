@@ -1,0 +1,1514 @@
+{
+ "generated": "2026-10-28T06:35:01.612Z",
+ "source": "http://127.0.0.1:57904/#@state/page=product",
+ "root": "main",
+ "keyFormat": "importChain/tplNumber#copyIndex (parity/lib/collect.mjs::tplKeyOf)",
+ "checks": {
+  "rootName": "Root",
+  "rootKey": "Root/335#0",
+  "unstamped": [
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ray-Ban"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ray-Ban"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Save \u00a332"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Front"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Angle"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Side"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Worn"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ray-Ban"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Aviator Classic"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "RB3025 \u00b7 001/58"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4.9"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "41 reviews"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3139"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3171"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a332"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "In stock \u2014 dispatched next working day"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Gold"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Gold"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Black"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Gunmetal"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Silver"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "S"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "55\u25a114 130"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "M"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "58\u25a114 135"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "L"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "61\u25a114 140"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3139"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a346.33"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Genuine and boxed with the brand's own case, cloth and two-y"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Free UK delivery over \u00a375, or collect in Birmingham and I'll"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Adjustments, tightening and re-fitting are free for as long "
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Description"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Details"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Sizing"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "The Ray-Ban Aviator Classic, in Gold / Green G-15. The pilot"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Pilot"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Metal"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Gold"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Tinted lenses, category 3"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Will prescription lenses work in these?"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "What's in the box"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Delivery and returns"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Adjustments and repairs"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4.9"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "41 reviews"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "5"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "34"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "5"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "3"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "1"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "2"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "0"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "1"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "0"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Verified \u00b7 prescription lenses"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Bought with single vision lenses and the tint matches the or"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Placeholder review"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Verified \u00b7 frame only"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ordered Friday, arrived Tuesday, boxed with the case and clo"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Placeholder review"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Verified \u00b7 collected"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Wasn't sure about the size so I asked first. Got told straig"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Placeholder review"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "More from Ray-Ban"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ray-Ban"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ray-Ban"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Save \u00a330"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Original Wayfarer"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4.9"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "58"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3129"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3159"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "+2"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ray-Ban"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Save \u00a329"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Round Metal"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4.7"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "23"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3135"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3164"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Carrera"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Save \u00a330"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Carrera 1055/S"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4.7"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "11"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3109"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3139"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Ferrari Scuderia"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Save \u00a336"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "FZ6001"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3169"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3205"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Police"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Save \u00a326"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Lewis 10"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4.6"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "14"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a399"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3125"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Michael Kors"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Save \u00a330"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "Chelsea"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "4.7"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "26"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3109"
+   },
+   {
+    "tag": "span",
+    "cls": "sc-interp",
+    "text": "\u00a3139"
+   }
+  ],
+  "duplicateKeys": 0,
+  "perWidthCounts": {
+   "375": 336,
+   "768": 336,
+   "1440": 336
+  },
+  "tagAgree": 330,
+  "tagDisagree": [
+   [
+    "Root/544#0",
+    "dc-import",
+    "div"
+   ],
+   [
+    "Root/544#1",
+    "dc-import",
+    "div"
+   ],
+   [
+    "Root/550#0",
+    "dc-import",
+    "div"
+   ],
+   [
+    "Root/550#1",
+    "dc-import",
+    "div"
+   ],
+   [
+    "Root/550#2",
+    "dc-import",
+    "div"
+   ],
+   [
+    "Root/550#3",
+    "dc-import",
+    "div"
+   ]
+  ],
+  "keysMissingAt": {
+   "375": [],
+   "768": [],
+   "1440": []
+  },
+  "screenshotSkips": [
+   {
+    "w": 1440,
+    "key": "Root/351#0",
+    "why": "not visible (box 0x15)"
+   },
+   {
+    "w": 375,
+    "key": "Root/351#0",
+    "why": "not visible (box 0x15)"
+   }
+  ]
+ },
+ "elements": [
+  {
+   "key": "Root/335#0",
+   "parentKey": "Root/6#0",
+   "depth": 0,
+   "tag": "main",
+   "template": "Root",
+   "tpl": 335,
+   "attrs": {
+    "class": "sgs-page-product",
+    "style": "max-width: 1440px; margin: 0px auto; padding: 48px 52px 90px;"
+   },
+   "words": "",
+   "allText": "Home/Sunglasses/Ray-Ban Ray-Ban Photography to comefront \u00b7 three-quarter \u00b7 side \u00b7 worn Save \u00a332 off RRP Front Angle Side",
+   "srcLine": 1043,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    }
+   ],
+   "srcTag": "main",
+   "srcOwnText": "",
+   "snippet": "<main class=\"sgs-page-product\" data-screen-label=\"Product\" style=\"max-width:1440px;margin:0 auto;padding: {{ pagePad }}\" data-dc-tpl=\"335\"> <nav class=\"sgs-breadcrumb\" style=\"font-size:12.5px;color:#6B655E;display:flex;gap:10px;margin-bottom:22px;letter-spacing:.04em;flex-wrap:wrap\" data-dc-tpl=\"336\"> <a href=\"#\" sc-camel-on-click=\"{{ goHome }}\" data-dc-tpl=\"337\">Home</a><span data-dc-tpl=\"338\">/<",
+   "box": {
+    "375": {
+     "x": 0,
+     "y": 105.8,
+     "w": 375,
+     "h": 5216.6
+    },
+    "768": {
+     "x": 0,
+     "y": 105.8,
+     "w": 768,
+     "h": 5606
+    },
+    "1440": {
+     "x": 0,
+     "y": 105.8,
+     "w": 1440,
+     "h": 3476.4
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_335_0@375.png",
+    "1440": "shots/Root_335_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/342#0",
+   "parentKey": "Root/335#0",
+   "depth": 1,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 342,
+   "attrs": {
+    "class": "sgs-product-main",
+    "style": "display: grid; grid-template-columns: minmax(0px, 1.15fr) minmax(380px, 0.85fr); gap: 60px; align-items: start;"
+   },
+   "words": "",
+   "allText": "Ray-Ban Photography to comefront \u00b7 three-quarter \u00b7 side \u00b7 worn Save \u00a332 off RRP Front Angle Side Worn Ray-Ban Aviator Cl",
+   "srcLine": 1047,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div class=\"sgs-product-main\" style=\"display:grid;grid-template-columns: {{ pdpCols }};gap: {{ pdpGap }};align-items:start\" data-dc-tpl=\"342\"> <div style=\"display:flex;flex-direction:column;gap:2px\" data-dc-tpl=\"343\"> <div style=\"aspect-ratio:1/1;background:#F3F0EB;overflow:hidden;position:relative;border:1px solid #E6E1DA\" data-dc-tpl=\"344\"> <sc-if value=\"{{ cur.hasImg }}\" hint-placeholder-val=\"{",
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 174.5,
+     "w": 335,
+     "h": 1731.4
+    },
+    "768": {
+     "x": 52,
+     "y": 194.5,
+     "w": 664,
+     "h": 1906.5
+    },
+    "1440": {
+     "x": 52,
+     "y": 194.5,
+     "w": 1336,
+     "h": 1076
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "grid",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_342_0@375.png",
+    "1440": "shots/Root_342_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/343#0",
+   "parentKey": "Root/342#0",
+   "depth": 2,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 343,
+   "attrs": {
+    "style": "display: flex; flex-direction: column; gap: 2px;"
+   },
+   "words": "",
+   "allText": "Ray-Ban Photography to comefront \u00b7 three-quarter \u00b7 side \u00b7 worn Save \u00a332 off RRP Front Angle Side Worn",
+   "srcLine": 1048,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"display:flex;flex-direction:column;gap:2px\" data-dc-tpl=\"343\"> <div style=\"aspect-ratio:1/1;background:#F3F0EB;overflow:hidden;position:relative;border:1px solid #E6E1DA\" data-dc-tpl=\"344\"> <sc-if value=\"{{ cur.hasImg }}\" hint-placeholder-val=\"{{ true }}\" data-dc-tpl=\"345\"> <div key=\"{{ galleryKey }}\" role=\"img\" aria-label=\"{{ cur.alt }}\" style=\"width:100%;height:100%;background-size:c",
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 174.5,
+     "w": 335,
+     "h": 419.3
+    },
+    "768": {
+     "x": 52,
+     "y": 194.5,
+     "w": 664,
+     "h": 830.5
+    },
+    "1440": {
+     "x": 52,
+     "y": 194.5,
+     "w": 733.7,
+     "h": 917.6
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "column",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_343_0@375.png",
+    "1440": "shots/Root_343_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/344#0",
+   "parentKey": "Root/343#0",
+   "depth": 3,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 344,
+   "attrs": {
+    "style": "aspect-ratio: 1 / 1; background: rgb(243, 240, 235); overflow: hidden; position: relative; border: 1px solid rgb(230, 225, 218);"
+   },
+   "words": "",
+   "allText": "Ray-Ban Photography to comefront \u00b7 three-quarter \u00b7 side \u00b7 worn Save \u00a332 off RRP",
+   "srcLine": 1049,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"aspect-ratio:1/1;background:#F3F0EB;overflow:hidden;position:relative;border:1px solid #E6E1DA\" data-dc-tpl=\"344\"> <sc-if value=\"{{ cur.hasImg }}\" hint-placeholder-val=\"{{ true }}\" data-dc-tpl=\"345\"> <div key=\"{{ galleryKey }}\" role=\"img\" aria-label=\"{{ cur.alt }}\" style=\"width:100%;height:100%;background-size:cover;background-position:center;background-image:url({{ curImgSrc }});filte",
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 174.5,
+     "w": 335,
+     "h": 335
+    },
+    "768": {
+     "x": 52,
+     "y": 194.5,
+     "w": 664,
+     "h": 664
+    },
+    "1440": {
+     "x": 52,
+     "y": 194.5,
+     "w": 733.7,
+     "h": 733.7
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "relative",
+    "768": "relative",
+    "1440": "relative"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_344_0@375.png",
+    "1440": "shots/Root_344_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/348#0",
+   "parentKey": "Root/344#0",
+   "depth": 4,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 348,
+   "attrs": {
+    "style": "position: absolute; inset: 0px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgb(139, 132, 120); text-align: center; padding: 24px; gap: 10px;"
+   },
+   "words": "",
+   "allText": "Ray-Ban Photography to comefront \u00b7 three-quarter \u00b7 side \u00b7 worn",
+   "srcLine": 1054,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-if",
+     "value": "{{ cur.noImg }}",
+     "tpl": "347"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8B8478;text-align:center;padding:24px;gap:10px\" data-dc-tpl=\"348\"> <div style=\"font-family:'Playfair Display',serif;font-weight:500;font-size:24px;letter-spacing:.3em;text-transform:uppercase;color:#141414\" data-dc-tpl=\"349\">{{ cur.brand }}</div> <div style=\"font-size:12px;lett",
+   "box": {
+    "375": {
+     "x": 21,
+     "y": 175.5,
+     "w": 333,
+     "h": 333
+    },
+    "768": {
+     "x": 53,
+     "y": 195.5,
+     "w": 662,
+     "h": 662
+    },
+    "1440": {
+     "x": 53,
+     "y": 195.5,
+     "w": 731.7,
+     "h": 731.7
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "absolute",
+    "768": "absolute",
+    "1440": "absolute"
+   },
+   "flexDirection": "column",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_348_0@375.png",
+    "1440": "shots/Root_348_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/349#0",
+   "parentKey": "Root/348#0",
+   "depth": 5,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 349,
+   "attrs": {
+    "style": "font-family: \"Playfair Display\", serif; font-weight: 500; font-size: 24px; letter-spacing: 0.3em; text-transform: uppercase; color: rgb(20, 20, 20);"
+   },
+   "words": "Ray-Ban",
+   "allText": "Ray-Ban",
+   "srcLine": 1055,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-if",
+     "value": "{{ cur.noImg }}",
+     "tpl": "347"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "{{ cur.brand }}",
+   "snippet": "<div style=\"font-family:'Playfair Display',serif;font-weight:500;font-size:24px;letter-spacing:.3em;text-transform:uppercase;color:#141414\" data-dc-tpl=\"349\">{{ cur.brand }}</div>",
+   "box": {
+    "375": {
+     "x": 111.2,
+     "y": 301,
+     "w": 152.7,
+     "h": 36
+    },
+    "768": {
+     "x": 307.7,
+     "y": 485.5,
+     "w": 152.7,
+     "h": 36
+    },
+    "1440": {
+     "x": 342.5,
+     "y": 520.3,
+     "w": 152.7,
+     "h": 36
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_349_0@375.png",
+    "1440": "shots/Root_349_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/350#0",
+   "parentKey": "Root/348#0",
+   "depth": 5,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 350,
+   "attrs": {
+    "style": "font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;"
+   },
+   "words": "Photography to come front \u00b7 three-quarter \u00b7 side \u00b7 worn",
+   "allText": "Photography to comefront \u00b7 three-quarter \u00b7 side \u00b7 worn",
+   "srcLine": 1056,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-if",
+     "value": "{{ cur.noImg }}",
+     "tpl": "347"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "Photography to come front \u00b7 three-quarter \u00b7 side \u00b7 worn",
+   "snippet": "<div style=\"font-size:12px;letter-spacing:.14em;text-transform:uppercase\" data-dc-tpl=\"350\">Photography to come<br data-dc-tpl=\"351\">front \u00b7 three-quarter \u00b7 side \u00b7 worn</div>",
+   "box": {
+    "375": {
+     "x": 48.5,
+     "y": 347,
+     "w": 278.1,
+     "h": 36
+    },
+    "768": {
+     "x": 245,
+     "y": 531.5,
+     "w": 278.1,
+     "h": 36
+    },
+    "1440": {
+     "x": 279.8,
+     "y": 566.3,
+     "w": 278.1,
+     "h": 36
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_350_0@375.png",
+    "1440": "shots/Root_350_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/351#0",
+   "parentKey": "Root/350#0",
+   "depth": 6,
+   "tag": "br",
+   "template": "Root",
+   "tpl": 351,
+   "attrs": {},
+   "words": "",
+   "allText": "",
+   "srcLine": 1056,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-if",
+     "value": "{{ cur.noImg }}",
+     "tpl": "347"
+    }
+   ],
+   "srcTag": "br",
+   "srcOwnText": "",
+   "snippet": "<br data-dc-tpl=\"351\">",
+   "box": {
+    "375": {
+     "x": 275.9,
+     "y": 348,
+     "w": 0,
+     "h": 15
+    },
+    "768": {
+     "x": 472.4,
+     "y": 532.5,
+     "w": 0,
+     "h": 15
+    },
+    "1440": {
+     "x": 507.2,
+     "y": 567.3,
+     "w": 0,
+     "h": 15
+    }
+   },
+   "visible": {
+    "375": false,
+    "768": false,
+    "1440": false
+   },
+   "display": "inline",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": null,
+   "screenshots": {}
+  },
+  {
+   "key": "Root/353#0",
+   "parentKey": "Root/344#0",
+   "depth": 4,
+   "tag": "span",
+   "template": "Root",
+   "tpl": 353,
+   "attrs": {
+    "style": "position: absolute; top: 18px; right: 18px; background: rgb(20, 20, 20); color: rgb(250, 248, 245); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 12px;"
+   },
+   "words": "Save \u00a332 off RRP",
+   "allText": "Save \u00a332 off RRP",
+   "srcLine": 1060,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-if",
+     "value": "{{ cur.showSave }}",
+     "tpl": "352"
+    }
+   ],
+   "srcTag": "span",
+   "srcOwnText": "{{ cur.saveLabel }} off RRP",
+   "snippet": "<span style=\"position:absolute;top:18px;right:18px;background:#141414;color:#FAF8F5;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px\" data-dc-tpl=\"353\">{{ cur.saveLabel }} off RRP</span>",
+   "box": {
+    "375": {
+     "x": 190.9,
+     "y": 193.5,
+     "w": 145.1,
+     "h": 34
+    },
+    "768": {
+     "x": 551.9,
+     "y": 213.5,
+     "w": 145.1,
+     "h": 34
+    },
+    "1440": {
+     "x": 621.6,
+     "y": 213.5,
+     "w": 145.1,
+     "h": 34
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "block",
+   "position": {
+    "375": "absolute",
+    "768": "absolute",
+    "1440": "absolute"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_353_0@375.png",
+    "1440": "shots/Root_353_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/354#0",
+   "parentKey": "Root/343#0",
+   "depth": 3,
+   "tag": "div",
+   "template": "Root",
+   "tpl": 354,
+   "attrs": {
+    "style": "display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;"
+   },
+   "words": "",
+   "allText": "Front Angle Side Worn",
+   "srcLine": 1063,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"display:grid;grid-template-columns:repeat(4,1fr);gap:2px\" data-dc-tpl=\"354\"> <sc-for list=\"{{ thumbs }}\" as=\"t\" hint-placeholder-count=\"4\" data-dc-tpl=\"355\"> <button sc-camel-on-click=\"{{ t.pick }}\" aria-label=\"{{ t.label }}\" style=\"aspect-ratio:1/1;background:#F3F0EB;border:1px solid {{ t.border }};padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-s",
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 511.5,
+     "w": 335,
+     "h": 82.3
+    },
+    "768": {
+     "x": 52,
+     "y": 860.5,
+     "w": 664,
+     "h": 164.5
+    },
+    "1440": {
+     "x": 52,
+     "y": 930.2,
+     "w": 733.7,
+     "h": 181.9
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "grid",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_354_0@375.png",
+    "1440": "shots/Root_354_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/356#0",
+   "parentKey": "Root/354#0",
+   "depth": 4,
+   "tag": "button",
+   "template": "Root",
+   "tpl": 356,
+   "attrs": {
+    "aria-label": "Front",
+    "style": "aspect-ratio: 1 / 1; background: rgb(243, 240, 235); border: 1px solid rgb(20, 20, 20); padding: 0px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(119, 113, 106); transition: border-color 0.25s;"
+   },
+   "words": "Front",
+   "allText": "Front",
+   "srcLine": 1065,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ thumbs }}",
+     "as": "t",
+     "tpl": "355"
+    }
+   ],
+   "srcTag": "button",
+   "srcOwnText": "",
+   "snippet": "<button sc-camel-on-click=\"{{ t.pick }}\" aria-label=\"{{ t.label }}\" style=\"aspect-ratio:1/1;background:#F3F0EB;border:1px solid {{ t.border }};padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#77716A;transition:border-color .25s\" data-dc-tpl=\"356\"> <sc-if value=\"{{ t.hasImg }}\" hint-placeholder-val",
+   "box": {
+    "375": {
+     "x": 20,
+     "y": 511.5,
+     "w": 82.3,
+     "h": 82.3
+    },
+    "768": {
+     "x": 52,
+     "y": 860.5,
+     "w": 164.5,
+     "h": 164.5
+    },
+    "1440": {
+     "x": 52,
+     "y": 930.2,
+     "w": 181.9,
+     "h": 181.9
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_356_0@375.png",
+    "1440": "shots/Root_356_0@1440.png"
+   }
+  },
+  {
+   "key": "Root/356#1",
+   "parentKey": "Root/354#0",
+   "depth": 4,
+   "tag": "button",
+   "template": "Root",
+   "tpl": 356,
+   "attrs": {
+    "aria-label": "Angle",
+    "style": "aspect-ratio: 1 / 1; background: rgb(243, 240, 235); border: 1px solid rgb(230, 225, 218); padding: 0px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(119, 113, 106); transition: border-color 0.25s;"
+   },
+   "words": "Angle",
+   "allText": "Angle",
+   "srcLine": 1065,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ thumbs }}",
+     "as": "t",
+     "tpl": "355"
+    }
+   ],
+   "srcTag": "button",
+   "srcOwnText": "",
+   "snippet": "<button sc-camel-on-click=\"{{ t.pick }}\" aria-label=\"{{ t.label }}\" style=\"aspect-ratio:1/1;background:#F3F0EB;border:1px solid {{ t.border }};padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#77716A;transition:border-color .25s\" data-dc-tpl=\"356\"> <sc-if value=\"{{ t.hasImg }}\" hint-placeholder-val",
+   "box": {
+    "375": {
+     "x": 104.3,
+     "y": 511.5,
+     "w": 82.3,
+     "h": 82.3
+    },
+    "768": {
+     "x": 218.5,
+     "y": 860.5,
+     "w": 164.5,
+     "h": 164.5
+    },
+    "1440": {
+     "x": 235.9,
+     "y": 930.2,
+     "w": 181.9,
+     "h": 181.9
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_356_1@375.png",
+    "1440": "shots/Root_356_1@1440.png"
+   }
+  },
+  {
+   "key": "Root/356#2",
+   "parentKey": "Root/354#0",
+   "depth": 4,
+   "tag": "button",
+   "template": "Root",
+   "tpl": 356,
+   "attrs": {
+    "aria-label": "Side",
+    "style": "aspect-ratio: 1 / 1; background: rgb(243, 240, 235); border: 1px solid rgb(230, 225, 218); padding: 0px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(119, 113, 106); transition: border-color 0.25s;"
+   },
+   "words": "Side",
+   "allText": "Side",
+   "srcLine": 1065,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ thumbs }}",
+     "as": "t",
+     "tpl": "355"
+    }
+   ],
+   "srcTag": "button",
+   "srcOwnText": "",
+   "snippet": "<button sc-camel-on-click=\"{{ t.pick }}\" aria-label=\"{{ t.label }}\" style=\"aspect-ratio:1/1;background:#F3F0EB;border:1px solid {{ t.border }};padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#77716A;transition:border-color .25s\" data-dc-tpl=\"356\"> <sc-if value=\"{{ t.hasImg }}\" hint-placeholder-val",
+   "box": {
+    "375": {
+     "x": 188.5,
+     "y": 511.5,
+     "w": 82.3,
+     "h": 82.3
+    },
+    "768": {
+     "x": 385,
+     "y": 860.5,
+     "w": 164.5,
+     "h": 164.5
+    },
+    "1440": {
+     "x": 419.8,
+     "y": 930.2,
+     "w": 181.9,
+     "h": 181.9
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_356_2@375.png",
+    "1440": "shots/Root_356_2@1440.png"
+   }
+  },
+  {
+   "key": "Root/356#3",
+   "parentKey": "Root/354#0",
+   "depth": 4,
+   "tag": "button",
+   "template": "Root",
+   "tpl": 356,
+   "attrs": {
+    "aria-label": "Worn",
+    "style": "aspect-ratio: 1 / 1; background: rgb(243, 240, 235); border: 1px solid rgb(230, 225, 218); padding: 0px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgb(119, 113, 106); transition: border-color 0.25s;"
+   },
+   "words": "Worn",
+   "allText": "Worn",
+   "srcLine": 1065,
+   "membership": [
+    {
+     "kind": "sc-if",
+     "value": "{{ isProduct }}",
+     "tpl": "334"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ thumbs }}",
+     "as": "t",
+     "tpl": "355"
+    }
+   ],
+   "srcTag": "button",
+   "srcOwnText": "",
+   "snippet": "<button sc-camel-on-click=\"{{ t.pick }}\" aria-label=\"{{ t.label }}\" style=\"aspect-ratio:1/1;background:#F3F0EB;border:1px solid {{ t.border }};padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#77716A;transition:border-color .25s\" data-dc-tpl=\"356\"> <sc-if value=\"{{ t.hasImg }}\" hint-placeholder-val",
+   "box": {
+    "375": {
+     "x": 272.8,
+     "y": 511.5,
+     "w": 82.3,
+     "h": 82.3
+    },
+    "768": {
+     "x": 551.5,
+     "y": 860.5,
+     "w": 164.5,
+     "h": 164.5
+    },
+    "1440": {
+     "x": 603.8,
+     "y": 930.2,
+     "w": 181.9,
+     "h": 181.9
+    }
+   },
+   "visible": {
+    "375": true,
+    "768": true,
+    "1440": true
+   },
+   "display": "flex",
+   "position": {
+    "375": "static",
+    "768": "static",
+    "1440": "static"
+   },
+   "flexDirection": "row",
+   "layoutChanged375": true,
+   "screenshots": {
+    "375": "shots/Root_356_3@375.png",
+    "1440": "shots/Root_356_3@1440.png"
+   }
+  }
+ ]
+}
