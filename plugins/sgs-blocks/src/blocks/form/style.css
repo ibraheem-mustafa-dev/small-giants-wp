@@ -510,6 +510,13 @@
 	.sgs-form__button:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
 		transform: var(--wp--custom--button-presets--default--hover-lift,);
 	}
+
+	/* A Submit with its own Motion hover movement (`data-sgs-mh-move`, written by the submit-button target) moves by that alone: the
+	   default preset's lift above would add to it. Specificity 0,3,0 beats the rule above. */
+	:where(:root:not(.sgs-touch-input)) .sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):hover,
+	.sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *)) {
+		transform: none;
+	}
 }
 
 /* Button typography is a zero-specificity default read from the site's button

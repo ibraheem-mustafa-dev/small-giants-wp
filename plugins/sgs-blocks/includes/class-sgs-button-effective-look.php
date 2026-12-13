@@ -21,6 +21,11 @@ namespace SGS\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
+// The plugin loads this class at boot; a harness that does not gets it here.
+if ( ! class_exists( __NAMESPACE__ . '\\Sgs_Button_Hover_Parts', false ) ) {
+	require_once __DIR__ . '/class-sgs-button-hover-parts.php';
+}
+
 /**
  * Reads the two stylesheets and answers: which `submit*` settings carry this button's own look.
  */
@@ -373,23 +378,93 @@ final class Sgs_Button_Effective_Look {
 			$put( 'stretchButtonsNarrow', false, 'width fits the text at every device (the form stretches its buttons in a narrow container unless told not to)' );
 		}
 
-		// What a preset adds that the form's Submit does not take from the same token: reported, not guessed.
+		// What the preset adds to the button on hover and at rest: its shadows and its hover movement.
 		$token = '--wp--custom--button-presets--' . $preset . '--';
 		foreach ( array(
-			'shadow'          => 'submitShadow',
-			'hover-shadow'    => 'submitShadowHover',
-			'hover-transform' => 'submitLiftHover',
+			'shadow'       => 'submitShadow',
+			'hover-shadow' => 'submitShadowHover',
 		) as $role => $attr ) {
-			if ( '' !== ( $this->tokens[ $token . $role ] ?? '' ) && ! $has( $attr ) ) {
-				$unresolved[] = sprintf( 'the preset "%s" sets %s (%s); the form\'s Submit reads only the default preset\'s hover lift and takes no preset shadow, so it is not carried', $preset, $role, $this->tokens[ $token . $role ] );
+			$shadow = trim( (string) ( $this->tokens[ $token . $role ] ?? '' ) );
+			if ( '' !== $shadow && ! $has( $attr ) ) {
+				$put( $attr, $shadow, 'the preset "' . $preset . '" ' . $role . ' ' . $shadow );
 			}
 		}
+		$this->carry_hover_movement( $preset, $set, $form, $writes, $notes, $unresolved );
 
 		return array(
 			'writes'     => $writes,
 			'notes'      => $notes,
 			'unresolved' => $unresolved,
 		);
+	}
+
+	/**
+	 * The hover movement the button's preset gives it, written as the form's `submit-button` Motion hover (translateX, translateY, scale).
+	 *
+	 * The preset's `hover-transform` (its own, else the site's `default` preset's) is split by `Sgs_Button_Hover_Parts` into a lift, a scale and
+	 * a rotation. The form's Submit already lifts by the `default` preset's lift token, so a movement that is only that lift is left to it.
+	 * A value the button's own Motion hover already holds, or the form's, is kept. A rotation, or a transform that cannot be split, is reported.
+	 *
+	 * @param string              $preset     The button's style preset.
+	 * @param array<string,mixed> $set        The settings the fold wrote.
+	 * @param array<string,mixed> $form       The stored `sgs/form` attributes.
+	 * @param array<string,mixed> $writes     Settings to write (added to).
+	 * @param string[]            $notes      Notes (added to).
+	 * @param string[]            $unresolved What could not be carried (added to).
+	 */
+	private function carry_hover_movement( string $preset, array $set, array $form, array &$writes, array &$notes, array &$unresolved ): void {
+		$own      = trim( (string) ( $this->tokens[ '--wp--custom--button-presets--' . $preset . '--hover-transform' ] ?? '' ) );
+		$default  = trim( (string) ( $this->tokens['--wp--custom--button-presets--default--hover-transform'] ?? '' ) );
+		$wanted   = '' !== $own ? $own : $default;
+		$parts    = Sgs_Button_Hover_Parts::split( $wanted );
+		$form_has = Sgs_Button_Hover_Parts::split( $default );
+		if ( isset( $parts[ Sgs_Button_Hover_Parts::WHOLE_MARKER ] ) ) {
+			$unresolved[] = sprintf( 'the preset "%s" hover movement "%s" is more than a lift, a scale and a rotation in that order, so the form\'s Submit does not carry it', $preset, $wanted );
+			return;
+		}
+		if ( isset( $parts['hover-rotate'] ) ) {
+			$unresolved[] = sprintf( 'the preset "%s" hover movement turns the button (%s); the form\'s Submit hover carries a lift and a scale only', $preset, $parts['hover-rotate'] );
+		}
+		$lift      = self::translation( $parts['hover-lift'] ?? '' );
+		$grow      = isset( $parts['hover-scale'] ) ? (float) trim( substr( $parts['hover-scale'], 6 ), ')' ) : 1.0;
+		$rests     = self::translation( $form_has['hover-lift'] ?? '' );
+		$same_lift = abs( $lift[0] - $rests[0] ) < 0.0001 && abs( $lift[1] - $rests[1] ) < 0.0001;
+		$same_grow = abs( $grow - 1.0 ) < 0.0001;
+		$motion = is_array( $set['sgsMotion'] ?? null ) ? $set['sgsMotion'] : ( is_array( $form['sgsMotion'] ?? null ) ? $form['sgsMotion'] : array( 'v' => 1 ) );
+		$values = $motion['elements']['submit-button']['hover']['state']['values'] ?? array();
+		$values = is_array( $values ) ? $values : array();
+		$moves  = array(
+			'translateX' => $same_lift || ( abs( $lift[0] ) < 0.0001 && abs( $rests[0] ) < 0.0001 ) ? null : $lift[0],
+			'translateY' => $same_lift || ( abs( $lift[1] ) < 0.0001 && abs( $rests[1] ) < 0.0001 ) ? null : $lift[1],
+			'scale'      => $same_grow ? null : $grow,
+		);
+		$added  = array();
+		foreach ( $moves as $field => $value ) {
+			if ( null !== $value && ! array_key_exists( $field, $values ) ) {
+				$values[ $field ] = $value;
+				$added[]          = $field . ' ' . $value;
+			}
+		}
+		if ( array() === $added ) {
+			return;
+		}
+		$motion['elements']                                       = is_array( $motion['elements'] ?? null ) ? $motion['elements'] : array();
+		$motion['elements']['submit-button']                      = is_array( $motion['elements']['submit-button'] ?? null ) ? $motion['elements']['submit-button'] : array();
+		$motion['elements']['submit-button']['hover']             = is_array( $motion['elements']['submit-button']['hover'] ?? null ) ? $motion['elements']['submit-button']['hover'] : array();
+		$motion['elements']['submit-button']['hover']['state']    = is_array( $motion['elements']['submit-button']['hover']['state'] ?? null ) ? $motion['elements']['submit-button']['hover']['state'] : array();
+		$motion['elements']['submit-button']['hover']['state']['values'] = $values;
+		$writes['sgsMotion'] = $motion;
+		$notes[]             = 'the preset "' . $preset . '" hover movement (' . implode( ', ', $added ) . ') -> sgsMotion.elements.submit-button.hover.state.values';
+	}
+
+	/**
+	 * The x and y of a `translate(<x>px, <y>px)` value; zero for none.
+	 *
+	 * @param string $value A lift part from `Sgs_Button_Hover_Parts::split()`.
+	 * @return array{0:float,1:float}
+	 */
+	private static function translation( string $value ): array {
+		return 1 === preg_match( '/^translate\(\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*\)$/', $value, $m ) ? array( (float) $m[1], (float) $m[2] ) : array( 0.0, 0.0 );
 	}
 
 	/**

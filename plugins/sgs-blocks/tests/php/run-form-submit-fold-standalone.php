@@ -259,6 +259,35 @@ same( 48, $a1['submitMinHeight'] ?? null, 'the button\'s 48px minimum height rep
 same( false, F::fold( $bare, array( 'formId' => 'f' ), $look, true )['attrs']['stretchButtonsNarrow'] ?? null, 'a button that fits its text, in a form with no steps, stops the form stretching it in a narrow container' );
 same( array(), array_values( array_filter( array_keys( $a1 ), static fn( $k ) => false !== strpos( (string) $k, '.' ) ) ), 'no attribute name holds a dot (the motion move writes sgsMotion only)' );
 
+// The preset's hover movement and shadows: carried as the form's submit-button Motion hover and its shadow settings, where the form's own
+// default does not already give the same. (The form's Submit lifts by the `default` preset's lift token alone.)
+$moving = static function ( array $presets ) use ( $plugin ) {
+	return L::from_plugin( $plugin, L::tokens( array( 'buttonPresets' => $presets ), array( 'regular' => '1rem' ) ) );
+};
+$values = static fn( array $attrs ) => $attrs['sgsMotion']['elements']['submit-button']['hover']['state']['values'] ?? null;
+$grows  = F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-transform' => 'matrix(1.05, 0, 0, 1.05, 0, -2.1)', 'hover-shadow' => '0 6px 20px rgba(0, 0, 0, 0.25)' ) ) ) );
+same( array( 'translateY' => -2.1, 'scale' => 1.05 ), $values( $grows['attrs'] ), 'a preset that lifts 2.1px and scales 1.05 is the submit-button hover movement (the form has no default lift; a distance of 0 is not written)' );
+same( '0 6px 20px rgba(0, 0, 0, 0.25)', $grows['attrs']['submitShadowHover'] ?? null, 'and its hover shadow is the submit hover shadow' );
+same( 1, count( array_filter( $grows['moved'], static fn( $m ) => false !== strpos( $m, 'hover movement (translateY -2.1, scale 1.05) -> sgsMotion' ) ) ), 'the move is listed with the other carried looks' );
+$offset = F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, -3, -3)' ) ) ) );
+same( array( 'translateX' => -3.0, 'translateY' => -3.0 ), $values( $offset['attrs'] ), 'a preset that moves up and to the left carries both distances, and no scale when it does not scale' );
+$rests = array( 'default' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -3)' ), 'primary' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -3)' ) );
+same( null, $values( F::fold( $bare, array( 'formId' => 'f' ), $moving( $rests ) )['attrs'] ), 'a preset lift the default preset already gives (which the form\'s Submit reads) writes nothing' );
+same( null, $values( F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'default' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -3)' ), 'primary' => array( 'background' => '#000' ) ) ) )['attrs'] ), 'a preset with no movement of its own takes the default preset\'s, which the form already gives' );
+same( array( 'translateY' => -5.0 ), $values( F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'default' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -3)' ), 'primary' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -5)' ) ) ) )['attrs'] ), 'a preset lifting by another distance than the default writes its own' );
+$own_move = F::fold( $bare + array( 'sgsMotion' => array( 'v' => 1, 'elements' => array( 'root' => array( 'hover' => array( 'state' => array( 'values' => array( 'translateY' => -8 ) ) ) ) ) ) ), array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-transform' => 'matrix(1.05, 0, 0, 1.05, 0, -2.1)' ) ) ) );
+same( array( 'translateY' => -8, 'scale' => 1.05 ), $values( $own_move['attrs'] ), 'a hover movement the button states itself stays; the preset adds only what it states' );
+same( array( 'translateY' => 0.0, 'scale' => 1.05 ), $values( F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'default' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -3)' ), 'primary' => array( 'hover-transform' => 'scale(1.05)' ) ) ) )['attrs'] ), 'a preset that only scales, under a default that lifts, writes a zero lift so the default lift does not add to it' );
+same( array( 'translateX' => -3.0 ), $values( F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, -3, 0)' ) ) ) )['attrs'] ), 'a sideways-only lift writes translateX and no translateY' );
+same( array( 'translateX' => 0.0, 'translateY' => -3.0 ), $values( F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -3)' ), 'default' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 4, 0)' ) ) ) )['attrs'] ), 'a zero sideways lift under a default that moves sideways is written, so the default does not add to it' );
+$whole = F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-transform' => 'skewX(4deg)' ) ) ) );
+same( null, $values( $whole['attrs'] ), 'a transform the parts cannot split is not carried' );
+same( 1, count( array_filter( $whole['look'], static fn( $m ) => false !== strpos( $m, 'skewX(4deg)' ) ) ), 'and is reported' );
+$turns = F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-transform' => 'matrix(0.9, 0.1, -0.1, 0.9, 0, 0)' ) ) ) );
+same( 1, count( array_filter( $turns['look'], static fn( $m ) => false !== strpos( $m, 'turns the button' ) ) ), 'a rotating preset reports that the form carries a lift and a scale only' );
+same( '0 4px 8px #000', F::fold( $bare, array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'shadow' => '0 4px 8px #000' ) ) ) )['attrs']['submitShadow'] ?? null, 'a preset resting shadow is the submit shadow' );
+same( 'x', F::fold( $bare + array( 'boxShadowHover' => 'x' ), array( 'formId' => 'f' ), $moving( array( 'primary' => array( 'hover-shadow' => '0 6px 20px #000' ) ) ) )['attrs']['submitShadowHover'] ?? null, 'a hover shadow the button states itself stays' );
+
 // A site with no preset tokens: the stylesheet's own fallbacks are the button's look.
 $bare_look = L::from_plugin( $plugin, array() );
 $r2        = F::fold( $bare, array( 'formId' => 'f' ), $bare_look );
