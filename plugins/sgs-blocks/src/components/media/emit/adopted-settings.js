@@ -451,6 +451,30 @@ const PLAYBACK_SETTINGS = [
 	} ),
 ];
 
+/** What an empty picture slot draws (the `empty-state` atom): off by default, so an unset slot prints nothing, as before. Content slots only (a hero's picture cell, a media block). */
+const EMPTY_STATE_SETTINGS = [
+	row( {
+		base: 'EmptyState',
+		type: 'string',
+		role: 'behaviour',
+		component: 'SelectControl',
+		label: 'When there is no picture',
+		panel: MEDIA,
+		order: 6,
+		slots: slotsOf( PIXELS, [ 'content' ] ),
+	} ),
+	row( {
+		base: 'EmptyLabel',
+		type: 'string',
+		role: 'content',
+		component: 'TextControl',
+		label: 'Text on the empty tile',
+		panel: MEDIA,
+		order: 7,
+		slots: slotsOf( PIXELS, [ 'content' ] ),
+	} ),
+];
+
 const CAPTION_SETTINGS = [
 	row( {
 		base: 'Caption',
@@ -581,6 +605,7 @@ export const ADOPTED_SETTINGS = {
 	'svg-presentation': SVG_SETTINGS,
 	'video-behaviour': PLAYBACK_SETTINGS,
 	caption: CAPTION_SETTINGS,
+	'empty-state': EMPTY_STATE_SETTINGS,
 	link: LINK_SETTINGS,
 	sizing: adopt( SIZING_SETTINGS ),
 	shape: [ ...adopt( SHAPE_SETTINGS ), BORDER_HOVER, ...BORDER_GRADIENTS ],

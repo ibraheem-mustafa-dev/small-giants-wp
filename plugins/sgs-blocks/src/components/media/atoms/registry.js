@@ -461,6 +461,18 @@ export const MEDIA_KINDS_ATOMS = {
 		requires: { Greyscale: [ 'Colour:greyscale' ] },
 		reads: {},
 	},
+	'empty-state': {
+		id: 'empty-state',
+		bases: [],
+		settings: [],
+		effects: [],
+		since: '2.0',
+		types: [ 'image', 'video', 'svg' ],
+		scope: 'element',
+		paints: [],
+		requires: {},
+		reads: {},
+	},
 	layout: {
 		id: 'layout',
 		bases: [],

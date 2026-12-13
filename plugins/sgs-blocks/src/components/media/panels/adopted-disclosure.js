@@ -9,6 +9,7 @@
  * @package SGS\Blocks
  */
 import { disclosure as captionDisclosure } from '../atoms/caption.js';
+import { disclosure as emptyStateDisclosure } from '../atoms/empty-state.js';
 import { disclosure as filterDisclosure } from '../atoms/filter.js';
 import { disclosure as focalDisclosure } from '../atoms/focal-point.js';
 import { disclosure as layoutDisclosure } from '../atoms/layout.js';
@@ -113,6 +114,8 @@ export function adoptedDisclosure( id, attrs, device, prefix = '', opts = {} ) {
 			};
 		case 'caption':
 			return run( captionDisclosure );
+		case 'empty-state':
+			return run( emptyStateDisclosure );
 		case 'link':
 			return run( linkDisclosure );
 		case 'sizing':

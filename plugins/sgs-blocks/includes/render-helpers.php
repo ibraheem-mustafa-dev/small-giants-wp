@@ -252,6 +252,7 @@ require_once __DIR__ . '/media/emit-none.php';
 require_once __DIR__ . '/media/atoms/sizing.php';
 require_once __DIR__ . '/media/atoms/shape.php';
 require_once __DIR__ . '/media/atoms/filter.php';
+require_once __DIR__ . '/media/atoms/empty-state.php';
 require_once __DIR__ . '/media/atoms/layout.php';
 
 // Spec 43 FR-43-25 — a term's badge/description fallback for choice-flow

@@ -267,7 +267,7 @@ describe( 'registry', () => {
 			expect( MEDIA_ATOMS[ id ] ).toBeUndefined();
 			expect( ALL_MEDIA_ATOMS[ id ].bases ).toEqual( [] );
 		} );
-		expect( KINDS_ATOM_IDS ).toEqual( [ 'sizing', 'shape', 'filter', 'layout' ] );
+		expect( KINDS_ATOM_IDS ).toEqual( [ 'sizing', 'shape', 'filter', 'empty-state', 'layout' ] );
 	} );
 
 	it( 'splits box-shape', () => {

@@ -59,6 +59,10 @@ export const SELECT_OPTIONS = {
 		[ 'first', __( 'Load first', 'sgs-blocks' ) ],
 		[ 'later', __( 'Load later', 'sgs-blocks' ) ],
 	] ),
+	EmptyState: options( [
+		[ '', __( 'Draw nothing', 'sgs-blocks' ) ],
+		[ 'tile', __( 'Draw a "no photo" tile', 'sgs-blocks' ) ],
+	] ),
 	CaptionTag: options( [
 		[ 'figcaption', __( 'Figure caption', 'sgs-blocks' ) ],
 		[ 'div', __( 'Div', 'sgs-blocks' ) ],

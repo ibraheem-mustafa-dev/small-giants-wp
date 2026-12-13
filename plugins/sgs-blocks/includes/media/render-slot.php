@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/render-sources.php';
+require_once __DIR__ . '/media-values.php';
+require_once __DIR__ . '/atoms/empty-state.php';
 require_once __DIR__ . '/render-picture.php';
 require_once __DIR__ . '/render-chrome.php';
 require_once __DIR__ . '/tier-svg.php';
@@ -48,7 +50,8 @@ function sgs_media_item_atom_ids(): array {
  *
  * Nesting is `figure > a > helper > mask > media element`, omitting the levels not needed (§7.1). CSS comes
  * from each atom's `sgs_media_atom_<id>_emit()` when it exists, plus the sibling and caption rules. An empty
- * or deleted source returns empty `html`.
+ * or deleted source returns empty `html`, unless the slot's `{prefix}EmptyState` is `tile` (the `empty-state` atom): `html` is then the
+ * no-photo tile in the slot's frame.
  *
  * An item of an item set passes `item_set.index`: the item prints in a group carrying `{uid}-i{index}` and the block's
  * `{uid}`, its per-item rules (sibling, caption, fit, focal) use `{uid}-i{index}`, and the block-level rules print under
@@ -71,7 +74,10 @@ function sgs_media_render_slot( array $slot, array $attrs, array $context = arra
 	);
 	$prefix  = (string) ( $slot['prefix'] ?? '' );
 	$sources = sgs_media_resolve_sources( $slot, $attrs );
-	if ( ! array_filter( $sources ) ) {
+	// An empty or deleted source prints nothing, unless the slot's empty state is the tile (the `empty-state` atom): the tile
+	// then takes the place of the media inside the same frame.
+	$empty_tile = ! array_filter( $sources ) && 'tile' === sgs_media_atom_empty_state_mode( $slot, $attrs );
+	if ( ! array_filter( $sources ) && ! $empty_tile ) {
 		return $result;
 	}
 	$block_uid = sanitize_html_class( (string) ( $context['uid'] ?? '' ) );
@@ -320,6 +326,9 @@ function sgs_media_render_slot( array $slot, array $attrs, array $context = arra
 		$label = $alt_of( $entry['source'] );
 		$html .= sgs_media_svg_parts_attr( sgs_media_svg_element( $entry['source']['markup'], $class, $uid . '-s' . $n . '-', $label, '' === $label, $fit ), $attr( 'SvgParts' ), (string) $attr( 'SvgPartsTrigger' ) );
 		$siblings[ 'sgs-media-sib--svg-' . $n ] = $entry['devices'];
+	}
+	if ( $empty_tile ) {
+		$html = sgs_media_atom_empty_state_markup( $slot, $attrs );
 	}
 	if ( '' === $html ) {
 		return $result;

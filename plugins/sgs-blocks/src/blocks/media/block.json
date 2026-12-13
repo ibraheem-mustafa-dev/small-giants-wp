@@ -500,6 +500,8 @@
 		"svgParts": {"type":"array","default":[],"_generated":"media-atoms"},
 		"svgPartsTrigger": {"type":"string","_generated":"media-atoms"},
 		"playback": {"type":"object","_generated":"media-atoms"},
+		"emptyState": {"type":"string","_generated":"media-atoms"},
+		"emptyLabel": {"type":"string","_generated":"media-atoms"},
 		"ratio": {"type":"object","_generated":"media-atoms"},
 		"width": {"type":"object","_generated":"media-atoms"},
 		"minWidth": {"type":"object","_generated":"media-atoms"},

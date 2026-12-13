@@ -8,6 +8,7 @@
 
 import { emit as boxShape } from '../atoms/box-shape.js';
 import { emit as caption } from '../atoms/caption.js';
+import { emit as emptyState } from '../atoms/empty-state.js';
 import { emit as filter } from '../atoms/filter.js';
 import { emit as focalPoint } from '../atoms/focal-point.js';
 import { emit as layout } from '../atoms/layout.js';
@@ -27,6 +28,7 @@ import { emit as videoBehaviour } from '../atoms/video-behaviour.js';
 export const MEDIA_EMITTERS = Object.freeze( {
 	'box-shape': boxShape,
 	caption,
+	'empty-state': emptyState,
 	filter,
 	'focal-point': focalPoint,
 	layout,

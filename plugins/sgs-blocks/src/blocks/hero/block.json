@@ -925,6 +925,8 @@
 		"splitPlayback": {"type":"object","_generated":"media-atoms"},
 		"splitCaption": {"type":"string","_generated":"media-atoms"},
 		"splitCaptionTag": {"type":"string","_generated":"media-atoms"},
+		"splitEmptyState": {"type":"string","_generated":"media-atoms"},
+		"splitEmptyLabel": {"type":"string","_generated":"media-atoms"},
 		"splitLinkUrl": {"type":"string","_generated":"media-atoms"},
 		"splitLinkOpensNewTab": {"type":"boolean","_generated":"media-atoms"},
 		"splitLinkRel": {"type":"string","_generated":"media-atoms"},

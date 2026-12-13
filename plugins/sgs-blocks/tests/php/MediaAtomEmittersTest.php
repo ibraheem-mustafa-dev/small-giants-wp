@@ -493,7 +493,7 @@ final class MediaAtomEmittersTest extends TestCase {
 	public function test_every_refused_breakout_stays_out_of_every_emitter(): void {
 		$fixture = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/fixtures/media/breakouts.json' ), true );
 		$bases   = array( 'Height', 'Width', 'MaxWidth', 'Ratio', 'OverlayColour', 'OverlayGradient', 'Background', 'BorderColour', 'BoxShadowColour', 'Blend', 'Alignment' );
-		$atoms   = array( 'sizing', 'shape', 'filter', 'layout', 'object_fit', 'focal_point', 'media_padding', 'shadow', 'opacity', 'overlay', 'svg_presentation' );
+		$atoms   = array( 'sizing', 'shape', 'filter', 'layout', 'object_fit', 'focal_point', 'media_padding', 'shadow', 'opacity', 'overlay', 'svg_presentation', 'empty_state' );
 		foreach ( $fixture['refuse']['any'] as $bad ) {
 			foreach ( $bases as $base ) {
 				$attrs = self::attrs(

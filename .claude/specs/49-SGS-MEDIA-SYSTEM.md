@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 49
-spec_version: "1.2"
+spec_version: "1.3"
 title: SGS Media System
 project: small-giants-wp
 status: approved
@@ -21,6 +21,7 @@ status_history:
   - 2026-11-11: v0.9, Stage B built on the integration branch (every block in `scripts/data/media-adoption.json` adopted, saved content migrated, the gradient border, the Fit default and the helper's Ratio crop, device-kind scoping of effects): the corrections the packages reported are applied, each FR carries its built status, the appendices state the end state, and Bean's 2026-11-11 regression-scope ruling is recorded
   - 2026-11-12: v1.0, Stage B released: merged to `main` (`c5f3b36cd`), the framework DB published, the integration branch deleted, saved content migrated on sandybrown, mamas-test, indus-test, eye-care-test and the four local mirrors, all four sites deployed; AC-25's before and after comparison drove three fixes (the fill floor from a parent's min-height, §7.2; the hero's phone crop and desktop split width pins, §13)
   - 2026-11-25: v1.2, an image slot's picker offers Trim empty edges where the host has ImageMagick (FR-49-43)
+  - 2026-12-13: v1.3, the `empty-state` atom: an empty content slot can draw the shared no-photo tile (`EmptyState`, `EmptyLabel`; off by default)
 references:
   - .claude/plans/archive/2026-11-09-media-controls-redesign.md
   - .claude/reports/2026-11-09-media-controls/
@@ -408,9 +409,11 @@ Names are `{prefix}{Base}`, first letter lower-cased when the prefix is empty: `
 | `Pinned` | boolean | background image slots only; not with Parallax | false | `background-attachment` | media | plain | |
 | `TileSize` | R string | length, `auto`; background slots only | `auto` | `background-size` | media | plain | |
 | `Loading` | string | `auto`, `first`, `later` | `auto` | none | n/a | none | |
+| `EmptyState` | string | `''` (draw nothing) or `tile`; content slots only (a hero's picture cell, `sgs/media`) | `''` | none | n/a | none | |
+| `EmptyLabel` | string | the text on the tile; the picture icon when empty | `''` | none | n/a | none | |
 | `Playback` | object | `{autoplay,muted,inline,loop,controls,lazy,start,pause}`; `pause` shows a pause button on autoplaying video, off by default; an autoplaying embed prints without autoplay and the view module starts it unless the visitor prefers reduced motion | per kind | none | n/a | none | |
 
-Colour prints one `filter`: `grayscale(N%)` or `brightness(0) invert(1)`. Hover rules sit inside `@media (hover:hover)` with a 200ms transition, removed under reduced motion. Overlay hover is a second colour in the overlay's control, which is all a darker-to-lighter hover needs. All other hover behaviour (zoom, brighten, grey-to-colour) is the Hover panel's.
+`EmptyState` (the `empty-state` atom, `includes/media/atoms/empty-state.php`, `src/components/media/atoms/empty-state.js`) is the one atom whose output is markup, not CSS: unset, a slot whose source is empty or deleted prints nothing; set to `tile`, `sgs_media_render_slot()` draws `includes/product-card-no-photo.php::sgs_product_card_no_photo_markup()` (the label, else the picture icon) in the slot's own frame, so Ratio, Width, Height, corners, border and shadow shape it like a picture and the hero's grid cell prints (`tests/php/FixR106Test.php`). Its C3 emitter prints nothing and its static rules sit in `assets/css/media-base.css` (`.sgs-media-empty`). Colour prints one `filter`: `grayscale(N%)` or `brightness(0) invert(1)`. Hover rules sit inside `@media (hover:hover)` with a 200ms transition, removed under reduced motion. Overlay hover is a second colour in the overlay's control, which is all a darker-to-lighter hover needs. All other hover behaviour (zoom, brighten, grey-to-colour) is the Hover panel's.
 
 Device or global: every setting marked R is per device through `ResponsiveOverride`; every other setting applies to all devices and says so off Desktop.
 
@@ -477,6 +480,7 @@ Each atom's existing `disclosure` rule, run at the active device against resolve
 | Caption (None, From library, Write my own) | I V | Text box with Write my own |
 | Caption tag | I V | Caption text exists |
 | Link | I | |
+| When there is no picture (Draw nothing, Draw a "no photo" tile) and Text on the empty tile | I V S, content slots | The text shows only with the tile |
 | Playback | V E | Muted and Inline lock with Autoplay. Embed has autoplay, mute, loop, controls, start at |
 | Captions file | V | Per device inside the Source |
 | Aspect ratio | I V E S | Not when Height is Match its space |

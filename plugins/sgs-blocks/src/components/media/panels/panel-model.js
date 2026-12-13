@@ -27,6 +27,7 @@ import { disclosure as captionDisclosure } from '../atoms/caption.js';
 import { disclosure as linkDisclosure } from '../atoms/link.js';
 import { disclosure as sizingDisclosure } from '../atoms/sizing.js';
 import { disclosure as shapeDisclosure } from '../atoms/shape.js';
+import { disclosure as emptyStateDisclosure } from '../atoms/empty-state.js';
 import { disclosure as filterDisclosure } from '../atoms/filter.js';
 import { disclosure as layoutDisclosure } from '../atoms/layout.js';
 import {
@@ -54,6 +55,7 @@ export const ATOM_DISCLOSURE = {
 	shape: shapeDisclosure,
 	filter: filterDisclosure,
 	layout: layoutDisclosure,
+	'empty-state': emptyStateDisclosure,
 };
 
 /**

@@ -1,0 +1,8 @@
+[
+ {"file":"includes/media/render-slot.php","find":"$empty_tile = ! array_filter( $sources ) && 'tile' === sgs_media_atom_empty_state_mode( $slot, $attrs );","replace":"$empty_tile = false;","why":"an empty slot never draws the tile"},
+ {"file":"includes/media/render-slot.php","find":"$empty_tile = ! array_filter( $sources ) && 'tile' === sgs_media_atom_empty_state_mode( $slot, $attrs );","replace":"$empty_tile = ! array_filter( $sources );","why":"every empty slot draws the tile whether asked or not"},
+ {"file":"includes/media/atoms/empty-state.php","find":"return 'tile' === $value ? 'tile' : '';","replace":"return '' !== (string) $value ? 'tile' : '';","why":"any stored word turns the tile on"},
+ {"file":"includes/media/atoms/empty-state.php","find":"array( 'noImageLabel' => $label )","replace":"array()","why":"the label is dropped, the icon always draws"},
+ {"file":"includes/media/atoms/empty-state.php","find":"sgs_media_scalar( $attrs, $slot, 'EmptyLabel' )","replace":"sgs_media_scalar( $attrs, $slot, 'EmptyState' )","why":"the label is read from the wrong setting"},
+ {"file":"includes/media/atoms/empty-state.php","find":"<span class=\"sgs-media-el sgs-media-empty\">","replace":"<span class=\"sgs-media-empty\">","why":"the tile is not a media element, so the frame's ratio and corners miss it"}
+]
