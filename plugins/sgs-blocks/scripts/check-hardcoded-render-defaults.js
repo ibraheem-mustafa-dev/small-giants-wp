@@ -162,6 +162,7 @@ const SUFFIX_MAP = [
 	// their (unrelated) `textWrap` typography attribute.
 	{ suffix: 'textwrap',       props: [ 'text-wrap' ],                note: 'controls text-wrap (text reflow), NOT flex-wrap' },
 	{ suffix: 'textstrokewidth', props: [ '-webkit-text-stroke-width' ], note: 'outline width (hollow lettering), NOT width' },
+	{ suffix: 'strokewidth',     props: [ 'stroke-width' ],         note: 'line width of an SVG glyph (an icon stroke), NOT the width of the box' },
 	{ suffix: 'textstrokecolourhover', props: [ '-webkit-text-stroke-color' ], note: 'outline colour on hover, NOT color' },
 	{ suffix: 'textstrokecolour', props: [ '-webkit-text-stroke-color' ], note: 'outline colour (hollow lettering), NOT color' },
 	{ suffix: 'flexwrap',       props: [ 'flex-wrap' ],                note: 'controls flex-wrap' },
@@ -1545,6 +1546,12 @@ function isLiteralConstant( value, property ) {
 	// safety clamp (e.g. on a drawer root) — NOT the drawer-width control (which
 	// governs a narrower value on the drawer element). Exempt it.
 	if ( /^100(%|vw|vh)$/.test( v ) && /^(width|height|max-width)$/.test( property ) ) {
+		return false;
+	}
+	// The fill-the-available-space keywords (`stretch` and its vendor spellings) are the
+	// same structural "fill" as 100%, written so negative margins still widen the box.
+	// They state no size, so no attr can own them.
+	if ( /^(stretch|-webkit-fill-available|-moz-available|fill-available)$/i.test( v ) && /^(width|height|max-width)$/.test( property ) ) {
 		return false;
 	}
 	// `1em` / `1.5em` etc. on width/height for inline SVG/icon elements scales
@@ -4042,6 +4049,12 @@ function selfTestE12() {
 			null
 		);
 	}
+
+	// CASE 6 — the fill-the-space keywords state no size, so no attr can own them; a fixed length still does.
+	assert( 'stretch on width is not a literal constant', isLiteralConstant( 'stretch', 'width' ), false );
+	assert( '-webkit-fill-available on width is not a literal constant', isLiteralConstant( '-webkit-fill-available', 'width' ), false );
+	assert( 'a strokeWidth attr governs stroke-width, not width', [ ...attrToCssProps( 'panelCloseStrokeWidth' ) ].join(), 'stroke-width' );
+	assert( '24px on width is a literal constant', isLiteralConstant( '24px', 'width' ), true );
 
 	selfTestE14( assert );
 	selfTestScopedPin( assert );
