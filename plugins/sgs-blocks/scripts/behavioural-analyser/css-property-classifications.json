@@ -17721,6 +17721,15 @@
     },
     {
       "slug": "sgs/google-reviews",
+      "attr": "arrowHeaderGap",
+      "fields": {
+        "css_property": "margin-bottom",
+        "css_layer": "OUTER",
+        "css_element": "arrows-row"
+      }
+    },
+    {
+      "slug": "sgs/google-reviews",
       "attr": "arrowSize",
       "fields": {
         "css_property": "height,width",
@@ -27014,6 +27023,13 @@
       "fields": {
         "css_property": "align-items",
         "css_layer": "GRID"
+      }
+    },
+    {
+      "slug": "sgs/post-grid",
+      "attr": "arrowHeaderGap",
+      "fields": {
+        "css_property": "margin-bottom"
       }
     },
     {
@@ -38054,6 +38070,13 @@
         "css_property": "align-items",
         "css_layer": "GRID",
         "css_element": "inner"
+      }
+    },
+    {
+      "slug": "sgs/trustpilot-reviews",
+      "attr": "arrowHeaderGap",
+      "fields": {
+        "css_property": "margin-bottom"
       }
     },
     {
