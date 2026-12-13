@@ -192,6 +192,33 @@ check( 'note: space-between row', false !== strpos( $note['css'], '.sgs-form__ac
 check( 'note: shares the help-text typography', 1 === preg_match( '/\.sgs-form-field__help, \.sgs-form-[0-9a-f]{8} \.sgs-form-field__file-hint, \.sgs-form-[0-9a-f]{8} \.sgs-form__actions-note\{[^}]*font-size:14px/', $note['css'] ) );
 $every = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'actionsNote' => 'Hello', 'actionsNoteFirstStepOnly' => false ), '', true );
 check( 'note on every step: no hidden binding', false !== strpos( $every['html'], '<span class="sgs-form__actions-note">Hello</span>' ) );
+// The note's own colour, type, space after it and widest size (R242): opt-in, the help text keeps its own type.
+$own_note = render_block_case(
+	'sgs/form',
+	array(
+		'formId'                 => 'f1',
+		'actionsNote'            => 'Takes about 5 minutes',
+		'helpTextFontSize'       => array( 'desktop' => 13 ),
+		'actionsNoteColour'      => '#5E6873',
+		'actionsNoteFontSize'    => array( 'desktop' => 15 ),
+		'actionsNoteLineHeight'  => array( 'desktop' => 1.5 ),
+		'actionsNoteFontFamily'  => 'Source Sans 3',
+		'actionsNoteMarginRight' => array( 'desktop' => 0 ),
+		'actionsNoteMaxWidth'    => array( 'desktop' => 420, 'tablet' => '60%' ),
+	),
+	'',
+	true
+);
+check( 'own note: colour rule on the note alone', 1 === preg_match( '/' . $uid . ' \.sgs-form__actions-note\{color:#5E6873;\}/i', $own_note['css'] ) );
+check( 'own note: type rule on the note alone', 1 === preg_match( '/' . $uid . ' \.sgs-form__actions-note\{[^}]*font-size:15px[^}]*\}/', $own_note['css'] ) && 1 === preg_match( '/' . $uid . ' \.sgs-form__actions-note\{[^}]*line-height:1\.5/', $own_note['css'] ) && false !== strpos( $own_note['css'], 'Source Sans 3' ) );
+check( 'own note: it follows the help-text rule, so its size wins on the same selector', strpos( $own_note['css'], 'font-size:15px' ) > strpos( $own_note['css'], 'font-size:13px' ) );
+check( 'own note: the fields\' help text keeps the help-text size (13px), not the note\'s', 1 === preg_match( '/\.sgs-form-field__help, [^{]*\{[^}]*font-size:13px/', $own_note['css'] ) );
+check( 'own note: space after it and widest size', false !== strpos( $own_note['css'], '.sgs-form__actions-note{margin-right:0px;}' ) && false !== strpos( $own_note['css'], '.sgs-form__actions-note{max-width:420px;}' ) && false !== strpos( $own_note['css'], 'max-width:60%' ) );
+$plain_note = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'actionsNote' => 'Takes about 5 minutes', 'helpTextFontSize' => array( 'desktop' => 13 ) ), '', true );
+check( 'plain note: none of the note\'s own rules print', false === strpos( $plain_note['css'], 'margin-right' ) && false === strpos( $plain_note['css'], 'max-width' ) && 1 !== preg_match( '/' . $uid . ' \.sgs-form__actions-note\{color/', $plain_note['css'] ) );
+$note_attrs = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/form/block.json' ), true )['attributes'];
+$note_new   = array_filter( array_keys( $note_attrs ), static fn( $k ) => 0 === strpos( $k, 'actionsNote' ) && ! in_array( $k, array( 'actionsNote', 'actionsNoteHidden', 'actionsNoteFirstStepOnly' ), true ) );
+check( 'the note\'s own settings are opt-in: none declares a block.json default, so a saved form\'s scope class (a hash of its attributes) is unchanged', count( $note_new ) >= 20 && array() === array_filter( $note_new, static fn( $k ) => array_key_exists( 'default', $note_attrs[ $k ] ) ) );
 $no_note = render_block_case( 'sgs/form', array( 'formId' => 'f1', 'helpTextFontSize' => array( 'desktop' => 14 ) ), '', true );
 check( 'no note: help-text rule is unchanged', false === strpos( $no_note['css'], 'actions-note' ) );
 

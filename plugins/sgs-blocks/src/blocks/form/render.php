@@ -682,6 +682,13 @@ if ( ! empty( $sgs_counter_text['normal'] ) ) {
 }
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'stepCounter', '.' . $sgs_form_uid . ' .sgs-form__step-counter', '', false, false, sgs_object_attr_keys( $block ) );
 $sgs_field_css .= sgs_typography_css_rule( $attributes, 'savedNotice', '.' . $sgs_form_uid . ' .sgs-form__saved-notice', '', false, false, sgs_object_attr_keys( $block ) );
+// The note beside the buttons has its own colour and type. Unset, it follows the help text's type above (which also styles the fields'
+// help) and the stylesheet's muted colour; set, these rules come after the help-text one and win on the same selector.
+$sgs_note_text = sgs_text_decls( $attributes, array( 'base' => 'actionsNoteColour' ) );
+if ( ! empty( $sgs_note_text['normal'] ) ) {
+	$sgs_field_css .= '.' . $sgs_form_uid . ' .sgs-form__actions-note{' . implode( ';', $sgs_note_text['normal'] ) . ';}';
+}
+$sgs_field_css .= sgs_typography_css_rule( $attributes, 'actionsNote', '.' . $sgs_form_uid . ' .sgs-form__actions-note', '', false, false, sgs_object_attr_keys( $block ) );
 
 // Progress track (colour and per-device height), stepper colours, per-device hiding of the counter's step name and
 // of the buttons-row note, and the counter row's wrap and gap. Each is opt-in: unset prints nothing.
@@ -786,6 +793,24 @@ if ( is_array( $sgs_actions_space ) && array() !== $sgs_actions_space ) {
 			),
 		)
 	);
+}
+foreach ( array(
+	'actionsNoteMarginRight' => 'margin-right',
+	'actionsNoteMaxWidth'    => 'max-width',
+) as $sgs_note_attr => $sgs_note_prop ) {
+	$sgs_note_value = $attributes[ $sgs_note_attr ] ?? null;
+	if ( is_array( $sgs_note_value ) && array() !== $sgs_note_value ) {
+		$sgs_field_css .= sgs_emit_responsive_css(
+			'.' . $sgs_form_uid . ' .sgs-form__actions-note',
+			array(
+				array(
+					'value'     => $sgs_note_value,
+					'css'       => $sgs_note_prop,
+					'transform' => $sgs_form_length,
+				),
+			)
+		);
+	}
 }
 $sgs_actions_margin = $attributes['actionsTopMargin'] ?? null;
 if ( is_array( $sgs_actions_margin ) && array() !== $sgs_actions_margin ) {

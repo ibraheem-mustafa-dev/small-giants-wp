@@ -192,13 +192,38 @@
 					"motion": false,
 					"label": "Note beside the buttons",
 					"order": 38,
-					"clusters": [ "layout" ],
+					"clusters": [ "layout", "text" ],
+					"prefix": "actionsNote",
 					"attrMap": {
-						"css:display": "actionsNoteHidden"
+						"css:display": "actionsNoteHidden",
+						"css:font-size": "actionsNoteFontSize",
+						"css:font-weight": "actionsNoteFontWeight",
+						"css:font-style": "actionsNoteFontStyle",
+						"css:font-family": "actionsNoteFontFamily",
+						"css:text-transform": "actionsNoteTextTransform",
+						"css:text-decoration": "actionsNoteTextDecoration",
+						"css:line-height": "actionsNoteLineHeight",
+						"css:letter-spacing": "actionsNoteLetterSpacing",
+						"css:text-align": "actionsNoteTextAlign",
+						"css:text-wrap": "actionsNoteTextWrap",
+						"css:-webkit-text-stroke-width": "actionsNoteTextStrokeWidth",
+						"css:-webkit-text-stroke-color": "actionsNoteTextStrokeColour",
+						"css:column-count": "actionsNoteTextColumns",
+						"css:writing-mode": "actionsNoteWritingMode",
+						"css:color": "actionsNoteColour",
+						"css:margin-right": "actionsNoteMarginRight",
+						"css:max-width": "actionsNoteMaxWidth"
 					},
-					"_note": "The note at the left of the buttons row. actionsNoteHidden (per device, true hides) removes it on the devices chosen; the first-step-only switch is separate. Its type is the help text's.",
+					"_note": "The note at the left of the buttons row. actionsNoteHidden (per device, true hides) removes it on the devices chosen; the first-step-only switch is separate. Its type (actionsNote* family) and colour are its own; unset, it follows the help text's type (helpText*, which also styles the fields' help) and the stylesheet's muted colour. actionsNoteMarginRight and actionsNoteMaxWidth are per-device lengths.",
 					"absentIn": [ "single-step" ],
-					"absentWhy": "The note prints only when Note beside the buttons has text; the single-step fixture leaves it empty."
+					"absentWhy": "The note prints only when Note beside the buttons has text; the single-step fixture leaves it empty.",
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:-webkit-text-stroke-color": "actionsNoteTextStrokeColourHover"
+							}
+						}
+					}
 				},
 				"actions": {
 					"selector": ".sgs-form__actions",
@@ -4377,6 +4402,99 @@
 			"type": "boolean",
 			"default": true,
 			"description": "On a multi-step form, show the buttons-row note on the first step only."
+		},
+		"actionsNoteColour": {
+			"type": "string",
+			"description": "Colour of the note beside the buttons. Empty = the stylesheet's muted text colour."
+		},
+		"actionsNoteMarginRight": {
+			"type": "object",
+			"description": "Space after the note beside the buttons, per device: {desktop,tablet,mobile}, each a CSS length or a bare number of px (0 keeps the buttons beside the note). Empty = the stylesheet's auto, which pushes the buttons to the far end of the row."
+		},
+		"actionsNoteMaxWidth": {
+			"type": "object",
+			"description": "Widest the note beside the buttons grows, per device: {desktop,tablet,mobile}, each a CSS length or a bare number of px. Empty = no limit."
+		},
+		"actionsNoteFontSize": {
+			"type": "object"
+		},
+		"actionsNoteFontSizeUnit": {
+			"type": "string"
+		},
+		"actionsNoteFontWeight": {
+			"type": "string"
+		},
+		"actionsNoteFontStyle": {
+			"type": "string"
+		},
+		"actionsNoteFontFamily": {
+			"type": "string"
+		},
+		"actionsNoteTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			]
+		},
+		"actionsNoteTextDecoration": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"underline",
+				"line-through"
+			]
+		},
+		"actionsNoteLineHeight": {
+			"type": "object"
+		},
+		"actionsNoteLineHeightUnit": {
+			"type": "string"
+		},
+		"actionsNoteLetterSpacing": {
+			"type": "object"
+		},
+		"actionsNoteLetterSpacingUnit": {
+			"type": "string"
+		},
+		"actionsNoteTextAlign": {
+			"type": "object"
+		},
+		"actionsNoteTextWrap": {
+			"type": "string",
+			"enum": [
+				"",
+				"wrap",
+				"nowrap",
+				"balance",
+				"pretty",
+				"stable"
+			]
+		},
+		"actionsNoteTextStrokeWidth": {
+			"type": "object"
+		},
+		"actionsNoteTextStrokeColour": {
+			"type": "string"
+		},
+		"actionsNoteTextStrokeColourHover": {
+			"type": "string"
+		},
+		"actionsNoteTextColumns": {
+			"type": "number"
+		},
+		"actionsNoteWritingMode": {
+			"type": "string",
+			"enum": [
+				"",
+				"horizontal-tb",
+				"vertical-rl",
+				"vertical-lr"
+			]
 		},
 		"submitFontSizeUnit": {
 			"type": "string",

@@ -340,6 +340,61 @@ export default function ButtonLabelControls( { attributes, setAttributes } ) {
 					) }
 				</ResponsiveOverride>
 			) }
+			{ !! attributes.actionsNote && (
+				<ResponsiveOverride
+					label={ __( 'Space after the note', 'sgs-blocks' ) }
+					value={ attributes.actionsNoteMarginRight }
+					onChange={ ( obj ) =>
+						setAttributes( { actionsNoteMarginRight: obj } )
+					}
+				>
+					{ ( {
+						ownValue,
+						effectiveValue,
+						inherited,
+						setOwnValue,
+					} ) => (
+						<SgsLengthControl
+							presets={ false }
+							label={ __( 'Space after the note', 'sgs-blocks' ) }
+							value={ ownValue ?? '' }
+							placeholder={ inherited ? effectiveValue : '' }
+							onChange={ ( val ) =>
+								setOwnValue( val || undefined )
+							}
+						/>
+					) }
+				</ResponsiveOverride>
+			) }
+			{ !! attributes.actionsNote && (
+				<ResponsiveOverride
+					label={ __( 'Widest the note grows', 'sgs-blocks' ) }
+					value={ attributes.actionsNoteMaxWidth }
+					onChange={ ( obj ) =>
+						setAttributes( { actionsNoteMaxWidth: obj } )
+					}
+				>
+					{ ( {
+						ownValue,
+						effectiveValue,
+						inherited,
+						setOwnValue,
+					} ) => (
+						<SgsLengthControl
+							presets={ false }
+							label={ __(
+								'Widest the note grows',
+								'sgs-blocks'
+							) }
+							value={ ownValue ?? '' }
+							placeholder={ inherited ? effectiveValue : '' }
+							onChange={ ( val ) =>
+								setOwnValue( val || undefined )
+							}
+						/>
+					) }
+				</ResponsiveOverride>
+			) }
 		</>
 	);
 }

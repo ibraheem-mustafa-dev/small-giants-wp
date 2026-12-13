@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 4
-spec_version: 1.5
+spec_version: 1.6
 project: small-giants-wp
 title: SGS Forms
 status: active
@@ -88,6 +88,8 @@ The wrapper block that handles the entire form lifecycle.
 | `progressTrackColour` / `progressTrackHeight` | string / per-device length | The progress track under the fill (pill-clipped once either is set) |
 | `stepLabelColourActive` / `stepLabelColour` / `stepNumberInactiveBackground` | string | The current step's label, the other steps' labels, and the number background of steps not yet reached |
 | `actionsNoteHidden` | per-device boolean | Hides the actions note per device |
+| `actionsNoteColour` / `actionsNote*` typography (`actionsNoteFontSize`, `actionsNoteFontFamily`, `actionsNoteLineHeight`, and the rest of the family `savedNotice*` has) | string / the typography set | The note's own colour and type, opt-in with no stored default (a default would re-hash every saved form's scope class). Unset, the note follows the help text's type (`helpText*`, which also styles the fields' help) and the stylesheet's muted colour; set, the rules print after the help-text one and win on the note alone. The `actions-note` part in `block.json` `supports.sgs.elements` carries them for Fill |
+| `actionsNoteMarginRight` / `actionsNoteMaxWidth` | per-device length | The space after the note (`0` keeps the buttons beside it; unset keeps the stylesheet's `auto`, which pushes them to the far end) and the widest the note grows (unset: no limit) |
 | `statusRowWrap` / `statusRowGap` | string / per-device length | Lets the counter row wrap on narrow screens, with its row gap | `statusRowMarginBottom` sets the space under the counter row (empty keeps 1rem, a zero-specificity default).
 | Element typography: `label*`, `field*`, `tileIcon*`, `tileLabel*`, `consent*`, `reviewTerm*`, `reviewDetail*`, `reviewHeading*`, `helpText*`, `errorText*`, `fileStatus*`, `stepLabel*`, `submit*`, `navButton*` | the full 15-attr typography family per prefix (`FontSize` / `LineHeight` / `LetterSpacing` are `{desktop,tablet,mobile}` tier objects with a `*Unit` sibling) | One Typography panel (Styles tab) switches between All text and these elements. Each prefix paints its element through `sgs_typography_css_rule` on `.{uid} <element>`: `.sgs-form-field__label`, `.sgs-form-field__input`, `.sgs-form-tile__icon`, `.sgs-form-tile__label`, `.sgs-form-field__consent-text`, `.sgs-form-review__term` and `__detail` (built by `view.js`), `.sgs-form-review__heading`, `.sgs-form-field__help` with `__file-hint`, `.sgs-form-field__error` with `__error-message`, `.sgs-form-file__preview` with `__progress`, `.sgs-form__progress-step-label`, `.sgs-form__button--submit`, and `.sgs-form__button--prev` / `--next`. Unset keeps the stylesheet's `:where()` defaults (buttons 600 weight, small preset size, 1.5 line-height) |
 | `submitPadding` / `submitMinHeight` | object (box) / number | Submit button padding and minimum height (px); unset keeps 0.75rem 2rem and 44px |

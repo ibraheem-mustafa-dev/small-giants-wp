@@ -486,6 +486,18 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		attributes.stepCounterColour,
 		palette
 	);
+	const actionsNoteColourValue = resolveColourToken(
+		attributes.actionsNoteColour,
+		palette
+	);
+	const actionsNoteMarginValue = tierLengthPreview(
+		attributes.actionsNoteMarginRight,
+		previewTier
+	);
+	const actionsNoteMaxWidthValue = tierLengthPreview(
+		attributes.actionsNoteMaxWidth,
+		previewTier
+	);
 	const trackColourValue = resolveColourToken(
 		attributes.progressTrackColour,
 		palette
@@ -912,6 +924,18 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__saved-notice`,
 			previewTier
 		),
+		actionsNoteColourValue &&
+			`.${ formPreviewScope } .sgs-form__actions-note{color:${ actionsNoteColourValue };}`,
+		typographyPreviewCss(
+			attributes,
+			'actionsNote',
+			`.${ formPreviewScope } .sgs-form__actions-note`,
+			previewTier
+		),
+		actionsNoteMarginValue &&
+			`.${ formPreviewScope } .sgs-form__actions-note{margin-right:${ actionsNoteMarginValue };}`,
+		actionsNoteMaxWidthValue &&
+			`.${ formPreviewScope } .sgs-form__actions-note{max-width:${ actionsNoteMaxWidthValue };}`,
 		labelColourValue &&
 			`.${ formPreviewScope } .sgs-form-field__label{color:${ labelColourValue };}`,
 		consentColourValue &&
@@ -1476,6 +1500,13 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						key: 'step-counter',
 						label: __( 'Step counter colour', 'sgs-blocks' ),
 						attrs: { base: 'stepCounterColour' },
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
+						key: 'actions-note',
+						label: __( 'Note beside the buttons colour', 'sgs-blocks' ),
+						attrs: { base: 'actionsNoteColour' },
 						attributes,
 						setAttributes,
 					} ),
@@ -2398,6 +2429,24 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 								key: 'stepCounter',
 								label: __( 'Step counter', 'sgs-blocks' ),
 								prefix: 'stepCounter',
+								fontSizePresets: true,
+								showFontFamily: true,
+								showDecoration: true,
+								showTransform: true,
+								showLetterSpacing: true,
+								showTextAlign: true,
+								showTextWrap: true,
+								showTextStroke: true,
+								showTextColumns: true,
+								showWritingMode: true,
+							},
+							{
+								key: 'actionsNote',
+								label: __(
+									'Note beside the buttons',
+									'sgs-blocks'
+								),
+								prefix: 'actionsNote',
 								fontSizePresets: true,
 								showFontFamily: true,
 								showDecoration: true,
