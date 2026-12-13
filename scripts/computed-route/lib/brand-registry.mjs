@@ -5,9 +5,9 @@
 //     it, where <name> is the brand's slug or the `<name>` of its Site Info key (X's slug is x and its key is
 //     socials.twitter, so x.com and twitter.com both match). The label must sit directly before the last label, so
 //     `instagram.com.evil.example` and `notinstagram.com` are not Instagram.
-//   - the registry's `aliases` (wa, fb, ig, insta, yt) are the brand's short-link names, so they count as the same
-//     second-level label: wa.me is WhatsApp's, fb.me Facebook's, ig.me Instagram's.
-// Gaps by design: a short link whose name is no alias (youtu.be, g.page) and a country second-level domain
+//   - the brand's `shortHosts` (registry data: wa.me, fb.me, m.me, ig.me): the whole host or a subdomain of it. An alias
+//     (wa, ig) is never a host label of its own, so wa.com and insta.example are nobody's.
+// Gaps by design: a short link the registry does not list (youtu.be, g.page) and a country second-level domain
 // (instagram.co.uk) are not claimed; a brand with no siteInfoKey, or with no scheme or domain rule (address), owns
 // nothing.
 import fs from 'fs';
@@ -97,7 +97,6 @@ export function brandOwnsAddress( brand, address ) {
 	if ( ! domains.length ) {
 		return false;
 	}
-	domains.push( ...( brand.aliases || [] ).map( ( a ) => String( a ).toLowerCase() ) );
 	let url;
 	try {
 		url = new URL( href );
@@ -107,6 +106,8 @@ export function brandOwnsAddress( brand, address ) {
 	if ( ! /^https?:$/.test( url.protocol ) ) {
 		return false;
 	}
-	const labels = url.hostname.toLowerCase().split( '.' );
-	return labels.length >= 2 && domains.includes( labels[ labels.length - 2 ] );
+	const host = url.hostname.toLowerCase();
+	const labels = host.split( '.' );
+	const short = ( brand.shortHosts || [] ).map( ( h ) => String( h ).toLowerCase() );
+	return ( labels.length >= 2 && domains.includes( labels[ labels.length - 2 ] ) ) || short.some( ( h ) => host === h || host.endsWith( `.${ h }` ) );
 }

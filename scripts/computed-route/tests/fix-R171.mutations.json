@@ -1,20 +1,32 @@
 [
 	{
 		"file": "lib/brand-registry.mjs",
-		"find": "domains.push( ...( brand.aliases || [] ).map( ( a ) => String( a ).toLowerCase() ) );",
-		"replace": "",
-		"why": "the registry's aliases stop counting as the brand's host label, so wa.me is nobody's"
+		"find": "|| short.some( ( h ) => host === h || host.endsWith( `.${ h }` ) );",
+		"replace": ";",
+		"why": "the brand's declared short hosts stop counting, so wa.me is nobody's"
 	},
 	{
 		"file": "lib/brand-registry.mjs",
-		"find": "return labels.length >= 2 && domains.includes( labels[ labels.length - 2 ] );",
-		"replace": "return labels.length >= 2 && labels.some( ( l ) => domains.includes( l ) );",
-		"why": "an alias or name anywhere in the host (wa.me.evil.example) counts, not only the label before the last"
+		"find": "host === h || host.endsWith( `.${ h }` )",
+		"replace": "host.includes( h )",
+		"why": "a short host anywhere in the host (wa.me.evil.example, notwa.me) counts"
 	},
 	{
 		"file": "lib/brand-registry.mjs",
-		"find": "domains.push( ...( brand.aliases || [] ).map( ( a ) => String( a ).toLowerCase() ) );",
-		"replace": "domains.push( ...brandRegistry().flatMap( ( b ) => b.aliases || [] ) );",
-		"why": "every brand's aliases count for every brand, so wa.me is Facebook's"
+		"find": "const short = ( brand.shortHosts || [] )",
+		"replace": "const short = brandRegistry().flatMap( ( b ) => b.shortHosts || [] )",
+		"why": "every brand's short hosts count for every brand, so wa.me is Facebook's"
+	},
+	{
+		"file": "lib/brand-registry.mjs",
+		"find": "domains.includes( labels[ labels.length - 2 ] )",
+		"replace": "domains.concat( brand.aliases || [] ).includes( labels[ labels.length - 2 ] )",
+		"why": "a registry alias counts as a second-level label, so wa.com and insta.example read as the brand"
+	},
+	{
+		"file": "lib/brand-registry.mjs",
+		"find": "host === h || host.endsWith( `.${ h }` )",
+		"replace": "host === h",
+		"why": "a subdomain of a short host (www.wa.me) is not the brand's"
 	}
 ]

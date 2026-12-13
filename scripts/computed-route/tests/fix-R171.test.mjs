@@ -18,3 +18,20 @@ test( 'negative controls: wa.me.evil.example and notwa.me are not WhatsApp, and 
 	assert.equal( owns( 'facebook', 'https://wa.me/x' ), false );
 	assert.equal( owns( 'whatsapp', 'https://api.whatsapp.com/send?phone=1' ), true, 'positive control: the full domain still works' );
 } );
+
+test( 'negative controls: a registry alias is no short host, so wa.com, ig.com, insta.example and yt.be are nobody\'s', () => {
+	assert.equal( owns( 'whatsapp', 'https://wa.com/x' ), false );
+	assert.equal( owns( 'instagram', 'https://ig.com/x' ), false );
+	assert.equal( owns( 'instagram', 'https://insta.example/x' ), false );
+	assert.equal( owns( 'instagram', 'https://insta.me/x' ), false );
+	assert.equal( owns( 'youtube', 'https://yt.be/x' ), false );
+	assert.equal( owns( 'facebook', 'https://fb.com/x' ), false );
+} );
+
+test( 'a declared short host owns its subdomains and its other brands\' hosts stay theirs', () => {
+	assert.equal( owns( 'facebook', 'https://m.me/page' ), true );
+	assert.equal( owns( 'whatsapp', 'https://www.wa.me/447000000000' ), true );
+	assert.equal( owns( 'whatsapp', 'https://m.me/x' ), false );
+	assert.equal( owns( 'instagram', 'https://wa.me/x' ), false );
+	assert.equal( owns( 'whatsapp', 'ftp://wa.me/x' ), false );
+} );
