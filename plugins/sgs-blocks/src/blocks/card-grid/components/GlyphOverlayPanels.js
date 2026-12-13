@@ -7,9 +7,8 @@ import {
 	PanelBody,
 	SelectControl,
 	RangeControl,
-	ToggleControl,
 } from '@wordpress/components';
-import { SgsLengthControl } from '../../../components';
+import { ImageFallbackToggle, SgsLengthControl } from '../../../components';
 import { SGS_LENGTH_UNITS, sgsNormaliseLength } from '../../../utils';
 import { OVERLAY_BLEND_MODE_OPTIONS } from './card-grid-options';
 
@@ -54,20 +53,17 @@ export default function GlyphOverlayPanels( { attributes, setAttributes } ) {
 						'sgs-blocks'
 					) }
 				/>
-				<ToggleControl
+				<ImageFallbackToggle
+					attributes={ attributes }
+					setAttributes={ setAttributes }
 					label={ __(
 						'Show a fallback tile when a card has no image',
 						'sgs-blocks'
 					) }
-					checked={ !! imageFallback }
-					onChange={ ( val ) =>
-						setAttributes( { imageFallback: val } )
-					}
 					help={ __(
 						'Off keeps today’s empty box. On shows a neutral coloured tile (set its colour above) carrying the card’s glyph, or its title’s first letter.',
 						'sgs-blocks'
 					) }
-					__nextHasNoMarginBottom
 				/>
 				{ imageFallback && (
 					<SgsFreeTextField

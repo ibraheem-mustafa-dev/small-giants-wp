@@ -11,5 +11,5 @@
  {"file": "lib/skeleton-propose.mjs", "find": "Object.assign( slide.attributes, badge.attributes );", "replace": "", "why": "the proposal never writes the badge's switch on the slide"},
  {"file": "lib/skeleton-propose.mjs", "find": "Object.keys( badge.slots ).length && ( slide.draftSlots = { ...slide.draftSlots, ...badge.slots } );", "replace": "", "why": "the badge is never read at its slot"},
  {"file": "lib/skeleton-propose.mjs", "find": "kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ), drawn: drawnBadge } );", "replace": "kids: ( x ) => m.kids( x ).filter( ( k ) => ! m.isPart( k ) ) } );", "why": "the badge rows are recorded as drawn by the slider again"},
- {"file": "data/skeleton-decisions.json", "find": "\"avatarBadge\": { \"image\": \"avatarSource\", \"on\": \"avatarPlaceholder\",", "replace": "\"avatarBadge\": { \"image\": \"avatarSource\", \"on\": \"avatarPlacehold\",", "why": "the rule names a switch the block does not have"}
+ {"file": "data/skeleton-decisions.json", "find": "\"avatarBadge\": { \"image\": \"avatarSource\", \"on\": \"imageFallback\",", "replace": "\"avatarBadge\": { \"image\": \"avatarSource\", \"on\": \"avatarPlacehold\",", "why": "the rule names a switch the block does not have"}
 ]

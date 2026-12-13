@@ -1,12 +1,12 @@
 <?php
 /**
- * R220: sgs/testimonial's `avatarPlaceholder` draws an empty round badge where the reviewer photo goes when the card has no photo.
+ * R220: sgs/testimonial's `imageFallback` (the setting sgs/card-grid has for a card with no image) draws a neutral round tile where the reviewer photo goes when the card has no photo.
  * - Off (the default): the card prints exactly what it printed before (no avatar part, no placeholder rule).
- * - On, no photo: a decorative (aria-hidden) `.sgs-testimonial__avatar-placeholder` inside `.sgs-testimonial__avatar`, its size
+ * - On, no photo: a decorative (aria-hidden) `.sgs-testimonial__avatar-fallback` inside `.sgs-testimonial__avatar`, its size
  *   and fill scoped, its shape and border the photo's own settings, and no inline style.
  * - On, with a photo: the photo prints as before and no placeholder.
  *
- * Run: php vendor/bin/phpunit --filter TestimonialAvatarPlaceholderTest
+ * Run: php vendor/bin/phpunit --filter TestimonialImageFallbackTest
  *
  * @package SGS\Blocks\Tests
  */
@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/BlockHarnessRenderTrait.php';
 
-final class TestimonialAvatarPlaceholderTest extends TestCase {
+final class TestimonialImageFallbackTest extends TestCase {
 
 	use BlockHarnessRenderTrait;
 
@@ -39,13 +39,13 @@ final class TestimonialAvatarPlaceholderTest extends TestCase {
 	public function test_off_by_default_prints_no_avatar_part_and_no_placeholder_rule(): void {
 		$out = $this->render_block( 'sgs/testimonial', self::BASE );
 		$this->assertStringNotContainsString( 'sgs-testimonial__avatar', $out['html'], 'the placeholder is opt-in: a card with no photo prints no avatar part' );
-		$this->assertStringNotContainsString( 'avatar-placeholder', $out['css'] );
+		$this->assertStringNotContainsString( 'avatar-fallback', $out['css'] );
 		// The size, fill and outline settings alone never draw a circle: only the switch does.
 		$set = $this->render_block(
 			'sgs/testimonial',
 			self::BASE + array(
-				'avatarPlaceholderSize'   => array( 'desktop' => '58px' ),
-				'avatarPlaceholderColour' => '#FFFFFF',
+				'imageFallbackSize'   => array( 'desktop' => '58px' ),
+				'imageFallbackColour' => '#FFFFFF',
 				'avatarBorderWidth'       => array( 'desktop' => '2px' ),
 			)
 		);
@@ -53,8 +53,8 @@ final class TestimonialAvatarPlaceholderTest extends TestCase {
 	}
 
 	public function test_on_without_a_photo_prints_an_aria_hidden_round_badge_in_the_footer(): void {
-		$out = $this->render_block( 'sgs/testimonial', self::BASE + array( 'avatarPlaceholder' => true ) );
-		$this->assertMatchesRegularExpression( '/<footer class="sgs-testimonial__footer"><div class="sgs-testimonial__avatar" aria-hidden="true"><span class="sgs-testimonial__avatar-placeholder [^"]+"><\/span><\/div>/', $out['html'], 'the badge leads the footer, before the name: ' . $out['html'] );
+		$out = $this->render_block( 'sgs/testimonial', self::BASE + array( 'imageFallback' => true ) );
+		$this->assertMatchesRegularExpression( '/<footer class="sgs-testimonial__footer"><div class="sgs-testimonial__avatar" aria-hidden="true"><span class="sgs-testimonial__avatar-fallback [^"]+"><\/span><\/div>/', $out['html'], 'the badge leads the footer, before the name: ' . $out['html'] );
 		$this->assertStringNotContainsString( 'style="', $out['html'], 'no inline style (Spec 32)' );
 		$this->assertStringNotContainsString( '<img', $out['html'] );
 	}
@@ -63,17 +63,17 @@ final class TestimonialAvatarPlaceholderTest extends TestCase {
 		$out = $this->render_block(
 			'sgs/testimonial',
 			self::BASE + array(
-				'avatarPlaceholder'       => true,
-				'avatarPlaceholderSize'   => array( 'desktop' => '58px' ),
-				'avatarPlaceholderColour' => '#FFFFFF',
+				'imageFallback'       => true,
+				'imageFallbackSize'   => array( 'desktop' => '58px' ),
+				'imageFallbackColour' => '#FFFFFF',
 				'avatarBorderWidth'       => array( 'desktop' => '2px' ),
 				'avatarBorderColour'      => '#FFFFFF',
 				'avatarShape'             => array( 'desktop' => 'circle' ),
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-testimonial__avatar-placeholder\{[^}]*width:58px/', $out['css'], 'size prints width' );
-		$this->assertMatchesRegularExpression( '/\.sgs-testimonial__avatar-placeholder\{[^}]*height:58px/', $out['css'], 'size prints height' );
-		$this->assertMatchesRegularExpression( '/\.sgs-testimonial__avatar-placeholder\{[^}]*background-color:#FFFFFF/i', $out['css'], 'the fill prints' );
+		$this->assertMatchesRegularExpression( '/\.sgs-testimonial__avatar-fallback\{[^}]*width:58px/', $out['css'], 'size prints width' );
+		$this->assertMatchesRegularExpression( '/\.sgs-testimonial__avatar-fallback\{[^}]*height:58px/', $out['css'], 'size prints height' );
+		$this->assertMatchesRegularExpression( '/\.sgs-testimonial__avatar-fallback\{[^}]*background-color:#FFFFFF/i', $out['css'], 'the fill prints' );
 		$this->assertMatchesRegularExpression( '/border-width:\s*2px|border:\s*2px/', $out['css'], 'the photo\'s border width prints on the badge: ' . $out['css'] );
 		$this->assertMatchesRegularExpression( '/border-radius:\s*50%/', $out['css'], 'the photo\'s circle shape prints on the badge' );
 	}
@@ -92,12 +92,12 @@ final class TestimonialAvatarPlaceholderTest extends TestCase {
 			'sgs/testimonial',
 			self::BASE + array(
 				'avatarSource'      => $photo,
-				'avatarPlaceholder' => true,
+				'imageFallback' => true,
 			)
 		);
 		$off   = $this->render_block( 'sgs/testimonial', self::BASE + array( 'avatarSource' => $photo ) );
 		$this->assertStringContainsString( '<img', $off['html'], 'control: the photo prints' );
-		$this->assertStringNotContainsString( 'avatar-placeholder', $on['html'] . $on['css'], 'a card with a photo draws no placeholder' );
+		$this->assertStringNotContainsString( 'avatar-fallback', $on['html'] . $on['css'], 'a card with a photo draws no placeholder' );
 		$this->assertSame( $this->without_scope( $off['html'] ), $this->without_scope( $on['html'] ), 'the switch changes nothing on a card with a photo' );
 	}
 }

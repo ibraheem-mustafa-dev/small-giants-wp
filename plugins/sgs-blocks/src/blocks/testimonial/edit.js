@@ -37,6 +37,9 @@ import {
 	QuoteMarkPanel,
 	QuoteMarkGlyph,
 	quoteMarkColourRow,
+	ImageFallbackToggle,
+	imageFallbackColourRow,
+	imageFallbackFill,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import SlotPicture from '../../components/media/SlotPicture';
@@ -450,9 +453,8 @@ export default function Edit( {
 		boxShadow,
 		boxShadowColour,
 		avatarSource,
-		avatarPlaceholder,
-		avatarPlaceholderSize,
-		avatarPlaceholderColour,
+		imageFallback,
+		imageFallbackSize,
 	} = attributes;
 
 	// Effective variant = this card's own explicit choice, else the parent
@@ -616,18 +618,15 @@ export default function Edit( {
 		fontSize: ratingSize ? ratingSize + 'px' : undefined,
 	};
 
-	// The empty round photo (render.php draws it when there is no photo and `avatarPlaceholder` is on): size and fill as printed.
-	const avatarPlaceholderSizePreview =
+	// The photo fallback tile (render.php draws it when there is no photo and `imageFallback` is on): size and fill as printed.
+	const imageFallbackSizePreview =
 		cssLengthValue(
-			resolveTier( avatarPlaceholderSize, previewTier, '' ).value ?? ''
+			resolveTier( imageFallbackSize, previewTier, '' ).value ?? ''
 		) || undefined;
-	const avatarPlaceholderStyle = {
-		width: avatarPlaceholderSizePreview,
-		height: avatarPlaceholderSizePreview,
-		...( avatarPlaceholderColour && {
-			backgroundColor:
-				colourVar( avatarPlaceholderColour ) || avatarPlaceholderColour,
-		} ),
+	const imageFallbackStyle = {
+		width: imageFallbackSizePreview,
+		height: imageFallbackSizePreview,
+		backgroundColor: imageFallbackFill( attributes ),
 	};
 	const avatarHasPhoto =
 		!! avatarSource &&
@@ -893,26 +892,14 @@ export default function Edit( {
 					},
 					...( showAvatar
 						? [
-								{
-									key: 'avatar-placeholder',
+								imageFallbackColourRow( {
+									attributes,
+									setAttributes,
 									label: __(
-										'Empty photo circle colour',
+										'Photo fallback tile colour',
 										'sgs-blocks'
 									),
-									states: [
-										{
-											key: 'normal',
-											label: __( 'Normal', 'sgs-blocks' ),
-											value: avatarPlaceholderColour,
-											onChange: ( val ) =>
-												setAttributes( {
-													avatarPlaceholderColour:
-														val ?? '',
-												} ),
-											linked: true,
-										},
-									],
-								},
+								} ),
 						  ]
 						: [] ),
 					{
@@ -1481,38 +1468,35 @@ export default function Edit( {
 				/>
 				{ showAvatar && (
 					<PanelBody
-						title={ __( 'Empty photo circle', 'sgs-blocks' ) }
+						title={ __( 'Photo fallback', 'sgs-blocks' ) }
 						initialOpen={ false }
 					>
-						<ToggleControl
-							__nextHasNoMarginBottom
+						<ImageFallbackToggle
+							attributes={ attributes }
+							setAttributes={ setAttributes }
 							label={ __(
-								'Draw an empty circle when there is no photo',
+								'Show a fallback tile when there is no photo',
 								'sgs-blocks'
 							) }
 							help={ __(
-								'A decorative round badge in the photo’s place, for a card whose photo is added later. Off: a card with no photo shows no circle. Its shape and border are the author photo’s own settings; the colour is under Colour.',
+								'A decorative round tile in the photo’s place, for a card whose photo is added later. Off: a card with no photo shows no tile. Its shape and border are the author photo’s own settings; the colour is under Colour.',
 								'sgs-blocks'
 							) }
-							checked={ !! avatarPlaceholder }
-							onChange={ ( val ) =>
-								setAttributes( { avatarPlaceholder: !! val } )
-							}
 						/>
-						{ avatarPlaceholder && (
+						{ imageFallback && (
 							<ResponsiveOverride
-								label={ __( 'Circle size', 'sgs-blocks' ) }
-								value={ avatarPlaceholderSize }
+								label={ __( 'Tile size', 'sgs-blocks' ) }
+								value={ imageFallbackSize }
 								onChange={ ( obj ) =>
 									setAttributes( {
-										avatarPlaceholderSize: obj,
+										imageFallbackSize: obj,
 									} )
 								}
 							>
 								{ ( { ownValue, setOwnValue } ) => (
 									<SgsLengthControl
 										label={ __(
-											'Circle size',
+											'Tile size',
 											'sgs-blocks'
 										) }
 										hideLabelFromVision
@@ -2269,15 +2253,15 @@ export default function Edit( {
 						<div
 							className="sgs-testimonial__avatar"
 							aria-hidden={
-								avatarPlaceholder && ! avatarHasPhoto
+								imageFallback && ! avatarHasPhoto
 									? 'true'
 									: undefined
 							}
 						>
-							{ avatarPlaceholder && ! avatarHasPhoto ? (
+							{ imageFallback && ! avatarHasPhoto ? (
 								<span
-									className="sgs-testimonial__avatar-placeholder"
-									style={ avatarPlaceholderStyle }
+									className="sgs-testimonial__avatar-fallback"
+									style={ imageFallbackStyle }
 								/>
 							) : (
 								<SlotPicture

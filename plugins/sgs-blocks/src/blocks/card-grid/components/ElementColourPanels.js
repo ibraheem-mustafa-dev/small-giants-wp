@@ -8,6 +8,7 @@ import { PanelBody, SelectControl } from '@wordpress/components';
 import {
 	GradientCapableColourControl,
 	SgsColourPanel,
+	imageFallbackColourRow,
 } from '../../../components';
 import { HEADING_LEVEL_OPTIONS } from './card-grid-options';
 
@@ -26,7 +27,6 @@ export default function ElementColourPanels( {
 		subtitleColourGradient,
 		glyphColour,
 		imageFallback,
-		imageFallbackColour,
 		noImageLabel,
 		noImageLabelColour,
 		overlayColour,
@@ -125,22 +125,7 @@ export default function ElementColourPanels( {
 								},
 							],
 						},
-					imageFallback && {
-						key: 'image-fallback',
-						label: __( 'Image fallback background', 'sgs-blocks' ),
-						states: [
-							{
-								key: 'normal',
-								label: __( 'Colour', 'sgs-blocks' ),
-								value: imageFallbackColour,
-								onChange: ( val ) =>
-									setAttributes( {
-										imageFallbackColour: val ?? '',
-									} ),
-								linked: true,
-							},
-						],
-					},
+					imageFallbackColourRow( { attributes, setAttributes } ),
 					{
 						key: 'imageOverlay',
 						label: __( 'Image overlay', 'sgs-blocks' ),

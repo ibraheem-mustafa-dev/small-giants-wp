@@ -111,6 +111,11 @@ export { default as SsrPreviewGuard } from './SsrPreviewGuard';
 export { default as SurfaceGroundControls } from './SurfaceGroundControls';
 export { default as ScrimControls, scrimColourRow } from './ScrimControls';
 export {
+	ImageFallbackToggle,
+	imageFallbackColourRow,
+	imageFallbackFill,
+} from './ImageFallbackControls';
+export {
 	default as QuoteMarkPanel,
 	QuoteMarkGlyph,
 	quoteMarkColourRow,

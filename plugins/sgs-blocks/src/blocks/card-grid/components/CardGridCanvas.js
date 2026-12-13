@@ -5,7 +5,7 @@
 import { __ } from '@wordpress/i18n';
 import { useMergeRefs } from '@wordpress/compose';
 import { useSettings } from '@wordpress/block-editor';
-import { IconPreview } from '../../../components';
+import { IconPreview, imageFallbackFill } from '../../../components';
 import { colourVar, BandWrap, usePreviewTier } from '../../../utils';
 import ItemSlotPicture from '../../../components/media/ItemSlotPicture.js';
 import { glyphSizePx } from '../../../utils/font-size-preset';
@@ -64,7 +64,6 @@ export default function CardGridCanvas( {
 		glyphSize,
 		glyphColour,
 		imageFallback,
-		imageFallbackColour,
 		noImageLabel,
 		noImageLabelColour,
 		overlayColour,
@@ -181,8 +180,7 @@ export default function CardGridCanvas( {
 							const wrapStyle = useFallback
 								? {
 										backgroundColor:
-											colourVar( imageFallbackColour ) ||
-											undefined,
+											imageFallbackFill( attributes ),
 								  }
 								: undefined;
 							const glyphColourValue =

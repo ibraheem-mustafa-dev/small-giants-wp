@@ -269,22 +269,22 @@
 					"absentIn": [ "corporate-logo", "minimal-quote", "review-card" ],
 					"absentWhy": "The corporate-logo and minimal-quote variants print no avatar."
 				},
-				"avatar-placeholder": {
-					"selector": ".sgs-testimonial__avatar-placeholder",
+				"avatar-fallback": {
+					"selector": ".sgs-testimonial__avatar-fallback",
 					"motion": false,
-					"label": "Empty photo circle",
+					"label": "Photo fallback tile",
 					"order": 6.5,
 					"clusters": [
 						"fill",
 						"layout"
 					],
-					"prefix": "avatarPlaceholder",
+					"prefix": "imageFallback",
 					"attrMap": {
-						"css:width": "avatarPlaceholderSize",
-						"css:height": "avatarPlaceholderSize",
-						"css:background-color": "avatarPlaceholderColour"
+						"css:width": "imageFallbackSize",
+						"css:height": "imageFallbackSize",
+						"css:background-color": "imageFallbackColour"
 					},
-					"_note": "The empty round photo drawn where the reviewer photo goes when `avatarPlaceholder` is on and the card has no photo (decorative, aria-hidden). Size is one CSS length per device (unset: 48px, the photo's own size); Colour is its fill (unset: a faint tint of the text colour). Its shape and border are the author photo's own Shape, Corners and Border settings (the shared media shape atom prints them on this element), so a photo added later keeps the same outline.",
+					"_note": "The neutral round tile drawn where the reviewer photo goes when `imageFallback` (the same setting sgs/card-grid has for a card with no image) is on and the card has no photo (decorative, aria-hidden). Size is one CSS length per device (unset: 48px, the photo's own size); Colour is its fill (unset: the theme's surface-alt token, as card-grid's tile). Its shape and border are the author photo's own Shape, Corners and Border settings (the shared media shape atom prints them on this element), so a photo added later keeps the same outline.",
 					"absentIn": [ "corporate-logo", "minimal-quote", "review-card" ],
 					"absentWhy": "The corporate-logo and minimal-quote variants print no avatar."
 				},
@@ -495,17 +495,17 @@
 			"default": "",
 			"role": "content"
 		},
-		"avatarPlaceholder": {
+		"imageFallback": {
 			"type": "boolean",
-			"description": "Draw an empty round circle where the reviewer photo goes when the card has no photo (a decorative badge the client fills later). Off: a card with no photo prints no circle. The circle's shape and border are the author photo's own settings; its size and fill are avatarPlaceholderSize and avatarPlaceholderColour."
+			"description": "When a card has no author photo, draw a neutral round tile in the photo's place (a decorative badge the client fills later), as sgs/card-grid does for a card with no image. Off: a card with no photo prints no tile. The tile's shape and border are the author photo's own settings; its size and fill are imageFallbackSize and imageFallbackColour."
 		},
-		"avatarPlaceholderSize": {
+		"imageFallbackSize": {
 			"type": "object",
-			"description": "Width and height of the empty photo circle, one CSS length per device (for example 58px). Unset: 48px."
+			"description": "Width and height of the fallback tile, one CSS length per device (for example 58px). Unset: 48px."
 		},
-		"avatarPlaceholderColour": {
+		"imageFallbackColour": {
 			"type": "string",
-			"description": "Fill of the empty photo circle (a palette slug or any CSS colour). Unset: a faint tint of the card's text colour."
+			"description": "Fill of the fallback tile (a palette slug or any CSS colour). Empty uses the theme's surface-alt token, as sgs/card-grid's imageFallbackColour does."
 		},
 		"avatarDecorative": {
 			"type": "boolean",

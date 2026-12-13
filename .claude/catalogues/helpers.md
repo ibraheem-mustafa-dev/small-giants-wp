@@ -568,6 +568,14 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_image_svg_rounded_pair` | `function sgs_image_svg_rounded_pair( float $width, float $height ): ?array` | A width and height rounded to whole pixels, or null when either rounds below 1 (a 0.2px SVG has no usable box). | no markup |
 | `sgs_image_size_attrs` | `function sgs_image_size_attrs( string $url ): string` | The ` width="N" height="M"` attribute string for an image URL, or '' when no real size is known. | no markup |
 
+#### `includes/helpers-image-fallback.php` — 3 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_image_fallback_on` | `function sgs_image_fallback_on( array $attributes ): bool` | Whether the block draws the fallback tile where a picture is missing. | no markup |
+| `sgs_image_fallback_colour` | `function sgs_image_fallback_colour( array $attributes ): string` | The tile's fill as set (a palette slug or any CSS colour), '' when unset. | no markup |
+| `sgs_image_fallback_fill_decl` | `function sgs_image_fallback_fill_decl( string $property, string $colour ): string` | The one declaration that carries the tile's fill, '' when no fill is set (the stylesheet default governs). | no markup |
+
 #### `includes/helpers-info-toggle.php` — 1 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1230,7 +1238,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**118 files, 625 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**119 files, 628 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1259,6 +1267,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `GradientCapableColourControl.js` | `GradientCapableColourControl (default)`, `isGradientValue` | GradientCapableColourControl — the text-colour gradient rollout's shared control (D636 Task 1b, "text" builder). |
 | `GradientOverlayControl.js` | `GradientOverlayControl (default)`, `gradientOverlayAttrName`, `gradientOverlayAttrKeys` | GradientOverlayControl |
 | `hideDuplicateLabels.js` | `markDuplicateLabels`, `useHideDuplicateLabels`, `DUPLICATE_LABEL_CLASS` | Hides, by the visually-hidden technique, the label an inner control draws when it repeats the label its `ResponsiveOverride`… |
+| `ImageFallbackControls.js` | `imageFallbackFill`, `imageFallbackColourRow`, `ImageFallbackToggle` | The image fallback controls (`imageFallback`, `imageFallbackColour`): the switch that draws a neutral tile where a picture is… |
 | `index.js` | `ResponsiveControl`, `BooleanResponsiveControl`, `ResponsiveOverride`… | export { default as ResponsiveControl } from './ResponsiveControl'; export { default as BooleanResponsiveControl } from… |
 | `InheritedBoxContext.js` | `InheritedBoxContext` | What each side or corner of a box takes from a wider device tier, for the box control inside a `ResponsiveOverride`. The override… |
 | `KitColourPanel.js` | `KitColourPanel (default)` | KitColourPanel: a kit's own Colour panel, for a block that keeps the kit's colour rows apart. |
@@ -1319,7 +1328,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**80 files.**
+**81 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

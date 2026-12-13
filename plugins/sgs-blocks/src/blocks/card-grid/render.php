@@ -33,6 +33,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 // Per-item glyph + image-fallback-tile helpers — kept in this block's own
 // directory rather than growing this already-oversized render.php.
 require_once __DIR__ . '/glyph-fallback.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-image-fallback.php';
 require_once __DIR__ . '/card-border-attrs.php';
 // Block-wide image overlay helper (wave B round 2) — same reasoning, kept out
 // of this file.
@@ -95,8 +96,8 @@ $query_category           = absint( $attributes['queryCategory'] ?? 0 );
 // inside sgs_card_grid_glyph_css() via sgs_css_length_value().
 $glyph_size            = (string) ( $attributes['glyphSize'] ?? '32px' );
 $glyph_colour          = (string) ( $attributes['glyphColour'] ?? '' );
-$image_fallback        = ! empty( $attributes['imageFallback'] );
-$image_fallback_colour = (string) ( $attributes['imageFallbackColour'] ?? '' );
+$image_fallback        = sgs_image_fallback_on( $attributes );
+$image_fallback_colour = sgs_image_fallback_colour( $attributes );
 // The fallback tile's label ("Photo to come"), as sgs/product-card's noImageLabel.
 $no_image_label = trim( (string) ( $attributes['noImageLabel'] ?? '' ) );
 

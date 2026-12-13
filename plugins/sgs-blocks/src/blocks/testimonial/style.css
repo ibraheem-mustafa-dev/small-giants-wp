@@ -128,18 +128,18 @@
 	border-radius: 50%;
 }
 
-/* The empty round photo (`avatarPlaceholder`): the photo's own default size, round crop and a faint tint of the text colour,
- * each de-specified so its size, fill, shape and border settings (printed scoped) win. */
-.sgs-testimonial__avatar-placeholder {
+/* The photo fallback tile (`imageFallback`, as sgs/card-grid's tile): the photo's own default size, round crop and the theme's
+ * surface-alt fill, each de-specified so its size, fill, shape and border settings (printed scoped) win. */
+.sgs-testimonial__avatar-fallback {
 	display: block;
 	box-sizing: border-box;
 }
 
-:where(.sgs-testimonial__avatar-placeholder) {
+:where(.sgs-testimonial__avatar-fallback) {
 	width: 48px;
 	height: 48px;
 	border-radius: 50%;
-	background-color: color-mix(in srgb, currentColor 14%, transparent);
+	background-color: var(--wp--preset--color--surface-alt, #F5F7F7);
 }
 
 .sgs-testimonial__logo {

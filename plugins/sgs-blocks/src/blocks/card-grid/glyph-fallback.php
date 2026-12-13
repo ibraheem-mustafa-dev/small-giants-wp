@@ -26,6 +26,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__, 3 ) . '/includes/media/hidden-render.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-image-fallback.php';
 require_once dirname( __DIR__, 3 ) . '/includes/media/class-sgs-media-priority.php';
 
 if ( ! function_exists( 'sgs_card_grid_glyph_html' ) ) {
@@ -112,9 +113,7 @@ if ( ! function_exists( 'sgs_card_grid_glyph_css' ) ) {
 			$decls .= '--sgs-card-grid-glyph-colour:' . sgs_colour_value( $glyph_colour ) . ';';
 		}
 
-		if ( '' !== $fallback_colour ) {
-			$decls .= '--sgs-card-grid-fallback-bg:' . sgs_colour_value( $fallback_colour ) . ';';
-		}
+		$decls .= sgs_image_fallback_fill_decl( '--sgs-card-grid-fallback-bg', $fallback_colour );
 
 		return $root_sel . '{' . $decls . '}';
 	}
