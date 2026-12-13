@@ -115,8 +115,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"step-heading-container\": {\n\t\t\t\t\t\"sameAs\": \"legends\"\n\t\t\t\t},",
-		"replace": "\"step-heading-container-x\": {\n\t\t\t\t\t\"sameAs\": \"legends\"\n\t\t\t\t},",
+		"find": "\"step-heading-container\": {\n\t\t\t\t\t\"sameAs\": \"legends\",\n\t\t\t\t\t\"cutsBorder\": true\n\t\t\t\t},",
+		"replace": "\"step-heading-container-x\": {\n\t\t\t\t\t\"sameAs\": \"legends\",\n\t\t\t\t\t\"cutsBorder\": true\n\t\t\t\t},",
 		"why": "the heading box has no locator, so the draft heading space never reaches it"
 	},
 	{

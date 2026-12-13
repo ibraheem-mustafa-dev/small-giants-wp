@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/template-piece-related.mjs",
-		"find": "\t\t\tvalue !== above && ( cardMinWidth[ tier ] = value );",
-		"replace": "\t\t\tcardMinWidth[ tier ] = value;",
+		"find": "\t\tvalue !== above && ( cardMinWidth[ tier ] = value );",
+		"replace": "\t\tcardMinWidth[ tier ] = value;",
 		"why": "a tier equal to the one above is written, not left to inherit"
 	},
 	{

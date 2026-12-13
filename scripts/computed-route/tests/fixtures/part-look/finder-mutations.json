@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "out = out.slice( loc.pick.index, loc.pick.index + 1 );",
+		"find": "out = out.slice( pick.index, pick.index + 1 );",
 		"replace": "out = out.slice( 0, 1 );",
 		"why": "the second text of a line is read as the first"
 	},
