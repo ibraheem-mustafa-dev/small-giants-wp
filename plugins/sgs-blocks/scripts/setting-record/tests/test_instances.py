@@ -358,7 +358,7 @@ def test_a_width_setting_the_render_folds_into_a_track_list_is_valued_with_a_len
     """container minColumnWidth: the source scanner places it on grid-template-columns (it sits inside the track's minmax()),
     but its value is one length per device; a track list ("repeat(4, 1fr)") is refused by sgs_container_tier_min_column_width
     and the setting then paints nothing, so the record lost its entries."""
-    attrs = {'minColumnWidth': {'type': 'object', 'default': {}}, 'minColumnWidthUnit': {'type': 'string', 'default': 'px'}}
+    attrs = {'minColumnWidth': {'type': 'object', 'default': {}}}
     places = {'minColumnWidth': {'props': ['grid-template-columns'], 'state': None, 'element': 'inner', 'source': 'scanner'}}
     plan = I.plan_block(block(attrs), places=places, shapes={'minColumnWidth': 'tier_object'}, plugin=PLUGIN)
     got = setting_instances(plan, 'minColumnWidth')
