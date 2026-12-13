@@ -29,3 +29,10 @@
 	text-decoration: none;
 	cursor: default;
 }
+
+/* A submit button's sendingLabel: on the front end the sending words replace the label while the form sends. The canvas
+   cannot send, so the selected button shows them after the label, dimmed. */
+.editor-styles-wrapper .sgs-button .sgs-button__label--sending-preview {
+	opacity: 0.6;
+	margin-inline-start: 0.5em;
+}

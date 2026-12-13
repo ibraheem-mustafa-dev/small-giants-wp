@@ -83,9 +83,10 @@ class Sgs_Form_Submit_Migrate_Command extends Sgs_Close_Standard_Migrate_Command
 			}
 			return $out;
 		};
-		$custom  = wp_get_global_settings( array( 'custom' ) );
-		$sizes   = array_filter( $flatten( wp_get_global_settings( array( 'typography', 'fontSizes' ) ), 'size' ), static fn( $size ) => '' !== $size );
-		$look    = Sgs_Button_Effective_Look::from_plugin( SGS_BLOCKS_PATH, Sgs_Button_Effective_Look::tokens( is_array( $custom ) ? $custom : array(), $sizes ) );
+		$settings = wp_get_global_settings();
+		$custom   = is_array( $settings ) && isset( $settings['custom'] ) && is_array( $settings['custom'] ) ? $settings['custom'] : array();
+		$sizes    = array_filter( $flatten( wp_get_global_settings( array( 'typography', 'fontSizes' ) ), 'size' ), static fn( $size ) => '' !== $size );
+		$look     = Sgs_Button_Effective_Look::from_plugin( SGS_BLOCKS_PATH, Sgs_Button_Effective_Look::tokens( $custom, $sizes ) );
 		if ( null === $look ) {
 			\WP_CLI::warning( 'The button and form stylesheets could not be read: an unset padding, border, size or colour of the button is NOT carried onto the converted submit.' );
 		}

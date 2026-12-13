@@ -1675,6 +1675,16 @@ export default function Edit( {
 						withoutInteractiveFormatting
 					/>
 				) }
+				{ isSelected &&
+					isSubmit &&
+					iconPosition !== 'only' &&
+					sendingLabel && (
+						<AuthoredText
+							className="sgs-button__label sgs-button__label--sending-preview"
+							value={ sendingLabel }
+							noLink
+						/>
+					) }
 				{ attributes.note && (
 					<AuthoredText
 						className="sgs-button__note"

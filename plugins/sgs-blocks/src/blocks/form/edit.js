@@ -70,6 +70,8 @@ import {
 	submitLiftPreviewRule,
 } from './submit-motion-preview';
 import { formButtonShapePreviewStyle } from './button-shape-preview';
+import FormButtonIconPreview, { formNavIcon } from './button-icon-preview';
+import { cssLengthValue } from '../../utils/css-length';
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
@@ -238,6 +240,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 	);
 	// The device the canvas previews; every tier-aware preview below reads it.
 	const previewTier = usePreviewTier();
+	const navIconPresent = !! formNavIcon( attributes );
+	const navIconClass = navIconPresent ? ' sgs-form__button--has-icon' : '';
+	const progressSampleWidth =
+		'completed' === attributes.progressFill ? '33%' : '67%';
 	const submitButtonStyle = {
 		...submitTextPreviewStyle,
 		...backgroundPaintPreview(
@@ -1034,6 +1040,10 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 			`.${ formPreviewScope } .sgs-form__button--next,.${ formPreviewScope } .sgs-form__button--submit{flex:1 1 0%;}`,
 		attributes.navIconStrokeWidth > 0 &&
 			`.${ formPreviewScope } .sgs-form__button-icon svg{stroke-width:${ attributes.navIconStrokeWidth };}`,
+		navIconPresent &&
+			`.${ formPreviewScope } .sgs-form__button--has-icon{gap:${
+				cssLengthValue( attributes.navIconGap ) || '10px'
+			};}`,
 	]
 		.filter( Boolean )
 		.join( '' );
@@ -2650,9 +2660,15 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						`.sgs-form__button--prev` (sgs_button_element_style_css()). */ }
 						<button
 							type="button"
-							className="sgs-form__button sgs-form__button--prev"
+							className={ `sgs-form__button sgs-form__button--prev${ navIconClass }` }
 							style={ prevButtonStyle }
 						>
+							<FormButtonIconPreview
+								attributes={ attributes }
+								palette={ palette }
+								tier={ previewTier }
+								mirror
+							/>
 							<AuthoredText
 								value={
 									attributes.prevLabel ||
@@ -2662,7 +2678,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						</button>
 						<button
 							type="button"
-							className="sgs-form__button sgs-form__button--next"
+							className={ `sgs-form__button sgs-form__button--next${ navIconClass }` }
 							style={ nextButtonStyle }
 						>
 							<AuthoredText
@@ -2671,19 +2687,40 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 									__( 'Next', 'sgs-blocks' )
 								}
 							/>
+							<FormButtonIconPreview
+								attributes={ attributes }
+								palette={ palette }
+								tier={ previewTier }
+							/>
 						</button>
 						{ ! ownSubmit && (
 							<button
 								type="button"
-								className={ `sgs-form__button sgs-form__button--submit sgs-form__button--${ submitStyle }` }
+								className={ `sgs-form__button sgs-form__button--submit sgs-form__button--${ submitStyle }${ navIconClass }` }
 								style={ submitButtonStyle }
 							>
+								{ 'before' === attributes.submitIconPosition && (
+									<FormButtonIconPreview
+										attributes={ attributes }
+										palette={ palette }
+										tier={ previewTier }
+										submit
+									/>
+								) }
 								<AuthoredText
 									value={
 										submitLabel ||
 										__( 'Submit', 'sgs-blocks' )
 									}
 								/>
+								{ 'before' !== attributes.submitIconPosition && (
+									<FormButtonIconPreview
+										attributes={ attributes }
+										palette={ palette }
+										tier={ previewTier }
+										submit
+									/>
+								) }
 							</button>
 						) }
 					</div>
@@ -2693,8 +2730,12 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 					InnerBlocks children resolve their step list (Interactivity-API
 					state, frontend only). A REPRESENTATIVE sample swatch — not the
 					full stepped UI — is the honest editor-canvas equivalent, same
-					pattern as this session's table-of-contents active-link preview. */ }
-					{ ( progressBarColour || progressBarColourGradient ) && (
+					pattern as this session's table-of-contents active-link preview.
+					The sample sits on step 2 of 3: progressFill "current" counts that
+					step (two thirds), "completed" counts only the finished one (one third). */ }
+					{ ( progressBarColour ||
+						progressBarColourGradient ||
+						'completed' === attributes.progressFill ) && (
 						<div
 							className="sgs-form__progress-wrapper"
 							style={ { marginTop: '12px' } }
@@ -2704,7 +2745,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 									className="sgs-form__progress-bar"
 									style={ {
 										...progressBarStyle,
-										width: '40%',
+										width: progressSampleWidth,
 									} }
 								/>
 							</div>

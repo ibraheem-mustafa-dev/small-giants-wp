@@ -478,7 +478,6 @@
 					],
 					"nativeSupportsPath": "spacing.margin",
 					"absorbs": [
-						"css:margin-right",
 						"css:margin-left"
 					]
 				},
@@ -487,6 +486,14 @@
 					"label": "Margin (top only)",
 					"suffixes": [
 						"MarginTop"
+					],
+					"nativeSupportsPath": "spacing.margin"
+				},
+				{
+					"key": "css:margin-right",
+					"label": "Margin (right only)",
+					"suffixes": [
+						"MarginRight"
 					],
 					"nativeSupportsPath": "spacing.margin"
 				},

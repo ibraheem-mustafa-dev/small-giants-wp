@@ -3135,6 +3135,16 @@
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".sgs-shop-filters.sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked + .wc-block-product-filter-checkbox-list__mark",
    "reason": "behaviour, not paint: hides WooCommerce's own tick on a ticked filter box, which its :checked rule re-shows over the themed tick (two ticks drawn); no setting (R194, 2026-12-13)"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):hover",
+   "reason": "behaviour, not paint: a Submit carrying its own Motion hover movement (data-sgs-mh-move, written by the submit-button target) cancels the default preset's lift (transform: none) so the two do not add; the movement itself is the Motion setting, no setting for the cancel"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/form/style.css",
+   "selector": ".sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
+   "reason": "behaviour, not paint: a Submit carrying its own Motion hover movement (data-sgs-mh-move, written by the submit-button target) cancels the default preset's lift (transform: none) so the two do not add; the movement itself is the Motion setting, no setting for the cancel"
   }
  ]
 }

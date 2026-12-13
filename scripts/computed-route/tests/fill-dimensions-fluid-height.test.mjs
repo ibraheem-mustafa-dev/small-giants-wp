@@ -125,7 +125,7 @@ test( 'NEGATIVE CONTROL: a setting that stores a number of px, or a unit beside 
 	assert.equal( undefined, attrs( w ).minHeight );
 	assert.match( r.unmapped[ 0 ].reason, /stores a number or a unit beside it/ );
 	const w2 = world();
-	const withUnit = ( ctx ) => ( 'min-height' === ctx.prop ? { status: 'written', writes: [ { attr: 'minHeight', value: { desktop: '756' } }, { attr: 'minHeightUnit', value: 'px', unit: true } ], included: ctx.draft } : resolver( ctx ) );
+	const withUnit = ( ctx ) => ( 'min-height' === ctx.prop ? { status: 'written', writes: [ { attr: 'minHeight', value: { desktop: '756' } }, { attr: 'minHeightUnitPartner', value: 'px', unit: true } ], included: ctx.draft } : resolver( ctx ) );
 	const r2 = run( w2, rowsFor( EC ), { resolver: withUnit } );
 	assert.equal( undefined, attrs( w2 ).minHeight );
 	assert.match( r2.unmapped[ 0 ].reason, /stores a number or a unit beside it/ );
