@@ -251,7 +251,12 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 		return true;
 	}
 	const lifted = CHILD_LAYOUT.includes( prop );
-	const measured = [ ...Object.keys( cal?.elements || {} ).map( LOOSE ), ...rows.map( ( r ) => slotOf( r.attr_name ) ).filter( ( s ) => null !== s ) ].filter( ( s ) => '' !== s && ! ( lifted && outOfFlow( cal, s ) ) );
+	// A part the block draws only once some setting is set (a layer's picture, which a layer holding words has none of) takes no part
+	// in placing the children of the part that holds them (the record's `conditionalParts`).
+	const optional = lifted ? Object.keys( cal?.conditionalParts || {} ).map( LOOSE ) : [];
+	const isOptional = ( s ) => optional.some( ( o ) => o === s || o.endsWith( ` > ${ s }` ) );
+	const everywhere = [ ...Object.keys( cal?.elements || {} ).map( LOOSE ), ...rows.map( ( r ) => slotOf( r.attr_name ) ).filter( ( s ) => null !== s ) ].filter( ( s ) => '' !== s );
+	const measured = everywhere.filter( ( s ) => ! ( lifted && outOfFlow( cal, s ) ) && ! isOptional( s ) );
 	// A pseudo-element of the root is a layer of the root's box, not a box holding its content: nesting cannot show what it covers.
 	// The block's own background layer is the one layer known to cover the root: the framework names it `background`
 	// (includes/helpers-tokens.php::sgs_block_background_layer_css paints it as the root's `::after` at inset 0 behind its
@@ -265,6 +270,10 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 		const steps = stepsOf( s );
 		return steps.some( ( _, i ) => part.every( ( step, j ) => steps[ i + j ] === step ) );
 	};
+	// Every other box is out of the children's flow or optional: the root and the part are the one box.
+	if ( 0 === measured.length && everywhere.some( inPart ) ) {
+		return true;
+	}
 	return measured.length > 0 && measured.every( ( s ) => inPart( s ) || measured.some( ( d ) => d.startsWith( `${ s } > ` ) && inPart( d ) ) );
 }
 

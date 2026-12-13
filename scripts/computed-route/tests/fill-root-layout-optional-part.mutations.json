@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const measured = everywhere.filter( ( s ) => ! ( lifted && outOfFlow( cal, s ) ) && ! isOptional( s ) );",
+		"replace": "const measured = everywhere.filter( ( s ) => ! ( lifted && outOfFlow( cal, s ) ) );",
+		"why": "a conditional part still counts as another box"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( 0 === measured.length && everywhere.some( inPart ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a block whose only boxes are the part and out-of-flow ones is no root-part"
+	}
+]
