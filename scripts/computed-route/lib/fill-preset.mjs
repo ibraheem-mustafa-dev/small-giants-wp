@@ -16,6 +16,8 @@ import { READ_WIDTHS } from './fill-read.mjs';
 import { transformChannels } from './motion-channels.mjs';
 import { MOTION_STATE_PROPS } from './fill-state-motion.mjs';
 import { blockSchema } from './resolve.mjs';
+import { declaredAttr } from './fill-behaviour.mjs';
+import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 
 // The preset keys and the CSS they set: [ key, [ CSS properties read from the element ], state ]. Padding is the four sides.
 // The keys mirror the snapshot schema's `settings.custom.buttonPresets.<variant>` fields (the extractor writes them,
@@ -237,10 +239,11 @@ function liftOf( { presets, variant, reads, id, snapshot } ) {
 // mounted with a version the snapshot carries takes that preset and drops only the per-instance values equal to the preset's;
 // a version the snapshot does not carry is left unwritten and noted. schemaOf: as presetVariants.
 // Returns { writes (the list without the dropped ones, plus the variant writes), notes, lifted (the nodes whose painted
-// variant holds the draft's hover transform: dropPresetMotion's input) }.
+// variant holds the draft's hover transform: dropPresetMotion's input, liftOff: the nodes whose preset lift was switched off
+// because the draft lifts differently or not at all, with whether the draft lifts: dropPresetMotion's second input) }.
 export function presetWrites( { nodes, flat, refOf, reads, rawSnapshot, snapshot, writes, db, mounts = null, schemaOf = blockSchema } ) {
 	const presets = rawSnapshot?.settings?.custom?.buttonPresets;
-	const out = { writes, notes: [], lifted: [] };
+	const out = { writes, notes: [], lifted: [], liftOff: [] };
 	if ( ! presets || ! Object.keys( presets ).length ) {
 		return out;
 	}
@@ -264,7 +267,16 @@ export function presetWrites( { nodes, flat, refOf, reads, rawSnapshot, snapshot
 		const effective = m?.variant ?? node.attributes?.[ attr ] ?? presetDefault( db, n.name, attr );
 		const lift = liftOf( { presets, variant: effective, reads, id: target.id, snapshot } );
 		lift.same && out.lifted.push( { node: ref, index: n.index } );
-		lift.clash && out.notes.push( `${ ref } ${ n.name }: the ${ effective } preset paints the hover transform ${ lift.want } and the draft's is ${ lift.got }, so both the preset and the instance motion paint a lift` );
+		if ( lift.clash ) {
+			out.notes.push( `${ ref } ${ n.name }: the ${ effective } preset paints the hover transform ${ lift.want } and the draft's is ${ lift.got }, so both the preset and the instance motion paint a lift` );
+			// The button's own switch for the style's built-in lift (the specialised setting, as lib/apply-family-statemotion.mjs writes it): the draft's hover pose, or its stillness, is the only one painted.
+			if ( declaredAttr( n.name, 'builtInHoverLift', db ) && false !== node.attributes?.builtInHoverLift ) {
+				const { before, after } = setAttr( node, { attr: 'builtInHoverLift', value: false } );
+				out.writes.push( { node: ref, index: n.index, block: n.name, slot: '', prop: 'built-in hover lift', attr: 'builtInHoverLift', before, after, widths: [], how: 'preset' } );
+				out.liftOff.push( { node: ref, index: n.index, draftLifts: ! sameMatrix( transformMatrix( lift.got ), transformMatrix( 'none' ), { tolPx: 0.5 } ) } );
+				out.notes.push( `${ ref } ${ n.name }: builtInHoverLift is off, so the draft's hover pose is the only lift painted` );
+			}
+		}
 		if ( ! m ) {
 			continue;
 		}
@@ -286,8 +298,20 @@ export function presetWrites( { nodes, flat, refOf, reads, rawSnapshot, snapshot
 // hover transform (presetWrites' `lifted`), so the preset is the one writer of the lift. Run after lib/fill-motion.mjs::motionWrites
 // has written: writes is Fill's list with the motion writes in it. A node with no hover transform in its motion, or whose motion
 // holds other values (timing, effects, colours), keeps those. Returns { writes (a motion write left empty is gone), notes }.
-export function dropPresetMotion( { lifted, flat, writes } ) {
+export function dropPresetMotion( { lifted, flat, writes, liftOff = [] } ) {
 	const out = { writes, notes: [] };
+	// A preset lift switched off for a draft that lifts needs the instance's own hover pose to paint it: where the motion writer wrote
+	// no transform (a hover a script sets has no record to read), the switch goes back on, so the button keeps a lift rather than none.
+	for ( const { node: ref, index, draftLifts } of liftOff ) {
+		const w = out.writes.find( ( x ) => x.node === ref && 'builtInHoverLift' === x.attr );
+		const values = flat[ index ].attributes?.sgsMotion?.elements?.root?.hover?.state?.values || {};
+		if ( ! w || ! draftLifts || Object.keys( values ).some( ( k ) => TRANSFORM_CHANNELS.has( k ) ) ) {
+			continue;
+		}
+		null === w.before ? delete flat[ index ].attributes.builtInHoverLift : ( flat[ index ].attributes.builtInHoverLift = w.before );
+		out.writes = out.writes.filter( ( x ) => x !== w );
+		out.notes.push( `${ ref }: the draft lifts on hover but no instance hover pose paints it, so the preset's own lift stays on` );
+	}
 	for ( const { node: ref, index } of lifted || [] ) {
 		const w = out.writes.find( ( x ) => x.node === ref && 'sgsMotion' === x.attr && 'motion' === x.how );
 		const doc = w ? structuredClone( flat[ index ].attributes?.sgsMotion ) : null;

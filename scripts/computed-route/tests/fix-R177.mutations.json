@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "if ( declaredAttr( n.name, 'builtInHoverLift', db ) && false !== node.attributes?.builtInHoverLift ) {",
+		"replace": "if ( false ) {",
+		"why": "the clash is only noted, nothing switches the preset lift off"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "if ( declaredAttr( n.name, 'builtInHoverLift', db ) && false !== node.attributes?.builtInHoverLift ) {",
+		"replace": "if ( declaredAttr( n.name, 'builtInHoverLift', db ) ) {",
+		"why": "a lift already off is written again"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "if ( lift.clash ) {",
+		"replace": "if ( lift.clash || lift.same ) {",
+		"why": "a draft that lifts exactly like the preset switches the lift off too"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "draftLifts: ! sameMatrix( transformMatrix( lift.got ), transformMatrix( 'none' ), { tolPx: 0.5 } ) }",
+		"replace": "draftLifts: true }",
+		"why": "a still draft is recorded as lifting, so its lift goes back on"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "{ tolPx: 0.5 } ) }",
+		"replace": "{ tolPx: 5 } ) }",
+		"why": "a 2px lift counts as still"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "if ( ! w || ! draftLifts || Object.keys( values ).some( ( k ) => TRANSFORM_CHANNELS.has( k ) ) ) {",
+		"replace": "if ( true ) {",
+		"why": "a switched-off lift is never put back, so a script-set hover keeps no lift"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "if ( ! w || ! draftLifts || Object.keys( values ).some( ( k ) => TRANSFORM_CHANNELS.has( k ) ) ) {",
+		"replace": "if ( ! w || ! draftLifts ) {",
+		"why": "the lift goes back on even where the instance motion paints the draft's"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "if ( ! w || ! draftLifts || Object.keys( values ).some( ( k ) => TRANSFORM_CHANNELS.has( k ) ) ) {",
+		"replace": "if ( ! w || Object.keys( values ).some( ( k ) => TRANSFORM_CHANNELS.has( k ) ) ) {",
+		"why": "the lift goes back on for a draft that stays still"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "dropPresetMotion( { lifted: presets.lifted, liftOff: presets.liftOff, flat,",
+		"replace": "dropPresetMotion( { lifted: presets.lifted, flat,",
+		"why": "the route never hands the switched-off list to the post-motion check"
+	}
+]

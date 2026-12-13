@@ -563,7 +563,7 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...rejudged.unmapped );
 		result.handover.push( ...motion.handover );
 		// R2: where a button's painted preset holds the draft's hover transform, the instance motion leaves its transform channels.
-		const lift = dropPresetMotion( { lifted: presets.lifted, flat, writes: result.writes } );
+		const lift = dropPresetMotion( { lifted: presets.lifted, liftOff: presets.liftOff, flat, writes: result.writes } );
 		result.writes = lift.writes;
 		result.notes.push( ...lift.notes );
 		// The resting transition-property and transition-behavior reads: settled where live transitions the draft's properties, else raised.

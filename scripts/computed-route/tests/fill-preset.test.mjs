@@ -51,7 +51,9 @@ test( 'MUST FAIL WITHOUT THE MATCH: a button whose base and hover looks equal th
 test( 'a button that matches no variant, or only part of one, keeps its per-instance values', () => {
 	const bigger = run( { reads: readsOf( { ...SECONDARY, 'font-size': '19px' } ) } );
 	assert.equal( bigger.flat[ 0 ].attributes.inheritStyle, undefined );
-	assert.equal( bigger.writes.length, 5 );
+	// The per-instance values stay; the draft lifts unlike the default variant's lift, so the one added write switches that lift off (R177).
+	assert.equal( bigger.writes.filter( ( w ) => 'builtInHoverLift' !== w.attr ).length, 5 );
+	assert.deepEqual( bigger.writes.filter( ( w ) => 'builtInHoverLift' === w.attr ).map( ( w ) => w.after ), [ false ] );
 	const noHoverLift = run( { reads: readsOf( SECONDARY, { rendered: { ...HOVER.rendered, transform: 'none' } } ) } );
 	assert.equal( noHoverLift.flat[ 0 ].attributes.inheritStyle, undefined, 'a hover value that differs is no match' );
 	const noHover = run( { reads: readsOf( SECONDARY, null ) } );
