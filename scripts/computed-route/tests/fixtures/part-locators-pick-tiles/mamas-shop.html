@@ -1,0 +1,391 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  
+x-dc{display:none!important}
+
+html,body{height:100%;margin:0}#dc-root,#dc-root>.sc-host{height:100%}
+body{margin:0;background:#FBF3DC;color:#3A2A22;font-family:'Karla',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}*{box-sizing:border-box}a{color:#A8404F}a:hover{color:#3A2A22}button,input,select,textarea{font-family:inherit;color:inherit}img{display:block;max-width:100%}:focus-visible{outline:3px solid #3A2A22;outline-offset:3px}@keyframes mmMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes mmMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){[data-marquee]{animation:none!important}}</style></head><body>
+<div id="dc-root"><div class="sc-host" data-sc-name="Shop"><div data-dc-tpl="6" data-screen-label="Shop" style="background: rgb(251, 243, 220); min-height: 100vh;"><div class="sc-host" data-sc-name="SiteHeader" data-dc-tpl="7" style="position: sticky; top: -32px; z-index: 50;"><div data-dc-tpl="4" style="font-family: Karla, system-ui, sans-serif; color: rgb(58, 42, 34);">
+  <div data-dc-tpl="5" style="height: 32px; background: rgb(249, 207, 110); display: flex; align-items: center; padding: 0px 12px;">
+    <div data-dc-tpl="6" style="width: 100%; max-width: 1240px; margin: 0px auto; height: 24px; border-top: 1.5px dashed rgba(58, 42, 34, 0.3); border-bottom: 1.5px dashed rgba(58, 42, 34, 0.3); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden;">
+      <span data-dc-tpl="7">✦ <span class="sc-interp">Baked fresh when you order</span></span>
+      <span data-dc-tpl="9" aria-hidden="true">·</span><span data-dc-tpl="10">With you in 3–5 days</span>
+      <span data-dc-tpl="11" aria-hidden="true">·</span><span data-dc-tpl="12"><span class="sc-interp">Free UK delivery over £35</span></span>
+    </div>
+  </div>
+
+  <header data-dc-tpl="13" style="background: rgb(251, 243, 220); border-bottom: 1px solid rgb(234, 219, 192);">
+    
+    
+      <div data-dc-tpl="35" style="max-width: 1240px; margin: 0px auto; padding: 0px 40px; height: 84px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px;">
+        <a data-dc-tpl="36" href="Home.dc.html" aria-label="Mama's Munches home"><img data-dc-tpl="37" src="assets/logo-horizontal.png" alt="Mama's Munches" style="height: 60px; width: auto; display: block;"></a>
+        <nav data-dc-tpl="38" aria-label="Main" style="display: flex; justify-content: center; gap: 2px;">
+          <a data-dc-tpl="39" href="Shop.dc.html" aria-current="page" class="scp2" style="padding: 12px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; background: rgb(249, 213, 211);">Shop</a>
+          <a data-dc-tpl="40" href="Gifts.dc.html" class="scp2" style="padding: 12px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; background: transparent;">Gifts</a>
+          <a data-dc-tpl="41" href="Product.dc.html?id=zookies&amp;sub=1" class="scp2" style="padding: 12px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; background: transparent;">Subscribe &amp; save</a>
+          <a data-dc-tpl="42" href="Help.dc.html" class="scp2" style="padding: 12px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; background: transparent;">Help</a>
+          <a data-dc-tpl="43" href="Contact.dc.html" class="scp2" style="padding: 12px 16px; border-radius: 999px; font-size: 16px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; background: transparent;">Contact</a>
+        </nav>
+        <div data-dc-tpl="44" style="display: flex; align-items: center; gap: 6px;">
+          <a data-dc-tpl="45" href="SignIn.dc.html" aria-label="Sign in or create an account" class="scp2" style="width: 48px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: rgb(58, 42, 34); background: transparent;"><svg data-dc-tpl="46" width="24" height="24" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;"><circle data-dc-tpl="47" cx="12" cy="8" r="4"></circle><path data-dc-tpl="48" d="M4 21a8 8 0 0 1 16 0"></path></svg></a>
+          <button data-dc-tpl="49" class="scp3" style="height: 48px; padding: 0px 18px 0px 14px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); border-radius: 999px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: rgb(58, 42, 34); font-size: 15px; font-weight: 700; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;">
+            <svg data-dc-tpl="50" width="22" height="22" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;"><path data-dc-tpl="51" d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"></path><path data-dc-tpl="52" d="M9 10V7a3 3 0 0 1 6 0v3"></path></svg>
+            <span data-dc-tpl="53">Basket</span>
+            <span data-dc-tpl="54" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(238, 128, 136); color: rgb(58, 42, 34); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">0</span></span>
+          </button>
+        </div>
+      </div>
+    
+  </header>
+
+  <div data-dc-tpl="55" style="position: fixed; inset: 0px; background: rgba(58, 42, 34, 0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 90;"></div>
+
+  <aside data-dc-tpl="56" aria-label="Menu" style="position: fixed; top: 0px; left: 0px; bottom: 0px; width: min(88vw, 400px); background: rgb(251, 243, 220); z-index: 91; transform: translateX(-105%); transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; overflow-y: auto;">
+    <div data-dc-tpl="57" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 20px; border-bottom: 1px solid rgb(234, 219, 192);">
+      <img data-dc-tpl="58" src="assets/logo-horizontal.png" alt="Mama's Munches" style="height: 44px; width: auto;">
+      <button data-dc-tpl="59" aria-label="Close menu" class="scp2" style="width: 48px; height: 48px; border: 0px; background: transparent; border-radius: 999px; font-size: 28px; line-height: 1; cursor: pointer; color: rgb(58, 42, 34);">×</button>
+    </div>
+    <div data-dc-tpl="60" style="padding: 20px 20px 8px;">
+      <div data-dc-tpl="61" data-dstagger="" style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(168, 64, 79); margin-bottom: 10px;">Who are you shopping for?</div>
+      <div data-dc-tpl="62" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <a data-dc-tpl="63" data-dstagger="" href="Shop.dc.html" class="scp4" style="display: flex; flex-direction: column; background: rgb(249, 213, 211); border: 2px solid rgb(58, 42, 34); border-radius: 18px; overflow: hidden; text-decoration: none; color: rgb(58, 42, 34); transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.3s;">
+          <img data-dc-tpl="64" src="assets/photo-bags-pink.jpg" alt="" style="width: 100%; height: 84px; object-fit: cover; border-bottom: 2px solid rgb(58, 42, 34);">
+          <span data-dc-tpl="65" style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px;"><span data-dc-tpl="66" style="font-family: &quot;Young Serif&quot;, serif; font-size: 18px;">For me</span><span data-dc-tpl="67" style="font-size: 13px; color: rgb(94, 74, 61);">Zookies &amp; trial packs</span></span>
+        </a>
+        <a data-dc-tpl="68" data-dstagger="" href="Gifts.dc.html" class="scp4" style="display: flex; flex-direction: column; background: rgb(252, 235, 190); border: 2px solid rgb(58, 42, 34); border-radius: 18px; overflow: hidden; text-decoration: none; color: rgb(58, 42, 34); transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.3s;">
+          <img data-dc-tpl="69" src="assets/photo-gift-heart.jpg" alt="" style="width: 100%; height: 84px; object-fit: cover; border-bottom: 2px solid rgb(58, 42, 34);">
+          <span data-dc-tpl="70" style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px;"><span data-dc-tpl="71" style="font-family: &quot;Young Serif&quot;, serif; font-size: 18px;">For a new mum</span><span data-dc-tpl="72" style="font-size: 13px; color: rgb(94, 74, 61);">Gift boxes &amp; cards</span></span>
+        </a>
+      </div>
+    </div>
+    <nav data-dc-tpl="73" aria-label="Menu links" style="display: flex; flex-direction: column; padding: 8px 20px;">
+      <a data-dc-tpl="74" data-dstagger="" href="Shop.dc.html" aria-current="page" class="scp5" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1.5px dashed rgb(230, 212, 180); font-family: &quot;Young Serif&quot;, serif; font-size: 22px; color: rgb(168, 64, 79); text-decoration: none; transition: padding 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.2s;">Shop all<span data-dc-tpl="75" aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; align-items: center; justify-content: center; font-family: Karla; font-size: 16px; color: rgb(58, 42, 34);">→</span></a>
+      <a data-dc-tpl="76" data-dstagger="" href="Product.dc.html?id=zookies" class="scp5" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1.5px dashed rgb(230, 212, 180); font-family: &quot;Young Serif&quot;, serif; font-size: 22px; color: rgb(58, 42, 34); text-decoration: none; transition: padding 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.2s;">Zookies<span data-dc-tpl="77" aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; align-items: center; justify-content: center; font-family: Karla; font-size: 16px; color: rgb(58, 42, 34);">→</span></a>
+      <a data-dc-tpl="78" data-dstagger="" href="Product.dc.html?id=trial" class="scp5" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1.5px dashed rgb(230, 212, 180); font-family: &quot;Young Serif&quot;, serif; font-size: 22px; color: rgb(58, 42, 34); text-decoration: none; transition: padding 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.2s;">Taster Trio<span data-dc-tpl="79" style="flex: 0 0 auto; font-family: Karla; font-size: 14px; font-weight: 700; color: rgb(58, 42, 34); background: rgb(249, 207, 110); border: 2px solid rgb(58, 42, 34); border-radius: 999px; padding: 3px 10px;">3 for £5</span></a>
+      <a data-dc-tpl="80" data-dstagger="" href="Gifts.dc.html" class="scp5" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1.5px dashed rgb(230, 212, 180); font-family: &quot;Young Serif&quot;, serif; font-size: 22px; color: rgb(58, 42, 34); text-decoration: none; transition: padding 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.2s;">Gifts<span data-dc-tpl="81" aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; align-items: center; justify-content: center; font-family: Karla; font-size: 16px; color: rgb(58, 42, 34);">→</span></a>
+      <a data-dc-tpl="82" data-dstagger="" href="Product.dc.html?id=zookies&amp;sub=1" class="scp5" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1.5px dashed rgb(230, 212, 180); font-family: &quot;Young Serif&quot;, serif; font-size: 22px; color: rgb(58, 42, 34); text-decoration: none; transition: padding 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.2s;">Subscribe &amp; save<span data-dc-tpl="83" style="flex: 0 0 auto; font-family: Karla; font-size: 14px; font-weight: 700; color: rgb(58, 42, 34); background: rgb(249, 213, 211); border: 2px solid rgb(58, 42, 34); border-radius: 999px; padding: 3px 10px;">10% off</span></a>
+      <a data-dc-tpl="84" data-dstagger="" href="Help.dc.html" class="scp5" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1.5px dashed rgb(230, 212, 180); font-family: &quot;Young Serif&quot;, serif; font-size: 22px; color: rgb(58, 42, 34); text-decoration: none; transition: padding 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.2s;">Help &amp; FAQs<span data-dc-tpl="85" aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; align-items: center; justify-content: center; font-family: Karla; font-size: 16px; color: rgb(58, 42, 34);">→</span></a>
+      <a data-dc-tpl="86" data-dstagger="" href="Contact.dc.html" class="scp5" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; font-family: &quot;Young Serif&quot;, serif; font-size: 22px; color: rgb(58, 42, 34); text-decoration: none; transition: padding 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), color 0.2s;">Contact<span data-dc-tpl="87" aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; align-items: center; justify-content: center; font-family: Karla; font-size: 16px; color: rgb(58, 42, 34);">→</span></a>
+    </nav>
+    <div data-dc-tpl="88" style="margin: auto 20px 0px; padding: 20px 0px 24px; display: flex; flex-direction: column; gap: 16px;">
+      <div data-dc-tpl="89" data-dstagger="">
+        
+          <div data-dc-tpl="91" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"><a data-dc-tpl="92" href="SignIn.dc.html" class="scp6 scp7" style="min-height: 52px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(249, 207, 110); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;">Sign in</a><a data-dc-tpl="93" href="SignIn.dc.html?mode=register" class="scp3 scp7" style="min-height: 52px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;">Create account</a></div>
+        
+        
+      </div>
+      <div data-dc-tpl="104" data-dstagger="">
+        <div data-dc-tpl="105" style="font-family: Caveat, cursive; font-size: 24px; color: rgb(142, 52, 68); line-height: 1; margin-bottom: 8px;">say hello</div>
+        <div data-dc-tpl="106" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+          <a data-dc-tpl="107" href="Contact.dc.html" class="scp8 scp7" style="min-height: 78px; border-radius: 18px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span data-dc-tpl="108" style="width: 36px; height: 36px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(37, 211, 102); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center;"><svg data-dc-tpl="109" width="18" height="18" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 2; stroke-linejoin: round;"><path data-dc-tpl="110" d="M4 20l1.3-4A8 8 0 1 1 8.5 19Z"></path><path data-dc-tpl="111" d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2Z" style="fill: currentcolor; stroke: none;"></path></svg></span>WhatsApp</a>
+          <a data-dc-tpl="112" href="mailto:Zainab@mamasmunches.com" class="scp8 scp7" style="min-height: 78px; border-radius: 18px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span data-dc-tpl="113" style="width: 36px; height: 36px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(249, 207, 110); color: rgb(58, 42, 34); display: flex; align-items: center; justify-content: center;"><svg data-dc-tpl="114" width="18" height="18" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 2; stroke-linejoin: round;"><rect data-dc-tpl="115" x="3" y="5" width="18" height="14" rx="2"></rect><path data-dc-tpl="116" d="m3 7 9 6 9-6"></path></svg></span>Email</a>
+          <a data-dc-tpl="117" href="https://www.instagram.com/mamasmunches/" class="scp8 scp7" style="min-height: 78px; border-radius: 18px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; color: rgb(58, 42, 34); text-decoration: none; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span data-dc-tpl="118" style="width: 36px; height: 36px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: radial-gradient(circle at 30% 107%, rgb(253, 244, 151) 0%, rgb(253, 89, 73) 45%, rgb(214, 36, 159) 60%, rgb(40, 90, 235) 90%); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center;"><svg data-dc-tpl="119" width="18" height="18" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 2;"><rect data-dc-tpl="120" x="3" y="3" width="18" height="18" rx="5"></rect><circle data-dc-tpl="121" cx="12" cy="12" r="4"></circle><circle data-dc-tpl="122" cx="17.5" cy="6.5" r="1.2" style="fill: currentcolor; stroke: none;"></circle></svg></span>Instagram</a>
+        </div>
+      </div>
+      <a data-dc-tpl="123" data-dstagger="" href="https://uk.trustpilot.com/review/mamasmunches.com" class="scp9" style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; border: 2px dashed rgb(58, 42, 34); color: rgb(58, 42, 34); text-decoration: none; transition: background 0.2s, transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);"><span data-dc-tpl="124" style="font-family: &quot;Young Serif&quot;, serif; font-size: 32px; line-height: 1;">4.3</span><span data-dc-tpl="125" style="display: flex; flex-direction: column; gap: 2px;"><span data-dc-tpl="126" style="letter-spacing: 2px; font-size: 16px;">★★★★★</span><span data-dc-tpl="127" style="font-size: 13px; font-weight: 700;">8 reviews on Trustpilot ↗</span></span></a>
+    </div>
+  </aside>
+
+  <aside data-dc-tpl="128" aria-label="Basket" style="position: fixed; top: 0px; right: 0px; bottom: 0px; width: 440px; max-width: 100vw; background: rgb(251, 243, 220); z-index: 92; transform: translateX(105%); transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column;">
+    <div data-dc-tpl="129" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 10px 20px; border-bottom: 1px solid rgb(234, 219, 192); min-height: 64px;">
+      <div data-dc-tpl="130" style="font-family: &quot;Young Serif&quot;, serif; font-size: 24px;">Your basket <span data-dc-tpl="131" style="font-family: Karla; font-size: 16px; color: rgb(107, 86, 70);">(<span class="sc-interp">0</span>)</span></div>
+      <button data-dc-tpl="132" aria-label="Close basket" class="scp2" style="width: 48px; height: 48px; border: 0px; background: transparent; border-radius: 999px; font-size: 28px; line-height: 1; cursor: pointer; color: rgb(58, 42, 34);">×</button>
+    </div>
+    
+    
+      <div data-dc-tpl="176" style="flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 28px; gap: 14px;">
+        <img data-dc-tpl="177" src="assets/logo-round.png" alt="" style="width: 120px; height: auto;">
+        <div data-dc-tpl="178" style="font-family: &quot;Young Serif&quot;, serif; font-size: 26px;">Your basket is empty</div>
+        <p data-dc-tpl="179" style="margin: 0px; color: rgb(107, 86, 70); font-size: 16px; line-height: 1.5; max-width: 300px;">New to Zookies? The Taster Trio is 3 cookies for £5, postage included.</p>
+        <button data-dc-tpl="180" class="scpa" style="height: 56px; padding: 0px 28px; border-radius: 999px; border: 0px; background: rgb(238, 128, 136); color: rgb(58, 42, 34); font-weight: 700; font-size: 17px; cursor: pointer;">Add a Taster Trio · £5</button>
+        <a data-dc-tpl="181" href="Shop.dc.html" style="font-weight: 700; color: rgb(58, 42, 34); padding: 10px;">Browse the shop</a>
+      </div>
+    
+  </aside></div></div><main data-dc-tpl="8"><section data-dc-tpl="9" style="background: rgb(245, 194, 200); border-bottom: 2px solid rgb(58, 42, 34); padding: 64px 40px 28px;">
+  <div data-dc-tpl="10" style="max-width: 1240px; margin: 0px auto; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end;">
+    <div data-dc-tpl="11">
+      <div data-dc-tpl="12" data-reveal="" style="font-family: Caveat, cursive; font-size: 28px; color: rgb(142, 52, 68); line-height: 1; transform: rotate(-2deg); transform-origin: left center;">fresh from Zainab’s kitchen</div>
+      <h1 data-dc-tpl="13" data-reveal="" style="margin: 6px 0px 10px; font-family: &quot;Young Serif&quot;, Georgia, serif; font-weight: 400; font-size: 84px; line-height: 1; letter-spacing: -0.025em;">The shop</h1>
+      <p data-dc-tpl="14" data-reveal="" style="margin: 0px; font-size: 19px; line-height: 1.55; color: rgb(78, 60, 49); max-width: 560px;">Every Zookie is baked fresh when you order and with you in 3–5 days. Free UK delivery over £35.</p>
+    </div>
+    <label data-dc-tpl="15" data-reveal="" style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; justify-self: end;">
+      <span data-dc-tpl="16">Sort</span>
+      <select data-dc-tpl="17" style="height: 50px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); padding: 0px 18px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: rgb(58, 42, 34) 3px 3px 0px;">
+        <option data-dc-tpl="18" value="featured">Featured</option>
+        <option data-dc-tpl="19" value="low">Price: low to high</option>
+        <option data-dc-tpl="20" value="high">Price: high to low</option>
+      </select>
+    </label>
+  </div>
+  <div data-dc-tpl="21" role="group" aria-label="Filter products" style="max-width: 1240px; margin: 32px auto 0px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 4px 0px 8px;">
+    
+      <button data-dc-tpl="23" aria-pressed="true" class="scp0" style="flex: 0 0 auto; min-height: 46px; padding: 0px 18px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(249, 207, 110); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transform: translate(-2px, -2px); transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">All</span><span data-dc-tpl="24" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(255, 250, 240); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">5</span></span></button>
+    
+      <button data-dc-tpl="23" aria-pressed="false" class="scp0" style="flex: 0 0 auto; min-height: 46px; padding: 0px 18px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: rgb(58, 42, 34) 0px 0px 0px; transform: none; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Zookies</span><span data-dc-tpl="24" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(255, 250, 240); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">1</span></span></button>
+    
+      <button data-dc-tpl="23" aria-pressed="false" class="scp0" style="flex: 0 0 auto; min-height: 46px; padding: 0px 18px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: rgb(58, 42, 34) 0px 0px 0px; transform: none; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Gifts</span><span data-dc-tpl="24" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(255, 250, 240); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">3</span></span></button>
+    
+      <button data-dc-tpl="23" aria-pressed="false" class="scp0" style="flex: 0 0 auto; min-height: 46px; padding: 0px 18px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: rgb(58, 42, 34) 0px 0px 0px; transform: none; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Subscribe</span><span data-dc-tpl="24" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(255, 250, 240); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">1</span></span></button>
+    
+      <button data-dc-tpl="23" aria-pressed="false" class="scp0" style="flex: 0 0 auto; min-height: 46px; padding: 0px 18px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: rgb(58, 42, 34) 0px 0px 0px; transform: none; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Taster</span><span data-dc-tpl="24" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(255, 250, 240); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">1</span></span></button>
+    
+      <button data-dc-tpl="23" aria-pressed="false" class="scp0" style="flex: 0 0 auto; min-height: 46px; padding: 0px 18px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: rgb(58, 42, 34) 0px 0px 0px; transform: none; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Bundles</span><span data-dc-tpl="24" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(255, 250, 240); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">1</span></span></button>
+    
+      <button data-dc-tpl="23" aria-pressed="false" class="scp0" style="flex: 0 0 auto; min-height: 46px; padding: 0px 18px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: rgb(58, 42, 34) 0px 0px 0px; transform: none; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Vegan</span><span data-dc-tpl="24" style="min-width: 22px; height: 22px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(255, 250, 240); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0px 6px;"><span class="sc-interp">1</span></span></button>
+    
+  </div></section><section data-dc-tpl="25" style="padding: 48px 40px 112px;">
+  <div data-dc-tpl="26" style="max-width: 1240px; margin: 0px auto;">
+    <div data-dc-tpl="27" style="font-size: 15px; font-weight: 700; margin-bottom: 18px;"><span class="sc-interp">5 treats to choose from</span></div>
+    <div data-dc-tpl="28" style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 28px;">
+      
+        <div data-dc-tpl="30" style="min-width: 0px;"><div class="sc-host" data-sc-name="ProductCard" data-dc-tpl="31"><div data-dc-tpl="0" class="scpb" style="height: 100%; display: flex; flex-direction: column; background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 24px; overflow: hidden; font-family: Karla, system-ui, sans-serif; color: rgb(58, 42, 34); transform: rotate(-1deg); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s;">
+  <a data-dc-tpl="1" href="Product.dc.html?id=zookies" aria-label="Zookies" style="position: relative; display: block; aspect-ratio: 1 / 1; background-color: rgb(243, 230, 204); background-image: url(&quot;assets/photo-pair-love.jpg&quot;); background-size: cover; background-position: center center; background-repeat: no-repeat; border-bottom: 2px solid rgb(58, 42, 34);">
+    
+      <span data-dc-tpl="3" style="position: absolute; top: 10px; left: 10px; background: rgb(249, 207, 110); border: 2px solid rgb(58, 42, 34); color: rgb(58, 42, 34); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;"><span class="sc-interp">Build your own</span></span>
+    
+  </a>
+  <div data-dc-tpl="4" style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 0%;">
+    <a data-dc-tpl="5" href="Product.dc.html?id=zookies" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 22px; line-height: 1.15; color: rgb(58, 42, 34); text-decoration: none;"><span class="sc-interp">Zookies</span></a>
+    
+      <p data-dc-tpl="7" style="margin: 0px; font-size: 15px; line-height: 1.45; color: rgb(94, 74, 61);"><span class="sc-interp">Our giant lactation cookie, baked to order in the flavour you pick.</span></p>
+    
+    <div data-dc-tpl="8" style="margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+      <span data-dc-tpl="9" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 21px;"><span class="sc-interp">from £9.50</span></span>
+      <span data-dc-tpl="10" style="font-size: 13px; color: rgb(94, 74, 61);"><span class="sc-interp">£1.19 a cookie</span></span>
+    </div>
+    <button data-dc-tpl="11" class="scp6 scp7" style="margin-top: 8px; height: 50px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); color: rgb(58, 42, 34); font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Build your box</span></button>
+  </div></div></div></div>
+      
+        <div data-dc-tpl="30" style="min-width: 0px;"><div class="sc-host" data-sc-name="ProductCard" data-dc-tpl="31"><div data-dc-tpl="0" class="scpb" style="height: 100%; display: flex; flex-direction: column; background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 24px; overflow: hidden; font-family: Karla, system-ui, sans-serif; color: rgb(58, 42, 34); transform: rotate(1deg); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s;">
+  <a data-dc-tpl="1" href="Product.dc.html?id=trial" aria-label="Taster Trio" style="position: relative; display: block; aspect-ratio: 1 / 1; background-color: rgb(243, 230, 204); background-image: url(&quot;assets/photo-bun-case.jpg&quot;); background-size: cover; background-position: center center; background-repeat: no-repeat; border-bottom: 2px solid rgb(58, 42, 34);">
+    
+      <span data-dc-tpl="3" style="position: absolute; top: 10px; left: 10px; background: rgb(249, 207, 110); border: 2px solid rgb(58, 42, 34); color: rgb(58, 42, 34); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;"><span class="sc-interp">New? Start here</span></span>
+    
+  </a>
+  <div data-dc-tpl="4" style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 0%;">
+    <a data-dc-tpl="5" href="Product.dc.html?id=trial" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 22px; line-height: 1.15; color: rgb(58, 42, 34); text-decoration: none;"><span class="sc-interp">Taster Trio</span></a>
+    
+      <p data-dc-tpl="7" style="margin: 0px; font-size: 15px; line-height: 1.45; color: rgb(94, 74, 61);"><span class="sc-interp">3 Classic Zookies to try. Postage included, fits through the letterbox.</span></p>
+    
+    <div data-dc-tpl="8" style="margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+      <span data-dc-tpl="9" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 21px;"><span class="sc-interp">£5</span></span>
+      <span data-dc-tpl="10" style="font-size: 13px; color: rgb(94, 74, 61);"><span class="sc-interp">postage included</span></span>
+    </div>
+    <button data-dc-tpl="11" class="scp6 scp7" style="margin-top: 8px; height: 50px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(249, 207, 110); color: rgb(58, 42, 34); font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Add to basket</span></button>
+  </div></div></div></div>
+      
+        <div data-dc-tpl="30" style="min-width: 0px;"><div class="sc-host" data-sc-name="ProductCard" data-dc-tpl="31"><div data-dc-tpl="0" class="scpb" style="height: 100%; display: flex; flex-direction: column; background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 24px; overflow: hidden; font-family: Karla, system-ui, sans-serif; color: rgb(58, 42, 34); transform: rotate(-0.6deg); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s;">
+  <a data-dc-tpl="1" href="Product.dc.html?id=giftbox" aria-label="New Baby Gift Box" style="position: relative; display: block; aspect-ratio: 1 / 1; background-color: rgb(243, 230, 204); background-image: url(&quot;assets/photo-gift-heart.jpg&quot;); background-size: cover; background-position: center center; background-repeat: no-repeat; border-bottom: 2px solid rgb(58, 42, 34);">
+    
+      <span data-dc-tpl="3" style="position: absolute; top: 10px; left: 10px; background: rgb(249, 207, 110); border: 2px solid rgb(58, 42, 34); color: rgb(58, 42, 34); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;"><span class="sc-interp">Gift favourite</span></span>
+    
+  </a>
+  <div data-dc-tpl="4" style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 0%;">
+    <a data-dc-tpl="5" href="Product.dc.html?id=giftbox" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 22px; line-height: 1.15; color: rgb(58, 42, 34); text-decoration: none;"><span class="sc-interp">New Baby Gift Box</span></a>
+    
+      <p data-dc-tpl="7" style="margin: 0px; font-size: 15px; line-height: 1.45; color: rgb(94, 74, 61);"><span class="sc-interp">A mix of Zookies in a gift box, sent with your message.</span></p>
+    
+    <div data-dc-tpl="8" style="margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+      <span data-dc-tpl="9" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 21px;"><span class="sc-interp">£15</span></span>
+      <span data-dc-tpl="10" style="font-size: 13px; color: rgb(94, 74, 61);"><span class="sc-interp">gift-boxed</span></span>
+    </div>
+    <button data-dc-tpl="11" class="scp6 scp7" style="margin-top: 8px; height: 50px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(249, 207, 110); color: rgb(58, 42, 34); font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Add to basket</span></button>
+  </div></div></div></div>
+      
+        <div data-dc-tpl="30" style="min-width: 0px;"><div class="sc-host" data-sc-name="ProductCard" data-dc-tpl="31"><div data-dc-tpl="0" class="scpb" style="height: 100%; display: flex; flex-direction: column; background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 24px; overflow: hidden; font-family: Karla, system-ui, sans-serif; color: rgb(58, 42, 34); transform: rotate(1.2deg); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s;">
+  <a data-dc-tpl="1" href="Product.dc.html?id=care40" aria-label="40-Day Care Bundle" style="position: relative; display: block; aspect-ratio: 1 / 1; background-color: rgb(243, 230, 204); background-image: url(&quot;assets/photo-hero-mug.jpg&quot;); background-size: cover; background-position: center center; background-repeat: no-repeat; border-bottom: 2px solid rgb(58, 42, 34);">
+    
+      <span data-dc-tpl="3" style="position: absolute; top: 10px; left: 10px; background: rgb(249, 207, 110); border: 2px solid rgb(58, 42, 34); color: rgb(58, 42, 34); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;"><span class="sc-interp">Most thoughtful</span></span>
+    
+  </a>
+  <div data-dc-tpl="4" style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 0%;">
+    <a data-dc-tpl="5" href="Product.dc.html?id=care40" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 22px; line-height: 1.15; color: rgb(58, 42, 34); text-decoration: none;"><span class="sc-interp">40-Day Care Bundle</span></a>
+    
+      <p data-dc-tpl="7" style="margin: 0px; font-size: 15px; line-height: 1.45; color: rgb(94, 74, 61);"><span class="sc-interp">Six weekly deliveries for the 40-day postnatal window.</span></p>
+    
+    <div data-dc-tpl="8" style="margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+      <span data-dc-tpl="9" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 21px;"><span class="sc-interp">£42</span></span>
+      <span data-dc-tpl="10" style="font-size: 13px; color: rgb(94, 74, 61);"><span class="sc-interp">6 deliveries</span></span>
+    </div>
+    <button data-dc-tpl="11" class="scp6 scp7" style="margin-top: 8px; height: 50px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(249, 207, 110); color: rgb(58, 42, 34); font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Add to basket</span></button>
+  </div></div></div></div>
+      
+        <div data-dc-tpl="30" style="min-width: 0px;"><div class="sc-host" data-sc-name="ProductCard" data-dc-tpl="31"><div data-dc-tpl="0" class="scpb" style="height: 100%; display: flex; flex-direction: column; background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 24px; overflow: hidden; font-family: Karla, system-ui, sans-serif; color: rgb(58, 42, 34); transform: rotate(-1.2deg); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.35s;">
+  <a data-dc-tpl="1" href="Product.dc.html?id=giftcard" aria-label="Baby Shower Gift Card" style="position: relative; display: block; aspect-ratio: 1 / 1; background-color: rgb(249, 213, 211); background-image: url(&quot;assets/logo-round.png&quot;); background-size: 66%; background-position: center center; background-repeat: no-repeat; border-bottom: 2px solid rgb(58, 42, 34);">
+    
+      <span data-dc-tpl="3" style="position: absolute; top: 10px; left: 10px; background: rgb(249, 207, 110); border: 2px solid rgb(58, 42, 34); color: rgb(58, 42, 34); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;"><span class="sc-interp">For baby showers</span></span>
+    
+  </a>
+  <div data-dc-tpl="4" style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1 1 0%;">
+    <a data-dc-tpl="5" href="Product.dc.html?id=giftcard" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 22px; line-height: 1.15; color: rgb(58, 42, 34); text-decoration: none;"><span class="sc-interp">Baby Shower Gift Card</span></a>
+    
+      <p data-dc-tpl="7" style="margin: 0px; font-size: 15px; line-height: 1.45; color: rgb(94, 74, 61);"><span class="sc-interp">Give it at the shower. She redeems it once baby arrives, so every cookie is fresh.</span></p>
+    
+    <div data-dc-tpl="8" style="margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;">
+      <span data-dc-tpl="9" style="font-family: &quot;Young Serif&quot;, Georgia, serif; font-size: 21px;"><span class="sc-interp">from £15</span></span>
+      <span data-dc-tpl="10" style="font-size: 13px; color: rgb(94, 74, 61);"><span class="sc-interp">£15 · £25 · £40</span></span>
+    </div>
+    <button data-dc-tpl="11" class="scp6 scp7" style="margin-top: 8px; height: 50px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); color: rgb(58, 42, 34); font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.2s, background 0.2s;"><span class="sc-interp">Choose amount</span></button>
+  </div></div></div></div>
+      
+    </div>
+
+    <div data-dc-tpl="32" style="margin-top: 88px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <a data-dc-tpl="33" data-reveal="" href="Home.dc.html#build" class="scp1" style="position: relative; background: rgb(249, 213, 211); border: 2px solid rgb(58, 42, 34); border-radius: 28px; padding: 40px; text-decoration: none; color: rgb(58, 42, 34); display: flex; flex-direction: column; gap: 10px; overflow: hidden; transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.3s;">
+        <span data-dc-tpl="34" style="font-family: Caveat, cursive; font-size: 26px; color: rgb(142, 52, 68); line-height: 1;">your cookie, your way ✦</span>
+        <span data-dc-tpl="35" style="font-family: &quot;Young Serif&quot;, serif; font-size: 34px; line-height: 1.05;">Build your own box</span>
+        <span data-dc-tpl="36" style="font-size: 16px; line-height: 1.5; color: rgb(78, 60, 49); max-width: 380px;">Pick a base, chips and up to three of Zainab’s 11 flavours.</span>
+        <span data-dc-tpl="37" style="margin-top: 6px; font-weight: 700; display: flex; align-items: center; gap: 8px;">Start building <span data-dc-tpl="38" aria-hidden="true" style="width: 34px; height: 34px; border-radius: 999px; background: rgb(58, 42, 34); color: rgb(249, 213, 211); display: flex; align-items: center; justify-content: center;">→</span></span>
+      </a>
+      <a data-dc-tpl="39" data-reveal="" href="Product.dc.html?id=zookies&amp;sub=1" class="scp1" style="background: rgb(252, 235, 190); border: 2px solid rgb(58, 42, 34); border-radius: 28px; padding: 40px; text-decoration: none; color: rgb(58, 42, 34); display: flex; flex-direction: column; gap: 10px; transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.3s;">
+        <span data-dc-tpl="40" style="font-family: Caveat, cursive; font-size: 26px; color: rgb(122, 90, 18); line-height: 1;">never run out</span>
+        <span data-dc-tpl="41" style="font-family: &quot;Young Serif&quot;, serif; font-size: 34px; line-height: 1.05;">Subscribe &amp; save 10%</span>
+        <span data-dc-tpl="42" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;"><span data-dc-tpl="44" style="background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700;"><span class="sc-interp">10% off every box</span></span><span data-dc-tpl="44" style="background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700;"><span class="sc-interp">Free delivery on 20 and 40 packs</span></span><span data-dc-tpl="44" style="background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700;"><span class="sc-interp">A guaranteed slot in every bake</span></span><span data-dc-tpl="44" style="background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 700;"><span class="sc-interp">Skip, swap flavours or cancel online</span></span></span>
+      </a>
+    </div>
+
+    <a data-dc-tpl="45" data-reveal="" href="Gifts.dc.html" class="scp1" style="margin-top: 20px; display: grid; grid-template-columns: 1.6fr 1fr; align-items: center; background: rgb(255, 250, 240); border: 2px solid rgb(58, 42, 34); border-radius: 28px; overflow: hidden; text-decoration: none; color: rgb(58, 42, 34); transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.3s;">
+      <div data-dc-tpl="46" style="padding: 40px; display: flex; flex-direction: column; gap: 8px;">
+        <span data-dc-tpl="47" style="font-family: Caveat, cursive; font-size: 26px; color: rgb(142, 52, 68); line-height: 1;">buying for someone?</span>
+        <span data-dc-tpl="48" style="font-family: &quot;Young Serif&quot;, serif; font-size: 34px; line-height: 1.05;">Find a gift by moment or budget</span>
+        <span data-dc-tpl="49" style="font-size: 16px; color: rgb(78, 60, 49);">Baby showers, new arrivals and the first 40 days.</span>
+      </div>
+      <div data-dc-tpl="50" style="height: 100%; min-height: 200px; background: url(&quot;assets/photo-gift-heart.jpg&quot;) center center / cover; border-left: 2px solid rgb(58, 42, 34);"></div>
+    </a>
+  </div></section></main><div class="sc-host" data-sc-name="SiteFooter" data-dc-tpl="51"><footer data-dc-tpl="2" style="font-family: Karla, system-ui, sans-serif; color: rgb(58, 42, 34);">
+  <section data-dc-tpl="3" aria-label="Instagram" style="background: rgb(251, 243, 220); padding: 88px 40px;">
+    <div data-dc-tpl="4" style="max-width: 1240px; margin: 0px auto;">
+      <div data-dc-tpl="5" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px;">
+        <div data-dc-tpl="6">
+          <div data-dc-tpl="7" style="font-family: Caveat, cursive; font-size: 26px; color: rgb(168, 64, 79); transform: rotate(-2deg); transform-origin: left center;">fresh out the oven…</div>
+          <h2 data-dc-tpl="8" style="margin: 0px; font-family: &quot;Young Serif&quot;, Georgia, serif; font-weight: 400; font-size: 52px; line-height: 1.05;">@mamasmunches</h2>
+        </div>
+        <a data-dc-tpl="9" href="https://www.instagram.com/mamasmunches/" class="scpc" style="height: 52px; padding: 0px 22px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(255, 250, 240); color: rgb(58, 42, 34); font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; text-decoration: none; box-shadow: rgb(58, 42, 34) 4px 4px 0px; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;">
+          <svg data-dc-tpl="10" width="20" height="20" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 2;"><rect data-dc-tpl="11" x="3" y="3" width="18" height="18" rx="5"></rect><circle data-dc-tpl="12" cx="12" cy="12" r="4"></circle><circle data-dc-tpl="13" cx="17.5" cy="6.5" r="1.2" style="fill: currentcolor; stroke: none;"></circle></svg>
+          Follow along
+        </a>
+      </div>
+      <div data-dc-tpl="14" style="display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(6, minmax(0px, 1fr)); gap: 14px; overflow-x: visible; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0px; padding: 0px;">
+        
+          <a data-dc-tpl="16" href="https://www.instagram.com/mamasmunches/" aria-label="View on Instagram" class="scpd" style="position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(-2deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;">
+            <img data-dc-tpl="17" src="assets/photo-hero-mug.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+          </a>
+        
+          <a data-dc-tpl="16" href="https://www.instagram.com/mamasmunches/" aria-label="View on Instagram" class="scpd" style="position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(1.5deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;">
+            <img data-dc-tpl="17" src="assets/photo-gift-heart.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+          </a>
+        
+          <a data-dc-tpl="16" href="https://www.instagram.com/mamasmunches/" aria-label="View on Instagram" class="scpd" style="position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(-1deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;">
+            <img data-dc-tpl="17" src="assets/photo-pair-love.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+          </a>
+        
+          <a data-dc-tpl="16" href="https://www.instagram.com/mamasmunches/" aria-label="View on Instagram" class="scpd" style="position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(2deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;">
+            <img data-dc-tpl="17" src="assets/photo-bags-pink.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+          </a>
+        
+          <a data-dc-tpl="16" href="https://www.instagram.com/mamasmunches/" aria-label="View on Instagram" class="scpd" style="position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(-1.5deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;">
+            <img data-dc-tpl="17" src="assets/photo-tray-love.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+          </a>
+        
+          <a data-dc-tpl="16" href="https://www.instagram.com/mamasmunches/" aria-label="View on Instagram" class="scpd" style="position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(1deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;">
+            <img data-dc-tpl="17" src="assets/photo-bun-case.jpg" alt="" style="width: 100%; height: 100%; object-fit: cover;">
+          </a>
+        
+      </div>
+    </div>
+  </section>
+
+  <div data-dc-tpl="18" aria-hidden="true" style="background: rgb(249, 207, 110); border-top: 2px solid rgb(58, 42, 34); border-bottom: 2px solid rgb(58, 42, 34); overflow: hidden; padding: 14px 0px;"><div data-marquee="" style="display: inline-flex; animation: 32s linear 0s infinite normal none running mmMarquee;"><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">boost your milk, bite by bite<span style="color: rgb(232, 106, 117);">✦</span></span><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">baked when you order<span style="color: rgb(232, 106, 117);">✦</span></span><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">handmade in Birmingham<span style="color: rgb(232, 106, 117);">✦</span></span><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">one-handed snacking<span style="color: rgb(232, 106, 117);">✦</span></span><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">boost your milk, bite by bite<span style="color: rgb(232, 106, 117);">✦</span></span><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">baked when you order<span style="color: rgb(232, 106, 117);">✦</span></span><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">handmade in Birmingham<span style="color: rgb(232, 106, 117);">✦</span></span><span style="display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: &quot;Young Serif&quot;, serif; font-size: 32px; white-space: nowrap; color: rgb(58, 42, 34);">one-handed snacking<span style="color: rgb(232, 106, 117);">✦</span></span></div></div>
+
+  <div data-dc-tpl="19" style="background: rgb(245, 194, 200); padding: 80px 40px 32px; overflow: hidden;">
+    <div data-dc-tpl="20" style="max-width: 1240px; margin: 0px auto;">
+      <div data-dc-tpl="21" style="display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; padding-bottom: 56px; border-bottom: 2px dashed rgba(58, 42, 34, 0.28);">
+        <div data-dc-tpl="22" style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start; text-align: left;">
+          <h2 data-dc-tpl="23" style="margin: 0px; font-family: &quot;Young Serif&quot;, Georgia, serif; font-weight: 400; font-size: 80px; line-height: 1; letter-spacing: -0.02em; text-wrap: balance;">Hungry? Of course you are.</h2>
+          <a data-dc-tpl="24" href="Home.dc.html#build" class="scpc" style="height: 60px; padding: 0px 30px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(238, 128, 136); color: rgb(58, 42, 34); font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 10px; text-decoration: none; box-shadow: rgb(58, 42, 34) 4px 4px 0px; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;">Build your box <span data-dc-tpl="25" aria-hidden="true">→</span></a>
+        </div>
+        <img data-dc-tpl="26" src="assets/logo-round.png" alt="Mama's Munches" class="scpe" style="width: 190px; justify-self: end; transform: rotate(-8deg); transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);">
+      </div>
+
+      <div data-dc-tpl="27" style="display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 48px; padding: 56px 0px 40px;">
+        <nav data-dc-tpl="28" aria-label="Shop" style="display: flex; flex-direction: column; gap: 2px;">
+          <div data-dc-tpl="29" style="font-family: Caveat, cursive; font-size: 24px; color: rgb(142, 52, 68); margin-bottom: 4px;">shop</div>
+          <a data-dc-tpl="30" href="Shop.dc.html" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">All Zookies</a>
+          <a data-dc-tpl="31" href="Home.dc.html#build" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">Build your box</a>
+          <a data-dc-tpl="32" href="Product.dc.html?id=zookies&amp;sub=1" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">Subscribe &amp; save</a>
+          <a data-dc-tpl="33" href="Gifts.dc.html" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">Gifts</a>
+          <a data-dc-tpl="34" href="Product.dc.html?id=trial" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">Taster Trio</a>
+        </nav>
+        <nav data-dc-tpl="35" aria-label="Help" style="display: flex; flex-direction: column; gap: 2px;">
+          <div data-dc-tpl="36" style="font-family: Caveat, cursive; font-size: 24px; color: rgb(142, 52, 68); margin-bottom: 4px;">help</div>
+          <a data-dc-tpl="37" href="Help.dc.html" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">FAQs</a>
+          <a data-dc-tpl="38" href="Help.dc.html#delivery" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">Delivery</a>
+          <a data-dc-tpl="39" href="Help.dc.html#allergens" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">Allergens</a>
+          <a data-dc-tpl="40" href="Contact.dc.html" class="scpf" style="color: rgb(58, 42, 34); text-decoration: none; font-size: 17px; font-weight: 600; padding: 6px 0px; transition: transform 0.2s;">Contact</a>
+        </nav>
+        <div data-dc-tpl="41" style="display: flex; flex-direction: column; gap: 12px; grid-column: auto;">
+          <div data-dc-tpl="42" style="font-family: Caveat, cursive; font-size: 24px; color: rgb(142, 52, 68);">say hello</div>
+          <a data-dc-tpl="43" href="mailto:Zainab@mamasmunches.com" class="scpg" style="align-self: flex-start; color: rgb(58, 42, 34); font-size: 17px; font-weight: 700; text-decoration: underline 2px rgb(232, 106, 117); text-underline-offset: 4px; word-break: break-all; padding: 2px 6px; margin-left: -6px; border-radius: 8px; transition: background 0.2s, text-decoration-color 0.2s;">Zainab@mamasmunches.com</a>
+          <div data-dc-tpl="44" style="display: flex; gap: 10px;">
+            <a data-dc-tpl="45" href="https://www.instagram.com/mamasmunches/" aria-label="Instagram" class="scph" style="width: 48px; height: 48px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: radial-gradient(circle at 30% 107%, rgb(253, 244, 151) 0%, rgb(253, 89, 73) 45%, rgb(214, 36, 159) 60%, rgb(40, 90, 235) 90%); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;"><svg data-dc-tpl="46" width="20" height="20" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 2;"><rect data-dc-tpl="47" x="3" y="3" width="18" height="18" rx="5"></rect><circle data-dc-tpl="48" cx="12" cy="12" r="4"></circle><circle data-dc-tpl="49" cx="17.5" cy="6.5" r="1.2" style="fill: currentcolor; stroke: none;"></circle></svg></a>
+            <a data-dc-tpl="50" href="Contact.dc.html" aria-label="WhatsApp" class="scph" style="width: 48px; height: 48px; border-radius: 999px; border: 2px solid rgb(58, 42, 34); background: rgb(37, 211, 102); color: rgb(255, 255, 255); display: flex; align-items: center; justify-content: center; box-shadow: rgb(58, 42, 34) 3px 3px 0px; transition: transform 0.2s, box-shadow 0.2s, background 0.2s;"><svg data-dc-tpl="51" width="20" height="20" viewBox="0 0 24 24" style="fill: none; stroke: currentcolor; stroke-width: 2; stroke-linejoin: round;"><path data-dc-tpl="52" d="M4 20l1.3-4A8 8 0 1 1 8.5 19Z"></path><path data-dc-tpl="53" d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2Z" style="fill: currentcolor; stroke: none;"></path></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <div data-dc-tpl="54" style="height: 8px;"></div>
+      <div data-dc-tpl="55" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px 24px; font-size: 14px; padding-top: 18px; border-top: 2px dashed rgba(58, 42, 34, 0.28); text-align: center;">
+        <span data-dc-tpl="56" style="justify-self: start;">© 2026 Mama’s Munches · Registered food business</span>
+        <span data-dc-tpl="57" style="display: flex; justify-content: center; gap: 18px;"><a data-dc-tpl="58" href="Help.dc.html#legal" style="color: rgb(58, 42, 34);">Privacy</a><a data-dc-tpl="59" href="Help.dc.html#legal" style="color: rgb(58, 42, 34);">Terms</a></span>
+        <a data-dc-tpl="60" href="https://smallgiantsstudio.com" class="scpi" style="justify-self: end; color: rgb(58, 42, 34); font-weight: 700; text-decoration: none; white-space: nowrap;">Website by Small Giants Studio</a>
+      </div>
+    </div>
+  </div></footer></div></div></div></div>
+
+
+
+</body></html>

@@ -2500,6 +2500,24 @@
 						"parentOfAnchor": "pickButtons"
 					}
 				},
+				"packTiles": {
+					"from": "page",
+					"match": {
+						"tag": [ "button" ],
+						"text": "words",
+						"hasAmount": true,
+						"minChildren": 3,
+						"onlyChild": false
+					}
+				},
+				"pickerBox": {
+					"from": "page",
+					"match": {
+						"holdsAnchor": "packTiles",
+						"boxed": true
+					},
+					"smallest": true
+				},
 				"pickerLabelRow": {
 					"from": "pickGroups",
 					"self": true,
@@ -2810,7 +2828,52 @@
 					"from": "pickButtons",
 					"self": true,
 					"match": {
-						"lacks": { "tag": [ "span" ], "text": "none" }
+						"lacks": { "tag": [ "span" ], "text": "none" },
+						"notInAnchor": "packTiles"
+					}
+				},
+				"pick-tile-number": {
+					"from": "packTiles",
+					"self": true,
+					"match": {},
+					"rel": { "childIndex": 0 }
+				},
+				"pick-tile-price": {
+					"from": "packTiles",
+					"self": true,
+					"match": {},
+					"rel": { "childIndex": 1 }
+				},
+				"pick-tile-each": {
+					"from": "packTiles",
+					"self": true,
+					"match": {},
+					"rel": { "childIndex": 2 }
+				},
+				"pick-badge": {
+					"from": "packTiles",
+					"self": true,
+					"match": {},
+					"rel": { "childIndex": 3 }
+				},
+				"picker-box": {
+					"sameAs": "pickerBox"
+				},
+				"pick-option": {
+					"from": "pickButtons",
+					"self": true,
+					"match": {
+						"ariaOn": true,
+						"notInAnchor": "packTiles",
+						"inAnchor": "pickerBox"
+					}
+				},
+				"pick-pill-look": {
+					"from": "pickButtons",
+					"self": true,
+					"match": {
+						"notInAnchor": "packTiles",
+						"inAnchor": "pickerBox"
 					}
 				},
 				"pick-sub-label": {

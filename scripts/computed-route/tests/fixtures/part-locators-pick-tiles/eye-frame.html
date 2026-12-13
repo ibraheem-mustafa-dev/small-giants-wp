@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+    .sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);
+      border:1px solid color-mix(in srgb,currentColor 50%,transparent);
+      border-radius:2px;box-sizing:border-box;overflow:hidden}
+    @keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}
+    html.sc-dc-streaming .sc-placeholder,
+    html.sc-dc-streaming .sc-interp.sc-missing{position:relative;
+      background:color-mix(in srgb,currentColor 5%,transparent);
+      border-color:transparent}
+    html.sc-dc-streaming .sc-placeholder::before,
+    html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';
+      position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);
+      background-size:400% 100%;animation:sc-shine 1.4s ease infinite}
+    html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,
+    html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;
+      background:color-mix(in srgb,currentColor 8%,transparent)}
+    .sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;
+      color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}
+    .sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;
+      vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);
+      border-radius:2px;box-sizing:border-box;color:transparent;
+      user-select:none}
+    .sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;
+      color:color-mix(in srgb,currentColor 50%,transparent);
+      background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;
+      padding:0 3px}
+    .sc-host.sc-has-error{position:relative}
+    .sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;
+      padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;
+      border-radius:4px;white-space:pre-wrap;pointer-events:none}
+    /* Mirrors PRINT_BASELINE_CSS in apps/web deck-stage-export.ts — keep both
+       in sync until dc-runtime regains a build step. */
+    @media print {
+      @page { margin: 0.5cm; }
+      figure, table { break-inside: avoid; }
+      #dc-root, #dc-root > .sc-host { height: auto; }
+      *, *::before, *::after {
+        print-color-adjust: exact; -webkit-print-color-adjust: exact;
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        animation-delay: -99s !important; animation-duration: .001s !important;
+        animation-iteration-count: 1 !important; animation-fill-mode: both !important;
+        animation-play-state: running !important; transition-duration: 0s !important;
+      }
+    }
+  
+x-dc{display:none!important}
+</style></head><body>
+<div id="dc-root"><div class="sc-host" data-sc-name="Frame Card"><div data-dc-tpl="0" class="scp0" style="position: relative; background: rgb(255, 255, 255); border: 1px solid rgb(230, 225, 218); display: flex; flex-direction: column; height: 100%; transition: border-color 0.3s, box-shadow 0.4s, transform 0.4s;">
+  <a data-dc-tpl="1" href="#" style="display: block; position: relative; aspect-ratio: 1 / 1; background: rgb(243, 240, 235); overflow: hidden;">
+    
+    
+
+    <span data-dc-tpl="7" style="position: absolute; top: 0px; left: 0px; padding: 12px 14px; font-family: &quot;Playfair Display&quot;, serif; font-weight: 500; font-size: 12.5px; letter-spacing: 0.26em; text-transform: uppercase; color: rgb(20, 20, 20); background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.82) 62%, rgba(255, 255, 255, 0) 100%); max-width: 80%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+
+    
+  </a>
+
+  <button data-dc-tpl="10" class="scp2" style="position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); border: 1px solid rgb(224, 218, 209); display: flex; align-items: center; justify-content: center; padding: 0px; transition: background 0.2s, transform 0.2s;">
+    <svg data-dc-tpl="11" width="17" height="17" viewBox="0 0 24 24" stroke="#141414" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path data-dc-tpl="12" d="M12 20s-7-4.6-7-9.6A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 3.4c0 5-7 9.6-7 9.6z"></path></svg>
+  </button>
+
+  <div data-dc-tpl="13" style="padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 0%;">
+    <div data-dc-tpl="14" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+      <a data-dc-tpl="15" href="#" style="font-size: 16px; line-height: 1.25;"></a>
+      
+    </div>
+
+    <div data-dc-tpl="18" style="display: flex; align-items: center; gap: 8px; min-height: 18px;">
+      
+      
+    </div>
+
+    <div data-dc-tpl="24" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: auto; padding-top: 6px;">
+      <div data-dc-tpl="25" style="display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap;">
+        <span data-dc-tpl="26" style="font-size: 18px; font-weight: 500;"></span>
+        
+      </div>
+      <div data-dc-tpl="29" style="display: flex; gap: 5px; align-items: center; flex-shrink: 0;">
+        
+        
+      </div>
+    </div>
+  </div></div></div></div>
+
+
+
+</body></html>
