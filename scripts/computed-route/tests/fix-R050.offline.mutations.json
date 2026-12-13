@@ -31,32 +31,50 @@
 	},
 	{
 		"file": "lib/origin-pairs.mjs",
-		"find": "} else if ( ! place || ( loop && ! SPECIAL_SLOT.test( slot ) ) ) {",
+		"find": "} else if ( ! place || ( loop && ( own || through.has( named ) ) && ! SPECIAL_SLOT.test( slot ) ) ) {",
 		"replace": "} else if ( ! place ) {",
 		"why": "a copy's own part inside its element is no pair again (no copy owns its header)"
 	},
 	{
 		"file": "lib/origin-pairs.mjs",
-		"find": "} else if ( ! place || ( loop && ! SPECIAL_SLOT.test( slot ) ) ) {",
-		"replace": "} else if ( ! place || loop ) {",
+		"find": "} else if ( ! place || ( loop && ( own || through.has( named ) ) && ! SPECIAL_SLOT.test( slot ) ) ) {",
+		"replace": "} else if ( ! place || own || through.has( named ) ) {",
 		"why": "a pseudo-element or special slot becomes a part pair"
 	},
 	{
 		"file": "lib/origin-pairs.mjs",
-		"find": "const loop = inLoop( base, parentOf );",
-		"replace": "const loop = true;",
-		"why": "a block that is no loop copy pairs its inner parts too"
+		"find": "loop && ( own || through.has( named ) ) && ! SPECIAL_SLOT.test( slot ) )",
+		"replace": "true && ! SPECIAL_SLOT.test( slot ) )",
+		"why": "every inner element of a loop copy is a part pair (a file input beside its zone)"
 	},
 	{
 		"file": "lib/origin-pairs.mjs",
-		"find": "parentOf.get( k ) === parentOf.get( key ) && copylessKey( k ) === copylessKey( key ) );",
-		"replace": "copylessKey( k ) === copylessKey( key ) && parentOf.get( k ) === parentOf.get( key ) && false );",
-		"why": "no copy is ever a loop copy"
+		"find": "base && key && null !== ownCopyKey( key, base, parentOf ) && through.add( key );",
+		"replace": "",
+		"why": "the representative copy's own part is never known as read through"
 	},
 	{
 		"file": "lib/origin-pairs.mjs",
 		"find": "found.push( [ slot, own ? { ...f, tpl: key } : f, key ] );",
 		"replace": "found.push( [ slot, f, key ] );",
 		"why": "the part pair keeps the representative's finder"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "key && ! partPairs.some( ( p ) => p.slot === slot ) && out.push(",
+		"replace": "false && out.push(",
+		"why": "the eyebrow is no pair, so the header reads it as its text"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "wordsOf.get( k ) === text && inside( k, host.draft.tpl, parentOf )",
+		"replace": "wordsOf.get( k ) === text",
+		"why": "the eyebrow is any element holding the category's words, in another copy too"
+	},
+	{
+		"file": "lib/origin-pairs.mjs",
+		"find": "( loop && ( own || through.has( named ) ) && ! SPECIAL_SLOT.test( slot ) )",
+		"replace": "( ( own || through.has( named ) ) && ! SPECIAL_SLOT.test( slot ) )",
+		"why": "a block that is no loop copy pairs a unit part its items read through (an accordion's own unit slots)"
 	}
 ]

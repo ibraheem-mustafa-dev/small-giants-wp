@@ -201,6 +201,10 @@ export function decisionsProblems( facts ) {
 			( ! ( x[ part ].elements || [] ).length || missing.length ) && problems.push( `rules.itemFieldSlots.blocks[${ i }] ${ part } must name css_elements ${ x.block } has` );
 		}
 	} );
+	Object.entries( r.loopCopyTextParts?.blocks || {} ).forEach( ( [ block, parts ] ) => {
+		known( block, `rules.loopCopyTextParts ${ block }` );
+		parts.filter( ( x ) => ! facts.attr( block, x.attribute ) || ! /^\.[\w-]+$/.test( x.slot ?? '' ) ).forEach( ( x ) => problems.push( `rules.loopCopyTextParts ${ block } must name a setting ${ block } has and a class slot (${ x.attribute } ${ x.slot })` ) );
+	} );
 	const ti = r.marquee?.textItems;
 	if ( ti && [ ti.items?.setting, ...Object.keys( ti.attributes || {} ) ].some( ( a ) => ! a || ! facts.attr( r.marquee.logoBlock, a ) ) ) {
 		problems.push( `rules.marquee.textItems must name an items setting and settings ${ r.marquee.logoBlock } has` );

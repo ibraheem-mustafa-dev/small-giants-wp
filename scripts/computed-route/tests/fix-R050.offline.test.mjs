@@ -30,14 +30,26 @@ test( 'MUST FAIL: every accordion item pairs its header with its OWN copy, never
 	for ( const it of items ) {
 		const copy = /#(\d+)$/.exec( it.node.draftRef.tpl )[ 1 ];
 		const mine = pairs.filter( ( p ) => p.ref === refs[ it.index ] && p.slot );
-		assert.deepEqual( mine, [ { ref: refs[ it.index ], slot: '.sgs-accordion-item__header', draft: { tpl: `Root/27#${ copy }` } } ], `${ it.node.draftRef.tpl }: one header pair, on its own copy; the eyebrow and icons inside the header are the header's` );
+		assert.deepEqual( mine, [
+			{ ref: refs[ it.index ], slot: '.sgs-accordion-item__header', draft: { tpl: `Root/27#${ copy }` } },
+			{ ref: refs[ it.index ], slot: '.sgs-accordion-item__eyebrow', draft: { tpl: `Root/29#${ copy }` } },
+		], `${ it.node.draftRef.tpl }: a header pair and an eyebrow pair, both on its own copy; the icons inside the header are the header's` );
 	}
 } );
 
 test( 'MUST FAIL: the representative copy pairs its own header too, so a copy\'s own text is owned whichever copy it is', () => {
 	const rep = items.find( ( n ) => 'Root/26#1' === n.node.draftRef.tpl );
 	const parentOf = new Map( inventory.elements.map( ( e ) => [ e.key, e.parentKey ] ) );
-	assert.deepEqual( outsideSlotPairs( rep.node, refs[ rep.index ], parentOf ).pairs, [ { ref: refs[ rep.index ], slot: '.sgs-accordion-item__header', draft: { tpl: 'Root/27#1' } } ] );
+	// the other copies read their header through Root/27#1, so the copy that holds it owns it (`through`, as skeletonPairs finds it)
+	assert.deepEqual( outsideSlotPairs( rep.node, refs[ rep.index ], parentOf, new Set( [ 'Root/27#1' ] ) ).pairs, [ { ref: refs[ rep.index ], slot: '.sgs-accordion-item__header', draft: { tpl: 'Root/27#1' } } ] );
+} );
+
+test( 'MUST FAIL: a loop copy\'s inner element that no other copy reads through is no part pair (a file input inside a form field\'s file zone)', () => {
+	const elements = [ [ 'R/0#0', null ], [ 'R/1#0', 'R/0#0' ], [ 'R/2#0', 'R/1#0' ], [ 'R/1#1', 'R/0#0' ], [ 'R/2#1', 'R/1#1' ] ].map( ( [ key, parentKey ] ) => ( { key, parentKey } ) );
+	const parentOf = new Map( elements.map( ( e ) => [ e.key, e.parentKey ] ) );
+	const node = { draftRef: { tpl: 'R/1#0' }, draftSlots: { '.sgs-form-field__file-zone > input:nth-of-type(2)': { tpl: 'R/2#0' } } };
+	assert.deepEqual( outsideSlotPairs( node, 'cr-ref-x-1', parentOf ), { pairs: [], left: [] } );
+	assert.deepEqual( outsideSlotPairs( node, 'cr-ref-x-1', parentOf, new Set( [ 'R/2#0' ] ) ).pairs.length, 1, 'the same slot, read through by another copy, is the representative\'s own part' );
 } );
 
 test( 'negative control: a part the draft draws outside the block\'s element still pairs on its own (the burger in another row)', () => {
@@ -85,4 +97,18 @@ test( 'negative control: a loop copy\'s pseudo-element or `>` special slot is no
 	const parentOf = new Map( elements.map( ( e ) => [ e.key, e.parentKey ] ) );
 	const node = { draftRef: { tpl: 'R/1#1' }, draftSlots: { '::before': { tpl: 'R/3#0' }, '>reveal-image': { tpl: 'R/4#0' }, '.part': { tpl: 'R/2#0' } } };
 	assert.deepEqual( outsideSlotPairs( node, 'cr-ref-x-2', parentOf ).pairs, [ { ref: 'cr-ref-x-2', slot: '.part', draft: { tpl: 'R/2#1' } } ] );
+} );
+
+test( 'a copy with no category text, or none drawn inside its header, gets no eyebrow pair', () => {
+	const it = items.find( ( n ) => 'Root/26#3' === n.node.draftRef.tpl );
+	const swap = ( attrs, elements = inventory.elements ) => skeletonPairs( nodes.map( ( n ) => ( n === it ? { ...n, node: { ...n.node, attributes: { ...n.node.attributes, ...attrs } } } : n ) ), refs, { inventory: { elements } } ).pairs.filter( ( p ) => p.ref === refs[ it.index ] && '.sgs-accordion-item__eyebrow' === p.slot );
+	assert.equal( swap( {} ).length, 1 );
+	assert.deepEqual( swap( { category: '' } ), [] );
+	assert.deepEqual( swap( {}, inventory.elements.filter( ( e ) => 'Root/29#3' !== e.key ) ), [] );
+} );
+
+test( 'MUST FAIL: a block that is no loop copy pairs nothing of the parts its loop items read through (the accordion\'s own unit slots)', () => {
+	const parentOf = new Map( inventory.elements.map( ( e ) => [ e.key, e.parentKey ] ) );
+	const acc = { draftRef: { tpl: 'Root/23#0' }, draftSlots: { '.sgs-container:nth-of-type(2) > .sgs-accordion-item__header': { tpl: 'Root/27#1' } } };
+	assert.deepEqual( outsideSlotPairs( acc, 'cr-ref-x-acc', parentOf, new Set( [ 'Root/27#1' ] ) ), { pairs: [], left: [] } );
 } );

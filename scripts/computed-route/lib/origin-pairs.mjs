@@ -8,7 +8,11 @@
 //   only while its own words are rendered (variantScope). Unscoped, the variant's pair compares the draft element with
 //   a hidden block at every width the default shows, and the default's at every width the variant shows.
 import { childrenOutside } from './identity.mjs';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { copylessKey } from './fact-key.mjs';
+
+const LOOP_COPY_TEXT_PARTS = JSON.parse( fs.readFileSync( fileURLToPath( new URL( '../data/skeleton-decisions.json', import.meta.url ) ), 'utf8' ) ).rules.loopCopyTextParts?.blocks ?? {};
 
 // The selector, document-wide, for the element a tpl key names inside its own import host (an element inside a deeper
 // host is excluded), or null when a selector cannot name it alone: a copy past the first in its chain (querySelector
@@ -97,16 +101,30 @@ function inLoop( key, parentOf ) {
 	return [ ...parentOf.keys() ].some( ( k ) => k !== key && parentOf.get( k ) === parentOf.get( key ) && copylessKey( k ) === copylessKey( key ) );
 }
 
+// The draft elements a loop's copies read their parts through: a slot finder that lands in a sibling copy of its node's own template.
+// The copy that holds such an element is the loop's representative, and its own element is its own part.
+function readThrough( nodes, parentOf ) {
+	const through = new Set();
+	for ( const { node } of nodes ) {
+		const base = keyOf( node.draftRef );
+		for ( const f of Object.values( node.draftSlots || {} ) ) {
+			const key = keyOf( f );
+			base && key && null !== ownCopyKey( key, base, parentOf ) && through.add( key );
+		}
+	}
+	return through;
+}
+
 // The parts a block renders inside itself whose draft elements the draft draws outside the block's own element (a
 // navigation's burger the draft places in another row): the block's pair cannot reach them on the draft, and the draft
 // element's nearest paired ancestor would count it as its own part. Each pairs on its own: the skeleton's draft element
 // for that slot against the slot inside the block. A part inside another such part goes with it; a slot on the block's
 // own draft element is the block's pair, and slots sharing one draft element pair once. A part inside the element of a loop copy pairs
-// too, as the copy's own element: the walker reads an element's text on the paint carrying most of its text and passes over every element
+// too, as the copy's own element (a slot read through a sibling copy, or one the loop's other copies read through: `through`, readThrough): the walker reads an element's text on the paint carrying most of its text and passes over every element
 // another pair measures (parity/lib/paint.mjs::textCarrier), so a copy whose own header is no pair reads its eyebrow as the copy root's
 // text and Solve writes the eyebrow's look onto the root (Mama's Help FAQ items). Returns { pairs: [ { ref, slot,
 // draft } ], left: [ { ref, why } ] } (left: a slot whose draft element is not in the inventory, so its place is unknown).
-export function outsideSlotPairs( node, ref, parentOf ) {
+export function outsideSlotPairs( node, ref, parentOf, through = new Set() ) {
 	const base = keyOf( node.draftRef );
 	if ( ! base || ! parentOf?.size ) {
 		return { pairs: [], left: [] };
@@ -120,6 +138,7 @@ export function outsideSlotPairs( node, ref, parentOf ) {
 		if ( ! key ) {
 			continue;
 		}
+		const named = key;
 		const own = ownCopyKey( key, base, parentOf );
 		if ( undefined === own ) {
 			seen.has( key ) || left.push( { ref, why: `slot ${ slot } is read through another copy of its loop and this copy draws no such element` } );
@@ -134,12 +153,31 @@ export function outsideSlotPairs( node, ref, parentOf ) {
 		const place = inside( key, base, parentOf );
 		if ( null === place ) {
 			left.push( { ref, why: `slot ${ slot } draft element not in the inventory` } );
-		} else if ( ! place || ( loop && ! SPECIAL_SLOT.test( slot ) ) ) {
+		} else if ( ! place || ( loop && ( own || through.has( named ) ) && ! SPECIAL_SLOT.test( slot ) ) ) {
 			found.push( [ slot, own ? { ...f, tpl: key } : f, key ] );
 		}
 	}
 	const pairs = found.filter( ( [ , , k ] ) => ! found.some( ( [ , , g ] ) => g !== k && inside( k, g, parentOf ) ) ).map( ( [ slot, f ] ) => ( { ref, slot, draft: f } ) );
 	return { pairs, left };
+}
+
+// The text parts of a loop copy's paired part (data/skeleton-decisions.json `rules.loopCopyTextParts`): an accordion item's category
+// eyebrow is a part of the block (`.sgs-accordion-item__eyebrow`) printing the item's `category`, and sits inside the header the copy's
+// part pair measures. The header's text is the question, not the eyebrow above it, so the eyebrow is a pair of its own (the walker
+// reads an element's text on the paint carrying most of it, passing over every element another pair measures): the element inside the
+// copy's part whose words are the attribute's text. Returns [ { ref, slot, draft } ].
+function textPartPairs( { name, node }, ref, partPairs, parentOf, wordsOf ) {
+	const out = [];
+	for ( const { attribute, slot } of LOOP_COPY_TEXT_PARTS[ name ] || [] ) {
+		const text = String( node.attributes?.[ attribute ] ?? '' ).trim();
+		const host = partPairs.find( ( p ) => p.draft?.tpl && ! SPECIAL_SLOT.test( p.slot ) );
+		if ( ! text || ! host ) {
+			continue;
+		}
+		const key = [ ...parentOf.keys() ].find( ( k ) => wordsOf.get( k ) === text && inside( k, host.draft.tpl, parentOf ) );
+		key && ! partPairs.some( ( p ) => p.slot === slot ) && out.push( { ref, slot, draft: { ...host.draft, tpl: key } } );
+	}
+	return out;
 }
 
 // nodes: lib/fill-skeleton.mjs::skeletonNodes( skeleton ); refs: the ref of each node by index; inventory: the surface's
@@ -148,6 +186,8 @@ export function outsideSlotPairs( node, ref, parentOf ) {
 // variant pair kept as the shared finder because no selector names its elements).
 export function skeletonPairs( nodes, refs, { inventory = null } = {} ) {
 	const parentOf = new Map( ( inventory?.elements || [] ).map( ( e ) => [ e.key, e.parentKey ?? null ] ) );
+	const wordsOf = new Map( ( inventory?.elements || [] ).map( ( e ) => [ e.key, String( e.words ?? '' ).trim() ] ) );
+	const through = readThrough( nodes.filter( ( x ) => undefined !== x.node.draftRef ), parentOf );
 	const pairs = [];
 	const left = [];
 	const unscoped = [];
@@ -165,8 +205,8 @@ export function skeletonPairs( nodes, refs, { inventory = null } = {} ) {
 			const slots = Object.keys( n.node.draftSlots || {} );
 			slots.length && left.push( { ref, why: `its width variants share one draft element, so its ${ slots.length } part slot${ 1 === slots.length ? '' : 's' } stay unpaired` } );
 		} else {
-			const parts = outsideSlotPairs( n.node, ref, parentOf );
-			pairs.push( ...parts.pairs );
+			const parts = outsideSlotPairs( n.node, ref, parentOf, through );
+			pairs.push( ...parts.pairs, ...textPartPairs( n, ref, parts.pairs, parentOf, wordsOf ) );
 			left.push( ...parts.left );
 		}
 		if ( ! variant && ! others.length ) {
