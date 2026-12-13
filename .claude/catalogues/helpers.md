@@ -270,6 +270,15 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_instalment_minor` | `function sgs_instalment_minor( int $total_minor, int $count ): int` | One instalment of a total: the total in minor units divided by the count, rounded to the nearest minor unit (£139 over 3 is 4633). The JS… | no markup |
 | `sgs_instalments_note_fill` | `function sgs_instalments_note_fill( string $note, string $amount_html ): string` | A typed instalments note with its amount in place, for a note the server prints whole (the buy box's): the note through… | no markup |
 
+#### `includes/helpers-close-icon.php` — 4 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_close_icon_size_css` | `function sgs_close_icon_size_css( string $selector, $raw, array $opts = array() ): string` | The scoped rules that size a close cross, per device. | no markup |
+| `sgs_close_icon_stroke_css` | `function sgs_close_icon_stroke_css( string $selector, $raw, array $opts = array() ): string` | The scoped rules that set the thickness of a close cross's lines. | no markup |
+| `sgs_close_tap_size_css` | `function sgs_close_tap_size_css( string $selector, $raw ): string` | The scoped rule that sets a close button's tap area: its width and height floor. | no markup |
+| `sgs_close_tap_floor_css` | `function sgs_close_tap_floor_css( string $selector, $size_raw, string $var ): array` | The rule that zeroes a close button's tap floor wherever the cross's size is set, so the button wraps the cross it sizes. It prints in the… | no markup |
+
 #### `includes/helpers-close-offset.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -896,7 +905,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_separators_caps` | `function sgs_separators_caps( string $block_name, string $attribute = 'separators', array $override = array()…` | What a block offers for one separators attribute, read from its block.json `supports.sgs.separators.<attribute>` (axes, edges, hover… | no markup |
 | `sgs_separators_normalise` | `function sgs_separators_normalise( $raw, array $caps = array() ): array` | The whole setting, sanitised and resolved. | no markup |
 | `sgs_separators_active` | `function sgs_separators_active( array $normalised ): bool` | Whether a normalised setting draws any line. | no markup |
-| `sgs_separators_gap_axis` | `function sgs_separators_gap_axis( $raw, string $axis ): string` | One axis of a gap tier value (`<row> <column>`, or one length for both). A value holding a function (`var(--x, 4px)`, `calc(…)`) is used… | no markup |
+| `sgs_separators_gap_axis` | `function sgs_separators_gap_axis( $raw, string $axis ): string` | One axis of a gap tier value (`<row> <column>`, or one length for both). The value is split on whitespace outside brackets, so a pair that… | no markup |
 
 #### `includes/helpers-shadow-bleed.php` — 8 function(s)
 
@@ -1245,7 +1254,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**120 files, 631 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**121 files, 635 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1261,6 +1270,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `CarouselArrowPlacement.js` | `CarouselArrowPlacementItems (default)` | Where a carousel's previous and next arrows sit: the two inspector items for `arrowPlacement` and `arrowHeaderGap`. |
 | `CarouselControls.js` | `CarouselControls (default)`, `carouselControlsAttrKeys`, `carouselControlsColourRows` | The carousel controls mount: one component for a slider block's arrows (and its pause button) and its dots. |
 | `CarouselDotsPanel.js` | `CarouselDotsPanel (default)`, `carouselDotsAttrName`, `carouselDotsAttrKeys`… | The carousel dots kit's editor panel mount. |
+| `CloseIconControls.js` | `CloseIconControls (default)`, `CloseIconSizeControl`, `CloseIconStrokeControl`… | CloseIconControls: the inspector controls for the shared close-button set (includes/helpers-close-icon.php). |
 | `CloseOffsetControl.js` | `CloseOffsetControl (default)`, `closeOffsetAt`, `closeOffsetTransform` | CloseOffsetControl: the inspector control for the shared close-offset shape (includes/helpers-close-offset.php). |
 | `ColumnShapePicker.js` | `ColumnShapePicker (default)`, `weightsToTrack`, `activeShapeKey`, `ColumnShapePicker` | ColumnShapePicker — pick a column SHAPE by clicking a diagram (FR-37-42). |
 | `ControlLabelContext.js` | `ControlLabelContext` | The visible label of the wrapper a control sits in (`ResponsiveOverride`). A control mounted without its own label takes this as… |
@@ -1336,7 +1346,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**82 files.**
+**83 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

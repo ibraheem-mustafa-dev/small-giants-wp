@@ -585,6 +585,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-box-control-presets.py` | manifest+script-call | - roll the C16 spacing-preset dropdown out from its |
 | `migrate-box-longhands.py` | manifest+npm+script-call | CR6: move padding, margin and corner-radius boxes off the shorthands that zero-fill unset sides. |
 | `migrate-breakpoint-bounds.py` | script-call | : rewrite whole-pixel device upper bounds to the fractional-safe form. |
+| `migrate-close-standard.py` | — | Move the close-button settings of sgs/cart and the shop filter panel onto sgs/nav-drawer's standard names (source tree). |
 | `migrate-colour-picker-to-panel.py` | manifest | - migrate raw <DesignTokenPicker> colour mounts in a |
 | `migrate-connector-line-style.php` | — | Live-content sweep that moves the connector line style onto `connectorLineStyle` (FP-14: the render carries no fallback, the saved content is… |
 | `migrate-core-blocks/block_parser.py` | manifest+script-call+test-import | Span-preserving WordPress block-comment parser. |
@@ -632,6 +633,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-fx-list-match.py` | script-call | Make every reader of `data-sgs-fx` match a TOKEN, not the whole attribute value (Spec 38A FR-38A-23). |
 | `migrate-gallery-layout.php` | script-call | Live-content sweep for the sgs/gallery per-device layout (FW-E, FP-14). |
 | `migrate-hero-custom-fit.php` | — | Live-content sweep that retires the hero's `splitMediaObjectFit: "custom"` value (FP-14: the render carries no fallback, the saved content is… |
+| `migrate-icon-list-gap.py` | — | Move sgs/icon-list's stored `gap` string onto the shared per-device gap shape in source files (patterns and build trees). |
 | `migrate-length-sanitiser.py` | manifest+script-call | Move every LENGTH-valued call site from the crude sanitiser to the hardened one. |
 | `migrate-media-system/apply-content.php` | script-call | Writes rewritten block markup straight to the database (never `wp_update_post`: kses and revisions mangle markup). |
 | `migrate-media-system/apply_selftest.py` | script-call | Offline proof of `apply-content.php` with a fake `$wpdb` that logs every statement: it refuses a non-InnoDB table before |
