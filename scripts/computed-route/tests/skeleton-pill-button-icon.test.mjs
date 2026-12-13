@@ -5,6 +5,9 @@
 //     (rules.typedArrows, the mapping rules.cardAction also uses), and the label is the words alone. An arrow typed inside the words stays in them.
 //  3. A pill the draft does not link itself, inside a row whose click handler scrolls to the page's form and sets its fields, takes that handler's
 //     link (the form with the row's own values in the query), so the control that looks like the way in is the way in.
+//  4. A tile that stacks its icon above the words (a column flex box: Mama's drawer contact tiles, a 78px card with the 36px icon circle over
+//     "WhatsApp") is not a pill: `sgs/button` only places its icon before or after the label, so the tile stays the container it is drawn as and its
+//     icon span its own block. The same tile laid as a row is a button again.
 // Real inputs: the Indus careers team row (tests/fixtures/skeleton-pill-button-icon/indus-careers-team.inventory.json), Mama's footer and home links
 // ("Build your box →", "All gifts →"). Eye Care's saved proposals hold no pillButton row with a typed arrow or an icon span. Synthetic inventories in
 // the readers' shapes hold the form-opening row and the controls.
@@ -50,7 +53,7 @@ test( 'MUST FAIL: Mama\'s "Build your box →" in the footer and "All gifts →"
 const num = ( key ) => Number( /\/(\d+)#/.exec( key )[ 1 ] );
 const place = ( x, y, w = 300, h = 40 ) => ( { 375: { x, y, w, h }, 768: { x, y, w, h }, 1440: { x, y, w, h } } );
 const el = ( key, parentKey, tag, words = '', x = {} ) => ( { key, parentKey, depth: x.depth ?? 1, tag, template: 'Root', tpl: num( key ), attrs: x.attrs || {}, words, allText: x.allText ?? words, membership: x.membership ?? [], srcTag: tag, srcOwnText: words,
-	snippet: x.snippet ?? `<${ tag } data-dc-tpl="${ num( key ) }"${ x.click ? ` sc-camel-on-click="{{ ${ x.click } }}"` : '' }>${ words }</${ tag }>`, box: x.box || place( 0, 100, 300, 40 ), visible: { 375: true, 768: true, 1440: true }, display: x.display || 'block', flexDirection: 'row', screenshots: {}, widths: [ 375, 768, 1440 ] } );
+	snippet: x.snippet ?? `<${ tag } data-dc-tpl="${ num( key ) }"${ x.click ? ` sc-camel-on-click="{{ ${ x.click } }}"` : '' }>${ words }</${ tag }>`, box: x.box || place( 0, 100, 300, 40 ), visible: { 375: true, 768: true, 1440: true }, display: x.display || 'block', flexDirection: x.flexDirection || 'row', screenshots: {}, widths: [ 375, 768, 1440 ] } );
 const inv = ( elements ) => ( { generated: 'test', source: 'test', root: 'main', keyFormat: 'tpl', checks: { duplicateKeys: 0 }, elements } );
 const link = ( words, glyph, o = {} ) => [
 	el( 'Root/1#0', null, 'main', '', { depth: 0 } ),
@@ -113,6 +116,66 @@ test( 'control: a link holding two pieces of text stays a whole-card link, not a
 	];
 	const r = run( elements );
 	assert.equal( rowAt( r, 'Root/3#0' ).rule, 'wholeCardLink' );
+} );
+
+// ---- a tile that stacks its icon above the label stays a container ----
+const tileInv = ( flexDirection ) => {
+	const d = fixture( DIR, 'mamas-drawer-contact-tile.inventory.json' );
+	const tile = d.elements.find( ( e ) => 'Root>SiteHeader@7#0/107#0' === e.key );
+	tile.flexDirection = flexDirection;
+	return d;
+};
+const TILE = 'Root>SiteHeader@7#0/107#0';
+const TILE_ICON = 'Root>SiteHeader@7#0/108#0';
+
+test( 'MUST FAIL: Mama\'s drawer WhatsApp tile (flex column, the 36px icon circle above the label) stays a container and its icon span stays its own icon block', () => {
+	const r = propose( tileInv( 'column' ), { client: 'mamas', surface: 'drawer-menu', kind: 'drawer' } );
+	assert.equal( nodeAt( r, TILE )?.name, 'sgs/container', `got ${ rowAt( r, TILE ).block } by ${ rowAt( r, TILE ).rule }` );
+	assert.notEqual( rowAt( r, TILE ).rule, 'pillButton' );
+	assert.notEqual( rowAt( r, TILE_ICON ).action, 'absorbed', 'the icon is not swallowed into a button that would paint it beside the words' );
+	assert.equal( nodeAt( r, TILE_ICON )?.name, 'sgs/icon' );
+} );
+
+test( 'control: the same tile laid as a row (flex-direction row) is one button with its icon, so the guard keys on the stacking and not on the tile', () => {
+	const r = propose( tileInv( 'row' ), { client: 'mamas', surface: 'drawer-menu', kind: 'drawer' } );
+	assert.equal( nodeAt( r, TILE )?.name, 'sgs/button' );
+	assert.equal( rowAt( r, TILE ).rule, 'pillButton' );
+	assert.equal( rowAt( r, TILE_ICON ).action, 'absorbed' );
+	assert.equal( nodeAt( r, TILE ).attributes.label, 'WhatsApp' );
+} );
+
+test( 'a typed arrow span under the words of a column flex link is not the button\'s icon: the arrow stays in the label as before', () => {
+	const elements = link( 'Shop gifts', '→' );
+	elements.find( ( e ) => 'Root/3#0' === e.key ).flexDirection = 'column-reverse';
+	const r = run( elements );
+	const b = button( r );
+	assert.equal( b.attributes.icon, undefined, 'no arrow icon: the arrow is not beside the words' );
+	assert.match( b.attributes.label, /Shop gifts\s*→/ );
+} );
+
+test( 'a block-level link holding a block-level icon span stacks it; one holding an inline span does not', () => {
+	const stack = ( kidDisplay ) => {
+		const elements = link( 'Visit the shop', '' );
+		const a = elements.find( ( e ) => 'Root/3#0' === e.key );
+		a.display = 'block';
+		elements.splice( 2, 0, { ...el( 'Root/4#0', 'Root/3#0', 'span', '', { depth: 2, box: place( 0, 100, 20, 20 ) } ), display: kidDisplay } );
+		return run( elements );
+	};
+	assert.notEqual( rowAt( stack( 'block' ), 'Root/3#0' ).rule, 'pillButton' );
+	assert.equal( rowAt( stack( 'inline-block' ), 'Root/3#0' ).rule, 'pillButton' );
+} );
+
+test( 'a grid link with its icon span stacks them unless the draft declares grid columns', () => {
+	const grid = ( style ) => {
+		const elements = link( 'Visit the shop', '' );
+		const a = elements.find( ( e ) => 'Root/3#0' === e.key );
+		a.display = 'grid';
+		a.attrs = { ...a.attrs, style };
+		elements.splice( 2, 0, { ...el( 'Root/4#0', 'Root/3#0', 'span', '', { depth: 2, box: place( 0, 100, 20, 20 ) } ), display: 'flex' } );
+		return run( elements );
+	};
+	assert.notEqual( rowAt( grid( 'display:grid;gap:6px' ), 'Root/3#0' ).rule, 'pillButton' );
+	assert.equal( rowAt( grid( 'display:grid;grid-template-columns:auto 1fr' ), 'Root/3#0' ).rule, 'pillButton' );
 } );
 
 // ---- a pill inside a row whose click handler opens the page's form ----

@@ -461,6 +461,19 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	};
 	// The setting a typed arrow leaf ("→" in a filled circle after the words of a call to action) names, from
 	// rules.typedArrows.icons, or null: a leaf whose only words are one such arrow.
+	// A child laid above or below its parent's own words, not beside them: the parent is a column flex box or a grid with no columns
+	// declared, or it is a block box whose child is a block-level box (an inline or inline-block child shares the words' line).
+	const BLOCK_LEVEL = /^(?:block|flex|grid|list-item|table|flow-root)$/;
+	const stacksAbove = ( p, k ) => {
+		if ( /^(?:inline-)?flex$/.test( p.display ?? '' ) ) {
+			return /^column/.test( p.flexDirection ?? '' );
+		}
+		if ( /^(?:inline-)?grid$/.test( p.display ?? '' ) ) {
+			const st = declared( p, tokens );
+			return ! /\S/.test( st[ 'grid-template-columns' ] ?? '' ) && ! /column/.test( st[ 'grid-auto-flow' ] ?? '' );
+		}
+		return BLOCK_LEVEL.test( k.display ?? '' );
+	};
 	const typedArrowOf = ( k ) => ( ! m.blockKids( k ).length ? R.typedArrows?.icons?.[ m.words( k ).trim() ] ?? null : null );
 	// An element that holds words of its own and, besides them, only typed arrows and bare decorations: the call to action
 	// the arrow ends. It is no card link itself.
@@ -1117,9 +1130,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// count or a typed glyph (stars) they are the label.
 			// An arrow typed in a span of its own beside the words is the button's icon (rules.typedArrows), no piece of text. Words of its
 			// own beside only wordless icon spans (and that arrow) are one piece of text: the button's label, the spans its icon.
-			const arrow = kidsB.find( ( k ) => !! typedArrowOf( k ) ) ?? null;
+			const arrowKid = kidsB.find( ( k ) => !! typedArrowOf( k ) ) ?? null;
+			// A tile that stacks its icon above the words (a column flex box, or an icon span laid as a block of its own) is not that
+			// button: the button's icon sits before or after the label, so such a tile keeps the container it is drawn as.
+			const stacked = kidsB.some( ( k ) => ( k === arrowKid || bare( k ) ) && stacksAbove( e, k ) );
+			const arrow = stacked ? null : arrowKid;
 			const leaves = textLeaves( e ).filter( ( k ) => k !== arrow );
-			const iconsOnly = !! m.words( e ) && ! leaves.length && kidsB.every( ( k ) => k === arrow || bare( k ) );
+			const iconsOnly = ! stacked && !! m.words( e ) && ! leaves.length && kidsB.every( ( k ) => k === arrow || bare( k ) );
 			const texts = iconsOnly ? [ e ] : m.words( e ) && ! oneLabel && leaves.some( ( k ) => /\p{L}/u.test( m.words( k ) ) ) ? [ e, ...leaves ] : leaves;
 			if ( ! oneLabel && ( texts.length >= 2 || inner.some( ( k ) => HEADING.test( k.tag ) ) ) ) {
 				if ( ! isLink ) {

@@ -20,7 +20,7 @@ const place = ( x, y, w = 300, h = 40 ) => {
 	const b = { x, y, w, h };
 	return { 375: b, 768: b, 1440: b };
 };
-const el = ( key, parentKey, tag, words = '', x = {} ) => ( { key, parentKey, depth: x.depth ?? 1, tag, template: 'Root', tpl: num( key ), attrs: x.attrs || {}, words, allText: x.allText ?? words, membership: [], srcTag: tag, srcOwnText: words, snippet: x.snippet ?? `<${ tag } data-dc-tpl="${ num( key ) }">${ words }</${ tag }>`, box: x.box || place( 0, 100, 1200, 80 ), visible: { 375: true, 768: true, 1440: true }, display: 'block', flexDirection: 'row', screenshots: {} } );
+const el = ( key, parentKey, tag, words = '', x = {} ) => ( { key, parentKey, depth: x.depth ?? 1, tag, template: 'Root', tpl: num( key ), attrs: x.attrs || {}, words, allText: x.allText ?? words, membership: [], srcTag: tag, srcOwnText: words, snippet: x.snippet ?? `<${ tag } data-dc-tpl="${ num( key ) }">${ words }</${ tag }>`, box: x.box || place( 0, 100, 1200, 80 ), visible: { 375: true, 768: true, 1440: true }, display: x.display ?? 'block', flexDirection: 'row', screenshots: {} } );
 const inv = ( elements ) => ( { generated: 'test', source: 'test', root: 'div', keyFormat: 'tpl', checks: { duplicateKeys: 0 }, elements } );
 
 // A page with one card link: a heading and a line, then a call to action `cta` words with `glyph` typed in a span of its own.
@@ -73,7 +73,7 @@ test( 'a link of its own (no card) with words and an arrow is one pill button, t
 	const elements = [
 		el( 'Root/1#0', null, 'div', '', { depth: 0 } ),
 		el( 'Root/2#0', 'Root/1#0', 'section', '', { depth: 1 } ),
-		el( 'Root/3#0', 'Root/2#0', 'a', 'Shop gifts', { depth: 2, attrs: { href: 'https://example.com/gifts/' }, allText: 'Shop gifts →', box: place( 0, 100, 200, 34 ) } ),
+		el( 'Root/3#0', 'Root/2#0', 'a', 'Shop gifts', { depth: 2, attrs: { href: 'https://example.com/gifts/' }, allText: 'Shop gifts →', display: 'inline-flex', box: place( 0, 100, 200, 34 ) } ),
 		el( 'Root/4#0', 'Root/3#0', 'span', '→', { depth: 3, box: place( 120, 100, 32, 32 ) } ),
 		el( 'Root/20#0', 'Root/1#0', 'section', 'Visit us in store', { depth: 1 } ),
 	];

@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "const iconsOnly = !! m.words( e ) && ! leaves.length && kidsB.every( ( k ) => k === arrow || bare( k ) );",
+		"find": "const iconsOnly = ! stacked && !! m.words( e ) && ! leaves.length && kidsB.every( ( k ) => k === arrow || bare( k ) );",
 		"replace": "const iconsOnly = false;",
 		"why": "a button with its own words and a wordless icon span has no text, so it is a container again"
 	},
@@ -58,5 +58,35 @@
 		"find": "component: view.entry( from )?.template.component, handler } );",
 		"replace": "component: view.entry( e )?.template.component, handler } );",
 		"why": "the row's handler is read in the pill's component"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const stacked = kidsB.some( ( k ) => ( k === arrowKid || bare( k ) ) && stacksAbove( e, k ) );",
+		"replace": "const stacked = false;",
+		"why": "a tile that stacks its icon above the label becomes a button that paints the icon beside the words"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return /^column/.test( p.flexDirection ?? '' );",
+		"replace": "return false;",
+		"why": "a column flex tile is not seen as stacking its icon"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return ! /\\S/.test( st[ 'grid-template-columns' ] ?? '' ) && ! /column/.test( st[ 'grid-auto-flow' ] ?? '' );",
+		"replace": "return false;",
+		"why": "a grid tile with no declared columns is not seen as stacking its icon"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "return BLOCK_LEVEL.test( k.display ?? '' );",
+		"replace": "return false;",
+		"why": "a block-level icon span in a block-level link is not seen as stacked"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const arrow = stacked ? null : arrowKid;",
+		"replace": "const arrow = arrowKid;",
+		"why": "a typed arrow under the words of a column link is taken as the button's icon"
 	}
 ]
