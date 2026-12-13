@@ -793,6 +793,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-icon-list-gap-migrate-command.php';
 	\WP_CLI::add_command( 'sgs icon-list-gap-migrate', Sgs_Icon_List_Gap_Migrate_Command::class );
 
+	// A hand-placed submit button inside an sgs/form moved onto the form's own Submit settings (the cloner writes the form's own Submit).
+	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-form-submit-migrate-command.php';
+	\WP_CLI::add_command( 'sgs form-submit-migrate', Sgs_Form_Submit_Migrate_Command::class );
+
 	// The one-time copy of a site's saved shop Customizer values onto the shop template's blocks (shop plan Task 3).
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-shop-settings-migrate-command.php';
 	\WP_CLI::add_command( 'sgs shop-settings-migrate', Sgs_Shop_Settings_Migrate_Command::class );
