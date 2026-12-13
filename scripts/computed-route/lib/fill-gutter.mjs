@@ -22,36 +22,51 @@ const px = ( v ) => {
 	return m ? Number( m[ 1 ] ) : null;
 };
 
-// The tier values a setting holds: a plain string is the desktop one.
-const tiers = ( v ) => ( isObj( v ) ? Object.values( v ) : null == v || '' === v ? [] : [ v ] ).filter( ( x ) => 'string' === typeof x && '' !== x );
-
-// Whether the block declares the content width and the padding that make it a banded block, by the framework database.
+// Whether the block declares the content width and the padding that make it a banded block, by the framework database, with the
+// variants whose wrapper prints no band (`supports.sgs.elements.content-band.absentIn`: a split hero runs the wrapper with wrap_inner
+// false, so it carries neither `has-global-padding` nor `sgs-band-gutter` and pays no gutter) and the attribute that names the variant.
 function banded( st, block ) {
 	const key = `gutter|${ block }`;
 	st.gutterBlocks ??= new Map();
 	if ( ! st.gutterBlocks.has( key ) ) {
 		const names = new Set( attrsFor( st.db, block ).map( ( r ) => r.attr_name ) );
-		const row = st.db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, 'contentWidth' );
-		let dflt = [];
+		const dfltOf = ( attr ) => {
+			try {
+				return JSON.parse( st.db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr )?.default_value ?? 'null' );
+			} catch {
+				return null;
+			}
+		};
+		let sgs = {};
 		try {
-			dflt = tiers( JSON.parse( row?.default_value ?? '{}' ) );
+			sgs = JSON.parse( st.db.prepare( 'SELECT support_value FROM block_supports WHERE block_slug = ? AND support_name = ?' ).get( block, 'sgs' )?.support_value ?? '{}' );
 		} catch {}
-		st.gutterBlocks.set( key, names.has( 'contentWidth' ) && names.has( 'padding' ) ? { dflt } : null );
+		const variantAttr = 'string' === typeof sgs?.variantAttr ? sgs.variantAttr : null;
+		st.gutterBlocks.set( key, names.has( 'contentWidth' ) && names.has( 'padding' ) ? { dflt: desktopOf( dfltOf( 'contentWidth' ) ), absentIn: sgs?.elements?.[ 'content-band' ]?.absentIn ?? [], variantAttr, variantDflt: variantAttr ? dfltOf( variantAttr ) : null } : null );
 	}
 	return st.gutterBlocks.get( key );
 }
 
-// Whether a node's attributes make it a block with a content band: a content width other than `full` at some tier (its own,
-// else the one Fill's band pass is about to write for it (`pending`), else the block's default), or any padding set on the band.
+// The desktop tier of a per-device value (a plain string is the desktop one): the wrapper reads a band's content width from it alone.
+const desktopOf = ( v ) => ( isObj( v ) ? v.desktop : v );
+const filled = ( v ) => 'string' === typeof v && '' !== v;
+
+// Whether a node's attributes make the wrapper print a content band, and so the gutter class (class-sgs-container-wrapper.php:
+// `$has_band_props` with wrap_inner not false): a content width other than `full` at the desktop tier (its own, else the one Fill's
+// band pass is about to write for it (`pending`), else the block's default), or a padding value on any side at any tier, and a variant
+// whose wrapper draws a band.
 function hasBand( st, node, name, draftVertical, pending = null ) {
 	const b = banded( st, name );
 	if ( ! b ) {
 		return false;
 	}
-	const own = tiers( node.attributes?.contentWidth );
-	const width = own.length ? own : pending?.length ? pending : b.dflt;
-	const padded = tiers( Object.values( isObj( node.attributes?.padding ) ? node.attributes.padding : {} ).flatMap( ( t ) => ( isObj( t ) ? Object.values( t ) : [ t ] ) ) ).length > 0;
-	return width.some( ( v ) => 'full' !== v ) || padded || draftVertical;
+	const variant = node.attributes?.[ b.variantAttr ] ?? b.variantDflt;
+	if ( b.variantAttr && b.absentIn.includes( variant ) ) {
+		return false;
+	}
+	const width = [ desktopOf( node.attributes?.contentWidth ), pending, b.dflt ].find( filled );
+	const padded = Object.values( isObj( node.attributes?.padding ) ? node.attributes.padding : {} ).some( ( t ) => ( isObj( t ) ? Object.values( t ).some( filled ) : filled( t ) ) );
+	return ( undefined !== width && 'full' !== width ) || padded || draftVertical;
 }
 
 // Whether the draft sets a vertical padding that is not 0 at any width: the vertical padding is written onto the band, so it
@@ -73,7 +88,7 @@ function pendingWidth( st, rec, cal ) {
 	if ( ! st.gutterPlans.has( rec.index ) ) {
 		st.gutterPlans.set( rec.index, bandPlan( st, rec, '', cal ).out?.value ?? null );
 	}
-	return tiers( st.gutterPlans.get( rec.index ) );
+	return desktopOf( st.gutterPlans.get( rec.index ) ) ?? null;
 }
 
 // The gutter a node's element pays at each tier, from the snapshot's `settings.custom.gutter`, or null when the node does not
