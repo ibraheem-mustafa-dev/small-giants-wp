@@ -55,6 +55,7 @@ final class BuyboxMediaSlotsPrintTest extends TestCase {
 			'mainRatio'              => array( array( 'mainRatio' => $tier( '4 / 3' ) ), '4 / 3' ),
 			'thumbBorderWidth'       => array( array( 'thumbBorderWidth' => self::SIDES ), 'border-width:3px 3px 3px 3px' ),
 			'thumbRadius'            => array( array( 'thumbRadius' => $tier( self::CORNERS ) ), 'border-top-left-radius:9px' ),
+			'thumbBoxShadow'         => array( array( 'thumbBoxShadow' => '3px 3px 0 0', 'thumbBoxShadowColour' => '#654321' ), '#654321' ),
 			'thumbFit'               => array( array( 'thumbFit' => $tier( 'contain' ) ), 'object-fit:contain' ),
 			'thumbShape'             => array( array( 'thumbShape' => $tier( array( 'shape' => 'circle' ) ) ), 'border-radius:50%' ),
 			'previewBorderWidth'     => array( array( 'previewBorderWidth' => self::SIDES ), 'border-width:3px 3px 3px 3px' ),

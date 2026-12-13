@@ -14,6 +14,7 @@ import {
 	ResponsiveLengthControl,
 	ResponsiveControl,
 	ResponsiveOverride,
+	ShadowControl,
 } from '../../components';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { borderColourStates } from '../../utils/border-control-props';
@@ -38,6 +39,8 @@ const GALLERY_THUMB_DEFAULTS = {
 	thumbStripOffset: '',
 	thumbSelectedScale: 105,
 	galleryThumbBorderColourCurrent: '',
+	galleryThumbSelectedShadow: '',
+	galleryThumbSelectedShadowColour: '',
 };
 
 /**
@@ -372,6 +375,28 @@ export function BuyboxExtraPanels( { attributes, setAttributes } ) {
 								'Space between the main image and the thumbnail strip. Empty keeps the default 0.75rem.',
 								'sgs-blocks'
 							) }
+						/>
+					</ThumbItem>
+					<ThumbItem
+						label={ __( 'Selected thumbnail shadow', 'sgs-blocks' ) }
+						names={ [
+							'galleryThumbSelectedShadow',
+							'galleryThumbSelectedShadowColour',
+						] }
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					>
+						<ShadowControl
+							label={ __(
+								'Selected thumbnail shadow',
+								'sgs-blocks'
+							) }
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							attrNames={ {
+								base: 'galleryThumbSelectedShadow',
+								colour: 'galleryThumbSelectedShadowColour',
+							} }
 						/>
 					</ThumbItem>
 					<ThumbItem

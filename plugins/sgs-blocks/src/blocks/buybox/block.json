@@ -69,7 +69,6 @@
 				{
 					"prefix": "main",
 					"context": "item",
-					"element": "main-photo-frame",
 					"kinds": [
 						"image"
 					],
@@ -82,17 +81,20 @@
 						"shape",
 						"shadow",
 						"media-padding"
-					]
+					],
+					"element": "main-photo-frame"
 				},
 				{
 					"prefix": "thumb",
 					"context": "item",
+					"element": "gallery-thumb",
 					"kinds": [
 						"image"
 					],
 					"atoms": [
 						"object-fit",
-						"shape"
+						"shape",
+						"shadow"
 					]
 				},
 				{
@@ -448,20 +450,30 @@
 						"css:grid-template-columns": "thumbsPerRow",
 						"css:gap": "thumbGap",
 						"css:margin-top": "thumbStripOffset",
+						"css:width": "galleryThumbSize",
+						"css:object-fit": "thumbFit",
+						"css:mask-image": "thumbShape",
 						"css:border-radius": "thumbRadius",
 						"css:border-width": "thumbBorderWidth",
 						"css:border-style": "thumbBorderStyle",
-						"css:border-color": "thumbBorderColour"
+						"css:border-color": "thumbBorderColour",
+						"css:border-color-gradient": "thumbBorderColourGradient",
+						"css:box-shadow": "thumbBoxShadow",
+						"css:box-shadow-color": "thumbBoxShadowColour"
 					},
 					"states": {
 						"hover": {
 							"attrMap": {
-								"css:border-color": "thumbBorderColourHover"
+								"css:border-color": "thumbBorderColourHover",
+								"css:border-color-gradient": "thumbBorderColourHoverGradient",
+								"css:box-shadow-color": "thumbBoxShadowColourHover"
 							}
 						},
 						"current": {
 							"attrMap": {
 								"css:border-color": "galleryThumbBorderColourCurrent",
+								"css:box-shadow": "galleryThumbSelectedShadow",
+								"css:box-shadow-color": "galleryThumbSelectedShadowColour",
 								"css:transform": "thumbSelectedScale"
 							}
 						}
@@ -1994,6 +2006,16 @@
 			"type": "string",
 			"default": "",
 			"description": "Border colour of the selected gallery thumbnail, the one carrying aria-current=true (palette slug or colour). Empty keeps the primary-token colour."
+		},
+		"galleryThumbSelectedShadow": {
+			"type": "string",
+			"default": "",
+			"description": "Shadow of the selected gallery thumbnail (aria-current=true) as a shape (X Y blur spread, for example 3px 3px 0 0). Empty = no shadow on the selected thumbnail."
+		},
+		"galleryThumbSelectedShadowColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of the selected gallery thumbnail's shadow (palette slug or colour). Empty keeps the text colour."
 		},
 		"thumbSelectedScale": {
 			"type": "number",
@@ -4407,6 +4429,9 @@
 		"thumbBorderColourHover": {"type":["string","object"],"_generated":"media-atoms"},
 		"thumbBorderColourGradient": {"type":["string","object"],"_generated":"media-atoms"},
 		"thumbBorderColourHoverGradient": {"type":["string","object"],"_generated":"media-atoms"},
+		"thumbBoxShadow": {"type":"string","_generated":"media-atoms"},
+		"thumbBoxShadowColour": {"type":"string","_generated":"media-atoms"},
+		"thumbBoxShadowColourHover": {"type":"string","_generated":"media-atoms"},
 		"previewSource": {"type":"object","_generated":"media-atoms"},
 		"previewLoading": {"type":"string","_generated":"media-atoms"},
 		"previewFit": {"type":"object","_generated":"media-atoms"},

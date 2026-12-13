@@ -355,7 +355,8 @@
 							"from": "thumb",
 							"atoms": [
 								"object-fit",
-								"shape"
+								"shape",
+								"shadow"
 							]
 						},
 						"preview": {

@@ -430,6 +430,18 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 		if ( 105.0 !== $thumb_scale ) {
 			$thumb_cur_decls .= 'transform:scale(' . rtrim( rtrim( number_format( $thumb_scale / 100, 4, '.', '' ), '0' ), '.' ) . ');';
 		}
+		// The selected thumbnail's own shadow (galleryThumbSelectedShadow, with its colour); off when the shape is empty.
+		$thumb_cur_shadow = sgs_shadow_decls(
+			$attributes,
+			array(
+				'base'   => 'galleryThumbSelectedShadow',
+				'colour' => 'galleryThumbSelectedShadowColour',
+			),
+			'sgs/buybox'
+		)['normal'];
+		if ( $thumb_cur_shadow ) {
+			$thumb_cur_decls .= implode( ';', $thumb_cur_shadow ) . ';';
+		}
 		if ( '' !== $thumb_cur_decls ) {
 			$css[] = $thumb_cur_sel . '{' . $thumb_cur_decls . '}';
 		}

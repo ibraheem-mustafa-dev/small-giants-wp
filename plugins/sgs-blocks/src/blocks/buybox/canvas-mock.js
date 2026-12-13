@@ -576,6 +576,21 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 					( letter ) => `-${ letter.toLowerCase() }`
 				) }:${ value }`
 		);
+	const thumbShadow = attributes.thumbBoxShadow
+		? composeShadow(
+				attributes.thumbBoxShadow,
+				attributes.thumbBoxShadowColour
+		  )
+		: '';
+	if ( thumbShadow && ! /[;{}<>]/.test( thumbShadow ) ) {
+		thumbDecls.push( `box-shadow:${ thumbShadow }` );
+	}
+	const thumbSelectedShadow = attributes.galleryThumbSelectedShadow
+		? composeShadow(
+				attributes.galleryThumbSelectedShadow,
+				attributes.galleryThumbSelectedShadowColour
+		  )
+		: '';
 	if ( thumbDecls.length ) {
 		css += `${ root } .product-card__thumb{${ thumbDecls.join( ';' ) };}`;
 	}
@@ -592,6 +607,9 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 	}
 	if ( 105 !== thumbScale ) {
 		selectedDecls.push( `transform:scale(${ thumbScale / 100 })` );
+	}
+	if ( thumbSelectedShadow && ! /[;{}<>]/.test( thumbSelectedShadow ) ) {
+		selectedDecls.push( `box-shadow:${ thumbSelectedShadow }` );
 	}
 	if ( selectedDecls.length ) {
 		css += `${ root } .product-card__thumb[aria-current="true"]{${ selectedDecls.join(
