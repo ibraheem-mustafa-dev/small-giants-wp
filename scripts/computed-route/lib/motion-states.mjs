@@ -35,7 +35,9 @@ const hasRun = ( hay, needle ) => needle.length > 0 && hay.some( ( _, i ) => nee
 // { trigger: 'state', state: '<name>' } for a named motion state (the longest name its words spell, else the one
 // published state whose last word is an open word, `menu-open`). `offers`: { names, opens, openWords } (the
 // open words as a Set or a function returning one); `target`: the part the record's element is.
-const DISCLOSURE = /\bchanges? to (?:a )?non-null\b|\bbecomes? non-null\b|\bfalse\s*(?:→|->)\s*true\b/i;
+// The words a record's trigger detail uses for a disclosure opening (a key turning non-null, or false to true): the one pattern the open
+// records' filter (lib/apply-drawer-core.mjs::isOpenRecord) and the state-bound entrance reader share.
+export const DISCLOSURE = /\bchanges? to (?:a )?non-null\b|\bbecomes? non-null\b|\bfalse\s*(?:→|->|â†’)\s*true\b/i;
 
 export function stateTrigger( record, offers, target = 'root' ) {
 	if ( 'state' !== record.trigger?.type ) {

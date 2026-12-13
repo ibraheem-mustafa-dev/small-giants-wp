@@ -3,7 +3,7 @@
 // stagger delay by position, and the one sgsMotion write that merges parts into the saved document and must pass
 // lib/motion-validate.mjs::validateMotionWrite.
 import { elementMotion } from './fill-motion-element.mjs';
-import { openWords } from './motion-states.mjs';
+import { openWords, DISCLOSURE } from './motion-states.mjs';
 import { staggerOf } from './fill-motion-stagger.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { stateRows } from './state-vocab.mjs';
@@ -13,7 +13,6 @@ import { motionTools } from './apply-family-statemotion.mjs';
 
 export { motionTools, sameEntrance, staggerOf };
 
-const DISCLOSURE = /\bchanges? to (?:a )?non-null\b|\bbecomes? non-null\b|\bfalse\s*(?:→|->|â†’)\s*true\b/i;
 const words = new Map();
 export const openWordsOf = ( db ) => {
 	words.has( db ) || words.set( db, openWords( stateRows( db ) ) );

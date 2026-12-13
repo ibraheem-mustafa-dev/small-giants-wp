@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/intake-inventory-trigger.mjs",
+		"find": "if ( isThis( init ) && 'state' === prop( init ) ) {\n\t\t\t\tstate.add( name );",
+		"replace": "if ( isThis( init ) && 'state' === prop( init ) ) {\n\t\t\t\t// state alias dropped",
+		"why": "the local alias of this.state is not read, so s.nav names no key"
+	},
+	{
+		"file": "lib/intake-inventory-trigger.mjs",
+		"find": "} else if ( isThis( init ) && ! /^(?:props|refs|context)$/.test( prop( init ) ) ) {\n\t\t\t\tprev.add( name );",
+		"replace": "} else if ( isThis( init ) && false ) {\n\t\t\t\tprev.add( name );",
+		"why": "the local alias of the previous snapshot (this._prev) is not read"
+	},
+	{
+		"file": "lib/intake-inventory-trigger.mjs",
+		"find": "! /^(?:props|refs|context)$/.test( prop( init ) )",
+		"replace": "true",
+		"why": "this.props read as the previous state: q.nav && !p.nav names a key"
+	},
+	{
+		"file": "lib/intake-inventory-trigger.mjs",
+		"find": "now.filter( ( k ) => before.includes( k ) ).forEach( ( k ) => edges.add( k ) );",
+		"replace": "now.forEach( ( k ) => edges.add( k ) );",
+		"why": "every state key tested in the same condition is called a rising edge"
+	},
+	{
+		"file": "lib/intake-inventory-trigger.mjs",
+		"find": "rising.length ? `: ${ rising.map( ( k ) => `${ k } false → true` ).join( ', ' ) }` : keys.length",
+		"replace": "keys.length",
+		"why": "the rising edge is not written into the detail"
+	},
+	{
+		"file": "lib/intake-inventory-trigger.mjs",
+		"find": "return ( previous ? isPrev : isState || isPrev ) ? prop( x ) : null;",
+		"replace": "return ( previous ? isPrev : isState ) ? prop( x ) : null;",
+		"why": "a read of the previous state is no longer a tested key (ps.X, prevState.X)"
+	},
+	{
+		"file": "lib/motion-states.mjs",
+		"find": "|\\bfalse\\s*(?:→|->|â†’)\\s*true\\b/i;",
+		"replace": "/i;",
+		"why": "the shared disclosure pattern drops 'false → true', so the open record is no longer an open record"
+	}
+]

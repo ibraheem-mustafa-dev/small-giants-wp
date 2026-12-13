@@ -3,30 +3,85 @@
 // lib/intake-inventory-code.mjs::codeModel. Never a regex over the draft.
 import { walkAst } from './intake-census-logic.mjs';
 import { routeKeys } from './intake-inventory-keys.mjs';
-import { isFn, isThis, prop, globalName, textOf, ancestors, memberOf, functionName, literalOf, eventTrigger } from './intake-inventory-code.mjs';
+import { isFn, isThis, prop, globalName, textOf, ancestors, memberOf, functionName, literalOf, eventTrigger, declaratorsOf } from './intake-inventory-code.mjs';
 import { constantReturn, emptyLoop } from './intake-inventory-dead.mjs';
 
 const OBSERVERS = { IntersectionObserver: [ 'scroll-into-view', 'IntersectionObserver callback' ], ResizeObserver: [ 'state', 'ResizeObserver callback (element resize)' ], MutationObserver: [ 'state', 'MutationObserver callback (DOM change)' ] };
 const LIFECYCLE = { componentDidMount: [ 'mount', 'componentDidMount' ], constructor: [ 'mount', 'constructor' ], componentWillUnmount: [ 'state', 'componentWillUnmount (unmount)' ] };
 
 
-// The state keys the tests around a node compare (`this.state.X`, `prevState.X`, `ps.X`, a destructured state key).
-function testedKeys( p, n, stop ) {
-	const keys = new Set();
+// The local names a lifecycle method reads the state and the previous state through: `const p = this._prev || {}, s = this.state;`
+// makes `s` the state and `p` the previous snapshot (any `this.<member>` other than state, props or a ref holder), and the
+// method's own `prevState` / `ps` / `prev` parameters are the previous state. { state: Set, prev: Set } of identifier names.
+function stateAliases( p, method ) {
+	const state = new Set();
+	const prev = new Set( [ 'ps', 'prevState', 'prev' ] );
+	const unwrap = ( n ) => ( 'LogicalExpression' === n?.type && /^(?:\|\||\?\?)$/.test( n.operator ) && 'ObjectExpression' === n.right.type ? n.left : n );
+	for ( const [ name, list ] of declaratorsOf( p ) ) {
+		for ( const d of list.filter( ( x ) => method.start <= x.start && x.end <= method.end ) ) {
+			const init = unwrap( d.init );
+			if ( isThis( init ) && 'state' === prop( init ) ) {
+				state.add( name );
+			} else if ( isThis( init ) && ! /^(?:props|refs|context)$/.test( prop( init ) ) ) {
+				prev.add( name );
+			}
+		}
+	}
+	return { state, prev };
+}
+
+// The state key a member read names when its object is the state (`this.state.X`, or a local alias of `this.state`) or, with
+// `previous`, the previous state (`prevState.X`, `ps.X`, a local alias of `this._prev`), else null.
+function keyRead( x, { state, prev }, previous ) {
+	if ( 'MemberExpression' !== x?.type || x.computed || 'state' === prop( x ) ) {
+		return null;
+	}
+	const o = x.object;
+	const isState = prop( o ) === 'state' || ( 'Identifier' === o?.type && state.has( o.name ) );
+	const isPrev = 'Identifier' === o?.type && prev.has( o.name );
+	return ( previous ? isPrev : isState || isPrev ) ? prop( x ) : null;
+}
+
+// The conditions around a node, nearest first: each `if` or `?:` test (and the left side of an `&&`) the node sits under.
+function testsAround( p, n, stop ) {
+	const tests = [];
 	for ( const a of ancestors( p, n ) ) {
 		if ( a === stop ) {
 			break;
 		}
 		const test = /^(IfStatement|ConditionalExpression)$/.test( a.type ) ? a.test : 'LogicalExpression' === a.type ? a.left : null;
-		if ( test ) {
-			walkAst( test, ( x ) => {
-				if ( 'MemberExpression' === x.type && ! x.computed && ( prop( x.object ) === 'state' || /^(ps|prevState|prev)$/.test( x.object?.name ?? '' ) ) && 'state' !== prop( x ) ) {
-					keys.add( prop( x ) );
-				}
-			} );
-		}
+		test && tests.push( test );
+	}
+	return tests;
+}
+
+// The state keys the tests around a node compare (`this.state.X`, `prevState.X`, `ps.X`, a local alias of either, a destructured state key).
+function testedKeys( p, n, stop ) {
+	const keys = new Set();
+	const names = stateAliases( p, stop );
+	for ( const test of testsAround( p, n, stop ) ) {
+		walkAst( test, ( x ) => {
+			const k = keyRead( x, names, false );
+			k && keys.add( k );
+		} );
 	}
 	return [ ...keys ];
+}
+
+// The state keys a node runs only on the rising edge of: the tests around it conjoin a truthy read of the state key with a
+// negated read of the same key in the previous state (`s.nav && !p.nav`, `!ps.open && this.state.open`): the key went
+// false to true.
+function risingEdges( p, n, stop ) {
+	const names = stateAliases( p, stop );
+	const parts = ( t ) => ( 'LogicalExpression' === t.type && '&&' === t.operator ? [ ...parts( t.left ), ...parts( t.right ) ] : [ t ] );
+	const edges = new Set();
+	for ( const test of testsAround( p, n, stop ) ) {
+		const all = parts( test );
+		const now = all.map( ( x ) => keyRead( x, names, false ) ).filter( ( k, i ) => k && ! keyRead( all[ i ], names, true ) );
+		const before = all.filter( ( x ) => 'UnaryExpression' === x.type && '!' === x.operator ).map( ( x ) => keyRead( x.argument, names, true ) ).filter( Boolean );
+		now.filter( ( k ) => before.includes( k ) ).forEach( ( k ) => edges.add( k ) );
+	}
+	return [ ...edges ];
 }
 
 // The interval timer that changes a state key: the first `setInterval( callback, delay )` call of the program whose callback
@@ -156,10 +211,11 @@ function triggerWalk( model, comp, node, seen ) {
 	}
 	if ( 'componentDidUpdate' === m.name ) {
 		const keys = testedKeys( p, node, m.node );
+		const rising = risingEdges( p, node, m.node );
 		// A key that only a hashchange or popstate listener writes is the route: the change is a navigation.
 		const routed = keys.length && [ ...routeKeys( p ) ].length && keys.every( ( k ) => routeKeys( p ).has( k ) );
 		const timer = routed ? null : schedulingTimer( p, keys );
-		return done( { type: routed ? 'route' : 'state', detail: `componentDidUpdate${ keys.length ? ` when ${ keys.join( ', ' ) } changes` : '' }${ routed ? ' (set by a hash-route listener)' : '' }`, state_keys: keys, ...( timer ? { timer } : {} ) } );
+		return done( { type: routed ? 'route' : 'state', detail: `componentDidUpdate${ rising.length ? `: ${ rising.map( ( k ) => `${ k } false → true` ).join( ', ' ) }` : keys.length ? ` when ${ keys.join( ', ' ) } changes` : '' }${ routed ? ' (set by a hash-route listener)' : '' }`, state_keys: keys, ...( timer ? { timer } : {} ) } );
 	}
 	const rows = model.rowsByComp.get( comp ) || [];
 	const tpl = rows.find( ( r ) => 'handler' === r.kind && 'template' === r.detail.wiring && r.detail.method === m.name );
