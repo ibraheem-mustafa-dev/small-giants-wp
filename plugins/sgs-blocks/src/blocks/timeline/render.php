@@ -58,6 +58,7 @@ $sgs_tor_margin_desktop  = is_array( $sgs_tor_margin_tiers['desktop'] ) ? $sgs_t
 
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-connector-line.php';
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-gallery-grid-css.php';
 require_once __DIR__ . '/entry-media.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-timeline-switch.php';
 require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
@@ -320,6 +321,22 @@ $border = sgs_border_element_decls(
 );
 
 $scoped_css = '' === $sgs_tl_switch_css ? array() : array( $sgs_tl_switch_css );
+
+// A horizontal row clips what its entries grow into: its `overflow-x:auto` makes the vertical overflow clip too, so a date ring that
+// scales up on hover (sgsMotion `date` hover scale above 1, at any device tier) is cut at the row's edge. The row then carries the
+// shadow-bleed band the swipe rows use (padding cancelled by an equal negative margin, sized per instance by
+// includes/helpers-shadow-bleed.php, the click hand-off of assets/js/bleed-band-taps.js): the grown ring has room and layout does not move.
+$sgs_tl_ring_hover = ( static function ( array $attrs ): float {
+	$state = $attrs['sgsMotion']['elements']['date']['hover']['state'] ?? array();
+	$scale = array( (float) ( $state['values']['scale'] ?? 0 ) );
+	foreach ( (array) ( $state['devices'] ?? array() ) as $device ) {
+		$scale[] = (float) ( $device['scale'] ?? 0 );
+	}
+	return (float) max( $scale );
+} )( $attributes );
+if ( 'horizontal' === $orientation && $sgs_tl_ring_hover > 1.0 ) {
+	$scoped_css[] = $root_sel . ' .sgs-timeline__list{' . sgs_gallery_scroll_bleed_declarations( true ) . '}';
+}
 
 // Connector line style (connectorLineStyle) through the shared emitter: a dashed or dotted rail is a zero-width (vertical)
 // or zero-height (horizontal) line whose border carries the style, in the connector colour and width custom properties.
