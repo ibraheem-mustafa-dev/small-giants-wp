@@ -23,7 +23,7 @@ import { attrsFor } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
-import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots } from './skeleton-part-slots.mjs';
+import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
 import { scIfFields } from './form-scif-fields.mjs';
@@ -765,6 +765,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const place = placePart( { e: p.e, node, tree: skeleton, nodeOfKey, m } );
 		place?.dropped && Object.assign( rowOf[ place.dropped ], { action: 'remove', reason: place.note } );
 		place?.note && ( rowOf[ p.into ].slotNotes = [ ...( rowOf[ p.into ].slotNotes || [] ), place.note ] );
+		// The wrapper that held only the part (the burger's cell) is the block's own element at the widths the part is drawn: the root's
+		// layout there (where the burger sits) is read from it.
+		const alternative = droppedAlternative( { cell: m.byKey[ place?.dropped ], own: m.byKey[ node.draftRef?.tpl ], m, finder } );
+		alternative && ! ( node.widthAlternatives || [] ).some( ( a ) => a.key === alternative.key ) && ( node.widthAlternatives = [ ...( node.widthAlternatives || [] ), alternative ] );
 		if ( ! db ) {
 			return;
 		}

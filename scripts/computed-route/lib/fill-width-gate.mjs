@@ -354,11 +354,13 @@ export const unite = ( a, b ) => complement( intersect( complement( a ), complem
 // from the fact record when it has them, else the tiers its read widths fall in.
 export const alternativeRanges = ( alternatives, facts, rootComponent = null ) => ( alternatives || [] ).reduce( ( at, a ) => unite( at, ( facts ? shownAt( facts, tplKey( { tpl: a.key }, rootComponent ) )?.shown : null ) ?? tierRanges( a.shown || [] ) ), [] );
 
-// The setting that holds the width the pinned sideways track's own narrow form (its touch strip) takes over below, as the skeleton
-// rules name it: data/skeleton-decisions.json `rules.pinnedPanelRow.switch`, as { block: attr }.
+// The setting that holds the width a block's own narrow form takes over below, as the skeleton rules name it, as { block: attr }:
+// the pinned sideways track's touch strip (data/skeleton-decisions.json `rules.pinnedPanelRow.switch`) and the navigation's burger
+// (`rules.navigation.collapseAttribute`, whose burger's cell the draft draws below the width, lib/skeleton-part-slots.mjs::droppedAlternative).
 export const switchAttributes = () => {
-	const rule = JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules?.pinnedPanelRow;
-	return rule?.block && rule.switch ? { [ rule.block ]: rule.switch } : {};
+	const rules = JSON.parse( fs.readFileSync( DECISIONS_FILE, 'utf8' ) ).rules;
+	const rule = rules?.pinnedPanelRow;
+	return { ...( rules?.navigation?.collapseAttribute ?? {} ), ...( rule?.block && rule.switch ? { [ rule.block ]: rule.switch } : {} ) };
 };
 
 // The width a block's own narrow form takes over below, read from the width alternatives its node draws: { attr, value, via } for a

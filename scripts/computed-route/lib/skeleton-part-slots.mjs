@@ -178,6 +178,18 @@ export function placePart( { e, node, tree, nodeOfKey, m } ) {
 	return { dropped: host.key, note: `${ host.key } held only the ${ e.key } part, which ${ node.name } draws where it stands (${ why }), so it is not a block` };
 }
 
+// The element that stands for a block's own element at the widths a part of it is drawn instead (Spec 48 FR-48-6): the wrapper
+// dropped round an absorbed part (the burger's cell of the compact bar), when the draft draws it only at widths the block's own
+// element (the desktop navigation) is not. The block draws the part itself at its root there, so the wrapper's layout (where the
+// burger sits in its cell) is what the root reads at those widths: { key, shown } for the node's `widthAlternatives`
+// (lib/fill-read-alternates.mjs), or null when the wrapper is drawn at a width the block's own element is, or draws nowhere.
+export function droppedAlternative( { cell, own, m, finder } ) {
+	const shown = cell && own ? m.shownAt( cell ) : [];
+	const mine = new Set( own ? m.shownAt( own ) : [] );
+	const key = shown.length && shown.every( ( w ) => ! mine.has( w ) ) ? finder( cell )?.tpl : null;
+	return key ? { key, shown } : null;
+}
+
 // The draft elements that are themselves media a block may draw at an inner element of the same tag.
 export const MEDIA_SELF_TAGS = new Set( [ 'img', 'picture', 'video' ] );
 

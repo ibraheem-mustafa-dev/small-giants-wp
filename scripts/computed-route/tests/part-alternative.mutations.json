@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "alternative && ! ( node.widthAlternatives || [] )",
+		"replace": "false && ! ( node.widthAlternatives || [] )",
+		"why": "the burger's cell would never become the navigation's alternative"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "shown.every( ( w ) => ! mine.has( w ) )",
+		"replace": "shown.some( ( w ) => ! mine.has( w ) )",
+		"why": "a cell drawn at a width the block's own element is drawn would still count as its alternative"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const shown = cell && own ? m.shownAt( cell ) : [];",
+		"replace": "const shown = cell ? m.shownAt( cell ) : [];",
+		"why": "a block with no own element would get an alternative"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "shown.length && shown.every",
+		"replace": "shown.every",
+		"why": "a cell drawn at no width would count as an alternative"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "return { ...( rules?.navigation?.collapseAttribute ?? {} ), ",
+		"replace": "return { ",
+		"why": "the navigation would lose its collapse width once it has a width alternative"
+	}
+]
