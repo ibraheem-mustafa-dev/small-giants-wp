@@ -97,3 +97,14 @@ for ( const client of [ 'mamas-munches-redesign', 'indus-foods', 'eye-care-ward-
 		assert.ok( bottomIs( field, 20 ), `the field's margin: ${ text( field ) }` );
 	} );
 }
+
+// A block that is block flow at its root but has a flex or grid element elsewhere (a testimonial's footer, an accordion item's header)
+// lays its children out as block flow: only the element that holds the children counts, so margins still collapse and the field keeps 20px.
+for ( const [ block, client ] of [ [ 'sgs/testimonial', 'mamas-munches-redesign' ], [ 'sgs/accordion-item', 'mamas-munches-redesign' ], [ 'sgs/business-info', 'mamas-munches-redesign' ], [ 'sgs/breadcrumbs', 'indus-foods' ] ] ) {
+	test( `control (${ client } ${ block }): a block-flow root with an unrelated flex part keeps the whole 20px carried margin`, () => {
+		const cal = real( block, client );
+		assert.ok( Object.entries( cal.elements ).some( ( [ k, v ] ) => '' !== k && /^\.[\w-]+$/.test( k ) && /(flex|grid)$/.test( String( v?.[ 1440 ]?.display ?? '' ) ) ), 'the record has a flex or grid element that does not hold the children' );
+		const [ field ] = run( { block, cal } );
+		assert.ok( bottomIs( field, 20 ), `the field's margin: ${ text( field ) }` );
+	} );
+}

@@ -2,6 +2,7 @@
 // comes from lib/resolve.mjs::resolve (R-47-3); this module decides only which tiers differ from what the node already
 // shows (R-47-5), tries the slots a setting could paint, and turns a fluid size into a clamp() where the setting takes one.
 import { contentSelectors } from './fill-content-selector.mjs';
+import { openDb } from './db.mjs';
 import { resolve, splitProperty, LOOSE, timeToMs } from './resolve.mjs';
 import { samePaint, exactPaint, paintCanon, PX_TOL } from './css-equivalence/tolerance.mjs';
 import { fitFluid, acceptsClamp, applyClamp, LENGTH_PROPS } from './fill-values.mjs';
@@ -288,7 +289,7 @@ export function gapPaintsNothing( prop, styles, snap ) {
 // The gap the CLONE block's own layout paints on this axis by default at a width, as the calibrated paint states it ('8px'), or null
 // where it paints none: a grid, or a flex container on the gap's main axis or wrapping, with a non-zero gap, on an element the
 // block's `gap` setting reaches. The elements judged are the one being resolved (`slot`), the slots the block's `gap` setting paints,
-// and the block's inner layout elements (a single-class path such as a form's `.sgs-form__inner`, which takes the root's gap by
+// and the block's inner layout box (innerLayoutSlots: a form's `.sgs-form__inner`, which takes the root's gap by
 // inheritance). A draft gap that paints nothing on the draft's box (gapPaintsNothing) is still a value the clone must be told where
 // the block paints a gap of its own: its default stays unless the setting writes the 0 the draft paints.
 export function cloneGapPaint( cal, slot, width, prop ) {
@@ -311,11 +312,30 @@ export function cloneGapPaint( cal, slot, width, prop ) {
 	return null;
 }
 
+// The element each placement of a block's `gap` setting paints, as the last class of its selector (the framework database's
+// setting_placements: a form's `.sgs-form--has-gap .sgs-form__inner` is its inner layout box, a footer row's
+// `.sgs-site-footer-row>.sgs-container__inner` its band), kept to the elements the calibration measured. Per block.
+const INNER_LAYOUT = new Map();
+let layoutDb = null;
+function innerLayoutSlots( cal ) {
+	const block = cal?.block;
+	if ( ! block ) {
+		return [];
+	}
+	if ( ! INNER_LAYOUT.has( block ) ) {
+		layoutDb ??= openDb();
+		const rows = layoutDb.prepare( "SELECT DISTINCT selector FROM setting_placements WHERE block_slug = ? AND setting = 'gap'" ).all( block );
+		INNER_LAYOUT.set( block, [ ...new Set( rows.map( ( r ) => /(\.[\w-]+)\s*$/.exec( String( r.selector ?? '' ) )?.[ 1 ] ).filter( Boolean ) ) ] );
+	}
+	return INNER_LAYOUT.get( block ).filter( ( s ) => Object.hasOwn( cal.elements || {}, s ) );
+}
+
 // The elements of the clone block that lay the node's children out: the one being resolved (`slot`), the slots the block's `gap`
-// setting paints, and the block's inner layout elements (a single-class path such as a form's `.sgs-form__inner`).
+// setting paints, and the block's inner layout box where the setting paints it (innerLayoutSlots). A block's other single-class
+// elements (a testimonial's footer, an accordion header) lay out parts of the block, never the node's children.
 function cloneLayoutSlots( cal, slot ) {
 	const own = cal?.settings?.gap;
-	return [ ...new Set( [ slot, ...( own?.slots ?? [] ), ...( undefined !== own?.slot ? [ own.slot ] : [] ), ...Object.keys( cal?.elements || {} ).filter( ( k ) => /^\.[\w-]+$/.test( k ) ) ] ) ];
+	return [ ...new Set( [ slot, ...( own?.slots ?? [] ), ...( undefined !== own?.slot ? [ own.slot ] : [] ), ...innerLayoutSlots( cal ) ] ) ];
 }
 
 // Whether the CLONE block lays its children out as a flex or grid box at a width (its calibrated display of an element that lays them

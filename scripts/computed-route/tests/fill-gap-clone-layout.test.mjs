@@ -108,3 +108,13 @@ for ( const client of [ 'mamas-munches-redesign', 'indus-foods', 'eye-care-ward-
 test( 'control (Mama\'s): sgs/site-footer paints a flex root with no gap, so a block-flow draft writes no gap', () => {
 	assert.equal( run( { block: 'sgs/site-footer', cal: real( 'sgs/site-footer', 'mamas-munches-redesign' ) } ).gap, undefined );
 } );
+
+// A block that is block flow at its root but has a flex or grid element elsewhere (a testimonial's footer, an accordion item's header)
+// lays its children out as block flow, so a block-flow draft root gets no gap 0px: only the element that holds the children is judged.
+for ( const [ block, client ] of [ [ 'sgs/testimonial', 'mamas-munches-redesign' ], [ 'sgs/accordion-item', 'mamas-munches-redesign' ], [ 'sgs/business-info', 'mamas-munches-redesign' ], [ 'sgs/breadcrumbs', 'indus-foods' ] ] ) {
+	test( `control (${ client } ${ block }): a block-flow root with an unrelated flex part gets no gap written`, () => {
+		const cal = real( block, client );
+		assert.ok( Object.entries( cal.elements ).some( ( [ k, v ] ) => '' !== k && /^\.[\w-]+$/.test( k ) && /(flex|grid)$/.test( String( v?.[ 1440 ]?.display ?? '' ) ) ), 'the record has a flex or grid element that does not hold the children' );
+		assert.equal( run( { block, cal } ).gap, undefined );
+	} );
+}
