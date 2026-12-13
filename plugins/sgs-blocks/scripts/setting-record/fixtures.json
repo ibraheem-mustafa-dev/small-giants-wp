@@ -1032,7 +1032,6 @@
 			"items": [
 				{
 					"title": "Pilot",
-					"media": null,
 					"link": "https://darkcyan-grouse-898606.hostingersite.com/shop/?filter_shape=pilot&query_type_shape=or",
 					"glyphImage": {
 						"id": 148,
@@ -1044,12 +1043,16 @@
 				},
 				{
 					"title": "Wayfarer",
-					"media": {
-						"id": 175,
-						"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/wayfarer.jpg",
-						"type": "image",
-						"alt": "Wayfarer-style sunglasses"
+					"source": {
+						"desktop": {
+							"kind": "image",
+							"id": 175,
+							"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/wayfarer.jpg",
+							"width": 1200,
+							"height": 800
+						}
 					},
+					"alt": "Wayfarer-style sunglasses",
 					"link": "https://darkcyan-grouse-898606.hostingersite.com/shop/?filter_shape=wayfarer&query_type_shape=or",
 					"glyphImage": {
 						"id": 149,
@@ -1061,12 +1064,16 @@
 				},
 				{
 					"title": "Round",
-					"media": {
-						"id": 177,
-						"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/round.jpg",
-						"type": "image",
-						"alt": "Round sunglasses"
+					"source": {
+						"desktop": {
+							"kind": "image",
+							"id": 177,
+							"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/round.jpg",
+							"width": 1200,
+							"height": 800
+						}
 					},
+					"alt": "Round sunglasses",
 					"link": "https://darkcyan-grouse-898606.hostingersite.com/shop/?filter_shape=round&query_type_shape=or",
 					"glyphImage": {
 						"id": 150,
@@ -1078,12 +1085,16 @@
 				},
 				{
 					"title": "Cat-eye",
-					"media": {
-						"id": 178,
-						"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/cateye.jpg",
-						"type": "image",
-						"alt": "Cat-eye sunglasses"
+					"source": {
+						"desktop": {
+							"kind": "image",
+							"id": 178,
+							"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/cateye.jpg",
+							"width": 1200,
+							"height": 800
+						}
 					},
+					"alt": "Cat-eye sunglasses",
 					"link": "https://darkcyan-grouse-898606.hostingersite.com/shop/?filter_shape=cat-eye&query_type_shape=or",
 					"glyphImage": {
 						"id": 151,
@@ -1095,12 +1106,16 @@
 				},
 				{
 					"title": "Square",
-					"media": {
-						"id": 181,
-						"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/square.jpg",
-						"type": "image",
-						"alt": "Square sunglasses"
+					"source": {
+						"desktop": {
+							"kind": "image",
+							"id": 181,
+							"url": "https://darkcyan-grouse-898606.hostingersite.com/wp-content/uploads/2026/09/square.jpg",
+							"width": 1200,
+							"height": 800
+						}
 					},
+					"alt": "Square sunglasses",
 					"link": "https://darkcyan-grouse-898606.hostingersite.com/shop/?filter_shape=square&query_type_shape=or",
 					"glyphImage": {
 						"id": 152,
@@ -1112,7 +1127,6 @@
 				},
 				{
 					"title": "Oversized",
-					"media": null,
 					"link": "https://darkcyan-grouse-898606.hostingersite.com/shop/?filter_shape=oversized&query_type_shape=or",
 					"glyphImage": {
 						"id": 153,

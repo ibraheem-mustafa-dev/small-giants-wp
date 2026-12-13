@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "held.length || rootChain.has( e ) || 'words' !== kindOf.get( e ) || ! fills( e ) ? held :",
-		"replace": "true ? held :",
+		"find": "'picture' === kindOf.get( e ) ? frames( e ) : 'words' !== kindOf.get( e ) || ! fills( e ) ? held :",
+		"replace": "'picture' === kindOf.get( e ) ? frames( e ) : true ? held :",
 		"why": "a pinned pill would fit no part again"
 	},
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
-		"find": "|| 'words' !== kindOf.get( e ) || ! fills( e ) ? held",
-		"replace": "? held",
+		"find": "frames( e ) : 'words' !== kindOf.get( e ) || ! fills( e ) ? held : groups.filter(",
+		"replace": "frames( e ) : groups.filter(",
 		"why": "any pinned element, filled or not, would fall back to the in-flow painted marks"
 	},
 	{

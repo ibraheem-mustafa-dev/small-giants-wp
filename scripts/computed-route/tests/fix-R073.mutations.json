@@ -1,0 +1,8 @@
+[
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "'picture' === kindOf.get( e ) ? frames( e ) :",
+  "replace": "'picture' === kindOf.get( e ) ? [] :",
+  "why": "a picture laid out of flow with no out-of-flow picture part fits no part, as before"
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "file": "lib/skeleton-part-pairing.mjs",
+  "find": "'box' === g.kind && filledPart( g ) && g.level === chain.get( e ).length",
+  "replace": "'box' === g.kind && g.level === chain.get( e ).length",
+  "why": "an unpainted box (a glyph's wrapper) is a frame too, so two frames compete"
+ }
+]

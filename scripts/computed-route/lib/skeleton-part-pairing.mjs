@@ -553,9 +553,13 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	// the part in flow by default (in the card's body, or as the badge over its picture), so it is held to the parts the block draws out of flow
 	// only where one fits it.
 	const fitsPart = ( e, g, pinned ) => g.level === chain.get( e ).length && suits( e, g ) && ! ( g.pseudo && wordsOf( e ) ) && ( FITS[ kindOf.get( e ) ].includes( g.kind ) || ( 'words' === g.kind && typedRow( e ) ) || ( 'words' === kindOf.get( e ) && filledPart( g ) && 'mark' === g.kind && fills( e ) ) ) && ( ! pinned || ! flowsOf( e ).every( Boolean ) || g.oof ) && ! ( typed( g ) && wrapsWords( e ) ) && ! ( model.parts.get( g.head ).prose && ! inProse( e ) );
+	// A picture the draft lays out of flow over its tile (a span that fills the tile and paints the image as its background) where the
+	// block draws its picture in flow, in a frame: no part drawn out of flow is a picture, so the element is the frame, the painted box
+	// that holds the block's picture part (a card's image wrap, which its ratio and height settings size).
+	const frames = ( e ) => groups.filter( ( g ) => 'box' === g.kind && filledPart( g ) && g.level === chain.get( e ).length && suits( e, g ) );
 	const baseSets = new Map( order.map( ( e ) => {
 		const held = rootChain.has( e ) ? [] : groups.filter( ( g ) => fitsPart( e, g, true ) );
-		return [ e, held.length || rootChain.has( e ) || 'words' !== kindOf.get( e ) || ! fills( e ) ? held : groups.filter( ( g ) => fitsPart( e, g, false ) && filledPart( g ) && 'mark' === g.kind ) ];
+		return [ e, held.length || rootChain.has( e ) ? held : 'picture' === kindOf.get( e ) ? frames( e ) : 'words' !== kindOf.get( e ) || ! fills( e ) ? held : groups.filter( ( g ) => fitsPart( e, g, false ) && filledPart( g ) && 'mark' === g.kind ) ];
 	} ) );
 	// What each element prints decides first (lib/skeleton-part-content.mjs): the parts that can show a piece of content are the words
 	// parts and the boxes that hold nothing but a link of their own words (a quote and the link inside it), at the element's repetition
