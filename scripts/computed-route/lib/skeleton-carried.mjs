@@ -99,8 +99,12 @@ export function pictureOf( { repo, client, site, src } ) {
 
 // What the skeleton carries for one client and site: { logo( e, view ) -> { id, asset, url } | { reason } | null, menu( kind, index, own ) -> id | null,
 // items( kind, index, own ) -> { label: identifier }, attribute( slug ) -> { id } | { reason } | null, product( draftId ) -> { id } |
-// { reason } | null (null when no site is named) }. `targets`: readTargets()'s object (a test passes its own).
-export function carriedIds( { repo, client, site, rootComponent = null, targets = null } ) {
+// { reason } | null (null when no site is named) }. `targets`: readTargets()'s object (a test passes its own). `liveMenus`: the
+// site's own menus as [ { id, slug } ] (lib/skeleton-live-menus.mjs), or null when the site was not read: a recorded menu id the
+// site still holds is kept, one it no longer holds is answered by the live menu of the same name (the slug the site build gave
+// it), and a name with neither is answered null with no item identifiers, never a dead id (a scratch copy keeps the record of
+// the site it was copied from while its own menus have other ids).
+export function carriedIds( { repo, client, site, rootComponent = null, targets = null, liveMenus = null } ) {
 	const build = path.join( repo, 'sites', client, 'build' );
 	const folder = path.join( repo, 'sites', client, 'handoff' );
 	const map = readJson( path.join( build, 'media-map.json' ) );
@@ -114,6 +118,14 @@ export function carriedIds( { repo, client, site, rootComponent = null, targets 
 	const items = Object.assign( {}, ...menuRecords.map( ( r ) => r.items || {} ) );
 	const sites = readJson( path.join( build, 'catalogue.json' ) )?.sites || {};
 	const records = where.map( ( x ) => sites[ x ]?.attributes ).filter( Boolean );
+	// A recorded menu id checked against the site's own menus: { id, kept } (kept: the recorded id is the site's own, so the
+	// identifiers recorded for its items are too).
+	const live = ( name, id ) => {
+		if ( ! Array.isArray( liveMenus ) || null === id || liveMenus.some( ( m ) => m.id === id ) ) {
+			return { id, kept: true };
+		}
+		return { id: liveMenus.find( ( m ) => m.slug === name )?.id ?? null, kept: false };
+	};
 	let maps = null;
 	return {
 		// Whether a site is named, so the menus record was read for it: a run with no site (what route-sweep compares) holds no
@@ -128,13 +140,17 @@ export function carriedIds( { repo, client, site, rootComponent = null, targets 
 			return file ? mediaEntry( { map, site, repo, folder, file } ) : null;
 		},
 		menu: ( kind, index = 0, own = null ) => {
-			const id = menus[ boundMenu( kind, Object.keys( menus ), index, own ) ];
-			return Number.isInteger( id ) && id > 0 ? id : null;
+			const name = boundMenu( kind, Object.keys( menus ), index, own );
+			const id = menus[ name ];
+			return live( name, Number.isInteger( id ) && id > 0 ? id : null ).id;
 		},
 		// The identifier the menu blocks read for each top-level item of the menu a surface of `kind` binds, by the label it
 		// shows ({} when the site recorded none): the `index`-th navigation group's menu of a drawer, `own` being the drawer
 		// surface's menus in document order (lib/site-build-menus.mjs::surfaceMenus).
-		items: ( kind, index = 0, own = null ) => ( { ...items[ boundMenu( kind, Object.keys( menus ), index, own ) ] } ),
+		items: ( kind, index = 0, own = null ) => {
+			const name = boundMenu( kind, Object.keys( menus ), index, own );
+			return live( name, menus[ name ] ).kept ? { ...items[ name ] } : {};
+		},
 		attribute: ( slug ) => {
 			if ( ! site ) {
 				return null;

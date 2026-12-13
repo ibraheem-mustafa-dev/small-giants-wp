@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "if ( ! Array.isArray( liveMenus ) || null === id || liveMenus.some( ( m ) => m.id === id ) ) {",
+		"replace": "if ( true ) {",
+		"why": "live menus are never consulted"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "! Array.isArray( liveMenus ) || null === id ||",
+		"replace": "null === id ||",
+		"why": "with no live list every recorded id is dead"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "|| liveMenus.some( ( m ) => m.id === id ) ) {",
+		"replace": "|| false ) {",
+		"why": "a recorded id the site holds is replaced"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "liveMenus.find( ( m ) => m.slug === name )?.id ?? null, kept: false",
+		"replace": "id, kept: false",
+		"why": "a dead id is kept when no live slug matches"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "liveMenus.find( ( m ) => m.slug === name )?.id ?? null",
+		"replace": "liveMenus[ 0 ]?.id ?? null",
+		"why": "a dead id is answered by the first live menu"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "return live( name, menus[ name ] ).kept ? { ...items[ name ] } : {};",
+		"replace": "return { ...items[ name ] };",
+		"why": "a dead menu keeps its item identifiers"
+	},
+	{
+		"file": "lib/skeleton-carried.mjs",
+		"find": "kept: false }",
+		"replace": "kept: true }",
+		"why": "a replaced menu keeps the dead menu's item identifiers"
+	},
+	{
+		"file": "lib/skeleton-live-menus.mjs",
+		"find": "if ( ! site ) {\n\t\treturn null;\n\t}",
+		"replace": "",
+		"why": "a call with no site reads one"
+	},
+	{
+		"file": "lib/skeleton-live-menus.mjs",
+		"find": "} catch {\n\t\tmenus = null;",
+		"replace": "} catch {\n\t\tthrow new Error( 'unread' );",
+		"why": "a failed read throws"
+	},
+	{
+		"file": "lib/skeleton-live-menus.mjs",
+		"find": "list.every( ( m ) => Number.isInteger( m.id ) && 'string' === typeof m.slug ) ? list : null",
+		"replace": "list",
+		"why": "a malformed list is returned"
+	}
+]

@@ -38,6 +38,7 @@ import { templateOf } from './intake-run-collapse.mjs';
 import { sourcesOf } from './freshness.mjs';
 import { fingerprintsOf } from './identity.mjs';
 import { carriedIds } from './skeleton-carried.mjs';
+import { liveMenusOf } from './skeleton-live-menus.mjs';
 import { siteOf, calKeysFor, assertSkeletonPaints } from './skeleton-context.mjs';
 import { recordForIntakeRun } from './skeleton-record.mjs';
 import { headerOpens } from './header-opens.mjs';
@@ -536,7 +537,7 @@ export async function proposeSkeletons( { folder, harPath, surfaces, client, db 
 						if ( f.error ) {
 							throw new Error( f.error );
 						}
-						const r = propose( { inventory, facts: f.facts, surface: s.slug, surfaceKind: s.kind, surfaceName: s.name, built: builtFor( s ), clientDecisions: f.clientDecisions, carried: carriedIds( { repo, client, site: siteOf( { repo, client, slug: s.slug } ) } ), calKeys, formLinks: formLinks(), refs, draftLinks: draftLinks(), db: theDb, factRecord: factRecord() } );
+						const r = propose( { inventory, facts: f.facts, surface: s.slug, surfaceKind: s.kind, surfaceName: s.name, built: builtFor( s ), clientDecisions: f.clientDecisions, carried: ( ( site ) => carriedIds( { repo, client, site, liveMenus: liveMenusOf( { repo, site } ) } ) )( siteOf( { repo, client, slug: s.slug } ) ), calKeys, formLinks: formLinks(), refs, draftLinks: draftLinks(), db: theDb, factRecord: factRecord() } );
 						assertSkeletonPaints( { skeleton: r.skeleton, client: readLook ? client : null, what: `skeleton ${ s.slug }`, allow: allowMissingPaint, log } );
 						// A width another state opened (the same state at its other breakpoint) is named in `statesAt`.
 						const other = open ? Object.entries( open.ways ).filter( ( [ , x ] ) => x !== open.opener ).map( ( [ w, x ] ) => [ w, x.state ] ) : [];
