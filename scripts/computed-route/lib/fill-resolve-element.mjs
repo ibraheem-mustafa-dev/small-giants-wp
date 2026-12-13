@@ -8,7 +8,7 @@ import { PROPS, READ_WIDTHS, TIE_PROPS } from './fill-read.mjs';
 import { belowBreakpointReads } from './fill-width-gate.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
-import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
+import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
 import { draftParents, rootPartFor, unpairedPart, statesInitialOnly } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
@@ -207,6 +207,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			return false;
 		}
 		if ( ! notPainted( p, snaps[ w ].styles || {}, snaps[ w ] ) ) {
+			return true;
+		}
+		// A gap the draft's box paints nothing on is still the 0 the clone block must be told where its own layout paints a gap.
+		if ( cloneGapPaints( cal, target.slot, Number( w ), p ) ) {
 			return true;
 		}
 		settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy( p, snaps[ w ].styles || {}, snaps[ w ] ) }` } );
@@ -420,7 +424,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		};
 		// A root read that is a part of the block at once is compared with that part's default (lib/fill-part-pairing.mjs::rootPartFor).
 		const rootPart = ! layer && '' === target.slot ? ( home ) => rootPartFor( { db: st.db, block: rec.name, cal, prop, value: valueText( draft ), home, targets: rec.targets } ) : null;
-		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
+		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
 		// A path the block's fixture renders in a state at rest (target.state: the open unit's, lib/skeleton-child-slots.mjs::
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open
@@ -504,7 +508,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				'written' === both.status && json( both.writes.map( ( w ) => w.attr ) ) === json( attrs ) ? ( res = both, draft = agree.draft ) : ( agree.verdict = 'conflict' );
 			}
 			if ( 'conflict' === agree?.verdict ) {
-				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)` } );
+				// The setting keeps the first axis. This axis' value where the setting holds another, or none, is the leftover the Custom
+				// CSS pass writes as a scoped rule on the element the setting paints (`code: 'gap-axis'`, lib/fill-residual-css.mjs::classifyRow).
+				const apart = Object.fromEntries( Object.entries( draft ).filter( ( [ w, v ] ) => String( prior[ 1 ].draft[ w ] ) !== String( v ) ) );
+				unmapped( st, rec, ref, { slot, property: prop, value: rowText( apart ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)`, code: 'gap-axis', paintSlot: res.slot ?? slot } );
 			} else if ( 'held' === agree?.verdict ) {
 				// Named like the write it stands for: on the element the setting paints, with the element it was read on.
 				settled( st, rec, ref, { slot: res.slot ?? slot, readSlot: slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'already-set', attr: attrs.join( ', ' ), detail: `${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] }'s value at every width ${ prop } paints (one setting, two gaps)` } );

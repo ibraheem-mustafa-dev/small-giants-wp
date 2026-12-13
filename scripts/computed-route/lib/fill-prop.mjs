@@ -285,6 +285,54 @@ export function gapPaintsNothing( prop, styles, snap ) {
 	return `${ prop } on a ${ display } container rendering ${ children } child${ 1 === children ? '' : 'ren' }, so no two items to separate`;
 }
 
+// The gap the CLONE block's own layout paints on this axis by default at a width, as the calibrated paint states it ('8px'), or null
+// where it paints none: a grid, or a flex container on the gap's main axis or wrapping, with a non-zero gap, on an element the
+// block's `gap` setting reaches. The elements judged are the one being resolved (`slot`), the slots the block's `gap` setting paints,
+// and the block's inner layout elements (a single-class path such as a form's `.sgs-form__inner`, which takes the root's gap by
+// inheritance). A draft gap that paints nothing on the draft's box (gapPaintsNothing) is still a value the clone must be told where
+// the block paints a gap of its own: its default stays unless the setting writes the 0 the draft paints.
+export function cloneGapPaint( cal, slot, width, prop ) {
+	if ( ! GAP_PROPS.includes( prop ) ) {
+		return null;
+	}
+	const axes = 'gap' === prop ? [ 'row-gap', 'column-gap' ] : [ prop ];
+	for ( const at of cloneLayoutSlots( cal, slot ) ) {
+		const display = String( defaultPaint( cal, at, width, 'display' ) ?? '' ).trim();
+		const grid = /grid$/.test( display );
+		if ( ! grid && ! /flex$/.test( display ) ) {
+			continue;
+		}
+		const column = /^column/.test( String( defaultPaint( cal, at, width, 'flex-direction' ) ?? 'row' ) );
+		const axis = axes.find( ( x ) => parseFloat( defaultPaint( cal, at, width, x ) ) > 0 && ( grid || ( column ? 'row-gap' : 'column-gap' ) === x || /wrap/.test( String( defaultPaint( cal, at, width, 'flex-wrap' ) ?? 'nowrap' ) ) ) );
+		if ( axis ) {
+			return defaultPaint( cal, at, width, axis );
+		}
+	}
+	return null;
+}
+
+// The elements of the clone block that lay the node's children out: the one being resolved (`slot`), the slots the block's `gap`
+// setting paints, and the block's inner layout elements (a single-class path such as a form's `.sgs-form__inner`).
+function cloneLayoutSlots( cal, slot ) {
+	const own = cal?.settings?.gap;
+	return [ ...new Set( [ slot, ...( own?.slots ?? [] ), ...( undefined !== own?.slot ? [ own.slot ] : [] ), ...Object.keys( cal?.elements || {} ).filter( ( k ) => /^\.[\w-]+$/.test( k ) ) ] ) ];
+}
+
+// Whether the CLONE block lays its children out as a flex or grid box at a width (its calibrated display of an element that lays them
+// out), where the margins between neighbours add; a block box collapses them to the larger.
+export const cloneAddsMargins = ( cal, slot, width ) => cloneLayoutSlots( cal, slot ).some( ( at ) => /(flex|grid)$/.test( String( defaultPaint( cal, at, width, 'display' ) ?? '' ).trim() ) );
+export const cloneGapPaints = ( cal, slot, width, prop ) => null !== cloneGapPaint( cal, slot, width, prop );
+
+// The baseline a gap of 0 is compared with: where the clone block paints a gap of its own (cloneGapPaint) that is the gap the draft's
+// 0 differs from, so the 0 is written; the calibrated default of the element being resolved is only the baseline where the block
+// paints no gap anywhere its setting reaches (a form's root paints none while its inner grid paints 8px).
+export function cloneGapBaseline( cal, prop, draft, base ) {
+	if ( ! GAP_PROPS.includes( prop ) ) {
+		return base;
+	}
+	return ( slot, w ) => ( 0 === parseFloat( canon( prop, draft?.[ w ] ) ) ? cloneGapPaint( cal, slot, w, prop ) ?? base( slot, w ) : base( slot, w ) );
+}
+
 // The calibrated default paint of an element at a width (1920 reads as 1440), with a gap of `normal` as the 0 it paints.
 export function defaultPaint( cal, slot, width, prop ) {
 	const key = Object.keys( cal?.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );
