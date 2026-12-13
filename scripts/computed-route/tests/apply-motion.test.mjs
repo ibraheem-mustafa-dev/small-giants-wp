@@ -68,7 +68,10 @@ test( 'a magnet saved with explicit pull values takes the draft pull; a block wi
 } );
 
 test( 'a marquee wrapper mask gives the edge fade width', () => {
-	assert.equal( fadeWidth( 'linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 5%, rgb(0, 0, 0) 95%, rgba(0, 0, 0, 0))' ), null );
+	// The browser's computed form spells `transparent` as rgba(0, 0, 0, 0) (the Indus draft's mask, read as its wrapper's computed mask-image): R175 IN-062.
+	assert.equal( fadeWidth( 'linear-gradient(90deg, rgba(0, 0, 0, 0), rgb(0, 0, 0) 5%, rgb(0, 0, 0) 95%, rgba(0, 0, 0, 0))' ), 5 );
+	assert.equal( fadeWidth( 'linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgb(0, 0, 0) 12%, rgb(0, 0, 0) 88%, rgba(0, 0, 0, 0) 100%)' ), 12 );
+	assert.equal( fadeWidth( 'linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgb(0, 0, 0) 5%, rgb(0, 0, 0) 95%, rgba(0, 0, 0, 0.5))' ), null, 'a half-opaque start is not a fade from transparent' );
 	assert.equal( fadeWidth( 'linear-gradient(90deg, transparent, rgb(0, 0, 0) 5%, rgb(0, 0, 0) 95%, transparent)' ), 5 );
 	assert.equal( fadeWidth( 'none' ), null );
 } );

@@ -1,0 +1,4 @@
+[
+	{"file": "lib/apply-family-motion.mjs", "find": ".replace( /rgba\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*0(?:\\.0+)?\\s*\\)/g, 'transparent' )", "replace": "", "why": "the computed rgba(0, 0, 0, 0) is not read as transparent"},
+	{"file": "lib/apply-family-motion.mjs", "find": "\\s*0(?:\\.0+)?\\s*\\)/g, 'transparent' )", "replace": "\\s*[\\d.]+\\s*\\)/g, 'transparent' )", "why": "a half-opaque stop is read as transparent"}
+]

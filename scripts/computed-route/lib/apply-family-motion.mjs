@@ -40,9 +40,10 @@ function toolsFor( db, rawSnapshot ) {
 
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
-// The first stop of a mask gradient that fades from transparent: its width as a percentage, else null.
+// The first stop of a mask gradient that fades from transparent: its width as a percentage, else null. The browser's computed form
+// spells `transparent` as rgba(0, 0, 0, 0), which reads as transparent here.
 export const fadeWidth = ( mask ) => {
-	const m = /linear-gradient\([^)]*?transparent[^,]*,\s*[^,]*?\s(\d+(?:\.\d+)?)%/.exec( String( mask ?? '' ).replace( /\(\s*0,\s*0,\s*0\s*\)/g, '(0 0 0)' ) );
+	const m = /linear-gradient\([^)]*?transparent[^,]*,\s*[^,]*?\s(\d+(?:\.\d+)?)%/.exec( String( mask ?? '' ).replace( /rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)/g, 'transparent' ).replace( /\(\s*0,\s*0,\s*0\s*\)/g, '(0 0 0)' ) );
 	return m ? Number( m[ 1 ] ) : null;
 };
 
