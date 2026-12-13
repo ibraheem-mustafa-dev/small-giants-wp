@@ -41,3 +41,42 @@ function add_shop_layout_body_classes( array $classes ): array {
 	return $classes;
 }
 add_filter( 'body_class', __NAMESPACE__ . '\add_shop_layout_body_classes' );
+
+/**
+ * The most options a WooCommerce checkbox filter list can print in the plain panel: past any list a shop holds, so the
+ * block's own display limit never cuts a list short.
+ */
+const FILTER_LIST_DISPLAY_LIMIT = 9999;
+
+/**
+ * With the plain filter panel on, a checkbox filter list (the brand list) shows every option in its one scrolling box and
+ * prints no "Show N more" button: the block's Interactivity context starts expanded with a display limit no list reaches.
+ * WooCommerce prints the first 15 options on the server and the rest through its Interactivity template; without script the
+ * server still prints those 15 (the same as before). The default panel and any block whose context holds no display limit are
+ * left as WooCommerce prints them.
+ *
+ * @param string $block_content The rendered `woocommerce/product-filter-checkbox-list` block.
+ * @return string The block with its context expanded, or as printed.
+ */
+function expand_plain_filter_list( string $block_content ): string {
+	if ( 'plain' !== shop_block_setting( 'sgs_shop_filter_panel_style', 'panel' ) ) {
+		return $block_content;
+	}
+
+	$tags = new \WP_HTML_Tag_Processor( $block_content );
+	if ( ! $tags->next_tag( array( 'tag_name' => 'div' ) ) ) {
+		return $block_content;
+	}
+
+	$raw     = $tags->get_attribute( 'data-wp-context' );
+	$context = is_string( $raw ) ? json_decode( $raw, true ) : null;
+	if ( ! is_array( $context ) || ! array_key_exists( 'displayLimit', $context ) ) {
+		return $block_content;
+	}
+
+	$context['displayLimit'] = FILTER_LIST_DISPLAY_LIMIT;
+	$context['isExpanded']   = true;
+	$tags->set_attribute( 'data-wp-context', wp_json_encode( $context ) );
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_woocommerce/product-filter-checkbox-list', __NAMESPACE__ . '\expand_plain_filter_list' );

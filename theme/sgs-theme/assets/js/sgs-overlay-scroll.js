@@ -30,7 +30,6 @@ export const OVERLAY_SELECTORS = [
 	'.sgs-cart__panel-items',
 	'.sgs-choice-flow__body',
 	'.sgs-shop-filters__scroll',
-	'.sgs-shop-filters-plain .wc-block-product-filter-checkbox-list__items',
 	'[class*="__mega-panel-wrap"]',
 ].join( ',' );
 
