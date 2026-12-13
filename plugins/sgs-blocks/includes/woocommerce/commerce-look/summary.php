@@ -16,8 +16,10 @@ require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/selectors.php';
 
 /**
- * The divider rules for the summary: the line above every row after the first, and the line above the total row.
- * Each is one border (width, style, colour) per device, painted on the top edge of the row's totals wrapper.
+ * The divider rules for the summary: the line above every row after the first, the line above the Subtotal row alone, and the
+ * line above the total row. Each is one border (width, style, colour) per device, painted on the top edge of the row's totals
+ * wrapper. With the card on the side column (`sgsSummaryWrapsButton`) the discount code panel also drops the solid lines
+ * WooCommerce draws above and below it, since the card draws the page's own lines.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -27,13 +29,18 @@ require_once __DIR__ . '/selectors.php';
 function sgs_commerce_look_summary_css( array $attrs, string $block, string $root ): string {
 	$css = '';
 	foreach ( array(
-		'sgsSummaryRowDivider' => 'summary_row_divider',
-		'sgsTotalDivider'      => 'total_divider',
+		'sgsSummaryRowDivider'      => 'summary_row_divider',
+		'sgsSummaryFirstRowDivider' => 'summary_first_row_divider',
+		'sgsTotalDivider'           => 'total_divider',
 	) as $attr => $row ) {
 		$selector = sgs_commerce_look_selector( $row, $block, $root );
 		if ( '' !== $selector ) {
 			$css .= sgs_emit_responsive_css( $selector, sgs_tiered_border_specs( $attrs[ $attr ] ?? array(), 'border-top' ) );
 		}
+	}
+	if ( true === ( $attrs['sgsSummaryWrapsButton'] ?? false ) ) {
+		$coupon = sgs_commerce_look_selector( 'coupon_panel', $block, $root );
+		$css   .= '' === $coupon ? '' : $coupon . '{border-top:0;border-bottom:0;}';
 	}
 	// The padding of the block that holds the subtotal, shipping and tax rows, and of the total row.
 	foreach ( array(

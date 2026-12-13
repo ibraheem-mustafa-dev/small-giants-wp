@@ -99,7 +99,7 @@ final class CommerceLookCheckoutSummaryCardTest extends TestCase {
 	public function test_the_summary_block_inside_the_column_drops_its_own_card_and_the_narrow_width_summary_outside_it_keeps_it(): void {
 		$checkout = $this->css( array( 'sgsSummaryWrapsButton' => true ) + self::CARD, 'checkout' );
 		$inner    = $this->rule( $checkout, '.sgs-x .wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block' );
-		$this->assertSame( 'background:transparent;border-radius:0;padding:0;', $inner, 'one card shows, not a card inside a card' );
+		$this->assertSame( 'background:transparent;border:0;border-radius:0;padding:0;', $inner, 'one card shows, not a card inside a card' );
 		$this->assertStringNotContainsString( 'checkout-order-summary-block-fill-wrapper{background:transparent', $checkout, 'the summary above the form at narrow widths is not reset' );
 		$this->assertDoesNotMatchRegularExpression( '/fill-wrapper[^{}]*\{[^}]*background:transparent/', $checkout );
 	}
@@ -110,13 +110,13 @@ final class CommerceLookCheckoutSummaryCardTest extends TestCase {
 			$this->assertStringNotContainsString( 'wc-block-checkout__sidebar{', $checkout, 'the column is not the card' );
 			$this->assertStringContainsString( '.wp-block-woocommerce-checkout-order-summary-block', $checkout );
 			$this->assertStringContainsString( 'background-color:#ffd9e0;', $checkout );
-			$this->assertStringNotContainsString( 'background:transparent;border-radius:0;padding:0;', $checkout );
+			$this->assertStringNotContainsString( 'background:transparent;border:0;border-radius:0;padding:0;', $checkout );
 		}
 	}
 
 	public function test_the_cart_prints_exactly_what_it_printed_before(): void {
 		$cart = $this->css( array( 'sgsSummaryWrapsButton' => true ) + self::CARD, 'cart' );
-		$this->assertSame( 'background:transparent;border-radius:0;padding:0;', $this->rule( $cart, '.sgs-x .wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block' ) );
+		$this->assertSame( 'background:transparent;border:0;border-radius:0;padding:0;', $this->rule( $cart, '.sgs-x .wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block' ) );
 		$this->assertStringContainsString( 'background-color:#ffd9e0;', $this->rule( $cart, '.sgs-x .wc-block-cart__sidebar' ) );
 	}
 

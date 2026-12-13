@@ -1,0 +1,651 @@
+{
+ "sgsActionsMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsCartItemsWrapPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsCheckboxInputHeight": {
+  "desktop": "18px"
+ },
+ "sgsCheckboxInputMinHeight": {
+  "desktop": "18px"
+ },
+ "sgsCheckboxInputMinWidth": {
+  "desktop": "18px"
+ },
+ "sgsCheckboxInputRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsCheckboxInputWidth": {
+  "desktop": "18px"
+ },
+ "sgsCheckboxLabelFontFamily": "body",
+ "sgsCheckboxLabelFontSize": 15,
+ "sgsCheckboxLabelFontSizeUnit": "px",
+ "sgsCheckboxLabelFontWeight": "400",
+ "sgsCheckboxLabelLineHeight": 1.5,
+ "sgsCheckboxLabelLineHeightUnit": "",
+ "sgsCheckboxWrapLabelFontFamily": "body",
+ "sgsCheckboxWrapLabelFontSize": 15,
+ "sgsCheckboxWrapLabelFontSizeUnit": "px",
+ "sgsCheckboxWrapLabelFontWeight": "400",
+ "sgsCheckboxWrapLabelLineHeight": 1.5,
+ "sgsCheckboxWrapLabelLineHeightUnit": "",
+ "sgsCheckboxWrapLabelPadding": {
+  "desktop": {
+   "top": "2px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsDeliveryDescriptionColour": "text-2",
+ "sgsDeliveryDescriptionFontFamily": "body",
+ "sgsDeliveryDescriptionFontSize": 13.5,
+ "sgsDeliveryDescriptionFontSizeUnit": "px",
+ "sgsDeliveryDescriptionFontWeight": "400",
+ "sgsDeliveryTitleColour": "ink",
+ "sgsDeliveryTitleFontFamily": "body",
+ "sgsDeliveryTitleFontSize": 16,
+ "sgsDeliveryTitleFontSizeUnit": "px",
+ "sgsDeliveryTitleFontWeight": "500",
+ "sgsExpressButtonsGap": {
+  "desktop": "8px"
+ },
+ "sgsExpressRuleGap": {
+  "desktop": "16px"
+ },
+ "sgsExpressRuleLine": {
+  "desktop": {
+   "width": "0px",
+   "style": "none",
+   "colour": "text-3"
+  }
+ },
+ "sgsExpressRuleFontFamily": "body",
+ "sgsExpressRuleFontSize": 12,
+ "sgsExpressRuleFontSizeUnit": "px",
+ "sgsExpressRuleFontWeight": "400",
+ "sgsExpressRuleLetterSpacing": 1.92,
+ "sgsExpressRuleLetterSpacingUnit": "px",
+ "sgsExpressRuleLineHeight": 1.5,
+ "sgsExpressRuleLineHeightUnit": "",
+ "sgsExpressRuleMargin": {
+  "desktop": {
+   "top": "22px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsExpressRuleTextTransform": "uppercase",
+ "sgsFieldInStepMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "8px",
+   "left": "0px"
+  }
+ },
+ "sgsFieldBackground": "white",
+ "sgsFieldBorderColour": "hairline",
+ "sgsFieldBorderRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsFieldBorderStyle": "solid",
+ "sgsFieldBorderWidth": {
+  "desktop": {
+   "top": "1px",
+   "right": "1px",
+   "bottom": "1px",
+   "left": "1px"
+  }
+ },
+ "sgsFieldColour": "#000000",
+ "sgsFieldFontFamily": "body",
+ "sgsFieldFontSize": 15,
+ "sgsFieldFontSizeUnit": "px",
+ "sgsFieldFontWeight": "400",
+ "sgsFieldMinHeight": "48px",
+ "sgsFieldPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "14px",
+   "bottom": "0px",
+   "left": "14px"
+  }
+ },
+ "sgsFieldLabelColour": "#757575",
+ "sgsFieldLabelFontFamily": "body",
+ "sgsFieldLabelFontSize": 15,
+ "sgsFieldLabelFontSizeUnit": "px",
+ "sgsFieldLabelFontWeight": "400",
+ "sgsFieldInputPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "14px",
+   "bottom": "0px",
+   "left": "14px"
+  }
+ },
+ "sgsItemInnerGap": {
+  "desktop": "14px"
+ },
+ "sgsItemMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsItemDescriptionPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsItemImageBoxMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsColumnGap": {
+  "desktop": "48px"
+ },
+ "sgsRowGap": {
+  "tablet": "48px"
+ },
+ "sgsItemBorderRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsItemBorderStyle": "none",
+ "sgsItemBorderWidth": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsItemGap": "14px",
+ "sgsItemPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsItemBrandColour": "text-3",
+ "sgsItemBrandFontFamily": "body",
+ "sgsItemBrandFontSize": 11,
+ "sgsItemBrandFontSizeUnit": "px",
+ "sgsItemBrandFontWeight": "400",
+ "sgsItemBrandLetterSpacing": 1.76,
+ "sgsItemBrandLetterSpacingUnit": "px",
+ "sgsItemBrandLineHeight": 1.5,
+ "sgsItemBrandLineHeightUnit": "",
+ "sgsItemBrandTextTransform": "uppercase",
+ "sgsItemHideSeparators": true,
+ "sgsItemHideHeader": true,
+ "sgsItemImageBorderRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsItemImageBorderStyle": "none",
+ "sgsItemImageBorderWidth": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsItemNameColour": "ink",
+ "sgsItemNameFontFamily": "body",
+ "sgsItemNameFontSize": 14,
+ "sgsItemNameFontSizeUnit": "px",
+ "sgsItemNameFontWeight": "400",
+ "sgsItemNameLineHeight": 1.5,
+ "sgsItemNameLineHeightUnit": "",
+ "sgsItemPriceColour": "ink",
+ "sgsItemPriceFontFamily": "body",
+ "sgsItemPriceFontSize": 14,
+ "sgsItemPriceFontSizeUnit": "px",
+ "sgsItemPriceFontWeight": "400",
+ "sgsItemPriceLineHeight": 1.5,
+ "sgsItemPriceLineHeightUnit": "",
+ "sgsItemTextTop": {
+  "desktop": "0px"
+ },
+ "sgsItemHideUnitPrice": true,
+ "sgsItemVariantColour": "text-2",
+ "sgsItemVariantFontFamily": "body",
+ "sgsItemVariantFontSize": 12.5,
+ "sgsItemVariantFontSizeUnit": "px",
+ "sgsItemVariantFontWeight": "400",
+ "sgsItemVariantLineHeight": 1.5,
+ "sgsItemVariantLineHeightUnit": "",
+ "sgsLoginPromptFontFamily": "body",
+ "sgsLoginPromptFontSize": 13.5,
+ "sgsLoginPromptFontSizeUnit": "px",
+ "sgsLoginPromptFontWeight": "400",
+ "sgsLoginPromptLineHeight": 1.5,
+ "sgsLoginPromptLineHeightUnit": "",
+ "sgsOptionBorderRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsOptionBorderStyle": "solid",
+ "sgsOptionBorderWidth": {
+  "desktop": {
+   "top": "1px",
+   "right": "1px",
+   "bottom": "1px",
+   "left": "1px"
+  }
+ },
+ "sgsOptionPadding": {
+  "desktop": {
+   "top": "18px",
+   "right": "20px",
+   "bottom": "18px",
+   "left": "20px"
+  }
+ },
+ "sgsOptionMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsButtonFontFamily": "body",
+ "sgsButtonFontSize": 13,
+ "sgsButtonFontSizeUnit": "px",
+ "sgsButtonFontWeight": "400",
+ "sgsButtonLetterSpacing": 1.56,
+ "sgsButtonLetterSpacingUnit": "px",
+ "sgsButtonMinHeight": {
+  "desktop": "56px"
+ },
+ "sgsButtonPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "22px",
+   "bottom": "0px",
+   "left": "22px"
+  }
+ },
+ "sgsButtonTextTransform": "uppercase",
+ "sgsButtonBorderStyle": "none",
+ "sgsButtonBorderWidth": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsRadioDescriptionsFontFamily": "body",
+ "sgsRadioDescriptionsFontSize": 13.5,
+ "sgsRadioDescriptionsFontSizeUnit": "px",
+ "sgsRadioDescriptionsFontWeight": "400",
+ "sgsRadioLabelsFontFamily": "body",
+ "sgsRadioLabelsFontSize": 16,
+ "sgsRadioLabelsFontSizeUnit": "px",
+ "sgsRadioLabelsFontWeight": "500",
+ "sgsShippingDescriptionFontFamily": "body",
+ "sgsShippingDescriptionFontSize": 13.5,
+ "sgsShippingDescriptionFontSizeUnit": "px",
+ "sgsShippingDescriptionFontWeight": "400",
+ "sgsShippingDescriptionMargin": {
+  "desktop": {
+   "top": "4px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsShippingLabelFontFamily": "body",
+ "sgsShippingLabelFontSize": 16,
+ "sgsShippingLabelFontSizeUnit": "px",
+ "sgsShippingLabelFontWeight": "500",
+ "sgsShippingOptionMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "12px",
+   "left": "0px"
+  }
+ },
+ "sgsShippingValueStrongFontFamily": "body",
+ "sgsShippingValueStrongFontSize": 14,
+ "sgsShippingValueStrongFontSizeUnit": "px",
+ "sgsShippingValueStrongFontWeight": "400",
+ "sgsShippingValueStrongLineHeight": 1.5,
+ "sgsShippingValueStrongLineHeightUnit": "",
+ "sgsStepBorderRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsStepBorderStyle": "none",
+ "sgsStepBorderWidth": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsStepPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsStepMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "40px",
+   "left": "0px"
+  }
+ },
+ "sgsStepHeadingMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsStepHeadingContainerMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "16px",
+   "left": "0px"
+  }
+ },
+ "sgsStepNumberFontFamily": "heading",
+ "sgsStepNumberFontSize": 22,
+ "sgsStepNumberFontSizeUnit": "px",
+ "sgsStepNumberFontWeight": "500",
+ "sgsStepNumberLineHeight": 1.5,
+ "sgsStepNumberLineHeightUnit": "",
+ "sgsStepNumberTextTransform": "uppercase",
+ "sgsStepNumberColour": "acc-ink",
+ "sgsStepTitleColour": "ink",
+ "sgsStepTitleFontFamily": "body",
+ "sgsStepTitleFontSize": 13,
+ "sgsStepTitleFontSizeUnit": "px",
+ "sgsStepTitleFontWeight": "700",
+ "sgsStepTitleLetterSpacing": 2.6,
+ "sgsStepTitleLetterSpacingUnit": "px",
+ "sgsStepTitleLineHeight": 1.5,
+ "sgsStepTitleLineHeightUnit": "",
+ "sgsStepTitleTextTransform": "uppercase",
+ "sgsStepTitleGap": {
+  "desktop": "12px"
+ },
+ "sgsStepTitlePadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsSummaryBackground": "white",
+ "sgsSummaryBorderColour": "hairline",
+ "sgsSummaryBorderRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsSummaryBorderStyle": "solid",
+ "sgsSummaryBorderWidth": {
+  "desktop": {
+   "top": "1px",
+   "right": "1px",
+   "bottom": "1px",
+   "left": "1px"
+  }
+ },
+ "sgsSummaryPadding": {
+  "desktop": {
+   "top": "24px",
+   "right": "24px",
+   "bottom": "24px",
+   "left": "24px"
+  }
+ },
+ "sgsSummaryMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsSummaryFillBorder": {
+  "desktop": {
+   "width": "1px",
+   "style": "solid",
+   "colour": "hairline"
+  }
+ },
+ "sgsSummaryFillRadius": {
+  "desktop": {
+   "topLeft": "0px",
+   "topRight": "0px",
+   "bottomRight": "0px",
+   "bottomLeft": "0px"
+  }
+ },
+ "sgsSummaryHeadingColour": "ink",
+ "sgsSummaryHeadingFontFamily": "body",
+ "sgsSummaryHeadingFontSize": 12,
+ "sgsSummaryHeadingFontSizeUnit": "px",
+ "sgsSummaryHeadingFontWeight": "400",
+ "sgsSummaryHeadingLetterSpacing": 2.4,
+ "sgsSummaryHeadingLetterSpacingUnit": "px",
+ "sgsSummaryHeadingLineHeight": 1.5,
+ "sgsSummaryHeadingLineHeightUnit": "",
+ "sgsSummaryHeadingTextTransform": "uppercase",
+ "sgsSummaryItemMetadataMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsSummaryItemNameMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsSummaryRowDivider": {
+  "desktop": {
+   "width": "0px",
+   "style": "none",
+   "colour": "text-2"
+  }
+ },
+ "sgsSummaryRowLabelColour": "text-2",
+ "sgsSummaryRowLabelFontFamily": "body",
+ "sgsSummaryRowLabelFontSize": 14,
+ "sgsSummaryRowLabelFontSizeUnit": "px",
+ "sgsSummaryRowLabelFontWeight": "400",
+ "sgsSummaryRowLabelLineHeight": 1.5,
+ "sgsSummaryRowLabelLineHeightUnit": "",
+ "sgsSummaryRowValueColour": "ink",
+ "sgsSummaryRowValueFontFamily": "body",
+ "sgsSummaryRowValueFontSize": 14,
+ "sgsSummaryRowValueFontSizeUnit": "px",
+ "sgsSummaryRowValueFontWeight": "400",
+ "sgsSummaryRowValueLineHeight": 1.5,
+ "sgsSummaryRowValueLineHeightUnit": "",
+ "sgsSummaryWrapsButton": true,
+ "sgsSummaryTitleTextFontFamily": "body",
+ "sgsSummaryTitleTextFontSize": 12,
+ "sgsSummaryTitleTextFontSizeUnit": "px",
+ "sgsSummaryTitleTextFontWeight": "400",
+ "sgsSummaryTitleTextLetterSpacing": 2.4,
+ "sgsSummaryTitleTextLetterSpacingUnit": "px",
+ "sgsSummaryTitleTextLineHeight": 1.5,
+ "sgsSummaryTitleTextLineHeightUnit": "",
+ "sgsSummaryTitleTextMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsSummaryTitleTextTextTransform": "uppercase",
+ "sgsSummaryTitleTextDeepMargin": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsTermsColour": "text-3",
+ "sgsTermsFontFamily": "body",
+ "sgsTermsFontSize": 12.5,
+ "sgsTermsFontSizeUnit": "px",
+ "sgsTermsFontWeight": "400",
+ "sgsTermsLineHeight": 1.5,
+ "sgsTermsLineHeightUnit": "",
+ "sgsTermsBorderTop": {
+  "desktop": {
+   "width": "0px",
+   "style": "none",
+   "colour": "text-3"
+  }
+ },
+ "sgsTermsMargin": {
+  "desktop": {
+   "top": "12px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsTermsPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsTermsTextAlign": "center",
+ "sgsTotalLabelColour": "ink",
+ "sgsTotalLabelFontFamily": "body",
+ "sgsTotalLabelFontSize": 18,
+ "sgsTotalLabelFontSizeUnit": "px",
+ "sgsTotalLabelFontWeight": "400",
+ "sgsTotalLabelLineHeight": 1.5,
+ "sgsTotalLabelLineHeightUnit": "",
+ "sgsTotalDivider": {
+  "desktop": {
+   "width": "1px",
+   "style": "solid",
+   "colour": "hairline"
+  }
+ },
+ "sgsTotalPadding": {
+  "desktop": {
+   "top": "8px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsTotalValueColour": "ink",
+ "sgsTotalValueFontFamily": "heading",
+ "sgsTotalValueFontSize": 24,
+ "sgsTotalValueFontSizeUnit": "px",
+ "sgsTotalValueFontWeight": "500",
+ "sgsTotalValueLineHeight": 1.5,
+ "sgsTotalValueLineHeightUnit": "",
+ "sgsTotalsFooterItemJustifyContent": {
+  "desktop": "space-between"
+ },
+ "sgsTotalsItemFontFamily": "body",
+ "sgsTotalsItemFontWeight": "400",
+ "sgsTotalsItemLineHeight": 1.5,
+ "sgsTotalsItemLineHeightUnit": "",
+ "sgsTotalsWrapperPadding": {
+  "desktop": {
+   "top": "0px",
+   "right": "0px",
+   "bottom": "0px",
+   "left": "0px"
+  }
+ },
+ "sgsOptionHideDot": true,
+ "sgsStepConnector": "hidden",
+ "sgsStepNumberPlacement": "inline",
+ "sgsStepNumberHideDot": true,
+ "sgsSummaryPlacement": "after",
+ "sgsStackBelow": "1024px"
+}

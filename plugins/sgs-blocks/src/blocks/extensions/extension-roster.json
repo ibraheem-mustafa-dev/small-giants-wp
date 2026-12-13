@@ -581,6 +581,7 @@
 				"sgsItemRemoveTextTransform": { "type": "string", "role": "typography", "css_property": "text-transform", "css_element": "line-item-remove" },
 				"sgsItemRemoveColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "line-item-remove" },
 				"sgsSummaryRowDivider": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-top-style", "css_element": "summary-row" },
+				"sgsSummaryFirstRowDivider": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-top-style", "css_element": "summary-first-row" },
 				"sgsTotalDivider": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "visual", "css_property": "border-top-style", "css_element": "total-row" },
 				"sgsSidebarWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "width", "css_element": "sidebar" },
 				"sgsColumnGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "column-gap", "css_element": "layout" },

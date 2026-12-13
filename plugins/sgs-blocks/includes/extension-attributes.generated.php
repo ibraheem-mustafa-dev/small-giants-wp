@@ -772,6 +772,7 @@ return array(
 	'sgsSummaryEditTextTransform' => array( 'type' => 'string' ),
 	'sgsSummaryFillBorder' => array( 'type' => 'object' ),
 	'sgsSummaryFillRadius' => array( 'type' => 'object' ),
+	'sgsSummaryFirstRowDivider' => array( 'type' => 'object' ),
 	'sgsSummaryGap' => array( 'type' => 'object' ),
 	'sgsSummaryHeadingColour' => array( 'type' => 'string' ),
 	'sgsSummaryHeadingFontFamily' => array( 'type' => 'string' ),

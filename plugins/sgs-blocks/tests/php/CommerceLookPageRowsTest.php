@@ -96,7 +96,7 @@ final class CommerceLookPageRowsTest extends TestCase {
 	}
 
 	public function test_a_summary_that_wraps_its_column_drops_the_inner_card(): void {
-		$inner = '.sgs-x .wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block{background:transparent;border-radius:0;padding:0;}';
+		$inner = '.sgs-x .wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block{background:transparent;border:0;border-radius:0;padding:0;}';
 		$this->assertStringContainsString(
 			$inner,
 			$this->css(
@@ -109,7 +109,7 @@ final class CommerceLookPageRowsTest extends TestCase {
 		);
 		// The checkout's switch drops the card inside its totals column the same way.
 		$this->assertStringContainsString(
-			'.sgs-x .wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block{background:transparent;border-radius:0;padding:0;}',
+			'.sgs-x .wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block{background:transparent;border:0;border-radius:0;padding:0;}',
 			$this->css(
 				array(
 					'sgsSummaryWrapsButton' => true,

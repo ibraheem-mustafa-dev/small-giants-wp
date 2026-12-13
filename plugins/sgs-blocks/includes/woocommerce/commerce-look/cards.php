@@ -101,11 +101,12 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 	);
 	$css      .= sgs_commerce_look_card_css( $attrs, 'sgsSummary', $summary, $b_summary ) . sgs_commerce_look_border_tiers( $summary, $b_summary );
 	// With the card on the side column, the summary block inside it drops the card the theme paints on it (fill,
-	// corners, padding: theme woocommerce.css), so one card shows, not a card inside a card. The checkout's narrow-width
+	// corners, padding: theme woocommerce.css) and the lines WooCommerce draws on it (the frame round the checkout's summary,
+	// the line under the basket's Total), so one card shows, not a card inside a card. The checkout's narrow-width
 	// summary above the form is outside the column and keeps its card.
 	if ( $wraps ) {
 		$inner = sgs_commerce_look_selector( 'summary_in_sidebar', $block, $root );
-		$css  .= '' === $inner ? '' : $inner . '{background:transparent;border-radius:0;padding:0;}';
+		$css  .= '' === $inner ? '' : $inner . '{background:transparent;border:0;border-radius:0;padding:0;}';
 	}
 	$b_step = sgs_border_element_decls(
 		$attrs,

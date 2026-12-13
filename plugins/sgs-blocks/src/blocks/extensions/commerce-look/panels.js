@@ -201,6 +201,11 @@ export function SummaryPanel( { attributes, setAttributes, isCart } ) {
 				value={ attributes.sgsSummaryRowDivider }
 				onChange={ ( next ) => setAttributes( { sgsSummaryRowDivider: next } ) }
 			/>
+			<TierBorderControl
+				label={ __( 'Line above the subtotal row', 'sgs-blocks' ) }
+				value={ attributes.sgsSummaryFirstRowDivider }
+				onChange={ ( next ) => setAttributes( { sgsSummaryFirstRowDivider: next } ) }
+			/>
 			{ ! isCart && (
 				<ResponsiveBoxControl
 					presets

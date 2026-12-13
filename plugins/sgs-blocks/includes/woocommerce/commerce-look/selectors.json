@@ -967,6 +967,15 @@
 				"basket": "filled"
 			}
 		},
+		"summary_first_row_divider": {
+			"cart": ".wp-block-woocommerce-cart-order-summary-subtotal-block",
+			"checkout": ".wp-block-woocommerce-checkout-order-summary-subtotal-block",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; any width; the Subtotal row's own totals wrapper, the first row of the summary's rows (the line above it)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
 		"total_divider": {
 			"cart": ".wc-block-components-totals-wrapper:has(.wc-block-components-totals-footer-item)",
 			"checkout": ".wc-block-components-totals-wrapper:has(.wc-block-components-totals-footer-item)",
