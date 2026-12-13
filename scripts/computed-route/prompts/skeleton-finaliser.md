@@ -35,4 +35,4 @@ A JSON list, one entry per row you were given, in the request's `answerShape`:
 
 For a removal: `{ "key": "...", "block": null, "remove": true, "confidence": 0.9, "reason": "..." }`.
 
-Save it as `<surface>.picks-input.json` beside the request, then the session runs `skeleton.mjs finalise --apply <that file>`. A pick is evidence below a client decision (a recorded choice of the site owner) and above the writer's own scoring.
+Save it as UTF-8 (the file-writing tool does; PowerShell's `Out-File` and `Set-Content` write the Windows code page, which turns a £ into a byte no reader accepts) as `<surface>.picks-input.json` beside the request, then the session runs `skeleton.mjs finalise --apply <that file>`. A pick is evidence below a client decision (a recorded choice of the site owner) and above the writer's own scoring.

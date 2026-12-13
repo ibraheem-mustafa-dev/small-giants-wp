@@ -40,6 +40,27 @@ def _walk(root: Path, suffixes: set[str], skip: set[str] = frozenset()) -> Itera
                 yield Path(dirpath) / filename
 
 
+QA_RUN = re.compile(r"^qa/([^/]+)/([^/]+)/(\d{4}-\d{2}-\d{2}T[\d-]+)/")
+
+
+def _newest_qa_runs(paths: list[Path], build: Path) -> list[Path]:
+    """Drop every dated run folder under build/qa/<stage>/<surface>/<timestamp>/ but the newest per stage and surface. A
+    later stage reads only the newest run (fill-host-paint.mjs reads the newest host-paint.json); the older ones are history,
+    like build/backups, and some predate a settings migration, so checking them reports content nothing renders."""
+    newest: dict[tuple[str, str], str] = {}
+    for p in paths:
+        m = QA_RUN.match(p.relative_to(build).as_posix())
+        if m:
+            key = (m.group(1), m.group(2))
+            newest[key] = max(newest.get(key, ""), m.group(3))
+    kept = []
+    for p in paths:
+        m = QA_RUN.match(p.relative_to(build).as_posix())
+        if not m or newest[(m.group(1), m.group(2))] == m.group(3):
+            kept.append(p)
+    return kept
+
+
 def repo_targets() -> dict[str, list[Path]]:
     """{kind: files}. Kinds: patterns, theme-templates, build, build-backups, fixtures, calibration."""
     theme = REPO / "theme" / "sgs-theme"
@@ -50,7 +71,7 @@ def repo_targets() -> dict[str, list[Path]]:
     }
     for site in sorted((REPO / "sites").glob("*")):
         build = site / "build"
-        out["build"] += [p for p in _walk(build, {".json", ".html", ".php", ".txt"}, {"backups"})]
+        out["build"] += _newest_qa_runs([p for p in _walk(build, {".json", ".html", ".php", ".txt"}, {"backups"})], build)
         out["build-backups"] += list(_walk(build / "backups", {".json", ".html", ".php", ".txt"}))
     out["fixtures"] = list(_walk(REPO / "plugins" / "sgs-blocks" / "tests" / "fixtures", {".json", ".html", ".php"}))
     route = REPO / "scripts" / "computed-route"
@@ -59,8 +80,12 @@ def repo_targets() -> dict[str, list[Path]]:
 
 
 def read_text(path: Path) -> str:
-    with open(path, "r", encoding="utf-8", newline="") as handle:
-        return handle.read()
+    """The file's text. A file that is not UTF-8 stops the run naming the file and the byte, so the fix is one re-save."""
+    try:
+        with open(path, "r", encoding="utf-8", newline="") as handle:
+            return handle.read()
+    except UnicodeDecodeError as exc:
+        raise SystemExit(f"migrate-media-system: {path} is not UTF-8 (byte 0x{exc.object[exc.start]:02x} at {exc.start}); re-save it as UTF-8") from exc
 
 
 def file_blocks(path: Path) -> list[tuple[str, dict]]:
