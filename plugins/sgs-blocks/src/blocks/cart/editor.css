@@ -90,7 +90,7 @@
 	right: -6px;
 }
 
-/* panelCloseSize sizes the preview glyph, as sgs_cart_panel_css() sizes the live one. */
+/* closeIconSize sizes the preview glyph, as sgs_cart_panel_css() sizes the live one. */
 .sgs-cart__panel--editor .sgs-cart__panel-close svg {
 	width: var( --sgs-cart-editor-close-size, 24px );
 	height: var( --sgs-cart-editor-close-size, 24px );

@@ -9718,6 +9718,22 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "closeIconStrokeWidth",
+      "fields": {
+        "css_property": "stroke-width",
+        "css_element": "panelCloseIcon"
+      }
+    },
+    {
+      "slug": "sgs/cart",
+      "attr": "closeSize",
+      "fields": {
+        "css_property": "min-height,min-width",
+        "css_element": "panelClose"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "emptyBodyColour",
       "fields": {
         "css_property": "color",
@@ -10314,14 +10330,6 @@
         "css_property": "color",
         "role": "color",
         "css_element": "panelClose"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "panelCloseStrokeWidth",
-      "fields": {
-        "css_property": "stroke-width",
-        "css_element": "panelCloseIcon"
       }
     },
     {
@@ -21417,15 +21425,6 @@
     },
     {
       "slug": "sgs/icon-list",
-      "attr": "rowGap",
-      "fields": {
-        "css_property": "row-gap",
-        "css_layer": "GRID",
-        "css_element": "wrapper"
-      }
-    },
-    {
-      "slug": "sgs/icon-list",
       "attr": "siblingDimColour",
       "fields": {
         "css_property": "color",
@@ -24929,14 +24928,6 @@
         "css_property": "opacity",
         "css_element": "close",
         "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "closeIconSize",
-      "fields": {
-        "css_property": "height,width",
-        "css_element": "closeIcon"
       }
     },
     {
@@ -43305,6 +43296,14 @@
     },
     {
       "slug": "sgs/cart",
+      "attr": "closeIconSize",
+      "fields": {
+        "css_property": "height,width",
+        "css_element": "panelCloseIcon"
+      }
+    },
+    {
+      "slug": "sgs/cart",
       "attr": "emptyBodyMaxWidth",
       "fields": {
         "css_property": "max-width",
@@ -43729,22 +43728,6 @@
       "attr": "panelCloseOffset",
       "fields": {
         "css_property": "margin-right",
-        "css_element": "panelClose"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "panelCloseSize",
-      "fields": {
-        "css_property": "height,width",
-        "css_element": "panelCloseIcon"
-      }
-    },
-    {
-      "slug": "sgs/cart",
-      "attr": "panelCloseTapSize",
-      "fields": {
-        "css_property": "min-height,min-width",
         "css_element": "panelClose"
       }
     },
@@ -51666,6 +51649,14 @@
       "fields": {
         "css_property": "border-width",
         "css_element": "close"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "closeIconSize",
+      "fields": {
+        "css_property": "height,width",
+        "css_element": "closeIcon"
       }
     },
     {

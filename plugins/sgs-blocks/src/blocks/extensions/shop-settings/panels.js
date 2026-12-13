@@ -11,6 +11,8 @@ import { __ } from '@wordpress/i18n';
 import { Button, PanelBody, SelectControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import {
+	CloseIconSizeControl,
+	CloseIconStrokeControl,
 	DesignTokenPicker,
 	ResponsiveOverride,
 	SgsBooleanField,
@@ -77,6 +79,32 @@ function ShopSettingRow( { row, attributes, setAttributes } ) {
 	const label = strings.label;
 	const help = strings.help;
 	const fontScale = 'typography' === row.role;
+
+	// The close cross's size and line thickness are the shared close-button set (src/components/CloseIconControls.js).
+	if ( 'close-icon-size' === row.shared ) {
+		return (
+			<CloseIconSizeControl
+				label={ label }
+				help={ help }
+				value={ value }
+				units={ unitList( row, false ) }
+				onChange={ ( obj ) =>
+					setAttributes( { [ row.attr ]: cleanTiers( obj ) } )
+				}
+			/>
+		);
+	}
+	if ( 'close-icon-stroke' === row.shared ) {
+		return (
+			<CloseIconStrokeControl
+				label={ label }
+				help={ help }
+				value={ value }
+				units={ unitList( row, false ) }
+				onChange={ set }
+			/>
+		);
+	}
 
 	switch ( row.control ) {
 		case 'length-tier':

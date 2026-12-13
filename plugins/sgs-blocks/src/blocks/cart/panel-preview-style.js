@@ -155,22 +155,22 @@ export function panelElementStyles( attributes, tier, palette ) {
 		close: {
 			color: colour( attributes.panelCloseColour ),
 			'--sgs-cart-editor-close-size': tierLengthPreview(
-				attributes.panelCloseSize,
+				attributes.closeIconSize,
 				tier
 			),
 			'--sgs-cart-editor-close-stroke': sgsLengthPreview(
-				attributes.panelCloseStrokeWidth
+				attributes.closeIconStrokeWidth
 			),
 			// A close size set for the tier overrules the button's 44px tap floor, as render.php does.
 			'--sgs-cart-close-tap-min': tierLengthPreview(
-				attributes.panelCloseSize,
+				attributes.closeIconSize,
 				tier
 			)
 				? '0px'
 				: undefined,
 			// The close button's own tap area, when set, wins over both.
-			minWidth: tierLengthPreview( attributes.panelCloseTapSize, tier ),
-			minHeight: tierLengthPreview( attributes.panelCloseTapSize, tier ),
+			minWidth: sgsLengthPreview( attributes.closeSize ),
+			minHeight: sgsLengthPreview( attributes.closeSize ),
 			marginInlineEnd: tierLengthPreview( attributes.panelCloseOffset, tier ),
 		},
 		footer: {

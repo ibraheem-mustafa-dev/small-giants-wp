@@ -672,7 +672,7 @@ return array(
 	'sgsShopCardMinWidth' => array( 'type' => 'object' ),
 	'sgsShopChipLook' => array( 'type' => 'string' ),
 	'sgsShopCloseIconSize' => array( 'type' => 'object' ),
-	'sgsShopCloseIconStroke' => array( 'type' => 'string' ),
+	'sgsShopCloseIconStrokeWidth' => array( 'type' => 'string' ),
 	'sgsShopColumnsWide' => array( 'type' => 'number' ),
 	'sgsShopCountLabel' => array( 'type' => 'string' ),
 	'sgsShopCountLabelSingle' => array( 'type' => 'string' ),

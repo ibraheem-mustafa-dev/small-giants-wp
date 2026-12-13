@@ -83,8 +83,8 @@ test( 'the painted width is the stroke scaled by the smaller axis, and none for 
 	assert.equal( strokeRendered( { width: 0, viewBox: [ 16, 16 ], size: [ 11, 11 ], nonScaling: false } ), null );
 } );
 
-// R102, the same rule on the cart drawer's close icon (sgs/cart `panelCloseStrokeWidth`, printed non-scaling like the caret's).
-const CLOSE_SETTING = 'panelCloseStrokeWidth';
+// R102, the same rule on the cart drawer's close icon (sgs/cart `closeIconStrokeWidth`, printed non-scaling like the caret's).
+const CLOSE_SETTING = 'closeIconStrokeWidth';
 const fillClose = ( i, { block = 'sgs/cart', attributes = {}, declares = ( _b, attr ) => CLOSE_SETTING === attr, slot = CLOSE } = {} ) => {
 	const node = { attributes: { ...attributes } };
 	const reads = { widths: { 1440: { close: read.widths[ 1440 ][ `${ i }:` ] } } };
@@ -92,7 +92,7 @@ const fillClose = ( i, { block = 'sgs/cart', attributes = {}, declares = ( _b, a
 	return { ...r, node };
 };
 
-test( 'MUST FAIL: a close icon drawn as a 1.8-unit line on a 16-unit viewBox at 11px is written as panelCloseStrokeWidth 1.24px', () => {
+test( 'MUST FAIL: a close icon drawn as a 1.8-unit line on a 16-unit viewBox at 11px is written as closeIconStrokeWidth 1.24px', () => {
 	const r = fillClose( 0 );
 	assert.equal( r.node.attributes[ CLOSE_SETTING ], '1.24px' );
 	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.after, w.prop, w.block ] ), [ [ CLOSE_SETTING, '1.24px', 'stroke-width', 'sgs/cart' ] ] );

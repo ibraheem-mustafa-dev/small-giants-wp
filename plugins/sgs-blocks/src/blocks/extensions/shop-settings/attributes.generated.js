@@ -9,7 +9,7 @@ export const SHOP_SETTINGS_ATTRIBUTES = {
 	sgsShopColumnsWide: { type: 'number' },
 	sgsShopNarrowLayout: { type: 'string' },
 	sgsShopCloseIconSize: { type: 'object' },
-	sgsShopCloseIconStroke: { type: 'string' },
+	sgsShopCloseIconStrokeWidth: { type: 'string' },
 	sgsShopHeadingSize: { type: 'object' },
 	sgsShopHeaderPaddingBlock: { type: 'object' },
 	sgsShopHeaderPaddingInline: { type: 'object' },

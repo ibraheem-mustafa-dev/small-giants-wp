@@ -380,20 +380,10 @@ if ( $has_panel && '' !== $free_delivery_track_colour ) {
 }
 
 // A close size set at a tier overrules the close button's 44px tap floor at that tier: the button wraps the glyph
-// panelCloseSize sizes (ruling 11). The flag prints in the same tier rule shape as the size it follows.
+// closeIconSize sizes (ruling 11). The flag prints in the same tier rule shape as the size it follows (includes/helpers-close-icon.php).
 if ( $has_panel ) {
-	$sgs_cart_close_tiers = sgs_responsive_normalise_object( $attributes['panelCloseSize'] ?? null, false );
-	foreach ( array(
-		'desktop' => '',
-		'tablet'  => SGS_Breakpoints::media( 'tablet' ),
-		'mobile'  => SGS_Breakpoints::media( 'mobile' ),
-	) as $sgs_cart_close_tier => $sgs_cart_close_media ) {
-		$sgs_cart_close_size = $sgs_cart_close_tiers[ $sgs_cart_close_tier ] ?? null;
-		if ( null === $sgs_cart_close_size || '' === $sgs_cart_close_size || '' === sgs_css_length_value( is_numeric( $sgs_cart_close_size ) ? $sgs_cart_close_size . 'px' : (string) $sgs_cart_close_size ) ) {
-			continue;
-		}
-		$sgs_cart_close_rule = '.' . $uid . '.sgs-cart__panel{--sgs-cart-close-tap-min:0px;}';
-		$scoped_css[]        = $sgs_cart_close_media ? $sgs_cart_close_media . '{' . $sgs_cart_close_rule . '}' : $sgs_cart_close_rule;
+	foreach ( sgs_close_tap_floor_css( '.' . $uid . '.sgs-cart__panel', $attributes['closeIconSize'] ?? null, '--sgs-cart-close-tap-min' ) as $sgs_cart_close_rule ) {
+		$scoped_css[] = $sgs_cart_close_rule;
 	}
 }
 

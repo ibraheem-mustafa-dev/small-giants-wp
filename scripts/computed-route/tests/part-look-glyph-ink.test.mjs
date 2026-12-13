@@ -35,8 +35,8 @@ test( 'MUST FAIL: a text glyph\'s ink box over the share is the size, whichever 
 	assert.equal( primitive( 'height', s ), 18.807 );
 	assert.equal( primitive( 'height', styles( { 'glyph:w': '10.97', 'glyph:h': '7', 'glyph:share': '0.5833' } ) ), 12.001, 'the height reads the ink\'s height' );
 	assert.equal( primitive( 'width', styles( { 'glyph:w': '10.97', 'glyph:h': '7', 'glyph:share': '0.5833' } ) ), 18.807, 'the width reads the ink\'s width' );
-	const out = buildLook( { block: 'sgs/cart', rows: [ row( 'panelCloseSize', 'width' ), row( 'panelCloseSize', 'height' ) ], names: [ 'panelCloseSize' ], locators: { anchors: {}, parts: { ci: { from: 'page', match: {} } } }, reads: { ci: { 1440: [ { key: 'k', tag: 'button', text: '×', styles: s } ], 768: [ { key: 'k', tag: 'button', text: '×', styles: s } ], 375: [ { key: 'k', tag: 'button', text: '×', styles: s } ] } } } );
-	const w = out.writes.find( ( x ) => 'panelCloseSize' === x.attr );
+	const out = buildLook( { block: 'sgs/cart', rows: [ row( 'closeIconSize', 'width' ), row( 'closeIconSize', 'height' ) ], names: [ 'closeIconSize' ], locators: { anchors: {}, parts: { ci: { from: 'page', match: {} } } }, reads: { ci: { 1440: [ { key: 'k', tag: 'button', text: '×', styles: s } ], 768: [ { key: 'k', tag: 'button', text: '×', styles: s } ], 375: [ { key: 'k', tag: 'button', text: '×', styles: s } ] } } } );
+	const w = out.writes.find( ( x ) => 'closeIconSize' === x.attr );
 	assert.deepEqual( w?.value, { desktop: '18.807px' } );
 } );
 

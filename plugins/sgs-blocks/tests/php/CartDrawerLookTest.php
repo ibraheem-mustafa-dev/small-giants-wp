@@ -161,7 +161,7 @@ final class CartDrawerLookTest extends TestCase {
 			array(
 				'itemQtyNumberWidth'         => array( 'desktop' => '22px' ),
 				'freeDeliveryTextLineHeight' => array( 'desktop' => 1.2 ),
-				'panelCloseTapSize'          => array( 'desktop' => '48px' ),
+				'closeSize'          => '48px',
 			)
 		);
 		$this->assertMatchesRegularExpression( '/' . preg_quote( self::P . ' .sgs-cart__item-stepper .sgs-cart__item-qty-input', '/' ) . '\{[^}]*width:22px[^}]*min-width:22px/', $css );

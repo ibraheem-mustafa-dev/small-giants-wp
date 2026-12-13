@@ -1,0 +1,251 @@
+[
+	{
+		"id": "cart-size-tiers",
+		"block": "cart",
+		"legacyAttrs": {
+			"panelCloseSize": {
+				"desktop": "20px",
+				"tablet": "18px",
+				"mobile": "16px"
+			}
+		},
+		"newAttrs": {
+			"closeIconSize": {
+				"desktop": "20px",
+				"tablet": "18px",
+				"mobile": "16px"
+			}
+		},
+		"css": ".sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{width:20px;height:20px;}@media(max-width:1023.98px){.sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{width:18px;height:18px;}}@media(max-width:767.98px){.sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{width:16px;height:16px;}}"
+	},
+	{
+		"id": "cart-size-rem",
+		"block": "cart",
+		"legacyAttrs": {
+			"panelCloseSize": {
+				"desktop": "1.5rem"
+			}
+		},
+		"newAttrs": {
+			"closeIconSize": {
+				"desktop": "1.5rem"
+			}
+		},
+		"css": ".sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{width:1.5rem;height:1.5rem;}"
+	},
+	{
+		"id": "cart-stroke",
+		"block": "cart",
+		"legacyAttrs": {
+			"panelCloseStrokeWidth": "1.5px"
+		},
+		"newAttrs": {
+			"closeIconStrokeWidth": "1.5px"
+		},
+		"css": ".sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{stroke-width:1.5px;}\n.sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg *{stroke-width:inherit;vector-effect:non-scaling-stroke;}"
+	},
+	{
+		"id": "cart-stroke-long",
+		"block": "cart",
+		"legacyAttrs": {
+			"panelCloseStrokeWidth": "2.09px"
+		},
+		"newAttrs": {
+			"closeIconStrokeWidth": "2.09px"
+		},
+		"css": ".sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{stroke-width:2.09px;}\n.sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg *{stroke-width:inherit;vector-effect:non-scaling-stroke;}"
+	},
+	{
+		"id": "cart-tap",
+		"block": "cart",
+		"legacyAttrs": {
+			"panelCloseTapSize": {
+				"desktop": "48px"
+			}
+		},
+		"newAttrs": {
+			"closeSize": "48px"
+		},
+		"css": ".sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close{min-width:48px;min-height:48px;}"
+	},
+	{
+		"id": "cart-size-stroke-tap",
+		"block": "cart",
+		"legacyAttrs": {
+			"panelCloseSize": {
+				"desktop": "20px"
+			},
+			"panelCloseStrokeWidth": "1.5px",
+			"panelCloseTapSize": {
+				"desktop": "48px"
+			}
+		},
+		"newAttrs": {
+			"closeIconSize": {
+				"desktop": "20px"
+			},
+			"closeIconStrokeWidth": "1.5px",
+			"closeSize": "48px"
+		},
+		"css": ".sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{width:20px;height:20px;}\n.sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close{min-width:48px;min-height:48px;}\n.sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg{stroke-width:1.5px;}\n.sgs-cart-x.sgs-cart__panel .sgs-cart__panel-close svg *{stroke-width:inherit;vector-effect:non-scaling-stroke;}"
+	},
+	{
+		"id": "cart-junk-stroke",
+		"block": "cart",
+		"legacyAttrs": {
+			"panelCloseStrokeWidth": "2px; color:red"
+		},
+		"newAttrs": {
+			"closeIconStrokeWidth": "2px; color:red"
+		},
+		"css": ""
+	},
+	{
+		"id": "cart-unset",
+		"block": "cart",
+		"legacyAttrs": {},
+		"newAttrs": {},
+		"css": ""
+	},
+	{
+		"id": "drawer-size-tiers",
+		"block": "drawer",
+		"legacyAttrs": {
+			"closeIconSize": {
+				"desktop": "30px",
+				"mobile": "20px"
+			}
+		},
+		"newAttrs": {
+			"closeIconSize": {
+				"desktop": "30px",
+				"mobile": "20px"
+			}
+		},
+		"css": ".sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer{background-color:var(--wp--preset--color--surface, currentColor);}.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer::-webkit-scrollbar{width:var(--wp--custom--scrollbar--thin-width,10px);height:var(--wp--custom--scrollbar--thin-width,10px);}@supports selector(::-webkit-scrollbar){.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer{scrollbar-color:auto;}}@supports not selector(::-webkit-scrollbar){:where(.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer){scrollbar-width:thin;}}.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer .sgs-nav-drawer__body{align-items:;--sgs-drawer-align:;--sgs-drawer-text-align:;}.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;z-index:min(90, max(2, calc(var(--sgs-header-z, 100) - 1)));}.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width:44px;height:44px;min-width:44px;min-height:44px;--sgs-nd-close-size:44px;--sgs-nd-close-tap-min:0px;}.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer .sgs-nav-drawer__close svg{width:30px;height:30px;}@media(max-width:767.98px){.sgs-nav-drawer-6ad6947e.wp-block-sgs-nav-drawer .sgs-nav-drawer__close svg{width:20px;height:20px;}}"
+	},
+	{
+		"id": "drawer-stroke",
+		"block": "drawer",
+		"legacyAttrs": {
+			"closeIconStrokeWidth": "3px"
+		},
+		"newAttrs": {
+			"closeIconStrokeWidth": "3px"
+		},
+		"css": ".sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer{background-color:var(--wp--preset--color--surface, currentColor);}.sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer::-webkit-scrollbar{width:var(--wp--custom--scrollbar--thin-width,10px);height:var(--wp--custom--scrollbar--thin-width,10px);}@supports selector(::-webkit-scrollbar){.sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer{scrollbar-color:auto;}}@supports not selector(::-webkit-scrollbar){:where(.sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer){scrollbar-width:thin;}}.sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer .sgs-nav-drawer__body{align-items:;--sgs-drawer-align:;--sgs-drawer-text-align:;}.sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;z-index:min(90, max(2, calc(var(--sgs-header-z, 100) - 1)));}.sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width:44px;height:44px;min-width:44px;min-height:44px;--sgs-nd-close-size:44px;--sgs-nd-close-tap-min:0px;}.sgs-nav-drawer-343ff9be.wp-block-sgs-nav-drawer .sgs-nav-drawer__close svg{stroke-width:3px;}"
+	},
+	{
+		"id": "drawer-stroke-em",
+		"block": "drawer",
+		"legacyAttrs": {
+			"closeIconStrokeWidth": "0.1em"
+		},
+		"newAttrs": {
+			"closeIconStrokeWidth": "0.1em"
+		},
+		"css": ".sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer{background-color:var(--wp--preset--color--surface, currentColor);}.sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer::-webkit-scrollbar{width:var(--wp--custom--scrollbar--thin-width,10px);height:var(--wp--custom--scrollbar--thin-width,10px);}@supports selector(::-webkit-scrollbar){.sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer{scrollbar-color:auto;}}@supports not selector(::-webkit-scrollbar){:where(.sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer){scrollbar-width:thin;}}.sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer .sgs-nav-drawer__body{align-items:;--sgs-drawer-align:;--sgs-drawer-text-align:;}.sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;z-index:min(90, max(2, calc(var(--sgs-header-z, 100) - 1)));}.sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width:44px;height:44px;min-width:44px;min-height:44px;--sgs-nd-close-size:44px;--sgs-nd-close-tap-min:0px;}.sgs-nav-drawer-243b7fb1.wp-block-sgs-nav-drawer .sgs-nav-drawer__close svg{stroke-width:0.1em;}"
+	},
+	{
+		"id": "drawer-size-stroke",
+		"block": "drawer",
+		"legacyAttrs": {
+			"closeIconSize": {
+				"desktop": "30px"
+			},
+			"closeIconStrokeWidth": "3px"
+		},
+		"newAttrs": {
+			"closeIconSize": {
+				"desktop": "30px"
+			},
+			"closeIconStrokeWidth": "3px"
+		},
+		"css": ".sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer{background-color:var(--wp--preset--color--surface, currentColor);}.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer::-webkit-scrollbar{width:var(--wp--custom--scrollbar--thin-width,10px);height:var(--wp--custom--scrollbar--thin-width,10px);}@supports selector(::-webkit-scrollbar){.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer{scrollbar-color:auto;}}@supports not selector(::-webkit-scrollbar){:where(.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer){scrollbar-width:thin;}}.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer .sgs-nav-drawer__body{align-items:;--sgs-drawer-align:;--sgs-drawer-text-align:;}.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;z-index:min(90, max(2, calc(var(--sgs-header-z, 100) - 1)));}.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width:44px;height:44px;min-width:44px;min-height:44px;--sgs-nd-close-size:44px;--sgs-nd-close-tap-min:0px;}.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer .sgs-nav-drawer__close svg{width:30px;height:30px;}.sgs-nav-drawer-e8d4b67d.wp-block-sgs-nav-drawer .sgs-nav-drawer__close svg{stroke-width:3px;}"
+	},
+	{
+		"id": "drawer-unset",
+		"block": "drawer",
+		"legacyAttrs": {},
+		"newAttrs": {},
+		"css": ".sgs-nav-drawer-90ff4974.wp-block-sgs-nav-drawer{background-color:var(--wp--preset--color--surface, currentColor);}.sgs-nav-drawer-90ff4974.wp-block-sgs-nav-drawer::-webkit-scrollbar{width:var(--wp--custom--scrollbar--thin-width,10px);height:var(--wp--custom--scrollbar--thin-width,10px);}@supports selector(::-webkit-scrollbar){.sgs-nav-drawer-90ff4974.wp-block-sgs-nav-drawer{scrollbar-color:auto;}}@supports not selector(::-webkit-scrollbar){:where(.sgs-nav-drawer-90ff4974.wp-block-sgs-nav-drawer){scrollbar-width:thin;}}.sgs-nav-drawer-90ff4974.wp-block-sgs-nav-drawer .sgs-nav-drawer__body{align-items:;--sgs-drawer-align:;--sgs-drawer-text-align:;}.sgs-nav-drawer-90ff4974.wp-block-sgs-nav-drawer{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;z-index:min(90, max(2, calc(var(--sgs-header-z, 100) - 1)));}.sgs-nav-drawer-90ff4974.wp-block-sgs-nav-drawer .sgs-nav-drawer__close{width:44px;height:44px;min-width:44px;min-height:44px;--sgs-nd-close-size:44px;--sgs-nd-close-tap-min:0px;}"
+	},
+	{
+		"id": "filters-size-tiers",
+		"block": "filters",
+		"legacyAttrs": {
+			"sgsShopCloseIconSize": {
+				"desktop": "24px",
+				"mobile": "28px"
+			}
+		},
+		"newAttrs": {
+			"sgsShopCloseIconSize": {
+				"desktop": "24px",
+				"mobile": "28px"
+			}
+		},
+		"css": ":root:has(.sgs-shop-set.sgs-shop-set-abc12345){--sgs-filter-close-size:24px;}@media(max-width:767.98px){:root:has(.sgs-shop-set.sgs-shop-set-abc12345){--sgs-filter-close-size:28px;}}"
+	},
+	{
+		"id": "filters-size-number",
+		"block": "filters",
+		"legacyAttrs": {
+			"sgsShopCloseIconSize": {
+				"desktop": "22"
+			}
+		},
+		"newAttrs": {
+			"sgsShopCloseIconSize": {
+				"desktop": "22"
+			}
+		},
+		"css": ":root:has(.sgs-shop-set.sgs-shop-set-abc12345){--sgs-filter-close-size:22px;}"
+	},
+	{
+		"id": "filters-stroke-3",
+		"block": "filters",
+		"legacyAttrs": {
+			"sgsShopCloseIconStroke": "3"
+		},
+		"newAttrs": {
+			"sgsShopCloseIconStrokeWidth": "3px"
+		},
+		"css": ":root:has(.sgs-shop-set.sgs-shop-set-abc12345){--sgs-filter-close-stroke:3;}",
+		"expected": ":root:has(.sgs-shop-set.sgs-shop-set-abc12345){--sgs-filter-close-stroke:3px;}"
+	},
+	{
+		"id": "filters-stroke-1.5",
+		"block": "filters",
+		"legacyAttrs": {
+			"sgsShopCloseIconStroke": "1.5"
+		},
+		"newAttrs": {
+			"sgsShopCloseIconStrokeWidth": "1.5px"
+		},
+		"css": ":root:has(.sgs-shop-set.sgs-shop-set-abc12345){--sgs-filter-close-stroke:1.5;}",
+		"expected": ":root:has(.sgs-shop-set.sgs-shop-set-abc12345){--sgs-filter-close-stroke:1.5px;}"
+	},
+	{
+		"id": "filters-size-unsafe",
+		"block": "filters",
+		"legacyAttrs": {
+			"sgsShopCloseIconSize": {
+				"desktop": "expression(1)"
+			}
+		},
+		"newAttrs": {
+			"sgsShopCloseIconSize": {
+				"desktop": "expression(1)"
+			}
+		},
+		"css": ""
+	},
+	{
+		"id": "filters-unset",
+		"block": "filters",
+		"legacyAttrs": {},
+		"newAttrs": {},
+		"css": ""
+	}
+]

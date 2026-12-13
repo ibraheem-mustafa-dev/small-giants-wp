@@ -60,12 +60,12 @@ final class CartPanelCloseOffsetTest extends TestCase {
 	public function test_unset_prints_no_margin_on_the_close_button_and_the_other_close_settings_still_print(): void {
 		$css = $this->cart_panel_css(
 			array(
-				'panelCloseSize'    => array( 'desktop' => '11px' ),
-				'panelCloseTapSize' => array( 'desktop' => '48px' ),
+				'closeIconSize'    => array( 'desktop' => '11px' ),
+				'closeSize' => '48px',
 			)
 		);
-		$this->assertMatchesRegularExpression( '/\.sgs-cart__panel-close svg\{[^}]*width:11px/', $css, 'control: panelCloseSize still prints' );
-		$this->assertMatchesRegularExpression( '/\.sgs-cart__panel-close\{[^}]*min-width:48px/', $css, 'control: panelCloseTapSize still prints' );
+		$this->assertMatchesRegularExpression( '/\.sgs-cart__panel-close svg\{[^}]*width:11px/', $css, 'control: closeIconSize still prints' );
+		$this->assertMatchesRegularExpression( '/\.sgs-cart__panel-close\{[^}]*min-width:48px/', $css, 'control: closeSize still prints' );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-cart__panel-close\{[^}]*margin-right/', $css );
 		$this->assertDoesNotMatchRegularExpression( '/\.sgs-cart__panel-close\{[^}]*margin-right/', $this->cart_panel_css( array() ) );
 	}

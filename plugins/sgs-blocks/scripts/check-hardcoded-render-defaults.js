@@ -4053,7 +4053,7 @@ function selfTestE12() {
 	// CASE 6 — the fill-the-space keywords state no size, so no attr can own them; a fixed length still does.
 	assert( 'stretch on width is not a literal constant', isLiteralConstant( 'stretch', 'width' ), false );
 	assert( '-webkit-fill-available on width is not a literal constant', isLiteralConstant( '-webkit-fill-available', 'width' ), false );
-	assert( 'a strokeWidth attr governs stroke-width, not width', [ ...attrToCssProps( 'panelCloseStrokeWidth' ) ].join(), 'stroke-width' );
+	assert( 'a strokeWidth attr governs stroke-width, not width', [ ...attrToCssProps( 'closeIconStrokeWidth' ) ].join(), 'stroke-width' );
 	assert( '24px on width is a literal constant', isLiteralConstant( '24px', 'width' ), true );
 
 	selfTestE14( assert );

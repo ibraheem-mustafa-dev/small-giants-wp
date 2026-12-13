@@ -143,7 +143,7 @@ test( 'the drawer close icon and the panel heading take the filter block\'s size
 	const before = await read( unset );
 	assert.deepEqual( [ before.width, before.strokeWidth ], [ '20px', '2px' ] );
 	await unset.close();
-	const set = await withBlock( { sgsShopCloseIconSize: { desktop: '28px' }, sgsShopCloseIconStroke: '3', sgsShopHeadingSize: { desktop: '30px' } } );
+	const set = await withBlock( { sgsShopCloseIconSize: { desktop: '28px' }, sgsShopCloseIconStrokeWidth: '3', sgsShopHeadingSize: { desktop: '30px' } } );
 	const got = await read( set );
 	assert.deepEqual( [ got.width, got.strokeWidth, got.heading ], [ '28px', '3px', '30px' ] );
 	await set.close();

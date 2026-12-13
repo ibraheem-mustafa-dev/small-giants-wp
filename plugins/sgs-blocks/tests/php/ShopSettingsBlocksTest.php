@@ -207,17 +207,17 @@ namespace {
 			$css = $this->css(
 				'woocommerce/product-filters',
 				array(
-					'sgsShopCloseIconSize'   => array( 'desktop' => '24px', 'mobile' => '28px' ),
-					'sgsShopCloseIconStroke' => '3',
-					'sgsShopHeadingSize'     => array( 'desktop' => '1.25rem' ),
+					'sgsShopCloseIconSize'        => array( 'desktop' => '24px', 'mobile' => '28px' ),
+					'sgsShopCloseIconStrokeWidth' => '3px',
+					'sgsShopHeadingSize'          => array( 'desktop' => '1.25rem' ),
 				)
 			);
 			$root = ':root:has(.sgs-shop-set.' . self::SCOPE . ')';
 			$this->assertStringContainsString( $root . '{--sgs-filter-close-size:24px;}', $css );
 			$this->assertStringContainsString( '--sgs-filter-close-size:28px', $css );
 			$this->assertStringContainsString( $root . '{--sgs-filter-heading-size:1.25rem;}', $css );
-			$this->assertStringContainsString( $root . '{--sgs-filter-close-stroke:3;}', $css );
-			$this->assertSame( '', $this->css( 'woocommerce/product-filters', array( 'sgsShopCloseIconStroke' => '9' ) ) );
+			$this->assertStringContainsString( $root . '{--sgs-filter-close-stroke:3px;}', $css );
+			$this->assertSame( '', $this->css( 'woocommerce/product-filters', array( 'sgsShopCloseIconStrokeWidth' => '9em; x' ) ) );
 		}
 
 		public function test_filters_set_the_plain_drawer_header_padding_on_the_page_root(): void {

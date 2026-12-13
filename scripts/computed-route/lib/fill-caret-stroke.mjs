@@ -1,5 +1,5 @@
 // The width of the line a block's drawn glyph is painted with, from the draft's glyph: a menu's caret (sgs/nav-bar-menu and
-// sgs/nav-drawer-menu `submenuCaretStrokeWidth`) and the cart drawer's close icon (sgs/cart `panelCloseStrokeWidth`). Each setting is in
+// sgs/nav-drawer-menu `submenuCaretStrokeWidth`) and the cart drawer's close icon (sgs/cart `closeIconStrokeWidth`). Each setting is in
 // pixels as they paint on screen (the block prints `vector-effect: non-scaling-stroke` with it), and
 // a draft's stroke is in its svg's own units: `stroke-width: 1.8` on a 16-unit viewBox drawn 11px wide paints 1.8 x 11 / 16 = 1.24px.
 // The draft read gives each target the stroke of the one svg it is or holds (lib/fill-read-collect.mjs, `stroke`); the line's painted
@@ -12,7 +12,7 @@ export const STROKE_SETTING = 'submenuCaretStrokeWidth';
 // The settings this rule writes: the setting a block declares, and the slot of the glyph it paints (the glyph's svg, or the part holding it).
 export const STROKE_SETTINGS = [
 	{ attr: STROKE_SETTING, slot: /__caret(?:\s*>\s*svg|\s+svg)?$/ },
-	{ attr: 'panelCloseStrokeWidth', slot: /__panel-close(?:\s*>\s*svg|\s+svg)?$/ },
+	{ attr: 'closeIconStrokeWidth', slot: /__panel-close(?:\s*>\s*svg|\s+svg)?$/ },
 ];
 const WIDTHS = [ 1440, 768, 375 ];
 

@@ -182,6 +182,7 @@ require_once __DIR__ . '/helpers-surface-tone.php';
 require_once __DIR__ . '/helpers-scrim.php';
 require_once __DIR__ . '/helpers-close-offset.php';
 require_once __DIR__ . '/helpers-painted-stroke.php';
+require_once __DIR__ . '/helpers-close-icon.php';
 require_once __DIR__ . '/helpers-motion-easing.php';
 require_once __DIR__ . '/helpers-state-motion-model.php';
 require_once __DIR__ . '/helpers-nav-drawer-motion-model.php';

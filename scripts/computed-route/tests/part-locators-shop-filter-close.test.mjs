@@ -1,5 +1,5 @@
 // The shop filter panel's close icon is a registered part: data/part-locators.json has a surface for woocommerce/product-filters
-// (the block holding sgsShopCloseIconSize and sgsShopCloseIconStroke) whose close part finds the draft's X, whether the draft draws
+// (the block holding sgsShopCloseIconSize and sgsShopCloseIconStrokeWidth) whose close part finds the draft's X, whether the draft draws
 // it as an svg in a button or as a text glyph, and finds nothing but the filter panel's own close (a menu or basket drawer's close,
 // a disclosure chevron, a colour swatch). The Eye Care fixture is the shop's filter drawer from its handoff draft, trimmed
 // (sites/eye-care-ward-end/handoff "Eye Care Birmingham.dc.html": the aside at inset 0, a header holding the heading and the

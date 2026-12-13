@@ -163,6 +163,24 @@
       "attr": "closeSize",
       "reason": "2026-09-12 - same detector collision as the width:28px sibling entry above (.sgs-nav-drawer__close svg icon glyph size, not the closeSize-governed button box).",
       "disposition": "detector-limitation"
+    },
+    {
+      "block": "sgs/cart",
+      "file": "src\\blocks\\cart\\style.css",
+      "property": "width",
+      "value": "24px",
+      "attr": "closeSize",
+      "reason": "2026-12-13 - the same detector collision as the nav-drawer closeSize entries: `.sgs-cart__panel-close svg` sizes the close icon glyph (closeIconSize paints it, through a scoped rule that outranks this default), while closeSize governs the button box (min-width and min-height on `.sgs-cart__panel-close`). The cart took the standard close names, and the detector reads `closeSize` as the owner of every width and height under the close element.",
+      "disposition": "detector-limitation"
+    },
+    {
+      "block": "sgs/cart",
+      "file": "src\\blocks\\cart\\style.css",
+      "property": "height",
+      "value": "24px",
+      "attr": "closeSize",
+      "reason": "2026-12-13 - the same detector collision as the nav-drawer closeSize entries: `.sgs-cart__panel-close svg` sizes the close icon glyph (closeIconSize paints it, through a scoped rule that outranks this default), while closeSize governs the button box (min-width and min-height on `.sgs-cart__panel-close`). The cart took the standard close names, and the detector reads `closeSize` as the owner of every width and height under the close element.",
+      "disposition": "detector-limitation"
     }
   ],
   "_meta": {

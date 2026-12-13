@@ -411,8 +411,8 @@
 					"prefix": "panelClose",
 					"attrMap": {
 						"css:color": "panelCloseColour",
-						"css:min-width": "panelCloseTapSize",
-						"css:min-height": "panelCloseTapSize",
+						"css:min-width": "closeSize",
+						"css:min-height": "closeSize",
 						"css:margin-right": "panelCloseOffset"
 					},
 					"absentIn": [ "icon-link", "pill-link", "flyout-panel" ],
@@ -857,11 +857,11 @@
 					],
 					"prefix": "panelCloseIcon",
 					"attrMap": {
-						"css:width": "panelCloseSize",
-						"css:height": "panelCloseSize",
-						"css:stroke-width": "panelCloseStrokeWidth"
+						"css:width": "closeIconSize",
+						"css:height": "closeIconSize",
+						"css:stroke-width": "closeIconStrokeWidth"
 					},
-					"_note": "The x glyph inside the drawer close button: panelCloseSize sizes it, panelCloseStrokeWidth sets its line width in rendered pixels, panelCloseTapSize sizes the button around it.",
+					"_note": "The x glyph inside the drawer close button: closeIconSize sizes it, closeIconStrokeWidth sets its line width in rendered pixels, closeSize sizes the button around it.",
 					"absentIn": [
 						"icon-link",
 						"pill-link",
@@ -1974,12 +1974,12 @@
 			"default": {},
 			"description": "Gap between item rows in the panel body, per device (CSS length). Empty keeps 18px."
 		},
-		"panelCloseSize": {
+		"closeIconSize": {
 			"type": "object",
 			"default": {},
 			"description": "Close (x) icon size per device (CSS length). Empty keeps 24px."
 		},
-		"panelCloseStrokeWidth": {
+		"closeIconStrokeWidth": {
 			"type": "string",
 			"default": "",
 			"description": "Line width of the close (x) icon, one CSS length in rendered pixels for every device (the strokes stay that wide whatever the icon size). Empty keeps the icon's own 2."
@@ -2245,7 +2245,7 @@
 		"emptyLinkFontWeight": {"type": "string", "default": ""},
 		"emptyLinkColour": {"type": "string", "default": "", "description": "Colour of the empty-basket text link."},
 		"emptyLinkPadding": {"type": "object", "default": {}, "description": "Padding of the empty-basket text link: tier object of boxes. Empty keeps the stylesheet default."},
-		"panelCloseTapSize": {"type": "object", "default": {}, "description": "Close button tap area (its width and height floor), per device (CSS length). Empty keeps the stylesheet default (44px, or the icon alone when panelCloseSize is set)."},
+		"closeSize": {"type": "string", "default": "", "description": "Close button tap area (its width and height floor), one CSS length for every device (the same name and shape as sgs/nav-drawer's closeSize). Empty keeps the stylesheet default (44px, or the icon alone when closeIconSize is set)."},
 		"panelCloseOffset": {"type": "object", "default": {}, "description": "Close button end margin (its gap to the header's padding edge), per device (CSS length, negative allowed, 0px puts the button on the padding edge). Empty keeps the stylesheet default (-10px, so the icon rather than the 44px hit area lines up with the padding)."},
 		"panelGiftPlacement": {"type": "string", "enum": ["footer", "after-items"], "default": "footer", "description": "Where the gift box sits: 'footer' (default) between the item list and the footer, or 'after-items' inside the scrolling list, under the last line."},
 		"giftBoxBg": {"type": "string", "default": "", "description": "Gift box background colour."},

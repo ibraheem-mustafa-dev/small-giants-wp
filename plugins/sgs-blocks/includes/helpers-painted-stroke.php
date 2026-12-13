@@ -4,7 +4,7 @@
  *
  * The width is one CSS length in rendered pixels. Printed on the glyph's svg, with its drawn shapes set to inherit it and keep their pixel
  * width (`vector-effect:non-scaling-stroke`), so the width a client sets is the width painted at any glyph size. Unset prints nothing, so
- * the glyph keeps its own stroke. sgs/nav-bar-menu and sgs/nav-drawer-menu (`submenuCaretStrokeWidth`) and sgs/cart (`panelCloseStrokeWidth`)
+ * the glyph keeps its own stroke. sgs/nav-bar-menu and sgs/nav-drawer-menu (`submenuCaretStrokeWidth`) and sgs/cart (`closeIconStrokeWidth`)
  * print through it.
  *
  * @package SGS\Blocks

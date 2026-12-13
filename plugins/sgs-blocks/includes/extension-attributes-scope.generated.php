@@ -61,7 +61,7 @@ return array(
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-filters' ),
-		'attributes' => array( 'sgsShopCloseIconSize', 'sgsShopCloseIconStroke', 'sgsShopDrawerApplyLabel', 'sgsShopDrawerApplyShowsCount', 'sgsShopDrawerBreakpoint', 'sgsShopDrawerCaps', 'sgsShopDrawerClearLabel', 'sgsShopDrawerFrameWidth', 'sgsShopHeaderPaddingBlock', 'sgsShopHeaderPaddingInline', 'sgsShopHeadingSize', 'sgsShopHideDesktopHeading' ),
+		'attributes' => array( 'sgsShopCloseIconSize', 'sgsShopCloseIconStrokeWidth', 'sgsShopDrawerApplyLabel', 'sgsShopDrawerApplyShowsCount', 'sgsShopDrawerBreakpoint', 'sgsShopDrawerCaps', 'sgsShopDrawerClearLabel', 'sgsShopDrawerFrameWidth', 'sgsShopHeaderPaddingBlock', 'sgsShopHeaderPaddingInline', 'sgsShopHeadingSize', 'sgsShopHideDesktopHeading' ),
 	),
 	array(
 		'blocks'     => array( 'woocommerce/product-results-count' ),

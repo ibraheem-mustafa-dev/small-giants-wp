@@ -267,15 +267,22 @@ function sgs_shop_set_filters_css( array $attrs, string $scope ): string {
 		return '';
 	}
 	$root = ':root:has(.' . SGS_SHOP_SET_MARKER . '.' . $scope . ')';
-	$css  = sgs_shop_set_var_tiers( $root, '--sgs-filter-close-size', $attrs['sgsShopCloseIconSize'] ?? null );
+	// The close cross: the close-button set every block shares (includes/helpers-close-icon.php), printed as the custom
+	// properties the theme's `.sgs-shop-filters__close svg` rule reads.
+	$close_size = $attrs['sgsShopCloseIconSize'] ?? null;
+	$css        = sgs_close_icon_size_css(
+		$root,
+		is_array( $close_size ) ? sgs_shop_set_tiers( $close_size ) : null,
+		array(
+			'props'     => array( '--sgs-filter-close-size' ),
+			'transform' => 'sgs_length_transform',
+		)
+	);
 	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-heading-size', $attrs['sgsShopHeadingSize'] ?? null );
 	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-y', $attrs['sgsShopHeaderPaddingBlock'] ?? null );
 	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-header-pad-x', $attrs['sgsShopHeaderPaddingInline'] ?? null );
 	$css .= sgs_shop_set_var_tiers( $root, '--sgs-filter-sheet-border-width', $attrs['sgsShopDrawerFrameWidth'] ?? null );
-	$stroke = $attrs['sgsShopCloseIconStroke'] ?? null;
-	if ( is_numeric( $stroke ) && (float) $stroke >= 0.5 && (float) $stroke <= 6 ) {
-		$css .= sgs_shop_set_rule( $root, array( '--sgs-filter-close-stroke:' . (float) $stroke ) );
-	}
+	$css .= sgs_close_icon_stroke_css( $root, $attrs['sgsShopCloseIconStrokeWidth'] ?? null, array( 'prop' => '--sgs-filter-close-stroke' ) );
 	return $css;
 }
 

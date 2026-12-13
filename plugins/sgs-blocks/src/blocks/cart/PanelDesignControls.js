@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, RangeControl } from '@wordpress/components';
 import {
+	CloseIconControls,
 	ResponsiveBoxControl,
 	ResponsiveOverride,
 	SgsBorderControl,
@@ -90,12 +91,6 @@ const TEXT_TARGETS = [
 // Per-device lengths: [attribute, label, default shown as the placeholder].
 const LENGTHS = [
 	[ 'panelMaxWidth', __( 'Panel width (maximum)', 'sgs-blocks' ), '400px' ],
-	[ 'panelCloseSize', __( 'Close icon size', 'sgs-blocks' ), '24px' ],
-	[
-		'panelCloseTapSize',
-		__( 'Close button tap area', 'sgs-blocks' ),
-		'44px',
-	],
 	[
 		'panelCloseOffset',
 		__( 'Close button end margin', 'sgs-blocks' ),
@@ -214,19 +209,18 @@ export default function PanelDesignControls( {
 						) }
 					</ResponsiveOverride>
 				) ) }
-				<SgsLengthControl
-					presets={ false }
-					label={ __( 'Close icon line width', 'sgs-blocks' ) }
-					help={ __(
-						'The painted width of the cross’s line, whatever its size. Empty keeps the cross’s own line.',
-						'sgs-blocks'
-					) }
-					units={ [ { value: 'px', label: 'px' } ] }
-					value={ attributes.panelCloseStrokeWidth || '' }
-					placeholder="2px"
-					onChange={ ( val ) =>
-						setAttributes( { panelCloseStrokeWidth: val || '' } )
-					}
+				<CloseIconControls
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					showTapSize
+					placeholders={ { size: '24px', stroke: '2px', tap: '44px' } }
+					helps={ {
+						stroke: __(
+							'The painted width of the cross’s line, whatever its size. Empty keeps the cross’s own line.',
+							'sgs-blocks'
+						),
+					} }
+					strokeUnits={ [ { value: 'px', label: 'px' } ] }
 				/>
 				<SeparatorsPanel
 					bare

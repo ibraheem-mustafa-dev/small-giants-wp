@@ -225,25 +225,32 @@ function sgs_cart_panel_css( array $attributes, string $uid, bool $is_drawer ): 
 		array( ' .sgs-cart__panel-items', 'itemThumbSize', array( '--sgs-cart-item-thumb' ) ),
 		array( ' .sgs-cart__item', 'itemGap', array( 'gap' ) ),
 		array( ' .sgs-cart__item-info', 'itemTextGap', array( 'gap' ) ),
-		array( ' .sgs-cart__panel-close svg', 'panelCloseSize', array( 'width', 'height' ) ),
+		array( ' .sgs-cart__panel-close svg', 'closeIconSize', array( 'width', 'height' ) ),
 		array( ' .sgs-cart__panel-empty-message', 'emptyMessageGap', array( 'margin-bottom' ) ),
 		array( ' .sgs-cart__free-delivery-track', 'freeDeliveryTrackHeight', array( 'height' ) ),
 		array( ' .sgs-cart__item-remove--text', 'itemRemoveMinHeight', array( 'min-height' ) ),
 		array( ' .sgs-cart__panel-checkout', 'checkoutMinHeight', array( 'min-height' ) ),
-		array( ' .sgs-cart__panel-close', 'panelCloseTapSize', array( 'min-width', 'min-height' ) ),
+		array( ' .sgs-cart__panel-close', 'closeSize', array( 'min-width', 'min-height' ) ),
 		array( ' .sgs-cart__panel-close', 'panelCloseOffset', array( sgs_close_offset_end_margin() ) ),
 		array( ' .sgs-cart__item-stepper .sgs-cart__item-qty-input', 'itemQtyNumberWidth', array( 'width', 'min-width' ) ),
 		array( ' .sgs-cart__panel-empty-body', 'emptyBodyMaxWidth', array( 'max-width' ) ),
 		array( ' .sgs-cart__panel-upsell-image', 'upsellImageSize', array( 'width', 'height' ) ),
 	);
 	foreach ( $tiers as $row ) {
+		// The close button's set is the shared one (includes/helpers-close-icon.php): `closeIconSize` and `closeSize`.
+		if ( 'closeIconSize' === $row[1] ) {
+			$css[] = sgs_close_icon_size_css( $p . $row[0], $attributes['closeIconSize'] ?? null );
+			continue;
+		}
+		if ( 'closeSize' === $row[1] ) {
+			$css[] = sgs_close_tap_size_css( $p . $row[0], $attributes['closeSize'] ?? '' );
+			continue;
+		}
 		$css[] = $tier( $p . $row[0], $row[1], $row[2] );
 	}
 	// The close glyph's line width: one length in rendered pixels, the glyph's strokes non-scaling so the width set is the width painted
-	// at any panelCloseSize (as sgs_nav_menu_caret_css() draws a caret's). Unset keeps the glyph's own 2.
-	foreach ( sgs_painted_stroke_width_rules( $p . ' .sgs-cart__panel-close svg', $attributes['panelCloseStrokeWidth'] ?? '' ) as $stroke_rule ) {
-		$css[] = $stroke_rule;
-	}
+	// at any closeIconSize (as sgs_nav_menu_caret_css() draws a caret's). Unset keeps the glyph's own 2.
+	$css[] = sgs_close_icon_stroke_css( $p . ' .sgs-cart__panel-close svg', $attributes['closeIconStrokeWidth'] ?? '', array( 'mode' => 'rendered' ) );
 	$boxes = array(
 		array( ' .sgs-cart__panel-header', 'panelHeadPadding', 'padding' ),
 		array( ' .sgs-cart__panel-items', 'panelBodyPadding', 'padding' ),

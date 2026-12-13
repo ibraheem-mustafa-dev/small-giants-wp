@@ -15,10 +15,9 @@ import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import { __ } from '@wordpress/i18n';
 import { RangeControl } from '@wordpress/components';
 import {
+	CloseIconControls,
 	SgsBorderControl,
 	ResponsiveBoxControl,
-	ResponsiveLengthControl,
-	SgsLengthControl,
 } from '../../components';
 
 /**
@@ -33,8 +32,6 @@ export default function CloseBoxControls( { attributes, setAttributes } ) {
 		closeBorderStyle,
 		closeBorderColour,
 		closeBorderColourHover,
-		closeIconSize,
-		closeIconStrokeWidth,
 		closePadding,
 		closeHoverOpacity,
 	} = attributes;
@@ -72,23 +69,9 @@ export default function CloseBoxControls( { attributes, setAttributes } ) {
 				}
 				colourLabel={ __( 'Close button border colour', 'sgs-blocks' ) }
 			/>
-			<ResponsiveLengthControl
-				label={ __( 'Close icon size', 'sgs-blocks' ) }
-				value={ closeIconSize }
-				onChange={ ( obj ) => setAttributes( { closeIconSize: obj } ) }
-			/>
-			<SgsLengthControl
-				label={ __( 'Close icon line thickness', 'sgs-blocks' ) }
-				help={ __(
-					'How thick the icon lines are. Leave empty for the default (2).',
-					'sgs-blocks'
-				) }
-				scale="spacing"
-				max={ 8 }
-				value={ closeIconStrokeWidth || '' }
-				onChange={ ( val ) =>
-					setAttributes( { closeIconStrokeWidth: val ?? '' } )
-				}
+			<CloseIconControls
+				attributes={ attributes }
+				setAttributes={ setAttributes }
 			/>
 			<ResponsiveBoxControl
 				label={ __( 'Close button padding', 'sgs-blocks' ) }

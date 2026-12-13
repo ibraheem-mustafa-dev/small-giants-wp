@@ -595,7 +595,7 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	/* panelCloseSize prints --sgs-cart-close-tap-min as 0, so the button wraps the glyph it sizes; unset keeps 44px. */
+	/* closeIconSize prints --sgs-cart-close-tap-min as 0, so the button wraps the glyph it sizes; unset keeps 44px. */
 	min-width: var(--sgs-cart-close-tap-min, 44px);
 	min-height: var(--sgs-cart-close-tap-min, 44px);
 	padding: 0;

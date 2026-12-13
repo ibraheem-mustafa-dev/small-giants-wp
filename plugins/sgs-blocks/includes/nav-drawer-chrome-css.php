@@ -201,28 +201,10 @@ if ( ! function_exists( 'sgs_nav_drawer_chrome_css' ) ) {
 			$css .= $close_sel . '{--sgs-nd-close-hover-opacity:' . round( $hover_opacity, 2 ) . ';}';
 		}
 
-		// The × glyph size (closeIconSize), per device.
-		$css .= sgs_emit_responsive_css(
-			$root_sel . ' .sgs-nav-drawer__close svg',
-			array(
-				array(
-					'value'        => $attributes['closeIconSize'] ?? array(),
-					'css'          => 'width',
-					'unit_default' => 'px',
-				),
-				array(
-					'value'        => $attributes['closeIconSize'] ?? array(),
-					'css'          => 'height',
-					'unit_default' => 'px',
-				),
-			)
-		);
-
-		// The × glyph's line thickness (closeIconStrokeWidth), one length for every device.
-		$stroke = sgs_css_length_value( (string) ( $attributes['closeIconStrokeWidth'] ?? '' ) );
-		if ( '' !== $stroke ) {
-			$css .= $root_sel . ' .sgs-nav-drawer__close svg{stroke-width:' . $stroke . ';}';
-		}
+		// The × glyph's size (closeIconSize, per device) and line thickness (closeIconStrokeWidth, one length for every device):
+		// the close-button set every block shares (includes/helpers-close-icon.php).
+		$css .= sgs_close_icon_size_css( $root_sel . ' .sgs-nav-drawer__close svg', $attributes['closeIconSize'] ?? array() );
+		$css .= sgs_close_icon_stroke_css( $root_sel . ' .sgs-nav-drawer__close svg', $attributes['closeIconStrokeWidth'] ?? '' );
 
 		if ( $has_logo ) {
 			$logo_sel = $row_sel . ' .sgs-nav-drawer__chrome-logo';

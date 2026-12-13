@@ -1,4 +1,4 @@
-// The shop filter drawer's close icon line (`sgsShopCloseIconStroke`, in the units of the live glyph's 24-unit viewBox) is written from
+// The shop filter drawer's close icon line (`sgsShopCloseIconStrokeWidth`, in the units of the live glyph's 24-unit viewBox) is written from
 // a draft that draws the close as an svg: the draft's stroke scaled by 24 over its own viewBox, so the live glyph, drawn at the draft
 // glyph's size (`sgsShopCloseIconSize`), paints the same width on screen. A draft that draws the cross as text (Eye Care's 28px x) has
 // no line to read, so no stroke is written. The planted rows have the shape the framework database holds for these settings (no
@@ -43,14 +43,14 @@ const find = async ( html ) => {
 	return r[ PART ] || [];
 };
 const row = ( attr, property, type = 'string' ) => ( { attr_name: attr, attr_type: type, css_property: property, css_element: PART, css_state: null, css_tier: null, is_responsive: 'object' === type ? 1 : 0, tier_shape: 'object' === type ? 'tier_object' : null, enum_values: null, default_value: null, inspector_control_type: null } );
-const build = ( found ) => buildLook( { block: BLOCK, rows: [ row( 'sgsShopCloseIconStroke', 'stroke-width' ) ], names: [ 'sgsShopCloseIconStroke' ], locators: { anchors: G.anchors, parts: { [ PART ]: G.parts[ PART ] } }, reads: { [ PART ]: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, found ] ) ) }, snapshot: { palette: [], spacing: [], fontSizes: [] } } );
+const build = ( found ) => buildLook( { block: BLOCK, rows: [ row( 'sgsShopCloseIconStrokeWidth', 'stroke-width' ) ], names: [ 'sgsShopCloseIconStrokeWidth' ], locators: { anchors: G.anchors, parts: { [ PART ]: G.parts[ PART ] } }, reads: { [ PART ]: Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, found ] ) ) }, snapshot: { palette: [], spacing: [], fontSizes: [] } } );
 
 test( 'MUST FAIL: a close drawn as a 1.8-unit line on a 16-unit viewBox is read as 2.7 units of the live 24-unit viewBox and written', async () => {
 	const found = await find( dialog( svgClose() ) );
 	assert.equal( found.length, 1 );
 	assert.equal( found[ 0 ].styles[ 'glyph:stroke' ], '2.7' );
 	const out = build( found );
-	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsShopCloseIconStroke', '2.7' ] ] );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'sgsShopCloseIconStrokeWidth', '2.7' ] ] );
 } );
 
 test( 'control: a line drawn on the live 24-unit viewBox itself keeps its width, and a non-scaling line is taken at the glyph\'s drawn width', async () => {
