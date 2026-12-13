@@ -7,6 +7,26 @@
 // The widest width of the inventory the hero shows at, or null.
 const widthOf = ( hero ) => [ 1440, 768, 375 ].find( ( x ) => hero?.visible?.[ x ] ) ?? null;
 
+// The absolutely placed block children of a stage at width `w` that are not pictures themselves: the stage's layers.
+const layersOf = ( stage, w, m, isMedia ) => m.blockKids( stage ).filter( ( k ) => 'absolute' === k.position?.[ w ] && ! isMedia( k ) );
+
+// Whether element `e`, outside any hero, is a worded or picture-holding layer of a positioned stage (rules.decorationLayer.worded): at
+// its widest shown width it is absolutely placed, its parent is a positioned stage (relative or absolute) that holds `minPlaced` or more
+// placed layers (a lone badge on a card is no stage), and it holds no control or link (a popover or a card's own button is not a layer), and the stage is no link or control itself (a card's badges and photo placeholder sit in the card's link, a card and no collage).
+// The same stage and layer test as heroCollage's, without the hero ancestor and its picture count. `interactive`: whether an element is
+// a control or carries a handler.
+export function wordedLayer( { e, m, desc, isMedia, interactive, minPlaced = 2 } ) {
+	const w = widthOf( e );
+	const stage = null === w ? null : m.byKey[ e.parentKey ];
+	if ( ! stage || 'a' === stage.tag || interactive( stage ) || isMedia( e ) || 'absolute' !== e.position?.[ w ] || ! [ 'relative', 'absolute' ].includes( stage.position?.[ w ] ) ) {
+		return false;
+	}
+	if ( m.blockKids( stage ).filter( ( k ) => 'absolute' === k.position?.[ w ] ).length < minPlaced ) {
+		return false;
+	}
+	return ! [ e, ...desc( e ) ].some( ( k ) => 'a' === k.tag || 'input' === k.tag || 'select' === k.tag || 'textarea' === k.tag || interactive( k ) );
+}
+
 // The collage stages of `hero`: { stages: Map<stageKey, layerKeys[]>, layerOf: Map<elementKey, layerKey>, rows: Set<elementKey> }.
 // `layerOf` maps every element at or below a layer to that layer, so a rule can tell that an element sits in a collage. `rows`
 // holds the wrappers that set the stage beside the hero's words (the stage's ancestors below the hero that lay two or more
@@ -22,12 +42,11 @@ export function heroCollage( { hero, m, desc, isMedia, minPictureLayers = 2 } ) 
 	if ( null === w ) {
 		return { stages, layerOf, rows };
 	}
-	const placed = ( x ) => 'absolute' === x.position?.[ w ];
 	for ( const s of desc( hero ) ) {
 		if ( layerOf.has( s.key ) || isMedia( s ) || m.words( s ) || ! s.position?.[ w ] || 'static' === s.position[ w ] ) {
 			continue;
 		}
-		const layers = m.blockKids( s ).filter( ( k ) => placed( k ) && ! isMedia( k ) );
+		const layers = layersOf( s, w, m, isMedia );
 		const pictured = layers.filter( ( k ) => desc( k ).some( isMedia ) );
 		if ( pictured.length < minPictureLayers || desc( s ).some( ( k ) => 'h1' === k.tag ) ) {
 			continue;

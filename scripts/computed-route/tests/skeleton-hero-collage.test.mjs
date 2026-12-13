@@ -179,3 +179,13 @@ test( 'heroCollage reads the widest shown box of the hero and finds each stage o
 	assert.equal( heroCollage( { hero: { ...byKey[ 'Root/2#0' ], visible: {} }, m, desc, isMedia } ).stages.size, 0, 'a hero shown at no width has no box to read' );
 	assert.equal( heroCollage( { hero: byKey[ 'Root/2#0' ], m, desc, isMedia, minPictureLayers: 3 } ).stages.size, 0, 'two picture layers are fewer than three' );
 } );
+
+// rules.decorationLayer.worded (R076) takes a placed worded layer of a stage outside a hero; inside a hero only a collage (two or more
+// picture layers) makes layers, so a hero's stage holding two placed notes is not one and its notes are not decorationLayer.
+test( 'R076: two placed worded layers in a hero stage that is no collage do not take the decorationLayer rule', () => {
+	const NOTE = 'position:absolute;right:2%;bottom:14%;padding:8px';
+	const r = run( hero( STAGE, [ [ 7, 6, 'div', 'fresh batch!', NOTE, { ...ABS, w: 200, h: 30 } ], [ 8, 6, 'div', 'for a new mum', NOTE, { ...ABS, w: 200, h: 30 } ] ] ) );
+	for ( const id of [ 7, 8 ] ) {
+		assert.notEqual( rowOf( r, id ).rule, 'decorationLayer', `element ${ id } is not a worded layer inside a hero` );
+	}
+} );

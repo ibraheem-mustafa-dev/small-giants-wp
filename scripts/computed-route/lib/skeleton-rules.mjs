@@ -42,7 +42,7 @@ import { keptSvg, lucideNearest, statedSvgSize } from './fill-icon.mjs';
 import { draftTokenLookup, handoffOf, resolvedOrRaw } from './draft-tokens.mjs';
 import { heroSplitOrder, heroMediaAlignment } from './skeleton-hero-order.mjs';
 import { behindContent, contentAnchor } from './skeleton-hero-background.mjs';
-import { heroCollage } from './skeleton-hero-collage.mjs';
+import { heroCollage, wordedLayer } from './skeleton-hero-collage.mjs';
 import { splitWrappers } from './skeleton-hero-wrappers.mjs';
 import { trailOf } from './skeleton-child-slots.mjs';
 import { tileCount, stripGap, squareTile, boxWidths } from './skeleton-tile-count.mjs';
@@ -1298,6 +1298,16 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		( { e, st } ) => ( headsCard( e, st ) ? v( 'cardHeading', { block: R.cardHeading?.block } ) : null ),
 		// A figure (a digit and no letter) in no painted box is plain text (rules.figureText).
 		( x ) => ( figureText( x ) ? v( 'figureText', { block: R.figureText?.block } ) : null ),
+		// The last rule: a layer that holds words or pictures (every rule above that reads the element first, a label or a form control in a card, wins): an element absolutely placed in a positioned stage that holds other placed layers (a tilted
+		// note and a photo frame pinned over one another), outside any hero (a hero's collage is lib/skeleton-hero-collage.mjs::heroCollage),
+		// is the same decorative image at its own position, size and tilt, holding what the draft puts in it (rules.decorationLayer.worded).
+		( { e } ) => {
+			const W = R.decorationLayer?.worded;
+			if ( ! W || ancestorBlocks( e ).some( ( a ) => a.block === R.hero?.block ) || ! wordedLayer( { e, m, desc, isMedia, interactive, minPlaced: W.minPlaced } ) ) {
+				return null;
+			}
+			return v( 'decorationLayer', { block: R.decorationLayer.block || null, reason: W.reason } );
+		},
 	];
 
 	// Whether an ancestor in the element's template parent chain is a form element (a `<form>`, its real tag).

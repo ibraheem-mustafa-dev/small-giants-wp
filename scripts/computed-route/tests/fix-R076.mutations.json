@@ -1,0 +1,9 @@
+[
+	{"file": "lib/skeleton-hero-collage.mjs", "find": "if ( ! stage || 'a' === stage.tag || interactive( stage ) || isMedia( e ) ||", "replace": "if ( ! stage || isMedia( e ) ||", "why": "a card's link counts as a stage"},
+	{"file": "lib/skeleton-hero-collage.mjs", "find": "|| ! [ 'relative', 'absolute' ].includes( stage.position?.[ w ] ) ) {", "replace": ") {", "why": "an unpositioned parent counts as a stage"},
+	{"file": "lib/skeleton-hero-collage.mjs", "find": "'absolute' !== e.position?.[ w ]", "replace": "false", "why": "an element in the flow counts as a layer"},
+	{"file": "lib/skeleton-hero-collage.mjs", "find": ".length < minPlaced ) {", "replace": ".length < 1 ) {", "why": "a lone placed element (a badge on a card) counts as a layer"},
+	{"file": "lib/skeleton-hero-collage.mjs", "find": "return ! [ e, ...desc( e ) ].some( ( k ) => 'a' === k.tag || 'input' === k.tag || 'select' === k.tag || 'textarea' === k.tag || interactive( k ) );", "replace": "return true;", "why": "a layer holding a link or control counts as a layer"},
+	{"file": "lib/skeleton-hero-collage.mjs", "find": "|| 'input' === k.tag || 'select' === k.tag || 'textarea' === k.tag", "replace": "", "why": "a layer holding a form field counts as a layer"},
+	{"file": "lib/skeleton-rules.mjs", "find": "return v( 'decorationLayer', { block: R.decorationLayer.block || null, reason: W.reason } );", "replace": "return null;", "why": "the worded layer is never made"}
+]
