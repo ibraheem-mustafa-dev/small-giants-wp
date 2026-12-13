@@ -104,7 +104,10 @@ export function pictureBoxReads( reads, nodes, calFor ) {
 			continue;
 		}
 		const slot = picturePart( calFor( rec.name ) );
-		if ( null === slot || rec.targets.some( ( t ) => t.slot === slot ) ) {
+		// A target already at the part stands unless it is the derived graphic target on the root's own element: a draft box that paints its
+		// picture as a background has that element as the root, and its picture read replaces the derived one.
+		const held = rec.targets.find( ( t ) => t.slot === slot );
+		if ( null === slot || ( held && ! ( 'graphic' === held.derived && JSON.stringify( held.finder ) === JSON.stringify( root.finder ) ) ) ) {
 			continue;
 		}
 		const widths = READ_WIDTHS.filter( ( w ) => paintsOwnPicture( reads.widths?.[ w ]?.[ root.id ] ) );
@@ -132,6 +135,7 @@ export function pictureBoxReads( reads, nodes, calFor ) {
 				reads.declared[ w ][ root.id ] = declaredAs( declared, fit, true );
 			}
 		}
+		held && rec.targets.splice( rec.targets.indexOf( held ), 1 );
 		rec.targets.push( { id, index: rec.index, slot, finder: root.finder, scoped: true, state: null } );
 		changed.push( { index: rec.index, slot, fits } );
 	}

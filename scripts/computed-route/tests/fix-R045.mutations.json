@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "'graphic' === held.derived && JSON.stringify( held.finder ) === JSON.stringify( root.finder )",
+		"replace": "false",
+		"why": "a derived graphic target at the part is never replaced by the picture read"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "'graphic' === held.derived && JSON.stringify( held.finder ) === JSON.stringify( root.finder )",
+		"replace": "'graphic' === held.derived",
+		"why": "a derived graphic target on another element is replaced too"
+	},
+	{
+		"file": "lib/fill-picture-box.mjs",
+		"find": "\t\theld && rec.targets.splice( rec.targets.indexOf( held ), 1 );\n",
+		"replace": "",
+		"why": "the replaced derived target stays beside the picture target"
+	}
+]
