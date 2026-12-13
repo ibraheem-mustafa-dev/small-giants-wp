@@ -3,7 +3,11 @@
 // through lib/element-facts.mjs::injectedAt). Fill carries it through the framework's own settings, chosen from the framework
 // DB: on the block whose element holds the content, or else on the nearest ancestor element's block when the holder covers
 // that block's element (the block's background layer; a foreground icon deep inside a block is a named row instead),
-//   - a string setting whose role is `svg` (a container or hero's SVG background) takes the widest width's file, and a
+//   - a block with a background media slot (`backgroundSource`, Spec 49) takes each width's file there as that device's
+//     `{ kind: 'svg', markup }` entry; a slot Fill already filled with an SVG read from the page keeps it. The kept SVG layer
+//     (the string setting whose role is `svg`) is only for an SVG beside a picture or video already in the slot, as the
+//     media system keeps it (plugins/sgs-blocks/scripts/migrate-media-system/blocks.py::_kept_svg_layer);
+//   - else a string setting whose role is `svg` (a container's SVG background) takes the widest width's file, and a
 //     narrower width that injects another file is a named row (the setting holds one SVG for every width);
 //   - else the block's inline-SVG switch (a boolean named `inlineSvg` or ending `InlineSvg`: the logo's `inlineSvg`, the
 //     drawer's `chromeLogoInlineSvg`) is turned on, so the file the block already carries is printed inline and its parts
@@ -27,7 +31,16 @@ const WIDTHS = [ 1440, 768, 375 ];
 function svgSettings( db, block ) {
 	const content = db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = 'svg' AND attr_type = 'string' ORDER BY attr_name" ).get( block )?.attr_name ?? null;
 	const inline = db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_type = 'boolean' AND ( attr_name = 'inlineSvg' OR attr_name GLOB '*InlineSvg' ) ORDER BY attr_name" ).get( block )?.attr_name ?? null;
-	return { content, inline };
+	const slot = db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name = 'backgroundSource'" ).get( block )?.attr_name ?? null;
+	return { content, inline, slot };
+}
+
+const DEVICE_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
+
+// The media slot's entries, by kind: { svg, other } booleans (an entry with no kind is a picture).
+function slotHolds( value ) {
+	const entries = value && 'object' === typeof value ? Object.values( value ).filter( ( e ) => e && 'object' === typeof e ) : [];
+	return { svg: entries.some( ( e ) => 'svg' === e.kind ), other: entries.some( ( e ) => 'svg' !== e.kind ) };
 }
 
 // Whether a holder's box covers an element's box at a width (each side at least COVERS of the element's): the holder is
@@ -82,7 +95,34 @@ export function injectedSvgWrites( { nodes, flat, refOf, inventory, db, draftFol
 			continue;
 		}
 		done.add( `${ n.index }|${ source }` );
-		const { content, inline } = svgSettings( db, n.name );
+		const { content, inline, slot } = svgSettings( db, n.name );
+		const holds = slot ? slotHolds( flat[ n.index ].attributes?.[ slot ] ) : null;
+		if ( holds?.svg ) {
+			out.notes.push( `${ where.node } ${ n.name }: ${ slot } already holds the SVG read from the page, so the SVG the draft's code puts into ${ e.key } (${ source }) is not written again` );
+			continue;
+		}
+		if ( holds && ! holds.other ) {
+			const value = {};
+			let prev = null;
+			for ( const w of WIDTHS.filter( ( x ) => by[ x ] ) ) {
+				const src = by[ w ].source;
+				const file = path.join( draftFolder, src );
+				if ( ! fs.existsSync( file ) ) {
+					out.unmapped.push( { ...where, property: slot, value: src, reason: `the injected SVG ${ src } is not in the draft folder` } );
+					continue;
+				}
+				if ( src !== prev ) {
+					value[ DEVICE_OF[ w ] ] = { kind: 'svg', markup: svgMarkup( fs.readFileSync( file, 'utf8' ) ) };
+				}
+				prev = src;
+			}
+			if ( Object.keys( value ).length ) {
+				const { before, after } = setAttr( flat[ n.index ], { attr: slot, value } );
+				out.writes.push( { ...where, prop: `injected svg ${ source }`, attr: slot, before, after, widths: WIDTHS.filter( ( w ) => by[ w ] ), how: 'injected-svg' } );
+				out.notes.push( `${ where.node } ${ n.name }: ${ slot } holds the SVG the draft's code puts into ${ e.key }, per device (${ Object.entries( value ).map( ( [ d ] ) => d ).join( ', ' ) })` );
+			}
+			continue;
+		}
 		if ( content ) {
 			const file = path.join( draftFolder, source );
 			if ( ! fs.existsSync( file ) ) {

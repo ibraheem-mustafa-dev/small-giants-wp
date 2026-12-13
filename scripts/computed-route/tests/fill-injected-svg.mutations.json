@@ -82,5 +82,29 @@
 		"find": "return !! a && !! b && b.w > 0 && b.h > 0 && a.w >= COVERS * b.w && a.h >= COVERS * b.h;",
 		"replace": "return ! a || ! b || ( a.w >= COVERS * b.w && a.h >= COVERS * b.h );",
 		"why": "an unread box counts as covering"
+	},
+	{
+		"file": "lib/fill-injected-svg.mjs",
+		"find": "\t\tif ( holds?.svg ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "an SVG Fill already read into the media slot is written again on the kept layer"
+	},
+	{
+		"file": "lib/fill-injected-svg.mjs",
+		"find": "\t\tif ( holds && ! holds.other ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "a block with a media slot takes the SVG on its kept layer"
+	},
+	{
+		"file": "lib/fill-injected-svg.mjs",
+		"find": "\t\t\t\tif ( src !== prev ) {",
+		"replace": "\t\t\t\tif ( 'desktop' === DEVICE_OF[ w ] ) {",
+		"why": "a narrower width's own file is dropped from the media slot"
+	},
+	{
+		"file": "lib/fill-injected-svg.mjs",
+		"find": "return { svg: entries.some( ( e ) => 'svg' === e.kind ), other: entries.some( ( e ) => 'svg' !== e.kind ) };",
+		"replace": "return { svg: entries.some( ( e ) => 'svg' === e.kind ), other: false };",
+		"why": "a picture already in the slot is overwritten by the SVG"
 	}
 ]
