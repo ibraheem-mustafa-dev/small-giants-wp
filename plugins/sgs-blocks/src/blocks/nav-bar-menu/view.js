@@ -47,7 +47,7 @@ import {
 	normalisePath,
 	panelLinkIsCurrent,
 	topItemIsCurrent,
-	navLinkIsCurrent,
+	markCurrentLinks,
 } from '../../shared/nav-interactivity/current-page';
 import { initNavIndicator } from '../../shared/effects/nav-indicator';
 import { initLabelMagnet } from '../../shared/effects/label-magnet';
@@ -64,15 +64,12 @@ function markCurrentPage( root ) {
 	const current = normalisePath( window.location.pathname );
 	// Sublinks are included deliberately — a visitor
 	// sitting on a dropdown child's URL still gets it highlighted.
-	root.querySelectorAll(
+	// With "Mark the page's own item" on, the page's own choice (the root's data-sgs-nav-current-key) marks its item when no
+	// link names the page by its own address.
+	const keyed = markCurrentLinks(
+		root,
 		'.sgs-nav-bar-menu__link[data-sgs-nav-path], .sgs-nav-bar-menu__sublink[data-sgs-nav-path]'
-	).forEach( ( link ) => {
-		if ( navLinkIsCurrent( link, current ) ) {
-			link.setAttribute( 'aria-current', 'page' );
-		} else {
-			link.removeAttribute( 'aria-current' );
-		}
-	} );
+	);
 
 	// A mega item is an ancestor of the current page when one of its panel
 	// links points at it: the panel links are container-block links that carry
@@ -81,10 +78,12 @@ function markCurrentPage( root ) {
 	// mega-disclosure.js sets for a reparented panel, and the ancestor rule in
 	// includes/nav-menu-css.php paints the top-level link from it.
 	// A page that is itself a top-level item is that item's, never another item's panel's.
-	const ownItem = topItemIsCurrent(
-		current,
-		'.sgs-nav-bar-menu__link[data-sgs-nav-path]'
-	);
+	const ownItem =
+		keyed ||
+		topItemIsCurrent(
+			current,
+			'.sgs-nav-bar-menu__link[data-sgs-nav-path]'
+		);
 	root.querySelectorAll( '.sgs-nav-bar-menu__mega' ).forEach( ( mega ) => {
 		const hasCurrent =
 			! ownItem &&

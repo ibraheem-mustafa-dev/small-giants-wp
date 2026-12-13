@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
+import MarkOwnItemControl from '../../shared/nav-menu-panels/MarkOwnItemControl';
 import {
 	ToggleGroupControl,
 	ToggleGroupControlOption,
@@ -35,6 +36,7 @@ export default function MenuSettingsPanel( {
 	accordionScrollIntoView,
 	parentRowAction,
 	megaDrawerMode,
+	markPageOwnItem,
 	setAttributes,
 } ) {
 	return (
@@ -120,6 +122,10 @@ export default function MenuSettingsPanel( {
 					label={ __( 'Link', 'sgs-blocks' ) }
 				/>
 			</ToggleGroupControl>
+			<MarkOwnItemControl
+				markPageOwnItem={ markPageOwnItem }
+				setAttributes={ setAttributes }
+			/>
 		</PanelBody>
 	);
 }

@@ -58,6 +58,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/lucide-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/wp-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-nav-menu-source.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-markup.php';
+require_once dirname( __DIR__, 3 ) . '/includes/nav-current-item.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-treatments.php';
 require_once dirname( __DIR__, 3 ) . '/includes/sweep-css.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-css.php';
@@ -511,7 +512,18 @@ $sgs_nm_accordion_exclusive = ! array_key_exists( 'sgs/navDrawerAccordionExclusi
 // resolved once (includes/nav-drawer-menu-items.php).
 $sgs_nm_row_options = sgs_nav_drawer_menu_row_options( $attributes );
 
-$items_html = sgs_nav_drawer_menu_render_items( $flat_items, $submenu_model_ctx, $uid, $featured_ids, $sgs_nm_sublink_marker, $mega_drawer_fallback_ids, $sgs_nm_accordion_exclusive, $sgs_nm_row_options, is_array( $attributes['disabledItemIds'] ?? null ) ? $attributes['disabledItemIds'] : array() );
+$sgs_nm_disabled_ids = is_array( $attributes['disabledItemIds'] ?? null ) ? $attributes['disabledItemIds'] : array();
+// "Mark the page's own item" (off by default): each top-level link carries its item's identifier, which the page's own
+// `sgs_nav_current_item` meta is matched against client-side (current-page.js::markCurrentLinks).
+$items_html = empty( $attributes['markPageOwnItem'] )
+	? sgs_nav_drawer_menu_render_items( $flat_items, $submenu_model_ctx, $uid, $featured_ids, $sgs_nm_sublink_marker, $mega_drawer_fallback_ids, $sgs_nm_accordion_exclusive, $sgs_nm_row_options, $sgs_nm_disabled_ids )
+	: sgs_nav_keyed_items_html(
+		$flat_items,
+		static function ( array $one ) use ( $submenu_model_ctx, $uid, $featured_ids, $sgs_nm_sublink_marker, $mega_drawer_fallback_ids, $sgs_nm_accordion_exclusive, $sgs_nm_row_options, $sgs_nm_disabled_ids ): string {
+			return sgs_nav_drawer_menu_render_items( $one, $submenu_model_ctx, $uid, $featured_ids, $sgs_nm_sublink_marker, $mega_drawer_fallback_ids, $sgs_nm_accordion_exclusive, $sgs_nm_row_options, $sgs_nm_disabled_ids );
+		},
+		'sgs-nav-drawer-menu__link'
+	);
 
 // FR-41-36 — the drawer's own `drawerBg` attribute,
 // reached via the SAME real WP block-context channel as
@@ -774,7 +786,7 @@ $nav_root_attrs = array(
 if ( '' !== $anchor_val ) {
 	$nav_root_attrs['id'] = $anchor_val;
 }
-$nav_root_attrs = array_merge( $nav_root_attrs, $sgs_nm_sep_root['attrs'] );
+$nav_root_attrs = array_merge( $nav_root_attrs, $sgs_nm_sep_root['attrs'], sgs_nav_current_key_root_attrs( $attributes ) );
 
 printf(
 	'<nav %1$s>%2$s</nav>',

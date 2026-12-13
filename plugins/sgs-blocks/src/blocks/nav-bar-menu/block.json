@@ -1149,6 +1149,10 @@
 			"default": "hover",
 			"description": "How a dropdown or mega panel opens on a hover-capable pointer: on hover, or only when the item is clicked. Click mode keeps the panel open until it is clicked again, dismissed with Escape, or a click lands outside it. Mirrored by the PHP allow-list in render.php."
 		},
+		"markPageOwnItem": {
+			"type": "boolean",
+			"description": "With a page's own current menu item (post meta sgs_nav_current_item, set in the Document settings), the menu marks that item as the current page when no link points at the page's own address. Off by default and stores no default: only a menu that switches it on prints the page's item and each link's identifier."
+		},
 		"submenuOpenOnFocus": {
 			"type": "boolean",
 			"default": false,

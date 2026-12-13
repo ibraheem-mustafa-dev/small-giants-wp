@@ -34,7 +34,7 @@ import {
 	normalisePath,
 	panelLinkIsCurrent,
 	topItemIsCurrent,
-	navLinkIsCurrent,
+	markCurrentLinks,
 } from '../../shared/nav-interactivity/current-page';
 
 /**
@@ -44,25 +44,24 @@ import {
  */
 function markCurrentPage( root ) {
 	const current = normalisePath( window.location.pathname );
-	root.querySelectorAll(
+	// With "Mark the page's own item" on, the page's own choice (the root's data-sgs-nav-current-key) marks its item when no
+	// link names the page by its own address.
+	const keyed = markCurrentLinks(
+		root,
 		'.sgs-nav-drawer-menu__link[data-sgs-nav-path], .sgs-nav-drawer-menu__sublink[data-sgs-nav-path]'
-	).forEach( ( link ) => {
-		if ( navLinkIsCurrent( link, current ) ) {
-			link.setAttribute( 'aria-current', 'page' );
-		} else {
-			link.removeAttribute( 'aria-current' );
-		}
-	} );
+	);
 
 	// A mega item's panel links are container-block links without a
 	// `data-sgs-nav-path`. When one of them points at the current page, the
 	// item's accordion row takes `data-sgs-nav-has-current`, which the
 	// ancestor-current rule in includes/nav-menu-css.php reads.
 	// A page that is itself a top-level item is that item's, never another item's panel's.
-	const ownItem = topItemIsCurrent(
-		current,
-		'.sgs-nav-drawer-menu__link[data-sgs-nav-path]'
-	);
+	const ownItem =
+		keyed ||
+		topItemIsCurrent(
+			current,
+			'.sgs-nav-drawer-menu__link[data-sgs-nav-path]'
+		);
 	root.querySelectorAll( '.sgs-nav-drawer-menu__mega-body' ).forEach(
 		( body ) => {
 			const row = body.closest( '.sgs-nav-drawer-menu__accordion-row' );

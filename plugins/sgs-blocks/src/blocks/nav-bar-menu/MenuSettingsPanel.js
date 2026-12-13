@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl } from '@wordpress/components';
+import MarkOwnItemControl from '../../shared/nav-menu-panels/MarkOwnItemControl';
 
 /**
  * SGS Nav Bar Menu (sgs/nav-bar-menu) — Settings tab: the "Menu" panel (the menu source picker).
@@ -16,12 +17,14 @@ import { PanelBody, SelectControl } from '@wordpress/components';
  *                                       this component as a normal prop.
  * @param {Array}    root0.menuOptions   From useNavMenuSource().
  * @param {boolean}  root0.isResolving   From useNavMenuSource().
+ * @param {boolean}  root0.markPageOwnItem The block's `markPageOwnItem` attribute.
  * @param {Function} root0.setAttributes The block's attribute setter.
  */
 export default function MenuSettingsPanel( {
 	menuRef,
 	menuOptions,
 	isResolving,
+	markPageOwnItem,
 	setAttributes,
 } ) {
 	return (
@@ -40,6 +43,10 @@ export default function MenuSettingsPanel( {
 				) }
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+			/>
+			<MarkOwnItemControl
+				markPageOwnItem={ markPageOwnItem }
+				setAttributes={ setAttributes }
 			/>
 		</PanelBody>
 	);

@@ -33,6 +33,9 @@
  *   existing "Active" admin mechanism for those two CPTs.
  * - Mega section page panel: adds a Document sidebar "Section page" picker
  *   on the sgs_mega_menu screen only — see mega-section-page-panel.js.
+ * - Current menu item panel: adds a Document sidebar "Current menu item" picker on pages, posts
+ *   and products (post meta sgs_nav_current_item, read by a menu with "Mark the page's own
+ *   item" on) — see nav-current-item-panel.js.
  * - Product Collection "same term" extension: adds a `sgsSameTermAs`
  *   taxonomy-picker panel to WooCommerce's `woocommerce/product-collection`
  *   block only — see product-collection-same-term.js. The frontend query
@@ -60,6 +63,7 @@ import './form-cpt-editor';
 import './responsive-visibility';
 import './cpt-default-panel';
 import './mega-section-page-panel';
+import './nav-current-item-panel';
 import './product-collection-same-term';
 import './product-filter-chips-gap';
 import './product-filter-look';

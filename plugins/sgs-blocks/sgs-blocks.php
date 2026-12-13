@@ -589,6 +589,10 @@ Sgs_Starter_Library_Admin::register();
 require_once SGS_BLOCKS_PATH . 'includes/class-sgs-drawer-render.php';
 Sgs_Drawer_Render::register();
 
+// A page's own current menu item (Spec 02, nav sections): the post meta the menus' "Mark the page's own item" setting reads.
+require_once SGS_BLOCKS_PATH . 'includes/nav-current-item.php';
+add_action( 'init', 'sgs_nav_current_item_register_meta', 20 );
+
 // SGS Mega Menu CPT (FR-36-3 / FR-36-5, Spec 36) — sgs_mega_menu, attached to a
 // classic nav menu item the native WordPress way (Appearance > Menus).
 require_once SGS_BLOCKS_PATH . 'includes/class-sgs-mega-menu-cpt.php';

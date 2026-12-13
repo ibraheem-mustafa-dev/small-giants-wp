@@ -62,6 +62,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-nav-accessible-label.php
 require_once dirname( __DIR__, 3 ) . '/includes/wp-icons.php';
 require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-nav-menu-source.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-markup.php';
+require_once dirname( __DIR__, 3 ) . '/includes/nav-current-item.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-treatments.php';
 require_once dirname( __DIR__, 3 ) . '/includes/sweep-css.php';
 require_once dirname( __DIR__, 3 ) . '/includes/nav-menu-css.php';
@@ -497,7 +498,17 @@ if ( in_array( $sgs_nm_split_side, array( 'before', 'after' ), true ) ) {
 // in its OWN render.php. This block never receives drawer context and never
 // needs to detect what it is — it IS the bar. (`$flat_items` may be a SLICE
 // of the full menu — see §2b above — but the render path never forks on that.)
-$items_html = sgs_nav_bar_menu_render_items( $flat_items, $featured_ids, $uid, $bar_renderer->get_submenu(), $disabled_ids );
+// "Mark the page's own item" (off by default): each top-level link carries its item's identifier, which the page's own
+// `sgs_nav_current_item` meta is matched against client-side (current-page.js::markCurrentLinks).
+$items_html = empty( $attributes['markPageOwnItem'] )
+	? sgs_nav_bar_menu_render_items( $flat_items, $featured_ids, $uid, $bar_renderer->get_submenu(), $disabled_ids )
+	: sgs_nav_keyed_items_html(
+		$flat_items,
+		static function ( array $one ) use ( $featured_ids, $uid, $bar_renderer, $disabled_ids ): string {
+			return sgs_nav_bar_menu_render_items( $one, $featured_ids, $uid, $bar_renderer->get_submenu(), $disabled_ids );
+		},
+		'sgs-nav-bar-menu__link'
+	);
 
 if ( '' === $items_html ) {
 	return '';
@@ -1083,6 +1094,7 @@ $nav_root_attrs = array(
 if ( '' !== $anchor_val ) {
 	$nav_root_attrs['id'] = $anchor_val;
 }
+$nav_root_attrs = array_merge( $nav_root_attrs, sgs_nav_current_key_root_attrs( $attributes ) );
 
 printf(
 	'<nav %1$s>%2$s</nav>',

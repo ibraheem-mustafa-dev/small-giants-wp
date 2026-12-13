@@ -610,6 +610,7 @@ export default function Edit( { attributes, setAttributes, name } ) {
 					}
 					parentRowAction={ attributes.parentRowAction }
 					megaDrawerMode={ megaDrawerMode }
+					markPageOwnItem={ attributes.markPageOwnItem }
 					setAttributes={ setAttributes }
 				/>
 

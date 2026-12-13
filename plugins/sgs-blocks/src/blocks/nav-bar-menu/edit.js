@@ -700,6 +700,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					menuRef={ ref }
 					menuOptions={ menuOptions }
 					isResolving={ isResolving }
+					markPageOwnItem={ attributes.markPageOwnItem }
 					setAttributes={ setAttributes }
 				/>
 
