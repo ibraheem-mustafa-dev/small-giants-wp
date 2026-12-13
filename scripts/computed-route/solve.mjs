@@ -21,7 +21,7 @@ import { assertPaints, treeBlocks, allowMissingPaintArg } from './lib/paint-gate
 import { loadSnapshot } from './lib/normalise.mjs';
 import { resolve, resolveViaAncestor } from './lib/resolve.mjs';
 import { readTree, writeTree, addRefs, nodeByRef, setAttr, assertWritable, assertQuiet } from './lib/tree.mjs';
-import { writableGroups, draftValues, usedValueTarget, classify, openRows, rowDistance, intendedCount, regressedRows, groupKey, settingState, cssProp, knownPaths, resolveContent, handoverOf, HANDOVER_OWNERS } from './lib/solve-rows.mjs';
+import { writableGroups, draftValues, usedValueTarget, adoptUsedValue, classify, openRows, rowDistance, intendedCount, regressedRows, groupKey, settingState, cssProp, knownPaths, resolveContent, handoverOf, HANDOVER_OWNERS } from './lib/solve-rows.mjs';
 import { writeSolveReport } from './lib/solve-report.mjs';
 import { writeConfirmLive } from './lib/confirm-live.mjs';
 import { confirmLiveLine } from './lib/solve-summary.mjs';
@@ -316,7 +316,7 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 				gaps[ g.key ] = t;
 				continue;
 			}
-			Object.assign( perWidth, t.perWidth );
+			adoptUsedValue( perWidth, t );
 		}
 		// The element's other draft properties, for a setting calibration found (a layout mode decided by several properties).
 		const siblings = Object.fromEntries( groups.filter( ( o ) => o.ref === g.ref && o.path === g.path && ! o.state && o.prop !== g.prop ).map( ( o ) => [ o.prop, draftValues( report, o.pair, o.prop, false, o.walkerStates, o.pseudo ).perWidth ] ) );

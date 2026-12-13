@@ -134,6 +134,17 @@ export function usedValueTarget( prop, { perWidth, declared, held = [] } ) {
 	return { perWidth: target, left };
 }
 
+// Makes a group's measured `perWidth` the used-value target `t` (usedValueTarget's answer): the target's values, and no entry for a
+// width the target leaves to the block (`left`), whose measured pixels are the box's used size and would freeze a fluid width if
+// written. Changes `perWidth` in place.
+export function adoptUsedValue( perWidth, t ) {
+	Object.assign( perWidth, t.perWidth );
+	for ( const w of t.left ?? [] ) {
+		delete perWidth[ w ];
+	}
+	return perWidth;
+}
+
 // Where the walker states that map to one setting state disagree about a group's draft value: { width, values: { walker
 // state: draft value }, detail } for the first width at which two such states read different values, or null. Every
 // walker state of the surface map that lands in the group's setting state counts, whether or not it carries an open row

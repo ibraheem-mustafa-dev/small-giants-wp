@@ -4,5 +4,6 @@
 	{"file": "lib/solve-rows.mjs", "find": "const wider = [ ...plain, ...Object.keys( perWidth ).filter( ( w ) => held.includes( w ) ) ];", "replace": "const wider = [ ...plain ];", "why": "a held width's value no longer counts as one an auto below it must reset"},
 	{"file": "lib/solve-rows.mjs", "find": "plain.length + auto.length < free.length || ( auto.length && ! plain.length )", "replace": "plain.length + auto.length < free.length", "why": "a width declared auto everywhere is a target to write"},
 	{"file": "lib/solve-rows.mjs", "find": "plain.length + auto.length < free.length || ( auto.length && ! plain.length )", "replace": "free.some( ( w ) => ! plainLength( declared[ w ] ) && 'auto' !== declared[ w ] ) && false || ( auto.length && ! plain.length )", "why": "a calc or keyword width no longer makes the row a named gap"},
-	{"file": "lib/fill-resolve-element.mjs", "find": "if ( t.left?.length ) {", "replace": "if ( false ) {", "why": "the widths left to the block's own paint are not named"}
+	{"file": "lib/fill-resolve-element.mjs", "find": "if ( t.left?.length ) {", "replace": "if ( false ) {", "why": "the widths left to the block's own paint are not named"},
+	{"file": "lib/solve-rows.mjs", "find": "\t\tdelete perWidth[ w ];", "replace": "\t\tvoid w;", "why": "a width left to the block keeps its measured used pixels, so Solve writes 191.859px at tablet and desktop"}
 ]

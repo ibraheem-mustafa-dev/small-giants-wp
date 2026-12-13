@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fillTree } from '../lib/fill-resolve.mjs';
-import { usedValueTarget } from '../lib/solve-rows.mjs';
+import { usedValueTarget, adoptUsedValue } from '../lib/solve-rows.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
@@ -76,4 +76,20 @@ test( 'usedValueTarget: the target keeps held widths, drops an auto nothing casc
 	assert.deepEqual( target( { 375: 'auto', 768: 'auto', 1440: 'auto' } ).gap, 'used-value', 'auto alone is no declared length' );
 	assert.equal( target( { 375: '100%', 768: 'fit-content', 1440: 'auto' } ).gap, 'used-value' );
 	assert.deepEqual( target( { 375: '100%', 768: 'auto', 1440: 'auto' }, [ '1440' ] ).perWidth, { 375: '100%', 768: 'auto', 1440: '191px' }, 'a held width keeps its decided value, and an auto below it is written so the held value does not cascade down' );
+} );
+
+// Solve (solve.mjs, the used-size branch) works on the group's measured widths, which hold every width's used pixels; the target
+// it adopts must drop the widths left to the block, or the 191.859px the box happens to measure at tablet and desktop is written
+// per device and freezes the fluid button (the R225 verifier's case).
+test( 'MUST FAIL: Solve adopts the target and writes nothing at a width left to the block (declared 100%, auto, auto)', () => {
+	const perWidth = { 375: '289px', 768: '191.859px', 1440: '191.859px' };
+	const t = usedValueTarget( 'width', { perWidth: { ...perWidth }, declared: { 375: '100%', 768: 'auto', 1440: 'auto' } } );
+	assert.deepEqual( t.left, [ '768', '1440' ] );
+	assert.deepEqual( adoptUsedValue( perWidth, t ), { 375: '100%' } );
+} );
+
+test( 'control: an auto narrower than a plain length is adopted as auto, and a held width keeps its measured value', () => {
+	const perWidth = { 375: '200px', 768: '320px', 1440: '640px' };
+	const t = usedValueTarget( 'width', { perWidth: { ...perWidth }, declared: { 375: 'auto', 768: '50%' }, held: [ '1440' ] } );
+	assert.deepEqual( adoptUsedValue( perWidth, t ), { 375: 'auto', 768: '50%', 1440: '640px' } );
 } );
