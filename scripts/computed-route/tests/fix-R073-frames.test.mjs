@@ -30,3 +30,19 @@ test( 'R073 negative controls: a picture in flow takes the picture part, and a b
 	const bare = pair( cal( { '.badge': at( 'div', PAINT ), '.holder': at( 'div' ), '.holder > .pic2': at( 'img' ) } ), el( 'Root/2#0', 'span', [], { attrs: SPAN, position: 'absolute' } ) );
 	assert.deepEqual( bare.paired.map( ( p ) => p.part ), [] );
 } );
+
+// The frame holds the block's picture: a painted box that holds none (a text card, a link wrapper, an svg wrapper) is not the frame of
+// a picture, however alike their paint, so the out-of-flow span stays unpaired there.
+const out = () => el( 'Root/2#0', 'span', [], { attrs: SPAN, position: 'absolute' } );
+const NOT_FRAMES = {
+	'a painted text card': cal( { '.card': at( 'div', PAINT ), '.card > .t': at( 'p' ) } ),
+	'a painted link wrapper': cal( { '.cta': at( 'div', PAINT ), '.cta > .l': at( 'a' ) } ),
+	'a painted svg wrapper': cal( { '.ico': at( 'div', PAINT ), '.ico > .s': at( 'svg' ) } ),
+};
+for ( const [ name, calibration ] of Object.entries( NOT_FRAMES ) ) {
+	test( `R073 negative control: ${ name } that holds no picture is not the span's frame`, () => {
+		const made = pair( calibration, out() );
+		assert.deepEqual( made.paired.map( ( p ) => p.part ), [] );
+		assert.deepEqual( made.slots, {} );
+	} );
+}
