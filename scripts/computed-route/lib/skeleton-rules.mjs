@@ -2029,7 +2029,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		( { e } ) => {
 			const g = pictureGrids.grids.get( e.key );
 			const ruleName = g?.text ? 'textTileGrid' : 'pictureTileGrid';
-			return g ? v( ruleName, { block: g.block, absorb: true, attributes: g.attributes, reason: `${ R[ ruleName ].reason }; ${ g.reason }`, ...( g.handovers.length ? { handover: g.handovers[ 0 ], handovers: g.handovers } : {} ) } ) : null;
+			return g ? v( ruleName, { block: g.block, absorb: true, attributes: g.attributes, ...( g.captionAt ? { captionAt: g.captionAt, captionTitleAt: g.captionTitleAt } : {} ), reason: `${ R[ ruleName ].reason }; ${ g.reason }`, ...( g.handovers.length ? { handover: g.handovers[ 0 ], handovers: g.handovers } : {} ) } ) : null;
 		},
 		// The parent of numbered steps (each typing its number beside its words, counting up from 1) is one process-steps block
 		// (rules.numberedSteps): the block draws the steps, so the steps' elements are absorbed.

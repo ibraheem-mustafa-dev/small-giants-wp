@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "text || ! over ? null : inside[ 0 ]",
+		"replace": "text ? null : inside[ 0 ]",
+		"why": "the card style names a caption layer"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "m.words( d ) && ! outOfFlow( d ) );\n\t\tconst wrapEl",
+		"replace": "m.words( d ) );\n\t\tconst wrapEl",
+		"why": "a placeholder label out of flow is taken as the title"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "const captionAt = rule.captionSettings && wrapEl",
+		"replace": "const captionAt = wrapEl",
+		"why": "a rule with no caption settings still names a caption"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "wrapEl !== items[ 0 ] && ",
+		"replace": "",
+		"why": "the tile itself is taken as the caption"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "&& ! outOfFlow( wrapEl ) ? wrapEl.key",
+		"replace": "? wrapEl.key",
+		"why": "an out-of-flow caption is named"
+	},
+	{
+		"file": "lib/skeleton-picture-tiles.mjs",
+		"find": "captionAt, captionTitleAt: titleEl.key",
+		"replace": "captionAt",
+		"why": "the title element is not named"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "...( g.captionAt ? { captionAt: g.captionAt, captionTitleAt: g.captionTitleAt } : {} ),",
+		"replace": "",
+		"why": "the verdict drops the caption"
+	},
+	{
+		"file": "lib/skeleton-classify.mjs",
+		"find": "...( r.captionAt ? { captionAt: r.captionAt, captionTitleAt: r.captionTitleAt } : {} ), ",
+		"replace": "",
+		"why": "the classifier drops the caption"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const caption = r.captionAt && m.byKey[ r.captionAt ] && R[ r.rule ]?.captionSettings ?",
+		"replace": "const caption = false ?",
+		"why": "the caption wrapper is not read at the overlay slot"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "const captionTitle = caption && m.byKey[ r.captionTitleAt ]",
+		"replace": "const captionTitle = false && m.byKey[ r.captionTitleAt ]",
+		"why": "the caption title is not read at the title slot"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"captionSettings\": [ \"cardPadding\" ]",
+		"replace": "\"captionSettings\": [ \"cardPaddingX\" ]",
+		"why": "a setting the block lacks names the caption slot"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"captionTitleSettings\": [ \"titleColour\" ]",
+		"replace": "\"captionTitleSettings\": [ \"glyphColour\" ]",
+		"why": "the title is read at the glyph part's slot"
+	}
+]

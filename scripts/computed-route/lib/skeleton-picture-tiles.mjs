@@ -130,11 +130,18 @@ function tileGrids( { m, rule, money, text } ) {
 		const unread = drawn.some( ( has, i ) => has && ! glyphs[ i ] );
 		unread && rule.glyphHandover && handovers.push( { owner: 'content-page', kind: 'presence', detail: rule.glyphHandover } );
 		const size = ! unread && glyphs.some( Boolean ) ? glyphSizeOf( glyphs ) : null;
+		// The overlay style draws the title (and the glyph above it) in one caption box over the picture, a layer of the block's own: the
+		// draft's element holding the first tile's title, when it is neither the tile nor the picture, is that box, so the block's
+		// caption settings (`rule.captionSettings`) are read at it and no other part of the block claims it.
+		const titleEl = text || ! over ? null : inside[ 0 ].findLast( ( d ) => m.words( d ) && ! outOfFlow( d ) );
+		const wrapEl = titleEl && m.byKey[ titleEl.parentKey ];
+		const captionAt = rule.captionSettings && wrapEl && wrapEl !== items[ 0 ] && inside[ 0 ].includes( wrapEl ) && ! outOfFlow( wrapEl ) ? wrapEl.key : null;
 		grids.set( holder.key, {
 			block: rule.block,
 			attributes: { ...( V ? { [ V.setting ]: over ? V.over : V.beside } : {} ), ...( size && rule.glyphSizeSetting ? { [ rule.glyphSizeSetting ]: size } : {} ) },
 			tiles: items.map( ( it ) => it.key ),
 			...( ! unread && glyphs.some( Boolean ) ? { glyphs } : {} ),
+			...( captionAt ? { captionAt, captionTitleAt: titleEl.key } : {} ),
 			handovers,
 			reason: text
 				? `${ items.length } whole-link text tiles (loop ${ loop }), no picture, each one ${ actions.every( addressOf ) ? 'link' : 'link or control' }`

@@ -450,6 +450,13 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const fieldRead = itemFieldSlots( { rule: R.itemFieldSlots, db, block, rootKey: e.key, inventory, factRecord, rootComponent, calibrated: calSettings( block ), finder, byKey: m.byKey } );
 		Object.assign( slots, fieldRead.slots );
 		fieldRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...fieldRead.notes ] );
+		// A picture-tile grid in the overlay style draws its caption (the glyph above the title) in one layer of its own: the draft's
+		// element holding the title is read at the settings `rules.pictureTileGrid.captionSettings` name, at the slots calibration
+		// measured them at (lib/skeleton-picture-tiles.mjs `captionAt`), and the pairing then leaves the glyph part to the glyph.
+		const caption = r.captionAt && m.byKey[ r.captionAt ] && R[ r.rule ]?.captionSettings ? itemSlots( { finder: finder( m.byKey[ r.captionAt ] ), settings: R[ r.rule ].captionSettings, calibrated: calSettings( block ), what: 'the caption’s look' } ) : null;
+		const captionTitle = caption && m.byKey[ r.captionTitleAt ] && R[ r.rule ].captionTitleSettings ? itemSlots( { finder: finder( m.byKey[ r.captionTitleAt ] ), settings: R[ r.rule ].captionTitleSettings, calibrated: calSettings( block ), what: 'the caption title’s look' } ) : null;
+		[ caption, captionTitle ].forEach( ( c ) => c && Object.assign( slots, c.slots ) );
+		[ caption, captionTitle ].forEach( ( c ) => c?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...c.notes ] ) );
 		// A pinned track's block reads its header row's pieces at its own parts, takes the hint's words, and draws the touch strip
 		// the draft swaps in on narrow screens as its width alternative (lib/skeleton-pinned-track.mjs).
 		const pin = block === R.pinnedPanelRow?.block ? pins.find( ( p ) => p.track === tplOf( e ) ) : null;
