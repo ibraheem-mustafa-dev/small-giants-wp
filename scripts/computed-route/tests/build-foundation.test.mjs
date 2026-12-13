@@ -92,7 +92,7 @@ test( 'MUST FAIL: --through stops the run after the named step and says what it 
 	assert.deepEqual( bad.calls.made, [] );
 	const r = await run( [ 'acme', '--site', 'local-mediatest-acme', '--plan', '--through', 'site-build' ] );
 	assert.equal( r.code, 0, r.lines.join( ' | ' ) );
-	assert.ok( r.lines.some( ( l ) => /^through site-build: manifest, fixtures, looks, skeletons, surfaces left out$/.test( l ) ) );
+	assert.ok( r.lines.some( ( l ) => /^through site-build: nav-current-write, manifest, fixtures, looks, skeletons, surfaces left out$/.test( l ) ) );
 	const ran = r.lines.filter( ( l ) => /^(plan|skip|ok) /.test( l ) ).map( ( l ) => l.split( ' ' ).filter( Boolean )[ 1 ] );
 	assert.ok( ran.includes( 'site-build' ) && ! ran.includes( 'manifest' ) && ! ran.includes( 'fixtures' ) && ! ran.includes( 'surfaces' ), ran.join( ',' ) );
 	// negative control: without --through every step is planned

@@ -4717,6 +4717,9 @@
 						"childIndex": 1,
 						"deepest": true
 					}
+				},
+				"value": {
+					"sameAs": "totalValue"
 				}
 			}
 		},
