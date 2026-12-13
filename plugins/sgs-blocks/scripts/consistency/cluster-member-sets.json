@@ -464,6 +464,13 @@
 					]
 				},
 				{
+					"key": "css:padding-inline",
+					"label": "Padding (left and right, one value)",
+					"suffixes": [
+						"PaddingInline"
+					]
+				},
+				{
 					"key": "css:margin",
 					"label": "Margin",
 					"suffixes": [
