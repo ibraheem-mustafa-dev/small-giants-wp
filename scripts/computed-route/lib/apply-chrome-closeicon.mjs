@@ -117,7 +117,7 @@ export function inkShare( svg ) {
 }
 
 // The draft's close bars: two siblings inside the drawer, rotated plus and minus 45 degrees, each a set px long. Returns the length or null.
-const insideOf = ( inventory, target ) => ( e ) => {
+export const insideOf = ( inventory, target ) => ( e ) => {
 	for ( let k = e.parentKey, hops = 0; k && hops < 12; hops++ ) {
 		if ( k === target.tpl ) {
 			return true;
@@ -138,7 +138,7 @@ export function draftBarLength( inventory, target ) {
 // A button is the draft's close when its text is one cross character, or its accessible name (aria-label, title) or class says close.
 const CROSS_CHARACTER = /^[\u00d7xX\u2715\u2716\u2717\u2718\u2573\u2a2f]$/;
 const SAYS_CLOSE = /close/i;
-const isClose = ( e ) => CROSS_CHARACTER.test( String( e.words ?? '' ).trim() ) || [ e.attrs?.[ 'aria-label' ], e.attrs?.title, e.attrs?.class ].some( ( v ) => SAYS_CLOSE.test( String( v ?? '' ) ) );
+export const isClose = ( e ) => CROSS_CHARACTER.test( String( e.words ?? '' ).trim() ) || [ e.attrs?.[ 'aria-label' ], e.attrs?.title, e.attrs?.class ].some( ( v ) => SAYS_CLOSE.test( String( v ?? '' ) ) );
 
 // The draft's text cross: the first close button inside the drawer that holds one or two characters and no drawing, as its inventory
 // record, or null (a "+" expander button, or a close drawn as an svg, is not one).

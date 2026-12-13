@@ -11,11 +11,12 @@ import { headingLevel } from './apply-chrome-heading.mjs';
 import { arrowHover, itemCardHover } from './apply-chrome-cards.mjs';
 import { burgerBars, connectorLine, pulseDot, rowWrapper, stateRule } from './apply-chrome-state.mjs';
 import { closeGlyph } from './apply-chrome-closeicon.mjs';
+import { drawerRowAux, drawerRowInset } from './apply-chrome-drawer-row.mjs';
 
 export const chrome = {
 	name: 'chrome',
 	slots: true,
-	props: [ 'display', 'position', 'height', 'width', 'column-gap', 'background-color', 'background-image', 'right', 'bottom', 'border-top-width', 'border-top-style', 'border-top-color', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color' ],
+	props: [ 'display', 'position', 'height', 'width', 'column-gap', 'background-color', 'background-image', 'right', 'bottom', 'border-top-width', 'border-top-style', 'border-top-color', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ],
 	// Whether a surface needs the closed-clock read: it holds an open-status badge.
 	closedClock( { saved } ) {
 		return Object.values( saved ).some( ( b ) => 'sgs/business-info' === b.block && 'open-status' === b.attrs?.displayType );
@@ -25,7 +26,7 @@ export const chrome = {
 		if ( ctx.target.slot ) {
 			return rowWrapper( ctx );
 		}
-		return { 'sgs/nav-bar-menu': burgerBars, 'sgs/process-steps': connectorLine, 'sgs/timeline': connectorLine, 'sgs/business-info': pulseDot, 'sgs/nav-drawer': closeGlyph }[ ctx.block ]?.( ctx ) ?? [];
+		return { 'sgs/nav-bar-menu': burgerBars, 'sgs/process-steps': connectorLine, 'sgs/timeline': connectorLine, 'sgs/business-info': pulseDot, 'sgs/nav-drawer': ( c ) => [ ...closeGlyph( c ), ...drawerRowAux( c ) ] }[ ctx.block ]?.( ctx ) ?? [];
 	},
 	decide( ctx ) {
 		// The drawer look runs first and the rules after it read its writes as saved: the row arrow's hover colour keeps the label
@@ -33,6 +34,6 @@ export const chrome = {
 		const look = drawerLookRule( ctx );
 		const pending = Object.fromEntries( look.filter( ( i ) => 'op' === i.status ).flatMap( ( i ) => i.writes ).filter( ( w ) => ! w.unset ).map( ( w ) => [ w.attr, w.value ] ) );
 		const after = Object.keys( pending ).length ? { ...ctx, saved: { ...ctx.saved, ...pending } } : ctx;
-		return [ ...look, ...[ logoRule, hoverRule, iconRule, stateRule, groundRule, itemCardHover, arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
+		return [ ...look, ...[ drawerRowInset, logoRule, hoverRule, iconRule, stateRule, groundRule, itemCardHover, arrowHover, headingLevel ].flatMap( ( rule ) => rule( after ) ) ];
 	},
 };
