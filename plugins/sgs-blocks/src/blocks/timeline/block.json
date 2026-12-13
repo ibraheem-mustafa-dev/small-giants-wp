@@ -1464,9 +1464,9 @@
 			}
 		},
 		"panelHint": {
-			"type": "string",
-			"default": "",
-			"description": "Pinned-horizontal only: a short hint shown at the end of the header row (for example a scroll prompt). Empty prints none."
+			"type": "object",
+			"default": {},
+			"description": "Pinned-horizontal only: a short hint shown at the end of the header row (for example a scroll prompt), as { desktop, tablet, mobile } words. A blank tablet takes the desktop words and a blank mobile the tablet's. Words written for tablet or mobile also show above the swipe row below the switch width. Empty prints none."
 		},
 		"panelBarHeight": {
 			"type": "number",

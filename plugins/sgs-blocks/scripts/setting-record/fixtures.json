@@ -4912,7 +4912,9 @@
 				"scrollEffect": "pinned-horizontal",
 				"panelCounter": true,
 				"panelProgressBar": true,
-				"panelHint": "Scroll to explore"
+				"panelHint": {
+					"desktop": "Scroll to explore"
+				}
 			}
 		],
 		"preconditions": {
@@ -4947,7 +4949,9 @@
 				"scrollEffect": "pinned-horizontal",
 				"panelCounter": true,
 				"panelProgressBar": true,
-				"panelHint": "Scroll to explore"
+				"panelHint": {
+					"desktop": "Scroll to explore"
+				}
 			},
 			"counter": {
 				"orientation": "horizontal",
@@ -4957,7 +4961,9 @@
 			"hint": {
 				"orientation": "horizontal",
 				"scrollEffect": "pinned-horizontal",
-				"panelHint": "Scroll to explore"
+				"panelHint": {
+					"desktop": "Scroll to explore"
+				}
 			}
 		},
 		"harness": {

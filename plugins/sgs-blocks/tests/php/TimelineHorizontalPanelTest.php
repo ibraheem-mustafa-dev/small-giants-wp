@@ -86,7 +86,7 @@ final class TimelineHorizontalPanelTest extends TestCase {
 				'panelCounter'         => true,
 				'panelCounterBasis'    => 'active',
 				'panelProgressBar'     => true,
-				'panelHint'            => 'Scroll to explore',
+				'panelHint'            => array( 'desktop' => 'Scroll to explore' ),
 				'panelBarHeight'       => 4,
 				'panelBarTrackColour'  => 'rgba(44,62,80,.12)',
 				'panelBarFillGradient' => 'linear-gradient(90deg,#D8CA50,#2EADE2)',
@@ -109,11 +109,11 @@ final class TimelineHorizontalPanelTest extends TestCase {
 	}
 
 	public function test_hint_alone_builds_the_row_without_a_track(): void {
-		$out = $this->block( array( 'panelHint' => 'Scroll' ) );
+		$out = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll' ) ) );
 		$this->assertStringContainsString( '<div class="sgs-timeline__panel-row">', $out['html'] );
 		$this->assertStringNotContainsString( 'sgs-timeline__panel-track', $out['html'] );
 
-		$basic = $this->block( array( 'scrollEffect' => 'basic', 'panelProgressBar' => true, 'panelHint' => 'Scroll' ) );
+		$basic = $this->block( array( 'scrollEffect' => 'basic', 'panelProgressBar' => true, 'panelHint' => array( 'desktop' => 'Scroll' ) ) );
 		$this->assertStringNotContainsString( 'sgs-timeline__panel-row', $basic['html'] );
 	}
 
@@ -129,5 +129,81 @@ final class TimelineHorizontalPanelTest extends TestCase {
 		$on = $this->block( array( 'panelPinLength' => array( 'desktop' => 60, 'tablet' => 45 ), 'panelPinTail' => array( 'desktop' => 0 ) ) );
 		$this->assertMatchesRegularExpression( '/\.sgs-timeline\{--sgs-horizontal-panel-pin-length:60vh;--sgs-horizontal-panel-pin-tail:0vh;\}/', $on['css'] );
 		$this->assertMatchesRegularExpression( '/--sgs-horizontal-panel-pin-length:45vh;/', $on['css'] );
+	}
+
+	/** The hint spans of a render, as [ [ classes, words ], ... ] in document order. */
+	private function hint_spans( string $html ): array {
+		preg_match_all( '/<span class="(sgs-timeline__panel-hint[^"]*)">([^<]*)<\/span>/', $html, $m, PREG_SET_ORDER );
+		return array_map( static fn( array $one ): array => array( $one[1], $one[2] ), $m );
+	}
+
+	public function test_a_hint_every_device_shares_prints_one_plain_span(): void {
+		$one = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll to explore' ) ) );
+		$this->assertSame( array( array( 'sgs-timeline__panel-hint', 'Scroll to explore' ) ), $this->hint_spans( $one['html'] ), 'a desktop-only hint is the markup a single hint always printed' );
+		$this->assertStringNotContainsString( 'sgs-hide-', $one['html'] );
+		$this->assertStringNotContainsString( 'sgs-timeline--hint-narrow', $one['html'], 'no narrow words, so the swipe layout keeps showing nothing' );
+
+		$same = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll', 'tablet' => 'Scroll', 'mobile' => 'Scroll' ) ) );
+		$this->assertSame( array( array( 'sgs-timeline__panel-hint', 'Scroll' ) ), $this->hint_spans( $same['html'] ), 'equal words on every device print once' );
+	}
+
+	public function test_each_device_shows_its_own_words_and_an_unset_device_takes_the_wider_ones(): void {
+		$out   = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll to explore', 'mobile' => 'Swipe through our story' ) ) );
+		$spans = $this->hint_spans( $out['html'] );
+		$this->assertSame(
+			array(
+				array( 'sgs-timeline__panel-hint sgs-hide-mobile', 'Scroll to explore' ),
+				array( 'sgs-timeline__panel-hint sgs-hide-desktop sgs-hide-tablet', 'Swipe through our story' ),
+			),
+			$spans,
+			'tablet inherits desktop, so the desktop words show on desktop and tablet and the mobile words on mobile only'
+		);
+
+		$tablet = $this->block( array( 'panelHint' => array( 'desktop' => 'A', 'tablet' => 'B' ) ) );
+		$this->assertSame(
+			array(
+				array( 'sgs-timeline__panel-hint sgs-hide-tablet sgs-hide-mobile', 'A' ),
+				array( 'sgs-timeline__panel-hint sgs-hide-desktop', 'B' ),
+			),
+			$this->hint_spans( $tablet['html'] ),
+			'mobile inherits tablet'
+		);
+
+		$three = $this->block( array( 'panelHint' => array( 'desktop' => 'A', 'tablet' => 'B', 'mobile' => 'C' ) ) );
+		$this->assertSame( array( 'A', 'B', 'C' ), array_column( $this->hint_spans( $three['html'] ), 1 ) );
+
+		$only_mobile = $this->block( array( 'panelHint' => array( 'mobile' => 'Swipe' ) ) );
+		$this->assertSame( array( array( 'sgs-timeline__panel-hint sgs-hide-desktop sgs-hide-tablet', 'Swipe' ) ), $this->hint_spans( $only_mobile['html'] ), 'words for mobile alone show on mobile alone' );
+		$this->assertStringContainsString( '<div class="sgs-timeline__panel-row">', $only_mobile['html'], 'a hint on any device builds the row' );
+	}
+
+	public function test_words_set_for_tablet_or_mobile_also_show_on_the_swipe_layout(): void {
+		$mobile = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll', 'mobile' => 'Swipe' ) ) );
+		$this->assertMatchesRegularExpression( '/class="[^"]*\bsgs-timeline--hint-narrow\b/', $mobile['html'] );
+		$tablet = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll', 'tablet' => 'Swipe' ) ) );
+		$this->assertMatchesRegularExpression( '/class="[^"]*\bsgs-timeline--hint-narrow\b/', $tablet['html'] );
+		$desktop = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll' ) ) );
+		$this->assertStringNotContainsString( 'sgs-timeline--hint-narrow', $desktop['html'], 'negative control' );
+		$blank = $this->block( array( 'panelHint' => array( 'desktop' => 'Scroll', 'mobile' => '   ' ) ) );
+		$this->assertStringNotContainsString( 'sgs-timeline--hint-narrow', $blank['html'], 'blank words are unset' );
+	}
+
+	public function test_hint_words_are_escaped_trimmed_and_only_text(): void {
+		$out = $this->block( array( 'panelHint' => array( 'desktop' => ' <b>Go</b> & see ', 'tablet' => array( 'x' ), 'mobile' => 7 ) ) );
+		$this->assertSame( array( array( 'sgs-timeline__panel-hint', '&lt;b&gt;Go&lt;/b&gt; &amp; see' ) ), $this->hint_spans( $out['html'] ), 'a tier that is not text is unset and inherits' );
+		$this->assertStringNotContainsString( '<b>Go', $out['html'] );
+	}
+
+	public function test_a_saved_plain_string_prints_nothing_there_is_no_legacy_fallback(): void {
+		$out = $this->block( array( 'panelHint' => 'Scroll to explore' ) );
+		$this->assertSame( array(), $this->hint_spans( $out['html'] ) );
+		$this->assertStringNotContainsString( 'sgs-timeline__panel-row', $out['html'] );
+		$this->assertStringNotContainsString( 'Scroll to explore', $out['html'] );
+	}
+
+	public function test_the_hint_stays_off_without_the_pin_whatever_the_devices(): void {
+		$basic = $this->block( array( 'scrollEffect' => 'basic', 'panelHint' => array( 'desktop' => 'A', 'mobile' => 'B' ) ) );
+		$this->assertSame( array(), $this->hint_spans( $basic['html'] ) );
+		$this->assertStringNotContainsString( 'sgs-timeline--hint-narrow', $basic['html'] );
 	}
 }

@@ -2,7 +2,6 @@ import { __ } from '@wordpress/i18n';
 import {
 	PanelBody,
 	SelectControl,
-	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
 import {
@@ -15,6 +14,7 @@ import {
 	ResponsiveOverride,
 	TypographyControls,
 } from '../../components';
+import PanelHintControl from './PanelHintControl';
 
 const COUNTER_FORMATS = [
 	{ value: 'padded-index-of-total', label: __( '01 / 12', 'sgs-blocks' ) },
@@ -546,18 +546,9 @@ export default function HorizontalPanelControls( {
 					}
 					__nextHasNoMarginBottom
 				/>
-				<TextControl
-					label={ __( 'Hint text', 'sgs-blocks' ) }
-					help={ __(
-						'Shown at the end of the row, for example "Scroll to explore". Empty shows none.',
-						'sgs-blocks'
-					) }
-					value={ panelHint || '' }
-					onChange={ ( next ) =>
-						setAttributes( { panelHint: next } )
-					}
-					__nextHasNoMarginBottom
-					__next40pxDefaultSize
+				<PanelHintControl
+					value={ panelHint }
+					onChange={ ( obj ) => setAttributes( { panelHint: obj } ) }
 				/>
 				{ panelProgressBar && (
 					<WholeNumberControl

@@ -1339,6 +1339,8 @@
 // It exists only while the pin runs (768px up, motion allowed), the same conditions fx-horizontal-panel.js and
 // assets/css/fx-horizontal-panel.css use, and replaces the timeline's own connector line there. The pin writes
 // --sgs-fx-progress (0 to 1) on the root, which the fill reads.
+// Below the switch width a timeline with hint words written for tablet or mobile (`.sgs-timeline--hint-narrow`) shows the row
+// with the hint alone (_switch-groups.scss, group 10).
 .sgs-timeline__panel-row {
 	display: none;
 }

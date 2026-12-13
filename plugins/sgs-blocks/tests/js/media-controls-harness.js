@@ -34,6 +34,8 @@ jest.mock( '@wordpress/block-editor', () => {
 jest.mock( '@wordpress/components', () => {
 	const R = require( 'react' );
 	return {
+		TextControl: ( { label, value, placeholder, onChange } ) =>
+			R.createElement( 'input', { 'data-testid': 'text', 'aria-label': label, value: value || '', placeholder: placeholder || '', onChange: ( e ) => onChange( e.target.value ) } ),
 		Button: ( { children, onClick, className, ...rest } ) =>
 			R.createElement( 'button', { type: 'button', onClick, className, 'aria-label': rest[ 'aria-label' ] }, children ),
 	};

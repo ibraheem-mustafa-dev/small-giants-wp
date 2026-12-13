@@ -585,6 +585,17 @@ $static-max: 767.98px;
 			}
 		}
 
+		// The hint on the swipe layout: a timeline with words written for tablet or mobile (`.sgs-timeline--hint-narrow`,
+		// horizontal-panel.php) shows its header row here with only the hint in it. The hint's spans hide on the devices
+		// their words are not for; the counter and bar stay pin-only.
+		.sgs-timeline--hint-narrow#{$g}[data-sgs-fx~='horizontal-panel'] > .sgs-timeline__panel-row {
+			display: block;
+		}
+
+		.sgs-timeline--hint-narrow#{$g} .sgs-timeline__panel-row > :not(.sgs-timeline__panel-hint) {
+			display: none;
+		}
+
 		// Gated separately (Spec: "gate scroll-behavior: smooth behind
 		// prefers-reduced-motion: no-preference"). SCSS nests this into a combined
 		// `@media (max-width: 767.98px) and (prefers-reduced-motion: no-preference)`.

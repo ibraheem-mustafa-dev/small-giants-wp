@@ -75,18 +75,56 @@ if ( ! empty( $attributes['panelCounter'] ) && count( $entries ) > 0 ) {
 }
 $hp_counter_html = $hp_counter_only;
 
+// The hint's words per device (`panelHint` is a tier object: a blank tablet takes the desktop words, a blank mobile the tablet's).
+// A saved plain string is not a tier object and prints nothing: `sgs panel-hint-migrate` moves it to `desktop`.
+$hp_hint_tiers  = is_array( $attributes['panelHint'] ?? null ) ? sgs_responsive_normalise_object( $attributes['panelHint'], false ) : array();
+$hp_hint_words  = array();
+$hp_hint_own    = array();
+$hp_hint_before = '';
+foreach ( array( 'desktop', 'tablet', 'mobile' ) as $hp_tier ) {
+	$hp_hint_own[ $hp_tier ]   = is_string( $hp_hint_tiers[ $hp_tier ] ?? null ) ? trim( $hp_hint_tiers[ $hp_tier ] ) : '';
+	$hp_hint_words[ $hp_tier ] = '' !== $hp_hint_own[ $hp_tier ] ? $hp_hint_own[ $hp_tier ] : $hp_hint_before;
+	$hp_hint_before            = $hp_hint_words[ $hp_tier ];
+}
+// One span per run of devices sharing the same words; each hides on the devices outside its run with the shared device
+// visibility classes (includes/device-visibility.php), so words equal on every device print once with no class.
+$hp_hint_runs = array();
+foreach ( $hp_hint_words as $hp_tier => $hp_words ) {
+	$hp_last = count( $hp_hint_runs ) - 1;
+	if ( $hp_last >= 0 && $hp_hint_runs[ $hp_last ]['words'] === $hp_words ) {
+		$hp_hint_runs[ $hp_last ]['tiers'][] = $hp_tier;
+		continue;
+	}
+	$hp_hint_runs[] = array( 'words' => $hp_words, 'tiers' => array( $hp_tier ) );
+}
+$hp_hint_html = '';
+foreach ( $hp_hint_runs as $hp_run ) {
+	if ( '' === $hp_run['words'] ) {
+		continue;
+	}
+	$hp_hide_classes = array();
+	foreach ( array_diff( array( 'desktop', 'tablet', 'mobile' ), $hp_run['tiers'] ) as $hp_off ) {
+		$hp_hide_classes[] = 'sgs-hide-' . $hp_off;
+	}
+	$hp_hint_html .= '<span class="' . esc_attr( implode( ' ', array_merge( array( 'sgs-timeline__panel-hint' ), $hp_hide_classes ) ) ) . '">' . esc_html( $hp_run['words'] ) . '</span>';
+}
+
 // Header row: the counter, a progress bar and a hint on one line above the cards. Built only when the bar is on or a
 // hint is set; otherwise the counter stays the bare element above.
 $hp_bar     = ! empty( $attributes['panelProgressBar'] );
-$hp_hint    = trim( (string) ( $attributes['panelHint'] ?? '' ) );
-$hp_has_row = $hp_bar || '' !== $hp_hint;
+$hp_has_row = $hp_bar || '' !== $hp_hint_html;
 if ( $hp_has_row ) {
 	$hp_counter_html  = '<div class="sgs-timeline__panel-row">' . $hp_counter_only;
 	$hp_counter_html .= $hp_bar ? '<div class="sgs-timeline__panel-track" aria-hidden="true"><span class="sgs-timeline__panel-fill"></span></div>' : '';
-	$hp_counter_html .= '' !== $hp_hint ? '<span class="sgs-timeline__panel-hint">' . esc_html( $hp_hint ) . '</span>' : '';
+	$hp_counter_html .= $hp_hint_html;
 	$hp_counter_html .= '</div>';
 	// The row replaces the timeline's own connector while the pin runs (style.scss hides it behind this class).
 	$wrapper_args['class'] .= ' sgs-timeline--panel-row';
+	// Words written for tablet or mobile also show above the swipe row below the switch width (style.scss, group 10). A hint
+	// with desktop words alone keeps that layout as it was.
+	if ( '' !== $hp_hint_html && ( '' !== $hp_hint_own['tablet'] || '' !== $hp_hint_own['mobile'] ) ) {
+		$wrapper_args['class'] .= ' sgs-timeline--hint-narrow';
+	}
 
 	$hp_row_decls = array();
 	if ( isset( $attributes['panelRowGap'] ) && is_numeric( $attributes['panelRowGap'] ) ) {
