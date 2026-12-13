@@ -139857,17 +139857,19 @@
    "rowId": "effect:A-02",
    "rowType": "effect",
    "contentHash": "79dada3a13ad63e401ee2c7c0b81f40fd83d31ca0575b964ce99977b9f0610e8",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:A-12",
    "rowType": "effect",
    "contentHash": "12a4dfd9c5721877253ad5b5302efbe8a4e50e159996b1a6c92130c3c093f9db",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:A-24",
@@ -139905,34 +139907,38 @@
    "rowId": "effect:J-05",
    "rowType": "effect",
    "contentHash": "1ab76cda172a33a3270c85339a52b2fdf5edfb8c8a011b69b514baa57b7ba92b",
-   "mark": null,
-   "markedOn": null,
+   "mark": "accept",
+   "markedOn": "2026-12-13",
    "carriedFrom": null,
+   "by": "go-through",
    "changed": true
   },
   {
    "rowId": "effect:J-06",
    "rowType": "effect",
-   "contentHash": "ed96e439305532caa5812421187da8681edc58ffa2f8cd0708f80370a5d49e95",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "contentHash": "ebe3e75d55d538ffe1e5aca08e9cd6478b98c14678379e7b2748d665bc8f9d23",
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-07",
    "rowType": "effect",
    "contentHash": "70b0a15b7c486b523b689540c1a1ce0fbb47a44b1f0d45611627eb6b9448e3b6",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-08",
    "rowType": "effect",
    "contentHash": "9cb77aeaf2ff1eff05591e6c4cbde67270af66ef78ef2907377654c52e899d68",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-09",
@@ -139946,9 +139952,10 @@
    "rowId": "effect:J-10",
    "rowType": "effect",
    "contentHash": "f5f90600cd76a05572bce891e80d9bfcf1ebca1058fea0c196ad151620729745",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-11",
@@ -139962,18 +139969,20 @@
    "rowId": "effect:J-12",
    "rowType": "effect",
    "contentHash": "504ade525eaf896d3491c3cc326498385aa4a9fec123851cd0f608919e7edbcc",
-   "mark": null,
-   "markedOn": null,
+   "mark": "accept",
+   "markedOn": "2026-12-13",
    "carriedFrom": null,
+   "by": "go-through",
    "changed": true
   },
   {
    "rowId": "effect:J-13",
    "rowType": "effect",
    "contentHash": "239e5c9ce6f5a5bc45c391efbeed852a7e442677ff7c65ed7d3b719708ee7d06",
-   "mark": null,
-   "markedOn": null,
+   "mark": "accept",
+   "markedOn": "2026-12-13",
    "carriedFrom": null,
+   "by": "go-through",
    "changed": true
   },
   {
@@ -139988,9 +139997,19 @@
    "rowId": "effect:J-31",
    "rowType": "effect",
    "contentHash": "964190f23530a9022e1b6019fe2603fdd7e6f439964e8eace911f305553bfe9e",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
+  },
+  {
+   "rowId": "effect:J-38",
+   "rowType": "effect",
+   "contentHash": "7c106f358efdc97ddcf7c6da8ba77cb4e2d17a81fb5ceb236fc8d4013833678d",
+   "mark": "accept",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-43",
@@ -140038,9 +140057,10 @@
    "rowId": "effect:J-45:glareOpacity",
    "rowType": "effect",
    "contentHash": "1c921c896bc9fadebc14f75569f34bcfa1a70eb787cd98e1952cf2d905076f14",
-   "mark": null,
-   "markedOn": null,
-   "carriedFrom": null
+   "mark": "difference",
+   "markedOn": "2026-12-13",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "effect:J-50",

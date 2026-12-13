@@ -1,12 +1,12 @@
 # Intake review: indus-foods
 
-Taken by default: 42 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
+Taken by default: 56 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
 
 Taken on 2026-11-19T06:19:28.565Z; manifest 1.0, files hash f2d909d8605ef2cb.
 
 How to mark: put x in a section's `Accept all: [ ]` box to give every row the section's first mark; to mark one row differently, write its mark in that row's Mark cell (a row's own mark always beats Accept all). Flag rows left blank are accepted as flagged and not-a-defect rows left blank stay not defects; every other row needs Accept all or its own mark. Rows marked **changed** differ from the last export, lost their old mark and come first. Then run `node scripts/computed-route/intake.mjs --apply-review indus-foods`.
 
-Rows: 1265; 586 need reading, 679 are confident proposals that Accept all covers (skeleton block choices 645, missing features 34).
+Rows: 1266; 587 need reading, 679 are confident proposals that Accept all covers (skeleton block choices 645, missing features 34).
 
 Not defects counted, not listed: breakpoint 91, dead-code (constant guard) 5, dead-code (data-gated) 7, prop-variant 1, prototype-only 13, reached-when-forced 152, render-wins 552.
 
@@ -253,7 +253,7 @@ Accept all: [ ]
 | `effect:A-30` | A-30 Web Animation in fx from bindMotion on sp inserted into e.target.closest && e.target.closest('[data-mag]') (waapi, press) is the ripple effect | accept |  | accept |
 | `effect:A-31` | A-31 Web Animation in fx from bindMotion on sp inserted into e.target.closest && e.target.closest('[data-mag]') (waapi, pointer-move) is the sheen effect | accept |  | accept |
 | `effect:A-32` | A-32 Web Animation in resetTilt from bindMotion on this._tiltEl = t (waapi, pointer-leave) is the follow-pointer effect | accept |  | accept |
-| `effect:J-06` | J-06 js-style-write in updatePins on [data-pin-bar] (js-style-write, scroll-position) is the scroll-progress effect | accept |  |  |
+| `effect:J-06` | J-06 js-style-write in updatePins on [data-pin-bar] (js-style-write, scroll-position) is written as the block settings sgs/timeline panelProgressBar | accept |  |  |
 | `effect:J-07` | J-07 js-style-write in updatePins on [...track.querySelectorAll('[data-pin-card]')] (js-style-write, scroll-position) is written as the block settings sgs/timeline panelProximityFocus, panelEdgeOpacity, panelFocusOpacity | accept |  |  |
 | `effect:J-08` | J-08 js-style-write in updatePins on [...track.querySelectorAll('[data-pin-card]')] (js-style-write, scroll-position) is written as the block settings sgs/timeline panelProximityFocus, panelEdgeScale, panelFocusScale | accept |  |  |
 | `effect:J-09` | J-09 js-style-write in updatePins on [data-pin-year] (js-style-write, scroll-position) is written as the block settings sgs/timeline dateActiveColour | accept |  | accept |
@@ -262,6 +262,7 @@ Accept all: [ ]
 | `effect:J-14` | J-14 js-style-write in updateHeader on this._mainEl && this._mainEl.querySelector('[data-hero-img]') (js-style-write, scroll-position) is the parallax effect | accept |  | accept |
 | `effect:J-218` | J-218 waapi-control in IndusLogo.play on this._spin (waapi-control, hover) is not expressed by any SGS effect: framework gap: a hover that speeds up a running animation 14 times (a playback-rate control); the marquee's hover rate is the only SGS playback-rate field | custom-css | a Spec 38 gap: framework gap: a hover that speeds up a running animation 14 times (a playback-rate control); the marquee's hover rate is the only SGS playback-rate field; its CSS equivalent is written to the Custom CSS of the block that draws it |  |
 | `effect:J-31` | J-31 js-scroll in animateAcc on ref setMobEl (js-scroll, state) is written as the block settings sgs/nav-drawer-menu accordionScrollIntoView or sgs/accordion scrollToOpened | accept |  |  |
+| `effect:J-38` | J-38 waapi-control in pauseMarquee on this._mq._anim (waapi-control, hover) is the marquee hover rate of A-25 effect | accept |  |  |
 | `effect:J-43` | J-43 js-style-write in bindMotion on e.target.closest && e.target.closest('[data-peek]') (js-style-write, pointer-move) is the cursor-field effect | accept |  | accept |
 | `effect:J-43:image` | J-43 cursor-field image: the reveal's image is the draft's image {{ c.peekImg }} inside the layer Indus Foods Website v2/495; the effect's Image setting takes its attachment, which the media map names and this stage does not read | difference | a Spec 38 gap: the reveal's image is the draft's image {{ c.peekImg }} inside the layer Indus Foods Website v2/495; the effect's Image setting takes its attachment, which the media map names and this stage does not read |  |
 | `effect:J-44` | J-44 js-style-write in bindMotion on e.target.closest && e.target.closest('[data-peek]') (js-style-write, pointer-move) is the cursor-field effect | accept |  | accept |
