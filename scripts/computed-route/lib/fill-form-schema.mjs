@@ -139,8 +139,22 @@ const quoted = ( s ) => [ ...String( s ).matchAll( /(['"`])((?:\\.|(?!\1).)*)\1/
 //     empty (the guard holds `!v.<field>`) and, where the guard holds `v.<field>.length > n`, when it is too long;
 //   a shared line, `if (f.req && empty) errs[f.name] = f.type === 'chips' ? 'a' : f.type === 'check' ? 'b' : 'c';` : one
 //     copy per field type, the last string being every other type's.
+//   a flag line, `if (!this.state.topic.length) errs.topic = true;` : the error is shown by the template, not written by the script,
+//     so the copy is the words of the element the flag guards: the script's view-model key for the flag (`topicErr: !!errs.topic`)
+//     is the condition of an `<sc-if value="{{ topicErr }}">` whose element holds the words. The guard names the field's own empty test.
 // Returns { fields: { <name>: { required?, tooLong? } }, byType: { <type>: copy, '': the rest } | null }; a script with neither
 // shape returns empty fields and no byType.
+// The words a template shows when the script's error flag `errs.<name>` is set: the text of the element under the `<sc-if>` whose
+// condition is the view-model key bound to the flag (`topicErr: !!errs.topic`), or null.
+function flagCopy( src, name ) {
+	const key = new RegExp( `\\b(\\w+)\\s*:\\s*!!\\s*errs\\.${ name }\\b` ).exec( src )?.[ 1 ];
+	if ( ! key ) {
+		return null;
+	}
+	const shown = new RegExp( `<sc-if\\s+value="\\{\\{\\s*${ key }\\s*\\}\\}"[^>]*>\\s*<(\\w+)\\b[^>]*>([^<{]+)</\\1>` ).exec( src );
+	return shown ? shown[ 2 ].trim() || null : null;
+}
+
 export function requiredCopyOf( src ) {
 	const fields = {};
 	let byType = null;
@@ -157,6 +171,14 @@ export function requiredCopyOf( src ) {
 				}
 			}
 			byType = Object.keys( types ).length ? types : byType;
+			continue;
+		}
+		const flag = /\bif\s*\((.*)\)\s*errs\.(\w+)\s*=\s*true\s*;/.exec( line );
+		if ( flag ) {
+			const copy = flagCopy( String( src ), flag[ 2 ] );
+			if ( copy && /!\s*[\w.$]+/.test( flag[ 1 ] ) ) {
+				fields[ flag[ 2 ] ] = { ...( fields[ flag[ 2 ] ] || {} ), required: fields[ flag[ 2 ] ]?.required ?? copy };
+			}
 			continue;
 		}
 		const m = /\bif\s*\((.*)\)\s*errs\.(\w+)\s*=\s*(['"`])((?:\\.|(?!\3).)*)\3\s*;/.exec( line );

@@ -71,6 +71,34 @@
 		},
 		{
 			"slug": "sgs/form",
+			"attr": "errorColour",
+			"fields": {
+				"role": "color",
+				"css_property": "color",
+				"css_element": "error-colour"
+			},
+			"_reason": "2026-12-12: the colour of the error state: render.php prints it as --sgs-error-border on the form scope, which paints the wrong field's border, label and message (the error-colour element's css:color attrMap in block.json)."
+		},
+		{
+			"slug": "sgs/form",
+			"attr": "errorFieldBackground",
+			"fields": {
+				"role": "color",
+				"css_property": "background-color",
+				"css_element": "error-field-background"
+			},
+			"_reason": "2026-12-12: the tint behind a wrong field: render.php prints it as --sgs-error-bg on the form scope (the error-field-background element's css:background-color attrMap in block.json)."
+		},
+		{
+			"slug": "sgs/form",
+			"attr": "validationDisplay",
+			"fields": {
+				"role": "enum-mode"
+			},
+			"_reason": "2026-12-12: chooses whether a wrong field shows the browser's own popup as well as the inline message (both) or only the inline message (inline); a behaviour switch, no CSS value of its own."
+		},
+		{
+			"slug": "sgs/form",
 			"attr": "labelFloatedColour",
 			"fields": {
 				"role": "color",

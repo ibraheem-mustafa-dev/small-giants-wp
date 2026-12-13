@@ -29,7 +29,7 @@ import { parseTplKey } from './fill-skeleton.mjs';
 import { detectReferences, referenceOf } from './references.mjs';
 import { walk } from './tree.mjs';
 import { stepButtonLabels, stepButtonWrites, stepRules } from './fill-form-buttons.mjs';
-import { successWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf } from './fill-form-behaviour.mjs';
+import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf } from './fill-form-behaviour.mjs';
 import { blockSchema } from './resolve.mjs';
 
 export const COVERAGE_WRITES = [
@@ -346,6 +346,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		};
 		// The form's sent message and a field's required flag from the draft's validation (lib/fill-form-behaviour.mjs).
 		'sgs/form' === rec.name && folder && take( successWrites( { node: { ...node, draftRef: node.draftRef || { tpl: target?.finder?.tpl } }, block: rec.name, factRecord: facts, component, folder, has } ) );
+		'sgs/form' === rec.name && folder && take( validationDisplayWrites( { node: { ...node, draftRef: node.draftRef || { tpl: target?.finder?.tpl } }, block: rec.name, factRecord: facts, component, folder, has } ) );
 		if ( isFormFieldBlock( rec.name ) && control ) {
 			// A field another field's condition waits on submits under the draft's name for it, so the condition can name it.
 			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );

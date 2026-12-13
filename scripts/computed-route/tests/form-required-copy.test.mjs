@@ -56,7 +56,7 @@ test( 'formFieldWrites writes msgRequired and msgTooLong where the block holds t
 	const w = formFieldWrites( { db, block: 'sgs/form-field-text', el, copy: { required: 'Please enter your name', tooLong: 'Too long' } } );
 	assert.deepEqual( w.writes.filter( ( x ) => /^msg/.test( x.attr ) ).map( ( x ) => [ x.attr, x.value ] ), [ [ 'msgRequired', 'Please enter your name' ], [ 'msgTooLong', 'Too long' ] ] );
 	assert.deepEqual( formFieldWrites( { db, block: 'sgs/form-field-text', el, copy: {} } ).writes, [] );
-	const none = formFieldWrites( { db, block: 'sgs/form-field-tiles', el, copy: { required: 'Pick one' } } );
+	const none = formFieldWrites( { db, block: 'sgs/form-field-hidden', el, copy: { required: 'Pick one' } } );
 	assert.equal( none.unmapped.length, 1, 'a block with no msgRequired setting is a named gap, never a dropped fact' );
 } );
 

@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-form-behaviour.mjs",
+		"find": "'novalidate' === name.toLowerCase() && ! /^",
+		"replace": "false && 'novalidate' === name.toLowerCase() && ! /^",
+		"why": "a draft's noValidate is not read"
+	},
+	{
+		"file": "lib/fill-form-behaviour.mjs",
+		"find": "(?:false|null|undefined)\\s*\\}\\}\\s*$/.test( String( v ) ) );",
+		"replace": "(?:zzz)\\s*\\}\\}\\s*$/.test( String( v ) ) );",
+		"why": "a noValidate switched off counts as on"
+	},
+	{
+		"file": "lib/fill-form-behaviour.mjs",
+		"find": "\\berrs(?:\\.\\w+|\\[[^\\]]+\\])\\s*=(?!=)",
+		"replace": "\\berrs(?:\\.\\w+|\\[[^\\]]+\\])\\s*=",
+		"why": "a comparison of errs counts as a write"
+	},
+	{
+		"file": "lib/fill-form-behaviour.mjs",
+		"find": "if ( 'inline' !== read.mode ) {",
+		"replace": "if ( false ) {",
+		"why": "a form the draft shows with the browser's popup alone is written inline"
+	},
+	{
+		"file": "lib/fill-form-behaviour.mjs",
+		"find": "if ( ! has( block, 'validationDisplay' ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a block without the setting is written to anyway, with no named gap"
+	},
+	{
+		"file": "lib/fill-form-schema.mjs",
+		"find": "if ( copy && /!\\s*[\\w.$]+/.test( flag[ 1 ] ) ) {",
+		"replace": "if ( copy ) {",
+		"why": "a flag guard that is not an empty test gives required copy"
+	},
+	{
+		"file": "lib/fill-form-schema.mjs",
+		"find": "required: fields[ flag[ 2 ] ]?.required ?? copy",
+		"replace": "required: copy",
+		"why": "a flag overrides the copy a string line gave the same field"
+	}
+]

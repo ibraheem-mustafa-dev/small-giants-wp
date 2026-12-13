@@ -97,6 +97,11 @@ const SUBMIT_ALIGN_OPTIONS = [
 	},
 ];
 
+const VALIDATION_DISPLAY_OPTIONS = [
+	{ label: __( 'Browser popup and inline messages', 'sgs-blocks' ), value: 'both' },
+	{ label: __( 'Inline messages only', 'sgs-blocks' ), value: 'inline' },
+];
+
 const FIELD_COLUMNS_FROM_OPTIONS = [
 	{ label: __( '560px (default)', 'sgs-blocks' ), value: '560' },
 	{ label: __( '480px', 'sgs-blocks' ), value: '480' },
@@ -560,8 +565,12 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		fieldPlaceholderColour,
 		palette
 	);
+	const errorColourValue = resolveColourToken( attributes.errorColour, palette );
+	const errorTintValue = resolveColourToken( attributes.errorFieldBackground, palette );
 	const fieldVars = [
 		fieldEdgeValue && `--sgs-field-edge-colour:${ fieldEdgeValue };`,
+		errorColourValue && `--sgs-error-border:${ errorColourValue };`,
+		errorTintValue && `--sgs-error-bg:${ errorTintValue };`,
 		fieldHolderValue &&
 			`--sgs-field-placeholder-colour:${ fieldHolderValue };`,
 	]
@@ -1509,6 +1518,20 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						setAttributes,
 					} ),
 					textRow( {
+						key: 'error-colour',
+						label: __( 'Error colour (border, label, message)', 'sgs-blocks' ),
+						attrs: { base: 'errorColour' },
+						attributes,
+						setAttributes,
+					} ),
+					fillRow( {
+						key: 'error-field-background',
+						label: __( 'Wrong field tint', 'sgs-blocks' ),
+						attrs: { base: 'errorFieldBackground' },
+						attributes,
+						setAttributes,
+					} ),
+					textRow( {
 						key: 'field-placeholder',
 						label: __( 'Field placeholder colour', 'sgs-blocks' ),
 						attrs: { base: 'fieldPlaceholderColour' },
@@ -1540,6 +1563,20 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 						}
 						help={ __(
 							'Human-readable name for admin display.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+					<SelectControl
+						label={ __( 'Validation errors show', 'sgs-blocks' ) }
+						value={ attributes.validationDisplay || 'both' }
+						options={ VALIDATION_DISPLAY_OPTIONS }
+						onChange={ ( value ) =>
+							setAttributes( { validationDisplay: value } )
+						}
+						help={ __(
+							'Both: the browser’s own popup and the form’s inline messages. Inline only: the form’s own messages, with focus moved to the first wrong field (use it when the design draws its own errors).',
 							'sgs-blocks'
 						) }
 						__nextHasNoMarginBottom

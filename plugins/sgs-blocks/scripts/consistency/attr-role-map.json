@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 14856,
+    "row_count": 14860,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -5291,6 +5291,7 @@
     "sgs/form-field-tiles::label": "text-content",
     "sgs/form-field-tiles::layout": "layout",
     "sgs/form-field-tiles::maxWidth": "layout",
+    "sgs/form-field-tiles::msgRequired": "behaviour",
     "sgs/form-field-tiles::multiSelect": "boolean-visibility",
     "sgs/form-field-tiles::optionalTag": "boolean-visibility",
     "sgs/form-field-tiles::required": "behaviour",
@@ -5560,6 +5561,8 @@
     "sgs/form::consentTextWrap": "typography",
     "sgs/form::consentWritingMode": "select-from-enum",
     "sgs/form::contentWidth": "layout",
+    "sgs/form::errorColour": "color",
+    "sgs/form::errorFieldBackground": "color",
     "sgs/form::errorTextFontFamily": "typography",
     "sgs/form::errorTextFontSize": "typography",
     "sgs/form::errorTextFontSizeUnit": "typography",
@@ -6147,6 +6150,7 @@
     "sgs/form::tileLabelTextTransform": "typography",
     "sgs/form::tileLabelTextWrap": "typography",
     "sgs/form::tileLabelWritingMode": "select-from-enum",
+    "sgs/form::validationDisplay": "enum-mode",
     "sgs/form::writingMode": "select-from-enum",
     "sgs/free-delivery-bar::backgroundColour": "color",
     "sgs/free-delivery-bar::backgroundColourGradient": "colour-gradient",

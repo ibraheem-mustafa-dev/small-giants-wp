@@ -21,6 +21,30 @@ import {
 	preloadMotionState,
 } from '../../shared/motion-state-publish.js';
 import { validateField } from './custom-messages.js';
+
+/**
+ * Whether a failed submit or Continue also asks the browser for its own popup. The form's Validation display setting
+ * "inline" (render.php adds the sgs-form--validation-inline class to the form) keeps only the inline errors: aria-invalid, the
+ * error line and the field messages. Any other value is the default, both.
+ *
+ * @param {Element} formRoot The form block's root element.
+ * @return {boolean} True unless the form shows its errors inline only.
+ */
+function showsBrowserPopup( formRoot ) {
+	return ! formRoot.classList.contains( 'sgs-form--validation-inline' );
+}
+
+/**
+ * With the browser's popup off nothing else moves focus to the problem, so the form does: the first wrong field takes focus.
+ *
+ * @param {Element}      formRoot   The form block's root element.
+ * @param {Element|null} firstWrong The first field that failed validation.
+ */
+function focusFirstWrong( formRoot, firstWrong ) {
+	if ( ! showsBrowserPopup( formRoot ) && firstWrong ) {
+		firstWrong.focus();
+	}
+}
 import { applyLinkValues } from './field-from-link.js';
 import { populateReview } from './review-cards.js';
 import {
@@ -172,16 +196,20 @@ const { state } = store( 'sgs/form', {
 			// Validate all fields in current step (WCAG 3.3.1: aria-invalid + error line; a field's own
 			// data-sgs-msg-* copy replaces the browser text).
 			let isValid = true;
+			let firstWrong = null;
 			currentStepEl
 				.querySelectorAll( 'input, select, textarea' )
 				.forEach( ( field ) => {
 					if ( ! validateField( field ) ) {
-						field.reportValidity();
+						// The browser's own popup is the form's choice (validationDisplay).
+						showsBrowserPopup( formRoot ) && field.reportValidity();
+						firstWrong = firstWrong ?? field;
 						isValid = false;
 					}
 				} );
 
 			if ( ! isValid ) {
+				focusFirstWrong( formRoot, firstWrong );
 				// Every rejected attempt replays the block's `invalid` motion (Spec 38A FR-38A-53).
 				pulseState( formRoot, 'invalid' );
 				return;
@@ -278,16 +306,19 @@ const { state } = store( 'sgs/form', {
 
 			// Validate entire form: aria-invalid + error line per field.
 			let formValid = true;
+			let firstWrong = null;
 			formEl
 				.querySelectorAll( 'input, select, textarea' )
 				.forEach( ( field ) => {
 					if ( ! validateField( field ) ) {
+						firstWrong = firstWrong ?? field;
 						formValid = false;
 					}
 				} );
 
 			if ( ! formValid ) {
-				formEl.reportValidity();
+				showsBrowserPopup( formRoot ) && formEl.reportValidity();
+				focusFirstWrong( formRoot, firstWrong );
 				// Every failed submit replays the block's `invalid` motion, even an identical second one.
 				pulseState( formRoot, 'invalid' );
 				return;

@@ -61,6 +61,7 @@ import {
 
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
+import FormFieldAdvancedPanel from '../../components/FormFieldAdvancedPanel';
 // Wrapper declarations that belong to the field root (the border and radius), not to
 // the tile grid element the shared wrapper lays out.
 /** The block's one media slot: each tile's picture (Spec 49 §10.4: Source, Fit, Width, Shape). */
@@ -1000,6 +1001,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
+			<FormFieldAdvancedPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				features={ [ 'msgRequired' ] }
+			/>
 			{ /* What every tile's picture shares (Spec 49 §10.4): Fit, Width and Shape. Each tile's own Source, Alt and Fit sit in its Tiles card. */ }
 			<MediaElementPanel
 				attributes={ attributes }

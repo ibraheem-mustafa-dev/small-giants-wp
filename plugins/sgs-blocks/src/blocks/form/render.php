@@ -259,6 +259,22 @@ if ( 'inline' === (string) ( $attributes['stepLayout'] ?? 'stacked' ) ) {
 	$sgs_form_supports_classes[] = 'sgs-form--stepper-inline';
 }
 
+// validationDisplay "inline" keeps only the form's own inline errors: view.js skips the browser's popup, moves focus to the first
+// wrong field, and style.css / the field sheet leave the browser's :user-invalid look off (aria-invalid paints). "both" (the default)
+// adds nothing, so an untouched form is unchanged. errorColour and errorFieldBackground add a class each so the label and the field
+// tint wear them; their values travel as --sgs-error-border / --sgs-error-bg below.
+if ( 'inline' === (string) ( $attributes['validationDisplay'] ?? 'both' ) ) {
+	$sgs_form_supports_classes[] = 'sgs-form--validation-inline';
+}
+$sgs_error_colour = sgs_colour_value( (string) ( $attributes['errorColour'] ?? '' ) );
+$sgs_error_tint   = sgs_colour_value( (string) ( $attributes['errorFieldBackground'] ?? '' ) );
+if ( '' !== $sgs_error_colour ) {
+	$sgs_form_supports_classes[] = 'sgs-form--error-colour';
+}
+if ( '' !== $sgs_error_tint ) {
+	$sgs_form_supports_classes[] = 'sgs-form--error-tint';
+}
+
 // The form's own Gap setting reaches the field rows only when one is set: the
 // class lets style.css make .sgs-form__inner inherit the wrapper's gap, and an
 // unset gap keeps the stylesheet's spacing-30 (output unchanged).
@@ -509,6 +525,12 @@ $sgs_field_vars   = $sgs_field_edge['desktop'];
 $sgs_field_holder = sgs_colour_value( (string) ( $attributes['fieldPlaceholderColour'] ?? '' ) );
 if ( '' !== $sgs_field_holder ) {
 	$sgs_field_vars[] = '--sgs-field-placeholder-colour:' . $sgs_field_holder;
+}
+if ( '' !== $sgs_error_colour ) {
+	$sgs_field_vars[] = '--sgs-error-border:' . $sgs_error_colour;
+}
+if ( '' !== $sgs_error_tint ) {
+	$sgs_field_vars[] = '--sgs-error-bg:' . $sgs_error_tint;
 }
 if ( ! empty( $sgs_field_vars ) ) {
 	$sgs_field_css .= '.' . $sgs_form_uid . '{' . implode( ';', $sgs_field_vars ) . ';}';

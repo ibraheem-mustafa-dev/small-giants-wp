@@ -8,6 +8,10 @@
 //   left out and named in a note;
 // - a field the draft's own validation refuses empty (a copy lib/fill-form-schema.mjs::requiredCopyOf reads for it) is
 //   `required`, so the clone refuses a blank submission as the draft does, and shows that copy (`msgRequired`);
+// - how the form shows a wrong field: `validationDisplay` is `inline` where the draft turns the browser's own checking off
+//   (`noValidate` on its <form>) or draws its own errors from state (its script writes `errs`), so the clone keeps the browser's popup
+//   off and focuses the first wrong field as the draft's own script does; a draft with neither shows only the browser's popup, and
+//   the form keeps its inline messages as well (a form always shows them: Bean, 2026-12-12), said in a note;
 // - the draft folder the form pass reads its sources from is the one the draft's logic is read from (formDraftFolder), so a
 //   draft served by URL (`--draft-url`, as site-run passes it) still hands the validation copy over;
 // - the required star: whether the draft draws one beside its required fields' labels. Where it draws none on any of them the
@@ -107,6 +111,45 @@ export function successWrites( { node, block, factRecord, component, folder, has
 		return out;
 	}
 	read.message !== node.attributes?.successMessage && out.writes.push( { attr: 'successMessage', value: read.message, merge: 'replace' } );
+	return out;
+}
+
+// How a draft form shows a wrong field: { mode: 'inline' | 'both', why }. formAttrs: the attributes of its <form> element in the
+// template; script: the draft component's source. `inline` when the form carries `noValidate` or the script writes the error
+// state `errs` (`errs.name = '…'`, `errs[f.name] = …`, `errs.topic = true`), else `both`.
+export function validationDisplayOf( { formAttrs = {}, script = '' } ) {
+	const off = Object.entries( formAttrs ).some( ( [ name, v ] ) => 'novalidate' === name.toLowerCase() && ! /^\s*\{\{\s*(?:false|null|undefined)\s*\}\}\s*$/.test( String( v ) ) );
+	if ( off ) {
+		return { mode: 'inline', why: 'the draft turns the browser\'s own checking off (noValidate)' };
+	}
+	return /\berrs(?:\.\w+|\[[^\]]+\])\s*=(?!=)/.test( String( script ) ) ? { mode: 'inline', why: 'the draft draws its own errors from state (errs)' } : { mode: 'both', why: 'the draft shows only the browser\'s popup and draws no errors of its own' };
+}
+
+// The validationDisplay write for a skeleton's form node: { writes: [{ attr, value, merge }], unmapped: [], notes }. Arguments as
+// successWrites; the draft's component source is read from `folder`.
+export function validationDisplayWrites( { node, block, factRecord, component, folder, has } ) {
+	const out = { writes: [], unmapped: [], notes: [] };
+	const key = templateKeyOf( node, component );
+	const record = key ? formRecordOf( factRecord, key ) : null;
+	if ( ! record ) {
+		return out;
+	}
+	const els = factRecord?.elements || {};
+	const under = ( root ) => Object.values( els ).map( ( e ) => e.template ).filter( ( t ) => t && ( t.key === root || ( t.parentChain || [] ).includes( root ) ) );
+	const form = ( record.roots || [] ).flatMap( under ).find( ( t ) => 'form' === t.tag );
+	const file = path.join( folder || '', `${ record.dc }.dc.html` );
+	const script = folder && fs.existsSync( file ) ? fs.readFileSync( file, 'utf8' ) : '';
+	const read = validationDisplayOf( { formAttrs: form?.attrs || {}, script } );
+	if ( 'inline' !== read.mode ) {
+		out.notes.push( `${ read.why }: the form keeps its inline messages with the popup (validationDisplay both)` );
+		return out;
+	}
+	if ( ! has( block, 'validationDisplay' ) ) {
+		out.unmapped.push( { property: 'validation display', value: '"inline"', slot: '', reason: `${ block } holds no setting for how a form shows its errors, and ${ read.why }` } );
+		return out;
+	}
+	'inline' !== node.attributes?.validationDisplay && out.writes.push( { attr: 'validationDisplay', value: 'inline', merge: 'replace' } );
+	out.notes.push( `validationDisplay inline: ${ read.why }` );
 	return out;
 }
 

@@ -518,6 +518,30 @@
 						"css:color": "fieldPlaceholderColour"
 					}
 				},
+				"error-colour": {
+					"motion": false,
+					"label": "Error colour",
+					"order": 7,
+					"clusters": [
+						"text"
+					],
+					"attrMap": {
+						"css:color": "errorColour"
+					},
+					"_note": "errorColour travels as --sgs-error-border on the form scope: the border of a wrong field, its label (sgs-form--error-colour) and its error line and message read it."
+				},
+				"error-field-background": {
+					"motion": false,
+					"label": "Wrong field tint",
+					"order": 7,
+					"clusters": [
+						"fill"
+					],
+					"attrMap": {
+						"css:background-color": "errorFieldBackground"
+					},
+					"_note": "errorFieldBackground travels as --sgs-error-bg on the form scope; a field marked aria-invalid takes it as its background (sgs-form--error-tint)."
+				},
 				"field-textarea": {
 					"selector": "textarea.sgs-form-field__input",
 					"motion": false,
@@ -1686,6 +1710,25 @@
 			"type": "string",
 			"default": "",
 			"description": "Placeholder colour of every field control, via --sgs-field-placeholder-colour. Empty = the stylesheet's muted text colour."
+		},
+		"validationDisplay": {
+			"type": "string",
+			"enum": [
+				"both",
+				"inline"
+			],
+			"default": "both",
+			"description": "How a failed submit or Continue shows its errors. both = the browser's own popup and the form's inline errors (the default). inline = only the form's inline errors (aria-invalid, the error line and the field messages); the browser's popup stays off and focus moves to the first wrong field."
+		},
+		"errorColour": {
+			"type": "string",
+			"default": "",
+			"description": "Colour of an invalid field's border, its label and its error message, via --sgs-error-border. Empty = the stylesheet's red."
+		},
+		"errorFieldBackground": {
+			"type": "string",
+			"default": "",
+			"description": "Background tint of an invalid field, via --sgs-error-bg. Empty = no tint."
 		},
 		"fieldBorderColour": {
 			"type": [
