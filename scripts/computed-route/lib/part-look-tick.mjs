@@ -6,6 +6,7 @@
 // nothing more. Each instance in `found` carries its `key` (lib/fill-part-look-page.mjs::findPartsInPage's pathOf).
 import { selectorOfKey } from './part-look-hover.mjs';
 import { findPartsInPage } from './fill-part-look.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // Adds to `found` (changed in place) the parts the ticked page shows; returns the names of the parts it added. The page is left
 // ticked, so the caller reads nothing else from it afterwards.
@@ -18,7 +19,7 @@ export async function readTick( { page, found, spec, names, props, pages, settle
 	try {
 		await page.locator( selector ).first().click( { timeout: 4000 } );
 		await page.waitForTimeout( settleMs );
-		const again = await page.evaluate( find, { spec, names, props, pages } );
+		const again = await page.evaluate( find, { spec, names, props, pages, pxTol: PX_TOL } );
 		const added = names.filter( ( part ) => ! found[ part ]?.length && again[ part ]?.length );
 		added.forEach( ( part ) => ( found[ part ] = again[ part ] ) );
 		return added;

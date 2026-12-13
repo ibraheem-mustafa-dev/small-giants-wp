@@ -1,7 +1,7 @@
 [
 	{ "file": "lib/fill-part-look-page.mjs", "find": "'border:cut': loc.cutsBorder ? borderCut( el ) : '', ", "replace": "'border:cut': '', ", "why": "the page never reads the cut-out offset" },
 	{ "file": "data/part-locators.json", "find": "\"cutsBorder\": true", "replace": "\"cutsBorderOff\": true", "why": "the step heading container's locator no longer asks for the cut-out offset" },
-	{ "file": "lib/fill-part-look-page.mjs", "find": "if ( e.top > c.top + bw - 0.5 || e.bottom < c.top + bw ) {", "replace": "if ( false ) {", "why": "a heading inside its box counts as cut out of the border" },
+	{ "file": "lib/fill-part-look-page.mjs", "find": "if ( e.top > c.top + bw - pxTol || e.bottom < c.top + bw ) {", "replace": "if ( false ) {", "why": "a heading inside its box counts as cut out of the border" },
 	{ "file": "lib/fill-part-look-page.mjs", "find": "- ( parseFloat( ps.paddingTop ) || 0 ) ) * 100 ) / 100 }px`;", "replace": "- 0 ) * 100 ) / 100 }px`;", "why": "the box's top padding is left out of the lift" },
 	{ "file": "lib/fill-part-look.mjs", "find": "if ( 'margin' === property && px( s( 'border:cut' ) ) < -PX_TOL ) {", "replace": "if ( false ) {", "why": "the lift is read and never written as the top margin" }
 ]

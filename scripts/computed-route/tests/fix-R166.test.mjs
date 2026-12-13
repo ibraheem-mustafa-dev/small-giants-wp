@@ -3,9 +3,12 @@
 // (sgsStepHeadingContainerMargin). Planted fieldset checkout in Chromium, the wc locators through buildLook; no site.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test, { after, before } from 'node:test';
 import { buildLook, findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { PX_TOL } from '../lib/css-equivalence/tolerance.mjs';
 
 const G = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.wc;
 const PAGE = `<!doctype html><body style="margin:0;font:16px sans-serif;background:#FFF8EE"><main style="width:900px;padding:40px">
@@ -29,7 +32,7 @@ after( async () => {
 
 async function look( html ) {
 	await page.setContent( html );
-	const reads = await page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: Object.keys( G.parts ), props: READ_PROPS, pages: { checkout: 'Checkout.html' } } );
+	const reads = await page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: Object.keys( G.parts ), props: READ_PROPS, pages: { checkout: 'Checkout.html' }, pxTol: PX_TOL } );
 	const byWidth = Object.fromEntries( Object.entries( reads ).map( ( [ part, list ] ) => [ part, Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, list ] ) ) ] ) );
 	const out = buildLook( { block: 'woocommerce/checkout', rows: [ row( 'sgsStepTitleFontWeight', 'string', 'font-weight', 'step-title' ), ...ROWS ], names: [ 'sgsStepTitleFontWeight', ...ROWS.map( ( r ) => r.attr_name ) ], locators: { anchors: G.anchors, parts: G.parts }, reads: byWidth } );
 	return { reads, got: Object.fromEntries( out.writes.map( ( w ) => [ w.attr, w.value ] ) ) };
@@ -59,4 +62,19 @@ test( 'negative control: a heading inside its box (no line behind it) writes no 
 	assert.equal( reads[ 'step-heading-container' ][ 0 ].styles[ 'border:cut' ], '', 'no cut is read' );
 	const top = parseFloat( got.sgsStepHeadingContainerMargin?.desktop?.top ?? 0 );
 	assert.ok( top >= 0, `sgsStepHeadingContainerMargin top is ${ JSON.stringify( got.sgsStepHeadingContainerMargin ) }` );
+} );
+
+// Every route call of the in-page reader passes the shared px tolerance, so a cut border is read on a real run (the reader
+// reads none without it).
+test( 'every route call of findPartsInPage passes pxTol', () => {
+	const dir = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'lib' );
+	const calls = [];
+	for ( const f of fs.readdirSync( dir ).filter( ( n ) => n.endsWith( '.mjs' ) ) ) {
+		const src = fs.readFileSync( path.join( dir, f ), 'utf8' );
+		for ( const m of src.matchAll( /evaluate\(\s*(?:findPartsInPage|find)\s*,[^;]*;/g ) ) {
+			calls.push( { f, ok: /pxTol:\s*PX_TOL/.test( m[ 0 ] ) } );
+		}
+	}
+	assert.ok( calls.length >= 7, `found ${ calls.length } calls` );
+	assert.deepEqual( calls.filter( ( c ) => ! c.ok ).map( ( c ) => c.f ), [] );
 } );

@@ -97,7 +97,7 @@
 // `spec.pins` maps an anchor to { tpl, host }: the anchor is the shown element the draft stamps with that template number in that
 // component (a second read of the same page in another state takes the drawer the first read found). Each located element is
 // returned with its own { tpl, host } stamp.
-export function findPartsInPage( { spec, names, props, pages, derive = null } ) {
+export function findPartsInPage( { spec, names, props, pages, derive = null, pxTol } ) {
 	const AMOUNT = /[£$€]\s?\d|\d\s?[£$€]/;
 	// A date on its own or in a line ("12 October 2026", "Sat 7 Nov", "Nov 7", "07/11/2026", "2026-11-07"): a day beside a month, or
 	// a numeric date.
@@ -839,9 +839,14 @@ export function findPartsInPage( { spec, names, props, pages, derive = null } ) 
 		if ( ! bw || /none|hidden/.test( ps.borderTopStyle ) ) {
 			return '';
 		}
+		// The route's px tolerance arrives as `pxTol` (lib/css-equivalence/tolerance.mjs PX_TOL; every route call passes it, which
+		// tests/fix-R166.test.mjs checks): without it no cut border is read.
+		if ( ! Number.isFinite( pxTol ) ) {
+			return '';
+		}
 		const e = box( el );
 		const c = box( p );
-		if ( e.top > c.top + bw - 0.5 || e.bottom < c.top + bw ) {
+		if ( e.top > c.top + bw - pxTol || e.bottom < c.top + bw ) {
 			return '';
 		}
 		return `${ Math.round( ( e.top - c.top - bw - ( parseFloat( ps.paddingTop ) || 0 ) ) * 100 ) / 100 }px`;

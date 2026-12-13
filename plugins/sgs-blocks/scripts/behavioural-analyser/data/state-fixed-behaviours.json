@@ -3130,6 +3130,11 @@
    "file": "plugins/sgs-blocks/src/blocks/business-info/style.css",
    "selector": ".sgs-business-attribution .sgs-business-info__link:active::after",
    "reason": "the footer credit's press look is its hover sweep, kept on :active so a site set to 'Off on touch screens' still shows it while pressed (Spec 38A FR-38A-17); fixed brand paint, no setting"
+  },
+  {
+   "file": "theme/sgs-theme/assets/css/woocommerce.css",
+   "selector": ".sgs-shop-filters.sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked + .wc-block-product-filter-checkbox-list__mark",
+   "reason": "behaviour, not paint: hides WooCommerce's own tick on a ticked filter box, which its :checked rule re-shows over the themed tick (two ticks drawn); no setting (R194, 2026-12-13)"
   }
  ]
 }

@@ -7,6 +7,7 @@
 import { loadChromium } from './fill-read.mjs';
 import { findPartsInPage } from './fill-part-look-page.mjs';
 import { openLivePage } from './part-look-verify.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The parts the live page starts from (`seeds`: a hand locator and a selector of the block's) and the parts it derives (`targets`:
 // a setting's part with no hand locator and a selector).
@@ -49,7 +50,7 @@ export async function deriveAcross( page, { selectors, seeds, targets, widths = 
 			await page.waitForTimeout( 400 );
 		}
 		const found = [ ...seeds, ...Object.keys( derived ) ];
-		const r = await page.evaluate( findPartsInPage, { spec: liveSpec( { seeds: found, selectors } ), names: [], props: [], pages: {}, derive: { selectors, seeds: found, targets: left } } );
+		const r = await page.evaluate( findPartsInPage, { spec: liveSpec( { seeds: found, selectors } ), names: [], props: [], pages: {}, derive: { selectors, seeds: found, targets: left }, pxTol: PX_TOL } );
 		for ( const [ t, l ] of Object.entries( r.derived ) ) {
 			derived[ t ] = { ...l, ...tag };
 		}

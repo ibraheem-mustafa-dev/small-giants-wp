@@ -21,6 +21,7 @@ import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, findPartsInPage } from './fill-part-look.mjs';
 import { openPage } from './part-look-run.mjs';
 import { dcOf } from './template-piece-draft.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The kinds of handoff record that draw over the page (the basket drawer, a bag panel, a modal), on every route.
 const OVERLAY_KINDS = new Set( [ 'drawer', 'panel', 'modal' ] );
@@ -131,7 +132,7 @@ export async function probeOpenings( { draftDir, file, spec, names, pages, route
 			const at = o.file ? o.route : route;
 			try {
 				opened = await openPage( browser, { url, width, config: at || o.script || o.clicks ? { route: at ?? null, init: o.script, clicks: o.clicks } : null } );
-				const found = await opened.page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages } );
+				const found = await opened.page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
 				const stamps = Object.fromEntries( Object.entries( found ).filter( ( [ , l ] ) => l[ 0 ]?.tpl ).map( ( [ p, l ] ) => [ p, { tpl: l[ 0 ].tpl, host: l[ 0 ].host ?? null } ] ) );
 				out.push( { ...o, located: Object.entries( found ).filter( ( [ , l ] ) => l.length ).map( ( [ p ] ) => p ), stamps } );
 			} catch ( e ) {

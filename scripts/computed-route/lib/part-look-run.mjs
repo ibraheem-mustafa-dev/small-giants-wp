@@ -19,6 +19,7 @@ import { readTick } from './part-look-tick.mjs';
 import { placeOf } from './part-look-modes.mjs';
 import { readProducts } from './site-build-cart-content.mjs';
 import { pictureOf } from './skeleton-carried.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -117,7 +118,7 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 	const besideAt = async ( width ) => {
 		await page.setViewportSize( { width, height: 900 } );
 		await page.waitForTimeout( settle );
-		const found = await page.evaluate( findPartsInPage, { spec, names: [ part, of ], props: [], pages } );
+		const found = await page.evaluate( findPartsInPage, { spec, names: [ part, of ], props: [], pages, pxTol: PX_TOL } );
 		const [ mine, ref ] = [ part, of ].map( ( n ) => ( found[ n ] || [] ).find( ( i ) => i.box?.w > 0 && i.box?.h > 0 ) );
 		return !! mine && !! ref && 'right' === placeOf( ref.box, mine.box );
 	};
@@ -155,7 +156,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 			for ( const width of WIDTHS ) {
 				const { ctx, page } = await openPage( browser, { url, width, config: file === files[ 0 ] ? config : null } );
 				try {
-					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages } );
+					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
 					hover.length && await readHover( { page, found, parts: hover, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
 					'tick' === spec.probe && await readTick( { page, found, spec, names, props: READ_PROPS, pages, log } );
@@ -189,7 +190,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 				const { ctx, page } = await openPage( browser, { url, width, config: { route: config.route || null, init: config.empty } } );
 				try {
 					const pins = emptyPins( spec, reads, width );
-					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages } );
+					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages, pxTol: PX_TOL } );
 					for ( const [ part, list ] of Object.entries( found ) ) {
 						if ( list.length ) {
 							( reads[ part ] ??= {} )[ width ] = list;

@@ -25,6 +25,7 @@ import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The parts of a locator group a view reads: 'detail' the parts marked `view: "detail"`, 'tab' every other part.
 export function partsOfView( parts, view ) {
@@ -272,7 +273,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 	const notes = [];
 	const tabs = {};
 	const read = async ( page, width, view, names ) => {
-		const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages } );
+		const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
 		mergeViewReads( { reads, filled, found, width, view, parts } );
 		( views[ view ] ??= {} )[ width ] = Object.values( found ).filter( ( l ) => l.length ).length;
 		return found;
