@@ -26,7 +26,7 @@ import { BOX_LOOK, parentDrawsBox, ancestorPartHolds, rootTwinProps, rootDefersT
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
-import { GAP_PROPS, gapAgreement, pairedGap, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
+import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
 const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.writes.length > 0 && res.writes.every( ( w ) => {
@@ -414,7 +414,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			normalDeclared = nk.declared;
 		}
 		const fluid = fluidSamples( st, target, layer, prop );
-		const alternates = layer ? [] : alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot );
+		const alternates = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes );
 		// The draft's value of a property on another of the node's elements, read at its calibrated slot (a per-device mode is
 		// checked against all of them, lib/resolve.mjs::resolveDiscovered `drawnAt`); a painted layer is judged alone.
 		const drawnAt = layer ? null : ( at, p, w ) => {

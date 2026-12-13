@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-resolve-element.mjs", "find": "const alternates = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes );", "replace": "const alternates = layer ? [] : alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot );", "why": "the words part is not asked first" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "'string' === typeof attributes?.[ name ] && '' !== attributes[ name ].trim()", "replace": "true", "why": "a text part the node holds no words in is put first" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "if ( ! INHERITED.includes( prop ) || '' !== LOOSE( own ?? '' ) ) {", "replace": "if ( '' !== LOOSE( own ?? '' ) ) {", "why": "a property that is not inherited is reordered" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "if ( ! INHERITED.includes( prop ) || '' !== LOOSE( own ?? '' ) ) {", "replace": "if ( ! INHERITED.includes( prop ) ) {", "why": "a read on another element is reordered" }
+]

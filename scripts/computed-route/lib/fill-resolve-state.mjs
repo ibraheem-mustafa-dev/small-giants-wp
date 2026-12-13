@@ -131,6 +131,18 @@ export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) 
 	return Object.values( cal?.settings || {} ).filter( ( s ) => paintedProps( s ).some( ( q ) => names.has( q ) ) && ! s.state && ( carried || ! ( s.slots || [ s.slot ] ).some( othersRead ) ) ).flatMap( ( s ) => [ ...( s.slots || [ s.slot ] ), ...( s.reaches || [] ) ] ).filter( ( p ) => ! reachesChildBlock( p ) && ! layoutHolder( p ) && ( carried || ( ! taken.has( String( p ?? '' ) ) && ! othersRead( p ) && ownBox( cal, own, String( p ?? '' ) ) ) ) );
 }
 
+// The slots an inherited property read on the node's root is asked of (alternateSlots), the part that holds the node's own words
+// first: the words the root holds are drawn by that part, so it inherits what the root reads, where the block's other words parts
+// (a card's title and subline, which only another way of drawing the block shows) do not exist on the node. A part counts when
+// the node's text setting for it holds words. Any other property, or a read on another element, keeps the order.
+export function textPartFirst( cal, prop, slots, own, attributes = {} ) {
+	if ( ! INHERITED.includes( prop ) || '' !== LOOSE( own ?? '' ) ) {
+		return slots;
+	}
+	const text = Object.entries( cal?.text || {} ).filter( ( [ name, x ] ) => x?.path && 'string' === typeof attributes?.[ name ] && '' !== attributes[ name ].trim() ).map( ( [ , x ] ) => LOOSE( x.path ) );
+	return [ ...slots.filter( ( s ) => text.includes( LOOSE( s ) ) ), ...slots.filter( ( s ) => ! text.includes( LOOSE( s ) ) ) ];
+}
+
 export const RADIUS_CORNERS = [ 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius' ];
 
 // The four corner radii of an element as one `border-radius` draft ({ width: value }), when every corner is stated at the
