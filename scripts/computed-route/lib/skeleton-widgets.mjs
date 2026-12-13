@@ -52,10 +52,18 @@ export function logicReadings( d ) {
 		const r = 'Identifier' === n?.type ? resolveName( d.idx, n ) : null;
 		return 'var' === r?.kind && r.init ? r.init : n;
 	};
+	// A loop inside a loop (`q` over `g.items`, `g` over `b.groups`, `b` over `blocks`): the inner list is a field of the outer item, so
+	// it names no renderVals key itself; the outermost loop's list is the key, and the later parts are searched inside its value, which
+	// holds the nested maps that build the inner items.
+	const rootList = ( t, list, depth = 0 ) => {
+		const head = String( list ?? '' ).split( '.' )[ 0 ];
+		const outer = depth < MAX_DEPTH ? ( t?.membership?.scFor || [] ).find( ( f ) => f.as === head ) : null;
+		return outer ? rootList( t, bound( outer.list ), depth + 1 ) : list;
+	};
 	const valueOf = ( t, expr ) => {
 		const parts = String( expr ?? '' ).split( '.' );
 		const loop = ( t?.membership?.scFor || [] ).find( ( f ) => f.as === parts[ 0 ] );
-		let n = declOf( d.values.get( loop ? bound( loop.list ) : parts[ 0 ] ) ?? null );
+		let n = declOf( d.values.get( loop ? rootList( t, bound( loop.list ) ) : parts[ 0 ] ) ?? null );
 		for ( const p of parts.slice( 1 ) ) {
 			n = n && declOf( propIn( n, p ) );
 		}

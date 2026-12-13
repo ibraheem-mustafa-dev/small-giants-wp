@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "let n = declOf( d.values.get( loop ? rootList( t, bound( loop.list ) ) : parts[ 0 ] ) ?? null );",
+		"replace": "let n = declOf( d.values.get( loop ? bound( loop.list ) : parts[ 0 ] ) ?? null );",
+		"why": "a loop inside a loop reads its list through the outermost loop's list"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "const outer = depth < MAX_DEPTH ? ( t?.membership?.scFor || [] ).find( ( f ) => f.as === head ) : null;",
+		"replace": "const outer = ( t?.membership?.scFor || [] ).find( ( f ) => f.as === head );",
+		"why": "the walk is bounded by depth (a loop named after its own list)"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "return outer ? rootList( t, bound( outer.list ), depth + 1 ) : list;",
+		"replace": "return list;",
+		"why": "the walk to the outermost loop"
+	}
+]
