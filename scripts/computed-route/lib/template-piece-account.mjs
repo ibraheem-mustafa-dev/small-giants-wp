@@ -33,7 +33,8 @@ import { openDb } from './db.mjs';
 import { loadDraft } from './intake-ast.mjs';
 import { applyGreeting, customerSourceOf, fieldProperties, greetingPlan } from './template-piece-account-greeting.mjs';
 import { SUPPORT_FILE, supportedAttributesOf } from './template-piece-order-plugin.mjs';
-import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree } from './template-piece-account-read.mjs';
+import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree, viewWords } from './template-piece-account-read.mjs';
+import { logicOf } from './template-piece-account-logic.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const ACCOUNT_PARTS_FILE = path.resolve( HERE, '..', 'data', 'account-parts.json' );
@@ -170,12 +171,15 @@ export function place( ctx, piece ) {
 			const root = templateTree( parseTemplate( fs.readFileSync( at, 'utf8' ) ) );
 			const f = formWords( root, parts.tokens );
 			const t = tabWords( root, f.forms );
+			const view = viewWords( root, logicOf( fs.readFileSync( at, 'utf8' ) ), parts.tokens );
+			t.found.push( ...view.found );
+			t.gaps.push( ...view.gaps );
 			found.push( ...[ ...f.found, ...t.found ].map( ( x ) => ( { ...x, group: 'form', at: `${ file } ${ x.at }` } ) ) );
 			gaps.push( ...[ ...f.gaps, ...t.gaps ].map( ( g ) => `${ file }: ${ g }` ) );
 		}
 	}
 	if ( ctx.draftSource ) {
-		const s = signedInWords( templateTree( parseTemplate( ctx.draftSource ) ), parts.tokens );
+		const s = signedInWords( templateTree( parseTemplate( ctx.draftSource ) ), parts.tokens, logicOf( ctx.draftSource ) );
 		found.push( ...s.found.map( ( x ) => ( { ...x, group: 'signedIn' } ) ) );
 		gaps.push( ...s.gaps );
 	}

@@ -32,7 +32,7 @@ export function fieldProperties( template ) {
 }
 
 // The value renderVals gives a key, as the first returned object's property value node, or null.
-function renderValue( idx, key ) {
+export function renderValue( idx, key ) {
 	const rv = classMethod( idx, 'renderVals' );
 	const fn = rv && ( isFn( rv ) ? rv : rv.value );
 	for ( const o of fn ? returnsOf( idx, fn ) : [] ) {

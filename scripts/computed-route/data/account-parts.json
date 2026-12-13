@@ -20,6 +20,8 @@
 		"remember": "strings.rememberMe",
 		"noRemember": { "setting": "hideRememberMe", "value": true },
 		"lostPassword": "strings.lostPassword",
+		"lostEyebrow": "headerLostEyebrow",
+		"lostTitle": "headerLostTitle",
 		"registerSubmit": "strings.register",
 		"registerHeading": "strings.registerHeading",
 		"registerEmailLabel": "strings.registerEmailLabel",
@@ -36,6 +38,7 @@
 	"signedIn": {
 		"addressesHeading": "addressesTabHeading",
 		"detailsHeading": "accountDetailsTabHeading",
+		"ordersHeading": "ordersTabHeading",
 		"headings": { "setting": "tabHeadings", "value": true },
 		"signOut": "strings.signOut"
 	},
