@@ -867,6 +867,10 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
     if box:
         return [{'label': 'box', 'attrs': set_(box_of('desktop'))}]
     if tiered:
+        if prop.startswith('grid-template-') and re.search(r'(Width|Height|Size|Basis)$', name):
+            # a setting named for a length that the render folds into a track list (container minColumnWidth sits inside
+            # minmax(min(100%,max(<length>,...)),1fr)): its value is one length per device, never a track list
+            return [{'label': 'tiers', 'attrs': with_unit(set_({t: length_in(n) for t, n in TIER_PX.items()}))}]
         if prop.startswith('grid-template-'):
             # never one column: a phone shows one already
             return [{'label': 'tiers-template', 'attrs': set_({'desktop': 'repeat(4, 1fr)', 'tablet': 'repeat(3, 1fr)', 'mobile': 'repeat(2, 1fr)'})}]

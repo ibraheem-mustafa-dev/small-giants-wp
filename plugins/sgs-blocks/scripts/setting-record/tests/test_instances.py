@@ -6,6 +6,7 @@ Each MUST-FAIL test proves its assertion can fail: it runs the plan once with th
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -351,3 +352,17 @@ def test_must_fail_a_px_size_per_device_is_also_tried_as_bare_numbers():
     d2 = {**d, 'description': 'Ring diameter as a CSS length per device {desktop,tablet,mobile}.'}
     got2 = I.values_for(row, d2, {'iconCircleSize': d2}, {})
     assert not any(isinstance(v, (int, float)) for m in got2 for v in (m['attrs'].get('iconCircleSize') or {}).values())
+
+
+def test_a_width_setting_the_render_folds_into_a_track_list_is_valued_with_a_length_not_a_track_list(monkeypatch):
+    """container minColumnWidth: the source scanner places it on grid-template-columns (it sits inside the track's minmax()),
+    but its value is one length per device; a track list ("repeat(4, 1fr)") is refused by sgs_container_tier_min_column_width
+    and the setting then paints nothing, so the record lost its entries."""
+    attrs = {'minColumnWidth': {'type': 'object', 'default': {}}, 'minColumnWidthUnit': {'type': 'string', 'default': 'px'}}
+    places = {'minColumnWidth': {'props': ['grid-template-columns'], 'state': None, 'element': 'inner', 'source': 'scanner'}}
+    plan = I.plan_block(block(attrs), places=places, shapes={'minColumnWidth': 'tier_object'}, plugin=PLUGIN)
+    got = setting_instances(plan, 'minColumnWidth')
+    assert got, 'no instance for minColumnWidth'
+    for inst in got:
+        for tier_value in (inst['attrs'].get('minColumnWidth') or {}).values():
+            assert re.fullmatch(r'\d+(\.\d+)?([a-z%]+)?', str(tier_value)), f'a track list, not a length: {tier_value}'
