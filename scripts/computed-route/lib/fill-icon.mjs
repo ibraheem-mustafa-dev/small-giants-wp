@@ -298,6 +298,18 @@ export function markKind( root ) {
 	return { kind: stroke ? 'stroke' : filled ? 'filled' : 'mixed', lucideStyle };
 }
 
+// Whether a mark is drawn as an outline: the kind 'stroke', or a 'mixed' mark whose stroked shapes are all unfilled and outnumber its
+// filled shapes (an outline with a solid dot, a camera's ring and lens with its flash dot).
+export function outlineLed( root ) {
+	const { kind } = markKind( root );
+	if ( 'stroke' === kind ) {
+		return true;
+	}
+	const paints = shapesOf( root ).map( paintOf );
+	const stroked = paints.filter( ( p ) => 'none' !== p.stroke );
+	return 'mixed' === kind && stroked.length > 0 && stroked.every( ( p ) => 'none' === p.fill ) && stroked.length > paints.length - stroked.length;
+}
+
 // Which side of the label the draft draws the icon on (`svg.position`, read from where each paints), as the block's
 // `iconPosition` setting when the block declares one: written when it differs from what the node holds or the setting's
 // default; a position the setting's enum (when it lists values) does not hold is a named row.
@@ -409,9 +421,9 @@ export function iconDecisions( { svg, schema, attributes = {}, allowed = null, h
 	};
 	const bound = boundBrand( attributes );
 	const keepsBrand = bound && ( brandSignatures().bySig.get( sig ) === bound || markIsBrand( bound, tree, href, attributes.ariaLabel ) );
-	// A stroked outline the draft draws for a brand whose registry glyph is a solid mark is another drawing than the registry's: it is written as the
+	// An outline (see outlineLed) the draft draws for a brand whose registry glyph is a solid mark is another drawing than the registry's: it is written as the
 	// draft's own mark (iconSource custom), which keeps the Site Info link and the colour mode, never the registry glyph with the outline's paint over it.
-	const outlineAgainstSolid = !! keepsBrand && 'stroke' === kind && registryKind( bound ) && 'stroke' !== registryKind( bound );
+	const outlineAgainstSolid = !! keepsBrand && outlineLed( kept ) && registryKind( bound ) && 'stroke' !== registryKind( bound );
 	const brand = bound ? null : brandSignatures().bySig.get( sig );
 	const lucide = lucideStyle ? lucideSignatures().get( sig ) : null;
 	if ( keepsBrand && ! outlineAgainstSolid ) {

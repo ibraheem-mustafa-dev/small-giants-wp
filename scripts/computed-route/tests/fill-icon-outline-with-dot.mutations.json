@@ -1,0 +1,5 @@
+[
+	{"file": "lib/fill-icon.mjs", "find": "return 'mixed' === kind && stroked.length > 0 && stroked.every( ( p ) => 'none' === p.fill ) && stroked.length > paints.length - stroked.length;", "replace": "return 'mixed' === kind;", "why": "every mixed mark counts as an outline, a mostly solid mark with one ring too"},
+	{"file": "lib/fill-icon.mjs", "find": "stroked.every( ( p ) => 'none' === p.fill ) && stroked.length >", "replace": "stroked.length >", "why": "a shape both filled and stroked no longer rules the mark out as an outline"},
+	{"file": "lib/fill-icon.mjs", "find": "&& stroked.length > paints.length - stroked.length;", "replace": ";", "why": "an outline needs no majority of stroked shapes"}
+]
