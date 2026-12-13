@@ -188,8 +188,28 @@
           "selector": ".sgs-card-grid__image-wrap .sgs-media-el",
           "label": "Card image",
           "order": 5,
-          "clusters": [],
+          "clusters": [ "layout", "visual" ],
+          "attrMap": {
+            "css:object-fit": "imageFit",
+            "css:border-radius": "imageRadius",
+            "css:min-height": "imageMinHeight",
+            "css:max-height": "imageMaxHeight",
+            "css:border-width": "imageBorderWidth",
+            "css:border-style": "imageBorderStyle",
+            "css:border-color": "imageBorderColour"
+          },
+          "states": { "hover": { "attrMap": { "css:border-color": "imageBorderColourHover" } } },
           "_note": "Split from 'card-media' 2026-08-15 (element-manifest drift fix) — This element now names the actual `<img>`/`<video>` rendered by the media renderer, not its wrapper (see 'image-wrap' below for that). Governed by the adopted `image` slot (imageFit, imageRadius, imageShape, imageLoading and each card's own focal point) plus imageRatio, not the Text/Fill/Layout style clusters. (overlayStyle removed 2026-08-06 — abandoned attribute, D338-cleared.)"
+        },
+        "image-group": {
+          "absentIn": [ "products" ],
+          "absentWhy": "source wc-product / cpt-collection print each result as the grid's template sgs/product-card, never the grid's own cards; every card part is a target of the template card's own Effects panel",
+          "selector": ".sgs-card-grid__image-wrap .sgs-media-group",
+          "label": "Card image frame",
+          "order": 5,
+          "clusters": [ "layout" ],
+          "attrMap": { "css:min-width": "imageMinWidth", "css:max-width": "imageMaxWidth" },
+          "_note": "The media renderer's frame (`.sgs-media-group`) round the card image: the adopted image slot's min and max width paint here, the image itself takes the rest (see 'image')."
         },
         "image-wrap": {
           "absentIn": [ "products" ],

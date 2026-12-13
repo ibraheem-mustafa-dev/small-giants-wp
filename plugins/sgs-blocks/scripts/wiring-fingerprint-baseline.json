@@ -1,7 +1,7 @@
 {
  "_comment": "Wiring-fingerprint ratchet baseline (check-wiring-fingerprint.py). Each entry is <block>::<attr>::<link>. --check fails only for a blocking gap not listed here; regenerate with --update-baseline after fixing gaps, or add named gaps with --accept. Advisory links (L3-state, L6-token) are never listed.",
  "counts": {
-  "L3": 315,
+  "L3": 317,
   "L5": 21,
   "L2": 4,
   "C1": 3,
@@ -153,6 +153,7 @@
   "sgs/container::dotBorderColour::L3",
   "sgs/container::dotBorderStyle::L3",
   "sgs/container::dotBorderWidth::L3",
+  "sgs/container::dotButtonSize::L3",
   "sgs/container::dotColour::L3",
   "sgs/container::dotGap::L3",
   "sgs/container::dotRadius::L3",
@@ -298,6 +299,7 @@
   "sgs/testimonial-slider::dotBorderColour::L3",
   "sgs/testimonial-slider::dotBorderStyle::L3",
   "sgs/testimonial-slider::dotBorderWidth::L3",
+  "sgs/testimonial-slider::dotButtonSize::L3",
   "sgs/testimonial-slider::dotColour::L3",
   "sgs/testimonial-slider::dotGap::L3",
   "sgs/testimonial-slider::dotRadius::L3",
