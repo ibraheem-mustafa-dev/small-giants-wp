@@ -162,11 +162,15 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 					<RangeControl
 						label={ __( 'Animation duration (ms)', 'sgs-blocks' ) }
+						help={ __(
+							'0 shows the figure with no count-up.',
+							'sgs-blocks'
+						) }
 						value={ duration }
 						onChange={ ( val ) =>
 							setAttributes( { duration: val } )
 						}
-						min={ 500 }
+						min={ 0 }
 						max={ 5000 }
 						step={ 100 }
 						__nextHasNoMarginBottom

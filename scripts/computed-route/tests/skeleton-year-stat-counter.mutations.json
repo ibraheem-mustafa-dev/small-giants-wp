@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/skeleton-write-content.mjs",
-		"find": "const figure = numberAttr && t ? numberOf( m.ownWords( e ) ) : null;",
+		"find": "const figure = affixed ? affixed.number : numberAttr && t ? numberOf( m.ownWords( e ) ) : null;",
 		"replace": "const figure = null;",
 		"why": "a figure goes to the block's first text setting"
 	},
@@ -40,5 +40,59 @@
 		"find": "const carried = 'remove' === r0.action ? ctx.carriedWords.get( e.key ) : null;",
 		"replace": "const carried = null;",
 		"why": "a carried label's row is still a removal"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "'remove' === row?.action && Object.assign( row,",
+		"replace": "false && Object.assign( row,",
+		"why": "a label drawn above the figure stays a removed row"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "affixed?.suffix && ( a.suffix = affixed.suffix );",
+		"replace": "",
+		"why": "a figure's symbol after it is dropped"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "affixed?.prefix && ( a.prefix = affixed.prefix );",
+		"replace": "",
+		"why": "a figure's symbol before it is dropped"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "/^\\d{4,}(?:\\.\\d+)?$/.test( affixed ? affixed.digits : m.ownWords( e ).trim() )",
+		"replace": "/^\\d{4,}(?:\\.\\d+)?$/.test( m.ownWords( e ).trim() )",
+		"why": "a four-digit figure with a symbol is given the separator"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "counting?.off && ( a.duration = 0 );",
+		"replace": "",
+		"why": "a draft that prints the figure still still counts up"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "counting?.ms && ( a.duration = counting.ms );",
+		"replace": "",
+		"why": "the draft's own count-up duration is dropped"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "'js-text-write' === r.mechanism && inside(",
+		"replace": "inside(",
+		"why": "any motion record of the figure's element is a count-up"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "if ( ! records?.length || ! ctx.factRecord || ! key ) {",
+		"replace": "if ( ! key ) {",
+		"why": "an unread motion inventory is read as no count-up"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "k === key || ( template.elements[ k ]?.parentChain || [] ).includes( key )",
+		"replace": "k === key",
+		"why": "a script writing the text of an element inside the figure is no count-up"
 	}
 ]

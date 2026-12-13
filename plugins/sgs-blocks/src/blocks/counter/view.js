@@ -47,6 +47,10 @@ if (
 		}
 
 		const duration = parseInt( numberEl.dataset.duration || '2000', 10 );
+		// A duration of 0 is no count-up: the figure stays as the page printed it.
+		if ( duration <= 0 ) {
+			return;
+		}
 		const useSeparator = numberEl.dataset.separator === 'true';
 		const prefix = numberEl.dataset.prefix || '';
 		const suffix = numberEl.dataset.suffix || '';

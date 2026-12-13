@@ -6,6 +6,8 @@
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
 import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
+import { absorbedInto } from './skeleton-write-record.mjs';
+import { templateOf, templateOfRecord } from './motion-behaviour-settings.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
 import { alignOwnWords } from './skeleton-text-anchors.mjs';
 import { FORMAT_TAG, formatOfTag, settingFormats } from './inline-text.mjs';
@@ -68,6 +70,13 @@ const slotSetting = ( facts, block, sql ) => facts.q?.( `SELECT attr_name FROM b
 const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 // A draft text that is entirely a number (digits, comma thousands separators, one decimal part), as that number; else null.
 export const numberOf = ( words ) => ( NUMBER.test( String( words ?? '' ).trim() ) ? Number( String( words ).trim().replace( /,/g, '' ) ) : null );
+// A draft figure with a symbol before or after it ("98%", "10,000+", "£1,200"): { number, digits (the figure as printed), prefix, suffix },
+// the symbols being one to three characters that are neither letters, digits nor spaces; null for anything else (a word, a range, "3rd").
+const AFFIXED = /^([^\p{L}\p{N}\s]{1,3})?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)([^\p{L}\p{N}\s]{1,3})?$/u;
+export function affixedNumber( words ) {
+	const m = AFFIXED.exec( String( words ?? '' ).trim() );
+	return m && ( m[ 1 ] || m[ 3 ] ) ? { number: Number( m[ 2 ].replace( /,/g, '' ) ), digits: m[ 2 ], prefix: m[ 1 ] ?? '', suffix: m[ 3 ] ?? '' } : null;
+}
 
 export function skeletonSettings( facts, block ) {
 	const has = ( name ) => !! facts.attr( block, name );
@@ -513,8 +522,29 @@ export function makeContent( ctx ) {
 		const at = kids.findIndex( ( k ) => k.key === e.key );
 		const decided = ( k ) => !! k && m.words( k ) && ! m.blockKids( k ).length && 'client decision' === ctx.overrides?.( k, m.words( k ) )?.source && ctx.overrides( k, m.words( k ) ).remove;
 		const label = [ kids[ at + 1 ], kids[ at - 1 ] ].find( decided );
-		label && ctx.carriedWords?.set( label.key, { key: e.key, block, attr: labelAttr } );
+		if ( label ) {
+			const carried = { key: e.key, block, attr: labelAttr };
+			ctx.carriedWords?.set( label.key, carried );
+			// A label above the figure was recorded (as removed) before the figure was built: its row is settled now.
+			const row = ctx.rowOf?.[ label.key ];
+			'remove' === row?.action && Object.assign( row, absorbedInto( { action: row.action, reason: row.reason, source: row.source }, carried ) );
+		}
 		return label ? m.words( label ) : null;
+	}
+
+	// Whether the draft counts a figure up: { ms } where a script writes the text of the figure's element (or one inside it) over time (an
+	// intake motion record of mechanism js-text-write, whose tween states its duration, `ms` null where it states none), { off: true } where
+	// the draft's motion inventory is read and holds none, null where it is not read (nothing is then said either way).
+	function countUp( e ) {
+		const records = ctx.animations?.records;
+		const key = view.entry( e )?.template?.key;
+		if ( ! records?.length || ! ctx.factRecord || ! key ) {
+			return null;
+		}
+		const template = templateOf( ctx.factRecord );
+		const inside = ( k ) => k === key || ( template.elements[ k ]?.parentChain || [] ).includes( key );
+		const hit = records.find( ( r ) => 'js-text-write' === r.mechanism && inside( templateOfRecord( r, { template } )?.key ) );
+		return hit ? { ms: hit.duration_ms > 0 ? Math.round( hit.duration_ms ) : null } : { off: true };
 	}
 
 	// The content settings of one element's block. Returns { a (attributes), handover }.
@@ -565,11 +595,19 @@ export function makeContent( ctx ) {
 		}
 		// A block with a number (a counter): words that are entirely a number are its number, any other words its label; the stat's
 		// label, a sibling element the client decided to remove, is carried into the label setting (labelBeside).
-		const figure = numberAttr && t ? numberOf( m.ownWords( e ) ) : null;
+		// A figure with a symbol round it ("98%", "10,000+") is the number with the symbol as the block's prefix or suffix, where it holds those.
+		const affixed = numberAttr && t && attrExists( block, 'prefix' ) && attrExists( block, 'suffix' ) ? affixedNumber( m.ownWords( e ) ) : null;
+		const figure = affixed ? affixed.number : numberAttr && t ? numberOf( m.ownWords( e ) ) : null;
 		if ( null !== figure ) {
 			a[ numberAttr ] = figure;
+			// The count-up: on as the block does by default (its duration the draft tween's, where it states one), or off (duration 0) where the draft prints the figure still.
+			const counting = attrExists( block, 'duration' ) ? countUp( e ) : null;
+			counting?.off && ( a.duration = 0 );
+			counting?.ms && ( a.duration = counting.ms );
+			affixed?.prefix && ( a.prefix = affixed.prefix );
+			affixed?.suffix && ( a.suffix = affixed.suffix );
 			// A figure the draft prints with no thousands separator (a year) is not given the block's separator.
-			/^\d{4,}(?:\.\d+)?$/.test( m.ownWords( e ).trim() ) && attrExists( block, 'separator' ) && ( a.separator = false );
+			/^\d{4,}(?:\.\d+)?$/.test( affixed ? affixed.digits : m.ownWords( e ).trim() ) && attrExists( block, 'separator' ) && ( a.separator = false );
 			const beside = labelAttr ? labelBeside( block, e, labelAttr ) : null;
 			beside && ( a[ labelAttr ] = beside );
 		} else {
