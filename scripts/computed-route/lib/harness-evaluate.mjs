@@ -1,6 +1,6 @@
 // Evaluating in-page functions that wait on the page's own timers or frames, on a page under lib/intake-harness.mjs's paused clock.
 // It is a module of its own because lib/intake-defects-store.mjs::codeHash hashes lib/intake-harness.mjs: a change there makes the
-// saved draft-defects result stale, and the next intake then forces every defect visit again (36 minutes on Eye Care).
+// saved draft-defects result stale, and the next intake then forces every defect visit again (36 minutes on a 32-surface export).
 import { harnessOptions, runClock } from './intake-harness.mjs';
 
 // Real milliseconds a function gets to return before the clock is run beside it: a function that does not wait on the page's timers

@@ -26,7 +26,7 @@ export function gitChangesSince( repo, from, files ) {
 // again: lib/saved-inventory-reread.mjs). Intake stamps each inventory with
 // the route commit that read it (lib/freshness.mjs::sourcesOf, `sources.route.commit`); a commit since then that changes an
 // inventory writer means the inventory may lack what the route now reads (a mega panel's shell, an image placeholder's name),
-// and a clone built from it renders the old read with no sign of it (Indus's mega panels, 2026-12-09). label names the surface;
+// and a clone built from it renders the old read with no sign of it (a client's mega panels, 2026-12-09). label names the surface;
 // changesSince: ( from, files ) => commit lines, gitChangesSince by default.
 export function staleInventoryReason( { inventory, label, changesSince } ) {
 	const from = inventory?.sources?.route?.commit;
