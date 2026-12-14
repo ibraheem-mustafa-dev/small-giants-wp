@@ -13,7 +13,7 @@ namespace SGS\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
-const SGS_PICKS_MOST_MIN   = 2;
+const SGS_PICKS_MOST_MIN   = 1;
 const SGS_PICKS_MOST_MAX   = 12;
 const SGS_PICKS_MAX_GROUPS = 8;
 
@@ -41,7 +41,7 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_sanitise_flags' ) ) {
 	/**
 	 * Sanitise a `{attrKey: {multi, least, most, overflow, startWith, share}}` map from the panel or from stored meta.
 	 *
-	 * `most` is clamped to 2..12, `least` to 1..most, `overflow` to refuse|replace; a key with nothing set is dropped.
+	 * `most` is clamped to 1..12 (1 makes the group a single choice, swapped by the next pick under `replace`), `least` to 1..most, `overflow` to refuse|replace; a key with nothing set is dropped.
 	 *
 	 * @param mixed $raw Raw map.
 	 * @return array<string,array{multi:bool,least:int,most:int,overflow:string,startWith:string,share:string}>

@@ -122,6 +122,20 @@ final class BuyboxPickLookTest extends TestCase {
 		$this->assertStringNotContainsString( 'aria-live="polite">Up to', $html );
 	}
 
+	public function test_a_single_choice_group_drops_the_pick_several_hint_and_says_choose_1(): void {
+		$groups = self::pickGroups();
+		$groups[1]['flags']['most'] = 1;
+		putenv( 'SGS_QA_GROUPS=' . json_encode( $groups ) );
+		try {
+			$html = BuyboxSnapshotTest::render_fixture( 'standard', array( 'buyboxLayout' => 'configurator', 'pickerStyle' => 'tile', 'pickGroupHeadings' => array( 'flavour' => array( 'text' => 'Flavours', 'hint' => '{picked} of {max} picked, split evenly' ) ) ), null, array( 'meta' => array( '_sgs_pack_size_axis' => 'pa_size' ) ), true );
+		} finally {
+			putenv( 'SGS_QA_GROUPS' );
+		}
+		$this->assertStringContainsString( 'data-sgs-pick-group="flavour"', $html, 'the group rendered, so the negative check is not vacuous' );
+		$this->assertStringNotContainsString( 'sgs-buybox-pick__hint', $html );
+		$this->assertStringContainsString( '<span class="sgs-sr-only">, choose 1</span>', $html );
+	}
+
 	public function test_hint_fill_never_reports_a_negative_left(): void {
 		require_once dirname( __DIR__, 2 ) . '/src/blocks/buybox/configurator-look.php';
 		$this->assertSame( '4 of 3, 0 left', sgs_buybox_configurator_hint_fill( '{picked} of {max}, {left} left', 4, 3 ) );

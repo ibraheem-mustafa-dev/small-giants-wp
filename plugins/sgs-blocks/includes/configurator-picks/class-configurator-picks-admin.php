@@ -93,9 +93,9 @@ final class Configurator_Picks_Admin {
 
 		// Non-variation attribute: the pick-several controls.
 		echo '<div class="sgs-attr-flags__answer" data-sgs-attr-flags-answer' . ( $attribute->get_variation() ? ' hidden' : '' ) . '>';
-		echo '<p><label><input type="checkbox" name="' . \esc_attr( $field ) . '[multi]" value="1"' . \checked( ! empty( $flags['multi'] ), true, false ) . ' /> ' . esc_html__( 'Shopper can pick more than one', 'sgs-blocks' ) . '</label></p>';
+		echo '<p><label><input type="checkbox" name="' . \esc_attr( $field ) . '[multi]" value="1"' . \checked( ! empty( $flags['multi'] ), true, false ) . ' /> ' . esc_html__( 'Shopper picks from these on the product page', 'sgs-blocks' ) . '</label></p>';
 		echo '<p><label>' . esc_html__( 'At least', 'sgs-blocks' ) . ' <input type="number" min="1" max="12" step="1" class="sgs-attr-flags__count" name="' . \esc_attr( $field ) . '[least]" value="' . \esc_attr( (string) ( $flags['least'] ?? 1 ) ) . '" /></label> ';
-		echo '<label>' . esc_html__( 'No more than', 'sgs-blocks' ) . ' <input type="number" min="2" max="12" step="1" class="sgs-attr-flags__count" name="' . \esc_attr( $field ) . '[most]" value="' . \esc_attr( (string) ( $flags['most'] ?? 3 ) ) . '" /></label></p>';
+		echo '<label>' . esc_html__( 'No more than', 'sgs-blocks' ) . ' <input type="number" min="1" max="12" step="1" class="sgs-attr-flags__count" name="' . \esc_attr( $field ) . '[most]" value="' . \esc_attr( (string) ( $flags['most'] ?? 3 ) ) . '" /></label></p>';
 		echo '<p><label>' . esc_html__( 'If they pick one too many', 'sgs-blocks' ) . ' <select name="' . \esc_attr( $field ) . '[overflow]">';
 		echo '<option value="refuse"' . \selected( $flags['overflow'] ?? 'refuse', 'refuse', false ) . '>' . esc_html__( 'Tell them', 'sgs-blocks' ) . '</option>';
 		echo '<option value="replace"' . \selected( $flags['overflow'] ?? '', 'replace', false ) . '>' . esc_html__( 'Swap out the oldest pick', 'sgs-blocks' ) . '</option>';
@@ -111,6 +111,7 @@ final class Configurator_Picks_Admin {
 		echo '<option value="equal"' . \selected( $share, 'equal', false ) . '>' . esc_html__( 'Equally', 'sgs-blocks' ) . '</option>';
 		echo '<option value="counts"' . \selected( $share, 'counts', false ) . '>' . esc_html__( 'Shopper sets counts', 'sgs-blocks' ) . '</option>';
 		echo '</select></label></p>';
+		echo '<p class="description">' . esc_html__( "Set 'No more than' to 1 for a single choice.", 'sgs-blocks' ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'Groups show on the product page in the order you drag the attributes into. Each option is not counted in stock, so an option can be oversold. Click Update to save these choices.', 'sgs-blocks' ) . '</p>';
 		echo '</div>';
 		echo '</div>';

@@ -88,7 +88,7 @@ namespace SGS\Blocks\Tests {
 			$this->assertSame( 12, $flags['flavour']['least'], 'least is clamped to most' );
 			$this->assertSame( 'refuse', $flags['flavour']['overflow'] );
 			$this->assertSame( 'vanilla', $flags['flavour']['startWith'] );
-			$this->assertSame( 2, sgs_picks_sanitise_flags( array( 'f' => array( 'multi' => 1, 'most' => 0 ) ) )['f']['most'] );
+			$this->assertSame( 1, sgs_picks_sanitise_flags( array( 'f' => array( 'multi' => 1, 'most' => 0 ) ) )['f']['most'] );
 		}
 
 		public function test_pack_number_needs_exactly_one_run_of_digits(): void {
@@ -316,6 +316,15 @@ namespace SGS\Blocks\Tests {
 			$this->fixed_box( 2 );
 			$codes = array_column( sgs_picks_preflight_issues( $GLOBALS['sgs_t_groups'], Configurator_Groups::pack( 8, $GLOBALS['sgs_t_groups'] ) ), 'code' );
 			$this->assertContains( 'picks_most_above_pack', $codes );
+		}
+
+		public function test_a_single_choice_group_takes_one_pick_and_names_its_share_of_the_box(): void {
+			$this->fixed_box( 3 );
+			$GLOBALS['sgs_t_groups'][0]['flags']['most'] = 1;
+			$data = Configurator_Picks::add_cart_item_data( array( Configurator_Picks::RAW_KEY => self::pick( 'mango' ) ), 8, 80 );
+			$this->assertSame( array( array( 'label' => 'Flavour', 'value' => '3 Mango' ) ), $data['sgs_flow_fields'] );
+			$this->expectException( \Exception::class );
+			Configurator_Picks::add_cart_item_data( array( Configurator_Picks::RAW_KEY => self::pick( 'mango', 'mint' ) ), 8, 80 );
 		}
 
 		public function test_active_groups_need_two_options(): void {

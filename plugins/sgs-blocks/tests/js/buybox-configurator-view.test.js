@@ -35,6 +35,19 @@ const click = ( root, slug ) => {
 };
 
 describe( 'Pick a set view', () => {
+	test( 'a single-choice group swaps its one pick for the next and the add sends one', async () => {
+		jest.resetModules();
+		document.body.innerHTML = GROUP( 'equal', 'vanilla' ).replace( 'data-most="3"', 'data-most="1"' );
+		window.requestAnimationFrame = ( cb ) => cb();
+		await import( '../../src/blocks/buybox/configurator-view.js' );
+		const root = document.querySelector( '.sgs-buybox' );
+		click( root, 'mango' );
+		expect( root.querySelector( 'input[value="vanilla"]' ).checked ).toBe( false );
+		expect( root.querySelector( 'input[value="mango"]' ).checked ).toBe( true );
+		expect( root.querySelector( '[data-sgs-caption]' ).textContent ).toBe( 'Your 20: All 20 Mango' );
+		expect( JSON.parse( root.dataset.extraPicks ).flavour.map( ( p ) => p.slug ) ).toEqual( [ 'mango' ] );
+	} );
+
 	test( 'a fixed box with no pack option splits over its piece count and prints no each-price', async () => {
 		jest.resetModules();
 		document.body.innerHTML = GROUP( 'equal', 'vanilla' )

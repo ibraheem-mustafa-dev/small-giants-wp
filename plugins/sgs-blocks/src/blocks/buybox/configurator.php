@@ -323,7 +323,8 @@ if ( ! function_exists( 'sgs_buybox_configurator_group_html' ) ) {
 		} else {
 			// The author's heading; the limit stays in the accessible name through a screen-reader-only tail.
 			$out .= '<p class="sgs-buybox-pick__group-title" id="' . esc_attr( $head_id ) . '">' . esc_html( $heading['text'] );
-			if ( '' !== $heading['hint'] ) {
+			// A single-choice group (most 1) has nothing to count or share between picks, so the author's pick-several hint is left out.
+			if ( '' !== $heading['hint'] && $most > 1 ) {
 				if ( sgs_buybox_configurator_hint_counts( $heading['hint'] ) ) {
 					// A hint with a placeholder is a polite live region: the view script re-fills it from the template on every
 					// change, and writes only when the text differs, so it is announced once per change.
