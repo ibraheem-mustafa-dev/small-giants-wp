@@ -33,8 +33,21 @@
 			"containerKind": "section",
 			"spacingDefaults": {
 				"dialogPadding": {
-					"top": "3rem",
-					"bottom": "2rem"
+					"top": "var(--wp--preset--spacing--60)",
+					"right": "var(--wp--preset--spacing--60)",
+					"bottom": "var(--wp--preset--spacing--50)",
+					"left": "var(--wp--preset--spacing--60)",
+					"mobile": {
+						"right": "var(--wp--preset--spacing--50)",
+						"left": "var(--wp--preset--spacing--50)"
+					},
+					"when": [
+						{
+							"attrs": { "size": "fullscreen" },
+							"classes": [ "sgs-modal__dialog--fullscreen" ],
+							"top": "0"
+						}
+					]
 				}
 			},
 			"scrim": {

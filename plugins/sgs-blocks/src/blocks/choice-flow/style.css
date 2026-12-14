@@ -1019,6 +1019,10 @@
 	padding: 0;
 }
 
+.sgs-modal__dialog--fullscreen:has(> .sgs-modal__inner > .sgs-choice-flow--layout-showcase) {
+	padding-top: 0;
+}
+
 .sgs-choice-flow--layout-showcase {
 	--sgs-choice-flow-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 	container: sgs-choice-flow-showcase / inline-size;

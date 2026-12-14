@@ -36,6 +36,7 @@ const CORNERS = [
  * @param {Object}   o.attributes    The block's attributes.
  * @param {Function} o.setAttributes The block's setAttributes.
  * @param {string}   o.prefix        Settings prefix: gallerySticker or galleryTag.
+ * @param {string}   o.paddingAttribute The label's padding attribute (`<prefix>Padding`), named in full so the spacing survey reads it at the call sites.
  * @param {string}   o.title         Panel title.
  * @param {string}   o.noun          What the label is called in a control label ("Sticker", "Tag").
  * @return {JSX.Element} The panel.
@@ -44,6 +45,7 @@ function PhotoLabelPanel( {
 	attributes,
 	setAttributes,
 	prefix,
+	paddingAttribute,
 	title,
 	noun,
 } ) {
@@ -196,10 +198,12 @@ function PhotoLabelPanel( {
 							values={ labelPadding ?? {} }
 							defaults={ spacingDefaultsFor(
 								'sgs/buybox',
-								`${ prefix }Padding`
+								paddingAttribute
 							) }
 							presets
-							onChange={ ( next ) => write( 'Padding', next ) }
+							onChange={ ( next ) =>
+								setAttributes( { [ paddingAttribute ]: next } )
+							}
 						/>
 						<SgsBorderControl
 							label={ sprintf(
@@ -279,6 +283,7 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				prefix="gallerySticker"
+				paddingAttribute="galleryStickerPadding"
 				title={ __( 'Photo sticker', 'sgs-blocks' ) }
 				noun={ __( 'Sticker', 'sgs-blocks' ) }
 			/>
@@ -286,6 +291,7 @@ export function BuyboxStickerPanels( { attributes, setAttributes } ) {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				prefix="galleryTag"
+				paddingAttribute="galleryTagPadding"
 				title={ __( 'Photo tag', 'sgs-blocks' ) }
 				noun={ __( 'Tag', 'sgs-blocks' ) }
 			/>

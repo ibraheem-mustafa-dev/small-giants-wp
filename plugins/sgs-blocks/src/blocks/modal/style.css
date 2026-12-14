@@ -287,22 +287,29 @@
 
 /* Inner content wrapper */
 .sgs-modal__inner {
-	padding: 3rem 2rem 2rem;
+	padding: var(--wp--preset--spacing--60, 3rem) var(--wp--preset--spacing--60, 3rem) var(--wp--preset--spacing--50, 2rem);
 }
 
-@media (min-width: 768px) {
+@media (max-width: 767.98px) {
 	.sgs-modal__inner {
-		padding: 3rem 3rem 2rem;
+		padding-right: var(--wp--preset--spacing--50, 2rem);
+		padding-left: var(--wp--preset--spacing--50, 2rem);
 	}
 }
 
 /*
  * Full screen: the close button (2.75rem, pinned at the safe-area top) sits
  * over the content, so the content starts below it; otherwise anything at
- * the top right (a flow's step label) slides under the button.
+ * the top right (a flow's step label) slides under the button. The room for
+ * the button is the dialog's own top padding, so the inner wrapper's top
+ * padding (the dialogPadding setting's side) is 0 here and never replaces it.
  */
-.sgs-modal__dialog--fullscreen .sgs-modal__inner {
+.sgs-modal__dialog--fullscreen {
 	padding-top: calc(max(1rem, env(safe-area-inset-top)) + 3.5rem);
+}
+
+.sgs-modal__dialog--fullscreen .sgs-modal__inner {
+	padding-top: 0;
 }
 
 /*
