@@ -326,14 +326,10 @@ $scoped_css = '' === $sgs_tl_switch_css ? array() : array( $sgs_tl_switch_css );
 // scales up on hover (sgsMotion `date` hover scale above 1, at any device tier) is cut at the row's edge. The row then carries the
 // shadow-bleed band the swipe rows use (padding cancelled by an equal negative margin, sized per instance by
 // includes/helpers-shadow-bleed.php, the click hand-off of assets/js/bleed-band-taps.js): the grown ring has room and layout does not move.
-$sgs_tl_ring_hover = ( static function ( array $attrs ): float {
-	$state = $attrs['sgsMotion']['elements']['date']['hover']['state'] ?? array();
-	$scale = array( (float) ( $state['values']['scale'] ?? 0 ) );
-	foreach ( (array) ( $state['devices'] ?? array() ) as $device ) {
-		$scale[] = (float) ( $device['scale'] ?? 0 );
-	}
-	return (float) max( $scale );
-} )( $attributes );
+if ( ! class_exists( '\\SGS\\Blocks\\Motion\\Sgs_Motion_Field_Types', false ) ) {
+	require_once dirname( __DIR__, 3 ) . '/includes/motion/class-sgs-motion-field-types.php';
+}
+$sgs_tl_ring_hover = \SGS\Blocks\Motion\Sgs_Motion_Field_Types::largest_hover_scale( $attributes, 'date' );
 if ( 'horizontal' === $orientation && $sgs_tl_ring_hover > 1.0 ) {
 	$scoped_css[] = $root_sel . ' .sgs-timeline__list{' . sgs_gallery_scroll_bleed_declarations( true ) . '}';
 }

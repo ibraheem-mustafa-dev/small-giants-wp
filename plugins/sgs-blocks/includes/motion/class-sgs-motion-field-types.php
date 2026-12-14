@@ -239,6 +239,25 @@ final class Sgs_Motion_Field_Types {
 	}
 
 	/**
+	 * The largest scale a block's hover state sets on one element, across the base value and every device tier (0 when none).
+	 *
+	 * A block that must leave room for a grown element (a timeline's date ring inside a clipping row) reads the scale
+	 * here, so it never sanitises or compares a raw `sgsMotion` value itself.
+	 *
+	 * @param mixed  $attributes The block's attributes.
+	 * @param string $element    The element's key under `sgsMotion.elements`.
+	 * @return float The largest hover scale, 0.0 when the element has none.
+	 */
+	public static function largest_hover_scale( $attributes, string $element ): float {
+		$state  = is_array( $attributes ) ? ( $attributes['sgsMotion']['elements'][ $element ]['hover']['state'] ?? array() ) : array();
+		$scales = array( (float) ( $state['values']['scale'] ?? 0 ) );
+		foreach ( (array) ( $state['devices'] ?? array() ) as $device ) {
+			$scales[] = (float) ( $device['scale'] ?? 0 );
+		}
+		return (float) max( $scales );
+	}
+
+	/**
 	 * Resolve a token reference (`token:<family>.<key>` or the negated `-token:<family>.<key>`) to CSS.
 	 *
 	 * @param mixed $ref Candidate reference.

@@ -368,7 +368,7 @@
 						"css:font-size": "reviewDateFontSize"
 					},
 					"_note": "The review date — <span class=\"sgs-testimonial__date\"> (render.php, the rating-led meta row and the review-card footer). Both settings are opt-in: empty prints the theme's own small text, so a card that sets neither renders as before (Spec 48 R054).",
-					"absentIn": [ "avatar-spotlight", "case-study-media", "classic-card", "corporate-logo", "minimal-quote", "pull-quote-editorial" ],
+					"absentIn": [ "avatar-spotlight", "case-study-media", "classic-card", "corporate-logo", "minimal-quote", "pull-quote-editorial", "rating-scale" ],
 					"absentWhy": "The date prints only in the rating-led and review-card variants."
 				}
 			},

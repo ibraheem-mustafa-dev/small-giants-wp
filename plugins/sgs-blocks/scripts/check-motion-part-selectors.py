@@ -122,9 +122,9 @@ LEGACY_ROOTS = {
     "physics-canvas": ("sgs-bg-media", "sgs-container__svg-bg"),
     "multi-button": ("sgs-bg-media", "sgs-container__svg-bg"),
     "hero": ("sgs-bg-media", "sgs-container__svg-bg"),
-    # The adopted blocks print their pictures through the shared renderer, whose `<img>` is `.sgs-media-el`; the media block's caption is the renderer's `.sgs-media-caption`.
+    # The adopted blocks print their pictures through the shared renderer, whose `<img>` is `.sgs-media-el`; the media block's caption is the renderer's `.sgs-media-caption`. The card grid's image frame is the renderer's `.sgs-media-group` (the `image-group` part, under the card's own `.sgs-card-grid__image-wrap`).
     "brand-strip": ("sgs-media-el",),
-    "card-grid": ("sgs-media-el",),
+    "card-grid": ("sgs-media-el", "sgs-media-group"),
     "gallery": ("sgs-media-el",),
     "media": ("sgs-media-caption",),
 }
