@@ -10,13 +10,13 @@ Add the blog Bean designed (`sites/mamas-munches-redesign/blog-addition-handoff/
 
 ## Approach
 
-Use the cloning route (Spec 48) for what it already builds from a blog draft, as it does for Indus's blog, and hand-build the rest in the same shapes (Bean, 14 December). The route builds the posts page whole as the `home` template, takes the `single` template's shell from the first post's Filled tree and keeps only each post's own body in the post (`scripts/computed-route/lib/template-copies.mjs`, `lib/manifest-build.mjs::templateSurfaces`). It reads drafts only from `sites/<client>/handoff/`, so it runs unchanged on a temporary client folder, `sites/mamas-munches-blog/`, whose `handoff/` is an untouched copy of the blog handoff, against a scratch copy of the shop. Search, author and topic pages are hand-built as block trees in the route's file layout (`build/trees/template/<slug>.json`), because the route gives `search` and `archive` the theme's plain look and does not know `author`. Every finished tree is saved to the live site with `scripts/wp-build-page.js` once Bean approves; framework code reaches it only through `build-deploy.py --target mamas-test`. What the route gets wrong goes into the clone-fault register, so the fix lands for every client.
+Use the cloning route (Spec 48) for the expensive part, choosing blocks and measuring every setting from the drafts, and make the templates by hand from its output (Bean chose route-first on 14 December; the split below is Claude's refinement after the page map showed the route's limits). The route reads drafts only from `sites/<client>/handoff/`, so it runs unchanged on a temporary client folder, `sites/mamas-munches-blog/`, against a scratch copy of the shop, and Fills all four drafts as plain pages (its page map proposes exactly that; the draft's header, footer and drawer rows are dropped so the copy keeps the shop's own). The Filled trees then become the five templates by hand: fixed text swapped for live parts (post title, dates, author, category, the post list as core's Query Loop), saved with `scripts/wp-build-page.js --template <slug>`, in the route's file layout. Why not the route's own blog mechanism: it writes a post draft's whole article into the first post and gives the `single` template only an outer shell (`scripts/computed-route/lib/template-copies.mjs`), which suits Indus's one-off posts but not a post draft that is the template every post uses; and its page map cannot confirm a posts page from a one-file-per-page draft (Spec 48 FR-48-118). Every finished tree reaches the live site with `wp-build-page.js` once Bean approves; framework code only through `build-deploy.py --target mamas-test`.
 
-Rejected: teaching the route add-on handoffs and drawn result lists first (a shared-mechanism change on Front H's code during Bean's review round, and the blog would wait on it; recorded as parked Spec 48 FRs in Task 8), and hand-building everything (the route would learn nothing).
+Rejected: teaching the route these cases first (Front H's shared code during Bean's review round; parked as Spec 48 FR-48-118), and hand-building from scratch (loses the route's measured settings).
 
 ## Decisions (Bean, 14 December)
 
-- Approach: route for the blog page and the post, hand-built search, author and topic pages.
+- Approach: the route first, hand-building what it cannot place.
 - Posts: the draft's one full sample article ("What's actually in a lactation cookie?") is published once Zainab has checked its copy, sources and reviewer line; until then it is a draft post. The other draft posts are titles only and are not made.
 - Zainab's account (user `Zed`, ID 6): URL name `zed` → `zainab`, display name "Zainab Mustafa" → "Zainab". Her login is unchanged.
 - Newsletter: left off (Zainab chose no newsletter on 2026-11-23); the blog page ends after the Start here band.
@@ -26,12 +26,12 @@ Rejected: teaching the route add-on handoffs and drawn result lists first (a sha
 
 | Draft | WordPress surface | Built by |
 |---|---|---|
-| `Blog.dc.html` | `home` template; new page "Blog" (slug `blog`) as the posts page | route (page row, template `home`, collection `live`) |
-| `BlogPost.dc.html` | `single` template shell, and the sample post's body | route (post row: shell to the template, body to the post) |
-| `Blog.dc.html`, a topic chosen | `category` template at `/blog/category/<slug>/` | hand, from the route's `home` tree |
-| `BlogSearch.dc.html` | `search` template (replaces the theme's generic copy the site saves) | hand |
-| `BlogAuthor.dc.html` | `author` template | hand |
-| footer link | footer post 176, help column | hand, one link |
+| `Blog.dc.html` | `home` template; new page "Blog" (slug `blog`) as the posts page | route Fill as a page, then by hand: the post list as a Query Loop |
+| `Blog.dc.html`, a topic chosen | `category` template at `/blog/category/<slug>/` | by hand from the `home` tree |
+| `BlogPost.dc.html` | `single` template, and the sample post's body (short answer, sections, table, promo, health note, FAQ, sources) | route Fill as a page, then split by hand: hero, byline, contents, side card, share, author box and related posts to the template, the article to the post |
+| `BlogSearch.dc.html` | `search` template (replaces the theme's generic copy the site saves) | route Fill as a page, then by hand |
+| `BlogAuthor.dc.html` | `author` template | route Fill as a page, then by hand |
+| footer link | footer post 176, help column | by hand, one link |
 
 Site settings: permalinks `/%postname%/` → `/blog/%postname%/` (no post exists yet; WooCommerce's product, category and attribute addresses do not use the front part, which Task 2 proves); five categories (Breastfeeding, The first 40 days, Gifting, Ingredients, Behind the bake); Zainab's account as above.
 
@@ -48,12 +48,12 @@ The newsletter; a header Blog item; real posts beyond the sample; building the r
 
 ## Order
 
-Task 2 first. Task 3 needs 2 and pauses for Bean's page-map check. Task 4 (structured data) is independent and can run beside Task 3. Task 5 needs 3. Task 6 needs 4 and 5. Task 7 needs 6. Task 8 (docs and register) runs beside 7. Task 9 touches the live site, runs alone and last, after Bean approves it.
+Task 2 first. Task 3 needs 2. Task 4 (structured data) is independent and can run beside Task 3. Task 5 needs 3. Task 6 needs 4 and 5. Task 7 needs 6. Task 8 (docs and register) runs beside 7. Task 9 touches the live site, runs alone and last, after Bean approves it.
 
 ## Risks
 
 - **Permalinks on a live shop:** a moved shop address breaks links and rankings. Signal: Task 2's before/after address list. Nothing reaches the live site until that list is identical apart from the new blog addresses.
-- **The route's site-wide writes:** its site build sets the active header, footer and menus on the site it builds. It runs only on the scratch copy, and the page-map check drops the draft's header and footer rows so the copy keeps the live ones.
+- **The route's site-wide writes:** its site build sets the active header, footer and menus on the site it builds. It runs only on the scratch copy, and the page-map marks drop the draft's header, footer and drawer rows so the copy keeps the shop's own.
 - **Replacing the site-saved `search` template** changes the generic `/?s=` page; nothing on the site links to it today (the header searches products). Task 7 confirms.
 
 ## Session breaks
@@ -62,7 +62,7 @@ A cold session reads this plan and `git log --oneline -20 -- sites/mamas-munches
 
 ## First action
 
-Task 3's first step: make `sites/mamas-munches-blog/` with the copied handoff and run `handoff-check.mjs` on it.
+Read the newest foundation log (`E:/sgs-tmp/mm-blog/foundation-2.log`) and, when it ends `exit 0`, run Task 3's `site-run.mjs` step.
 
 ## Wave 1: A copy of the shop to build on
 
@@ -77,18 +77,19 @@ Why: build on a current copy of the live shop without touching the mirror other 
 
 ## Wave 2: Build
 
-### Task 3: Route run for the blog page and the post
-Why: the route's own blog mechanism builds the two biggest surfaces. Read first: `scripts/computed-route/README.md` "A whole site without the comparison" and "Running only what a change needs"; Spec 48 FR-48-56 (template copies).
-- [ ] `sites/mamas-munches-blog/`: `handoff/` copied byte for byte from `sites/mamas-munches-redesign/blog-addition-handoff/` (check with `node scripts/computed-route/handoff-check.mjs sites/mamas-munches-blog/handoff`), `theme-snapshot.json` copied from `sites/mamas-munches-redesign/`, and a `CLAUDE.md` saying the folder exists only to run the route on the blog drafts and that the live site's truth is `sites/mamas-munches-redesign/`.
-- [x] The copy is registered as a route site target (`scratch-mirror.sh create` wrote it to `calibration-targets.local.json`).
-- [ ] `node scripts/computed-route/build-foundation.mjs mamas-munches-blog --site local-mediatest-mm-blog --through skeletons`. **Pause for Bean's page-map check:** the Blog row is template `home`, collection `live`; the sample post is a `post` row on `single`; the header, footer and drawer rows, and the search and author rows, are dropped (search and author are hand-built in Task 5).
-- [ ] `site-run.mjs mamas-munches-blog --site local-mediatest-mm-blog --only <blog page>,<post> --stages inventory,propose,fill,build,apply,walk`. Touches: `sites/mamas-munches-blog/`, the scratch copy. Done when: the copy serves `/blog/` and the sample post from the route's trees, and the walk's report exists at three widths. Depends on: 2. Status: not started
+### Task 3: Route Fill of the four drafts as pages
+Why: the route chooses the blocks and measures every setting from the drafts. Read first: `scripts/computed-route/README.md` "A whole site without the comparison" and "Running only what a change needs"; `sites/mamas-munches-blog/CLAUDE.md`. Work in the worktree `E:/sgs-tmp/wt-mm-blog` (branch `feature/mamas-blog`), with `SGS_SECRETS_ROOT=C:/Users/Bean/Projects/small-giants-wp` and the main checkout's `scripts/computed-route/calibration-targets.local.json` copied in.
+- [x] `sites/mamas-munches-blog/` on `main`: the handoff as exported (the injected `open-from-disk.js` tag removed; `handoff-check.mjs` passes), the shop's `theme-snapshot.json`, a `CLAUDE.md`.
+- [x] The scratch copy registered as a route site target.
+- [x] Intake read the drafts (8 minutes). Page-map marks (Claude, 14 December): the four drafts accepted as pages, `BlogPost` `edit:template=page` (it proposed `front-page`), the header, footer and drawer rows dropped.
+- [ ] `build-foundation.mjs mamas-munches-blog --site local-mediatest-mm-blog --through skeletons` (apply-review with go-through, tokens, build and sync, site info, media, site build, manifest, looks).
+- [ ] `site-run.mjs mamas-munches-blog --site local-mediatest-mm-blog --only <the four pages> --stages inventory,propose,fill,build,apply,walk`. Touches: `sites/mamas-munches-blog/build/`, the scratch copy. Done when: the copy serves the four pages from the route's Filled trees and the walk's report exists at 375, 768 and 1440. Depends on: 2. Status: in progress
 
 ### Task 4: Blog structured data (framework)
 Why: the SEO spec's BlogPosting, reviewer and author ProfilePage markup. Read first: `plugins/sgs-blocks/includes/class-org-website-schema.php`, `includes/class-sgs-schema.php`, Spec 27's SEO hand-off (FR-27-E1). Changes: one new emitter class in `plugins/sgs-blocks/includes/`: `BlogPosting` and `WebPage` on single posts (`reviewedBy` and `lastReviewed` only when the post's reviewer fields are filled; empty by default), `ProfilePage` on author archives with `mainEntity` the author `Person` (`jobTitle`, `worksFor` the framework's Organization `@id`); steps aside when an SEO plugin owns schema (`Org_Website_Schema::seo_plugin_owns_schema`). Reviewer name, role and date in the post editor's document panel. A new FR with its Status in Spec 27. Touches: plugin PHP and its tests. Done when: PHP tests cover a post with and without a reviewer, an author archive and the step-aside case; on the copy, the post page's JSON-LD holds BlogPosting, BreadcrumbList and WebPage once each, and the author page's holds ProfilePage. Depends on: none. Status: done (14 December: Spec 27 FR-27-E5; 9 PHP tests; checked on the scratch copy)
 
-### Task 5: Hand-built search, author and topic pages
-Why: the route cannot draw these as result lists yet. Read first: the three drafts run in a browser (`READING-DC-FILES.md`), Task 3's `home` tree, `python plugins/sgs-blocks/scripts/what-paints.py`. Changes: `sites/mamas-munches-blog/build/trees/template/{search,author,category}.json`, reusing the route's `home` tree's hero, cards and chips settings, with core's Query Loop (`inherit`) and `sgs/container` cards; the footer link in `sites/mamas-munches-redesign/build/trees/sgs_footer/footer.json`; a framework setting with tests for each part no setting holds (share links for the current post at least), off by default. Saved to the copy with `wp-build-page.js --template <slug>`. Touches: those trees, the footer, any block a gap needs, the scratch copy. Done when: each tree saves with exit 0; each new setting's tests pass and `python scripts/render-scope/render-scope.py` shows no page outside the blog changes on `local-mamas`, `local-indus` and `local-eye-care`. Depends on: 3. Status: not started
+### Task 5: The five templates from the Filled trees
+Why: a blog's pages are WordPress templates fed by live posts, not fixed pages. Read first: the four drafts run in a browser (`READING-DC-FILES.md`), Task 3's Filled trees (`sites/mamas-munches-blog/build/trees/page/`), `python plugins/sgs-blocks/scripts/what-paints.py`. Changes: `sites/mamas-munches-blog/build/trees/template/{home,category,single,search,author}.json` and `sites/mamas-munches-blog/build/trees/post/whats-in-a-lactation-cookie.json`, made from the Filled trees: fixed text becomes `core/post-title`, `core/post-date` (published and modified), `core/post-author-name`, `core/post-terms`, `core/post-excerpt`, `core/post-featured-image`; post lists become core's Query Loop (`inherit` on search, author and category) with the Filled card as its post template; the article goes to the post. The footer link in `sites/mamas-munches-redesign/build/trees/sgs_footer/footer.json`. A framework setting with tests for each part no setting holds (share links for the current post at least), off by default. Saved to the copy with `wp-build-page.js --template <slug>`; the post with `--create post` (a one-line addition to `wp-build-page.js`). Touches: those trees, the footer tree, any block a gap needs, the scratch copy. Done when: each tree saves with exit 0; each new setting's tests pass and `python scripts/render-scope/render-scope.py` shows no page outside the blog changes on `local-mamas`, `local-indus` and `local-eye-care`. Depends on: 3. Status: not started
 
 ### Task 6: Finish against the drafts
 Why: FP-11 and FP-13: the closing check is the page against the draft, and Bean's eye. Read first: Task 3's walk report, `Blog SEO spec.md`. Changes: settings fixes in the trees (route faults also go to the register, Task 8). Done when: at 375, 768 and 1440 each surface stands beside its draft with headings, cards, chips, buttons and hero agreeing in computed styles, and screenshots go to Bean; a post's head has title, description, canonical, `og:type=article`, published and modified times and `lang="en-GB"`; search prints `noindex, follow`; the post and category are in the sitemap. Depends on: 4, 5. Status: not started
