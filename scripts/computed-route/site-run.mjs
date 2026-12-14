@@ -93,7 +93,8 @@ import { pairingWatch } from './lib/skeleton-part-census.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
 import { isStatePage, stateRouteHash } from './lib/state-route.mjs';
-import { savedInventoryOf, servedInventoryOf, staleInventoryReason, gitChangesSince } from './lib/skeleton-saved-inventory.mjs';
+import { savedInventoryOf, servedInventoryOf } from './lib/skeleton-saved-inventory.mjs';
+import { staleSavedInventories, staleSavedReason, rereadStale } from './lib/saved-inventory-reread.mjs';
 import { openRunSession, readEnv } from './lib/wp-run-session.mjs';
 import { isContentOnlySurface, isUnwalkedWooPage, wooContentRole } from './lib/site-build-plan.mjs';
 import { walkChecked } from './lib/site-check-openers.mjs';
@@ -424,18 +425,26 @@ export function runExit( status, { strict = false } = {} ) {
 	return failed.length || ( strict && skipped.length ) ? 1 : 0;
 }
 
+// The keys of `keys` whose surface reads a draft: not a copy from its pages' shell or the page copy's, not a surface with no draft, and
+// not a content-only post unless the run carries content.
+export const draftReadKeys = ( { surfaces, keys, withContent = false } ) => keys.filter( ( k ) => ! [ 'pages', 'page' ].includes( surfaces[ k ].copy?.from ) && ! surfaces[ k ].noDraft && ! ( isContentOnlySurface( surfaces[ k ] ) && ! withContent ) );
+
+// A state-driven surface and a form (read on its page, with no root selector of its own) take the inventory intake saved; every
+// other surface is read from the draft as the inventory stage starts.
+export const readsSavedInventory = ( skel ) => !! ( skel?.root?.viaState || 'form' === skel?.kind );
+
 // What the run reads that a fresh worktree lacks (sites/<client>/build/intake/facts.json and inventories/ are gitignored): the
 // propose and fill stages read facts.json, and the inventory stage reads inventories/ for a state-driven or form surface. One
 // message per missing path, naming it and how to get it; a surface that reads no draft (a copy, a content-only post without
 // --with-content, a surface with no draft) needs neither. `exists` is for tests.
 export function intakeInputsMissing( { client, build, stages, surfaces, keys, intake, withContent = false, exists = fs.existsSync } ) {
-	const reads = keys.filter( ( k ) => ! [ 'pages', 'page' ].includes( surfaces[ k ].copy?.from ) && ! surfaces[ k ].noDraft && ! ( isContentOnlySurface( surfaces[ k ] ) && ! withContent ) );
+	const reads = draftReadKeys( { surfaces, keys, withContent } );
 	const out = [];
 	const at = ( ...p ) => path.join( build, 'intake', ...p );
 	if ( reads.length && [ 'propose', 'fill' ].some( ( s ) => stages.includes( s ) ) && ! exists( at( 'facts.json' ) ) ) {
 		out.push( `sites/${ client }/build/intake/facts.json is missing, and the ${ [ 'propose', 'fill' ].filter( ( s ) => stages.includes( s ) ).join( ' and ' ) } stage reads it (it is gitignored, so a fresh worktree has none): copy it from the checkout that holds it (cp <that checkout>/sites/${ client }/build/intake/facts.json sites/${ client }/build/intake/) or write it with node scripts/computed-route/intake.mjs --facts ${ client }` );
 	}
-	const fromSaved = reads.filter( ( k ) => ( ( skel ) => skel?.root?.viaState || 'form' === skel?.kind )( intake?.skeletons?.[ surfaces[ k ].intakeSurface ] ) );
+	const fromSaved = reads.filter( ( k ) => readsSavedInventory( intake?.skeletons?.[ surfaces[ k ].intakeSurface ] ) );
 	if ( fromSaved.length && stages.includes( 'inventory' ) && ! exists( at( 'inventories' ) ) ) {
 		out.push( `sites/${ client }/build/intake/inventories/ is missing, and the inventory stage reads it for ${ fromSaved.slice( 0, 3 ).join( ', ' ) }${ fromSaved.length > 3 ? ` and ${ fromSaved.length - 3 } more` : '' } (it is gitignored, so a fresh worktree has none): copy it from the checkout that holds it (cp -r <that checkout>/sites/${ client }/build/intake/inventories sites/${ client }/build/intake/) or write it with node scripts/computed-route/intake.mjs ${ client }` );
 	}
@@ -494,7 +503,7 @@ async function siteRun( argv, openRecord ) {
 	const { surfaces, base, target } = prepareSite( { site, surfaces: readJson( path.join( build, 'surfaces.json' ) ), targets: readTargets(), repo: REPO, liveOverride, only, client, layout: stages.some( ( st ) => POST_STAGES.includes( st ) ) ? null : false } );
 	// A layout row's id is the post its surface now names on this site, so the row and its surface name one post (the active pointer, the openers).
 	const rows = layoutRowsOnSite( readJson( path.join( build, 'page-map.json' ) ), surfaces );
-	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );
+	let intake = readJson( path.join( build, 'intake', 'intake.json' ) );
 	const withCopies = ! argv.includes( '--no-copies' );
 	const strict = argv.includes( '--strict' );
 	// --shop-seed <file> (the output of scripts/render-check/seed.php on the site) lets the shop-look stage verify what it writes;
@@ -535,6 +544,22 @@ async function siteRun( argv, openRecord ) {
 		save();
 		console.log( stageLine( key, stage, record ) );
 	};
+	// A saved inventory read before the inventory reader last changed is read again for that surface alone (lib/saved-inventory-reread.mjs):
+	// one intake run for every stale surface, the fresh ones untouched. The run then continues on the new intake.json; a surface whose
+	// re-read failed fails its own inventory stage with the reason (rereadFailed), never the run.
+	const rereadFailed = new Map();
+	const rereadDone = new Set();
+	const staleSaved = stages.includes( 'inventory' ) ? staleSavedInventories( { keys: draftReadKeys( { surfaces, keys, withContent } ), surfaces, build, repo: REPO, reads: ( k ) => readsSavedInventory( intake.skeletons?.[ surfaces[ k ].intakeSurface ] ) } ) : [];
+	if ( staleSaved.length ) {
+		console.log( `site-run: ${ staleSaved.length } saved inventory(ies) read before the inventory reader last changed (${ staleSaved.map( ( x ) => x.slug ).join( ', ' ) }): reading only ${ 1 === staleSaved.length ? 'it' : 'them' } again with intake.mjs ${ client } --surfaces; the other surfaces keep theirs` );
+		const t0 = Date.now();
+		const logFile = path.join( dir, 'inventory-reread.log' );
+		const done = await rereadStale( { client, repo: REPO, build, stale: staleSaved, log: ( line ) => fs.appendFileSync( logFile, `${ line }\n` ) } );
+		done.reread.forEach( ( slug ) => rereadDone.add( slug ) );
+		done.failed.forEach( ( f ) => rereadFailed.set( f.slug, f.error ) );
+		done.reread.length && ( intake = readJson( path.join( build, 'intake', 'intake.json' ) ) );
+		console.log( `site-run: saved inventories read again in ${ Math.round( ( Date.now() - t0 ) / 1000 ) }s: ${ done.reread.length } current now${ done.failed.length ? `, ${ done.failed.length } failed (${ done.failed.map( ( f ) => f.slug ).join( ', ' ) }; each fails its own inventory stage)` : '' }; intake's output: ${ path.relative( REPO, logFile ) }` );
+	}
 	gone.forEach( ( k ) => note( k, 'run', true, 0, null, 'the page map has no row for it, so no page of the clone holds it: its surfaces.json entry is left from an earlier page map and can be deleted', true ) );
 	// A marker the run could not write (lib/site-build-apply.mjs::markPost, ::markTree) is a line in the run's output, never a failed stage.
 	const markerNote = ( key ) => ( said ) => console.log( `${ key } note: ${ said }` );
@@ -619,24 +644,24 @@ async function siteRun( argv, openRecord ) {
 		const saved = path.join( build, 'intake', 'inventories', `${ entry.intakeSurface }.json` );
 		// A state-driven surface and a form (read on its page, with no root selector of its own) take the inventory intake saved.
 		const stateOnly = !! skel.root?.viaState;
-		const fromSaved = stateOnly || 'form' === kind;
+		const fromSaved = readsSavedInventory( skel );
 		const root = fromSaved ? null : ( inventoryRootFor( { repo: REPO, client, entry, skel } ) ?? skel.root?.tag );
 		if ( ! root && ! ( fromSaved && fs.existsSync( saved ) ) && ! fs.existsSync( p.inventory ) ) {
 			return note( key, 'inventory', false, 0, fromSaved ? `no saved intake inventory for the ${ stateOnly ? 'state-driven ' : '' }${ kind } surface (${ path.relative( REPO, saved ) })` : `the intake record names no root element for a ${ kind } surface` );
 		}
 		if ( ! await step( 'inventory', async () => {
 			if ( fromSaved ) {
-				// A saved inventory read before the inventory reader last changed is read again by intake, never cloned from.
-				const stale = fs.existsSync( saved ) ? staleInventoryReason( { inventory: readJson( saved ), label: entry.intakeSurface, changesSince: ( from, files ) => gitChangesSince( REPO, from, files ) } ) : null;
+				// A saved inventory the re-read above could not bring up to date is never cloned from.
+				const stale = rereadFailed.get( entry.intakeSurface ) ?? staleSavedReason( { build, slug: entry.intakeSurface, repo: REPO } );
 				if ( stale ) {
-					throw new Error( `${ stale } (node scripts/computed-route/intake.mjs ${ client } --surfaces ${ entry.intakeSurface })` );
+					throw new Error( stale );
 				}
 				const entryDraft = ( intake.inventory?.animations?.drafts || [] ).find( ( d ) => d.file === path.basename( entry.draftIndex ) ) || intake.inventory?.animations?.drafts?.[ 0 ];
 				const inv = stateOnly ? servedInventoryOf( readJson( saved ), entryDraft?.dc ?? null ) : savedInventoryOf( { repo: REPO, client, surface: key, surfaces, intake } );
 				fs.mkdirSync( path.dirname( p.inventory ), { recursive: true } );
 				fs.writeFileSync( p.inventory, `${ JSON.stringify( inv, null, 2 ) }
 ` );
-				return `${ inv.elements.length } elements (intake's inventory${ stateOnly ? ' with the state open' : '' }, in the served key space)`;
+				return `${ inv.elements.length } elements (intake's inventory${ stateOnly ? ' with the state open' : '' }, in the served key space${ rereadDone.has( entry.intakeSurface ) ? '; stale, read again by intake for this run' : '' })`;
 			}
 			// A page's closed states (an accordion's answer, a form's later step) are read too (lib/skeleton-reveal.mjs).
 			// The product page's texts are read at every catalogue product (lib/skeleton-product-texts.mjs), and the ones no catalogue field prints go into catalogue.json.

@@ -1,5 +1,5 @@
 // A saved intake inventory read before the inventory reader last changed is never cloned from (lib/skeleton-saved-inventory.mjs::
-// staleInventoryReason, site-run.mjs's inventory stage for a state-driven or form surface). Indus's 9 December rerun took the
+// staleInventoryReason; site-run.mjs reads that surface again, tests/saved-inventory-reread.test.mjs). Indus's 9 December rerun took the
 // mega menus' inventories intake saved the night before (route a21fb9ead), so the shell rooting (c529bbd84) and the image
 // placeholder's name (1909876ff) never reached Fill: every panel was read from its inner flex box (maxWidth none, no border, no
 // ground) and the brand tiles were written with links and no names.
@@ -19,7 +19,7 @@ test( 'MUST FAIL: an inventory read before a commit that changes an inventory wr
 		return [ 'c529bbd84 fix(intake skeletons): a menu the header opens is rooted at its shell' ];
 	} } );
 	assert.match( reason, /brands-mega-menu was read at a21fb9ead and the inventory reader changed since \(c529bbd84 fix\(intake skeletons\)/ );
-	assert.match( reason, /run intake again$/ );
+	assert.match( reason, /rooted at its shell\)$/ );
 	assert.deepEqual( asked, [ { from: 'a21fb9ead5f7574640c65b8790b18fec1e1b6f49', files: INVENTORY_WRITERS } ] );
 } );
 
@@ -28,10 +28,10 @@ test( 'negative control: an inventory no writer changed since is current', () =>
 } );
 
 test( 'MUST FAIL: an inventory with no route commit, or one this history cannot compare, is never taken as current', () => {
-	assert.match( staleInventoryReason( { inventory: inv( null ), label, changesSince: () => [] } ), /records no route commit.*run intake again/ );
+	assert.match( staleInventoryReason( { inventory: inv( null ), label, changesSince: () => [] } ), /records no route commit, so whether today's reader would read it the same is unknown$/ );
 	assert.match( staleInventoryReason( { inventory: inv( 'feedface' ), label, changesSince: () => {
 		throw new Error( 'fatal: bad revision\nmore' );
-	} } ), /read at feedface, which this checkout's history cannot compare \(fatal: bad revision\); run intake again/ );
+	} } ), /read at feedface, which this checkout's history cannot compare \(fatal: bad revision\)$/ );
 } );
 
 test( 'MUST FAIL: the writers are the modules that write a saved inventory and read its elements', () => {

@@ -1,0 +1,80 @@
+[
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "\t\treason && out.push( { slug, reason } );",
+		"replace": "\t\tout.push( { slug, reason: reason ?? 'read again' } );",
+		"why": "a surface whose saved inventory is current would be read again too"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "if ( ! slug || seen.has( slug ) || ! reads( key ) ) {",
+		"replace": "if ( ! slug || ! reads( key ) ) {",
+		"why": "a slug several surface entries share would be listed, and read, once per entry"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "if ( ! slug || seen.has( slug ) || ! reads( key ) ) {",
+		"replace": "if ( ! slug || seen.has( slug ) ) {",
+		"why": "a surface that does not take the saved inventory would be read again"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "const slugs = stale.map( ( s ) => s.slug );",
+		"replace": "const slugs = stale.slice( 0, 1 ).map( ( s ) => s.slug );",
+		"why": "only the first stale surface would be read again"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "if ( ! stale.length ) {",
+		"replace": "if ( false ) {",
+		"why": "intake would be started with nothing to read"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "if ( ! still && ! thrown && ! code ) {",
+		"replace": "if ( ! thrown && ! code ) {",
+		"why": "a surface intake left unread would count as read again and be cloned from its stale file"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "gapOf( intakeFile, s.slug ) ?? ",
+		"replace": "",
+		"why": "a failed surface would not carry the reason intake recorded for it"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "thrown = e.message.split( /\\r?\\n/ )[ 0 ];",
+		"replace": "throw e;",
+		"why": "an intake that throws would fail the whole run instead of each stale surface's own stage"
+	},
+	{
+		"file": "lib/saved-inventory-reread.mjs",
+		"find": "'--surfaces', slugs.join( ',' )",
+		"replace": "'--rerun-skeletons'",
+		"why": "the whole site would be read again instead of the stale surfaces"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "const stale = rereadFailed.get( entry.intakeSurface ) ?? staleSavedReason(",
+		"replace": "const stale = staleSavedReason(",
+		"why": "a surface whose re-read failed would not fail its own stage with the reason intake gave"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "done.reread.length && ( intake = readJson(",
+		"replace": "false && ( intake = readJson(",
+		"why": "the run would carry on with the intake.json it read before the re-read"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "! surfaces[ k ].noDraft && ",
+		"replace": "",
+		"why": "a surface with no draft would be asked about"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": " || 'form' === skel?.kind )",
+		"replace": " )",
+		"why": "a form would never be taken from the saved inventory, so never checked"
+	}
+]

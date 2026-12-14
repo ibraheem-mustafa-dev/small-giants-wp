@@ -22,7 +22,8 @@ export function gitChangesSince( repo, from, files ) {
 	return out.split( /\r?\n/ ).filter( Boolean );
 }
 
-// Why a saved inventory no longer holds what today's reader would read, or null when it does. Intake stamps each inventory with
+// Why a saved inventory may no longer hold what today's reader would read, or null when it does (a site run then reads that surface
+// again: lib/saved-inventory-reread.mjs). Intake stamps each inventory with
 // the route commit that read it (lib/freshness.mjs::sourcesOf, `sources.route.commit`); a commit since then that changes an
 // inventory writer means the inventory may lack what the route now reads (a mega panel's shell, an image placeholder's name),
 // and a clone built from it renders the old read with no sign of it (Indus's mega panels, 2026-12-09). label names the surface;
@@ -30,15 +31,15 @@ export function gitChangesSince( repo, from, files ) {
 export function staleInventoryReason( { inventory, label, changesSince } ) {
 	const from = inventory?.sources?.route?.commit;
 	if ( ! from ) {
-		return `intake's saved inventory for ${ label } records no route commit, so whether today's reader would read it the same is unknown; run intake again`;
+		return `intake's saved inventory for ${ label } records no route commit, so whether today's reader would read it the same is unknown`;
 	}
 	let changes;
 	try {
 		changes = changesSince( from, INVENTORY_WRITERS );
 	} catch ( e ) {
-		return `intake's saved inventory for ${ label } was read at ${ from.slice( 0, 9 ) }, which this checkout's history cannot compare (${ String( e.message ).split( /\r?\n/ )[ 0 ] }); run intake again`;
+		return `intake's saved inventory for ${ label } was read at ${ from.slice( 0, 9 ) }, which this checkout's history cannot compare (${ String( e.message ).split( /\r?\n/ )[ 0 ] })`;
 	}
-	return changes.length ? `intake's saved inventory for ${ label } was read at ${ from.slice( 0, 9 ) } and the inventory reader changed since (${ changes.slice( 0, 4 ).map( ( c ) => c.slice( 0, 90 ) ).join( '; ' ) }${ changes.length > 4 ? `; ${ changes.length - 4 } more` : '' }); run intake again` : null;
+	return changes.length ? `intake's saved inventory for ${ label } was read at ${ from.slice( 0, 9 ) } and the inventory reader changed since (${ changes.slice( 0, 4 ).map( ( c ) => c.slice( 0, 90 ) ).join( '; ' ) }${ changes.length > 4 ? `; ${ changes.length - 4 } more` : '' })` : null;
 }
 
 // inv: a saved inventory; rootComponent: the entry component's name (checks.rootName). Returns the inventory in the served space.
