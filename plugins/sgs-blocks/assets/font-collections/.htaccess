@@ -15,6 +15,9 @@
         Header set Cache-Control "public, max-age=2592000, immutable"
         Header set Vary "Accept-Encoding"
     </FilesMatch>
+    # An error reply is never cached: LiteSpeed applies the header above to
+    # a 403 or 500 as well, and a CDN would then keep the error for 30 days.
+    Header set Cache-Control "no-store" "expr=%{REQUEST_STATUS} >= 400"
 </IfModule>
 
 # LiteSpeed equivalent (Hostinger uses LiteSpeed; .htaccess directives are honoured)
