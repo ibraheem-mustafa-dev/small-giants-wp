@@ -339,6 +339,71 @@ $o10 = ( new F( $look ) )->migrate_content( '<!-- wp:sgs/form {"formId":"f"} -->
 same( false, parse_blocks( $o10['content'] )[0]['attrs']['stretchButtonsNarrow'] ?? null, 'the folder stops the narrow stretch for a one-step form' );
 
 
+// Placement, the space above the button, the keyboard-focus setting and a still button, from the real saved forms of two live sites (their
+// content before `wp sgs form-submit-migrate` converted them, read with each site's own button tokens): the converted submit sits where the
+// button sat, at the same distance below the last field, and the only setting reported as lost is the clone's reference class.
+$saved   = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/form-submit-real/saved-forms-before.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local fixture.
+$tokens_of = static function ( string $site ) use ( $plugin ) {
+	$snap  = json_decode( (string) file_get_contents( dirname( __DIR__, 4 ) . '/sites/' . $site . '/theme-snapshot.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+	$sizes = array();
+	foreach ( (array) ( $snap['settings']['typography']['fontSizes'] ?? array() ) as $one ) {
+		$sizes[ $one['slug'] ] = $one['size'];
+	}
+	return L::from_plugin( $plugin, L::tokens( (array) ( $snap['settings']['custom'] ?? array() ), $sizes ) );
+};
+$real = static function ( string $key, string $site ) use ( $saved, $tokens_of ) {
+	$run  = ( new F( $tokens_of( $site ) ) )->migrate_content( $saved[ $key ]['post_content'] );
+	$form = null;
+	foreach ( parse_blocks( $run['content'] ) as $block ) {
+		if ( 'sgs/form' === $block['blockName'] ) {
+			$form = $block['attrs'];
+			break;
+		}
+	}
+	return array( $run, $form );
+};
+list( $r157, $f157 ) = $real( 'mamas-157', 'mamas-munches-redesign' );
+same( 'start', $f157['submitAlign'] ?? null, 'a button that fits its text in a one-step form sat at the start of its row: the converted submit is start-aligned' );
+same( true, $f157['sgsFocusRests'] ?? null, 'the button\'s keyboard-focus setting moves to the form\'s own setting' );
+same( array( 'desktop' => 0 ), $f157['actionsTopPadding'] ?? null, 'a button with no margin leaves no row space above the converted submit' );
+same( false, isset( $f157['actionsTopMargin'] ), 'and no top margin is written' );
+same( array( 'className' ), array_keys( $r157['changes'][0]['unmapped'] ), 'only the clone\'s reference class has no home on the form' );
+list( $r149, $f149 ) = $real( 'indus-149', 'indus-foods' );
+same( 'start', $f149['submitAlign'] ?? null, 'the enquiry form\'s submit is start-aligned too' );
+same( array( 'scale' => 1.04, 'translateY' => -2.08 ), array_intersect_key( $f149['sgsMotion']['elements']['submit-button']['hover']['state']['values'], array( 'scale' => 1, 'translateY' => 1 ) ), 'its own hover movement (the button held its motion hover, which moved it) is the submit-button hover' );
+list( $r151, $f151 ) = $real( 'indus-151', 'indus-foods' );
+same( array( 'desktop' => '8px' ), $f151['actionsTopMargin'] ?? null, 'the careers button\'s 8px top margin becomes the row\'s top margin' );
+same( array( 'desktop' => 0 ), $f151['actionsTopPadding'] ?? null, 'over a row with no space of its own' );
+same( array( 'translateY' => -2.1, 'scale' => 1.05 ), $f151['sgsMotion']['elements']['submit-button']['hover']['state']['values'], 'its preset movement (a 2.1px lift and 1.05 scale, which the button played) is the submit-button hover' );
+same( array( 'className' ), array_keys( $r151['changes'][0]['unmapped'] ), 'again only the reference class is reported' );
+list( $r153, $f153 ) = $real( 'indus-153', 'indus-foods' );
+same( array( 'desktop' => '26px' ), $f153['actionsTopMargin'] ?? null, 'the catalogue button\'s 26px top margin becomes the row\'s top margin' );
+same( false, array_key_exists( 'margin', $r153['changes'][0]['unmapped'] ), 'a margin that moved is not reported lost' );
+same( array( 'className' ), array_keys( $r153['changes'][0]['unmapped'] ), 'the reference class is the only one reported' );
+foreach ( array( 'mamas-157' => $r157, 'indus-149' => $r149, 'indus-151' => $r151, 'indus-153' => $r153 ) as $key => $one ) {
+	same( false, $folder->migrate_content( $one[0]['content'] ?? $one['content'] )['changed'], $key . ': a second run changes nothing' );
+}
+
+// Placement by width and margin; the margin of a form with steps stays reported; an existing row space is kept.
+$place = static fn( array $button, array $form = array( 'formId' => 'f' ), bool $one = true ) => F::fold( $button + array( 'isSubmit' => true ), $form, null, $one );
+same( null, $place( array( 'widthType' => array( 'desktop' => 'full' ) ) )['attrs']['submitAlign'] ?? null, 'a full width button fills the row: no alignment written' );
+same( 'start', $place( array( 'widthType' => array( 'desktop' => 'custom' ) ) )['attrs']['submitAlign'] ?? null, 'a custom width button sat at the start' );
+same( 'end', $place( array( 'margin' => array( 'desktop' => array( 'left' => 'auto' ) ) ) )['attrs']['submitAlign'] ?? null, 'an auto left margin pushed the button to the end' );
+same( 'center', $place( array( 'margin' => array( 'desktop' => array( 'left' => 'auto', 'right' => 'auto' ) ) ) )['attrs']['submitAlign'] ?? null, 'auto margins on both sides centred it' );
+same( array( 'desktop' => '8px', 'mobile' => '4px' ), $place( array( 'margin' => array( 'desktop' => array( 'top' => '8px' ), 'mobile' => array( 'top' => '4px' ) ) ) )['attrs']['actionsTopMargin'] ?? null, 'a top margin per device moves per device' );
+same( array( 'margin.desktop.bottom' ), array_keys( $place( array( 'margin' => array( 'desktop' => array( 'top' => '8px', 'bottom' => '12px' ) ) ) )['unmapped'] ), 'a bottom margin has no home and is reported' );
+same( array( 'desktop' => '6px' ), $place( array(), array( 'formId' => 'f', 'actionsTopPadding' => array( 'desktop' => '6px' ) ) )['attrs']['actionsTopPadding'], 'a row space the form states stays' );
+$multi = $place( array( 'margin' => array( 'desktop' => array( 'top' => '8px' ) ) ), array( 'formId' => 'f' ), false );
+same( array( 'margin' ), array_keys( $multi['unmapped'] ), 'a form with steps shares its row with Next and Previous: the margin is reported, not moved' );
+same( false, isset( $multi['attrs']['submitAlign'] ) || isset( $multi['attrs']['actionsTopPadding'] ), 'and the row is left as it was' );
+
+// A button held still on hover (`builtInHoverLift` false) takes no movement from its preset; where the site's default preset lifts, a zero lift cancels it.
+$hold   = array( 'default' => array( 'hover-transform' => 'matrix(1, 0, 0, 1, 0, -3)' ), 'primary' => array( 'hover-transform' => 'matrix(1.05, 0, 0, 1.05, 0, -2.1)' ) );
+same( array( 'translateY' => 0.0 ), $values( F::fold( $bare + array( 'builtInHoverLift' => false ), array( 'formId' => 'f' ), $moving( $hold ) )['attrs'] ), 'a still button under a default preset that lifts upward writes a zero lift (the form hover no longer adds the default lift)' );
+same( null, $values( F::fold( $bare + array( 'builtInHoverLift' => false ), array( 'formId' => 'f' ), $moving( array( 'primary' => $hold['primary'] ) ) )['attrs'] ), 'a still button under a preset with no default lift writes no movement' );
+same( array( 'translateY' => -2.1, 'scale' => 1.05 ), $values( F::fold( $bare + array( 'builtInHoverLift' => true ), array( 'formId' => 'f' ), $moving( array( 'primary' => $hold['primary'] ) ) )['attrs'] ), 'the same button with its lift on carries the preset movement' );
+same( false, array_key_exists( 'builtInHoverLift', F::fold( $bare + array( 'builtInHoverLift' => false ), array( 'formId' => 'f' ), $moving( $hold ) )['unmapped'] ), 'the setting is read by the carry, so it is not reported as lost' );
+
 // A second run changes nothing.
 same( false, $folder->migrate_content( $out['content'] )['changed'], 'a second run changes nothing' );
 

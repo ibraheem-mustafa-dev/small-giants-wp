@@ -389,7 +389,8 @@ final class Sgs_Button_Effective_Look {
 				$put( $attr, $shadow, 'the preset "' . $preset . '" ' . $role . ' ' . $shadow );
 			}
 		}
-		$this->carry_hover_movement( $preset, $set, $form, $writes, $notes, $unresolved );
+		// A button with its own built-in lift switched off (`builtInHoverLift` false, class `sgs-button--hover-still`) held still on hover by its preset.
+		$this->carry_hover_movement( $preset, $set, $form, $writes, $notes, $unresolved, false === ( $button['builtInHoverLift'] ?? true ) );
 
 		return array(
 			'writes'     => $writes,
@@ -404,6 +405,7 @@ final class Sgs_Button_Effective_Look {
 	 * The preset's `hover-transform` (its own, else the site's `default` preset's) is split by `Sgs_Button_Hover_Parts` into a lift, a scale and
 	 * a rotation. The form's Submit already lifts by the `default` preset's lift token, so a movement that is only that lift is left to it.
 	 * A value the button's own Motion hover already holds, or the form's, is kept. A rotation, or a transform that cannot be split, is reported.
+	 * A button held still (`$still`) takes no movement from its preset: only the zero distances that cancel the default preset's lift are written.
 	 *
 	 * @param string              $preset     The button's style preset.
 	 * @param array<string,mixed> $set        The settings the fold wrote.
@@ -411,12 +413,13 @@ final class Sgs_Button_Effective_Look {
 	 * @param array<string,mixed> $writes     Settings to write (added to).
 	 * @param string[]            $notes      Notes (added to).
 	 * @param string[]            $unresolved What could not be carried (added to).
+	 * @param bool                $still      Whether the button's own preset movement is switched off.
 	 */
-	private function carry_hover_movement( string $preset, array $set, array $form, array &$writes, array &$notes, array &$unresolved ): void {
+	private function carry_hover_movement( string $preset, array $set, array $form, array &$writes, array &$notes, array &$unresolved, bool $still = false ): void {
 		$own      = trim( (string) ( $this->tokens[ '--wp--custom--button-presets--' . $preset . '--hover-transform' ] ?? '' ) );
 		$default  = trim( (string) ( $this->tokens['--wp--custom--button-presets--default--hover-transform'] ?? '' ) );
 		$wanted   = '' !== $own ? $own : $default;
-		$parts    = Sgs_Button_Hover_Parts::split( $wanted );
+		$parts    = $still ? array() : Sgs_Button_Hover_Parts::split( $wanted );
 		$form_has = Sgs_Button_Hover_Parts::split( $default );
 		if ( isset( $parts[ Sgs_Button_Hover_Parts::WHOLE_MARKER ] ) ) {
 			$unresolved[] = sprintf( 'the preset "%s" hover movement "%s" is more than a lift, a scale and a rotation in that order, so the form\'s Submit does not carry it', $preset, $wanted );

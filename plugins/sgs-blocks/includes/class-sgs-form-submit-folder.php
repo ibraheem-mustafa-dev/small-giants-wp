@@ -6,7 +6,9 @@
  * hand-placed submit button inside it is the form's own button held twice. The first `isSubmit` button of each form (at any depth,
  * not inside a form nested in it) is read once: every setting it stores that the form can express moves onto the form (table below);
  * a setting the form cannot express is reported, never lost silently; the button block is then removed from the content. A second
- * `isSubmit` button of the same form stays what it is and is reported. A value the form already holds that differs from the
+ * `isSubmit` button of the same form stays what it is and is reported. Where the button sat (at the start of its own row of the
+ * form's grid unless it filled the row or carried an auto margin), the space above it (its top margin) and the keyboard-focus
+ * setting also move, so a one-step form's converted submit sits where the button sat, at the same distance below the last field. A value the form already holds that differs from the
  * button's is replaced by the button's (the button is what a visitor saw) and reported. Only the attribute JSON of the changed form
  * comment and the removed button comment change; every other byte of the post is untouched.
  *
@@ -251,6 +253,62 @@ final class Sgs_Form_Submit_Folder {
 			if ( array() !== $fill && in_array( true, $fill, true ) ) {
 				$note( 'widthType', 'nextButtonFill', $fill );
 			}
+		}
+		// Where the button sat. In a one-step form it was a grid item under the last field: its own `fit-content` width put it at the start
+		// of the row unless the width was `full` (the form's fill setting, above) or an auto side margin pushed it to the centre or end.
+		// The form's own Submit sits in a row that ends at the right unless told otherwise. The row's top space also differs: the button
+		// had none of its own, the row has the stylesheet's 1rem, so the button's top margin becomes the row's top margin and the row's
+		// own space is 0 (a form stating its own row space keeps it). A form with steps shares the row with Next and Previous, so none
+		// of this moves there and the margin stays reported.
+		if ( $single_step ) {
+			$handled['margin'] = true;
+			$width_kind        = is_array( $button['widthType'] ?? null ) ? ( $button['widthType']['desktop'] ?? '' ) : '';
+			$width_kind        = is_string( $width_kind ) && '' !== $width_kind ? $width_kind : 'fit';
+			$margin            = is_array( $button['margin'] ?? null ) ? $button['margin'] : array();
+			$margin_tiers      = array_intersect( self::TIERS, array_keys( $margin ) ) ? $margin : array( 'desktop' => $margin );
+			$top               = array();
+			$auto              = array(
+				'left'  => false,
+				'right' => false,
+			);
+			foreach ( self::TIERS as $tier ) {
+				$box = $margin_tiers[ $tier ] ?? null;
+				if ( ! is_array( $box ) ) {
+					continue;
+				}
+				foreach ( $box as $side => $value ) {
+					if ( self::is_empty( $value ) ) {
+						continue;
+					}
+					if ( 'top' === $side && 'auto' !== $value ) {
+						if ( 0 !== self::pixels( $value ) ) {
+							$top[ $tier ] = $value;
+						}
+					} elseif ( 'desktop' === $tier && 'auto' === $value && isset( $auto[ $side ] ) ) {
+						$auto[ $side ] = true;
+					} elseif ( 0 !== self::pixels( $value ) ) {
+						$unmapped[ 'margin.' . $tier . '.' . $side ] = (string) wp_json_encode( $value ) . ' (the form places its Submit row, not a margin on the button)';
+					}
+				}
+			}
+			if ( 'full' !== $width_kind ) {
+				$align = $auto['left'] && $auto['right'] ? 'center' : ( $auto['left'] ? 'end' : 'start' );
+				$note( 'widthType/margin (where the button sat)', 'submitAlign', $align );
+			}
+			if ( array() !== $top ) {
+				$note( 'margin.top', 'actionsTopMargin', $top );
+			}
+			$row_space = $form['actionsTopPadding'] ?? null;
+			if ( self::is_empty( $row_space ) ) {
+				$note( 'no space of its own above the button', 'actionsTopPadding', array( 'desktop' => 0 ) );
+			}
+		}
+		// `builtInHoverLift` off (a button held still on hover) is read by the effective look's hover-movement carry.
+		$handled['builtInHoverLift'] = true;
+		// The universal "keyboard focus keeps the resting look" setting is the same attribute on the form (it reaches the form's Submit hover rules).
+		$handled['sgsFocusRests'] = true;
+		if ( ! empty( $button['sgsFocusRests'] ) ) {
+			$note( 'sgsFocusRests', 'sgsFocusRests', true );
 		}
 		// The button's motion (its hover lift, a ripple) is the form's `submit-button` motion target: the button's own `root` (else
 		// `button`) element becomes it; any other element of the button's motion (its icon) has no target on the form.
