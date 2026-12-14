@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "const kept = Object.fromEntries( Object.entries( saved ).filter( ( [ slug, x ] ) => ! named( slug, x ) ) );",
+		"replace": "const kept = {};",
+		"why": "a run that reads one surface again would drop every other surface's skeleton from intake.json"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "const named = ( slug, x ) => want.includes( slug ) || want.includes( x?.id );",
+		"replace": "const named = ( slug, x ) => want.includes( slug );",
+		"why": "a surface named by its surfaces.json id would be kept as it was instead of read again"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "const order = [ ...Object.keys( saved ), ...Object.keys( read ).filter( ( k ) => ! ( k in saved ) ) ];",
+		"replace": "const order = [ ...Object.keys( read ), ...Object.keys( saved ).filter( ( k ) => ! ( k in read ) ) ];",
+		"why": "the record would change the order of its surfaces"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "order.filter( ( k ) => k in read || k in kept )",
+		"replace": "order",
+		"why": "a surface the run was asked to read and gave no entry for would be an empty entry in the record"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "if ( stale.length ) {\n\t\tthrow new Error( `the saved skeletons of",
+		"replace": "if ( false ) {\n\t\tthrow new Error( `the saved skeletons of",
+		"why": "entries whose inventory is missing or read from another draft would be kept and paired with the wrong elements"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "o.surfaces && ( record = { ...record, skeletons: withKeptSkeletons( record.skeletons, keep ) } );",
+		"replace": "",
+		"why": "the kept skeletons would never reach the record"
+	}
+]

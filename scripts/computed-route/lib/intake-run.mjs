@@ -25,7 +25,7 @@ import { refreshIntakeSkeletons } from './skeleton-rerun.mjs';
 import { prepareLooksAhead } from './setting-record.mjs';
 import { parseAllowMissingPaint } from './paint-gate.mjs';
 import { openDb } from './db.mjs';
-import { sourcesOf } from './freshness.mjs';
+import { sourcesOf, assertCurrent } from './freshness.mjs';
 import { writeCatalogue } from './intake-catalogue-run.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -222,6 +222,40 @@ export function recordProblems( record, ajv = loadAjv() ) {
 	return [ ...schemaProblems( ajv, INTAKE_SCHEMA, record ).map( ( p ) => `intake.json ${ p }` ), ...pageMapProblems( record.pageMap, ajv ).map( ( p ) => `page map ${ p }` ) ];
 }
 
+// The surfaces a `--surfaces` run does not read again: the saved intake.json's skeleton entries other than the named ones (slugs or
+// surfaces.json ids), so the run's record still holds every surface (the skeletons stage builds its entries from the named surfaces
+// alone: Mama's lost 30 of 31 on 2026-11-01, and a site run that read one stale surface again would lose the rest). With no saved
+// intake.json (a first run) there is nothing to keep. Throws, naming the cause, when a kept surface's saved inventory is missing or no
+// longer describes the export (a run that kept those entries would pair their rows with the wrong elements: only a full run is right
+// then). `hashed` is sourcesOf( the export ).
+export function keptSurfaces( at, want, hashed ) {
+	if ( ! fs.existsSync( at.intake ) ) {
+		return { saved: {}, kept: {} };
+	}
+	const saved = readJson( at.intake ).skeletons || {};
+	const named = ( slug, x ) => want.includes( slug ) || want.includes( x?.id );
+	const kept = Object.fromEntries( Object.entries( saved ).filter( ( [ slug, x ] ) => ! named( slug, x ) ) );
+	const stale = [];
+	for ( const slug of Object.keys( kept ).filter( ( k ) => ! kept[ k ].gap && null != kept[ k ].inventory ) ) {
+		try {
+			assertCurrent( JSON.parse( fs.readFileSync( path.join( at.inventories, `${ slug }.json` ), 'utf8' ) ), at.folder, { label: `inventory ${ slug }`, current: hashed } );
+		} catch ( e ) {
+			stale.push( `${ slug } (${ e.code === 'ENOENT' ? 'no saved inventory' : e.message })` );
+		}
+	}
+	if ( stale.length ) {
+		throw new Error( `the saved skeletons of ${ stale.length } other surface(s) are missing or stale, so only a full run (without --surfaces) keeps them: ${ stale.slice( 0, 5 ).join( '; ' ) }${ stale.length > 5 ? '; ...' : '' }` );
+	}
+	return { saved, kept };
+}
+
+// The record's skeleton entries once a `--surfaces` run has read some surfaces again: every saved entry in its saved order, the read
+// surfaces' own entries from this run (a surface the saved record lacked comes last), the rest as saved.
+export function withKeptSkeletons( read, { saved, kept } ) {
+	const order = [ ...Object.keys( saved ), ...Object.keys( read ).filter( ( k ) => ! ( k in saved ) ) ];
+	return Object.fromEntries( order.filter( ( k ) => k in read || k in kept ).map( ( k ) => [ k, k in read ? read[ k ] : kept[ k ] ] ) );
+}
+
 // Stage 1. Returns the exit code; every line goes to `log`.
 export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l }\n` ) } = {} ) {
 	const t0 = Date.now();
@@ -246,6 +280,17 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	// The inputs are hashed before the worker reads any of them, so a draft edited during the run leaves a stale record.
 	const hashed = sourcesOf( at.folder );
 	const work = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-intake-' ) );
+	let keep = { saved: {}, kept: {} };
+	if ( o.surfaces ) {
+		try {
+			keep = keptSurfaces( at, o.surfaces, hashed );
+		} catch ( e ) {
+			say( `--surfaces refused: ${ e.message }` );
+			fs.rmSync( work, { recursive: true, force: true } );
+			return 1;
+		}
+		say( `--surfaces ${ o.surfaces.join( ',' ) }: those surfaces are read again; the other ${ Object.keys( keep.kept ).length } keep their saved skeletons` );
+	}
 	const job = { t0, manifestHash: manifest.manifestHash, defectsFile: at.defects, rerunDefects: o.rerunDefects, repo: o.repo, client: o.client, folder: at.folder, sources: hashed, entry: m.entry_drafts?.[ 0 ], harPath, record: o.record, widths: o.widths, surfaces: o.surfaces, inventoriesDir: at.inventories, factsFile: at.facts, runtimeSha: m.runtime_sha256 ?? 'none', progressFile: path.join( work, 'progress.log' ), blocksFile: path.join( work, 'look-blocks.json' ), outFile: path.join( work, 'result.json' ) };
 	fs.mkdirSync( at.inventories, { recursive: true } );
 	fs.writeFileSync( path.join( work, 'job.json' ), JSON.stringify( job ) );
@@ -280,6 +325,8 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	const built = buildRecord( { client: o.client, takenOn: new Date().toISOString(), manifest, result, sources: hashed } );
 	const { attempts } = built;
 	let { record } = built;
+	// The skeleton rows of the surfaces this run did not read are proposed again below from their saved inventories, with the read ones.
+	o.surfaces && ( record = { ...record, skeletons: withKeptSkeletons( record.skeletons, keep ) } );
 	// The skeleton rows proposed once more from the inventories this run saved, now the motion inventory is known (a
 	// marquee is recognised by its recorded loop): the rows `--rerun-skeletons` gives, so both paths agree.
 	const fw = openDb();
