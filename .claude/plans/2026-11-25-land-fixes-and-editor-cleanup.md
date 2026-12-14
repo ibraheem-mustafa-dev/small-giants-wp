@@ -190,7 +190,7 @@ Bean's usage is limited, so these run after the rerun and his review, in this or
 10. **After the rerun's fresh inventory, check Eye Care home card-grid copies 2 to 6:** their title slots should no longer sit on the svg (R073).
 11. **Test that placing glyphs with no upload credentials fails with a clear message** (`lib/tile-glyphs.mjs`, R073 half 3).
 12. **`skeleton-commerce-checkout-entry` fails on Eye Care's stale checked-in checkout inventory.** It did not fail in the R129 builder's final run; confirm with the full suite on `main`, else retake the inventory.
-13. **Reseed the shared framework database once** for `sgs/testimonial` (`block.json` `absentIn` gained `rating-scale`, `d0433d1c6`); the wave 15 gate fixes ran against the private copy `E:/sgs-tmp/w15-fullgates-db/sgs-framework.db`. Announce it in `E:/sgs-tmp/full-runs/events.log`.
+13. **Done 14 December:** the shared framework database was reseeded on `main` for `sgs/testimonial` (`absentIn` `rating-scale`, `d0433d1c6`); the role map was unchanged.
 14. **Lens flow re-read speed.** An Eye Care lens-configurator re-read costs about 11 minutes (`settleAnimations` loops in the harness read); make it settle once.
 15. **R015 and R067 live tests fail after the rerun.** R015: the burger sits at x136 against 20 at 768 because the nav keeps `justify-content:center` at tablet and `widthAlternatives` sits on the header row. R067: only `cardRadius` 0 against 24px is left. R150 waited on the lens re-read: rerun it.
 16. **Rest-open hover rows (R191 risk).** 16 new rest-open hover gap rows: Mama's 3, Indus 12, Eye Care 1 (board note on R191); decide per row whether the hold is wrongly dropped.
