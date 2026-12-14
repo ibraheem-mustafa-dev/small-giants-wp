@@ -326,12 +326,13 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	const { attempts } = built;
 	let { record } = built;
 	// The skeleton rows of the surfaces this run did not read are proposed again below from their saved inventories, with the read ones.
+	const readAgain = Object.keys( record.skeletons );
 	o.surfaces && ( record = { ...record, skeletons: withKeptSkeletons( record.skeletons, keep ) } );
 	// The skeleton rows proposed once more from the inventories this run saved, now the motion inventory is known (a
 	// marquee is recognised by its recorded loop): the rows `--rerun-skeletons` gives, so both paths agree.
 	const fw = openDb();
 	try {
-		record = refreshIntakeSkeletons( { intake: record, client: o.client, db: fw, repo: o.repo, allowMissingPaint: o.allowMissingPaint } ).intake;
+		record = refreshIntakeSkeletons( { intake: record, client: o.client, db: fw, repo: o.repo, allowMissingPaint: o.allowMissingPaint, only: o.surfaces ? readAgain : null } ).intake;
 	} catch ( e ) {
 		const error = `the motion-aware skeleton pass failed (${ e.message.split( '\n' )[ 0 ] }); the run's own skeleton rows are kept, so motion-dependent rules (a marquee) did not apply`;
 		say( error );

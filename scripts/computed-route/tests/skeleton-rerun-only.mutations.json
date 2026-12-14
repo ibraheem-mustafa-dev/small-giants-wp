@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/skeleton-rerun.mjs",
+		"find": "const again = only ? Object.fromEntries( Object.entries( intake.skeletons ).filter( ( [ slug ] ) => only.includes( slug ) ) ) : intake.skeletons;",
+		"replace": "const again = intake.skeletons;",
+		"why": "every surface would be proposed again after a run that read one surface again, and the marks on the others' rows lost"
+	},
+	{
+		"file": "lib/skeleton-rerun.mjs",
+		"find": "prepare( blocksOfRows( again ), client, { repo } );",
+		"replace": "prepare( blocksOfRows( intake.skeletons ), client, { repo } );",
+		"why": "the looks of every surface's blocks would be built for a run that proposes one surface"
+	}
+]

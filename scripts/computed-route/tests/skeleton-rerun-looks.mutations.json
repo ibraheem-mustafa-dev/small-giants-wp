@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/skeleton-rerun.mjs",
-		"find": "prepare( blocksOfRows( intake.skeletons ), client, { repo } );",
+		"find": "prepare( blocksOfRows( again ), client, { repo } );",
 		"replace": "",
 		"why": "each look is built on its own, minutes a block"
 	},

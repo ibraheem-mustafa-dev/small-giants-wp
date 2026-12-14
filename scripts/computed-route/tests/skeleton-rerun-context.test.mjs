@@ -75,3 +75,21 @@ test( 'MUST FAIL: the looks of every block the saved rows name, chosen or scored
 	assert.deepEqual( calls, [ [ [ 'sgs/hero', 'sgs/container', 'sgs/text' ], CLIENT, { repo: f.repo } ] ] );
 	f.done();
 } );
+
+test( 'MUST FAIL: refreshIntakeSkeletons with `only` proposes those surfaces again and leaves every other entry as it was saved', () => {
+	const f = fixture();
+	const other = { id: 'S-15', kind: 'page', name: 'Other', gap: 'not read', rows: [ { block: 'sgs/text', key: 'k1', draftId: 'k1' } ] };
+	const intake = { skeletons: { 'site-footer': f.skeletons[ 'site-footer' ], other }, breakpoints: BREAKPOINTS };
+	const seen = [];
+	const calls = [];
+	const res = refreshIntakeSkeletons( { intake, client: CLIENT, db, repo: f.repo, propose: spy( seen ), prepare: ( ...a ) => calls.push( a ), only: [ 'site-footer' ] } );
+	assert.equal( seen.length, 1, 'only the named surface is proposed' );
+	assert.deepEqual( calls, [ [ [], CLIENT, { repo: f.repo } ] ], 'the looks batch names the blocks of the named surfaces only' );
+	assert.deepEqual( res.intake.skeletons.other, other, 'the other surface keeps its saved entry, rows and keys' );
+	assert.ok( res.intake.skeletons[ 'site-footer' ] );
+	// Control: with no `only` the saved rows of every surface name their blocks to the batch.
+	const all = [];
+	refreshIntakeSkeletons( { intake, client: CLIENT, db, repo: f.repo, propose: spy( [] ), prepare: ( ...a ) => all.push( a ) } );
+	assert.deepEqual( all[ 0 ][ 0 ], [ 'sgs/text' ] );
+	f.done();
+} );

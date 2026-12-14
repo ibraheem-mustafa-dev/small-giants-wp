@@ -34,5 +34,11 @@
 		"find": "o.surfaces && ( record = { ...record, skeletons: withKeptSkeletons( record.skeletons, keep ) } );",
 		"replace": "",
 		"why": "the kept skeletons would never reach the record"
+	},
+	{
+		"file": "lib/intake-run.mjs",
+		"find": "only: o.surfaces ? readAgain : null",
+		"replace": "only: null",
+		"why": "an intake run with --surfaces would propose every surface again from its saved inventory (15 minutes on Eye Care, 72 review marks lost)"
 	}
 ]

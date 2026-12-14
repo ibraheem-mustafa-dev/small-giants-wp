@@ -108,11 +108,14 @@ const entryOf = ( slug, was, r, inventory ) => ( {
 export const blocksOfRows = ( skeletons ) => [ ...new Set( Object.values( skeletons ).flatMap( ( s ) => ( s.rows || [] ).flatMap( ( r ) => [ r.block, ...( r.candidates || [] ).map( ( c ) => c.block ) ] ) ).filter( Boolean ) ) ];
 
 // intake.json with its `skeletons` proposed again offline and collapsed as the intake run collapses them. A surface
-// whose inventory was not saved keeps its old entry and is listed in `missing`. The looks the saved rows name are built first in one parallel batch (`prepare`, lib/setting-record.mjs::prepareLooks):
+// whose inventory was not saved keeps its old entry and is listed in `missing`; with `only` the other surfaces keep their entries without being proposed again. The looks the saved rows name are built first in one parallel batch (`prepare`, lib/setting-record.mjs::prepareLooks):
 // the proposal itself builds each missing look on its own, minutes a block. Returns { intake, missing, before, after }.
-export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allowMissingPaint = [], prepare = prepareLooks, propose = undefined } ) {
-	prepare( blocksOfRows( intake.skeletons ), client, { repo } );
-	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, propose, skeletons: intake.skeletons, motion: loopingKeys( intake.inventory?.animations ), animations: intake.inventory?.animations ?? null, breakpoints: intake.breakpoints || [], pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [] } ) } );
+export function refreshIntakeSkeletons( { intake, client, db, repo = REPO, allowMissingPaint = [], prepare = prepareLooks, propose = undefined, only = null } ) {
+	// `only` (slugs): the surfaces proposed again; every other entry stays as it was saved, with its rows and the marks on them (an intake run that read
+	// some surfaces again with --surfaces, and a site run that reads one stale saved inventory again, leave the rest alone).
+	const again = only ? Object.fromEntries( Object.entries( intake.skeletons ).filter( ( [ slug ] ) => only.includes( slug ) ) ) : intake.skeletons;
+	prepare( blocksOfRows( again ), client, { repo } );
+	const run = rerunSkeletons( { client, db, repo, allowMissingPaint, propose, skeletons: again, motion: loopingKeys( intake.inventory?.animations ), animations: intake.inventory?.animations ?? null, breakpoints: intake.breakpoints || [], pageMap: withSiteIds( { repo, client, rows: intake.pageMap || [] } ) } );
 	const entries = Object.keys( intake.skeletons ).filter( ( slug ) => ! run.absorbed[ slug ] ).map( ( slug ) => run.surfaces[ slug ]?.entry || { surface: slug, ...intake.skeletons[ slug ] } );
 	const c = collapseSkeletons( entries );
 	return { intake: { ...intake, skeletons: c.skeletons }, missing: run.missing, before: c.before, after: c.after };
