@@ -567,6 +567,17 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 
 // The plan's counts: posts, menus and items it creates; everything else it changes (a saved template it removes is a
 // change; an adoption only fills the map).
+// The plan problems a build limited to some rows (`site-build.mjs --only <row key,...>`) must stop on: each problem names
+// its row first (`<row key>: ...`), and a problem of a row the build does not touch, or of a saved template (`template: ...`,
+// never touched by a limited build), is left out, so an edited header or template elsewhere on the site does not stop
+// adding new pages. With no list every problem stays.
+export function problemsInScope( problems, onlyRows ) {
+	if ( ! onlyRows ) {
+		return problems;
+	}
+	return problems.filter( ( m ) => onlyRows.includes( String( m ).split( ': ' )[ 0 ] ) );
+}
+
 export const tally = ( actions ) => ( {
 	creates: actions.filter( ( a ) => CREATES.includes( a.type ) ).length,
 	changes: actions.filter( ( a ) => ! CREATES.includes( a.type ) && 'adopt' !== a.type ).length,

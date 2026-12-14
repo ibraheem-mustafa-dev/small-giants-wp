@@ -1,0 +1,5 @@
+[
+	{"file": "lib/site-build-plan.mjs", "find": "\tif ( ! onlyRows ) {\n\t\treturn problems;\n\t}\n\treturn problems.filter", "replace": "\tif ( ! onlyRows ) {\n\t\treturn [];\n\t}\n\treturn problems.filter", "why": "a whole build drops every problem"},
+	{"file": "lib/site-build-plan.mjs", "find": "return problems.filter( ( m ) => onlyRows.includes( String( m ).split( ': ' )[ 0 ] ) );", "replace": "return problems;", "why": "a limited build stops on every row's problem (the old behaviour)"},
+	{"file": "lib/site-build-plan.mjs", "find": "return problems.filter( ( m ) => onlyRows.includes( String( m ).split( ': ' )[ 0 ] ) );", "replace": "return problems.filter( ( m ) => onlyRows.some( ( k ) => String( m ).startsWith( k ) ) );", "why": "a prefix match lets page:blog-search's problem stop a page:blog build"}
+]
