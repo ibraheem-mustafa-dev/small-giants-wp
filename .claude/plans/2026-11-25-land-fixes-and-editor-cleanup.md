@@ -196,6 +196,7 @@ Bean's usage is limited, so these run after the rerun and his review, in this or
 16. **Rest-open hover rows (R191 risk).** 16 new rest-open hover gap rows: Mama's 3, Indus 12, Eye Care 1 (board note on R191); decide per row whether the hold is wrongly dropped.
 17. **16 round-4 items cannot be checked** (checkout and basket items): adding to a clone's basket is a write, so they need a primed basket on the clone (`--prime-site`).
 18. **Round 4 serve stopgap.** The running review server serves round 4 through a copy in `E:/sgs-tmp/checklist/review3.html`; `serve.py` on disk routes `/review4` and `r4-answers.json` after its next restart; restart it and drop the copy.
+19. **Every fix card closes on a live check of the rebuilt clone (Bean, 14 December).** Bean's intent for the per-card tests was that they replace manual checks; today 219 of 220 merged cards have a test but only 21 are LIVE tests reading the rebuilt clone (the rest run the fix on recorded data), so round 4 still needed 137 eye checks. For each merged card whose register item can be read in the rendered clone, add or upgrade a LIVE test (draft against clone at 1440, 768 and 375, in the item's state: hover, open, clicked) that runs after every rerun; only items no script can read (motion feel, checkout with a basket) go to Bean's eye. Start with the cards of items Bean marks not fixed or partly fixed in round 4.
 
 ## Editor lane (merged into `main` with release batch 1)
 
