@@ -58,6 +58,6 @@ test( 'runIntake keeps them: the check runs before the worker and the merge befo
 	const at = ( s ) => src.indexOf( s );
 	assert.ok( at( 'keep = keptSurfaces( at, o.surfaces, hashed )' ) > 0 && at( 'keep = keptSurfaces( at, o.surfaces, hashed )' ) < at( 'await runIsolated( WORKER' ) );
 	// Only the surfaces this run read are proposed again: the others keep their rows and the marks on them (15 minutes and 72 marks on Eye Care).
-	assert.match( src, /allowMissingPaint: o\.allowMissingPaint, only: o\.surfaces \? readAgain : null \} \)/ );
+	assert.match( src, /only: o\.surfaces \? readAgain : null, allowMissingPaint: o\.allowMissingPaint \} \)/ );
 	assert.ok( at( 'withKeptSkeletons( record.skeletons, keep )' ) > at( 'let { record } = built' ) && at( 'withKeptSkeletons( record.skeletons, keep )' ) < at( 'refreshIntakeSkeletons( {' ) );
 } );

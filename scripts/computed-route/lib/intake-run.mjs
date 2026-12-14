@@ -332,7 +332,7 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	// marquee is recognised by its recorded loop): the rows `--rerun-skeletons` gives, so both paths agree.
 	const fw = openDb();
 	try {
-		record = refreshIntakeSkeletons( { intake: record, client: o.client, db: fw, repo: o.repo, allowMissingPaint: o.allowMissingPaint, only: o.surfaces ? readAgain : null } ).intake;
+		record = refreshIntakeSkeletons( { intake: record, client: o.client, db: fw, repo: o.repo, only: o.surfaces ? readAgain : null, allowMissingPaint: o.allowMissingPaint } ).intake;
 	} catch ( e ) {
 		const error = `the motion-aware skeleton pass failed (${ e.message.split( '\n' )[ 0 ] }); the run's own skeleton rows are kept, so motion-dependent rules (a marquee) did not apply`;
 		say( error );
