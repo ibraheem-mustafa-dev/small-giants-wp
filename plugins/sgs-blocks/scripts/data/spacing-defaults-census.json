@@ -6,6 +6,10 @@
   "accordion:headerPadding:left": "var(--sgs-accordion-header-pad-base-x)",
   "accordion:headerPadding:right": "var(--sgs-accordion-header-pad-base-x)",
   "accordion:headerPadding:top": "var(--sgs-accordion-header-pad-base-y)",
+  "modal:dialogPadding:bottom": "2rem",
+  "modal:dialogPadding:left": "2rem",
+  "modal:dialogPadding:right": "2rem",
+  "modal:dialogPadding:top": "3rem",
   "nav-bar-menu:itemBadgePadding:bottom": "0.2em",
   "nav-bar-menu:itemBadgePadding:left": "0.45em",
   "nav-bar-menu:itemBadgePadding:right": "0.45em",
@@ -14,5 +18,11 @@
   "nav-drawer:drawerPadding:left": "clamp(16px, 6vw, 32px)",
   "nav-drawer:drawerPadding:right": "clamp(16px, 6vw, 32px)"
  },
- "acknowledged_slug_gaps": {}
+ "acknowledged_slug_gaps": {},
+ "accepted_sides": {
+  "modal:dialogPadding:top": "Accepted under the framework rule that a gate fix never changes another site's output (CLAUDE.md, Decide a new setting's default on merit; Bean 2026-11-20): the stylesheet paints the literal 3rem/2rem (base and from 768px, plus the fullscreen close-button clearance calc), which equals spacing presets 60 and 50 only on the default scale. Painting the presets would render 28px/22px on one client site and 14px/12px and 16px/14px on others. Declaring and painting presets here is a per-site design change, not a gate fix.",
+  "modal:dialogPadding:right": "Accepted under the framework rule that a gate fix never changes another site's output (CLAUDE.md, Decide a new setting's default on merit; Bean 2026-11-20): the stylesheet paints the literal 3rem/2rem (base and from 768px, plus the fullscreen close-button clearance calc), which equals spacing presets 60 and 50 only on the default scale. Painting the presets would render 28px/22px on one client site and 14px/12px and 16px/14px on others. Declaring and painting presets here is a per-site design change, not a gate fix.",
+  "modal:dialogPadding:bottom": "Accepted under the framework rule that a gate fix never changes another site's output (CLAUDE.md, Decide a new setting's default on merit; Bean 2026-11-20): the stylesheet paints the literal 3rem/2rem (base and from 768px, plus the fullscreen close-button clearance calc), which equals spacing presets 60 and 50 only on the default scale. Painting the presets would render 28px/22px on one client site and 14px/12px and 16px/14px on others. Declaring and painting presets here is a per-site design change, not a gate fix.",
+  "modal:dialogPadding:left": "Accepted under the framework rule that a gate fix never changes another site's output (CLAUDE.md, Decide a new setting's default on merit; Bean 2026-11-20): the stylesheet paints the literal 3rem/2rem (base and from 768px, plus the fullscreen close-button clearance calc), which equals spacing presets 60 and 50 only on the default scale. Painting the presets would render 28px/22px on one client site and 14px/12px and 16px/14px on others. Declaring and painting presets here is a per-site design change, not a gate fix."
+ }
 }

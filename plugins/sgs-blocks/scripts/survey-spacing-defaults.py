@@ -63,7 +63,8 @@ another attribute's spacingDefaultsFor, or omits the tier or attributes its tier
 (never acknowledgeable). A preset's var() fallback is optional; one that is present must be the preset's theme size.
 A tier or when value must equal what its rule paints (the literal "0" is allowed there); a literal equal to a preset
 size is a note (the rule paints the literal, so painting the preset is owed), not a failure. A variant or media rule
-no entry covers fails the declaration of that side. `--strict` also fails (d) a governed side the stylesheet paints
+no entry covers fails the declaration of that side.
+A side listed with a reason under `accepted_sides` in the baseline is skipped by the declared-default, undeclared-default and uncovered-repaint checks: use it only where the stylesheet's literal must stay because painting a preset would change what other sites render. `--strict` also fails (d) a governed side the stylesheet paints
 (a length or a preset) that no declaration covers, and (e) any side still variant-dependent.
 
 LIMITS (stated, not hidden): tier-conditional rules (@media/@container) are not base defaults, and a tier or when
@@ -1591,10 +1592,12 @@ def length_map(census):
             if s.get('raw') and s['status'] in ('default', 'em-ambiguous', 'unknown', 'variant-dependent') and not s.get('already_preset')}
 
 
-def make_baseline(census):
+def make_baseline(census, accepted_sides=None):
+    accepted_sides = accepted_sides or {}
     return {'version': 1, 'note': 'Stylesheet lengths on Spacing-governed sides, not yet declared, as of the last --write-baseline. Phase E removes entries by declaring them in block.json::supports.sgs.spacingDefaults (a preset on an exact size match, else the literal).',
             'lengths': dict(sorted(length_map(census).items())),
-            'acknowledged_slug_gaps': {k: v for k, v in sorted(census['slug_gaps'].items())}}
+            'acknowledged_slug_gaps': {k: v for k, v in sorted(census['slug_gaps'].items())},
+            'accepted_sides': dict(sorted(accepted_sides.items()))}
 
 
 def run_check(census, baseline, strict=False):
@@ -1613,16 +1616,23 @@ def run_check(census, baseline, strict=False):
             fails.append(f'snapshot {site} lacks proposed default slug(s) {new} (not acknowledged in the baseline)')
         elif missing:
             notes.append(f'snapshot {site} lacks slug(s) {missing} (acknowledged in the baseline; --strict fails on it)')
+    accepted = baseline.get('accepted_sides', {})
     for d in census.get('declared_defaults', []):
+        if f'{d["block"]}:{d["attr"]}:{d["side"]}' in accepted:
+            continue
         for problem in d['problems']:
             fails.append(f'declared default {d["block"]}:{d["attr"]}:{d["side"]}: {problem}')
     undeclared = [(r, s) for r in census['attributes'] for s in r['sides'] if s['status'] == 'default']
     for r, s in undeclared if strict else ():
+        if f'{r["block"]}:{r["attr"]}:{s["side"]}' in accepted:
+            continue
         fails.append(f'undeclared default {r["block"]}:{r["attr"]}:{s["side"]} = {s["raw"]!r}; declare {s["proposed"]["value"]!r} in block.json::supports.sgs.spacingDefaults')
     if undeclared and not strict:
         notes.append(f'{len(undeclared)} governed side(s) paint a default no declaration covers (--strict fails on them)')
     repainted = [(r, s) for r in census['attributes'] for s in r['sides'] if s['status'] == 'variant-dependent']
     for r, s in repainted if strict else ():
+        if f'{r["block"]}:{r["attr"]}:{s["side"]}' in accepted:
+            continue
         o = s['overridden_by'][0]
         fails.append(f'uncovered repaint {r["block"]}:{r["attr"]}:{s["side"]}: {o["sel"]}{" " + o["cond"] if o["cond"] else ""} paints {o["raw"]}; declare it as a tier or when entry in block.json::supports.sgs.spacingDefaults')
     if repainted and not strict:
@@ -1768,6 +1778,10 @@ def gate_assertions(census):
         fails.append(f'--strict must fail on exactly the variant-dependent sides ({len(want)}), got {len(repainted)}')
     if any(x.startswith('uncovered repaint ') for x in run_check(census, base)[0]):
         fails.append('an uncovered repaint failed without --strict')
+    accepted = {f'{r["block"]}:{r["attr"]}:{x["side"]}': 'self-test' for r in census['attributes'] for x in r['sides'] if x['status'] in ('default', 'variant-dependent')}
+    f2, _ = run_check(census, {**base, 'accepted_sides': accepted}, strict=True)
+    if not accepted or any(x.startswith(('undeclared default ', 'uncovered repaint ')) for x in f2):
+        fails.append('an accepted side still failed --strict')
     return fails
 
 
@@ -1813,7 +1827,7 @@ def main():
     census = build_census(tree)
     if args.write_baseline:
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
-        BASELINE.write_text(json.dumps(make_baseline(census), indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+        BASELINE.write_text(json.dumps(make_baseline(census, (read_json(BASELINE) if BASELINE.exists() else {}).get('accepted_sides')), indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
         print(f'wrote {BASELINE.relative_to(REPO)} ({len(length_map(census))} lengths, {len(census["slug_gaps"])} acknowledged slug gap site(s))', file=sys.stderr)
         return 0
     if args.check:
