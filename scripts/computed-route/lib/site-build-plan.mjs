@@ -578,6 +578,21 @@ export function problemsInScope( problems, onlyRows ) {
 	return problems.filter( ( m ) => onlyRows.includes( String( m ).split( ': ' )[ 0 ] ) );
 }
 
+// What a build limited to `onlyRows` runs from a plan (planBuild's result): { problems } to stop on, else { actions, options }.
+// A plan with problems carries no actions; when its stops came from the posts and later steps it keeps the rest under
+// `planned`, which a limited build whose own rows have no problem then takes. A plan that stopped earlier (the page map or the
+// menus, which every row reads) planned nothing for any row, so its problems all stand. A whole build (no list) is the plan as it is.
+export function planInScope( plan, onlyRows ) {
+	const problems = problemsInScope( plan.problems, onlyRows );
+	if ( problems.length ) {
+		return { problems };
+	}
+	if ( ! plan.problems.length ) {
+		return { problems: [], actions: plan.actions, options: plan.options };
+	}
+	return plan.planned ? { problems: [], actions: plan.planned.actions, options: plan.planned.options } : { problems: plan.problems };
+}
+
 export const tally = ( actions ) => ( {
 	creates: actions.filter( ( a ) => CREATES.includes( a.type ) ).length,
 	changes: actions.filter( ( a ) => ! CREATES.includes( a.type ) && 'adopt' !== a.type ).length,

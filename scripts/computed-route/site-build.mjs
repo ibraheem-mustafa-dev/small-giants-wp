@@ -62,7 +62,7 @@ import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
 import { idsProvisional, readIdsSite, readPageMap, rowsForSite, writeIdsSite, writeMenuMap, writePageMap } from './lib/site-build-map.mjs';
 import { readState } from './lib/site-build-state.mjs';
 import { readLinkTextReport, readSurfaces } from './lib/site-build-labels.mjs';
-import { PHASES, planBuild, problemsInScope, tally } from './lib/site-build-plan.mjs';
+import { PHASES, planBuild, planInScope, tally } from './lib/site-build-plan.mjs';
 import { promoteSiteOptions, withSiteOptions } from './lib/site-build-options.mjs';
 import { applyPhase, wpBuildPage } from './lib/site-build-apply.mjs';
 import { openDetachedSession, readEnv } from './lib/wp-run-session.mjs';
@@ -280,12 +280,12 @@ try {
 		const link = readLinkTextReport( { repo, client } );
 		const p = planBuild( { rows, state: readState( runPhp, rows ), repo, client, linkText: link.text, menuLinks: menuLinksOf( { repo, client, site, rows } ), flowProducts: flowProductIdsFor( { repo, client, site, rows } ).ids, provisionalIds, shopSwitchTerm: shopSwitchTerm() } );
 		p.notes.push( ...link.conflicts );
-		const problems = problemsInScope( p.problems, onlyRows );
-		if ( problems.length ) {
-			problems.forEach( ( m ) => console.error( `STOP ${ m }` ) );
-			throw new Error( `${ problems.length } problem(s); nothing was written` );
+		const scoped = planInScope( p, onlyRows );
+		if ( scoped.problems.length ) {
+			scoped.problems.forEach( ( m ) => console.error( `STOP ${ m }` ) );
+			throw new Error( `${ scoped.problems.length } problem(s); nothing was written` );
 		}
-		const all = withSiteOptions( p, { repo, client, runPhp } );
+		const all = withSiteOptions( { ...p, actions: scoped.actions, options: scoped.options }, { repo, client, runPhp } );
 		if ( templatesOnly ) {
 			return { ...all, actions: all.actions.filter( ( a ) => [ 'template', 'template-remove' ].includes( a.type ) ), options: all.options.filter( ( o ) => o.name.startsWith( 'sgs_site_build_templates[' ) ) };
 		}
