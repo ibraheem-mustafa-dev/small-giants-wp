@@ -193,7 +193,7 @@ It sits beside the steps on wide containers (`summaryPosition` start or end) and
 | FR-43-4 | built | Terminal: email-capture lead-gen handoff (result emailed over `wp_mail()` via `Form_Mailer`) + inherited rate-limit |
 | FR-43-5 | built | Terminal: real purchase via Spec 27's `/sgs/v1/cart/add-item` proxy, unmodified |
 | FR-43-6 | built | A saved `sgs_choice_flow` post shown by a linked `sgs/choice-flow` (`flowId` + `flowIsLinked`, same picker as Spec 42), inline or inside a full-screen `sgs/modal`; the root prints `data-flow-slug` |
-| FR-43-7 | partly built | Mama's Munches: one product, only the pack priced; the redesign's flow is inline in the buy box (Bean 2026-11-01); every choice shows at once in the buy box's Pick a set mode (Spec 27 FR-27-PS1 to FR-27-PS5, `plugins/sgs-blocks/src/blocks/buybox/configurator.php`; browser check on the Mama's mirror still to do); the modal journeys are built |
+| FR-43-7 | partly built | Mama's Munches: one product, only the pack priced; the redesign's flow is inline in the buy box (Bean 2026-11-01); every choice shows at once in the buy box's Pick a set mode (Spec 27 FR-27-PS1 to FR-27-PS5, `plugins/sgs-blocks/src/blocks/buybox/configurator.php`; browser-checked on the live shop on 2026-12-14: the Gift Box and Taster Trio product pages at 375 and 1440); the modal journeys are built |
 | FR-43-8 | built | `sgs_choice_flow` CPT: same literal capability/cache/revision values as Spec 42 |
 | FR-43-9 | built | Own small IAPI store: `sgs/form-step` has no runtime to extend, `sgs/form`'s engine stays block-private |
 | FR-43-10 | built | A product-option step reads any attribute of the flow's product: variation attributes price via `Product_Manifest::build()`, the rest are unpriced answers |
