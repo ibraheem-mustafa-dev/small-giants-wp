@@ -31,7 +31,8 @@
 		],
 		"sgs/buybox": [
 			{
-				"galleryStickerText": "New"
+				"galleryStickerText": "New",
+				"galleryTagText": "Sale"
 			}
 		],
 		"sgs/card-grid": [

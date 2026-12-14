@@ -309,9 +309,9 @@ final class GoogleReviewsLogoAlwaysShownTest extends TestCase {
 		$this->assertSame( 1, preg_match( '#:where\( \.sgs-google-reviews__arrow:hover, \.sgs-google-reviews__arrow:focus-visible(?::where\(:not\([^)]*\)\))? \) \{([^}]*)\}#', $css, $h ) );
 		$this->assertStringContainsString( 'border-color: var( --sgs-gr-blue );', $h[1] );
 		$this->assertStringNotContainsString( 'background-color', $h[1] );
-		$this->assertSame( 1, preg_match( '#:where\( \.sgs-google-reviews__write-review:hover \) \{([^}]*)\}#', $css, $wh ) );
+		$this->assertSame( 1, preg_match( '#:where\( \.sgs-google-reviews__write-review:hover, \.sgs-google-reviews__write-review:focus-visible(?::where\(:not\([^)]*\)\))? \) \{([^}]*)\}#', $css, $wh ) );
 		$this->assertStringContainsString( 'border-color: var( --sgs-gr-blue );', $wh[1] );
-		$this->assertSame( 1, preg_match( '#:where\( \.sgs-google-reviews__see-all:hover \) \{([^}]*)\}#', $css, $sh ) );
+		$this->assertSame( 1, preg_match( '#:where\( \.sgs-google-reviews__see-all:hover, \.sgs-google-reviews__see-all:focus-visible(?::where\(:not\([^)]*\)\))? \) \{([^}]*)\}#', $css, $sh ) );
 		$this->assertStringContainsString( 'var( --sgs-gr-blue-dark )', $sh[1] );
 		// Sizes follow Google's UI (40px pills and arrows), not the project's 44px target; the keyboard ring is the focus system's, not a Google-blue one.
 		$this->assertMatchesRegularExpression( '#min-height: 40px;\s*padding: 0 22px#', $css );
