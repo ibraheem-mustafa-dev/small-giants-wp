@@ -448,24 +448,39 @@
 			"_comment": "box-shape atom's own 4-side box ({top,right,bottom,left}) — replaces the retired native __experimentalBorder width. Untiered — per-device border width is cancelled (CLAUDE.md 'Border controls')."
 		},
 		"borderStyle": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "solid"
 		},
 		"borderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"borderColourHover": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"_comment": "box-shape atom's hover colour, colour-only (2026-09-07) — no hover variant for width/style/radius, matching sgs/button's/sgs/container's own states.hover.attrMap convention."
 		},
 		"borderColourHoverGradient": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": ""
 		},
 		"overlayColour": {

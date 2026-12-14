@@ -3541,7 +3541,10 @@
 			"description": "Pick a set only: background of the live preview box. A palette slug or a hex colour."
 		},
 		"previewBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Pick a set only: border colour of the live preview box."
 		},

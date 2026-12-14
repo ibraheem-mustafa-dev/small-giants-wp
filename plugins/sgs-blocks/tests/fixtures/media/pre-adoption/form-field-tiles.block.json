@@ -771,22 +771,17 @@
 			"description": "Border width of each tile as a {top,right,bottom,left} box or a {desktop,tablet,mobile} object of boxes. Empty = the stylesheet's 2px. A chosen tile takes its width from tileSelectedBorderWidth."
 		},
 		"tileBorderStyle": {
-			"type": "string",
-			"enum": [
-				"none",
-				"solid",
-				"dashed",
-				"dotted",
-				"double",
-				"groove",
-				"ridge",
-				"inset",
-				"outset"
+			"type": [
+				"string",
+				"object"
 			],
 			"default": "solid"
 		},
 		"tileBorderColour": {
-			"type": "string",
+			"type": [
+				"string",
+				"object"
+			],
 			"default": "",
 			"description": "Resting border colour of each tile (slug or CSS colour). Empty = the stylesheet's border colour. The hover and selected colours still apply."
 		},
