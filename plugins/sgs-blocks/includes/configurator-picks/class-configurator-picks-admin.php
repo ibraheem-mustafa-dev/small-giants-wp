@@ -111,7 +111,7 @@ final class Configurator_Picks_Admin {
 		echo '<option value="equal"' . \selected( $share, 'equal', false ) . '>' . esc_html__( 'Equally', 'sgs-blocks' ) . '</option>';
 		echo '<option value="counts"' . \selected( $share, 'counts', false ) . '>' . esc_html__( 'Shopper sets counts', 'sgs-blocks' ) . '</option>';
 		echo '</select></label></p>';
-		echo '<p class="description">' . esc_html__( "Set 'No more than' to 1 for a single choice.", 'sgs-blocks' ) . '</p>';
+		echo '<p class="description">' . esc_html__( "For a single choice, set 'No more than' to 1 and 'If they pick one too many' to 'Swap out the oldest pick', so a new pick replaces the old one.", 'sgs-blocks' ) . '</p>';
 		echo '<p class="description">' . esc_html__( 'Groups show on the product page in the order you drag the attributes into. Each option is not counted in stock, so an option can be oversold. Click Update to save these choices.', 'sgs-blocks' ) . '</p>';
 		echo '</div>';
 		echo '</div>';

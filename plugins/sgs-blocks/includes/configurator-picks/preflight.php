@@ -33,7 +33,7 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_preflight_issues' ) ) {
 				$issues[] = array(
 					'code'     => 'picks_too_few_options',
 					/* translators: %s: option group name, e.g. Flavour. */
-					'message'  => sprintf( __( "'%s' lets shoppers pick several, but it has fewer than two options.", 'sgs-blocks' ), $label ),
+					'message'  => sprintf( __( "'%s' is a pick group on the product page, but it has fewer than two options.", 'sgs-blocks' ), $label ),
 					'severity' => 'blocker',
 				);
 			}

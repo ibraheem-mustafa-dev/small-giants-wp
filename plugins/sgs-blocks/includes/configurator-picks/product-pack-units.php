@@ -50,8 +50,10 @@ function sgs_save_product_pack_units_field( $product ): void {
 	if ( ! isset( $_POST['sgs_product_pack_units'] ) ) {
 		return; // A save that did not come from the product screen (quick edit, REST, import) leaves the number alone.
 	}
-	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
-	$units = min( SGS_PRODUCT_PACK_UNITS_MAX, absint( wp_unslash( $_POST['sgs_product_pack_units'] ) ) );
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce as above; cast to an int and clamped on the next line.
+	$posted = wp_unslash( $_POST['sgs_product_pack_units'] );
+	// A negative or non-numeric value clears the count; it never becomes a positive one.
+	$units = is_scalar( $posted ) ? max( 0, min( SGS_PRODUCT_PACK_UNITS_MAX, (int) $posted ) ) : 0;
 	if ( $units > 0 ) {
 		$product->update_meta_data( Configurator_Groups::PRODUCT_PACK_UNITS_META, $units );
 	} else {
