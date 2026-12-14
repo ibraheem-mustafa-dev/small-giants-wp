@@ -92,8 +92,8 @@ final class Configurator_Picks_Rest {
 		return array(
 			'pack'    => array(
 				'axis'        => $pack['key'],
-				'found'       => '' !== $pack['key'] && array() !== $pack['units'] && array() === $pack['unparseable'],
-				'sizes'       => array_values( $pack['units'] ),
+				'found'       => sgs_picks_pack_readable( $pack ),
+				'sizes'       => sgs_picks_pack_sizes( $pack ),
 				'unparseable' => array_map( 'wp_strip_all_tags', $pack['unparseable'] ),
 			),
 			'groups'  => $groups,

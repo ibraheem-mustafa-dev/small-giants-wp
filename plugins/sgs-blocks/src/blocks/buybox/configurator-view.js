@@ -41,6 +41,8 @@ function initRoot( root ) {
 	const templateOne = shell.dataset.summaryOne || '';
 	const packAxis = shell.dataset.packAxis || '';
 	const packUnits = parse( shell.dataset.packUnits );
+	// A product with no pack option that holds a set number of pieces (a gift box of 12).
+	const packFixed = parseInt( shell.dataset.packFixed, 10 ) || 0;
 	const packLabels = parse( shell.dataset.packLabels );
 	const layerAxis = shell.dataset.layerAxis || '';
 	const layerColours = parse( shell.dataset.layerColours );
@@ -81,7 +83,7 @@ function initRoot( root ) {
 			} );
 		}
 	};
-	const pack = () => parseInt( packUnits[ selections[ packAxis ] ], 10 ) || 0;
+	const pack = () => packFixed || parseInt( packUnits[ selections[ packAxis ] ], 10 ) || 0;
 
 	function syncInputs( group ) {
 		group.inputs.forEach( ( input ) => {
@@ -284,7 +286,8 @@ function initRoot( root ) {
 			variant.textContent = text;
 		}
 		const combo = seed.combos && seed.combos[ Object.keys( selections ).sort().map( ( t ) => `${ t }:${ selections[ t ] }` ).join( '|' ) ];
-		const each = combo && pack() > 0 ? perUnitText( parseInt( combo.priceMinor, 10 ), pack(), seed.currencySymbol || '£' ) : '';
+		// The each-price compares pack options, so a fixed box (one size, no choice) prints none.
+		const each = combo && ! packFixed && pack() > 0 ? perUnitText( parseInt( combo.priceMinor, 10 ), pack(), seed.currencySymbol || '£' ) : '';
 		if ( perUnitEl ) {
 			perUnitEl.hidden = '' === each;
 			perUnitEl.textContent = each;

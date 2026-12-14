@@ -24,6 +24,9 @@ final class Configurator_Groups {
 	/** Term meta holding an explicit pack number. */
 	const PACK_UNITS_META = '_sgs_pack_units';
 
+	/** Product meta holding the pieces in a product that has no pack-size option (a gift box of 12). */
+	const PRODUCT_PACK_UNITS_META = '_sgs_product_pack_units';
+
 	/**
 	 * The key a product attribute is known by: the taxonomy name for a global attribute, `sanitize_title( name )` for a local one.
 	 *
@@ -141,18 +144,24 @@ final class Configurator_Groups {
 	 * The axis is the product's own `_sgs_pack_size_axis` marker. A term's `_sgs_pack_units` wins; otherwise its name must
 	 * hold exactly one run of digits. Options that give no number are listed in `unparseable` (their labels).
 	 *
+	 * A product with no pack axis may hold a fixed number of pieces instead (`_sgs_product_pack_units`, "Pieces in this
+	 * product" on the product screen): `fixed` carries it, so a gift box of 12 splits its picks like a pack of 12.
+	 *
 	 * @param int                            $product_id Product ID.
 	 * @param array<int,array<string,mixed>> $groups     Resolver output.
-	 * @return array{key:string,units:array<string,int>,unparseable:string[]} `key` is '' when the product has no pack axis.
+	 * @return array{key:string,units:array<string,int>,unparseable:string[],fixed:int} `key` is '' when the product has no
+	 *         pack axis; `fixed` is 0 unless it has none and holds a set number of pieces.
 	 */
 	public static function pack( int $product_id, array $groups ): array {
 		$none = array(
 			'key'         => '',
 			'units'       => array(),
 			'unparseable' => array(),
+			'fixed'       => 0,
 		);
 		$axis = sanitize_key( (string) get_post_meta( $product_id, '_sgs_pack_size_axis', true ) );
 		if ( '' === $axis ) {
+			$none['fixed'] = absint( get_post_meta( $product_id, self::PRODUCT_PACK_UNITS_META, true ) );
 			return $none;
 		}
 		foreach ( $groups as $group ) {
@@ -174,6 +183,7 @@ final class Configurator_Groups {
 				'key'         => $axis,
 				'units'       => $units,
 				'unparseable' => $bad,
+				'fixed'       => 0,
 			);
 		}
 		return $none;

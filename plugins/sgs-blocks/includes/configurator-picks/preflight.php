@@ -37,11 +37,12 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_preflight_issues' ) ) {
 					'severity' => 'blocker',
 				);
 			}
-			if ( 'none' !== sgs_picks_share_mode( $group['flags']['share'] ?? 'none' ) && array() !== $pack['units'] && (int) $group['flags']['most'] > min( $pack['units'] ) ) {
+			$sizes = sgs_picks_pack_sizes( $pack );
+			if ( 'none' !== sgs_picks_share_mode( $group['flags']['share'] ?? 'none' ) && array() !== $sizes && (int) $group['flags']['most'] > min( $sizes ) ) {
 				$issues[] = array(
 					'code'     => 'picks_most_above_pack',
 					/* translators: 1: option group name, 2: smallest pack size. */
-					'message'  => sprintf( __( "'%1\$s' allows more picks than the smallest pack (%2\$d) holds.", 'sgs-blocks' ), $label, min( $pack['units'] ) ),
+					'message'  => sprintf( __( "'%1\$s' allows more picks than the smallest pack (%2\$d) holds.", 'sgs-blocks' ), $label, min( $sizes ) ),
 					'severity' => 'blocker',
 				);
 			}

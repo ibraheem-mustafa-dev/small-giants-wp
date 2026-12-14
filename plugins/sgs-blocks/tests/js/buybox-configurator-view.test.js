@@ -35,6 +35,21 @@ const click = ( root, slug ) => {
 };
 
 describe( 'Pick a set view', () => {
+	test( 'a fixed box with no pack option splits over its piece count and prints no each-price', async () => {
+		jest.resetModules();
+		document.body.innerHTML = GROUP( 'equal', 'vanilla' )
+			.replace( 'data-pack-axis="pa_size" data-pack-units=\'{"small":20}\' data-pack-labels=\'{"small":"20 pack"}\'', 'data-pack-axis="" data-pack-units="{}" data-pack-labels="{}" data-pack-fixed="12"' );
+		window.requestAnimationFrame = ( cb ) => cb();
+		await import( '../../src/blocks/buybox/configurator-view.js' );
+		const root = document.querySelector( '.sgs-buybox' );
+		expect( root.querySelector( '[data-sgs-pick]' ).dataset.packFixed ).toBe( '12' );
+		click( root, 'mango' );
+		expect( root.querySelector( '[data-sgs-caption]' ).textContent ).toBe( 'Your 12: 6 Vanilla · 6 Mango' );
+		click( root, 'mint' );
+		expect( root.querySelector( '[data-sgs-caption]' ).textContent ).toBe( 'Your 12: 4 Vanilla · 4 Mango · 4 Mint' );
+		expect( root.querySelector( '[data-sgs-per-unit]' ).hidden ).toBe( true );
+	} );
+
 	test( 'a one-pick summary template reads alone for one pick and gives way to the summary for more', async () => {
 		const root = await setup( 'equal', 'vanilla', '', '{split}' );
 		expect( root.querySelector( '[data-sgs-caption]' ).textContent ).toBe( 'All 20 Vanilla' );

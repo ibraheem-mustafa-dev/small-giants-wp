@@ -40,12 +40,12 @@ final class Configurator_Picks {
 	 * @param int                 $variation_id Variation ID (0 for a simple add).
 	 * @param array<string,mixed> $variations   Posted variation attributes (`attribute_pa_x` => slug).
 	 * @param array<int,array>    $groups       Resolver output.
-	 * @return int|null Null when the product has no pack axis or the chosen pack has no number.
+	 * @return int|null The fixed piece count of a product with no pack axis; null when it has neither, or the chosen pack has no number.
 	 */
 	public static function pack_for( int $product_id, int $variation_id, array $variations, array $groups ): ?int {
 		$pack = Configurator_Groups::pack( $product_id, $groups );
 		if ( '' === $pack['key'] ) {
-			return null;
+			return $pack['fixed'] > 0 ? $pack['fixed'] : null;
 		}
 		$slug = (string) ( $variations[ 'attribute_' . $pack['key'] ] ?? '' );
 		if ( '' === $slug && $variation_id > 0 && \function_exists( 'wc_get_product' ) ) {

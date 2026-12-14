@@ -19,7 +19,10 @@ namespace SGS\Blocks\Tests {
 	use function SGS\Blocks\sgs_picks_active_groups;
 	use function SGS\Blocks\sgs_picks_check;
 	use function SGS\Blocks\sgs_picks_distribute;
+	use function SGS\Blocks\sgs_picks_pack_readable;
+	use function SGS\Blocks\sgs_picks_pack_sizes;
 	use function SGS\Blocks\sgs_picks_parse_pack_number;
+	use function SGS\Blocks\sgs_picks_preflight_issues;
 	use function SGS\Blocks\sgs_picks_order_terms;
 	use function SGS\Blocks\sgs_picks_order_by_menu_order;
 	use function SGS\Blocks\sgs_picks_per_unit_pence;
@@ -32,6 +35,7 @@ namespace SGS\Blocks\Tests {
 
 		public static function setUpBeforeClass(): void {
 			require_once __DIR__ . '/support/picks-stubs.php';
+			require_once dirname( __DIR__, 2 ) . '/includes/configurator-picks/preflight.php';
 		}
 
 		private const FLAVOURS = array(
@@ -268,6 +272,50 @@ namespace SGS\Blocks\Tests {
 			$ordered = sgs_picks_order_by_menu_order( $alphabetical, array( 2 => 0, 7 => 1, 5 => 2 ) );
 			$this->assertSame( array( 'vanilla', 'mango', 'banana', 'coconut' ), array_column( $ordered, 'slug' ), 'ordered terms first; unordered keep their order after' );
 			$this->assertSame( array_column( $alphabetical, 'slug' ), array_column( sgs_picks_order_by_menu_order( $alphabetical, array() ), 'slug' ), 'no stored order changes nothing' );
+		}
+
+		// ── a product with no pack option and a fixed piece count (a gift box of 12) ──
+
+		/** Product 8 has no pack axis; only the flavour group, and `$fixed` pieces when given. */
+		private function fixed_box( int $fixed ): void {
+			$GLOBALS['sgs_t_meta'][8] = $fixed > 0 ? array( Configurator_Groups::PRODUCT_PACK_UNITS_META => (string) $fixed ) : array();
+			$GLOBALS['sgs_t_groups']  = array( $GLOBALS['sgs_t_groups'][1] );
+		}
+
+		public function test_a_fixed_box_splits_its_picks_over_its_piece_count(): void {
+			$this->fixed_box( 12 );
+			$data = Configurator_Picks::add_cart_item_data( array( Configurator_Picks::RAW_KEY => self::pick( 'strawberry', 'mango' ) ), 8, 80 );
+			$this->assertSame( array( array( 'label' => 'Flavour', 'value' => '6 Strawberry · 6 Mango' ) ), $data['sgs_flow_fields'] );
+			$this->assertSame( array( 'flavour' => array( 'strawberry' => 6, 'mango' => 6 ) ), $data['sgs_picks'] );
+			$this->assertSame( 12, Configurator_Picks::pack_for( 8, 80, array(), $GLOBALS['sgs_t_groups'] ) );
+		}
+
+		public function test_a_box_with_no_pack_option_and_no_piece_count_stays_a_plain_list(): void {
+			$this->fixed_box( 0 );
+			$data = Configurator_Picks::add_cart_item_data( array( Configurator_Picks::RAW_KEY => self::pick( 'strawberry', 'mango' ) ), 8, 80 );
+			$this->assertSame( 'Strawberry, Mango', $data['sgs_flow_fields'][0]['value'] );
+			$this->assertNull( Configurator_Picks::pack_for( 8, 80, array(), $GLOBALS['sgs_t_groups'] ) );
+		}
+
+		public function test_a_pack_option_wins_over_a_stored_piece_count(): void {
+			$GLOBALS['sgs_t_meta'][7][ Configurator_Groups::PRODUCT_PACK_UNITS_META ] = '12';
+			$pack = Configurator_Groups::pack( 7, $GLOBALS['sgs_t_groups'] );
+			$this->assertSame( 0, $pack['fixed'] );
+			$this->assertSame( '7 Strawberry · 7 Mango · 6 Vanilla', $this->item( self::pick( 'strawberry', 'mango', 'vanilla' ) )['sgs_flow_fields'][0]['value'] );
+		}
+
+		public function test_pack_sizes_and_readability_cover_both_kinds_of_product(): void {
+			$this->assertSame( array( 12 ), sgs_picks_pack_sizes( array( 'units' => array(), 'fixed' => 12 ) ) );
+			$this->assertSame( array( 8, 20 ), sgs_picks_pack_sizes( array( 'units' => array( 'a' => 8, 'b' => 20 ), 'fixed' => 0 ) ) );
+			$this->assertTrue( sgs_picks_pack_readable( array( 'units' => array(), 'unparseable' => array(), 'fixed' => 3 ) ) );
+			$this->assertFalse( sgs_picks_pack_readable( array( 'units' => array(), 'unparseable' => array(), 'fixed' => 0 ) ) );
+			$this->assertFalse( sgs_picks_pack_readable( array( 'units' => array( 'a' => 8 ), 'unparseable' => array( 'Big box' ), 'fixed' => 0 ) ) );
+		}
+
+		public function test_a_fixed_box_too_small_for_its_most_picks_is_a_setup_fault(): void {
+			$this->fixed_box( 2 );
+			$codes = array_column( sgs_picks_preflight_issues( $GLOBALS['sgs_t_groups'], Configurator_Groups::pack( 8, $GLOBALS['sgs_t_groups'] ) ), 'code' );
+			$this->assertContains( 'picks_most_above_pack', $codes );
 		}
 
 		public function test_active_groups_need_two_options(): void {

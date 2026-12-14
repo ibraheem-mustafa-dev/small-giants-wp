@@ -48,13 +48,13 @@ if ( ! function_exists( 'sgs_buybox_configurator_state' ) ) {
 		$pack   = \SGS\Blocks\Configurator_Groups::pack( $product_id, $all );
 		foreach ( $active as $key => $group ) {
 			$mode = \SGS\Blocks\sgs_picks_share_mode( $group['flags']['share'] ?? 'none' );
-			// No readable pack number: a share mode cannot run, so the group is a plain list.
-			if ( 'none' !== $mode && ( '' === $pack['key'] || array() === $pack['units'] || array() !== $pack['unparseable'] ) ) {
+			// No readable pack number (no pack option and no fixed piece count): a share mode cannot run, so the group is a plain list.
+			if ( 'none' !== $mode && ! \SGS\Blocks\sgs_picks_pack_readable( $pack ) ) {
 				$mode = 'none';
 			}
 			$active[ $key ]['flags']['share'] = $mode;
 			if ( 'none' !== $mode ) {
-				$active[ $key ]['flags']['most'] = min( (int) $group['flags']['most'], max( $pack['units'] ) );
+				$active[ $key ]['flags']['most'] = min( (int) $group['flags']['most'], max( \SGS\Blocks\sgs_picks_pack_sizes( $pack ) ) );
 			}
 		}
 		return array(
@@ -409,6 +409,9 @@ if ( ! function_exists( 'sgs_buybox_configurator_open' ) ) {
 		}
 		$out .= ' data-pack-axis="' . esc_attr( $pack['key'] ) . '"';
 		$out .= ' data-pack-units="' . esc_attr( (string) wp_json_encode( (object) $pack['units'] ) ) . '"';
+		if ( $pack['fixed'] > 0 ) {
+			$out .= ' data-pack-fixed="' . esc_attr( (string) $pack['fixed'] ) . '"';
+		}
 		$out .= ' data-pack-labels="' . esc_attr( (string) wp_json_encode( (object) $pack_l ) ) . '"';
 		$out .= ' data-layer-axis="' . esc_attr( $layer ) . '"';
 		$out .= ' data-layer-colours="' . esc_attr( (string) wp_json_encode( (object) $layer_c ) ) . '">';
@@ -435,7 +438,8 @@ if ( ! function_exists( 'sgs_buybox_configurator_close' ) ) {
 		$styles    = sgs_buybox_configurator_styles();
 		$by_key    = is_array( $attributes['groupStyles'] ?? null ) ? $attributes['groupStyles'] : array();
 		$fallback  = sanitize_key( (string) ( $attributes['pickerStyle'] ?? '' ) );
-		$pack_max  = array() !== $state['pack']['units'] ? max( $state['pack']['units'] ) : 0;
+		$sizes     = \SGS\Blocks\sgs_picks_pack_sizes( $state['pack'] );
+		$pack_max  = array() !== $sizes ? max( $sizes ) : 0;
 		$out       = '';
 		$position  = $heading_offset;
 		$groups    = array();

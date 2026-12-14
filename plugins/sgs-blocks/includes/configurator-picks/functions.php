@@ -94,6 +94,34 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_parse_pack_number' ) ) {
 	}
 }
 
+if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_pack_sizes' ) ) {
+	/**
+	 * Every pack size a product offers: its pack options' numbers, or its one fixed piece count when it has no pack option.
+	 *
+	 * @param array{units?:array<string,int>,fixed?:int} $pack Configurator_Groups::pack() output.
+	 * @return int[] Empty when the product has neither.
+	 */
+	function sgs_picks_pack_sizes( array $pack ): array {
+		$fixed = (int) ( $pack['fixed'] ?? 0 );
+		if ( $fixed > 0 ) {
+			return array( $fixed );
+		}
+		return array_values( array_map( 'intval', (array) ( $pack['units'] ?? array() ) ) );
+	}
+}
+
+if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_pack_readable' ) ) {
+	/**
+	 * Whether a share mode can run: the product has a pack size and none of its pack options lacks a number.
+	 *
+	 * @param array{units?:array<string,int>,unparseable?:string[],fixed?:int} $pack Configurator_Groups::pack() output.
+	 * @return bool
+	 */
+	function sgs_picks_pack_readable( array $pack ): bool {
+		return array() !== sgs_picks_pack_sizes( $pack ) && array() === (array) ( $pack['unparseable'] ?? array() );
+	}
+}
+
 if ( ! function_exists( __NAMESPACE__ . '\\sgs_picks_distribute' ) ) {
 	/**
 	 * Split a pack equally over `$picks` picks: floor(N/k) each, the first N mod k get one extra (20 over 3 is 7, 7, 6).
