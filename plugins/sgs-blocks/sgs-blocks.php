@@ -317,6 +317,13 @@ Sgs_Toast::register();
 require_once SGS_BLOCKS_PATH . 'includes/class-org-website-schema.php';
 Org_Website_Schema::register();
 
+// Blog JSON-LD: BlogPosting (+ the reviewed WebPage) on a post, ProfilePage on an author archive (Spec 27 FR-27-E5),
+// with the post reviewer fields and the author's "Job title" profile field it reads. Steps aside like the emitter above.
+require_once SGS_BLOCKS_PATH . 'includes/class-author-job-title.php';
+require_once SGS_BLOCKS_PATH . 'includes/class-blog-schema.php';
+Author_Job_Title::register();
+Blog_Schema::register();
+
 // Store-page noindex rule (wp_robots filter) — cart/checkout/account/account-block pages/WC endpoints (FR-30-9 F3).
 // SEC-9: defers to active SEO plugin on cart/checkout; always noindexes account + endpoints.
 require_once SGS_BLOCKS_PATH . 'includes/class-noindex-store-pages.php';

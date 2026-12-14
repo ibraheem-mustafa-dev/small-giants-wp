@@ -36,6 +36,8 @@
  * - Current menu item panel: adds a Document sidebar "Current menu item" picker on pages, posts
  *   and products (post meta sgs_nav_current_item, read by a menu with "Mark the page's own
  *   item" on) — see nav-current-item-panel.js.
+ * - Post review panel: adds a Document sidebar "Expert review" panel (reviewer name, role, date) on
+ *   posts, read by the blog's structured data — see post-review-panel.js.
  * - Product Collection "same term" extension: adds a `sgsSameTermAs`
  *   taxonomy-picker panel to WooCommerce's `woocommerce/product-collection`
  *   block only — see product-collection-same-term.js. The frontend query
@@ -64,6 +66,7 @@ import './responsive-visibility';
 import './cpt-default-panel';
 import './mega-section-page-panel';
 import './nav-current-item-panel';
+import './post-review-panel';
 import './product-collection-same-term';
 import './product-filter-chips-gap';
 import './product-filter-look';
