@@ -166,7 +166,8 @@ def parse_marker(raw: str, marker: str):
 
 def default_upload(use_alias: bool, local: Path, remote: str) -> int:
     from deploy_ship import upload_resumable  # the deploy's own resumable upload
-    return upload_resumable(use_alias, str(local), remote, False)
+    # sftp's batch parser reads a backslash as an escape, so a Windows scratch path goes in with forward slashes.
+    return upload_resumable(use_alias, Path(local).as_posix(), remote, False)
 
 
 def default_backup(target_key: str) -> int:
