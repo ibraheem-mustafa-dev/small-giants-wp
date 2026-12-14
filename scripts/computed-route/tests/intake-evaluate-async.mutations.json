@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/harness-evaluate.mjs",
+		"find": "\t\t\tawait runClock( page, o.stepMs, opts );\n",
+		"replace": "\t\t\tawait new Promise( ( r ) => setTimeout( r, 1 ) );\n",
+		"why": "the clock would not run beside the function, so it would never return"
+	},
+	{
+		"file": "lib/harness-evaluate.mjs",
+		"find": "if ( spent >= maxMs ) {",
+		"replace": "if ( false ) {",
+		"why": "a function that never returns would hang the read again"
+	},
+	{
+		"file": "lib/harness-evaluate.mjs",
+		"find": "if ( o.disable.includes( 'clock' ) || ! await underHarness( page ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a page with no harness would have its clock run (and fail) instead of being evaluated as it is"
+	},
+	{
+		"file": "lib/harness-evaluate.mjs",
+		"find": "\t\t\tif ( ! finished ) {\n\t\t\t\tthrow e;\n\t\t\t}\n",
+		"replace": "",
+		"why": "a clock step that fails while the function is still running would be ignored"
+	},
+	{
+		"file": "lib/harness-evaluate.mjs",
+		"find": "await Promise.race( [ run.catch( () => {} ), new Promise( ( r ) => setTimeout( r, GRACE_MS ).unref() ) ] );",
+		"replace": "",
+		"why": "every evaluate would move virtual time by a step, whether or not it waits on the page's timers"
+	},
+	{
+		"file": "lib/harness-evaluate.mjs",
+		"find": "'evaluate' === k ? ( fn, arg ) => evaluateAsync( t, fn, arg, opts )",
+		"replace": "'evaluate' === k ? ( fn, arg ) => t.evaluate( fn, arg )",
+		"why": "the settle of a revealed state would hang on its two frames again"
+	},
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "const states = await discoverReveals( driven, {",
+		"replace": "const states = await discoverReveals( page, {",
+		"why": "the reveal probes and the settle after each state would hang under the harness clock again"
+	},
+	{
+		"file": "lib/skeleton-inventory.mjs",
+		"find": "res.records = await readReveals( { page: driven, ",
+		"replace": "res.records = await readReveals( { page, ",
+		"why": "the settle after each revealed state's read would hang under the harness clock again"
+	}
+]

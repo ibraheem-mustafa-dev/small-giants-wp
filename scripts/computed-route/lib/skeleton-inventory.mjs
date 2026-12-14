@@ -12,6 +12,7 @@ import { discoverReveals, readReveals } from './skeleton-reveal.mjs';
 import { readProductTexts } from './skeleton-product-texts.mjs';
 import { addDataBranches } from './skeleton-data-branches.mjs';
 import { recId } from './reveal-merge.mjs';
+import { clockDriven } from './harness-evaluate.mjs';
 import { ALL_TEXT_CAP } from './skeleton-model.mjs';
 import { uaKeyOf } from './skeleton-paint-conservation.mjs';
 
@@ -497,16 +498,19 @@ async function addReveals( { page, res, args, reveal, w, log, ready = null } ) {
 	}
 	const held = { count: 0 };
 	let found = [];
+	// Under the intake harness's paused clock the page's own timers and frames never fire by themselves, so the reveal reads evaluate
+	// through lib/harness-evaluate.mjs::clockDriven (a draft served on its own is read as it is).
+	const driven = clockDriven( page );
 	await holdNavigation( page, async () => {
-		const states = await discoverReveals( page, { root: args[ 0 ], records: reveal.records, log, reach: !! reveal.reach, ready } );
+		const states = await discoverReveals( driven, { root: args[ 0 ], records: reveal.records, log, reach: !! reveal.reach, ready } );
 		const read = async () => {
-			const r = await page.evaluate( collect, args );
+			const r = await driven.evaluate( collect, args );
 			if ( r.error ) {
 				throw new Error( `${ r.error } in a reveal state at ${ w }px` );
 			}
 			return r.records;
 		};
-		res.records = await readReveals( { page, states, read, base: res.records, log, ready } );
+		res.records = await readReveals( { page: driven, states, read, base: res.records, log, ready } );
 		found = states;
 		log( `inventory ${ w }px reveals: ${ states.length } states, ${ res.records.length } elements${ held.count ? `; ${ held.count } navigation(s) a probed control tried were held` : '' }` );
 	}, held );
