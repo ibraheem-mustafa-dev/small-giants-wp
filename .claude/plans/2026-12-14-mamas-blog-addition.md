@@ -97,7 +97,7 @@ Why: FP-11 and FP-13: the closing check is the page against the draft, and Bean'
 Why: the blog is an addition only. Changes: none. Done when: `node scripts/computed-route/site-check.mjs` passes on the copy; the shop's pages, basket, checkout and account render as on `local-mamas`; no link on the site reaches the generic `/?s=` page except the blog's own search. Depends on: 6. Status: not started
 
 ### Task 8: Docs and the route's gaps
-Why: the route's limits are recorded where Front H will find them. Changes: Spec 48 parked FRs, each with its trigger (the next client handoff that adds pages to a built site): an add-on handoff for an already-built site; search, author and category drafts built as result lists; the `author` template. The register gets the route's faults from Task 6. `sites/mamas-munches-redesign/CLAUDE.md` records the blog and the folder `sites/mamas-munches-blog/`. Touches: `.claude/specs/48-CLONING-SYSTEM.md`, `.claude/reports/2026-12-01-clone-faults/`, the site brief. Done when: `python .claude/hooks/handoff-preflight.py --check` passes. Depends on: 6. Status: not started
+Why: the route's limits are recorded where Front H will find them. Changes: Spec 48 FR-48-118, parked with its trigger (done 14 December: the add-on handoff, drawn result lists and the `author` template). The register gets the route's faults from Task 6. `sites/mamas-munches-redesign/CLAUDE.md` records the blog and the folder `sites/mamas-munches-blog/`. Touches: `.claude/specs/48-CLONING-SYSTEM.md`, `.claude/reports/2026-12-01-clone-faults/`, the site brief. Done when: `python .claude/hooks/handoff-preflight.py --check` passes. Depends on: 6. Status: not started
 
 ## Wave 3: Live
 

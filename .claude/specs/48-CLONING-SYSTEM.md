@@ -2054,6 +2054,18 @@ Fill decides whether to write a draft value by comparing it with a baseline: the
 
 Status: built (2026-12-10). Proof: `scripts/computed-route/tests/fill-host-paint.test.mjs` (15 tests, 22 of 22 mutations killed), `tests/fill-parent-preset.test.mjs` (9 tests, 9 of 9; the Indus `mega-trade` shape is the whole-Fill MUST FAIL case: the group heading's draft `none` is written where the panel prints uppercase, and settled equal where the draft is uppercase), `tests/site-run-host-order.test.mjs` (3 tests, 4 of 4). EC-057 on a copy of Eye Care's header and four mega panels (`local-mediatest-ec-host-baseline`): the help panel's list items and links computed uppercase, 0.81px tracking before and compute `none`, normal tracking after, at 1440 and 768 as the draft (`none`, normal, 14px; the clone's 14.5px is another fault, EC-053); its headings stay uppercase as the draft; the brands, sunglasses and lenses panels' list items compute `none` at both widths where the brands panel's item is drawn uppercase at 1440 only (the item's own paint at 768 is `none`).
 
+### FR-48-118 -- A handoff that adds pages to a site already built
+
+A client who already has a built site sends a second Claude Design handoff that adds a section (Mama's Munches' blog, `sites/mamas-munches-redesign/blog-addition-handoff/`, 9 December 2026). The route cannot clone it as an addition today, for three reasons found on 14 December:
+
+- **One draft folder per client.** Intake, the skeleton, apply and about twenty other readers build the path `sites/<client>/handoff` themselves, so a second folder is invisible to them; a manifest entry's `draftDir` is honoured only by Fill, origin, the pair checks and the walk. And the site build owns every site-wide setting on the site it builds (R-48-2), which an addition must leave as it is.
+- **Result lists are not drawn.** A search results, author or category draft becomes either the theme's own content in the page copy's shell (`lib/template-copies.mjs::DERIVED` gives `search` and `archive` the theme's look) or a page whose cards are copied as static content; nothing builds a list that follows the page's own results (core's Query Loop with `inherit`), and `sgs/post-grid` always runs its own query.
+- **No `author` template.** `lib/template-copies.mjs::HIERARCHY` and its serving order do not name `author`, so an author page draft has no surface.
+
+Mama's blog is built around all three by hand (plan `.claude/plans/2026-12-14-mamas-blog-addition.md`): the route runs unchanged on a temporary client folder, `sites/mamas-munches-blog/`, against a scratch copy, for the blog page and the post, and the search, author and topic pages are hand-built in the route's file layout.
+
+Status: not built (parked 2026-12-14). Trigger: the next client handoff that adds pages to an already-built site, or a second client draft with a search, author or topic results page.
+
 ## Appendix A. Fresh-site checklist
 
 Run in order on a new client site, by an agent. Commands run over SSH as `ssh hd "cd <site root> && wp ..."`, with `--user=Claude` on every write. A step marked (check) is not verified against the current host and is checked before the first run. A script replaces this checklist after the third client uses it (DESIGN decision 11).
