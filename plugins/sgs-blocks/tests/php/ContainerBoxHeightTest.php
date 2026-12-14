@@ -34,14 +34,32 @@ if ( ! function_exists( 'wp_json_encode' ) ) {
 
 if ( ! function_exists( 'wp_style_engine_get_styles' ) ) {
 	/**
-	 * wp_style_engine_get_styles() stub: these tests set no padding or margin, so it prints nothing.
+	 * Deterministic wp_style_engine_get_styles() stub for the base-spacing
+	 * (padding/margin) scoped-rule path (Spec 32, D293 no-inline contract).
+	 * Supports the 'spacing' => ['padding'=>[...], 'margin'=>[...]] shape that
+	 * SGS_Container_Wrapper actually passes.
 	 *
 	 * @param array $styles  Style-engine style tree.
-	 * @param array $options Options.
+	 * @param array $options Must contain 'selector'.
 	 * @return array{css: string}
 	 */
 	function wp_style_engine_get_styles( array $styles, array $options = array() ): array {
-		return array( 'css' => '' );
+		$selector = $options['selector'] ?? '';
+		$decls    = array();
+		foreach ( array( 'padding', 'margin' ) as $box_prop ) {
+			if ( empty( $styles['spacing'][ $box_prop ] ) || ! is_array( $styles['spacing'][ $box_prop ] ) ) {
+				continue;
+			}
+			foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+				if ( isset( $styles['spacing'][ $box_prop ][ $side ] ) && '' !== $styles['spacing'][ $box_prop ][ $side ] ) {
+					$decls[] = $box_prop . '-' . $side . ':' . $styles['spacing'][ $box_prop ][ $side ];
+				}
+			}
+		}
+		if ( ! $decls || '' === $selector ) {
+			return array( 'css' => '' );
+		}
+		return array( 'css' => $selector . '{' . implode( ';', $decls ) . ';}' );
 	}
 }
 
