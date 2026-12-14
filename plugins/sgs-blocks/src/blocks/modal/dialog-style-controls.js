@@ -138,14 +138,13 @@ export function DialogPaddingControl( { attributes, setAttributes } ) {
 			value={ attributes.dialogPadding }
 			onChange={ ( obj ) => setAttributes( { dialogPadding: obj } ) }
 		>
-			{ ( { tier, ownValue, setOwnValue } ) => (
+			{ ( { ownValue, setOwnValue } ) => (
 				<SgsBoxControl
 					label={ label }
 					hideLabelFromVision
 					defaults={ spacingDefaultsFor(
 						'sgs/modal',
-						'dialogPadding',
-						{ attributes, tier }
+						'dialogPadding'
 					) }
 					values={
 						ownValue && 'object' === typeof ownValue ? ownValue : {}
