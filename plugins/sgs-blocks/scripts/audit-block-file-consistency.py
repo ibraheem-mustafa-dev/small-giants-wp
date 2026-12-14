@@ -354,6 +354,14 @@ PREFIXED_HELPER_SUFFIXES = {
     'sgs_nav_shared_typography_hover_rule': [
         'TextDecorationHover', 'TextTransformHover', 'FontWeightHover',
     ],
+    # sgs/buybox's two photo labels (the sticker and the photo tag) are one definition (gallery-sticker.php) read twice, each
+    # call passing its prefix as the second argument ('gallerySticker', 'galleryTag'); the builders read every setting as
+    # $attributes[ $key . 'Suffix' ] (the _html, _css and _from_product functions share the one prefix), and the inspector
+    # panel (inspector-sticker.js) writes each as `${ prefix }Suffix`, so neither end names the attribute literally.
+    'sgs_buybox_gallery_sticker_html': [
+        'Position', 'Rotation', 'OffsetX', 'OffsetY', 'Decorative', 'Padding', 'Shape', 'Source',
+        'BorderStyle', 'BorderWidth',
+    ],
 }
 
 BREAKPOINT_SUFFIX_RE = re.compile(r'(Tablet|Mobile|Desktop)$')

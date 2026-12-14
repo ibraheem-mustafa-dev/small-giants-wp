@@ -57,7 +57,7 @@ $buybox_thumb_attrs = sgs_pcm_picture_attrs( $attributes, 'thumb' );
 		<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
 	</div>
 <?php endif; ?>
-<?php echo sgs_buybox_gallery_sticker_html( $attributes ) . sgs_buybox_gallery_sticker_html( $attributes, 'galleryTag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the builder. ?>
+<?php echo sgs_buybox_gallery_sticker_html( $attributes, 'gallerySticker' ) . sgs_buybox_gallery_sticker_html( $attributes, 'galleryTag' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the builder. ?>
 </div><?php // end .product-card__media — aspect-ratio/overflow:hidden MUST NOT wrap the thumbnail strip. ?>
 
 <?php // ── Thumbnail strip (mirrors product-card L719-750 exactly). ?>
