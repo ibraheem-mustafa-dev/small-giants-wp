@@ -8,6 +8,9 @@
 # <local-site> and <remote-target> are site names: each one's secrets file and WP_URL_<KEY> come from its calibration-targets
 # entry (plugins/sgs-blocks/scripts/lib/site_secrets.py), else .claude/secrets/<name>.env. The local database is backed up in WSL before the import; the local
 # safety settings (mail block, local environment type, cron off) live in files and wp-config, which this never touches.
+# The mirror's WordPress core is brought to the remote's version before the import: a database from a newer WordPress
+# in an older install makes every admin page, the block editor included, show "Database Update Required", and that
+# screen's update writes the older version number back.
 set -euo pipefail
 
 REPO="$( cd "$( dirname "${BASH_SOURCE[0]}" )/../.." && pwd )"
@@ -36,6 +39,8 @@ echo "== export $REMOTE_URL"
   | sed '1{/^\/\*M!999999/d}' > "$WORK/db.sql"
 "${SSH[@]}" "cd ~/domains/$HOST/public_html/wp-content && tar czf - uploads" > "$WORK/uploads.tgz"
 [ -s "$WORK/db.sql" ] && [ -s "$WORK/uploads.tgz" ] || { echo "Empty export" >&2; exit 1; }
+REMOTE_WP="$( "${SSH[@]}" "cd ~/domains/$HOST/public_html && wp core version" | tr -d '\r' )"
+[[ "$REMOTE_WP" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Could not read the remote WordPress version (got '$REMOTE_WP')" >&2; exit 1; }
 
 WSL_WORK="$( MSYS_NO_PATHCONV=1 wsl -d Ubuntu -u root -- wslpath -a "$( cygpath -m "$WORK" )" | tr -d '\r' )"
 ESC_REMOTE="${REMOTE_URL//\//\\\\/}"
@@ -47,6 +52,12 @@ MSYS_NO_PATHCONV=1 wsl -d Ubuntu -u root --exec bash -lc "
   cd '$DOCROOT'
   [ -d wp-content ] || { echo 'Missing $DOCROOT' >&2; exit 1; }
   wp --allow-root --path='$DOCROOT' db export '$DOCROOT-before-refresh.sql' --quiet
+  have=\$( wp --allow-root --path='$DOCROOT' core version )
+  if [ \"\$have\" != '$REMOTE_WP' ]; then
+    echo \"WordPress core \$have -> $REMOTE_WP (the remote's version)\"
+    wp --allow-root --path='$DOCROOT' core download --version='$REMOTE_WP' --skip-content --force --quiet
+    chown -R www-data:www-data wp-admin wp-includes
+  fi
   wp --allow-root --path='$DOCROOT' db import '$WSL_WORK/db.sql' --quiet
   wp --allow-root --path='$DOCROOT' search-replace '$REMOTE_URL' '$LOCAL_URL' --all-tables --skip-columns=guid --quiet
   wp --allow-root --path='$DOCROOT' search-replace '$ESC_REMOTE' '$ESC_LOCAL' --all-tables --skip-columns=guid --quiet
@@ -54,6 +65,7 @@ MSYS_NO_PATHCONV=1 wsl -d Ubuntu -u root --exec bash -lc "
   tar xzf '$WSL_WORK/uploads.tgz' -C wp-content/uploads.refresh
   rm -rf wp-content/uploads && mv wp-content/uploads.refresh/uploads wp-content/uploads && rmdir wp-content/uploads.refresh
   chown -R www-data:www-data wp-content/uploads
+  wp --allow-root --path='$DOCROOT' core update-db --quiet
   sudo -u www-data wp --path='$DOCROOT' cache flush
   got=\$( wp --allow-root --path='$DOCROOT' option get siteurl )
   [ \"\$got\" = '$LOCAL_URL' ] || { echo \"siteurl is \$got, expected $LOCAL_URL\" >&2; exit 1; }
