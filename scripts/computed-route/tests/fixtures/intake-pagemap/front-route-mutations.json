@@ -1,0 +1,4 @@
+[
+	{"file": "lib/intake-pagemap-templates.mjs", "find": "const empty = 'hash' === routing.adapter ? routing.links.find( ( l ) => /^#\\/?$/.test( l.href ) && l.route )?.route : null;", "replace": "const empty = routing.links.find( ( l ) => /^#\\/?$/.test( l.href ) && l.route )?.route;", "why": "a files export's placeholder # link names the front page (the old rule)"},
+	{"file": "lib/intake-pagemap-templates.mjs", "find": "const empty = 'hash' === routing.adapter ? routing.links.find( ( l ) => /^#\\/?$/.test( l.href ) && l.route )?.route : null;", "replace": "const empty = null;", "why": "a hash export's empty-hash default page is ignored"}
+]

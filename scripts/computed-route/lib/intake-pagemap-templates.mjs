@@ -9,12 +9,13 @@
 import { isThisMember } from './intake-ast.mjs';
 import { elementTree, descendants, ancestors } from './intake-pagemap-surfaces.mjs';
 
-// The front page's route: the route an empty-hash link reaches (a hash export's default page); else the route of the
+// The front page's route: in a hash export, the route an empty-hash link reaches (its default page; in a files export a
+// bare `#` is a placeholder link to the same page, such as a draft's source list, and names no front page); else the route of the
 // site header's brand link (the first link of the header no page holds that sits outside every `<nav>`; a files export
 // has no empty hash); else the route row slugged `home` (lib/site-build-plan.mjs::planBuild's front-page default);
 // else the first row. `surfaces` are lib/intake-pagemap-surfaces.mjs::codeSurfaces' surfaces.
 export function frontRoute( exp, routing, surfaces, rows ) {
-	const empty = routing.links.find( ( l ) => /^#\/?$/.test( l.href ) && l.route )?.route;
+	const empty = 'hash' === routing.adapter ? routing.links.find( ( l ) => /^#\/?$/.test( l.href ) && l.route )?.route : null;
 	if ( empty ) {
 		return empty;
 	}

@@ -3,7 +3,7 @@
 // Fixtures: templates-hash (a hash export with a posts page, a non-post collection page, a search page, a help page with
 // a search field and no results loop, a page whose title alone says search, and a router fallback by `? :`),
 // templates-hash-or (a router fallback by `||`), templates-files (a files export whose front page is the header's brand
-// link, a not-found page nothing links to, a linked page whose heading says not found, an unlinked page whose title
+// link, a not-found page nothing links to, a page holding a placeholder `href="#"` link, a linked page whose heading says not found, an unlinked page whose title
 // alone says 404, and a search page), shop-files and commerce (WooCommerce pages and the order confirmation).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { proposePageMap, pageMapProblems } from '../lib/intake-pagemap.mjs';
 import { runPageMap } from '../lib/intake-pagemap-regen.mjs';
+import { frontRoute } from '../lib/intake-pagemap-templates.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const FIX = ( name ) => path.join( HERE, 'fixtures', 'intake-pagemap', name );
@@ -30,9 +31,16 @@ const wordGap = ( map, route ) => map.gaps.some( ( g ) => g.draftId === route &&
 
 test( 'MUST FAIL: the front page is front-page: the empty-hash route, or the site header\'s brand link outside its nav', () => {
 	assert.equal( shape( hash, 'home' ), 'home:page:front-page' );
-	assert.equal( shape( files, 'Welcome.dc.html' ), 'welcome:page:front-page', 'the logo link outside the nav, not the first nav link, not the first file' );
+	assert.equal( shape( files, 'Welcome.dc.html' ), 'welcome:page:front-page', 'the logo link outside the nav, not the first nav link, not the first file, and not the page holding a placeholder `#` link (in a files export `#` is that same page)' );
 	assert.equal( shape( files, 'About.dc.html' ), 'about:page:page', 'a loop of links with no search field is no search page' );
 	assert.equal( shape( shop, 'Home.dc.html' ), 'home:page:front-page', 'with no brand link the route slugged home is the front page' );
+} );
+
+test( 'MUST FAIL: an empty-hash link names the front page only in a hash export; in a files export `#` is a placeholder to the same page', () => {
+	const rows = [ { route: 'start', slug: 'start' }, { route: 'home', slug: 'home' } ];
+	const links = [ { href: '#', route: 'start', from: 'Site.dc.html:3:1 a' } ];
+	assert.equal( frontRoute( { drafts: [] }, { adapter: 'hash', links }, [], rows ), 'start' );
+	assert.equal( frontRoute( { drafts: [] }, { adapter: 'files', links }, [], rows ), 'home' );
 } );
 
 test( 'MUST FAIL: the one page listing the posts is home; a page listing another collection is a page; posts are single', () => {
