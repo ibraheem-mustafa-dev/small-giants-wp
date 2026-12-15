@@ -130,6 +130,24 @@ def custom_css(node, css, note):
     a['sgsCustomCssNote'] = ((a.get('sgsCustomCssNote', '') + '; ') if a.get('sgsCustomCssNote') else '') + note
 
 
+def keep_still(btn, hover_ground=None):
+    """A link that stays put on hover (Bean, 15 December): no lift of the button style's own, no motion slide, and
+    the same ground and shadow as at rest unless `hover_ground` names the ground it turns to."""
+    a = btn['attributes']
+    root = (a.get('sgsMotion') or {}).get('elements', {}).get('root', {})
+    root.pop('hover', None)
+    if a.get('sgsMotion') and not root:
+        a.pop('sgsMotion')
+    a['builtInHoverLift'] = False
+    if hover_ground:
+        a['colourBackgroundHover'] = hover_ground
+    elif 'colourBackground' in a:
+        a['colourBackgroundHover'] = a['colourBackground']
+    if 'boxShadow' in a:
+        a['boxShadowHover'] = a['boxShadow']
+    return btn
+
+
 def swap_media(tree):
     """Point every picture at an attachment the live shop still holds."""
     for root in tree:
@@ -256,7 +274,10 @@ def topic_chips(picker, current):
         'margin': a.get('margin', {}),
         'padding': a.get('padding', {}),
     }, buttons)
-    custom_css(row, '& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; } '
+    # The scroller clips what overflows it, so it carries room for the pills' 3px hover lift and shadow; its negative
+    # margin keeps the pills where they sat.
+    custom_css(row, '& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; '
+               'margin: -4px -6px 0; padding: 6px 8px 6px; } '
                '& > .sgs-container__inner > * { flex: none; white-space: nowrap; }',
                'Residual (no setting holds it): the topic row scrolls sideways')
     return row
@@ -285,8 +306,13 @@ def search_box(field, button, cls):
         'color: var(--wp--preset--color--mm-cocoa); font-size: 17px; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); } '
         '& .wp-block-search__button { height: 62px; min-height: 62px; margin: 0; padding: 0 24px; border: 2px solid var(--wp--preset--color--mm-cocoa); '
         'border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); '
-        'font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); }'
-    ), 'Residual (core search form has no SGS settings): field and button look')
+        'font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); cursor: pointer; '
+        'transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; } '
+        '& .wp-block-search__button:hover, & .wp-block-search__button:focus-visible { transform: translate(-3px, -3px); '
+        'background: var(--wp--preset--color--mm-pink-soft); box-shadow: 7px 7px 0 0 var(--wp--preset--color--mm-cocoa); } '
+        '@media (prefers-reduced-motion: reduce) { & .wp-block-search__button { transition: none; } '
+        '& .wp-block-search__button:hover, & .wp-block-search__button:focus-visible { transform: none; } }'
+    ), 'Residual (core search form has no SGS settings): field and button look, and the button\'s hover (the drafts\' lift onto pink)')
     return wrap
 
 
@@ -414,14 +440,19 @@ def start_here(tree, terms):
         btn['attributes'].pop('url', None)
         btn['attributes']['linkSource'] = 'current-post'
         post_bind(btn, 'label', 'title')
+        keep_still(btn)  # the card lifts; its links only underline (the draft slid them 4px)
         qid += 1
         loop = query(qid, row, False, per_page=3, extra={'taxQuery': {'category': [terms[s] for s in slugs]}},
-                     no_results=[block('sgs/text', {'text': 'New posts on this are coming soon.', 'textColour': 'mm-body', 'fontSize': {'desktop': 15}})], paged=False)
+                     no_results=[block('sgs/text', {'text': 'New posts on this are coming soon.', 'textColour': 'mm-body', 'fontSize': {'desktop': 15},
+                                                  'padding': {'desktop': {'top': '12px', 'bottom': '12px'}}})], paged=False)
         links['innerBlocks'] = [loop]
         custom_css(links, GRID_CSS, 'Residual (core Query Loop wrappers): the list lays out the loop rows')
         see = [n for n in col['innerBlocks'] if n['name'] == 'sgs/button'][-1]
         see['attributes']['url'] = '/blog/category/%s/' % see_all
         see['attributes']['label'] = 'See all posts'
+        keep_still(see)
+        # Sits at the card's foot, so the three cards' links line up whatever their lists hold.
+        see['attributes'].setdefault('margin', {}).setdefault('desktop', {})['top'] = 'auto'
     return sec
 
 
@@ -512,6 +543,10 @@ def make_author(terms):
     swap_media(tree)
     main = tree[0]
     hero = find(tree, 'cr-ref-blog-author-1')
+    # The label over the name takes the other blog pages' script look (Bean, 15 December); the draft's was 13px capitals.
+    label = find(tree, 'cr-ref-blog-author-9')['attributes']
+    label.update(text='meet the author ✦', fontFamily='caveat', fontSize={'desktop': 30}, fontWeight='400', lineHeight=1,
+                 letterSpacing=0, textTransform='none')
     archive_bind(find(tree, 'cr-ref-blog-author-10'), 'content', 'author')
     archive_bind(find(tree, 'cr-ref-blog-author-11'), 'text', 'authorJobTitle')
     archive_bind(find(tree, 'cr-ref-blog-author-12'), 'text', 'authorDescription')
@@ -597,6 +632,13 @@ def repair_body(tree):
     faq['sgsCustomCss'] = faq['sgsCustomCss'].split(' & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open')[0]
     faq['sgsCustomCssId'] = hashlib.md5(faq['sgsCustomCss'].encode('utf-8')).hexdigest()[:12]
     faq['sgsCustomCssNote'] = 'Residual (no setting holds it): justify-content, width, padding-right, padding-left, min-height, flex-grow, flex-basis'
+    # The toggle icon is the shop's other accordions' (home and help pages): a plus that turns 45 degrees into a cross.
+    every = lambda v: {'desktop': v, 'tablet': v, 'mobile': v}  # noqa: E731
+    faq.update(openIcon='plus', closeIcon='plus', iconRotation=45, iconSize=every(18), iconCircleSize=every(36),
+               iconCircleBorderColour='mm-cocoa')
+
+    # The Taster Trio strip lifts as one card; its button no longer moves on its own and turns white on hover.
+    keep_still(find(tree, 'cr-ref-blog-post-83'), hover_ground='mm-white')
 
     # Sources: the draft's numbered list, each link and its site on one line; the route stacked them.
     sources = find(tree, 'cr-ref-blog-post-132')
@@ -610,6 +652,8 @@ def repair_body(tree):
         for n in row['innerBlocks']:
             if n['name'] == 'sgs/text':
                 n['attributes']['textColour'] = 'mm-muted'
+            if n['name'] == 'sgs/button':
+                keep_still(n)  # a link in running text: it changes colour, it does not lift
 
     table = find(tree, 'cr-ref-blog-post-50')
     custom_css(table, '& { overflow-x: auto; contain: inline-size; } & > .sgs-container__inner > * { min-width: 560px; }',
@@ -632,6 +676,56 @@ def repair_body(tree):
     find(tree, 'cr-ref-blog-post-110')['attributes']['fontFamily'] = 'heading'
 
 
+def inline_toc():
+    """The phone and tablet contents box: a closed toggle titled In this post that opens the numbered list of the
+    post's sections, drawn as the draft's (2px cocoa outline, 20px corners, paper ground, a ringed plus that turns into
+    a cross). The sidebar carries the list on desktop, so this one hides there."""
+    toc = block('sgs/table-of-contents', {
+        'className': 'sgs-blog-toc-inline',
+        'sgsHideOnDesktop': True,
+        'headingLevels': [2],
+        'title': 'In this post',
+        'collapsible': True,
+        'defaultCollapsed': True,
+        'tocStyle': 'card',
+        'listStyle': 'numbered',
+        'scrollSpy': False,
+        'smoothScroll': True,
+        'scrollOffset': 120,
+        'borderWidth': {'top': '2px', 'right': '2px', 'bottom': '2px', 'left': '2px'},
+        'borderStyle': 'solid',
+        'borderColour': 'mm-cocoa',
+        'borderRadius': {'desktop': {'topLeft': '20px', 'topRight': '20px', 'bottomRight': '20px', 'bottomLeft': '20px'}},
+        'titleColour': 'mm-cocoa',
+        'linkColour': 'mm-cocoa',
+        'activeLinkColour': 'mm-cocoa',
+        'titleFontFamily': 'heading',
+        'titleFontSize': {'desktop': 19},
+        'titleFontWeight': '400',
+        'titleLineHeight': {'desktop': 1.421},
+        'titleLineHeightUnit': '',
+        'fontSize': {'desktop': 16},
+        'fontWeight': '600',
+        'lineHeight': {'desktop': 1.5},
+        'lineHeightUnit': '',
+        'padding': {'desktop': {'top': '0px', 'right': '0px', 'bottom': '0px', 'left': '0px'}},
+        'margin': {'desktop': {'top': '0px', 'bottom': '28px'}},
+    })
+    custom_css(toc, (
+        '& { background: var(--wp--preset--color--mm-paper); } '
+        '& details > summary.sgs-toc__title { min-height: 56px; margin: 0; padding: 12px 18px; gap: 12px; } '
+        '& details > summary.sgs-toc__title::after { content: "+"; box-sizing: border-box; width: 34px; height: 34px; margin: 0; '
+        'border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; display: flex; align-items: center; '
+        'justify-content: center; font-family: var(--wp--preset--font-family--body); font-size: 20px; line-height: 1; transform: none; '
+        'transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); } '
+        '& details[open] > summary.sgs-toc__title::after { transform: rotate(45deg); } '
+        '& .sgs-toc__list { display: grid; gap: 0; margin: 0; padding: 0 18px 12px 40px; } '  # each row is already a 44px tap target
+        '& .sgs-toc__link { color: var(--wp--preset--color--mm-cocoa); } '
+        '@media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }'
+    ), 'Residual (no setting holds it): the toggle\'s ringed plus and the list\'s spacing')
+    return toc
+
+
 def make_single_and_post():
     tree = load('blog-post')
     swap_media(tree)
@@ -648,6 +742,7 @@ def make_single_and_post():
     cat = find(tree, 'cr-ref-blog-post-14')
     post_bind(cat, 'label', 'category')
     post_bind(cat, 'url', 'categoryUrl')
+    keep_still(cat)  # the topic pill over the title stays still, as in the draft
     post_bind(find(tree, 'cr-ref-blog-post-15'), 'content', 'title')
     post_bind(find(tree, 'cr-ref-blog-post-16'), 'text', 'excerpt')
     post_bind(find(tree, 'cr-ref-blog-post-20'), 'text', 'line', format='By {authorLink}, founder & baker')
@@ -673,7 +768,9 @@ def make_single_and_post():
     left = find(tree, 'cr-ref-blog-post-26')
     share = find(tree, 'cr-ref-blog-post-143')
     author = find(tree, 'cr-ref-blog-post-147')
-    body = [n for n in left['innerBlocks'] if n is not share and n is not author]
+    # The route drew the draft's phone and tablet contents box as a picture of a closed toggle, with no list behind
+    # it; the template prints a working one instead (inline_toc), so every post has it.
+    body = [n for n in left['innerBlocks'] if n is not share and n is not author and 'cr-ref-blog-post-40' not in refs(n)]
     for n in body:
         for h in walk(n):
             if h['name'] == 'sgs/heading':
@@ -687,7 +784,8 @@ def make_single_and_post():
                 elif h['attributes'].get('anchor') == 'short-title':
                     h['attributes']['className'] = (h['attributes'].get('className', '') + ' sgs-toc-ignore').strip()
     # blockGap 0: the article's blocks keep their own margins, as in the draft, instead of the flow layout's gap.
-    left['innerBlocks'] = [block('core/post-content', {'layout': {'type': 'default'}, 'style': {'spacing': {'blockGap': '0px'}}}), share, author]
+    left['innerBlocks'] = [inline_toc(), block('core/post-content', {'layout': {'type': 'default'}, 'style': {'spacing': {'blockGap': '0px'}}}),
+                           share, author]
     custom_css(left, '& > .sgs-container__inner > .wp-block-post-content { display: contents; }',
                'Residual (core post content wrapper): the article flows in the column')
 
@@ -710,9 +808,9 @@ def make_single_and_post():
     post_bind(find(tree, 'cr-ref-blog-post-151'), 'content', 'author')
     post_bind(find(tree, 'cr-ref-blog-post-152'), 'text', 'authorJobTitle')
     post_bind(find(tree, 'cr-ref-blog-post-153'), 'text', 'authorDescription')
-    checked = find(tree, 'cr-ref-blog-post-154')
-    checked['attributes']['text'] = ''
-    post_bind(checked, 'text', 'line', format='<strong>Checked by:</strong> {reviewer}')
+    # No "Checked by" line: the posts are not reviewed by a third party (Bean, 15 December).
+    box = next(n for n in walk(author) if any(c is find(tree, 'cr-ref-blog-post-154') for c in n['innerBlocks']))
+    box['innerBlocks'] = [c for c in box['innerBlocks'] if 'cr-ref-blog-post-154' not in refs(c)]
     all_by = find(tree, 'cr-ref-blog-post-155')
     all_by['attributes'].pop('url', None)
     post_bind(all_by, 'label', 'line', format='All posts by {author} →')
@@ -741,10 +839,15 @@ def make_single_and_post():
     })
     custom_css(toc, '& { padding: 0; background: none; } & .sgs-toc__list { display: grid; gap: 2px; margin: 0; padding: 0; } '
                '& .sgs-toc__item { margin: 0; padding: 0; } '
-               '& .sgs-toc__link { display: block; padding: 8px 12px; border-radius: 12px; text-decoration: none; } '
+               '& .sgs-toc__link { display: block; min-height: 0; padding: 8px 12px; border-radius: 12px; text-decoration: none; } '
                '& .sgs-toc__link--active { background: var(--wp--preset--color--mm-yellow-soft); font-weight: 700; }',
-               'Residual (no setting holds it): the list rows and the current row\'s yellow ground')
+               'Residual (no setting holds it): the list rows (the draft\'s 36px rows, not the 44px default) and the current row\'s yellow ground')
     nav['innerBlocks'][1] = toc
+
+    # The sidebar's Build your box card: warmer words, and it opens the cookies (Bean, 15 December).
+    side_cta = find(tree, 'cr-ref-blog-post-168')
+    side_cta['attributes']['sgsBlockLink'] = '/product-category/cookies/'
+    find(side_cta, 'cr-ref-blog-post-170')['attributes']['text'] = 'Treat yourself to Zookies'
 
     # Keep reading: the newest three other posts.
     grid = find(tree, 'cr-ref-blog-post-177')

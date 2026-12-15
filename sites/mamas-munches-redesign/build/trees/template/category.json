@@ -299,9 +299,9 @@
          "contentWidth": {
           "desktop": "full"
          },
-         "sgsCustomCss": "& { width: 100%; margin: 8px 0 0; } & .wp-block-search { margin: 0; } & .wp-block-search__inside-wrapper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; border: 0; padding: 0; } & .wp-block-search__input { height: 62px; min-height: 62px; padding: 0 20px 0 52px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A2A22' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E\") no-repeat 20px center / 20px 20px; color: var(--wp--preset--color--mm-cocoa); font-size: 17px; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); } & .wp-block-search__button { height: 62px; min-height: 62px; margin: 0; padding: 0 24px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); }",
-         "sgsCustomCssId": "c7c14cb05939",
-         "sgsCustomCssNote": "Residual (core search form has no SGS settings): field and button look"
+         "sgsCustomCss": "& { width: 100%; margin: 8px 0 0; } & .wp-block-search { margin: 0; } & .wp-block-search__inside-wrapper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; border: 0; padding: 0; } & .wp-block-search__input { height: 62px; min-height: 62px; padding: 0 20px 0 52px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A2A22' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E\") no-repeat 20px center / 20px 20px; color: var(--wp--preset--color--mm-cocoa); font-size: 17px; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); } & .wp-block-search__button { height: 62px; min-height: 62px; margin: 0; padding: 0 24px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; } & .wp-block-search__button:hover, & .wp-block-search__button:focus-visible { transform: translate(-3px, -3px); background: var(--wp--preset--color--mm-pink-soft); box-shadow: 7px 7px 0 0 var(--wp--preset--color--mm-cocoa); } @media (prefers-reduced-motion: reduce) { & .wp-block-search__button { transition: none; } & .wp-block-search__button:hover, & .wp-block-search__button:focus-visible { transform: none; } }",
+         "sgsCustomCssId": "c9a2658ca3ef",
+         "sgsCustomCssNote": "Residual (core search form has no SGS settings): field and button look, and the button's hover (the drafts' lift onto pink)"
         },
         "innerBlocks": [
          {
@@ -350,8 +350,8 @@
            "left": "2px"
           }
          },
-         "sgsCustomCss": "& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; } & > .sgs-container__inner > * { flex: none; white-space: nowrap; }",
-         "sgsCustomCssId": "c3ed60aa35d7",
+         "sgsCustomCss": "& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; margin: -4px -6px 0; padding: 6px 8px 6px; } & > .sgs-container__inner > * { flex: none; white-space: nowrap; }",
+         "sgsCustomCssId": "7e7cd46df014",
          "sgsCustomCssNote": "Residual (no setting holds it): the topic row scrolls sideways"
         },
         "innerBlocks": [
@@ -1780,22 +1780,6 @@
                      "textAlign": {
                       "desktop": "left"
                      },
-                     "sgsMotion": {
-                      "v": 1,
-                      "elements": {
-                       "root": {
-                        "hover": {
-                         "state": {
-                          "values": {
-                           "translateX": 4,
-                           "duration": "token:duration.fast",
-                           "easing": "token:easing.ease"
-                          }
-                         }
-                        }
-                       }
-                      }
-                     },
                      "linkSource": "current-post",
                      "metadata": {
                       "bindings": {
@@ -1806,7 +1790,8 @@
                         }
                        }
                       }
-                     }
+                     },
+                     "colourBackgroundHover": "#00000000"
                     },
                     "innerBlocks": []
                    }
@@ -1825,6 +1810,12 @@
                    "textColour": "mm-body",
                    "fontSize": {
                     "desktop": 15
+                   },
+                   "padding": {
+                    "desktop": {
+                     "top": "12px",
+                     "bottom": "12px"
+                    }
                    }
                   },
                   "innerBlocks": []
@@ -1846,7 +1837,7 @@
              },
              "margin": {
               "desktop": {
-               "top": "4px"
+               "top": "auto"
               }
              },
              "label": "See all posts",
@@ -1899,7 +1890,8 @@
              "className": "cr-ref-blog-120",
              "textAlign": {
               "desktop": "left"
-             }
+             },
+             "builtInHoverLift": false
             },
             "innerBlocks": []
            }
@@ -2219,22 +2211,6 @@
                      "textAlign": {
                       "desktop": "left"
                      },
-                     "sgsMotion": {
-                      "v": 1,
-                      "elements": {
-                       "root": {
-                        "hover": {
-                         "state": {
-                          "values": {
-                           "translateX": 4,
-                           "duration": "token:duration.fast",
-                           "easing": "token:easing.ease"
-                          }
-                         }
-                        }
-                       }
-                      }
-                     },
                      "linkSource": "current-post",
                      "metadata": {
                       "bindings": {
@@ -2245,7 +2221,8 @@
                         }
                        }
                       }
-                     }
+                     },
+                     "colourBackgroundHover": "#00000000"
                     },
                     "innerBlocks": []
                    }
@@ -2264,6 +2241,12 @@
                    "textColour": "mm-body",
                    "fontSize": {
                     "desktop": 15
+                   },
+                   "padding": {
+                    "desktop": {
+                     "top": "12px",
+                     "bottom": "12px"
+                    }
                    }
                   },
                   "innerBlocks": []
@@ -2285,7 +2268,7 @@
              },
              "margin": {
               "desktop": {
-               "top": "4px"
+               "top": "auto"
               }
              },
              "label": "See all posts",
@@ -2338,7 +2321,8 @@
              "className": "cr-ref-blog-132",
              "textAlign": {
               "desktop": "left"
-             }
+             },
+             "builtInHoverLift": false
             },
             "innerBlocks": []
            }
@@ -2658,22 +2642,6 @@
                      "textAlign": {
                       "desktop": "left"
                      },
-                     "sgsMotion": {
-                      "v": 1,
-                      "elements": {
-                       "root": {
-                        "hover": {
-                         "state": {
-                          "values": {
-                           "translateX": 4,
-                           "duration": "token:duration.fast",
-                           "easing": "token:easing.ease"
-                          }
-                         }
-                        }
-                       }
-                      }
-                     },
                      "linkSource": "current-post",
                      "metadata": {
                       "bindings": {
@@ -2684,7 +2652,8 @@
                         }
                        }
                       }
-                     }
+                     },
+                     "colourBackgroundHover": "#00000000"
                     },
                     "innerBlocks": []
                    }
@@ -2703,6 +2672,12 @@
                    "textColour": "mm-body",
                    "fontSize": {
                     "desktop": 15
+                   },
+                   "padding": {
+                    "desktop": {
+                     "top": "12px",
+                     "bottom": "12px"
+                    }
                    }
                   },
                   "innerBlocks": []
@@ -2724,7 +2699,7 @@
              },
              "margin": {
               "desktop": {
-               "top": "4px"
+               "top": "auto"
               }
              },
              "label": "See all posts",
@@ -2777,7 +2752,8 @@
              "className": "cr-ref-blog-144",
              "textAlign": {
               "desktop": "left"
-             }
+             },
+             "builtInHoverLift": false
             },
             "innerBlocks": []
            }

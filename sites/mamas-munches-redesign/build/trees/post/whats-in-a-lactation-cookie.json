@@ -226,164 +226,6 @@
   ]
  },
  {
-  "name": "sgs/container",
-  "attributes": {
-   "sgsHideOnDesktop": true,
-   "tagName": "nav",
-   "ariaLabel": "In this post",
-   "margin": {
-    "tablet": {
-     "bottom": "var(--wp--preset--spacing--80)"
-    }
-   },
-   "borderColourHover": {
-    "tablet": "mm-cocoa"
-   },
-   "borderWidth": {
-    "right": "2px",
-    "bottom": "2px",
-    "left": "2px",
-    "top": "2px"
-   },
-   "borderRadius": {
-    "tablet": {
-     "topLeft": "20px",
-     "topRight": "20px",
-     "bottomRight": "20px",
-     "bottomLeft": "20px"
-    }
-   },
-   "borderStyle": {
-    "tablet": "solid"
-   },
-   "backgroundColour": "mm-paper",
-   "backgroundColourHover": "mm-paper",
-   "textColourHover": "mm-cocoa",
-   "className": "cr-ref-blog-post-40"
-  },
-  "innerBlocks": [
-   {
-    "name": "sgs/container",
-    "attributes": {
-     "layout": "flex",
-     "tagName": "div",
-     "gap": {
-      "tablet": "var(--wp--preset--spacing--50)"
-     },
-     "minHeight": {
-      "tablet": "56px"
-     },
-     "alignItems": {
-      "tablet": "center"
-     },
-     "justifyContent": {
-      "tablet": "space-between"
-     },
-     "flexWrap": {
-      "tablet": "nowrap"
-     },
-     "padding": {
-      "desktop": {
-       "top": "12px",
-       "right": "18px",
-       "bottom": "12px",
-       "left": "18px"
-      }
-     },
-     "textColourHover": "mm-cocoa",
-     "fontSize": {
-      "tablet": 19
-     },
-     "lineHeight": {
-      "tablet": 1.421
-     },
-     "lineHeightUnit": "",
-     "fontFamily": "heading",
-     "className": "cr-ref-blog-post-41"
-    },
-    "innerBlocks": [
-     {
-      "name": "sgs/text",
-      "attributes": {
-       "text": "In this post",
-       "className": "cr-ref-blog-post-42"
-      },
-      "innerBlocks": []
-     },
-     {
-      "name": "sgs/container",
-      "attributes": {
-       "sgsChildSizing": {
-        "desktop": "fixed",
-        "tablet": "fixed",
-        "mobile": "fixed"
-       },
-       "sgsChildWidth": {
-        "desktop": "auto",
-        "tablet": "34px",
-        "mobile": "34px"
-       },
-       "layout": "flex",
-       "tagName": "div",
-       "boxHeight": {
-        "tablet": "34px"
-       },
-       "alignItems": {
-        "tablet": "center"
-       },
-       "justifyContent": {
-        "tablet": "center"
-       },
-       "flexWrap": {
-        "tablet": "nowrap"
-       },
-       "borderColourHover": {
-        "tablet": "mm-cocoa"
-       },
-       "borderWidth": {
-        "right": "2px",
-        "bottom": "2px",
-        "left": "2px",
-        "top": "2px"
-       },
-       "borderRadius": {
-        "tablet": {
-         "topLeft": "999px",
-         "topRight": "999px",
-         "bottomRight": "999px",
-         "bottomLeft": "999px"
-        }
-       },
-       "borderStyle": {
-        "tablet": "solid"
-       },
-       "textColourHover": "mm-cocoa",
-       "fontSize": {
-        "tablet": 20
-       },
-       "lineHeight": {
-        "tablet": 1.15
-       },
-       "lineHeightUnit": "",
-       "fontFamily": "body",
-       "className": "cr-ref-blog-post-43"
-      },
-      "innerBlocks": [
-       {
-        "name": "sgs/text",
-        "attributes": {
-         "text": "+",
-         "className": "cr-ref-blog-post-44"
-        },
-        "innerBlocks": []
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
- {
   "name": "sgs/heading",
   "attributes": {
    "margin": {
@@ -1538,9 +1380,9 @@
        "colourText": "mm-cocoa",
        "colourTextHover": "mm-cocoa",
        "builtInHoverLift": false,
-       "colourBackgroundHover": "mm-yellow",
+       "colourBackgroundHover": "mm-white",
        "boxShadow": "rgb(58, 42, 34) 3px 3px 0px 0px",
-       "boxShadowHover": "rgb(58, 42, 34) 5px 5px 0px 0px",
+       "boxShadowHover": "rgb(58, 42, 34) 3px 3px 0px 0px",
        "iconGap": {
         "desktop": "var(--wp--preset--spacing--40)"
        },
@@ -1549,24 +1391,7 @@
        "textAlign": {
         "desktop": "left"
        },
-       "textWrap": "nowrap",
-       "sgsMotion": {
-        "v": 1,
-        "elements": {
-         "root": {
-          "hover": {
-           "state": {
-            "values": {
-             "translateX": "-token:distance.xs",
-             "translateY": "-token:distance.xs",
-             "duration": "token:duration.fast",
-             "easing": "token:easing.default"
-            }
-           }
-          }
-         }
-        }
-       }
+       "textWrap": "nowrap"
       },
       "innerBlocks": []
      }
@@ -2597,7 +2422,7 @@
    "iconColour": "mm-cocoa",
    "iconColourHover": "mm-cocoa",
    "openIcon": "plus",
-   "closeIcon": "x",
+   "closeIcon": "plus",
    "layout": "stack",
    "gap": {
     "desktop": "var(--wp--preset--spacing--50)"
@@ -2630,10 +2455,14 @@
     }
    },
    "iconSize": {
-    "desktop": 16.5
+    "desktop": 18,
+    "tablet": 18,
+    "mobile": 18
    },
    "iconCircleSize": {
-    "desktop": 36
+    "desktop": 36,
+    "tablet": 36,
+    "mobile": 36
    },
    "iconCircleBorderWidth": {
     "right": "2px",
@@ -2642,7 +2471,9 @@
     "top": "2px"
    },
    "iconCircleBackground": "mm-paper",
-   "className": "cr-ref-blog-post-120"
+   "className": "cr-ref-blog-post-120",
+   "iconRotation": 45,
+   "iconCircleBorderColour": "mm-cocoa"
   },
   "innerBlocks": [
    {
@@ -2966,7 +2797,8 @@
          "className": "cr-ref-blog-post-134",
          "textAlign": {
           "desktop": "left"
-         }
+         },
+         "builtInHoverLift": false
         },
         "innerBlocks": []
        },
@@ -3042,7 +2874,8 @@
          "className": "cr-ref-blog-post-137",
          "textAlign": {
           "desktop": "left"
-         }
+         },
+         "builtInHoverLift": false
         },
         "innerBlocks": []
        },
@@ -3118,7 +2951,8 @@
          "className": "cr-ref-blog-post-140",
          "textAlign": {
           "desktop": "left"
-         }
+         },
+         "builtInHoverLift": false
         },
         "innerBlocks": []
        },

@@ -235,7 +235,8 @@
                 }
                }
               }
-             }
+             },
+             "builtInHoverLift": false
             },
             "innerBlocks": []
            },
@@ -785,6 +786,78 @@
         },
         "innerBlocks": [
          {
+          "name": "sgs/table-of-contents",
+          "attributes": {
+           "className": "sgs-blog-toc-inline",
+           "sgsHideOnDesktop": true,
+           "headingLevels": [
+            2
+           ],
+           "title": "In this post",
+           "collapsible": true,
+           "defaultCollapsed": true,
+           "tocStyle": "card",
+           "listStyle": "numbered",
+           "scrollSpy": false,
+           "smoothScroll": true,
+           "scrollOffset": 120,
+           "borderWidth": {
+            "top": "2px",
+            "right": "2px",
+            "bottom": "2px",
+            "left": "2px"
+           },
+           "borderStyle": "solid",
+           "borderColour": "mm-cocoa",
+           "borderRadius": {
+            "desktop": {
+             "topLeft": "20px",
+             "topRight": "20px",
+             "bottomRight": "20px",
+             "bottomLeft": "20px"
+            }
+           },
+           "titleColour": "mm-cocoa",
+           "linkColour": "mm-cocoa",
+           "activeLinkColour": "mm-cocoa",
+           "titleFontFamily": "heading",
+           "titleFontSize": {
+            "desktop": 19
+           },
+           "titleFontWeight": "400",
+           "titleLineHeight": {
+            "desktop": 1.421
+           },
+           "titleLineHeightUnit": "",
+           "fontSize": {
+            "desktop": 16
+           },
+           "fontWeight": "600",
+           "lineHeight": {
+            "desktop": 1.5
+           },
+           "lineHeightUnit": "",
+           "padding": {
+            "desktop": {
+             "top": "0px",
+             "right": "0px",
+             "bottom": "0px",
+             "left": "0px"
+            }
+           },
+           "margin": {
+            "desktop": {
+             "top": "0px",
+             "bottom": "28px"
+            }
+           },
+           "sgsCustomCss": "& { background: var(--wp--preset--color--mm-paper); } & details > summary.sgs-toc__title { min-height: 56px; margin: 0; padding: 12px 18px; gap: 12px; } & details > summary.sgs-toc__title::after { content: \"+\"; box-sizing: border-box; width: 34px; height: 34px; margin: 0; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: var(--wp--preset--font-family--body); font-size: 20px; line-height: 1; transform: none; transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); } & details[open] > summary.sgs-toc__title::after { transform: rotate(45deg); } & .sgs-toc__list { display: grid; gap: 0; margin: 0; padding: 0 18px 12px 40px; } & .sgs-toc__link { color: var(--wp--preset--color--mm-cocoa); } @media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }",
+           "sgsCustomCssId": "14049020df7a",
+           "sgsCustomCssNote": "Residual (no setting holds it): the toggle's ringed plus and the list's spacing"
+          },
+          "innerBlocks": []
+         },
+         {
           "name": "core/post-content",
           "attributes": {
            "layout": {
@@ -1231,54 +1304,6 @@
               "innerBlocks": []
              },
              {
-              "name": "sgs/text",
-              "attributes": {
-               "padding": {
-                "desktop": {
-                 "top": "var(--wp--preset--spacing--40)"
-                }
-               },
-               "margin": {
-                "desktop": {
-                 "top": "4px"
-                }
-               },
-               "text": "",
-               "fontSize": {
-                "desktop": 15
-               },
-               "lineHeight": {
-                "desktop": 1.5
-               },
-               "lineHeightUnit": "",
-               "borderWidth": {
-                "right": "0px",
-                "bottom": "0px",
-                "left": "0px",
-                "top": "2px"
-               },
-               "borderStyle": {
-                "desktop": "dashed"
-               },
-               "borderColourHover": {
-                "desktop": "mm-cocoa"
-               },
-               "className": "cr-ref-blog-post-154",
-               "metadata": {
-                "bindings": {
-                 "text": {
-                  "source": "sgs/post",
-                  "args": {
-                   "key": "line",
-                   "format": "<strong>Checked by:</strong> {reviewer}"
-                  }
-                 }
-                }
-               }
-              },
-              "innerBlocks": []
-             },
-             {
               "name": "sgs/button",
               "attributes": {
                "sgsCustomCss": "&:hover { text-decoration-thickness: 2px; text-underline-offset: 4px; }",
@@ -1499,9 +1524,9 @@
               "desktop": 1.35
              },
              "lineHeightUnit": "",
-             "sgsCustomCss": "& { padding: 0; background: none; } & .sgs-toc__list { display: grid; gap: 2px; margin: 0; padding: 0; } & .sgs-toc__item { margin: 0; padding: 0; } & .sgs-toc__link { display: block; padding: 8px 12px; border-radius: 12px; text-decoration: none; } & .sgs-toc__link--active { background: var(--wp--preset--color--mm-yellow-soft); font-weight: 700; }",
-             "sgsCustomCssId": "3231f82e54d2",
-             "sgsCustomCssNote": "Residual (no setting holds it): the list rows and the current row's yellow ground"
+             "sgsCustomCss": "& { padding: 0; background: none; } & .sgs-toc__list { display: grid; gap: 2px; margin: 0; padding: 0; } & .sgs-toc__item { margin: 0; padding: 0; } & .sgs-toc__link { display: block; min-height: 0; padding: 8px 12px; border-radius: 12px; text-decoration: none; } & .sgs-toc__link--active { background: var(--wp--preset--color--mm-yellow-soft); font-weight: 700; }",
+             "sgsCustomCssId": "374ab2b5cbb7",
+             "sgsCustomCssNote": "Residual (no setting holds it): the list rows (the draft's 36px rows, not the 44px default) and the current row's yellow ground"
             },
             "innerBlocks": []
            }
@@ -1510,7 +1535,7 @@
          {
           "name": "sgs/container",
           "attributes": {
-           "sgsBlockLink": "/#build",
+           "sgsBlockLink": "/product-category/cookies/",
            "sgsFocusRests": true,
            "layout": "stack",
            "tagName": "div",
@@ -1606,7 +1631,7 @@
            {
             "name": "sgs/text",
             "attributes": {
-             "text": "Build your box",
+             "text": "Treat yourself to Zookies",
              "fontSize": {
               "desktop": 21
              },

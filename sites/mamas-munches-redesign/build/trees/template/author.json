@@ -215,16 +215,16 @@
            {
             "name": "sgs/label",
             "attributes": {
-             "text": "Author",
+             "text": "meet the author ✦",
              "textColour": "mm-script",
              "textColourHover": "mm-script",
              "fontSize": {
-              "desktop": 13
+              "desktop": 30
              },
-             "fontWeight": "700",
-             "lineHeight": 1.154,
+             "fontWeight": "400",
+             "lineHeight": 1,
              "lineHeightUnit": "",
-             "letterSpacing": 0.06,
+             "letterSpacing": 0,
              "margin": {
               "desktop": {
                "top": "0px",
@@ -258,7 +258,9 @@
                }
               }
              },
-             "className": "cr-ref-blog-author-9"
+             "className": "cr-ref-blog-author-9",
+             "fontFamily": "caveat",
+             "textTransform": "none"
             },
             "innerBlocks": []
            },
