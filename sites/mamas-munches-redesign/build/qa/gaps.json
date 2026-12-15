@@ -1,0 +1,6529 @@
+{
+ "rows": [
+  {
+   "id": "blog:cr-ref-blog-21||style|transition-duration",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:39",
+   "pair": "gen-blog-21",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.35s, 0.35s",
+   "renderedLive": "0.35s, 0.35s, 0.35s, 0.35s, 0.35s, 0.35s, 0.35s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-21 transition-duration",
+      "line": "identity pair gen-blog-21 on cr-ref-blog-21, paints transition-duration, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-duration",
+      "line": "no-declared: declared none, rendered 0.35s, 0.35s"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits transition-duration"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-9||style|transition-duration",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:22",
+   "pair": "gen-blog-9",
+   "block": "sgs/heading",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0s",
+   "renderedLive": "0.18s, 0.18s, 0.18s, 0.18s, 0.18s, 0.18s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-9 transition-duration",
+      "line": "identity pair gen-blog-9 on cr-ref-blog-9, paints transition-duration, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-duration",
+      "line": "no-declared: declared none, rendered 0s"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "no stored row on sgs/heading fits transition-duration"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-70|::after|style|content",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:57",
+   "pair": "gen-blog-70",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "content",
+   "rowKey": "content",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "none",
+   "renderedLive": "\"\"",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-70 content",
+      "line": "identity pair gen-blog-70 on cr-ref-blog-70, paints content, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of content",
+      "line": "no-declared: declared none, rendered none"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "no stored row on sgs/label fits content"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-1||style|padding-left",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:13",
+   "pair": "gen-blog-1",
+   "block": "sgs/hero",
+   "attribute": null,
+   "property": "padding-left",
+   "rowKey": "padding-left",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "20px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-1 padding-left",
+      "line": "identity pair gen-blog-1 on cr-ref-blog-1, paints padding-left, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of padding-left",
+      "line": "no-declared: declared none, rendered 20px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "no stored row on sgs/hero fits padding-left"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-1||style|padding-right",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:13",
+   "pair": "gen-blog-1",
+   "block": "sgs/hero",
+   "attribute": null,
+   "property": "padding-right",
+   "rowKey": "padding-right",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "20px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-1 padding-right",
+      "line": "identity pair gen-blog-1 on cr-ref-blog-1, paints padding-right, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of padding-right",
+      "line": "no-declared: declared none, rendered 20px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "no stored row on sgs/hero fits padding-right"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-119||style|transition-duration",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog",
+   "draftId": "Blog:88",
+   "pair": "gen-blog-119",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    768
+   ],
+   "readAt": 768,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.2s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-109||style|transition-duration",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:81",
+   "pair": "gen-blog-109",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    768
+   ],
+   "readAt": 768,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.35s, 0.35s",
+   "renderedLive": "0.35s, 0.35s, 0.35s, 0.35s, 0.35s, 0.35s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-109 transition-duration",
+      "line": "identity pair gen-blog-109 on cr-ref-blog-109, paints transition-duration, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-duration",
+      "line": "no-declared: declared none, rendered 0.35s, 0.35s"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits transition-duration"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-59||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:57",
+   "pair": "gen-blog-59",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(249, 213, 211, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-59 painted-ground",
+      "line": "identity pair gen-blog-59 on cr-ref-blog-59, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(249, 213, 211, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-57||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:55",
+   "pair": "gen-blog-57",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375,
+    1440
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "75.6562px",
+   "renderedLive": "331px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-57 width",
+      "line": "identity pair gen-blog-57 on cr-ref-blog-57, paints width, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 75.6562px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-72||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:59",
+   "pair": "gen-blog-72",
+   "block": "sgs/heading",
+   "attribute": "customWidth",
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "35.6562px",
+   "renderedLive": "291px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-72 width",
+      "line": "identity pair gen-blog-72 on cr-ref-blog-72, paints width, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 35.6562px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "1 stored setting(s) fit width: sgs/heading customWidth (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "customWidth",
+      "line": "customWidth calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-67||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:54",
+   "pair": "gen-blog-67",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "79.6562px",
+   "renderedLive": "335px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-67 width",
+      "line": "identity pair gen-blog-67 on cr-ref-blog-67, paints width, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 79.6562px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-146||style|transition-duration",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:93",
+   "pair": "gen-blog-146",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-146 transition-duration",
+      "line": "identity pair gen-blog-146 on cr-ref-blog-146, paints transition-duration, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-duration",
+      "line": "no-declared: declared none, rendered 0s"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits transition-duration"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-146||style|transition-timing-function",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:93",
+   "pair": "gen-blog-146",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "transition-timing-function",
+   "rowKey": "transition-timing-function",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "ease",
+   "renderedLive": "cubic-bezier(0.25, 0.1, 0.25, 1), cubic-bezier(0.25, 0.1, 0.25, 1), cubic-bezier(0.25, 0.1, 0.25, 1), cubic-bezier(0.25, 0.1, 0.25, 1)",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-146 transition-timing-function",
+      "line": "identity pair gen-blog-146 on cr-ref-blog-146, paints transition-timing-function, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-timing-function",
+      "line": "no-declared: declared none, rendered ease"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits transition-timing-function"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-44||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:37",
+   "pair": "gen-blog-44",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 80,
+   "renderedLive": 335,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-44 w",
+      "line": "identity pair gen-blog-44 on cr-ref-blog-44, paints w, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 80"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-19|.sgs-container__inner|style|grid-template-columns",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:35",
+   "pair": "gen-blog-19",
+   "block": "sgs/container",
+   "attribute": "gridTemplateColumns",
+   "property": "grid-template-columns",
+   "rowKey": "grid-template-columns",
+   "widths": [
+    1440,
+    375
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "1240px",
+   "renderedLive": "394.656px 394.672px 394.656px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-19 grid-template-columns",
+      "line": "identity pair gen-blog-19 on cr-ref-blog-19, paints grid-template-columns, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of grid-template-columns",
+      "line": "no-declared: declared none, rendered 1240px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "1 stored setting(s) fit grid-template-columns: sgs/container gridTemplateColumns (css_property grid-template-columns, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "gridTemplateColumns",
+      "line": "gridTemplateColumns calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-56||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:54",
+   "pair": "gen-blog-56",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "1240px",
+   "renderedLive": "394.656px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-56 width",
+      "line": "identity pair gen-blog-56 on cr-ref-blog-56, paints width, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 1240px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-22||style|border-bottom-width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:40",
+   "pair": "gen-blog-22",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "border-bottom-width",
+   "rowKey": "border-bottom-width",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "2px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-22 border-bottom-width",
+      "line": "identity pair gen-blog-22 on cr-ref-blog-22, paints border-bottom-width, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of border-bottom-width",
+      "line": "no-declared: declared none, rendered 2px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits border-bottom-width"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-90||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:55",
+   "pair": "gen-blog-90",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 76,
+   "renderedLive": 334,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-90 w",
+      "line": "identity pair gen-blog-90 on cr-ref-blog-90, paints w, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 76"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-22||style|border-right-width",
+   "class": "W-walker",
+   "owner": "Spec 48 §3.6",
+   "surface": "blog",
+   "draftId": "Blog:40",
+   "pair": "gen-blog-22",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "border-right-width",
+   "rowKey": "border-right-width",
+   "widths": [
+    768
+   ],
+   "readAt": 768,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "2px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "fail",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-22 border-right-width",
+      "line": "the draft state auto-scrolled is not a listed state"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-37||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:57",
+   "pair": "gen-blog-37",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(245, 194, 200, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-37 painted-ground",
+      "line": "identity pair gen-blog-37 on cr-ref-blog-37, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(245, 194, 200, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-3||box|h",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:15",
+   "pair": "gen-blog-3",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "h",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 17,
+   "renderedLive": 42,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-3 h",
+      "line": "identity pair gen-blog-3 on cr-ref-blog-3, paints h, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of h",
+      "line": "no-declared: declared none, rendered 17"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits h"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-94||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:59",
+   "pair": "gen-blog-94",
+   "block": "sgs/heading",
+   "attribute": "customWidth",
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "1196px",
+   "renderedLive": "350.656px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-94 width",
+      "line": "identity pair gen-blog-94 on cr-ref-blog-94, paints width, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 1196px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "1 stored setting(s) fit width: sgs/heading customWidth (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "customWidth",
+      "line": "customWidth calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-33||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:37",
+   "pair": "gen-blog-33",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 1240,
+   "renderedLive": 395,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-33 w",
+      "line": "identity pair gen-blog-33 on cr-ref-blog-33, paints w, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 1240"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-24||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:42",
+   "pair": "gen-blog-24",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(249, 207, 110, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-24 painted-ground",
+      "line": "identity pair gen-blog-24 on cr-ref-blog-24, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(249, 207, 110, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-6||style|width",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog",
+   "draftId": "Blog:18",
+   "pair": "gen-blog-6",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "auto",
+   "renderedLive": "38.5156px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-1||style|padding-bottom",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:13",
+   "pair": "gen-blog-1",
+   "block": "sgs/hero",
+   "attribute": null,
+   "property": "padding-bottom",
+   "rowKey": "padding-bottom",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "30px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-1 padding-bottom",
+      "line": "identity pair gen-blog-1 on cr-ref-blog-1, paints padding-bottom, state tablet"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of padding-bottom",
+      "line": "no-declared: declared none, rendered 30px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "no stored row on sgs/hero fits padding-bottom"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog:cr-ref-blog-1||style|padding-top",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog",
+   "draftId": "Blog:13",
+   "pair": "gen-blog-1",
+   "block": "sgs/hero",
+   "attribute": null,
+   "property": "padding-top",
+   "rowKey": "padding-top",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "24px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-1 padding-top",
+      "line": "identity pair gen-blog-1 on cr-ref-blog-1, paints padding-top, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of padding-top",
+      "line": "no-declared: declared none, rendered 24px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "no stored row on sgs/hero fits padding-top"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:cr-ref-blog-post-26||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-post",
+   "draftId": "BlogPost:45",
+   "pair": "gen-blog-post-26",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(252, 235, 190, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-post-26 painted-ground",
+      "line": "identity pair gen-blog-post-26 on cr-ref-blog-post-26, paints painted-ground, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(252, 235, 190, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "5 stored setting(s) fit background-color: sgs/container backgroundOverlayColour (css_property background-color, role color); sgs/container gridItemBackground (css_property background-color, role color); sgs/container backgroundColour (css_property background-color, role color); sgs/container arrowColourBackground (css_property background-color, role color); sgs/container dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundOverlayColour, gridItemBackground, backgroundColour, arrowColourBackground, dotColour",
+      "line": "backgroundOverlayColour, gridItemBackground, backgroundColour, arrowColourBackground, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:cr-ref-blog-post-140||style|transition-duration",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-post",
+   "draftId": "BlogPost:182",
+   "pair": "gen-blog-post-140",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:cr-ref-blog-post-140||style|transition-timing-function",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-post",
+   "draftId": "BlogPost:182",
+   "pair": "gen-blog-post-140",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-timing-function",
+   "rowKey": "transition-timing-function",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "ease",
+   "renderedLive": "ease, ease, ease, cubic-bezier(0.3, 1.6, 0.5, 1), cubic-bezier(0.3, 1.6, 0.5, 1), ease, cubic-bezier(0.3, 1.6, 0.5, 1), cubic-bezier(0.3, 1.6, 0.5, 1)",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:cr-ref-blog-post-140||hover|transform",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-post",
+   "draftId": "BlogPost:182",
+   "pair": "gen-blog-post-140",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transform",
+   "rowKey": "transform",
+   "widths": [
+    768
+   ],
+   "readAt": 768,
+   "state": "hover",
+   "declared": null,
+   "renderedDraft": "none",
+   "renderedLive": "matrix(1, 0, 0, 1, -3, -3)",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:cr-ref-blog-post-13||style|transition-duration",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-post",
+   "draftId": "BlogPost:28",
+   "pair": "gen-blog-post-13",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.2s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:cr-ref-blog-post-209||style|transition-duration",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-post",
+   "draftId": "Button:22",
+   "pair": "gen-blog-post-209",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.2s, 0.2s, 0.2s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:cr-ref-blog-post-143||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-post",
+   "draftId": "BlogPost:185",
+   "pair": "gen-blog-post-143",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(255, 250, 240, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-post-143 painted-ground",
+      "line": "identity pair gen-blog-post-143 on cr-ref-blog-post-143, paints painted-ground, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(255, 250, 240, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "5 stored setting(s) fit background-color: sgs/container backgroundOverlayColour (css_property background-color, role color); sgs/container gridItemBackground (css_property background-color, role color); sgs/container backgroundColour (css_property background-color, role color); sgs/container arrowColourBackground (css_property background-color, role color); sgs/container dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundOverlayColour, gridItemBackground, backgroundColour, arrowColourBackground, dotColour",
+      "line": "backgroundOverlayColour, gridItemBackground, backgroundColour, arrowColourBackground, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-post:gen-blog-post-156||presence|element",
+   "class": "W-walker",
+   "owner": "Spec 48 §3.6",
+   "surface": "blog-post",
+   "draftId": null,
+   "pair": "gen-blog-post-156",
+   "block": null,
+   "attribute": null,
+   "property": null,
+   "rowKey": "element",
+   "widths": [
+    768
+   ],
+   "readAt": 768,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "present",
+   "renderedLive": "missing",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "command": "the G0 input builder",
+      "line": "G0 input failed: the row names no node"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-53||style|transition-duration",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:39",
+   "pair": "gen-blog-author-53",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.35s, 0.35s",
+   "renderedLive": "0.35s, 0.35s, 0.35s, 0.35s, 0.35s, 0.35s, 0.35s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-53 transition-duration",
+      "line": "identity pair gen-blog-author-53 on cr-ref-blog-author-53, paints transition-duration, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-duration",
+      "line": "no-declared: declared none, rendered 0.35s, 0.35s"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits transition-duration"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-12||style|transition-duration",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:30",
+   "pair": "gen-blog-author-12",
+   "block": "sgs/text",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0s",
+   "renderedLive": "0.3s, 0.3s, 0.3s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-05T05:47:35Z; site look 83aefd50ae18e9750f5c; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-12 transition-duration",
+      "line": "identity pair gen-blog-author-12 on cr-ref-blog-author-12, paints transition-duration, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-duration",
+      "line": "no-declared: declared none, rendered 0s"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/text' )",
+      "line": "no stored row on sgs/text fits transition-duration"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-10||style|transition-duration",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:28",
+   "pair": "gen-blog-author-10",
+   "block": "sgs/heading",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0s",
+   "renderedLive": "0.18s, 0.18s, 0.18s, 0.18s, 0.18s, 0.18s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-10 transition-duration",
+      "line": "identity pair gen-blog-author-10 on cr-ref-blog-author-10, paints transition-duration, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of transition-duration",
+      "line": "no-declared: declared none, rendered 0s"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "no stored row on sgs/heading fits transition-duration"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-10||style|margin-bottom",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:28",
+   "pair": "gen-blog-author-10",
+   "block": "sgs/heading",
+   "attribute": null,
+   "property": "margin-bottom",
+   "rowKey": "margin-bottom",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0px",
+   "renderedLive": "10px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-10 margin-bottom",
+      "line": "identity pair gen-blog-author-10 on cr-ref-blog-author-10, paints margin-bottom, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of margin-bottom",
+      "line": "no-declared: declared none, rendered 0px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "no stored row on sgs/heading fits margin-bottom"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-1||style|gap",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:13",
+   "pair": "gen-blog-author-1",
+   "block": "sgs/hero",
+   "attribute": null,
+   "property": "gap",
+   "rowKey": "gap",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "18px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-1 gap",
+      "line": "identity pair gen-blog-author-1 on cr-ref-blog-author-1, paints gap, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of gap",
+      "line": "no-declared: declared none, rendered 18px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "2 stored setting(s) fit gap: sgs/hero gap (css_property gap, role layout); sgs/hero contentGap (css_property gap, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "gap, contentGap",
+      "line": "gap, contentGap calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-67|::after|style|content",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:42",
+   "pair": "gen-blog-author-67",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "content",
+   "rowKey": "content",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "none",
+   "renderedLive": "\"\"",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-67 content",
+      "line": "identity pair gen-blog-author-67 on cr-ref-blog-author-67, paints content, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of content",
+      "line": "no-declared: declared none, rendered none"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "no stored row on sgs/label fits content"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-1||style|align-items",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:13",
+   "pair": "gen-blog-author-1",
+   "block": "sgs/hero",
+   "attribute": "alignItems",
+   "property": "align-items",
+   "rowKey": "align-items",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "normal",
+   "renderedLive": "center",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-1 align-items",
+      "line": "identity pair gen-blog-author-1 on cr-ref-blog-author-1, paints align-items, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of align-items",
+      "line": "no-declared: declared none, rendered normal"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "1 stored setting(s) fit align-items: sgs/hero alignItems (css_property align-items, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "alignItems",
+      "line": "alignItems calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-1||style|column-gap",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:13",
+   "pair": "gen-blog-author-1",
+   "block": "sgs/hero",
+   "attribute": null,
+   "property": "column-gap",
+   "rowKey": "column-gap",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "18px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-1 column-gap",
+      "line": "identity pair gen-blog-author-1 on cr-ref-blog-author-1, paints column-gap, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of column-gap",
+      "line": "no-declared: declared none, rendered 18px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "no stored row on sgs/hero fits column-gap"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-29||style|transition-duration",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:48",
+   "pair": "gen-blog-author-29",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-29||style|transition-timing-function",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:48",
+   "pair": "gen-blog-author-29",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-timing-function",
+   "rowKey": "transition-timing-function",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "ease",
+   "renderedLive": "ease, ease, ease, cubic-bezier(0.3, 1.6, 0.5, 1), cubic-bezier(0.3, 1.6, 0.5, 1), ease, cubic-bezier(0.3, 1.6, 0.5, 1), cubic-bezier(0.3, 1.6, 0.5, 1)",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-88||style|transition-duration",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:52",
+   "pair": "gen-blog-author-88",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.2s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-67||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:42",
+   "pair": "gen-blog-author-67",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(252, 235, 190, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-67 painted-ground",
+      "line": "identity pair gen-blog-author-67 on cr-ref-blog-author-67, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(252, 235, 190, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-2||box|h",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:16",
+   "pair": "gen-blog-author-2",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "h",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 17,
+   "renderedLive": 48,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-2 h",
+      "line": "identity pair gen-blog-author-2 on cr-ref-blog-author-2, paints h, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of h",
+      "line": "no-declared: declared none, rendered 17"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits h"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-2||style|margin-bottom",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:16",
+   "pair": "gen-blog-author-2",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "margin-bottom",
+   "rowKey": "margin-bottom",
+   "widths": [
+    1440,
+    375
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0px",
+   "renderedLive": "18px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-2 margin-bottom",
+      "line": "identity pair gen-blog-author-2 on cr-ref-blog-author-2, paints margin-bottom, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of margin-bottom",
+      "line": "no-declared: declared none, rendered 0px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits margin-bottom"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-59||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:45",
+   "pair": "gen-blog-author-59",
+   "block": "sgs/text",
+   "attribute": "customWidth",
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "35.6562px",
+   "renderedLive": "291px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-05T05:47:35Z; site look 83aefd50ae18e9750f5c; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-59 width",
+      "line": "identity pair gen-blog-author-59 on cr-ref-blog-author-59, paints width, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 35.6562px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/text' )",
+      "line": "1 stored setting(s) fit width: sgs/text customWidth (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "customWidth",
+      "line": "customWidth calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-54||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:40",
+   "pair": "gen-blog-author-54",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375,
+    1440,
+    768
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "75.6562px",
+   "renderedLive": "331px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-54 width",
+      "line": "identity pair gen-blog-author-54 on cr-ref-blog-author-54, paints width, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 75.6562px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-1||style|row-gap",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:13",
+   "pair": "gen-blog-author-1",
+   "block": "sgs/hero",
+   "attribute": null,
+   "property": "row-gap",
+   "rowKey": "row-gap",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "18px",
+   "renderedLive": "0px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:35Z; site look 72ebd031d087a4663142; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-1 row-gap",
+      "line": "identity pair gen-blog-author-1 on cr-ref-blog-author-1, paints row-gap, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of row-gap",
+      "line": "no-declared: declared none, rendered 18px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/hero' )",
+      "line": "no stored row on sgs/hero fits row-gap"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-78||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:42",
+   "pair": "gen-blog-author-78",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(255, 250, 240, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-78 painted-ground",
+      "line": "identity pair gen-blog-author-78 on cr-ref-blog-author-78, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(255, 250, 240, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-56||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:42",
+   "pair": "gen-blog-author-56",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(249, 213, 211, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-56 painted-ground",
+      "line": "identity pair gen-blog-author-56 on cr-ref-blog-author-56, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(249, 213, 211, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-75||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:39",
+   "pair": "gen-blog-author-75",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "79.6562px",
+   "renderedLive": "335px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-75 width",
+      "line": "identity pair gen-blog-author-75 on cr-ref-blog-author-75, paints width, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 79.6562px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-23||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:42",
+   "pair": "gen-blog-author-23",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(249, 207, 110, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-23 painted-ground",
+      "line": "identity pair gen-blog-author-23 on cr-ref-blog-author-23, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(249, 207, 110, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-4||style|transition-duration",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:18",
+   "pair": "gen-blog-author-4",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "transition-duration",
+   "rowKey": "transition-duration",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0.2s",
+   "renderedLive": "0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s, 0s",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-80||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:44",
+   "pair": "gen-blog-author-80",
+   "block": "sgs/heading",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 1196,
+   "renderedLive": 351,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-80 w",
+      "line": "identity pair gen-blog-author-80 on cr-ref-blog-author-80, paints w, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 1196"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "no stored row on sgs/heading fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-8||style|gap",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:22",
+   "pair": "gen-blog-author-8",
+   "block": "sgs/icon-list",
+   "attribute": null,
+   "property": "gap",
+   "rowKey": "gap",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0px",
+   "renderedLive": "6px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:47Z; site look d41258708e2de9589e98; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-8 gap",
+      "line": "identity pair gen-blog-author-8 on cr-ref-blog-author-8, paints gap, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of gap",
+      "line": "no-declared: declared none, rendered 0px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/icon-list' )",
+      "line": "2 stored setting(s) fit gap: sgs/icon-list gap (css_property gap, role layout); sgs/icon-list itemGap (css_property gap, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "gap, itemGap",
+      "line": "gap, itemGap calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-8||style|row-gap",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:22",
+   "pair": "gen-blog-author-8",
+   "block": "sgs/icon-list",
+   "attribute": null,
+   "property": "row-gap",
+   "rowKey": "row-gap",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "0px",
+   "renderedLive": "6px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:47Z; site look d41258708e2de9589e98; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-8 row-gap",
+      "line": "identity pair gen-blog-author-8 on cr-ref-blog-author-8, paints row-gap, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of row-gap",
+      "line": "no-declared: declared none, rendered 0px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/icon-list' )",
+      "line": "no stored row on sgs/icon-list fits row-gap"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-34||style|painted-ground",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:42",
+   "pair": "gen-blog-author-34",
+   "block": "sgs/label",
+   "attribute": null,
+   "property": "background-color",
+   "rowKey": "painted-ground",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "rgba(245, 194, 200, 1)",
+   "renderedLive": "none",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-10T01:29:26Z; site look a0d8aeedf0c2495081b6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-34 painted-ground",
+      "line": "identity pair gen-blog-author-34 on cr-ref-blog-author-34, paints painted-ground, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of background-color",
+      "line": "no-declared: declared none, rendered rgba(245, 194, 200, 1)"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/label' )",
+      "line": "2 stored setting(s) fit background-color: sgs/label backgroundColour (css_property background-color, role color); sgs/label dotColour (css_property background-color, role color)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "backgroundColour, dotColour",
+      "line": "backgroundColour, dotColour calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-69||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:44",
+   "pair": "gen-blog-author-69",
+   "block": "sgs/heading",
+   "attribute": "customWidth",
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375,
+    768
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "99.5px",
+   "renderedLive": "291px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-69 width",
+      "line": "identity pair gen-blog-author-69 on cr-ref-blog-author-69, paints width, state tablet"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 99.5px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "1 stored setting(s) fit width: sgs/heading customWidth (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "customWidth",
+      "line": "customWidth calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-53||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:39",
+   "pair": "gen-blog-author-53",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    1440,
+    768
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "1240px",
+   "renderedLive": "394.656px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-53 width",
+      "line": "identity pair gen-blog-author-53 on cr-ref-blog-author-53, paints width, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 1240px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-41||box|y-after-gen-blog-author-55",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:38",
+   "pair": "gen-blog-author-41",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "y-after-gen-blog-author-55",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 3,
+   "renderedLive": -551,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-41 y-after-gen-blog-author-55",
+      "line": "identity pair gen-blog-author-41 on cr-ref-blog-author-41, paints y-after-gen-blog-author-55, state tablet"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of y-after-gen-blog-author-55",
+      "line": "no-declared: declared none, rendered 3"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits y-after-gen-blog-author-55"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-41||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:38",
+   "pair": "gen-blog-author-41",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 80,
+   "renderedLive": 335,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-41 w",
+      "line": "identity pair gen-blog-author-41 on cr-ref-blog-author-41, paints w, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 80"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-80||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:44",
+   "pair": "gen-blog-author-80",
+   "block": "sgs/heading",
+   "attribute": "customWidth",
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "1196px",
+   "renderedLive": "350.656px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-80 width",
+      "line": "identity pair gen-blog-author-80 on cr-ref-blog-author-80, paints width, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 1196px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "1 stored setting(s) fit width: sgs/heading customWidth (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "customWidth",
+      "line": "customWidth calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-65||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:40",
+   "pair": "gen-blog-author-65",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375,
+    1440
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "75.6719px",
+   "renderedLive": "331px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-65 width",
+      "line": "identity pair gen-blog-author-65 on cr-ref-blog-author-65, paints width, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 75.6719px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-47||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:44",
+   "pair": "gen-blog-author-47",
+   "block": "sgs/heading",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 38,
+   "renderedLive": 292,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-47 w",
+      "line": "identity pair gen-blog-author-47 on cr-ref-blog-author-47, paints w, state desktop"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 38"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "no stored row on sgs/heading fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-8||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:22",
+   "pair": "gen-blog-author-8",
+   "block": "sgs/icon-list",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 5,
+   "renderedLive": 47,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:47Z; site look d41258708e2de9589e98; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-8 w",
+      "line": "identity pair gen-blog-author-8 on cr-ref-blog-author-8, paints w, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 5"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/icon-list' )",
+      "line": "no stored row on sgs/icon-list fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-64||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:39",
+   "pair": "gen-blog-author-64",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "143.5px",
+   "renderedLive": "335px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-64 width",
+      "line": "identity pair gen-blog-author-64 on cr-ref-blog-author-64, paints width, state tablet"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 143.5px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "3 stored setting(s) fit width: sgs/container arrowSize (css_property width, role layout); sgs/container dotSize (css_property width, role layout); sgs/container dotButtonSize (css_property width, role layout)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "arrowSize, dotSize, dotButtonSize",
+      "line": "arrowSize, dotSize, dotButtonSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-8||style|width",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:22",
+   "pair": "gen-blog-author-8",
+   "block": "sgs/icon-list",
+   "attribute": "markerSize",
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "5.32812px",
+   "renderedLive": "47.0938px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T19:07:47Z; site look d41258708e2de9589e98; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-8 width",
+      "line": "identity pair gen-blog-author-8 on cr-ref-blog-author-8, paints width, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of width",
+      "line": "no-declared: declared none, rendered 5.32812px"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/icon-list' )",
+      "line": "1 stored setting(s) fit width: sgs/icon-list markerSize (css_property width, role select-from-enum)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "markerSize",
+      "line": "markerSize calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-19||box|w",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:38",
+   "pair": "gen-blog-author-19",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "w",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 1240,
+   "renderedLive": 395,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-19 w",
+      "line": "identity pair gen-blog-author-19 on cr-ref-blog-author-19, paints w, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of w",
+      "line": "no-declared: declared none, rendered 1240"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits w"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-16||style|letter-spacing",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:34",
+   "pair": "gen-blog-author-16",
+   "block": "sgs/heading",
+   "attribute": "letterSpacing",
+   "property": "letter-spacing",
+   "rowKey": "letter-spacing",
+   "widths": [
+    1440,
+    768
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "normal",
+   "renderedLive": "-0.66px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-04T22:20:52Z; site look f8408855a4524edea1d6; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-16 letter-spacing",
+      "line": "identity pair gen-blog-author-16 on cr-ref-blog-author-16, paints letter-spacing, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of letter-spacing",
+      "line": "no-declared: declared none, rendered normal"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/heading' )",
+      "line": "1 stored setting(s) fit letter-spacing: sgs/heading letterSpacing (css_property letter-spacing, role typography)"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "letterSpacing",
+      "line": "letterSpacing calibrated live"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no emission measurement was supplied"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-4||style|width",
+   "class": "I-stale",
+   "owner": "sgs-update-v2.py, calibration",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:18",
+   "pair": "gen-blog-author-4",
+   "block": "sgs/button",
+   "attribute": null,
+   "property": "width",
+   "rowKey": "width",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "auto",
+   "renderedLive": "38.5156px",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:cr-ref-blog-author-2||box|y-in-main",
+   "class": "W-route",
+   "owner": "Spec 48",
+   "surface": "blog-author",
+   "draftId": "BlogAuthor:16",
+   "pair": "gen-blog-author-2",
+   "block": "sgs/container",
+   "attribute": null,
+   "property": null,
+   "rowKey": "y-in-main",
+   "widths": [
+    375
+   ],
+   "readAt": 375,
+   "state": null,
+   "declared": null,
+   "renderedDraft": 24,
+   "renderedLive": 136,
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "pass",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "DB 2026-12-13T21:21:13.456717+00:00 after commit 2026-12-13T17:49:35Z; site look e2c4190949eabff5027e; intake matches MANIFEST"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "gen-blog-author-2 y-in-main",
+      "line": "identity pair gen-blog-author-2 on cr-ref-blog-author-2, paints y-in-main, state mobile"
+     }
+    },
+    {
+     "gate": "G2",
+     "status": "pass",
+     "evidence": {
+      "file": "the Solve report",
+      "key": "renderedDraft of y-in-main",
+      "line": "no-declared: declared none, rendered 24"
+     }
+    },
+    {
+     "gate": "G3",
+     "status": "pass",
+     "evidence": {
+      "command": "sgs-framework.db: SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( 'sgs/container' )",
+      "line": "no stored row on sgs/container fits y-in-main"
+     }
+    },
+    {
+     "gate": "G4",
+     "status": "pass",
+     "evidence": {
+      "file": "the calibration cache",
+      "key": "settings",
+      "line": "no candidate setting to calibrate"
+     }
+    },
+    {
+     "gate": "G5",
+     "status": "pass",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::measure on the live element",
+      "line": "no candidate setting emits"
+     }
+    },
+    {
+     "gate": "G6",
+     "status": "fail",
+     "evidence": {
+      "command": "lib/gate-probes.mjs::probe missing-setting on the live page",
+      "line": "no live probe for missing-setting"
+     }
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  },
+  {
+   "id": "blog-author:gen-blog-author-8__item-2||presence|element",
+   "class": "W-walker",
+   "owner": "Spec 48 §3.6",
+   "surface": "blog-author",
+   "draftId": null,
+   "pair": "gen-blog-author-8__item-2",
+   "block": null,
+   "attribute": null,
+   "property": null,
+   "rowKey": "element",
+   "widths": [
+    1440
+   ],
+   "readAt": 1440,
+   "state": null,
+   "declared": null,
+   "renderedDraft": "present",
+   "renderedLive": "missing",
+   "gates": [
+    {
+     "gate": "G0",
+     "status": "fail",
+     "evidence": {
+      "command": "the G0 input builder",
+      "line": "G0 input failed: the row names no node"
+     }
+    },
+    {
+     "gate": "G1",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G2",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G3",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G4",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G5",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G6",
+     "status": "not-reached",
+     "evidence": null
+    },
+    {
+     "gate": "G7",
+     "status": "not-reached",
+     "evidence": null
+    }
+   ],
+   "firstSeen": "2026-12-14",
+   "publishedOn": "2026-12-14",
+   "killed": false,
+   "framework": false
+  }
+ ]
+}

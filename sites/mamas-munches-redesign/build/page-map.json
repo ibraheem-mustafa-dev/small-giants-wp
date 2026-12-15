@@ -38,44 +38,6 @@
     ]
   },
   {
-    "route": "SignIn.dc.html",
-    "slug": "sign-in",
-    "title": "Sign in",
-    "parent": null,
-    "template": "page",
-    "menus": [],
-    "postType": "page",
-    "collection": "static",
-    "flags": [],
-    "id": 628,
-    "parts": [
-      {
-        "kind": "form",
-        "label": "doSignin",
-        "owner": "woocommerce",
-        "draftId": "SignIn.dc.html:49:9 <form>"
-      },
-      {
-        "kind": "form",
-        "label": "doRegister",
-        "owner": "woocommerce",
-        "draftId": "SignIn.dc.html:62:9 <form>"
-      },
-      {
-        "kind": "form",
-        "label": "doForgot",
-        "owner": "woocommerce",
-        "draftId": "SignIn.dc.html:81:9 <form>"
-      },
-      {
-        "kind": "form",
-        "label": "doReset",
-        "owner": "woocommerce",
-        "draftId": "SignIn.dc.html:102:9 <form>"
-      }
-    ]
-  },
-  {
     "route": "Basket.dc.html",
     "slug": "cart",
     "title": "Your basket",
@@ -100,6 +62,68 @@
         "draftId": "surfaces.json S-24"
       }
     ]
+  },
+  {
+    "route": "Blog.dc.html",
+    "slug": "blog",
+    "title": "Blog: breastfeeding, postpartum & gifting notes",
+    "parent": null,
+    "template": "page",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 6137,
+    "parts": [
+      {
+        "kind": "form",
+        "label": "Blog search box",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-62"
+      },
+      {
+        "kind": "form",
+        "label": "Newsletter sign-up",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-63"
+      }
+    ]
+  },
+  {
+    "route": "BlogAuthor.dc.html",
+    "slug": "blog-author",
+    "title": "Zainab, founder & baker · Blog posts",
+    "parent": null,
+    "template": "page",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 6139
+  },
+  {
+    "route": "BlogPost.dc.html",
+    "slug": "blog-post",
+    "title": "What’s actually in a lactation cookie?",
+    "parent": null,
+    "template": "page",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 6141
+  },
+  {
+    "route": "BlogSearch.dc.html",
+    "slug": "blog-search",
+    "title": "Search results · Mama's Munches blog",
+    "parent": null,
+    "template": "page",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 6143
   },
   {
     "route": "Checkout.dc.html",
@@ -350,6 +374,44 @@
     ]
   },
   {
+    "route": "SignIn.dc.html",
+    "slug": "sign-in",
+    "title": "Sign in",
+    "parent": null,
+    "template": "page",
+    "menus": [],
+    "postType": "page",
+    "collection": "static",
+    "flags": [],
+    "id": 628,
+    "parts": [
+      {
+        "kind": "form",
+        "label": "doSignin",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:49:9 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "doRegister",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:62:9 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "doForgot",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:81:9 <form>"
+      },
+      {
+        "kind": "form",
+        "label": "doReset",
+        "owner": "woocommerce",
+        "draftId": "SignIn.dc.html:102:9 <form>"
+      }
+    ]
+  },
+  {
     "slug": "form-send",
     "title": "send",
     "parent": null,
@@ -383,7 +445,15 @@
     "collection": "static",
     "flags": [],
     "id": 178,
-    "draftId": "surfaces.json S-01"
+    "draftId": "surfaces.json S-01",
+    "parts": [
+      {
+        "kind": "form",
+        "label": "Search again (results page)",
+        "owner": "draft-notes",
+        "draftId": "surfaces.json S-70"
+      }
+    ]
   },
   {
     "slug": "drawer-menu",

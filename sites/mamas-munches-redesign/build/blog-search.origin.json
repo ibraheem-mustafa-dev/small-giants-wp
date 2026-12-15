@@ -1,0 +1,731 @@
+{
+  "cr-ref-blog-search-0": {
+    "tpl": "Root/12#0",
+    "fingerprint": {
+      "tag": "main",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [],
+      "textHash": "1505",
+      "line": 15
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-1": {
+    "tpl": "Root/13#0",
+    "fingerprint": {
+      "tag": "section",
+      "cls": "",
+      "styleHash": "76ec47b1",
+      "parentTags": [
+        "main"
+      ],
+      "textHash": "1505",
+      "line": 17
+    },
+    "slots": {
+      ".sgs-hero__content": "Root/14#0"
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-2": {
+    "tpl": "Root/16#0",
+    "fingerprint": {
+      "tag": "ol",
+      "cls": "",
+      "styleHash": "b244307a",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "nav"
+      ],
+      "textHash": "1505",
+      "line": 19
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-3": {
+    "tpl": "Root/17#0",
+    "fingerprint": {
+      "tag": "li",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "nav",
+        "ol"
+      ],
+      "textHash": "1505",
+      "line": 19
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-4": {
+    "tpl": "Root/18#0",
+    "fingerprint": {
+      "tag": "a",
+      "cls": "scp0",
+      "styleHash": "57bfb304",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "nav",
+        "ol",
+        "li"
+      ],
+      "textHash": "7c85fa4a",
+      "line": 19
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-5": {
+    "tpl": "Root/19#0",
+    "fingerprint": {
+      "tag": "li",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "nav",
+        "ol"
+      ],
+      "textHash": "2959f",
+      "line": 19
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-6": {
+    "tpl": "Root/20#0",
+    "fingerprint": {
+      "tag": "li",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "nav",
+        "ol"
+      ],
+      "textHash": "1505",
+      "line": 19
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-7": {
+    "tpl": "Root/21#0",
+    "fingerprint": {
+      "tag": "a",
+      "cls": "scp0",
+      "styleHash": "57bfb304",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "nav",
+        "ol",
+        "li"
+      ],
+      "textHash": "7c80d483",
+      "line": 19
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-8": {
+    "tpl": "Root/22#0",
+    "fingerprint": {
+      "tag": "li",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "nav",
+        "ol"
+      ],
+      "textHash": "2959f",
+      "line": 19
+    },
+    "slots": {
+      ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)": "Root/22#0",
+      ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(2)": "Root/23#0"
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-9": {
+    "tpl": "Root/24#0",
+    "fingerprint": {
+      "tag": "h1",
+      "cls": "",
+      "styleHash": "efb42b6",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "10309063",
+      "line": 20
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-10": {
+    "tpl": "Root/25#0",
+    "fingerprint": {
+      "tag": "p",
+      "cls": "",
+      "styleHash": "79bb1141",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "73479dca",
+      "line": 21
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-11": {
+    "tpl": "Root/26#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "c6dc512c",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 22
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-12": {
+    "tpl": "Root>Field@27#0/10#0",
+    "fingerprint": {
+      "tag": "input",
+      "cls": "",
+      "styleHash": "b2584e44",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "label"
+      ],
+      "textHash": "1505",
+      "line": 10
+    },
+    "slots": {
+      ".sgs-form-field__input": "Root>Field@27#0/10#0"
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-13": {
+    "tpl": "Root>Button@28#0/10#0",
+    "fingerprint": {
+      "tag": "button",
+      "cls": "scpc scpd",
+      "styleHash": "1ff9d5b4",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "c6efe58b",
+      "line": 9
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-14": {
+    "tpl": "Root/30#0",
+    "fingerprint": {
+      "tag": "section",
+      "cls": "",
+      "styleHash": "bc7bb276",
+      "parentTags": [
+        "main"
+      ],
+      "textHash": "1505",
+      "line": 30
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-15": {
+    "tpl": "Root/31#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "42803cc5",
+      "parentTags": [
+        "main",
+        "section"
+      ],
+      "textHash": "1505",
+      "line": 31
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-16": {
+    "tpl": "Root/32#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "c8c782f0",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 32
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-17": {
+    "tpl": "Root/34#0",
+    "fingerprint": {
+      "tag": "article",
+      "cls": "",
+      "styleHash": "73effcfd",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 34
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-18": {
+    "tpl": "Root/35#0",
+    "fingerprint": {
+      "tag": "a",
+      "cls": "scp1",
+      "styleHash": "80bc94b5",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article"
+      ],
+      "textHash": "1505",
+      "line": 35
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-19": {
+    "tpl": "Root/36#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "27152131",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a"
+      ],
+      "textHash": "1505",
+      "line": 36
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-20": {
+    "tpl": "Root/37#0",
+    "fingerprint": {
+      "tag": "img",
+      "cls": "",
+      "styleHash": "b4c51a3d",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 37
+    },
+    "slots": {
+      ".sgs-media-el": "Root/37#0"
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-21": {
+    "tpl": "Root/38#0",
+    "fingerprint": {
+      "tag": "span",
+      "cls": "",
+      "styleHash": "3d588b1f",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "d650ed93",
+      "line": 38
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-22": {
+    "tpl": "Root/39#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "56f9dce4",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a"
+      ],
+      "textHash": "1505",
+      "line": 40
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-23": {
+    "tpl": "Root/40#0",
+    "fingerprint": {
+      "tag": "h2",
+      "cls": "",
+      "styleHash": "52895ddb",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "c3ef7184",
+      "line": 41
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-24": {
+    "tpl": "Root/41#0",
+    "fingerprint": {
+      "tag": "p",
+      "cls": "",
+      "styleHash": "54f0fb7e",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "88e537d7",
+      "line": 42
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-25": {
+    "tpl": "Root/42#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "b5ca987a",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 43
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-26": {
+    "tpl": "Root/43#0",
+    "fingerprint": {
+      "tag": "time",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div",
+        "div"
+      ],
+      "textHash": "e70e86fd",
+      "line": 43
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-27": {
+    "tpl": "Root/44#0",
+    "fingerprint": {
+      "tag": "span",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div",
+        "div"
+      ],
+      "textHash": "8be4280b",
+      "line": 43
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-28": {
+    "tpl": "Root/34#1",
+    "fingerprint": {
+      "tag": "article",
+      "cls": "",
+      "styleHash": "73effcfd",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 34
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-29": {
+    "tpl": "Root/35#1",
+    "fingerprint": {
+      "tag": "a",
+      "cls": "scp1",
+      "styleHash": "5d6e6116",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article"
+      ],
+      "textHash": "1505",
+      "line": 35
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-30": {
+    "tpl": "Root/36#1",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "27152131",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a"
+      ],
+      "textHash": "1505",
+      "line": 36
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-31": {
+    "tpl": "Root/37#1",
+    "fingerprint": {
+      "tag": "img",
+      "cls": "",
+      "styleHash": "b4c51a3d",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 37
+    },
+    "slots": {
+      ".sgs-media-el": "Root/37#1"
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-32": {
+    "tpl": "Root/38#1",
+    "fingerprint": {
+      "tag": "span",
+      "cls": "",
+      "styleHash": "7ddc6bc4",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "626d9fb4",
+      "line": 38
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-33": {
+    "tpl": "Root/39#1",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "56f9dce4",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a"
+      ],
+      "textHash": "1505",
+      "line": 40
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-34": {
+    "tpl": "Root/40#1",
+    "fingerprint": {
+      "tag": "h2",
+      "cls": "",
+      "styleHash": "52895ddb",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "1eb9cb4c",
+      "line": 41
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-35": {
+    "tpl": "Root/41#1",
+    "fingerprint": {
+      "tag": "p",
+      "cls": "",
+      "styleHash": "54f0fb7e",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "ad0cec2f",
+      "line": 42
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-36": {
+    "tpl": "Root/42#1",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "b5ca987a",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 43
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-37": {
+    "tpl": "Root/43#1",
+    "fingerprint": {
+      "tag": "time",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div",
+        "div"
+      ],
+      "textHash": "83f62991",
+      "line": 43
+    },
+    "draft": "9a4d558ad2776784"
+  },
+  "cr-ref-blog-search-38": {
+    "tpl": "Root/44#1",
+    "fingerprint": {
+      "tag": "span",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "article",
+        "a",
+        "div",
+        "div"
+      ],
+      "textHash": "50ddde68",
+      "line": 43
+    },
+    "draft": "9a4d558ad2776784"
+  }
+}

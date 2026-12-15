@@ -1,0 +1,3820 @@
+{
+  "client": "mamas-munches-redesign",
+  "surfaces": [
+    "blog",
+    "blog-author",
+    "blog-post",
+    "blog-search"
+  ],
+  "rules": [
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-2",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-12",
+      "block": "sgs/form-field-text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "min-height: 0px",
+        "width: 100%"
+      ],
+      "css": "& { min-height: 0px; width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a min-height setting on the root; a width setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-12",
+      "block": "sgs/form-field-text",
+      "part": ".sgs-form-field__input",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 62px",
+        "font-size: var(--wp--preset--font-size--large)",
+        "padding-top: 0px",
+        "padding-right: 20px",
+        "padding-bottom: 0px",
+        "padding-left: 52px",
+        "max-width: none"
+      ],
+      "css": "& .sgs-form-field__input { height: 62px; font-size: var(--wp--preset--font-size--large); padding-top: 0px; padding-right: 20px; padding-bottom: 0px; padding-left: 52px; max-width: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on .sgs-form-field__input; a font-size setting on .sgs-form-field__input; a padding-top setting on .sgs-form-field__input; a padding-right setting on .sgs-form-field__input; a padding-bottom setting on .sgs-form-field__input; a padding-left setting on .sgs-form-field__input; a max-width setting on .sgs-form-field__input",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-13",
+      "block": "sgs/button",
+      "part": "",
+      "state": "hover",
+      "range": "every width",
+      "declarations": [
+        "background-attachment: scroll",
+        "background-origin: padding-box",
+        "background-position-x: 0%",
+        "background-position-y: 0%",
+        "background-repeat: repeat"
+      ],
+      "css": "&:hover { background-attachment: scroll; background-origin: padding-box; background-position-x: 0%; background-position-y: 0%; background-repeat: repeat; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a background-attachment (hover) setting on the root; a background-origin (hover) setting on the root; a background-position-x (hover) setting on the root; a background-position-y (hover) setting on the root; a background-repeat (hover) setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-14",
+      "block": "sgs/option-picker",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "overflow-x: auto",
+        "scrollbar-width: none"
+      ],
+      "css": "& { overflow-x: auto; scrollbar-width: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a overflow-x setting on the root; a scrollbar-width setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-14",
+      "block": "sgs/option-picker",
+      "part": ".sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "min-height: 44px",
+        "flex-shrink: 0"
+      ],
+      "css": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { min-height: 44px; flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a min-height setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a flex-shrink setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-15",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "scroll-margin-top: 80px"
+      ],
+      "css": "& { scroll-margin-top: 80px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a scroll-margin-top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-20",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "0-767px",
+      "declarations": [
+        "grid-column-end: auto",
+        "grid-column-start: auto"
+      ],
+      "css": "@media (max-width: 767px) { & { grid-column-end: auto; grid-column-start: auto; } }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a grid-column-end setting on the root; a grid-column-start setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-20",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "768px and up",
+      "declarations": [
+        "grid-column-end: -1",
+        "grid-column-start: 1"
+      ],
+      "css": "@media (min-width: 768px) { & { grid-column-end: -1; grid-column-start: 1; } }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a grid-column-end setting on the root; a grid-column-start setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-23",
+      "block": "sgs/media",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 100%"
+      ],
+      "css": "& { height: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-23",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "min-height: 240px",
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { min-height: 240px; width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a min-height setting on .sgs-media-el; a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-24",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-30",
+      "block": "sgs/responsive-logo",
+      "part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 44px",
+        "color: var(--wp--preset--color--mm-cocoa)",
+        "border-top-color: var(--wp--preset--color--mm-cocoa)",
+        "border-bottom-color: var(--wp--preset--color--mm-cocoa)",
+        "border-radius: 999px",
+        "border-left-color: var(--wp--preset--color--mm-cocoa)",
+        "border-right-color: var(--wp--preset--color--mm-cocoa)",
+        "width: 44px",
+        "flex-shrink: 0"
+      ],
+      "css": "& .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el { height: 44px; color: var(--wp--preset--color--mm-cocoa); border-top-color: var(--wp--preset--color--mm-cocoa); border-bottom-color: var(--wp--preset--color--mm-cocoa); border-radius: 999px; border-left-color: var(--wp--preset--color--mm-cocoa); border-right-color: var(--wp--preset--color--mm-cocoa); width: 44px; flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-top-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-bottom-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-radius setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-left-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-right-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a width setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a flex-shrink setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-32",
+      "block": "sgs/button",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 52px"
+      ],
+      "css": "& { height: 52px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-36",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-37",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-47",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-48",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-58",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-59",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-69",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-70",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-80",
+      "block": "sgs/responsive-logo",
+      "part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "aspect-ratio: 4 / 3",
+        "color: var(--wp--preset--color--mm-cocoa)"
+      ],
+      "css": "& .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el { aspect-ratio: 4 / 3; color: var(--wp--preset--color--mm-cocoa); }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a aspect-ratio setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-81",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-91",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-92",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-152",
+      "block": "sgs/form-field-email",
+      "part": ".sgs-form-field__input",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 56px",
+        "font-size: var(--wp--preset--font-size--large)",
+        "background-color: var(--wp--preset--color--mm-paper)",
+        "border-top-width: 2px",
+        "border-bottom-width: 2px",
+        "border-left-width: 2px",
+        "border-right-width: 2px",
+        "border-radius: 999px",
+        "padding-top: 0px",
+        "padding-right: 20px",
+        "padding-bottom: 0px",
+        "padding-left: 20px",
+        "max-width: none"
+      ],
+      "css": "& .sgs-form-field__input { height: 56px; font-size: var(--wp--preset--font-size--large); background-color: var(--wp--preset--color--mm-paper); border-top-width: 2px; border-bottom-width: 2px; border-left-width: 2px; border-right-width: 2px; border-radius: 999px; padding-top: 0px; padding-right: 20px; padding-bottom: 0px; padding-left: 20px; max-width: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on .sgs-form-field__input; a font-size setting on .sgs-form-field__input; a background-color setting on .sgs-form-field__input; a border-top-width setting on .sgs-form-field__input; a border-bottom-width setting on .sgs-form-field__input; a border-left-width setting on .sgs-form-field__input; a border-right-width setting on .sgs-form-field__input; a border-radius setting on .sgs-form-field__input; a padding-top setting on .sgs-form-field__input; a padding-right setting on .sgs-form-field__input; a padding-bottom setting on .sgs-form-field__input; a padding-left setting on .sgs-form-field__input; a max-width setting on .sgs-form-field__input",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-154",
+      "block": "sgs/button",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 56px"
+      ],
+      "css": "& { height: 56px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-154",
+      "block": "sgs/button",
+      "part": "",
+      "state": "hover",
+      "range": "every width",
+      "declarations": [
+        "background-attachment: scroll",
+        "background-origin: padding-box",
+        "background-position-x: 0%",
+        "background-position-y: 0%",
+        "background-repeat: repeat"
+      ],
+      "css": "&:hover { background-attachment: scroll; background-origin: padding-box; background-position-x: 0%; background-position-y: 0%; background-repeat: repeat; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a background-attachment (hover) setting on the root; a background-origin (hover) setting on the root; a background-position-x (hover) setting on the root; a background-position-y (hover) setting on the root; a background-repeat (hover) setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-155",
+      "block": "sgs/icon",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "font-weight: 700",
+        "line-height: 18px",
+        "min-height: 22px"
+      ],
+      "css": "& { font-weight: 700; line-height: 18px; min-height: 22px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a font-weight setting on the root; a line-height setting on the root; a min-height setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-22",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (max-width: 767px) { & { border-bottom-width: 2px; } } @media (min-width: 768px) { & { border-bottom-width: 0px; } }"
+      ],
+      "css": "@media (max-width: 767px) { & { border-bottom-width: 2px; } } @media (min-width: 768px) { & { border-bottom-width: 0px; } }",
+      "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)",
+      "gap": {
+        "control": "a per-width border-bottom-width setting",
+        "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)"
+      },
+      "source": "width ladder (border-bottom-width): scoped @media rule"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-22",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (max-width: 767px) { & { border-right-width: 0px; } } @media (min-width: 768px) { & { border-right-width: 2px; } }"
+      ],
+      "css": "@media (max-width: 767px) { & { border-right-width: 0px; } } @media (min-width: 768px) { & { border-right-width: 2px; } }",
+      "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)",
+      "gap": {
+        "control": "a per-width border-right-width setting",
+        "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)"
+      },
+      "source": "width ladder (border-right-width): scoped @media rule"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-23",
+      "block": "sgs/media",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (max-width: 767px) { & { aspect-ratio: 4 / 3; } } @media (min-width: 768px) { & { aspect-ratio: auto; } }"
+      ],
+      "css": "@media (max-width: 767px) { & { aspect-ratio: 4 / 3; } } @media (min-width: 768px) { & { aspect-ratio: auto; } }",
+      "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)",
+      "gap": {
+        "control": "a per-width aspect-ratio setting",
+        "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)"
+      },
+      "source": "width ladder (aspect-ratio): scoped @media rule"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-41",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 816px) and (max-width: 943px) { & { margin-top: 26.4375px; } } @media (min-width: 944px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1024px) and (max-width: 1119px) { & { margin-top: 0px; } } @media (min-width: 1120px) and (max-width: 1231px) { & { margin-top: 52.3906px; } }"
+      ],
+      "css": "@media (min-width: 816px) and (max-width: 943px) { & { margin-top: 26.4375px; } } @media (min-width: 944px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1024px) and (max-width: 1119px) { & { margin-top: 0px; } } @media (min-width: 1120px) and (max-width: 1231px) { & { margin-top: 52.3906px; } }",
+      "reason": "custom-css: margin-top 816-943px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px and 944px",
+      "gap": {
+        "control": "margin with a step at 816px and 944px",
+        "reason": "custom-css: margin-top 816-943px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px and 944px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-63",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 816px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1232px) and (max-width: 1295px) { & { margin-top: 2.78125px; } }"
+      ],
+      "css": "@media (min-width: 816px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1232px) and (max-width: 1295px) { & { margin-top: 2.78125px; } }",
+      "reason": "custom-css: margin-top 816-1023px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px",
+      "gap": {
+        "control": "margin with a step at 816px",
+        "reason": "custom-css: margin-top 816-1023px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-74",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 848px) and (max-width: 863px) { & { margin-top: 24.7969px; } } @media (min-width: 1088px) and (max-width: 1263px) { & { margin-top: 0.015625px; } } @media (min-width: 1264px) and (max-width: 1295px) { & { margin-top: 52.3906px; } }"
+      ],
+      "css": "@media (min-width: 848px) and (max-width: 863px) { & { margin-top: 24.7969px; } } @media (min-width: 1088px) and (max-width: 1263px) { & { margin-top: 0.015625px; } } @media (min-width: 1264px) and (max-width: 1295px) { & { margin-top: 52.3906px; } }",
+      "reason": "custom-css: margin-top 848-863px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 848px and 864px",
+      "gap": {
+        "control": "margin with a step at 848px and 864px",
+        "reason": "custom-css: margin-top 848-863px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 848px and 864px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-85",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 864px) and (max-width: 959px) { & { margin-top: 26.4375px; } } @media (min-width: 960px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1088px) and (max-width: 1119px) { & { margin-top: 0.015625px; } } @media (min-width: 1120px) and (max-width: 1295px) { & { margin-top: 52.3906px; } }"
+      ],
+      "css": "@media (min-width: 864px) and (max-width: 959px) { & { margin-top: 26.4375px; } } @media (min-width: 960px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1088px) and (max-width: 1119px) { & { margin-top: 0.015625px; } } @media (min-width: 1120px) and (max-width: 1295px) { & { margin-top: 52.3906px; } }",
+      "reason": "custom-css: margin-top 864-959px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 864px and 960px",
+      "gap": {
+        "control": "margin with a step at 864px and 960px",
+        "reason": "custom-css: margin-top 864-959px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 864px and 960px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-1",
+      "block": "sgs/hero",
+      "part": ".sgs-bg-media > .sgs-media-stack > .sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "flex-shrink: 0"
+      ],
+      "css": "& .sgs-bg-media > .sgs-media-stack > .sgs-media-el { flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a flex-shrink setting on .sgs-bg-media > .sgs-media-stack > .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-1",
+      "block": "sgs/hero",
+      "part": ".sgs-hero__content",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "justify-content: normal",
+        "max-width: 640px"
+      ],
+      "css": "& .sgs-hero__content { justify-content: normal; max-width: 640px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a justify-content setting on .sgs-hero__content; a max-width setting on .sgs-hero__content",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-22",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-23",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-33",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-34",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-44",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-45",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-55",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-56",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-66",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-67",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-77",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-78",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-27",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 1120px) and (max-width: 1231px) { & { margin-top: 27.5938px; } }"
+      ],
+      "css": "@media (min-width: 1120px) and (max-width: 1231px) { & { margin-top: 27.5938px; } }",
+      "reason": "custom-css: margin-top 1120-1231px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 1120px and 1232px",
+      "gap": {
+        "control": "margin with a step at 1120px and 1232px",
+        "reason": "custom-css: margin-top 1120-1231px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 1120px and 1232px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-38",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 1024px) and (max-width: 1119px) { & { margin-top: 0px; } } @media (min-width: 1120px) and (max-width: 1231px) { & { margin-top: 52.3906px; } }"
+      ],
+      "css": "@media (min-width: 1024px) and (max-width: 1119px) { & { margin-top: 0px; } } @media (min-width: 1120px) and (max-width: 1231px) { & { margin-top: 52.3906px; } }",
+      "reason": "custom-css: margin-top 1024-1119px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 1120px",
+      "gap": {
+        "control": "margin with a step at 1120px",
+        "reason": "custom-css: margin-top 1024-1119px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 1120px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-60",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 816px) and (max-width: 863px) { & { margin-top: 1.64062px; } } @media (min-width: 944px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1024px) and (max-width: 1087px) { & { margin-top: 55.1875px; } }"
+      ],
+      "css": "@media (min-width: 816px) and (max-width: 863px) { & { margin-top: 1.64062px; } } @media (min-width: 944px) and (max-width: 1023px) { & { margin-top: 0px; } } @media (min-width: 1024px) and (max-width: 1087px) { & { margin-top: 55.1875px; } }",
+      "reason": "custom-css: margin-top 816-863px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px and 864px",
+      "gap": {
+        "control": "margin with a step at 816px and 864px",
+        "reason": "custom-css: margin-top 816-863px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px and 864px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-71",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 816px) and (max-width: 847px) { & { margin-top: 26.4375px; } } @media (min-width: 848px) and (max-width: 863px) { & { margin-top: 51.2344px; } } @media (min-width: 864px) and (max-width: 959px) { & { margin-top: 26.4375px; } } @media (min-width: 1088px) and (max-width: 1263px) { & { margin-top: 0.015625px; } } @media (min-width: 1264px) and (max-width: 1295px) { & { margin-top: 52.3906px; } }"
+      ],
+      "css": "@media (min-width: 816px) and (max-width: 847px) { & { margin-top: 26.4375px; } } @media (min-width: 848px) and (max-width: 863px) { & { margin-top: 51.2344px; } } @media (min-width: 864px) and (max-width: 959px) { & { margin-top: 26.4375px; } } @media (min-width: 1088px) and (max-width: 1263px) { & { margin-top: 0.015625px; } } @media (min-width: 1264px) and (max-width: 1295px) { & { margin-top: 52.3906px; } }",
+      "reason": "custom-css: margin-top 816-847px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px and 848px",
+      "gap": {
+        "control": "margin with a step at 816px and 848px",
+        "reason": "custom-css: margin-top 816-847px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 816px and 848px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-18",
+      "block": "sgs/responsive-logo",
+      "part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 56px",
+        "color: var(--wp--preset--color--mm-cocoa)",
+        "border-top-color: var(--wp--preset--color--mm-cocoa)",
+        "border-bottom-color: var(--wp--preset--color--mm-cocoa)",
+        "border-radius: 999px",
+        "border-left-color: var(--wp--preset--color--mm-cocoa)",
+        "border-right-color: var(--wp--preset--color--mm-cocoa)",
+        "width: 56px",
+        "flex-shrink: 0"
+      ],
+      "css": "& .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el { height: 56px; color: var(--wp--preset--color--mm-cocoa); border-top-color: var(--wp--preset--color--mm-cocoa); border-bottom-color: var(--wp--preset--color--mm-cocoa); border-radius: 999px; border-left-color: var(--wp--preset--color--mm-cocoa); border-right-color: var(--wp--preset--color--mm-cocoa); width: 56px; flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-top-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-bottom-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-radius setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-left-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-right-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a width setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a flex-shrink setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-20",
+      "block": "sgs/text",
+      "part": "a",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "text-decoration-line: underline",
+        "text-decoration-thickness: 2px"
+      ],
+      "css": "& a { text-decoration-line: underline; text-decoration-thickness: 2px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a text-decoration-line setting on a; a text-decoration-thickness setting on a",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-20",
+      "block": "sgs/text",
+      "part": "a",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "text-decoration-color: var(--wp--preset--color--mm-underline)"
+      ],
+      "css": "& a:where(:not(:hover)) { text-decoration-color: var(--wp--preset--color--mm-underline); }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a text-decoration-color setting on a",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-22",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "justify-self: center"
+      ],
+      "css": "& { justify-self: center; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a justify-self setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-24",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 0px",
+        "bottom: 10px",
+        "position: absolute",
+        "right: 0px"
+      ],
+      "css": "& { left: 0px; bottom: 10px; position: absolute; right: 0px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a bottom setting on the root; a position setting on the root; a right setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-25",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-26",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "justify-self: center"
+      ],
+      "css": "& { justify-self: center; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a justify-self setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-51",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "caption-side: top"
+      ],
+      "css": "& { caption-side: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a caption-side setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-57",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-58",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-59",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-61",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-62",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-63",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-65",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-66",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-67",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-69",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-70",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-71",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-73",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-74",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-75",
+      "block": "sgs/text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "vertical-align: top"
+      ],
+      "css": "& { vertical-align: top; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a vertical-align setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-78",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-83",
+      "block": "sgs/button",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 48px"
+      ],
+      "css": "& { height: 48px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-88",
+      "block": "sgs/icon",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "line-height: 23px"
+      ],
+      "css": "& { line-height: 23px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a line-height setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-96",
+      "block": "sgs/decorative-image",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "margin-top: 9px",
+        "flex-shrink: 0"
+      ],
+      "css": "& { margin-top: 9px; flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a margin-top setting on the root; a flex-shrink setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-99",
+      "block": "sgs/decorative-image",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "margin-top: 9px",
+        "flex-shrink: 0"
+      ],
+      "css": "& { margin-top: 9px; flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a margin-top setting on the root; a flex-shrink setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-102",
+      "block": "sgs/decorative-image",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "margin-top: 9px",
+        "flex-shrink: 0"
+      ],
+      "css": "& { margin-top: 9px; flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a margin-top setting on the root; a flex-shrink setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-105",
+      "block": "sgs/decorative-image",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "margin-top: 9px",
+        "flex-shrink: 0"
+      ],
+      "css": "& { margin-top: 9px; flex-shrink: 0; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a margin-top setting on the root; a flex-shrink setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-118",
+      "block": "sgs/text",
+      "part": "a",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "text-decoration-line: underline"
+      ],
+      "css": "& a { text-decoration-line: underline; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a text-decoration-line setting on a",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-120",
+      "block": "sgs/accordion",
+      "part": ".sgs-container > .sgs-accordion-item__header",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "justify-content: space-between",
+        "width: 100%"
+      ],
+      "css": "& .sgs-container > .sgs-accordion-item__header { justify-content: space-between; width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a justify-content setting on .sgs-container > .sgs-accordion-item__header; a width setting on .sgs-container > .sgs-accordion-item__header",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-120",
+      "block": "sgs/accordion",
+      "part": ".sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%",
+        "padding-right: 20px",
+        "padding-left: 20px",
+        "min-height: 64px",
+        "flex-grow: 0",
+        "flex-basis: auto"
+      ],
+      "css": "& .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title { width: 100%; padding-right: 20px; padding-left: 20px; min-height: 64px; flex-grow: 0; flex-basis: auto; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title; a padding-right setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title; a padding-left setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title; a min-height setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title; a flex-grow setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title; a flex-basis setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-120",
+      "block": "sgs/accordion",
+      "part": ".sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "border-top-style: solid",
+        "border-radius: 999px",
+        "border-right-style: solid",
+        "border-bottom-style: solid",
+        "border-left-style: solid",
+        "flex-shrink: 0",
+        "height: 16.5px"
+      ],
+      "css": "& .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open { border-top-style: solid; border-radius: 999px; border-right-style: solid; border-bottom-style: solid; border-left-style: solid; flex-shrink: 0; height: 16.5px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a border-top-style setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open; a border-radius setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open; a border-right-style setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open; a border-bottom-style setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open; a border-left-style setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open; a flex-shrink setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open; a height setting on .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-122",
+      "block": "sgs/option-picker",
+      "part": ".sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "border-top-style: none",
+        "column-gap: var(--wp--preset--spacing--70)",
+        "justify-content: space-between",
+        "min-height: 64px",
+        "width: 100%",
+        "border-right-style: none",
+        "border-bottom-style: none",
+        "border-left-style: none"
+      ],
+      "css": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a border-top-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a column-gap setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a justify-content setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a min-height setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a width setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-right-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-bottom-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-left-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-125",
+      "block": "sgs/option-picker",
+      "part": ".sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "border-top-style: none",
+        "column-gap: var(--wp--preset--spacing--70)",
+        "justify-content: space-between",
+        "min-height: 64px",
+        "width: 100%",
+        "border-right-style: none",
+        "border-bottom-style: none",
+        "border-left-style: none"
+      ],
+      "css": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a border-top-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a column-gap setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a justify-content setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a min-height setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a width setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-right-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-bottom-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-left-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-127",
+      "block": "sgs/option-picker",
+      "part": ".sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "border-top-style: none",
+        "column-gap: var(--wp--preset--spacing--70)",
+        "justify-content: space-between",
+        "min-height: 64px",
+        "width: 100%",
+        "border-right-style: none",
+        "border-bottom-style: none",
+        "border-left-style: none"
+      ],
+      "css": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a border-top-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a column-gap setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a justify-content setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a min-height setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a width setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-right-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-bottom-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-left-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-129",
+      "block": "sgs/option-picker",
+      "part": ".sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "border-top-style: none",
+        "column-gap: var(--wp--preset--spacing--70)",
+        "justify-content: space-between",
+        "min-height: 64px",
+        "width: 100%",
+        "border-right-style: none",
+        "border-bottom-style: none",
+        "border-left-style: none"
+      ],
+      "css": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a border-top-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a column-gap setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a justify-content setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a min-height setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a width setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-right-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-bottom-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill; a border-left-style setting on .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-130",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "scroll-margin-top: 96px"
+      ],
+      "css": "& { scroll-margin-top: 96px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a scroll-margin-top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-145",
+      "block": "sgs/whatsapp-cta",
+      "part": ".sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "flex-shrink: 1",
+        "fill: none",
+        "stroke: rgb(37, 211, 102)",
+        "stroke-linecap: round",
+        "stroke-linejoin: round",
+        "stroke-width: 2px"
+      ],
+      "css": "& .sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon { flex-shrink: 1; fill: none; stroke: rgb(37, 211, 102); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a flex-shrink setting on .sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon; a fill setting on .sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon; a stroke setting on .sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon; a stroke-linecap setting on .sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon; a stroke-linejoin setting on .sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon; a stroke-width setting on .sgs-whatsapp-cta__icon-badge > .sgs-whatsapp-cta__icon",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-147",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "scroll-margin-top: 96px"
+      ],
+      "css": "& { scroll-margin-top: 96px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a scroll-margin-top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-148",
+      "block": "sgs/responsive-logo",
+      "part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 96px",
+        "color: var(--wp--preset--color--mm-cocoa)",
+        "border-top-color: var(--wp--preset--color--mm-cocoa)",
+        "border-bottom-color: var(--wp--preset--color--mm-cocoa)",
+        "border-radius: 999px",
+        "border-left-color: var(--wp--preset--color--mm-cocoa)",
+        "border-right-color: var(--wp--preset--color--mm-cocoa)",
+        "width: 96px"
+      ],
+      "css": "& .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el { height: 96px; color: var(--wp--preset--color--mm-cocoa); border-top-color: var(--wp--preset--color--mm-cocoa); border-bottom-color: var(--wp--preset--color--mm-cocoa); border-radius: 999px; border-left-color: var(--wp--preset--color--mm-cocoa); border-right-color: var(--wp--preset--color--mm-cocoa); width: 96px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-top-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-bottom-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-radius setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-left-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a border-right-color setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el; a width setting on .sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-155",
+      "block": "sgs/button",
+      "part": "",
+      "state": "hover",
+      "range": "every width",
+      "declarations": [
+        "text-decoration-thickness: 2px",
+        "text-underline-offset: 4px"
+      ],
+      "css": "&:hover { text-decoration-thickness: 2px; text-underline-offset: 4px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a text-decoration-thickness (hover) setting on the root; a text-underline-offset (hover) setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-156",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "top: 96px"
+      ],
+      "css": "& { top: 96px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-172",
+      "block": "sgs/icon",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "line-height: 22px"
+      ],
+      "css": "& { line-height: 22px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a line-height setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-181",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-182",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-191",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-192",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-201",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-202",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-209",
+      "block": "sgs/button",
+      "part": "",
+      "state": "hover",
+      "range": "every width",
+      "declarations": [
+        "background-attachment: scroll",
+        "background-origin: padding-box",
+        "background-position-x: 0%",
+        "background-position-y: 0%",
+        "background-repeat: repeat"
+      ],
+      "css": "&:hover { background-attachment: scroll; background-origin: padding-box; background-position-x: 0%; background-position-y: 0%; background-repeat: repeat; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a background-attachment (hover) setting on the root; a background-origin (hover) setting on the root; a background-position-x (hover) setting on the root; a background-position-y (hover) setting on the root; a background-repeat (hover) setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-109",
+      "block": "sgs/quote",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (max-width: 767px) { & { line-height: 30px; } } @media (min-width: 768px) and (max-width: 1023px) { & { line-height: 35px; } } @media (min-width: 1024px) { & { line-height: 37.5px; } }"
+      ],
+      "css": "@media (max-width: 767px) { & { line-height: 30px; } } @media (min-width: 768px) and (max-width: 1023px) { & { line-height: 35px; } } @media (min-width: 1024px) { & { line-height: 37.5px; } }",
+      "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)",
+      "gap": {
+        "control": "a per-width line-height setting",
+        "reason": "no setting of the block holds the draft's per-width values on this part (FR-48-109)"
+      },
+      "source": "width ladder (line-height): scoped @media rule"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-77",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 768px) and (max-width: 1023px) { & { grid-template-columns: 140px 526px; } }"
+      ],
+      "css": "@media (min-width: 768px) and (max-width: 1023px) { & { grid-template-columns: 140px 526px; } }",
+      "reason": "custom-css: grid-template-columns 768-1023px is a scoped @media rule in Additional CSS because gridTemplateColumns holds one value per device tier; native once that setting takes a step at 768-1023px",
+      "gap": {
+        "control": "gridTemplateColumns with a step at 768-1023px",
+        "reason": "custom-css: grid-template-columns 768-1023px is a scoped @media rule in Additional CSS because gridTemplateColumns holds one value per device tier; native once that setting takes a step at 768-1023px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-147",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 768px) and (max-width: 1023px) { & { grid-template-columns: 96px 544px; } }"
+      ],
+      "css": "@media (min-width: 768px) and (max-width: 1023px) { & { grid-template-columns: 96px 544px; } }",
+      "reason": "custom-css: grid-template-columns 768-1023px is a scoped @media rule in Additional CSS because gridTemplateColumns holds one value per device tier; native once that setting takes a step at 768-1023px",
+      "gap": {
+        "control": "gridTemplateColumns with a step at 768-1023px",
+        "reason": "custom-css: grid-template-columns 768-1023px is a scoped @media rule in Additional CSS because gridTemplateColumns holds one value per device tier; native once that setting takes a step at 768-1023px"
+      },
+      "source": "step ladder: scoped @media rule"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-1",
+      "block": "sgs/hero",
+      "part": ".sgs-hero__content",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "justify-content: normal",
+        "max-width: 1240px"
+      ],
+      "css": "& .sgs-hero__content { justify-content: normal; max-width: 1240px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a justify-content setting on .sgs-hero__content; a max-width setting on .sgs-hero__content",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-12",
+      "block": "sgs/form-field-text",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "min-height: 0px",
+        "width: 100%"
+      ],
+      "css": "& { min-height: 0px; width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a min-height setting on the root; a width setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-12",
+      "block": "sgs/form-field-text",
+      "part": ".sgs-form-field__input",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "height: 62px",
+        "font-size: var(--wp--preset--font-size--large)",
+        "padding-top: 0px",
+        "padding-right: 20px",
+        "padding-bottom: 0px",
+        "padding-left: 52px",
+        "max-width: none"
+      ],
+      "css": "& .sgs-form-field__input { height: 62px; font-size: var(--wp--preset--font-size--large); padding-top: 0px; padding-right: 20px; padding-bottom: 0px; padding-left: 52px; max-width: none; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a height setting on .sgs-form-field__input; a font-size setting on .sgs-form-field__input; a padding-top setting on .sgs-form-field__input; a padding-right setting on .sgs-form-field__input; a padding-bottom setting on .sgs-form-field__input; a padding-left setting on .sgs-form-field__input; a max-width setting on .sgs-form-field__input",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-13",
+      "block": "sgs/button",
+      "part": "",
+      "state": "hover",
+      "range": "every width",
+      "declarations": [
+        "background-attachment: scroll",
+        "background-origin: padding-box",
+        "background-position-x: 0%",
+        "background-position-y: 0%",
+        "background-repeat: repeat"
+      ],
+      "css": "&:hover { background-attachment: scroll; background-origin: padding-box; background-position-x: 0%; background-position-y: 0%; background-repeat: repeat; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a background-attachment (hover) setting on the root; a background-origin (hover) setting on the root; a background-position-x (hover) setting on the root; a background-position-y (hover) setting on the root; a background-repeat (hover) setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-20",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-21",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-31",
+      "block": "sgs/media",
+      "part": ".sgs-media-el",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "width: 100%"
+      ],
+      "css": "& .sgs-media-el { width: 100%; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a width setting on .sgs-media-el",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-32",
+      "block": "sgs/label",
+      "part": "",
+      "state": null,
+      "range": "every width",
+      "declarations": [
+        "left: 14px",
+        "top: 14px"
+      ],
+      "css": "& { left: 14px; top: 14px; }",
+      "reason": "all five equivalence layers failed and no setting of the block paints it on this part",
+      "gap": {
+        "control": "a left setting on the root; a top setting on the root",
+        "reason": "custom-css: all five equivalence layers failed and no setting of the block paints it on this part"
+      }
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-36",
+      "block": "sgs/container",
+      "part": "",
+      "state": null,
+      "range": "",
+      "declarations": [
+        "@media (min-width: 864px) and (max-width: 1023px) { & { margin-top: 24.7969px; } } @media (min-width: 1120px) and (max-width: 1295px) { & { margin-top: 0px; } }"
+      ],
+      "css": "@media (min-width: 864px) and (max-width: 1023px) { & { margin-top: 24.7969px; } } @media (min-width: 1120px) and (max-width: 1295px) { & { margin-top: 0px; } }",
+      "reason": "custom-css: margin-top 864-1023px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 864px",
+      "gap": {
+        "control": "margin with a step at 864px",
+        "reason": "custom-css: margin-top 864-1023px is a scoped @media rule in Additional CSS because margin holds one value per device tier; native once that setting takes a step at 864px"
+      },
+      "source": "step ladder: scoped @media rule"
+    }
+  ],
+  "refused": [
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-110",
+      "block": "sgs/icon",
+      "slot": "",
+      "property": "line-height",
+      "state": null,
+      "value": "26px",
+      "reason": "an inherited text property on the root would reach .sgs-icon__shape > .sgs-icon__glyph, which the draft styles otherwise and no setting holds"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-122",
+      "block": "sgs/icon",
+      "slot": "",
+      "property": "line-height",
+      "state": null,
+      "value": "26px",
+      "reason": "an inherited text property on the root would reach .sgs-icon__shape > .sgs-icon__glyph, which the draft styles otherwise and no setting holds"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-134",
+      "block": "sgs/icon",
+      "slot": "",
+      "property": "line-height",
+      "state": null,
+      "value": "26px",
+      "reason": "an inherited text property on the root would reach .sgs-icon__shape > .sgs-icon__glyph, which the draft styles otherwise and no setting holds"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-4",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-6",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-6",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-7",
+      "block": "sgs/icon-list",
+      "slot": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display flex against the draft's list-item at 375; display flex against the draft's list-item at 768; display flex against the draft's list-item at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-7",
+      "block": "sgs/icon-list",
+      "slot": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(2)",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display flex against the draft's list-item at 375; display flex against the draft's list-item at 768; display flex against the draft's list-item at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-12",
+      "block": "sgs/form-field-text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline-block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-14",
+      "block": "sgs/option-picker",
+      "slot": "",
+      "property": "column-gap",
+      "state": null,
+      "value": "8px",
+      "reason": "column-gap lays out children, and the block's part lays them out differently from the draft's element (display block against the draft's flex at 375; display block against the draft's flex at 768; display block against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-14",
+      "block": "sgs/option-picker",
+      "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-14",
+      "block": "sgs/option-picker",
+      "slot": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-43",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-43",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-54",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-54",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-65",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-65",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-76",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-76",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-80",
+      "block": "sgs/responsive-logo",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-87",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-87",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-98",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-98",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-113",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-115",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-115",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-117",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-117",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-119",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-119",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-120",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-120",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-125",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-127",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-127",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-129",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-129",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-131",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-131",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-132",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-132",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-137",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-139",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-139",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-141",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-141",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-143",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-143",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's flex at 375; display inline-flex against the draft's flex at 768; display inline-flex against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-144",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-144",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-152",
+      "block": "sgs/form-field-email",
+      "slot": ".sgs-form-field__input",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog",
+      "node": "cr-ref-blog-155",
+      "block": "sgs/icon",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-2",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-4",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-4",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-5",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "list-item",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-7",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-7",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-8",
+      "block": "sgs/icon-list",
+      "slot": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display flex against the draft's list-item at 375; display flex against the draft's list-item at 768; display flex against the draft's list-item at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-8",
+      "block": "sgs/icon-list",
+      "slot": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(2)",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display flex against the draft's list-item at 375; display flex against the draft's list-item at 768; display flex against the draft's list-item at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-29",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-29",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-40",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-40",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-51",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-51",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-62",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-62",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-73",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-73",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-84",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-author",
+      "node": "cr-ref-blog-author-84",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-5",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-7",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-7",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-8",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "list-item",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-10",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-10",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-11",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "list-item",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-13",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-13",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-14",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-14",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-30",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-41",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "cursor",
+      "state": null,
+      "value": "pointer",
+      "reason": "cursor is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-51",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-caption",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-53",
+      "block": "sgs/label",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-54",
+      "block": "sgs/label",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-55",
+      "block": "sgs/label",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-57",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-58",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-59",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-61",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-62",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-63",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-65",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-66",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-67",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-69",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-70",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-71",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-73",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-74",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-75",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "table-cell",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-94",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-120",
+      "block": "sgs/accordion",
+      "slot": ".sgs-container:nth-of-type(2) > .sgs-accordion-item__header > .sgs-accordion-item__icons",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-120",
+      "block": "sgs/accordion",
+      "slot": ".sgs-container:nth-of-type(1) > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title",
+      "property": "justify-content",
+      "state": null,
+      "value": "space-between",
+      "reason": "justify-content lays out children, and the block's part lays them out differently from the draft's element (display block against the draft's flex at 375; display block against the draft's flex at 768; display block against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-120",
+      "block": "sgs/accordion",
+      "slot": ".sgs-container:nth-of-type(1) > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title",
+      "property": "display",
+      "state": null,
+      "value": "flex",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-120",
+      "block": "sgs/accordion",
+      "slot": ".sgs-container:nth-of-type(1) > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title",
+      "property": "align-items",
+      "state": null,
+      "value": "center",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display block against the draft's flex at 375; display block against the draft's flex at 768; display block against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-127",
+      "block": "sgs/option-picker",
+      "slot": "",
+      "property": "column-gap",
+      "state": null,
+      "value": "16px",
+      "reason": "column-gap lays out children, and the block's part lays them out differently from the draft's element (display block against the draft's flex at 375; display block against the draft's flex at 768; display block against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-127",
+      "block": "sgs/option-picker",
+      "slot": "",
+      "property": "justify-content",
+      "state": null,
+      "value": "space-between",
+      "reason": "justify-content lays out children, and the block's part lays them out differently from the draft's element (display block against the draft's flex at 375; display block against the draft's flex at 768; display block against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-129",
+      "block": "sgs/option-picker",
+      "slot": "",
+      "property": "column-gap",
+      "state": null,
+      "value": "16px",
+      "reason": "column-gap lays out children, and the block's part lays them out differently from the draft's element (display block against the draft's flex at 375; display block against the draft's flex at 768; display block against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-129",
+      "block": "sgs/option-picker",
+      "slot": "",
+      "property": "justify-content",
+      "state": null,
+      "value": "space-between",
+      "reason": "justify-content lays out children, and the block's part lays them out differently from the draft's element (display block against the draft's flex at 375; display block against the draft's flex at 768; display block against the draft's flex at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-134",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-134",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-135",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-137",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-137",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-138",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-140",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-140",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-141",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-155",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-155",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-159",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/button renders (unread) at 1440; sgs/button renders (unread) at 1440; sgs/button renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-160",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-160",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-161",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-161",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-162",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-162",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-163",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-163",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-164",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-164",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-165",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-165",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-166",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-166",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-167",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-167",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-187",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-187",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-197",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-197",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-207",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-post",
+      "node": "cr-ref-blog-post-207",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-2",
+      "block": "sgs/container",
+      "slot": "",
+      "property": "list-style-type",
+      "state": null,
+      "value": "none",
+      "reason": "list-style-type is inherited and would pass to the blocks inside this one, whose draft elements differ (sgs/container renders (unread) at 375; sgs/container renders (unread) at 768; sgs/container renders (unread) at 1440)"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-4",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-4",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-5",
+      "block": "sgs/text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "list-item",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-7",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-7",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's inline at 375; display inline-flex against the draft's inline at 768; display inline-flex against the draft's inline at 1440)"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-8",
+      "block": "sgs/icon-list",
+      "slot": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display flex against the draft's list-item at 375; display flex against the draft's list-item at 768; display flex against the draft's list-item at 1440)"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-8",
+      "block": "sgs/icon-list",
+      "slot": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(2)",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display flex against the draft's list-item at 375; display flex against the draft's list-item at 768; display flex against the draft's list-item at 1440)"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-12",
+      "block": "sgs/form-field-text",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "inline-block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-27",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-27",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-38",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "display",
+      "state": null,
+      "value": "block",
+      "reason": "display: the block's own markup decides how its element is laid out; a different display would fight it"
+    },
+    {
+      "surface": "blog-search",
+      "node": "cr-ref-blog-search-38",
+      "block": "sgs/button",
+      "slot": "",
+      "property": "align-items",
+      "state": null,
+      "value": "normal",
+      "reason": "align-items lays out children, and the block's part lays them out differently from the draft's element (display inline-flex against the draft's block at 375; display inline-flex against the draft's block at 768; display inline-flex against the draft's block at 1440)"
+    }
+  ],
+  "unreadable": [],
+  "unjustified": 0
+}

@@ -77,8 +77,28 @@
   --mm-reveal-distance: 28px;   /* Home uses 32px */
   --mm-reveal-duration: 750ms;  /* Home uses 800ms with a 90ms stagger, capped at 4 */
 
-  /* Focus */
-  --focus-color:#3A2A22;
-  --focus-width:3px;
-  --focus-offset:3px;
+  /* Focus: the site's one focus style is drawn from these three */
+  --focus-color: #3A2A22;
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  /* Added for the blog pages (Dec 2026) */
+  --mm-space-26: 26px;           /* button side padding (md) */
+  --mm-space-44: 44px;           /* gap above article sections and page links */
+  --mm-section-end-m: 64px; --mm-section-end-t: 80px; --mm-section-end-d: 104px;   /* bottom padding of a page's last section */
+  --mm-measure: 640px;           /* max width of intro text and search rows */
+  --mm-control-sm: 48px;         /* small button, page-number circle, share link */
+  --mm-control-md: 56px;         /* button and email field */
+  --mm-control-lg: 62px;         /* search field and search button */
+  --mm-lift-sm: -2px;            /* hover lift: pills, small buttons, page links */
+  --mm-lift-md: -3px;            /* hover lift: buttons, cards */
+  --mm-lift-lg: -4px;            /* hover lift: hub cards, call-to-action cards */
+  --mm-press: 3px;               /* pressed buttons move down-right by this */
+  --mm-nudge: 4px;               /* text links slide right on hover */
+  --mm-underline-width: 2px;
+  --mm-underline-offset: 3px;
+  --mm-badge-inset: 14px;        /* category badge inset on card photos */
+  --mm-bullet-size: 10px;        /* round list bullets in articles */
+  --mm-bullet-top: 9px;
+  --mm-scroll-offset: 96px;      /* anchor jumps land below the sticky header */
 }

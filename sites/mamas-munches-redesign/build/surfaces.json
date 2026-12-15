@@ -481,5 +481,85 @@
       "tablet": null,
       "desktop": null
     }
+  },
+  "blog": {
+    "tree": "trees/page/blog.json",
+    "intakeSurface": "page-blog-dc-html",
+    "envFile": ".claude/secrets/local-mediatest-mm-blog.env",
+    "envKey": "LOCALMEDIATESTMMBLOG",
+    "site": "local-mediatest-mm-blog",
+    "target": {
+      "postId": 6137
+    },
+    "shell": "page",
+    "walker": "qa/parity/blog.fill-base.mjs",
+    "walkerFull": "qa/parity/blog.fill.mjs",
+    "draftDir": "sites/mamas-munches-redesign/handoff",
+    "draftIndex": "Blog.dc.html",
+    "states": {
+      "mobile": null,
+      "tablet": null,
+      "desktop": null
+    }
+  },
+  "blog-author": {
+    "tree": "trees/page/blog-author.json",
+    "intakeSurface": "page-blogauthor-dc-html",
+    "envFile": ".claude/secrets/local-mediatest-mm-blog.env",
+    "envKey": "LOCALMEDIATESTMMBLOG",
+    "site": "local-mediatest-mm-blog",
+    "target": {
+      "postId": 6139
+    },
+    "shell": "page",
+    "walker": "qa/parity/blog-author.fill-base.mjs",
+    "walkerFull": "qa/parity/blog-author.fill.mjs",
+    "draftDir": "sites/mamas-munches-redesign/handoff",
+    "draftIndex": "BlogAuthor.dc.html",
+    "states": {
+      "mobile": null,
+      "tablet": null,
+      "desktop": null
+    }
+  },
+  "blog-post": {
+    "tree": "trees/page/blog-post.json",
+    "intakeSurface": "page-blogpost-dc-html",
+    "envFile": ".claude/secrets/local-mediatest-mm-blog.env",
+    "envKey": "LOCALMEDIATESTMMBLOG",
+    "site": "local-mediatest-mm-blog",
+    "target": {
+      "postId": 6141
+    },
+    "shell": "page",
+    "walker": "qa/parity/blog-post.fill-base.mjs",
+    "walkerFull": "qa/parity/blog-post.fill.mjs",
+    "draftDir": "sites/mamas-munches-redesign/handoff",
+    "draftIndex": "BlogPost.dc.html",
+    "states": {
+      "mobile": null,
+      "tablet": null,
+      "desktop": null
+    }
+  },
+  "blog-search": {
+    "tree": "trees/page/blog-search.json",
+    "intakeSurface": "page-blogsearch-dc-html",
+    "envFile": ".claude/secrets/local-mediatest-mm-blog.env",
+    "envKey": "LOCALMEDIATESTMMBLOG",
+    "site": "local-mediatest-mm-blog",
+    "target": {
+      "postId": 6143
+    },
+    "shell": "page",
+    "walker": "qa/parity/blog-search.fill-base.mjs",
+    "walkerFull": "qa/parity/blog-search.fill.mjs",
+    "draftDir": "sites/mamas-munches-redesign/handoff",
+    "draftIndex": "BlogSearch.dc.html",
+    "states": {
+      "mobile": null,
+      "tablet": null,
+      "desktop": null
+    }
   }
 }

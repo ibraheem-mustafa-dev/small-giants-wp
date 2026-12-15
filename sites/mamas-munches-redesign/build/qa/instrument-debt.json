@@ -1,0 +1,202 @@
+{
+ "publishedOn": "2026-12-14",
+ "groups": [
+  {
+   "owner": "sgs-update-v2.py, calibration",
+   "rows": [
+    {
+     "id": "blog:cr-ref-blog-119||style|transition-duration",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-duration",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog:cr-ref-blog-6||style|width",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "width",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-post:cr-ref-blog-post-140||style|transition-duration",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-post",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-duration",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-post:cr-ref-blog-post-140||style|transition-timing-function",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-post",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-timing-function",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-post:cr-ref-blog-post-140||hover|transform",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-post",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transform",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-post:cr-ref-blog-post-13||style|transition-duration",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-post",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-duration",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-post:cr-ref-blog-post-209||style|transition-duration",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-post",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-duration",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-author:cr-ref-blog-author-29||style|transition-duration",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-author",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-duration",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-author:cr-ref-blog-author-29||style|transition-timing-function",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-author",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-timing-function",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-author:cr-ref-blog-author-88||style|transition-duration",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-author",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-duration",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-author:cr-ref-blog-author-4||style|transition-duration",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-author",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "transition-duration",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    },
+    {
+     "id": "blog-author:cr-ref-blog-author-4||style|width",
+     "class": "I-stale",
+     "owner": "sgs-update-v2.py, calibration",
+     "surface": "blog-author",
+     "known": false,
+     "block": "sgs/button",
+     "attribute": null,
+     "property": "width",
+     "gate": "G0",
+     "evidence": {
+      "file": "handoff/MANIFEST.json",
+      "key": "files",
+      "line": "the DB was refreshed 2026-12-13T21:21:13.456717+00:00, before the block's last commit 2026-12-13T23:06:21Z"
+     }
+    }
+   ]
+  }
+ ]
+}

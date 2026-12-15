@@ -15,6 +15,40 @@
 				"footer-shop": 32,
 				"header": 30
 			}
+		},
+		"local-mediatest-mm-blog": {
+			"menus": {
+				"drawer-menu-links": 31,
+				"footer-help": 29,
+				"footer-shop": 32,
+				"header": 30
+			},
+			"items": {
+				"drawer-menu-links": {
+					"Shop": "id:100",
+					"Gifts for new mums": "id:150",
+					"Help &#038; FAQs": "id:152",
+					"Contact": "id:148"
+				},
+				"footer-help": {
+					"FAQs": "id:399",
+					"Delivery": "id:400",
+					"Allergens": "id:401",
+					"Contact": "id:402"
+				},
+				"footer-shop": {
+					"All Lactation Cookies": "id:394",
+					"Build your box": "id:395",
+					"Gifts": "id:397",
+					"Taster Trio": "id:398"
+				},
+				"header": {
+					"Shop": "id:100",
+					"Gifts": "id:150",
+					"Help": "id:152",
+					"Contact": "id:148"
+				}
+			}
 		}
 	}
 }
