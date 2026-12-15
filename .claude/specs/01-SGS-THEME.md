@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 1
-spec_version: 1.8.0
+spec_version: 1.8.1
 project: small-giants-wp
 title: SGS Theme
 status: shipped
@@ -42,7 +42,7 @@ Directory-level map of `theme/sgs-theme/` (the files themselves: `git ls-files t
 | `style.css` | Theme metadata header required by WordPress (`Requires at least`, `Requires PHP`, `Version:`) |
 | `theme.json` | Design tokens, settings, styles (the framework default; per-client values come from snapshots) |
 | `functions.php` | Minimal: enqueue assets, register patterns, theme support |
-| `inc/` | PHP includes (colour helpers, core block styles, size-matched font fallbacks and first-paint font preloads, shop filter and toolbar settings) |
+| `inc/` | PHP includes (colour helpers, core block styles, size-matched font fallbacks and first-paint font preloads, shop filter and toolbar settings, the fallback meta description) |
 | `assets/css/` | Stylesheets: core-block overrides, critical-path subset, dark mode, `type-scale.css` (per-device font-size ladder), utilities, `woocommerce.css` (Spec 27 Part 3) |
 | `assets/js/` | Vanilla JS: dark-mode toggle, nav accessibility, smooth scroll, viewport width, overlay scrollbar (Spec 32 FR-32-26), shop filter scripts (Spec 27 Part 3) |
 | `assets/fonts/` | Self-hosted font files (WOFF2) |
@@ -52,6 +52,8 @@ Directory-level map of `theme/sgs-theme/` (the files themselves: `git ls-files t
 | `styles/` | Empty by design: per-client snapshots live at `sites/<client>/theme-snapshot.json` (see §Per-site theme.json Model) |
 
 The files in `assets/css/` and `assets/js/` keep their comments in git; the deploy ships them minified (`plugins/sgs-blocks/scripts/deploy_minify.py`: csso for CSS, terser removing only comments and whitespace for JS), so a live file differs from its source in layout only. The root `style.css` ships as written, because WordPress reads the theme header from it.
+
+The theme prints a page's meta description only when no SEO plugin does (`inc/meta-description.php::seo_plugin_prints_description`): the posts page and a static front page use their own page's excerpt (else the site tagline), a post or page its opening words, else its excerpt when its words live in block settings (`theme/sgs-theme/tests/run-meta-description-standalone.php`, fast gate tier).
 
 `templates/home.html` (the blog posts index, the page assigned as `page_for_posts`) carries a LITERAL "Blogs" `sgs/heading` as its h1, not `core/query-title`: `query-title type="archive"` returns empty on a posts index, because core gates it on `is_archive()` and a posts page is `is_home()`. Header and footer content is specified in §Header/Footer/Nav Block System below; Spec 37 owns the block FRs. Spacing on an `sgs/` block in a template or part is saved in the block's tier-of-boxes shape (`"padding":{"desktop":{"top":…}}`); a flat `{top,bottom}` box emits no rule, and `plugins/sgs-blocks/scripts/check-tier-storage-shape.py --check` fails on one.
 
