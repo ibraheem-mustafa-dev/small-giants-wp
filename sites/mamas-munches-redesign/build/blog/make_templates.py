@@ -1,0 +1,607 @@
+"""Make Mama's blog templates, the sample post and the footer's Blog link from the route's Filled page trees.
+
+The route (Spec 48) Filled the four blog drafts as plain pages on a scratch copy of the shop; this script turns those
+trees into WordPress templates by hand-written, repeatable steps (plan .claude/plans/2026-12-14-mamas-blog-addition.md,
+Task 5):
+
+- fixed text becomes live post data: SGS blocks bound to the `sgs/post` source (title, excerpt, dates, author, category,
+  reading time, links) or the `sgs/archive` source (author name and bio, search words, result count);
+- post lists become core's Query Loop (`inherit` on search, author and category) with the Filled card as each post's
+  card; the grid's own settings still lay the cards out (`display: contents` on the loop's wrappers);
+- pictures in a card or the post header use the post's featured image (`sgs/media` `imageFromPost`), the removed
+  attachments 92 and 96 swapped for the live shop's 6015 and 6016;
+- the post page's outer `sgs/hero` (a misproposed split hero) and the author page's become plain containers;
+- static breadcrumbs become `sgs/breadcrumbs`; the newsletter band is left out (Zainab, 2026-11-23);
+- the post page's article body becomes the sample post; the template keeps `core/post-content` in its place.
+
+The footer's Blog link is not a tree: the footer's help column is the WordPress menu `footer-help` (menu-map.json), so
+it is one menu item for the Blog page: `wp menu item add-post <footer-help menu id> <Blog page id> --title=Blog
+--position=2` (after FAQs).
+
+Run: python make_templates.py --terms terms.json [--out <trees dir>]
+`terms.json` maps category slug to term id on the target site (ids differ between the copy and the live shop):
+`wp term list category --fields=term_id,slug --format=json`.
+"""
+
+import argparse
+import copy
+import hashlib
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TREES = os.path.join(os.path.dirname(HERE), 'trees')
+
+# The live shop replaced these attachments (Task 3 finding 2).
+MEDIA_SWAP = {
+    92: {'id': 6015, 'url': 'https://mamasmunches.com/wp-content/uploads/2026/11/logo-round-light.png', 'mime': 'image/png'},
+    96: {'id': 6016, 'url': 'https://mamasmunches.com/wp-content/uploads/2026/11/photo-hero-mug-light.jpg', 'mime': 'image/jpeg'},
+}
+TOPICS = [
+    ('breastfeeding', 'Breastfeeding'),
+    ('the-first-40-days', 'The first 40 days'),
+    ('gifting', 'Gifting'),
+    ('ingredients', 'Ingredients'),
+    ('behind-the-bake', 'Behind the bake'),
+]
+DATE = 'j M Y'
+HEADER = {'name': 'core/template-part', 'attributes': {'slug': 'header', 'tagName': 'header'}, 'innerBlocks': []}
+FOOTER = {'name': 'core/template-part', 'attributes': {'slug': 'footer', 'tagName': 'footer'}, 'innerBlocks': []}
+
+
+# --- tree helpers -------------------------------------------------------------------------------------------------
+
+def load(name):
+    """The Filled page tree with each block's settings as the route finally saved them. Stages after the tree file was
+    written (heading levels, motion, button hover lifts) wrote straight to the page, so `filled/<name>.json` (the saved
+    page's parse_blocks(), exported from the scratch copy) is laid over the tree, block by block, by route handle."""
+    with open(os.path.join(TREES, 'page', name + '.json'), encoding='utf-8') as f:
+        tree = json.load(f)
+    with open(os.path.join(HERE, 'filled', name + '.json'), encoding='utf-8') as f:
+        saved = {}
+        stack = list(json.load(f))
+        while stack:
+            b = stack.pop()
+            if not isinstance(b, dict) or not b.get('blockName'):
+                continue
+            ref = next((c for c in (b.get('attrs') or {}).get('className', '').split() if c.startswith('cr-ref-')), None)
+            if ref:
+                saved[ref] = (b['blockName'], b['attrs'])
+            stack.extend(b.get('innerBlocks') or [])
+    for n in (x for top in (tree if isinstance(tree, list) else [tree]) for x in walk(top)):
+        ref = next((c for c in refs(n) if c.startswith('cr-ref-')), None)
+        if ref in saved:
+            if saved[ref][0] != n['name']:
+                sys.exit('%s: %s is %s in the tree but %s on the saved page' % (name, ref, n['name'], saved[ref][0]))
+            n['attributes'] = copy.deepcopy(saved[ref][1])
+    return tree
+
+
+def refs(node):
+    return node.get('attributes', {}).get('className', '').split()
+
+
+def find(tree, ref):
+    """The node carrying the class `ref`, searched depth first."""
+    stack = list(tree) if isinstance(tree, list) else [tree]
+    while stack:
+        n = stack.pop(0)
+        if ref in refs(n):
+            return n
+        stack[0:0] = n.get('innerBlocks', [])
+    raise KeyError(ref)
+
+
+def walk(node):
+    yield node
+    for c in node.get('innerBlocks', []):
+        yield from walk(c)
+
+
+def block(name, attributes=None, inner=None):
+    return {'name': name, 'attributes': attributes or {}, 'innerBlocks': inner or []}
+
+
+def bind(node, attr, source, key, **args):
+    meta = node['attributes'].setdefault('metadata', {})
+    meta.setdefault('bindings', {})[attr] = {'source': source, 'args': {'key': key, **args}}
+    return node
+
+
+def post_bind(node, attr, key, **args):
+    return bind(node, attr, 'sgs/post', key, **args)
+
+
+def archive_bind(node, attr, key, **args):
+    return bind(node, attr, 'sgs/archive', key, **args)
+
+
+def custom_css(node, css, note):
+    """The route's residual Custom CSS shape: the rule, a stable id and why no setting holds it."""
+    a = node['attributes']
+    a['sgsCustomCss'] = (a.get('sgsCustomCss', '') + ' ' + css).strip()
+    a['sgsCustomCssId'] = hashlib.md5(a['sgsCustomCss'].encode('utf-8')).hexdigest()[:12]
+    a['sgsCustomCssNote'] = ((a.get('sgsCustomCssNote', '') + '; ') if a.get('sgsCustomCssNote') else '') + note
+
+
+def swap_media(tree):
+    """Point every picture at an attachment the live shop still holds."""
+    for root in tree:
+        for n in walk(root):
+            for key in ('source', 'logoSource'):
+                src = n['attributes'].get(key)
+                if not isinstance(src, dict):
+                    continue
+                for tier in src.values():
+                    if isinstance(tier, dict) and tier.get('id') in MEDIA_SWAP:
+                        tier.update(MEDIA_SWAP[tier['id']])
+
+
+def plain_container(hero, tag):
+    """A misproposed `sgs/hero` wrapper as the plain container the draft's element is (Task 3 finding 1)."""
+    return block('sgs/container', {'tagName': tag, 'className': ' '.join(refs(hero)), 'contentWidth': {'desktop': 'full'}}, hero['innerBlocks'])
+
+
+# --- shared parts -------------------------------------------------------------------------------------------------
+
+def breadcrumbs(cls, **extra):
+    """The drafts' trail: 14px bold cocoa links with the shop's underline, `›` between crumbs."""
+    attrs = {
+        'className': cls,
+        'separator': '›',
+        'itemGap': 'var(--wp--preset--spacing--30)',
+        'fontSize': {'desktop': 14},
+        'fontWeight': '700',
+        'lineHeight': {'desktop': 1.214},
+        'linkColour': 'mm-cocoa',
+        'currentColour': 'mm-cocoa',
+        'separatorColour': 'mm-cocoa',
+        'linkUnderline': 'always',
+        'linkUnderlineColour': 'mm-underline',
+        'linkUnderlineColourHover': 'mm-pink',
+    }
+    attrs.update(extra)
+    return block('sgs/breadcrumbs', attrs)
+
+
+def topic_chips(picker, current):
+    """The topic pills as links: All posts and one per category, from the option picker's measured pill look."""
+    a = picker['attributes']
+    base = {
+        'fontSize': {'desktop': a.get('pillFontSize', {}).get('desktop', 15)},
+        'fontWeight': a.get('pillFontWeight', '700'),
+        'lineHeight': {'desktop': 1.2},
+        'textTransform': 'none',
+        'letterSpacing': {'desktop': 0},
+        'colourText': 'mm-cocoa',
+        'colourTextHover': 'mm-cocoa',
+        'colourBackground': 'mm-paper',
+        'colourBackgroundHover': 'mm-paper',
+        'borderWidth': {'top': '2px', 'right': '2px', 'bottom': '2px', 'left': '2px'},
+        'borderStyle': {'desktop': 'solid'},
+        'borderColour': {'desktop': 'mm-cocoa'},
+        'borderRadius': {'desktop': {'topLeft': '999px', 'topRight': '999px', 'bottomRight': '999px', 'bottomLeft': '999px'}},
+        'padding': {'desktop': {'top': '0px', 'right': '16px', 'bottom': '0px', 'left': '16px'}},
+        'minHeight': {'desktop': '44px'},
+    }
+    items = [('All posts', '/blog/', 'all')] + [(name, '/blog/category/%s/' % slug, slug) for slug, name in TOPICS]
+    buttons = []
+    for label, url, key in items:
+        b = dict(copy.deepcopy(base), label=label, url=url)
+        if key == current:
+            b['colourBackground'] = 'mm-yellow'
+            b['colourBackgroundHover'] = 'mm-yellow'
+            b['boxShadow'] = 'rgb(58, 42, 34) 3px 3px 0px 0px'
+        buttons.append(block('sgs/button', b))
+    return block('sgs/multi-button', {
+        'className': ' '.join(refs(picker)),
+        'gap': {'desktop': 'var(--wp--preset--spacing--20)'},
+        'margin': a.get('margin', {}),
+        'padding': a.get('padding', {}),
+    }, buttons)
+
+
+def search_box(field, button, cls):
+    """A working search for posts: core's search form, drawn like the drafts' field and button."""
+    placeholder = field['attributes'].get('placeholder') or 'Search posts, e.g. fenugreek'
+    form = block('core/search', {
+        'label': 'Search the blog',
+        'showLabel': False,
+        'placeholder': placeholder,
+        'buttonText': button['attributes'].get('label', 'Search'),
+        'buttonPosition': 'button-outside',
+        'buttonUseIcon': False,
+        'query': {'post_type': 'post'},
+    })
+    wrap = block('sgs/container', {'tagName': 'div', 'className': cls, 'maxWidth': {'desktop': '560px'}}, [form])
+    custom_css(wrap, (
+        '& .wp-block-search__inside-wrapper { gap: 10px; border: 0; padding: 0; } '
+        '& .wp-block-search__input { min-height: 52px; padding: 0 20px; border: 2px solid var(--wp--preset--color--mm-cocoa); '
+        'border-radius: 999px; background: var(--wp--preset--color--mm-paper); color: var(--wp--preset--color--mm-cocoa); font-size: 16px; } '
+        '& .wp-block-search__button { min-height: 52px; margin: 0; padding: 0 22px; border: 2px solid var(--wp--preset--color--mm-cocoa); '
+        'border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); '
+        'font-size: 16px; font-weight: 700; box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }'
+    ), 'Residual (core search form has no SGS settings): field and button look')
+    return wrap
+
+
+def pagination():
+    return block('core/query-pagination', {'paginationArrow': 'arrow', 'layout': {'type': 'flex', 'justifyContent': 'center'}}, [
+        block('core/query-pagination-previous', {'label': 'Newer posts'}),
+        block('core/query-pagination-numbers'),
+        block('core/query-pagination-next', {'label': 'Older posts'}),
+    ])
+
+
+PAGINATION_CSS = (
+    '& .wp-block-query-pagination { grid-column: 1 / -1; gap: 8px; margin-top: 12px; } '
+    '& .wp-block-query-pagination .page-numbers, & .wp-block-query-pagination-previous, & .wp-block-query-pagination-next { '
+    'display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px; '
+    'border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper); '
+    'color: var(--wp--preset--color--mm-cocoa); font-size: 14px; font-weight: 700; text-decoration: none; } '
+    '& .wp-block-query-pagination .page-numbers.current { background: var(--wp--preset--color--mm-yellow); '
+    'box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }'
+)
+GRID_CSS = '& .wp-block-query, & .wp-block-post-template, & .wp-block-post-template > li { display: contents; }'
+
+
+def card(article, excerpt=True, level='h3'):
+    """One Filled card made the card of whichever post the loop gives it; its title prints at the draft's level."""
+    c = copy.deepcopy(article)
+    for n in walk(c):
+        a = n['attributes']
+        if 'sgsBlockLink' in a:
+            a.pop('sgsBlockLink')
+            a['sgsBlockLinkSource'] = 'current-post'
+        if n['name'] == 'sgs/media':
+            a['imageFromPost'] = True
+    texts = [n for n in walk(c) if n['name'] in ('sgs/text', 'sgs/label', 'sgs/heading', 'sgs/button')]
+    for n in texts:
+        a = n['attributes']
+        t = a.get('text', a.get('content', a.get('label', '')))
+        if n['name'] == 'sgs/heading':
+            post_bind(n, 'content', 'title')
+            a['level'] = level
+        elif n['name'] == 'sgs/label' and t != 'Newest post':
+            post_bind(n, 'text', 'category')
+        elif n['name'] == 'sgs/button' and t.endswith('min read'):
+            post_bind(n, 'label', 'readingTime', format='%s min read')
+        elif n['name'] == 'sgs/button' and t == 'Read the post':
+            a.pop('url', None)
+            a['linkSource'] = 'current-post'
+        elif n['name'] == 'sgs/text' and t.startswith('By '):
+            post_bind(n, 'text', 'line', format='By {author} · {date} · {readingTime} min read', dateFormat=DATE)
+        elif n['name'] == 'sgs/text' and t[:2].strip().isdigit():
+            post_bind(n, 'text', 'date', dateFormat=DATE)
+        elif n['name'] == 'sgs/text':
+            post_bind(n, 'text', 'excerpt')
+    if not excerpt:
+        drop = [n for n in texts if n['name'] == 'sgs/text' and n['attributes'].get('metadata', {}).get('bindings', {}).get('text', {}).get('args', {}).get('key') == 'excerpt']
+        for parent in walk(c):
+            parent['innerBlocks'] = [x for x in parent['innerBlocks'] if x not in drop]
+    return c
+
+
+def query(qid, the_card, inherit, per_page=None, offset=0, extra=None, no_results=None, paged=True):
+    q = {'perPage': per_page, 'pages': 0, 'offset': offset, 'postType': 'post', 'order': 'desc', 'orderBy': 'date',
+         'author': '', 'search': '', 'exclude': [], 'sticky': '', 'inherit': inherit}
+    q.update(extra or {})
+    inner = [block('core/post-template', {}, [the_card])]
+    if no_results:
+        inner.append(block('core/query-no-results', {}, no_results))
+    if paged:
+        inner.append(pagination())
+    return block('core/query', {'queryId': qid, 'query': q}, inner)
+
+
+def as_loop_grid(grid, queries):
+    """The Filled grid keeps its layout settings; its cards become the loops' cards."""
+    grid['innerBlocks'] = queries
+    custom_css(grid, GRID_CSS + ' ' + PAGINATION_CSS, 'Residual (core Query Loop wrappers): the grid lays out the loop cards; pagination look')
+    return grid
+
+
+def template(main):
+    # The route's Filled trees carry no heading level (every heading prints h2); the page's title is its h1, as in the drafts.
+    next(n for n in walk(main) if n['name'] == 'sgs/heading')['attributes']['level'] = 'h1'
+    return [HEADER, main, FOOTER]
+
+
+# --- the five templates -------------------------------------------------------------------------------------------
+
+def blog_hero(tree, current):
+    """The blog page's pink band: breadcrumbs, words, a working search and the topic links."""
+    hero = find(tree, 'cr-ref-blog-1')
+    band = plain_container(hero, 'section')
+    inner = find(tree, 'cr-ref-blog-2')
+    nav = find(tree, 'cr-ref-blog-3')
+    form = find(tree, 'cr-ref-blog-11')
+    picker = find(tree, 'cr-ref-blog-14')
+    out = []
+    for n in inner['innerBlocks']:
+        if n is nav:
+            out.append(breadcrumbs('cr-ref-blog-3', showCurrentCrumb=True))
+        elif n is form:
+            out.append(search_box(find(tree, 'cr-ref-blog-12'), find(tree, 'cr-ref-blog-13'), 'cr-ref-blog-11'))
+        elif n is picker:
+            out.append(topic_chips(picker, current))
+        else:
+            out.append(n)
+    inner['innerBlocks'] = out
+    return band
+
+
+def start_here(tree, terms):
+    """Start here: each column lists the newest posts of its topics, with a link to all of them."""
+    sec = find(tree, 'cr-ref-blog-104')
+    columns = {
+        'cr-ref-blog-109': (['breastfeeding', 'ingredients'], 'breastfeeding'),
+        'cr-ref-blog-121': (['gifting', 'behind-the-bake'], 'gifting'),
+        'cr-ref-blog-133': (['the-first-40-days'], 'the-first-40-days'),
+    }
+    qid = 20
+    for ref, (slugs, see_all) in columns.items():
+        col = find(sec, ref)
+        for h in walk(col):
+            if h['name'] == 'sgs/heading':
+                h['attributes']['level'] = 'h3'
+        links = next(n for n in col['innerBlocks'] if n['name'] == 'sgs/container')
+        row = copy.deepcopy(links['innerBlocks'][0])
+        btn = next(n for n in walk(row) if n['name'] == 'sgs/button')
+        btn['attributes'].pop('url', None)
+        btn['attributes']['linkSource'] = 'current-post'
+        post_bind(btn, 'label', 'title')
+        qid += 1
+        loop = query(qid, row, False, per_page=3, extra={'taxQuery': {'category': [terms[s] for s in slugs]}},
+                     no_results=[block('sgs/text', {'text': 'New posts on this are coming soon.', 'textColour': 'mm-body', 'fontSize': {'desktop': 15}})], paged=False)
+        links['innerBlocks'] = [loop]
+        custom_css(links, GRID_CSS, 'Residual (core Query Loop wrappers): the list lays out the loop rows')
+        see = [n for n in col['innerBlocks'] if n['name'] == 'sgs/button'][-1]
+        see['attributes']['url'] = '/blog/category/%s/' % see_all
+        see['attributes']['label'] = 'See all posts'
+    return sec
+
+
+def make_home(terms, topic=None):
+    tree = load('blog')
+    swap_media(tree)
+    main = tree[0]
+    band = blog_hero(tree, topic or 'all')
+    latest = find(tree, 'cr-ref-blog-15')
+    grid = find(tree, 'cr-ref-blog-19')
+    cards = grid['innerBlocks']
+    heading = find(tree, 'cr-ref-blog-18')
+    if topic is None:
+        featured = query(1, card(cards[0]), False, per_page=1, paged=False)
+        rest = query(2, card(cards[1]), False, per_page=6, offset=1,
+                     no_results=[])
+        as_loop_grid(grid, [featured, rest])
+    else:
+        archive_bind(heading, 'content', 'title', format='Latest in %s')
+        as_loop_grid(grid, [query(3, card(cards[1]), True, no_results=[block('sgs/text', {'text': 'No posts in this topic yet.', 'textColour': 'mm-body'})])])
+    # The Filled page's static pagination is replaced by the loop's own.
+    holder = find(tree, 'cr-ref-blog-16')
+    holder['innerBlocks'] = [n for n in holder['innerBlocks'] if 'cr-ref-blog-99' not in refs(n)]
+    sections = [band, latest, start_here(tree, terms)]  # the newsletter band (cr-ref-blog-145) is left out
+    main['innerBlocks'] = sections
+    return template(main)
+
+
+def make_search(terms):
+    tree = load('blog-search')
+    swap_media(tree)
+    main = tree[0]
+    hero = find(tree, 'cr-ref-blog-search-1')
+    band = plain_container(hero, 'section')
+    crumbs = find(tree, 'cr-ref-blog-search-2')
+    heading = find(tree, 'cr-ref-blog-search-9')
+    count = find(tree, 'cr-ref-blog-search-10')
+    form = find(tree, 'cr-ref-blog-search-11')
+    archive_bind(heading, 'content', 'search', format='Results for “%s”')
+    heading['attributes']['content'] = 'Search results'
+    archive_bind(count, 'text', 'count', format='%s posts found', formatOne='%s post found')
+    count['attributes']['text'] = ''
+    band['innerBlocks'] = [
+        breadcrumbs('cr-ref-blog-search-2', showCurrentCrumb=True),
+        heading,
+        count,
+        search_box(find(tree, 'cr-ref-blog-search-12'), find(tree, 'cr-ref-blog-search-13'), 'cr-ref-blog-search-11'),
+    ]
+    del crumbs
+    grid = find(tree, 'cr-ref-blog-search-16')
+    first = grid['innerBlocks'][0]
+    # No results: the draft's dashed box (a word to try, topic links, ask Zainab) and the latest posts.
+    empty_box = block('sgs/container', {
+        'tagName': 'div', 'layout': 'stack', 'gap': {'desktop': 'var(--wp--preset--spacing--40)'},
+        'borderWidth': {'top': '2px', 'right': '2px', 'bottom': '2px', 'left': '2px'}, 'borderStyle': {'desktop': 'dashed'},
+        'borderColour': {'desktop': 'mm-cocoa'},
+        'borderRadius': {'desktop': {'topLeft': '24px', 'topRight': '24px', 'bottomRight': '24px', 'bottomLeft': '24px'}},
+        'padding': {'desktop': {'top': '36px', 'right': '36px', 'bottom': '36px', 'left': '36px'}, 'mobile': {'top': '24px', 'right': '20px', 'bottom': '24px', 'left': '20px'}},
+        'maxWidth': {'desktop': '760px'},
+    }, [
+        block('sgs/heading', {'content': 'No posts about that yet', 'level': 'h2', 'fontFamily': 'heading', 'fontWeight': '400', 'margin': {'desktop': {'top': '0px', 'bottom': '0px'}}}),
+        block('sgs/text', {'text': 'Try a shorter word, or browse by topic. Still stuck? <a href="/contact/"><strong>Ask Zainab</strong></a> and she might write about it.',
+                           'textColour': 'mm-body', 'fontSize': {'desktop': 17}, 'lineHeight': {'desktop': 1.6}, 'lineHeightUnit': ''}),
+        topic_chips(find(load('blog'), 'cr-ref-blog-14'), None),
+    ])
+    latest_grid = copy.deepcopy(grid)
+    latest_grid['attributes']['className'] = 'cr-ref-blog-search-16 sgs-search-latest'
+    as_loop_grid(latest_grid, [query(5, card(first, excerpt=False), False, per_page=3, paged=False)])
+    no_results = [block('sgs/container', {'tagName': 'div', 'layout': 'stack', 'gap': {'desktop': '40px'}}, [
+        empty_box,
+        block('sgs/heading', {'content': 'Latest posts', 'level': 'h2', 'fontFamily': 'heading', 'fontWeight': '400', 'margin': {'desktop': {'top': '0px', 'bottom': '0px'}}}),
+        latest_grid,
+    ])]
+    results = query(4, card(first, level='h2'), True, no_results=no_results)
+    as_loop_grid(grid, [results])
+    custom_css(grid, '& .wp-block-query-no-results { grid-column: 1 / -1; }', 'Residual (core Query Loop wrappers): the empty state spans the grid')
+    main['innerBlocks'] = [band] + [n for n in main['innerBlocks'][1:]]
+    return template(main)
+
+
+def make_author(terms):
+    tree = load('blog-author')
+    swap_media(tree)
+    main = tree[0]
+    hero = find(tree, 'cr-ref-blog-author-1')
+    band = plain_container(hero, 'section')
+    out = []
+    for n in band['innerBlocks']:
+        r = refs(n)
+        if 'cr-ref-blog-author-2' in r:
+            out.append(breadcrumbs('cr-ref-blog-author-2', showCurrentCrumb=True))
+            continue
+        if 'cr-ref-blog-author-10' in r:
+            archive_bind(n, 'content', 'author')
+        elif 'cr-ref-blog-author-11' in r:
+            archive_bind(n, 'text', 'authorJobTitle')
+        elif 'cr-ref-blog-author-12' in r:
+            archive_bind(n, 'text', 'authorDescription')
+        out.append(n)
+    band['innerBlocks'] = out
+    archive_bind(find(tree, 'cr-ref-blog-author-16'), 'content', 'author', format='Posts by %s')
+    count = find(tree, 'cr-ref-blog-author-17')
+    archive_bind(count, 'text', 'count', format='%s posts', formatOne='%s post')
+    grid = find(tree, 'cr-ref-blog-author-18')
+    first = grid['innerBlocks'][0]
+    as_loop_grid(grid, [query(6, card(first), True)])
+    holder = find(tree, 'cr-ref-blog-author-14')
+    holder['innerBlocks'] = [n for n in holder['innerBlocks'] if 'cr-ref-blog-author-85' not in refs(n)]
+    main['innerBlocks'] = [band] + main['innerBlocks'][1:]
+    return template(main)
+
+
+TOC_ANCHORS = {
+    'What is a lactation cookie?': 'what-is',
+    'What goes into a Zookie?': 'whats-in',
+    'Do lactation cookies increase milk supply?': 'supply',
+    'Who shouldn’t eat lactation cookies?': 'who',
+    'When do mums usually eat them?': 'when',
+    'Can I send them to a new mum as a gift?': 'gift',
+    'Quick questions': 'faqs',
+    'Sources and further reading': 'sources',
+}
+
+
+def make_single_and_post():
+    tree = load('blog-post')
+    swap_media(tree)
+    main = tree[0]
+    article = plain_container(find(tree, 'cr-ref-blog-post-1'), 'article')
+    main['innerBlocks'][0] = article
+
+    # Banner: live trail, category, title, excerpt, byline and the post's own picture.
+    text_col = find(tree, 'cr-ref-blog-post-5')
+    text_col['innerBlocks'][0] = breadcrumbs('cr-ref-blog-post-6', showCurrentCrumb=False, showTermCrumb=True, showArchiveCrumb=True)
+    cat = find(tree, 'cr-ref-blog-post-14')
+    post_bind(cat, 'label', 'category')
+    post_bind(cat, 'url', 'categoryUrl')
+    post_bind(find(tree, 'cr-ref-blog-post-15'), 'content', 'title')
+    post_bind(find(tree, 'cr-ref-blog-post-16'), 'text', 'excerpt')
+    post_bind(find(tree, 'cr-ref-blog-post-20'), 'text', 'line', format='By {authorLink}, founder & baker')
+    post_bind(find(tree, 'cr-ref-blog-post-21'), 'text', 'line', format='Published {date} · Updated {modified} · {readingTime} min read', dateFormat=DATE)
+    figure = find(tree, 'cr-ref-blog-post-22')
+    photo = block('sgs/media', {
+        'className': 'sgs-blog-post-photo',
+        'imageFromPost': True,
+        'source': {'desktop': dict(kind='image', width=1200, height=900, **MEDIA_SWAP[96])},
+        'alt': 'Zookies fresh out of the oven',
+        'ratio': {'desktop': '4 / 3'},
+        'fit': {'desktop': 'cover'},
+        'sgsCustomCss': '& .sgs-media-el { width: 100%; }',
+        'sgsCustomCssId': 'b10cf07e0a01',
+        'sgsCustomCssNote': 'Residual (no setting holds it): width',
+    })
+    figure['innerBlocks'].insert(1, photo)
+
+    # Body: the article moves to the post; the template keeps post content, share and author box.
+    left = find(tree, 'cr-ref-blog-post-26')
+    share = find(tree, 'cr-ref-blog-post-143')
+    author = find(tree, 'cr-ref-blog-post-147')
+    body = [n for n in left['innerBlocks'] if n is not share and n is not author]
+    for n in body:
+        for h in walk(n):
+            if h['name'] == 'sgs/heading':
+                anchor = TOC_ANCHORS.get(h['attributes'].get('content', ''))
+                if anchor:
+                    h['attributes']['anchor'] = anchor
+                elif h['attributes'].get('anchor') == 'short-title':
+                    h['attributes']['className'] = (h['attributes'].get('className', '') + ' sgs-toc-ignore').strip()
+    left['innerBlocks'] = [block('core/post-content', {'layout': {'type': 'default'}}), share, author]
+    custom_css(left, '& > .wp-block-post-content { display: contents; }', 'Residual (core post content wrapper): the article flows in the column')
+
+    # Share this post.
+    wa = find(tree, 'cr-ref-blog-post-145')
+    wa['attributes']['shareCurrentPost'] = True
+    mail = find(tree, 'cr-ref-blog-post-146')
+    mail['attributes'].pop('url', None)
+    mail['attributes']['linkSource'] = 'share-email'
+
+    # Author box.
+    post_bind(find(tree, 'cr-ref-blog-post-151'), 'content', 'author')
+    post_bind(find(tree, 'cr-ref-blog-post-152'), 'text', 'authorJobTitle')
+    post_bind(find(tree, 'cr-ref-blog-post-153'), 'text', 'authorDescription')
+    checked = find(tree, 'cr-ref-blog-post-154')
+    checked['attributes']['text'] = ''
+    post_bind(checked, 'text', 'line', format='<strong>Checked by:</strong> {reviewer}')
+    all_by = find(tree, 'cr-ref-blog-post-155')
+    all_by['attributes'].pop('url', None)
+    post_bind(all_by, 'label', 'line', format='All posts by {author} →')
+    post_bind(all_by, 'url', 'authorUrl')
+
+    # Sidebar: the contents list reads the post's own headings and marks the one being read.
+    nav = find(tree, 'cr-ref-blog-post-157')
+    nav['innerBlocks'][1] = block('sgs/table-of-contents', {
+        'className': 'cr-ref-blog-post-159',
+        'headingLevels': [2],
+        'title': '',
+        'scrollSpy': True,
+        'smoothScroll': True,
+        'scrollOffset': 120,
+        'listStyle': 'none',
+        'linkColour': 'mm-cocoa',
+        'activeLinkColour': 'mm-cocoa',
+        'fontSize': {'desktop': 14},
+        'fontWeight': '600',
+        'lineHeight': {'desktop': 1.35},
+    })
+
+    # Keep reading: the newest three other posts.
+    grid = find(tree, 'cr-ref-blog-post-177')
+    as_loop_grid(grid, [query(7, card(grid['innerBlocks'][0], excerpt=False), False, per_page=3, extra={'excludeCurrent': True}, paged=False)])
+
+    return template(main), body
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--terms', required=True, help='JSON: [{term_id, slug}] from wp term list category')
+    ap.add_argument('--out', default=TREES)
+    args = ap.parse_args()
+    with open(args.terms, encoding='utf-8-sig') as f:
+        terms = {t['slug']: int(t['term_id']) for t in json.load(f)}
+    missing = [s for s, _ in TOPICS if s not in terms]
+    if missing:
+        sys.exit('terms: no id for %s' % ', '.join(missing))
+
+    single, body = make_single_and_post()
+    out = {
+        'template/home.json': make_home(terms),
+        'template/category.json': make_home(terms, topic='category'),
+        'template/search.json': make_search(terms),
+        'template/author.json': make_author(terms),
+        'template/single.json': single,
+        'post/whats-in-a-lactation-cookie.json': body,
+    }
+    for rel, tree in out.items():
+        path = os.path.join(args.out, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(tree, f, ensure_ascii=False, indent=1)
+            f.write('\n')
+        print('wrote', os.path.relpath(path, args.out))
+
+
+if __name__ == '__main__':
+    main()
