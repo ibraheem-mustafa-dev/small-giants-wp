@@ -565,17 +565,17 @@ ${ parent ? rowKey( parent ) : '' }` ] ??= [] ).push( row );
 	return problems.length ? { actions: [], problems, problemsByStep, notes, options: [], uncopied, planned: { actions, options } } : { actions, problems, problemsByStep, notes, options, uncopied };
 }
 
-// The plan's counts: posts, menus and items it creates; everything else it changes (a saved template it removes is a
-// change; an adoption only fills the map).
-// The plan problems a build limited to some rows (`site-build.mjs --only <row key,...>`) must stop on: each problem names
-// its row first (`<row key>: ...`), and a problem of a row the build does not touch, or of a saved template (`template: ...`,
-// never touched by a limited build), is left out, so an edited header or template elsewhere on the site does not stop
-// adding new pages. With no list every problem stays.
+// The plan problems a build limited to some rows (`site-build.mjs --only <row key,...>`) must stop on: a problem that names
+// one of those rows anywhere (`<row key>: ...`, or `<row key> and <row key> could both be ...`, `2 header rows (<row key>,
+// ...)`), as a whole key, so `page:blog` is never `page:blog-search`. A problem of a row the build does not touch, or of a
+// saved template (`template: ...`, never touched by a limited build), is left out, so an edited header or template
+// elsewhere on the site does not stop adding new pages. With no list every problem stays.
+const namesRow = ( say, key ) => new RegExp( `(^|[\\s(])${ key.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }(?=$|[\\s,):])` ).test( String( say ) );
 export function problemsInScope( problems, onlyRows ) {
 	if ( ! onlyRows ) {
 		return problems;
 	}
-	return problems.filter( ( m ) => onlyRows.includes( String( m ).split( ': ' )[ 0 ] ) );
+	return problems.filter( ( m ) => onlyRows.some( ( k ) => namesRow( m, k ) ) );
 }
 
 // What a build limited to `onlyRows` runs from a plan (planBuild's result): { problems } to stop on, else { actions, options }.
@@ -593,6 +593,8 @@ export function planInScope( plan, onlyRows ) {
 	return plan.planned ? { problems: [], actions: plan.planned.actions, options: plan.planned.options } : { problems: plan.problems };
 }
 
+// The plan's counts: posts, menus and items it creates; everything else it changes (a saved template it removes is a
+// change; an adoption only fills the map).
 export const tally = ( actions ) => ( {
 	creates: actions.filter( ( a ) => CREATES.includes( a.type ) ).length,
 	changes: actions.filter( ( a ) => ! CREATES.includes( a.type ) && 'adopt' !== a.type ).length,

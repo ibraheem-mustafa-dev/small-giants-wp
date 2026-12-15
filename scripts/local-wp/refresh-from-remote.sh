@@ -33,14 +33,16 @@ SSH=( ssh -i "$HOME/.ssh/id_ed25519" -p 65002 -o ConnectTimeout=30 u945238940@14
 WORK="$( mktemp -d )"
 trap 'rm -rf "$WORK"' EXIT
 echo "== export $REMOTE_URL"
+# The remote's WordPress version is read first, so a version this cannot install stops the run before the slow export.
+# A release (7.2, 7.2.1) or a pre-release (7.2-RC1, 7.2-beta2) is accepted; `wp core download --version` takes both.
+REMOTE_WP="$( "${SSH[@]}" "cd ~/domains/$HOST/public_html && wp core version" | tr -d '\r' )"
+[[ "$REMOTE_WP" =~ ^[0-9]+(\.[0-9]+)+(-[A-Za-z0-9.]+)?$ ]] || { echo "Could not read the remote WordPress version (got '$REMOTE_WP')" >&2; exit 1; }
 # Hostinger's `wp db export` writes nothing, so mysqldump runs with the credentials wp-config holds (never stored here).
 # MariaDB 11 opens its dump with a sandbox-mode line older importers reject; it is dropped.
 "${SSH[@]}" 'cd ~/domains/'"$HOST"'/public_html && MYSQL_PWD="$(wp config get DB_PASSWORD)" mysqldump --single-transaction --no-tablespaces -h "$(wp config get DB_HOST)" -u "$(wp config get DB_USER)" "$(wp config get DB_NAME)"' \
   | sed '1{/^\/\*M!999999/d}' > "$WORK/db.sql"
 "${SSH[@]}" "cd ~/domains/$HOST/public_html/wp-content && tar czf - uploads" > "$WORK/uploads.tgz"
 [ -s "$WORK/db.sql" ] && [ -s "$WORK/uploads.tgz" ] || { echo "Empty export" >&2; exit 1; }
-REMOTE_WP="$( "${SSH[@]}" "cd ~/domains/$HOST/public_html && wp core version" | tr -d '\r' )"
-[[ "$REMOTE_WP" =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Could not read the remote WordPress version (got '$REMOTE_WP')" >&2; exit 1; }
 
 WSL_WORK="$( MSYS_NO_PATHCONV=1 wsl -d Ubuntu -u root -- wslpath -a "$( cygpath -m "$WORK" )" | tr -d '\r' )"
 ESC_REMOTE="${REMOTE_URL//\//\\\\/}"

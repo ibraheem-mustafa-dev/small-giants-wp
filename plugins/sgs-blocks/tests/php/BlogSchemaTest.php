@@ -55,14 +55,14 @@ namespace SGS\Blocks\Tests {
 
 		/** @return array<string,mixed>|null */
 		private function graph( array $ctx ): ?array {
-			return Blog_Schema::graph( $ctx + array( 'seo_owns' => false, 'home' => self::HOME, 'language' => 'en-GB' ) );
+			return Blog_Schema::graph( $ctx + array( 'seo_owns' => false, 'home' => self::HOME, 'language' => 'en-GB', 'org' => array( 'name' => 'Example Bakery', 'logo' => 'https://shop.example.test/logo.png' ) ) );
 		}
 
 		public function test_a_post_prints_one_blog_posting_with_the_spec_fields(): void {
 			$graph = $this->graph( array( 'kind' => 'post', 'post' => $this->post() ) );
 
 			$this->assertSame( 'https://schema.org', $graph['@context'] );
-			$this->assertCount( 1, $graph['@graph'], 'No reviewer: no WebPage node.' );
+			$this->assertCount( 2, $graph['@graph'], 'No reviewer: the BlogPosting and the Organization, no WebPage node.' );
 			$article = $graph['@graph'][0];
 			$this->assertSame( 'BlogPosting', $article['@type'] );
 			$this->assertSame( 'https://shop.example.test/blog/whats-in-a-cookie/#article', $article['@id'] );
@@ -100,7 +100,7 @@ namespace SGS\Blocks\Tests {
 			$post  = $this->post( array( 'reviewer' => array( 'name' => 'Alex Doe', 'role' => 'IBCLC lactation consultant', 'date' => '2026-12-01' ) ) );
 			$graph = $this->graph( array( 'kind' => 'post', 'post' => $post ) );
 
-			$this->assertCount( 2, $graph['@graph'] );
+			$this->assertCount( 3, $graph['@graph'] );
 			$page = $graph['@graph'][1];
 			$this->assertSame( 'WebPage', $page['@type'] );
 			$this->assertSame( 'https://shop.example.test/blog/whats-in-a-cookie/', $page['@id'] );
@@ -115,7 +115,7 @@ namespace SGS\Blocks\Tests {
 				array( 'name' => 'Alex Doe', 'role' => 'Midwife', 'date' => '2026-02-30' ),
 			) as $reviewer ) {
 				$graph = $this->graph( array( 'kind' => 'post', 'post' => $this->post( array( 'reviewer' => $reviewer ) ) ) );
-				$this->assertCount( 1, $graph['@graph'], (string) json_encode( $reviewer ) );
+				$this->assertCount( 2, $graph['@graph'], (string) json_encode( $reviewer ) );
 			}
 		}
 
@@ -128,7 +128,7 @@ namespace SGS\Blocks\Tests {
 			);
 			$graph  = $this->graph( array( 'kind' => 'author', 'author' => $author ) );
 
-			$this->assertCount( 1, $graph['@graph'] );
+			$this->assertCount( 2, $graph['@graph'] );
 			$page = $graph['@graph'][0];
 			$this->assertSame( 'ProfilePage', $page['@type'] );
 			$this->assertSame( 'https://shop.example.test/blog/author/sam/', $page['url'] );
@@ -138,6 +138,31 @@ namespace SGS\Blocks\Tests {
 
 			$post_person = $this->graph( array( 'kind' => 'post', 'post' => $this->post() ) )['@graph'][0]['author'];
 			$this->assertSame( $post_person['@id'], $page['mainEntity']['@id'], 'The post author and the profile are one Person.' );
+		}
+
+		public function test_the_organization_every_reference_names_is_printed_in_the_same_graph(): void {
+			foreach ( array( 'post' => array( 'post' => $this->post() ), 'author' => array( 'author' => $this->post()['author'] ) ) as $kind => $data ) {
+				$nodes = $this->graph( array( 'kind' => $kind ) + $data )['@graph'];
+				$this->assertSame(
+					array(
+						'@type' => 'Organization',
+						'@id'   => 'https://shop.example.test/#organization',
+						'name'  => 'Example Bakery',
+						'url'   => 'https://shop.example.test/',
+						'logo'  => 'https://shop.example.test/logo.png',
+					),
+					end( $nodes ),
+					$kind
+				);
+			}
+		}
+
+		public function test_a_site_with_no_name_prints_no_organization_and_no_reference_to_one(): void {
+			$graph   = Blog_Schema::graph( array( 'seo_owns' => false, 'home' => self::HOME, 'language' => 'en-GB', 'org' => array( 'name' => ' ', 'logo' => '' ), 'kind' => 'post', 'post' => $this->post() ) );
+			$article = $graph['@graph'][0];
+			$this->assertCount( 1, $graph['@graph'] );
+			$this->assertArrayNotHasKey( 'publisher', $article );
+			$this->assertArrayNotHasKey( 'worksFor', $article['author'] );
 		}
 
 		public function test_nothing_prints_while_an_seo_plugin_owns_schema(): void {

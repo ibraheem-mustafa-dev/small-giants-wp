@@ -25,6 +25,13 @@ test( 'a row key that only starts like another row is not that row', () => {
 	assert.deepEqual( problemsInScope( [ 'page:blog-search: x' ], [ 'page:blog' ] ), [] );
 } );
 
+test( 'a limited build stops on a problem that names its row inside the sentence', () => {
+	const both = 'page:blog and page:news could both be the posts page; page_for_posts takes one page, so keep one row for that role';
+	const count = '2 header rows (sgs_header:main, page:blog); a page map holds one site-wide header';
+	assert.deepEqual( problemsInScope( [ both, count ], [ 'page:blog' ] ), [ both, count ] );
+	assert.deepEqual( problemsInScope( [ both ], [ 'page:blog-post' ] ), [] );
+} );
+
 test( 'a whole build keeps every problem', () => {
 	assert.deepEqual( problemsInScope( problems, null ), problems );
 } );

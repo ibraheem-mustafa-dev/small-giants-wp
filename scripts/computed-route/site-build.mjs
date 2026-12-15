@@ -245,6 +245,10 @@ const templatesOnly = args.includes( '--templates-only' );
 // --only <row keys> plans and runs those rows' own steps alone (post:<slug>, page:<slug>), leaving every other post, menu,
 // option and template copy as it is.
 const onlyRows = opt( '--only' ) ? opt( '--only' ).split( ',' ).filter( Boolean ) : null;
+if ( args.includes( '--only' ) && ! onlyRows?.length ) {
+	console.error( '--only needs at least one row key (post:<slug> or page:<slug>); an empty list would build nothing and report success' );
+	process.exit( 1 );
+}
 
 const print = ( plan ) => {
 	plan.notes.forEach( ( n ) => console.log( `note: ${ n }` ) );

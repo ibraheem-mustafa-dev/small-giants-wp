@@ -3,12 +3,13 @@
  * Blog structured data: BlogPosting (and the reviewed WebPage) on a single post, ProfilePage on an author archive
  * (Spec 27 FR-27-E5).
  *
- * The site-wide Organization and WebSite nodes come from {@see Org_Website_Schema} and a post's BreadcrumbList from the
- * `sgs/breadcrumbs` block; this class adds only the nodes no other part prints. It steps aside, as they do, when an SEO
+ * A post's BreadcrumbList comes from the `sgs/breadcrumbs` block. {@see Org_Website_Schema} prints the full Organization
+ * only on the front page, so this graph carries its own short Organization node (name, home page and logo, under the same
+ * `@id`) for `publisher` and `worksFor` to point at; with no site name it prints neither the node nor those references. It steps aside, as they do, when an SEO
  * plugin prints its own structured data ({@see Org_Website_Schema::seo_plugin_owns_schema()}), because such a plugin
  * prints its own Article and author nodes. The `sgs_blog_schema` filter changes or silences the graph.
  *
- * A post's reviewer (name, role, date) is stored in post meta set from the post editor's "Medical review" panel
+ * A post's reviewer (name, role, date) is stored in post meta set from the post editor's "Expert review" panel
  * (`src/blocks/extensions/post-review-panel.js`). `reviewedBy` and `lastReviewed` print only when a name and a date are
  * both set, so a post nobody has checked never claims a review.
  *
@@ -123,14 +124,15 @@ final class Blog_Schema {
 	 * The graph a request's context gives: null when an SEO plugin owns schema or the page is neither a published post
 	 * nor an author archive.
 	 *
-	 * @param array $ctx { seo_owns: bool, kind: 'post'|'author'|null, home: string, language: string, post?: array, author?: array }.
+	 * @param array $ctx { seo_owns: bool, kind: 'post'|'author'|null, home: string, language: string, org: { name, logo }, post?: array, author?: array }.
 	 * @return array|null
 	 */
 	public static function graph( array $ctx ): ?array {
 		if ( ! empty( $ctx['seo_owns'] ) ) {
 			return null;
 		}
-		$org = array( '@id' => \rtrim( (string) ( $ctx['home'] ?? '' ), '/' ) . '/#organization' );
+		$org_node = self::organization( (array) ( $ctx['org'] ?? array() ), (string) ( $ctx['home'] ?? '' ) );
+		$org      = $org_node ? array( '@id' => $org_node['@id'] ) : array();
 		if ( 'post' === ( $ctx['kind'] ?? null ) && ! empty( $ctx['post'] ) ) {
 			$nodes = self::post_nodes( $ctx['post'], $org, (string) ( $ctx['language'] ?? '' ) );
 		} elseif ( 'author' === ( $ctx['kind'] ?? null ) && ! empty( $ctx['author'] ) ) {
@@ -138,9 +140,37 @@ final class Blog_Schema {
 		} else {
 			return null;
 		}
+		if ( $org_node ) {
+			$nodes[] = $org_node;
+		}
 		return array(
 			'@context' => 'https://schema.org',
 			'@graph'   => $nodes,
+		);
+	}
+
+	/**
+	 * The site's Organization node, under the `@id` {@see Org_Website_Schema} gives it, or an empty array when the site has
+	 * no name (a nameless Organization is worse than none).
+	 *
+	 * @param array  $org  { name, logo }.
+	 * @param string $home The home address, e.g. `https://example.test/`.
+	 * @return array
+	 */
+	public static function organization( array $org, string $home ): array {
+		$name = \trim( (string) ( $org['name'] ?? '' ) );
+		if ( '' === $name ) {
+			return array();
+		}
+		$home = \rtrim( $home, '/' ) . '/';
+		return self::without_empty(
+			array(
+				'@type' => 'Organization',
+				'@id'   => $home . '#organization',
+				'name'  => $name,
+				'url'   => $home,
+				'logo'  => (string) ( $org['logo'] ?? '' ),
+			)
 		);
 	}
 
@@ -259,10 +289,15 @@ final class Blog_Schema {
 			'kind'     => null,
 			'home'     => \home_url( '/' ),
 			'language' => \str_replace( '_', '-', \get_locale() ),
+			'org'      => array(
+				'name' => \wp_strip_all_tags( (string) \get_bloginfo( 'name' ) ),
+				'logo' => Org_Website_Schema::resolve_logo_url(),
+			),
 		);
 		if ( \is_singular( 'post' ) ) {
 			$post = \get_queried_object();
-			if ( $post instanceof \WP_Post && 'publish' === \get_post_status( $post ) ) {
+			// A password-protected post prints nothing: its headline, date and picture stay behind the password.
+			if ( $post instanceof \WP_Post && 'publish' === \get_post_status( $post ) && '' === (string) $post->post_password ) {
 				$ctx['kind'] = 'post';
 				$ctx['post'] = self::post_data( $post );
 			}
@@ -288,7 +323,7 @@ final class Blog_Schema {
 		return array(
 			'url'         => (string) \get_permalink( $post ),
 			'title'       => \wp_strip_all_tags( \get_the_title( $post ) ),
-			'description' => \wp_strip_all_tags( \get_the_excerpt( $post ) ),
+			'description' => self::description( $post ),
 			'published'   => (string) \get_the_date( 'c', $post ),
 			'modified'    => (string) \get_the_modified_date( 'c', $post ),
 			'images'      => $thumb ? array( (string) \wp_get_attachment_image_url( $thumb, 'full' ) ) : array(),
@@ -300,6 +335,18 @@ final class Blog_Schema {
 				'date' => (string) \get_post_meta( $post->ID, self::META_REVIEWED_DATE, true ),
 			),
 		);
+	}
+
+	/**
+	 * A post's summary: its own excerpt, else the first 55 words of its text. Read from the stored fields, never through
+	 * `get_the_excerpt()`, whose filters render the post's blocks inside `wp_head`.
+	 *
+	 * @param \WP_Post $post The post.
+	 * @return string
+	 */
+	private static function description( \WP_Post $post ): string {
+		$text = '' !== \trim( (string) $post->post_excerpt ) ? (string) $post->post_excerpt : \strip_shortcodes( (string) $post->post_content );
+		return \wp_trim_words( \wp_strip_all_tags( $text ), 55, '…' );
 	}
 
 	/**
