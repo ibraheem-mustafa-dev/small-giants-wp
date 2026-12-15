@@ -20,6 +20,10 @@
  * - 'account'       the WooCommerce My Account page, else the login screen.
  * - 'order-view'    the current order's view-order page (the order an order confirmation shows), for its signed-in
  *                   owner only (Order_Binding's `view_url`); anyone else keeps the typed URL.
+ * - 'current-post'  the post the link sits in: each card's own post inside a post list (core's Query Loop), else the
+ *                   post a single-post page shows (Post_Binding::current_post_id()).
+ * - 'share-whatsapp', 'share-email'   share that same post: a WhatsApp message holding its title and link, or an
+ *                   email with its title as subject and its link as body (Post_Binding::share_url()).
  * - 'add-to-basket' needs a product, so sgs/button resolves it itself (includes/helpers-button-add-to-basket.php);
  *                   here it returns the typed URL like any source that cannot resolve.
  *
@@ -200,6 +204,24 @@ if ( ! function_exists( 'sgs_resolve_link_source' ) ) {
 				return '' !== trim( $sgs_order_view ) && sgs_link_source_is_safe_url( $sgs_order_view )
 					? array(
 						'url'   => $sgs_order_view,
+						'attrs' => array(),
+					)
+					: $typed;
+
+			case 'current-post':
+			case 'share-whatsapp':
+			case 'share-email':
+				// The post the link sits in; on a page that shows none (a listing outside its list) the typed URL.
+				$sgs_post = class_exists( '\SGS\Blocks\Post_Binding' ) ? \SGS\Blocks\Post_Binding::current_post() : null;
+				if ( null === $sgs_post ) {
+					return $typed;
+				}
+				$sgs_post_url = 'current-post' === $source
+					? (string) get_permalink( $sgs_post )
+					: \SGS\Blocks\Post_Binding::share_url( 'share-whatsapp' === $source ? 'whatsapp' : 'email', $sgs_post );
+				return '' !== trim( $sgs_post_url ) && sgs_link_source_is_safe_url( $sgs_post_url )
+					? array(
+						'url'   => $sgs_post_url,
 						'attrs' => array(),
 					)
 					: $typed;

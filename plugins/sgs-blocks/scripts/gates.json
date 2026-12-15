@@ -3034,5 +3034,32 @@
     "added_commit": null,
     "budget_ms": 15000,
     "order": 312
+  },
+  {
+    "id": "post-binding-standalone",
+    "cmd": "php tests/php/run-post-binding-standalone.php",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 200,
+    "order": 313
+  },
+  {
+    "id": "archive-binding-standalone",
+    "cmd": "php tests/php/run-archive-binding-standalone.php",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 200,
+    "order": 314
+  },
+  {
+    "id": "media-from-post-standalone",
+    "cmd": "php tests/php/run-media-from-post-standalone.php",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 200,
+    "order": 315
   }
 ]

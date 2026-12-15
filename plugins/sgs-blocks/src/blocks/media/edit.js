@@ -11,9 +11,11 @@
 import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
+	InspectorControls,
 	MediaPlaceholder,
 	MediaUploadCheck,
 } from '@wordpress/block-editor';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import { SgsColourPanel, textRow } from '../../components';
 import MediaElementPanel from '../../components/MediaElementPanel.js';
 import mediaPreview from '../../components/media/mediaPreview.js';
@@ -191,6 +193,25 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					} ),
 				] }
 			/>
+			<InspectorControls>
+				<PanelBody
+					title={ __( 'Post picture', 'sgs-blocks' ) }
+					initialOpen={ !! attributes.imageFromPost }
+				>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Use the post’s featured image', 'sgs-blocks' ) }
+						help={ __(
+							'Shows the featured image of the post this sits in: each card’s own post in a list of posts, or the post on a post’s page. A post with no featured image, and the editor, show the picture chosen below.',
+							'sgs-blocks'
+						) }
+						checked={ !! attributes.imageFromPost }
+						onChange={ ( value ) =>
+							setAttributes( { imageFromPost: value } )
+						}
+					/>
+				</PanelBody>
+			</InspectorControls>
 			<MediaElementPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }

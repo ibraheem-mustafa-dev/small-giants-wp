@@ -31,11 +31,27 @@ export const SITE_INFO_SOURCE_OPTIONS = [
 ];
 
 /** sgs/button's Link source select (its block.json `linkSource` enum holds the same values). */
+// Sources that read the post the link sits in: each card's own post inside a post list (core's Query Loop), else the
+// post a single-post page shows (includes/class-post-binding.php::Post_Binding::current_post_id). The editor
+// cannot know which post that is, so its preview keeps the typed URL.
+export const POST_SOURCE_OPTIONS = [
+	{ label: __( 'This post', 'sgs-blocks' ), value: 'current-post' },
+	{
+		label: __( 'Share this post by WhatsApp', 'sgs-blocks' ),
+		value: 'share-whatsapp',
+	},
+	{
+		label: __( 'Share this post by email', 'sgs-blocks' ),
+		value: 'share-email',
+	},
+];
+
 export const LINK_SOURCE_OPTIONS = [
 	{ label: __( 'Typed URL', 'sgs-blocks' ), value: 'url' },
 	...SITE_INFO_SOURCE_OPTIONS,
 	{ label: __( 'Back to top', 'sgs-blocks' ), value: 'top' },
 	{ label: __( 'Account', 'sgs-blocks' ), value: 'account' },
+	...POST_SOURCE_OPTIONS,
 	{
 		label: __( 'Add a product to the basket', 'sgs-blocks' ),
 		value: 'add-to-basket',
@@ -89,6 +105,18 @@ export const LINK_SOURCE_HELP = {
 		'One tap adds the product below to the basket. Without JavaScript, or when the product cannot be added, it links to the product page; the typed URL is used if the product is missing or unavailable.',
 		'sgs-blocks'
 	),
+	'current-post': __(
+		'Links to the post this sits in: in a list of posts, each card’s own post; on a post’s page, that post. Anywhere else the typed URL is used.',
+		'sgs-blocks'
+	),
+	'share-whatsapp': __(
+		'Opens WhatsApp with a message holding this post’s title and link, ready to send to a contact. Anywhere without a post the typed URL is used.',
+		'sgs-blocks'
+	),
+	'share-email': __(
+		'Opens a new email with this post’s title as the subject and its link as the message. Anywhere without a post the typed URL is used.',
+		'sgs-blocks'
+	),
 	post: __(
 		'Follows the chosen page or post: if its address changes, the link updates. If it is deleted or unpublished, the last address picked is used.',
 		'sgs-blocks'
@@ -117,8 +145,13 @@ export const LINK_SOURCES_NO_TOP = LINK_SOURCES_ALL.filter(
 /** For a destination that must be a page address (a redirect, a language or store URL). */
 export const LINK_SOURCES_PAGES = [ 'post' ];
 /** For a link that must be a web page (https): pages plus the web Site Info links. */
-// A whole-block link may also go to the current order's page (sgs/container cards on an order confirmation).
-export const LINK_SOURCES_BLOCK_LINK = [ ...LINK_SOURCES_ALL, 'order-view' ];
+// A whole-block link may also go to the current order's page (sgs/container cards on an order confirmation), and to
+// the post it sits in (a card in a post list).
+export const LINK_SOURCES_BLOCK_LINK = [
+	...LINK_SOURCES_ALL,
+	'order-view',
+	'current-post',
+];
 
 export const LINK_SOURCES_WEB = [
 	'post',

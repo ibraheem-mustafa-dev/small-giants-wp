@@ -24,8 +24,15 @@ defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__, 3 ) . '/includes/render-helpers.php';
 
+require_once dirname( __DIR__, 3 ) . '/includes/helpers-media-from-post.php';
+
 if ( ! class_exists( 'SGS_Media_Element' ) ) {
 	return;
+}
+
+// "Use the post's featured image" (off by default): the picture of the post this block sits in, else the chosen one.
+if ( ! empty( $attributes['imageFromPost'] ) && class_exists( '\SGS\Blocks\Post_Binding' ) ) {
+	$attributes = sgs_media_source_from_post( $attributes, \SGS\Blocks\Post_Binding::current_post( $block ) );
 }
 
 $sgs_media_slot = array(

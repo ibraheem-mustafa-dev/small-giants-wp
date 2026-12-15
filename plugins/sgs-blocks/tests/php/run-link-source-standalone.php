@@ -75,6 +75,12 @@ namespace {
 		}
 	}
 
+	if ( ! function_exists( 'get_permalink' ) ) {
+		function get_permalink( $post ) {
+			return 'https://example.test/blog/p' . $post->ID . '/';
+		}
+	}
+
 	if ( ! function_exists( 'wp_login_url' ) ) {
 		function wp_login_url() {
 			return 'https://example.test/wp-login.php';
@@ -103,6 +109,20 @@ namespace SGS\Blocks {
 
 		public static function get( string $key, $fallback = '' ) {
 			return self::$store[ $key ] ?? $fallback;
+		}
+	}
+
+	// Post_Binding stub: the post a link sits in is set per test case.
+	class Post_Binding {
+		/** @var object|null */
+		public static $post = null;
+
+		public static function current_post( $block = null ) {
+			return self::$post;
+		}
+
+		public static function share_url( string $network, $post ): string {
+			return 'whatsapp' === $network ? 'https://wa.me/?text=T%20' . $post->ID : ( 'email' === $network ? 'mailto:?subject=T&body=' . $post->ID : '' );
 		}
 	}
 }
@@ -305,6 +325,19 @@ namespace {
 	$unknown_result = sgs_resolve_link_source( 'some-deleted-feature', 'https://example.test/typed' );
 	ok( 'https://example.test/typed' === $unknown_result['url'], 'an unknown source falls back to the typed URL' );
 	ok( array() === $unknown_result['attrs'], 'an unknown source carries no extra attrs' );
+
+	// =====================================================================
+	// 5b. current-post / share-whatsapp / share-email: the post the link sits in.
+	// =====================================================================
+
+	\SGS\Blocks\Post_Binding::$post = null;
+	ok( 'https://example.test/typed' === sgs_resolve_link_source( 'current-post', 'https://example.test/typed' )['url'], 'current-post with no post here (a listing page outside its list): the typed URL' );
+	ok( '' === sgs_resolve_link_source( 'share-email', '' )['url'], 'share-email with no post and no typed URL: no link' );
+	\SGS\Blocks\Post_Binding::$post = (object) array( 'ID' => 10 );
+	ok( 'https://example.test/blog/p10/' === sgs_resolve_link_source( 'current-post', 'https://example.test/typed' )['url'], 'current-post: the permalink of the post the link sits in' );
+	ok( 'https://wa.me/?text=T%2010' === sgs_resolve_link_source( 'share-whatsapp', '' )['url'], 'share-whatsapp: the post shared by WhatsApp' );
+	ok( 'mailto:?subject=T&body=10' === sgs_link_source_href( 'share-email', '' ), 'share-email: the post shared by email, through sgs_link_source_href' );
+	\SGS\Blocks\Post_Binding::$post = null;
 
 	// =====================================================================
 	// 6. NEGATIVE CONTROL — without the allow-list guard, the SAME unknown

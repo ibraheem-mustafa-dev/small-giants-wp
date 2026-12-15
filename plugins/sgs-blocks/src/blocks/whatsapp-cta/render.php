@@ -99,17 +99,28 @@ if ( '' === trim( (string) $phone_number ) ) {
 	$phone_number = preg_match( '#wa\.me/\+?(\d+)#i', (string) \SGS\Blocks\Sgs_Site_Info::get( 'socials.whatsapp', '' ), $wa_match ) ? $wa_match[1] : '';
 }
 
-// Do not render if no phone number is set.
-if ( ! $phone_number ) {
+// "Share this post" (off by default): a WhatsApp message holding the title and link of the post this button sits in,
+// sent to whichever contact the reader picks. With no post here it is the ordinary chat link below.
+$share_url = '';
+if ( ! empty( $attributes['shareCurrentPost'] ) ) {
+	require_once dirname( __DIR__, 3 ) . '/includes/helpers-link-source.php';
+	$share_url = sgs_link_source_href( 'share-whatsapp', '' );
+}
+
+// Do not render if no phone number is set and there is no post to share.
+if ( ! $phone_number && '' === $share_url ) {
 	return;
 }
 
 // Build WhatsApp URL — phone number contains only digits, rawurlencode the message.
-$clean_phone     = preg_replace( '/[^0-9]/', '', $phone_number );
+$clean_phone     = preg_replace( '/[^0-9]/', '', (string) $phone_number );
 $encoded_message = $message ? rawurlencode( $message ) : '';
 $wa_url          = 'https://wa.me/' . $clean_phone;
 if ( $encoded_message ) {
 	$wa_url .= '?text=' . $encoded_message;
+}
+if ( '' !== $share_url ) {
+	$wa_url = $share_url;
 }
 
 // ---------------------------------------------------------------------------

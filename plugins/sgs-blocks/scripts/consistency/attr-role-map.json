@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15079,
+    "row_count": 15081,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -7984,6 +7984,7 @@
     "sgs/media::focal": "visual",
     "sgs/media::greyscale": "layout",
     "sgs/media::height": "layout",
+    "sgs/media::imageFromPost": "boolean-visibility",
     "sgs/media::linkOpensNewTab": "boolean-visibility",
     "sgs/media::linkRel": "technical",
     "sgs/media::linkUrl": "link-href",
@@ -13195,6 +13196,7 @@
     "sgs/whatsapp-cta::sgsHideOnMobile": "boolean-visibility",
     "sgs/whatsapp-cta::sgsHideOnTablet": "boolean-visibility",
     "sgs/whatsapp-cta::shadowLiftOnHover": "boolean-visibility",
+    "sgs/whatsapp-cta::shareCurrentPost": "boolean-visibility",
     "sgs/whatsapp-cta::showOn": null,
     "sgs/whatsapp-cta::variant": "behaviour",
     "sgs/wishlist-link::badgeBackgroundColour": "color",

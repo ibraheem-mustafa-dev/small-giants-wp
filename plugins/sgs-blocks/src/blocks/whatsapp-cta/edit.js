@@ -181,6 +181,18 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			/>
 			<InspectorControls>
 				<PanelBody initialOpen title={ __( 'WhatsApp Settings', 'sgs-blocks' ) }>
+					<ToggleControl
+						label={ __( 'Share this post', 'sgs-blocks' ) }
+						help={ __(
+							'Opens WhatsApp with the title and link of the post this button sits in, for the reader to send to anyone, instead of a chat with you. Where there is no post, it is the chat link below.',
+							'sgs-blocks'
+						) }
+						checked={ !! attributes.shareCurrentPost }
+						onChange={ ( val ) =>
+							setAttributes( { shareCurrentPost: val } )
+						}
+						__nextHasNoMarginBottom
+					/>
 					<TextControl
 						label={ __( 'Phone number', 'sgs-blocks' ) }
 						help={ __(

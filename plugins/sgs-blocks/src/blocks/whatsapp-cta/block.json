@@ -130,6 +130,11 @@
 		"typography": ".sgs-whatsapp-cta__label"
 	},
 	"attributes": {
+		"shareCurrentPost": {
+			"type": "boolean",
+			"default": false,
+			"description": "Share the post this button sits in: WhatsApp opens with the post's title and link as the message, for the reader to send to any contact, in place of a chat with the business. With no post here, the chat link."
+		},
 		"padding": {
 			"type": "object",
 			"default": {

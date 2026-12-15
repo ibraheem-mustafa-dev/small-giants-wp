@@ -29,6 +29,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { ComboboxControl } from '@wordpress/components';
 import {
 	SITE_INFO_SOURCE_OPTIONS,
+	POST_SOURCE_OPTIONS,
 	LINK_SOURCE_HELP,
 } from '../shared/link-source-options';
 import {
@@ -82,7 +83,9 @@ export function linkSourceLabel( mode ) {
 	if ( 'order-view' === mode ) {
 		return __( 'This order’s page', 'sgs-blocks' );
 	}
-	const option = SITE_INFO_SOURCE_OPTIONS.find( ( o ) => o.value === mode );
+	const option = [ ...SITE_INFO_SOURCE_OPTIONS, ...POST_SOURCE_OPTIONS ].find(
+		( o ) => o.value === mode
+	);
 	return option ? option.label : '';
 }
 
@@ -149,6 +152,7 @@ export default function LinkSourcePicker( {
 		...( offered.includes( 'top' )
 			? [ { value: 'top', label: __( 'Back to top', 'sgs-blocks' ) } ]
 			: [] ),
+		...POST_SOURCE_OPTIONS.filter( ( o ) => offered.includes( o.value ) ),
 		...( offered.includes( 'order-view' )
 			? [
 					{
