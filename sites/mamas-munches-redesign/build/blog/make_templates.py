@@ -10,7 +10,12 @@ Task 5):
   card; the grid's own settings still lay the cards out (`display: contents` on the loop's wrappers);
 - pictures in a card or the post header use the post's featured image (`sgs/media` `imageFromPost`), the removed
   attachments 92 and 96 swapped for the live shop's 6015 and 6016;
-- the post page's outer `sgs/hero` (a misproposed split hero) and the author page's become plain containers;
+- the post page's outer `sgs/hero` (a misproposed split hero) becomes a plain container; the blog, search and author
+  pages' pink bands (misproposed heroes) become a full-width section holding the drafts' centred 1240px column, with the
+  hero's own ground, padding and border;
+- the round logo avatars (`sgs/responsive-logo`, whose picture keeps the logo's own proportions) become square `sgs/media`
+  circles; the post's ingredient table, FAQ answers, list dots, tape strips and share buttons are repaired where the
+  route lowered them wrongly (each step says what it repairs);
 - static breadcrumbs become `sgs/breadcrumbs`; the newsletter band is left out (Zainab, 2026-11-23);
 - the post page's article body becomes the sample post; the template keeps `core/post-content` in its place.
 
@@ -143,6 +148,53 @@ def plain_container(hero, tag):
     return block('sgs/container', {'tagName': tag, 'className': ' '.join(refs(hero)), 'contentWidth': {'desktop': 'full'}}, hero['innerBlocks'])
 
 
+def band(hero, inner, gap):
+    """A pink page band: the drafts' full-width <section> (the hero's ground, padding and bottom border) holding one
+    centred column, max 1240px, stacked at the draft's gap."""
+    a = hero['attributes']
+    column = block('sgs/container', {
+        'tagName': 'div', 'layout': 'stack', 'gap': {'desktop': gap}, 'flexWrap': {'desktop': 'nowrap'},
+        'maxWidth': {'desktop': '1240px'}, 'contentWidth': {'desktop': 'full'},
+    }, inner)
+    custom_css(column, '& { width: 100%; margin-inline: auto; }', 'Residual (no setting holds it): width, centring')
+    return block('sgs/container', {
+        'tagName': 'section', 'className': ' '.join(refs(hero)), 'contentWidth': {'desktop': 'full'},
+        'backgroundColour': a.get('backgroundColour', 'mm-pink-band'), 'padding': a['padding'],
+        'borderWidth': a.get('borderWidth', {}), 'borderStyle': a.get('borderStyle', {'desktop': 'solid'}),
+        'borderColour': {'desktop': 'mm-cocoa'},
+    }, [column])
+
+
+def avatar(logo):
+    """A round logo avatar as a square `sgs/media` circle: the logo block's picture keeps the logo's own proportions and
+    adds its padding outside the set size, so the route's 56px avatar painted 56x68 (Task 6)."""
+    a = logo['attributes']
+    size = '%dpx' % a['width']
+    pad = a.get('padding', {}).get('desktop', {})
+    return block('sgs/media', {
+        'className': ' '.join(refs(logo)),
+        'source': {'desktop': dict(kind='image', width=727, height=692, **MEDIA_SWAP[92])},
+        'decorative': True,
+        'shape': {'desktop': 'circle'},
+        'width': {'desktop': size},
+        'ratio': {'desktop': '1 / 1'},
+        'fit': {'desktop': 'contain'},
+        'padding': pad,
+        'background': a.get('backgroundColour', 'mm-paper'),
+        'borderWidth': a.get('borderWidth', {}),
+        'borderStyle': 'solid',
+        'borderColour': 'mm-cocoa',
+    })
+
+
+def round_avatars(tree):
+    """Every round logo avatar (a fixed-width bordered `sgs/responsive-logo`) as an `sgs/media` circle."""
+    for root in tree if isinstance(tree, list) else [tree]:
+        for n in walk(root):
+            n['innerBlocks'] = [avatar(c) if c['name'] == 'sgs/responsive-logo' and c['attributes'].get('width') and c['attributes'].get('borderWidth') else c
+                                for c in n['innerBlocks']]
+
+
 # --- shared parts -------------------------------------------------------------------------------------------------
 
 def breadcrumbs(cls, **extra):
@@ -150,7 +202,7 @@ def breadcrumbs(cls, **extra):
     attrs = {
         'className': cls,
         'separator': '›',
-        'itemGap': 'var(--wp--preset--spacing--30)',
+        'itemGap': '8px',
         'fontSize': {'desktop': 14},
         'fontWeight': '700',
         'lineHeight': {'desktop': 1.214},
@@ -158,8 +210,10 @@ def breadcrumbs(cls, **extra):
         'currentColour': 'mm-cocoa',
         'separatorColour': 'mm-cocoa',
         'linkUnderline': 'always',
-        'linkUnderlineColour': 'mm-underline',
+        'linkUnderlineColour': '#3A2A2259',  # the drafts' --mm-underline (cocoa at 35%); the shop's palette has no such token
         'linkUnderlineColourHover': 'mm-pink',
+        'linkUnderlineThickness': '2px',
+        'linkUnderlineOffset': '3px',
     }
     attrs.update(extra)
     return block('sgs/breadcrumbs', attrs)
@@ -194,12 +248,17 @@ def topic_chips(picker, current):
             b['colourBackgroundHover'] = 'mm-yellow'
             b['boxShadow'] = 'rgb(58, 42, 34) 3px 3px 0px 0px'
         buttons.append(block('sgs/button', b))
-    return block('sgs/multi-button', {
+    row = block('sgs/multi-button', {
         'className': ' '.join(refs(picker)),
-        'gap': {'desktop': 'var(--wp--preset--spacing--20)'},
+        'gap': {'desktop': '8px', 'mobile': '8px'},
+        'flexDirection': {'desktop': 'row', 'mobile': 'row'},
+        'flexWrap': {'desktop': 'nowrap', 'mobile': 'nowrap'},
         'margin': a.get('margin', {}),
         'padding': a.get('padding', {}),
     }, buttons)
+    custom_css(row, '& { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-top: 4px; } & > * { flex: none; white-space: nowrap; }',
+               'Residual (no setting holds it): the topic row scrolls sideways')
+    return row
 
 
 def search_box(field, button, cls):
@@ -214,14 +273,18 @@ def search_box(field, button, cls):
         'buttonUseIcon': False,
         'query': {'post_type': 'post'},
     })
-    wrap = block('sgs/container', {'tagName': 'div', 'className': cls, 'maxWidth': {'desktop': '560px'}}, [form])
+    wrap = block('sgs/container', {'tagName': 'div', 'className': cls, 'maxWidth': {'desktop': '640px'}, 'contentWidth': {'desktop': 'full'}}, [form])
+    icon = ("url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A2A22' "
+            "stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E\")")
     custom_css(wrap, (
-        '& .wp-block-search__inside-wrapper { gap: 10px; border: 0; padding: 0; } '
-        '& .wp-block-search__input { min-height: 52px; padding: 0 20px; border: 2px solid var(--wp--preset--color--mm-cocoa); '
-        'border-radius: 999px; background: var(--wp--preset--color--mm-paper); color: var(--wp--preset--color--mm-cocoa); font-size: 16px; } '
-        '& .wp-block-search__button { min-height: 52px; margin: 0; padding: 0 22px; border: 2px solid var(--wp--preset--color--mm-cocoa); '
+        '& { width: 100%; margin: 8px 0 0; } & .wp-block-search { margin: 0; } '
+        '& .wp-block-search__inside-wrapper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; border: 0; padding: 0; } '
+        '& .wp-block-search__input { height: 62px; min-height: 62px; padding: 0 20px 0 52px; border: 2px solid var(--wp--preset--color--mm-cocoa); '
+        'border-radius: 999px; background: var(--wp--preset--color--mm-paper) ' + icon + ' no-repeat 20px center / 20px 20px; '
+        'color: var(--wp--preset--color--mm-cocoa); font-size: 17px; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); } '
+        '& .wp-block-search__button { height: 62px; min-height: 62px; margin: 0; padding: 0 24px; border: 2px solid var(--wp--preset--color--mm-cocoa); '
         'border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); '
-        'font-size: 16px; font-weight: 700; box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }'
+        'font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); }'
     ), 'Residual (core search form has no SGS settings): field and button look')
     return wrap
 
@@ -313,7 +376,6 @@ def template(main):
 def blog_hero(tree, current):
     """The blog page's pink band: breadcrumbs, words, a working search and the topic links."""
     hero = find(tree, 'cr-ref-blog-1')
-    band = plain_container(hero, 'section')
     inner = find(tree, 'cr-ref-blog-2')
     nav = find(tree, 'cr-ref-blog-3')
     form = find(tree, 'cr-ref-blog-11')
@@ -321,15 +383,14 @@ def blog_hero(tree, current):
     out = []
     for n in inner['innerBlocks']:
         if n is nav:
-            out.append(breadcrumbs('cr-ref-blog-3', showCurrentCrumb=True))
+            out.append(breadcrumbs('cr-ref-blog-3', showCurrentCrumb=True, currentCrumbLabel='Blog'))
         elif n is form:
             out.append(search_box(find(tree, 'cr-ref-blog-12'), find(tree, 'cr-ref-blog-13'), 'cr-ref-blog-11'))
         elif n is picker:
             out.append(topic_chips(picker, current))
         else:
             out.append(n)
-    inner['innerBlocks'] = out
-    return band
+    return band(hero, out, '14px')
 
 
 def start_here(tree, terms):
@@ -368,6 +429,10 @@ def make_home(terms, topic=None):
     swap_media(tree)
     main = tree[0]
     band = blog_hero(tree, topic or 'all')
+    if topic is not None:
+        crumbs = next(n for n in walk(band) if n['name'] == 'sgs/breadcrumbs')
+        crumbs['attributes'].pop('currentCrumbLabel')
+        crumbs['attributes'].update(middleCrumbLabel='Blog', middleCrumbUrl='/blog/')
     latest = find(tree, 'cr-ref-blog-15')
     grid = find(tree, 'cr-ref-blog-19')
     cards = grid['innerBlocks']
@@ -383,6 +448,7 @@ def make_home(terms, topic=None):
     # The Filled page's static pagination is replaced by the loop's own.
     holder = find(tree, 'cr-ref-blog-16')
     holder['innerBlocks'] = [n for n in holder['innerBlocks'] if 'cr-ref-blog-99' not in refs(n)]
+    round_avatars(latest)
     sections = [band, latest, start_here(tree, terms)]  # the newsletter band (cr-ref-blog-145) is left out
     main['innerBlocks'] = sections
     return template(main)
@@ -393,7 +459,6 @@ def make_search(terms):
     swap_media(tree)
     main = tree[0]
     hero = find(tree, 'cr-ref-blog-search-1')
-    band = plain_container(hero, 'section')
     crumbs = find(tree, 'cr-ref-blog-search-2')
     heading = find(tree, 'cr-ref-blog-search-9')
     count = find(tree, 'cr-ref-blog-search-10')
@@ -402,12 +467,12 @@ def make_search(terms):
     heading['attributes']['content'] = 'Search results'
     archive_bind(count, 'text', 'count', format='%s posts found', formatOne='%s post found')
     count['attributes']['text'] = ''
-    band['innerBlocks'] = [
-        breadcrumbs('cr-ref-blog-search-2', showCurrentCrumb=True),
+    the_band = band(hero, [
+        breadcrumbs('cr-ref-blog-search-2', showCurrentCrumb=True, middleCrumbLabel='Blog', middleCrumbUrl='/blog/', currentCrumbLabel='Search'),
         heading,
         count,
         search_box(find(tree, 'cr-ref-blog-search-12'), find(tree, 'cr-ref-blog-search-13'), 'cr-ref-blog-search-11'),
-    ]
+    ], '14px')
     del crumbs
     grid = find(tree, 'cr-ref-blog-search-16')
     first = grid['innerBlocks'][0]
@@ -436,7 +501,8 @@ def make_search(terms):
     results = query(4, card(first, level='h2'), True, no_results=no_results)
     as_loop_grid(grid, [results])
     custom_css(grid, '& .wp-block-query-no-results { grid-column: 1 / -1; }', 'Residual (core Query Loop wrappers): the empty state spans the grid')
-    main['innerBlocks'] = [band] + [n for n in main['innerBlocks'][1:]]
+    main['innerBlocks'] = [the_band] + [n for n in main['innerBlocks'][1:]]
+    round_avatars(main)
     return template(main)
 
 
@@ -445,21 +511,38 @@ def make_author(terms):
     swap_media(tree)
     main = tree[0]
     hero = find(tree, 'cr-ref-blog-author-1')
-    band = plain_container(hero, 'section')
-    out = []
-    for n in band['innerBlocks']:
-        r = refs(n)
-        if 'cr-ref-blog-author-2' in r:
-            out.append(breadcrumbs('cr-ref-blog-author-2', showCurrentCrumb=True))
-            continue
-        if 'cr-ref-blog-author-10' in r:
-            archive_bind(n, 'content', 'author')
-        elif 'cr-ref-blog-author-11' in r:
-            archive_bind(n, 'text', 'authorJobTitle')
-        elif 'cr-ref-blog-author-12' in r:
-            archive_bind(n, 'text', 'authorDescription')
-        out.append(n)
-    band['innerBlocks'] = out
+    archive_bind(find(tree, 'cr-ref-blog-author-10'), 'content', 'author')
+    archive_bind(find(tree, 'cr-ref-blog-author-11'), 'text', 'authorJobTitle')
+    archive_bind(find(tree, 'cr-ref-blog-author-12'), 'text', 'authorDescription')
+    words = [n for n in hero['innerBlocks'] if 'cr-ref-blog-author-2' not in refs(n)]
+    for n in words:
+        n['attributes']['margin'] = {'desktop': {'top': '0px', 'bottom': '0px'}}  # the stack's 10px gap spaces them, as in the draft
+    # The draft's portrait: the hero's split picture (a 168/140/112px circle with a 5px shadow) beside the words.
+    h = hero['attributes']
+    portrait = block('sgs/media', {
+        'source': {'desktop': dict(kind='image', width=727, height=692, **MEDIA_SWAP[92])},
+        'decorative': True,
+        'shape': {'desktop': 'circle'},
+        'width': h['splitWidth'],
+        'ratio': {'desktop': '1 / 1'},
+        'fit': {'desktop': 'contain'},
+        'padding': {'top': '8px', 'right': '8px', 'bottom': '8px', 'left': '8px'},
+        'background': h.get('splitBackground', 'mm-paper'),
+        'borderWidth': h['splitBorderWidth'],
+        'borderStyle': 'solid',
+        'borderColour': 'mm-cocoa',
+        'boxShadow': h.get('splitBoxShadow', ''),
+    })
+    text = block('sgs/container', {'tagName': 'div', 'layout': 'stack', 'gap': {'desktop': '10px'}, 'flexWrap': {'desktop': 'nowrap'},
+                                   'maxWidth': {'desktop': '640px'}, 'margin': {'desktop': {'left': '0px', 'right': '0px'}}}, words)
+    row = block('sgs/container', {
+        'tagName': 'div', 'layout': 'grid',
+        'gridTemplateColumns': {'desktop': '168px minmax(0, 640px)', 'tablet': '140px minmax(0, 640px)', 'mobile': 'minmax(0, 1fr)'},
+        'gap': {'desktop': '36px', 'tablet': '28px', 'mobile': '18px'},
+        'alignItems': {'desktop': 'center', 'tablet': 'center', 'mobile': 'start'},
+        'contentWidth': {'desktop': 'full'},
+    }, [portrait, text])
+    the_band = band(hero, [breadcrumbs('cr-ref-blog-author-2', showCurrentCrumb=True, middleCrumbLabel='Blog', middleCrumbUrl='/blog/'), row], '18px')
     archive_bind(find(tree, 'cr-ref-blog-author-16'), 'content', 'author', format='Posts by %s')
     count = find(tree, 'cr-ref-blog-author-17')
     archive_bind(count, 'text', 'count', format='%s posts', formatOne='%s post')
@@ -468,7 +551,8 @@ def make_author(terms):
     as_loop_grid(grid, [query(6, card(first), True)])
     holder = find(tree, 'cr-ref-blog-author-14')
     holder['innerBlocks'] = [n for n in holder['innerBlocks'] if 'cr-ref-blog-author-85' not in refs(n)]
-    main['innerBlocks'] = [band] + main['innerBlocks'][1:]
+    main['innerBlocks'] = [the_band] + main['innerBlocks'][1:]
+    round_avatars(main)
     return template(main)
 
 
@@ -484,6 +568,69 @@ TOC_ANCHORS = {
 }
 
 
+FAQ_ANSWERS = {
+    'cr-ref-blog-post-124': 'Yes. Build your box with a base, your chips and up to three of Zainab’s 11 flavours, and we split the box evenly between them.',
+    'cr-ref-blog-post-126': 'Zainab bakes every order when it comes in, then posts it with Royal Mail Tracked. Most orders are with you in 3–5 days.',
+    'cr-ref-blog-post-128': 'Yes, anywhere in the UK. Delivery is free on orders over £35.',
+}
+TABLE_ROWS = ['cr-ref-blog-post-%d' % n for n in (52, 56, 60, 64, 68, 72)]
+
+
+def repair_body(tree):
+    """Put back what the route lowered wrongly in the post body (Task 6, each checked against the draft):
+    - FAQ: each item's question was also rebuilt as an option picker, and items 2 to 4 lost their answers;
+    - the ingredient table: its rows and cells became stacked boxes, so it read as one column; each row is now a
+      three-column grid in the draft's proportions, and the table scrolls sideways under 560px as the draft does;
+    - the list dots and tape strips are layers centred on their box, so the dots floated mid-row and the tapes lost
+      their tilt;
+    - the pull quote's words print in the heading font, as the draft's do."""
+    for ref, answer in FAQ_ANSWERS.items():
+        item = find(tree, ref)
+        first = find(tree, 'cr-ref-blog-post-123')['attributes']
+        a = {k: v for k, v in first.items() if k not in ('className', 'anchor', 'text')}
+        item['innerBlocks'] = [block('sgs/text', dict(a, text=answer, anchor='faq-a-%s' % ref.rsplit('-', 1)[1]))]
+    item = find(tree, 'cr-ref-blog-post-121')
+    item['innerBlocks'] = [n for n in item['innerBlocks'] if n['name'] != 'sgs/option-picker']
+    # The route's rule drew a second ring on the plus icon itself, inside the accordion's own ring setting.
+    faq = find(tree, 'cr-ref-blog-post-120')['attributes']
+    faq['sgsCustomCss'] = faq['sgsCustomCss'].split(' & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open')[0]
+    faq['sgsCustomCssId'] = hashlib.md5(faq['sgsCustomCss'].encode('utf-8')).hexdigest()[:12]
+    faq['sgsCustomCssNote'] = 'Residual (no setting holds it): justify-content, width, padding-right, padding-left, min-height, flex-grow, flex-basis'
+
+    # Sources: the draft's numbered list, each link and its site on one line; the route stacked them.
+    sources = find(tree, 'cr-ref-blog-post-132')
+    sources['attributes']['gap'] = {'desktop': '8px'}
+    custom_css(sources, '& > .sgs-container__inner { counter-reset: sgs-src; } '
+               '& > .sgs-container__inner > * { counter-increment: sgs-src; position: relative; } '
+               '& > .sgs-container__inner > *::before { content: counter(sgs-src) \".\"; position: absolute; right: 100%; padding-right: 6px; } '
+               '& > .sgs-container__inner > * > .sgs-container__inner > * { display: inline; margin-inline-end: 4px; }',
+               'Residual (no setting holds it): the list numbers; link and site run on as one line of text')
+    for row in sources['innerBlocks']:
+        for n in row['innerBlocks']:
+            if n['name'] == 'sgs/text':
+                n['attributes']['textColour'] = 'mm-muted'
+
+    table = find(tree, 'cr-ref-blog-post-50')
+    custom_css(table, '& { overflow-x: auto; contain: inline-size; } & > .sgs-container__inner > * { min-width: 560px; }',
+               'Residual (no setting holds it): the table scrolls sideways below 560px')
+    cols = 'minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)'
+    for i, ref in enumerate(TABLE_ROWS):
+        row = find(tree, ref)
+        row['attributes'].update(layout='grid', gridTemplateColumns={'desktop': cols, 'tablet': cols, 'mobile': cols},
+                                 gap={'desktop': '0px', 'tablet': '0px', 'mobile': '0px'})
+        if i and i % 2 == 0:
+            row['attributes'].update(backgroundColour='mm-cream', backgroundColourHover='mm-cream')
+        for cell in row['innerBlocks']:
+            if i == 0:
+                cell['attributes']['textTransform'] = 'uppercase'
+
+    for n in (find(tree, 'cr-ref-blog-post-%d' % d) for d in (96, 99, 102, 105)):
+        custom_css(n, '& { position: relative; inset: auto; transform: none; }', 'Residual (no setting holds it): the dot sits in the row')
+    find(tree, 'cr-ref-blog-post-23')['attributes']['rotation'] = {'desktop': -4}
+    find(tree, 'cr-ref-blog-post-115')['attributes']['rotation'] = {'desktop': 3}
+    find(tree, 'cr-ref-blog-post-110')['attributes']['fontFamily'] = 'heading'
+
+
 def make_single_and_post():
     tree = load('blog-post')
     swap_media(tree)
@@ -492,8 +639,11 @@ def make_single_and_post():
     main['innerBlocks'][0] = article
 
     # Banner: live trail, category, title, excerpt, byline and the post's own picture.
-    text_col = find(tree, 'cr-ref-blog-post-5')
-    text_col['innerBlocks'][0] = breadcrumbs('cr-ref-blog-post-6', showCurrentCrumb=False, showTermCrumb=True, showArchiveCrumb=True)
+    # The route built the trail as loose buttons and `›` texts in one row (cr-ref-blog-post-5); the whole row becomes it.
+    text_col = find(tree, 'cr-ref-blog-post-4')
+    text_col['innerBlocks'] = [breadcrumbs('cr-ref-blog-post-5', showCurrentCrumb=False, showTermCrumb=True, showArchiveCrumb=False,
+                                           middleCrumbLabel='Blog', middleCrumbUrl='/blog/')
+                               if 'cr-ref-blog-post-5' in refs(n) else n for n in text_col['innerBlocks']]
     cat = find(tree, 'cr-ref-blog-post-14')
     post_bind(cat, 'label', 'category')
     post_bind(cat, 'url', 'categoryUrl')
@@ -515,6 +665,9 @@ def make_single_and_post():
     })
     figure['innerBlocks'].insert(1, photo)
 
+    repair_body(tree)
+    round_avatars(main)
+
     # Body: the article moves to the post; the template keeps post content, share and author box.
     left = find(tree, 'cr-ref-blog-post-26')
     share = find(tree, 'cr-ref-blog-post-143')
@@ -526,17 +679,31 @@ def make_single_and_post():
                 anchor = TOC_ANCHORS.get(h['attributes'].get('content', ''))
                 if anchor:
                     h['attributes']['anchor'] = anchor
+                    if anchor not in ('what-is', 'sources'):
+                        # Each later section of the draft starts 44px down (its <section> margin); the route kept none.
+                        margin = h['attributes'].setdefault('margin', {}).setdefault('desktop', {})
+                        margin['top'] = '44px'
                 elif h['attributes'].get('anchor') == 'short-title':
                     h['attributes']['className'] = (h['attributes'].get('className', '') + ' sgs-toc-ignore').strip()
-    left['innerBlocks'] = [block('core/post-content', {'layout': {'type': 'default'}}), share, author]
-    custom_css(left, '& > .wp-block-post-content { display: contents; }', 'Residual (core post content wrapper): the article flows in the column')
+    # blockGap 0: the article's blocks keep their own margins, as in the draft, instead of the flow layout's gap.
+    left['innerBlocks'] = [block('core/post-content', {'layout': {'type': 'default'}, 'style': {'spacing': {'blockGap': '0px'}}}), share, author]
+    custom_css(left, '& > .sgs-container__inner > .wp-block-post-content { display: contents; }',
+               'Residual (core post content wrapper): the article flows in the column')
 
     # Share this post.
     wa = find(tree, 'cr-ref-blog-post-145')
     wa['attributes']['shareCurrentPost'] = True
+    # The inline WhatsApp button has no border or icon colour setting, and the route's icon rule names a badge the
+    # inline variant does not print.
+    for k in ('sgsCustomCss', 'sgsCustomCssId', 'sgsCustomCssNote'):
+        wa['attributes'].pop(k, None)
+    custom_css(wa, '& { min-height: 48px; border: 2px solid var(--wp--preset--color--mm-cocoa); gap: 8px; } '
+               '& .sgs-whatsapp-cta__icon { width: 20px; height: 20px; fill: #25D366; flex-shrink: 0; }',
+               'Residual (no setting holds it): the inline button\'s border and icon colour')
     mail = find(tree, 'cr-ref-blog-post-146')
     mail['attributes'].pop('url', None)
     mail['attributes']['linkSource'] = 'share-email'
+    mail['attributes']['minHeight'] = {'desktop': '48px'}  # the draft's small control; the route saved auto
 
     # Author box.
     post_bind(find(tree, 'cr-ref-blog-post-151'), 'content', 'author')
@@ -552,24 +719,38 @@ def make_single_and_post():
 
     # Sidebar: the contents list reads the post's own headings and marks the one being read.
     nav = find(tree, 'cr-ref-blog-post-157')
-    nav['innerBlocks'][1] = block('sgs/table-of-contents', {
+    toc = block('sgs/table-of-contents', {
         'className': 'cr-ref-blog-post-159',
         'headingLevels': [2],
         'title': '',
+        'collapsible': False,
+        'tocStyle': 'flush',
+        'borderWidth': {'top': '0px', 'right': '0px', 'bottom': '0px', 'left': '0px'},
+        'borderStyle': 'none',
         'scrollSpy': True,
         'smoothScroll': True,
         'scrollOffset': 120,
         'listStyle': 'none',
         'linkColour': 'mm-cocoa',
         'activeLinkColour': 'mm-cocoa',
-        'fontSize': {'desktop': 14},
-        'fontWeight': '600',
+        'fontSize': {'desktop': 15},
+        'fontWeight': '500',
         'lineHeight': {'desktop': 1.35},
+        'lineHeightUnit': '',
     })
+    custom_css(toc, '& { padding: 0; background: none; } & .sgs-toc__list { display: grid; gap: 2px; margin: 0; padding: 0; } '
+               '& .sgs-toc__item { margin: 0; padding: 0; } '
+               '& .sgs-toc__link { display: block; padding: 8px 12px; border-radius: 12px; text-decoration: none; } '
+               '& .sgs-toc__link--active { background: var(--wp--preset--color--mm-yellow-soft); font-weight: 700; }',
+               'Residual (no setting holds it): the list rows and the current row\'s yellow ground')
+    nav['innerBlocks'][1] = toc
 
     # Keep reading: the newest three other posts.
     grid = find(tree, 'cr-ref-blog-post-177')
-    as_loop_grid(grid, [query(7, card(grid['innerBlocks'][0], excerpt=False), False, per_page=3, extra={'excludeCurrent': True}, paged=False)])
+    as_loop_grid(grid, [query(7, card(grid['innerBlocks'][0], excerpt=False), False, per_page=3, extra={'excludeCurrent': True}, paged=False,
+                              no_results=[block('sgs/text', {'text': 'More posts from Zainab’s kitchen are on the way. <a href="/shop/"><strong>Browse the Zookies</strong></a> in the meantime.',
+                                                             'textColour': 'mm-body', 'fontSize': {'desktop': 17}, 'lineHeight': {'desktop': 1.6}, 'lineHeightUnit': ''})])])
+    custom_css(grid, '& .wp-block-query-no-results { grid-column: 1 / -1; }', 'Residual (core Query Loop wrappers): the empty note spans the grid')
 
     return template(main), body
 

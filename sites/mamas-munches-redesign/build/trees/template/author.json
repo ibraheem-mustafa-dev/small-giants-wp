@@ -33,256 +33,424 @@
      "className": "cr-ref-blog-author-1",
      "contentWidth": {
       "desktop": "full"
+     },
+     "backgroundColour": "mm-pink-band",
+     "padding": {
+      "mobile": {
+       "top": "24px",
+       "right": "20px",
+       "bottom": "36px",
+       "left": "20px"
+      },
+      "tablet": {
+       "top": "40px",
+       "right": "32px",
+       "bottom": "48px",
+       "left": "32px"
+      },
+      "desktop": {
+       "top": "52px",
+       "right": "40px",
+       "bottom": "60px",
+       "left": "40px"
+      }
+     },
+     "borderWidth": {
+      "top": "0px",
+      "right": "0px",
+      "left": "0px",
+      "bottom": "2px"
+     },
+     "borderStyle": {
+      "desktop": "solid"
+     },
+     "borderColour": {
+      "desktop": "mm-cocoa"
      }
     },
     "innerBlocks": [
      {
-      "name": "sgs/breadcrumbs",
+      "name": "sgs/container",
       "attributes": {
-       "className": "cr-ref-blog-author-2",
-       "separator": "›",
-       "itemGap": "var(--wp--preset--spacing--30)",
-       "fontSize": {
-        "desktop": 14
+       "tagName": "div",
+       "layout": "stack",
+       "gap": {
+        "desktop": "18px"
        },
-       "fontWeight": "700",
-       "lineHeight": {
-        "desktop": 1.214
+       "flexWrap": {
+        "desktop": "nowrap"
        },
-       "linkColour": "mm-cocoa",
-       "currentColour": "mm-cocoa",
-       "separatorColour": "mm-cocoa",
-       "linkUnderline": "always",
-       "linkUnderlineColour": "mm-underline",
-       "linkUnderlineColourHover": "mm-pink",
-       "showCurrentCrumb": true
+       "maxWidth": {
+        "desktop": "1240px"
+       },
+       "contentWidth": {
+        "desktop": "full"
+       },
+       "sgsCustomCss": "& { width: 100%; margin-inline: auto; }",
+       "sgsCustomCssId": "03237d664f94",
+       "sgsCustomCssNote": "Residual (no setting holds it): width, centring"
       },
-      "innerBlocks": []
-     },
-     {
-      "name": "sgs/label",
-      "attributes": {
-       "text": "Author",
-       "textColour": "mm-script",
-       "textColourHover": "mm-script",
-       "fontSize": {
-        "desktop": 13
+      "innerBlocks": [
+       {
+        "name": "sgs/breadcrumbs",
+        "attributes": {
+         "className": "cr-ref-blog-author-2",
+         "separator": "›",
+         "itemGap": "8px",
+         "fontSize": {
+          "desktop": 14
+         },
+         "fontWeight": "700",
+         "lineHeight": {
+          "desktop": 1.214
+         },
+         "linkColour": "mm-cocoa",
+         "currentColour": "mm-cocoa",
+         "separatorColour": "mm-cocoa",
+         "linkUnderline": "always",
+         "linkUnderlineColour": "#3A2A2259",
+         "linkUnderlineColourHover": "mm-pink",
+         "linkUnderlineThickness": "2px",
+         "linkUnderlineOffset": "3px",
+         "showCurrentCrumb": true,
+         "middleCrumbLabel": "Blog",
+         "middleCrumbUrl": "/blog/"
+        },
+        "innerBlocks": []
        },
-       "fontWeight": "700",
-       "lineHeight": 1.154,
-       "lineHeightUnit": "",
-       "letterSpacing": 0.06,
-       "margin": {
-        "desktop": {
-         "bottom": "10px"
-        }
-       },
-       "sgsMotion": {
-        "v": 1,
-        "elements": {
-         "root": {
-          "entrance": {
-           "base": {
-            "trigger": "scroll",
-            "values": {
-             "from": {
-              "opacity": 0,
-              "translateX": 0,
-              "translateY": "token:entrance.distance"
-             },
-             "to": {
-              "opacity": 1,
-              "translateX": 0,
-              "translateY": 0
-             },
-             "duration": "token:entrance.duration",
-             "easing": "token:entrance.easing"
-            },
-            "preset": "entrance-fade-up"
+       {
+        "name": "sgs/container",
+        "attributes": {
+         "tagName": "div",
+         "layout": "grid",
+         "gridTemplateColumns": {
+          "desktop": "168px minmax(0, 640px)",
+          "tablet": "140px minmax(0, 640px)",
+          "mobile": "minmax(0, 1fr)"
+         },
+         "gap": {
+          "desktop": "36px",
+          "tablet": "28px",
+          "mobile": "18px"
+         },
+         "alignItems": {
+          "desktop": "center",
+          "tablet": "center",
+          "mobile": "start"
+         },
+         "contentWidth": {
+          "desktop": "full"
+         }
+        },
+        "innerBlocks": [
+         {
+          "name": "sgs/media",
+          "attributes": {
+           "source": {
+            "desktop": {
+             "kind": "image",
+             "width": 727,
+             "height": 692,
+             "id": 6015,
+             "url": "https://mamasmunches.com/wp-content/uploads/2026/11/logo-round-light.png",
+             "mime": "image/png"
+            }
+           },
+           "decorative": true,
+           "shape": {
+            "desktop": "circle"
+           },
+           "width": {
+            "mobile": "112px",
+            "tablet": "140px",
+            "desktop": "168px"
+           },
+           "ratio": {
+            "desktop": "1 / 1"
+           },
+           "fit": {
+            "desktop": "contain"
+           },
+           "padding": {
+            "top": "8px",
+            "right": "8px",
+            "bottom": "8px",
+            "left": "8px"
+           },
+           "background": "mm-paper",
+           "borderWidth": {
+            "right": "2px",
+            "bottom": "2px",
+            "left": "2px",
+            "top": "2px"
+           },
+           "borderStyle": "solid",
+           "borderColour": "mm-cocoa",
+           "boxShadow": "rgb(58, 42, 34) 5px 5px 0px 0px"
+          },
+          "innerBlocks": []
+         },
+         {
+          "name": "sgs/container",
+          "attributes": {
+           "tagName": "div",
+           "layout": "stack",
+           "gap": {
+            "desktop": "10px"
+           },
+           "flexWrap": {
+            "desktop": "nowrap"
+           },
+           "maxWidth": {
+            "desktop": "640px"
+           },
+           "margin": {
+            "desktop": {
+             "left": "0px",
+             "right": "0px"
+            }
            }
-          }
-         }
-        }
-       },
-       "className": "cr-ref-blog-author-9"
-      },
-      "innerBlocks": []
-     },
-     {
-      "name": "sgs/heading",
-      "attributes": {
-       "margin": {
-        "desktop": {
-         "bottom": "10px"
-        }
-       },
-       "content": "Zainab",
-       "anchor": "author-title",
-       "fontSize": {
-        "mobile": 46,
-        "tablet": 58,
-        "desktop": 72
-       },
-       "lineHeight": {
-        "mobile": 1,
-        "tablet": 1,
-        "desktop": 1
-       },
-       "lineHeightUnit": "",
-       "letterSpacing": {
-        "desktop": "clamp(-1.44px, -0.034vw - 0.794px, -0.92px)"
-       },
-       "sgsMotion": {
-        "v": 1,
-        "elements": {
-         "root": {
-          "entrance": {
-           "base": {
-            "trigger": "scroll",
-            "values": {
-             "from": {
-              "opacity": 0,
-              "translateX": 0,
-              "translateY": "token:entrance.distance"
+          },
+          "innerBlocks": [
+           {
+            "name": "sgs/label",
+            "attributes": {
+             "text": "Author",
+             "textColour": "mm-script",
+             "textColourHover": "mm-script",
+             "fontSize": {
+              "desktop": 13
              },
-             "to": {
-              "opacity": 1,
-              "translateX": 0,
-              "translateY": 0
+             "fontWeight": "700",
+             "lineHeight": 1.154,
+             "lineHeightUnit": "",
+             "letterSpacing": 0.06,
+             "margin": {
+              "desktop": {
+               "top": "0px",
+               "bottom": "0px"
+              }
              },
-             "duration": "token:entrance.duration",
-             "easing": "token:entrance.easing"
+             "sgsMotion": {
+              "v": 1,
+              "elements": {
+               "root": {
+                "entrance": {
+                 "base": {
+                  "trigger": "scroll",
+                  "values": {
+                   "from": {
+                    "opacity": 0,
+                    "translateX": 0,
+                    "translateY": "token:entrance.distance"
+                   },
+                   "to": {
+                    "opacity": 1,
+                    "translateX": 0,
+                    "translateY": 0
+                   },
+                   "duration": "token:entrance.duration",
+                   "easing": "token:entrance.easing"
+                  },
+                  "preset": "entrance-fade-up"
+                 }
+                }
+               }
+              }
+             },
+             "className": "cr-ref-blog-author-9"
             },
-            "preset": "entrance-fade-up"
+            "innerBlocks": []
+           },
+           {
+            "name": "sgs/heading",
+            "attributes": {
+             "margin": {
+              "desktop": {
+               "top": "0px",
+               "bottom": "0px"
+              }
+             },
+             "content": "Zainab",
+             "anchor": "author-title",
+             "fontSize": {
+              "mobile": 46,
+              "tablet": 58,
+              "desktop": 72
+             },
+             "lineHeight": {
+              "mobile": 1,
+              "tablet": 1,
+              "desktop": 1
+             },
+             "lineHeightUnit": "",
+             "letterSpacing": {
+              "desktop": "clamp(-1.44px, -0.034vw - 0.794px, -0.92px)"
+             },
+             "sgsMotion": {
+              "v": 1,
+              "elements": {
+               "root": {
+                "entrance": {
+                 "base": {
+                  "trigger": "scroll",
+                  "values": {
+                   "from": {
+                    "opacity": 0,
+                    "translateX": 0,
+                    "translateY": "token:entrance.distance"
+                   },
+                   "to": {
+                    "opacity": 1,
+                    "translateX": 0,
+                    "translateY": 0
+                   },
+                   "duration": "token:entrance.duration",
+                   "easing": "token:entrance.easing"
+                  },
+                  "preset": "entrance-fade-up"
+                 }
+                }
+               }
+              }
+             },
+             "className": "cr-ref-blog-author-10",
+             "level": "h1",
+             "metadata": {
+              "bindings": {
+               "content": {
+                "source": "sgs/archive",
+                "args": {
+                 "key": "author"
+                }
+               }
+              }
+             }
+            },
+            "innerBlocks": []
+           },
+           {
+            "name": "sgs/text",
+            "attributes": {
+             "margin": {
+              "desktop": {
+               "top": "0px",
+               "bottom": "0px"
+              }
+             },
+             "text": "Founder & baker, Mama’s Munches · Birmingham",
+             "fontWeight": "700",
+             "firstLetterFontSizeUnit": "px",
+             "sgsMotion": {
+              "v": 1,
+              "elements": {
+               "root": {
+                "entrance": {
+                 "base": {
+                  "trigger": "scroll",
+                  "values": {
+                   "from": {
+                    "opacity": 0,
+                    "translateX": 0,
+                    "translateY": "token:entrance.distance"
+                   },
+                   "to": {
+                    "opacity": 1,
+                    "translateX": 0,
+                    "translateY": 0
+                   },
+                   "duration": "token:entrance.duration",
+                   "easing": "token:entrance.easing"
+                  },
+                  "preset": "entrance-fade-up"
+                 }
+                }
+               }
+              }
+             },
+             "className": "cr-ref-blog-author-11",
+             "metadata": {
+              "bindings": {
+               "text": {
+                "source": "sgs/archive",
+                "args": {
+                 "key": "authorJobTitle"
+                }
+               }
+              }
+             }
+            },
+            "innerBlocks": []
+           },
+           {
+            "name": "sgs/text",
+            "attributes": {
+             "text": "Zainab started baking lactation cookies for a friend who was struggling to feed her newborn. Now she bakes every Zookie to order, and writes about food for breastfeeding mums, the first 40 days and gifting new mums.",
+             "textColour": "mm-body",
+             "fontSize": {
+              "mobile": 17,
+              "tablet": 18,
+              "desktop": 19
+             },
+             "lineHeight": {
+              "mobile": 1.6,
+              "tablet": 1.6,
+              "desktop": 1.6
+             },
+             "lineHeightUnit": "",
+             "textColourHover": "mm-body",
+             "sgsMotion": {
+              "v": 1,
+              "elements": {
+               "root": {
+                "entrance": {
+                 "base": {
+                  "trigger": "scroll",
+                  "values": {
+                   "from": {
+                    "opacity": 0,
+                    "translateX": 0,
+                    "translateY": "token:entrance.distance"
+                   },
+                   "to": {
+                    "opacity": 1,
+                    "translateX": 0,
+                    "translateY": 0
+                   },
+                   "duration": "token:entrance.duration",
+                   "easing": "token:entrance.easing"
+                  },
+                  "preset": "entrance-fade-up"
+                 }
+                }
+               }
+              }
+             },
+             "className": "cr-ref-blog-author-12",
+             "metadata": {
+              "bindings": {
+               "text": {
+                "source": "sgs/archive",
+                "args": {
+                 "key": "authorDescription"
+                }
+               }
+              }
+             },
+             "margin": {
+              "desktop": {
+               "top": "0px",
+               "bottom": "0px"
+              }
+             }
+            },
+            "innerBlocks": []
            }
-          }
+          ]
          }
-        }
-       },
-       "className": "cr-ref-blog-author-10",
-       "level": "h1",
-       "metadata": {
-        "bindings": {
-         "content": {
-          "source": "sgs/archive",
-          "args": {
-           "key": "author"
-          }
-         }
-        }
+        ]
        }
-      },
-      "innerBlocks": []
-     },
-     {
-      "name": "sgs/text",
-      "attributes": {
-       "margin": {
-        "desktop": {
-         "bottom": "10px"
-        }
-       },
-       "text": "Founder & baker, Mama’s Munches · Birmingham",
-       "fontWeight": "700",
-       "firstLetterFontSizeUnit": "px",
-       "sgsMotion": {
-        "v": 1,
-        "elements": {
-         "root": {
-          "entrance": {
-           "base": {
-            "trigger": "scroll",
-            "values": {
-             "from": {
-              "opacity": 0,
-              "translateX": 0,
-              "translateY": "token:entrance.distance"
-             },
-             "to": {
-              "opacity": 1,
-              "translateX": 0,
-              "translateY": 0
-             },
-             "duration": "token:entrance.duration",
-             "easing": "token:entrance.easing"
-            },
-            "preset": "entrance-fade-up"
-           }
-          }
-         }
-        }
-       },
-       "className": "cr-ref-blog-author-11",
-       "metadata": {
-        "bindings": {
-         "text": {
-          "source": "sgs/archive",
-          "args": {
-           "key": "authorJobTitle"
-          }
-         }
-        }
-       }
-      },
-      "innerBlocks": []
-     },
-     {
-      "name": "sgs/text",
-      "attributes": {
-       "text": "Zainab started baking lactation cookies for a friend who was struggling to feed her newborn. Now she bakes every Zookie to order, and writes about food for breastfeeding mums, the first 40 days and gifting new mums.",
-       "textColour": "mm-body",
-       "fontSize": {
-        "mobile": 17,
-        "tablet": 18,
-        "desktop": 19
-       },
-       "lineHeight": {
-        "mobile": 1.6,
-        "tablet": 1.6,
-        "desktop": 1.6
-       },
-       "lineHeightUnit": "",
-       "textColourHover": "mm-body",
-       "sgsMotion": {
-        "v": 1,
-        "elements": {
-         "root": {
-          "entrance": {
-           "base": {
-            "trigger": "scroll",
-            "values": {
-             "from": {
-              "opacity": 0,
-              "translateX": 0,
-              "translateY": "token:entrance.distance"
-             },
-             "to": {
-              "opacity": 1,
-              "translateX": 0,
-              "translateY": 0
-             },
-             "duration": "token:entrance.duration",
-             "easing": "token:entrance.easing"
-            },
-            "preset": "entrance-fade-up"
-           }
-          }
-         }
-        }
-       },
-       "className": "cr-ref-blog-author-12",
-       "metadata": {
-        "bindings": {
-         "text": {
-          "source": "sgs/archive",
-          "args": {
-           "key": "authorDescription"
-          }
-         }
-        }
-       }
-      },
-      "innerBlocks": []
+      ]
      }
     ]
    },

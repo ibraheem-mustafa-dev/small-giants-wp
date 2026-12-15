@@ -33,28 +33,62 @@
      "className": "cr-ref-blog-1",
      "contentWidth": {
       "desktop": "full"
+     },
+     "backgroundColour": "mm-pink-band",
+     "padding": {
+      "mobile": {
+       "top": "24px",
+       "right": "20px",
+       "bottom": "26px",
+       "left": "20px"
+      },
+      "tablet": {
+       "top": "40px",
+       "right": "32px",
+       "bottom": "30px",
+       "left": "32px"
+      },
+      "desktop": {
+       "top": "52px",
+       "right": "40px",
+       "bottom": "36px",
+       "left": "40px"
+      }
+     },
+     "borderWidth": {
+      "top": "0px",
+      "right": "0px",
+      "left": "0px",
+      "bottom": "2px"
+     },
+     "borderStyle": {
+      "desktop": "solid"
+     },
+     "borderColour": {
+      "desktop": "mm-cocoa"
      }
     },
     "innerBlocks": [
      {
       "name": "sgs/container",
       "attributes": {
-       "sgsCustomCss": "& { width: 100%; }",
-       "sgsCustomCssId": "c5f8eaec4201",
-       "sgsCustomCssNote": "Residual (no setting holds it): width",
-       "layout": "stack",
        "tagName": "div",
+       "layout": "stack",
        "gap": {
-        "desktop": "var(--wp--preset--spacing--60)"
-       },
-       "maxWidth": {
-        "desktop": "1240px"
+        "desktop": "14px"
        },
        "flexWrap": {
         "desktop": "nowrap"
        },
-       "textColourHover": "mm-cocoa",
-       "className": "cr-ref-blog-2"
+       "maxWidth": {
+        "desktop": "1240px"
+       },
+       "contentWidth": {
+        "desktop": "full"
+       },
+       "sgsCustomCss": "& { width: 100%; margin-inline: auto; }",
+       "sgsCustomCssId": "03237d664f94",
+       "sgsCustomCssNote": "Residual (no setting holds it): width, centring"
       },
       "innerBlocks": [
        {
@@ -62,7 +96,7 @@
         "attributes": {
          "className": "cr-ref-blog-3",
          "separator": "›",
-         "itemGap": "var(--wp--preset--spacing--30)",
+         "itemGap": "8px",
          "fontSize": {
           "desktop": 14
          },
@@ -74,9 +108,13 @@
          "currentColour": "mm-cocoa",
          "separatorColour": "mm-cocoa",
          "linkUnderline": "always",
-         "linkUnderlineColour": "mm-underline",
+         "linkUnderlineColour": "#3A2A2259",
          "linkUnderlineColourHover": "mm-pink",
-         "showCurrentCrumb": true
+         "linkUnderlineThickness": "2px",
+         "linkUnderlineOffset": "3px",
+         "showCurrentCrumb": true,
+         "middleCrumbLabel": "Blog",
+         "middleCrumbUrl": "/blog/"
         },
         "innerBlocks": []
        },
@@ -256,10 +294,13 @@
          "tagName": "div",
          "className": "cr-ref-blog-11",
          "maxWidth": {
-          "desktop": "560px"
+          "desktop": "640px"
          },
-         "sgsCustomCss": "& .wp-block-search__inside-wrapper { gap: 10px; border: 0; padding: 0; } & .wp-block-search__input { min-height: 52px; padding: 0 20px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper); color: var(--wp--preset--color--mm-cocoa); font-size: 16px; } & .wp-block-search__button { min-height: 52px; margin: 0; padding: 0 22px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); font-size: 16px; font-weight: 700; box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }",
-         "sgsCustomCssId": "2f8f789e844d",
+         "contentWidth": {
+          "desktop": "full"
+         },
+         "sgsCustomCss": "& { width: 100%; margin: 8px 0 0; } & .wp-block-search { margin: 0; } & .wp-block-search__inside-wrapper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; border: 0; padding: 0; } & .wp-block-search__input { height: 62px; min-height: 62px; padding: 0 20px 0 52px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A2A22' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E\") no-repeat 20px center / 20px 20px; color: var(--wp--preset--color--mm-cocoa); font-size: 17px; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); } & .wp-block-search__button { height: 62px; min-height: 62px; margin: 0; padding: 0 24px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); }",
+         "sgsCustomCssId": "c7c14cb05939",
          "sgsCustomCssNote": "Residual (core search form has no SGS settings): field and button look"
         },
         "innerBlocks": [
@@ -285,7 +326,16 @@
         "attributes": {
          "className": "cr-ref-blog-14",
          "gap": {
-          "desktop": "var(--wp--preset--spacing--20)"
+          "desktop": "8px",
+          "mobile": "8px"
+         },
+         "flexDirection": {
+          "desktop": "row",
+          "mobile": "row"
+         },
+         "flexWrap": {
+          "desktop": "nowrap",
+          "mobile": "nowrap"
          },
          "margin": {
           "desktop": {
@@ -299,7 +349,10 @@
            "bottom": "6px",
            "left": "2px"
           }
-         }
+         },
+         "sgsCustomCss": "& { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-top: 4px; } & > * { flex: none; white-space: nowrap; }",
+         "sgsCustomCssId": "38a0c2c52332",
+         "sgsCustomCssNote": "Residual (no setting holds it): the topic row scrolls sideways"
         },
         "innerBlocks": [
          {

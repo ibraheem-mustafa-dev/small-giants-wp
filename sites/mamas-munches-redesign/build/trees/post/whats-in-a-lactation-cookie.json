@@ -468,7 +468,8 @@
   "attributes": {
    "margin": {
     "desktop": {
-     "bottom": "14px"
+     "bottom": "14px",
+     "top": "44px"
     }
    },
    "content": "What goes into a Zookie?",
@@ -544,7 +545,10 @@
    "backgroundColour": "mm-paper",
    "backgroundColourHover": "mm-paper",
    "textColourHover": "mm-cocoa",
-   "className": "cr-ref-blog-post-50"
+   "className": "cr-ref-blog-post-50",
+   "sgsCustomCss": "& { overflow-x: auto; contain: inline-size; } & > .sgs-container__inner > * { min-width: 560px; }",
+   "sgsCustomCssId": "c452183b8034",
+   "sgsCustomCssNote": "Residual (no setting holds it): the table scrolls sideways below 560px"
   },
   "innerBlocks": [
    {
@@ -596,7 +600,18 @@
      "lineHeight": {
       "desktop": 1.5
      },
-     "className": "cr-ref-blog-post-52"
+     "className": "cr-ref-blog-post-52",
+     "layout": "grid",
+     "gridTemplateColumns": {
+      "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+     },
+     "gap": {
+      "desktop": "0px",
+      "tablet": "0px",
+      "mobile": "0px"
+     }
     },
     "innerBlocks": [
      {
@@ -630,7 +645,8 @@
        "borderColourHover": {
         "desktop": "mm-cocoa"
        },
-       "className": "cr-ref-blog-post-53"
+       "className": "cr-ref-blog-post-53",
+       "textTransform": "uppercase"
       },
       "innerBlocks": []
      },
@@ -665,7 +681,8 @@
        "borderColourHover": {
         "desktop": "mm-cocoa"
        },
-       "className": "cr-ref-blog-post-54"
+       "className": "cr-ref-blog-post-54",
+       "textTransform": "uppercase"
       },
       "innerBlocks": []
      },
@@ -700,7 +717,8 @@
        "borderColourHover": {
         "desktop": "mm-cocoa"
        },
-       "className": "cr-ref-blog-post-55"
+       "className": "cr-ref-blog-post-55",
+       "textTransform": "uppercase"
       },
       "innerBlocks": []
      }
@@ -714,7 +732,18 @@
      "lineHeight": {
       "desktop": 1.5
      },
-     "className": "cr-ref-blog-post-56"
+     "className": "cr-ref-blog-post-56",
+     "layout": "grid",
+     "gridTemplateColumns": {
+      "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+     },
+     "gap": {
+      "desktop": "0px",
+      "tablet": "0px",
+      "mobile": "0px"
+     }
     },
     "innerBlocks": [
      {
@@ -823,7 +852,18 @@
      "lineHeight": {
       "desktop": 1.5
      },
-     "className": "cr-ref-blog-post-60"
+     "className": "cr-ref-blog-post-60",
+     "layout": "grid",
+     "gridTemplateColumns": {
+      "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+     },
+     "gap": {
+      "desktop": "0px",
+      "tablet": "0px",
+      "mobile": "0px"
+     }
     },
     "innerBlocks": [
      {
@@ -930,7 +970,18 @@
      "lineHeight": {
       "desktop": 1.5
      },
-     "className": "cr-ref-blog-post-64"
+     "className": "cr-ref-blog-post-64",
+     "layout": "grid",
+     "gridTemplateColumns": {
+      "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+     },
+     "gap": {
+      "desktop": "0px",
+      "tablet": "0px",
+      "mobile": "0px"
+     }
     },
     "innerBlocks": [
      {
@@ -1039,7 +1090,18 @@
      "lineHeight": {
       "desktop": 1.5
      },
-     "className": "cr-ref-blog-post-68"
+     "className": "cr-ref-blog-post-68",
+     "layout": "grid",
+     "gridTemplateColumns": {
+      "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+     },
+     "gap": {
+      "desktop": "0px",
+      "tablet": "0px",
+      "mobile": "0px"
+     }
     },
     "innerBlocks": [
      {
@@ -1146,7 +1208,18 @@
      "lineHeight": {
       "desktop": 1.5
      },
-     "className": "cr-ref-blog-post-72"
+     "className": "cr-ref-blog-post-72",
+     "layout": "grid",
+     "gridTemplateColumns": {
+      "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
+      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+     },
+     "gap": {
+      "desktop": "0px",
+      "tablet": "0px",
+      "mobile": "0px"
+     }
     },
     "innerBlocks": [
      {
@@ -1506,7 +1579,8 @@
   "attributes": {
    "margin": {
     "desktop": {
-     "bottom": "14px"
+     "bottom": "14px",
+     "top": "44px"
     }
    },
    "content": "Do lactation cookies increase milk supply?",
@@ -1751,7 +1825,8 @@
   "attributes": {
    "margin": {
     "desktop": {
-     "bottom": "14px"
+     "bottom": "14px",
+     "top": "44px"
     }
    },
    "content": "Who shouldn’t eat lactation cookies?",
@@ -1845,9 +1920,9 @@
      {
       "name": "sgs/decorative-image",
       "attributes": {
-       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; }",
-       "sgsCustomCssId": "c90f4b4c167d",
-       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink",
+       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; } & { position: relative; inset: auto; transform: none; }",
+       "sgsCustomCssId": "57c49ab0ad40",
+       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink; Residual (no setting holds it): the dot sits in the row",
        "zIndex": 0,
        "layerBackground": "mm-pink",
        "layerWidth": {
@@ -1914,9 +1989,9 @@
      {
       "name": "sgs/decorative-image",
       "attributes": {
-       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; }",
-       "sgsCustomCssId": "c37473cac117",
-       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink",
+       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; } & { position: relative; inset: auto; transform: none; }",
+       "sgsCustomCssId": "57c49ab0ad40",
+       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink; Residual (no setting holds it): the dot sits in the row",
        "zIndex": 0,
        "layerBackground": "mm-pink",
        "layerWidth": {
@@ -1983,9 +2058,9 @@
      {
       "name": "sgs/decorative-image",
       "attributes": {
-       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; }",
-       "sgsCustomCssId": "c1d14bb050a9",
-       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink",
+       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; } & { position: relative; inset: auto; transform: none; }",
+       "sgsCustomCssId": "57c49ab0ad40",
+       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink; Residual (no setting holds it): the dot sits in the row",
        "zIndex": 0,
        "layerBackground": "mm-pink",
        "layerWidth": {
@@ -2052,9 +2127,9 @@
      {
       "name": "sgs/decorative-image",
       "attributes": {
-       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; }",
-       "sgsCustomCssId": "ce053138b54f",
-       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink",
+       "sgsCustomCss": "& { margin-top: 9px; flex-shrink: 0; } & { position: relative; inset: auto; transform: none; }",
+       "sgsCustomCssId": "57c49ab0ad40",
+       "sgsCustomCssNote": "Residual (no setting holds it): margin-top, flex-shrink; Residual (no setting holds it): the dot sits in the row",
        "zIndex": 0,
        "layerBackground": "mm-pink",
        "layerWidth": {
@@ -2201,7 +2276,8 @@
         "tablet": -0.01,
         "desktop": -0.01
        },
-       "className": "cr-ref-blog-post-110"
+       "className": "cr-ref-blog-post-110",
+       "fontFamily": "heading"
       },
       "innerBlocks": []
      }
@@ -2235,7 +2311,8 @@
   "attributes": {
    "margin": {
     "desktop": {
-     "bottom": "14px"
+     "bottom": "14px",
+     "top": "44px"
     }
    },
    "content": "When do mums usually eat them?",
@@ -2371,7 +2448,10 @@
      "layerHeight": {
       "desktop": "24px"
      },
-     "className": "cr-ref-blog-post-115"
+     "className": "cr-ref-blog-post-115",
+     "rotation": {
+      "desktop": 3
+     }
     },
     "innerBlocks": []
    },
@@ -2398,7 +2478,8 @@
   "attributes": {
    "margin": {
     "desktop": {
-     "bottom": "14px"
+     "bottom": "14px",
+     "top": "44px"
     }
    },
    "content": "Can I send them to a new mum as a gift?",
@@ -2463,7 +2544,8 @@
   "attributes": {
    "margin": {
     "desktop": {
-     "bottom": "18px"
+     "bottom": "18px",
+     "top": "44px"
     }
    },
    "content": "Quick questions",
@@ -2491,9 +2573,9 @@
  {
   "name": "sgs/accordion",
   "attributes": {
-   "sgsCustomCss": "& .sgs-container > .sgs-accordion-item__header { justify-content: space-between; width: 100%; } & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title { width: 100%; padding-right: 20px; padding-left: 20px; min-height: 64px; flex-grow: 0; flex-basis: auto; } & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open { border-top-style: solid; border-radius: 999px; border-right-style: solid; border-bottom-style: solid; border-left-style: solid; flex-shrink: 0; height: 16.5px; }",
-   "sgsCustomCssId": "c89f3dfaf468",
-   "sgsCustomCssNote": "Residual (no setting holds it): justify-content, width, border-top-style, border-radius, border-right-style, border-bottom-style, border-left-style, flex-shrink, height, padding-right, padding-left, min-height, flex-grow, flex-basis",
+   "sgsCustomCss": "& .sgs-container > .sgs-accordion-item__header { justify-content: space-between; width: 100%; } & .sgs-container > .sgs-accordion-item__header > .sgs-accordion-item__heading > .sgs-accordion-item__title { width: 100%; padding-right: 20px; padding-left: 20px; min-height: 64px; flex-grow: 0; flex-basis: auto; }",
+   "sgsCustomCssId": "899f3543b635",
+   "sgsCustomCssNote": "Residual (no setting holds it): justify-content, width, padding-right, padding-left, min-height, flex-grow, flex-basis",
    "defaultOpen": 0,
    "headerFontWeight": "400",
    "headerBackgroundOpen": "#00000000",
@@ -2587,50 +2669,6 @@
     },
     "innerBlocks": [
      {
-      "name": "sgs/option-picker",
-      "attributes": {
-       "sgsCustomCss": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
-       "sgsCustomCssId": "c822468f94c8",
-       "sgsCustomCssNote": "Residual (no setting holds it): border-top-style, column-gap, justify-content, min-height, width, border-right-style, border-bottom-style, border-left-style",
-       "showLabel": false,
-       "pillBgColour": "#00000000",
-       "pillTextColour": "mm-cocoa",
-       "pillBgColourHover": "#00000000",
-       "pillTextColourHover": "mm-cocoa",
-       "pillFontSize": {
-        "desktop": 19
-       },
-       "pillFontWeight": "400",
-       "pillBorderWidth": {
-        "right": "0px",
-        "bottom": "0px",
-        "left": "0px",
-        "top": "0px"
-       },
-       "pillBorderRadius": {
-        "topLeft": "0px",
-        "topRight": "0px",
-        "bottomRight": "0px",
-        "bottomLeft": "0px"
-       },
-       "pillPadding": {
-        "desktop": {
-         "top": "14px",
-         "right": "20px",
-         "bottom": "14px",
-         "left": "20px"
-        }
-       },
-       "labelLineHeightUnit": "",
-       "pillFontFamily": "heading",
-       "pillLineHeight": {
-        "desktop": 1.421
-       },
-       "className": "cr-ref-blog-post-122"
-      },
-      "innerBlocks": []
-     },
-     {
       "name": "sgs/text",
       "attributes": {
        "text": "The vegan base is. It has no eggs or dairy, but still contains oats, flaxseed and fenugreek. Some flavours and chips add allergens, so check each one on the product page.",
@@ -2670,46 +2708,15 @@
     },
     "innerBlocks": [
      {
-      "name": "sgs/option-picker",
+      "name": "sgs/text",
       "attributes": {
-       "sgsCustomCss": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
-       "sgsCustomCssId": "ce14768258b9",
-       "sgsCustomCssNote": "Residual (no setting holds it): border-top-style, column-gap, justify-content, min-height, width, border-right-style, border-bottom-style, border-left-style",
-       "showLabel": false,
-       "pillBgColour": "#00000000",
-       "pillTextColour": "mm-cocoa",
-       "pillBgColourHover": "#00000000",
-       "pillTextColourHover": "mm-cocoa",
-       "pillFontSize": {
-        "desktop": 19
+       "lineHeight": {
+        "desktop": 1.65
        },
-       "pillFontWeight": "400",
-       "pillBorderWidth": {
-        "right": "0px",
-        "bottom": "0px",
-        "left": "0px",
-        "top": "0px"
-       },
-       "pillBorderRadius": {
-        "topLeft": "0px",
-        "topRight": "0px",
-        "bottomRight": "0px",
-        "bottomLeft": "0px"
-       },
-       "pillPadding": {
-        "desktop": {
-         "top": "14px",
-         "right": "20px",
-         "bottom": "14px",
-         "left": "20px"
-        }
-       },
-       "labelLineHeightUnit": "",
-       "pillFontFamily": "heading",
-       "pillLineHeight": {
-        "desktop": 1.421
-       },
-       "className": "cr-ref-blog-post-125"
+       "lineHeightUnit": "",
+       "firstLetterFontSizeUnit": "px",
+       "text": "Yes. Build your box with a base, your chips and up to three of Zainab’s 11 flavours, and we split the box evenly between them.",
+       "anchor": "faq-a-124"
       },
       "innerBlocks": []
      }
@@ -2739,47 +2746,15 @@
     },
     "innerBlocks": [
      {
-      "name": "sgs/option-picker",
+      "name": "sgs/text",
       "attributes": {
-       "sgsCustomCss": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
-       "sgsCustomCssId": "c5ae93edf2c6",
-       "sgsCustomCssNote": "Residual (no setting holds it): border-top-style, column-gap, justify-content, min-height, width, border-right-style, border-bottom-style, border-left-style",
-       "flexWrap": "nowrap",
-       "showLabel": false,
-       "pillBgColour": "#00000000",
-       "pillTextColour": "mm-cocoa",
-       "pillBgColourHover": "#00000000",
-       "pillTextColourHover": "mm-cocoa",
-       "pillFontSize": {
-        "desktop": 19
+       "lineHeight": {
+        "desktop": 1.65
        },
-       "pillFontWeight": "400",
-       "pillBorderWidth": {
-        "right": "0px",
-        "bottom": "0px",
-        "left": "0px",
-        "top": "0px"
-       },
-       "pillBorderRadius": {
-        "topLeft": "0px",
-        "topRight": "0px",
-        "bottomRight": "0px",
-        "bottomLeft": "0px"
-       },
-       "pillPadding": {
-        "desktop": {
-         "top": "14px",
-         "right": "20px",
-         "bottom": "14px",
-         "left": "20px"
-        }
-       },
-       "labelLineHeightUnit": "",
-       "pillFontFamily": "heading",
-       "pillLineHeight": {
-        "desktop": 1.421
-       },
-       "className": "cr-ref-blog-post-127"
+       "lineHeightUnit": "",
+       "firstLetterFontSizeUnit": "px",
+       "text": "Zainab bakes every order when it comes in, then posts it with Royal Mail Tracked. Most orders are with you in 3–5 days.",
+       "anchor": "faq-a-126"
       },
       "innerBlocks": []
      }
@@ -2809,47 +2784,15 @@
     },
     "innerBlocks": [
      {
-      "name": "sgs/option-picker",
+      "name": "sgs/text",
       "attributes": {
-       "sgsCustomCss": "& .sgs-option-picker__options > .sgs-option-picker__option > .sgs-option-picker__pill { border-top-style: none; column-gap: var(--wp--preset--spacing--70); justify-content: space-between; min-height: 64px; width: 100%; border-right-style: none; border-bottom-style: none; border-left-style: none; }",
-       "sgsCustomCssId": "ccf35ec7330f",
-       "sgsCustomCssNote": "Residual (no setting holds it): border-top-style, column-gap, justify-content, min-height, width, border-right-style, border-bottom-style, border-left-style",
-       "flexWrap": "nowrap",
-       "showLabel": false,
-       "pillBgColour": "#00000000",
-       "pillTextColour": "mm-cocoa",
-       "pillBgColourHover": "#00000000",
-       "pillTextColourHover": "mm-cocoa",
-       "pillFontSize": {
-        "desktop": 19
+       "lineHeight": {
+        "desktop": 1.65
        },
-       "pillFontWeight": "400",
-       "pillBorderWidth": {
-        "right": "0px",
-        "bottom": "0px",
-        "left": "0px",
-        "top": "0px"
-       },
-       "pillBorderRadius": {
-        "topLeft": "0px",
-        "topRight": "0px",
-        "bottomRight": "0px",
-        "bottomLeft": "0px"
-       },
-       "pillPadding": {
-        "desktop": {
-         "top": "14px",
-         "right": "20px",
-         "bottom": "14px",
-         "left": "20px"
-        }
-       },
-       "labelLineHeightUnit": "",
-       "pillFontFamily": "heading",
-       "pillLineHeight": {
-        "desktop": 1.421
-       },
-       "className": "cr-ref-blog-post-129"
+       "lineHeightUnit": "",
+       "firstLetterFontSizeUnit": "px",
+       "text": "Yes, anywhere in the UK. Delivery is free on orders over £35.",
+       "anchor": "faq-a-128"
       },
       "innerBlocks": []
      }
@@ -2942,7 +2885,7 @@
      "layout": "stack",
      "tagName": "div",
      "gap": {
-      "desktop": "var(--wp--preset--spacing--30)"
+      "desktop": "8px"
      },
      "flexWrap": {
       "desktop": "nowrap"
@@ -2957,7 +2900,10 @@
       "desktop": 1.5
      },
      "lineHeightUnit": "",
-     "className": "cr-ref-blog-post-132"
+     "className": "cr-ref-blog-post-132",
+     "sgsCustomCss": "& > .sgs-container__inner { counter-reset: sgs-src; } & > .sgs-container__inner > * { counter-increment: sgs-src; position: relative; } & > .sgs-container__inner > *::before { content: counter(sgs-src) \".\"; position: absolute; right: 100%; padding-right: 6px; } & > .sgs-container__inner > * > .sgs-container__inner > * { display: inline; margin-inline-end: 4px; }",
+     "sgsCustomCssId": "e402b4f867b6",
+     "sgsCustomCssNote": "Residual (no setting holds it): the list numbers; link and site run on as one line of text"
     },
     "innerBlocks": [
      {
