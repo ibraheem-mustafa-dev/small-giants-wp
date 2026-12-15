@@ -33,6 +33,8 @@ $pages = array(
 	'product:taster-trio'           => array( 'description' => 'Try three of our giant lactation cookies before you choose a full box. A small flat pack that fits through the letterbox, so nobody needs to be in.' ),
 	'product:new-baby-gift-box'     => array( 'description' => 'A gift-boxed mix of our giant lactation cookies with your own note and the prices left off. Handmade in Birmingham and posted straight to a new mum.' ),
 	'product:40-day-care-bundle'    => array( 'description' => 'A gift bundle of lactation cookies for the first 40 days after the birth, with your own note and the prices left off. Handmade in Birmingham.' ),
+	'page:blog'                     => array( 'description' => 'Honest, practical notes for breastfeeding mums and the people who love them: lactation cookie ingredients, the first 40 days, and gifts a new mum will actually use.' ),
+	'post:whats-in-a-lactation-cookie' => array( 'description' => 'What goes into a lactation cookie, what each ingredient does, who should skip them, and whether they increase milk supply. From Zainab at Mama\'s Munches.' ),
 	'product:baby-shower-gift-card' => array( 'description' => 'A baby shower gift card for lactation cookies. She redeems it once the baby arrives, so every cookie reaches her fresh. Handmade in Birmingham.' ),
 );
 
