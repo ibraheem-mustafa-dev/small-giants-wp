@@ -21,6 +21,10 @@ final class BreadcrumbsPostsPageTest extends TestCase {
 		putenv( 'SGS_QA_IS_HOME' );
 		putenv( 'SGS_QA_OPTIONS' );
 		putenv( 'SGS_QA_TITLES' );
+		putenv( 'SGS_QA_IS_ARCHIVE' );
+		putenv( 'SGS_QA_ARCHIVE_TITLE' );
+		putenv( 'SGS_QA_IS_SEARCH' );
+		putenv( 'SGS_QA_SEARCH_QUERY' );
 	}
 
 	/**
@@ -57,5 +61,35 @@ final class BreadcrumbsPostsPageTest extends TestCase {
 		$out = $this->render_block( 'sgs/breadcrumbs', array() );
 
 		$this->assertSame( array( 'Home/', 'Blog' ), $this->labels( $out['html'] ) );
+	}
+
+	public function test_current_crumb_label_names_the_posts_page(): void {
+		putenv( 'SGS_QA_IS_HOME=1' );
+		putenv( 'SGS_QA_OPTIONS=' . json_encode( array( 'page_for_posts' => 2741 ) ) );
+		putenv( 'SGS_QA_TITLES=' . json_encode( array( 2741 => 'Journal: notes and news' ) ) );
+		$out = $this->render_block( 'sgs/breadcrumbs', array( 'currentCrumbLabel' => 'Journal' ) );
+
+		$this->assertSame( array( 'Home/', 'Journal' ), $this->labels( $out['html'] ) );
+		$this->assertStringContainsString( '"name":"Journal"', $out['html'] );
+	}
+
+	public function test_archive_crumb_is_its_title_unless_current_crumb_label_names_it(): void {
+		putenv( 'SGS_QA_IS_ARCHIVE=1' );
+		putenv( 'SGS_QA_ARCHIVE_TITLE=Ingredients' );
+		$plain = $this->render_block( 'sgs/breadcrumbs', array( 'middleCrumbLabel' => 'Journal', 'middleCrumbUrl' => '/journal/' ) );
+		$named = $this->render_block( 'sgs/breadcrumbs', array( 'middleCrumbLabel' => 'Journal', 'middleCrumbUrl' => '/journal/', 'currentCrumbLabel' => 'Topic' ) );
+
+		$this->assertSame( array( 'Home/', 'Journal/', 'Ingredients' ), $this->labels( $plain['html'] ) );
+		$this->assertSame( array( 'Home/', 'Journal/', 'Topic' ), $this->labels( $named['html'] ) );
+	}
+
+	public function test_search_crumb_names_the_words_unless_current_crumb_label_names_it(): void {
+		putenv( 'SGS_QA_IS_SEARCH=1' );
+		putenv( 'SGS_QA_SEARCH_QUERY=oats' );
+		$plain = $this->render_block( 'sgs/breadcrumbs', array() );
+		$named = $this->render_block( 'sgs/breadcrumbs', array( 'currentCrumbLabel' => 'Search & find' ) );
+
+		$this->assertSame( array( 'Home/', 'Search: "oats"' ), $this->labels( $plain['html'] ) );
+		$this->assertSame( array( 'Home/', 'Search &amp; find' ), $this->labels( $named['html'] ), 'the label is escaped' );
 	}
 }

@@ -1070,8 +1070,15 @@ if ( ! function_exists( 'get_option' ) ) {
 
 if ( ! function_exists( 'is_archive' ) ) {
 	function is_archive(): bool {
-		// Same "no current WP_Query" reasoning as is_singular() above.
-		return false;
+		// An archive when SGS_QA_IS_ARCHIVE=1; otherwise the same "no current WP_Query" reasoning as is_singular() above.
+		return '1' === getenv( 'SGS_QA_IS_ARCHIVE' );
+	}
+}
+
+if ( ! function_exists( 'get_the_archive_title' ) ) {
+	function get_the_archive_title(): string {
+		// The archive's title from SGS_QA_ARCHIVE_TITLE, with no prefix (the harness's archives carry none).
+		return (string) getenv( 'SGS_QA_ARCHIVE_TITLE' );
 	}
 }
 
@@ -1114,6 +1121,22 @@ if ( ! function_exists( 'add_filter' ) ) {
 			$GLOBALS['sgs_qa_hook_table'][ $tag ][ $priority ][] = array( $function_to_add, $accepted_args );
 		}
 		return true;
+	}
+}
+
+if ( ! function_exists( 'remove_filter' ) ) {
+	function remove_filter( string $tag, $function_to_remove, int $priority = 10 ): bool {
+		// The twin of add_filter() above: drops the recorded filter when a hook table is kept.
+		if ( ! isset( $GLOBALS['sgs_qa_hook_table'][ $tag ][ $priority ] ) ) {
+			return false;
+		}
+		foreach ( $GLOBALS['sgs_qa_hook_table'][ $tag ][ $priority ] as $i => $entry ) {
+			if ( $entry[0] === $function_to_remove ) {
+				unset( $GLOBALS['sgs_qa_hook_table'][ $tag ][ $priority ][ $i ] );
+				return true;
+			}
+		}
+		return false;
 	}
 }
 
@@ -1169,8 +1192,16 @@ require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-site-info-binding.php'
 
 if ( ! function_exists( 'is_search' ) ) {
 	function is_search(): bool {
-		// Same "no current WP_Query" reasoning as is_singular()/is_archive().
-		return false;
+		// Search results when SGS_QA_IS_SEARCH=1; otherwise the same "no current WP_Query" reasoning as is_singular().
+		return '1' === getenv( 'SGS_QA_IS_SEARCH' );
+	}
+}
+
+if ( ! function_exists( 'get_search_query' ) ) {
+	function get_search_query( bool $escaped = true ): string {
+		// The searched words from SGS_QA_SEARCH_QUERY, escaped as WordPress escapes them by default.
+		$q = (string) getenv( 'SGS_QA_SEARCH_QUERY' );
+		return $escaped ? esc_attr( $q ) : $q;
 	}
 }
 

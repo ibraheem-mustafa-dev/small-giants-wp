@@ -277,7 +277,7 @@
 		"currentCrumbLabel": {
 			"type": "string",
 			"default": "",
-			"description": "Text of the current-page crumb. Empty uses the page's own title."
+			"description": "Text of the current-page crumb on any page: a post or page, the posts page, an archive or search results. Empty uses the page's own title (the posts page's title, the archive's title, or Search: \"<words>\")."
 		},
 		"linkColour": {
 			"type": "string",

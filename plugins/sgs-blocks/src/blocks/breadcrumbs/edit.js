@@ -389,7 +389,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<TextControl
 						label={ __( 'Current page label', 'sgs-blocks' ) }
 						help={ __(
-							'Replaces the page title in the last crumb. Leave empty to use the title.',
+							'Replaces the title in the last crumb (a page, the posts page, an archive or search results). Leave empty to use the title.',
 							'sgs-blocks'
 						) }
 						value={ currentCrumbLabel ?? '' }

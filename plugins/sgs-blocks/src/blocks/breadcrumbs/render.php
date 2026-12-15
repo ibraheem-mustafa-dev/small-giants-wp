@@ -502,12 +502,12 @@ if ( is_singular() ) {
 		}
 	}
 } elseif ( is_home() && ! is_front_page() ) {
-	// The posts page: a current crumb titled like the page set as the posts page.
+	// The posts page: a current crumb titled currentCrumbLabel, else like the page set as the posts page.
 	if ( $show_current_crumb ) {
 		$posts_page_id    = (int) get_option( 'page_for_posts' );
 		$posts_page_title = $posts_page_id > 0 ? get_the_title( $posts_page_id ) : '';
 		$crumbs[]         = array(
-			'label' => esc_html( '' !== $posts_page_title ? $posts_page_title : __( 'Blog', 'sgs-blocks' ) ),
+			'label' => esc_html( '' !== $current_crumb_label ? $current_crumb_label : ( '' !== $posts_page_title ? $posts_page_title : __( 'Blog', 'sgs-blocks' ) ) ),
 			'url'   => '',
 		);
 	}
@@ -516,12 +516,12 @@ if ( is_singular() ) {
 	$archive_label = get_the_archive_title();
 	remove_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 	$crumbs[] = array(
-		'label' => esc_html( wp_strip_all_tags( $archive_label ) ),
+		'label' => esc_html( '' !== $current_crumb_label ? $current_crumb_label : wp_strip_all_tags( $archive_label ) ),
 		'url'   => '',
 	);
 } elseif ( is_search() ) {
 	$crumbs[] = array(
-		'label' => sprintf(
+		'label' => '' !== $current_crumb_label ? esc_html( $current_crumb_label ) : sprintf(
 			/* translators: %s: search query */
 			__( 'Search: "%s"', 'sgs-blocks' ),
 			get_search_query()
