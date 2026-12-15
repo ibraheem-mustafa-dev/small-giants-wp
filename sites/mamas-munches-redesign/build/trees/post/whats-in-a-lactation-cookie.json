@@ -2901,8 +2901,8 @@
      },
      "lineHeightUnit": "",
      "className": "cr-ref-blog-post-132",
-     "sgsCustomCss": "& > .sgs-container__inner { counter-reset: sgs-src; } & > .sgs-container__inner > * { counter-increment: sgs-src; position: relative; } & > .sgs-container__inner > *::before { content: counter(sgs-src) \".\"; position: absolute; right: 100%; padding-right: 6px; } & > .sgs-container__inner > * > .sgs-container__inner > * { display: inline; margin-inline-end: 4px; }",
-     "sgsCustomCssId": "e402b4f867b6",
+     "sgsCustomCss": "& > .sgs-container__inner { counter-reset: sgs-src; } & > .sgs-container__inner > * { counter-increment: sgs-src; position: relative; } & > .sgs-container__inner > *::before { content: counter(sgs-src) \".\"; position: absolute; right: 100%; padding-right: 6px; } & > .sgs-container__inner > * > .sgs-container__inner > * { display: inline; }",
+     "sgsCustomCssId": "8a895da8c89f",
      "sgsCustomCssNote": "Residual (no setting holds it): the list numbers; link and site run on as one line of text"
     },
     "innerBlocks": [

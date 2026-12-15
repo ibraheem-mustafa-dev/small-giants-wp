@@ -256,7 +256,8 @@ def topic_chips(picker, current):
         'margin': a.get('margin', {}),
         'padding': a.get('padding', {}),
     }, buttons)
-    custom_css(row, '& { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-top: 4px; } & > * { flex: none; white-space: nowrap; }',
+    custom_css(row, '& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; } '
+               '& > .sgs-container__inner > * { flex: none; white-space: nowrap; }',
                'Residual (no setting holds it): the topic row scrolls sideways')
     return row
 
@@ -603,7 +604,7 @@ def repair_body(tree):
     custom_css(sources, '& > .sgs-container__inner { counter-reset: sgs-src; } '
                '& > .sgs-container__inner > * { counter-increment: sgs-src; position: relative; } '
                '& > .sgs-container__inner > *::before { content: counter(sgs-src) \".\"; position: absolute; right: 100%; padding-right: 6px; } '
-               '& > .sgs-container__inner > * > .sgs-container__inner > * { display: inline; margin-inline-end: 4px; }',
+               '& > .sgs-container__inner > * > .sgs-container__inner > * { display: inline; }',
                'Residual (no setting holds it): the list numbers; link and site run on as one line of text')
     for row in sources['innerBlocks']:
         for n in row['innerBlocks']:

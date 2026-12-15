@@ -349,8 +349,8 @@
            "left": "2px"
           }
          },
-         "sgsCustomCss": "& { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-top: 4px; } & > * { flex: none; white-space: nowrap; }",
-         "sgsCustomCssId": "38a0c2c52332",
+         "sgsCustomCss": "& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; } & > .sgs-container__inner > * { flex: none; white-space: nowrap; }",
+         "sgsCustomCssId": "c3ed60aa35d7",
          "sgsCustomCssNote": "Residual (no setting holds it): the topic row scrolls sideways"
         },
         "innerBlocks": [
