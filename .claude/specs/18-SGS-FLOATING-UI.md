@@ -1,7 +1,7 @@
 ---
 doc_type: spec
 spec_id: 18
-spec_version: 1.0
+spec_version: 1.1
 project: small-giants-wp
 title: SGS Floating UI — Customiser-Based Back-to-Top + Reading Progress
 status: shipped
@@ -46,7 +46,7 @@ No official Google percentage exists for "small fraction of the screen"; any thr
 
 A client can author a card or button in the block editor and pin it to a screen corner at chosen widths (a "Get in touch" card at the top right, a "This is us" button at the bottom centre), shown or hidden per device. The pinned content is authored for the floating layer: it is not an in-page `sgs/container` lifted out of the tree.
 
-**Status:** `NOT-BUILT`. Parked by Bean on 2026-09-27 after two design reviewers returned NO GO on the first attempt (verdicts and what a rebuild needs: `.claude/reports/2026-09-27-u18-g6-g8-design.md` §3, §8, §9). Nothing exists in code: `plugins/sgs-blocks/includes/class-sgs-floating-ui-renderer.php::Sgs_Floating_UI_Renderer::render` prints only back-to-top and reading progress.
+**Status:** `NOT-BUILT`. Parked by Bean on 2026-09-27 after two design reviewers returned NO GO on the first attempt (verdicts and what a rebuild needs: `.claude/reports/2026-09-27-u18-g6-g8-design.md` §3, §8, §9). Nothing exists in code: `plugins/sgs-blocks/includes/class-sgs-floating-ui-renderer.php::render` prints only back-to-top and reading progress.
 
 **Reopen when** the lamalama copy is rebuilt through the computed route and its corner card or "This is us" button must be reproduced, or a client build needs a card pinned to a screen corner. Until then lamalama's "GET IN TOUCH" card is an accepted difference (DEC-18 in `.claude/reports/reference-requirements/families-master.json::decisions`; Gate 3C family M-08 counts as covered).
 
@@ -78,16 +78,23 @@ Registered as a Customiser section with `type => 'option'` (not theme_mod) so th
 | `sgs_floating_ui_reading_progress_colour` | Colour picker | `#0F7E80` | Bar fill colour |
 | `sgs_floating_ui_reading_progress_gradient` | Gradient text field with a live swatch | `""` | A CSS gradient, validated by `sgs_css_gradient_value`, that paints the bar instead of the fill colour when set and spans the viewport width (the Customiser cannot host the block editor's gradient picker) |
 | `sgs_floating_ui_reading_progress_height` | Range (2-8 px) | `4` | Bar height in pixels |
+| `sgs_floating_ui_reading_progress_scope` | Select (`all` / `posts`) | `all` | Where the bar shows: every page, or single blog posts only (FR-18-2) |
 
 ### 2.2 Data layer
 
-Each value is its own `wp_options` row, written by a Customiser setting of `type => 'option'` (the seven option names in §2.1). Sanitisers: `Sgs_Floating_UI_Customiser::sanitise_checkbox`, `sanitise_colour`, `sanitise_position` and `sanitise_height` (height clamped to 2-8). Every setting requires `edit_theme_options`.
+Each value is its own `wp_options` row, written by a Customiser setting of `type => 'option'` (the option names in §2.1). Sanitisers: `Sgs_Floating_UI_Customiser::sanitise_checkbox`, `sanitise_colour`, `sanitise_position`, `sanitise_gradient`, `sanitise_rp_scope` (anything but `all` or `posts` becomes `all`) and `sanitise_height` (height clamped to 2-8). Every setting requires `edit_theme_options`.
+
+### 2.3 FR-18-2 — Where the reading-progress bar shows
+
+The reading-progress bar can be limited to single blog posts, so a site whose pages are short landing pages does not carry a bar that never moves. The option `sgs_floating_ui_reading_progress_scope` (`Sgs_Floating_UI_Customiser::OPT_RP_SCOPE`) holds `all` (the default and the behaviour before this requirement: every page) or `posts` (only where `is_singular( 'post' )` is true). `Sgs_Floating_UI_Renderer::render` counts the bar as enabled only when the enable option is on and the scope allows the current request; when neither the bar nor the back-to-top button ends up shown it returns before enqueueing any asset (the zero-cost rule of §3.1). Back-to-top ignores the scope. A site that never set the option renders exactly what it rendered before.
+
+**Status:** `BUILT`. Proof: `plugins/sgs-blocks/tests/php/FloatingUiCustomiserTest.php` (`test_rp_scope_posts_prints_bar_on_a_post`, `test_rp_scope_posts_prints_nothing_on_a_page`, `test_rp_scope_all_prints_bar_on_a_page`, `test_rp_scope_unset_behaves_as_all`, `test_rp_scope_posts_leaves_back_to_top_alone`, `test_sanitise_rp_scope_whitelists`).
 
 ## 3. Frontend rendering
 
 ### 3.1 Hook
 
-`Sgs_Floating_UI_Renderer` attaches to `wp_footer` at the default priority. When both elements are disabled, the hook outputs nothing and skips enqueueing assets entirely.
+`Sgs_Floating_UI_Renderer` attaches to `wp_footer` at the default priority. When neither element is shown on the current request (both disabled, or only the bar enabled and its scope, FR-18-2, excludes the request), the hook outputs nothing and skips enqueueing assets entirely.
 
 ### 3.2 Markup emitted
 

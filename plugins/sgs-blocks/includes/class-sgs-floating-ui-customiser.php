@@ -38,6 +38,7 @@ final class Sgs_Floating_UI_Customiser {
 	const OPT_RP_COLOUR    = 'sgs_floating_ui_reading_progress_colour';
 	const OPT_RP_GRADIENT  = 'sgs_floating_ui_reading_progress_gradient';
 	const OPT_RP_HEIGHT    = 'sgs_floating_ui_reading_progress_height';
+	const OPT_RP_SCOPE     = 'sgs_floating_ui_reading_progress_scope';
 
 	// ── Defaults ─────────────────────────────────────────────────────────────
 
@@ -46,6 +47,7 @@ final class Sgs_Floating_UI_Customiser {
 	const DEFAULT_BTT_POSITION = 'right';
 	const DEFAULT_RP_COLOUR    = '#0F7E80';
 	const DEFAULT_RP_HEIGHT    = 4;
+	const DEFAULT_RP_SCOPE     = 'all';
 
 	/**
 	 * Wire the Customiser registration hook.
@@ -268,6 +270,31 @@ final class Sgs_Floating_UI_Customiser {
 				),
 			)
 		);
+
+		// -- Reading Progress: where it shows ---------------------------------
+		$wp_customize->add_setting(
+			self::OPT_RP_SCOPE,
+			array(
+				'type'              => 'option',
+				'default'           => self::DEFAULT_RP_SCOPE,
+				'capability'        => 'edit_theme_options',
+				'sanitize_callback' => array( __CLASS__, 'sanitise_rp_scope' ),
+				'transport'         => 'refresh',
+			)
+		);
+		$wp_customize->add_control(
+			self::OPT_RP_SCOPE,
+			array(
+				'label'    => \__( 'Reading progress — where it shows', 'sgs-blocks' ),
+				'section'  => 'sgs_floating_ui',
+				'type'     => 'select',
+				'priority' => 80,
+				'choices'  => array(
+					'all'   => \__( 'Every page', 'sgs-blocks' ),
+					'posts' => \__( 'Blog posts only', 'sgs-blocks' ),
+				),
+			)
+		);
 	}
 
 	// ── Customiser preview script ─────────────────────────────────────────────
@@ -331,6 +358,16 @@ final class Sgs_Floating_UI_Customiser {
 	 */
 	public static function sanitise_position( $value ): string {
 		return \in_array( $value, array( 'left', 'right' ), true ) ? (string) $value : self::DEFAULT_BTT_POSITION;
+	}
+
+	/**
+	 * Sanitise where the reading-progress bar shows: whitelist only.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string 'all' | 'posts'
+	 */
+	public static function sanitise_rp_scope( $value ): string {
+		return \in_array( $value, array( 'all', 'posts' ), true ) ? (string) $value : self::DEFAULT_RP_SCOPE;
 	}
 
 	/**

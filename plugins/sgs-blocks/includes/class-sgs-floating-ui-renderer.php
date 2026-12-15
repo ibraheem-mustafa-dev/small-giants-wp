@@ -36,11 +36,16 @@ final class Sgs_Floating_UI_Renderer {
 	 *
 	 * Reads each setting individually from wp_options using the same option keys
 	 * as {@see Sgs_Floating_UI_Customiser}. Returns early (no output, no assets)
-	 * when both elements are disabled.
+	 * when neither element is shown on this request.
 	 */
 	public static function render(): void {
 		$btt_enabled = (bool) \get_option( Sgs_Floating_UI_Customiser::OPT_BTT_ENABLED, false );
 		$rp_enabled  = (bool) \get_option( Sgs_Floating_UI_Customiser::OPT_RP_ENABLED, false );
+
+		// The bar is on only where the scope allows this request ('posts' = a single blog post).
+		if ( $rp_enabled && 'posts' === Sgs_Floating_UI_Customiser::sanitise_rp_scope( \get_option( Sgs_Floating_UI_Customiser::OPT_RP_SCOPE, Sgs_Floating_UI_Customiser::DEFAULT_RP_SCOPE ) ) ) {
+			$rp_enabled = \is_singular( 'post' );
+		}
 
 		if ( ! $btt_enabled && ! $rp_enabled ) {
 			return; // Nothing to render — skip asset enqueue entirely.

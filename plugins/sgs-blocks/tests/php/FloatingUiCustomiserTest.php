@@ -7,7 +7,7 @@
  * safely with the rest of the test suite.
  *
  * Covers:
- *   1. register_controls adds 1 section + 8 settings + 8 controls to WP_Customize_Manager mock.
+ *   1. register_controls adds 1 section + 9 settings + 9 controls to WP_Customize_Manager mock.
  *   2. sanitise_colour rejects a <script> payload, returns empty string.
  *   3. sanitise_height clamps: below min → 2, above max → 8, in-range → unchanged.
  *   4. sanitise_position rejects an invalid string, returns default 'right'.
@@ -17,6 +17,7 @@
  *   8. CSS custom properties carry operator-chosen colours (esc_attr applied).
  *   9. Option round-trip: update then get returns same shape.
  *  10. sanitise_checkbox casts truthy/falsy values correctly.
+ *  11. Reading-progress scope: 'posts' prints the bar on a post, nothing on a page; 'all' prints it on a page; junk sanitises to 'all'.
  *
  * Run with: vendor/bin/phpunit --filter "FloatingUiCustomiserTest"
  *
@@ -80,6 +81,12 @@ if ( ! function_exists( 'sanitize_hex_color' ) ) {
 if ( ! function_exists( 'plugins_url' ) ) {
 	function plugins_url( string $path = '', string $plugin = '' ): string {
 		return 'https://example.test/wp-content/plugins/sgs-blocks/' . ltrim( $path, '/' );
+	}
+}
+// Request-type stub: the test sets $GLOBALS['sgs_test_is_single_post'] before each render.
+if ( ! function_exists( 'is_singular' ) ) {
+	function is_singular( $post_types = '' ): bool {
+		return 'post' === $post_types && ! empty( $GLOBALS['sgs_test_is_single_post'] );
 	}
 }
 if ( ! function_exists( 'wp_enqueue_style' ) ) {
@@ -180,17 +187,18 @@ final class FloatingUiCustomiserTest extends \PHPUnit\Framework\TestCase {
 		$GLOBALS['sgs_test_options']          = array();
 		$GLOBALS['sgs_test_enqueued_styles']  = array();
 		$GLOBALS['sgs_test_enqueued_scripts'] = array();
+		$GLOBALS['sgs_test_is_single_post']   = false;
 	}
 
-	// ── Test 1: register_controls registers 1 section + 8 settings + 8 controls ─
+	// ── Test 1: register_controls registers 1 section + 9 settings + 9 controls ─
 
 	public function test_register_controls_adds_expected_counts(): void {
 		$manager = new \WP_Customize_Manager();
 		Sgs_Floating_UI_Customiser::register_controls( $manager );
 
 		$this->assertCount( 1, $manager->sections, 'Expected exactly 1 section.' );
-		$this->assertCount( 8, $manager->settings, 'Expected exactly 8 settings.' );
-		$this->assertCount( 8, $manager->controls, 'Expected exactly 8 controls.' );
+		$this->assertCount( 9, $manager->settings, 'Expected exactly 9 settings.' );
+		$this->assertCount( 9, $manager->controls, 'Expected exactly 9 controls.' );
 	}
 
 	// ── Test 2: sanitise_colour rejects a <script> payload ───────────────────
@@ -323,5 +331,75 @@ final class FloatingUiCustomiserTest extends \PHPUnit\Framework\TestCase {
 		$this->assertFalse( Sgs_Floating_UI_Customiser::sanitise_checkbox( false ) );
 		$this->assertFalse( Sgs_Floating_UI_Customiser::sanitise_checkbox( 0 ) );
 		$this->assertFalse( Sgs_Floating_UI_Customiser::sanitise_checkbox( '' ) );
+	}
+
+	// ── Test 11: reading-progress scope ─────────────────────────────────────
+
+	/**
+	 * Render the footer UI with the reading-progress bar on (back-to-top off).
+	 *
+	 * @param string $scope     Stored scope option value.
+	 * @param bool   $on_a_post Whether the request is a single blog post.
+	 * @return string The printed markup.
+	 */
+	private function render_rp( string $scope, bool $on_a_post ): string {
+		update_option( Sgs_Floating_UI_Customiser::OPT_BTT_ENABLED, false );
+		update_option( Sgs_Floating_UI_Customiser::OPT_RP_ENABLED, true );
+		update_option( Sgs_Floating_UI_Customiser::OPT_RP_SCOPE, $scope );
+		$GLOBALS['sgs_test_is_single_post'] = $on_a_post;
+
+		ob_start();
+		Sgs_Floating_UI_Renderer::render();
+		return (string) ob_get_clean();
+	}
+
+	public function test_rp_scope_posts_prints_bar_on_a_post(): void {
+		$output = $this->render_rp( 'posts', true );
+		$this->assertStringContainsString( 'sgs-floating-ui__reading-progress', $output );
+		$this->assertNotEmpty( $GLOBALS['sgs_test_enqueued_scripts'] );
+	}
+
+	public function test_rp_scope_posts_prints_nothing_on_a_page(): void {
+		$output = $this->render_rp( 'posts', false );
+		$this->assertSame( '', $output, 'Scope posts on a page must print nothing.' );
+		$this->assertEmpty( $GLOBALS['sgs_test_enqueued_styles'], 'No styles enqueued when the bar is out of scope.' );
+		$this->assertEmpty( $GLOBALS['sgs_test_enqueued_scripts'], 'No scripts enqueued when the bar is out of scope.' );
+	}
+
+	public function test_rp_scope_all_prints_bar_on_a_page(): void {
+		$output = $this->render_rp( 'all', false );
+		$this->assertStringContainsString( 'sgs-floating-ui__reading-progress', $output );
+	}
+
+	public function test_rp_scope_unset_behaves_as_all(): void {
+		update_option( Sgs_Floating_UI_Customiser::OPT_BTT_ENABLED, false );
+		update_option( Sgs_Floating_UI_Customiser::OPT_RP_ENABLED, true );
+
+		ob_start();
+		Sgs_Floating_UI_Renderer::render();
+		$output = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'sgs-floating-ui__reading-progress', $output, 'A site that never set the scope keeps the bar on every page.' );
+	}
+
+	public function test_rp_scope_posts_leaves_back_to_top_alone(): void {
+		update_option( Sgs_Floating_UI_Customiser::OPT_BTT_ENABLED, true );
+		update_option( Sgs_Floating_UI_Customiser::OPT_RP_ENABLED, true );
+		update_option( Sgs_Floating_UI_Customiser::OPT_RP_SCOPE, 'posts' );
+
+		ob_start();
+		Sgs_Floating_UI_Renderer::render();
+		$output = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'sgs-floating-ui__back-to-top', $output );
+		$this->assertStringNotContainsString( 'sgs-floating-ui__reading-progress', $output );
+	}
+
+	public function test_sanitise_rp_scope_whitelists(): void {
+		$this->assertSame( 'all', Sgs_Floating_UI_Customiser::sanitise_rp_scope( 'banana' ) );
+		$this->assertSame( 'all', Sgs_Floating_UI_Customiser::sanitise_rp_scope( '' ) );
+		$this->assertSame( 'all', Sgs_Floating_UI_Customiser::sanitise_rp_scope( array( 'posts' ) ) );
+		$this->assertSame( 'posts', Sgs_Floating_UI_Customiser::sanitise_rp_scope( 'posts' ) );
+		$this->assertSame( 'all', Sgs_Floating_UI_Customiser::sanitise_rp_scope( 'all' ) );
 	}
 }
