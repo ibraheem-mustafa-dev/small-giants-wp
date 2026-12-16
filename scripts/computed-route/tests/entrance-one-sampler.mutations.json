@@ -1,0 +1,14 @@
+[
+	{
+		"file": "../parity/lib/entrances.mjs",
+		"find": "\tif ( probe ) {\n\t\tawait page.addInitScript( startProbe, [ probe.jobs, RESOLVE, probe.windowMs, probe.sweep ] );\n\t\tawait probe.load();\n\t\treturn page.evaluate( () => window.__fillProbe );\n\t}\n",
+		"replace": "",
+		"why": "the walker's sampler has no probe mode, so Fill would need a probe of its own"
+	},
+	{
+		"file": "lib/fill-entrance.mjs",
+		"find": "\t\tconst raw = await sampleOnePage( page, 'draft', {}, { probe: { jobs, windowMs, sweep, load } } );",
+		"replace": "\t\tawait page.addInitScript( () => { window.__fillProbe = new Promise( ( done ) => requestAnimationFrame( () => done( {} ) ) ); } );\n\t\tawait load();\n\t\tconst raw = await page.evaluate( () => window.__fillProbe );",
+		"why": "Fill samples with a probe of its own again"
+	}
+]

@@ -4,8 +4,14 @@
 // the first screen (an element with its own words, or a picture) is sampled from DOMContentLoaded for
 // `entranceWindow` ms (default 1600): its effective opacity and the transforms on it and its ancestors.
 // A block's entrance is the time its pose first changed and the time it last changed.
+// `sampleEntrances` is the one entrance sampler: the walker asks it for the words-keyed blocks above, and the computed route's Fill
+// asks it for a probe (`probe`: jobs found by finder, the pose at the first sampled frame, the scroll sweep, loops), which
+// the route shapes into the entrance it writes (computed-route/lib/fill-entrance.mjs::shapeEntrance).
 import { AUTO_EXCLUDE } from './auto-walk.mjs';
 import { traceRef, elementPath } from './ref-trace.mjs';
+import { resolveFinder } from './collect.mjs';
+
+const RESOLVE = resolveFinder.toString();
 
 // The live side's ref arguments for sampleIn: [ refPrefix, traceSrc, pathSrc ], or null (the draft, or a walk with no refPrefix).
 const traceArgs = ( side, cfg ) => ( 'live' === side && cfg.refPrefix ? [ cfg.refPrefix, traceRef.toString(), elementPath.toString() ] : null );
@@ -92,13 +98,161 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 	} );
 }
 
+// In-page. Starts polling every frame for every job (jobs: [{ id, finder }]) and stores a promise on window.__fillProbe
+// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples } } for each element found. With a
+// sweep, from sweep.afterMs on the page scrolls down by sweep.step of the viewport height every sweep.everyMs until it
+// reaches the bottom; the probe ends windowMs after it starts and sweep.settleMs after the last scroll, whichever is
+// later. `visibleAt` is the first frame the element's box meets the viewport. A pose is the element's own opacity,
+// transform, translate, scale, rotate, filter and clip-path: the block that animates is the element whose own pose
+// changes, so a child moved only by its parent's animation is not an entrance of its own.
+function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
+	// eslint-disable-next-line no-new-func
+	const resolve = new Function( `return (${ resolveSrc });` )();
+	const seen = new Map();
+	const poseOf = ( el ) => {
+		const own = getComputedStyle( el );
+		const opacity = Math.round( parseFloat( own.opacity ) * 1000 ) / 1000;
+		return { opacity, transform: own.transform, translate: own.translate, scale: own.scale, rotate: own.rotate, filter: own.filter, clipPath: own.clipPath, key: `${ Math.round( opacity * 20 ) / 20 }|${ own.transform }${ own.translate }${ own.scale }${ own.rotate }${ own.filter }${ own.clipPath }` };
+	};
+	// The timing easing of the first animation that moves the element (Web Animations, CSS animations and transitions all
+	// appear in getAnimations). A CSS animation's curve sits on its keyframes, not on its effect timing. null when none.
+	const easingOf = ( el ) => {
+		const a = ( el.getAnimations ? el.getAnimations() : [] ).find( ( x ) => x.effect?.getTiming );
+		if ( ! a ) {
+			return null;
+		}
+		const timing = a.effect.getTiming().easing;
+		const keyframe = 'string' === typeof a.animationName ? a.effect.getKeyframes()[ 0 ]?.easing : null;
+		return keyframe || timing || null;
+	};
+	const inView = ( el ) => {
+		const r = el.getBoundingClientRect();
+		return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+	};
+	const t0 = performance.now();
+	let lastScroll = t0;
+	let scrolledToEnd = ! sweep;
+	window.__fillProbe = new Promise( ( done ) => {
+		const tick = () => {
+			const now = performance.now();
+			for ( const j of jobs ) {
+				let s = seen.get( j.id );
+				if ( s && ! s.el.isConnected ) {
+					seen.delete( j.id );
+					s = null;
+				}
+				if ( ! s ) {
+					const el = resolve( j.finder );
+					if ( el ) {
+						const p = poseOf( el );
+						seen.set( j.id, { el, seenAt: now, visibleAt: inView( el ) ? now : null, first: p, lastKey: p.key, firstChange: null, easing: null, start: null, secondAt: null, end: null, anims: new Set() } );
+					}
+					continue;
+				}
+				for ( const a of s.el.getAnimations ? s.el.getAnimations() : [] ) {
+					if ( Number.isFinite( a.effect?.getComputedTiming?.().activeDuration ) ) {
+						s.anims.add( a );
+					}
+				}
+				if ( null === s.visibleAt && inView( s.el ) ) {
+					s.visibleAt = now;
+				}
+				const p = poseOf( s.el );
+				if ( p.key !== s.lastKey ) {
+					if ( null !== s.start && null === s.secondAt ) {
+						s.secondAt = now;
+					}
+					s.start ??= now;
+					if ( ! s.firstChange ) {
+						s.firstChange = p;
+						s.easing = easingOf( s.el );
+					}
+					s.end = now;
+					s.lastKey = p.key;
+				}
+			}
+			if ( ! scrolledToEnd && now - t0 >= sweep.afterMs && now - lastScroll >= sweep.everyMs ) {
+				const before = scrollY;
+				scrollBy( 0, Math.round( innerHeight * sweep.step ) );
+				lastScroll = now;
+				scrolledToEnd = scrollY === before || scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+			}
+			if ( now - t0 < windowMs || ! scrolledToEnd || ( sweep && now - lastScroll < sweep.settleMs ) ) {
+				requestAnimationFrame( tick );
+				return;
+			}
+			// The element's endless animations as the draft's code made them (timing and keyframes, read from the
+			// Animation objects), its box, a <marquee>'s attributes and the SVG animation elements inside it.
+			const KF = [ 'transform', 'translate', 'scale', 'rotate', 'opacity', 'filter', 'boxShadow' ];
+			const endless = ( el ) => ( el.getAnimations ? el.getAnimations() : [] ).filter( ( a ) => Infinity === a.effect?.getComputedTiming?.().iterations ).map( ( a ) => {
+				const t = a.effect.getTiming();
+				const frames = a.effect.getKeyframes().map( ( k ) => Object.fromEntries( [ [ 'offset', k.computedOffset ], ...KF.filter( ( p ) => undefined !== k[ p ] ).map( ( p ) => [ p, String( k[ p ] ) ] ) ] ) );
+				return { css: 'string' === typeof a.animationName, name: a.animationName ?? null, duration: 'number' === typeof t.duration ? t.duration : null, delay: t.delay || 0, direction: t.direction, easing: t.easing, playbackRate: a.playbackRate, frames };
+			} );
+			// A stamped element with no endless animation of its own also owns those of the elements the draft's code builds
+			// inside it (no stamped element between them: no other target can name them), each with the moving element's own
+			// box, which a percentage travel is measured against (a marquee track the code builds inside its strip). An unstamped
+			// element owns none: the filter keeps only elements whose nearest stamped ancestor is `el`.
+			const loopsOf = ( el ) => {
+				const own = endless( el );
+				if ( own.length ) {
+					return own;
+				}
+				return [ ...el.querySelectorAll( '*' ) ].filter( ( x ) => ! x.hasAttribute( 'data-dc-tpl' ) && x.parentElement.closest( '[data-dc-tpl]' ) === el ).flatMap( ( x ) => endless( x ).map( ( l ) => ( { ...l, box: { width: x.offsetWidth, height: x.offsetHeight } } ) ) );
+			};
+			const ATTRS = [ 'attributeName', 'type', 'values', 'from', 'to', 'by', 'dur', 'repeatCount', 'keyTimes', 'calcMode', 'begin', 'end', 'fill' ];
+			const mediaOf = ( el ) => ( {
+				box: { width: el.offsetWidth, height: el.offsetHeight, surface: 'IMG' === el.tagName || 'none' !== getComputedStyle( el ).backgroundImage },
+				marquee: 'MARQUEE' === el.tagName ? Object.fromEntries( [ 'direction', 'scrollamount', 'scrolldelay', 'truespeed', 'behavior' ].map( ( k ) => [ k, el.getAttribute( k ) ] ) ) : null,
+				smil: [ ...el.querySelectorAll( 'animate, animateTransform, set' ) ].map( ( a ) => Object.fromEntries( [ [ 'tag', a.localName ], ...ATTRS.map( ( k ) => [ k, a.getAttribute( k ) ] ), [ 'base', a.parentElement?.getAttribute( a.getAttribute( 'attributeName' ) || '' ) ?? null ] ] ) ),
+			} );
+			const strip = ( p ) => p && { opacity: p.opacity, transform: p.transform, translate: p.translate, scale: p.scale, rotate: p.rotate, filter: p.filter, clipPath: p.clipPath };
+			// Sample mode (FR-48-28, FR-48-47): every finite animation the element ran, paused and sought to 0, half and
+			// all of its own duration (a hair before the end, which is past the active phase), with the pose read at each.
+			const samplesOf = ( s ) => {
+				const list = [ ...s.anims ].filter( ( a ) => a.effect.getComputedTiming().duration > 0 );
+				return list.length ? [ 0, 0.5, 1 ].map( ( f ) => {
+					for ( const a of list ) {
+						const t = a.effect.getComputedTiming();
+						a.pause();
+						a.currentTime = t.delay + Math.min( f * t.duration, t.duration - 0.01 );
+					}
+					return { f, pose: strip( poseOf( s.el ) ) };
+				} ) : [];
+			};
+			const out = {};
+			for ( const [ id, s ] of seen ) {
+				out[ id ] = { seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
+			}
+			for ( const [ id, s ] of seen ) {
+				out[ id ].samples = samplesOf( s );
+			}
+			done( out );
+		};
+		requestAnimationFrame( tick );
+	} );
+}
+
+// The page sweep: the first scroll after 1.5s, then 0.7 of the viewport every 700ms, ending 2.5s after the last scroll.
+export const SWEEP = { afterMs: 1500, everyMs: 700, step: 0.7, settleMs: 2500 };
+
 // Reloads the page and samples its entrances. The host's "Checking your browser" page is waited out
 // first (a sample of it would read nothing), then the reload runs on the real page.
 // A state-page draft's reload lands on its entry page, since its route lives in the logic's state, not the URL: `route`
 // (the walker's helpers' `route`, given only for such a page) sets the route again. With a root (auto.root) the root is
 // waited for while the route is set (up to `entranceWait` ms, default 15000) and sampled from when it shows, as a region is;
 // with none the route is set first and the page sampled after it.
-export async function sampleEntrances( page, side, cfg, { route = null } = {} ) {
+//
+// With `probe` ({ jobs: [ { id, finder } ], windowMs, sweep, load }) the page is not reloaded: the probe is installed before
+// the page's own scripts run (an entrance that plays at load is seen from its first frame), `load()` brings the page and its
+// state up (the caller's goto, open click and opener), and the probe's raw record for each job found is returned:
+// { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, easing, loops, box, marquee, smil, samples } }.
+export async function sampleEntrances( page, side, cfg, { route = null, probe = null } = {} ) {
+	if ( probe ) {
+		await page.addInitScript( startProbe, [ probe.jobs, RESOLVE, probe.windowMs, probe.sweep ] );
+		await probe.load();
+		return page.evaluate( () => window.__fillProbe );
+	}
 	await page.reload( { waitUntil: 'domcontentloaded' } );
 	for ( let t = 0; t < 50 && /checking your browser/i.test( await page.title().catch( () => '' ) ); t++ ) {
 		await page.waitForTimeout( 300 );
