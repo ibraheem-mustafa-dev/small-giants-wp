@@ -1,0 +1,45 @@
+{
+  "_doc": "Font attributes a PHP file still paints by hand (scripts/check-typography-helper-owns-font.py, CHECK 2). Each entry is a real fault carried with its reason; the list only shrinks: an entry the scan no longer finds fails the gate, so a block that moves onto sgs_typography_css_rule() leaves this list in the same commit.",
+  "accepted": [
+    {
+      "file": "includes/accordion-filter.php",
+      "attribute": "filterChipFontFamily",
+      "reason": "The filter chip's look is built by the filter's own paint table, not a TypographyControls group: the chip has a family and a weight but no size, line height or case control. Moves onto the helper with the accordion filter's typography surface (board follow-up to R258)."
+    },
+    {
+      "file": "includes/accordion-filter.php",
+      "attribute": "filterSearchFontFamily",
+      "reason": "Same paint table as the chip: the search box's family is hand-printed. Moves with the accordion filter's typography surface (board follow-up to R258)."
+    },
+    {
+      "file": "includes/helpers-cart-panel-css.php",
+      "attribute": "itemQtyFontWeight",
+      "reason": "The cart item quantity's weight is printed by the cart panel's own rule beside its size; the group's family is not offered. Moves with the cart's typography surface (board follow-up to R258)."
+    },
+    {
+      "file": "includes/product-filter-look.php",
+      "attribute": "sgsChipFontWeight",
+      "reason": "The product filter's chip, sort and count looks are painted from sgs-prefixed attributes by one hand-written file; none offers a family beside its weight. Moves onto the helper as one change for the three groups (board follow-up to R258)."
+    },
+    {
+      "file": "includes/product-filter-look.php",
+      "attribute": "sgsSortFontWeight",
+      "reason": "Same file and the same follow-up as sgsChipFontWeight."
+    },
+    {
+      "file": "includes/product-filter-look.php",
+      "attribute": "sgsSortFontFamily",
+      "reason": "Same file and the same follow-up as sgsChipFontWeight: the sort control's family is hand-printed."
+    },
+    {
+      "file": "includes/product-filter-look.php",
+      "attribute": "sgsCountFontWeight",
+      "reason": "Same file and the same follow-up as sgsChipFontWeight."
+    },
+    {
+      "file": "src/blocks/text/render.php",
+      "attribute": "firstLetterFontWeight",
+      "reason": "The drop-cap weight is printed on the ::first-letter pseudo-element by the text block's own rule; the helper can take that selector, but the group has no family or size control yet. Moves with a first-letter typography surface (board follow-up to R258)."
+    }
+  ]
+}
