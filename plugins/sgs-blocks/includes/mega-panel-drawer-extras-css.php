@@ -24,9 +24,8 @@
  *   `::after` because the drawer copy is the only place it applies; the desktop aside keeps just its button).
  * - The aside card's description colour (`drawerCardDescColour`) in every
  *   layout that shows the description (stacked and the default card).
- * - The card tag's font family and letter spacing (`drawerCardTagFontFamily`,
- *   `drawerCardTagLetterSpacing`), wherever `drawerCardTagSize` applies
- *   (stacked and compact).
+ * - The card tag's typography (the `drawerCardTag` family) and the card title's (the `drawerCardTitle` family, stacked layout),
+ *   each printed by sgs_typography_css_rule().
  *
  * - The border colour of an sgs/gallery's tiles in the drawer copy
  *   (`drawerTileBorderColour`, `drawerTileBorderColourHover`).
@@ -223,39 +222,6 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_plain_card_css' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sgs_mega_panel_drawer_letter_spacing' ) ) {
-	/**
-	 * One letter-spacing attribute: a single CSS length that may be negative.
-	 *
-	 * @param array  $attributes Block attributes.
-	 * @param string $key        Attribute name.
-	 * @return string A CSS length, or ''.
-	 */
-	function sgs_mega_panel_drawer_letter_spacing( array $attributes, string $key ): string {
-		$raw = isset( $attributes[ $key ] ) && is_string( $attributes[ $key ] ) ? trim( $attributes[ $key ] ) : '';
-		if ( 0 === strpos( $raw, '-' ) ) {
-			$length = sgs_css_single_length_value( substr( $raw, 1 ) );
-			return '' !== $length ? '-' . $length : '';
-		}
-		return sgs_css_single_length_value( $raw );
-	}
-}
-
-if ( ! function_exists( 'sgs_mega_panel_drawer_tag_type_decls' ) ) {
-	/**
-	 * The card tag's font family and letter spacing declarations.
-	 *
-	 * @param array $attributes Block attributes.
-	 * @return string Declarations (each ending `;`), or ''.
-	 */
-	function sgs_mega_panel_drawer_tag_type_decls( array $attributes ): string {
-		$family  = sgs_font_family_sanitise( $attributes['drawerCardTagFontFamily'] ?? '' );
-		$spacing = sgs_mega_panel_drawer_letter_spacing( $attributes, 'drawerCardTagLetterSpacing' );
-		return ( '' !== $family ? 'font-family:' . $family . ';' : '' )
-			. ( '' !== $spacing ? 'letter-spacing:' . $spacing . ';' : '' );
-	}
-}
-
 if ( ! function_exists( 'sgs_mega_panel_drawer_card_slot_sel' ) ) {
 	/**
 	 * The selector for slot N of the stacked or default aside card: the aside's
@@ -285,31 +251,32 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_slot_sel' ) ) {
 
 if ( ! function_exists( 'sgs_mega_panel_drawer_card_tag_css' ) ) {
 	/**
-	 * The aside card's tag typography and box (`drawerCardTagSize`,
-	 * `drawerCardTagPadding`, `drawerCardTagRadius`, font family, letter
-	 * spacing) on slot 2's label, in every card layout.
+	 * The aside card's tag typography (the `drawerCardTag` family) and box (`drawerCardTagPadding`, `drawerCardTagRadius`)
+	 * on slot 2's label, in every card layout.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $aside_sel  The in-drawer aside selector.
 	 * @return string CSS, or ''.
 	 */
 	function sgs_mega_panel_drawer_card_tag_css( array $attributes, string $aside_sel ): string {
-		$tag_size = sgs_mega_panel_drawer_len( $attributes, 'drawerCardTagSize' );
-		$tag_pad  = sgs_box_object_longhand_list( $attributes['drawerCardTagPadding'] ?? null, 'padding' );
-		$tag_type = sgs_mega_panel_drawer_tag_type_decls( $attributes );
-		$slot     = sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ) . ',' . sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' );
+		$tag_pad = sgs_box_object_longhand_list( $attributes['drawerCardTagPadding'] ?? null, 'padding' );
+		$slot    = sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ) . ',' . sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' );
 		// The tag's corner radius: the shared assembler (a corner box or a per-device radius paints like every other SGS border).
 		$tag_border = sgs_border_element_decls( $attributes, 'drawerCardTag', $slot, array( 'radius' => 'drawerCardTagRadius' ) );
 		$tag_rad    = implode( ';', $tag_border['base'] );
 		$tiers_css  = sgs_emit_tier_decls( $slot, array( 'tablet' => $tag_border['tablet'], 'mobile' => $tag_border['mobile'] ) );
-		if ( '' === $tag_size && ! $tag_pad && '' === $tag_rad && '' === $tag_type && '' === $tiers_css ) {
-			return '';
+		// A tag that has a size keeps its own 1.5 line height unless the line height setting says otherwise (the typography rule below follows this one).
+		$tag_line = ! empty( $attributes['drawerCardTagFontSize'] ) ? 'line-height:1.5;' : '';
+		$box      = '';
+		if ( '' !== $tag_line || $tag_pad || '' !== $tag_rad ) {
+			$box = $slot . '{'
+				. $tag_line
+				. ( '' !== $tag_rad ? $tag_rad . ';' : '' )
+				. ( $tag_pad ? implode( ';', $tag_pad ) . ';' : '' ) . '}';
 		}
-		return $slot . '{'
-			. $tag_type
-			. ( '' !== $tag_size ? 'font-size:' . $tag_size . ';line-height:1.5;' : '' )
-			. ( '' !== $tag_rad ? $tag_rad . ';' : '' )
-			. ( $tag_pad ? implode( ';', $tag_pad ) . ';' : '' ) . '}' . $tiers_css;
+		return $box
+			. sgs_typography_css_rule( $attributes, 'drawerCardTag', sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, '.wp-block-sgs-label' ) . ',' . sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 2, ' .wp-block-sgs-label' ) )
+			. $tiers_css;
 	}
 }
 
@@ -357,13 +324,7 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_stacked_css' ) ) {
 		$css .= $slot( 5, '.sgs-button' ) . '{margin-inline-end:' . $pad . ';}';
 		$css .= $slot( 5, ' .sgs-button__label' ) . '{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}';
 
-		$title_size = sgs_mega_panel_drawer_len( $attributes, 'drawerCardTitleSize' );
-		$title_lh   = sgs_mega_panel_drawer_len( $attributes, 'drawerCardTitleLineHeight' );
-		if ( '' !== $title_size || '' !== $title_lh ) {
-			$css .= $slot( 3 ) . '{'
-				. ( '' !== $title_size ? 'font-size:' . $title_size . ';' : '' )
-				. ( '' !== $title_lh ? 'line-height:' . $title_lh . ';' : '' ) . '}';
-		}
+		$css .= sgs_typography_css_rule( $attributes, 'drawerCardTitle', sgs_mega_panel_drawer_card_slot_sel( $aside_sel, 3 ) );
 		return $css;
 	}
 }

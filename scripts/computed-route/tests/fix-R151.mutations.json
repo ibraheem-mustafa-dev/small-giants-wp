@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/apply-chrome-drawer-look.mjs",
-		"find": "add( 'drawerLinkNumWeight', num.resolved?.[ AT ]?.[ 'font-weight' ], `${ num.key } number` );",
+		"find": "add( 'drawerLinkNumFontWeight', num.resolved?.[ AT ]?.[ 'font-weight' ], `${ num.key } number` );",
 		"replace": "",
 		"why": "the number's weight is not written"
 	},

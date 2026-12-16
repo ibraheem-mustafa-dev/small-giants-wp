@@ -14,7 +14,7 @@ import {
 	isCssGradient,
 	resolveShadowPreviewComposed,
 } from '../../utils';
-import { fontFamilyCssValue } from '../../utils/typography-preview';
+import { typographyPreviewCss } from '../../utils/typography-preview';
 import { radiusPreviewDecls } from '../../shared/nav-menu-panels/border-radius-tier-props';
 import { MEDIA_TABLET, MEDIA_MOBILE } from '../../utils/breakpoints';
 
@@ -175,12 +175,13 @@ export function drawerMediaHeightPreviewCss( aside, v ) {
 /**
  * The `stacked-overlay` aside card.
  *
- * @param {string} aside     Aside selector.
- * @param {string} cardDecls The card's ground and spacing declarations.
- * @param {Object} v         Enumerated drawer attributes.
+ * @param {string} aside      Aside selector.
+ * @param {string} cardDecls  The card's ground and spacing declarations.
+ * @param {Object} v          Enumerated drawer attributes.
+ * @param {Object} attributes The block's attributes, read only through the title's typography prefix.
  * @return {string} CSS.
  */
-export function drawerStackedPreviewCss( aside, cardDecls, v ) {
+export function drawerStackedPreviewCss( aside, cardDecls, v, attributes ) {
 	const pad = v.drawerCardPadding || '14px';
 	let css =
 		`${ aside }{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:${
@@ -224,15 +225,11 @@ export function drawerStackedPreviewCss( aside, cardDecls, v ) {
 		/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test( ratio ) ? ratio : '2 / 1'
 	};}`;
 	css += drawerMediaHeightPreviewCss( aside, v );
-	if ( v.drawerCardTitleSize || v.drawerCardTitleLineHeight ) {
-		css += `${ cardSlotSel( aside, 3 ) }{${
-			v.drawerCardTitleSize ? `font-size:${ v.drawerCardTitleSize };` : ''
-		}${
-			v.drawerCardTitleLineHeight
-				? `line-height:${ v.drawerCardTitleLineHeight };`
-				: ''
-		}}`;
-	}
+	css += typographyPreviewCss(
+		attributes,
+		'drawerCardTitle',
+		cardSlotSel( aside, 3 )
+	);
 	return css;
 }
 
@@ -272,51 +269,34 @@ export function drawerCardLinkPreviewCss( aside, v ) {
 }
 
 /**
- * The card tag's font family and letter spacing declarations (twin of
- * `sgs_mega_panel_drawer_tag_type_decls()`).
- *
- * @param {Object} v Enumerated drawer attributes.
- * @return {string} Declarations, or ''.
- */
-export function drawerTagTypePreviewDecls( v ) {
-	const family = fontFamilyCssValue( v.drawerCardTagFontFamily );
-	const spacing = String( v.drawerCardTagLetterSpacing || '' ).trim();
-	return (
-		( family ? `font-family:${ family };` : '' ) +
-		( spacing && SAFE_LENGTH_RE.test( spacing )
-			? `letter-spacing:${ spacing };`
-			: '' )
-	);
-}
-
-/**
  * The aside card's tag typography and box (twin of
  * `sgs_mega_panel_drawer_card_tag_css()`), in every card layout.
  *
- * @param {string} aside Aside selector.
- * @param {Object} v     Enumerated drawer attributes.
+ * @param {string} aside      Aside selector.
+ * @param {Object} v          Enumerated drawer attributes.
+ * @param {Object} attributes The block's attributes, read only through the tag's typography prefix.
  * @return {string} CSS, or ''.
  */
-export function drawerCardTagPreviewCss( aside, v ) {
+export function drawerCardTagPreviewCss( aside, v, attributes ) {
 	const tagPad = padBox( v.drawerCardTagPadding );
 	const tagRadius =
 		'string' === typeof v.drawerCardTagRadius &&
 		! SAFE_LENGTH_RE.test( v.drawerCardTagRadius )
 			? ''
 			: radiusPreviewDecls( v.drawerCardTagRadius );
-	const tagType = drawerTagTypePreviewDecls( v );
-	if ( ! v.drawerCardTagSize && ! tagPad && ! tagRadius && ! tagType ) {
-		return '';
-	}
-	return `${ cardSlotSel( aside, 2, '.wp-block-sgs-label' ) },${ cardSlotSel(
+	const tagLine = attributes.drawerCardTagFontSize ? 'line-height:1.5;' : '';
+	const slot = `${ cardSlotSel( aside, 2, '.wp-block-sgs-label' ) },${ cardSlotSel(
 		aside,
 		2,
 		' .wp-block-sgs-label'
-	) }{${ tagType }${
-		v.drawerCardTagSize
-			? `font-size:${ v.drawerCardTagSize };line-height:1.5;`
-			: ''
-	}${ tagRadius }${ tagPad }}`;
+	) }`;
+	const box =
+		tagLine || tagPad || tagRadius
+			? `${ slot }{${ tagLine }${ tagRadius }${ tagPad }}`
+			: '';
+	return (
+		box + typographyPreviewCss( attributes, 'drawerCardTag', slot )
+	);
 }
 
 /**

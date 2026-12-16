@@ -20,7 +20,7 @@
  */
 
 import { colourVar, isCssGradient } from '../../utils';
-import { fontFamilyCssValue } from '../../utils/typography-preview';
+import { typographyPreviewCss } from '../../utils/typography-preview';
 import { radiusPreviewDecls } from '../../shared/nav-menu-panels/border-radius-tier-props';
 import {
 	drawerShellPreviewCss,
@@ -97,15 +97,16 @@ function borderPaint( colour, grad ) {
 /**
  * Build the drawer-preview stylesheet.
  *
- * @param {string} scope Selector of the panel wrapper, e.g. `.sgs-mega-panel-dv-abc`.
- * @param {Object} v     The drawer attributes, enumerated by the caller.
+ * @param {string} scope      Selector of the panel wrapper, e.g. `.sgs-mega-panel-dv-abc`.
+ * @param {Object} v          The drawer attributes, enumerated by the caller.
+ * @param {Object} attributes The block's attributes, read only through the typography groups' prefixes (`typographyPreviewCss`).
  * @return {string} CSS text.
  */
-export default function drawerPreviewCss( scope, v ) {
+export default function drawerPreviewCss( scope, v, attributes ) {
 	const aside = `${ scope } .sgs-mega-aside`;
 	return (
-		drawerPreviewBaseCss( scope, v ) +
-		drawerCardTagPreviewCss( aside, v ) +
+		drawerPreviewBaseCss( scope, v, attributes ) +
+		drawerCardTagPreviewCss( aside, v, attributes ) +
 		drawerCardLinkPreviewCss( aside, v ) +
 		( v.drawerCardCompact && 'stacked-overlay' !== v.drawerCardLayout
 			? ''
@@ -113,7 +114,7 @@ export default function drawerPreviewCss( scope, v ) {
 	);
 }
 
-function drawerPreviewBaseCss( scope, v ) {
+function drawerPreviewBaseCss( scope, v, attributes ) {
 	const aside = `${ scope } .sgs-mega-aside`;
 	const row = `${ scope } .sgs-mega-group > .wp-block-sgs-container`;
 	let css = '';
@@ -130,39 +131,45 @@ function drawerPreviewBaseCss( scope, v ) {
 		css += `${ row }{${ rowDecls }}`;
 	}
 
-	// Number / label / description.
+	// Number / label / description: colour, then each part's own type group (render.php prints the same two).
 	const parts = [
 		[
 			`${ row } > .wp-block-sgs-text,${ row } > .sgs-container__inner > .wp-block-sgs-text`,
 			v.drawerLinkNumColour,
 			v.drawerLinkNumColourGradient,
-			v.drawerLinkNumSize,
-			v.drawerLinkNumWeight,
-			v.drawerLinkNumFontFamily,
 		],
 		[
 			`${ row } .wp-block-sgs-heading`,
 			v.drawerLinkLabelColour,
 			v.drawerLinkLabelColourGradient,
-			v.drawerLinkLabelSize,
 		],
 		[
 			`${ row } .wp-block-sgs-container .wp-block-sgs-text`,
 			v.drawerLinkDescColour,
 			v.drawerLinkDescColourGradient,
-			v.drawerLinkDescSize,
 		],
 	];
-	parts.forEach( ( [ selector, colour, grad, size, weight, family ] ) => {
-		const decls =
-			textPaint( colour, grad ) +
-			decl( 'font-size', size ) +
-			decl( 'font-weight', weight ) +
-			decl( 'font-family', fontFamilyCssValue( family ) );
+	parts.forEach( ( [ selector, colour, grad ] ) => {
+		const decls = textPaint( colour, grad );
 		if ( decls ) {
 			css += `${ selector }{${ decls }}`;
 		}
 	} );
+	css += typographyPreviewCss(
+		attributes,
+		'drawerLinkNum',
+		`${ row } > .wp-block-sgs-text,${ row } > .sgs-container__inner > .wp-block-sgs-text`
+	);
+	css += typographyPreviewCss(
+		attributes,
+		'drawerLinkLabel',
+		`${ row } .wp-block-sgs-heading`
+	);
+	css += typographyPreviewCss(
+		attributes,
+		'drawerLinkDesc',
+		`${ row } .wp-block-sgs-container .wp-block-sgs-text`
+	);
 
 	// Card shell and link-row hover (drawer-preview-extras.js).
 	css += drawerShellPreviewCss( scope, row, v );
@@ -194,7 +201,7 @@ function drawerPreviewBaseCss( scope, v ) {
 						v.drawerCardBorderColourGradient
 				  ) }`
 				: '';
-		return css + drawerStackedPreviewCss( aside, cardDecls + ring, v );
+		return css + drawerStackedPreviewCss( aside, cardDecls + ring, v, attributes );
 	}
 	if ( ! v.drawerCardCompact ) {
 		cardDecls += drawerCardBoxPreviewDecls( v );
@@ -226,17 +233,24 @@ function drawerPreviewBaseCss( scope, v ) {
 		v.drawerCardTagMargin,
 		'margin'
 	) }}`;
-	css += `${ aside } > :nth-child(3):not(.sgs-block-link-overlay){grid-column:2;grid-row:2;margin:0;letter-spacing:normal;line-height:${
-		v.drawerCardTitleLineHeight || 'normal'
-	};}`;
+	css += `${ aside } > :nth-child(3):not(.sgs-block-link-overlay){grid-column:2;grid-row:2;margin:0;letter-spacing:normal;${
+		attributes.drawerCardTitleLineHeight ? '' : 'line-height:normal;'
+	}}`;
 	css += `${ aside } > :nth-child(4):not(.sgs-block-link-overlay){display:none;}`;
 	css += `${ aside } > :nth-child(5):not(.sgs-block-link-overlay){grid-column:2;grid-row:3;margin:6px 0 0;}`;
 
-	if ( v.drawerCardTitleSize ) {
-		css += `${ aside } > :nth-child(3):not(.sgs-block-link-overlay){font-size:${ v.drawerCardTitleSize };}`;
+	css += typographyPreviewCss(
+		attributes,
+		'drawerCardTitle',
+		`${ aside } > :nth-child(3):not(.sgs-block-link-overlay)`
+	);
+	if ( attributes.drawerCardLinkFontSize ) {
+		css += `${ aside } > :nth-child(5):not(.sgs-block-link-overlay) .sgs-button{line-height:1.5;}`;
 	}
-	if ( v.drawerCardLinkSize ) {
-		css += `${ aside } > :nth-child(5):not(.sgs-block-link-overlay) .sgs-button{font-size:${ v.drawerCardLinkSize };line-height:1.5;}`;
-	}
+	css += typographyPreviewCss(
+		attributes,
+		'drawerCardLink',
+		`${ aside } > :nth-child(5):not(.sgs-block-link-overlay) .sgs-button`
+	);
 	return css;
 }

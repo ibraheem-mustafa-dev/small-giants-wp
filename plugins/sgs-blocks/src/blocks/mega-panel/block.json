@@ -61,7 +61,10 @@
 						"css:gap": "groupGap",
 						"css:border-color-gradient": "borderColourGradient",
 						"css:box-shadow": "shadow",
-						"css:box-shadow-color": "shadowColour"
+						"css:box-shadow-color": "shadowColour",
+					"input:colour-scheme": "colourScheme",
+					"input:surface-opacity": "surfaceOpacity",
+					"input:surface-saturate": "surfaceSaturate"
 					},
 					"states": {
 						"hover": {
@@ -172,14 +175,12 @@
 					"clusters": [
 						"text"
 					],
+					"prefix": "drawerLinkNum",
 					"attrMap": {
 						"css:color": "drawerLinkNumColour",
-						"css:color-gradient": "drawerLinkNumColourGradient",
-						"css:font-size": "drawerLinkNumSize",
-						"css:font-weight": "drawerLinkNumWeight",
-						"css:font-family": "drawerLinkNumFontFamily"
+						"css:color-gradient": "drawerLinkNumColourGradient"
 					},
-					"_note": "The row's direct-child sgs/text, in the drawer only."
+					"_note": "The row's direct-child sgs/text, in the drawer only. Typography (the drawerLinkNum family: size, weight, style, font, case, line height, letter spacing) resolves through sgs_typography_css_rule( $attributes, 'drawerLinkNum', ... ) under the prefix declared above, not a per-property attrMap entry."
 				},
 				"drawerLinkLabel": {
 					"motion": false,
@@ -189,12 +190,12 @@
 					"clusters": [
 						"text"
 					],
+					"prefix": "drawerLinkLabel",
 					"attrMap": {
 						"css:color": "drawerLinkLabelColour",
-						"css:color-gradient": "drawerLinkLabelColourGradient",
-						"css:font-size": "drawerLinkLabelSize"
+						"css:color-gradient": "drawerLinkLabelColourGradient"
 					},
-					"_note": "The sgs/heading inside a link row, in the drawer only."
+					"_note": "The sgs/heading inside a link row, in the drawer only. Typography is the drawerLinkLabel family, printed by sgs_typography_css_rule( $attributes, 'drawerLinkLabel', ... )."
 				},
 				"drawerLinkDesc": {
 					"motion": false,
@@ -204,12 +205,12 @@
 					"clusters": [
 						"text"
 					],
+					"prefix": "drawerLinkDesc",
 					"attrMap": {
 						"css:color": "drawerLinkDescColour",
-						"css:color-gradient": "drawerLinkDescColourGradient",
-						"css:font-size": "drawerLinkDescSize"
+						"css:color-gradient": "drawerLinkDescColourGradient"
 					},
-					"_note": "The sgs/text inside a link row's nested container, in the drawer only."
+					"_note": "The sgs/text inside a link row's nested container, in the drawer only. Typography is the drawerLinkDesc family, printed by sgs_typography_css_rule( $attributes, 'drawerLinkDesc', ... )."
 				},
 				"drawerCard": {
 					"motion": false,
@@ -232,7 +233,10 @@
 						"css:height": "drawerCardMediaHeight",
 						"css:margin-block": "drawerCardSpacing",
 						"css:box-shadow": "drawerCardShadow",
-						"css:box-shadow-color": "drawerCardShadowColour"
+						"css:box-shadow-color": "drawerCardShadowColour",
+					"input:card-compact": "drawerCardCompact",
+					"input:card-layout": "drawerCardLayout",
+					"input:card-whole-link": "drawerCardWholeLink"
 					},
 					"states": {
 						"hover": {
@@ -272,15 +276,13 @@
 						"text",
 						"layout"
 					],
+					"prefix": "drawerCardTag",
 					"attrMap": {
-						"css:font-size": "drawerCardTagSize",
-						"css:font-family": "drawerCardTagFontFamily",
-						"css:letter-spacing": "drawerCardTagLetterSpacing",
 						"css:border-radius": "drawerCardTagRadius",
 						"css:padding": "drawerCardTagPadding",
 						"css:margin": "drawerCardTagMargin"
 					},
-					"_note": "The aside's second slot (tag label), in the compact card."
+					"_note": "The aside's second slot (tag label), in every card layout. Typography is the drawerCardTag family, printed by sgs_typography_css_rule( $attributes, 'drawerCardTag', ... )."
 				},
 				"drawerCardTitle": {
 					"motion": false,
@@ -290,11 +292,9 @@
 					"clusters": [
 						"text"
 					],
-					"attrMap": {
-						"css:font-size": "drawerCardTitleSize",
-						"css:line-height": "drawerCardTitleLineHeight"
-					},
-					"_note": "The aside's third slot, in the compact card."
+					"prefix": "drawerCardTitle",
+					"attrMap": {},
+					"_note": "The aside's third slot, in the compact and stacked cards. Typography is the drawerCardTitle family, printed by sgs_typography_css_rule( $attributes, 'drawerCardTitle', ... )."
 				},
 				"drawerCardDesc": {
 					"motion": false,
@@ -318,8 +318,8 @@
 						"text",
 						"fill"
 					],
+					"prefix": "drawerCardLink",
 					"attrMap": {
-						"css:font-size": "drawerCardLinkSize",
 						"css:background-color": "drawerCardLinkBg",
 						"css:color": "drawerCardLinkColour"
 					},
@@ -334,7 +334,7 @@
 							"_noBaseByDesignNote": "css:transform (drawerCardLinkShiftHover) has no resting counterpart by design: a hover-only nudge of the card link's arrow toward the inline end when the card is hovered."
 						}
 					},
-					"_note": "The aside's fifth slot (link button) in the drawer: size in the compact card; colours in every card layout."
+					"_note": "The aside's fifth slot (link button) in the drawer: typography (the drawerCardLink family, printed by sgs_typography_css_rule( $attributes, 'drawerCardLink', ... )) in the compact card; colours in every card layout."
 				},
 				"drawerTiles": {
 					"selector": ".sgs-gallery__item",
@@ -399,7 +399,9 @@
 						"css:border-color": "groupBorderColour",
 						"css:border-color-gradient": "groupBorderColourGradient",
 						"css:padding": "groupPadding",
-						"css:transition-duration": "groupTransitionDuration"
+						"css:transition-duration": "groupTransitionDuration",
+					"input:style": "style",
+					"input:headings": "headings"
 					},
 					"states": {
 						"hover": {
@@ -748,20 +750,47 @@
 			"default": "",
 			"description": "CSS gradient string painting the drawer link number as a text-clip gradient. Non-empty wins over drawerLinkNumColour."
 		},
-		"drawerLinkNumSize": {
-			"type": "string",
-			"default": "",
-			"description": "Font size of each link row's number in the drawer, any single CSS length (e.g. 12px)."
+		"drawerLinkNumFontSize": {
+			"type": "number",
+			"description": "Font size of each link row's number, in the drawer. Empty keeps the stylesheet size."
 		},
-		"drawerLinkNumWeight": {
+		"drawerLinkNumFontSizeUnit": {
 			"type": "string",
-			"default": "",
-			"description": "Font weight of each link row's number in the drawer (400, 700, bold). Validated in render.php."
+			"description": "Unit of the font size of each link row's number in the drawer (px, em or rem)."
+		},
+		"drawerLinkNumFontWeight": {
+			"type": "string",
+			"description": "Font weight of each link row's number, in the drawer (100 to 900). Empty keeps the stylesheet weight."
+		},
+		"drawerLinkNumFontStyle": {
+			"type": "string",
+			"description": "Font style of each link row's number, in the drawer (normal or italic)."
 		},
 		"drawerLinkNumFontFamily": {
 			"type": "string",
 			"default": "",
 			"description": "Font family of each link row's number in the drawer: a theme font preset slug (for example a mono slug) or a CSS font-family list. Sanitised by sgs_font_family_sanitise()."
+		},
+		"drawerLinkNumTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"description": "Letter case of each link row's number, in the drawer."
+		},
+		"drawerLinkNumLineHeight": {
+			"type": "number",
+			"description": "Line height of each link row's number, in the drawer."
+		},
+		"drawerLinkNumLineHeightUnit": {
+			"type": "string",
+			"description": "Unit of the line height of each link row's number in the drawer (empty is unitless)."
+		},
+		"drawerLinkNumLetterSpacing": {
+			"type": "number",
+			"description": "Letter spacing of each link row's number, in the drawer."
+		},
+		"drawerLinkNumLetterSpacingUnit": {
+			"type": "string",
+			"description": "Unit of the letter spacing of each link row's number in the drawer (em, px or rem)."
 		},
 		"drawerLinkLabelColour": {
 			"type": "string",
@@ -773,10 +802,46 @@
 			"default": "",
 			"description": "CSS gradient string painting the drawer link label as a text-clip gradient. Non-empty wins over drawerLinkLabelColour."
 		},
-		"drawerLinkLabelSize": {
+		"drawerLinkLabelFontSize": {
+			"type": "number",
+			"description": "Font size of each link row's label, in the drawer. Empty keeps the stylesheet size."
+		},
+		"drawerLinkLabelFontSizeUnit": {
 			"type": "string",
-			"default": "",
-			"description": "Font size of each link row's label in the drawer."
+			"description": "Unit of the font size of each link row's label in the drawer (px, em or rem)."
+		},
+		"drawerLinkLabelFontWeight": {
+			"type": "string",
+			"description": "Font weight of each link row's label, in the drawer (100 to 900). Empty keeps the stylesheet weight."
+		},
+		"drawerLinkLabelFontStyle": {
+			"type": "string",
+			"description": "Font style of each link row's label, in the drawer (normal or italic)."
+		},
+		"drawerLinkLabelFontFamily": {
+			"type": "string",
+			"description": "Font family of each link row's label, in the drawer: a theme font preset slug or a CSS font-family list."
+		},
+		"drawerLinkLabelTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"description": "Letter case of each link row's label, in the drawer."
+		},
+		"drawerLinkLabelLineHeight": {
+			"type": "number",
+			"description": "Line height of each link row's label, in the drawer."
+		},
+		"drawerLinkLabelLineHeightUnit": {
+			"type": "string",
+			"description": "Unit of the line height of each link row's label in the drawer (empty is unitless)."
+		},
+		"drawerLinkLabelLetterSpacing": {
+			"type": "number",
+			"description": "Letter spacing of each link row's label, in the drawer."
+		},
+		"drawerLinkLabelLetterSpacingUnit": {
+			"type": "string",
+			"description": "Unit of the letter spacing of each link row's label in the drawer (em, px or rem)."
 		},
 		"drawerLinkDescColour": {
 			"type": "string",
@@ -788,10 +853,46 @@
 			"default": "",
 			"description": "CSS gradient string painting the drawer link description as a text-clip gradient. Non-empty wins over drawerLinkDescColour."
 		},
-		"drawerLinkDescSize": {
+		"drawerLinkDescFontSize": {
+			"type": "number",
+			"description": "Font size of each link row's description, in the drawer. Empty keeps the stylesheet size."
+		},
+		"drawerLinkDescFontSizeUnit": {
 			"type": "string",
-			"default": "",
-			"description": "Font size of each link row's description in the drawer."
+			"description": "Unit of the font size of each link row's description in the drawer (px, em or rem)."
+		},
+		"drawerLinkDescFontWeight": {
+			"type": "string",
+			"description": "Font weight of each link row's description, in the drawer (100 to 900). Empty keeps the stylesheet weight."
+		},
+		"drawerLinkDescFontStyle": {
+			"type": "string",
+			"description": "Font style of each link row's description, in the drawer (normal or italic)."
+		},
+		"drawerLinkDescFontFamily": {
+			"type": "string",
+			"description": "Font family of each link row's description, in the drawer: a theme font preset slug or a CSS font-family list."
+		},
+		"drawerLinkDescTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"description": "Letter case of each link row's description, in the drawer."
+		},
+		"drawerLinkDescLineHeight": {
+			"type": "number",
+			"description": "Line height of each link row's description, in the drawer."
+		},
+		"drawerLinkDescLineHeightUnit": {
+			"type": "string",
+			"description": "Unit of the line height of each link row's description in the drawer (empty is unitless)."
+		},
+		"drawerLinkDescLetterSpacing": {
+			"type": "number",
+			"description": "Letter spacing of each link row's description, in the drawer."
+		},
+		"drawerLinkDescLetterSpacingUnit": {
+			"type": "string",
+			"description": "Unit of the letter spacing of each link row's description in the drawer (em, px or rem)."
 		},
 		"drawerLinkDivider": {
 			"type": "string",
@@ -1028,20 +1129,47 @@
 			"default": "",
 			"description": "Compact card's square thumbnail size in the drawer. Empty = 64px."
 		},
-		"drawerCardTagSize": {
+		"drawerCardTagFontSize": {
+			"type": "number",
+			"description": "Font size of the aside card's tag, in the drawer. Empty keeps the stylesheet size."
+		},
+		"drawerCardTagFontSizeUnit": {
 			"type": "string",
-			"default": "",
-			"description": "Font size of the compact card's tag in the drawer."
+			"description": "Unit of the font size of the aside card's tag in the drawer (px, em or rem)."
+		},
+		"drawerCardTagFontWeight": {
+			"type": "string",
+			"description": "Font weight of the aside card's tag, in the drawer (100 to 900). Empty keeps the stylesheet weight."
+		},
+		"drawerCardTagFontStyle": {
+			"type": "string",
+			"description": "Font style of the aside card's tag, in the drawer (normal or italic)."
 		},
 		"drawerCardTagFontFamily": {
 			"type": "string",
 			"default": "",
 			"description": "Font family of the card's tag in the drawer, in the stacked and compact layouts: a theme font preset slug or a CSS font-family list. '' keeps the tag's own family."
 		},
-		"drawerCardTagLetterSpacing": {
+		"drawerCardTagTextTransform": {
 			"type": "string",
-			"default": "",
-			"description": "Letter spacing of the card's tag in the drawer, in the stacked and compact layouts: a single CSS length that may be negative (for example 0.72px). '' keeps the tag's own spacing."
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"description": "Letter case of the aside card's tag, in the drawer."
+		},
+		"drawerCardTagLineHeight": {
+			"type": "number",
+			"description": "Line height of the aside card's tag, in the drawer."
+		},
+		"drawerCardTagLineHeightUnit": {
+			"type": "string",
+			"description": "Unit of the line height of the aside card's tag in the drawer (empty is unitless)."
+		},
+		"drawerCardTagLetterSpacing": {
+			"type": "number",
+			"description": "Letter spacing of the aside card's tag, in the drawer."
+		},
+		"drawerCardTagLetterSpacingUnit": {
+			"type": "string",
+			"description": "Unit of the letter spacing of the aside card's tag in the drawer (em, px or rem)."
 		},
 		"drawerCardDescColour": {
 			"type": "string",
@@ -1053,25 +1181,92 @@
 			"default": {},
 			"description": "Padding of the compact card's tag in the drawer as a {top,right,bottom,left} box, each side a spacing preset (var(--wp--preset--spacing--30)) or a length (e.g. 3px). An unset side keeps the stylesheet's padding."
 		},
-		"drawerCardTitleSize": {
+		"drawerCardTitleFontSize": {
+			"type": "number",
+			"description": "Font size of the aside card's title (compact and stacked layouts), in the drawer. Empty keeps the stylesheet size."
+		},
+		"drawerCardTitleFontSizeUnit": {
 			"type": "string",
-			"default": "",
-			"description": "Font size of the compact card's title in the drawer."
+			"description": "Unit of the font size of the aside card's title (compact and stacked layouts) in the drawer (px, em or rem)."
+		},
+		"drawerCardTitleFontWeight": {
+			"type": "string",
+			"description": "Font weight of the aside card's title (compact and stacked layouts), in the drawer (100 to 900). Empty keeps the stylesheet weight."
+		},
+		"drawerCardTitleFontStyle": {
+			"type": "string",
+			"description": "Font style of the aside card's title (compact and stacked layouts), in the drawer (normal or italic)."
+		},
+		"drawerCardTitleFontFamily": {
+			"type": "string",
+			"description": "Font family of the aside card's title (compact and stacked layouts), in the drawer: a theme font preset slug or a CSS font-family list."
+		},
+		"drawerCardTitleTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"description": "Letter case of the aside card's title (compact and stacked layouts), in the drawer."
 		},
 		"drawerCardTitleLineHeight": {
+			"type": "number",
+			"description": "Line height of the aside card's title (compact and stacked layouts), in the drawer."
+		},
+		"drawerCardTitleLineHeightUnit": {
 			"type": "string",
-			"default": "",
-			"description": "Drawer form: the card title's line height, a CSS length (e.g. 22.5px). Empty keeps normal."
+			"description": "Unit of the line height of the aside card's title (compact and stacked layouts) in the drawer (empty is unitless)."
+		},
+		"drawerCardTitleLetterSpacing": {
+			"type": "number",
+			"description": "Letter spacing of the aside card's title (compact and stacked layouts), in the drawer."
+		},
+		"drawerCardTitleLetterSpacingUnit": {
+			"type": "string",
+			"description": "Unit of the letter spacing of the aside card's title (compact and stacked layouts) in the drawer (em, px or rem)."
 		},
 		"drawerCardTagMargin": {
 			"type": "object",
 			"default": {},
 			"description": "Drawer form: the space around the card's tag as a {top,right,bottom,left} box, each side a spacing preset (var(--wp--preset--spacing--40)) or a length (e.g. 4px). An unset side keeps the default 0 0 6px 0."
 		},
-		"drawerCardLinkSize": {
+		"drawerCardLinkFontSize": {
+			"type": "number",
+			"description": "Font size of the aside card's link button (compact layout), in the drawer. Empty keeps the stylesheet size."
+		},
+		"drawerCardLinkFontSizeUnit": {
 			"type": "string",
-			"default": "",
-			"description": "Font size of the compact card's link button in the drawer."
+			"description": "Unit of the font size of the aside card's link button (compact layout) in the drawer (px, em or rem)."
+		},
+		"drawerCardLinkFontWeight": {
+			"type": "string",
+			"description": "Font weight of the aside card's link button (compact layout), in the drawer (100 to 900). Empty keeps the stylesheet weight."
+		},
+		"drawerCardLinkFontStyle": {
+			"type": "string",
+			"description": "Font style of the aside card's link button (compact layout), in the drawer (normal or italic)."
+		},
+		"drawerCardLinkFontFamily": {
+			"type": "string",
+			"description": "Font family of the aside card's link button (compact layout), in the drawer: a theme font preset slug or a CSS font-family list."
+		},
+		"drawerCardLinkTextTransform": {
+			"type": "string",
+			"enum": [ "", "none", "uppercase", "lowercase", "capitalize" ],
+			"description": "Letter case of the aside card's link button (compact layout), in the drawer."
+		},
+		"drawerCardLinkLineHeight": {
+			"type": "number",
+			"description": "Line height of the aside card's link button (compact layout), in the drawer."
+		},
+		"drawerCardLinkLineHeightUnit": {
+			"type": "string",
+			"description": "Unit of the line height of the aside card's link button (compact layout) in the drawer (empty is unitless)."
+		},
+		"drawerCardLinkLetterSpacing": {
+			"type": "number",
+			"description": "Letter spacing of the aside card's link button (compact layout), in the drawer."
+		},
+		"drawerCardLinkLetterSpacingUnit": {
+			"type": "string",
+			"description": "Unit of the letter spacing of the aside card's link button (compact layout) in the drawer (em, px or rem)."
 		},
 		"drawerCardLinkBg": {
 			"type": "string",

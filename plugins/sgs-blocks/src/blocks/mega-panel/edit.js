@@ -47,7 +47,6 @@ import {
 	ToggleControl,
 	Notice,
 	RangeControl,
-	SelectControl,
 } from '@wordpress/components';
 import {
 	ResponsiveControl,
@@ -76,13 +75,8 @@ import {
 	isCssGradient,
 	sgsBorderPreview,
 } from '../../utils';
+import { fontFamilyCssValue } from '../../utils/typography-preview';
 import {
-	fontFamilyCssValue,
-	fontFamilyPickerValue,
-	fontFamilyStoredValue,
-} from '../../utils/typography-preview';
-import {
-	FontFamilyControl,
 	ToggleGroupControl,
 	ToggleGroupControlOption,
 	ToolsPanel,
@@ -277,15 +271,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		drawerAsideOrder,
 		drawerLinkNumColour,
 		drawerLinkNumColourGradient,
-		drawerLinkNumSize,
-		drawerLinkNumWeight,
-		drawerLinkNumFontFamily,
 		drawerLinkLabelColour,
 		drawerLinkLabelColourGradient,
-		drawerLinkLabelSize,
 		drawerLinkDescColour,
 		drawerLinkDescColourGradient,
-		drawerLinkDescSize,
 		drawerLinkDivider,
 		drawerLinkDividerGradient,
 		drawerLinkMinHeight,
@@ -303,9 +292,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		drawerCardGap,
 		drawerCardSpacing,
 		drawerCardThumbSize,
-		drawerCardTagSize,
-		drawerCardTagFontFamily,
-		drawerCardTagLetterSpacing,
 		drawerCardDescColour,
 		drawerCardMediaRatio,
 		drawerCardMediaHeight,
@@ -321,12 +307,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		drawerHoverEasing,
 		drawerHoverEasingCustom,
 		drawerCardTagPadding,
-		drawerCardTitleSize,
-		drawerCardTitleLineHeight,
 		drawerCardTagMargin,
-		drawerCardLinkSize,
 		drawerCardLinkBg,
 		drawerCardLinkColour,
+		drawerCardLinkBgHover,
+		drawerCardLinkColourHover,
 		drawerShellRadius,
 		drawerShellPadding,
 		drawerShellShadow,
@@ -369,9 +354,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	// SLUG to its CSS stops.
 	const [ rawGradientPresets ] = useSettings( 'color.gradients' );
 	const gradientPresets = flattenPresetSetting( rawGradientPresets );
-	// The theme's font families, for the drawer font-family pickers.
-	const [ rawFontFamilies ] = useSettings( 'typography.fontFamilies' );
-	const drawerFontFamilies = flattenPresetSetting( rawFontFamilies );
 
 	const sepStyle = asideSeparator?.style || 'line';
 
@@ -609,15 +591,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				drawerAsideOrder,
 				drawerLinkNumColour,
 				drawerLinkNumColourGradient,
-				drawerLinkNumSize,
-				drawerLinkNumWeight,
-				drawerLinkNumFontFamily,
 				drawerLinkLabelColour,
 				drawerLinkLabelColourGradient,
-				drawerLinkLabelSize,
 				drawerLinkDescColour,
 				drawerLinkDescColourGradient,
-				drawerLinkDescSize,
 				drawerLinkDivider,
 				drawerLinkDividerGradient,
 				drawerLinkMinHeight,
@@ -634,17 +611,13 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				drawerCardGap,
 				drawerCardSpacing,
 				drawerCardThumbSize,
-				drawerCardTagSize,
-				drawerCardTagFontFamily,
-				drawerCardTagLetterSpacing,
 				drawerCardDescColour,
 				drawerCardTagPadding,
-				drawerCardTitleSize,
-				drawerCardTitleLineHeight,
 				drawerCardTagMargin,
-				drawerCardLinkSize,
 				drawerCardLinkBg,
 				drawerCardLinkColour,
+				drawerCardLinkBgHover,
+				drawerCardLinkColourHover,
 				drawerShellRadius,
 				drawerShellPadding,
 				drawerShellShadow,
@@ -672,7 +645,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				drawerHoverDuration,
 				drawerHoverEasing,
 				drawerHoverEasingCustom,
-		  } )
+		  }, attributes )
 		: '';
 
 	const wrapperClassName = [
@@ -1396,173 +1369,53 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							label={ __( 'Below links', 'sgs-blocks' ) }
 						/>
 					</ToggleGroupControl>
+					<PanelBody
+						title={ __( 'Link text type', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<TypographyControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							targets={ [
+								{
+									key: 'drawerLinkNum',
+									label: __( 'Number', 'sgs-blocks' ),
+									prefix: 'drawerLinkNum',
+									showFontFamily: true,
+									showTransform: true,
+									showLetterSpacing: true,
+									showResponsive: false,
+								},
+								{
+									key: 'drawerLinkLabel',
+									label: __( 'Label', 'sgs-blocks' ),
+									prefix: 'drawerLinkLabel',
+									showFontFamily: true,
+									showTransform: true,
+									showLetterSpacing: true,
+									showResponsive: false,
+								},
+								{
+									key: 'drawerLinkDesc',
+									label: __( 'Description', 'sgs-blocks' ),
+									prefix: 'drawerLinkDesc',
+									showFontFamily: true,
+									showTransform: true,
+									showLetterSpacing: true,
+									showResponsive: false,
+								},
+							] }
+						/>
+					</PanelBody>
 					<ToolsPanel
 						label={ __( 'Link text and rows', 'sgs-blocks' ) }
 						resetAll={ () =>
 							setAttributes( {
-								drawerLinkNumSize: '',
-								drawerLinkNumFontFamily: '',
-								drawerLinkNumWeight: '',
-								drawerLinkLabelSize: '',
-								drawerLinkDescSize: '',
 								drawerLinkMinHeight: '',
 								drawerLinkPaddingY: '',
 							} )
 						}
 					>
-						<ToolsPanelItem
-							label={ __( 'Link number size', 'sgs-blocks' ) }
-							isShownByDefault
-							hasValue={ () => !! drawerLinkNumSize }
-							onDeselect={ () =>
-								setAttributes( { drawerLinkNumSize: '' } )
-							}
-						>
-							<SgsLengthControl
-								scale="font-size"
-								label={ __( 'Link number size', 'sgs-blocks' ) }
-								value={ drawerLinkNumSize || '' }
-								onChange={ ( value ) =>
-									setAttributes( {
-										drawerLinkNumSize: value || '',
-									} )
-								}
-								presets={ false }
-							/>
-						</ToolsPanelItem>
-						<ToolsPanelItem
-							label={ __( 'Link number font', 'sgs-blocks' ) }
-							hasValue={ () => !! drawerLinkNumFontFamily }
-							onDeselect={ () =>
-								setAttributes( { drawerLinkNumFontFamily: '' } )
-							}
-						>
-							<FontFamilyControl
-								fontFamilies={ drawerFontFamilies }
-								value={ fontFamilyPickerValue(
-									drawerLinkNumFontFamily,
-									drawerFontFamilies
-								) }
-								onChange={ ( value ) =>
-									setAttributes( {
-										drawerLinkNumFontFamily:
-											fontFamilyStoredValue(
-												value,
-												drawerFontFamilies,
-												drawerLinkNumFontFamily
-											) || '',
-									} )
-								}
-							/>
-						</ToolsPanelItem>
-						<ToolsPanelItem
-							label={ __( 'Link number weight', 'sgs-blocks' ) }
-							hasValue={ () => !! drawerLinkNumWeight }
-							onDeselect={ () =>
-								setAttributes( { drawerLinkNumWeight: '' } )
-							}
-						>
-							<SelectControl
-								label={ __(
-									'Link number weight',
-									'sgs-blocks'
-								) }
-								value={ drawerLinkNumWeight || '' }
-								options={ [
-									{
-										label: __(
-											'Keep the number’s weight',
-											'sgs-blocks'
-										),
-										value: '',
-									},
-									{
-										label: __(
-											'Regular (400)',
-											'sgs-blocks'
-										),
-										value: '400',
-									},
-									{
-										label: __(
-											'Medium (500)',
-											'sgs-blocks'
-										),
-										value: '500',
-									},
-									{
-										label: __(
-											'Semi-bold (600)',
-											'sgs-blocks'
-										),
-										value: '600',
-									},
-									{
-										label: __( 'Bold (700)', 'sgs-blocks' ),
-										value: '700',
-									},
-									{
-										label: __(
-											'Extra bold (800)',
-											'sgs-blocks'
-										),
-										value: '800',
-									},
-								] }
-								onChange={ ( value ) =>
-									setAttributes( {
-										drawerLinkNumWeight: value || '',
-									} )
-								}
-								__nextHasNoMarginBottom
-								__next40pxDefaultSize
-							/>
-						</ToolsPanelItem>
-						<ToolsPanelItem
-							label={ __( 'Link label size', 'sgs-blocks' ) }
-							isShownByDefault
-							hasValue={ () => !! drawerLinkLabelSize }
-							onDeselect={ () =>
-								setAttributes( { drawerLinkLabelSize: '' } )
-							}
-						>
-							<SgsLengthControl
-								scale="font-size"
-								label={ __( 'Link label size', 'sgs-blocks' ) }
-								value={ drawerLinkLabelSize || '' }
-								onChange={ ( value ) =>
-									setAttributes( {
-										drawerLinkLabelSize: value || '',
-									} )
-								}
-								presets={ false }
-							/>
-						</ToolsPanelItem>
-						<ToolsPanelItem
-							label={ __(
-								'Link description size',
-								'sgs-blocks'
-							) }
-							hasValue={ () => !! drawerLinkDescSize }
-							onDeselect={ () =>
-								setAttributes( { drawerLinkDescSize: '' } )
-							}
-						>
-							<SgsLengthControl
-								scale="font-size"
-								label={ __(
-									'Link description size',
-									'sgs-blocks'
-								) }
-								value={ drawerLinkDescSize || '' }
-								onChange={ ( value ) =>
-									setAttributes( {
-										drawerLinkDescSize: value || '',
-									} )
-								}
-								presets={ false }
-							/>
-						</ToolsPanelItem>
 						<ToolsPanelItem
 							label={ __(
 								'Link row minimum height',
@@ -1755,6 +1608,52 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							/>
 						</ToolsPanelItem>
 					</ToolsPanel>
+					<PanelBody
+						title={ __( 'Side card text type', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<TypographyControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							targets={ [
+								{
+									key: 'drawerCardTag',
+									label: __( 'Tag', 'sgs-blocks' ),
+									prefix: 'drawerCardTag',
+									showFontFamily: true,
+									showTransform: true,
+									showLetterSpacing: true,
+									showResponsive: false,
+								},
+								...( drawerCardCompact || 'stacked-overlay' === drawerCardLayout
+									? [
+										{
+											key: 'drawerCardTitle',
+											label: __( 'Title', 'sgs-blocks' ),
+											prefix: 'drawerCardTitle',
+											showFontFamily: true,
+											showTransform: true,
+											showLetterSpacing: true,
+											showResponsive: false,
+										},
+									  ]
+									: [] ),
+								...( drawerCardCompact
+									? [
+										{
+											key: 'drawerCardLink',
+											label: __( 'Link button', 'sgs-blocks' ),
+											prefix: 'drawerCardLink',
+											showFontFamily: true,
+											showTransform: true,
+											showLetterSpacing: true,
+											showResponsive: false,
+										},
+									  ]
+									: [] ),
+							] }
+						/>
+					</PanelBody>
 					{ drawerCardCompact && (
 						<ToolsPanel
 							label={ __( 'Compact card details', 'sgs-blocks' ) }
@@ -1762,14 +1661,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								setAttributes( {
 									drawerCardGap: '',
 									drawerCardThumbSize: '',
-									drawerCardTagSize: '',
-									drawerCardTagFontFamily: '',
-									drawerCardTagLetterSpacing: '',
 									drawerCardTagPadding: {},
 									drawerCardTagMargin: {},
-									drawerCardTitleSize: '',
-									drawerCardTitleLineHeight: '',
-									drawerCardLinkSize: '',
 								} )
 							}
 						>
@@ -1816,82 +1709,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									onChange={ ( value ) =>
 										setAttributes( {
 											drawerCardThumbSize: value || '',
-										} )
-									}
-									presets={ false }
-								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								label={ __( 'Card tag size', 'sgs-blocks' ) }
-								hasValue={ () => !! drawerCardTagSize }
-								onDeselect={ () =>
-									setAttributes( { drawerCardTagSize: '' } )
-								}
-							>
-								<SgsLengthControl
-									scale="font-size"
-									label={ __(
-										'Card tag size',
-										'sgs-blocks'
-									) }
-									value={ drawerCardTagSize || '' }
-									onChange={ ( value ) =>
-										setAttributes( {
-											drawerCardTagSize: value || '',
-										} )
-									}
-									presets={ false }
-								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								label={ __( 'Card tag font', 'sgs-blocks' ) }
-								hasValue={ () => !! drawerCardTagFontFamily }
-								onDeselect={ () =>
-									setAttributes( {
-										drawerCardTagFontFamily: '',
-									} )
-								}
-							>
-								<FontFamilyControl
-									fontFamilies={ drawerFontFamilies }
-									value={ fontFamilyPickerValue(
-										drawerCardTagFontFamily,
-										drawerFontFamilies
-									) }
-									onChange={ ( value ) =>
-										setAttributes( {
-											drawerCardTagFontFamily:
-												fontFamilyStoredValue(
-													value,
-													drawerFontFamilies,
-													drawerCardTagFontFamily
-												) || '',
-										} )
-									}
-								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								label={ __(
-									'Card tag letter spacing',
-									'sgs-blocks'
-								) }
-								hasValue={ () => !! drawerCardTagLetterSpacing }
-								onDeselect={ () =>
-									setAttributes( {
-										drawerCardTagLetterSpacing: '',
-									} )
-								}
-							>
-								<SgsLengthControl
-									label={ __(
-										'Card tag letter spacing',
-										'sgs-blocks'
-									) }
-									value={ drawerCardTagLetterSpacing || '' }
-									onChange={ ( value ) =>
-										setAttributes( {
-											drawerCardTagLetterSpacing:
-												value || '',
 										} )
 									}
 									presets={ false }
@@ -1959,77 +1776,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 											drawerCardTagMargin: next || {},
 										} )
 									}
-								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								label={ __( 'Card title size', 'sgs-blocks' ) }
-								hasValue={ () => !! drawerCardTitleSize }
-								onDeselect={ () =>
-									setAttributes( { drawerCardTitleSize: '' } )
-								}
-							>
-								<SgsLengthControl
-									scale="font-size"
-									label={ __(
-										'Card title size',
-										'sgs-blocks'
-									) }
-									value={ drawerCardTitleSize || '' }
-									onChange={ ( value ) =>
-										setAttributes( {
-											drawerCardTitleSize: value || '',
-										} )
-									}
-									presets={ false }
-								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								label={ __(
-									'Card title line height',
-									'sgs-blocks'
-								) }
-								hasValue={ () => !! drawerCardTitleLineHeight }
-								onDeselect={ () =>
-									setAttributes( {
-										drawerCardTitleLineHeight: '',
-									} )
-								}
-							>
-								<SgsLengthControl
-									label={ __(
-										'Card title line height',
-										'sgs-blocks'
-									) }
-									value={ drawerCardTitleLineHeight || '' }
-									onChange={ ( value ) =>
-										setAttributes( {
-											drawerCardTitleLineHeight:
-												value || '',
-										} )
-									}
-									presets={ false }
-								/>
-							</ToolsPanelItem>
-							<ToolsPanelItem
-								label={ __( 'Card link size', 'sgs-blocks' ) }
-								hasValue={ () => !! drawerCardLinkSize }
-								onDeselect={ () =>
-									setAttributes( { drawerCardLinkSize: '' } )
-								}
-							>
-								<SgsLengthControl
-									scale="font-size"
-									label={ __(
-										'Card link size',
-										'sgs-blocks'
-									) }
-									value={ drawerCardLinkSize || '' }
-									onChange={ ( value ) =>
-										setAttributes( {
-											drawerCardLinkSize: value || '',
-										} )
-									}
-									presets={ false }
 								/>
 							</ToolsPanelItem>
 						</ToolsPanel>

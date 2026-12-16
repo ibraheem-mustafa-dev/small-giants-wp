@@ -15,14 +15,14 @@ test( 'row height, number font and weight and the tag radius are written from th
 	const w = writes( 'about', { inventory } );
 	assert.equal( w.drawerLinkMinHeight, '72px', `drawerLinkMinHeight is ${ JSON.stringify( w.drawerLinkMinHeight ) }; written settings: ${ Object.keys( w ).join( ', ' ) }` );
 	assert.equal( w.drawerLinkNumFontFamily, '"Geist Mono", monospace', `drawerLinkNumFontFamily is ${ JSON.stringify( w.drawerLinkNumFontFamily ) }` );
-	assert.equal( w.drawerLinkNumWeight, '500', `drawerLinkNumWeight is ${ JSON.stringify( w.drawerLinkNumWeight ) }` );
+	assert.equal( w.drawerLinkNumFontWeight, '500', `drawerLinkNumFontWeight is ${ JSON.stringify( w.drawerLinkNumFontWeight ) }` );
 	assert.equal( w.drawerCardTagRadius, '999px', `drawerCardTagRadius is ${ JSON.stringify( w.drawerCardTagRadius ) }` );
 } );
 
 test( 'negative control: a row with no height of its own, a number with no font, and a tag whose corners differ or are square write none of them', () => {
 	const none = ( patches, o = {} ) => {
 		const w = writes( 'about', { inventory: withResolved( patches ) } );
-		return Object.keys( w ).filter( ( k ) => /^(?:drawerLinkMinHeight|drawerLinkNumFontFamily|drawerLinkNumWeight|drawerCardTagRadius)$/.test( k ) );
+		return Object.keys( w ).filter( ( k ) => /^(?:drawerLinkMinHeight|drawerLinkNumFontFamily|drawerLinkNumFontWeight|drawerCardTagRadius)$/.test( k ) );
 	};
 	assert.deepEqual( none( {} ), [], 'the plain fixture draws none of the four' );
 	assert.deepEqual( none( { 'Root/151#0': { height: 'auto', 'min-height': '0px' } } ), [] );

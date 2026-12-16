@@ -60,7 +60,7 @@ const writes = ( name, o ) => Object.fromEntries( drawerLookRule( ctx( name, o )
 test( 'MUST FAIL: a links panel takes the draft drawer shell, link rows and feature card as its drawer settings', () => {
 	assert.deepEqual( writes( 'about' ), {
 		drawerBgGradient: SHELL[ 'background-image' ], drawerShellRadius: '22px', drawerShellPadding: { top: '14px', right: '14px', bottom: '14px', left: '14px' }, drawerShellShadow: '0px 24px 40px -28px', drawerShellShadowColour: 'rgba(0, 0, 0, 0.6)',
-		drawerLinkNumColour: '#075E80', drawerLinkNumSize: '14px', drawerLinkLabelColour: '#2C3E50', drawerLinkLabelSize: '17.5px', drawerLinkDescColour: '#3A4553', drawerLinkDescSize: '15px',
+		drawerLinkNumColour: '#075E80', drawerLinkNumFontSize: 14, drawerLinkNumFontSizeUnit: 'px', drawerLinkLabelColour: '#2C3E50', drawerLinkLabelFontSize: 17.5, drawerLinkLabelFontSizeUnit: 'px', drawerLinkDescColour: '#3A4553', drawerLinkDescFontSize: 15, drawerLinkDescFontSizeUnit: 'px',
 		drawerCardBg: '#2C3E50', drawerCardDescColour: '#DCE4EA', drawerAsideOrder: 'first', drawerCardLayout: 'stacked-overlay',
 		groupPadding: { tablet: ZERO, mobile: ZERO },
 	} );

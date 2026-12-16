@@ -1,1 +1,96 @@
-{}
+{
+  "sgs/mega-panel": [
+    {
+      "setting": "drawerCardLinkSize",
+      "part": "sgs-button",
+      "props": [
+        "font-size"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerCardLink is now the full typography group painted by sgs_typography_css_rule, so the old `drawerCardLinkSize` setting is replaced by `drawerCardLinkFontSize`, which the new record places on the same part."
+    },
+    {
+      "setting": "drawerCardLinkSize",
+      "part": "sgs-button",
+      "props": [
+        "line-height"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerCardLink is now the full typography group painted by sgs_typography_css_rule, so the old `drawerCardLinkSize` setting is replaced by `drawerCardLinkFontSize`, which the new record places on the same part."
+    },
+    {
+      "setting": "drawerCardTagSize",
+      "part": "wp-block-sgs-label",
+      "props": [
+        "font-size"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerCardTag is now the full typography group painted by sgs_typography_css_rule, so the old `drawerCardTagSize` setting is replaced by `drawerCardTagFontSize`, which the new record places on the same part."
+    },
+    {
+      "setting": "drawerCardTagSize",
+      "part": "wp-block-sgs-label",
+      "props": [
+        "line-height"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerCardTag is now the full typography group painted by sgs_typography_css_rule, so the old `drawerCardTagSize` setting is replaced by `drawerCardTagFontSize`, which the new record places on the same part."
+    },
+    {
+      "setting": "drawerLinkDescSize",
+      "part": "wp-block-sgs-text",
+      "props": [
+        "font-size"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerLinkDesc is now the full typography group painted by sgs_typography_css_rule, so the old `drawerLinkDescSize` setting is replaced by `drawerLinkDescFontSize`, which the new record places on the same part."
+    },
+    {
+      "setting": "drawerLinkLabelSize",
+      "part": "wp-block-sgs-heading",
+      "props": [
+        "font-size"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerLinkLabel is now the full typography group painted by sgs_typography_css_rule, so the old `drawerLinkLabelSize` setting is replaced by `drawerLinkLabelFontSize`, which the new record places on the same part."
+    },
+    {
+      "setting": "drawerLinkNumSize",
+      "part": "wp-block-sgs-text",
+      "props": [
+        "font-size"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerLinkNum is now the full typography group painted by sgs_typography_css_rule, so the old `drawerLinkNumSize` setting is replaced by `drawerLinkNumFontSize`, which the new record places on the same part."
+    },
+    {
+      "setting": "drawerLinkNumWeight",
+      "part": "wp-block-sgs-text",
+      "props": [
+        "font-weight"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the drawer text group drawerLinkNum is now the full typography group painted by sgs_typography_css_rule, so the old `drawerLinkNumWeight` setting is replaced by `drawerLinkNumFontWeight`, which the new record places on the same part."
+    }
+  ],
+  "sgs/buybox": [
+    {
+      "setting": "mainBorderColourGradient",
+      "part": "sgs-media-box",
+      "props": [
+        "width"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the gradient pair was left on the picture (sgs-media-box), which has no width to ring, so it painted a ring width on nothing; product-card-media.php::sgs_pcm_chrome_bases now hands it to the frame (sgs-buybox__main-photo-frame) and the thumbnail button (product-card__thumb), where the record places its ::before ring, mask and gradient fill (BuyboxBorderHoverGradientTest)."
+    },
+    {
+      "setting": "thumbBorderColourGradient",
+      "part": "sgs-media-box",
+      "props": [
+        "width"
+      ],
+      "state": null,
+      "why": "R258 (Bean 2026-12-16): the gradient pair was left on the picture (sgs-media-box), which has no width to ring, so it painted a ring width on nothing; product-card-media.php::sgs_pcm_chrome_bases now hands it to the frame (sgs-buybox__main-photo-frame) and the thumbnail button (product-card__thumb), where the record places its ::before ring, mask and gradient fill (BuyboxBorderHoverGradientTest)."
+    }
+  ]
+}

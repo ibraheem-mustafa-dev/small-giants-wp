@@ -921,42 +921,30 @@ if ( $sgs_mm_in_drawer ) {
 	$css .= sgs_mega_panel_drawer_shell_css( $attributes, $root_sel, $sgs_dv_row );
 	$css .= sgs_mega_panel_drawer_trailing_css( $attributes, $sgs_dv_row );
 
-	// Link number / label / description: colour (flat or text-clip gradient)
-	// and size, one rule per part. Keyed by the colour attribute, the way
-	// sgs/post-grid keys its text parts.
+	// Link number / label / description: colour (flat or text-clip gradient), one rule per part. Keyed by the colour
+	// attribute, the way sgs/post-grid keys its text parts. Each part's type is its own group, printed below.
 	$sgs_dv_text_parts = array(
 		// The number is the row's own text block: a direct child of the row, or of the
 		// row's content band (.sgs-container__inner) when the container renders one.
-		'drawerLinkNumColour'   => array(
-			'selector' => $sgs_dv_row . ' > .wp-block-sgs-text,' . $sgs_dv_row . ' > .sgs-container__inner > .wp-block-sgs-text',
-			'size'     => 'drawerLinkNumSize',
-			'weight'   => 'drawerLinkNumWeight',
-			'family'   => 'drawerLinkNumFontFamily',
-		),
-		'drawerLinkLabelColour' => array(
-			'selector' => $sgs_dv_row . ' .wp-block-sgs-heading',
-			'size'     => 'drawerLinkLabelSize',
-		),
-		'drawerLinkDescColour'  => array(
-			'selector' => $sgs_dv_row . ' .wp-block-sgs-container .wp-block-sgs-text',
-			'size'     => 'drawerLinkDescSize',
-		),
+		'drawerLinkNumColour'   => $sgs_dv_row . ' > .wp-block-sgs-text,' . $sgs_dv_row . ' > .sgs-container__inner > .wp-block-sgs-text',
+		'drawerLinkLabelColour' => $sgs_dv_row . ' .wp-block-sgs-heading',
+		'drawerLinkDescColour'  => $sgs_dv_row . ' .wp-block-sgs-container .wp-block-sgs-text',
 	);
-	foreach ( $sgs_dv_text_parts as $sgs_dv_attr => $sgs_dv_part ) {
+	foreach ( $sgs_dv_text_parts as $sgs_dv_attr => $sgs_dv_part_sel ) {
 		$sgs_dv_paint = sgs_resolve_text_colour_or_gradient(
 			(string) ( $attributes[ $sgs_dv_attr ] ?? '' ),
 			(string) ( $attributes[ $sgs_dv_attr . 'Gradient' ] ?? '' )
 		);
 		$sgs_dv_text_decl = sgs_text_colour_decl( $sgs_dv_paint );
-		$sgs_dv_decls     = ( '' !== $sgs_dv_text_decl ? $sgs_dv_text_decl . ';' : '' )
-			. $sgs_dv_decl( 'font-size', $sgs_dv_len( $sgs_dv_part['size'] ) )
-			. $sgs_dv_decl( 'font-weight', isset( $sgs_dv_part['weight'] ) ? sgs_font_weight_value( $attributes[ $sgs_dv_part['weight'] ] ?? '' ) : '' )
-			. $sgs_dv_decl( 'font-family', isset( $sgs_dv_part['family'] ) ? sgs_font_family_sanitise( $attributes[ $sgs_dv_part['family'] ] ?? '' ) : '' );
-		if ( '' !== $sgs_dv_decls ) {
-			$css .= $sgs_dv_part['selector'] . '{' . $sgs_dv_decls . '}'
-				. sgs_text_colour_gradient_fallback_rule( $sgs_dv_part['selector'], $sgs_dv_paint );
+		if ( '' !== $sgs_dv_text_decl ) {
+			$css .= $sgs_dv_part_sel . '{' . $sgs_dv_text_decl . ';}'
+				. sgs_text_colour_gradient_fallback_rule( $sgs_dv_part_sel, $sgs_dv_paint );
 		}
 	}
+	// Link number / label / description type: size, weight, style, font, case, line height and letter spacing, each part's own group.
+	$css .= sgs_typography_css_rule( $attributes, 'drawerLinkNum', $sgs_dv_row . ' > .wp-block-sgs-text,' . $sgs_dv_row . ' > .sgs-container__inner > .wp-block-sgs-text' );
+	$css .= sgs_typography_css_rule( $attributes, 'drawerLinkLabel', $sgs_dv_row . ' .wp-block-sgs-heading' );
+	$css .= sgs_typography_css_rule( $attributes, 'drawerLinkDesc', $sgs_dv_row . ' .wp-block-sgs-container .wp-block-sgs-text' );
 
 	// Aside position: `first` lifts the aside above the groups through `order`
 	// on the (flex or grid) content row; `last` keeps source order.
@@ -996,20 +984,18 @@ if ( $sgs_mm_in_drawer ) {
 		// Slot 1 (media frame) is the thumbnail, spanning the tag, title and link rows.
 		$css .= $sgs_dv_aside . ' > :nth-child(1):not(.sgs-block-link-overlay){grid-column:1;grid-row:1 / span 3;width:' . $sgs_dv_thumb . ';height:' . $sgs_dv_thumb . ';min-height:0;margin:0;overflow:hidden;}';
 		$sgs_dv_tag_margin  = $sgs_dv_box( 'drawerCardTagMargin', 'margin' );
-		$sgs_dv_title_lh    = $sgs_dv_len( 'drawerCardTitleLineHeight' );
 		$css               .= $sgs_dv_aside . ' > :nth-child(2):not(.sgs-block-link-overlay){grid-column:2;grid-row:1;justify-self:start;margin:0 0 6px;' . $sgs_dv_tag_margin . '}';
-		$css               .= $sgs_dv_aside . ' > :nth-child(3):not(.sgs-block-link-overlay){grid-column:2;grid-row:2;margin:0;letter-spacing:normal;line-height:' . ( '' !== $sgs_dv_title_lh ? $sgs_dv_title_lh : 'normal' ) . ';}';
+		$css               .= $sgs_dv_aside . ' > :nth-child(3):not(.sgs-block-link-overlay){grid-column:2;grid-row:2;margin:0;letter-spacing:normal;' . ( empty( $attributes['drawerCardTitleLineHeight'] ) ? 'line-height:normal;' : '' ) . '}';
 		$css .= $sgs_dv_aside . ' > :nth-child(4):not(.sgs-block-link-overlay){display:none;}';
 		$css .= $sgs_dv_aside . ' > :nth-child(5):not(.sgs-block-link-overlay){grid-column:2;grid-row:3;margin:6px 0 0;}';
 
-		$sgs_dv_title_size = $sgs_dv_len( 'drawerCardTitleSize' );
-		if ( '' !== $sgs_dv_title_size ) {
-			$css .= $sgs_dv_aside . ' > :nth-child(3):not(.sgs-block-link-overlay){font-size:' . $sgs_dv_title_size . ';}';
+		// The title and the link button take their own type groups; a link with a size keeps its 1.5 line height unless the line
+		// height setting says otherwise (its rule follows this one).
+		$css .= sgs_typography_css_rule( $attributes, 'drawerCardTitle', $sgs_dv_aside . ' > :nth-child(3):not(.sgs-block-link-overlay)' );
+		if ( ! empty( $attributes['drawerCardLinkFontSize'] ) ) {
+			$css .= $sgs_dv_aside . ' > :nth-child(5):not(.sgs-block-link-overlay) .sgs-button{line-height:1.5;}';
 		}
-		$sgs_dv_link_size = $sgs_dv_len( 'drawerCardLinkSize' );
-		if ( '' !== $sgs_dv_link_size ) {
-			$css .= $sgs_dv_aside . ' > :nth-child(5):not(.sgs-block-link-overlay) .sgs-button{font-size:' . $sgs_dv_link_size . ';line-height:1.5;}';
-		}
+		$css .= sgs_typography_css_rule( $attributes, 'drawerCardLink', $sgs_dv_aside . ' > :nth-child(5):not(.sgs-block-link-overlay) .sgs-button' );
 	} else {
 		// Outside compact mode the card's radius and padding print here.
 		$css .= sgs_mega_panel_drawer_media_css( $attributes, $sgs_dv_aside );

@@ -73,6 +73,12 @@ export function stackedOverlay( card, below ) {
 }
 const worded = ( list ) => list.filter( ( e ) => String( e.words ?? '' ).trim() && ! list.some( ( c ) => c.parentKey === e.key && String( c.words ?? '' ).trim() ) );
 const size = ( e ) => e?.resolved?.[ AT ]?.[ 'font-size' ] ?? null;
+// A drawer part's size is its type group's number and unit (`<group>FontSize` 14, `<group>FontSizeUnit` 'px'), the shape
+// TypographyControls stores; a draft size that is not a number with a unit writes nothing.
+function sizeRows( group, e, what ) {
+	const m = /^(-?\d+(?:\.\d+)?)([a-z%]+)$/i.exec( String( size( e ) ?? '' ).trim() );
+	return m ? [ [ `${ group }FontSize`, Number( m[ 1 ] ), what ], [ `${ group }FontSizeUnit`, m[ 2 ].toLowerCase(), what ] ] : [];
+}
 
 // The settings the draft's drawer panel copy paints: [ [ setting, value, what ] ].
 export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
@@ -106,13 +112,13 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 		const num = leaves.find( ( e ) => /^\d+$/.test( String( e.words ).trim() ) );
 		const [ label, desc ] = leaves.filter( ( e ) => e !== num );
 		num && add( 'drawerLinkNumColour', hex( inkOf( num, byKey ) ), `${ num.key } number` );
-		num && add( 'drawerLinkNumSize', size( num ), `${ num.key } number` );
+		num && sizeRows( 'drawerLinkNum', num, `${ num.key } number` ).forEach( ( row ) => add( ...row ) );
 		num && add( 'drawerLinkNumFontFamily', num.resolved?.[ AT ]?.[ 'font-family' ], `${ num.key } number` );
-		num && add( 'drawerLinkNumWeight', num.resolved?.[ AT ]?.[ 'font-weight' ], `${ num.key } number` );
+		num && add( 'drawerLinkNumFontWeight', num.resolved?.[ AT ]?.[ 'font-weight' ], `${ num.key } number` );
 		label && add( 'drawerLinkLabelColour', hex( inkOf( label, byKey ) ), `${ label.key } label` );
-		label && add( 'drawerLinkLabelSize', size( label ), `${ label.key } label` );
+		label && sizeRows( 'drawerLinkLabel', label, `${ label.key } label` ).forEach( ( row ) => add( ...row ) );
 		desc && add( 'drawerLinkDescColour', hex( inkOf( desc, byKey ) ), `${ desc.key } line` );
-		desc && add( 'drawerLinkDescSize', size( desc ), `${ desc.key } line` );
+		desc && sizeRows( 'drawerLinkDesc', desc, `${ desc.key } line` ).forEach( ( row ) => add( ...row ) );
 	}
 	// The feature card: its ground, and the colour of its last line of words outside a link inside it (the description under
 	// the title, not a call-to-action's words).
