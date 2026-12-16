@@ -560,6 +560,20 @@ if ( ! function_exists( 'get_the_category' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_category_link' ) ) {
+	// A category's archive address as core builds it with pretty links: home URL, category/, the term's slug. The term id
+	// is get_the_category()'s (the name's place in the current post file's list, from 1); an unknown id has no address.
+	function get_category_link( $category ): string {
+		$id = is_object( $category ) ? (int) ( $category->term_id ?? 0 ) : (int) $category;
+		foreach ( get_the_category() as $term ) {
+			if ( $term->term_id === $id ) {
+				return home_url( '/category/' . $term->slug . '/' );
+			}
+		}
+		return '';
+	}
+}
+
 if ( ! function_exists( 'get_the_date' ) ) {
 	// The post file's `post_date` in the given format (core's default `j F Y` when none is given).
 	function get_the_date( $format = '', $post = null ) {
@@ -623,6 +637,7 @@ if ( ! function_exists( 'get_post_type_object' ) ) {
 			'name'               => (string) $post_type,
 			'public'             => true,
 			'publicly_queryable' => true,
+			'has_archive'        => false,
 			'labels'             => (object) array( 'singular_name' => ucfirst( (string) $post_type ) ),
 		);
 	}

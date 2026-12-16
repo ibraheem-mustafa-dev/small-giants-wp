@@ -92,4 +92,32 @@ final class BreadcrumbsPostsPageTest extends TestCase {
 		$this->assertSame( array( 'Home/', 'Search: "oats"' ), $this->labels( $plain['html'] ) );
 		$this->assertSame( array( 'Home/', 'Search &amp; find' ), $this->labels( $named['html'] ), 'the label is escaped' );
 	}
+
+	/**
+	 * A single post whose trail hides its own title: the category is the last crumb, still a link, not the current page.
+	 *
+	 * @param array<string, mixed> $attrs Block attributes.
+	 * @return string Rendered HTML.
+	 */
+	private function post_trail( array $attrs ): string {
+		putenv( 'SGS_QA_TITLES=' . json_encode( array( 51 => 'What goes into a cookie' ) ) );
+		$post = array( 'ID' => 51, 'post_type' => 'post', 'post_title' => 'What goes into a cookie', 'categories' => array( 'Ingredients' ) );
+		$out  = $this->render_block( 'sgs/breadcrumbs', $attrs, array(), array(), '', false, array( 'post-file' => $post, 'queried-file' => array( 'id' => 51, 'post_type' => 'post' ), 'wp-fidelity' => true ) );
+		return $out['html'];
+	}
+
+	public function test_post_with_current_crumb_hidden_keeps_the_category_a_link(): void {
+		$html = $this->post_trail( array( 'showCurrentCrumb' => false, 'middleCrumbLabel' => 'Blog', 'middleCrumbUrl' => '/blog/' ) );
+
+		$this->assertSame( array( 'Home/', 'Blog/', 'Ingredients' ), $this->labels( $html ) );
+		$this->assertStringNotContainsString( 'aria-current', $html );
+		$this->assertMatchesRegularExpression( '#<li class="sgs-breadcrumbs__item"><a href="[^"]*/category/ingredients/">Ingredients</a></li>#', $html );
+	}
+
+	public function test_post_with_current_crumb_shown_marks_its_title_current(): void {
+		$html = $this->post_trail( array( 'middleCrumbLabel' => 'Blog', 'middleCrumbUrl' => '/blog/' ) );
+
+		$this->assertMatchesRegularExpression( '#<a href="[^"]*/category/ingredients/">Ingredients</a><span class="sgs-breadcrumbs__separator"#', $html );
+		$this->assertMatchesRegularExpression( '#aria-current="page">What goes into a cookie</li>#', $html );
+	}
 }

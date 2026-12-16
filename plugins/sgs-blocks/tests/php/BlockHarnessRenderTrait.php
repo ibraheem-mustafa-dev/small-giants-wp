@@ -24,9 +24,10 @@ trait BlockHarnessRenderTrait {
 	 * @param array<string, mixed> $global_settings Tree wp_get_global_settings() returns (e.g. a derived dark palette).
 	 * @param string               $content Rendered InnerBlocks HTML the block receives as $content ('' passes none).
 	 * @param bool                 $registered Run with the block type registered from its block.json (the harness's --motion-targets mode), so a render that reads supports.sgs.* sees them.
+	 * @param array<string, mixed> $files   More harness inputs written to temp files, keyed by flag without its dashes (e.g. 'post-file' => the post, 'queried-file' => array( 'id' => 5, 'post_type' => 'post' )); true passes the bare flag (e.g. 'wp-fidelity' => true).
 	 * @return array{html: string, css: string} Rendered HTML and the concatenated <style> CSS.
 	 */
-	private function render_block( string $slug, array $attrs, array $context = array(), array $global_settings = array(), string $content = '', bool $registered = false ): array {
+	private function render_block( string $slug, array $attrs, array $context = array(), array $global_settings = array(), string $content = '', bool $registered = false, array $files = array() ): array {
 		$harness  = dirname( __DIR__, 2 ) . '/scripts/qa/lib/render-css-harness.php';
 		$attrs_f  = tempnam( sys_get_temp_dir(), 'sgsat' );
 		$context_f = tempnam( sys_get_temp_dir(), 'sgsct' );
@@ -34,6 +35,19 @@ trait BlockHarnessRenderTrait {
 		file_put_contents( $attrs_f, json_encode( (object) $attrs, JSON_THROW_ON_ERROR ) );
 		file_put_contents( $context_f, json_encode( (object) $context, JSON_THROW_ON_ERROR ) );
 		file_put_contents( $settings_f, json_encode( (object) $global_settings, JSON_THROW_ON_ERROR ) );
+		$extra_f = array();
+		$extra_args = '';
+		foreach ( $files as $flag => $data ) {
+			if ( true === $data ) {
+				$extra_args .= ' --' . $flag;
+				continue;
+			}
+			$extra_f[ $flag ] = tempnam( sys_get_temp_dir(), 'sgsx' );
+			file_put_contents( $extra_f[ $flag ], json_encode( $data, JSON_THROW_ON_ERROR ) );
+		}
+		foreach ( $extra_f as $flag => $file ) {
+			$extra_args .= ' --' . $flag . ' ' . escapeshellarg( $file );
+		}
 
 		try {
 			$cmd = escapeshellarg( PHP_BINARY )
@@ -43,12 +57,16 @@ trait BlockHarnessRenderTrait {
 				. ' --context-file ' . escapeshellarg( $context_f )
 				. ' --global-settings-file ' . escapeshellarg( $settings_f )
 				. ( $registered ? ' --motion-targets' : '' )
+				. $extra_args
 				. ( '' !== $content ? ' --content ' . escapeshellarg( $content ) : '' ) . ' 2>&1';
 			$out = (string) shell_exec( $cmd );
 		} finally {
 			@unlink( $attrs_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			@unlink( $context_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
 			@unlink( $settings_f ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
+			foreach ( $extra_f as $file ) {
+				@unlink( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- temp file.
+			}
 		}
 
 		$decoded = json_decode( $out, true );

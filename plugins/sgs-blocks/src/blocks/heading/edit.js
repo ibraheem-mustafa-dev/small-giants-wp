@@ -9,6 +9,7 @@ import {
 	PanelBody,
 	SelectControl,
 	RadioControl,
+	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
 import {
@@ -305,6 +306,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		content,
 		level,
 		subTag,
+		tocLabel,
 		textColour,
 		textColourGradient,
 		textColourHover,
@@ -589,6 +591,20 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							__next40pxDefaultSize
 						/>
 					) }
+
+					<TextControl
+						label={ __( 'Label in table of contents', 'sgs-blocks' ) }
+						help={ __(
+							'Shorter words for the table of contents. Leave empty to show the heading.',
+							'sgs-blocks'
+						) }
+						value={ tocLabel }
+						onChange={ ( val ) =>
+							setAttributes( { tocLabel: val } )
+						}
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
 				</PanelBody>
 			</InspectorControls>
 

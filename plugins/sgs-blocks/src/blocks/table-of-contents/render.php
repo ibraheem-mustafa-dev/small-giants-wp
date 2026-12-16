@@ -153,7 +153,8 @@ if ( ! function_exists( 'sgs_toc_extract_headings' ) ) :
 					continue;
 				}
 
-				// Use explicit anchor if set, otherwise generate from text.
+				// Use explicit anchor if set, otherwise generate from the heading's own text
+				// (never the short label, so adding a label does not change a link).
 				if ( ! empty( $block['attrs']['anchor'] ) ) {
 					$slug = $block['attrs']['anchor'];
 				} else {
@@ -173,9 +174,12 @@ if ( ! function_exists( 'sgs_toc_extract_headings' ) ) :
 				}
 				$used_slugs[] = $slug;
 
+				// An sgs/heading's short label, if it sets one, is what the list shows (includes/helpers-toc.php).
+				$listed = sgs_toc_heading_label( $block, $text );
+
 				$headings[] = array(
 					'level' => $level,
-					'text'  => $text,
+					'text'  => $listed,
 					'id'    => $slug,
 				);
 			}

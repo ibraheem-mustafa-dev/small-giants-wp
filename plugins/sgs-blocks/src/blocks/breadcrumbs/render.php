@@ -408,8 +408,14 @@ if ( '' !== $middle_crumb_label ) {
 	);
 }
 
+// Whether the trail's last crumb is the page being shown. With showCurrentCrumb off on a post, page or the posts
+// page, the last crumb is the one before it (a post's category, the middle crumb): it keeps its link and is not
+// marked as the current page.
+$last_is_current = true;
+
 // Build hierarchy based on context.
 if ( is_singular() ) {
+	$last_is_current = $show_current_crumb;
 	$post = get_queried_object();
 
 	if ( $post ) {
@@ -503,6 +509,7 @@ if ( is_singular() ) {
 	}
 } elseif ( is_home() && ! is_front_page() ) {
 	// The posts page: a current crumb titled currentCrumbLabel, else like the page set as the posts page.
+	$last_is_current = $show_current_crumb;
 	if ( $show_current_crumb ) {
 		$posts_page_id    = (int) get_option( 'page_for_posts' );
 		$posts_page_title = $posts_page_id > 0 ? get_the_title( $posts_page_id ) : '';
@@ -547,7 +554,7 @@ $last_index = count( $crumbs ) - 1;
 foreach ( $crumbs as $i => $crumb ) {
 	$is_last = ( $i === $last_index );
 
-	if ( $is_last ) {
+	if ( $is_last && $last_is_current ) {
 		$items_html .= sprintf(
 			'<li class="sgs-breadcrumbs__item sgs-breadcrumbs__item--current" aria-current="page">%s</li>',
 			$crumb['label']
@@ -556,14 +563,14 @@ foreach ( $crumbs as $i => $crumb ) {
 		$items_html .= sprintf(
 			'<li class="sgs-breadcrumbs__item">%s%s</li>',
 			$crumb['label'],
-			$sep_html
+			$is_last ? '' : $sep_html
 		);
 	} else {
 		$items_html .= sprintf(
 			'<li class="sgs-breadcrumbs__item"><a href="%s">%s</a>%s</li>',
 			$crumb['url'],
 			$crumb['label'],
-			$sep_html
+			$is_last ? '' : $sep_html
 		);
 	}
 }

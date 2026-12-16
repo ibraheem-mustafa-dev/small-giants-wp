@@ -217,6 +217,8 @@ require_once __DIR__ . '/helpers-brand-glyphs.php';
 require_once __DIR__ . '/helpers-brand-logo.php';
 require_once __DIR__ . '/helpers-button-note.php';
 require_once __DIR__ . '/helpers-empty-tab.php';
+// sgs/table-of-contents: the words a heading is listed under (an sgs/heading's tocLabel).
+require_once __DIR__ . '/helpers-toc.php';
 require_once __DIR__ . '/helpers-reviews-inline.php';
 require_once __DIR__ . '/helpers-site-info-binding.php';
 require_once __DIR__ . '/helpers-site-info-items.php';

@@ -203,6 +203,12 @@
 			"type": "string",
 			"default": ""
 		},
+		"tocLabel": {
+			"type": "string",
+			"default": "",
+			"role": "content",
+			"description": "The shorter words the table of contents shows for this heading; empty shows the heading's own text."
+		},
 		"fontFamily": {
 			"type": "string",
 			"default": ""

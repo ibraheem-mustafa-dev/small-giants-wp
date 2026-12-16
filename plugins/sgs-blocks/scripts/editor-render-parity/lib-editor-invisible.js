@@ -73,6 +73,11 @@ const EDITOR_INVISIBLE_BY_DESIGN = new Set( [
 	// `ariaLabel` already exempted below. Declared by `sgs/image-sequence`
 	// alone.
 	'thumbnailDecorative',
+	// Another block's words (2026-12-16). sgs/heading's `tocLabel` reaches no CSS and no markup of
+	// the heading itself: only sgs/table-of-contents reads it, through includes/helpers-toc.php::
+	// sgs_toc_heading_label, to list shorter words for that heading. The heading's own canvas has
+	// nothing to show. Declared by sgs/heading alone.
+	'tocLabel',
 	// Hover-only transform (2026-09-05). `scaleHover` emits a
 	// `transform:scale()` exclusively through the hover-state rules — a `:hover` rule, and the editor canvas
 	// never renders a hover state, which is the SAME doctrine already applied
