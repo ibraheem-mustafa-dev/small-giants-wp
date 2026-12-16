@@ -238,7 +238,10 @@ def breadcrumbs(cls, **extra):
 
 
 def topic_chips(picker, current):
-    """The topic pills as links: All posts and one per category, from the option picker's measured pill look."""
+    """The topic pills: All posts, then one link per blog category that holds published posts, listed live by core's
+    Terms Query (Bean, 16 December), so a category Zainab adds appears by itself and an empty one never shows. Each pill
+    is an sgs/button bound to its category (`sgs/term` name, `current-term` link); the pill for the topic being shown is
+    marked aria-current and painted as the draft's current pill. The row wraps like the shop's and help page's filters."""
     a = picker['attributes']
     base = {
         'fontSize': {'desktop': a.get('pillFontSize', {}).get('desktop', 15)},
@@ -257,28 +260,35 @@ def topic_chips(picker, current):
         'padding': {'desktop': {'top': '0px', 'right': '16px', 'bottom': '0px', 'left': '16px'}},
         'minHeight': {'desktop': '44px'},
     }
-    items = [('All posts', '/blog/', 'all')] + [(name, '/blog/category/%s/' % slug, slug) for slug, name in TOPICS]
-    buttons = []
-    for label, url, key in items:
-        b = dict(copy.deepcopy(base), label=label, url=url)
-        if key != 'all':
-            b['sgsConditionTermHasPosts'] = key  # a topic with no posts shows no chip (Bean, 16 December)
-        if key == current:
-            b['colourBackground'] = 'mm-yellow'
-            b['colourBackgroundHover'] = 'mm-yellow'
-            b['boxShadow'] = 'rgb(58, 42, 34) 3px 3px 0px 0px'
-        buttons.append(block('sgs/button', b))
-    row = block('sgs/multi-button', {
+    all_posts = dict(copy.deepcopy(base), label='All posts', url='/blog/')
+    if current == 'all':
+        all_posts.update(colourBackground='mm-yellow', colourBackgroundHover='mm-yellow', boxShadow='rgb(58, 42, 34) 3px 3px 0px 0px')
+    topic = block('sgs/button', dict(copy.deepcopy(base), label='Topic', url='/blog/', linkSource='current-term'))
+    bind(topic, 'label', 'sgs/term', 'name')
+    terms = block('core/terms-query', {
+        'termQuery': {'perPage': 0, 'taxonomy': 'category', 'order': 'asc', 'orderBy': 'name', 'include': [],
+                      'hideEmpty': True, 'showNested': False, 'inherit': False},
+        'tagName': 'div',
+    }, [block('core/term-template', {}, [topic])])
+    row = block('sgs/container', {
+        'tagName': 'nav',
+        'ariaLabel': 'Blog topics',
         'className': ' '.join(refs(picker)),
+        'layout': 'flex',
+        'flexDirection': 'row',
+        'flexWrap': {'desktop': 'wrap', 'tablet': 'wrap', 'mobile': 'wrap'},
+        'alignItems': {'desktop': 'center'},
         'gap': {'desktop': '8px', 'mobile': '8px'},
-        'flexDirection': {'desktop': 'row', 'mobile': 'row'},
-        # The row wraps onto a second line where the pills run out of room, as the shop's and help page's filters do.
-        'flexWrap': {'desktop': 'wrap', 'mobile': 'wrap'},
         'margin': a.get('margin', {}),
         'padding': a.get('padding', {}),
-    }, buttons)
-    custom_css(row, '& { margin-top: 4px; } & > .sgs-container__inner > * { white-space: nowrap; }',
-               'Residual (no setting holds it): a pill keeps its words on one line')
+    }, [block('sgs/button', all_posts), terms])
+    custom_css(row, '& { margin-top: 4px; } '
+               '& .wp-block-terms-query, & .wp-block-term-template, & .wp-block-term { display: contents; } '
+               '& .wp-block-term-template { margin: 0; padding: 0; list-style: none; } '
+               '& .sgs-button { white-space: nowrap; } '
+               '& .sgs-button[aria-current="page"] { background-color: var(--wp--preset--color--mm-yellow); '
+               'box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }',
+               'Residual (core Terms Query wrappers; no setting holds it): the live topic list sits in the pill row, a pill keeps its words on one line, and the current topic\'s pill is yellow')
     return row
 
 
