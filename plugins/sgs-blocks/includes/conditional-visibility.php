@@ -42,6 +42,10 @@
  *   no products. Reads the result recorded by
  *   includes/product-collection-empty-detection.php. Never hides on an
  *   unknown result (that collection has not run yet on this request).
+ * - sgsConditionTermHasPosts : '' (off) | '<slug>' (a post category) |
+ *   '<taxonomy>:<slug>' — show only while that term holds published content
+ *   (its term count), e.g. a topic link that should vanish while its topic is
+ *   empty. A term that does not exist hides the block too.
  *
  * @package SGS\Blocks
  */
@@ -73,6 +77,30 @@ function enqueue_product_reviews_editor_flag(): void {
 		'window.sgsBlocksData.wooCommerceActive = ' . ( class_exists( 'WooCommerce' ) ? 'true' : 'false' ) . ';',
 		'before'
 	);
+}
+
+/**
+ * Whether the term a `sgsConditionTermHasPosts` value names holds published content.
+ *
+ * The value is a slug in the post category taxonomy, or `<taxonomy>:<slug>` for any other registered taxonomy.
+ * WordPress keeps a term's `count` as its number of published objects, so a term with only drafts reads empty.
+ *
+ * @param string $rule The condition value.
+ * @return bool True when the term exists and its count is above zero.
+ */
+function term_has_posts( string $rule ): bool {
+	$taxonomy = 'category';
+	$slug     = $rule;
+	if ( false !== strpos( $rule, ':' ) ) {
+		list( $taxonomy, $slug ) = explode( ':', $rule, 2 );
+	}
+	$taxonomy = sanitize_key( $taxonomy );
+	$slug     = sanitize_title( $slug );
+	if ( '' === $slug || ! taxonomy_exists( $taxonomy ) ) {
+		return false;
+	}
+	$term = get_term_by( 'slug', $slug, $taxonomy );
+	return $term instanceof \WP_Term && (int) $term->count > 0;
 }
 
 /**
@@ -358,6 +386,11 @@ function check_conditional_visibility( string $block_content, array $block, $ins
 		if ( false === $collection_has_results ) {
 			return '';
 		}
+	}
+
+	// ── Condition 11: a named term holds published content ──────────────────
+	if ( ! empty( $attrs['sgsConditionTermHasPosts'] ) && ! term_has_posts( (string) $attrs['sgsConditionTermHasPosts'] ) ) {
+		return '';
 	}
 
 	// Condition 10: a form answer decides in the visitor's browser (view.js), so the block renders with

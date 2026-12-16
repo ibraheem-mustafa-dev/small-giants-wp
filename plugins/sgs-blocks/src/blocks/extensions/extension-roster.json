@@ -86,6 +86,7 @@
 				"sgsConditionReferrer": { "type": "string", "default": "", "role": "behaviour" },
 				"sgsConditionProductReviews": { "type": "string", "default": "none", "enum": [ "none", "has", "none-yet" ], "role": "behaviour" },
 				"sgsConditionCollectionQueryId": { "type": "number", "default": 0, "role": "behaviour" },
+				"sgsConditionTermHasPosts": { "type": "string", "default": "", "role": "behaviour" },
 				"sgsConditionFormField": { "type": "string", "default": "", "role": "behaviour" },
 				"sgsConditionFormOperator": { "type": "string", "default": "equals", "role": "behaviour" },
 				"sgsConditionFormValue": { "type": "string", "default": "", "role": "behaviour" }

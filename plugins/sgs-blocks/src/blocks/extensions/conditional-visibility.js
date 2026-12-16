@@ -63,6 +63,10 @@ import FormAnswerConditionControl, {
 	isFormAnswerConditionActive,
 	formAnswerConditionSummary,
 } from './FormAnswerConditionControl';
+import TermHasPostsConditionControl, {
+	isTermHasPostsConditionActive,
+	termHasPostsConditionSummary,
+} from './TermHasPostsConditionControl';
 
 /**
  * Guard against double registration.
@@ -317,6 +321,10 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 			parts.push( collectionEmptyConditionSummary( attributes ) );
 		}
 
+		if ( isTermHasPostsConditionActive( attributes ) ) {
+			parts.push( termHasPostsConditionSummary( attributes ) );
+		}
+
 		if ( isFormAnswerConditionActive( attributes ) ) {
 			parts.push( formAnswerConditionSummary( attributes ) );
 		}
@@ -343,6 +351,7 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 			!! attributes.sgsConditionReferrer ||
 			'none' !== attributes.sgsConditionProductReviews ||
 			isCollectionEmptyConditionActive( attributes ) ||
+			isTermHasPostsConditionActive( attributes ) ||
 			isFormAnswerConditionActive( attributes )
 		);
 	}
@@ -897,6 +906,12 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 
 								{ /* ─── Related product collection is empty ─── */ }
 								<CollectionEmptyConditionControl
+									attributes={ attributes }
+									setAttributes={ setAttributes }
+								/>
+
+								{ /* ─── A category holds posts ─── */ }
+								<TermHasPostsConditionControl
 									attributes={ attributes }
 									setAttributes={ setAttributes }
 								/>

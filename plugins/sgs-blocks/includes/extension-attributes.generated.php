@@ -122,6 +122,7 @@ return array(
 	'sgsConditionLoggedIn' => array( 'type' => 'string' ),
 	'sgsConditionProductReviews' => array( 'type' => 'string' ),
 	'sgsConditionReferrer' => array( 'type' => 'string' ),
+	'sgsConditionTermHasPosts' => array( 'type' => 'string' ),
 	'sgsConditionUrlParam' => array( 'type' => 'string' ),
 	'sgsConditionUserRole' => array( 'type' => 'array' ),
 	'sgsCountFontSize' => array( 'type' => 'string' ),
