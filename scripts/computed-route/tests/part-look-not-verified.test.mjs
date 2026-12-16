@@ -91,7 +91,7 @@ test( 'MUST FAIL: a size the draft states in another unit than px is reported wi
 	const corner = '10px 20px';
 	const colour = buildLook( inputs( [ row( 'aRadius', 'border-radius', 'a' ) ], { anchors: {}, parts: { a: { from: 'page', match: {} } } }, { a: all( { 'border-top-left-radius': corner, 'border-top-right-radius': corner, 'border-bottom-right-radius': corner, 'border-bottom-left-radius': corner } ) } ) );
 	assert.equal( colour.settings.aRadius.code, 'unreadable' );
-	assert.match( colour.settings.aRadius.reason, /the draft's border-radius at 1440 is not a value the route reads/, 'an elliptical corner is no radius the setting reads, and is not called absent' );
+	assert.match( colour.settings.aRadius.reason, /the draft's border-radius at 1440( \(0px\))? is not a value the route reads/, 'an elliptical corner is no radius the setting reads, and is not called absent' );
 } );
 
 test( 'negative control: a part the draft draws only on narrower devices is still written there, and one it never draws is unpaired', () => {
@@ -111,10 +111,11 @@ test( 'MUST FAIL: a verify that compared nothing, with no part with settings, is
 	assert.equal( v.allMatch, false, 'no vacuous truth' );
 } );
 
+// The 17th pair is outline-width (0px in BASE): part-look reads the main reader's whole property list, outline included.
 test( 'MUST FAIL: --strict fails each verified surface that is not a full match, with its counts', async () => {
 	const partial = await verify( { live: { a: all( {} ) }, selectors: { a: '.a', e: '.e' }, selectorsNone: { d: 'none' } } );
 	const lines = strictFailuresOf( { checkout: { surface: 'checkout', verify: partial } } );
-	assert.deepEqual( lines, [ 'checkout: not a full match (4 of 5 parts with settings not verified, 0 pairs still differ, 16 pairs compared)' ] );
+	assert.deepEqual( lines, [ 'checkout: not a full match (4 of 5 parts with settings not verified, 0 pairs still differ, 17 pairs compared)' ] );
 } );
 
 test( 'negative control: --strict passes a full match and a surface read without a verify', async () => {

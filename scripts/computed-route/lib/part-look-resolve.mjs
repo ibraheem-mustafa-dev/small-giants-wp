@@ -1,0 +1,223 @@
+// Part-look's value converter (R248, Spec 48 FR-48-87): the shop and account surfaces' looks are written through the main road's
+// resolver, lib/fill-prop.mjs::resolveProperty, as a page block's look is, so a part's value meets the same baseline (the block's
+// default paint), equivalence engine, tiers, clamp and fluid handling, and token snapping. This module is the seam: it names the
+// settings the setting record places (`holds`), turns a part's read value into the CSS the resolver is asked about (`longhandDrafts`),
+// asks it once per longhand at the setting's own slot and merges the answers (`resolveRow`). lib/fill-part-look.mjs::buildLook calls
+// it for a setting the record places and keeps its own conversion (`toSetting`) only for one the record does not place (a WooCommerce
+// block's, whose derived record is another card's).
+//
+// What the resolver cannot place is reported, never written another way: a gap is the part's `noSetting` row (the run ledger and the
+// sweep, lib/part-look-gaps.mjs), which is where the main road files the same value.
+import { resolveProperty, defaultPaint, notPainted } from './fill-prop.mjs';
+import { fluidForm } from './resolve.mjs';
+import { initialOf } from './css-families.mjs';
+import { parseColour, round, snapColour } from './normalise.mjs';
+import { deepMerge } from './deep-merge.mjs';
+
+export const WIDTHS = [ 1440, 768, 375 ];
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+const CORNER_PROP = { topLeft: 'border-top-left-radius', topRight: 'border-top-right-radius', bottomRight: 'border-bottom-right-radius', bottomLeft: 'border-bottom-left-radius' };
+const BORDER_SIDE = { border: 'top', 'border-top': 'top', 'border-bottom': 'bottom', 'border-top-style': 'top' };
+const clean = ( v ) => String( v ?? '' ).trim();
+// A colour as the computed style prints it, the form the siblings' reads are in (the resolver compares the two): rgb( r, g, b ) or rgba( r, g, b, a ).
+const rgbText = ( v ) => {
+	const c = 'string' === typeof v ? parseColour( v ) : null;
+	return c ? ( c.a < 1 ? `rgba(${ c.r }, ${ c.g }, ${ c.b }, ${ round( c.a ) })` : `rgb(${ c.r }, ${ c.g }, ${ c.b })` ) : v;
+};
+
+// The properties the reader takes as the computed text itself: no family converts them, the resolver judges the text (transform,
+// opacity, a gradient, a text shadow, an outline, grid tracks, an aspect ratio, a timing). A value that is the property's CSS initial
+// paints nothing and is not read.
+export const RAW_PROPS = new Set( [
+	'transform', 'translate', 'rotate', 'scale', 'opacity', 'background-image', 'text-shadow', 'outline-style', 'outline-width', 'outline-color', 'outline-offset',
+	'aspect-ratio', 'grid-template-columns', 'object-fit', 'backdrop-filter', 'text-decoration-color', 'text-decoration-thickness', 'text-underline-offset', 'left', 'top',
+	'transition-duration', 'transition-delay', 'transition-timing-function', 'animation-duration', 'animation-delay', 'animation-timing-function',
+] );
+// Computed values that mean "nothing is stated" where the property's own initial is prose or differs in form.
+const NOTHING = { transform: 'none', translate: 'none', rotate: 'none', scale: 'none', 'text-shadow': 'none', 'background-image': 'none', 'backdrop-filter': 'none', 'aspect-ratio': 'auto', 'grid-template-columns': 'none', 'outline-style': 'none', 'transition-duration': '0s', 'animation-duration': '0s', 'transition-delay': '0s', 'animation-delay': '0s', 'transition-timing-function': 'ease', 'animation-timing-function': 'ease', 'object-fit': 'fill', opacity: '1', left: 'auto', top: 'auto', 'text-underline-offset': 'auto' };
+
+// One raw property of a located element: its computed text; null where it is the initial (paints nothing) unless `keep`; undefined where
+// the element was not read for it.
+export function rawPrimitive( property, styles, keep = false ) {
+	const v = clean( styles?.[ property ] );
+	if ( '' === v ) {
+		return undefined;
+	}
+	// A computed leftover that paints nothing (an outline with no style, a decoration with no line, a delay on a transition that lasts 0s).
+	if ( ! keep && notPainted( property, styles ) ) {
+		return null;
+	}
+	// An outline of no style computes a width of 0 (and one of no width paints nothing).
+	if ( ! keep && 'outline-width' === property && ( 0 === parseFloat( v ) || 'none' === clean( styles?.[ 'outline-style' ] ) ) ) {
+		return null;
+	}
+	const initial = NOTHING[ property ] ?? initialOf( property );
+	return ! keep && null !== initial && undefined !== initial && v === initial ? null : v;
+}
+
+// The record's placement of a setting, as the resolver reads it: { slots } or null where the record does not place it.
+export function placementOf( cal, attr ) {
+	const entry = cal?.settings?.[ attr ];
+	if ( ! entry ) {
+		return null;
+	}
+	const slots = [ ...new Set( [ entry.slot, ...( entry.slots || [] ) ].filter( ( s ) => 'string' === typeof s ) ) ];
+	return slots.length ? { slots } : null;
+}
+
+// A hover setting's colour companion names its state last (`cardShadowHover`: `cardShadowColourHover`).
+export const shadowColourAttr = ( attr, names ) => [ `${ attr }Colour`, `${ attr }Color`, attr.replace( /(Hover)$/, 'Colour$1' ), attr.replace( /(Hover)$/, 'Color$1' ) ].find( ( n ) => n !== attr && names.has( n ) );
+
+// A setting that holds one look in several parts of its own (a shadow with a colour setting beside it, a border object of width, style and
+// colour) is converted by part-look's own writer (lib/fill-part-look.mjs::toSetting): the resolver places one property at a time.
+export const composite = ( row, family, names ) => ( 'shadow' === family && !! shadowColourAttr( row.attr_name, names ) ) || ( 'border' === family && 'object' === row.attr_type );
+
+// The resolver for one block: `holds( row )` says whether the record places the row's setting, `resolve( input )` is resolveProperty
+// with the block's record, the framework database and the site's snapshot (null when the block has no record).
+export function partResolver( { block, cal, db, snapshot, log = [] } ) {
+	if ( ! cal || ! db ) {
+		return null;
+	}
+	return {
+		block, cal, db, snapshot, log,
+		holds: ( row ) => !! placementOf( cal, row.attr_name ),
+		placement: ( row ) => placementOf( cal, row.attr_name ),
+		resolve: ( input ) => resolveProperty( { node: { attributes: {} }, block, calibration: cal, db, snapshot, log, ...input } ),
+	};
+}
+
+// The sides of a box whose border the element draws (a style and a width): a side it does not draw states no colour or style, so the
+// resolver is asked about the drawn sides alone and is not shown the others' computed currentcolor as a conflicting value.
+const drawnSides = ( styles ) => {
+	const drawn = SIDES.filter( ( s ) => ! /^(none|hidden|)$/.test( clean( styles?.[ `border-${ s }-style` ] ) ) && parseFloat( styles?.[ `border-${ s }-width` ] ) > 0 );
+	return drawn.length ? drawn : SIDES;
+};
+const px = ( n ) => `${ round( n ) }px`;
+const fontPxAt = ( styles ) => parseFloat( styles?.[ 'font-size' ] );
+
+// The longhands a row's plain value (lib/fill-part-look.mjs::primitive) stands for, each as the CSS text the main reader would give the
+// resolver: { property: text }. `family` is the row's property family there, `styles` the located element's computed styles at the width
+// (the plain value alone is lossy: a font stack, a line height as a ratio). Null where the plain value has no CSS form.
+export function longhandDrafts( { family, property, plain, styles } ) {
+	if ( null === plain || undefined === plain ) {
+		return null;
+	}
+	if ( RAW_PROPS.has( property ) ) {
+		return { [ property ]: String( plain ) };
+	}
+	switch ( family ) {
+		case 'colour':
+			return 'border-color' === property ? Object.fromEntries( drawnSides( styles ).map( ( s ) => [ `border-${ s }-color`, rgbText( plain ) ] ) ) : { [ property ]: rgbText( plain ) };
+		case 'keyword':
+			if ( 'text-decoration' === property ) {
+				return { 'text-decoration-line': plain };
+			}
+			return 'border-style' === property ? Object.fromEntries( drawnSides( styles ).map( ( s ) => [ `border-${ s }-style`, plain ] ) ) : { [ property ]: String( plain ) };
+		case 'font':
+			return { 'font-family': clean( styles?.[ 'font-family' ] ) || String( plain ) };
+		case 'number':
+			if ( 'line-height' === property ) {
+				return { 'line-height': 'number' === typeof plain && fontPxAt( styles ) ? px( plain * fontPxAt( styles ) ) : String( plain ) };
+			}
+			return { [ property ]: 'number' === typeof plain ? px( plain ) : String( plain ) };
+		case 'length': {
+			const text = 'number' === typeof plain ? px( plain ) : String( plain );
+			return 'gap' === property ? { 'row-gap': text, 'column-gap': text } : { [ property ]: text };
+		}
+		case 'box': {
+			const prefix = 'border-width' === property ? ( s ) => `border-${ s }-width` : ( s ) => `${ property }-${ s }`;
+			return Object.fromEntries( SIDES.map( ( s ) => [ prefix( s ), px( plain[ s ] ) ] ) );
+		}
+		case 'inline':
+			return { 'padding-left': px( plain ), 'padding-right': px( plain ) };
+		case 'radius':
+			return Object.fromEntries( Object.entries( plain ).map( ( [ k, v ] ) => [ CORNER_PROP[ k ], px( v ) ] ) );
+		case 'border': {
+			const side = BORDER_SIDE[ property ];
+			return { [ `border-${ side }-width` ]: px( plain.width ), [ `border-${ side }-style` ]: plain.style, [ `border-${ side }-color` ]: rgbText( plain.colour ) };
+		}
+		case 'shadow':
+			return { 'box-shadow': `${ [ plain.x, plain.y, plain.blur, plain.spread ].map( px ).join( ' ' ) } ${ rgbText( plain.colour ) }` };
+		default:
+			return null;
+	}
+}
+
+// A colour the draft draws, as the site's palette names it (the snapshot's slug) or else as a hex literal: the part-look token step the main
+// road does with the draft's own variables (lib/fill-token-ref.mjs::tokenWrites), which a part read from computed styles has none of. Walks a
+// written value (a tier object, a side box) and leaves anything that is not exactly a colour as it is.
+export function snapColours( value, { snapshot, log = [], where = '', native = false } ) {
+	if ( ! snapshot ) {
+		return value;
+	}
+	if ( 'string' === typeof value ) {
+		const hit = parseColour( value ) && /^(#|rgb)/i.test( value.trim() ) ? snapColour( value, snapshot, { log, where } ) : null;
+		// A block's own colour setting (source 'native') holds a CSS colour: a palette colour is its preset variable.
+		return hit ? ( native && 'slug' === hit.form ? `var(--wp--preset--color--${ hit.value })` : hit.value ) : value;
+	}
+	return isObj( value ) ? Object.fromEntries( Object.entries( value ).map( ( [ k, v ] ) => [ k, snapColours( v, { snapshot, log, where, native } ) ] ) ) : value;
+}
+
+const isObj = ( v ) => v && 'object' === typeof v && ! Array.isArray( v );
+
+// The draft's declared fluid value for one longhand ({ width: text } when one clamp(), min() or max() is declared at every width), else null.
+function declaredFluidOf( prop, byWidth ) {
+	const decl = WIDTHS.map( ( w ) => clean( byWidth[ w ]?.[ `decl:${ prop }` ] ) ).filter( ( v ) => v );
+	const form = fluidForm( decl[ 0 ] );
+	return form && decl.length === WIDTHS.filter( ( w ) => byWidth[ w ] ).length && decl.every( ( v ) => v === decl[ 0 ] ) ? Object.fromEntries( WIDTHS.filter( ( w ) => byWidth[ w ] ).map( ( w ) => [ w, decl[ 0 ] ] ) ) : null;
+}
+
+// One setting's answer from the resolver: the longhands of its property, each asked at the setting's own slots. `plainAt` is the part's
+// reading of the row per width ({ width: plain value | null | undefined }), `stylesAt` the located element's computed styles per width
+// ({ width: styles }). Returns { status: 'written' | 'equal' | 'gap', writes, gap?, detail?, how? }.
+export function resolveRow( { resolver, row, family, plainAt, stylesAt } ) {
+	const place = resolver.placement( row );
+	const state = row.css_state || null;
+	const byProp = {};
+	for ( const w of WIDTHS ) {
+		const drafts = longhandDrafts( { family, property: row.css_property, plain: plainAt[ w ], styles: stylesAt[ w ] } );
+		for ( const [ prop, text ] of Object.entries( drafts || {} ) ) {
+			( byProp[ prop ] ||= {} )[ w ] = text;
+		}
+	}
+	const props = Object.keys( byProp );
+	if ( ! props.length ) {
+		return { status: 'gap', gap: 'no-value', detail: `the draft's ${ row.css_property } has no CSS form to ask the resolver about` };
+	}
+	const siblings = {};
+	for ( const w of WIDTHS ) {
+		const undrawn = SIDES.filter( ( x ) => ! drawnSides( stylesAt[ w ] ).includes( x ) ).flatMap( ( x ) => [ 'color', 'style', 'width' ].map( ( m ) => `border-${ x }-${ m }` ) );
+		for ( const [ k, v ] of Object.entries( stylesAt[ w ] || {} ) ) {
+			if ( ! k.includes( ':' ) && '' !== clean( v ) && ! undrawn.includes( k ) ) {
+				( siblings[ k ] ||= {} )[ w ] = v;
+			}
+		}
+	}
+	const fontPx = Object.fromEntries( WIDTHS.map( ( w ) => [ w, fontPxAt( stylesAt[ w ] ) ] ).filter( ( [ , v ] ) => v > 0 ) );
+	// The setting this row names is the only one the resolver may choose from (the part's css_element row pairs the setting, the resolver
+	// converts the value), and each longhand's answer is put on the node so the next longhand sees a box's other sides as written.
+	const node = { attributes: {} };
+	const calibration = { ...resolver.cal, settings: { [ row.attr_name ]: resolver.cal.settings[ row.attr_name ] } };
+	const answers = [];
+	const meta = {};
+	for ( const prop of props ) {
+		const draft = byProp[ prop ];
+		const fluid = state ? null : declaredFluidOf( prop, stylesAt );
+		const res = resolver.resolve( {
+			node, calibration, prop, draft, slots: place.slots, state, siblings, fontPx, declaredFluid: fluid, declared: {},
+			baseline: ( slot, w ) => ( state ? undefined : defaultPaint( resolver.cal, slot, w, prop ) ),
+		} );
+		answers.push( res );
+		for ( const w of 'written' === res.status ? res.writes || [] : [] ) {
+			node.attributes[ w.attr ] = 'deep' === w.merge && isObj( w.value ) ? deepMerge( node.attributes[ w.attr ], w.value ) : w.value;
+			meta[ w.attr ] = w;
+		}
+	}
+	const written = answers.filter( ( a ) => 'written' === a.status );
+	if ( written.length ) {
+		const writes = Object.keys( meta ).map( ( attr ) => ( { ...meta[ attr ], value: snapColours( node.attributes[ attr ], { snapshot: resolver.snapshot, log: resolver.log, where: attr, native: 'native' === row.source } ) } ) );
+		return { status: 'written', writes, how: written.map( ( a ) => a.how ).find( Boolean ), ...( written.some( ( a ) => a.fluid?.accepted ) ? { fluid: true } : {} ) };
+	}
+	const gap = answers.find( ( a ) => 'gap' === a.status );
+	return gap ? { status: 'gap', gap: gap.gap, detail: gap.detail, writes: [] } : { status: 'equal', writes: [] };
+}

@@ -40,6 +40,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
 import { buildLook, lookRowsOf, refutedHeld, tableSelector } from './lib/fill-part-look.mjs';
+import { partResolver } from './lib/part-look-resolve.mjs';
+import { loadCalibration } from './lib/cache.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
@@ -357,8 +359,11 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		// Where each part is on the live page: which part is a grid's column (lib/fill-part-look.mjs::holdsColumn).
 		const short = loc.block.split( '/' )[ 1 ];
 		const live = liveSelectorsFor( { parts: Object.keys( group.parts ), blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
+		// The setting record places a block's settings: a value for a placed setting is the main road's resolver's (lib/part-look-resolve.mjs);
+		// a block with no record (WooCommerce's own) keeps the pairing by `css_element`.
+		const resolver = partResolver( { block: loc.block, cal: loadCalibration( null, loc.block, client ), db, snapshot } );
 		const build = buildLook( {
-			block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot,
+			block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver,
 			selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ),
 			faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors, hoverSkip: builtin.map( ( b ) => b.part ),
 		} );
@@ -463,7 +468,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			let n = 0;
 			let verifyPlan = null;
 			result.verify = await verifySurface( {
-				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors },
+				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors },
 				built: build,
 				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: verifyLive.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: verifyLive.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, tick: 'tick' === group.probe ? liveMap?.blocks?.[ loc.block ]?.[ group.probePart ] ?? null : null, headed } ) ),
 				// One read before the first write: a setting the blocks held differently is put back as each held it.
