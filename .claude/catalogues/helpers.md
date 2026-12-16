@@ -706,6 +706,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_media_element_value` | `function sgs_media_element_value( array $attributes, $name, $want = 'raw' )` | Read a media attribute's value, tolerating every storage SHAPE. | no markup |
 | `sgs_media_hover_zoom_clips` | `function sgs_media_hover_zoom_clips( array $attributes, string $block_slug ): bool` | Whether a sgs/media frame must clip: its image part (`sgsMotion.elements.media`) has a hover scale above 1 on any device, and a scaled… | no markup |
 
+#### `includes/helpers-media-from-post.php` — 1 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_media_source_from_post` | `function sgs_media_source_from_post( array $attributes, $post ): array` | The block's attributes with the post's featured image as the picture, or unchanged. | no markup |
+
 #### `includes/helpers-mega-render.php` — 3 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1165,6 +1171,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_timeline_switch_editor_data` | `function sgs_timeline_switch_editor_data( $template = null )` | What the block editor needs to print the same switch rules on its canvas: the compiled template and the sentinels in it… | no markup |
 | `sgs_timeline_switch_enqueue_editor_data` | `function sgs_timeline_switch_enqueue_editor_data()` | Publish the switch data to the block editor (`window.sgsBlocksData.timelineSwitch`), on the handle every block script shares. | no markup |
 
+#### `includes/helpers-toc.php` — 1 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_toc_heading_label` | `function sgs_toc_heading_label( array $block, string $text ): string` | The words the table of contents lists for a parsed heading block: an sgs/heading's `tocLabel` (the shorter words set under "Label in table… | no markup |
+
 #### `includes/helpers-tokens.php` — 35 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1254,7 +1266,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**121 files, 634 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**123 files, 636 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
