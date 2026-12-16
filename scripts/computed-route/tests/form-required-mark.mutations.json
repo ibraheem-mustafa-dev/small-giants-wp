@@ -5,8 +5,8 @@
 	{"file": "lib/fill-form-behaviour.mjs", "find": "} else if ( Math.abs( px - own ) > gap.tolerancePx ) {", "replace": "} else if ( true ) {", "why": "the block's own spacing is written as the draft's gap"},
 	{"file": "lib/fill-form-behaviour.mjs", "find": "if ( spread > gap.tolerancePx ) {", "replace": "if ( false ) {", "why": "stars that disagree on their gap are averaged into one write"},
 	{"file": "lib/fill-form.mjs", "find": "true === node.attributes?.required && ( form.marks.push( drawsStar( control ) ), form.gaps.push( starGapOf( control ) ) );", "replace": "form.marks.push( drawsStar( control ) ), form.gaps.push( starGapOf( control ) );", "why": "an optional field's missing star counts against the form"},
-	{"file": "lib/fill-derived-slots.mjs", "find": "add( slot, markFinder( mark.words ), 'marker', longhandsOf( 'margin' ) );", "replace": "add( slot, markFinder( mark.words ), 'marker' );", "why": "the star's margin is also read as the gap"},
-	{"file": "lib/fill-derived-slots.mjs", "find": "n.name === marks.block ? marks.marks || [] : []", "replace": "marks.marks || []", "why": "any block with the settings gets the marker slots"},
+	{"file": "lib/part-derive.mjs", "find": "add( slot, markFinder( mark.words ), 'marker', longhandsOf( 'margin' ) );", "replace": "add( slot, markFinder( mark.words ), 'marker' );", "why": "the star's margin is also read as the gap"},
+	{"file": "lib/part-derive.mjs", "find": "n.name === marks.block ? marks.marks || [] : []", "replace": "marks.marks || []", "why": "any block with the settings gets the marker slots"},
 	{"file": "lib/fill-read-collect.mjs", "find": "f.mark = star ? 'element' : lab && /\\*$/.test( ( lab.innerText || '' ).trim() ) ? 'words' : null;", "replace": "f.mark = star ? 'element' : lab && /\\*$/.test( text( lab ) ) ? 'words' : null;", "why": "a star the draft hides at the width counts as drawn"},
-	{"file": "lib/fill-derived-slots.mjs", "find": "( n.closest( 'label' ) || n.parentElement?.querySelector( 'input, select, textarea, label' ) )", "replace": "true", "why": "a footnote's star far from any field is read as the field's"}
+	{"file": "lib/part-derive-finders.mjs", "find": "( n.closest( 'label' ) || n.parentElement?.querySelector( 'input, select, textarea, label' ) )", "replace": "true", "why": "a footnote's star far from any field is read as the field's"}
 ]

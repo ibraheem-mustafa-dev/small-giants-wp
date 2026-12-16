@@ -44,7 +44,7 @@ import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
-import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-look-derive.mjs';
+import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-derive.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
 import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
@@ -58,6 +58,7 @@ import { READ_PROPS } from './lib/fill-part-look.mjs';
 import { evaluateModes, attributeAxes, attributeTerms, hoverScalesOf } from './lib/part-look-modes.mjs';
 import { accountViewModes } from './lib/part-look-account-views.mjs';
 import { loadDraft } from './lib/intake-ast.mjs';
+import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mjs';
 import { layoutEntryOnSite } from './lib/layout-posts.mjs';
 import { layoutPostsOf, readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
@@ -272,7 +273,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		let stackBelow = {};
 		let signedTabs = null;
 		const guarded = guardRead( { derive, surface, refusals } );
-		// A part with settings and no hand locator is derived from the block's own markup on the copy (lib/part-look-derive.mjs): the
+		// A part with settings and no hand locator is derived from the block's own markup on the copy (lib/part-derive-live.mjs): the
 		// surface's live page, opened as verify opens it, at 1440 (the signed-in views as the seeded customer, given --login and --seed).
 		// A page only a real order opens is not.
 		let derivedParts = null;
@@ -310,7 +311,9 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			// With derive, a group read from one part (the basket drawer's panel) and no opening steps of the client's opens through the
 			// draft's documented states (lib/part-look-opening.mjs).
 			if ( derive && group.mustLocate?.length && ! cfg.init && ! cfg.empty ) {
-				const openings = documentedOpenings( handoffRecords( repo, client ) );
+				// The ways each documented state opens by are lib/fill-open.mjs::stateOpener's, given the fact record as Fill gives it. The served
+				// page's components keep their own names here (no `Root` host: that is the state-route server Fill reads through).
+				const openings = documentedOpenings( handoffRecords( repo, client ), { facts: fs.existsSync( factsFile( repo, client ) ) ? loadFacts( client, { repo } ) : null } );
 				const tryOn = { draftDir: path.resolve( repo, entry.draftDir ), file: mainFile, spec, names: Object.keys( group.parts ), pages, route: cfg.route ?? null };
 				const probes = await probeOpenings( { ...tryOn, openings } );
 				// The visitor's way in: add on the product page, then the basket button the page shows at load.
@@ -339,10 +342,10 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 					const emptied = pins && others.length ? chooseEmptied( await probeOpenings( { ...tryOn, ...( chosen.filled.clicks ? { file: chosen.filled.file, route: chosen.filled.route ?? null } : {} ), spec: { ...spec, pins }, openings: others, withLoad: false } ), chosen.filled, group.filledShows || [] ) : null;
 					notes.push( `${ surface }: opened through the draft's documented states: ${ chosen.evidence }${ emptied ? `; ${ emptied.evidence }` : '' }` );
 					const way = chosen.filled.clicks ? { file: chosen.filled.file, route: chosen.filled.route ?? undefined, clicks: chosen.filled.clicks } : {};
-					cfg = { ...cfg, ...way, ...( chosen.init ? { init: chosen.init } : {} ), ...( emptied ? { empty: emptied.empty } : {} ) };
+					cfg = { ...cfg, ...way, ...( chosen.opener ? { opener: chosen.opener } : {} ), ...( emptied?.opener ? { emptyOpener: emptied.opener } : {} ) };
 				}
 			}
-			const got = await guarded( () => readParts( { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.clicks ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
+			const got = await guarded( () => readParts( { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => ( r.from?.stackBelow ? [ r.from.stackBelow ] : [] ) ), headed, log } ) );
 			if ( ! got ) {
 				continue;
 			}

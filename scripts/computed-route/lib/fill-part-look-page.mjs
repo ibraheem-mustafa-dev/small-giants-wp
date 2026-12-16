@@ -41,7 +41,7 @@
 //             through an unbroken chain of parents each holding the element below it alone: a picture's tile), { sibling: -1 or 1, deepest },
 //             or a list of these applied in turn
 //   minCount  fewer matches than this and the part is not found
-//   fromPart  like from, a part's elements (a part found from another part: a derived locator, lib/part-look-derive.mjs)
+//   fromPart  like from, a part's elements (a part found from another part: a derived locator, lib/part-derive-live.mjs)
 //   expect    each search root must hold exactly this many matches (before pick), else that root gives none: a derived locator's
 //             order holds only where the draft draws as many of the kind as the block does
 //   holderOf  { part, of: 'all' | 'each', holds }: the smallest element strictly holding every element of the part ('all', only
@@ -929,7 +929,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		}
 		return parts.join( '>' );
 	};
-	// Derived locators (lib/part-look-derive.mjs), run on a live page of the block: `derive.selectors` names each part's elements by
+	// Derived locators (lib/part-derive-live.mjs), run on a live page of the block: `derive.selectors` names each part's elements by
 	// the block's own markup (a CSS selector), `seeds` the parts whose locators the caller gave (as `css` locators here), `targets`
 	// the parts with no locator. Each target takes the first locator, in this grammar, that finds exactly its shown elements from a
 	// part already found: inside a found part's elements (by role, kind of text and own text, then looser; its order among them

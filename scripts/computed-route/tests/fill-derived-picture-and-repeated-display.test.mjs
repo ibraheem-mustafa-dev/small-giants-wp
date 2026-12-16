@@ -1,5 +1,5 @@
 // R127: a post card's image never turns the post list into a carousel. Two breaks, both fixed:
-//  (1) lib/fill-derived-slots.mjs::graphicIn read an svg or img only, so a draft that draws its card pictures as <image-slot> custom
+//  (1) lib/part-derive.mjs::graphicIn read an svg or img only, so a draft that draws its card pictures as <image-slot> custom
 //      elements gave the 15px arrow in each "Read article" link as the card's picture; a slot calibrated as `img` now reads an img or
 //      an image-slot, never an svg (a slot calibrated as `svg` reads an svg, an img where the element holds none);
 //  (2) lib/fill-resolve-state.mjs::alternateSlots offered the block's layout slots to a display read on an element INSIDE a repeated
@@ -9,7 +9,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { alternateSlots } from '../lib/fill-resolve-state.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { deriveSlotTargets, graphicFinder, wrapperFinder } from '../lib/fill-derived-slots.mjs';
+import { deriveSlotTargets, graphicFinder, wrapperFinder } from '../lib/part-derive.mjs';
 
 // ---- (2) alternateSlots
 const cal = { elements: {}, settings: {}, discovered: { layout: { display: { slots: [ '', '.sgs-post-grid__inner' ], values: { carousel: { 1440: 'flex' }, grid: { 1440: 'grid' } } } } } };

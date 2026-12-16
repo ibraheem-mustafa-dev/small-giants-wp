@@ -1,7 +1,12 @@
-// Derived slot finders (Spec 48 FR-48-6): a calibrated part of a block that no draftSlots finder names is read at the draft
-// element the block's own markup places it at, found by structure inside the node's draft element, never by a name or a hand
-// list. The parts the shop look derives the same way are lib/part-look-derive.mjs's. Two kinds, each from the block's setting
-// record (its calibrated element paths) and the draft:
+// The one deriver (Spec 48 FR-48-6, FR-48-60 to FR-48-62, FR-48-87): which draft element a part of a block is read at when no
+// draftSlots finder names it. `deriveTargets` is its entry, run once by fill.mjs over the surface's nodes: the draft elements the
+// client's shop parts record locates (lib/part-derive-shop.mjs) first, then the elements the block's own markup places by
+// structure inside the node's draft element (`deriveSlotTargets`, below), so one slot is read at one element whichever finder
+// names it. The part of a shop block no hand locator names is found on the finished page's own markup by
+// lib/part-derive-live.mjs (the shop look, part-look.mjs); the in-page finders are lib/part-derive-finders.mjs. All three are
+// re-exported here: this is the only module a caller imports. A calibrated part of a block that no draftSlots finder names is read
+// at the draft element the block's own markup places it at, found by structure inside the node's draft element, never by a name or
+// a hand list. Kinds, each from the block's setting record (its calibrated element paths) and the draft:
 //   graphic  a slot whose element is a drawing or a picture (its path ends in `svg` or `img`, or the look records that tag
 //            for it), or a wrapper that only sizes one (every setting calibrated there paints a size, and its only element
 //            child is such a slot): the one drawing the
@@ -37,8 +42,13 @@ import { calSameBox } from './fill-same-box.mjs';
 import { finderKind } from './fill-skeleton.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
 import { markRules } from './fill-form-behaviour.mjs';
+import { GRAPHIC_TAGS, graphicFinder, markFinder, wrapperFinder } from './part-derive-finders.mjs';
+import { shopPartTargets } from './part-derive-shop.mjs';
 
-export const GRAPHIC_TAGS = [ 'svg', 'img' ];
+export * from './part-derive-finders.mjs';
+export * from './part-derive-shop.mjs';
+export * from './part-derive-live.mjs';
+
 // What an own-words text part reads from the element it shares with other parts: the text's look only.
 export const TEXT_ONLY = [ 'color', 'font-family', 'font-size', 'font-style', 'font-weight', 'line-height', 'letter-spacing', 'text-transform' ];
 const ITEM_PART = /^(.*:nth-of-type\((\d+)\)) > \.[a-z0-9-]+__([a-z0-9-]+)$/i;
@@ -99,42 +109,6 @@ export function graphicSlot( cal, p ) {
 // Whether a slot sits inside a repeated item of the block (an :nth-of-type step before its last).
 export const repeatedSlot = ( p ) => steps( p ).slice( 0, -1 ).some( ( s ) => /:nth-of-type\(/.test( s ) );
 
-// In-page (a `js` finder, run with the node's draft element as `root`): the drawing a graphic slot reads. `owner` is the node's
-// index: a drawing inside another node's element (stamped data-fill-owner by the read) is that node's. `repeated`: the first
-// drawing when every drawing is a copy of one template element (the nearest data-dc-tpl at or above it), else only a lone one.
-// `tag`: what the slot's calibrated element is. A slot of `img` reads a picture, an img or the `image-slot` custom element a draft
-// draws one as (lib/fill-list-items.mjs::IMAGE_TAGS), never the svg arrow in a text link; a slot of `svg` reads an svg where the
-// element holds one (an img where it holds none); any other slot reads either.
-export function graphicIn( root, owner, repeated, tag ) {
-	const shown = ( e ) => e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility;
-	// The element above the drawing that a read stamped: a stamp on the drawing itself may be this very finder's.
-	const ownerOf = ( e ) => e.parentElement?.closest( '[data-fill-owner]' )?.getAttribute( 'data-fill-owner' );
-	const found = ( selector ) => [ ...root.querySelectorAll( selector ) ].filter( ( e ) => shown( e ) && ! e.parentElement?.closest( 'svg' ) && String( owner ) === ownerOf( e ) );
-	const all = 'img' === tag ? found( 'img, image-slot' ) : 'svg' === tag && found( 'svg' ).length ? found( 'svg' ) : found( 'svg, img' );
-	if ( 1 === all.length ) {
-		return all[ 0 ];
-	}
-	if ( ! repeated || ! all.length ) {
-		return null;
-	}
-	const tplOf = ( e ) => e.closest( '[data-dc-tpl]' )?.getAttribute( 'data-dc-tpl' ) ?? null;
-	const first = tplOf( all[ 0 ] );
-	return null !== first && all.every( ( e ) => tplOf( e ) === first ) ? all[ 0 ] : null;
-}
-
-// In-page (a `js` finder, run with the node's draft element as `root`): the first shown leaf element whose words match `words`
-// (a regular expression source, case-insensitive) inside a label or beside a form control. A hidden mark is not found, so a width
-// that hides it reads nothing there.
-export function markIn( root, words ) {
-	const re = new RegExp( words, 'i' );
-	const text = ( n ) => ( n.textContent || '' ).replace( /\s+/g, ' ' ).trim();
-	const shown = ( n ) => n.getClientRects().length > 0 && 'hidden' !== getComputedStyle( n ).visibility;
-	return [ ...root.querySelectorAll( '*' ) ].find( ( n ) => ! n.children.length && re.test( text( n ) ) && shown( n ) && ( n.closest( 'label' ) || n.parentElement?.querySelector( 'input, select, textarea, label' ) ) ) ?? null;
-}
-
-// The `js` finder for a mark slot.
-export const markFinder = ( words ) => ( { js: `( root ) => ( ${ markIn.toString() } )( root, ${ JSON.stringify( words ) } )` } );
-
 // The tag of the drawing a graphic or wrapper slot stands for (`svg` or `img`): the slot's own element, or the one drawing a wrapper holds.
 function drawingTag( cal, p ) {
 	for ( let at = p; at; at = childPaths( cal, at ).length === 1 ? childPaths( cal, at )[ 0 ] : null ) {
@@ -151,20 +125,6 @@ export function wrapperSlot( cal, p ) {
 	const kids = childPaths( cal, p );
 	return ! graphicSlot( cal, p ) && 1 === kids.length && GRAPHIC_TAGS.includes( elementTag( cal, kids[ 0 ] ) );
 }
-
-// In-page: the element a wrapper slot reads, the parent of the drawing `find` (graphicIn) picks when it holds that drawing
-// alone and lies inside the node's element.
-export function wrapperIn( root, owner, repeated, find, tag ) {
-	const d = find( root, owner, repeated, tag );
-	const p = d?.parentElement;
-	return p && p !== root && root.contains( p ) && 1 === p.children.length ? p : null;
-}
-
-// The `js` finder for a wrapper slot of node `owner`.
-export const wrapperFinder = ( owner, repeated, tag = null ) => ( { js: `( root ) => ( ${ wrapperIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated }, ${ graphicIn.toString() }, ${ JSON.stringify( tag ) } )` } );
-
-// The `js` finder for a graphic slot of node `owner`.
-export const graphicFinder = ( owner, repeated, tag = null ) => ( { js: `( root ) => ( ${ graphicIn.toString() } )( root, ${ JSON.stringify( String( owner ) ) }, ${ !! repeated }, ${ JSON.stringify( tag ) } )` } );
 
 // The nearest inventory element holding every key (null when none, or a key the inventory lacks).
 function holderOf( m, keys ) {
@@ -376,4 +336,16 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 		}
 	}
 	return { derived, notes };
+}
+
+// Every target the surface's nodes take beyond the draftSlots finders: the shop parts' located elements, then the elements found by
+// structure, in one pass over `nodes` (lib/fill-skeleton.mjs::skeletonNodes, targets added in place). A slot a node already reads is never given a second target: a shop part's slot is exact (each copy of a repeated part keeps its own
+// `:nth-of-type` step), a structure-found slot compares with its steps dropped (LOOSE). shop:
+// { record, facts, rootComponent, db } (the client's shop parts record and what resolves it) or null; the other fields are
+// deriveSlotTargets'. Returns { derived: [ { index, block, slot, kind } ] (found by structure), added: [ { part, node, slot, finder } ]
+// (found by the shop parts record), notes }.
+export function deriveTargets( { nodes, calFor, m = null, isBlock = () => false, marks, shop = null } ) {
+	const fromShop = shop ? shopPartTargets( { ...shop, nodes, calFor } ) : { added: [], notes: [] };
+	const fromStructure = deriveSlotTargets( { nodes, calFor, m, isBlock, ...( marks ? { marks } : {} ) } );
+	return { derived: fromStructure.derived, added: fromShop.added, notes: [ ...fromShop.notes, ...fromStructure.notes ] };
 }

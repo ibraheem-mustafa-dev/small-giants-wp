@@ -1,0 +1,9 @@
+[
+	{ "file": "lib/part-derive.mjs", "find": "const fromShop = shop ? shopPartTargets( { ...shop, nodes, calFor } ) : { added: [], notes: [] };", "replace": "const fromShop = { added: [], notes: [] };", "why": "the shop parts' elements are never given to Fill as targets" },
+	{ "file": "lib/part-derive.mjs", "find": "added: fromShop.added, notes", "replace": "added: [], notes", "why": "the shop-part targets are added to the nodes but not reported" },
+	{ "file": "lib/part-derive.mjs", "find": "derived: fromStructure.derived", "replace": "derived: []", "why": "the structure-found targets are not reported" },
+	{ "file": "lib/part-look-run.mjs", "find": "if ( config?.opener ) {", "replace": "if ( false ) {", "why": "the documented state is never opened" },
+	{ "file": "lib/part-look-run.mjs", "find": "const verdict = await openState( page, config.opener, width );", "replace": "const verdict = { ok: true };", "why": "a state no way opens is taken as open" },
+	{ "file": "lib/part-look-opening.mjs", "find": "const script = opener?.ways?.length ? describeWays( opener ) : null;", "replace": "const script = null;", "why": "no documented state is an opening" },
+	{ "file": "lib/part-look-opening.mjs", "find": "return { init: filled.script, opener: filled.opener ?? null,", "replace": "return { init: filled.script, opener: null,", "why": "the filled drawer's opener is dropped, so its state is never opened" }
+]

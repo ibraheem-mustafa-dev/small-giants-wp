@@ -1,4 +1,4 @@
-// Derived slot finders (lib/fill-derived-slots.mjs): a calibrated part no draftSlots finder names is read at the draft element
+// Derived slot finders (lib/part-derive.mjs): a calibrated part no draftSlots finder names is read at the draft element
 // the block's markup places it at, found by structure inside the node's draft element.
 // Run: node scripts/computed-route/tools/run-tests.mjs tests/fill-derived-slots.test.mjs
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { loadChromium } from '../lib/fill-read.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { scopeFinder, scopeSelector, SCOPE_ATTR } from '../lib/fill-skeleton.mjs';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
-import { childHost, deriveSlotTargets, dropSharedReads, graphicSlot, holderSlots, repeatedSlot, wrapperSlot } from '../lib/fill-derived-slots.mjs';
+import { childHost, deriveSlotTargets, dropSharedReads, graphicSlot, holderSlots, repeatedSlot, wrapperSlot } from '../lib/part-derive.mjs';
 
 const set = ( slot, property ) => ( { slot, property } );
 // An icon block as its setting record calibrates it: a painted shape, a glyph box sized by iconSize, the svg inside it.

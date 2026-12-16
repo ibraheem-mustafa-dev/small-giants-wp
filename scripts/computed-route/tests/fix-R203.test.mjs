@@ -1,7 +1,7 @@
 // Fix card R203 (Mama's headings paint negative letter-spacing where the draft says normal): Fill's baseline for an inherited property
 // on a heading whose `level` is unset must be the theme's heading element style (the snapshot's h2 letter-spacing -0.015em), ahead of
 // the parent. lib/fill-resolve-state.mjs::tagOf reads the tag from `cal.elements[''][_tag]`, but the calibration record keeps `_tag`
-// per width (`cal.elements[''][1440]._tag`, as lib/fill-derived-slots.mjs::elementTag reads it), so the tag is unknown, the theme step
+// per width (`cal.elements[''][1440]._tag`, as lib/part-derive.mjs::elementTag reads it), so the tag is unknown, the theme step
 // owns nothing, and the row is judged equal against the parent's 'normal' (the theme step then answers its initial 'normal').
 import test from 'node:test';
 import assert from 'node:assert/strict';

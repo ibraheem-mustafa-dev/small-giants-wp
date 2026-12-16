@@ -1,6 +1,6 @@
 [
-	{"file": "lib/fill-derived-slots.mjs", "find": "'img' === tag ? found( 'img, image-slot' ) :", "replace": "false ? found( 'img, image-slot' ) :", "why": "a picture slot reads an svg or an img again, so the arrow in a link is the card's picture"},
-	{"file": "lib/fill-derived-slots.mjs", "find": "'svg' === tag && found( 'svg' ).length ? found( 'svg' ) :", "replace": "'svg' === tag ? found( 'svg' ) :", "why": "a slot of svg reads nothing where the element draws an img"},
-	{"file": "lib/fill-derived-slots.mjs", "find": "return tag;", "replace": "return null;", "why": "the finder never learns the slot's drawing tag"},
+	{"file": "lib/part-derive-finders.mjs", "find": "'img' === tag ? found( 'img, image-slot' ) :", "replace": "false ? found( 'img, image-slot' ) :", "why": "a picture slot reads an svg or an img again, so the arrow in a link is the card's picture"},
+	{"file": "lib/part-derive-finders.mjs", "find": "'svg' === tag && found( 'svg' ).length ? found( 'svg' ) :", "replace": "'svg' === tag ? found( 'svg' ) :", "why": "a slot of svg reads nothing where the element draws an img"},
+	{"file": "lib/part-derive.mjs", "find": "return tag;", "replace": "return null;", "why": "the finder never learns the slot's drawing tag"},
 	{"file": "lib/fill-resolve-state.mjs", "find": "/:nth-of-type\\(\\d+\\)/.test( String( own ?? '' ) ) ) {", "replace": "/:nth-of-type\\(\\d+\\)$/.test( String( own ?? '' ) ) ) {", "why": "only the repeated item itself, not an element inside it, is kept from the layout slots"}
 ]

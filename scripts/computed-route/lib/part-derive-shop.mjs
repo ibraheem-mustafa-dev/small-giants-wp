@@ -1,14 +1,14 @@
-// The draft elements of the shop parts (Spec 48 FR-48-60 to FR-48-62), found by their locators and given to Fill to read.
+// The draft elements of the shop parts (Spec 48 FR-48-60 to FR-48-62), found by their locators and given to Fill to read (a pass of the
+// one deriver, lib/part-derive.mjs::deriveTargets).
 // `build/shop-parts.json` carries, for each part, the template key (`<dc>/<data-dc-tpl>`, lib/fact-key.mjs::templateKey) of
 // every draft element its units were found on. A part whose home settings paint one framework part (the settings' shared
-// DB css_element: the basket line's thumbnail, the sticky bar) has a calibrated slot on the block (lib/fill-part-pairing.mjs::partHome);
+// DB css_element: the basket line's thumbnail, the sticky bar) has a calibrated slot on the block (the exact slot, `:nth-of-type` steps kept, lib/fill-part-pairing.mjs::exactHome: each copy of a repeated part has its own);
 // the part's located element (its one locator, else the deepest element ancestor all its locators share: a bar whose
 // units are its price text and its button is the bar) becomes the measuring target of that slot on every node of the block, so the resting pass
 // writes its style values to the settings of that part like any other target. A part whose settings paint no part, or
 // several, or whose element the fact record has no instance for, is a note naming why it is not measured.
 import { attrsFor } from './db.mjs';
-import { LOOSE } from './resolve.mjs';
-import { partHome } from './fill-part-pairing.mjs';
+import { exactHome } from './fill-part-pairing.mjs';
 import { servedKey } from './key-space.mjs';
 import { parseInstanceKey } from './fact-key.mjs';
 import { readLocators } from './fill-part-look-modes.mjs';
@@ -107,8 +107,7 @@ export function shopPartTargets( { record, nodes, facts, rootComponent, db, calF
 				continue;
 			}
 			const cal = calFor( block );
-			const home = partHome( db, block, cal, named.element, null );
-			const slot = null === home ? null : Object.values( cal.settings ).map( ( x ) => x.slot ).find( ( p ) => LOOSE( p ) === home );
+			const slot = exactHome( db, block, cal, named.element );
 			if ( ! slot ) {
 				out.notes.push( `shop part ${ part.id } (${ s.kind }): the calibration of ${ block } has no slot for its ${ named.element } part` );
 				continue;

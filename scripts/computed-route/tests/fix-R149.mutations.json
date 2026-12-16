@@ -6,25 +6,25 @@
 		"why": "a capped field with no drawn counter keeps the block's counter"
 	},
 	{
-		"file": "lib/fill-derived-slots.mjs",
+		"file": "lib/part-derive.mjs",
 		"find": "k.key !== own && ! m.kids( k ).length && new RegExp( counter.words ).test(",
 		"replace": "k.key !== own && ! m.kids( k ).length && ! new RegExp( counter.words ).test(",
 		"why": "any leaf but a counter is taken for the counter"
 	},
 	{
-		"file": "lib/fill-derived-slots.mjs",
+		"file": "lib/part-derive.mjs",
 		"find": "depth < 3 && below( up ).filter( ( k ) => CONTROLS.includes( k.tag ) ).length < 2",
 		"replace": "depth < 3 && false",
 		"why": "no field group is found, so the counter is never searched"
 	},
 	{
-		"file": "lib/fill-derived-slots.mjs",
+		"file": "lib/part-derive.mjs",
 		"find": "depth < 3 && below( up )",
 		"replace": "depth < 1 && below( up )",
 		"why": "the counter is searched only in the control's parent, so one drawn higher is missed (the reviewed regression)"
 	},
 	{
-		"file": "lib/fill-derived-slots.mjs",
+		"file": "lib/part-derive.mjs",
 		"find": "below( up ).filter( ( k ) => CONTROLS.includes( k.tag ) ).length < 2",
 		"replace": "true",
 		"why": "the group climbs past another field's control, so that field's counter is taken"

@@ -6,7 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chooseEmptied, chooseOpenings, documentedOpenings, isScript, pinsOf, visitorAtEveryWidth, visitorOpening } from '../lib/part-look-opening.mjs';
+import { chooseEmptied, chooseOpenings, documentedOpenings, pinsOf, visitorAtEveryWidth, visitorOpening } from '../lib/part-look-opening.mjs';
+import { describeWays } from '../lib/fill-open.mjs';
 import { openPage } from '../lib/part-look-run.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
@@ -19,23 +20,19 @@ const BAG = { id: 'S-24', kind: 'drawer', route: '*', states: [
 	{ name: 'open, with items', how_to_reach: 'L.setState({bagOpen:true, bag:[{pid:5,size:\'M\',lens:null}]})' },
 ] };
 
-test( 'MUST FAIL: a state\'s step is code only when it compiles and calls or sets something', () => {
-	assert.equal( isScript( 'MM.cart.clear(); dcLogic(\'SiteHeader\').setState({ basket: true })' ), true );
-	assert.equal( isScript( 'L.setState({bagOpen:true})' ), true );
-	for ( const prose of [ 'Default', 'Add an item, then open', 'Sign in, or L.setState({page:\'account\'})', 'Tick "This is a gift" (MM.cart.setGift({ on: true }))', '', null, 'bagOpen' ] ) {
-		assert.equal( isScript( prose ), false, prose );
-	}
-} );
-
-test( 'MUST FAIL: the openings are the code steps of the draft\'s site-wide overlays, once each', () => {
+test( 'MUST FAIL: the openings are the ways Fill\'s stateOpener builds for the draft\'s site-wide overlay states, once each', () => {
 	const records = [
 		BAG,
 		{ id: 'S-05', kind: 'drawer', route: '*', states: [ { name: 'open', how_to_reach: 'L.setState({bagOpen:true, bag:[]})' }, { name: 'shut', how_to_reach: 'Default' } ] },
 		{ id: 'S-17', kind: 'drawer', route: 'shop', states: [ { name: 'open', how_to_reach: 'L.setState({filters:true})' } ] },
-		{ id: 'S-41', kind: 'page', route: '*', states: [ { name: 'default', how_to_reach: 'L.setState({page:\'signin\'})' } ] },
+		{ id: 'S-41', kind: 'page', route: '*', states: [ { name: 'open', how_to_reach: 'L.setState({page:\'signin\'})' } ] },
+		{ id: 'S-06', kind: 'modal', route: '*', states: [ { name: 'open', how_to_reach: 'Add an item, then open' } ] },
 		{ id: 'S-04', kind: 'drawer', states: [ { name: 'open, empty', how_to_reach: 'MM.cart.clear(); dcLogic(\'SiteHeader\').setState({ basket: true })' } ] },
 	];
-	assert.deepEqual( documentedOpenings( records ).map( ( o ) => `${ o.record } ${ o.state }` ), [ 'S-24 closed', 'S-24 open, empty', 'S-24 open, with items', 'S-04 open, empty' ], 'one route\'s drawer, a page, prose and a repeated step are not tried' );
+	const got = documentedOpenings( records );
+	assert.deepEqual( got.map( ( o ) => `${ o.record } ${ o.state }` ), [ 'S-24 open, empty', 'S-24 open, with items', 'S-04 open, empty' ], 'a shut state, one route\'s drawer, a page, prose and a repeated step are not tried' );
+	assert.ok( got.every( ( o ) => o.opener?.ways?.length && o.script === describeWays( o.opener ) ), 'each opening carries the opener Fill\'s openState applies, and its text' );
+	assert.deepEqual( got[ 2 ].opener.ways[ 0 ].calls.map( ( c ) => [ c.ident, c.component ?? null ] ), [ [ 'MM', null ], [ 'dcLogic', 'SiteHeader' ] ], 'a store call and a component call are both kept, as Fill reads them' );
 } );
 
 const DRAWER = { tpl: '1193', host: null };
@@ -55,7 +52,7 @@ test( 'MUST FAIL: the filled drawer is the read locating the panel with the most
 	assert.equal( pinsOf( { drawer: 'panel' }, { stamps: {} } ), null, 'an unstamped panel pins nothing, so no emptied read is tried' );
 	// Pinned to that drawer, the emptied step adds its empty parts; a configurator overlay pinned to the drawer shows nothing new.
 	const pinned = [ probe( 'recommending', [ 'panel', 'emptyMessage', 'emptyCta', 'emptyBody', 'subtotal', 'checkout' ] ), probe( 'empty', [ 'panel', 'emptyMessage', 'emptyCta' ] ), probe( 'configurator', [] ), probe( 'other', [ 'item', 'zzz' ] ), probe( 'items', [ 'q', 'r' ] ), probe( 'bad', [ 'x' ], { error: 'boom' } ) ];
-	assert.deepEqual( chooseEmptied( pinned, got.filled, [ 'item' ] ), { empty: 'empty', evidence: 'emptied: empty (2 more parts)' }, 'the barest read adding parts; one still drawing an item line is no emptied read' );
+	assert.deepEqual( chooseEmptied( pinned, got.filled, [ 'item' ] ), { empty: 'empty', opener: null, evidence: 'emptied: empty (2 more parts)' }, 'the barest read adding parts; one still drawing an item line is no emptied read' );
 	assert.equal( chooseEmptied( [ probe( 'a', [ 'panel', 'emptyMessage' ] ), probe( 'b', [ 'emptyCta', 'emptyBody' ] ) ], got.filled ).empty, 'b', 'equally bare: the one adding more parts' );
 	assert.equal( chooseEmptied( [ probe( 'same', [ 'panel', 'item' ] ) ], got.filled ), null, 'a step adding no part is no emptied read' );
 	// A drawer open at load (the store seeds it) needs no step: init stays null.

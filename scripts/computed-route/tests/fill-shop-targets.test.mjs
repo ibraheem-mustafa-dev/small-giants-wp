@@ -1,4 +1,4 @@
-// Fill measures the shop parts' draft elements by their locators (lib/fill-shop-targets.mjs): over the committed Mama's
+// Fill measures the shop parts' draft elements by their locators (lib/part-derive-shop.mjs): over the committed Mama's
 // record and the real framework DB, a part whose settings paint one framework part gets that part's slot as a target on its
 // block's node, and a read of that element is written to the part's settings.
 import test from 'node:test';
@@ -10,7 +10,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
-import { shopPartTargets, partElement, instanceOf, locatedElement } from '../lib/fill-shop-targets.mjs';
+import { shopPartTargets, partElement, instanceOf, locatedElement } from '../lib/part-derive-shop.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const record = JSON.parse( fs.readFileSync( path.join( HERE, '../../../sites/mamas-munches-redesign/build/shop-parts.json' ), 'utf8' ) );
@@ -79,6 +79,24 @@ test( 'a node that already measures the slot keeps its own target, and a block a
 	assert.equal( nodes[ 0 ].targets.find( ( t ) => t.slot === SLOT ).finder.tpl, 'Root/9#0' );
 	const none = shopPartTargets( { record, nodes: skeletonNodes( [ { name: 'sgs/container', draftRef: { tpl: 'Root/1#0' }, attributes: {}, innerBlocks: [] } ] ), facts, rootComponent: ROOT, db, calFor } );
 	assert.deepEqual( none.added, [] );
+} );
+
+// A part repeated in its block (the thumbnail drawn once per line, calibrated at each copy's own `:nth-of-type` slot): the part's
+// home is the exact slot most of its settings were measured at (lib/fill-part-pairing.mjs::exactHome), never the first slot of the
+// same loose path, and a node that already measures another copy still gets this one.
+test( 'MUST FAIL: a repeated part is measured at the copy most of its settings sit at, and another copy already measured does not hide it', () => {
+	const COPY1 = `${ SLOT }:nth-of-type(1)`;
+	const COPY2 = `${ SLOT }:nth-of-type(2)`;
+	const at = ( slot ) => ( { slot, slots: [ slot ], reaches: [ slot ], property: 'background-color', state: null, forms: [], transform: null, reachedAt: THREE, effects: [], variants: [ 0 ] } );
+	const repeated = { ...cal, settings: { itemThumbRadius: at( COPY1 ), itemThumbBg: at( COPY2 ), itemThumbSize: at( COPY2 ) } };
+	const { nodes } = surface();
+	nodes[ 0 ].targets.push( { id: `0:${ COPY1 }`, index: 0, slot: COPY1, finder: { tpl: 'Root/9#0' }, scoped: true } );
+	const out = shopPartTargets( { record, nodes, facts, rootComponent: ROOT, db, calFor: () => repeated } );
+	assert.deepEqual( out.added.filter( ( a ) => 'drawer-line-image' === a.part ).map( ( a ) => a.slot ), [ COPY2 ] );
+	assert.equal( nodes[ 0 ].targets.find( ( t ) => t.slot === COPY1 ).finder.tpl, 'Root/9#0', 'the other copy keeps its own target' );
+	// Negative control: with the copies measured at one slot each way round, the more settings win and a lone copy has its own.
+	const lone = shopPartTargets( { record, nodes: surface().nodes, facts, rootComponent: ROOT, db, calFor: () => ( { ...cal, settings: { itemThumbBg: at( COPY1 ) } } ) } );
+	assert.deepEqual( lone.added.filter( ( a ) => 'drawer-line-image' === a.part ).map( ( a ) => a.slot ), [ COPY1 ] );
 } );
 
 test( 'the block\'s wrapper settings do not make a part ambiguous, and locators with no recorded ancestry are a note, not the first one', () => {

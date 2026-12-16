@@ -1,12 +1,12 @@
 // EC-023: the basket block draws two drawings, the button's icon (in flow) and the close cross of its panel (the panel is
 // positioned out of flow). The draft's button holds one drawing, and a graphic slot reads "the one drawing the node's element
-// holds" (lib/fill-derived-slots.mjs::graphicIn), so both slots read the button's icon: the close cross took the icon's
+// holds" (lib/part-derive.mjs::graphicIn), so both slots read the button's icon: the close cross took the icon's
 // resting colour and its hover colour, which Fill then held onto the drawer's text. A drawing beneath a part drawn out of flow
 // is derived only where the block has no drawing in flow to claim the node's one. Planted look, no site.
 // Run: node scripts/computed-route/tools/run-tests.mjs tests/fill-derived-competing-drawings.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deriveSlotTargets, outOfFlowSlot } from '../lib/fill-derived-slots.mjs';
+import { deriveSlotTargets, outOfFlowSlot } from '../lib/part-derive.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
 const at = ( position ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, { position, display: 'block' } ] ) );

@@ -1,5 +1,5 @@
 // Fix card R045 (MM-049): lib/fill-picture-box.mjs::pictureBoxReads skips a media part that already has a target
-// (`rec.targets.some( t => t.slot === slot ) -> continue`), and the derived-slot pass (lib/fill-derived-slots.mjs::deriveSlotTargets,
+// (`rec.targets.some( t => t.slot === slot ) -> continue`), and the derived-slot pass (lib/part-derive.mjs::deriveSlotTargets,
 // kind graphic) has already added a target at `.sgs-media-el` for every sgs/media, so a draft box painting its picture as a background
 // is never read at the picture part (no object-fit, object-position). A derived part target at the picture part is replaceable by the
 // picture read. Asserted on a background-size cover tile, the form pictureBoxReads already handles (the 62% size is the card's second break).

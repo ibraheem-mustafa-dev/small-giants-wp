@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb } from './db.mjs';
 import { serveDraft } from './draft.mjs';
 import { loadChromium } from './fill-read.mjs';
+import { openState } from './fill-open.mjs';
 import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { SCRATCH_NAME, assertUnprotected, readTargets, targetOf } from './site-targets.mjs';
 import { wpEvalRunner } from './calibration-refs.mjs';
@@ -74,6 +75,16 @@ export async function openPage( browser, { url, width, config } ) {
 		if ( failure ) {
 			await ctx.close();
 			throw new Error( failure );
+		}
+		await page.waitForTimeout( 900 );
+	}
+	// A state the handoff record documents opens as Fill opens its state surfaces (lib/fill-open.mjs::openState: the ways of the opener
+	// lib/part-look-opening.mjs::documentedOpenings built, each tried in order); one no way opens fails the open.
+	if ( config?.opener ) {
+		const verdict = await openState( page, config.opener, width );
+		if ( ! verdict.ok ) {
+			await ctx.close();
+			throw new Error( verdict.reason || `the state ${ config.opener.id ?? '' } did not open` );
 		}
 		await page.waitForTimeout( 900 );
 	}
@@ -185,10 +196,10 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 				await ctx.close();
 			}
 		}
-		if ( config?.empty ) {
+		if ( config?.empty || config?.emptyOpener ) {
 			const url = `${ served.url }${ encodeURIComponent( files[ 0 ] ) }`;
 			for ( const width of WIDTHS ) {
-				const { ctx, page } = await openPage( browser, { url, width, config: { route: config.route || null, init: config.empty } } );
+				const { ctx, page } = await openPage( browser, { url, width, config: { route: config.route || null, init: config.empty || null, opener: config.emptyOpener || null } } );
 				try {
 					const pins = emptyPins( spec, reads, width );
 					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages, pxTol: PX_TOL } );

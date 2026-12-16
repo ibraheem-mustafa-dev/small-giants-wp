@@ -11,7 +11,7 @@ import { READ_PROPS, buildLook } from '../lib/fill-part-look.mjs';
 import { compareSettings } from '../lib/part-look-compare.mjs';
 import { reportMarkdown } from '../lib/part-look-report.mjs';
 import { elementOf, liveSelectorsFor, NOT_ON_SURFACE, verifySurface } from '../lib/part-look-verify.mjs';
-import { notDrawnOf } from '../lib/part-look-derive.mjs';
+import { notDrawnOf } from '../lib/part-derive-live.mjs';
 import { notDrawnNote, strictFailuresOf } from '../part-look.mjs';
 
 const BASE = Object.fromEntries( READ_PROPS.map( ( p ) => [ p, /-width$|^margin|^padding|radius$|-gap$/.test( p ) ? '0px' : '' ] ) );

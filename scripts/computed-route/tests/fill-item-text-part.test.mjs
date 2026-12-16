@@ -1,7 +1,7 @@
 // A numbered step's title is the step element's own bare text beside the number's span (Eye Care Home's "How it works" list: an
 // `<li>` holding `<span>1</span>` and the title typed after it). The skeleton pairs the number (a child element) and no title, because
 // pairing looks for child elements only, so the block's title kept its default 20px / 700 where the draft's text is 15.5px / 400 (EC-216).
-// lib/fill-derived-slots.mjs::deriveSlotTargets pairs the item element as the title part (kind item-text) and reads it for text
+// lib/part-derive.mjs::deriveSlotTargets pairs the item element as the title part (kind item-text) and reads it for text
 // properties only (`only`): a full read of the `<li>` would turn its padding, border and gap into title settings.
 // Inputs: Eye Care's saved Home inventory (the list and its ancestors, trimmed to tests/fixtures/fix-R086/) and the sgs/process-steps
 // record fixture (tests/fixtures/records/eye-care-ward-end), run through the skeleton proposal, the derived slot targets and Fill.
@@ -18,7 +18,7 @@ import { inventoryModel } from '../lib/skeleton-model.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
-import { deriveSlotTargets, TEXT_ONLY } from '../lib/fill-derived-slots.mjs';
+import { deriveSlotTargets, TEXT_ONLY } from '../lib/part-derive.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );

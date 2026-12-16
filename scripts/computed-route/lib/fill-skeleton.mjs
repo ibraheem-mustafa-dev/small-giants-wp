@@ -318,7 +318,7 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {
 			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
 		}
-		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/fill-derived-slots.mjs), one finder.
+		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/part-derive.mjs), one finder.
 		if ( undefined !== node.draftItemHolder && ( undefined === node.draftRef || finderProblem( node.draftItemHolder ) ) ) {
 			problems.push( `${ label } draftItemHolder must be one finder on a node with a draftRef` );
 		}
@@ -396,7 +396,7 @@ export function skeletonProblems( tree ) {
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
 const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
-// The draft element holding a block's items (lib/fill-derived-slots.mjs): a draft key too, dropped from the tree Fill writes.
+// The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 
 // The origin map of a skeleton: for every node whose draftRef is a tpl finder, { [cr-ref]: { tpl, fingerprint, slots } }

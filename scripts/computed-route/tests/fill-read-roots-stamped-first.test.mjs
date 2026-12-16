@@ -1,5 +1,5 @@
 // Fill's read stamps every node's root element before it resolves a derived slot (lib/fill-read-collect.mjs::collectMany), so a derived
-// graphic slot (lib/fill-derived-slots.mjs::graphicFinder, its `graphicIn` ownership test) never takes a drawing that a later node's root
+// graphic slot (lib/part-derive.mjs::graphicFinder, its `graphicIn` ownership test) never takes a drawing that a later node's root
 // owns as its node's one drawing. Real case (fix card R023, Eye Care product page): the buy box (node 2) is listed before the WhatsApp block
 // (node 7) inside it; resolved before node 7 stamped its root, the buy box's graphic slot took the WhatsApp icon (an img in a 38px circle) as
 // its one drawing, and its 38px became the photo frame's resting width (EC-108, EC-131). The page shapes below are the structures of each
@@ -8,7 +8,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { collectMany } from '../lib/fill-read-collect.mjs';
-import { graphicFinder, wrapperFinder } from '../lib/fill-derived-slots.mjs';
+import { graphicFinder, wrapperFinder } from '../lib/part-derive.mjs';
 import { collectPair, resolveFinder, DEFAULT_PROPS } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 

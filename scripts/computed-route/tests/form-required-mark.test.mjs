@@ -4,7 +4,7 @@
 // contact form, Indus's enquiry), and a draft's coloured star kept the block's colour. Now:
 //   - no required field shows a star in the draft: the form writes requiredMarkHidden {desktop:true} (lib/fill-form-behaviour.mjs::requiredMarkWrites);
 //   - every required field shows one: nothing is hidden, and the star's colour and gap are read at the star's own element, a `marker`
-//     derived slot (lib/fill-derived-slots.mjs::markFinder), and written as requiredMarkColour and requiredMarkGap; the optional tag's
+//     derived slot (lib/part-derive.mjs::markFinder), and written as requiredMarkColour and requiredMarkGap; the optional tag's
 //     colour and type are read the same way;
 //   - some show one and some do not: the one setting cannot say so, and a named row records that.
 // Inputs: the form-behaviour fixtures of Indus's enquiry and Mama's contact form (the committed draft, skeleton and fact record), Indus's
@@ -17,7 +17,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { formWrites, formSources } from '../lib/fill-form.mjs';
 import { formDraftFolder, requiredMarkWrites, drawsStar, starGapOf, markRules } from '../lib/fill-form-behaviour.mjs';
-import { deriveSlotTargets, dropSharedReads, markFinder } from '../lib/fill-derived-slots.mjs';
+import { deriveSlotTargets, dropSharedReads, markFinder } from '../lib/part-derive.mjs';
 import { collectMany } from '../lib/fill-read-collect.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';

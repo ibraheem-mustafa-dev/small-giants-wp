@@ -4,8 +4,9 @@
 //   it becomes the surface's `route` (part-look.mjs::logicRouteOf; part-look.mjs::refusalOf refuses a one-file read without one).
 // - A group that must locate one part every other part is read from (the basket drawer's panel, `mustLocate`) is opened through
 //   the draft's own documented states: the handoff record (`sites/<client>/handoff/surfaces.json`, written by the Claude Design
-//   hand-off for every draft) gives each state of a site-wide overlay a `how_to_reach`. Each one that is code (it compiles and
-//   calls or sets something) is tried on the draft at 1440, as is the page with no step: the read that locates the must-locate
+//   hand-off for every draft) gives each state of a site-wide overlay a `how_to_reach`. Each state is opened the way Fill opens a
+//   surface that exists only while a state holds: lib/fill-open.mjs::stateOpener builds its ways (state keys, setState and store
+//   calls), lib/fill-open.mjs::openState applies them. Each state with a way is tried on the draft at 1440, as is the page with no step: the read that locates the must-locate
 //   part with the most parts is the drawer filled (`init`). The other steps are then tried again with the group's `emptyPins`
 //   anchors pinned to the filled read's elements (their template stamps), as part-look-run.mjs::readParts' second read pins them,
 //   so only the same drawer counts (never another overlay with prices, such as a product configurator): the one locating the most
@@ -17,6 +18,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { serveDraft } from './draft.mjs';
+import { describeWays, stateOpener } from './fill-open.mjs';
+import { openStates } from './state-openers.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, findPartsInPage } from './fill-part-look.mjs';
 import { openPage } from './part-look-run.mjs';
@@ -26,29 +29,23 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 // The kinds of handoff record that draw over the page (the basket drawer, a bag panel, a modal), on every route.
 const OVERLAY_KINDS = new Set( [ 'drawer', 'panel', 'modal' ] );
 
-// Whether a `how_to_reach` is code the opening steps can run (part-look-run.mjs::runOpeningSteps gives it `L` and `dcLogic`).
-export function isScript( text ) {
-	const s = String( text ?? '' ).trim();
-	if ( ! s || ! /[\w)\]]\s*\(|[^=!<>]=[^=]/.test( s ) ) {
-		return false;
-	}
-	try {
-		new Function( 'L', 'dcLogic', s ); // eslint-disable-line no-new, no-new-func
-		return true;
-	} catch {
-		return false;
-	}
-}
-
-// The opening steps a draft documents for its site-wide overlays: [ { record, state, script } ], one per distinct script.
-export function documentedOpenings( records ) {
+// The opening steps a draft documents for its site-wide overlays: [ { record, state, script, opener } ], one per distinct way of
+// opening. `opener` is lib/fill-open.mjs::stateOpener's answer for the one state (its ways in the order openState tries them) and `script`
+// its text (lib/fill-open.mjs::describeWays), which names the opening. A state the handoff record gives no way to open (prose, or keys the
+// runtime cannot act on) is not an opening. ctx: { facts, rootComponent, widthKeys }, as Fill gives stateOpener (the fact record, the served
+// entry draft's component and the state keys each component writes from the width).
+export function documentedOpenings( records, ctx = {} ) {
 	const out = [];
+	const seen = new Set();
 	for ( const r of records || [] ) {
 		if ( ! OVERLAY_KINDS.has( r.kind ) || ( r.route && '*' !== r.route ) ) {
 			continue;
 		}
-		for ( const st of r.states || [] ) {
-			isScript( st.how_to_reach ) && ! out.some( ( o ) => o.script === st.how_to_reach.trim() ) && out.push( { record: r.id ?? r.name ?? null, state: st.name ?? null, script: st.how_to_reach.trim() } );
+		for ( const st of openStates( r.states ) ) {
+			const opener = stateOpener( { entry: { states: { [ st.name ]: true } }, skeleton: { id: r.id ?? null, root: { viaState: true } }, record: r, facts: ctx.facts ?? null, rootComponent: ctx.rootComponent ?? null, widthKeys: ctx.widthKeys ?? null } );
+			const script = opener?.ways?.length ? describeWays( opener ) : null;
+			const same = JSON.stringify( ( opener?.ways || [] ).map( ( { state, ...w } ) => w ) );
+			script && ! seen.has( same ) && seen.add( same ) && out.push( { record: r.id ?? r.name ?? null, state: st.name ?? null, script, opener } );
 		}
 	}
 	return out;
@@ -65,7 +62,7 @@ export function chooseOpenings( probes, mustLocate, filledShows = [] ) {
 	const withItems = shown.filter( ( p ) => filledShows.every( ( m ) => p.located.includes( m ) ) );
 	const ok = withItems.length ? withItems : shown;
 	const filled = ok.reduce( ( best, p ) => ( p.located.length > best.located.length ? p : best ) );
-	return { init: filled.script, filled, evidence: `filled: ${ filled.label } (${ filled.located.length } parts)` };
+	return { init: filled.script, opener: filled.opener ?? null, filled, evidence: `filled: ${ filled.label } (${ filled.located.length } parts)` };
 }
 
 // The pins of the emptied tries: each `emptyPins` anchor ({ anchor: part }) pinned to the filled read's element for that part, or
@@ -82,7 +79,7 @@ export function chooseEmptied( pinned, filled, filledShows = [] ) {
 	const extra = ( p ) => p.located.filter( ( x ) => ! filled.located.includes( x ) ).length;
 	const better = ( p, b ) => p.located.length < b.located.length || ( p.located.length === b.located.length && extra( p ) > extra( b ) );
 	const best = pinned.filter( ( p ) => ! p.error && p.script !== filled.script && extra( p ) > 0 && ! filledShows.some( ( m ) => p.located.includes( m ) ) ).reduce( ( b, p ) => ( ! b || better( p, b ) ? p : b ), null );
-	return best ? { empty: best.script, evidence: `emptied: ${ best.label } (${ extra( best ) } more parts)` } : null;
+	return best ? { empty: best.script, opener: best.opener ?? null, evidence: `emptied: ${ best.label } (${ extra( best ) } more parts)` } : null;
 }
 
 // The visitor's way in: { label, script: null, file, route, clicks } when the shop parts record locates the add-to-basket control
@@ -126,12 +123,12 @@ export async function probeOpenings( { draftDir, file, spec, names, pages, route
 	const browser = await chromium.launch( { headless: true, args: [ '--hide-scrollbars' ] } );
 	const out = [];
 	try {
-		for ( const o of [ ...( withLoad ? [ { script: null, label: 'the page as it loads' } ] : [] ), ...openings.map( ( x ) => ( x.clicks ? x : { script: x.script, label: `${ x.record } "${ x.state }"` } ) ) ] ) {
+		for ( const o of [ ...( withLoad ? [ { script: null, label: 'the page as it loads' } ] : [] ), ...openings.map( ( x ) => ( x.clicks ? x : { script: x.script, opener: x.opener, label: `${ x.record } "${ x.state }"` } ) ) ] ) {
 			let opened = null;
 			const url = `${ served.url }${ encodeURIComponent( o.file ?? file ) }`;
 			const at = o.file ? o.route : route;
 			try {
-				opened = await openPage( browser, { url, width, config: at || o.script || o.clicks ? { route: at ?? null, init: o.script, clicks: o.clicks } : null } );
+				opened = await openPage( browser, { url, width, config: at || o.opener || o.clicks ? { route: at ?? null, opener: o.opener ?? null, clicks: o.clicks } : null } );
 				const found = await opened.page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
 				const stamps = Object.fromEntries( Object.entries( found ).filter( ( [ , l ] ) => l[ 0 ]?.tpl ).map( ( [ p, l ] ) => [ p, { tpl: l[ 0 ].tpl, host: l[ 0 ].host ?? null } ] ) );
 				out.push( { ...o, located: Object.entries( found ).filter( ( [ , l ] ) => l.length ).map( ( [ p ] ) => p ), stamps } );

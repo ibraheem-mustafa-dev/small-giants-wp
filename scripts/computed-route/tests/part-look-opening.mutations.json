@@ -1,15 +1,9 @@
 [
 	{
 		"file": "lib/part-look-opening.mjs",
-		"find": "if ( ! s || ! /[\\w)\\]]\\s*\\(|[^=!<>]=[^=]/.test( s ) ) {",
-		"replace": "if ( ! s ) {",
-		"why": "a bare word that compiles is taken as a step"
-	},
-	{
-		"file": "lib/part-look-opening.mjs",
-		"find": "\t\treturn true;\n\t} catch {\n\t\treturn false;",
-		"replace": "\t\treturn true;\n\t} catch {\n\t\treturn true;",
-		"why": "prose is taken as a step"
+		"find": "script && ! seen.has( same ) && seen.add( same ) && out.push(",
+		"replace": "! seen.has( same ) && seen.add( same ) && out.push(",
+		"why": "a state the handoff record gives no way to open (prose) is taken as an opening"
 	},
 	{
 		"file": "lib/part-look-opening.mjs",
@@ -25,8 +19,8 @@
 	},
 	{
 		"file": "lib/part-look-opening.mjs",
-		"find": "! out.some( ( o ) => o.script === st.how_to_reach.trim() ) && ",
-		"replace": "",
+		"find": "script && ! seen.has( same ) && seen.add( same ) && out.push(",
+		"replace": "script && out.push(",
 		"why": "a repeated step is tried twice"
 	},
 	{

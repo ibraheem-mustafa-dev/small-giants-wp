@@ -1,4 +1,4 @@
-// Derived part locators (Spec 48 FR-48-87): the shop look finds a part no hand locator names from the block's own markup on the
+// Derived part locators (Spec 48 FR-48-87; a finder of the one deriver, lib/part-derive.mjs): the shop look finds a part no hand locator names from the block's own markup on the
 // clone. The live page names every part's elements by the block's selectors (lib/part-look-verify.mjs::liveSelectorsFor); there, each
 // part with settings and no locator takes the first locator, in the finder's own grammar, that finds exactly its elements from a
 // part already found (lib/fill-part-look-page.mjs::findPartsInPage `derive`). The same locator then reads the draft: the block's

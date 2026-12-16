@@ -1,11 +1,11 @@
-// Derived part locators (lib/part-look-derive.mjs, lib/fill-part-look-page.mjs::findPartsInPage `derive`): a part with settings and no
+// Derived part locators (lib/part-derive-live.mjs, lib/fill-part-look-page.mjs::findPartsInPage `derive`): a part with settings and no
 // hand locator is found from the block's own markup on the live page, then read on the draft with the same locator.
 // Run: node scripts/computed-route/tools/run-tests.mjs tests/part-look-derive.test.mjs
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
 import { findPartsInPage } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { deriveAcross, deriveInputs, keepReasons, liveSpec, withDerived } from '../lib/part-look-derive.mjs';
+import { deriveAcross, deriveInputs, keepReasons, liveSpec, withDerived } from '../lib/part-derive-live.mjs';
 
 // The strictest locator a derived part keeps (a part several locators find exactly keeps them all, `any`, strictest first).
 const first = ( l ) => ( l?.any ? l.any[ 0 ] : l );

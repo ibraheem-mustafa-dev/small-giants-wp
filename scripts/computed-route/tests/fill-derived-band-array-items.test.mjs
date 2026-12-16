@@ -1,5 +1,5 @@
 // A block whose items are an array setting (sgs/trust-bar `items`) has no child nodes, and
-// lib/fill-derived-slots.mjs::deriveSlotTargets derives the content band only from child nodes' finders (`kids.length &&
+// lib/part-derive.mjs::deriveSlotTargets derives the content band only from child nodes' finders (`kids.length &&
 // kids.length === n.children.length`), so the draft's inner grid div (padding 18px 40px, max-width 1240, margin 0 auto) is never read
 // at .sgs-container__inner, where the trust bar's padding and contentWidth paint (Mama's trust bar, MM-044, MM-028). The change takes
 // the band's holder from the elements the skeleton's item finders name (their common parent in the inventory). Run as the route does:
@@ -13,7 +13,7 @@ import { loadFacts } from '../lib/skeleton-facts.mjs';
 import { proposeSkeleton } from '../lib/skeleton-propose.mjs';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
-import { deriveSlotTargets } from '../lib/fill-derived-slots.mjs';
+import { deriveSlotTargets } from '../lib/part-derive.mjs';
 import { codeItemHolder } from '../lib/skeleton-part-slots.mjs';
 import { loadCalibration } from '../lib/cache.mjs';
 

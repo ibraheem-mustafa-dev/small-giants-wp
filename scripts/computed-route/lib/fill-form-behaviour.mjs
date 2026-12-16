@@ -16,7 +16,7 @@
 //   draft served by URL (`--draft-url`, as site-run passes it) still hands the validation copy over;
 // - the required star: whether the draft draws one beside its required fields' labels. Where it draws none on any of them the
 //   form hides the block's own star (`requiredMarkHidden`, requiredMarkWrites); where it draws one its colour and gap are read
-//   at the star's own element (lib/fill-derived-slots.mjs, a `marker` slot) and written like any part's.
+//   at the star's own element (lib/part-derive.mjs, a `marker` slot) and written like any part's.
 import fs from 'fs';
 import path from 'path';
 import { loadDraft, readBinding, propName } from './intake-ast.mjs';
@@ -193,7 +193,7 @@ export const starGapOf = ( el ) => ( 'element' === el?.mark && Number.isFinite( 
 //   - the draft draws none on any of those fields: the form hides the block's own star (`hidden`);
 //   - it draws one on all: nothing is hidden, and the gap the draft leaves before it is the form's `gap` setting, a pixel length,
 //     unless it equals the block's own spacing (`gap.defaultEm` of the star's size) or the stars do not agree (a named row); the
-//     star's colour is read at its own element (a `marker` slot, lib/fill-derived-slots.mjs);
+//     star's colour is read at its own element (a `marker` slot, lib/part-derive.mjs);
 //   - it draws one on some: the form block shows or hides its star for the whole form, so nothing is hidden and a named row says why.
 export function requiredMarkWrites( { block, attributes = {}, marks = [], gaps = [], has, rules = markRules() } ) {
 	const out = { writes: [], unmapped: [], notes: [] };

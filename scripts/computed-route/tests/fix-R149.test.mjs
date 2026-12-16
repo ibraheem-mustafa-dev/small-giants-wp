@@ -1,11 +1,11 @@
 // R149 (IN-149, B2-c): a textarea's character counter. (1) The draft's "0 / 800" counter, a small span inside the textarea's field wrapper,
 // is the draft element of the calibrated counter part, so Fill reads its size and colour there (derived kind 'counter'). (2) A draft
 // textarea that has a length cap and draws no counter writes showCounter false (the block's default prints one).
-// Entry points: lib/fill-derived-slots.mjs::deriveSlotTargets and lib/fill-form.mjs::formFieldWrites. Clone side unverified.
+// Entry points: lib/part-derive.mjs::deriveSlotTargets and lib/fill-form.mjs::formFieldWrites. Clone side unverified.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
-import { deriveSlotTargets } from '../lib/fill-derived-slots.mjs';
+import { deriveSlotTargets } from '../lib/part-derive.mjs';
 import { formFieldWrites } from '../lib/fill-form.mjs';
 import { openDb } from '../lib/db.mjs';
 

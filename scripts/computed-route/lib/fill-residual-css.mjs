@@ -126,7 +126,7 @@ export function offsetsNotWritten( { target, kept, reads, widths, also = [] } ) 
 		return [ '(not read)' ];
 	}
 	// `also`: parts that read the same draft element, whose declared offsets are the element's too (a part's read drops what a
-	// root setting paints, lib/fill-derived-slots.mjs::dropSharedReads, so the offsets such a setting holds show only there).
+	// root setting paints, lib/part-derive.mjs::dropSharedReads, so the offsets such a setting holds show only there).
 	widths.forEach( ( w ) => also.forEach( ( t ) => reads.declared?.[ w ]?.[ t.id ] && read.push( reads.declared[ w ][ t.id ] ) ) );
 	const need = new Set( read.flatMap( ( d ) => Object.entries( SIDES ).filter( ( [ name ] ) => undefined !== d[ name ] && 'auto' !== String( d[ name ] ).trim() ).flatMap( ( [ , sides ] ) => sides ) ) );
 	const written = new Set( kept.filter( ( k ) => k.target.slot === target.slot && ! k.row.state ).flatMap( ( k ) => SIDES[ canonicalName( k.row.property ) ] ?? [ canonicalName( k.row.property ) ] ) );

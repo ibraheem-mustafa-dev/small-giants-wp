@@ -24,7 +24,7 @@
 // A product page that draws every group of a product with a pick group (the catalogue's `picks`) in loops beside the add control
 // sets the node to Pick a set mode with the draft's group headings and order (lib/template-piece-buybox-picks.mjs::pickModeAttrs).
 // What Fill needs from the node: its block name (lib/fill-shop-parts.mjs::shopPartWrites writes each part's draft value
-// onto every `sgs/buybox` node; lib/fill-shop-targets.mjs::shopPartTargets adds the located elements as measuring
+// onto every `sgs/buybox` node; lib/part-derive-shop.mjs::shopPartTargets adds the located elements as measuring
 // targets of its calibrated part slots) and, for those targets to be read at all, a `draftRef` that resolves to a shown
 // element (lib/fill-resolve.mjs refuses a node whose root finder resolves nothing). The node gets the run's element as
 // its draftRef when the run is one element; a run of several elements has no one element that is the buy box's

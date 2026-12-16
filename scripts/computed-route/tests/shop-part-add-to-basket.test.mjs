@@ -1,5 +1,5 @@
 // R136: the add-to-basket button's hover (Mama's: lifts 3px up and 3px left while its shadow grows from 3px to 7px).
-// (1) the shop part buybox-add-to-basket gets a measuring target (lib/fill-shop-targets.mjs::partElement finds no part for its
+// (1) the shop part buybox-add-to-basket gets a measuring target (lib/part-derive-shop.mjs::partElement finds no part for its
 // settings today); (2) the option picker's target is no ancestor that also holds the button (Mama's Product/24, the whole
 // configuration column); (3) the hover writer takes both axes and the shadow, not a straight-up lift
 // (lib/fill-builtin-button.mjs::applyBuiltinButtons). Real Mama's shop-parts.json, real framework DB, and a trimmed copy of Mama's
@@ -14,7 +14,7 @@ import { fixtureDb } from './fixtures/framework-db.mjs';
 import { skeletonNodes } from '../lib/fill-skeleton.mjs';
 import { buildLook, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { applyBuiltinButtons } from '../lib/fill-builtin-button.mjs';
-import { locatedElement, partElement, shopPartTargets } from '../lib/fill-shop-targets.mjs';
+import { locatedElement, partElement, shopPartTargets } from '../lib/part-derive-shop.mjs';
 import { hoverLiftWrite } from '../lib/fill-builtin-button.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );

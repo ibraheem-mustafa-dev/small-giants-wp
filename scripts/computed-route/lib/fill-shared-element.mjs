@@ -90,7 +90,7 @@ export function ancestorPartHolds( st, rec, target ) {
 // whose slot is the part, with its longhands, and each property calibration discovered a setting changing there); the
 // element's box, its placement in its parent and its text are the root's, read once on the root target, so a margin or a
 // padding is never written twice. Returns that set of properties, or null for a target that is not such a part. A target
-// that carries `only` (lib/fill-derived-slots.mjs, a glyph drawn as a character) reads just those properties.
+// that carries `only` (lib/part-derive.mjs, a glyph drawn as a character) reads just those properties.
 export function rootTwinProps( cal, rec, target ) {
 	if ( ! target?.slot || ! target.finder ) {
 		return null;
