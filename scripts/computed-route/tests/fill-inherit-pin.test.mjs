@@ -43,7 +43,7 @@ test( 'MUST FAIL: the description inside a tile that gets Montserrat 700 keeps i
 	const desc = ruleFor( out, DESC( 1 ) );
 	assert.ok( desc, `no rule keeps the description's draft font: ${ css( w ) }` );
 	assert.match( desc.css, /font-family: "Source Sans 3", system-ui, sans-serif/ );
-	assert.match( desc.css, /font-weight: 400/ );
+	assert.doesNotMatch( desc.css, /font-weight/, 'the weight is a setting of the description, written below, not a rule' );
 	assert.ok( ruleFor( out, DESC( 2 ) ), 'the second tile\'s description too' );
 } );
 
@@ -108,7 +108,45 @@ test( 'a part outside the rule\'s part and a pseudo-element are no part inside i
 	const pad = go( tiles( { extra: true } ), tileRows( { 'min-height': '44px' } ) );
 	assert.ok( pad.rules.length, `min-height is written: ${ JSON.stringify( pad.refused ) }` );
 	assert.deepEqual( pad.rules.map( ( r ) => r.part ).filter( ( p ) => ! p.includes( '> .sgs-form-tile__' ) ), pad.rules.map( ( r ) => r.part ), 'min-height is written on the tiles only' );
-	const hover = go( tiles(), [ { node: 'n0', block: BLOCK, slot: '', state: 'hover', property: 'font-weight', value: '700', reason: gap( 'font-weight' ) } ] );
+	const hw = tiles();
+	const hover = go( hw, [ { node: 'n0', block: BLOCK, slot: '', state: 'hover', property: 'font-weight', value: '700', reason: gap( 'font-weight' ) } ] );
 	assert.ok( hover.rules.length && hover.rules.every( ( r ) => 'hover' === r.state && '' === r.part ), `the root's hover rule is written: ${ JSON.stringify( hover.refused ) }` );
 	assert.ok( ! hover.rules.some( ( r ) => /__description/.test( r.part ) ), 'a state is read apart from the parts inside it: no pin' );
+	assert.deepEqual( hover.writes.filter( ( x ) => 'inherit-pin' === x.how ), [], 'and no setting is written for one' );
+	assert.equal( hw.flat[ 0 ].attributes.tileDescriptionFontWeight, undefined );
+} );
+
+// The description has settings for the weight (tileDescriptionFontWeight) and the family (tileDescriptionFontFamily), both unset on the node.
+// The weight is a value the resolver writes; the family is not (no measured value of the setting equals the draft's font in this record).
+test( 'MUST FAIL: where the part has a setting for the property, the pin is that setting, written by the main resolver, not a Custom CSS rule', () => {
+	const w = tiles();
+	const out = go( w );
+	assert.equal( w.flat[ 0 ].attributes.tileDescriptionFontWeight, '400' );
+	assert.ok( ! /font-weight: 400/.test( css( w ) ), css( w ) );
+	const wrote = out.writes.filter( ( x ) => 'inherit-pin' === x.how );
+	assert.deepEqual( wrote.map( ( x ) => x.attr ), [ 'tileDescriptionFontWeight' ] );
+	assert.equal( wrote[ 0 ].block, BLOCK );
+	assert.match( ruleFor( out, DESC( 1 ) ).css, /font-family/, 'the family no setting value answers stays a rule: Custom CSS holds only what no setting can' );
+	assert.deepEqual( ruleFor( out, DESC( 1 ) ).pinned, [ 'font-family' ] );
+	assert.match( ruleFor( out, TILE( 1 ) ).css, /font-weight: 700/, 'the tile\'s own rule is written as before' );
+} );
+
+test( 'a part with no setting for the property keeps the rule: the span has none', () => {
+	const out = go( tiles( { inner: { 'font-family': HEADING, 'font-weight': '700' } } ) );
+	assert.match( ruleFor( out, `${ DESC( 1 ) } > span` ).css, /font-weight: 700/ );
+} );
+
+test( 'the copies of a part share one setting: a copy that needs another value than the one the setting holds gets a rule, the setting is never overwritten', () => {
+	const w = tiles( { second: { 'font-family': BODY, 'font-weight': '300' } } );
+	const out = go( w );
+	assert.equal( w.flat[ 0 ].attributes.tileDescriptionFontWeight, '400', 'the first copy\'s value' );
+	assert.match( ruleFor( out, DESC( 2 ) ).css, /font-weight: 300/ );
+	assert.doesNotMatch( ruleFor( out, DESC( 1 ) ).css, /font-weight/ );
+} );
+
+test( 'a setting the node already holds is the part\'s own: no write, no rule (the held control, with the resolver in the way)', () => {
+	const w = tiles( { attrs: { tileDescriptionFontFamily: 'body', tileDescriptionFontWeight: '400' } } );
+	const out = go( w );
+	assert.deepEqual( out.writes.filter( ( x ) => 'inherit-pin' === x.how ), [] );
+	assert.equal( w.flat[ 0 ].attributes.tileDescriptionFontWeight, '400' );
 } );

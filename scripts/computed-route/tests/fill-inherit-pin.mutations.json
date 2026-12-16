@@ -1,16 +1,21 @@
 [
-	{"file": "lib/fill-residual-css.mjs", "find": "! state && ! r.pin && kept.push( ...inheritPins(", "replace": "false && kept.push( ...inheritPins(", "why": "no part inside a written rule is given its draft value"},
-	{"file": "lib/fill-residual-css.mjs", "find": "! state && ! r.pin && kept.push(", "replace": "! r.pin && kept.push(", "why": "a hover rule would pin the parts inside, whose states are not read apart"},
+	{"file": "lib/fill-residual-css.mjs", "find": "state || r.pin ? [] : inheritPins(", "replace": "true ? [] : inheritPins(", "why": "no part inside a written rule is given its draft value"},
+	{"file": "lib/fill-residual-css.mjs", "find": "state || r.pin ? [] : inheritPins(", "replace": "r.pin ? [] : inheritPins(", "why": "a hover rule would pin the parts inside, whose states are not read apart"},
 	{"file": "lib/fill-residual-css.mjs", "find": "own.length && out.gaps.push(", "replace": "out.gaps.push(", "why": "a pin would be reported as a framework gap"},
 	{"file": "lib/fill-residual-css.mjs", "find": "if ( g.pinned?.includes( property ) ) {", "replace": "if ( false ) {", "why": "a pin would be listed in the framework backlog"},
 	{"file": "lib/fill-residual-css.mjs", "find": "pin || out.unmapped.push(", "replace": "out.unmapped.push(", "why": "a refused pin would be an unmapped draft row"},
 	{"file": "lib/fill-residual-css.mjs", "find": "for ( const d of decls.filter( ( x ) => ! x.r.pin ) ) {", "replace": "for ( const d of decls ) {", "why": "a pin would be reported as an answered draft row"},
-	{"file": "lib/fill-inherit-pin.mjs", "find": "if ( heldAt( { cal, node, prop, slot: t.slot } ) ) {", "replace": "if ( false ) {", "why": "a part a set setting holds would be pinned too"},
+	{"file": "lib/fill-inherit-pin.mjs", "find": "if ( heldAt( { cal, node, prop, slot: t.slot, written } ) ) {", "replace": "if ( false ) {", "why": "a part a set setting holds would be pinned too"},
 	{"file": "lib/fill-inherit-pin.mjs", "find": "isSet( node?.attributes?.[ attr ] ) && ", "replace": "", "why": "a setting that exists but is unset would count as holding the part's look"},
 	{"file": "lib/fill-inherit-pin.mjs", "find": "r.words && undefined", "replace": "undefined", "why": "a part with no words would be pinned"},
 	{"file": "lib/fill-inherit-pin.mjs", "find": "if ( ! differs.length ) {", "replace": "if ( false ) {", "why": "a part that agrees with what it inherits would be pinned"},
 	{"file": "lib/fill-inherit-pin.mjs", "find": "( above ? at( above, w ) : undefined ) ?? String( values[ w ] ).trim()", "replace": "String( values[ w ] ).trim()", "why": "a part inside a pinned part would be judged against the rule, not the pin"},
 	{"file": "lib/fill-inherit-pin.mjs", "find": "if ( ! isInherited( prop ) ) {", "replace": "if ( false ) {", "why": "a property that does not inherit would be pinned"},
 	{"file": "lib/fill-inherit-pin.mjs", "find": "&& nests( target.slot, t.slot ) )", "replace": ")", "why": "a part outside the rule's part would be pinned"},
-	{"file": "lib/fill-inherit-pin.mjs", "find": "! /::/.test( t.slot ) && nests", "replace": "nests", "why": "a pseudo-element would count as a text part"}
+	{"file": "lib/fill-inherit-pin.mjs", "find": "! /::/.test( t.slot ) && nests", "replace": "nests", "why": "a pseudo-element would count as a text part"},
+	{"file": "lib/fill-residual-css.mjs", "find": "pinThroughSetting( { pin, rec, node, cal, prop, ctx: { reads, db, calFor, snapshot }, out } ) || kept.push( pin );", "replace": "kept.push( pin );", "why": "every pin is a Custom CSS rule, though the part has a setting for the property"},
+	{"file": "lib/fill-residual-css.mjs", "find": "written: out.pinned } ) ) {", "replace": "} ) ) {", "why": "a setting written for one copy would count as holding the look of the others"},
+	{"file": "lib/fill-inherit-pin.mjs", "find": "isSet( node.attributes?.[ w.attr ] ) && JSON.stringify( node.attributes[ w.attr ] ) !== JSON.stringify( w.value ) ) ) {", "replace": "false ) ) {", "why": "a setting another copy's pin wrote would be overwritten"},
+	{"file": "lib/fill-inherit-pin.mjs", "find": "res.writes.forEach( ( w ) => out.pinned.add( w.attr ) );", "replace": "", "why": "a written setting is not remembered as written by a pin"},
+	{"file": "lib/fill-inherit-pin.mjs", "find": "how: 'inherit-pin', note:", "replace": "how: 'residual-css', note:", "why": "the write is not named as the pin's"}
 ]

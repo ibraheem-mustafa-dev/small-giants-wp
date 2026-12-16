@@ -5,16 +5,26 @@
 // so the part's draft value is judged again here, after it: each text part inside the rule's part that the draft draws with another
 // value, and that no setting set on this node holds, gets a rule of its own beside the parent's, with the draft's value.
 //
-// inheritPins( { rec, node, reads, target, cal, prop, widths, values, row } )   the rows to add: [ { row, target, pin: true } ], one per
+// inheritPins( { rec, node, reads, target, cal, prop, widths, values, row, written } )   the rows to add: [ { row, target, pin: true } ], one per
 //   such part. `values` is the rule's value at each width in `widths`. A part sitting inside another pinned or held part inherits that
 //   part's draft value, not the rule's, so it is judged against it (a span in a pinned description). Never for a state, a property
 //   that does not inherit, a pseudo-element or a special slot, a part with no words or one the draft does not read at a width.
+//   `written` (a Set of setting names) holds the settings pinThroughSetting wrote earlier in the pass: a setting shared by the copies of a
+//   part was written for one copy, so it does not count as holding the look of the others.
+//
+// pinThroughSetting( { pin, rec, node, cal, prop, ctx, out } )   where the block has a setting that paints `prop` on the pinned part
+//   (calibration: `tileDescriptionFontWeight`, unset on the node), the pin is that setting, written through the main resolver
+//   (lib/fill-regap.mjs::reresolve, lib/fill-prop.mjs::resolveProperty) with the draft's value at each width and committed as a
+//   write (`how: 'inherit-pin'`): true when it wrote. A pin the resolver does not write (no setting for the part and property, a
+//   value no measured value of the setting equals, a gap) stays the Custom CSS rule inheritPins returned, so Custom CSS holds only
+//   what no setting can.
 //
 // nests( outer, inner )   whether part `inner` sits inside part `outer` in the block's markup (every part sits inside the root): its
 //   path continues the outer one's. Two paths to one element under different wrappers (an icon's glyph with and without its link)
 //   are alternatives, not one inside the other.
 import { isInherited, paintedProps, canonicalName } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
+import { reresolve, commit } from './fill-regap.mjs';
 
 export const nests = ( outer, inner ) => {
 	const [ o, i ] = [ String( outer ?? '' ).trim(), String( inner ?? '' ).trim() ];
@@ -24,11 +34,11 @@ export const nests = ( outer, inner ) => {
 const isSet = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
 
 // Whether a setting this node holds a value for paints `prop` at rest on `slot` (the part keeps its own look whatever the parts above it inherit).
-function heldAt( { cal, node, prop, slot } ) {
-	return Object.entries( cal?.settings ?? {} ).some( ( [ attr, o ] ) => ! o.state && isSet( node?.attributes?.[ attr ] ) && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( slot ) ) );
+function heldAt( { cal, node, prop, slot, written } ) {
+	return Object.entries( cal?.settings ?? {} ).some( ( [ attr, o ] ) => ! o.state && ! written?.has( attr ) && isSet( node?.attributes?.[ attr ] ) && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( slot ) ) );
 }
 
-export function inheritPins( { rec, node, reads, target, cal, prop, widths, values, row } ) {
+export function inheritPins( { rec, node, reads, target, cal, prop, widths, values, row, written = null } ) {
 	if ( ! isInherited( prop ) ) {
 		return [];
 	}
@@ -48,7 +58,7 @@ export function inheritPins( { rec, node, reads, target, cal, prop, widths, valu
 		// What the part inherits: the nearest part above it that keeps its own draft value, else the rule's.
 		const above = settled.filter( ( s ) => nests( s.slot, t.slot ) ).sort( ( a, b ) => b.slot.length - a.slot.length )[ 0 ];
 		const inherited = ( w ) => ( above ? at( above, w ) : undefined ) ?? String( values[ w ] ).trim();
-		if ( heldAt( { cal, node, prop, slot: t.slot } ) ) {
+		if ( heldAt( { cal, node, prop, slot: t.slot, written } ) ) {
 			settled.push( t );
 			continue;
 		}
@@ -61,4 +71,26 @@ export function inheritPins( { rec, node, reads, target, cal, prop, widths, valu
 		pins.push( { target: t, pin: true, row: { node: row.node, block: row.block, slot: t.slot, state: null, property: canonicalName( prop ), value: JSON.stringify( map ), reason: `inherit-pin: ${ target.slot || 'the root' } is written with ${ prop } ${ values[ differs[ 0 ] ] }, and the draft draws the words in ${ t.slot } with ${ at( t, differs[ 0 ] ) }, which they would inherit` } } );
 	}
 	return pins;
+}
+
+// Whether a setting of the block paints `prop` at rest on `slot`, set or not (calibration's own record of it).
+const hasSetting = ( cal, prop, slot ) => Object.values( cal?.settings ?? {} ).some( ( o ) => ! o.state && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( slot ) ) );
+
+export function pinThroughSetting( { pin, rec, node, cal, prop, ctx, out } ) {
+	out.pinned ||= new Set();
+	if ( ! hasSetting( cal, prop, pin.target.slot ) ) {
+		return false;
+	}
+	const draft = JSON.parse( pin.row.value );
+	const res = reresolve( { rec, node, target: pin.target, slot: pin.target.slot, prop, draft, ctx } );
+	if ( ! res.writes?.length ) {
+		return false;
+	}
+	// A setting this node already holds with another value (an earlier copy's pin: the copies of a part share one setting) is never overwritten.
+	if ( res.writes.some( ( w ) => isSet( node.attributes?.[ w.attr ] ) && JSON.stringify( node.attributes[ w.attr ] ) !== JSON.stringify( w.value ) ) ) {
+		return false;
+	}
+	commit( out, { rec, node, row: pin.row, prop, res: { ...res, included: res.included ?? draft }, how: 'inherit-pin', note: `${ pin.target.slot } is inside a part written with ${ prop } as a rule; its setting holds the draft's value so it does not inherit the rule's` } );
+	res.writes.forEach( ( w ) => out.pinned.add( w.attr ) );
+	return true;
 }

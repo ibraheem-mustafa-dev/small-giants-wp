@@ -31,7 +31,7 @@
 // font size or spacing preset of the same px).
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { textHome, textLeak } from './fill-text-home.mjs';
-import { inheritPins, nests } from './fill-inherit-pin.mjs';
+import { inheritPins, pinThroughSetting, nests } from './fill-inherit-pin.mjs';
 import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
 import { measuredHomes, paintAt } from './css-equivalence/effect.mjs';
@@ -914,7 +914,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const guard = state ? '' : guardOf( heldStatesFor( { db, block: rec.name, attributes: node.attributes, cal, slot: target.slot, prop } ) );
 			decls.push( { r, prop, state, pseudo, guard, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
 			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
-			! state && ! r.pin && kept.push( ...inheritPins( { rec, node, reads, target, cal, prop, widths: stated, values, row } ) );
+			// A pin whose part has a setting for the property is that setting, written by the main resolver; a Custom CSS rule only where none holds it.
+			for ( const pin of state || r.pin ? [] : inheritPins( { rec, node, reads, target, cal, prop, widths: stated, values, row, written: out.pinned } ) ) {
+				pinThroughSetting( { pin, rec, node, cal, prop, ctx: { reads, db, calFor, snapshot }, out } ) || kept.push( pin );
+			}
 		}
 		// One rule per part, state and width range.
 		const groups = new Map();
