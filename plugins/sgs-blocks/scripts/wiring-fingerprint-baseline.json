@@ -3,8 +3,8 @@
  "counts": {
   "L3": 317,
   "L5": 21,
+  "C1": 5,
   "L2": 4,
-  "C1": 3,
   "L3-tier": 1,
   "L7": 1
  },
@@ -199,7 +199,9 @@
   "sgs/icon-list::siblingDimColourGradient::L3",
   "sgs/icon-list::siblingDimOpacity::L3",
   "sgs/mega-panel::drawerCardLinkBg::C1",
+  "sgs/mega-panel::drawerCardLinkBgHover::C1",
   "sgs/mega-panel::drawerCardLinkColour::C1",
+  "sgs/mega-panel::drawerCardLinkColourHover::C1",
   "sgs/mega-panel::drawerCardLinkShiftHover::C1",
   "sgs/modal::closeOffset::L3",
   "sgs/modal::openStartScale::L3",
