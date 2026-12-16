@@ -204,9 +204,9 @@
 			"file": "shop-settings/attributes.generated.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-template" ], "seedRows": true, "gen": "shop-settings" },
 			"attributes": {
-				"sgsShopGridColumns": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
-				"sgsShopCardMinWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
-				"sgsShopGridGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout" },
+				"sgsShopGridColumns": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "grid-template-columns:count" },
+				"sgsShopCardMinWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "grid-template-columns:min" },
+				"sgsShopGridGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "gap" },
 				"sgsShopColumnsWide": { "type": "number", "role": "layout" },
 				"sgsShopNarrowLayout": { "type": "string", "role": "layout" }
 			}
