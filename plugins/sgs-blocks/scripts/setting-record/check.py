@@ -588,6 +588,8 @@ def check_block(args, block: str) -> int:
                 raise SystemExit(f'refusing to write {write}: it keeps entries marked runner (unchecked), which the '
                                  f'database seeder refuses: ' + ', '.join(sorted({e["setting"] for e in kept})))
         symbolic_tiers(doc['entries'])
+        import removals as RM
+        RM.refuse(write, f'sgs/{short}', doc['entries'])  # a regeneration may not drop a placement without a stated reason
         import accept as AC
         report['accepted'] = AC.mark_against_folder(doc, write.parent)
         errs = schema_errors(doc, need_kind=not args.no_proof)
