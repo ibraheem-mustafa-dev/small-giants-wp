@@ -1,7 +1,7 @@
 // An inherited text property written as a Custom CSS rule on a part passes to the words of every part inside it. Fill judged those
 // parts before the rule existed: a description whose font the draft sets to Source Sans 3 at 400 was settled "equal" to its own
 // calibrated paint (nothing written), then the residual pass wrote Montserrat 700 on the tile around it, and the clone's description
-// took the tile's font (Indus enquiry form, IN-120 and IN-147). The rule is the ancestor write that changes what the part inherits,
+// took the tile's font (an enquiry form, IN-120 and IN-147). The rule is the ancestor write that changes what the part inherits,
 // so the part's draft value is judged again here, after it: each text part inside the rule's part that the draft draws with another
 // value, and that no setting set on this node holds, gets a rule of its own beside the parent's, with the draft's value.
 //
