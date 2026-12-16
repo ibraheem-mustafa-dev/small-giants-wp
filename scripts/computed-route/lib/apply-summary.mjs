@@ -1,6 +1,6 @@
 // The applier's summary table (apply.mjs, summary.md and the .apply.log) and its reader in the site run (site-run.mjs::applyDetail):
 // one status list gives the table's columns and the reader's count and indexes, so a status added here is read there.
-export const APPLY_STATUSES = [ 'written', 'unchecked', 'equal', 'ledger', 'no-setting', 'unpaired', 'structural', 'no-effect' ];
+export const APPLY_STATUSES = [ 'written', 'unchecked', 'equal', 'ledger', 'no-setting', 'unpaired', 'structural', 'no-effect', 'differs' ];
 
 // `| family | <one count per status> |` rows as markdown: rows are { family, status }.
 export function summaryTable( rows ) {

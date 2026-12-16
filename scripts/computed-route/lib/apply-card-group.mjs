@@ -2,13 +2,13 @@
 // grows and tilts, a row's button inverts). The framework's way is the card's hover group (`hoverAsCard` or a block link, which
 // print data-sgs-hover-group) plus, on each child, its own hover setting AND an sgsMotion hover layer whose source is `group`:
 // that layer is what makes the child's hover rules also answer the card's hover (includes/helpers-hover-state.php::
-// sgs_hover_state_rules). The decision comes from the card read in lib/apply-group-read.mjs, never from a record: a child that
+// sgs_hover_state_rules). The child's own hover setting is Fill's to write: here it is only verified (lib/apply-state-verify.mjs::stateRow). The decision comes from the card read in lib/apply-group-read.mjs, never from a record: a child that
 // does not change while only the card is hovered (a button with a hover of its own) is left on its own hover.
 import { MOTION_LOOKS, motionClose, motionOf } from './apply-hover.mjs';
 import { elementMotion } from './fill-motion-element.mjs';
 import { recordsFor } from './apply-records.mjs';
 import { differs } from './apply-state-resolve.mjs';
-import { stateItemOrParts } from './apply-state-parts.mjs';
+import { stateRow } from './apply-state-verify.mjs';
 
 const SKIP = [ ...MOTION_LOOKS, 'icon', 'unreached', 'transition-duration', 'transition-timing-function', 'border-top-width' ];
 const iou = ( a, b ) => {
@@ -107,7 +107,7 @@ export function cardGroup( ctx ) {
 		// An icon's own rotation is a setting of its glyph, so the hover layer carries only the turn the hover adds.
 		const pose = turn && attrs.iconRotate ? { ...turn, rotate: turn.rotate - attrs.iconRotate } : turn;
 		const own = Object.entries( looks ).filter( ( [ p, v ] ) => differs( v, l.hover?.[ p ] ) )
-			.map( ( [ prop, value ] ) => ( { ...base, ...stateItemOrParts( { ctx: child, prop, value, state: 'hover', slot: '', extra: { hoverHost: target.ref } } ) } ) );
+			.map( ( [ prop, value ] ) => ( { ...base, ...stateRow( { ctx: child, prop, value, state: 'hover', slot: '', extra: { hoverHost: target.ref } } ) } ) );
 		const poseWrong = Boolean( pose ) && ! motionClose( pose, motionOf( l.hover ) );
 		const reached = own.some( ( i ) => 'no-setting' !== i.status ) || poseWrong;
 		items.push( ...own.filter( ( i ) => 'equal' !== i.status || reached ) );

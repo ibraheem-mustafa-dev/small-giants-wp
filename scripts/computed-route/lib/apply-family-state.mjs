@@ -1,13 +1,14 @@
-// Applier family: states. A draft element's real-pointer hover look (lib/apply-hover.mjs) against the live block's: each
-// property that differs is written through the setting the DB holds for it in the hover state (block_attributes.css_state).
-// Scale, translate and rotate belong to the block's sgsMotion hover layer and are left to the motion family. A press (:active)
+// Applier family: states, verify only (lib/apply-state-verify.mjs). A draft element's real-pointer hover look (lib/apply-hover.mjs)
+// against the live block's: each property that differs is a row naming the setting the DB holds for it in the hover state
+// (block_attributes.css_state), which Fill writes; the family writes only the gradient ground a hover keeps and the removal of a
+// stray hover (lib/apply-stray.mjs). Scale, translate and rotate belong to the block's sgsMotion hover layer and are left to the motion family. A press (:active)
 // look on a button lives in the theme snapshot (lib/snapshot-tokens.mjs::pressTokens): the item is a no-setting row carrying
 // `snapshot: press look` and the token values in `tokens`, for the caller to merge.
 import { MOTION_LOOKS } from './apply-hover.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
 import { cardCarriesColour } from './apply-card-group.mjs';
 import { differs } from './apply-state-resolve.mjs';
-import { stateItemOrParts } from './apply-state-parts.mjs';
+import { stateRow, verifyItem } from './apply-state-verify.mjs';
 import { partOfLive } from './apply-state-scope.mjs';
 import { timingItems } from './apply-state-timing.mjs';
 import { pressVariant } from './fill-state-tokens.mjs';
@@ -67,7 +68,7 @@ export const state = {
 					continue;
 				}
 				// A gradient ground stays through the hover: the flat colour of a hover setting would paint over it. The ground is the
-				// root's, so a shared target (a part of the block, lib/apply-state-parts.mjs::stateItemOrParts) leaves it alone.
+				// root's, so a shared target (a part of the block, lib/apply-state-verify.mjs::stateRow) leaves it alone.
 				if ( 'background-color' === prop && ! target.shared && saved.backgroundColourGradient && saved.backgroundColourGradient !== 'none' ) {
 					items.push( saved.backgroundColourHoverGradient
 						? { status: 'equal', prop, state: 'hover', why: 'the gradient ground holds through the hover' }
@@ -75,7 +76,7 @@ export const state = {
 					continue;
 				}
 				const record = records.find( ( r ) => stateLook( r )?.looks.some( ( l ) => named( l, prop ) ) )?.id ?? null;
-				items.push( stateItemOrParts( { ctx, prop, value: dHover[ prop ], state: 'hover', slot: '', record } ) );
+				items.push( stateRow( { ctx, prop, value: dHover[ prop ], state: 'hover', slot: '', record } ) );
 			}
 		} else if ( dHover?.unreached || lHover?.unreached ) {
 			items.push( { status: 'no-setting', prop: 'hover', state: 'hover', why: `no pointer can reach the ${ dHover?.unreached ? 'draft' : 'live' } element` } );
@@ -87,7 +88,7 @@ export const state = {
 			const { tokens, gaps } = pressTokens( { declared }, variant );
 			items.push( { status: 'no-setting', prop: 'active', state: 'active', snapshot: 'press look', tokens, why: `snapshot: press look (${ variant })${ gaps.length ? `; ${ gaps.join( '; ' ) }` : '' }` } );
 		}
-		items.push( ...spanItems( ctx ), ...timingItems( ctx ) );
+		items.push( ...spanItems( ctx ).map( ( i ) => verifyItem( i, saved ) ), ...timingItems( ctx ).map( ( i ) => verifyItem( i, saved ) ) );
 		return items;
 	},
 };

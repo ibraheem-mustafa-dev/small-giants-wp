@@ -21,7 +21,7 @@ test( 'apply sits after build and Solve and before the shop look and the walk in
 	assert.match( source, /if \( ! await applyStage\( [^)]*\) \) \{\s*return;\s*\}/ );
 } );
 
-// The table the applier prints (lib/apply-summary.mjs::summaryTable): 8 status columns, `structural` before `no-effect`.
+// The table the applier prints (lib/apply-summary.mjs::summaryTable): 9 status columns, `structural` before `no-effect`, `differs` last.
 const rowsOf = ( family, counts ) => Object.entries( counts ).flatMap( ( [ status, n ] ) => Array.from( { length: n }, () => ( { family, status } ) ) );
 const table = summaryTable( [ ...rowsOf( 'motion', { written: 19, unchecked: 2, equal: 5, 'no-effect': 1 } ), ...rowsOf( 'link', { written: 1, equal: 2, structural: 3 } ) ] );
 
@@ -55,7 +55,7 @@ test( 'MUST FAIL: the applier does not fail its exit code on an unresolved row, 
 } );
 
 test( 'MUST FAIL: the stage result reads no-effect and unchecked from the printed table, whatever its column count, with structural rows beside them', () => {
-	assert.equal( APPLY_STATUSES.length, 8 );
+	assert.equal( APPLY_STATUSES.length, 9 );
 	assert.deepEqual( summaryRows( table ).map( ( r ) => [ r.written, r.structural, r[ 'no-effect' ] ] ), [ [ 19, 0, 1 ], [ 1, 3, 0 ] ] );
 	assert.equal( applyDetail( log( `home: 3 ops, 9 rows\n${ table }\n\nno-setting rows: 0 confirmed, 0 unjudged, 0 unresolved\n` ), 'x' ), '3 ops, 0 no-setting, 0 unresolved, 1 no-effect, 2 unchecked' );
 	assert.deepEqual( summaryRows( '| a | 1 | 2 | 3 | 4 | 5 | 6 | 7 |' ), [], 'a seven-column row is no longer the applier\'s table' );

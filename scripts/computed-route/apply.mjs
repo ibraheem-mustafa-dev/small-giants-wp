@@ -10,7 +10,8 @@
 // a --write run on a scratch copy (`local-mediatest*`) runs from a git worktree.
 // Output in sites/<client>/build/qa/apply/: <surface>.plan.json (every target's outcome), summary.md, and with --write
 // verify.json (the re-read measurements, one row per record, target and state) and no-effect.json (writes rolled back after their re-read; --retry tries them again). Every instance ends written, unchecked (written, no automatic re-read), equal, ledger,
-// no-setting, unpaired or no-effect. A whole run fails while a no-setting row names something the block has a setting for
+// no-setting, unpaired, structural, no-effect or differs (a state look the live page still shows unlike the draft: Fill writes state looks, the
+// applier only reports the difference, lib/apply-state-verify.mjs). A whole run fails while a no-setting row names something the block has a setting for
 // (lib/apply-gate.mjs; no-setting-review.json lists them).
 // Everything up to the plan only reads, so appliers run side by side; a run with something to write then waits for its place in the site run
 // that started it (lib/apply-hold.mjs) and writes and re-reads in the site's turn (lib/apply-write.mjs).

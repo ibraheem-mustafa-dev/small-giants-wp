@@ -34,7 +34,7 @@
  "tests/apply-run-state.test.mjs": 864,
  "tests/apply-state-form-items.test.mjs": 835,
  "tests/apply-state-form.test.mjs": 561,
- "tests/apply-state-parts.test.mjs": 512,
+ "tests/apply-state-verify.test.mjs": 512,
  "tests/apply-state-rest-only.test.mjs": 627,
  "tests/apply-stray-hover.test.mjs": 506,
  "tests/apply-width-link.test.mjs": 524,

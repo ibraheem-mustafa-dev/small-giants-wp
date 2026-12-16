@@ -1,8 +1,9 @@
-// Fix R012: a hover write guarded by a part check that read nothing is not kept (apply.mjs::judge). The cart's pill hover colour is
-// spread to every part of the block whose setting paints it (lib/apply-state-parts.mjs::stateItemOrParts): the pill's icon and label,
-// but also the drawer panel and its Checkout button, which sit in a <dialog> that is not open. The panel check re-read nothing and
-// the write stayed, so the drawer's text turned the hover colour (Eye Care EC-023, EC-028). Now the unread part's write goes back and
-// the parts the page showed keep theirs. Real inputs: Eye Care's and Mama's header ops and Mama's footer op
+// Fix R012: a hover write guarded by a part check that read nothing is not kept (apply.mjs::judge). The cart's pill hover colour was
+// spread to every part of the block whose setting paints it: the pill's icon and label, but also the drawer panel and its Checkout
+// button, which sit in a <dialog> that is not open. The panel check re-read nothing and the write stayed, so the drawer's text turned
+// the hover colour (Eye Care EC-023, EC-028). Now the unread part's write goes back and the parts the page showed keep theirs. The
+// state family no longer writes such ops (it verifies, lib/apply-state-verify.mjs); the judge keeps the rule for any op that carries a
+// part check. Real inputs: Eye Care's and Mama's header ops and Mama's footer op
 // (tests/fixtures/apply-part-ops.json, copied from the clones' build/qa/apply plans).
 // Run: node tools/run-tests.mjs tests/apply-judge-unread-part-write.test.mjs
 import assert from 'node:assert/strict';
@@ -12,22 +13,19 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { judge } from '../apply.mjs';
-import { state } from '../lib/apply-family-state.mjs';
 import { writeAndCheck } from '../lib/apply-write.mjs';
 import { partReads } from '../lib/apply-part-hover.mjs';
 import { settled } from '../lib/apply-hover.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { hostedFacts } from '../lib/apply-group-read.mjs';
-import { loadSnapshot } from '../lib/normalise.mjs';
-import { openDb } from '../lib/db.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REAL = JSON.parse( fs.readFileSync( path.join( HERE, 'fixtures/apply-part-ops.json' ), 'utf8' ) );
 const PAPER = 'rgb(250, 248, 245)';
 const PANEL = '.sgs-cart__panel';
 const slotOf = ( op, attr ) => op.checks[ op.writes.findIndex( ( w ) => attr === w.attr ) ].part;
-// The real op the way stateItemOrParts now records it: each check names the settings of its own part.
+// The real op with each check naming the settings of its own part.
 const withAttrs = ( op ) => ( { ...op, surface: 's', postId: 7, checks: op.checks.map( ( c, i ) => ( { ...c, attrs: [ op.writes[ i ].attr ] } ) ) } );
 const reads = ( ref, facts ) => ( { s: { 1440: { facts: { [ ref ]: facts } } } } );
 const shown = ( want ) => ( { rest: { color: 'rgb(0, 0, 0)' }, hover: { color: want, 'background-color': want }, inside: true } );
@@ -97,25 +95,6 @@ test( 'control: ops with no part check judge as before (Indus has none in its pl
 	assert.equal( judge( [ op ], reads( 'r', { hover: { color: PAPER } } ) )[ 0 ].ok, true );
 	assert.equal( judge( [ op ], reads( 'r', { hover: { color: 'rgb(1, 1, 1)' } } ) )[ 0 ].ok, false );
 	assert.deepEqual( judge( [ { surface: 's', ref: 'r', checks: [] } ], reads( 'r', {} ) ).map( ( j ) => [ j.ok, j.unchecked ] ), [ [ true, true ] ] );
-} );
-
-// What stateItemOrParts records: the checks name their own part's settings.
-const db = openDb();
-const snapshot = loadSnapshot( path.join( HERE, '..', '..', '..', 'sites', 'indus-foods', 'theme-snapshot.json' ) );
-const cartSlot = ( attr ) => slotOf( REAL[ 'eyecare-header' ][ 0 ], attr );
-const setting = ( slot ) => ( { slot, slots: [ slot ], property: 'color', state: 'hover', forms: [ 'hex', 'slug' ], reachedAt: [ 375, 768, 1440 ] } );
-test( 'the state family records, on each part\'s check, the settings that part\'s write holds', () => {
-	const attrs = [ 'iconColourHover', 'panelTextColourHover', 'pillTextColourHover', 'checkoutColourHover' ];
-	const calibration = { elements: { '': {}, ...Object.fromEntries( attrs.map( ( a ) => [ cartSlot( a ), {} ] ) ) }, settings: Object.fromEntries( attrs.map( ( a ) => [ a, setting( cartSlot( a ) ) ] ) ) };
-	const read = ( color ) => ( { 1440: { styles: {}, hover: { color } } } );
-	const ctx = { target: { ref: 'cr-ref-x-1', tpl: 'Root/9#0' }, block: 'sgs/cart', saved: {}, recordsIndex: new Map(), db, rawSnapshot: null, snapshot, calFor: () => calibration, draft: read( PAPER ), live: read( 'rgb(1, 1, 1)' ) };
-	const item = state.decide( ctx ).find( ( i ) => 'color' === i.prop && 'hover' === i.state );
-	assert.equal( item.status, 'op' );
-	assert.ok( item.checks.length >= 2 );
-	for ( const c of item.checks ) {
-		const owner = item.writes.filter( ( w ) => calibration.settings[ w.attr ].slot === c.part ).map( ( w ) => w.attr );
-		assert.deepEqual( c.attrs, owner, `${ c.part } names its own settings` );
-	}
 } );
 
 test( 'the writing half takes back the unread parts\' settings and nothing else of a kept op', async () => {

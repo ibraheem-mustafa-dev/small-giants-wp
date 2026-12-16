@@ -4,6 +4,10 @@
 // (`block_attributes.canonical_slot`: itemBg and itemBgHover are both the item `card`). A state look the draft shows on an
 // instance the state setting was not measured on is therefore the state setting's, wherever the resting setting of that part
 // paints the instance: `partStateSlots` returns the slots the state setting was measured at, for the resolver to try.
+// `paintingSlots` is the other question about the same parts: which calibrated slots (other than the root) the block's settings
+// paint a property in a state at. Fill asks the first to place a look; the applier's verify rows ask the second to tell a look a part's
+// setting holds from one no setting paints (lib/apply-state-verify.mjs).
+import { candidates } from './db.mjs';
 import { canonicalSlotOf } from './resolve.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { paintedProps } from './css-families.mjs';
@@ -42,4 +46,16 @@ export function partStateSlots( { db, cal, block, prop, slot, state } ) {
 	const restingOnElement = resting.map( ( [ attr ] ) => ( { element: rowOf( db, block, attr )?.css_element, slot: canonicalSlotOf( db, block, attr ) } ) );
 	const mine = of.filter( ( [ attr, s ] ) => state === s.state && partKeys( db, block, attr, false, restingOnElement ).some( ( k ) => parts.has( k ) ) );
 	return [ ...new Set( mine.flatMap( ( [ , s ] ) => slotsOf( s ) ) ) ].filter( ( p ) => bare( p ) !== slot );
+}
+
+// The calibrated slots, other than the root, of the block's settings that paint `prop` in `state`: { slot: [ attr ] }.
+export function paintingSlots( { db, cal, block, prop, state } ) {
+	const out = {};
+	for ( const row of candidates( db, block, prop, state ) ) {
+		const slot = cal?.settings?.[ row.attr_name ]?.slot;
+		if ( 'string' === typeof slot && '' !== slot ) {
+			( out[ slot ] ??= [] ).push( row.attr_name );
+		}
+	}
+	return out;
 }

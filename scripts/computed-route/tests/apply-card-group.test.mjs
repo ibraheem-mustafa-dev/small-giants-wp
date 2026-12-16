@@ -26,7 +26,7 @@ const ctxOf = ( draftKids, liveKids, blocks ) => ( {
 	all: { blocks },
 } );
 
-test( 'a child that turns gold under the card hover gets its hover colour and a group layer', () => {
+test( 'a child that turns gold under the card hover gets a group layer and its hover colour is verified', () => {
 	const d = kid( 'Root/2#0', box( 0, 0, 200, 30 ), 'Experience counts', still, { ...still, color: gold } );
 	const l = kid( 'cr-ref-t-2', box( 0, 0, 200, 30 ), 'Experience counts', still, still );
 	const items = cardGroup( ctxOf( [ d ], [ l ], { 'cr-ref-t-2': { block: 'sgs/heading', attrs: {} } } ) );
@@ -34,9 +34,11 @@ test( 'a child that turns gold under the card hover gets its hover colour and a 
 	assert.equal( layer.status, 'op' );
 	assert.equal( layer.ref, 'cr-ref-t-2' );
 	assert.equal( layer.writes[ 0 ].value.elements.root.hover.state.source, 'group' );
+	// The child's own hover colour is Fill's to write (lib/apply-state-verify.mjs): the group only verifies it.
 	const colour = items.find( ( i ) => 'color' === i.prop );
 	assert.equal( colour.ref, 'cr-ref-t-2' );
-	assert.deepEqual( colour.checks[ 0 ].hoverHost, 'cr-ref-t-1' );
+	assert.equal( colour.status, 'differs' );
+	assert.equal( colour.writes, undefined );
 } );
 
 test( 'an icon that grows and tilts under the card hover gets the pose in its group layer', () => {

@@ -70,5 +70,17 @@
 		"find": "r.element === row?.css_element && r.slot",
 		"replace": "r.slot",
 		"why": "a resting setting on any element clashes, so a hover setting never ties through its element"
+	},
+	{
+		"file": "lib/fill-state-parts.mjs",
+		"find": "if ( 'string' === typeof slot && '' !== slot ) {",
+		"replace": "if ( 'string' === typeof slot ) {",
+		"why": "the root is counted as a part"
+	},
+	{
+		"file": "lib/fill-state-parts.mjs",
+		"find": "for ( const row of candidates( db, block, prop, state ) ) {",
+		"replace": "for ( const row of candidates( db, block, prop, null ) ) {",
+		"why": "the settings of another state are taken for the look's state"
 	}
 ]

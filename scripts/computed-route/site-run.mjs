@@ -199,7 +199,7 @@ export function applyDetail( logFile, fallback ) {
 	const rows = summaryRows( log );
 	const total = ( status ) => rows.reduce( ( a, r ) => a + r[ status ], 0 );
 	const unresolved = Number( gate?.[ 3 ] ?? 0 );
-	const detail = `${ ops ? `${ ops[ 1 ] } ops` : 'no ops' }${ gate ? `, ${ gate[ 1 ] } no-setting, ${ unresolved } unresolved` : '' }, ${ total( 'no-effect' ) } no-effect, ${ total( 'unchecked' ) } unchecked`;
+	const detail = `${ ops ? `${ ops[ 1 ] } ops` : 'no ops' }${ gate ? `, ${ gate[ 1 ] } no-setting, ${ unresolved } unresolved` : '' }, ${ total( 'no-effect' ) } no-effect, ${ total( 'unchecked' ) } unchecked${ total( 'differs' ) ? `, ${ total( 'differs' ) } differ (verify rows, Fill's to write)` : '' }`;
 	// The applier's own listing (`unresolved: <surface> <block> <prop>: <why>`), so the run report names each look without the
 	// review file, which the next surface's apply overwrites.
 	const listed = [ ...log.matchAll( /^unresolved: (.+)$/gm ) ].map( ( m ) => m[ 1 ].trim() );

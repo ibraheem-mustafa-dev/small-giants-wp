@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/apply-state-verify.mjs",
+		"find": "return { ...row, status: 'differs', why:",
+		"replace": "return { ...item, status: 'op', why:",
+		"why": "Apply writes the state look again over what Fill saved"
+	},
+	{
+		"file": "lib/apply-state-verify.mjs",
+		"find": "if ( writes.length && writes.every( ( w ) => ! w.unset && same( saved[ w.attr ], w.value ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a look the saved block already holds is reported as a difference"
+	},
+	{
+		"file": "lib/apply-state-verify.mjs",
+		"find": "const partOnly = true === ctx.target?.shared && '' === args.slot;",
+		"replace": "const partOnly = false;",
+		"why": "a shared target's hover is judged on the block's root"
+	},
+	{
+		"file": "lib/apply-state-verify.mjs",
+		"find": "( ! partOnly && ! ROOT_UNPAINTED.test( root.why ) )",
+		"replace": "! ROOT_UNPAINTED.test( root.why )",
+		"why": "a shared target with part settings never reaches them"
+	},
+	{
+		"file": "lib/apply-state-verify.mjs",
+		"find": "const open = parts.filter( ( p ) => 'op' === p.status );",
+		"replace": "const open = [];",
+		"why": "the settings of the parts are never asked"
+	},
+	{
+		"file": "lib/apply-family-state.mjs",
+		"find": "'background-color' === prop && ! target.shared && saved.backgroundColourGradient",
+		"replace": "'background-color' === prop && saved.backgroundColourGradient",
+		"why": "a shared target writes the root's gradient hover ground"
+	},
+	{
+		"file": "lib/apply-family-state.mjs",
+		"find": "items.push( ...spanItems( ctx ).map( ( i ) => verifyItem( i, saved ) ), ...timingItems( ctx ).map( ( i ) => verifyItem( i, saved ) ) );",
+		"replace": "items.push( ...timingItems( ctx ).map( ( i ) => verifyItem( i, saved ) ), ...spanItems( ctx ) );",
+		"why": "the hover that spans elements is written by Apply"
+	},
+	{
+		"file": "lib/apply-family-state.mjs",
+		"find": "items.push( ...spanItems( ctx ).map( ( i ) => verifyItem( i, saved ) ), ...timingItems( ctx ).map( ( i ) => verifyItem( i, saved ) ) );",
+		"replace": "items.push( ...spanItems( ctx ).map( ( i ) => verifyItem( i, saved ) ), ...timingItems( ctx ) );",
+		"why": "a record's transition timing is written by Apply"
+	}
+]

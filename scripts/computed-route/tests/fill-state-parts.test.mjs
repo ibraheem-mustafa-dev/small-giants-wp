@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { openDb } from '../lib/db.mjs';
 import { fillStates } from '../lib/fill-state.mjs';
-import { partStateSlots } from '../lib/fill-state-parts.mjs';
+import { partStateSlots, paintingSlots } from '../lib/fill-state-parts.mjs';
 
 const db = openDb();
 const BLOCK = 'sgs/nav-bar-menu';
@@ -149,4 +149,13 @@ test( 'MUST FAIL: the real quote, gallery and media caption hover settings reach
 		const c = { settings: { [ rest ]: setting( 'color', null, [ '.a' ] ), [ hover ]: setting( 'color', 'hover', [ '.h' ] ) } };
 		assert.deepEqual( partStateSlots( { db, cal: c, block, prop: 'color', slot: '.a', state: 'hover' } ), [ '.h' ], block );
 	}
+} );
+
+// `paintingSlots` is the applier's verify rows' question (lib/apply-state-verify.mjs): which parts' settings paint a property in a state.
+test( 'paintingSlots: the calibrated parts, never the root, whose settings paint the property in the state', () => {
+	const c = { settings: { textColourHover: setting( 'color', 'hover', [ '.t' ] ), iconColourHover: setting( 'color', 'hover', [ '.i' ] ), backgroundColourHover: setting( 'background-color', 'hover', [ '' ] ) } };
+	const args = { db, cal: c, block: 'sgs/icon-list', prop: 'color', state: 'hover' };
+	assert.deepEqual( paintingSlots( args ), { '.t': [ 'textColourHover' ], '.i': [ 'iconColourHover' ] } );
+	assert.deepEqual( paintingSlots( { ...args, cal: { settings: { textColourHover: setting( 'color', 'hover', [ '' ] ) } } } ), {}, 'a setting calibrated on the root is no part' );
+	assert.deepEqual( paintingSlots( { ...args, cal: null } ), {}, 'no calibration, no slots' );
 } );
