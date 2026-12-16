@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/skeleton-form-slots.mjs",
+		"find": "( db ? exactHome( db, 'sgs/form', { settings }, part ) : null )",
+		"replace": "( db ? ( ( h ) => null === h ? null : Object.values( settings ).map( ( s ) => s.slot ).find( ( p ) => LOOSE( p ) === h ) ?? null )( partHome( db, 'sgs/form', { settings }, part, null ) ) : null )",
+		"why": "the form's part is recorded at the first slot of its loose twin"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const homeSlot = exactHome( db, block, cal, part );",
+		"replace": "const homeSlot = Object.values( cal.settings ).map( ( s ) => s.slot ).find( ( p ) => LOOSE( p ) === home );",
+		"why": "partSlots homes the part at the first loose match"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "slot: null === at ? null : exactHome( db, block, cal, n.part ) };",
+		"replace": "slot: null === at ? null : Object.values( cal.settings ).map( ( s ) => s.slot ).find( ( p ) => LOOSE( p ) === at ) };",
+		"why": "a named role is homed at the first loose match"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const slot = null === home ? null : exactHome( db, block, cal, part );",
+		"replace": "const slot = null === home ? null : Object.values( cal.settings ).map( ( s ) => s.slot ).find( ( p ) => 'string' === typeof p && LOOSE( p ) === home );",
+		"why": "a code-built item's part is homed at the first loose match"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "export const exactHome = ( db, block, cal, element ) => partHome( db, block, cal, element, null, String );",
+		"replace": "export const exactHome = ( db, block, cal, element ) => partHome( db, block, cal, element, null );",
+		"why": "the exact home keeps no :nth-of-type step"
+	}
+]

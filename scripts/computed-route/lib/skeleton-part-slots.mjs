@@ -7,7 +7,7 @@
 // (placePart).
 import { attrsFor } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
-import { partHome } from './fill-part-pairing.mjs';
+import { partHome, exactHome } from './fill-part-pairing.mjs';
 
 const NTH = /:nth-of-type\((\d+)\)\s*$/;
 const PSEUDO = /::[a-z-]+$/;
@@ -88,17 +88,16 @@ export function partSlots( { db, block, cal, part, opener, m, finder, named = []
 		out.notes.push( `the calibration has no slot for the ${ part } part of ${ block }, so the ${ opener.key } slot is not given` );
 		return out;
 	}
-	const homeSlot = Object.values( cal.settings ).map( ( s ) => s.slot ).find( ( p ) => LOOSE( p ) === home );
+	const homeSlot = exactHome( db, block, cal, part );
 	out.slots[ homeSlot ] = finder( opener );
 	const kids = ( e ) => m.kids( e ).filter( ( k ) => ! m.isPart( k ) );
 	const paths = subPartPaths( db, block, cal, part, homeSlot );
 	// The steps below the part that hold a repeated part: a prefix some calibrated path follows with a `:nth-of-type` step.
 	const holders = new Set( paths.flatMap( ( p ) => p.split( ' > ' ).flatMap( ( s, i, all ) => ( i > 0 && NTH.test( s ) ? [ all.slice( 0, i ).join( ' > ' ) ] : [] ) ) ) );
-	// The roles' calibrated slots: the part's home slot as the calibration writes it (nth steps kept), and where it lies.
-	const settingSlots = Object.values( cal.settings ).map( ( s ) => s.slot ).filter( ( p ) => 'string' === typeof p );
+	// The roles' calibrated slots: the part's exact home slot (nth steps kept: lib/fill-part-pairing.mjs::exactHome), and where it lies.
 	const roles = named.filter( ( n ) => n?.part ).map( ( n ) => {
 		const at = partHome( db, block, cal, n.part, null );
-		return { ...n, at, slot: null === at ? null : settingSlots.find( ( p ) => LOOSE( p ) === at ) };
+		return { ...n, at, slot: null === at ? null : exactHome( db, block, cal, n.part ) };
 	} ).filter( ( n ) => n.slot );
 	roles.filter( ( n ) => n.element ).forEach( ( n ) => ( out.slots[ n.slot ] = finder( n.element ) ) );
 	// A pseudo-element layer is read from its element (Fill refuses a slot that names the layer, lib/fill-skeleton.mjs::skeletonProblems):
@@ -222,14 +221,14 @@ export function codeItemSlots( { at, settings = [], calibrated = {} } ) {
 
 // The draftSlots of a part drawn inside a code-built item (lib/skeleton-inventory.mjs::codeItemsOf): the strip's separator glyph, the
 // element at the child-index path `at` (the first item's path, then the glyph's index among its elements). The slot is the part's
-// calibrated home slot (lib/fill-part-pairing.mjs::partHome), as partSlots gives a stamped part. Returns { slots, notes }.
+// exact calibrated home slot (lib/fill-part-pairing.mjs::exactHome), as partSlots gives a stamped part. Returns { slots, notes }.
 export function codeItemPartSlot( { db, block, cal, part, at } ) {
 	const out = { slots: {}, notes: [] };
 	if ( ! Array.isArray( at ) || at.length < 2 || at.some( ( i ) => ! Number.isInteger( i ) || i < 0 ) ) {
 		return out;
 	}
 	const home = partHome( db, block, cal, part, null );
-	const slot = null === home ? null : Object.values( cal.settings ).map( ( s ) => s.slot ).find( ( p ) => 'string' === typeof p && LOOSE( p ) === home );
+	const slot = null === home ? null : exactHome( db, block, cal, part );
 	if ( ! slot ) {
 		out.notes.push( `the calibration has no slot for the ${ part } part of ${ block }, so the code-built item's ${ part } is not read` );
 		return out;

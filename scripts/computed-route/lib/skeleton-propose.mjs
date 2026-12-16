@@ -26,16 +26,14 @@ import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemPartSlot, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
 import { recordFor, openersFor, recordView, surfaceContext, staleInventoryProblem } from './skeleton-record.mjs';
 import { formStepNodes, formStepContext } from './skeleton-form-steps.mjs';
-import { partHome } from './fill-part-pairing.mjs';
 import { logicReader } from './fill-list-content.mjs';
-import { LOOSE } from './resolve.mjs';
 import { scIfFields } from './form-scif-fields.mjs';
 import { megaOpenerMenus } from './skeleton-mega-opener.mjs';
 import { splitMenuOf, splitSlots } from './skeleton-split-menu.mjs';
 import { settingDefault, surfaceFrames, openerTargets, frameSettings, surfaceRow, surfaceOpenerControls, openerListItems } from './skeleton-openers.mjs';
 import { handoffOf } from './draft-tokens.mjs';
 import { formHostNodes } from './skeleton-form-host.mjs';
-import { fieldInputSlot, fieldControlSlot } from './skeleton-form-slots.mjs';
+import { fieldInputSlot, fieldControlSlot, formPartSlot } from './skeleton-form-slots.mjs';
 import { linkedFormOf } from './skeleton-form-link.mjs';
 import { surfaceRole, rowOfPage } from './skeleton-surface-role.mjs';
 import { flowNodes, settleFlowRows, canvasSiblings } from './skeleton-choice-flow-tree.mjs';
@@ -133,13 +131,6 @@ export const COVERAGE_WRITES = [
 ];
 
 const count = ( list ) => list.reduce( ( a, n ) => a + 1 + count( n.innerBlocks || [] ), 0 );
-
-// The calibrated slot of a part of the form block (a framework DB css_element: the step counter, the Next button), the slot most
-// of that part's settings are calibrated at, or null when the calibration has none (lib/fill-part-pairing.mjs::partHome).
-const formPartSlot = ( db, settings, part ) => {
-	const home = db ? partHome( db, 'sgs/form', { settings }, part, null ) : null;
-	return null === home ? null : Object.values( settings ).map( ( s ) => s.slot ).find( ( p ) => 'string' === typeof p && LOOSE( p ) === home ) ?? null;
-};
 
 // o: { inventory, facts, surface, surfaceKind, surfaceName, built (the client's own built post for this surface, from
 // sites/<client>/build/skeleton/built-surfaces.json), motion (template keys whose own animation loops a translate), clientDecisions, picks ({ key: decision }), calKeys (slug ->

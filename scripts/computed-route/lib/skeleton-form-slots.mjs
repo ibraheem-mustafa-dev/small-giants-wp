@@ -4,7 +4,7 @@
 // the control's look on the element that paints it. The path is the longest tail of the form block's calibrated home slot for the
 // part that is also an element of the field block's own calibration, so a field whose calibration does not hold the part (the
 // file zone, the consent tick) gets no slot.
-import { partHome } from './fill-part-pairing.mjs';
+import { partHome, exactHome } from './fill-part-pairing.mjs';
 import { LOOSE } from './resolve.mjs';
 
 // db: the framework DB; rules: skeleton-decisions `rules.formControl`; block: the field block; calSettings( slug ) and
@@ -37,3 +37,10 @@ export function fieldControlSlot( { block, tag, calKeys, calTags } ) {
 	const own = ( calKeys?.( block ) || [] ).filter( ( k ) => tag === tags[ k ] ).sort( ( a, b ) => a.length - b.length || a.localeCompare( b ) );
 	return own[ 0 ] ?? tag;
 }
+
+// The calibrated slot of a part of the form block (a framework DB css_element: the step counter, the Next button), the exact slot
+// most of that part's settings are calibrated at, or null when the calibration has none. The form's Previous, Next and Submit
+// buttons are one class at three `:nth-of-type` positions, so the slot keeps its position (lib/fill-part-pairing.mjs::exactHome): the
+// loose home would hand the Submit button's look to whichever of the three positions a setting is listed at first, the Next
+// button's, whose settings the form prints only on a multi-step form.
+export const formPartSlot = ( db, settings, part ) => ( db ? exactHome( db, 'sgs/form', { settings }, part ) : null );
