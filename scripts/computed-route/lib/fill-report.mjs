@@ -119,10 +119,12 @@ export function fillReport( r ) {
 	const settledBy = settledCounts( settled );
 	// The blocks the run resolved without default paint (fill.mjs --allow-missing-paint, lib/paint-gate.mjs::assertPaints).
 	const missingPaint = r.missingPaint || [];
+	// The blocks whose setting record is derived from their extension rows, not proved (lib/paint-gate.mjs::derivedBlocks).
+	const derivedRecords = r.derivedRecords || [];
 	// The image placeholders the draft shows with no picture (emptyPictureRows): the client supplies these; no block gets one.
 	const emptyPictures = r.emptyPictures || [];
 	const json = {
-		client: r.client, surface: r.surface, draft: r.draft, nodes: r.nodes, targets: r.targets, missingPaint, emptyPictures,
+		client: r.client, surface: r.surface, draft: r.draft, nodes: r.nodes, targets: r.targets, missingPaint, derivedRecords, emptyPictures,
 		counts: { writes: live, superseded: replaced.size, customCssGaps: gaps.length, unmapped: r.unmapped.length, handover: r.handover.length, notes: r.notes.length, fluid: r.fluid.length, breakpointSteps: r.steps.length, ledgerHeld: r.held.length, alreadyHeld: { total: held.length, ...heldBy }, patchKeys: ( r.snapshotPatch?.entries || [] ).length, unread: ( r.unread || [] ).length, settled: { total: settled.length, ...settledBy }, confirm: ( r.confirm || [] ).length, tokenRefs: ( r.tokenRefs || [] ).filter( ( t ) => 'ref' === t.status ).length, residualCss: { rules: residual.rules.length, bytes: residual.bytes, refused: residual.refused.length, gapRows: residual.gaps.length } },
 		writes, customCssGaps: gaps, residualCss: residual, unmapped: unmappedList( r.unmapped ), alreadyHeld: held.map( ( h ) => ( { property: h.property, value: h.value, node: h.node, block: h.block, slot: h.slot ?? '', state: h.state ?? null, reason: h.heldReason, detail: h.heldDetail } ) ), handover: r.handover, handoverByOwner: counts, spacing: r.spacing, fluid: r.fluid, breakpoints: r.steps, entrances: r.entrances, ledger: r.held, snaps: r.snaps, notes: r.notes, snapshotPatch: r.snapshotPatch || { file: null, entries: [] }, unread: r.unread || [], settled, confirm: r.confirm || [], tokenRefs: r.tokenRefs || [],
 	};
@@ -131,6 +133,7 @@ export function fillReport( r ) {
 		`Client ${ r.client }. Draft: ${ r.draft }. ${ r.nodes } nodes, ${ r.targets } measured elements (draftRef and draftSlots). Fill writes rest-state styles, spacing, presence, words, links and motion (each node's sgsMotion: entrances and hover moves) in one root-down pass; hover, focus and active colour states are Solve's.`, '',
 		...( emptyPictures.length ? [ '## Picture placeholders with no picture', '', 'The draft shows these image placeholders empty: the client supplies the pictures later, so the blocks were given none (a block whose slot holds the empty-state atom draws the no-photo tile: lib/fill-empty-slot.mjs).', '', '| Node | Block | Placeholder id | Label |', '|---|---|---|---|', ...emptyPictures.map( ( e ) => `| ${ e.node } | ${ e.block } | ${ e.id ?? '' } | ${ e.placeholder ?? '' } |` ), '' ] : [] ),
 		...( missingPaint.length ? [ '## Resolved without default paint', '', `These blocks have no default paint on this site and were named in --allow-missing-paint, so their settings were resolved without it: ${ missingPaint.join( ', ' ) }.`, '' ] : [] ),
+		...( derivedRecords.length ? [ '## Derived setting records', '', 'These blocks have no proved setting record, so each of their settings was placed on the block\'s root from its framework DB row (not proved against a render):', '', ...derivedRecords.map( ( d ) => `- ${ d.block }: ${ d.why }` ), '' ] : [] ),
 		'| What | Count |', '|---|---|',
 		`| Settings written | ${ live } (and ${ replaced.size } a later write on the same setting replaced, marked \`supersededBy\`) |`,
 		`| Custom-CSS rules with a gaps row (the native control each could become) | ${ gaps.length } |`,

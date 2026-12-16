@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/paint-gate.mjs",
+		"find": "filter( ( b ) => calFor( b )?.derived )",
+		"replace": "filter( ( b ) => false )",
+		"why": "a derived record would not be listed"
+	},
+	{
+		"file": "lib/paint-gate.mjs",
+		"find": "derivedBlocks( blocks, calFor ).forEach( ( d ) => log( derivedLine( { ...d, what } ) ) );",
+		"replace": "",
+		"why": "a run would not say it used a derived record"
+	},
+	{
+		"file": "lib/paint-gate.mjs",
+		"find": "[ ...new Set( blocks ) ].filter( ( b ) => calFor( b )?.derived )",
+		"replace": "blocks.filter( ( b ) => calFor( b )?.derived )",
+		"why": "a block used twice would be listed twice"
+	},
+	{
+		"file": "lib/paint-gate.mjs",
+		"find": "has a derived setting record, not a proved one",
+		"replace": "has a setting record",
+		"why": "the line would no longer say the record is not proved"
+	},
+	{
+		"file": "lib/fill-report.mjs",
+		"find": "missingPaint, derivedRecords, emptyPictures,",
+		"replace": "missingPaint, emptyPictures,",
+		"why": "the report's json would not carry the derived records"
+	},
+	{
+		"file": "lib/fill-report.mjs",
+		"find": "'## Derived setting records'",
+		"replace": "'## Derived'",
+		"why": "the markdown section would be renamed"
+	},
+	{
+		"file": "lib/fill-report.mjs",
+		"find": "...( derivedRecords.length ? [",
+		"replace": "...( false ? [",
+		"why": "the markdown would never list them"
+	}
+]

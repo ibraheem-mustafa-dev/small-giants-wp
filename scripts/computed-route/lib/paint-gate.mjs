@@ -24,6 +24,14 @@ export function treeBlocks( tree ) {
 // The blocks of `blocks` whose calibration (`calFor( block )`) carries `paintMissing`, each once, sorted.
 export const paintGaps = ( blocks, calFor ) => [ ...new Set( blocks ) ].filter( ( b ) => calFor( b )?.paintMissing ).sort();
 
+// The blocks of `blocks` whose record is derived from their extension rows, not proved against a render (lib/setting-record-host.mjs:
+// a WooCommerce block SGS adds settings to), each once, sorted, as { block, why }. They are not a paint gap: the record places each
+// setting on the block's root, and every run that reads one says so (derivedLine, the Fill report's `derivedRecords`).
+export const derivedBlocks = ( blocks, calFor ) => [ ...new Set( blocks ) ].filter( ( b ) => calFor( b )?.derived ).sort().map( ( block ) => ( { block, why: calFor( block ).derived.why } ) );
+
+// The one line a run prints for each derived record its tree uses.
+export const derivedLine = ( { block, why, what = 'this run' } ) => `${ what }: ${ block } has a derived setting record, not a proved one: ${ why }`;
+
 // The stop message: the blocks and the one command that builds their look for `client`, and the allowance that lets the
 // run go on without it.
 // `reasons`: { block: why its look is missing } (the record's paintMissing, the builder's error when it failed); `shop`:
@@ -80,5 +88,6 @@ export function assertPaints( { blocks, calFor, client = null, what, allow = [],
 		throw new Error( paintGapMessage( { gaps: stop, client, what, reasons, shop: runsShop( client ) } ) );
 	}
 	gaps.forEach( ( block ) => log( missingPaintLine( { block, client, what } ) ) );
+	derivedBlocks( blocks, calFor ).forEach( ( d ) => log( derivedLine( { ...d, what } ) ) );
 	return gaps;
 }
