@@ -217,6 +217,17 @@ const SHOP = [
 	...card( 0, 200 ), ...card( 1, 200 ), ...card( 2, 200 ), ...card( 3, 200 ), ...card( 4, 400 ),
 ];
 
+test( 'MUST FAIL: the shop\'s product list reads the draft\'s listing, while the collection above it stays bare (R251)', () => {
+	const { skeleton, proposal, problems } = run( SHOP, { role: 'shop', checkout: null } );
+	assert.deepEqual( problems, [] );
+	const pc = find( skeleton, 'woocommerce/product-collection' );
+	const list = pc.innerBlocks[ 0 ];
+	assert.deepEqual( list.draftRef, { tpl: proposal.commerceRegion.key }, 'the product list is read at the element that holds the draft\'s cards: its columns and gap are the draft\'s grid' );
+	assert.ok( list.draftFingerprint?.tag, 'it carries the fingerprint the staleness check reads' );
+	assert.equal( pc.draftRef, undefined, 'the collection stays bare (regionRun finds the region by the one block with no draftRef)' );
+	assert.equal( list.readsRegion, undefined, 'the marker is a rule\'s, never left in the skeleton' );
+} );
+
 test( 'MUST FAIL: the shop\'s product grid is WooCommerce\'s product collection holding the site\'s product card, read at the draft\'s first card', () => {
 	const { skeleton, proposal, problems } = run( SHOP, { role: 'shop', checkout: null } );
 	assert.deepEqual( problems, [] );

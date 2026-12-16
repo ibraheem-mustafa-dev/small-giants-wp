@@ -355,10 +355,12 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		if ( 'commerceRegion' === r.rule && r.inner ) {
 			const item = r.card ? m.byKey[ r.card ] : r.item ? m.byKey[ r.item ] : null;
-			const copy = ( n ) => ( { name: n.name, attributes: { ...( n.attributes || {} ) }, innerBlocks: ( n.innerBlocks || [] ).map( copy ) } );
+			const copy = ( n ) => ( { name: n.name, attributes: { ...( n.attributes || {} ) }, ...( n.readsRegion ? { readsRegion: true } : {} ), innerBlocks: ( n.innerBlocks || [] ).map( copy ) } );
 			// The card stands for every product the loop lists (`itemTemplate`), each drawn with the card's one set of settings
-			// (`eachRecord`): Fill never takes one product's variant for it.
-			const read = ( n ) => ( 'sgs/' === n.name.slice( 0, 4 ) && item ? { ...n, draftRef: finder( item ), draftFingerprint: m.fingerprint( item ), ...( r.item ? { itemTemplate: true, eachRecord: true } : {} ) } : n );
+			// (`eachRecord`): Fill never takes one product's variant for it. The inner block the rule marks `readsRegion` (the
+			// product list) is the grid of those cards, so it is read at the region's own element: its columns and gaps are the
+			// draft's (the collection above it stays bare, lib/skeleton-commerce-region.mjs::regionRun).
+			const read = ( { readsRegion, ...n } ) => ( readsRegion ? { ...n, draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } : 'sgs/' === n.name.slice( 0, 4 ) && item ? { ...n, draftRef: finder( item ), draftFingerprint: m.fingerprint( item ), ...( r.item ? { itemTemplate: true, eachRecord: true } : {} ) } : n );
 			const mark = ( n ) => read( { ...n, innerBlocks: n.innerBlocks.map( mark ) } );
 			node.innerBlocks = r.inner.map( copy ).map( mark );
 		}
