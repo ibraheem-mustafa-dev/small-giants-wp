@@ -298,8 +298,14 @@ final class BorderValueShapesTest extends TestCase {
 					$set  = array();
 					$all  = $look;
 					foreach ( array_keys( $settings ) as $n => $attr ) {
+						$partners = self::partners( $name, $attr );
+						// A precondition that names the render (`metadata.name`, such as the mega panel's drawer copy) puts the
+						// whole render in another context, so its setting is tried alone and never folds the others into it.
+						if ( 'together' === $way && isset( $partners['metadata'] ) ) {
+							continue;
+						}
 						$set[ $settings[ $attr ] ][ $attr ] = self::shaped( 'single', $settings[ $attr ], $n );
-						$all                               += self::partners( $name, $attr );
+						$all                               += $partners;
 					}
 					$flat = array_merge( $set['colour'] ?? array(), $set['radius'] ?? array(), $set['width'] ?? array(), $set['radius-box'] ?? array(), $set['width-box'] ?? array() );
 					if ( 'together' === $way && array_intersect_key( $flat, $open ) ) {

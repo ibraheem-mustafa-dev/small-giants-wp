@@ -200,7 +200,16 @@ if ( ! function_exists( 'sgs_buybox_configurator_picker_attrs' ) ) {
 			'pickerDotTickColour'            => 'swatchTickColour',
 		);
 		foreach ( $map as $from => $to ) {
-			$value = trim( (string) ( $attributes[ $from ] ?? '' ) );
+			$raw = $attributes[ $from ] ?? '';
+			// A border colour may hold a value per device or per side (string-or-object in block.json); the picker reads
+			// that shape itself through sgs_border_colour_values, so it is forwarded whole.
+			if ( is_array( $raw ) ) {
+				if ( array() !== array_filter( $raw, static fn( $v ) => '' !== $v && null !== $v && array() !== $v ) ) {
+					$picker_attrs[ $to ] = $raw;
+				}
+				continue;
+			}
+			$value = trim( (string) $raw );
 			// A tile's number, price and each-line carry their own weights, so the option text weight stays off tiles.
 			if ( 'pillFontWeight' === $to && 'tile' === $style ) {
 				continue;
