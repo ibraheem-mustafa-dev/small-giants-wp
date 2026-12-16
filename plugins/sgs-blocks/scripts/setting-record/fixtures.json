@@ -3463,12 +3463,12 @@
 		"familyPreconditions": {
 			"drawer": {
 				"metadata": {
-					"name": "sgs-cal-mega-drawer"
+					"name": "sgs-record-mega-drawer"
 				}
 			},
 			"drawerCard": {
 				"metadata": {
-					"name": "sgs-cal-mega-drawer"
+					"name": "sgs-record-mega-drawer"
 				},
 				"style": "cards"
 			}

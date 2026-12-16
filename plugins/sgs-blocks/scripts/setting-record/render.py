@@ -360,6 +360,14 @@ class Renderer:
         child (render_inner, `child`) takes only `context`: the keys its usesContext lists, from its ancestors or the page."""
         extra, key_extra = list(self.extra), list(self.key_extra)
         if child:
+            # The fixture's render file stands in for the fixture block's own render.php; a child is a different block and
+            # renders through its own (a mega panel's wrapper would otherwise draw every child as another mega panel).
+            if '--render-file' in extra:
+                i = extra.index('--render-file')
+                del extra[i:i + 2]
+                j = key_extra.index('--render-file') if '--render-file' in key_extra else -1
+                if j >= 0:
+                    del key_extra[j:j + 2]
             if '--context-file' in extra:
                 i = extra.index('--context-file')
                 del extra[i:i + 2]
