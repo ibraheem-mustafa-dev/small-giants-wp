@@ -8,6 +8,8 @@ reference modules they refine (block-source-scan/reference.py and score.py are u
   fold_prefixed   a `-webkit-X` entry is not an entry of its own when the standard `X` is declared beside it.
   same_element    the one part name of an element that carries two part classes.
   norm_state      a placement's state as the record names it: the reference's names plus `filled`.
+  subject_part    the part a selector names when it carries no `sgs-` class (a block's older BEM class, WooCommerce's own).
+  element_part    the same name read off a rendered element's classes, which is how the proof finds the element.
 """
 from __future__ import annotations
 
@@ -120,3 +122,42 @@ def same_element(classes) -> str:
     parts = [c for c in cls if '__' in c and '--' not in c]
     pool = parts or [c for c in cls if '--' not in c] or cls
     return min(pool, key=lambda c: (len(c), c)) if pool else ''
+
+
+# A class that names a part where the element carries no `sgs-` part class: a block's own BEM element class
+# (`buybox__price`, `wp-block-sgs-quote__attribution`) or a WooCommerce class (`woocommerce-form-login__submit`,
+# `woocommerce-Address-title`), or another SGS block's root class where a block styles the block it holds (`wp-block-sgs-text`, a mega
+# panel's link number). Modifier, state, utility, core `wp-block-*` and this block's own root classes name no part.
+_NOT_PART = re.compile(r'^(?:is-|has-|wp-element-|wp-block-(?!sgs-)|lock-|sgs-|js-)|--|^[a-z][a-z0-9-]*-[0-9a-f]{8}$')
+
+
+def _part_class(classes, short: str):
+    """The one part class of an element's classes: a BEM element class (`__`) wins, the shortest of them, else the
+    shortest plain class; the block's own root classes name no part."""
+    pool = [c for c in classes if c not in (f'sgs-{short}', f'wp-block-sgs-{short}') and not _NOT_PART.search(c)]
+    named = [c for c in pool if '__' in c] or pool
+    return min(named, key=lambda c: (len(c), c)) if named else None
+
+
+def element_part(classes, short: str):
+    """The part name of a rendered element that carries no `sgs-` part class (proof.py::part_of_element), or None."""
+    return _part_class([c for c in classes if not c.startswith('sgs-')], short)
+
+
+def subject_part(selector, short: str):
+    """The part the last compound of a selector names by a class other than an `sgs-` one, or None. The selector reader
+    (block-source-scan/selector_eval.py::analyse_selector) names a part from `sgs-` classes only, so a setting that paints
+    `.buybox__price--current` or a WooCommerce form's own button has no part and its whole group is left out of the
+    record; the proof finds such an element by the same name (`element_part`). A modifier class names its element
+    class: `buybox__price--current` is `buybox__price`."""
+    if not selector:
+        return None
+    plain = re.sub(r':(?:not|is|where|has)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)', '', str(selector))
+    comps = [c for c in re.split(r'\s*[>+~]\s*|\s+', plain.strip()) if c]
+    if not comps:
+        return None
+    pe = re.search(r'::?(before|after|placeholder|marker|first-letter|first-line|selection|backdrop)\b', comps[-1])
+    core = re.sub(r'::?[a-z-]+(\([^)]*\))?|\[[^\]]*\]', '', comps[-1])
+    classes = [c.split('--')[0] for c in re.findall(r'\.([^.#:\[\s>+~]+)', core) if not c.startswith('sgs-')]
+    name = _part_class(classes, short)
+    return f'{name}::{pe.group(1)}' if name and pe else name

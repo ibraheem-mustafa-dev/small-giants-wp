@@ -104,7 +104,7 @@ ANGLE_NAME = re.compile(r'Angle$')
 # The settings that name a post, menu item or other record: a made-up value points at nothing.
 RECORD_NAME = re.compile(r'(^ref$|Ref$|^id$|Id$)')
 COLOUR_NAME = re.compile(r'Colou?r(Hover|Active|Focus|Current|Open)?$')
-LIFT_NAME = re.compile(r'(Lift|Rotate|Rotation|Scale|Translate)(Hover)?$')
+LIFT_NAME = re.compile(r'(Lift(Distance)?|Rotate|Rotation|Scale|Translate)(Hover)?$')
 ICON_NAME = re.compile(r'(^icon$|Icon$)')
 URL_NAME = re.compile(r'(^url$|Url$|^href$|Href$)')
 SAMPLE_TEXT = 'Sample text'

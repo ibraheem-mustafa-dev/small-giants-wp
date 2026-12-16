@@ -339,7 +339,7 @@ def part_of_element(page, el) -> str | None:
         return 'ROOT'
     classes = [c for c in (el.get('class') or []) if c.startswith('sgs-') and '__' in c and '--' not in c]
     if not classes:
-        return None
+        return V.element_part(el.get('class') or [], getattr(page, 'short', '') or '')
     return min(classes, key=lambda c: (len(c), c))
 
 

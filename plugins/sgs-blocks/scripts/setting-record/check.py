@@ -259,7 +259,11 @@ def run_block(short: str, plugin: Path, fixtures: dict, fixtures_dir: Path, inst
         for it in its:
             e = {'setting': a, 'part': it['part'], 'props': it['props'], 'state': it['state'], 'tiers': it['tiers'], 'selector': it.get('selector')}
             if e['part'] is None:
-                # the scanner's selector reader could not name the part (block-source-scan/selector_eval.py::analyse_selector)
+                # the scanner's selector reader names a part from `sgs-` classes only (block-source-scan/selector_eval.py::
+                # analyse_selector): an element a block's older BEM class or WooCommerce's own class picks is named by that
+                # class (vocab.py::subject_part), which the proof finds on the rendered element (proof.py::part_of_element)
+                e['part'] = V.subject_part(e['selector'], short)
+            if e['part'] is None:
                 unnamed.append(e)
                 continue
             entries[key(e)] = e

@@ -612,7 +612,17 @@
 				]
 			}
 		],
-		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
+		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json.",
+		"familyPreconditions": {
+			"filterChip": {
+				"filterEnabled": true,
+				"filterChips": true
+			},
+			"filterSearch": {
+				"filterEnabled": true,
+				"filterSearch": true
+			}
+		}
 	},
 	"sgs/accordion-item": {
 		"attributes": {
@@ -639,10 +649,50 @@
 		"familyPreconditions": {
 			"ordersRow": {
 				"ordersRowList": true
+			},
+			"ordersNumber": {
+				"ordersRowList": true
+			},
+			"ordersDate": {
+				"ordersRowList": true
+			},
+			"ordersTotal": {
+				"ordersRowList": true
+			},
+			"ordersPill": {
+				"ordersRowList": true
+			},
+			"ordersSummary": {
+				"ordersRowList": true,
+				"ordersSummary": true
+			},
+			"ordersEmpty": {
+				"ordersEmptyState": true
+			},
+			"signedOutHeading": {
+				"signedOutView": "card"
+			},
+			"signedOutCopy": {
+				"signedOutView": "card"
+			}
+		},
+		"preconditions": {
+			"signedOutButtonShadowHover": {
+				"signedOutView": "card"
+			},
+			"signedOutButtonShadowColourHover": {
+				"signedOutView": "card"
+			},
+			"signedOutCardBorderColourHover": {
+				"signedOutView": "card"
+			},
+			"ordersEmptyBorderColourHover": {
+				"ordersEmptyState": true
 			}
 		},
 		"harness": {
-			"stubWoocommerce": true
+			"stubWoocommerce": true,
+			"renderFile": "fixtures/account-wc.php"
 		},
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json. Calibration-only keys not carried (they set up a live site): order."
 	},
@@ -804,6 +854,35 @@
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json. Calibration-only keys not carried (they set up a live site): chunk."
 	},
 	"sgs/buybox": {
+		"preconditions": {
+			"pickSummaryTextStrokeColourHover": {
+				"buyboxLayout": "configurator"
+			},
+			"pickerBoxBorderColourHover": {
+				"buyboxLayout": "configurator"
+			},
+			"pickerPillBorderColourHover": {
+				"buyboxLayout": "configurator"
+			},
+			"pickerPillHoverOffsetX": {
+				"buyboxLayout": "configurator"
+			},
+			"pickerPillHoverOffsetY": {
+				"buyboxLayout": "configurator"
+			},
+			"galleryStickerBorderColourHover": {
+				"galleryStickerText": "New"
+			},
+			"galleryStickerTextStrokeColourHover": {
+				"galleryStickerText": "New"
+			},
+			"galleryTagBorderColourHover": {
+				"galleryTagText": "Gift"
+			},
+			"galleryTagTextStrokeColourHover": {
+				"galleryTagText": "Gift"
+			}
+		},
 		"attributes": {
 			"rrpMetaKey": "_sgs_rrp",
 			"showLadder": false,
@@ -1045,7 +1124,18 @@
 				"postId": 52
 			}
 		},
-		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
+		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json.",
+		"familyPreconditions": {
+			"galleryTag": {
+				"galleryTagText": "Gift"
+			},
+			"gallerySticker": {
+				"galleryStickerText": "New"
+			},
+			"pickSummary": {
+				"buyboxLayout": "configurator"
+			}
+		}
 	},
 	"sgs/card-grid": {
 		"attributes": {
@@ -3369,7 +3459,23 @@
 				]
 			}
 		],
-		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
+		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json.",
+		"familyPreconditions": {
+			"drawer": {
+				"metadata": {
+					"name": "sgs-cal-mega-drawer"
+				}
+			},
+			"drawerCard": {
+				"metadata": {
+					"name": "sgs-cal-mega-drawer"
+				},
+				"style": "cards"
+			}
+		},
+		"harness": {
+			"renderFile": "fixtures/mega-panel-drawer.php"
+		}
 	},
 	"sgs/message-preview": {
 		"attributes": {},
@@ -4294,7 +4400,12 @@
 				}
 			}
 		],
-		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
+		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json.",
+		"familyPreconditions": {
+			"quoteMark": {
+				"quoteMarkGlyph": "“"
+			}
+		}
 	},
 	"sgs/responsive-logo": {
 		"attributes": {
@@ -4816,14 +4927,33 @@
 			}
 		],
 		"preconditions": {
-			"imageFallbackSize": { "imageFallback": true, "avatarSource": null },
-			"imageFallbackColour": { "imageFallback": true, "avatarSource": null },
-			"summaryFontSize": { "variant": "review-card" },
-			"summaryColour": { "variant": "review-card" },
-			"summaryColourGradient": { "variant": "review-card" },
-			"summaryColourHover": { "variant": "review-card" }
+			"imageFallbackSize": {
+				"imageFallback": true,
+				"avatarSource": null
+			},
+			"imageFallbackColour": {
+				"imageFallback": true,
+				"avatarSource": null
+			},
+			"summaryFontSize": {
+				"variant": "review-card"
+			},
+			"summaryColour": {
+				"variant": "review-card"
+			},
+			"summaryColourGradient": {
+				"variant": "review-card"
+			},
+			"summaryColourHover": {
+				"variant": "review-card"
+			}
 		},
-		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
+		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json.",
+		"familyPreconditions": {
+			"quoteMark": {
+				"quoteMarkGlyph": "“"
+			}
+		}
 	},
 	"sgs/testimonial-slider": {
 		"attributes": {},
