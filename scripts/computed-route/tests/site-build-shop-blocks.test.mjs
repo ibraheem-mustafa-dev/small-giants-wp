@@ -323,9 +323,9 @@ const el = ( key, parent, extra = {} ) => ( {
 	key, parentKey: parent, tag: 'div', template: 'Root', words: '', allText: '', srcOwnText: '', snippet: '<div>', attrs: { style: extra.style ?? '' },
 	visible: { 375: true, 768: true, 1440: true }, position: { 375: 'static', 768: 'static', 1440: 'static' }, box: extra.box ?? {},
 } );
-// Three cards a row at every width in a fixed three-column grid, six cards, 24px between.
+// Three cards a row at every width in an auto-fill grid, six cards, 24px between (so the narrow layout, the one grid decision the step makes, is upright cards).
 const SHOP_INVENTORY = () => ( { elements: [
-	el( 'Root', null ), el( 'Root/28#0', 'Root', { style: 'display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 24px;', box: box( 0, 0, 760, 600 ) } ),
+	el( 'Root', null ), el( 'Root/28#0', 'Root', { style: 'display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 24px;', box: box( 0, 0, 760, 600 ) } ),
 	...[ 0, 1, 2, 3, 4, 5 ].map( ( i ) => el( `Root/30#${ i }`, 'Root/28#0', { box: box( ( i % 3 ) * 264, Math.floor( i / 3 ) * 224, 240, 200 ) } ) ),
 ] } );
 const SHOP_FILES = ( tree ) => ( {
@@ -345,41 +345,42 @@ const shopTemplate = ( files ) => planBuild( { rows: [ row ], state: state(), re
 test( 'MUST FAIL: shopBlockTree puts what the shop draft draws on the template tree; a site with no shop surface keeps its tree as it is', () => {
 	const repo = repoWith( SHOP_FILES( SHOP_TREE() ) );
 	const got = shopBlockTree( { repo, client: 'c', tree: SHOP_TREE() } );
-	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-template' ).sgsShopGridColumns, { desktop: 3, tablet: 3, mobile: 3 } );
-	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-template' ).sgsShopGridGap, { desktop: '24px', tablet: '24px', mobile: '24px' } );
+	assert.equal( attrsOf( got.tree, 'woocommerce/product-template' ).sgsShopNarrowLayout, 'grid' );
+	// The grid's columns, gap and card minimum are Fill's: the step puts none of them on the list (R251).
+	assert.deepEqual( [ 'sgsShopGridColumns', 'sgsShopGridGap', 'sgsShopCardMinWidth' ].filter( ( a ) => undefined !== attrsOf( got.tree, 'woocommerce/product-template' )[ a ] ), [] );
 	const none = shopBlockTree( { repo: repoWith( {} ), client: 'c', tree: SHOP_TREE() } );
 	assert.deepEqual( none, { tree: SHOP_TREE(), notes: [] } );
 	// A tree with no product list says why its columns were not written.
 	const bare = shopBlockTree( { repo, client: 'c', tree: [ node( 'sgs/container' ) ] } );
-	assert.ok( bare.notes.some( ( n ) => /^shop options: sgs_shop_columns is not written: the shop template tree has no woocommerce\/product-template/.test( n ) ) );
+	assert.ok( bare.notes.some( ( n ) => /^shop options: sgs_shop_narrow_layout is not written: the shop template tree has no woocommerce\/product-template/.test( n ) ) );
 } );
 
 test( 'MUST FAIL: the site build\'s plan builds the archive-product template with the shop options on its blocks, and a changed draft value rebuilds it', () => {
 	const a = shopTemplate( SHOP_FILES( SHOP_TREE() ) );
 	assert.ok( a, 'the plan builds the shop template' );
-	assert.deepEqual( attrsOf( a.tree, 'woocommerce/product-template' ).sgsShopGridColumns, { desktop: 3, tablet: 3, mobile: 3 } );
+	assert.deepEqual( attrsOf( a.tree, 'woocommerce/product-template' ).sgsShopNarrowLayout, 'grid' );
 	// The tree file on disk is not changed (the value is placed in the plan's copy).
 	const files = SHOP_FILES( SHOP_TREE() );
 	const repo = repoWith( files );
 	planBuild( { rows: [ row ], state: state(), repo, client: 'c' } );
-	assert.equal( JSON.parse( fs.readFileSync( path.join( repo, 'sites/c/build/trees/template/archive-product.json' ), 'utf8' ) )[ 0 ].innerBlocks[ 0 ].innerBlocks[ 0 ].attributes.sgsShopGridColumns, undefined );
-	// A different draft decides a different value, so the hash differs and the template is rebuilt.
+	assert.equal( JSON.parse( fs.readFileSync( path.join( repo, 'sites/c/build/trees/template/archive-product.json' ), 'utf8' ) )[ 0 ].innerBlocks[ 0 ].innerBlocks[ 0 ].attributes.sgsShopNarrowLayout, undefined );
+	// A different draft decides a different value, so the hash differs and the template is rebuilt: one card a row on the phone leaves the
+	// narrow layout as it is.
 	const two = SHOP_FILES( SHOP_TREE() );
-	two[ 'sites/c/build/skeleton/shop.inventory.json' ] = JSON.parse( JSON.stringify( SHOP_INVENTORY() ).replace( 'repeat(3,', 'repeat(2,' ) );
-	two[ 'sites/c/build/skeleton/shop.inventory.json' ].elements.forEach( ( e, i ) => {
+	two[ 'sites/c/build/skeleton/shop.inventory.json' ].elements.forEach( ( e ) => {
 		if ( e.key.startsWith( 'Root/30#' ) ) {
-			e.box = box( ( ( i - 2 ) % 2 ) * 264, Math.floor( ( i - 2 ) / 2 ) * 224, 240, 200 );
+			const i = Number( e.key.split( '#' )[ 1 ] );
+			e.box[ 375 ] = { x: 0, y: i * 224, w: 240, h: 200 };
 		}
 	} );
 	const b = shopTemplate( two );
-	assert.deepEqual( attrsOf( b.tree, 'woocommerce/product-template' ).sgsShopGridColumns, { desktop: 2, tablet: 2, mobile: 2 } );
+	assert.equal( attrsOf( b.tree, 'woocommerce/product-template' ).sgsShopNarrowLayout, undefined );
 	assert.notEqual( a.hash, b.hash );
 	// A tree whose block the person (or an earlier run) set differently keeps it and the plan says so.
 	const held = SHOP_TREE();
-	held[ 0 ].innerBlocks[ 0 ].innerBlocks[ 0 ].attributes.sgsShopGridColumns = { desktop: 5 };
+	held[ 0 ].innerBlocks[ 0 ].innerBlocks[ 0 ].attributes.sgsShopNarrowLayout = '';
 	const plan = planBuild( { rows: [ row ], state: state(), repo: repoWith( SHOP_FILES( held ) ), client: 'c' } );
-	assert.deepEqual( attrsOf( plan.actions.find( ( x ) => 'template' === x.type ).tree, 'woocommerce/product-template' ).sgsShopGridColumns, { desktop: 5, tablet: 3, mobile: 3 } );
-	assert.ok( plan.notes.some( ( n ) => /^shop options: sgs_shop_columns: woocommerce\/product-template holds sgsShopGridColumns\.desktop 5 in the template, the draft's 3/.test( n ) ) );
+	assert.equal( attrsOf( plan.actions.find( ( x ) => 'template' === x.type ).tree, 'woocommerce/product-template' ).sgsShopNarrowLayout, 'grid', 'a blank value is unset: the draft\'s is written' );
 } );
 
 test( 'MUST FAIL: the plan applies the shop options to the archive-product copy and to another shop template holding the filter column, to no other', () => {
@@ -390,9 +391,9 @@ test( 'MUST FAIL: the plan applies the shop options to the archive-product copy 
 		const plan = planBuild( { rows: [ row, { ...row, route: 'other', slug: 'other', title: 'Other', template: slug } ], state: state(), repo: repoWith( files ), client: 'c' } );
 		const a = plan.actions.find( ( x ) => 'template' === x.type && slug === x.template );
 		assert.ok( a, `the plan builds ${ slug }` );
-		return attrsOf( a.tree, 'woocommerce/product-template' ).sgsShopGridColumns;
+		return attrsOf( a.tree, 'woocommerce/product-template' ).sgsShopNarrowLayout;
 	};
-	assert.deepEqual( columns( 'product-search-results', panel() ), { desktop: 3, tablet: 3, mobile: 3 } );
+	assert.equal( columns( 'product-search-results', panel() ), 'grid' );
 	assert.equal( columns( 'product-search-results', SHOP_TREE() ), undefined );
 	assert.equal( columns( 'page', panel() ), undefined );
 	// The on-off filter's term, read from the site, reaches the step.
@@ -407,11 +408,11 @@ test( 'MUST FAIL: shopCopyTree puts the shop options on the shop copy of a site 
 	const repo = repoWith( SHOP_FILES( SHOP_TREE() ) );
 	let asked = 0;
 	const got = shopCopyTree( { repo, client: 'c', slug: 'archive-product', tree: fresh(), termOf: () => ( asked++, '' ) } );
-	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-template' ).sgsShopGridColumns, { desktop: 3, tablet: 3, mobile: 3 } );
+	assert.deepEqual( attrsOf( got.tree, 'woocommerce/product-template' ).sgsShopNarrowLayout, 'grid' );
 	assert.equal( attrsOf( got.tree, 'woocommerce/product-filters' ).sgsShopDrawerBreakpoint, '1060', 'the drawer width comes from the copy being built' );
 	assert.equal( asked, 1 );
 	// Another shop template holding the filter column takes them too; a template without it, and the page template, keep their trees and never ask the site.
-	assert.ok( attrsOf( shopCopyTree( { repo, client: 'c', slug: 'product-search-results', tree: fresh() } ).tree, 'woocommerce/product-template' ).sgsShopGridColumns );
+	assert.ok( attrsOf( shopCopyTree( { repo, client: 'c', slug: 'product-search-results', tree: fresh() } ).tree, 'woocommerce/product-template' ).sgsShopNarrowLayout );
 	for ( const [ slug, tree ] of [ [ 'product-search-results', SHOP_TREE() ], [ 'page', fresh() ] ] ) {
 		assert.deepEqual( shopCopyTree( { repo, client: 'c', slug, tree, termOf: () => ( asked++, '' ) } ), { tree, notes: [] } );
 	}

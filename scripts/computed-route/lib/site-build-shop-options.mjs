@@ -1,16 +1,18 @@
 // The shop options (Spec 48 FR-48-61): the shop settings the theme's shop template reads (the count's words, the sort menu, the
-// filter panel, the drawer's words and width, the grid per device), set from what the shop draft draws. Neither Fill nor
+// filter panel, the drawer's words and width, the narrow layout), set from what the shop draft draws. Neither Fill nor
 // part-look can reach them; this step of the site build (`site-build.mjs --shop-options`, and a whole build) decides each from the
-// shop surface's artefacts. `data/shop-options.json` lists every option with the reader that decides it, or why the step never
+// shop surface's artefacts. The listing's columns, gaps and card minimum width and the filter column's width and gap are not among
+// them: Fill writes those through the main resolver (the product list's derived record, lib/setting-record-host.mjs; the shop layout
+// container takes over its wrapper's tracks and gap, lib/site-build-shop-layout.mjs). `data/shop-options.json` lists every option with the reader that decides it, or why the step never
 // writes it. Where a decided value lands:
 //   - On the owner block's attribute in the shop template (shop plan Task 4): the plugin's shop-settings/settings.json says which
 //     block and attribute each `sgs_shop_*` id became (lib/site-build-shop-blocks.mjs::placeShopSettings). The site build puts them
 //     on the archive-product tree, and on any other shop template holding the filter column (holdsShopPanel), before it hashes and
 //     builds that template (lib/site-build-plan.mjs, `shopBlockTree` below), so a changed value rebuilds the template and
 //     `--shop-options` only reports where each lands.
-//   - The filter column's width, the gap beside it and the sticky gap land on `sgs/container`'s own attributes (the container bridge,
-//     lib/site-build-shop-blocks.mjs::CONTAINER_BRIDGE), the first two on the shop layout container around the filter column and the
-//     product list, placed first where the draft draws the column to the left of the list (lib/site-build-shop-layout.mjs);
+//   - The shop layout container around the filter column and the product list is placed first where the draft draws the column to the
+//     left of the list (lib/site-build-shop-layout.mjs::placeShopLayout, `railBeside`); the sticky gap lands on `sgs/container`'s own
+//     attribute (the container bridge, lib/site-build-shop-blocks.mjs::CONTAINER_BRIDGE);
 //     the on-off filter is an `sgs/filter-switch` block in the filter panel, its place the old setting's top or bottom
 //     (placeFilterSwitch); a draft filter button is an `sgs/button` carrying `sgs-shop-filters__toggle`
 //     (placeFilterToggle), which the Filter button's kit options then land on.
@@ -42,7 +44,7 @@ import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
 import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopSettings, SHOP_COPY } from './site-build-shop-blocks.mjs';
 import { placeShopLayout } from './site-build-shop-layout.mjs';
-import { GAP_MAX, GRID_TIERS, PHONE, WIDE, firstRow, gridOf as gridRead, minWidthAt } from './grid-track.mjs';
+import { GRID_TIERS, PHONE, WIDE, firstRow, gridOf as gridRead } from './grid-track.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SHOP_OPTIONS = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'shop-options.json' ), 'utf8' ) ).options;
@@ -204,14 +206,24 @@ function sortOf( ev ) {
 	return 1 === selects.length ? { select: selects[ 0 ], options: sortOptionsOf( { index: ev.index, select: selects[ 0 ], L: ev.L, fields: ev.productFields || {} } ) } : null;
 }
 
+// Whether the draft draws the filter column to the left of the listing at the widest width (the column's right edge is not past the
+// listing's left edge), the one layout the theme's two-column shop layout draws.
+export const railBeside = ( ev ) => {
+	const r = ev.rail?.box?.[ WIDE ];
+	const l = ev.listing?.box?.[ WIDE ];
+	return Boolean( r && l && l.x >= r.x + r.w );
+};
+
 const no = ( why ) => ( { why } );
 const yes = ( value, evidence ) => ( { value, evidence } );
 
-// ── The listing's grid, per device (the theme holds it per device: theme/sgs-theme/inc/shop-grid-device-settings.php) ──
-// Read from the cards' measured boxes at the three widths the inventory holds: desktop 1440, tablet 768, mobile 375. The cards are the
-// listing's own children shown at that width; the first row is the cards sharing the top-most y. The grid's kind comes from its own
-// template: `repeat(n, ...)` fixes the count (written to sgs_shop_columns*), `repeat(auto-fill|auto-fit, ...)` is the draft's own
-// automatic grid (written as a minimum card width per device, sgs_shop_card_min_width*). Anything else decides neither, and says so.
+// ── The listing's grid ──
+// The grid's columns, gaps and card minimum width are no longer decided here: the skeleton reads the draft's listing at the
+// product list block (`woocommerce/product-template`, lib/skeleton-propose.mjs, rule `readsRegion`) and Fill writes
+// sgsShopGridColumns, sgsShopGridGap and sgsShopCardMinWidth through the resolver from the block's derived record
+// (lib/setting-record-host.mjs, lib/resolve-track-min.mjs). What stays is the one decision about the kind of grid: the narrow layout,
+// read from the cards' measured boxes at the three widths the inventory holds (lib/grid-track.mjs, the reader shared with the related
+// products): upright cards when the draft's auto-fill grid shows two or more cards a row on the phone.
 const gridMemo = new WeakMap();
 
 function gridOf( ev ) {
@@ -227,45 +239,6 @@ const gridTier = ( ev, name ) => {
 };
 
 const GRID_READERS = {};
-for ( const [ name ] of GRID_TIERS ) {
-	GRID_READERS[ `gridColumns${ name }` ] = ( ev ) => {
-		const { g, r, width } = gridTier( ev, name );
-		if ( r.why ) {
-			return no( r.why );
-		}
-		if ( 'fixed' !== g.kind ) {
-			return no( 'auto' === g.kind ? 'the draft\'s grid is auto-fill, so its columns follow the minimum card width, not a count' : `the listing's grid template ("${ g.template || 'none' }") is neither a fixed count nor an auto-fill` );
-		}
-		if ( r.cards <= r.count ) {
-			return no( `every card sits in the first row at ${ width } (${ r.cards } cards), so the draft may draw more columns than cards and the count is not read` );
-		}
-		return yes( r.count, `${ firstRow( r, width ) } (${ r.cards } cards shown) on a grid that fixes its column count` );
-	};
-	GRID_READERS[ `gridMinWidth${ name }` ] = ( ev ) => {
-		const m = minWidthAt( gridOf( ev ), name );
-		return m.why ? no( m.why ) : yes( m.value, m.evidence );
-	};
-	GRID_READERS[ `gridColGap${ name }` ] = ( ev ) => {
-		const { r, width } = gridTier( ev, name );
-		if ( r.why ) {
-			return no( r.why );
-		}
-		if ( null === r.colGap ) {
-			return no( `one card a row at ${ width }: no gap between two cards to read` );
-		}
-		return r.colGap >= 0 && r.colGap <= GAP_MAX ? yes( r.colGap, `the first two cards of the listing's first row are ${ r.colGap }px apart at ${ width }` ) : no( `the cards are ${ r.colGap }px apart at ${ width }, outside the theme's 0 to ${ GAP_MAX }px` );
-	};
-	GRID_READERS[ `gridRowGap${ name }` ] = ( ev ) => {
-		const { r, width } = gridTier( ev, name );
-		if ( r.why ) {
-			return no( r.why );
-		}
-		if ( null === r.rowGap ) {
-			return no( `every card sits in one row at ${ width }: no space between rows to read` );
-		}
-		return r.rowGap >= 0 && r.rowGap <= GAP_MAX ? yes( r.rowGap, `the listing's second row starts ${ r.rowGap }px below its first at ${ width }` ) : no( `the rows are ${ r.rowGap }px apart at ${ width }, outside the theme's 0 to ${ GAP_MAX }px` );
-	};
-}
 // Upright cards in a narrow auto-fill grid: the cards the draft draws two or more a row on the phone cannot be the one-a-row strip.
 GRID_READERS.narrowLayout = ( ev ) => {
 	const { g, r, width } = gridTier( ev, 'Mobile' );
@@ -376,19 +349,6 @@ export const READERS = {
 		const first = groups[ 0 ];
 		const inFirst = ev.index.chain( words[ 0 ].key ).includes( first.key );
 		return yes( ! inFirst, inFirst ? `the rail's first words "${ squash( words[ 0 ].words ) }" are its first group's label: no heading above the groups` : `the rail shows "${ squash( words[ 0 ].words ) }" above its first group` );
-	},
-	railWidth: ( ev ) => {
-		const w = ev.rail?.box?.[ WIDE ]?.w;
-		return w ? yes( Math.round( w ), `the rail is ${ w }px wide at ${ WIDE }` ) : no( ev.rail ? `the rail is not shown at ${ WIDE }` : 'the draft has no filter rail' );
-	},
-	railGap: ( ev ) => {
-		const r = ev.rail?.box?.[ WIDE ];
-		const l = ev.listing?.box?.[ WIDE ];
-		if ( ! r || ! l ) {
-			return no( ev.rail ? 'the rail or the listing is not measured at the widest width' : 'the draft has no filter rail' );
-		}
-		const gap = Math.round( l.x - ( r.x + r.w ) );
-		return gap >= 0 ? yes( gap, `the listing starts ${ gap }px after the rail's right edge at ${ WIDE }` ) : no( 'the listing does not sit to the right of the rail' );
 	},
 	toggleCount: ( ev ) => {
 		if ( ! ev.toggle ) {
@@ -570,9 +530,9 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 			notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );
 		}
 	}
-	// The theme's shop layout draws the filter column to the left of the product list, so only a draft measured that way (it has a gap
-	// between the two, railGap) gets the layout container.
-	if ( ev.rail && decided.set.sgs_shop_layout_gap ) {
+	// The theme's shop layout draws the filter column to the left of the product list, so only a draft measured that way gets the layout
+	// container. Its width and gap are the draft's wrapper's own settings, which Fill wrote and placeShopLayout moves onto it.
+	if ( railBeside( ev ) ) {
 		const r = placeShopLayout( work );
 		r.placed && lines.push( 'filter column and product list -> sgs/container with the shop layout class' );
 		notes.push( ...r.notes.map( ( n ) => `shop options: ${ n }` ) );

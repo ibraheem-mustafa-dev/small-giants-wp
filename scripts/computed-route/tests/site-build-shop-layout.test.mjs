@@ -54,13 +54,14 @@ test( 'MUST FAIL: a wrapper holding more than the two stacks the rest above the 
 	assert.deepEqual( names( top ), [ 'core/template-part', LAYOUT ] );
 } );
 
-test( 'MUST FAIL: a column width that is no single length is not handed over, so the measured width is written', () => {
+test( 'MUST FAIL: a column width that is no single length is not handed over: the layout keeps the theme\'s own width and says so', () => {
 	for ( const [ template, kept ] of [ [ '1fr 3fr', false ], [ 'minmax(220px, 280px) 1fr', false ], [ '22.5% 1fr', true ], [ '16rem 1fr', true ] ] ) {
 		const tree = [ box( 'ref-wrap', { layout: 'grid', gridTemplateColumns: { desktop: template } }, [ rail(), listing() ] ) ];
 		const got = placeShopLayout( tree );
 		assert.equal( Boolean( tree[ 0 ].innerBlocks[ 0 ].attributes.gridTemplateColumns ), kept, template );
 		assert.equal( tree[ 0 ].attributes.gridTemplateColumns, undefined );
 		assert.equal( got.notes.length, kept ? 0 : 1 );
+		kept || assert.match( got.notes[ 0 ], /keeps the theme's own column width/ );
 	}
 } );
 
@@ -161,17 +162,19 @@ const DRAFT = ( { railBox = b( 0, 200, 250, 600 ), listBox = b( 282, 200, 900, 8
 		el( 'Root/40#0', 'Root/29#0', 'p', 'Every cap is made to order.', at( b( listBox.x, 1000, 900, 20 ), b( 0, 1200, 335, 20 ) ), { depth: 3 } ),
 	];
 };
-const build = ( over = {}, facets = [ FACET( 'shade', 'Shade' ), FACET( 'kind', 'Kind' ) ] ) => {
+// `filled`: the settings Fill writes on the draft's wrapper (its tracks and gap), which the layout container takes over.
+const build = ( over = {}, facets = [ FACET( 'shade', 'Shade' ), FACET( 'kind', 'Kind' ) ], filled = {} ) => {
 	const db = openDb();
 	const inventory = { generated: 'test', source: 'test', root: 'div', keyFormat: 'tpl', checks: { duplicateKeys: 0 }, elements: DRAFT( over ), revealed: [ el( 'Root/50#0', 'Root/4#0', 'button', 'Close', at( null, b( 0, 0, 44, 44 ) ), { depth: 3, click: 'flipRail' } ) ] };
 	const made = proposeSkeleton( { inventory, facts: loadFacts( { db, client: 'acme', repo: REPO, siteName: 'Acme' } ), surface: 'test', commerce: { role: 'shop', checkout: null, filters: { facets, brands: [], categories: [] } }, carried: { logo: () => null, menu: () => null, attribute: () => null }, db } );
 	const railed = railPass( { inventory, proposal: made.proposal, skeleton: made.skeleton } );
+	findBlocks( railed.skeleton, 'sgs/container' ).filter( ( n ) => 'Root/3#0' === n.draftRef?.tpl ).forEach( ( n ) => Object.assign( n.attributes, filled ) );
 	const proposal = { ...made.proposal, ...railed.proposal };
 	return { skeleton: railed.skeleton, proposal, plan: planShopBlocks( { inventory, proposal, tree: railed.skeleton, source: null, catalogue: null, productFields: null }, railed.skeleton ) };
 };
 
 test( 'MUST FAIL: end to end, a proposed shop with a filter rail gets the layout around the rail and the list, the one Filter button ahead of it, and the column\'s width and gap on it', () => {
-	const { skeleton, proposal, plan } = build();
+	const { skeleton, proposal, plan } = build( {}, undefined, { gridTemplateColumns: { desktop: '250px 1fr' }, gap: { desktop: '32px' } } );
 	assert.equal( proposal.filterRail.toggle, 'Root/9#0', 'the draft\'s own button left the skeleton' );
 	assert.equal( findBlocks( skeleton, 'sgs/button' ).some( ( n ) => 'Root/9#0' === n.draftRef?.tpl ), false );
 	const layout = findBlock( plan.tree, 'sgs/container', LAYOUT );
@@ -184,6 +187,11 @@ test( 'MUST FAIL: end to end, a proposed shop with a filter rail gets the layout
 	assert.equal( wrapper.innerBlocks[ 0 ].attributes.label, 'Refine' );
 	assert.equal( findBlocks( plan.tree, 'sgs/button', SHOP_COPY.button.class ).length, 1 );
 	assert.equal( findBlocks( skeleton, 'sgs/container', LAYOUT ).length, 0, 'the proposed tree is not changed' );
+	// The column's width and gap are the wrapper's own settings, written by Fill: where Fill wrote none, the layout takes none (no measured value is invented, R251).
+	const bare = build().plan;
+	const bareLayout = findBlock( bare.tree, 'sgs/container', LAYOUT );
+	assert.ok( bareLayout );
+	assert.deepEqual( [ bareLayout.attributes.gridTemplateColumns, bareLayout.attributes.gap ], [ undefined, undefined ] );
 } );
 
 test( 'MUST FAIL: end to end, a shop with no placed rail, a rail drawn above the list and a rail drawn to its right get no layout', () => {

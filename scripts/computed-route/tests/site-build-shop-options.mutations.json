@@ -55,12 +55,6 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "const gap = Math.round( l.x - ( r.x + r.w ) );",
-		"replace": "const gap = Math.round( l.x - r.x );",
-		"why": "the layout gap includes the rail's width"
-	},
-	{
-		"file": "lib/site-build-shop-options.mjs",
 		"find": "return yes( holes.length > 0 && squash(",
 		"replace": "return yes( holes.length >= 0 && squash(",
 		"why": "a filter button with plain words turns the count on"
