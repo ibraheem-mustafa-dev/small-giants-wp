@@ -21,6 +21,9 @@
 //              --strict exits 1 when any verified surface is not a full match (by default the verdict is printed and the run passes).
 //              A surface whose draft located parts and whose live read compared none of them fails: the report is written, each reason is
 //              printed as VERIFY FAILED and the exit code is 1. A header read whose basket panel stays shut throws (exit 2).
+//   --run-ledger <file>  the run ledger file (lib/run-ledger.mjs) the gap rows and written values are appended to; a --write or --verify run
+//              without it appends to the surface's newest run file under qa/ledger (none: only a note), and writes the sweep's input file under
+//              qa/part-look-gaps (lib/part-look-gaps.mjs), so sweep.mjs counts the surface's open looks.
 //   --derive   opens a surface the client's part-look.json does not describe from the draft's own facts (the route intake read, the documented
 //              states of its overlays). A site run always passes it; the client's own entry still wins.
 // A locator group's `mustLocate` part (the basket drawer's panel) the draft read does not locate refuses the surface (REFUSED, exit 1):
@@ -59,6 +62,7 @@ import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mj
 import { layoutEntryOnSite } from './lib/layout-posts.mjs';
 import { layoutPostsOf, readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
 import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf } from './lib/part-look-signed-in.mjs';
+import { streamPartLook } from './lib/part-look-gaps.mjs';
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -158,7 +162,7 @@ export function routeHandlersOf( { roleRoutes, goRoutes = new Map() } ) {
 // the client's own entries, so a run reads a part-look surface on another surface's draft page (Fill reads the shop card's rules
 // on the product page's related cards, lib/fill-part-look-modes.mjs). derive: open a surface the client's part-look.json does not
 // describe from the draft's own facts (lib/part-look-opening.mjs: the route intake read, the documented states of its overlays).
-export async function runPartLook( { client, repo = REPO, entries = {}, derive = false, surfaces: wanted = SURFACES, site = null, compare = false, write = false, verify = false, seed = null, login = null, shots = true, only = null, dryRun = false, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
+export async function runPartLook( { client, repo = REPO, entries = {}, derive = false, runLedger = null, surfaces: wanted = SURFACES, site = null, compare = false, write = false, verify = false, seed = null, login = null, shots = true, only = null, dryRun = false, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
 	if ( ( compare || write || verify ) && ! site ) {
 		throw new Error( `${ verify ? '--verify' : ( write ? '--write' : '--compare' ) } needs --site <scratch copy>` );
 	}
@@ -387,7 +391,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		const partNames = [ ...new Set( lookRows.map( ( r ) => r.css_element ) ) ];
 		const located = ( part ) => Object.values( reads[ part ] || {} ).some( ( l ) => l.length );
 		const result = {
-			surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
+			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
 			build, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box } ) ) ] ) ) ] ) ),
 		};
@@ -478,7 +482,10 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		results[ surface ] = result;
 	}
 	const totals = totalsOf( results );
-	const report = { client, site, compare, generated: new Date().toISOString(), outDir, widths: [ 1440, 768, 375 ], notes, refusals, failures, totals, surfaces: results };
+	// A run that writes or verifies (the shop-look stage) puts its gaps and written values into the run ledger and the sweep's input (lib/part-look-gaps.mjs).
+	const streams = write || verify || runLedger ? streamPartLook( { buildDir, results, stamp, reportFile: path.relative( repo, path.join( outDir, 'report.json' ) ).split( path.sep ).join( '/' ), runLedger, write, dryRun, only } ) : null;
+	streams?.notes.forEach( ( n ) => notes.push( n ) );
+	const report = { client, site, compare, generated: new Date().toISOString(), outDir, widths: [ 1440, 768, 375 ], notes, refusals, failures, totals, ...( streams ? { streams: { ledger: Object.fromEntries( Object.entries( streams.ledger ).map( ( [ k, v ] ) => [ k, { file: v.file, rows: v.rows } ] ) ), gaps: streams.gaps } } : {} ), surfaces: results };
 	fs.writeFileSync( path.join( outDir, 'report.json' ), `${ JSON.stringify( report, null, '\t' ) }\n` );
 	fs.writeFileSync( path.join( outDir, 'report.md' ), reportMarkdown( { client, site, compare, generated: report.generated, surfaces: results, totals, notes, refusals, failures } ) );
 	return { outDir, totals, report, failures, refusals };
@@ -531,13 +538,13 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	try {
 		const client = flag( '--client' );
 		if ( ! client ) {
-			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--write [--only <attr,attr>] [--dry-run]] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
+			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--write [--only <attr,attr>] [--dry-run]] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--run-ledger <run.jsonl>] [--out <dir>] [--headed]' );
 		}
 		const surface = flag( '--surface' );
 		if ( surface && ! SURFACES.includes( surface ) ) {
 			throw new Error( `--surface must be one of ${ SURFACES.join( ', ' ) }` );
 		}
-		const r = await runPartLook( { client, surfaces: surface ? [ surface ] : SURFACES, site: flag( '--site' ), compare: argv.includes( '--compare' ), write: argv.includes( '--write' ), verify: argv.includes( '--verify' ), shots: ! argv.includes( '--no-shots' ), seed: flag( '--seed' ), login: loginOf( flag( '--login' ) ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, dryRun: argv.includes( '--dry-run' ), out: flag( '--out' ), derive: argv.includes( '--derive' ), headed: argv.includes( '--headed' ) } );
+		const r = await runPartLook( { client, surfaces: surface ? [ surface ] : SURFACES, site: flag( '--site' ), compare: argv.includes( '--compare' ), write: argv.includes( '--write' ), verify: argv.includes( '--verify' ), shots: ! argv.includes( '--no-shots' ), seed: flag( '--seed' ), login: loginOf( flag( '--login' ) ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, dryRun: argv.includes( '--dry-run' ), out: flag( '--out' ), derive: argv.includes( '--derive' ), runLedger: flag( '--run-ledger' ), headed: argv.includes( '--headed' ) } );
 		for ( const [ block, t ] of Object.entries( r.totals ) ) {
 			console.log( `${ block }: ${ t.written } values to write (${ t.knownFaultWrites } known not to paint), table rows paired ${ t.tableRowsPaired}/${ t.tableRowsPresent }, parts paired ${ t.partsPaired }/${ t.partsWithSettings }, ${ t.unpaired } unpaired, ${ t.noLocator } no locator, ${ t.noSetting } no setting${ t.compare ? `; compare: equal ${ t.compare.equal }, differs ${ t.compare.differs }, hand-set only ${ t.compare.handSetOnly }, route only ${ t.compare.routeOnly }` : '' }` );
 		}

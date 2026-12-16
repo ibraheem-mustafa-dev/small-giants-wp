@@ -1,0 +1,13 @@
+[
+	{"file": "lib/part-look-gaps.mjs", "find": "export const withGapRows = ( report, rows ) => ( rows.length ?", "replace": "export const withGapRows = ( report, rows ) => ( false ?", "why": "the sweep adds the gap rows to the surface's report"},
+	{"file": "sweep.mjs", "find": "const gaps = latestGapRows( buildDir );", "replace": "const gaps = [];", "why": "the sweep reads the gap files"},
+	{"file": "lib/part-look-gaps.mjs", "find": "[ 'unpaired', b.unpaired ]", "replace": "[ 'unpaired', [] ]", "why": "an unpaired part is a gap"},
+	{"file": "lib/part-look-gaps.mjs", "find": "...Object.entries( s.verify?.notVerified || {} ).map(", "replace": "...Object.entries( {} ).map(", "why": "a part the live check did not compare is a gap"},
+	{"file": "lib/part-look-gaps.mjs", "find": "const noSetting = s.verify ? s.verify.noSetting || [] : b.noSetting || [];", "replace": "const noSetting = b.noSetting || [];", "why": "after a verify the looks with no setting are the live page's"},
+	{"file": "lib/part-look-gaps.mjs", "find": "if ( ! write || dryRun ) {", "replace": "if ( ! write ) {", "why": "a dry run wrote nothing"},
+	{"file": "lib/part-look-gaps.mjs", "find": "&& ! back.has( w.attr ) );", "replace": "&& true );", "why": "a value the verify took back is not written"},
+	{"file": "lib/part-look-gaps.mjs", "find": "\t\tif ( file ) {\n\t\t\tconst rows = ledgerRowsOf(", "replace": "\t\tif ( false ) {\n\t\t\tconst rows = ledgerRowsOf(", "why": "the rows are appended to the run ledger"},
+	{"file": "lib/part-look-gaps.mjs", "find": "const file = runLedger || findRunLedger( buildDir, owner );", "replace": "const file = runLedger;", "why": "the owner's newest run file is the default"},
+	{"file": "sweep.mjs", "find": "stale: stale || ( old ?", "replace": "stale: stale || ( false ?", "why": "a gap file older than the batch is stale"},
+	{"file": "sweep.mjs", "find": "n && ( result.surfaces[ surface ].partLook = n );", "replace": "", "why": "the sweep counts what the shop look added"}
+]
