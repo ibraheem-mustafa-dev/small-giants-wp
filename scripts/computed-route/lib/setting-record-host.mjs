@@ -1,9 +1,11 @@
-// The record of a WooCommerce block SGS adds settings to (R251, Spec 48 FR-48-61 "Host blocks"). An `sgs/*` block has a setting record
-// proved against its own render (plugins/sgs-blocks/scripts/setting-record/); a `woocommerce/*` block has none, because WooCommerce
-// draws it and the record builder renders only blocks that have their own folder. The settings SGS adds to such a block are
-// rows of the framework DB's `block_attributes` (source `sgs-ext`, from the extension roster) that name the CSS property they paint
-// and, when they paint a part of the block, the part's name. A row with a css_property and no part paints the block's own root,
-// the one element every Woo block has, so a record of those rows is derived without drawing anything:
+// The fallback record of a WooCommerce block SGS adds settings to (R251, Spec 48 FR-48-61 "Host blocks"; FR-48-119). A host block
+// with a proved setting record (plugins/sgs-blocks/scripts/setting-record/, host_block.py: `woocommerce/cart` is the file
+// `wc-cart.json`) is read from that record like an `sgs/*` block, by lib/setting-record.mjs::readRecord. This module answers only
+// for a host block the framework DB holds no proved record for (a block the roster names but that has no captured markup yet, or a
+// DB seeded before its record was written). The settings SGS adds to such a block are rows of the framework DB's
+// `block_attributes` (source `sgs-ext`, from the extension roster) that name the CSS property they paint and, when they paint a
+// part of the block, the part's name. A row with a css_property and no part paints the block's own root, the one element every
+// Woo block has, so a record of those rows is derived without drawing anything:
 //   - settings[ name ]  { slot: '', slots: [ '' ], property, forms, state, derived: true, ... } for each such row; a property with a
 //     modifier (`grid-template-columns:count`, a track count, lib/db.mjs::modifierOf) is placed as the property it modifies and its
 //     form is the modifier (`count`), as the resolver then writes a number of columns and never a track list;
@@ -56,7 +58,7 @@ export function hostRecord( db, block, client = null ) {
 		block,
 		client,
 		source: DERIVED_SOURCE,
-		derived: { why: `${ block } has no setting record: its ${ rows.length } extension setting${ 1 === rows.length ? '' : 's' } (${ rows.map( ( r ) => r.attr_name ).join( ', ' ) }) are placed on the block's root from their framework DB rows (a css_property and no part of their own), read and not proved against a render` },
+		derived: { why: `${ block } has no proved setting record: its ${ rows.length } extension setting${ 1 === rows.length ? '' : 's' } (${ rows.map( ( r ) => r.attr_name ).join( ', ' ) }) are placed on the block's root from their framework DB rows (a css_property and no part of their own), read and not proved against a render` },
 		settings,
 		discovered: {},
 		elements: { '': Object.fromEntries( WIDTHS.map( ( w ) => [ w, {} ] ) ) },

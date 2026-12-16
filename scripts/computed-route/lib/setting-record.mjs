@@ -57,7 +57,9 @@ export function recordFixtures( file = RECORD_FIXTURES ) {
 	} ) );
 }
 
-const slugOf = ( block ) => String( block ).replace( /^sgs\//, '' );
+// The short name a block goes by in the record's file names and the look's root class: an `sgs/*` block by its folder name, a
+// WooCommerce host block as `wc-<name>` (plugins/sgs-blocks/scripts/setting-record/host_block.py::short_of).
+const slugOf = ( block ) => String( block ).replace( /^sgs\//, '' ).replace( /^woocommerce\//, 'wc-' );
 const depth = ( p ) => ( '' === p ? 0 : p.split( ' > ' ).length );
 const byDepth = ( a, b ) => depth( a ) - depth( b ) || ( a < b ? -1 : a > b ? 1 : 0 );
 const json = ( v, fallback ) => {
@@ -359,7 +361,7 @@ export function rowPaths( row, look, block ) {
 	}
 	const short = slugOf( block );
 	// The root is named by its own class, its wp-block class or one of its modifiers (`.sgs-container--grid`).
-	const names = ( c ) => ( 'ROOT' === part ? ownClasses( c.text ).some( ( k ) => k === `sgs-${ short }` || k === `wp-block-sgs-${ short }` || k.startsWith( `sgs-${ short }--` ) ) : ownClasses( c.text ).includes( part ) );
+	const names = ( c ) => ( 'ROOT' === part ? ownClasses( c.text ).some( ( k ) => k === `sgs-${ short }` || k === `wp-block-sgs-${ short }` || k.startsWith( `sgs-${ short }--` ) || k === `wp-block-woocommerce-${ short.replace( /^wc-/, '' ) }` ) : ownClasses( c.text ).includes( part ) );
 	const at = comps.map( names ).lastIndexOf( true );
 	if ( at < 0 ) {
 		return modifierPaths( own, part, comps.at( -1 ).text, look );

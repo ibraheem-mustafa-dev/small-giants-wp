@@ -56,6 +56,7 @@ SETREC = PLUGIN / 'scripts' / 'setting-record'
 sys.path.insert(0, str(SETREC))
 
 import computed as CP  # noqa: E402
+import host_block as H  # noqa: E402
 import instances as I  # noqa: E402
 import look_inputs as LI  # noqa: E402
 import proof as PF  # noqa: E402
@@ -595,9 +596,9 @@ def look_plan(short: str, fixtures: dict) -> dict:
     a part's settings (a shown label or a background image would be a part the draft's element lacks). Planned with no
     settings: the check's plan (instances.py::plan) searches every block's code for the values a setting takes, and the
     look reads its settings from the route's plan instead (bridge_plan)."""
-    fixture = fixtures.get(f'sgs/{short}') or {'attributes': {}, 'variants': [{}]}
+    fixture = fixtures.get(H.slug_of(short)) or {'attributes': {}, 'variants': [{}]}
     fixture = I.check_fixture(fixture) if 'plain-fixture' in MUTATE else {k: v for k, v in fixture.items() if k != 'checkAttributes'}
-    return I.plan_block({'name': f'sgs/{short}', 'attributes': {}}, fixture, places={}, shapes={}, extensions={}, plugin=PLUGIN)
+    return I.plan_block({'name': H.slug_of(short), 'attributes': {}}, fixture, places={}, shapes={}, extensions={}, plugin=PLUGIN)
 
 
 def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, shared=None) -> dict:
@@ -618,11 +619,11 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
         content = fixture['content']
     children = LI.children_of(fixture)
     insts = pl['instances']
-    bridge = bridge_plan(f'sgs/{short}', snapshot_file)
+    bridge = bridge_plan(H.slug_of(short), snapshot_file)
     marked = bridge.get('discover', []) + bridge.get('content', []) + bridge.get('forms', []) + bridge.get('states', []) + bridge.get('enums', [])
     jobs = {i['key']: RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in insts}
     jobs.update({f'b:{i["key"]}': RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in marked})
-    results = rn.render_many(f'sgs/{short}', jobs, content, inner)
+    results = rn.render_many(H.slug_of(short), jobs, content, inner)
     section = section_shell(outside) if LI.in_section(fixture) and 'section' not in MUTATE else None
     shown = {k: framed(r, section) for k, r in results.items()}
     run = {'plugin': PLUGIN, 'children': children + (['container'] if section else []), 'results': shown, 'jobs': dict(jobs),
@@ -661,7 +662,7 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
         record, facts = with_forms(shared['forms'], record, bridge.get('forms', [])), with_content(facts, shared['content'])
     conditional = {} if 'conditional-parts' in MUTATE else conditional_parts(pages_read, elements, marker_settings(bridge))
     undrawn = undrawn_parts(record_of(short), short, classes, conditional)
-    return {'block': f'sgs/{short}', 'format': FORMAT, 'codeHash': rn.hash, 'elements': resting(elements, props),
+    return {'block': H.slug_of(short), 'format': FORMAT, 'codeHash': rn.hash, 'elements': resting(elements, props),
             'pathClasses': classes, 'pathAttrs': {k: v for k, v in attrs.items() if v}, **({'settingFacts': record} if record else {}),
             **({'paintStates': paint_states} if paint_states else {}), **({'conditionalParts': conditional} if conditional else {}), **({'undrawnParts': undrawn} if undrawn else {}), **facts,
             **({'renderErrors': errors} if errors else {}), 'themeLoaded': pages.theme,
@@ -1280,7 +1281,7 @@ def setting_facts(bridge: dict, reader: Reader, parts=None) -> dict:
 
 def look_key(short: str, snapshot_file: Path, woocommerce: bool) -> str:
     """One hash of what the block's look for a client is built from (_key), the snapshot and the plan read under it included."""
-    return _key(short, woocommerce, file_md5(snapshot_file), plan_text(f'sgs/{short}', snapshot_file))
+    return _key(short, woocommerce, file_md5(snapshot_file), plan_text(H.slug_of(short), snapshot_file))
 
 
 def shared_key(short: str, woocommerce: bool) -> str:
@@ -1293,7 +1294,7 @@ def _key(short: str, woocommerce: bool, client: str, plan: str = '') -> str:
     """The hash of everything known before a build that the block's look can depend on (README, "When a look is built again").
     What its renders read in other blocks' folders is known only from a build and kept in the look (look_inputs.py). The plan
     under the theme's own theme.json is in every key: the shared facts a client's look takes in are read from it."""
-    fixture = json.loads(FIXTURES.read_text(encoding='utf-8')).get(f'sgs/{short}') or {}
+    fixture = json.loads(FIXTURES.read_text(encoding='utf-8')).get(H.slug_of(short)) or {}
     theme = REPO / TH.THEME_REL
     # the fixture entry as written: a look is drawn from it, so an edit to it alone builds the look again
     entry = '' if 'fixture-key' in MUTATE else json.dumps(fixture, sort_keys=True)
@@ -1303,7 +1304,7 @@ def _key(short: str, woocommerce: bool, client: str, plan: str = '') -> str:
                  json.dumps(record_of(short), sort_keys=True),
                  LI.files_hash(LI.block_files(PLUGIN, short, fixture), PLUGIN), LI.shared_hash(PLUGIN),
                  LI.files_hash([*sorted(theme.rglob('*.css')), theme / 'theme.json', theme / 'functions.php'], REPO),
-                 plan, plan_text(f'sgs/{short}', neutral_snapshot())):
+                 plan, plan_text(H.slug_of(short), neutral_snapshot())):
         h.update(hashlib.md5(part.encode('utf-8', 'surrogatepass')).digest())
     return h.hexdigest()[:20]
 
@@ -1447,7 +1448,7 @@ def read_look(f: Path, short: str, key: str):
         return None
     if doc is None:
         return None
-    ok = isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == f'sgs/{short}' and isinstance(doc.get('elements'), dict)
+    ok = isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == H.slug_of(short) and isinstance(doc.get('elements'), dict)
     return text if ok and LI.outside_current(doc, PLUGIN) else None
 
 
@@ -1539,7 +1540,7 @@ def shared_doc(short: str, record: dict, facts: dict, reader, errors: dict, elem
     them, `content` the text, presence and link facts, `classes` every class on a page they were read from, and `pages`
     {job: {path: structure}} the elements of those pages the default look lacks (path_structure), from which the client's
     look finds its conditional parts with its own pages (conditional_parts reads no other path)."""
-    return {'block': f'sgs/{short}', 'format': SHARED_FORMAT,
+    return {'block': H.slug_of(short), 'format': SHARED_FORMAT,
             'forms': {k: v['forms'] for k, v in record.items() if v.get('forms')},
             'content': {k: facts[k] for k in CONTENT_KEYS if k in facts},
             'classes': sorted(reader.seen_classes),
@@ -1597,7 +1598,7 @@ def read_shared(f: Path, short: str, key: str):
         return None
     if doc is None:
         return None
-    ok = (isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == f'sgs/{short}' and doc.get('format') == SHARED_FORMAT
+    ok = (isinstance(doc, dict) and doc.get('key') == key and doc.get('block') == H.slug_of(short) and doc.get('format') == SHARED_FORMAT
           and isinstance(doc.get('forms'), dict) and isinstance(doc.get('content'), dict) and isinstance(doc.get('classes'), list)
           and isinstance(doc.get('pages'), dict))
     return text if ok and LI.outside_current(doc, PLUGIN) else None
@@ -1701,7 +1702,7 @@ def still_due(jobs: list) -> list:
     """The jobs whose look must be built, each with its plans; a kept one is printed as write_block reports it. One process
     checks them all, so the files every look shares are hashed once. A job that cannot be checked is left to write_block,
     which names the fault."""
-    read_plans([f'sgs/{j[0]}' for j in jobs], [jobs[0][1], neutral_snapshot()])
+    read_plans([H.slug_of(j[0]) for j in jobs], [jobs[0][1], neutral_snapshot()])
     due = []
     for j in jobs:
         try:
@@ -1711,14 +1712,16 @@ def still_due(jobs: list) -> list:
         if how:
             print(f'{j[0]}: {how}', flush=True)
         else:
-            due.append((*j, {k: v for k, v in PLANS.items() if k[0] == f'sgs/{j[0]}'}))
+            due.append((*j, {k: v for k, v in PLANS.items() if k[0] == H.slug_of(j[0])}))
     return due
 
 
 def all_blocks() -> list:
-    return sorted(json.loads(f.read_text(encoding='utf-8'))['name'].split('/', 1)[1]
-                  for f in (PLUGIN / 'src' / 'blocks').glob('*/block.json')
-                  if json.loads(f.read_text(encoding='utf-8')).get('name', '').startswith('sgs/') and (f.parent / 'render.php').is_file())
+    """Every block with a look: each `sgs/*` block with a render.php, and each host block (`wc-<name>`) with a captured copy."""
+    own = sorted(json.loads(f.read_text(encoding='utf-8'))['name'].split('/', 1)[1]
+                 for f in (PLUGIN / 'src' / 'blocks').glob('*/block.json')
+                 if json.loads(f.read_text(encoding='utf-8')).get('name', '').startswith('sgs/') and (f.parent / 'render.php').is_file())
+    return own + [h for h in map(H.short_of, H.roster_hosts(PLUGIN)) if H.html_file(h).is_file()]
 
 
 def main(argv=None) -> int:
@@ -1734,7 +1737,7 @@ def main(argv=None) -> int:
     ap.add_argument('--per-client-facts', action='store_true',
                     help="read the value forms and content facts under this client's CSS instead of taking the shared ones")
     a = ap.parse_args(argv)
-    blocks = all_blocks() if a.all else [b.split('/', 1)[-1] for b in (a.blocks or '').split(',') if b]
+    blocks = all_blocks() if a.all else [H.short_of(b) for b in (a.blocks or '').split(',') if b]
     if not blocks:
         ap.error('name --blocks or --all')
     snap = a.snapshot.resolve()
@@ -1765,7 +1768,7 @@ def main(argv=None) -> int:
         for b in blocks:
             f = a.out / a.site / f'{b}.json'
             if f.is_file():
-                for line in completeness(json.loads(f.read_text(encoding='utf-8')), b, listed_all.get(f'sgs/{b}') or {}):
+                for line in completeness(json.loads(f.read_text(encoding='utf-8')), b, listed_all.get(H.slug_of(b)) or {}):
                     failed += 1
                     print(line)
     return 1 if failed else 0

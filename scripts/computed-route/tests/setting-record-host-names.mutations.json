@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/setting-record.mjs",
+		"find": ".replace( /^woocommerce\\//, 'wc-' );",
+		"replace": ".replace( /^woocommerce\\//, '' );",
+		"why": "a host block shares its look file and record fixture with the sgs block of the same last word (cart)"
+	}
+]
