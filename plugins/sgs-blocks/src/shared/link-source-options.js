@@ -52,6 +52,11 @@ export const LINK_SOURCE_OPTIONS = [
 	{ label: __( 'Back to top', 'sgs-blocks' ), value: 'top' },
 	{ label: __( 'Account', 'sgs-blocks' ), value: 'account' },
 	...POST_SOURCE_OPTIONS,
+	// Each term of a category list (core's Terms Query) links to its own archive.
+	{
+		label: __( 'This category (in a category list)', 'sgs-blocks' ),
+		value: 'current-term',
+	},
 	{
 		label: __( 'Add a product to the basket', 'sgs-blocks' ),
 		value: 'add-to-basket',
@@ -107,6 +112,10 @@ export const LINK_SOURCE_HELP = {
 	),
 	'current-post': __(
 		'Links to the post this sits in: in a list of posts, each card’s own post; on a post’s page, that post. Anywhere else the typed URL is used.',
+		'sgs-blocks'
+	),
+	'current-term': __(
+		'Inside a category list (a Terms Query), links to each category’s own page, and marks it as the current page while a visitor is on it. Anywhere else the typed URL is used.',
 		'sgs-blocks'
 	),
 	'share-whatsapp': __(

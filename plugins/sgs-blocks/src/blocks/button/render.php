@@ -104,11 +104,13 @@ $effective_url = $resolved_url ? $resolved_url : $stored_url;
 // falls back to $effective_url (typed URL or resolved internal link) when
 // its Site Info field is empty; 'top'/'account' always resolve to a real
 // destination and ignore the typed URL. 'current-post' and 'share-whatsapp'/'share-email' read the post the button
-// sits in (a single post, or each post of a Query Loop) and fall back to the typed URL outside one.
+// sits in (a single post, or each post of a Query Loop) and fall back to the typed URL outside one; 'current-term' reads
+// the term the button sits in (core's Terms Query gives each copy its `termId` context) and marks the link
+// aria-current="page" on that term's own archive.
 $link_source                 = isset( $attributes['linkSource'] ) ? sanitize_text_field( $attributes['linkSource'] ) : 'url';
 $sgs_link_source_wrapper_extra = array();
-if ( in_array( $link_source, array_merge( array( 'phone', 'email', 'whatsapp', 'top', 'account', 'current-post', 'share-whatsapp', 'share-email' ), array_keys( sgs_link_source_site_info_keys() ) ), true ) ) {
-	$sgs_resolved_link = sgs_resolve_link_source( $link_source, $effective_url );
+if ( in_array( $link_source, array_merge( array( 'phone', 'email', 'whatsapp', 'top', 'account', 'current-post', 'current-term', 'share-whatsapp', 'share-email' ), array_keys( sgs_link_source_site_info_keys() ) ), true ) ) {
+	$sgs_resolved_link = sgs_resolve_link_source( $link_source, $effective_url, isset( $block->context ) && is_array( $block->context ) ? $block->context : array() );
 	$effective_url     = $sgs_resolved_link['url'];
 	foreach ( $sgs_resolved_link['attrs'] as $sgs_link_attr_key => $sgs_link_attr_val ) {
 		$sgs_link_source_wrapper_extra[ sanitize_key( $sgs_link_attr_key ) ] = sanitize_text_field( (string) $sgs_link_attr_val );

@@ -22,6 +22,9 @@
  *                   owner only (Order_Binding's `view_url`); anyone else keeps the typed URL.
  * - 'current-post'  the post the link sits in: each card's own post inside a post list (core's Query Loop), else the
  *                   post a single-post page shows (Post_Binding::current_post_id()).
+ * - 'current-term'  the category, tag or other term the link sits in (each term of core's Terms Query, read from the
+ *                   `termId` context through Term_Binding::current_term()), with aria-current="page" while that
+ *                   term's archive is the page shown; outside a term list the typed URL.
  * - 'share-whatsapp', 'share-email'   share that same post: a WhatsApp message holding its title and link, or an
  *                   email with its title as subject and its link as body (Post_Binding::share_url()).
  * - 'add-to-basket' needs a product, so sgs/button resolves it itself (includes/helpers-button-add-to-basket.php);
@@ -100,11 +103,13 @@ if ( ! function_exists( 'sgs_resolve_link_source' ) ) {
 	 * @param string $typed_url The typed URL: the result for '' and 'url', and the fallback for
 	 *                          every source that cannot resolve.
 	 *
+	 * @param array  $context   The calling block's context: `current-term` reads its `termId` and `taxonomy`.
+	 *
 	 * @return array{url:string,attrs:array<string,string>} `url` is the resolved (unescaped)
 	 *              href, '' when there is no link; `attrs` are extra element attributes (the
-	 *              `top` source's `data-sgs-link-source`).
+	 *              `top` source's `data-sgs-link-source`, `current-term`'s `aria-current`).
 	 */
-	function sgs_resolve_link_source( string $source, string $typed_url ): array {
+	function sgs_resolve_link_source( string $source, string $typed_url, array $context = array() ): array {
 		$typed = array(
 			'url'   => $typed_url,
 			'attrs' => array(),
@@ -225,6 +230,21 @@ if ( ! function_exists( 'sgs_resolve_link_source' ) ) {
 						'attrs' => array(),
 					)
 					: $typed;
+
+			case 'current-term':
+				// The term the link sits in; outside a term list the typed URL.
+				$sgs_term = class_exists( '\SGS\Blocks\Term_Binding' ) ? \SGS\Blocks\Term_Binding::current_term( $context ) : null;
+				if ( null === $sgs_term ) {
+					return $typed;
+				}
+				$sgs_term_url = get_term_link( $sgs_term );
+				if ( ! is_string( $sgs_term_url ) || '' === trim( $sgs_term_url ) || ! sgs_link_source_is_safe_url( $sgs_term_url ) ) {
+					return $typed;
+				}
+				return array(
+					'url'   => $sgs_term_url,
+					'attrs' => \SGS\Blocks\Term_Binding::is_current_page( $sgs_term ) ? array( 'aria-current' => 'page' ) : array(),
+				);
 
 			case 'url':
 			default:

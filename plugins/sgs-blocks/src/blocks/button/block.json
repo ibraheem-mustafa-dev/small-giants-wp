@@ -152,7 +152,9 @@
 	},
 	"usesContext": [
 		"sgs/childBtnBorderWidth",
-		"sgs/childBtnBorderStyle"
+		"sgs/childBtnBorderStyle",
+		"termId",
+		"taxonomy"
 	],
 	"attributes": {
 		"shadowLiftOnHover": {
@@ -207,10 +209,11 @@
 				"account",
 				"add-to-basket",
 				"current-post",
+				"current-term",
 				"share-whatsapp",
 				"share-email"
 			],
-			"description": "Where the button's link comes from. 'url' (default) uses the typed URL/internal-link fields below. 'phone'/'email'/'whatsapp', 'directions' (the Site Info Maps link, else an address search), 'google' (the Google Business Profile link) and the socials read the value live from Appearance > SGS Site Info through includes/helpers-link-source.php::sgs_resolve_link_source() and fall back to the typed URL when that Site Info field is empty. 'top' scrolls to the top of the page (view.js manages focus). 'account' links to the WooCommerce My Account page, or the login screen when WooCommerce is inactive. 'add-to-basket' adds the product in addProductId to the basket in one tap (its default variation and picks, through the SGS cart proxy) and falls back to a link to the product page without JavaScript; a missing, unpublished or unbuyable product uses the typed URL. 'current-post' links to the post the button sits in (a single post, or each post of a Query Loop); 'share-whatsapp' and 'share-email' share that post by WhatsApp or email; outside a post all three use the typed URL."
+			"description": "Where the button's link comes from. 'url' (default) uses the typed URL/internal-link fields below. 'phone'/'email'/'whatsapp', 'directions' (the Site Info Maps link, else an address search), 'google' (the Google Business Profile link) and the socials read the value live from Appearance > SGS Site Info through includes/helpers-link-source.php::sgs_resolve_link_source() and fall back to the typed URL when that Site Info field is empty. 'top' scrolls to the top of the page (view.js manages focus). 'account' links to the WooCommerce My Account page, or the login screen when WooCommerce is inactive. 'add-to-basket' adds the product in addProductId to the basket in one tap (its default variation and picks, through the SGS cart proxy) and falls back to a link to the product page without JavaScript; a missing, unpublished or unbuyable product uses the typed URL. 'current-post' links to the post the button sits in (a single post, or each post of a Query Loop); 'share-whatsapp' and 'share-email' share that post by WhatsApp or email; outside a post all three use the typed URL. 'current-term' links to the category or tag the button sits in (each term of a Terms Query) and marks it aria-current=\"page\" on that term's own archive; outside a term list it uses the typed URL."
 		},
 		"addProductId": {
 			"type": "integer",

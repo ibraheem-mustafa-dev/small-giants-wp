@@ -46897,9 +46897,25 @@
     },
     {
       "slug": "sgs/form-field-tiles",
+      "attr": "tileDescriptionFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "tile-description"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
       "attr": "tileDescriptionFontSize",
       "fields": {
         "css_property": "font-size",
+        "css_element": "tile-description"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileDescriptionFontStyle",
+      "fields": {
+        "css_property": "font-style",
         "css_element": "tile-description"
       }
     },
@@ -46913,9 +46929,25 @@
     },
     {
       "slug": "sgs/form-field-tiles",
+      "attr": "tileDescriptionLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "tile-description"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
       "attr": "tileDescriptionLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "tile-description"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileDescriptionTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
         "css_element": "tile-description"
       }
     },
@@ -46943,6 +46975,14 @@
       "attr": "tileDescriptionTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
+        "css_element": "tile-description"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileDescriptionTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_element": "tile-description"
       }
     },
@@ -46984,9 +47024,25 @@
     },
     {
       "slug": "sgs/form-field-tiles",
+      "attr": "tileLabelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "tile-label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
       "attr": "tileLabelFontSize",
       "fields": {
         "css_property": "font-size",
+        "css_element": "tile-label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileLabelFontStyle",
+      "fields": {
+        "css_property": "font-style",
         "css_element": "tile-label"
       }
     },
@@ -47000,9 +47056,25 @@
     },
     {
       "slug": "sgs/form-field-tiles",
+      "attr": "tileLabelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "tile-label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
       "attr": "tileLabelLineHeight",
       "fields": {
         "css_property": "line-height",
+        "css_element": "tile-label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileLabelTextDecoration",
+      "fields": {
+        "css_property": "text-decoration",
         "css_element": "tile-label"
       }
     },
@@ -47030,6 +47102,14 @@
       "attr": "tileLabelTextStrokeWidth",
       "fields": {
         "css_property": "-webkit-text-stroke-width",
+        "css_element": "tile-label"
+      }
+    },
+    {
+      "slug": "sgs/form-field-tiles",
+      "attr": "tileLabelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_element": "tile-label"
       }
     },
