@@ -160,6 +160,12 @@ ALLOW_RUNTIME = {
     'scripts/computed-route/tests/resolve-size-keyword.test.mjs':
         ("the test asks the framework DB whether the block declares `<attr>Unit` before expecting a unit-bearing write",
          ('unit.get( r.block_slug, `${ r.attr_name }Unit` )',)),
+    'plugins/sgs-blocks/includes/class-sgs-mega-panel-drawer-type-folder.php':
+        ("the saved-content fold writes `<group>FontSizeUnit`, `<group>LineHeightUnit` and `<group>LetterSpacingUnit`, typography units the shared TypographyControls group declares",
+         ("$out[ $to . 'Unit' ] = $parsed[1];",)),
+    'plugins/sgs-blocks/tests/php/MegaPanelDrawerTypeFoldTest.php':
+        ("the test checks that each typography unit the fold writes is declared by the block",
+         ("$this->assertArrayHasKey( $spec['to'] . 'Unit'",)),
     'plugins/sgs-blocks/scripts/migrate-mega-panel-drawer-type.py':
         ("the migration writes `<group>FontSizeUnit`, `<group>LineHeightUnit` and `<group>LetterSpacingUnit`, typography units the shared TypographyControls group declares",
          ("out[new_key + 'Unit'] = parsed[1]",)),
