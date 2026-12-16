@@ -2090,7 +2090,7 @@ Today a WooCommerce block SGS adds settings to (the shop's product list) has a d
 
 Done when: the product list's placements, settings and look are rows of `setting_placements` and a record file proved by `check.py`, `lib/setting-record-host.mjs` is removed or reduced to the fallback for a host block with no proved record, and the paint gate no longer logs a derived record for it.
 
-Status: not built (parked 2026-12-16). Trigger: a WooCommerce-hosted setting whose derived record paints wrong on a clone (the placement on the root is not where the block paints it), or a second WooCommerce host block whose settings need more than root placements (a part of its own, a state, or a default look the resolver must compare against).
+Status: not built (board card R257, after R248). Its trigger was already met when it was parked: `woocommerce/cart` and `woocommerce/checkout` each hold 838 SGS extension settings, 642 of them on a part, and the product filters, chips, sorting and results count about 33 more (framework DB `block_attributes`, `source = 'sgs-ext'`), which a root-only derived record cannot place, so without this mode those settings stay on the part-look side road (FR-48-87) and the basket and checkout cannot leave it (Bean, 2026-12-16). Done when also: every SGS block's record and site look regenerate unchanged with the host mode in place (the change may not move an `sgs/*` block's placements), and the part-based WooCommerce settings are rows of `setting_placements`.
 
 ## Appendix A. Fresh-site checklist
 
