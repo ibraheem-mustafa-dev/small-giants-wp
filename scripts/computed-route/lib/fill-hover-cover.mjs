@@ -1,0 +1,138 @@
+// The rule that a hover the route sets from the draft covers what the block's default would paint (Spec 48 FR-48-81, R243):
+// where the draft's hover was read for an element, every hover property the block's default would otherwise paint is written with
+// the draft's value, which is the resting value where the draft's hover does not change that property. The state writer
+// (lib/fill-state.mjs) writes only what the draft's hover rules name, so without this the block's default shows through for the rest.
+//
+// Three sources of "what the default paints", each from data and none from a per-block list:
+//   - the site's button preset (settings.custom.buttonPresets.<variant>, `hover-background`, `hover-text`, `hover-border`): a
+//     preset block paints its variant's hover colours whatever the instance says (`presetHoverLook`, merged into the hold
+//     in lib/fill-state.mjs::holdDefaults, which writes each one at the draft's resting value through the setting that holds it);
+//   - a block's hover switches, found in the framework DB by their names' suffix and placed by the hover settings sharing their
+//     prefix (`hoverSwitches`): `<prefix>HoverStill` (a colour the draft keeps still on hover, with the draft's hover shift written
+//     as `<prefix>HoverOffsetX/Y`) and `<prefix>ShadowLiftOnHover` (the automatic lift of a resting shadow the draft's hover leaves);
+//   - the preset's lift (`builtInHoverLift`), written by lib/fill-preset.mjs::presetWrites for a draft that lifts differently or
+//     keeps the button still.
+// A look the draft's script sets counts as a change (lib/fill-state-script.mjs puts it among the state drafts), so a hover that
+// changes by script is never written still. A switch is written only where the block's own hover settings place its part on the
+// target (the calibrated slot of any hover setting with the switch's prefix), and only where the draft's hover was read.
+
+import { setAttr } from './tree.mjs';
+import { LOOSE } from './resolve.mjs';
+import { longhands } from './calibrate-props.mjs';
+import { READ_WIDTHS } from './fill-read.mjs';
+import { stateDrafts } from './fill-state-reach.mjs';
+import { transformMatrix } from './css-matrix.mjs';
+import { presetVariants, plain, equal, presetDefault } from './fill-preset.mjs';
+
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+// The preset's hover keys, with the resting properties each one paints.
+const PRESET_HOVER = [ [ 'hover-background', [ 'background-color' ] ], [ 'hover-text', [ 'color' ] ], [ 'hover-border', SIDES.map( ( s ) => `border-${ s }-color` ) ] ];
+const PRESET_COMPARE = { 'hover-background': 'background', 'hover-text': 'text', 'hover-border': 'border' };
+
+// Whether the draft's state read ran for this target at some width where it is drawn.
+function hoverRead( reads, id ) {
+	return READ_WIDTHS.some( ( w ) => reads.states?.[ w ] && reads.widths?.[ w ]?.[ id ] && ! reads.widths[ w ][ id ].missing );
+}
+
+// The properties the draft's hover changes on a target, every longhand of each, a look set by script included.
+export function hoverChanges( reads, id ) {
+	return new Set( [ ...stateDrafts( reads, id ).values() ].filter( ( d ) => 'hover' === d.state && ! d.pseudo ).flatMap( ( d ) => [ d.prop, ...longhands( d.prop ) ] ) );
+}
+
+// What a preset block's default hover paints that differs from the draft's resting look: { '': Set of longhands } for
+// lib/fill-state.mjs::defaultStateLook's shape, or {} when the block holds no preset, the variant it paints is not in the site's
+// presets, or no hover value differs. rest: the target's resting values ({ prop: { width: value } }).
+export function presetHoverLook( { db, block, node, target, rawSnapshot, snapshot, reads, rest, schemaOf } ) {
+	const presets = rawSnapshot?.settings?.custom?.buttonPresets;
+	const choice = presets && '' === target.slot && hoverRead( reads, target.id ) ? presetVariants( db, presets, schemaOf )[ block ] : null;
+	const preset = choice && presets[ node.attributes?.[ choice.attr ] ?? presetDefault( db, block, choice.attr ) ];
+	if ( ! preset ) {
+		return {};
+	}
+	const props = new Set();
+	for ( const [ key, painted ] of PRESET_HOVER ) {
+		const want = undefined === preset[ key ] ? null : plain( preset[ key ], snapshot );
+		if ( null === want ) {
+			continue;
+		}
+		const differs = painted.some( ( p ) => Object.entries( rest[ p ] || {} ).some( ( [ w, v ] ) => ! equal( PRESET_COMPARE[ key ], want, v, parseFloat( rest[ 'font-size' ]?.[ w ] ) || 16 ) ) );
+		differs && painted.forEach( ( p ) => props.add( p ) );
+	}
+	return props.size ? { '': props } : {};
+}
+
+const SWITCHES = [
+	{ kind: 'still', re: /^(.*)HoverStill$/ },
+	{ kind: 'shadow', re: /^(.*?)[Ss]hadowLiftOnHover$/ },
+];
+
+// The hover switches a block holds, from the framework DB: [ { attr, kind, prefix, owners } ], owners being the block's hover
+// settings that place the switch's part (the settings sharing its prefix; for a shadow lift, those painting a box-shadow, and for a bare
+// `shadowLiftOnHover`, those on the block's own element).
+export function hoverSwitches( db, block ) {
+	const rows = db.prepare( "SELECT attr_name, css_property, css_element, css_state, attr_type FROM block_attributes WHERE block_slug = ?" ).all( block );
+	const hover = rows.filter( ( r ) => 'hover' === r.css_state );
+	const out = [];
+	for ( const r of rows.filter( ( x ) => 'boolean' === x.attr_type ) ) {
+		for ( const { kind, re } of SWITCHES ) {
+			const m = re.exec( r.attr_name );
+			if ( ! m ) {
+				continue;
+			}
+			const prefix = m[ 1 ];
+			const own = ( h ) => ! h.css_element || 'wrapper' === h.css_element;
+			const owners = hover.filter( ( h ) => ( '' === prefix ? 'shadow' === kind && 'box-shadow' === h.css_property && own( h ) : h.attr_name.startsWith( prefix ) && ( 'shadow' !== kind || 'box-shadow' === h.css_property ) ) ).map( ( h ) => h.attr_name );
+			out.push( { attr: r.attr_name, kind, prefix, owners } );
+		}
+	}
+	return out;
+}
+
+// The pure translation a hover transform makes at one width: { x, y } in px, null when it is no translation or cannot be read.
+function shiftOf( value ) {
+	const m = transformMatrix( value );
+	if ( ! m || [ 0, 5, 10, 15 ].some( ( i ) => Math.abs( m[ i ] - 1 ) > 0.001 ) || [ 1, 2, 3, 4, 6, 7, 8, 9, 11, 14 ].some( ( i ) => Math.abs( m[ i ] ) > 0.001 ) ) {
+		return null;
+	}
+	return { x: m[ 12 ], y: m[ 13 ] };
+}
+const px = ( n ) => `${ Math.round( n * 100 ) / 100 }px`;
+
+// Writes the hover switches of one target. Returns { writes, unmapped }. taken: the node's state settings written so far (a switch
+// another writer set is never overwritten).
+export function hoverCover( { node, ref, rec, target, cal, db, reads, taken = new Map() } ) {
+	const out = { writes: [], unmapped: [] };
+	if ( ! hoverRead( reads, target.id ) ) {
+		return out;
+	}
+	const changed = hoverChanges( reads, target.id );
+	const draft = ( prop ) => [ ...stateDrafts( reads, target.id ).values() ].find( ( d ) => 'hover' === d.state && ! d.pseudo && d.prop === prop );
+	const resting = ( prop ) => READ_WIDTHS.map( ( w ) => reads.widths?.[ w ]?.[ target.id ]?.styles?.[ prop ] ).filter( Boolean );
+	const placed = ( owners ) => owners.some( ( o ) => ( cal?.settings?.[ o ]?.slots || [] ).some( ( s ) => LOOSE( s ) === LOOSE( target.slot ) ) );
+	const write = ( attr, value, prop, why ) => {
+		if ( node.attributes?.[ attr ] === value || taken.has( attr ) ) {
+			return;
+		}
+		const { before, after } = setAttr( node, { attr, value } );
+		taken.set( attr, value );
+		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop, state: 'hover', attr, before, after, widths: [], how: 'fill-state-cover', hold: why } );
+	};
+	for ( const sw of hoverSwitches( db, rec.name ).filter( ( s ) => s.owners.length && placed( s.owners ) ) ) {
+		if ( 'shadow' === sw.kind && ! changed.has( 'box-shadow' ) && resting( 'box-shadow' ).some( ( v ) => 'none' !== v ) ) {
+			write( sw.attr, false, 'box-shadow', `${ rec.name } lifts a resting shadow on hover by itself and the draft's hover leaves the shadow alone` );
+		}
+		if ( 'still' === sw.kind && ! ( changed.has( 'background-color' ) && changed.has( 'color' ) ) ) {
+			write( sw.attr, true, 'background-color', `${ rec.name } brightens the fill and label on hover by itself and the draft's hover does not change both (a hover setting written for the other still wins)` );
+			const lift = draft( 'transform' ) ?? draft( 'translate' );
+			const shift = lift && shiftOf( lift.perWidth[ 1440 ] ?? Object.values( lift.perWidth ).pop() );
+			const [ ax, ay ] = [ `${ sw.prefix }HoverOffsetX`, `${ sw.prefix }HoverOffsetY` ];
+			if ( lift && ! shift ) {
+				out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property: lift.prop, state: 'hover', value: JSON.stringify( lift.perWidth ), reason: `hover-offset: ${ sw.prefix }HoverOffsetX/Y hold a shift only, and the draft's hover ${ lift.prop } is not one` } );
+			} else if ( shift && ( shift.x || shift.y ) && sw.owners.includes( ax ) && sw.owners.includes( ay ) ) {
+				shift.x && write( ax, px( shift.x ), 'translate', `the draft's hover moves the element ${ px( shift.x ) } across` );
+				shift.y && write( ay, px( shift.y ), 'translate', `the draft's hover moves the element ${ px( shift.y ) } down` );
+			}
+		}
+	}
+	return out;
+}

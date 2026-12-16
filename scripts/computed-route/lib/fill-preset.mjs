@@ -106,7 +106,7 @@ export function presetBlocks( db, variants, schemaOf = blockSchema ) {
 }
 
 // A preset value as a plain CSS value: a `var(--wp--preset--color--<slug>)` is the palette colour.
-function plain( value, snapshot ) {
+export function plain( value, snapshot ) {
 	const m = /^var\(--wp--preset--color--([\w-]+)\)$/.exec( String( value ).trim() );
 	if ( ! m ) {
 		return String( value ).trim();
@@ -128,7 +128,7 @@ function drawn( { reads, width, id, key, props, state } ) {
 }
 
 // Whether the draft's value equals the preset's: 'padding' compares the four sides to the shorthand.
-function equal( key, preset, value, fontPx ) {
+export function equal( key, preset, value, fontPx ) {
 	if ( 'padding' === key ) {
 		const want = String( preset ).trim().split( /\s+/ );
 		const have = String( value ).split( ' ' );
@@ -206,7 +206,7 @@ export function matchNamed( { preset, variant, reads, id, snapshot } ) {
 }
 
 // The default variant of a preset block: its preset setting's default, by framework-DB query.
-function presetDefault( db, block, attr ) {
+export function presetDefault( db, block, attr ) {
 	const row = db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
 	try {
 		return JSON.parse( row?.default_value );
@@ -216,8 +216,8 @@ function presetDefault( db, block, attr ) {
 }
 
 // The hover transform a variant paints (its own, else the `default` look's: the button's stylesheet falls back to it) against
-// the draft's at every read width: { same (equal everywhere, so the preset is the one lift), clash (the draft lifts and the
-// preset's differs), want, got }.
+// the draft's at every read width: { same (equal everywhere, so the preset is the one lift), clash (the draft's differs, a still
+// draft included, so the preset's lift is switched off), want, got }.
 function liftOf( { presets, variant, reads, id, snapshot } ) {
 	const [ key, props, state ] = LIFT_KEY;
 	const want = plain( presets[ variant ]?.[ key ] ?? presets.default?.[ key ], snapshot );
@@ -229,7 +229,8 @@ function liftOf( { presets, variant, reads, id, snapshot } ) {
 	const got = shown.map( ( width ) => drawn( { reads, width, id, key, props, state } ) );
 	const same = got.length > 0 && got.every( ( g, i ) => undefined !== g && equal( key, want, g, parseFloat( reads.widths[ shown[ i ] ][ id ].styles?.[ 'font-size' ] ) || 16 ) );
 	const lifts = got.filter( ( g ) => undefined !== g && 'none' !== g );
-	return { same, clash: ! same && lifts.length > 0, want, got: lifts[ 0 ] };
+	// A draft that keeps the button still (every width read, none lifts) clashes with the preset's lift as a different lift does.
+	return { same, clash: ! same && got.length > 0 && got.every( ( g ) => undefined !== g ), want, got: lifts[ 0 ] };
 }
 
 // Writes the matched variant onto every preset block whose draft element matches, and drops the per-instance values the
@@ -268,12 +269,12 @@ export function presetWrites( { nodes, flat, refOf, reads, rawSnapshot, snapshot
 		const lift = liftOf( { presets, variant: effective, reads, id: target.id, snapshot } );
 		lift.same && out.lifted.push( { node: ref, index: n.index } );
 		if ( lift.clash ) {
-			out.notes.push( `${ ref } ${ n.name }: the ${ effective } preset paints the hover transform ${ lift.want } and the draft's is ${ lift.got }, so both the preset and the instance motion paint a lift` );
+			out.notes.push( `${ ref } ${ n.name }: the ${ effective } preset paints the hover transform ${ lift.want } and the draft's is ${ lift.got ?? 'none (the draft keeps the button still)' }, so both the preset and the instance motion paint a lift` );
 			// The button's own switch for the style's built-in lift (the specialised setting, as lib/apply-family-statemotion.mjs writes it): the draft's hover pose, or its stillness, is the only one painted.
 			if ( declaredAttr( n.name, 'builtInHoverLift', db ) && false !== node.attributes?.builtInHoverLift ) {
 				const { before, after } = setAttr( node, { attr: 'builtInHoverLift', value: false } );
 				out.writes.push( { node: ref, index: n.index, block: n.name, slot: '', prop: 'built-in hover lift', attr: 'builtInHoverLift', before, after, widths: [], how: 'preset' } );
-				out.liftOff.push( { node: ref, index: n.index, draftLifts: ! sameMatrix( transformMatrix( lift.got ), transformMatrix( 'none' ), { tolPx: 0.5 } ) } );
+				out.liftOff.push( { node: ref, index: n.index, draftLifts: undefined !== lift.got && ! sameMatrix( transformMatrix( lift.got ), transformMatrix( 'none' ), { tolPx: 0.5 } ) } );
 				out.notes.push( `${ ref } ${ n.name }: builtInHoverLift is off, so the draft's hover pose is the only lift painted` );
 			}
 		}

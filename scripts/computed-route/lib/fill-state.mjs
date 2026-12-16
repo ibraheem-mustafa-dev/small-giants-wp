@@ -43,6 +43,7 @@ import { tokenTypes, clientTokens } from './motion-tokens.mjs';
 import { paintOnlyLayer } from './fill-motion-element.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
+import { presetHoverLook, hoverCover } from './fill-hover-cover.mjs';
 
 export { stateDrafts, ancestorLook, motionHolds };
 import { MOTION_STATE_PROPS, stateHover } from './fill-state-motion.mjs';
@@ -265,7 +266,7 @@ function decidedByOwner( args ) {
 // open: the main pass's unmapped rows. A held value is the draft's resting value written into the state setting, so it is written only
 // with the resting value it holds against: while a row of the same element's resting property is open (the main pass refused it, its
 // per-width shape goes to the width ladder later), the hold is a gap row, never a lone state value beside a resting value no setting holds.
-export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken = new Map(), open = [] } ) {
+export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot = null, reads, drafts, held, interaction, taken = new Map(), open = [] } ) {
 	const out = { writes: [], unmapped: [], held: [] };
 	// A target read in a state at rest (target.state: a slider's current dot, draftSlotStates) shows that state's look, not the
 	// resting look the block's own hover starts from; where the node has a resting copy of the same part, that copy holds the
@@ -295,8 +296,11 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads
 		return row ? { status: 'gap', gap: 'rest-open', detail: `its resting ${ prop } on ${ '' === row.slot ? 'the root' : row.slot } is not written (${ String( row.reason ?? 'an open row' ).slice( 0, 120 ) }), and a held value is written only with the resting value it holds against` } : res;
 	};
 	const gapRow = ( prop, state, why ) => ( { node: ref, block: rec.name, slot: target.slot, property: prop, state, value: JSON.stringify( rest[ prop ] || {} ), reason: `default-state: ${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and nothing holds it (${ why })` } );
+	// The hover colours the site's button preset paints on the block by default (lib/fill-hover-cover.mjs::presetHoverLook) are the block's own look too.
+	const presetLook = presetHoverLook( { db, block: rec.name, node, target, rawSnapshot, snapshot, reads, rest } );
 	for ( const state of interaction ) {
 		const look = defaultStateLook( cal, state, rest, ctx.at );
+		'hover' === state && Object.entries( presetLook ).forEach( ( [ path, props ] ) => ( look[ LOOSE( path ) ] = new Set( [ ...( look[ LOOSE( path ) ] || [] ), ...props ] ) ) );
 		const plan = [];
 		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
 			// A change of the ground colour is a change of the ground the draft paints, a gradient's included.
@@ -548,10 +552,13 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				}
 			}
 			if ( ! hidden ) {
-				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, reads, drafts, held, interaction, taken, open } );
+				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open } );
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );
+				const cover = hoverCover( { node, ref, rec, target, cal, db, reads, taken } );
+				out.writes.push( ...cover.writes );
+				out.unmapped.push( ...cover.unmapped );
 			}
 			const ring = ringLook( { drafts, reads, id: target.id, snap: snapOf( target ), focus: tokenLooks.focus } );
 			ring?.looks && Object.assign( tokenLooks, ring.looks );
