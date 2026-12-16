@@ -1,0 +1,1009 @@
+{
+ "block": "woocommerce/product-collection",
+ "schemaVersion": 2,
+ "parts": [],
+ "entries": [
+  {
+   "setting": "sgsCardGap",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "7px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardGap",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "7px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardGap",
+   "part": "ROOT",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "7px"
+    },
+    {
+     "desktop": "37px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardGap",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "7px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardGap",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "7px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardGap",
+   "part": "wc-block-product-template",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "37px",
+     "tablet": "23px",
+     "mobile": "7px"
+    },
+    {
+     "desktop": "37px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardMinWidth",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "137px",
+     "tablet": "123px",
+     "mobile": "107px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardMinWidth",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "137px",
+     "tablet": "123px",
+     "mobile": "107px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardMinWidth",
+   "part": "ROOT",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "137px",
+     "tablet": "123px",
+     "mobile": "107px"
+    },
+    {
+     "desktop": "137px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardMinWidth",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "137px",
+     "tablet": "123px",
+     "mobile": "107px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardMinWidth",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "137px",
+     "tablet": "123px",
+     "mobile": "107px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsCardMinWidth",
+   "part": "wc-block-product-template",
+   "props": [
+    "grid-template-columns"
+   ],
+   "state": null,
+   "tiers": [],
+   "selector": ".sgs-card-min.sgs-wc-product-collection .wc-block-product-template.wc-block-product-template",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "137px",
+     "tablet": "123px",
+     "mobile": "107px"
+    },
+    {
+     "desktop": "137px"
+    }
+   ]
+  },
+  {
+   "setting": "sgsHideOnDesktop",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [
+    "@media (min-width:1024px)"
+   ],
+   "selector": ".sgs-hide-desktop",
+   "kind": "switched-on",
+   "values": [
+    true
+   ]
+  },
+  {
+   "setting": "sgsHideOnMobile",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [
+    "@media (max-width:767.98px)"
+   ],
+   "selector": ".sgs-hide-mobile",
+   "kind": "switched-on",
+   "values": [
+    true
+   ]
+  },
+  {
+   "setting": "sgsHideOnTablet",
+   "part": "ROOT",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [
+    "@media (min-width:768px) and (max-width:1023.98px)"
+   ],
+   "selector": ".sgs-hide-tablet",
+   "kind": "switched-on",
+   "values": [
+    true
+   ]
+  }
+ ],
+ "proofKeys": [
+  [
+   "sgsCardGap",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "sgsCardGap",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "sgsCardGap",
+   "ROOT",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsCardGap",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "sgsCardGap",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "sgsCardGap",
+   "wc-block-product-template",
+   [
+    "gap"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsCardMinWidth",
+   "ROOT li",
+   [
+    "max-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsCardMinWidth",
+   "ROOT li",
+   [
+    "min-width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsCardMinWidth",
+   "ROOT li",
+   [
+    "width"
+   ],
+   ".is-flex-container",
+   []
+  ],
+  [
+   "sgsCardMinWidth",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsCardMinWidth",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "sgsCardMinWidth",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "sgsCardMinWidth",
+   "ROOT",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsCardMinWidth",
+   "wc-block-product-template",
+   [
+    "display"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsCardMinWidth",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "sgsCardMinWidth",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "sgsCardMinWidth",
+   "wc-block-product-template",
+   [
+    "grid-template-columns"
+   ],
+   null,
+   []
+  ],
+  [
+   "sgsHideOnDesktop",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   [
+    "@media (min-width:1024px)"
+   ]
+  ],
+  [
+   "sgsHideOnMobile",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   [
+    "@media (max-width:767.98px)"
+   ]
+  ],
+  [
+   "sgsHideOnTablet",
+   "ROOT",
+   [
+    "display"
+   ],
+   null,
+   [
+    "@media (min-width:768px) and (max-width:1023.98px)"
+   ]
+  ]
+ ],
+ "proofCache": [
+  {
+   "fp": "5ce3dc9eed34a914",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "8397d98190498299",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "fab19f109fcb29ec",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "01519c341b1f8be7",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "bc2caf80112b97bf",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "fc1c282ccef4a579",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "898df64fd3682cdd",
+   "v": "removed"
+  },
+  {
+   "fp": "b6954ca2efbd34ff",
+   "v": "removed"
+  },
+  {
+   "fp": "024af3489817bd0f",
+   "v": "removed"
+  },
+  {
+   "fp": "380129cf8880734a",
+   "v": "removed"
+  },
+  {
+   "fp": "60a96cc5c634bb25",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "e1155272fb96fd0f",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "821c5d4bb152e646",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "f94dc3277acc6007",
+   "v": "removed"
+  },
+  {
+   "fp": "a98333a330e7c156",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "df6b3b1c28782183",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "525140cefa22e1d8",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "e506d39f4cb04840",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "c0bc43f7c42d8c93",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "fea8d07ed37dc129",
+   "v": "proved",
+   "kind": "switched-on"
+  }
+ ],
+ "accounted": {
+  "testedNoPaint": [
+   "sgsCollapseVisibility",
+   "sgsConditionCollectionQueryId",
+   "sgsConditionDateEnd",
+   "sgsConditionFormField",
+   "sgsConditionFormOperator",
+   "sgsConditionFormValue",
+   "sgsConditionProductReviews",
+   "sgsConditionUserRole",
+   "sgsCustomCssId",
+   "sgsCustomCssNote",
+   "sgsFocusRests",
+   "sgsSameTermAs",
+   "sgsShopBatchSize",
+   "sgsShopDesktopFirstLoad",
+   "sgsShopLoadMoreCountLabel",
+   "sgsShopLoadMoreLabel",
+   "sgsShopLoadMoreLoadingLabel",
+   "sgsShopPaginationMode"
+  ],
+  "replacesBlock": [
+   "sgsConditionDateStart",
+   "sgsConditionDays",
+   "sgsConditionLoggedIn",
+   "sgsConditionReferrer",
+   "sgsConditionTermHasPosts",
+   "sgsConditionUrlParam"
+  ],
+  "unvalued": [
+   {
+    "setting": "sgsCustomCss",
+    "why": "free CSS the client writes: it paints whatever its text says, so no placement can be recorded for it (includes/custom-css.php::render_custom_css)"
+   },
+   {
+    "setting": "sgsVisibleCards",
+    "why": "a per-device value of unknown kind: the code compares it against no value the generator can use"
+   }
+  ],
+  "partNotNamed": []
+ },
+ "stamp": {
+  "version": 2,
+  "check": "4a7c0decf65d9e2e",
+  "inputs": {
+   "includes/account/helpers-account-render-css.php": "703bbb983585294d",
+   "includes/account/helpers-account-signed-out.php": "3f3ef7c0ec818f80",
+   "includes/child-sizing.php": "c2b1106e5cfd6170",
+   "includes/choice-flow-term-details.php": "996ded889b0e0d2d",
+   "includes/class-card-grid-template.php": "5d8e13453a51384d",
+   "includes/class-configurator-meta.php": "aa73c17b1680d211",
+   "includes/class-custom-css-scoper.php": "e9d31ab2badc852b",
+   "includes/class-product-field-variations.php": "97b175d93c3c85c5",
+   "includes/class-product-manifest.php": "99e771eac60671c1",
+   "includes/class-sgs-breakpoints.php": "b3c1a56b8613ef5a",
+   "includes/class-sgs-container-wrapper.php": "a3f4bb0e3916c970",
+   "includes/class-sgs-focus-rests.php": "edabbe21b821491c",
+   "includes/class-sgs-media-element.php": "ddb8a2a0235a729d",
+   "includes/class-sgs-mega-menu-cpt.php": "d20b6d6d72af830f",
+   "includes/class-sgs-motion-registry.php": "87b7f2ddda89af59",
+   "includes/class-sgs-nav-menu-source.php": "8063483572966b8f",
+   "includes/class-sgs-schema.php": "8a3d23ee378e5aed",
+   "includes/class-sgs-site-info-binding.php": "ad0d2810482d16aa",
+   "includes/class-sgs-site-info-logo.php": "64237aabca32207e",
+   "includes/class-sgs-site-info.php": "d773bd63f2c88136",
+   "includes/class-sgs-toast.php": "5689e0bdb6523c87",
+   "includes/class-turnstile.php": "0e8098400173a2e1",
+   "includes/conditional-field.php": "0acd117346adc18e",
+   "includes/conditional-visibility.php": "cf20c5409ee3bcf7",
+   "includes/container-pin-edge-css.php": "4fc113fc485faaa1",
+   "includes/container-scroll-row-css.php": "d1bfcfa233fc6bb1",
+   "includes/custom-css-save.php": "9bc33ef70d94a702",
+   "includes/custom-css.php": "69f23130986ee617",
+   "includes/device-visibility.php": "faf5e3341db8dfeb",
+   "includes/float-position.php": "1892bf13b37d222b",
+   "includes/forms/field-edge-colour.php": "9a37018038e3b89b",
+   "includes/forms/field-focus-css.php": "31b3bc40d6fd3107",
+   "includes/forms/field-name-scope.php": "64aa33a768f4e994",
+   "includes/forms/field-own-style.php": "1048ebfee96c072f",
+   "includes/forms/field-render-helpers.php": "eea1168eb99638e3",
+   "includes/fx-cursor-field.php": "7cf8659c12548eef",
+   "includes/fx-flip-woocommerce.php": "ec13f2edaecf67b7",
+   "includes/fx-generative-background.php": "8492dd789cb7344c",
+   "includes/fx-grid-dots.php": "bf17ea0f6ad70f8c",
+   "includes/fx-magnet.php": "17de0ebf0467701a",
+   "includes/fx-particles.php": "c5aaef28bf3e7dfe",
+   "includes/fx-path-routes.php": "6539314c65ddf2b5",
+   "includes/fx-root-offset.php": "0c9ceb310ba0d0c7",
+   "includes/fx-shape-routes.php": "f812252207a832d1",
+   "includes/fx-surface-treatment.php": "7331a90b077ee40c",
+   "includes/fx-token-match.php": "4448ca38d1d804ce",
+   "includes/fx-wave-gradient.php": "bba3996481faa78a",
+   "includes/heading-anchors.php": "6f0e41dc40ba22f5",
+   "includes/helpers-border-style.php": "a0261b9e356c4035",
+   "includes/helpers-border-values.php": "03c1870e96f1ef0c",
+   "includes/helpers-box.php": "743662fde32e75e7",
+   "includes/helpers-brand-glyphs.php": "e9f728a3a2d126f1",
+   "includes/helpers-brand-logo.php": "b02a52f78ec8fcf5",
+   "includes/helpers-button-note.php": "01156e55aa38ca12",
+   "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
+   "includes/helpers-button-preset.php": "8599bd3b690b7b6e",
+   "includes/helpers-button-style.php": "c63ccf1d7b9f0d18",
+   "includes/helpers-carousel-dots.php": "10e0544e3650bef8",
+   "includes/helpers-cart-panel-css.php": "64088785ac810111",
+   "includes/helpers-cart-panel-extras.php": "1e0a7279e3e5a4fd",
+   "includes/helpers-cart-panel-items-css.php": "d9d32c09a864cb47",
+   "includes/helpers-cart-panel.php": "be6483dab310cdc9",
+   "includes/helpers-close-icon.php": "2187ad243c39a60c",
+   "includes/helpers-close-offset.php": "5d85290324188318",
+   "includes/helpers-colour-parse.php": "2705d7d2f6ab81f5",
+   "includes/helpers-colour-variants.php": "b70c54f7d577135c",
+   "includes/helpers-colour-wcag.php": "e150b5a55ec1195c",
+   "includes/helpers-configurator-pricing.php": "141b9154d20735bb",
+   "includes/helpers-container-fit.php": "be39699a1b3dacaf",
+   "includes/helpers-container-separators.php": "c83e093b0bf45718",
+   "includes/helpers-container.php": "a57d4eb0ad1af37d",
+   "includes/helpers-css-safety.php": "e2cb4ac716e263d7",
+   "includes/helpers-css-sizing-keyword.php": "1e8ea3394b4489c2",
+   "includes/helpers-diagram-geometry.php": "12979739f6e882ba",
+   "includes/helpers-empty-tab.php": "c76349b19cc0b40d",
+   "includes/helpers-end-shape.php": "26f3ec99215c1e5e",
+   "includes/helpers-flex-wrap.php": "7f72f39c35ed8756",
+   "includes/helpers-free-delivery.php": "a5c3edcdbc434a80",
+   "includes/helpers-global-settings.php": "98dfa765458e36fe",
+   "includes/helpers-gradient-tone.php": "8b6e9515d1009f01",
+   "includes/helpers-grid-item.php": "f7457bf463175d5c",
+   "includes/helpers-hover-links.php": "595f48ab42af1a8a",
+   "includes/helpers-hover-state.php": "7dbd634472e2bacc",
+   "includes/helpers-icon-shadow.php": "d10e313f56673230",
+   "includes/helpers-icon.php": "151c248a9bc7335e",
+   "includes/helpers-image-dimensions.php": "75c87a39f895bef5",
+   "includes/helpers-info-toggle.php": "927353141858acd6",
+   "includes/helpers-inline-formats.php": "a8307a4add35a72a",
+   "includes/helpers-instance-scope-hash.php": "9ce0b0d1e59e1be4",
+   "includes/helpers-item-effects.php": "a850d6048ff3ca32",
+   "includes/helpers-link-source.php": "502ed83d5da9fdc7",
+   "includes/helpers-link-underline.php": "cdd2668030b575f7",
+   "includes/helpers-link.php": "ad01409302ba5de7",
+   "includes/helpers-list-markers.php": "0699ca6db948293b",
+   "includes/helpers-measured-diagram.php": "1b67529bb5b41d61",
+   "includes/helpers-media-element.php": "9f3e6fccf5e362b9",
+   "includes/helpers-mega-render.php": "48b688575b8bfc24",
+   "includes/helpers-motion-easing.php": "e759b63e422adcd2",
+   "includes/helpers-nav-drawer-motion-model.php": "da19fa5a8af00bd8",
+   "includes/helpers-order-pickup.php": "7287f65a150d1147",
+   "includes/helpers-painted-stroke.php": "3dc86e9d77efc2c7",
+   "includes/helpers-preselect-url.php": "d6d8e4fa4b553c1e",
+   "includes/helpers-responsive.php": "e4fca037ec7837c2",
+   "includes/helpers-reviews-inline.php": "4a821f5be56b0a9e",
+   "includes/helpers-row-behaviour.php": "ab25405ff36a6678",
+   "includes/helpers-scoped-instance-vars.php": "16f6ebae210d093a",
+   "includes/helpers-scrim.php": "cf6f13d4bb652103",
+   "includes/helpers-scrollbar.php": "07f9116d8e56353e",
+   "includes/helpers-separators-css.php": "a01f0a66d0f808f5",
+   "includes/helpers-separators-hover-css.php": "39c8fcfb8c985128",
+   "includes/helpers-separators-line-css.php": "abf4147625a3f0cf",
+   "includes/helpers-separators.php": "37288c2cae2afbb7",
+   "includes/helpers-shadow-bleed.php": "527868add722c862",
+   "includes/helpers-shadow-filter.php": "0f9cbd49870fcc64",
+   "includes/helpers-shadow-hover.php": "9964c78f52c2c4d8",
+   "includes/helpers-shadow-layers.php": "0bc69ba1c33750e0",
+   "includes/helpers-shared-rules.php": "1ecf0e2ae2c88520",
+   "includes/helpers-site-info-binding.php": "35fc8a8ca31be043",
+   "includes/helpers-site-info-items.php": "6331a8fff0500db4",
+   "includes/helpers-stars.php": "391324ca319a132b",
+   "includes/helpers-state-motion-model.php": "d1ac1f253f6d5d86",
+   "includes/helpers-stretched-link.php": "0963669f91807592",
+   "includes/helpers-surface-ground.php": "1a5dd0aae08c3fff",
+   "includes/helpers-surface-tone.php": "bc6fec434e61c191",
+   "includes/helpers-svg-document.php": "5ddc24b95dd9064f",
+   "includes/helpers-svg-gradient.php": "668e5c972f5342e5",
+   "includes/helpers-svg-instance-scope.php": "822f9811951d3aca",
+   "includes/helpers-svg-kses.php": "ff07412a9e5bbcb5",
+   "includes/helpers-svg-parts.php": "bff494e5d106fd7e",
+   "includes/helpers-svg-scope-css-reader.php": "f3aeb1a014702235",
+   "includes/helpers-text-shadow.php": "84f45ace7240160c",
+   "includes/helpers-tier-queries.php": "1ef6213308907a28",
+   "includes/helpers-tiered-border.php": "81dd2aca3b898e42",
+   "includes/helpers-toc.php": "b570351bfe47b397",
+   "includes/helpers-tokens.php": "062ffafb45f81ab7",
+   "includes/helpers-typography.php": "9d45de192b5d25e4",
+   "includes/helpers-value-ladder.php": "db7e3824aa289bc4",
+   "includes/hover-effects/block-link.php": "0c092d11e6a90a50",
+   "includes/hover-effects/link-overlay.php": "2de93c5c5715b61a",
+   "includes/lottie-render.php": "27f05a8b577bb7e8",
+   "includes/media/atoms/box-shape.php": "f70e63e6e198df7f",
+   "includes/media/atoms/caption.php": "b73754eb095aa7b8",
+   "includes/media/atoms/empty-state.php": "6b836f1d78b31132",
+   "includes/media/atoms/filter.php": "045abf8a477d583f",
+   "includes/media/atoms/focal-point.php": "90f232ee37d5cbce",
+   "includes/media/atoms/layout.php": "7068a92270a163de",
+   "includes/media/atoms/link.php": "8a679137bd63b1e0",
+   "includes/media/atoms/meaning.php": "a75a2f35076930ca",
+   "includes/media/atoms/media-padding.php": "616c11f74448f64e",
+   "includes/media/atoms/object-fit.php": "ece87a4ab55d61df",
+   "includes/media/atoms/opacity.php": "aef92991b97f22fe",
+   "includes/media/atoms/overlay.php": "d94678c7a4abaae9",
+   "includes/media/atoms/shadow.php": "4c5476e54562154f",
+   "includes/media/atoms/shape.php": "838f1f8c2c7021f0",
+   "includes/media/atoms/sizing.php": "0ee74391320a3777",
+   "includes/media/atoms/source.php": "189a1afeb510648b",
+   "includes/media/atoms/svg-presentation.php": "c38e235d9204c932",
+   "includes/media/atoms/video-behaviour.php": "0999e2c061eb15ef",
+   "includes/media/background-css.php": "d427257f69bbc625",
+   "includes/media/class-sgs-background-media.php": "e6ef00dd2b060dda",
+   "includes/media/class-sgs-media-priority.php": "0ef9e0b05521ea80",
+   "includes/media/cover-crop.php": "ece168a9489999db",
+   "includes/media/emit-none.php": "1ba00d29ff0a8545",
+   "includes/media/hidden-render.php": "f39dff5458298df6",
+   "includes/media/layout-width.php": "2e5f741e43f3e102",
+   "includes/media/media-values.php": "9a198d74dbc1add6",
+   "includes/media/render-background.php": "093be1f920818d43",
+   "includes/media/render-chrome.php": "c2c36b270e22ad6f",
+   "includes/media/render-picture.php": "31a9a0a48e9b5e16",
+   "includes/media/render-slot.php": "8df0354db2f1c795",
+   "includes/media/render-sources.php": "67ecf4d89213d771",
+   "includes/media/tier-embed.php": "32d8be4a7f8057e4",
+   "includes/media/tier-svg.php": "204453d78ccf89a4",
+   "includes/motion/class-sgs-fold-scan.php": "02a255350e1e8eaf",
+   "includes/motion/class-sgs-motion-assets.php": "9050fa3dd3fdcd48",
+   "includes/motion/class-sgs-motion-background-lottie.php": "1b908d3d1bb80f53",
+   "includes/motion/class-sgs-motion-base-transitions.php": "c6dd4e3067f8e832",
+   "includes/motion/class-sgs-motion-clip-edge.php": "ef38cfabca0adf18",
+   "includes/motion/class-sgs-motion-custom-target.php": "0d8c4198e7c2acb5",
+   "includes/motion/class-sgs-motion-delegate.php": "dff91e8c17144cdb",
+   "includes/motion/class-sgs-motion-device-scope.php": "f594f8fe15b3d994",
+   "includes/motion/class-sgs-motion-draw-asset.php": "2860bd6eb1d8a6ac",
+   "includes/motion/class-sgs-motion-editor-canvas.php": "c73d27bb35e90877",
+   "includes/motion/class-sgs-motion-effect-properties.php": "ea956424d2183e86",
+   "includes/motion/class-sgs-motion-emitter.php": "c129bc930166fc98",
+   "includes/motion/class-sgs-motion-field-types.php": "a89f59365ebc0efd",
+   "includes/motion/class-sgs-motion-focus-state.php": "7acd98f1a3f62c1d",
+   "includes/motion/class-sgs-motion-fold.php": "7aa840a2786071ab",
+   "includes/motion/class-sgs-motion-fx-emitter.php": "3b5f3a28dea12e36",
+   "includes/motion/class-sgs-motion-fx-grammar.php": "18eb4e6ef243b372",
+   "includes/motion/class-sgs-motion-keyframes.php": "1ac6723dff024608",
+   "includes/motion/class-sgs-motion-layer-drops.php": "c6834b8ccd4976b3",
+   "includes/motion/class-sgs-motion-layers.php": "b95daaf1ec2efe06",
+   "includes/motion/class-sgs-motion-limits.php": "5272e20b50b46af9",
+   "includes/motion/class-sgs-motion-loop-assets.php": "608146dfba1fa1f2",
+   "includes/motion/class-sgs-motion-loop-delays.php": "e1d55d4f5076c390",
+   "includes/motion/class-sgs-motion-loop-inherit.php": "4736a51c2e19767a",
+   "includes/motion/class-sgs-motion-markup.php": "f4eb75e278b1c705",
+   "includes/motion/class-sgs-motion-renderer.php": "4038c965fc6a845b",
+   "includes/motion/class-sgs-motion-reveal-default.php": "831a95ee8a51ad65",
+   "includes/motion/class-sgs-motion-ring-guard.php": "329182e53093be19",
+   "includes/motion/class-sgs-motion-rotation.php": "5bb49b3afeb43455",
+   "includes/motion/class-sgs-motion-shared-element.php": "2bbed22df3c62543",
+   "includes/motion/class-sgs-motion-stagger.php": "22f6834ca47997ee",
+   "includes/motion/class-sgs-motion-story-styles.php": "f29a9a96bd9b0c21",
+   "includes/motion/class-sgs-motion-targets.php": "8181f7a5e3fd6a7d",
+   "includes/motion/class-sgs-motion-trigger-open-state.php": "a140e0b48597cad6",
+   "includes/motion/field-types/class-sgs-motion-document.php": "02d39899cf371a26",
+   "includes/motion/field-types/class-sgs-motion-field-css.php": "bb68b6b8aafac5ff",
+   "includes/motion/field-types/class-sgs-motion-json-key.php": "1de0b77df768893f",
+   "includes/motion/field-types/class-sgs-motion-schema-eval.php": "b8a41145bb610497",
+   "includes/motion/motion-defs-script.php": "69a89d38bdf043f6",
+   "includes/motion/scroll-ownership.php": "100e01e7fa3971db",
+   "includes/motion/support-registration.php": "80a096f7c80fbe48",
+   "includes/price-trim-zeros.php": "f1d1e5c401c37059",
+   "includes/product-card-media.php": "4d824c704f9950c9",
+   "includes/product-card-no-photo.php": "3316b296abc3b09d",
+   "includes/product-collection-card-min.php": "31b4b6fff573378e",
+   "includes/product-collection-empty-detection.php": "f44b7ae2508d5f63",
+   "includes/product-field-values.php": "ebd5a3deff129347",
+   "includes/product-filter-chip-chosen.php": "f7ea52c1bbe9bd09",
+   "includes/product-filter-chips-gap.php": "6b2d3d4efe71aa22",
+   "includes/product-filter-look.php": "049de0d10c69a397",
+   "includes/render-helpers.php": "85cd7a01da5ebf61",
+   "includes/section-anchored-layers.php": "326a6d06b9486584",
+   "includes/shape-dividers.php": "52002c58802c2630",
+   "includes/sweep-css.php": "d8fbb9e23c9b1195",
+   "includes/time-text.php": "ccfd867fe8d95a9a",
+   "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
+   "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
+   "includes/woocommerce/commerce-look/buttons.php": "93984be95347664b",
+   "includes/woocommerce/commerce-look/cards.php": "42677bc72f67ad01",
+   "includes/woocommerce/commerce-look/fields.php": "0e00c64a9edc1f43",
+   "includes/woocommerce/commerce-look/helpers.php": "161c19a9f010cbce",
+   "includes/woocommerce/commerce-look/line-items.php": "10d56d2753137ea1",
+   "includes/woocommerce/commerce-look/payment-coupon.php": "8ef2668007a35966",
+   "includes/woocommerce/commerce-look/selectors.php": "9f7be848e3aa26b8",
+   "includes/woocommerce/commerce-look/summary.php": "0312d7a20907253c",
+   "includes/woocommerce/commerce-look/table.php": "c3d851fe4429c3fa",
+   "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
+   "includes/woocommerce/commerce-look/writer.php": "dd291f7f38eefe8f",
+   "includes/woocommerce/shop-settings/css.php": "6c146c8d6d110756",
+   "src/blocks/container/render.php": "effcc40bdcd04ea8",
+   "shipped:src/blocks/container/style.css": "34941b3abad1f0e6",
+   "reach:assets/css/accordion-filter.css": "52c605fdd80af7d4",
+   "reach:assets/css/device-toggle.css": "6146ae8aa29fbb09",
+   "reach:assets/css/extensions.css": "b7e4b7ce5ddeb3f5",
+   "reach:assets/css/fx-cursor-field.css": "b8c29209db389c9a",
+   "reach:assets/css/fx-curtain.css": "3274fba24f3c5c26",
+   "reach:assets/css/fx-generative-background.css": "07016baa0ae42cd1",
+   "reach:assets/css/fx-glare.css": "4ad84789193d94fb",
+   "reach:assets/css/fx-grid-dots.css": "6dfd102293ae0235",
+   "reach:assets/css/fx-horizontal-panel.css": "80983f80b2580a94",
+   "reach:assets/css/fx-lottie.css": "a9591ac36d48f3d9",
+   "reach:assets/css/fx-magnet.css": "472061ca055d180a",
+   "reach:assets/css/fx-marquee.css": "4af81effcc482e6e",
+   "reach:assets/css/fx-morph.css": "a2ad46c4bde5291c",
+   "reach:assets/css/fx-motion-path.css": "c1948e0401c569d9",
+   "reach:assets/css/fx-parallax.css": "70d87ed98ddd3586",
+   "reach:assets/css/fx-particles.css": "0a1a803075e35fb5",
+   "reach:assets/css/fx-ripple.css": "f41586c74cc6c347",
+   "reach:assets/css/fx-scroll-progress.css": "b92d74f0a490a3ca",
+   "reach:assets/css/fx-sheen.css": "7f6598e419e7c63b",
+   "reach:assets/css/fx-surface-treatment.css": "045f7ee628cd5992",
+   "reach:assets/css/fx-wave-gradient.css": "72e4c21386e6b0fb",
+   "reach:assets/css/gift-card.css": "d0a0c1e9cdce3e85",
+   "reach:assets/css/header-behaviours.css": "dfb69525589c547f",
+   "reach:assets/css/inline-formats.css": "998246fc4ebabedc",
+   "reach:assets/css/media-base.css": "f8d9af025672d6b8",
+   "reach:assets/css/media-bg.css": "da5ded2137a73478",
+   "reach:assets/css/media-mask.css": "9c97315555f94e18",
+   "reach:assets/css/media-overlay.css": "a237cad24a263906",
+   "reach:assets/css/media-video.css": "68dd5b7bc8bb6214",
+   "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
+   "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
+   "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
+   "reach:assets/css/motion.css": "c4fec6b821ca5df6",
+   "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
+   "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
+   "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",
+   "reach:assets/css/view-transitions.css": "931df1d47b6bd10e",
+   "reach:src/shared/carousel/arrows-row.css": "6d8156940869aad9",
+   "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
+   "fixture:wc-product-collection.html": "dda603085460faf2",
+   "fixture-entry": "c65e480aaf568322",
+   "fixture-shared": "61d9f70d4bb7e36a"
+  },
+  "outputs": "76f258da45bd1e6e",
+  "theme": "9f183206a497b6b7",
+  "classes": [
+   "alignwide",
+   "amount",
+   "columns-3",
+   "first",
+   "has-default-attributes",
+   "has-post-thumbnail",
+   "instock",
+   "is-layout-flow",
+   "last",
+   "post-257",
+   "post-282",
+   "post-283",
+   "post-284",
+   "post-285",
+   "product",
+   "product-type-sgs_gift_card",
+   "product-type-variable",
+   "product_cat-bundles",
+   "product_cat-cookies",
+   "product_cat-gifts",
+   "product_cat-gluten-free",
+   "product_cat-taster",
+   "product_cat-vegan",
+   "product_tag-baby-shower",
+   "product_tag-just-had-a-baby",
+   "product_tag-sending-love-from-afar",
+   "product_tag-the-first-40-days",
+   "purchasable",
+   "screen-reader-text",
+   "sgs-card-min",
+   "sgs-card-min-4cb6914f",
+   "sgs-card-min-c7fa4da7",
+   "sgs-card-min-e169bd95",
+   "sgs-card-min-f02f1f55",
+   "sgs-hide-desktop",
+   "sgs-hide-mobile",
+   "sgs-hide-tablet",
+   "sgs-wc-product-collection",
+   "shipping-taxable",
+   "sold-individually",
+   "status-publish",
+   "type-product",
+   "virtual",
+   "wc-block-components-notices",
+   "wc-block-components-product-price",
+   "wc-block-grid__product-price",
+   "wc-block-product",
+   "wc-block-product-results-count",
+   "wc-block-product-template",
+   "wc-block-product-template__responsive",
+   "wc-stripe-bnpl-shop-message",
+   "woocommerce",
+   "woocommerce-Price-amount",
+   "woocommerce-Price-currencySymbol",
+   "woocommerce-result-count",
+   "wp-block-post-title",
+   "wp-block-woocommerce-product-collection",
+   "wp-block-woocommerce-product-collection-is-layout-flow",
+   "wp-block-woocommerce-product-price",
+   "wp-block-woocommerce-product-results-count",
+   "wp-block-woocommerce-product-template",
+   "wp-block-woocommerce-product-template-is-layout-flow"
+  ],
+  "tags": [
+   "a",
+   "bdi",
+   "div",
+   "h2",
+   "li",
+   "p",
+   "span",
+   "ul"
+  ]
+ }
+}
