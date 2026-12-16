@@ -1,0 +1,8 @@
+[
+	{"file": "../parity/lib/chrome.mjs", "find": "paintElement( el, owned ) : el", "replace": "paintElement( el ) : el", "why": "the painter walk enters another pair's element again"},
+	{"file": "../parity/lib/chrome.mjs", "find": "return ! ownedBelow( k ) && visible( cs )", "replace": "return visible( cs )", "why": "a covering child another pair measures paints the wrapper's ground again"},
+	{"file": "../parity/lib/chrome.mjs", "find": "( o ) => o && o !== el ) );\n\tconst ownedBelow", "replace": "( o ) => o && o !== el && false ) );\n\tconst ownedBelow", "why": "no element is another pair's"},
+	{"file": "../parity/lib/chrome.mjs", "find": "[ ...owned ].some( ( o ) => o === k || o.contains( k ) )", "replace": "[ ...owned ].some( ( o ) => o === k )", "why": "a child inside another pair's element still paints the wrapper's ground"},
+	{"file": "../parity/lib/chrome-walk.mjs", "find": "pairs.filter( ( q ) => q !== p ).map( ( q ) => q[ side ] ).filter( Boolean )", "replace": "[]", "why": "the walk names no other pair to paintedExtras"},
+	{"file": "../parity/lib/draft-cache.mjs", "find": "export const SNAPSHOT_VERSION = 3;", "replace": "export const SNAPSHOT_VERSION = 2;", "why": "a draft cache holding a wrapper's old ground would be read"}
+]

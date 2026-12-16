@@ -32,7 +32,7 @@ export async function collectChrome( page, side, pairs, snap, RESOLVE, timeline 
 		if ( snap[ p.name ].missing ) {
 			continue;
 		}
-		snap[ p.name ].extras = await page.evaluate( paintedExtras, [ p[ side ], RESOLVE, PAINT_SRC ] );
+		snap[ p.name ].extras = await page.evaluate( paintedExtras, [ p[ side ], RESOLVE, PAINT_SRC, pairs.filter( ( q ) => q !== p ).map( ( q ) => q[ side ] ).filter( Boolean ) ] );
 		if ( p.inventory ) {
 			snap[ p.name ].inventory = await page.evaluate( inventory, [ p[ side ], RESOLVE ] );
 		}

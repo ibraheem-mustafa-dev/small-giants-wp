@@ -5,12 +5,18 @@
 // ::before/::after, else the element painting its
 // ground and shape (paint.mjs::paintElement, with paintSrc: an icon block's shape inside its link), else a child covering
 // 80% of its box), and where its first painted text sits inside its box.
-export function paintedExtras( [ finder, resolveSrc, paintSrc = null ] ) {
+// `others` (the finders of the walk's other pairs on this side, as collect.mjs::collectPair takes them): an element another pair
+// measures is credited its own ground by that pair's rows, never to this one, so neither the painter walk nor the covering child
+// reads into one. A form field's wrapper round its input shows no ground of its own, and the input's fill is the input pair's row.
+export function paintedExtras( [ finder, resolveSrc, paintSrc = null, others = null ] ) {
 	// eslint-disable-next-line no-new-func
-	const el = new Function( `return (${ resolveSrc });` )()( finder );
+	const resolve = new Function( `return (${ resolveSrc });` )();
+	const el = resolve( finder );
 	if ( ! el ) {
 		return null;
 	}
+	const owned = new Set( ( others || [] ).map( ( f ) => resolve( f ) || ( 'string' === typeof f ? document.querySelector( f ) : null ) ).filter( ( o ) => o && o !== el ) );
+	const ownedBelow = ( k ) => [ ...owned ].some( ( o ) => o === k || o.contains( k ) );
 	// eslint-disable-next-line no-new-func
 	const paintElement = paintSrc ? new Function( `${ paintSrc }; return paintElement;` )() : null;
 	const r = el.getBoundingClientRect();
@@ -27,7 +33,7 @@ export function paintedExtras( [ finder, resolveSrc, paintSrc = null ] ) {
 	};
 	let ground = 'none';
 	const own = getComputedStyle( el );
-	const painter = paintElement ? paintElement( el ) : el;
+	const painter = paintElement ? paintElement( el, owned ) : el;
 	// A gradient covers its box, so whatever colour sits under it paints nothing: the ground reads as the gradient
 	// (the background-image row compares the gradient itself).
 	if ( /gradient\(/.test( getComputedStyle( painter ).backgroundImage ) ) {
@@ -48,7 +54,7 @@ export function paintedExtras( [ finder, resolveSrc, paintSrc = null ] ) {
 		if ( 'none' === ground ) {
 			const kid = [ ...el.querySelectorAll( '*' ) ].find( ( k ) => {
 				const cs = getComputedStyle( k );
-				return visible( cs ) && ! clear( cs.backgroundColor ) && covers( k.getBoundingClientRect() );
+				return ! ownedBelow( k ) && visible( cs ) && ! clear( cs.backgroundColor ) && covers( k.getBoundingClientRect() );
 			} );
 			if ( kid ) {
 				const cs = getComputedStyle( kid );
