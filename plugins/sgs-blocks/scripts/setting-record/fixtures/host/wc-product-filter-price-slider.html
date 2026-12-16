@@ -1,0 +1,15 @@
+<div data-block-name="woocommerce/product-filter-price-slider" class="wp-block-woocommerce-product-filter-price-slider" data-wp-interactive="woocommerce/product-filters" data-wp-key="woocommerce/product-filter-price-slider1">
+			<div class="wc-block-product-filter-price-slider__content">
+								<div style="--low: 0%; --high: 100%" class="wc-block-product-filter-price-slider__range" data-wp-bind--style="state.rangeStyle">
+					<div class="range-bar"></div>
+					<input value="5" type="range" class="min" min="5" max="42" data-wp-bind--value="state.minPrice" data-wp-on--input="actions.setMin" data-wp-on--mouseup="actions.navigate" data-wp-on--keyup="actions.navigate" data-wp-on--touchend="actions.navigate" aria-label="Filter products by minimum price">
+					<input value="42" type="range" class="max" min="5" max="42" data-wp-bind--value="state.maxPrice" data-wp-on--input="actions.setMax" data-wp-on--mouseup="actions.navigate" data-wp-on--keyup="actions.navigate" data-wp-on--touchend="actions.navigate" aria-label="Filter products by maximum price">
+				</div>
+											<div class="wc-block-product-filter-price-slider__left text">
+							<input value="£5" class="min" type="text" data-wp-bind--value="state.formattedMinPrice" data-wp-on--focus="actions.selectInputContent" data-wp-on--input="actions.debounceSetMinPrice" aria-label="Filter products by minimum price">
+					</div>
+										<div class="wc-block-product-filter-price-slider__right text">
+											<input value="£42" class="max" type="text" data-wp-bind--value="state.formattedMaxPrice" data-wp-on--focus="actions.selectInputContent" data-wp-on--input="actions.debounceSetMaxPrice" aria-label="Filter products by maximum price">
+									</div>
+			</div>
+		</div>
