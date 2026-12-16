@@ -160,6 +160,9 @@ ALLOW_RUNTIME = {
     'scripts/computed-route/tests/resolve-size-keyword.test.mjs':
         ("the test asks the framework DB whether the block declares `<attr>Unit` before expecting a unit-bearing write",
          ('unit.get( r.block_slug, `${ r.attr_name }Unit` )',)),
+    'plugins/sgs-blocks/scripts/migrate-mega-panel-drawer-type.py':
+        ("the migration writes `<group>FontSizeUnit`, `<group>LineHeightUnit` and `<group>LetterSpacingUnit`, typography units the shared TypographyControls group declares",
+         ("out[new_key + 'Unit'] = parsed[1]",)),
     'plugins/sgs-blocks/scripts/build-tier-fixture-page.py':
         ("the fixture builder reads `<prop>Unit` only when the block's own declared attributes (blk['attrs']) carry it",
          ("if f'{prop}Unit' in blk['attrs']:", "f'numeric (sibling {prop}Unit attr supplies the CSS unit)'",
