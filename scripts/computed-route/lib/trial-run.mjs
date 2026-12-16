@@ -163,7 +163,6 @@ export async function openTrial( { envFile, envKey, walkerCfg, target, log = con
 						pages[ kind ] = await ctxs[ kind ].newPage();
 						await pages[ kind ].goto( walkerCfg.live.url.replace( '{cb}', String( Date.now() ) ), { waitUntil: 'networkidle', timeout: 90000 } );
 						await settleReveals( pages[ kind ] );
-						await settleReveals( pages[ kind ] );
 						await pages[ kind ].addStyleTag( { content: '*,*::before,*::after{transition:none!important;animation:none!important}' } );
 					}
 					const pageOf = ( w ) => pages[ kindOf( w ) ];
