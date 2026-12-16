@@ -19,7 +19,8 @@ the source of truth; the DB tables are the runtime query target, FP-1):
                             drops are deleted)
   motion_presets        <- motion-presets.json      (validated against the motion schema first; a bad
                             preset aborts with a non-zero exit; rows the file lacks are deleted)
-  setting_placements,    <- data/setting-records/*.json (one file per block; every file is validated before any
+  setting_placements,    <- data/setting-records/*.json (one file per block, `<slug>.json` for an sgs block and
+                            `wc-<name>.json` for a WooCommerce block SGS adds settings to; every file is validated before any
   block_part_order,         row changes and a bad file aborts with a non-zero exit; a block with no file loses
   setting_record_blocks     its rows; a missing or empty folder leaves the tables untouched)
 
@@ -49,6 +50,8 @@ import tree_guard  # noqa: E402
 from motion_presets_seed import MotionPresetError, seed_motion_presets  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 from framework_db import framework_db_path  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "setting-record"))
+import host_block  # noqa: E402  (a record file's name and its block: `wc-cart.json` is `woocommerce/cart`, FR-48-119)
 
 _SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 _DATA_DIR = _SCRIPTS_DIR / "data"
@@ -510,8 +513,9 @@ def _parse_setting_record(path: Path) -> dict:
     if not isinstance(data, dict):
         raise SettingRecordError(f"{name}: the top level must be an object")
     block = data.get("block")
-    if block != f"sgs/{path.stem}":
-        raise SettingRecordError(f"{name}: block is {block!r} but the file name says 'sgs/{path.stem}'")
+    named = host_block.slug_of(path.stem)  # an sgs block by its folder name, a WooCommerce host block as `wc-<name>`
+    if block != named:
+        raise SettingRecordError(f"{name}: block is {block!r} but the file name says '{named}'")
     version = data.get("schemaVersion")
     if isinstance(version, bool) or version not in (1, 2):
         raise SettingRecordError(f"{name}: schemaVersion must be 1 or 2, got {version!r}")
