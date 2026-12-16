@@ -19,6 +19,8 @@
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex } from './normalise.mjs';
 import { PX_TOL, SCALE_TOL } from './css-equivalence/tolerance.mjs';
+import { DEFAULT_PROPS } from '../../parity/lib/collect.mjs';
+import { RAW_PROPS, composite, rawPrimitive, resolveRow, shadowColourAttr } from './part-look-resolve.mjs';
 
 export { findPartsInPage } from './fill-part-look-page.mjs';
 
@@ -27,13 +29,17 @@ export const TIER_OF = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ [ 'topLeft', 'top-left' ], [ 'topRight', 'top-right' ], [ 'bottomRight', 'bottom-right' ], [ 'bottomLeft', 'bottom-left' ] ];
 
-// The computed properties the finder reads from each located element.
-export const READ_PROPS = [
-	'color', 'background-color', 'box-shadow', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-decoration-line', 'text-align',
-	'width', 'height', 'min-width', 'min-height', 'max-width', 'row-gap', 'column-gap', 'display', 'flex-direction', 'flex-grow', 'align-items', 'align-self', 'justify-content', 'position',
-	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `padding-${ s }`, `border-${ s }-width`, `border-${ s }-style`, `border-${ s }-color` ] ),
+// The computed properties the finder reads from each located element: the main reader's own list (parity/lib/collect.mjs::
+// DEFAULT_PROPS, so a part is read for every property a page block is, transform, opacity, gradient, text shadow, outline, grid
+// tracks, aspect ratio, every transition and animation timing among them), less the icon properties collectPair reads off the
+// painted shape (not computed styles of an element), plus the ones only a part's own look needs (sizes, flex and the four sides
+// of margin, border style and corner radius, which the shorthands of the main list do not give one by one).
+const PART_PROPS = [
+	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'align-self', 'position',
+	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `border-${ s }-style` ] ),
 	...CORNERS.map( ( [ , c ] ) => `border-${ c }-radius` ),
 ];
+export const READ_PROPS = [ ...new Set( [ ...DEFAULT_PROPS.filter( ( p ) => ! /^icon-/.test( p ) ), ...PART_PROPS ] ) ];
 
 // What each CSS property a setting can paint is, and how its computed value becomes the setting's value. A property not listed
 // is `unsupported` (a boolean switch, a transition, a grid track list): counted, never written.
@@ -117,6 +123,10 @@ const drawnSide = ( s ) => SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].inclu
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
 export function primitive( property, styles, row = {}, keepAsked = false ) {
+	// A property no family converts (transform, opacity, a gradient, a timing) is read as its computed text, for the resolver to judge.
+	if ( RAW_PROPS.has( property ) ) {
+		return rawPrimitive( property, styles, keepAsked || clean( styles[ 'keep:initial' ] ).split( ' ' ).includes( property ) );
+	}
 	const s = ( p ) => clean( styles[ p ] );
 	// A property the part's locator lists as one the live block paints beyond the CSS initial (keepInitial) is read as a forced one.
 	const keep = keepAsked || s( 'keep:initial' ).split( ' ' ).includes( property );
@@ -455,8 +465,7 @@ export function toSetting( row, value, ctx ) {
 		case 'border':
 			return { value: { width: pxText( value.width ), style: value.style, colour: slug( value.colour, row.attr_name ) } };
 		case 'shadow': {
-			// A hover setting's colour companion names its state last (`cardShadowHover`: `cardShadowColourHover`).
-			const colourAttr = [ `${ row.attr_name }Colour`, `${ row.attr_name }Color`, row.attr_name.replace( /(Hover)$/, 'Colour$1' ), row.attr_name.replace( /(Hover)$/, 'Color$1' ) ].find( ( n ) => n !== row.attr_name && names.has( n ) );
+			const colourAttr = shadowColourAttr( row.attr_name, names );
 			const text = [ value.x, value.y, value.blur, value.spread ].map( ( n ) => ( isZero( n ) ? '0' : pxText( n ) ) ).join( ' ' );
 			return colourAttr ? { value: text, extra: { [ colourAttr ]: slug( value.colour, colourAttr ) } } : { value: `${ text } ${ value.colour }` };
 		}
@@ -653,7 +662,7 @@ export function refutedHeld( settings = {}, held = {}, only = null ) {
 	return Object.entries( settings ).filter( ( [ name, st ] ) => REFUTED.includes( st?.code ) && undefined !== held?.[ name ] && ( ! only || only.includes( name ) ) ).map( ( [ name ] ) => name );
 }
 
-export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {}, hoverSkip = [] } ) {
+export function buildLook( { block, rows, names, locators, reads, snapshot = null, selectorOf = () => null, faultOf = () => null, tableParts = [], switches = null, force = null, policy = null, liveSelectors = {}, hoverSkip = [], resolver = null } ) {
 	const out = { block, writes: [], settings: {}, unpaired: [], noLocator: [], noSetting: [], conflicts: [], minority: [], gaps: [], unsupported: {}, widthVaries: [], atInitial: [], log: [] };
 	const nameSet = names instanceof Set ? names : new Set( names );
 	const look = lookRowsOf( rows, locators );
@@ -734,7 +743,9 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			const kinds = new Set( together.map( ( p ) => FAMILY[ p ] ) );
 			const row = 1 < together.length && 1 === kinds.size && ! kinds.has( undefined ) ? { ...stored, css_property: together[ 0 ] } : stored;
 			const fam = FAMILY[ row.css_property ];
-			if ( ! fam || 'boolean' === row.attr_type ) {
+			// A property no family converts is read as its computed text where the record places the setting (the resolver judges it).
+			const raw = ! fam && RAW_PROPS.has( row.css_property ) && !! resolver?.holds( row );
+			if ( ( ! fam && ! raw ) || 'boolean' === row.attr_type ) {
 				out.unsupported[ row.css_property ] = ( out.unsupported[ row.css_property ] || 0 ) + 1;
 				mark( row, 'not-written', `${ row.css_property } is not a look the route reads`, { code: 'unsupported' } );
 				continue;
@@ -777,6 +788,34 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			} );
 			if ( split ) {
 				mark( row, 'not-written', `the draft states different values for the properties the setting paints together (${ stored.css_property })`, { code: 'splitLook' } );
+				continue;
+			}
+			// A setting the record places is written through the main road's resolver (lib/part-look-resolve.mjs): baseline, equivalence,
+			// tiers, clamp and tokens are its. A reading that paints nothing at every width has nothing to ask it.
+			if ( resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some( ( w ) => null !== perWidth[ w ] && undefined !== perWidth[ w ] ) ) {
+				const stylesAt = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( inst[ w ] || [] )[ 0 ]?.styles ] ) );
+				const res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
+				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Unit)$/, '' );
+				const mine = ( res.writes || [] ).filter( ( x ) => base( x.attr ) === base( row.attr_name ) );
+				const fault = faultOf( row.attr_name );
+				if ( 'written' === res.status && mine.length ) {
+					const draft = Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ] ) );
+					for ( const x of mine ) {
+						const own = x.attr === row.attr_name;
+						out.writes.push( { attr: x.attr, value: x.value, part, property: own ? stored.css_property : `${ row.css_property } (companion of ${ row.attr_name })`, draft, resolved: res.how || true, ...( own ? {} : { companionOf: row.attr_name } ), ...( own && fault ? { knownFault: fault } : {} ), ...( res.fluid ? { fluid: true } : {} ) } );
+						const companion = own ? null : rows.find( ( r ) => r.attr_name === x.attr && r.css_state && ! look.includes( r ) );
+						companion && mark( companion, 'written', null, { code: 'companion' } );
+					}
+					mark( row, 'written', null, { code: 'resolved', ...( fault ? { knownFault: fault } : {} ) } );
+				} else if ( 'written' === res.status ) {
+					mark( row, 'not-written', `the resolver placed the draft's ${ row.css_property } on ${ ( res.writes || [] ).map( ( x ) => x.attr ).join( ', ' ) }, not on this setting`, { code: 'resolvedElsewhere' } );
+				} else if ( 'equal' === res.status ) {
+					mark( row, 'not-written', 'the draft shows what the block draws by default', { code: 'atDefault' } );
+				} else {
+					out.gaps.push( { block, setting: row.attr_name, what: `${ res.gap }: ${ res.detail }`, evidence: JSON.stringify( perWidth ) } );
+					out.noSetting.push( { block, part, selector: selectorOf( part ), property: stored.css_property, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, perWidth[ w ] ?? null ] ) ), state: stored.css_state || 'rest', why: res.detail } );
+					mark( row, 'not-written', res.detail, { code: 'resolverGap', gap: res.gap } );
+				}
 				continue;
 			}
 			const t = tiersFor( row, perWidth );
@@ -848,6 +887,8 @@ export const LOOKS = [
 	[ 'color', 'colour' ], [ 'background-color', 'colour' ], [ 'font-family', 'font' ], [ 'font-size', 'number' ], [ 'font-weight', 'keyword' ], [ 'font-style', 'keyword' ], [ 'line-height', 'number' ],
 	[ 'letter-spacing', 'number' ], [ 'text-transform', 'keyword' ], [ 'text-decoration', 'keyword' ], [ 'text-align', 'keyword' ], [ 'border-radius', 'radius' ], [ 'border-width', 'box' ],
 	[ 'border-style', 'keyword' ], [ 'border-color', 'colour' ], [ 'box-shadow', 'shadow' ], [ 'padding', 'box' ], [ 'margin', 'box' ],
+	// the computed text of what no family converts, less the offsets a layout places (left, top)
+	...[ ...RAW_PROPS ].filter( ( p ) => ! [ 'left', 'top' ].includes( p ) ).map( ( p ) => [ p, 'raw' ] ),
 ];
 export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ] };
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );

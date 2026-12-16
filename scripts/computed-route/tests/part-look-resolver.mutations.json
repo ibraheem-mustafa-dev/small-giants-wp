@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "node.attributes[ w.attr ] = 'deep' === w.merge && isObj( w.value ) ? deepMerge( node.attributes[ w.attr ], w.value ) : w.value;",
+		"replace": "node.attributes[ w.attr ] = w.value;",
+		"why": "a box side written by one longhand is kept for the next, so the sides of a border width are all the draft's"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "const calibration = { ...resolver.cal, settings: { [ row.attr_name ]: resolver.cal.settings[ row.attr_name ] } };",
+		"replace": "const calibration = resolver.cal;",
+		"why": "the setting the part's row names is the only one the resolver may write, so two settings painting one property are no ambiguity"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "return hit ? ( native && 'slug' === hit.form ? `var(--wp--preset--color--${ hit.value })` : hit.value ) : value;",
+		"replace": "return value;",
+		"why": "a colour the resolver writes is the palette slug the site names it by"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "drawnSides( styles ).map( ( s ) => [ `border-${ s }-color`, rgbText( plain ) ] ) ) : { [ property ]: rgbText( plain ) };",
+		"replace": "drawnSides( styles ).map( ( s ) => [ `border-${ s }-color`, plain ] ) ) : { [ property ]: plain };",
+		"why": "a colour is asked in the form the siblings are read in, so four equal sides are one value"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( resolver?.holds( row ) && ! composite( row, fam, nameSet ) && WIDTHS.some(",
+		"replace": "if ( false && WIDTHS.some(",
+		"why": "a setting the record places is written by the main road's resolver"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "if ( RAW_PROPS.has( property ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a look no family converts (transform, a transition) is read as its computed text"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "return drawn.length ? drawn : SIDES;",
+		"replace": "return SIDES;",
+		"why": "a side the element does not draw states no colour: the resolver is asked about the drawn sides alone"
+	}
+]

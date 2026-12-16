@@ -745,7 +745,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		const attr = 'svg' === el.localName ? /^(\d+(?:\.\d+)?)(?:px)?$/.exec( ( el.getAttribute( prop ) || '' ).trim() ) : null;
 		return attr ? `${ attr[ 1 ] }px` : '';
 	};
-	const SIZES = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'flex-basis', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ];
+	// The longhands whose declared text is read: the sizes, and every length a fluid value can be declared for (a clamp() padding, margin,
+	// type size or gap), so the resolver is given the draft's own clamp() and not the rendered px of one width (lib/part-look-resolve.mjs).
+	const SIZES = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'flex-basis', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'font-size', 'line-height', 'letter-spacing', 'row-gap', 'column-gap' ];
 	// A form control does not inherit its font: with no font family the draft's code states for it (inline, a matching rule, or
 	// `font: inherit`), its computed family is the browser's own control font, not the draft's look. '1' then, else ''.
 	// The ink box of a short text glyph (a x sign drawn as the text of a button) at its own computed font, measured on a canvas 16 times
