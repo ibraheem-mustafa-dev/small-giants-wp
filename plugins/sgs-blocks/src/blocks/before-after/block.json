@@ -91,7 +91,11 @@
 						"css:box-shadow-color": "boxShadowColour",
 						"css:max-width": "maxWidth",
 						"css:height": "height",
-						"css:border-color-gradient": "borderColourGradient"
+						"css:border-color-gradient": "borderColourGradient",
+						"input:before-fit": "beforeFit",
+						"input:after-fit": "afterFit",
+						"input:reverse-direction": "reverseDirection",
+						"input:shadow-lift-on-hover": "shadowLiftOnHover"
 					},
 					"states": {
 						"hover": {
@@ -119,7 +123,8 @@
 						"css:background-image": "labelBackgroundColourGradient",
 						"css:background-color": "labelBackgroundColour",
 						"css:-webkit-text-stroke-width": "labelTextStrokeWidth",
-						"css:-webkit-text-stroke-color": "labelTextStrokeColour"
+						"css:-webkit-text-stroke-color": "labelTextStrokeColour",
+						"input:show-labels": "showLabels"
 					},
 					"states": {
 						"hover": {
@@ -134,6 +139,12 @@
 					"_note_bg": "labelBackgroundColour declared 2026-09-05: read at render.php:141 and painted as the label's own background. render.php:283 records it was deliberately moved OFF the shared mechanism, which is why nothing declared it and it showed as a rogue seed."
 				},
 				"divider": {
+					"attrMap": {
+						"input:orientation": "orientation",
+						"css:clip-path": "startPosition",
+						"css:left": "startPosition",
+						"css:top": "startPosition"
+					},
 					"selector": ".wp-block-sgs-before-after__divider",
 					"label": "Divider",
 					"order": 3,

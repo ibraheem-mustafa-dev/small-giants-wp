@@ -148,7 +148,8 @@
 					],
 					"layer": "OUTER",
 					"attrMap": {
-						"css:flex-wrap": "swatchesFlexWrap"
+						"css:flex-wrap": "swatchesFlexWrap",
+						"input:max-visible": "swatchMaxVisible"
 					},
 					"_note": "The colour swatch dots: a flex row; the wrap setting chooses between one line and wrapping onto further rows."
 				},
@@ -214,7 +215,10 @@
 						"css:border-color": "borderColour",
 						"css:border-color-gradient": "borderColourGradient",
 						"css:border-radius": "borderRadius",
-						"css:max-width": "cardMaxWidth"
+						"css:max-width": "cardMaxWidth",
+						"input:show-shadow": "showShadow",
+						"input:source-mode": "sourceMode",
+						"input:variant-style": "variantStyle"
 					},
 					"states": {
 						"hover": {
@@ -260,7 +264,8 @@
 					"attrMap": {
 						"css:height": "imageHeight",
 						"css:aspect-ratio": "imageAspectRatio",
-						"css:background-color": "mediaBackgroundColour"
+						"css:background-color": "mediaBackgroundColour",
+						"input:ratio": "imageRatio"
 					},
 					"_note": "Governed by the media system. imageHeight resolves via css:height (render.php:129-130 `--sgs-product-card-image-height`, consumed as `height: var(--sgs-product-card-image-height, 220px)` in style.css:53/665/704/938 — Spec 35 vocabulary fix). Full-bleed direct child of the card root, OUTSIDE the padded body — never wrapped in card padding."
 				},
@@ -468,7 +473,8 @@
 						"css:background-image": "tagBackgroundColourGradient",
 						"css:color-gradient": "tagTextColourGradient",
 						"css:-webkit-text-stroke-width": "tagTextStrokeWidth",
-						"css:-webkit-text-stroke-color": "tagTextStrokeColour"
+						"css:-webkit-text-stroke-color": "tagTextStrokeColour",
+						"input:padding": "tagPadding"
 					},
 					"states": {
 						"hover": {
@@ -893,7 +899,10 @@
 						"css:color-gradient": "ctaColourTextGradient",
 						"css:border-color": "ctaColourBorder",
 						"css:padding": "ctaPadding",
-						"css:border-color-gradient": "ctaColourBorderGradient"
+						"css:border-color-gradient": "ctaColourBorderGradient",
+						"input:text": "ctaText",
+						"input:show-icon": "showCtaIcon",
+						"input:show-shadow": "showCtaShadow"
 					},
 					"states": {
 						"hover": {

@@ -92,7 +92,9 @@
             "css:-webkit-text-stroke-width": "textStrokeWidth",
             "css:-webkit-text-stroke-color": "textStrokeColour",
             "css:text-indent": "textIndent",
-            "css:column-count": "textColumns"
+            "css:column-count": "textColumns",
+            "input:layout": "layout",
+            "css:writing-mode": "writingMode"
           },
           "_note": "Mirrors sgs/container's wrapper/grid split — typography migrated off native WP support onto the shared TypographyControls/sgs_typography_css_rule() mechanism (D971/D972), root prefix '' (fontSize/fontWeight/fontStyle/lineHeight); no letterSpacing/textTransform/textAlign/fontFamily control is offered, and no width/height/box-shadow/aspect-ratio attrs exist, so those remain honest gaps. The 12 ARRANGEMENT members also apply here (layer OUTER) and are resolved by the sibling `inner` element, not this one — same double-check pattern container's wrapper uses.",
           "states": {
@@ -256,7 +258,8 @@
           "clusters": [ "motion" ],
           "attrMap": {
             "css:transition-duration": "panelDuration",
-            "css:transition-timing-function": "panelEasing"
+            "css:transition-timing-function": "panelEasing",
+            "input:easing-custom": "panelEasingCustom"
           },
           "_note": "The browser-animated answer slot of every item. panelDuration and panelEasing time its open and close slide; empty keeps the theme tokens."
         },
@@ -267,7 +270,8 @@
           "clusters": ["fill", "layout"],
           "attrMap": {
             "css:box-shadow": "itemShadow",
-            "css:box-shadow-color": "itemShadowColour"
+            "css:box-shadow-color": "itemShadowColour",
+            "input:accordion-style": "accordionStyle"
           },
           "states": {
             "open": {
@@ -404,7 +408,8 @@
             "css:font-size": "filterSearchFontSize",
             "css:font-family": "filterSearchFontFamily",
             "css:box-shadow": "filterSearchShadow",
-            "css:box-shadow-color": "filterSearchShadowColour"
+            "css:box-shadow-color": "filterSearchShadowColour",
+            "input:search-icon": "filterSearchIcon"
           }
         },
         "searchwrap": {

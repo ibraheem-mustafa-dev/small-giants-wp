@@ -190,7 +190,8 @@
 					"attrMap": {
 						"css:font-size": "pickerValueFontSize",
 						"css:line-height": "pickerValueLineHeight",
-						"css:color": "pickerValueColour"
+						"css:color": "pickerValueColour",
+						"input:show": "pickerShowSelectedValue"
 					},
 					"_note": "The chosen option beside a picker's label (e.g. Ivory after COLOUR); render.php scopes the pickerValue* rule to it."
 				},
@@ -206,7 +207,8 @@
 					"attrMap": {
 						"css:flex-wrap": "priceRowFlexWrap",
 						"css:gap": "priceRowGap",
-						"css:margin": "priceRowMargin"
+						"css:margin": "priceRowMargin",
+						"input:show": "showPriceRow"
 					},
 					"_note": "The price row: a flex row; the wrap setting chooses between one line and wrapping onto further rows; priceRowMargin is the space above and below it."
 				},
@@ -218,7 +220,8 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:margin": "stockLineHairlineMargin"
+						"css:margin": "stockLineHairlineMargin",
+						"input:position": "stockLinePosition"
 					},
 					"_note": "The rule between the price row and an above-pickers stock line; an unset side keeps the 8px default."
 				},
@@ -266,7 +269,8 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:gap": "configColGap"
+						"css:gap": "configColGap",
+						"input:sticky": "stickyEnabled"
 					},
 					"_note": "The column holding the price row, stock line, pickers and buttons: configColGap is the space the stylesheet puts between each of those lines (12px), for a design that spaces them by margins of their own."
 				},
@@ -327,7 +331,11 @@
 						"css:border-width": "borderWidth",
 						"css:border-style": "borderStyle",
 						"css:border-color": "borderColour",
-						"css:border-radius": "borderRadius"
+						"css:border-radius": "borderRadius",
+						"input:layout": "buyboxLayout",
+						"css:gap": "galleryColumnGap",
+						"css:grid-template-columns": "galleryColumnRatio",
+						"input:stack-below": "stackBelow"
 					},
 					"_note": "supports.color is explicitly {background:false,text:false} and spacing.padding is false — this thin composer block carries no paint/typography surface of its own (it composes sgs/product-card + sgs/option-picker, which own their own styling). layout is scoped to margin only; every other layout member is an honest gap.",
 					"states": {
@@ -414,7 +422,10 @@
 						"css:min-height": "addToCartMinHeight",
 						"css:padding": "addToCartPadding",
 						"css:box-shadow": "addToCartShadow",
-						"css:box-shadow-color": "addToCartShadowColour"
+						"css:box-shadow-color": "addToCartShadowColour",
+						"input:hover-lift": "addToCartHoverLift",
+						"input:shadow-lift-on-hover": "addToCartShadowLiftOnHover",
+						"input:show-price": "addToCartShowPrice"
 					},
 					"_note": "The add-to-cart button (.buybox__add-to-cart): its own look, distinct from the wrapper's border and the price's typography."
 				},
@@ -758,7 +769,8 @@
 						"css:-webkit-text-stroke-width": "savingBadgeTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "savingBadgeTextStrokeColour",
 						"css:column-count": "savingBadgeTextColumns",
-						"css:writing-mode": "savingBadgeWritingMode"
+						"css:writing-mode": "savingBadgeWritingMode",
+						"input:position": "gallerySavingBadgePosition"
 					},
 					"_note": "The saving badge over the gallery photo (.sgs-buybox__saving-badge).",
 					"states": {
@@ -790,7 +802,8 @@
 						"css:transform": "galleryStickerRotation",
 						"css:top": "galleryStickerOffsetY",
 						"css:right": "galleryStickerOffsetX",
-						"css:padding": "galleryStickerPadding"
+						"css:padding": "galleryStickerPadding",
+						"input:shape": "galleryStickerShape"
 					},
 					"states": {
 						"hover": {
@@ -822,7 +835,8 @@
 						"css:transform": "galleryTagRotation",
 						"css:top": "galleryTagOffsetY",
 						"css:right": "galleryTagOffsetX",
-						"css:padding": "galleryTagPadding"
+						"css:padding": "galleryTagPadding",
+						"input:shape": "galleryTagShape"
 					},
 					"states": {
 						"hover": {
@@ -856,7 +870,8 @@
 						"css:-webkit-text-stroke-width": "stockTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "stockTextStrokeColour",
 						"css:column-count": "stockTextColumns",
-						"css:writing-mode": "stockWritingMode"
+						"css:writing-mode": "stockWritingMode",
+						"input:show": "showStockStatus"
 					},
 					"_note": "The stock line (.buybox__stock), in both the always-on form and the status-dot form. Its colour comes from the three stock-status colour elements.",
 					"states": {
@@ -1343,7 +1358,8 @@
 						"css:-webkit-text-stroke-width": "rrpPriceTextStrokeWidth",
 						"css:-webkit-text-stroke-color": "rrpPriceTextStrokeColour",
 						"css:column-count": "rrpPriceTextColumns",
-						"css:writing-mode": "rrpPriceWritingMode"
+						"css:writing-mode": "rrpPriceWritingMode",
+						"input:show": "rrpShowPrice"
 					},
 					"_note": "The struck RRP price (.buybox__rrp-price). Its colour stays the price row's; render.php scopes the rrpPrice* rule to it.",
 					"states": {
