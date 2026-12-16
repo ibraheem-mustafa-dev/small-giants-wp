@@ -388,9 +388,9 @@
    "backgroundColourHover": "mm-paper",
    "textColourHover": "mm-cocoa",
    "className": "cr-ref-blog-post-50",
-   "sgsCustomCss": "& { overflow-x: auto; contain: inline-size; } & > .sgs-container__inner > * { min-width: 560px; }",
-   "sgsCustomCssId": "c452183b8034",
-   "sgsCustomCssNote": "Residual (no setting holds it): the table scrolls sideways below 560px"
+   "sgsCustomCss": "@media (max-width: 767.98px) { & > .sgs-container__inner > .sgs-container > .sgs-container__inner > * { padding-left: 12px; padding-right: 12px; } & > .sgs-container__inner > .sgs-container > .sgs-container__inner > *:nth-child(3) { grid-column: 2; padding-top: 0; font-size: 15px; color: var(--wp--preset--color--mm-muted); } & > .sgs-container__inner > .sgs-container > .sgs-container__inner > *:nth-child(3)::before { content: \"Allergens: \"; font-weight: 700; } & .cr-ref-blog-post-52 > .sgs-container__inner > :nth-child(3) { display: none; } & > .sgs-container__inner > .sgs-container:not(.cr-ref-blog-post-52) > .sgs-container__inner > *:nth-child(1) { grid-row: span 2; } & > .sgs-container__inner > .sgs-container:not(.cr-ref-blog-post-52) > .sgs-container__inner > *:nth-child(2) { border-bottom: 0; } }",
+   "sgsCustomCssId": "389e41a07dee",
+   "sgsCustomCssNote": "Residual (no setting holds it): on a phone the allergen note sits under the reason, labelled"
   },
   "innerBlocks": [
    {
@@ -447,7 +447,7 @@
      "gridTemplateColumns": {
       "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
       "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
-      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+      "mobile": "minmax(0, 7fr) minmax(0, 13fr)"
      },
      "gap": {
       "desktop": "0px",
@@ -579,7 +579,7 @@
      "gridTemplateColumns": {
       "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
       "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
-      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+      "mobile": "minmax(0, 7fr) minmax(0, 13fr)"
      },
      "gap": {
       "desktop": "0px",
@@ -699,7 +699,7 @@
      "gridTemplateColumns": {
       "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
       "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
-      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+      "mobile": "minmax(0, 7fr) minmax(0, 13fr)"
      },
      "gap": {
       "desktop": "0px",
@@ -817,7 +817,7 @@
      "gridTemplateColumns": {
       "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
       "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
-      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+      "mobile": "minmax(0, 7fr) minmax(0, 13fr)"
      },
      "gap": {
       "desktop": "0px",
@@ -937,7 +937,7 @@
      "gridTemplateColumns": {
       "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
       "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
-      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+      "mobile": "minmax(0, 7fr) minmax(0, 13fr)"
      },
      "gap": {
       "desktop": "0px",
@@ -1055,7 +1055,7 @@
      "gridTemplateColumns": {
       "desktop": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
       "tablet": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)",
-      "mobile": "minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)"
+      "mobile": "minmax(0, 7fr) minmax(0, 13fr)"
      },
      "gap": {
       "desktop": "0px",

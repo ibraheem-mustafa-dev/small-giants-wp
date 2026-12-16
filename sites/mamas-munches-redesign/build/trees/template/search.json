@@ -828,8 +828,8 @@
                     "mobile": "row"
                    },
                    "flexWrap": {
-                    "desktop": "nowrap",
-                    "mobile": "nowrap"
+                    "desktop": "wrap",
+                    "mobile": "wrap"
                    },
                    "margin": {
                     "desktop": {
@@ -844,9 +844,9 @@
                      "left": "2px"
                     }
                    },
-                   "sgsCustomCss": "& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; margin: -4px -6px 0; padding: 6px 8px 6px; } & > .sgs-container__inner > * { flex: none; white-space: nowrap; }",
-                   "sgsCustomCssId": "7e7cd46df014",
-                   "sgsCustomCssNote": "Residual (no setting holds it): the topic row scrolls sideways"
+                   "sgsCustomCss": "& { margin-top: 4px; } & > .sgs-container__inner > * { white-space: nowrap; }",
+                   "sgsCustomCssId": "9f7403abc353",
+                   "sgsCustomCssNote": "Residual (no setting holds it): a pill keeps its words on one line"
                   },
                   "innerBlocks": [
                    {
@@ -953,7 +953,8 @@
                       "desktop": "44px"
                      },
                      "label": "Breastfeeding",
-                     "url": "/blog/category/breastfeeding/"
+                     "url": "/blog/category/breastfeeding/",
+                     "sgsConditionTermHasPosts": "breastfeeding"
                     },
                     "innerBlocks": []
                    },
@@ -1007,7 +1008,8 @@
                       "desktop": "44px"
                      },
                      "label": "The first 40 days",
-                     "url": "/blog/category/the-first-40-days/"
+                     "url": "/blog/category/the-first-40-days/",
+                     "sgsConditionTermHasPosts": "the-first-40-days"
                     },
                     "innerBlocks": []
                    },
@@ -1061,7 +1063,8 @@
                       "desktop": "44px"
                      },
                      "label": "Gifting",
-                     "url": "/blog/category/gifting/"
+                     "url": "/blog/category/gifting/",
+                     "sgsConditionTermHasPosts": "gifting"
                     },
                     "innerBlocks": []
                    },
@@ -1115,7 +1118,8 @@
                       "desktop": "44px"
                      },
                      "label": "Ingredients",
-                     "url": "/blog/category/ingredients/"
+                     "url": "/blog/category/ingredients/",
+                     "sgsConditionTermHasPosts": "ingredients"
                     },
                     "innerBlocks": []
                    },
@@ -1169,7 +1173,8 @@
                       "desktop": "44px"
                      },
                      "label": "Behind the bake",
-                     "url": "/blog/category/behind-the-bake/"
+                     "url": "/blog/category/behind-the-bake/",
+                     "sgsConditionTermHasPosts": "behind-the-bake"
                     },
                     "innerBlocks": []
                    }

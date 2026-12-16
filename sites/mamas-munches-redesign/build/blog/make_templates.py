@@ -261,6 +261,8 @@ def topic_chips(picker, current):
     buttons = []
     for label, url, key in items:
         b = dict(copy.deepcopy(base), label=label, url=url)
+        if key != 'all':
+            b['sgsConditionTermHasPosts'] = key  # a topic with no posts shows no chip (Bean, 16 December)
         if key == current:
             b['colourBackground'] = 'mm-yellow'
             b['colourBackgroundHover'] = 'mm-yellow'
@@ -270,16 +272,13 @@ def topic_chips(picker, current):
         'className': ' '.join(refs(picker)),
         'gap': {'desktop': '8px', 'mobile': '8px'},
         'flexDirection': {'desktop': 'row', 'mobile': 'row'},
-        'flexWrap': {'desktop': 'nowrap', 'mobile': 'nowrap'},
+        # The row wraps onto a second line where the pills run out of room, as the shop's and help page's filters do.
+        'flexWrap': {'desktop': 'wrap', 'mobile': 'wrap'},
         'margin': a.get('margin', {}),
         'padding': a.get('padding', {}),
     }, buttons)
-    # The scroller clips what overflows it, so it carries room for the pills' 3px hover lift and shadow; its negative
-    # margin keeps the pills where they sat.
-    custom_css(row, '& { margin-top: 4px; } & > .sgs-container__inner { overflow-x: auto; scrollbar-width: none; '
-               'margin: -4px -6px 0; padding: 6px 8px 6px; } '
-               '& > .sgs-container__inner > * { flex: none; white-space: nowrap; }',
-               'Residual (no setting holds it): the topic row scrolls sideways')
+    custom_css(row, '& { margin-top: 4px; } & > .sgs-container__inner > * { white-space: nowrap; }',
+               'Residual (no setting holds it): a pill keeps its words on one line')
     return row
 
 
@@ -655,13 +654,22 @@ def repair_body(tree):
             if n['name'] == 'sgs/button':
                 keep_still(n)  # a link in running text: it changes colour, it does not lift
 
+    # The table: three columns where it has room; on a phone two, the ingredient beside its reason with the allergen note
+    # under the reason, so nothing scrolls sideways or runs off the screen (Bean, 16 December; the draft scrolled it).
     table = find(tree, 'cr-ref-blog-post-50')
-    custom_css(table, '& { overflow-x: auto; contain: inline-size; } & > .sgs-container__inner > * { min-width: 560px; }',
-               'Residual (no setting holds it): the table scrolls sideways below 560px')
+    cell = '& > .sgs-container__inner > .sgs-container > .sgs-container__inner > *'
+    body = '& > .sgs-container__inner > .sgs-container:not(.cr-ref-blog-post-52) > .sgs-container__inner > *'
+    custom_css(table, '@media (max-width: 767.98px) { ' + cell + ' { padding-left: 12px; padding-right: 12px; } '
+               + cell + ':nth-child(3) { grid-column: 2; padding-top: 0; font-size: 15px; color: var(--wp--preset--color--mm-muted); } '
+               + cell + ':nth-child(3)::before { content: "Allergens: "; font-weight: 700; } '
+               '& .cr-ref-blog-post-52 > .sgs-container__inner > :nth-child(3) { display: none; } '
+               + body + ':nth-child(1) { grid-row: span 2; } ' + body + ':nth-child(2) { border-bottom: 0; } }',
+               'Residual (no setting holds it): on a phone the allergen note sits under the reason, labelled')
     cols = 'minmax(0, 143fr) minmax(0, 357fr) minmax(0, 216fr)'
+    phone = 'minmax(0, 7fr) minmax(0, 13fr)'
     for i, ref in enumerate(TABLE_ROWS):
         row = find(tree, ref)
-        row['attributes'].update(layout='grid', gridTemplateColumns={'desktop': cols, 'tablet': cols, 'mobile': cols},
+        row['attributes'].update(layout='grid', gridTemplateColumns={'desktop': cols, 'tablet': cols, 'mobile': phone},
                                  gap={'desktop': '0px', 'tablet': '0px', 'mobile': '0px'})
         if i and i % 2 == 0:
             row['attributes'].update(backgroundColour='mm-cream', backgroundColourHover='mm-cream')
@@ -678,8 +686,10 @@ def repair_body(tree):
 
 def inline_toc():
     """The phone and tablet contents box: a closed toggle titled In this post that opens the numbered list of the
-    post's sections, drawn as the draft's (2px cocoa outline, 20px corners, paper ground, a ringed plus that turns into
-    a cross). The sidebar carries the list on desktop, so this one hides there."""
+    post's sections, drawn as the draft's (2px cocoa outline, 20px corners, paper ground). Its toggle icon is the shop's
+    accordion icon (Bean, 16 December): a 36px ring with an 18px plus that turns 45 degrees into a cross with the same
+    spring. The items read like the sidebar's: medium weight, and the section being read turns bold. The sidebar carries
+    the list on desktop, so this one hides there."""
     toc = block('sgs/table-of-contents', {
         'className': 'sgs-blog-toc-inline',
         'sgsHideOnDesktop': True,
@@ -689,7 +699,7 @@ def inline_toc():
         'defaultCollapsed': True,
         'tocStyle': 'card',
         'listStyle': 'numbered',
-        'scrollSpy': False,
+        'scrollSpy': True,
         'smoothScroll': True,
         'scrollOffset': 120,
         'borderWidth': {'top': '2px', 'right': '2px', 'bottom': '2px', 'left': '2px'},
@@ -705,7 +715,7 @@ def inline_toc():
         'titleLineHeight': {'desktop': 1.421},
         'titleLineHeightUnit': '',
         'fontSize': {'desktop': 16},
-        'fontWeight': '600',
+        'fontWeight': '500',
         'lineHeight': {'desktop': 1.5},
         'lineHeightUnit': '',
         'padding': {'desktop': {'top': '0px', 'right': '0px', 'bottom': '0px', 'left': '0px'}},
@@ -714,15 +724,18 @@ def inline_toc():
     custom_css(toc, (
         '& { background: var(--wp--preset--color--mm-paper); } '
         '& details > summary.sgs-toc__title { min-height: 56px; margin: 0; padding: 12px 18px; gap: 12px; } '
-        '& details > summary.sgs-toc__title::after { content: "+"; box-sizing: border-box; width: 34px; height: 34px; margin: 0; '
-        'border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; display: flex; align-items: center; '
-        'justify-content: center; font-family: var(--wp--preset--font-family--body); font-size: 20px; line-height: 1; transform: none; '
-        'transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); } '
-        '& details[open] > summary.sgs-toc__title::after { transform: rotate(45deg); } '
+        # The plus is two 12 x 1.5px bars (lucide's 14/24 line plus its round caps, at 18px) centred in the ring.
+        '& details > summary.sgs-toc__title::after { content: ""; flex: none; box-sizing: border-box; width: 36px; height: 36px; '
+        'margin: 0; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 50%; transform: none; '
+        'background: linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 12px 1.5px no-repeat, '
+        'linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 1.5px 12px no-repeat, '
+        'var(--wp--preset--color--mm-paper); rotate: 0deg; transition: rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); } '
+        '& details[open] > summary.sgs-toc__title::after { rotate: 45deg; } '
         '& .sgs-toc__list { display: grid; gap: 10px; margin: 0; padding: 0 18px 16px 40px; } '
         '& .sgs-toc__link { min-height: 0; padding: 0; color: var(--wp--preset--color--mm-cocoa); } '
+        '& .sgs-toc__link.sgs-toc__link--active { font-weight: 700; text-decoration: none; color: var(--wp--preset--color--mm-cocoa); } '
         '@media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }'
-    ), 'Residual (no setting holds it): the toggle\'s ringed plus and the list\'s spacing (the draft\'s plain rows, not the 44px default)')
+    ), 'Residual (no setting holds it): the toggle\'s ringed plus (the shop accordion\'s icon), the list\'s spacing (the draft\'s plain rows, not the 44px default) and the bold current item')
     return toc
 
 
@@ -849,12 +862,12 @@ def make_single_and_post():
     side_cta['attributes']['sgsBlockLink'] = '/product-category/cookies/'
     find(side_cta, 'cr-ref-blog-post-170')['attributes']['text'] = 'Treat yourself to Zookies'
 
-    # Keep reading: the newest three other posts.
+    # Keep reading: the newest three other posts. While no other post exists the whole band is left out, so the post
+    # ends at the author box instead of an empty pink band (Bean, 16 December).
     grid = find(tree, 'cr-ref-blog-post-177')
-    as_loop_grid(grid, [query(7, card(grid['innerBlocks'][0], excerpt=False), False, per_page=3, extra={'excludeCurrent': True}, paged=False,
-                              no_results=[block('sgs/text', {'text': 'More posts from Zainab’s kitchen are on the way. <a href="/shop/"><strong>Browse the Zookies</strong></a> in the meantime.',
-                                                             'textColour': 'mm-body', 'fontSize': {'desktop': 17}, 'lineHeight': {'desktop': 1.6}, 'lineHeightUnit': ''})])])
-    custom_css(grid, '& .wp-block-query-no-results { grid-column: 1 / -1; }', 'Residual (core Query Loop wrappers): the empty note spans the grid')
+    as_loop_grid(grid, [query(7, card(grid['innerBlocks'][0], excerpt=False), False, per_page=3, extra={'excludeCurrent': True}, paged=False)])
+    custom_css(find(tree, 'cr-ref-blog-post-173'), '&:not(:has(.wp-block-post)) { display: none; }',
+               'Residual (no setting holds it): the band hides while its post list is empty')
 
     return template(main), body
 

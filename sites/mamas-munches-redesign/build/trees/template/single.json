@@ -798,7 +798,7 @@
            "defaultCollapsed": true,
            "tocStyle": "card",
            "listStyle": "numbered",
-           "scrollSpy": false,
+           "scrollSpy": true,
            "smoothScroll": true,
            "scrollOffset": 120,
            "borderWidth": {
@@ -832,7 +832,7 @@
            "fontSize": {
             "desktop": 16
            },
-           "fontWeight": "600",
+           "fontWeight": "500",
            "lineHeight": {
             "desktop": 1.5
            },
@@ -851,9 +851,9 @@
              "bottom": "28px"
             }
            },
-           "sgsCustomCss": "& { background: var(--wp--preset--color--mm-paper); } & details > summary.sgs-toc__title { min-height: 56px; margin: 0; padding: 12px 18px; gap: 12px; } & details > summary.sgs-toc__title::after { content: \"+\"; box-sizing: border-box; width: 34px; height: 34px; margin: 0; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; display: flex; align-items: center; justify-content: center; font-family: var(--wp--preset--font-family--body); font-size: 20px; line-height: 1; transform: none; transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); } & details[open] > summary.sgs-toc__title::after { transform: rotate(45deg); } & .sgs-toc__list { display: grid; gap: 10px; margin: 0; padding: 0 18px 16px 40px; } & .sgs-toc__link { min-height: 0; padding: 0; color: var(--wp--preset--color--mm-cocoa); } @media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }",
-           "sgsCustomCssId": "1d6c84f197d5",
-           "sgsCustomCssNote": "Residual (no setting holds it): the toggle's ringed plus and the list's spacing (the draft's plain rows, not the 44px default)"
+           "sgsCustomCss": "& { background: var(--wp--preset--color--mm-paper); } & details > summary.sgs-toc__title { min-height: 56px; margin: 0; padding: 12px 18px; gap: 12px; } & details > summary.sgs-toc__title::after { content: \"\"; flex: none; box-sizing: border-box; width: 36px; height: 36px; margin: 0; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 50%; transform: none; background: linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 12px 1.5px no-repeat, linear-gradient(var(--wp--preset--color--mm-cocoa), var(--wp--preset--color--mm-cocoa)) center / 1.5px 12px no-repeat, var(--wp--preset--color--mm-paper); rotate: 0deg; transition: rotate 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); } & details[open] > summary.sgs-toc__title::after { rotate: 45deg; } & .sgs-toc__list { display: grid; gap: 10px; margin: 0; padding: 0 18px 16px 40px; } & .sgs-toc__link { min-height: 0; padding: 0; color: var(--wp--preset--color--mm-cocoa); } & .sgs-toc__link.sgs-toc__link--active { font-weight: 700; text-decoration: none; color: var(--wp--preset--color--mm-cocoa); } @media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }",
+           "sgsCustomCssId": "98d4d96376f8",
+           "sgsCustomCssNote": "Residual (no setting holds it): the toggle's ringed plus (the shop accordion's icon), the list's spacing (the draft's plain rows, not the 44px default) and the bold current item"
           },
           "innerBlocks": []
          },
@@ -1755,7 +1755,10 @@
      "backgroundColour": "mm-pink-soft",
      "backgroundColourHover": "mm-pink-soft",
      "textColourHover": "mm-cocoa",
-     "className": "cr-ref-blog-post-173"
+     "className": "cr-ref-blog-post-173",
+     "sgsCustomCss": "&:not(:has(.wp-block-post)) { display: none; }",
+     "sgsCustomCssId": "ec868f6fae5c",
+     "sgsCustomCssNote": "Residual (no setting holds it): the band hides while its post list is empty"
     },
     "innerBlocks": [
      {
@@ -1878,9 +1881,9 @@
          },
          "textColourHover": "mm-cocoa",
          "className": "cr-ref-blog-post-177",
-         "sgsCustomCss": "& .wp-block-query, & .wp-block-post-template, & .wp-block-post-template > li { display: contents; } & .wp-block-query-pagination { grid-column: 1 / -1; gap: 8px; margin-top: 12px; } & .wp-block-query-pagination .page-numbers, & .wp-block-query-pagination-previous, & .wp-block-query-pagination-next { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper); color: var(--wp--preset--color--mm-cocoa); font-size: 14px; font-weight: 700; text-decoration: none; } & .wp-block-query-pagination .page-numbers.current { background: var(--wp--preset--color--mm-yellow); box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); } & .wp-block-query-no-results { grid-column: 1 / -1; }",
-         "sgsCustomCssId": "6698356d6cb2",
-         "sgsCustomCssNote": "Residual (core Query Loop wrappers): the grid lays out the loop cards; pagination look; Residual (core Query Loop wrappers): the empty note spans the grid"
+         "sgsCustomCss": "& .wp-block-query, & .wp-block-post-template, & .wp-block-post-template > li { display: contents; } & .wp-block-query-pagination { grid-column: 1 / -1; gap: 8px; margin-top: 12px; } & .wp-block-query-pagination .page-numbers, & .wp-block-query-pagination-previous, & .wp-block-query-pagination-next { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper); color: var(--wp--preset--color--mm-cocoa); font-size: 14px; font-weight: 700; text-decoration: none; } & .wp-block-query-pagination .page-numbers.current { background: var(--wp--preset--color--mm-yellow); box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }",
+         "sgsCustomCssId": "279c354aa297",
+         "sgsCustomCssNote": "Residual (core Query Loop wrappers): the grid lays out the loop cards; pagination look"
         },
         "innerBlocks": [
          {
@@ -2306,27 +2309,6 @@
                 ]
                }
               ]
-             }
-            ]
-           },
-           {
-            "name": "core/query-no-results",
-            "attributes": {},
-            "innerBlocks": [
-             {
-              "name": "sgs/text",
-              "attributes": {
-               "text": "More posts from Zainab’s kitchen are on the way. <a href=\"/shop/\"><strong>Browse the Zookies</strong></a> in the meantime.",
-               "textColour": "mm-body",
-               "fontSize": {
-                "desktop": 17
-               },
-               "lineHeight": {
-                "desktop": 1.6
-               },
-               "lineHeightUnit": ""
-              },
-              "innerBlocks": []
              }
             ]
            }
