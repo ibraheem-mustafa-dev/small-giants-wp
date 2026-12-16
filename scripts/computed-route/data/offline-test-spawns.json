@@ -35,6 +35,9 @@
 	"sweep.test.mjs": {
 		"sweep.mjs": "reads and rewrites framework files named by the test; its import closure is three modules with no wp-cli, REST, session or browser call"
 	},
+	"walker-settle-reveals.test.mjs": {
+		"draft-live-walk.mjs": "walks a fixture page served from a temporary folder as file:// for both sides (no config names a site); the walker reads that page and writes its report there"
+	},
 	"wp-build-page-inserter-defaults.test.mjs": {
 		"wp-build-page.js": {
 			"live": "a live test on the canary (REST and a page build), skipped when the secrets file is absent or SGS_NO_SITE is set"

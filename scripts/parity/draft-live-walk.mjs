@@ -54,7 +54,7 @@ import closeOnExit from '../lib/close-browser-on-exit.js';
 import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendUnmatchedReport } from './lib/ref-trace.mjs';
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
-import { openDevtools, settleAnimations, triggerArmed, declaredValues, DECLARED_PROPS } from './lib/devtools.mjs';
+import { openDevtools, settleAnimations, settleReveals, declaredValues, DECLARED_PROPS } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
 import { collectGlyphs } from './lib/glyph-contrast.mjs';
@@ -258,9 +258,9 @@ async function walkSide( browser, side, width, draftStates = null ) {
 		if ( onlyStates && ! onlyStates.includes( state.name ) ) {
 			continue;
 		}
-		// An armed entrance (paused at its start pose) is invisible to that settle: scroll each into view so it plays
-		// before any resting read. One that never plays is a `reveal-unfired` finding on the state.
-		const armed = await triggerArmed( page );
+		// An armed entrance (paused at its start pose) and a reveal a script holds until its element scrolls into view are
+		// invisible to that settle: both play before any resting read. An armed one that never plays is a `reveal-unfired` finding.
+		const armed = await settleReveals( page );
 		const findings = armed.unfired.map( ( d ) => ( { kind: 'reveal-unfired', tag: d.tag, id: d.id, cls: d.cls, animation: d.animation, top: d.top } ) );
 		const snap = {};
 		for ( const p of pairs ) {

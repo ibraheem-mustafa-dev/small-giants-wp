@@ -4,6 +4,7 @@
 // the computed ones (a declared 168px or 50% width where computed style gives only the used pixels).
 
 import { resolveVars, resolvedOrRaw, hasVar } from './css-vars.mjs';
+import { fireScrollReveals } from '../../computed-route/lib/scroll-reveals.mjs';
 
 // The sizes whose computed value is a used size: their declared values are read from the matched rules.
 export const DECLARED_PROPS = [ 'width', 'max-width', 'min-width', 'height', 'min-height', 'max-height', 'left', 'top' ];
@@ -142,6 +143,19 @@ export async function triggerArmed( page, { floor = 250, cap = 6000 } = {} ) {
 	await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
 	await page.waitForTimeout( 60 );
 	return { armed: armed.length, played: armed.length - unfired.length, unfired };
+}
+
+// The one settle every read of a live page goes through (the walker's rest reads, which Solve spawns, and the trial's page): the
+// armed entrances the page names (triggerArmed) are played, then the whole page is scrolled through (the computed route's
+// scroll-reveals.mjs) so a reveal no marker names, a script's observer holding a section at opacity 0, has run too, the animations
+// end, and the page goes back to the scroll it was at. Returns triggerArmed's result.
+export async function settleReveals( page ) {
+	const armed = await triggerArmed( page );
+	const y = await page.evaluate( () => window.scrollY );
+	await fireScrollReveals( page );
+	await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
+	await settleAnimations( page, { floor: 60 } );
+	return armed;
 }
 
 // The DOM nodeIds of a finder's element and its ancestors (nearest first), or null when it resolves to nothing. The

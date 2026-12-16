@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { uidsIn, mapUids, ruleDiff, selfCheck, untriable, withWrite, judgeTrial, anchorTops, savedBlock, turnTrial } from './trial.mjs';
 import { secretsPath } from './site-targets.mjs';
+import { settleReveals } from '../../parity/lib/devtools.mjs';
 import { readEnv, adminSession, renderBlock, styleOf, rootClassOf, rulesInPage, parseInPage, cssOf, applyTrialInPage, undoTrialInPage, rulesPrintInPage, measureInPage, scopeInPage, anchorInPage } from './trial-page.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -161,6 +162,8 @@ export async function openTrial( { envFile, envKey, walkerCfg, target, log = con
 					for ( const kind of new Set( widths.map( kindOf ) ) ) {
 						pages[ kind ] = await ctxs[ kind ].newPage();
 						await pages[ kind ].goto( walkerCfg.live.url.replace( '{cb}', String( Date.now() ) ), { waitUntil: 'networkidle', timeout: 90000 } );
+						await settleReveals( pages[ kind ] );
+						await settleReveals( pages[ kind ] );
 						await pages[ kind ].addStyleTag( { content: '*,*::before,*::after{transition:none!important;animation:none!important}' } );
 					}
 					const pageOf = ( w ) => pages[ kindOf( w ) ];

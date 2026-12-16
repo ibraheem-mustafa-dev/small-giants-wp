@@ -1,4 +1,4 @@
-// A draft's scroll reveals, fired before the draft is read. A Claude Design draft holds a section at `opacity: 0` and a small
+// A page's scroll reveals, fired before the page is read. A Claude Design draft holds a section at `opacity: 0` and a small
 // translate (set by its own script, inline) until an IntersectionObserver sees it enter the screen. A read that never scrolls
 // finds every such section in that held look, which is an entrance and never the section's resting paint. The page is
 // scrolled through its length one screen at a time, back to the top, and given the time the longest entrance takes to end.
@@ -12,12 +12,12 @@ export async function scrollThrough( [ pause, maxSteps ] ) {
 	const total = () => document.documentElement.scrollHeight;
 	const step = Math.max( window.innerHeight * 0.8, total() / maxSteps );
 	for ( let y = 0; y < total() - window.innerHeight; y += step ) {
-		window.scrollTo( 0, y );
+		window.scrollTo( { top: y, behavior: 'instant' } );
 		await new Promise( ( r ) => setTimeout( r, pause ) );
 	}
-	window.scrollTo( 0, total() );
+	window.scrollTo( { top: total(), behavior: 'instant' } );
 	await new Promise( ( r ) => setTimeout( r, pause ) );
-	window.scrollTo( 0, 0 );
+	window.scrollTo( { top: 0, behavior: 'instant' } );
 }
 
 // page: a Playwright page with the draft open.
