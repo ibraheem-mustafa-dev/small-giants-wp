@@ -17,7 +17,7 @@
 // step's `label` and the review's `intro` and Edit label, from the schema of the surface's own component, and a multi-step
 // form's `nextLabel`, `submitLabel` and `prevLabel` from the words of the draft's Next and Back buttons the skeleton absorbed
 // into it (lib/fill-form-buttons.mjs), and the draft's submit button (absorbed the same way, lib/skeleton-form-steps.mjs) gives the form's
-// `submitLabel`, `sendingLabel` and button icon (`navIcon`, its size, stroke width and gap); its look reaches the form's submit settings through
+// `submitLabel`, `sendingLabel`, button icon (`navIcon`, its size, stroke width and gap) and, for a button that is a direct child of the form, `submitAlign` (from where its box sits in its draft parent: lib/form-submit-align.mjs); its look reaches the form's submit settings through
 // the part pairing at the submit-button slot. No `sgs/button` with `isSubmit` is written for a form's submit. A linked reference block (a page's `sgs/form` with `formIsLinked`) renders the
 // saved post's blocks and ignores its own settings, so nothing on it or inside it is written.
 import { prefillParams } from './skeleton-form-prefill.mjs';
@@ -67,19 +67,26 @@ export const COVERAGE_WRITES = [
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
 export const FORM_FIELD_SETTINGS = [ 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue' ];
-export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
+export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
-// The attribute definition of a block by framework-DB query: { default } or null when the block holds no such attribute.
+// The attribute definition of a block by framework-DB query: { default, enum } (enum only for a setting with listed values) or null when the block holds no such attribute.
 export function attrDef( db, block, attr ) {
-	const row = db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
+	const row = db.prepare( 'SELECT default_value, enum_values FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr );
 	if ( ! row ) {
 		return null;
 	}
+	let values;
 	try {
-		return { default: null == row.default_value ? undefined : JSON.parse( row.default_value ) };
+		values = row.enum_values ? JSON.parse( row.enum_values ) : undefined;
 	} catch {
-		return { default: row.default_value };
+		values = undefined;
+	}
+	const more = Array.isArray( values ) ? { enum: values } : {};
+	try {
+		return { default: null == row.default_value ? undefined : JSON.parse( row.default_value ), ...more };
+	} catch {
+		return { default: row.default_value, ...more };
 	}
 }
 

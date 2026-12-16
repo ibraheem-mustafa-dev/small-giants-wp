@@ -16,12 +16,15 @@
 //            blocks (lib/skeleton-form-step-parts.mjs::stepChrome; rules.formSteps).
 //   submit   the draft's submit button, in a single-step form as in a multi-step one, is the form's own Submit button: absorbed and
 //            recorded at the form's submit-button part with its words and sending words (the cloner never writes an `sgs/button`
-//            with `isSubmit` for a form's submit). The row that held only the buttons and their note is the form's actions row.
+//            with `isSubmit` for a form's submit). The row that held only the buttons and their note is the form's actions row; a button
+//            that is a direct child of the form has no row, so its place in its draft parent at each width is kept (`submitPlace`,
+//            lib/form-submit-align.mjs) and Fill writes the form's `submitAlign` from it.
 // lib/fill-form.mjs::formWrites reads the same order: steps by schema order, then the review.
 import { formSchemaOf } from './fill-form-schema.mjs';
 import { stepChrome, schemaFieldNode, pairFields, boundKey, boundCopy, isField } from './skeleton-form-step-parts.mjs';
 import { templateTagDiffers } from './skeleton-record.mjs';
 import { restingWords, savesProgressKey, sendingWordsOf } from './fill-form-buttons.mjs';
+import { submitPlaces } from './form-submit-align.mjs';
 
 // Records an absorbed chrome node as the form's part. Its words are the draft's own, so they never wait on the calibration:
 // host.draftChrome[ role ] = its rendered words (the first node of a role wins) is recorded whenever the role names a part, and Fill
@@ -141,7 +144,7 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 		const role = roles.get( n );
 		all( n, R.reasons?.[ role ] ?? null, role );
 		const d = draftOf( n );
-		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf ) : {} );
+		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf, parents.get( n ) === host ) : {} );
 	} );
 	// Fill never writes `isSubmit` on a button block, so a draft button that submits its form and stands in the skeleton still is a plain
 	// button that submits nothing: each is named as a skeleton problem (lib/fill-skeleton.mjs::skeletonProblems), never left silent.
@@ -154,10 +157,12 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 }
 
 // What Fill needs of a recorded Submit button beyond its slot: the slot it is recorded at (`submitSlot`, so Fill reads that element's
-// icon) and the words it shows while the form is sending (`sending`).
-function submitWords( d, parts, slotOf ) {
+// icon), the words it shows while the form is sending (`sending`) and, for a button that is a direct child of the form (no actions row of
+// its own to read the placement from), where its box sits in its draft parent at each width (`submitPlace`, lib/form-submit-align.mjs:
+// Fill writes the form's `submitAlign` from it).
+function submitWords( d, parts, slotOf, direct = false ) {
 	const slot = parts?.submit ? slotOf( parts.submit ) : null;
-	return { ...( slot ? { submitSlot: slot } : {} ), ...( d?.sending?.sending ? { sending: d.sending.sending } : {} ) };
+	return { ...( slot ? { submitSlot: slot } : {} ), ...( d?.sending?.sending ? { sending: d.sending.sending } : {} ), ...( direct && d?.place ? { submitPlace: d.place } : {} ) };
 }
 
 // A form with no steps of its own (a draft form that is one page): the form block draws its Submit button, so the draft's submit
@@ -291,7 +296,10 @@ export function formStepContext( { m, view, nodeOfKey, rowOf, rows, rules = {}, 
 		const loops = ( t?.membership?.scFor || [] ).map( ( l ) => l?.key ?? l );
 		t?.inFor && ! loops.length && loops.push( 'loop' );
 		const sending = submit && t ? sendingWordsOf( t, idxFor( t.component ) ) : null;
-		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ) };
+		// Where the Submit button's box sits in its draft parent at each width read (lib/form-submit-align.mjs): the form's `submitAlign` when the button is a direct child of the form.
+		const places = submit ? submitPlaces( e, m.byKey[ e.parentKey ] ) : null;
+		const place = places && Object.keys( places ).length ? places : null;
+		return { chips: m.blockKids( e ).filter( ( k ) => 'button' === view.realTag( k ) ).map( ( k ) => m.words( k ) ), holes: t?.holes || [], inLoop: !! t?.membership?.scFor?.length, handlers, ...( stateText ? { stateText } : {} ), ...( dot ? { dot } : {} ), ...( submit ? { submit: true } : {} ), ...( renderedSubmit ? { renderedSubmit: true } : {} ), ...( loops.length ? { loops } : {} ), ...( sending ? { sending } : {} ), ...( place ? { place } : {} ) };
 	};
 	const R = rules.formSteps || {};
 	const settle = ( row, reason ) => Object.assign( row, { action: 'absorbed', block: null, into: m.root.key, rule: 'formSteps', reason: `drawn by sgs/form: ${ reason }` } );

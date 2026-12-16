@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "...( direct && d?.place ? { submitPlace: d.place } : {} )",
+		"replace": "...( d?.place ? { submitPlace: d.place } : {} )",
+		"why": "a button in an actions row records its place too"
+	},
+	{
+		"file": "lib/skeleton-form-steps.mjs",
+		"find": "...( place ? { place } : {} ) };",
+		"replace": "};",
+		"why": "the draft element answers no place"
+	},
+	{
+		"file": "lib/fill-form-buttons.mjs",
+		"find": "if ( chrome.submitPlace ) {",
+		"replace": "if ( false ) {",
+		"why": "Fill never reads the place"
+	},
+	{
+		"file": "lib/form-submit-align.mjs",
+		"find": "centre: /^cent(?:re|er)$/",
+		"replace": "centre: /^centre$/",
+		"why": "the setting's own spelling of centre is not found"
+	},
+	{
+		"file": "lib/form-submit-align.mjs",
+		"find": "Number( b[ 0 ] ) > Number( a[ 0 ] )",
+		"replace": "Number( b[ 0 ] ) < Number( a[ 0 ] )",
+		"why": "the narrowest width's place is written"
+	},
+	{
+		"file": "lib/form-submit-align.mjs",
+		"find": "const left = b.x - ( p.x + px( r[ 'padding-left' ] ) );",
+		"replace": "const left = b.x - p.x;",
+		"why": "the parent's left padding is part of the content box"
+	},
+	{
+		"file": "lib/form-submit-align.mjs",
+		"find": "- px( r[ 'padding-right' ] ) - ( b.x + b.w );",
+		"replace": "- ( b.x + b.w );",
+		"why": "the parent's right padding is part of the content box"
+	},
+	{
+		"file": "lib/form-submit-align.mjs",
+		"find": "value !== held && ( out.value = value );",
+		"replace": "out.value = value;",
+		"why": "the form's own end is written too"
+	},
+	{
+		"file": "lib/form-submit-align.mjs",
+		"find": "[ 'left', 'centre', 'right' ].includes( p ) );",
+		"replace": "p );",
+		"why": "a width that fills its row names a place"
+	},
+	{
+		"file": "lib/form-submit-align.mjs",
+		"find": "left <= TOL && right <= TOL ? 'full'",
+		"replace": "left <= TOL && right <= TOL ? 'right'",
+		"why": "a button filling its row is placed right"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "const more = Array.isArray( values ) ? { enum: values } : {};",
+		"replace": "const more = {};",
+		"why": "the setting's values are not read from the database"
+	}
+]

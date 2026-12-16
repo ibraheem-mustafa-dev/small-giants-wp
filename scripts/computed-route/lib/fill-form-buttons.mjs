@@ -18,6 +18,7 @@ import { rootData } from './fill-list-items.mjs';
 import { navRole } from './skeleton-form-step-parts.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { navIconOf } from './fill-icon.mjs';
+import { submitAlignOf } from './form-submit-align.mjs';
 
 const squash = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const HOLE = /\{\{[^}]*\}\}/g;
@@ -274,8 +275,8 @@ export function counterFormat( words, total ) {
 }
 
 // The writes of a form's own chrome from the words the skeleton kept of the draft's absorbed parts (`draftChrome`: count, saved,
-// note, submit, sending): the step counter on with its wording, the saved-progress notice's words, the note beside the buttons and the
-// Submit button's words and sending words.
+// note, submit, sending, submitPlace): the step counter on with its wording, the saved-progress notice's words, the note beside the buttons, the
+// Submit button's words and sending words and, for a Submit button that is a direct child of the form, its `submitAlign`.
 // Each value that differs from what the node reads as now (its value, else the block's default) is a write; a setting the block
 // lacks is an UNMAPPED row. def( attr ): the attribute's definition ({ default }) or null. Returns { writes, unmapped, notes }.
 export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
@@ -304,6 +305,19 @@ export function chromeWrites( { chrome = {}, total, attributes = {}, def } ) {
 			out.unmapped.push( { property: attr, value: JSON.stringify( value ), slot: '', reason: `sgs/form holds no setting ${ attr } for the draft's step chrome` } );
 		} else if ( value !== ( undefined === attributes[ attr ] ? d.default : attributes[ attr ] ) ) {
 			out.writes.push( { attr, value, merge: 'replace' } );
+		}
+	}
+	// A Submit button that is a direct child of the form has no actions row to read the placement from: its place in its draft parent
+	// gives `submitAlign`, through the setting's own values (lib/form-submit-align.mjs::submitAlignOf).
+	if ( chrome.submitPlace ) {
+		const d = def( 'submitAlign' );
+		if ( ! d ) {
+			out.unmapped.push( { property: 'submitAlign', value: JSON.stringify( chrome.submitPlace ), slot: '', reason: "sgs/form holds no setting submitAlign for the draft's submit button place" } );
+		} else {
+			const a = submitAlignOf( { places: chrome.submitPlace, values: d.enum, current: attributes.submitAlign ?? d.default ?? '' } );
+			out.notes.push( ...a.notes );
+			a.unmapped && out.unmapped.push( { property: 'submitAlign', value: JSON.stringify( chrome.submitPlace ), slot: '', reason: a.unmapped } );
+			undefined !== a.value && out.writes.push( { attr: 'submitAlign', value: a.value, merge: 'replace' } );
 		}
 	}
 	return out;
