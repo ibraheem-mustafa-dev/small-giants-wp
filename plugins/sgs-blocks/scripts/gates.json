@@ -3070,5 +3070,23 @@
     "added_commit": null,
     "budget_ms": 200,
     "order": 315
+  },
+  {
+    "id": "check-typography-helper-owns-font-selftest",
+    "cmd": "python scripts/check-typography-helper-owns-font.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 500,
+    "order": 317
+  },
+  {
+    "id": "check-typography-helper-owns-font",
+    "cmd": "python scripts/check-typography-helper-owns-font.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 1500,
+    "order": 318
   }
 ]
