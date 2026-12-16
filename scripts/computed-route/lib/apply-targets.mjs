@@ -1,12 +1,13 @@
-// The applier's targets (scripts/computed-route/apply.mjs): every surface with a post behind it, its walker config, and one
-// target per paired block. Pairing comes from the surface's `<surface>.fill.mjs`, then its `<surface>.origin.json`. A surface
-// without a post or a config is reported, never skipped silently.
+// The applier's targets (scripts/computed-route/apply.mjs): every surface with a post behind it or a saved template of its own
+// (lib/apply-template-surface.mjs), its walker config, and one target per paired block. Pairing comes from the surface's `<surface>.fill.mjs`, then its `<surface>.origin.json`. A surface
+// without a post or template, or without a config, is reported, never skipped silently.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadSkeleton, skeletonTargets, surfaceFor } from './apply-skeleton.mjs';
 import { pairId } from './reveal-merge.mjs';
 import { ownsWithoutPaired } from './apply-owned.mjs';
+import { ownTemplateOf } from './apply-template-surface.mjs';
 
 const readJson = ( f, fallback = null ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : fallback );
 
@@ -113,15 +114,17 @@ export async function loadSurfaces( { repo, client, only = null, draftOrigin } )
 			continue;
 		}
 		const postId = s.target?.postId;
+		// A template copy that Fills and builds its own tree holds its blocks in the saved template (lib/apply-template-surface.mjs).
+		const template = ownTemplateOf( s );
 		const config = path.join( build, 'qa', 'parity', `${ name }.fill.mjs` );
-		if ( ! postId || ! fs.existsSync( config ) ) {
-			skipped.push( { surface: name, why: postId ? 'no walker config' : 'no post behind this surface' } );
+		if ( ! ( postId || template ) || ! fs.existsSync( config ) ) {
+			skipped.push( { surface: name, why: postId || template ? 'no walker config' : 'no post behind this surface' } );
 			continue;
 		}
 		const cfg = ( await import( pathToFileURL( config ).href ) ).default;
 		const origin = readJson( path.join( build, `${ name }.origin.json` ), {} );
 		const { pairs, refused, disagree } = pairsReport( cfg, origin, readJson( path.join( build, `${ name }.pairs.json` ) ) );
-		out.push( { name, tree: s.tree, disagree, origin, postId: Number( postId ), shell: s.shell ?? null, draftIndex: s.draftIndex ?? null, site: s.site, cfg: { ...cfg, draft: { ...cfg.draft, url: draftUrl( cfg.draft.url, draftOrigin ) } }, pairs, refused } );
+		out.push( { name, tree: s.tree, disagree, origin, postId: postId ? Number( postId ) : null, template, shell: s.shell ?? null, draftIndex: s.draftIndex ?? null, site: s.site, cfg: { ...cfg, draft: { ...cfg.draft, url: draftUrl( cfg.draft.url, draftOrigin ) } }, pairs, refused } );
 	}
 	return { surfaces: out, skipped };
 }

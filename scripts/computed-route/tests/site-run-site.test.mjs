@@ -134,7 +134,7 @@ test( 'MUST FAIL: the commands pass the named site to every child and read secre
 	assert.match( gate, /surfacesOnSite\( JSON\.parse\( fs\.readFileSync\( surfacesFile, 'utf8' \) \), site, targets, \{ only: \[ report\.surface \], client \} \)/ );
 	assert.match( gate, /process\.env\.SGS_LIVE_ORIGIN = liveOrigin\( site, targets \)/ );
 	assert.match( gate, /readEnv\( secretsPath\( s\.envFile, REPO \) \), s\.envKey \)/ );
-	assert.match( source( 'apply.mjs' ), /const \{ site, surfaces \} = applySite\( \{ surfaces: loaded\.surfaces, named: flag\( '--site' \)/ );
+	assert.match( source( 'apply.mjs' ), /const \{ site, surfaces: onSite \} = applySite\( \{ surfaces: loaded\.surfaces, named: flag\( '--site' \)/ );
 	assert.match( source( 'lib/trial-run.mjs' ), /readEnv\( secretsPath\( envFile, REPO \) \)/ );
 	assert.match( source( 'solve.mjs' ), /const f = secretsPath\( file, REPO \);/ );
 } );

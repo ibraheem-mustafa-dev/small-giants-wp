@@ -14,6 +14,8 @@
 // (lib/apply-gate.mjs; no-setting-review.json lists them).
 // Everything up to the plan only reads, so appliers run side by side; a run with something to write then waits for its place in the site run
 // that started it (lib/apply-hold.mjs) and writes and re-reads in the site's turn (lib/apply-write.mjs).
+// A surface's blocks live in a post, or in a saved template: a posts page (shell `home`) and a template copy that builds its own tree (cart,
+// checkout, product, shop, order confirmation) are read and patched in the template, through the same families (lib/apply-template-surface.mjs).
 import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -43,6 +45,7 @@ import { recordIndexFor } from './lib/apply-records.mjs';
 import { loadSkeleton, panelIds } from './lib/apply-skeleton.mjs';
 import { motionTools } from './lib/apply-drawer-core.mjs';
 import { loadSurfaces, withSkeleton } from './lib/apply-targets.mjs';
+import { placeSurfaces, templateReads } from './lib/apply-template-surface.mjs';
 import { staleRecordProblems, targetsOffOrigin } from './lib/apply-origin-gate.mjs';
 import { layerTargets } from './lib/apply-layer-targets.mjs';
 import { hostedFacts } from './lib/apply-group-read.mjs';
@@ -338,7 +341,7 @@ async function main() {
 		throw new Error( `a pair record disagrees with the origin of the run that saved the post, nothing planned:\n${ staleRecords.join( '\n' ) }` );
 	}
 	// The site this run reads and writes (--site, else the first surface's): checked before anything is written.
-	const { site, surfaces } = applySite( { surfaces: loaded.surfaces, named: flag( '--site' ), targets: readTargets(), repo: REPO, write, client } );
+	const { site, surfaces: onSite } = applySite( { surfaces: loaded.surfaces, named: flag( '--site' ), targets: readTargets(), repo: REPO, write, client } );
 	fs.mkdirSync( outDir, { recursive: true } );
 	fs.mkdirSync( tmp, { recursive: true } );
 	const ledgerFile = path.join( REPO, 'sites', client, 'build', 'qa', 'divergences.json' );
@@ -364,10 +367,13 @@ async function main() {
 	const snapshotFile = path.join( REPO, 'sites', client, 'theme-snapshot.json' );
 	const snapshot = fs.existsSync( snapshotFile ) ? loadSnapshot( snapshotFile ) : null;
 	const rawSnapshot = fs.existsSync( snapshotFile ) ? JSON.parse( fs.readFileSync( snapshotFile, 'utf8' ) ) : null;
-	// A posts page renders through the `home` template, so that surface's blocks live there and not on its page.
-	const shelled = surfaces.filter( ( s ) => 'home' === s.shell );
-	const blocks = readBlocks( site, [ ...surfaces.map( ( s ) => s.postId ), ...( shelled.length ? [ 'template:home' ] : [] ) ], tmp );
-	shelled.forEach( ( s ) => ( s.postId = blocks.templates?.home || s.postId ) );
+	// A posts page renders through the `home` template, and a template copy Fills and builds its own tree (cart, checkout, product, shop,
+	// order confirmation): those surfaces' blocks live in the saved template, so it is read and patched in place of a post
+	// (lib/apply-template-surface.mjs). A template the site does not hold has no blocks to read: its surface is skipped with a row.
+	const blocks = readBlocks( site, [ ...onSite.map( ( s ) => s.postId ).filter( Boolean ), ...templateReads( onSite ) ], tmp );
+	const { placed: surfaces, missing: unplaced } = placeSurfaces( { surfaces: onSite, blocks } );
+	unplaced.forEach( ( m ) => console.log( `${ m.surface }: ${ m.why }` ) );
+	skipped.push( ...unplaced );
 	// Every block saved on the surfaces this run works on has this site's default paint, or is named in --allow-missing-paint
 	// (printed), or the run stops here, before any read or write (lib/paint-gate.mjs).
 	assertPaints( { blocks: surfaces.flatMap( ( s ) => Object.values( blocks[ s.postId ]?.blocks ?? {} ).map( ( b ) => b?.block ) ).filter( Boolean ), calFor, client, what: `apply ${ client }`, allow: allowMissingPaintArg( process.argv ) } );

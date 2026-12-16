@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/apply-targets.mjs",
+		"find": "if ( ! ( postId || template ) || ! fs.existsSync( config ) ) {",
+		"replace": "if ( ! postId || ! fs.existsSync( config ) ) {",
+		"why": "a template copy with no post is skipped by the applier again, so it takes none of the rules a page takes"
+	},
+	{
+		"file": "lib/apply-template-surface.mjs",
+		"find": "[ 'fill', 'whole' ].includes( entry.copy?.from )",
+		"replace": "[ 'whole' ].includes( entry.copy?.from )",
+		"why": "the basket, checkout and confirmation copies (copy from fill) are not applied"
+	},
+	{
+		"file": "lib/apply-template-surface.mjs",
+		"find": "\t\tif ( id ) {\n\t\t\tsurface.postId = id;\n\t\t}",
+		"replace": "",
+		"why": "a template surface is never placed on its saved template, so it has no post to read or patch"
+	},
+	{
+		"file": "lib/site-run-apply-skip.mjs",
+		"find": "if ( entry.target?.template && ! ownTemplateOf( entry ) ) {",
+		"replace": "if ( entry.target?.template ) {",
+		"why": "the apply stage skips every template copy as before"
+	},
+	{
+		"file": "apply.mjs",
+		"find": "...templateReads( onSite )",
+		"replace": "...[]",
+		"why": "the applier reads no saved template, so a template surface's blocks are not found"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "const skip = applySkip( { entry, site, address: ctx.address } );",
+		"replace": "const skip = entry.target?.template ? { why: 'a template copy has no post of its own', na: true } : applySkip( { entry, site, address: ctx.address } );",
+		"why": "the run's apply stage does not reach a template copy"
+	}
+]

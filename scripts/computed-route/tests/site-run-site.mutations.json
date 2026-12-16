@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "apply.mjs",
-		"find": "const { site, surfaces } = applySite( { surfaces: loaded.surfaces, named: flag( '--site' )",
-		"replace": "const { site, surfaces } = applySite( { surfaces: loaded.surfaces, named: null",
+		"find": "const { site, surfaces: onSite } = applySite( { surfaces: loaded.surfaces, named: flag( '--site' )",
+		"replace": "const { site, surfaces: onSite } = applySite( { surfaces: loaded.surfaces, named: null",
 		"why": "--site is ignored"
 	},
 	{

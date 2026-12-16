@@ -8,6 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { runExit, stageLine, stageProblems, stageRecord, unknownStages } from '../site-run.mjs';
+import { applySkip } from '../lib/site-run-apply-skip.mjs';
 
 const ROUTE = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..' );
 const source = fs.readFileSync( path.join( ROUTE, 'site-run.mjs' ), 'utf8' );
@@ -41,8 +42,10 @@ test( 'MUST FAIL: a --stages list names only stages; a misspelt one is listed', 
 
 test( 'the not-applicable skips are the ones with nothing to do: WooCommerce\'s own page, a template copy or a surface with no post, a copy walked with its pages, a surface with no draft page', () => {
 	assert.match( source, /\(its layout is the template-<slug> surface\)`, true \);/ );
-	assert.match( source, /`\$\{ site \} is not a local mirror`, !! slug \|\| ! entry\.target\?\.postId \);/ );
+	assert.match( source, /note\( key, 'apply', true, 0, null, skip\.why, skip\.na \);/, 'lib/site-run-apply-skip.mjs::applySkip says which skips are not applicable' );
 	assert.match( source, /note\( key, 'walk', true, 0, null, none, true \);/, 'lib/site-run-walk.mjs::walkNone' );
 	assert.match( source, /note\( key, 'run', true, 0, null, skip, !! entry\.noDraft \);/ );
 	assert.ok( ! /is not a local mirror`, true \)/.test( source ), 'negative control: a hosted target is a gap, not a not-applicable skip' );
+	assert.equal( applySkip( { entry: { target: { postId: 5 } }, site: 'indus-test', address: '/' } ).na, false, 'negative control: a hosted target\'s skipped apply is a gap' );
+	assert.equal( applySkip( { entry: { target: { template: 'page' }, copy: { from: 'pages' } }, site: 'local-c', address: '/' } ).na, true );
 } );

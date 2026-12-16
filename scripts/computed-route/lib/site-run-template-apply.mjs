@@ -1,6 +1,7 @@
-// The apply rules a template copy's tree takes before it is built (site-run.mjs, between the passes). The apply stage works on a built post
-// and a template copy has none, so a rule it holds never reached a template: a heading the skeleton builds kept the block's default level and
-// a basket or checkout template had no h1. A rule listed in TEMPLATE_RULES reads only what the draft element is (its tag, from the
+// The apply rules a template copy's tree takes before it is built (site-run.mjs, between the passes), so the first build already carries them.
+// A template copy that builds its own tree then takes the whole apply stage like a page (lib/apply-template-surface.mjs), the heading level
+// included (the same rule, run again, finds it equal); this pass keeps a build without the apply stage right: a heading the skeleton builds
+// would keep the block's default level and a basket or checkout template have no h1. A rule listed in TEMPLATE_RULES reads only what the draft element is (its tag, from the
 // surface's origin map: lib/fill-skeleton.mjs writes `<surface>.origin.json` with each ref's fingerprint), so it runs on the tree with no page
 // to read; the rules that read computed styles or the live page (logo, hover, icons, ground, cards, state) stay with the apply stage.
 //   applyTemplateRules( { tree, origins, rules } ) -> { writes: [ { ref, block, attr, value, why } ], equal }

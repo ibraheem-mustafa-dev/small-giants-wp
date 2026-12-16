@@ -24,9 +24,9 @@
 		"why": "WooCommerce's own page is a strict gap"
 	},
 	{
-		"file": "site-run.mjs",
-		"find": "`${ site } is not a local mirror`, !! slug || ! entry.target?.postId );",
-		"replace": "`${ site } is not a local mirror`, true );",
+		"file": "lib/site-run-apply-skip.mjs",
+		"find": "{ why: `${ site } is not a local mirror`, na: false }",
+		"replace": "{ why: `${ site } is not a local mirror`, na: true }",
 		"why": "a hosted target's skipped apply is hidden"
 	},
 	{

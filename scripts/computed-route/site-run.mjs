@@ -42,8 +42,9 @@
 // The apply stage (apply.mjs for that surface with --write) sets the existing block settings the Fill and build cannot see, from the draft's
 // runtime. It goes in Solve's waves (shared parts, then pages). The surfaces of a wave read and decide side by side, then write and are checked one
 // at a time, each in the site's turn (lib/apply-lanes.mjs, lib/apply-write.mjs), so no page is read while a post is half changed. It runs on a local
-// mirror (a page or post surface only: a template copy and a Hostinger target are skipped with a note; a template copy's tree instead takes
-// the rules that read only the draft element, lib/site-run-template-apply.mjs, before it is written). Its failure stops the
+// mirror (a page, a post, or a template copy that builds its own tree: its blocks are read and patched in the saved template, so it takes the
+// same rules a page does, lib/apply-template-surface.mjs; a shell copy and a Hostinger target are skipped with a note, lib/site-run-apply-skip.mjs;
+// a template copy's tree also takes the rules that read only the draft element before it is written, lib/site-run-template-apply.mjs). Its failure stops the
 // surface like any stage; the stage result names the ops written and lists any no-setting row naming a setting the block has
 // (apply-gate's `unresolved`): a look the clone cannot place is listed there and never fails the stage or the applier.
 // The toast stage (Spec 48 FR-48-87, EC-027, lib/site-run-toast.mjs) runs once every surface is built and before any Solve or apply: it reads the
@@ -129,6 +130,7 @@ import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, sit
 import { WHOLE_TREE, commonChain, contentUnder, copyFile, copyTree, readShell, shellWithRefs, splitShell, writeCopy } from './lib/template-copies.mjs';
 import { inventoryRootFor, partsOf, writePart } from './lib/template-frame.mjs';
 import { applyTemplateRules } from './lib/site-run-template-apply.mjs';
+import { applySkip } from './lib/site-run-apply-skip.mjs';
 import { openRunLedger, runLedgerFileOfFill } from './lib/run-ledger.mjs';
 import { applyRunRows, buildRunRows } from './lib/run-ledger-build.mjs';
 import { ledgerTargets } from './lib/ledger-pairs.mjs';
@@ -333,7 +335,7 @@ export function gateChainArgs( { surface, gateDir, client, site, built } ) {
 // One stage's record in status.json: { ok, startedAt, seconds, waitedSeconds, detail?, failureClass? }. `seconds` is the whole time from
 // `startedAt` (`started`, a clock reading), `waitedSeconds` the part of it spent queuing for the run's lock or a build's turn (`waited`, ms); a stage that failed carries its class (`failureClass`:
 // the error's own, else classed from the message, lib/failure-class.mjs); a stage that did not run is { ok: true, skipped: <reason>, seconds: 0 }
-// (it did not fail, and it did not run). A stage that has nothing to do by design (`na`: a template copy has no post of its own to
+// (it did not fail, and it did not run). A stage that has nothing to do by design (`na`: a shell copy has no draft surface of its own to
 // apply, WooCommerce keeps its own page's content) also carries `notApplicable: true`, which --strict does not count as a gap.
 export function stageRecord( { ok, ms = 0, detail = null, skipped = null, na = false, failureClass: own = null, started = null, waited = 0 } ) {
 	return skipped
@@ -902,7 +904,7 @@ async function siteRun( argv, openRecord ) {
 		const { key, entry } = ctx;
 		const step = ctx.step || stepper( key, null );
 		const exec = ctx.exec || execFor( key );
-		if ( ! await applyStage( { ctx, entry, key, slug: entry.target?.template, step, exec, readsDone } ) ) {
+		if ( ! await applyStage( { ctx, entry, key, step, exec, readsDone } ) ) {
 			return;
 		}
 		return ctx;
@@ -935,16 +937,18 @@ async function siteRun( argv, openRecord ) {
 		} ) ) );
 	}
 
-	// The apply stage of one surface: apply.mjs --surfaces <key> --write. A template copy has no post of its own and a non-local
-	// target is not a mirror, so each is skipped with a note. The applier reads beside the others and writes when `readsDone` resolves, and so does
+	// The apply stage of one surface: apply.mjs --surfaces <key> --write, on the surface's post or, for a template copy that builds its own
+	// tree, on the saved template (lib/apply-template-surface.mjs). A shell copy, a surface with no post and a non-local target are skipped
+	// with a note (lib/site-run-apply-skip.mjs). The applier reads beside the others and writes when `readsDone` resolves, and so does
 	// this stage. Returns false when the stage failed.
-	async function applyStage( { ctx, entry, key, slug, step, exec, readsDone } ) {
+	async function applyStage( { ctx, entry, key, step, exec, readsDone } ) {
 		if ( ! stages.includes( 'apply' ) ) {
 			note( key, 'apply', true, 0, null, 'not in --stages' );
 			return true;
 		}
-		if ( slug || ! entry.target?.postId || ! /^local-/.test( site ) ) {
-			note( key, 'apply', true, 0, null, slug ? 'a template copy has no post of its own' : ! entry.target?.postId ? 'no post behind this surface' : `${ site } is not a local mirror`, !! slug || ! entry.target?.postId );
+		const skip = applySkip( { entry, site, address: ctx.address } );
+		if ( skip ) {
+			note( key, 'apply', true, 0, null, skip.why, skip.na );
 			return true;
 		}
 		return step( 'apply', async ( waits ) => {
@@ -954,7 +958,8 @@ async function siteRun( argv, openRecord ) {
 			waits.ms += turnWaitIn( fs.readFileSync( logFile, 'utf8' ) );
 			// The applier patches the post's content after the build, so the marker is stored again over the content the run leaves.
 			await readsDone( waits );
-			await withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => markPost( { postId: entry.target.postId, runPhp, note: markerNote( key ) } ) );
+			// A template copy has no post to mark: the marker is a page's, kept over the content the applier leaves.
+			entry.target.postId && await withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => markPost( { postId: entry.target.postId, runPhp, note: markerNote( key ) } ) );
 			// The applier's plan, as the run ledger's apply rows.
 			const planFile = path.join( build, 'qa', 'apply', `${ key }.plan.json` );
 			ctx.ledger && fs.existsSync( planFile ) && ctx.ledger.append( applyRunRows( { plan: readJson( planFile ), planFile: path.relative( build, planFile ).split( path.sep ).join( '/' ) } ) );
@@ -1109,7 +1114,8 @@ async function siteRun( argv, openRecord ) {
 		// The slug of the on-off filter's term on the site, read once and only for a shop copy (lib/site-build-shop-options.mjs::switchTermSlug).
 		let term;
 		const shopTerm = () => ( term ??= switchTermSlug( { repo: REPO, client, runPhp } ) );
-		// A template copy has no post for the apply stage, so the rules that read only the draft element (the heading level) run on its tree here.
+		// The rules that read only the draft element (the heading level) run on a copy's tree here, so its first build carries them; the apply stage then
+		// runs every rule on a copy that builds its own tree (lib/apply-template-surface.mjs).
 		const origins = Object.assign( {}, ...fs.readdirSync( build ).filter( ( f ) => f.endsWith( '.origin.json' ) ).map( ( f ) => readJson( path.join( build, f ) ) ) );
 		for ( const [ slug, c ] of Object.entries( copies ) ) {
 			const applied = applyTemplateRules( { tree: c.tree, origins } );
