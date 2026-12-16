@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15081,
+    "row_count": 15082,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -7116,6 +7116,7 @@
     "sgs/heading::textStrokeWidth": "typography",
     "sgs/heading::textTransform": "typography",
     "sgs/heading::textWrap": "typography",
+    "sgs/heading::tocLabel": "text-content",
     "sgs/heading::writingMode": "select-from-enum",
     "sgs/hero::alignContent": "layout",
     "sgs/hero::alignItems": "layout",
