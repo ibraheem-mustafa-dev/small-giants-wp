@@ -18,7 +18,7 @@
  *   from the mega-aside's five-slot order (media frame, tag, title,
  *   description, link).
  * - The aside card's link in every layout: its colours (`drawerCardLinkBg`,
- *   `drawerCardLinkColour`).
+ *   `drawerCardLinkColour`) and their hover pair (`drawerCardLinkBgHover`, `drawerCardLinkColourHover`).
  * - `drawerCardWholeLink`: the aside's own link button is stretched over the whole card, so the card is one link
  *   (the same stretched-link idea as `includes/hover-effects/block-link.php`, drawn here with the link's own
  *   `::after` because the drawer copy is the only place it applies; the desktop aside keeps just its button).
@@ -438,7 +438,8 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_link_css' ) ) {
 	 * another button in the aside), wherever it sits in the card
 	 * (its own slot, inside a wrapper, or among fewer slots), in every card
 	 * layout: its own background and text/icon colour (`drawerCardLinkBg`,
-	 * `drawerCardLinkColour`).
+	 * `drawerCardLinkColour`) and the same two while the button is hovered or keyboard-focused
+	 * (`drawerCardLinkBgHover`, `drawerCardLinkColourHover`).
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $aside_sel  The in-drawer aside selector.
@@ -450,7 +451,11 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_link_css' ) ) {
 		$bg     = sgs_colour_value( (string) ( $attributes['drawerCardLinkBg'] ?? '' ) );
 		$colour = sgs_colour_value( (string) ( $attributes['drawerCardLinkColour'] ?? '' ) );
 		$paint  = ( '' !== $bg ? 'background-color:' . $bg . ';' : '' ) . ( '' !== $colour ? 'color:' . $colour . ';' : '' );
-		if ( '' !== $paint ) {
+
+		$bg_hover     = sgs_colour_value( (string) ( $attributes['drawerCardLinkBgHover'] ?? '' ) );
+		$colour_hover = sgs_colour_value( (string) ( $attributes['drawerCardLinkColourHover'] ?? '' ) );
+		$paint_hover  = ( '' !== $bg_hover ? 'background-color:' . $bg_hover . ';' : '' ) . ( '' !== $colour_hover ? 'color:' . $colour_hover . ';' : '' );
+		if ( '' !== $paint || '' !== $paint_hover ) {
 			$last = $aside_sel . ' > :last-child:not(.wp-block-sgs-container:nth-child(2))';
 			$wrap = $aside_sel . ' > .wp-block-sgs-container:nth-child(2):last-child > .sgs-container__inner > :last-child';
 			$sel  = implode(
@@ -464,7 +469,8 @@ if ( ! function_exists( 'sgs_mega_panel_drawer_card_link_css' ) ) {
 					$wrap . ' .sgs-button',
 				)
 			);
-			$css .= $sel . '{' . $paint . '}';
+			$css .= '' !== $paint ? $sel . '{' . $paint . '}' : '';
+			$css .= sgs_hover_state_rules( $sel, $paint_hover, ':focus-visible' );
 		}
 
 		return $css;

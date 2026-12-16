@@ -121,14 +121,14 @@ export default function sectionColourRows( {
 		fillRow( {
 			key: 'drawerCardLinkBg',
 			label: __( 'Card link background', 'sgs-blocks' ),
-			attrs: { base: 'drawerCardLinkBg' },
+			attrs: { base: 'drawerCardLinkBg', hover: 'drawerCardLinkBgHover' },
 			attributes,
 			setAttributes,
 		} ),
 		textRow( {
 			key: 'drawerCardLinkColour',
 			label: __( 'Card link colour', 'sgs-blocks' ),
-			attrs: { base: 'drawerCardLinkColour' },
+			attrs: { base: 'drawerCardLinkColour', hover: 'drawerCardLinkColourHover' },
 			attributes,
 			setAttributes,
 		} ),

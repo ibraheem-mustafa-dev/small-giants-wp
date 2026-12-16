@@ -326,6 +326,8 @@
 					"states": {
 						"hover": {
 							"attrMap": {
+								"css:color": "drawerCardLinkColourHover",
+								"css:background-color": "drawerCardLinkBgHover",
 								"css:transform": "drawerCardLinkShiftHover"
 							},
 							"noBaseByDesign": [ "css:transform" ],
@@ -1080,6 +1082,14 @@
 			"type": "string",
 			"default": "",
 			"description": "In the drawer: the text and icon colour of the aside card's link button, in every card layout (a palette slug or any CSS colour)."
+		},
+		"drawerCardLinkBgHover": {
+			"type": "string",
+			"description": "The card link button's background on hover and keyboard focus. Empty keeps the resting colour (drawerCardLinkBg)."
+		},
+		"drawerCardLinkColourHover": {
+			"type": "string",
+			"description": "The card link button's text and icon colour on hover and keyboard focus. Empty keeps the resting colour (drawerCardLinkColour)."
 		},
 		"brandsEyebrow": {
 			"type": "string",
