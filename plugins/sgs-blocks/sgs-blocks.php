@@ -800,6 +800,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-icon-list-gap-migrate-command.php';
 	\WP_CLI::add_command( 'sgs icon-list-gap-migrate', Sgs_Icon_List_Gap_Migrate_Command::class );
 
+	// sgs/mega-panel's stored drawer type settings (drawer*Size, drawerLinkNumWeight, drawerCardTagLetterSpacing, drawerCardTitleLineHeight) moved onto the typography group names.
+	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-mega-panel-drawer-type-migrate-command.php';
+	\WP_CLI::add_command( 'sgs mega-panel-drawer-type-migrate', Sgs_Mega_Panel_Drawer_Type_Migrate_Command::class );
+
 	// A hand-placed submit button inside an sgs/form moved onto the form's own Submit settings (the cloner writes the form's own Submit).
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-form-submit-migrate-command.php';
 	\WP_CLI::add_command( 'sgs form-submit-migrate', Sgs_Form_Submit_Migrate_Command::class );

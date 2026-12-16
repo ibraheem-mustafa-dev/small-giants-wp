@@ -15,9 +15,10 @@ WHAT THIS DOES
 
     A bare number was a pixel length (sgs_css_length_value), so it takes the unit px. A value that is not a number with a
     unit (calc(), clamp(), var()) cannot be a number: it is reported as unrecognised and left, for a person to decide.
-    The drawer's font family keys keep their names. Saved content in a database is not rewritten here: the block's old keys
-    are no longer declared, so a stored value is dropped until the page is re-cloned or edited; this script rewrites the files
-    that hold the block's attributes in source (a pattern's block comment, a build tree under sites/ or scripts/).
+    The drawer's font family keys keep their names. The table of renames is includes/data/mega-panel-drawer-type-map.json, the
+    same file `wp sgs mega-panel-drawer-type-migrate` reads to convert saved content in a database (posts, template parts,
+    navigation); this script rewrites the files that hold the block's attributes in source (a pattern's block comment, a
+    build tree under sites/ or scripts/).
 
     python migrate-mega-panel-drawer-type.py --survey | --fix [--apply] | --check | --self-test
 """
@@ -53,19 +54,13 @@ EXCLUDE_PARTS = ('/backups/', '/handoff/')
 COMMENT = re.compile(r'<!--\s+wp:sgs/mega-panel\s+(\{)')
 TREE = re.compile(r'"name"\s*:\s*"sgs/mega-panel"\s*,\s*"(?:attributes|attrs)"\s*:\s*(\{)')
 
-# old key -> (new key, kind). kind 'size' and 'length' write a number and a `<new key>Unit`; 'same' moves the value as it is.
-RENAMES = {
-    'drawerLinkNumSize': ('drawerLinkNumFontSize', 'size'),
-    'drawerLinkNumWeight': ('drawerLinkNumFontWeight', 'same'),
-    'drawerLinkLabelSize': ('drawerLinkLabelFontSize', 'size'),
-    'drawerLinkDescSize': ('drawerLinkDescFontSize', 'size'),
-    'drawerCardTagSize': ('drawerCardTagFontSize', 'size'),
-    'drawerCardTitleSize': ('drawerCardTitleFontSize', 'size'),
-    'drawerCardLinkSize': ('drawerCardLinkFontSize', 'size'),
-    'drawerCardTagLetterSpacing': ('drawerCardTagLetterSpacing', 'length'),
-    'drawerCardTitleLineHeight': ('drawerCardTitleLineHeight', 'length'),
-}
-LENGTH = re.compile(r'^\s*(-?\d+(?:\.\d+)?|-?\.\d+)\s*([a-z%]*)\s*$', re.I)
+# The one table (includes/data/mega-panel-drawer-type-map.json) is shared with the saved-content sweep,
+# `wp sgs mega-panel-drawer-type-migrate` (includes/class-sgs-mega-panel-drawer-type-folder.php).
+with open(os.path.join(ROOT, 'plugins', 'sgs-blocks', 'includes', 'data', 'mega-panel-drawer-type-map.json'), encoding='utf-8') as _map_file:
+    _MAP = json.load(_map_file)
+RENAMES = {old: (spec['to'], spec['kind']) for old, spec in _MAP['renames'].items()}
+BARE_UNIT = _MAP['bare_unit']
+LENGTH = re.compile(_MAP['length_pattern'], re.I)
 
 
 def number_and_unit(raw):
@@ -75,7 +70,7 @@ def number_and_unit(raw):
     m = LENGTH.match(raw)
     if not m:
         return None
-    text, unit = m.group(1), (m.group(2) or 'px').lower()
+    text, unit = m.group(1), (m.group(2) or BARE_UNIT).lower()
     number = float(text)
     return (int(number) if number == int(number) else number), unit
 
@@ -94,8 +89,12 @@ def convert(attrs):
             done += 1  # an empty value stored nothing: the undeclared key leaves with it
             continue
         if 'same' == kind:
-            out[new_key] = value
+            if new_key not in attrs:
+                out[new_key] = value
             done += 1
+            continue
+        if new_key == key and isinstance(value, (int, float)) and not isinstance(value, bool):
+            out[key] = value  # a number under its own key is the new shape already
             continue
         if new_key in attrs and new_key != key:
             bad += 1

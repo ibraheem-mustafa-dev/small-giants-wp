@@ -1,0 +1,16 @@
+{
+  "_note": "The one table of sgs/mega-panel's retired drawer type settings (R258). Read by scripts/migrate-mega-panel-drawer-type.py (source files) and includes/class-sgs-mega-panel-drawer-type-folder.php (saved content, `wp sgs mega-panel-drawer-type-migrate`). kind size: a length string becomes `<new>` (a number) and `<new>Unit`; kind length: the same key holds a number and `<key>Unit` where it held a string; kind same: the value moves under the new name unchanged. A bare number was a pixel length, so it takes bare_unit. A value the length pattern does not match (calc(), clamp(), var()) is reported and left.",
+  "bare_unit": "px",
+  "length_pattern": "^\\s*(-?\\d+(?:\\.\\d+)?|-?\\.\\d+)\\s*([a-z%]*)\\s*$",
+  "renames": {
+    "drawerLinkNumSize": { "to": "drawerLinkNumFontSize", "kind": "size" },
+    "drawerLinkNumWeight": { "to": "drawerLinkNumFontWeight", "kind": "same" },
+    "drawerLinkLabelSize": { "to": "drawerLinkLabelFontSize", "kind": "size" },
+    "drawerLinkDescSize": { "to": "drawerLinkDescFontSize", "kind": "size" },
+    "drawerCardTagSize": { "to": "drawerCardTagFontSize", "kind": "size" },
+    "drawerCardTitleSize": { "to": "drawerCardTitleFontSize", "kind": "size" },
+    "drawerCardLinkSize": { "to": "drawerCardLinkFontSize", "kind": "size" },
+    "drawerCardTagLetterSpacing": { "to": "drawerCardTagLetterSpacing", "kind": "length" },
+    "drawerCardTitleLineHeight": { "to": "drawerCardTitleLineHeight", "kind": "length" }
+  }
+}

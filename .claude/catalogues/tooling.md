@@ -653,7 +653,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `migrate-media-system/sizes.py` | manifest+script-call | Image sizes for the §13 migration (FR-49-16: an image Source needs an attachment id, or its own width and height). |
 | `migrate-media-system/transform.py` | manifest+script-call+skill+test-import | The §13 transform: one block's old attributes to its new ones. A pure function of (block name, attributes). |
 | `migrate-media-system/values.py` | manifest+script-call+skill+test-import | Value converters for the §13 mapping: lengths, ratios, focal points, corners, device objects. All pure. |
-| `migrate-mega-panel-drawer-type.py` | — | Move sgs/mega-panel's stored drawer type settings onto the shared typography group shape in source files (patterns and build trees). |
+| `migrate-mega-panel-drawer-type.py` | script-call | Move sgs/mega-panel's stored drawer type settings onto the shared typography group shape in source files (patterns and build trees). |
 | `migrate-motion/consumers.py` | script-call | Consumer census for the M6.6 removal groups (Spec 38A section 13.2 step 4, unit M6.6C). |
 | `migrate-motion/consumers_report.py` | script-call | The M6.6C census report: the unit-map evidence counts and the markdown writer. Split from consumers.py to keep each file to one job. |
 | `migrate-motion/migrate_motion.py` | manifest+script-call | Detector for the old motion attributes (Spec 38A section 13, FR-38A-31). |
