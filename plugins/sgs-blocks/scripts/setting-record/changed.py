@@ -23,6 +23,8 @@ import datetime as dt
 import json
 from pathlib import Path
 
+import host_block as H
+
 HERE = Path(__file__).resolve().parent
 PENDING = HERE.parent / 'data' / 'setting-record-pending.json'
 # Task 2's proved blocks and heading: between them every shared extension and helper route (setting-record plan, Task 3)
@@ -34,7 +36,7 @@ def load_records(records_dir: Path) -> dict:
     out = {}
     for f in sorted(Path(records_dir).glob('*.json')):
         doc = json.loads(f.read_text(encoding='utf-8'))
-        out[doc.get('block') or f'sgs/{f.stem}'] = doc
+        out[doc.get('block') or H.slug_of(f.stem)] = doc
     return out
 
 
@@ -57,7 +59,7 @@ def plan(plugin: Path, records_dir: Path, fixtures_file: Path, today: dt.date | 
     today = today or dt.date.today()
     records = load_records(records_dir)
     pending = load_pending()
-    roster = set(SF.roster(plugin))
+    roster = {*SF.roster(plugin), *H.roster_hosts(Path(plugin))}  # every block with a block.json, and the WooCommerce blocks the roster names (host_block.py)
     problems = []
     for block, p in sorted(pending.items()):
         try:
@@ -71,15 +73,15 @@ def plan(plugin: Path, records_dir: Path, fixtures_file: Path, today: dt.date | 
     for block in sorted(roster - set(records) - set(pending)):
         problems.append(f'{block} has no record: {fix_command(block)}')
     for block in sorted(set(records) - roster):
-        problems.append(f'{block} has a record but no block: delete {Path(records_dir).name}/{block.split("/", 1)[1]}.json')
+        problems.append(f'{block} has a record but no block: delete {Path(records_dir).name}/{H.short_of(block)}.json')
     fixtures = json.loads(Path(fixtures_file).read_text(encoding='utf-8')) if Path(fixtures_file).is_file() else {}
     live = {b: d for b, d in records.items() if b in roster and b not in pending}
     theme = TH.theme_css(Path(plugin).resolve().parents[1])
     sel = ST.select(plugin, live, fixtures, Path(fixtures_file).parent, theme)
     full = sorted(b for b, r in sel.items() if r['own'])
-    candidates = [b for b in full if remember and ST.has_pass(b.split('/', 1)[1])]
+    candidates = [b for b in full if remember and ST.has_pass(H.short_of(b))]
     rules, check = (ST.theme_rules(theme), ST.check_hash(plugin)) if candidates else ({}, '')
-    remembered = [b for b in candidates if ST.passed(b.split('/', 1)[1], plugin, {**live[b], 'block': b}, fixtures,
+    remembered = [b for b in candidates if ST.passed(H.short_of(b), plugin, {**live[b], 'block': b}, fixtures,
                                                      Path(fixtures_file).parent, theme, proof, rules=rules, check=check)]
     full = [b for b in full if b not in remembered]
     core = any(r['core'] for r in sel.values())
@@ -95,7 +97,7 @@ def stale_verdicts(plugin: Path, live) -> list:
     import check as CK
     out = []
     for f in sorted(CK.BROWSER_VERDICTS.glob('*.json')):
-        block = f'sgs/{f.stem}'
+        block = H.slug_of(f.stem)
         if block not in live:
             continue
         doc = json.loads(f.read_text(encoding='utf-8'))
@@ -107,6 +109,6 @@ def stale_verdicts(plugin: Path, live) -> list:
 
 
 def fix_command(block: str) -> str:
-    short = block.split('/', 1)[1]
+    short = H.short_of(block)
     return (f'python plugins/sgs-blocks/scripts/setting-record/check.py {block} '
             f'--write plugins/sgs-blocks/scripts/data/setting-records/{short}.json')

@@ -14,7 +14,7 @@
   "properties": {
     "block": {
       "type": "string",
-      "pattern": "^sgs/[a-z0-9-]+$"
+      "pattern": "^(sgs|woocommerce)/[a-z0-9-]+$"
     },
     "schemaVersion": {
       "enum": [

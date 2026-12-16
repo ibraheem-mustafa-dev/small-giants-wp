@@ -33,6 +33,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import diff as D  # noqa: E402
+import host_block as H  # noqa: E402  (a WooCommerce block SGS adds settings to: host_block.py)
 import render as RN  # noqa: E402
 import vocab as V  # noqa: E402
 
@@ -135,12 +136,12 @@ def load_plan(short: str, plugin: Path, fixtures: dict, instances: Path | None, 
     import instances as I
     if instances:
         pl = json.loads(instances.read_text(encoding='utf-8'))
-        fx = dict(fixtures.get(f'sgs/{short}') or {})
+        fx = dict(fixtures.get(H.slug_of(short)) or {})
         fx.update(pl.get('fixture') or {})
         pl['fixture'] = fx
         return pl
     pl = I.plan(short, plugin, fixtures, plain=plain)
-    raw = fixtures.get(f'sgs/{short}') or {}
+    raw = fixtures.get(H.slug_of(short)) or {}
     raw = {k: v for k, v in raw.items() if k != 'checkAttributes'} if plain else I.check_fixture(raw)
     pl['fixture'] = {**raw, **(pl.get('fixture') or {})}
     return pl
@@ -198,13 +199,26 @@ def variant_faults(defaults: list, short: str, expected: dict | None = None) -> 
     return out
 
 
+def host_scope_markers(results: dict, short: str) -> set:
+    """The classes a host block's painters put on its root beside the instance class (`sgs-filter-look`, `sgs-commerce-look`: the
+    marker each painter scopes its rules by, minted only when a setting writes a rule, so the default render has none). They are
+    the root under another name, as an sgs block's `sgs-<block>-<id>` instance class is, so a part is named from them as ROOT."""
+    out = set()
+    for res in results.values():
+        html = re.sub(r'<style\b.*?</style>', '', (res or {}).get('html') or '', flags=re.S)
+        first = re.search(r'<(?!style)[a-z][^>]*\bclass=(["\'])(.*?)\1', html, re.S)
+        out |= {c for c in (first.group(2).split() if first else []) if c.startswith('sgs-') and '__' not in c and '--' not in c
+                and not D.UID_RE.fullmatch(c) and c != H.root_class(short)}
+    return out
+
+
 def run_block(short: str, plugin: Path, fixtures: dict, fixtures_dir: Path, instances: Path | None = None) -> dict:
     """Every setting's placements, with the renders behind each, the default render and timing."""
     t0 = time.time()
     pl = load_plan(short, plugin, fixtures, instances)
     fixture = pl['fixture'] or {}
     rn = RN.Renderer(plugin, fixture, fixtures_dir, short)
-    slug = f'sgs/{short}'
+    slug = H.slug_of(short)
     content, inner = rn.render_inner(fixture.get('inner'))
     if not fixture.get('inner') and fixture.get('content'):
         content = fixture['content']  # saved markup a parent block echoes as $content, when it has no rendered children
@@ -252,6 +266,8 @@ def run_block(short: str, plugin: Path, fixtures: dict, fixtures_dir: Path, inst
     rc = re.search(r'class="([^"]*)"', first.group(0)) if first else None
     aliases = sorted({c for c in (rc.group(1).split() if rc else []) if c.startswith('sgs-') and '__' not in c and '--' not in c
                       and not D.UID_RE.fullmatch(c) and c != f'sgs-{short}'})
+    if H.is_host(short):
+        aliases = sorted({*aliases, *host_scope_markers(results, short)})
     attrs = RN.block_json(plugin, short).get('attributes', {})
     entries, pairs, sels, unnamed, sides = {}, {}, {}, [], {}
     for a, placements in V.fold_units(attrs, settings).items():
@@ -270,7 +286,9 @@ def run_block(short: str, plugin: Path, fixtures: dict, fixtures_dir: Path, inst
         # every render pair behind a (setting, part, props, state, tiers), for the proof
         for p in placements:
             for it in V.items([p], f'sgs-{short}', tuple(aliases)):
-                k = (a, it['part'], tuple(it['props']), it['state'], tuple(it['tiers']))
+                # a host entry named by WooCommerce's own class (vocab.py::subject_part) keeps its pairs under that name, as the entry does
+                part = V.subject_part(it.get('selector'), short) if it['part'] is None and H.is_host(short) else it['part']
+                k = (a, part, tuple(it['props']), it['state'], tuple(it['tiers']))
                 pairs.setdefault(k, set()).add(p['_pair'])
                 sides.setdefault(k, set()).add((p['_pair'], p.get('side') or 'changed'))
                 if p.get('selector'):
@@ -313,7 +331,7 @@ def entry_values(run: dict) -> dict:
     jobs = run.get('jobs') or {}
     schema = {}
     if run.get('plugin') and run.get('slug'):
-        schema = RN.block_json(run['plugin'], run['slug'].split('/', 1)[1]).get('attributes') or {}
+        schema = RN.block_json(run['plugin'], H.short_of(run['slug'])).get('attributes') or {}
     for k, pairs in (run.get('pairs') or {}).items():
         vals = []
         sided = (run.get('sides') or {}).get(k) or {(p, 'changed') for p in pairs}
@@ -408,9 +426,9 @@ def parts_check(short: str, plugin: Path, html: str) -> dict:
     from bs4 import BeautifulSoup
     import soupsieve as sv
     bdir = plugin / 'src' / 'blocks' / short
-    bj = json.loads((bdir / 'block.json').read_text(encoding='utf-8'))
+    bj = H.block_json(plugin, short)
     elements = ((bj.get('supports') or {}).get('sgs') or {}).get('elements') or {}
-    scripts = ' '.join(f.read_text(encoding='utf-8', errors='ignore') for f in bdir.glob('*.js')
+    scripts = ' '.join(f.read_text(encoding='utf-8', errors='ignore') for f in (bdir.glob('*.js') if bdir.is_dir() else [])
                        if f.name not in ('edit.js', 'index.js', 'save.js') and not f.name[0].isupper())
     printed = []
     for m in re.finditer(r'class="([^"]*)"', html):
@@ -454,7 +472,7 @@ def remember_pass(args, short: str, record_file: Path, fixtures: dict, run: dict
     """This record just passed on the files this run read: --changed does not check it again until one of them moves."""
     import stamp as ST
     import theme as TH
-    record = {**json.loads(record_file.read_text(encoding='utf-8')), 'block': f'sgs/{short}'}
+    record = {**json.loads(record_file.read_text(encoding='utf-8')), 'block': H.slug_of(short)}
     theme = TH.theme_css(Path(args.plugin).resolve().parents[1])
     ST.record_pass(short, args.plugin, record, fixtures, args.fixtures.parent, theme, new_stamp(args, short, run, fixtures),
                    proof=not args.no_proof)
@@ -464,7 +482,7 @@ def new_stamp(args, short: str, run: dict, fixtures: dict) -> dict:
     """The stamp a record written or refreshed now carries (stamp.py::make_stamp)."""
     import stamp as ST
     import theme as TH
-    return ST.make_stamp(args.plugin, short, fixtures.get(f'sgs/{short}') or {}, fixtures.get('_shared') or {},
+    return ST.make_stamp(args.plugin, short, fixtures.get(H.slug_of(short)) or {}, fixtures.get('_shared') or {},
                          args.fixtures.parent, run.get('planResults') or run['results'], run['renderer'].included,
                          run.get('proofSheetFiles') or run['sheetFiles'], TH.theme_css(Path(args.plugin).resolve().parents[1]))
 
@@ -507,7 +525,7 @@ def check_changed(args) -> int:
         print(f"{b}: checked ({'; '.join(p['reasons'][b]['own'][:3])})")
     fixtures = json.loads(args.fixtures.read_text(encoding='utf-8')) if args.fixtures.is_file() else {}
     for b in p['canary']:
-        short = b.split('/', 1)[1]
+        short = H.short_of(b)
         run = run_block(short, args.plugin, fixtures, args.fixtures.parent, None)
         stamped = (json.loads((records_dir / f'{short}.json').read_text(encoding='utf-8')).get('stamp') or {}).get('outputs')
         if ST.outputs_hash(run['planResults']) != stamped:
@@ -517,7 +535,7 @@ def check_changed(args) -> int:
             print(f'{b}: a file every block loads changed; its renders are the same')
     worst = 0
     if blocks:
-        args.record_dir, args.blocks = records_dir, [b.split('/', 1)[1] for b in blocks]
+        args.record_dir, args.blocks = records_dir, [H.short_of(b) for b in blocks]
         worst = check_block(args, args.blocks[0]) if len(blocks) == 1 else check_many(args)
     else:
         print(f'setting record: no block touched ({len(CH.load_records(records_dir))} records)')
@@ -527,7 +545,7 @@ def check_changed(args) -> int:
     if getattr(args, 'restamp', False) and p['canary'] and worst == 0 and not p['problems']:
         # the canaries carried the core change without a finding: every record's core inputs are current again (a block
         # on the pending list keeps its stamp: it was not checked under the new core)
-        refreshed = ST.refresh_core(args.plugin, records_dir, skip={f"{b.split('/', 1)[1]}.json" for b in CH.load_pending()})
+        refreshed = ST.refresh_core(args.plugin, records_dir, skip={f"{H.short_of(b)}.json" for b in CH.load_pending()})
         print(f'core change accepted on {", ".join(p["canary"])}: {len(refreshed)} stamps refreshed')
     return max(worst, 1 if (p['problems'] or stale_fails) else 0)
 
@@ -535,7 +553,7 @@ def check_changed(args) -> int:
 # ---------------------------------------------------------------- one block
 def check_block(args, block: str) -> int:
     t0 = time.time()
-    short = block.split('/', 1)[-1]
+    short = H.short_of(block)
     fixtures = json.loads(args.fixtures.read_text(encoding='utf-8')) if args.fixtures.is_file() else {}
     instances = args.instances or (args.instances_dir / f'plan-{short}.json' if args.instances_dir else None)
     run = run_block(short, args.plugin, fixtures, args.fixtures.parent, instances)
@@ -563,7 +581,7 @@ def check_block(args, block: str) -> int:
     record_file = args.record or (args.record_dir / f'{short}.json' if args.record_dir else None)
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
-    report = {'block': f'sgs/{short}', **run['stats'], 'secondsTotal': None, 'partNotNamed': run['unnamed']}
+    report = {'block': H.slug_of(short), **run['stats'], 'secondsTotal': None, 'partNotNamed': run['unnamed']}
     bad = False
     write = args.write or (args.write_dir / f'{short}.json' if args.write_dir else None)
     if write:
@@ -571,7 +589,7 @@ def check_block(args, block: str) -> int:
         if write.is_file():
             kept = [e for e in json.loads(write.read_text(encoding='utf-8')).get('entries', []) if e.get('runner')]
         values = entry_values(run)
-        doc = {'block': f'sgs/{short}', 'schemaVersion': 2, 'parts': parts['order'],
+        doc = {'block': H.slug_of(short), 'schemaVersion': 2, 'parts': parts['order'],
                'entries': sorted(kept + [{**{k: v for k, v in e.items() if v is not None or k == 'state'},
                                           **({'values': values[key(e)]} if values.get(key(e)) else {})} for e in entries.values()],
                                  key=lambda e: json.dumps(key(e))),
@@ -589,7 +607,7 @@ def check_block(args, block: str) -> int:
                                  f'database seeder refuses: ' + ', '.join(sorted({e["setting"] for e in kept})))
         symbolic_tiers(doc['entries'])
         import removals as RM
-        RM.refuse(write, f'sgs/{short}', doc['entries'])  # a regeneration may not drop a placement without a stated reason
+        RM.refuse(write, H.slug_of(short), doc['entries'])  # a regeneration may not drop a placement without a stated reason
         import accept as AC
         report['accepted'] = AC.mark_against_folder(doc, write.parent)
         errs = schema_errors(doc, need_kind=not args.no_proof)
@@ -615,7 +633,7 @@ def check_block(args, block: str) -> int:
         # in its record: reported always, failing only with --strict-parts (until every block's declarations are whole).
         bad = bad or (args.strict_parts and bool(parts['declaredNotPrinted'] or parts['printedNotDeclared']))
         if bad:
-            print_findings(f'sgs/{short}', res, parts, errs)
+            print_findings(H.slug_of(short), res, parts, errs)
         elif getattr(args, 'restamp', False):
             if args.no_proof:
                 raise SystemExit('--restamp needs the proof: a stamp says the record was checked in full against these files')
@@ -628,7 +646,7 @@ def check_block(args, block: str) -> int:
         floor.append(f"{len(run['stats']['renderFailedOnly'])} setting(s) whose every render failed")
     report['coverageFloor'] = floor
     for f in floor:
-        print(f'sgs/{short}: {f}: its fixture must render the block (fixtures.json; README, Reading a report)')
+        print(f'{H.slug_of(short)}: {f}: its fixture must render the block (fixtures.json; README, Reading a report)')
     bad = bad or bool(floor)
     if restamp_doc is not None and not bad:
         restamp_doc['stamp'] = new_stamp(args, short, run, fixtures)
@@ -675,7 +693,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.all:
         import seed_fixtures
-        args.blocks = [n.split('/', 1)[1] for n in seed_fixtures.roster(args.plugin)]
+        args.blocks = [H.short_of(n) for n in [*seed_fixtures.roster(args.plugin), *H.roster_hosts(args.plugin)]]
     if args.self_test:
         import selftest
         return selftest.main(args)
@@ -693,7 +711,7 @@ def main(argv=None):
 def _size(plugin: Path, block: str) -> int:
     """How many attributes a block has: the pool starts the biggest first, so the longest block never runs last."""
     try:
-        return len(RN.block_json(plugin, block.split('/', 1)[-1]).get('attributes') or {})
+        return len(RN.block_json(plugin, H.short_of(block)).get('attributes') or {})
     except (OSError, ValueError):
         return 0
 
@@ -703,7 +721,7 @@ def _check_in_worker(args, block: str) -> int:
     try:
         return check_block(args, block)
     except (Exception, SystemExit) as exc:  # noqa: BLE001 - reported per block, the pool carries on
-        print(json.dumps({'block': f"sgs/{block.split('/', 1)[-1]}", 'crashed': f'{type(exc).__name__}: {exc}'[:500]}), flush=True)
+        print(json.dumps({'block': H.slug_of(H.short_of(block)), 'crashed': f'{type(exc).__name__}: {exc}'[:500]}), flush=True)
         return 2
 
 

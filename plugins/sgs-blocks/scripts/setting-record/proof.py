@@ -45,6 +45,7 @@ sys.path.insert(0, str(HERE.parent / 'block-source-scan'))
 import cascade as C  # noqa: E402
 import computed as CP  # noqa: E402
 import diff as D  # noqa: E402
+import host_block as H  # noqa: E402
 import instances as I  # noqa: E402
 import render as RN  # noqa: E402
 import scriptsets as SS  # noqa: E402
@@ -1100,7 +1101,7 @@ def second_values(run, setting, plain_attrs, changed_attrs) -> list:
     first = changed_attrs.get(setting)
     cands = []
     try:
-        cands += I.switching_values(Path(run['plugin']), run['slug'].split('/', 1)[1], setting, dict(changed_attrs))
+        cands += I.switching_values(Path(run['plugin']), H.short_of(run['slug']), setting, dict(changed_attrs))
     except (OSError, KeyError, ValueError):
         pass
     alt = bump(first)
@@ -1401,6 +1402,11 @@ def part_source(plugin, short: str, part: str, scan) -> dict:
     base = part.split('::')[0].split(' ')[0]
     if base == 'ROOT':
         return {'kind': 'root', 'cause': 'part-not-rendered', 'evidence': 'the block root', 'token': base}
+    if H.is_host(short) and not base.startswith('sgs-'):
+        # a class WooCommerce prints (the capture holds one basket and one archive, so a state it draws elsewhere is not in it): never
+        # dead CSS, whatever our own sources say of the class, and never one of our scripts' build
+        return {'kind': 'elsewhere', 'cause': 'part-printed-elsewhere', 'token': base,
+                'evidence': f'{base} is a WooCommerce class: WooCommerce prints it in a state or page the captured markup of {H.slug_of(short)} (fixtures/host/) does not hold'}
     pat = re.compile(r'(?<![.\w-])' + re.escape(base) + r'(?![\w-])')
     files = corpus(str(plugin))
     own = f'src/blocks/{short}/'

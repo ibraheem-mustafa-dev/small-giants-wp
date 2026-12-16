@@ -550,7 +550,7 @@ class Page:
         head, _, tag = key.strip().partition(' ')
         if head == 'ROOT':
             base = [self.root] if self.root is not None else []
-        elif head.startswith('sgs-') or head.startswith('wp-'):
+        elif head.startswith(('sgs-', 'wp-', 'wc-')):  # `wc-` is a WooCommerce class a host block's part names (host_block.py)
             base = self.soup.select(f'.{head}')
         else:
             base, tag = self.soup.select(head), ''

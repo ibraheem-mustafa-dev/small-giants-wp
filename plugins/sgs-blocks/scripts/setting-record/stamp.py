@@ -33,6 +33,8 @@ import tokenize
 from functools import lru_cache
 from pathlib import Path
 
+import host_block as H
+
 STAMP_VERSION = 2
 SHARED_SHEET_ROOTS = ('assets/css/', 'src/shared/')  # stylesheets many blocks load: stamped by the rules that reach each
 AT_BLOCK = re.compile(r'@(?:-webkit-)?(?:keyframes|font-face|property|counter-style)\b')
@@ -134,7 +136,7 @@ def block_inputs(plugin: Path, short: str, fixture: dict, shared: dict, fixtures
     plugin = Path(plugin)
     files = set(included)
     bdir = plugin / 'src' / 'blocks' / short
-    files.update(p.relative_to(plugin).as_posix() for p in bdir.rglob('*') if p.is_file() and stamped_file(p))
+    files.update(p.relative_to(plugin).as_posix() for p in (bdir.rglob('*') if bdir.is_dir() else []) if p.is_file() and stamped_file(p))
     shipped, reached = {}, {}
     for f in sheets:
         f = Path(f)
@@ -369,7 +371,7 @@ def input_now(plugin: Path, key: str, stamp: dict, block: str, fixtures: dict, f
     if key.startswith('shipped:'):
         return shipped_now(plugin, key.split(':', 1)[1])
     if key.startswith('reach:'):
-        return sheet_now(plugin, key.split(':', 1)[1], stamp.get('classes') or [], stamp.get('tags') or [], block.split('/', 1)[-1])
+        return sheet_now(plugin, key.split(':', 1)[1], stamp.get('classes') or [], stamp.get('tags') or [], H.short_of(block))
     if key.startswith('fixture:'):
         hit = [f for f in RN.fixture_files(fixture, fixtures_dir) if Path(f).name == key.split(':', 1)[1]]
         return file_hash(Path(hit[0])) if hit else ''
@@ -384,12 +386,12 @@ def signature(plugin: Path, record: dict, fixtures: dict, fixtures_dir: Path, th
     records passes `rules` (theme_rules of `theme`) and `check` (check_hash), read once."""
     plugin = Path(plugin)
     block = record.get('block') or ''
-    short = block.split('/', 1)[-1]
+    short = H.short_of(block)
     st = stamp or record.get('stamp') or {}
     inputs = st.get('inputs') or {}
     now = {k: input_now(plugin, k, st, block, fixtures, fixtures_dir) for k in inputs}
     gained = {}
-    for p in sorted((plugin / 'src' / 'blocks' / short).rglob('*')):
+    for p in sorted((plugin / 'src' / 'blocks' / short).rglob('*')) if (plugin / 'src' / 'blocks' / short).is_dir() else []:
         rel = p.relative_to(plugin).as_posix()
         if p.is_file() and stamped_file(p) and rel not in inputs:
             gained[rel] = file_hash(p)
@@ -440,7 +442,7 @@ def select(plugin: Path, records: dict, fixtures: dict, fixtures_dir: Path, them
     out = {}
     changed_core = set()
     for block, st in stamps.items():
-        short = block.split('/', 1)[-1]
+        short = H.short_of(block)
         own, core_r = [], []
         if not st.get('inputs'):
             own.append('the record has no stamp')
@@ -455,7 +457,7 @@ def select(plugin: Path, records: dict, fixtures: dict, fixtures_dir: Path, them
                     if path in core:
                         changed_core.add(path)
             bdir = plugin / 'src' / 'blocks' / short
-            for p in bdir.rglob('*'):
+            for p in (bdir.rglob('*') if bdir.is_dir() else []):
                 rel = p.relative_to(plugin).as_posix()
                 if p.is_file() and stamped_file(p) and rel not in st['inputs']:
                     own.append(f'{rel} is new')

@@ -32,6 +32,7 @@ from pathlib import Path
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host_block as HOST  # noqa: E402  (a WooCommerce block SGS adds settings to: host_block.py)
 import leaf_values as LV  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -177,7 +178,7 @@ def load_fixtures(path=None) -> dict:
 
 
 def block_json(plugin: Path, short: str) -> dict:
-    return json.loads((Path(plugin) / 'src' / 'blocks' / short / 'block.json').read_text(encoding='utf-8'))
+    return HOST.block_json(plugin, short)
 
 
 @lru_cache(maxsize=None)
@@ -871,6 +872,9 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
             # a setting named for a length that the render folds into a track list (container minColumnWidth sits inside
             # minmax(min(100%,max(<length>,...)),1fr)): its value is one length per device, never a track list
             return [{'label': 'tiers', 'attrs': with_unit(set_({t: length_in(n) for t, n in TIER_PX.items()}))}]
+        if row.get('source') == 'extension-roster' and any(str(p).endswith(':count') for p in row['props']):
+            # an extension setting that is a column count per device (the shop list's columns), never a track list: the painter reads whole numbers
+            return [{'label': 'tiers-count', 'attrs': set_({'desktop': 4, 'tablet': 3, 'mobile': 2})}]
         if prop.startswith('grid-template-'):
             # never one column: a phone shows one already
             return [{'label': 'tiers-template', 'attrs': set_({'desktop': 'repeat(4, 1fr)', 'tablet': 'repeat(3, 1fr)', 'mobile': 'repeat(2, 1fr)'})}]
@@ -1165,6 +1169,7 @@ def plan(short: str, plugin: Path = PLUGIN, fixtures: dict | None = None, *, sca
     renders it (the site look)."""
     plugin = Path(plugin)
     fixtures = load_fixtures() if fixtures is None else fixtures
+    scan = scan and not HOST.is_host(short)  # a host block has no source of ours to scan: its settings come from the extension roster
     bj = block_json(plugin, short)
     schema = {k: v for k, v in (bj.get('attributes') or {}).items() if isinstance(v, dict)}
     blocks_dir = plugin / 'src' / 'blocks'

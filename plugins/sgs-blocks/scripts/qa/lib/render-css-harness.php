@@ -82,6 +82,10 @@
  *                                 WP_Block_List for $block->inner_blocks, a style registry behind wp_style_is(); the product
  *                                 stub gains the attribute and term reads of the configurator's groups); the plugin's
  *                                 Wishlist_Cards_Rest and Product_Field_Variations classes are loaded
+ *   --host-html-file F            the block is a WooCommerce block SGS adds settings to (setting-record/host_block.py): its own markup is the
+ *                                 captured copy in F (host-render.php prints it; --host-root-class names the marker class that gives the
+ *                                 check a root to name parts from), and the WooCommerce painters SGS_QA_RENDER_BLOCK_FILTER_SKIPPED leaves
+ *                                 out of every other render (SGS_QA_RENDER_BLOCK_FILTER_HOST) run on it under --render-block-filters
  *   --interactivity-state         the JSON gains `interactivityState`: every namespace's state wp_interactivity_state()
  *                                 collected during the render (closures, which WordPress derives in the browser, left out)
  *
@@ -262,6 +266,10 @@ if ( '' === $slug ) {
 
 if ( isset( $args['render-file'] ) ) {
 	$render_path = $args['render-file'];
+} elseif ( isset( $args['host-html-file'] ) ) {
+	// A WooCommerce block SGS extends has no render.php of ours: its markup is the captured copy, printed by host-render.php.
+	$render_path                   = __DIR__ . '/host-render.php';
+	$GLOBALS['sgs_qa_host_render'] = true;
 } else {
 	$render_path = harness_resolve_render_path( $slug, $sgs_blocks_dir );
 }
@@ -765,6 +773,18 @@ const SGS_QA_RENDER_BLOCK_FILTER_SKIPPED = array(
 	'class-sgs-header-rules.php',
 	'class-sgs-footer-rules.php',
 );
+// The files SGS_QA_RENDER_BLOCK_FILTER_SKIPPED leaves out that a host block's render (--host-html-file: a WooCommerce block SGS adds
+// settings to) loads: the painters of those settings (a name ending in `/` is a folder). They name WooCommerce blocks only, so no
+// sgs/* render loads them and the sgs/* records stay as they were. The other WooCommerce listeners stay out: the checkout's strings,
+// delivery cards and payment loading, the Stripe appearance, the gift card purchase and the order confirmation change copy and
+// behaviour, never a setting's paint.
+const SGS_QA_RENDER_BLOCK_FILTER_HOST = array(
+	'product-collection-card-min.php',
+	'product-filter-chips-gap.php',
+	'product-filter-look.php',
+	'woocommerce/commerce-look/',
+	'woocommerce/shop-settings/',
+);
 // Files a registering file asks for, loaded first (not themselves registering): conditional-visibility.php asks
 // sgs_collection_has_results() (sgsConditionCollectionQueryId), the fx-*.php filters ask the token matcher and the root
 // locator (class-sgs-blocks.php loads those two before them). The order is the one the hand list had, then the fx helpers.
@@ -790,7 +810,7 @@ const SGS_QA_RENDER_BLOCK_FILTER_FIRST = array(
  * @param string $blocks_dir plugins/sgs-blocks absolute path.
  * @return string[] Absolute paths.
  */
-function sgs_qa_render_block_filter_files( string $blocks_dir ): array {
+function sgs_qa_render_block_filter_files( string $blocks_dir, bool $host = false ): array {
 	$relative = array();
 	foreach ( array( 'includes', 'src' ) as $root ) {
 		if ( ! is_dir( $blocks_dir . '/' . $root ) ) {
@@ -810,6 +830,13 @@ function sgs_qa_render_block_filter_files( string $blocks_dir ): array {
 			}
 			$key = 0 === strpos( $rel, 'includes/' ) ? substr( $rel, 9 ) : $rel;
 			foreach ( SGS_QA_RENDER_BLOCK_FILTER_SKIPPED as $skip ) {
+				if ( $host ) {
+					foreach ( SGS_QA_RENDER_BLOCK_FILTER_HOST as $painter ) {
+						if ( $key === $painter || ( '/' === substr( $painter, -1 ) && 0 === strpos( $key, $painter ) ) ) {
+							continue 2;
+						}
+					}
+				}
 				if ( $key === $skip || ( '/' === substr( $skip, -1 ) && 0 === strpos( $key, $skip ) ) ) {
 					continue 2;
 				}
@@ -850,7 +877,7 @@ if ( isset( $args['render-block-filters'] ) ) {
 		},
 		PHP_INT_MAX - 1
 	);
-	foreach ( sgs_qa_render_block_filter_files( $sgs_blocks_dir ) as $filter_file ) {
+	foreach ( sgs_qa_render_block_filter_files( $sgs_blocks_dir, ! empty( $GLOBALS['sgs_qa_host_render'] ) ) as $filter_file ) {
 		require_once $filter_file;
 	}
 	// The registrations the plugin bootstrap makes outside a file's own top level:

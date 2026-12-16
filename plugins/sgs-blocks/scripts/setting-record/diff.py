@@ -22,6 +22,9 @@ sys.path.insert(0, str(HERE.parent / 'block-source-scan'))
 from css_read import split_top  # noqa: E402
 from selector_eval import analyse_selector  # noqa: E402
 
+sys.path.insert(0, str(HERE))
+import host_block as HB  # noqa: E402
+
 UID_RE = re.compile(r'\b([a-z][a-z0-9-]*?-[0-9a-f]{8})\b')
 PROP_RE = re.compile(r'-{0,2}[a-z][a-z0-9-]*')
 EXCLUDED_SHEET = re.compile(r'editor|admin|inspector')
@@ -315,6 +318,8 @@ def sheet_files(plugin: Path, short: str, children) -> list:
             files += [shipped_css(plugin, f, d / 'block.json') for f in own]
     files += [f for f in (plugin / 'src' / 'shared').rglob('*.css') if 'editor' not in f.name]
     files += [f for f in (plugin / 'assets' / 'css').glob('*.css') if not EXCLUDED_SHEET.search(f.name)]
+    if HB.is_host(short):
+        files += HB.theme_sheets(plugin)  # a WooCommerce block's settings are relayed through the theme's WooCommerce sheets
     return sheet_order(files)
 
 
@@ -322,6 +327,14 @@ def sheet_order(files) -> list:
     """Stylesheets in the order the check cascades them: by the path of the file each is written in (a compiled or
     shipped copy sorts where its source does), so a tie between equal selectors never depends on a cache file's name."""
     return sorted(set(files), key=lambda f: (SOURCE_OF.get(f, f).as_posix(), str(f)))
+
+
+def _rel(f: Path, plugin: Path) -> str:
+    """A sheet's path relative to the plugin, or to the repo for a theme sheet (a host block reads them)."""
+    try:
+        return f.relative_to(plugin).as_posix()
+    except ValueError:
+        return f.relative_to(plugin.parents[1]).as_posix()
 
 
 def static_rules(plugin: Path, short: str, children) -> list:
@@ -332,7 +345,7 @@ def static_rules(plugin: Path, short: str, children) -> list:
             for p, v in decls_of(body):
                 if re.fullmatch(r'-{0,2}[a-z][a-z0-9-]*', p):
                     for s in split_top(sel):
-                        out.append((s.strip(), p, v, media.strip(), SOURCE_OF.get(f, f).relative_to(plugin).as_posix()))
+                        out.append((s.strip(), p, v, media.strip(), _rel(SOURCE_OF.get(f, f), plugin)))
     return out
 
 

@@ -442,6 +442,8 @@ def _gate(monkeypatch, tmp_path, records, pending=None, roster=('sgs/a', 'sgs/b'
     pf.write_text(json.dumps({'blocks': pending or {}}), encoding='utf-8')
     monkeypatch.setattr(CH, 'PENDING', pf)
     monkeypatch.setattr(SF, 'roster', lambda plugin=None: list(roster))
+    import host_block as HB
+    monkeypatch.setattr(HB, 'roster_hosts', lambda plugin: ())  # the WooCommerce hosts have their own tests (test_host_block.py)
     monkeypatch.setattr(ST, 'select', lambda *a, **k: sel or {})
     import theme as TH
     monkeypatch.setattr(TH, 'theme_css', lambda root: '')

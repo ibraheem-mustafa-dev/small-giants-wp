@@ -5331,5 +5331,129 @@
 		"notes": [
 			"Written by hand for the new block (2026-12-04). The switch prints only when its taxonomy and term exist (src/blocks/filter-switch/resolve-switch.php::sgs_filter_switch_config): the attributes name the attribute lens-type and the term polarised, and harness.taxonomies registers pa_lens-type with that term. The runner's stubs lack get_term_by(), which the config calls to read the term's name, so the render file declares it from that registry before requiring render.php."
 		]
+	},
+	"woocommerce/cart": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-cart.html"
+		}
+	},
+	"woocommerce/catalog-sorting": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-catalog-sorting.html"
+		}
+	},
+	"woocommerce/checkout": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-checkout.html"
+		}
+	},
+	"woocommerce/product-collection": {
+		"attributes": {},
+		"parents": [
+			{
+				"name": "sgs/container",
+				"attributes": {
+					"className": "sgs-shop-layout"
+				}
+			}
+		],
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-collection.html"
+		}
+	},
+	"woocommerce/product-filter-active": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-filter-active.html"
+		}
+	},
+	"woocommerce/product-filter-checkbox-list": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-filter-checkbox-list.html"
+		}
+	},
+	"woocommerce/product-filter-chips": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-filter-chips.html"
+		}
+	},
+	"woocommerce/product-filter-price-slider": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-filter-price-slider.html"
+		}
+	},
+	"woocommerce/product-filter-removable-chips": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-filter-removable-chips.html"
+		}
+	},
+	"woocommerce/product-filters": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-filters.html"
+		}
+	},
+	"woocommerce/product-results-count": {
+		"attributes": {},
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-results-count.html"
+		}
+	},
+	"woocommerce/product-template": {
+		"attributes": {},
+		"parents": [
+			{
+				"name": "sgs/container",
+				"attributes": {
+					"className": "sgs-shop-layout"
+				}
+			}
+		],
+		"variants": [
+			{}
+		],
+		"harness": {
+			"hostHtmlFile": "fixtures/host/wc-product-template.html"
+		}
 	}
 }

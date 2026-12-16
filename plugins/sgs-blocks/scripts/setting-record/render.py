@@ -27,6 +27,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_PLUGIN = HERE.parents[1]
+
+import host_block as HOST  # noqa: E402  (a WooCommerce block SGS adds settings to: host_block.py)
 # outside the checkout, so a gate run in a temporary worktree (deploy_ship.py::run_isolated) starts warm, as
 # deploy_cache.py keeps ~/.cache/sgs-deploy; renders are keyed by a hash of the code they read, so a stale one is never used
 CACHE_ROOT = Path(os.environ.get('SGS_SETTING_RECORD_CACHE') or Path.home() / '.cache' / 'sgs-setting-record')
@@ -62,6 +64,7 @@ NOT_RENDER_INPUTS = STYLESHEET_SUFFIXES + SCRIPT_SUFFIXES + ('.md',)
 ASSET_READERS = ('includes/class-sgs-css-delivery.php',  # inlines block stylesheets into the head
                  'includes/woocommerce/commerce-look/line-items.php')  # inlines summary-extras.js
 STYLESHEET_READERS = ASSET_READERS
+HOST_SCRIPT_READERS = {'includes/woocommerce/commerce-look/line-items.php'}  # reads summary-extras.js into an enqueued script, never into the render
 
 
 def _files(base: Path):
@@ -159,7 +162,8 @@ def file_md5(f: Path) -> str:
 
 
 def block_json(plugin: Path, short: str) -> dict:
-    return json.loads((plugin / 'src' / 'blocks' / short / 'block.json').read_text(encoding='utf-8'))
+    """The block's block.json; a host block (WooCommerce's own, host_block.py) has the stand-in the extension roster describes."""
+    return HOST.block_json(plugin, short)
 
 
 def with_defaults(plugin: Path, short: str, attrs: dict) -> dict:
@@ -306,6 +310,8 @@ def harness_args(fixture: dict, fixtures_dir: Path) -> tuple:
             if flag in out:
                 raise ValueError(f'harness gives {flag} twice (a file and the inline `{key}`)')
             out += [flag, str(standin_file(h[key], 'html' if key == 'postContent' else 'json'))]
+    if h.get('hostHtmlFile'):
+        out += ['--host-html-file', path(h['hostHtmlFile'])]  # a host block's captured markup (host_block.py); the root class is added in Renderer
     out.append('--motion-targets')  # the real block types registered, as on a site
     out += RUNNER_FIDELITY_FLAGS
     return tuple(out)
@@ -338,6 +344,10 @@ class Renderer:
         self.harness = plugin / 'scripts' / 'qa' / 'lib' / 'render-css-harness.php'
         self.fixture = fixture
         self.extra = harness_args(fixture, fixtures_dir)
+        if short and HOST.is_host(short):
+            if '--host-html-file' not in self.extra:
+                raise ValueError(f'{HOST.slug_of(short)} is a host block: its fixture needs harness.hostHtmlFile (the captured markup, browser/capture_host.py)')
+            self.extra += ('--host-root-class', HOST.root_class(short))
         # the runner arguments as the cache key holds them: a stand-in file by its place beside fixtures.json or in the
         # cache, not by this checkout's path (its content is in self.hash), so another checkout of the same code (a gate's
         # temporary worktree) finds the same renders
@@ -376,6 +386,13 @@ class Renderer:
             if context:
                 extra += ['--context-file', str(standin_file(context, 'json'))]
                 key_extra += ['context', context]
+        if not HOST.is_host(slug):
+            # the captured markup stands in for a host block's own render only: a parent or a child drawn around it renders through its own
+            for flag in ('--host-html-file', '--host-root-class'):
+                for lst in (extra, key_extra):
+                    if flag in lst:
+                        i = lst.index(flag)
+                        del lst[i:i + 2]
         key_parts = [slug, attrs, content, inner, key_extra, self.post] + ([self.options] if self.options else [])
         key = hashlib.md5(json.dumps(key_parts, sort_keys=True).encode()).hexdigest()
         with key_lock(key):
@@ -441,7 +458,9 @@ class Renderer:
         if res.get('ok'):
             # included-files.php writes the list at every render's end (an empty list only if PHP never reached it)
             res['included'] = included_paths(json.loads(inc.read_text(encoding='utf-8')), self.plugin) if inc.is_file() else []
-            readers = sorted(set(res['included']) & set(ASSET_READERS))
+            # a host block's render may load the checkout's summary extras: it reads its script into an enqueued script and adds
+            # no markup or CSS (host-render.php stubs the script functions), so the cache key need not hold the script
+            readers = sorted(set(res['included']) & set(ASSET_READERS) - (HOST_SCRIPT_READERS if HOST.is_host(slug) else set()))
             if readers:
                 raise RuntimeError(f'a render of {slug} loaded {readers}, which reads stylesheet files or scripts: the render '
                                    'cache key leaves them out (render.py::NOT_RENDER_INPUTS), so it must take them in first')
@@ -522,7 +541,7 @@ class Renderer:
         children rendered once (render_inner); a block that hands its children block context (`providesContext`) has them
         rendered again for each job with the context that job's attributes give, so a setting that reaches its children
         only through context changes what they print, as on a page."""
-        short = slug.split('/', 1)[1]
+        short = HOST.short_of(slug)
         rows = [{'name': r['name'], 'attributes': r.get('attributes') or {}, **({'innerBlocks': r['innerBlocks']} if r.get('innerBlocks') else {})}
                 for r in inner or []]
         gives = bool(rows) and bool(block_json(self.plugin, short).get('providesContext'))

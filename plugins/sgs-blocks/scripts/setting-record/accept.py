@@ -19,9 +19,12 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import host_block as H  # noqa: E402
+
 
 def part_role(block: str, part: str) -> str:
-    short = block.split('/', 1)[1]
+    short = H.short_of(block)
     if part == 'ROOT':
         return 'ROOT'
     base = part.split()[0]
