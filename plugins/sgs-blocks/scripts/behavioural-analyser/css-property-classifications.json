@@ -23202,26 +23202,6 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerCardLinkBg",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCardLink"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerCardLinkColour",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCardLink"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "drawerCardLinkSize",
       "fields": {
         "css_property": "font-size",
@@ -50374,6 +50354,48 @@
         "css_property": "transform",
         "css_layer": "CONTENT",
         "css_element": "drawerCard",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink",
         "css_state": "hover"
       }
     },
