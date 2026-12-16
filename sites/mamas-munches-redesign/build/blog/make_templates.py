@@ -719,10 +719,10 @@ def inline_toc():
         'justify-content: center; font-family: var(--wp--preset--font-family--body); font-size: 20px; line-height: 1; transform: none; '
         'transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1); } '
         '& details[open] > summary.sgs-toc__title::after { transform: rotate(45deg); } '
-        '& .sgs-toc__list { display: grid; gap: 0; margin: 0; padding: 0 18px 12px 40px; } '  # each row is already a 44px tap target
-        '& .sgs-toc__link { color: var(--wp--preset--color--mm-cocoa); } '
+        '& .sgs-toc__list { display: grid; gap: 10px; margin: 0; padding: 0 18px 16px 40px; } '
+        '& .sgs-toc__link { min-height: 0; padding: 0; color: var(--wp--preset--color--mm-cocoa); } '
         '@media (prefers-reduced-motion: reduce) { & details > summary.sgs-toc__title::after { transition: none; } }'
-    ), 'Residual (no setting holds it): the toggle\'s ringed plus and the list\'s spacing')
+    ), 'Residual (no setting holds it): the toggle\'s ringed plus and the list\'s spacing (the draft\'s plain rows, not the 44px default)')
     return toc
 
 
