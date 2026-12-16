@@ -1,13 +1,13 @@
 [
 	{
 		"file": "lib/part-look-run.mjs",
-		"find": "hover.length && await readHover( { page, found, parts: hover, log } );",
+		"find": "hover.length && await readHover( { page, found, parts: hover, rows: states, log } );",
 		"replace": "void hover;",
 		"why": "the part reader never hovers a part"
 	},
 	{
 		"file": "part-look.mjs",
-		"find": "hover: hoverPartsOf( blockRowsOf, builtin ), stacks:",
+		"find": "hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks:",
 		"replace": "stacks:",
 		"why": "the part-look command never names the parts to hover"
 	},
@@ -28,5 +28,11 @@
 		"find": "\"shopPart\": \"buybox-flow-opener\"\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"flow-opener-note\"",
 		"replace": "\"shopPart\": \"buybox-flow-openers\"\n\t\t\t\t\t}\n\t\t\t\t},\n\t\t\t\t\"flow-opener-note\"",
 		"why": "the flow opener locator names a shop part nothing provides"
+	},
+	{
+		"file": "part-look.mjs",
+		"find": "parts: spec.parts, pages, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } )",
+		"replace": "parts: spec.parts, pages, headed, log } )",
+		"why": "the signed-in views are never hovered"
 	}
 ]

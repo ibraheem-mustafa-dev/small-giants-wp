@@ -455,7 +455,8 @@ export function toSetting( row, value, ctx ) {
 		case 'border':
 			return { value: { width: pxText( value.width ), style: value.style, colour: slug( value.colour, row.attr_name ) } };
 		case 'shadow': {
-			const colourAttr = [ `${ row.attr_name }Colour`, `${ row.attr_name }Color` ].find( ( n ) => names.has( n ) );
+			// A hover setting's colour companion names its state last (`cardShadowHover`: `cardShadowColourHover`).
+			const colourAttr = [ `${ row.attr_name }Colour`, `${ row.attr_name }Color`, row.attr_name.replace( /(Hover)$/, 'Colour$1' ), row.attr_name.replace( /(Hover)$/, 'Color$1' ) ].find( ( n ) => n !== row.attr_name && names.has( n ) );
 			const text = [ value.x, value.y, value.blur, value.spread ].map( ( n ) => ( isZero( n ) ? '0' : pxText( n ) ) ).join( ' ' );
 			return colourAttr ? { value: text, extra: { [ colourAttr ]: slug( value.colour, colourAttr ) } } : { value: `${ text } ${ value.colour }` };
 		}
@@ -566,7 +567,7 @@ export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_elem
 
 // The hover-state rows of a located part the reader pairs: a hover setting for a colour the part's hovered instance shows (the page
 // read gains `hover` on each instance: lib/part-look-hover.mjs). Not part of lookRowsOf, whose rows the verify compares at rest.
-export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color' ];
+export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color', 'box-shadow' ];
 export const hoverRowsOf = ( rows ) => rows.filter( ( r ) => r.css_element && 'hover' === r.css_state && HOVER_LOOK_PROPS.includes( r.css_property ) && 'boolean' !== r.attr_type );
 
 // An instance as the pointer on it shows it: its resting styles with the hovered values over them (border-top-color stands for the
@@ -817,6 +818,8 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			out.writes.push( { attr: row.attr_name, value, part, property: stored.css_property, draft, defaultNotRead: true, ...( pairedColour ? { pairedColour } : {} ), ...( fault ? { knownFault: fault } : {} ), ...( t.widthVaries ? { widthVaries: true } : {} ) } );
 			for ( const [ attr, v ] of Object.entries( extra ) ) {
 				out.writes.push( { attr, value: v, part, property: `${ row.css_property } (companion of ${ row.attr_name })`, draft, companionOf: row.attr_name, defaultNotRead: true } );
+				const companion = rows.find( ( r ) => r.attr_name === attr && r.css_state && ! look.includes( r ) );
+				companion && mark( companion, 'written', null, { code: 'companion' } );
 			}
 			t.widthVaries && out.widthVaries.push( { part, attr: row.attr_name, draft } );
 			mark( row, 'written', null, { ...( fault ? { knownFault: fault } : {} ) } );

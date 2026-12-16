@@ -25,6 +25,7 @@ import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
+import { readHover } from './part-look-hover.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The parts of a locator group a view reads: 'detail' the parts marked `view: "detail"`, 'tab' every other part.
@@ -255,12 +256,24 @@ export function tabRecord( found, list = false ) {
 	return { opened: true, parts: hit.map( ( [ name ] ) => name ), texts: Object.fromEntries( hit.map( ( [ name, l ] ) => [ name, String( l[ 0 ].text ?? '' ) ] ) ), list: !! list };
 }
 
+// Reads one signed-in view the page shows now: locates the parts of `names` (the parts the view reads, partsOfView), gives each
+// located instance of the parts in `hover` its hovered look from the main state reader against `states` (the state vocabulary:
+// lib/part-look-hover.mjs::readHover), and keeps the finds in `reads`/`filled` (mergeViewReads) and the count in `views[ view ][ width ]`.
+// Returns the finds.
+export async function readView( { page, width, view, names, spec, parts, pages, hover = [], states = [], reads, filled, views, log = () => {} } ) {
+	const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
+	hover.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
+	mergeViewReads( { reads, filled, found, width, view, parts } );
+	( views[ view ] ??= {} )[ width ] = Object.values( found ).filter( ( l ) => l.length ).length;
+	return found;
+}
+
 // Reads the signed-in views of a served draft at each width: { reads, filled, views, notes, tabs }. `tabs` maps a width to each menu
 // tab's description (menuInPage 'describe') with its tabRecord, or `opened: false` where it did not open. `mainFile` is the account page,
 // `signinFile` the draft's sign-in page, or `signinRoute` the sign-in route of a one-file draft (no sign-in file); `spec` the locator
 // group's spec as readParts takes it; `parts` the group's parts (for their `view`). Each width opens a fresh browser context, signs in,
 // opens the account page and reads every view.
-export async function readSignedInParts( { draftDir, mainFile, signinFile = null, signinRoute = null, spec, parts, pages, headed = false, log = () => {} } ) {
+export async function readSignedInParts( { draftDir, mainFile, signinFile = null, signinRoute = null, spec, parts, pages, hover = [], states = [], headed = false, log = () => {} } ) {
 	if ( ! signinFile && ! signinRoute ) {
 		throw new Error( 'the signed-in views need the draft\'s sign-in page file or, in a one-file draft, its sign-in route' );
 	}
@@ -272,12 +285,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 	const views = {};
 	const notes = [];
 	const tabs = {};
-	const read = async ( page, width, view, names ) => {
-		const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
-		mergeViewReads( { reads, filled, found, width, view, parts } );
-		( views[ view ] ??= {} )[ width ] = Object.values( found ).filter( ( l ) => l.length ).length;
-		return found;
-	};
+	const read = ( page, width, view, names ) => readView( { page, width, view, names, spec, parts, pages, hover, states, reads, filled, views, log } );
 	try {
 		for ( const width of WIDTHS ) {
 			const ctx = await browser.newContext( { viewport: { width, height: 900 } } );

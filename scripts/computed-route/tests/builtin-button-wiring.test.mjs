@@ -14,9 +14,10 @@ const text = ( rel ) => fs.readFileSync( path.join( ROUTE, rel ), 'utf8' );
 
 test( 'part-look reads a built-in button\'s hover, adjusts the build for it and names the opener from the draft\'s code', () => {
 	const run = text( 'lib/part-look-run.mjs' );
-	assert.match( run, /hover\.length && await readHover\( \{ page, found, parts: hover, log \} \)/ );
+	assert.match( run, /hover\.length && await readHover\( \{ page, found, parts: hover, rows: states, log \} \)/ );
 	const look = text( 'part-look.mjs' );
-	assert.match( look, /hover: hoverPartsOf\( blockRowsOf, builtin \)/ );
+	assert.match( look, /hover: hoverPartsOf\( blockRowsOf, builtin \), states: stateRows, stacks:/ );
+	assert.match( look, /readSignedInParts\( \{[^}]*hover: hoverPartsOf\( blockRowsOf, builtin \), states: stateRows/, 'the signed-in views are hovered too' );
 	assert.match( look, /applyBuiltinButtons\( \{ block: loc\.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin \} \)/ );
 	assert.match( look, /Object\.assign\( shopParts, openerShopParts\( controls \) \)/ );
 } );

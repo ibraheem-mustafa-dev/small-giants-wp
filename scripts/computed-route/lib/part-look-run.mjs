@@ -134,7 +134,8 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 
 // Reads every part of a locator group from a served draft at each width: { part: { width: [ { key, tag, text, box, styles } ] } }.
 // `files` are tried in order; a part no earlier file located is taken from a later one (the sign-in page's fields for the account).
-// `hover` names the parts whose instances are also hovered (lib/part-look-hover.mjs: each gains `hover`).
+// `hover` names the parts whose instances are also read hovered, by the main state reader against `states` (the state vocabulary;
+// lib/part-look-hover.mjs: each gains `hover`).
 // A spec with `probe: press` also presses a chip that is not pressed (lib/part-look-press.mjs): the read gains `chip-single` or `chip-multiple`;
 // one with `probe: tick` ticks its `probePart` and reads the parts it shows only ticked (lib/part-look-tick.mjs).
 // A surface whose config names an `empty` script (the client's part-look.json: the script that empties the basket, run like `init`) is
@@ -143,7 +144,7 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 // first read located for that part at the same width (its template stamp), so the second read takes the same drawer.
 // `stacks` lists { part, of } pairs whose stacking width the surface's mode rules read (stackWidth on the first file): the result's
 // `stackBelow` maps `part|of` to that width or null.
-export async function readParts( { draftDir, files, spec, names, pages, config = null, hover = [], stacks = [], headed = false, log = () => {} } ) {
+export async function readParts( { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [], headed = false, log = () => {} } ) {
 	const { chromium } = await loadChromium();
 	const served = await serveDraft( draftDir, { index: files[ 0 ] } );
 	const browser = await chromium.launch( { headless: ! headed, args: [ '--hide-scrollbars' ] } );
@@ -157,7 +158,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 				const { ctx, page } = await openPage( browser, { url, width, config: file === files[ 0 ] ? config : null } );
 				try {
 					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
-					hover.length && await readHover( { page, found, parts: hover, log } );
+					hover.length && await readHover( { page, found, parts: hover, rows: states, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
 					'tick' === spec.probe && await readTick( { page, found, spec, names, props: READ_PROPS, pages, log } );
 					for ( const [ part, list ] of Object.entries( found ) ) {

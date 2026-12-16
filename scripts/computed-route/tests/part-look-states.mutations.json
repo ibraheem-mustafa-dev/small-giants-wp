@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/part-look-hover.mjs",
+		"find": "rendered[ p ] ?? resting[ p ]",
+		"replace": "resting[ p ]",
+		"why": "what a hover rule changes is not the hovered value: the hover read is the resting look"
+	},
+	{
+		"file": "lib/part-look-hover.mjs",
+		"find": "job.instance.styles = { ...job.instance.styles, transform: resting.transform };",
+		"replace": "void resting;",
+		"why": "the resting transform is not kept for the lift comparison"
+	},
+	{
+		"file": "lib/part-look-hover.mjs",
+		"find": ".filter( isHover )",
+		"replace": ".filter( () => false )",
+		"why": "no hover look of the state reader is taken"
+	},
+	{
+		"file": "lib/part-look-hover.mjs",
+		"find": "! look.pseudo && 1 === look.states.length",
+		"replace": "1 === look.states.length",
+		"why": "a pseudo-element's hover look is taken as the instance's own"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "'border-color', 'box-shadow' ];",
+		"replace": "'border-color' ];",
+		"why": "a hover shadow setting is not a hover look row"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "row.attr_name.replace( /(Hover)$/, 'Colour$1' ), row.attr_name.replace( /(Hover)$/, 'Color$1' ) ]",
+		"replace": "]",
+		"why": "a hover shadow's colour setting is not found, so its colour is written into the shadow text"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "companion && mark( companion, 'written', null, { code: 'companion' } );",
+		"replace": "void companion;",
+		"why": "the hover colour companion row stays reported as unread"
+	}
+]

@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/part-look-signed-in.mjs",
+		"find": "hover.length && await readHover(",
+		"replace": "false && await readHover(",
+		"why": "the signed-in views are never hovered"
+	},
+	{
+		"file": "lib/part-look-signed-in.mjs",
+		"find": "parts: hover.filter( ( part ) => names.includes( part ) ), rows: states",
+		"replace": "parts: [], rows: states",
+		"why": "no part of the view is hovered"
+	}
+]

@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color' ];",
-		"replace": "export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color', 'width' ];",
+		"find": "export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color', 'box-shadow' ];",
+		"replace": "export const HOVER_LOOK_PROPS = [ 'background-color', 'color', 'border-color', 'box-shadow', 'width' ];",
 		"why": "a hover row for a property the pointer read does not carry is not a hover look row"
 	},
 	{
