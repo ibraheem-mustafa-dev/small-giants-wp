@@ -397,7 +397,19 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 		// nothing is set. Colour is three states: Normal (thumbBorderColour), Hover (thumbBorderColourHover, touch-guarded,
 		// with :focus-within for keyboard users) and Current, the selected thumbnail (galleryThumbBorderColourCurrent).
 		$thumb_sel          = $root_sel . ' .product-card__thumb';
-		$thumb_button_chrome = sgs_pcm_chrome_css( array_diff_key( $attributes, array( 'thumbBorderColour' => 1, 'thumbBorderColourHover' => 1 ) ), 'thumb', $uid . '-thumbbtn' );
+		$thumb_button_chrome = sgs_pcm_chrome_css(
+			array_diff_key(
+				$attributes,
+				array(
+					'thumbBorderColour'              => 1,
+					'thumbBorderColourHover'         => 1,
+					'thumbBorderColourGradient'      => 1,
+					'thumbBorderColourHoverGradient' => 1,
+				)
+			),
+			'thumb',
+			$uid . '-thumbbtn'
+		);
 		if ( '' !== $thumb_button_chrome ) {
 			$css[] = $thumb_button_chrome;
 		}
@@ -408,14 +420,21 @@ if ( ! function_exists( 'sgs_buybox_extras_scoped_css' ) ) {
 		if ( array_filter( sgs_border_value_tiers( $attributes['thumbBorderColour'] ?? null ) ) && '' === (string) ( $attributes['galleryThumbBorderColourCurrent'] ?? '' ) ) {
 			$thumb_colour_attrs['galleryThumbBorderColourCurrent'] = 'primary';
 		}
+		// A gradient colour is a ring as wide as the thumbnail's own border: the one width the slot sets on every side, else the
+		// stylesheet's 2px.
+		$thumb_ring_width = sgs_border_value_tiers( $attributes['thumbBorderWidth'] ?? null )['desktop'];
+		$thumb_ring_width = is_string( $thumb_ring_width ) ? sgs_css_single_length_value( $thumb_ring_width ) : '';
 		$thumb_colour_css = sgs_border_states_css(
 			$thumb_sel,
 			$thumb_colour_attrs,
 			array(
-				'base'         => 'thumbBorderColour',
-				'hover'        => 'thumbBorderColourHover',
-				'current'      => 'galleryThumbBorderColourCurrent',
-				'current_aria' => 'true',
+				'width'          => '' !== $thumb_ring_width ? $thumb_ring_width : '2px',
+				'base'           => 'thumbBorderColour',
+				'hover'          => 'thumbBorderColourHover',
+				'gradient'       => 'thumbBorderColourGradient',
+				'hover_gradient' => 'thumbBorderColourHoverGradient',
+				'current'        => 'galleryThumbBorderColourCurrent',
+				'current_aria'   => 'true',
 			)
 		);
 		if ( '' !== $thumb_colour_css ) {

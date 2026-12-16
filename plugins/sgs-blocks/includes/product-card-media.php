@@ -419,6 +419,8 @@ if ( ! function_exists( 'sgs_pcm_chrome_bases' ) ) {
 			'BorderStyle',
 			'BorderColour',
 			'BorderColourHover',
+			'BorderColourGradient',
+			'BorderColourHoverGradient',
 			'Radius',
 			'BoxShadow',
 			'BoxShadowColour',
