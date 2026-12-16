@@ -31,6 +31,7 @@
 // font size or spacing preset of the same px).
 import { ownedBySetting, paintedByHeld, heldStatesFor } from './fill-residual-owned.mjs';
 import { textHome, textLeak } from './fill-text-home.mjs';
+import { inheritPins, nests } from './fill-inherit-pin.mjs';
 import { opensOrCloses } from './fill-open-machinery.mjs';
 import { isCssProperty, canonicalName, initialOf, isInherited, longhandsOf, paintedProps } from './css-families.mjs';
 import { measuredHomes, paintAt } from './css-equivalence/effect.mjs';
@@ -337,13 +338,6 @@ function oneElement( reads, a, b ) {
 // How deep a part sits in the block (the root is 0): of two parts that are one box, the inner one is the element that paints
 // (the outer one wraps it), so its font, padding and paint are the draft element's.
 const depth = ( slot ) => ( slot ? String( slot ).trim().split( /\s*>\s*|\s+/ ).length : 0 );
-// Whether part `inner` sits inside part `outer` in the block's markup (every part sits inside the root): its path continues the
-// outer one's. Two paths to one element under different wrappers (an icon's glyph with and without its link) are alternatives,
-// not one inside the other.
-const nests = ( outer, inner ) => {
-	const [ o, i ] = [ String( outer ?? '' ).trim(), String( inner ?? '' ).trim() ];
-	return '' !== i && ( '' === o || ( i.length > o.length && i.startsWith( o ) && /^\s*>?\s/.test( i.slice( o.length ) ) ) );
-};
 // How many of the block's own settings (not the shared extensions every block carries on its root) paint a part.
 const paintedOn = ( cal, db, block, slot ) => Object.entries( cal?.settings || {} ).filter( ( [ a, c ] ) => ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) && 'sgs-ext' !== db?.prepare( 'SELECT source FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, a )?.source ).length;
 
@@ -617,9 +611,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		byNode.has( hit.rec.index ) || byNode.set( hit.rec.index, { rec: hit.rec, rows: [] } );
 		byNode.get( hit.rec.index ).rows.push( { row, target: hit.target } );
 	}
-	const refuse = ( { row }, reason ) => {
+	const refuse = ( { row, pin }, reason ) => {
 		out.refused.push( { node: row.node, block: row.block, slot: row.slot ?? '', property: row.property, state: row.state ?? null, value: row.value, reason } );
-		out.unmapped.push( { ...row, reason: `${ row.reason }; residual-css: not written: ${ reason }` } );
+		// A pin (lib/fill-inherit-pin.mjs) is no draft row: its refusal is listed, and leaves nothing unmapped.
+		pin || out.unmapped.push( { ...row, reason: `${ row.reason }; residual-css: not written: ${ reason }` } );
 	};
 	// A host block is visited before the blocks inside it, so a position rule written on it is there when they are checked.
 	for ( const { rec, rows: found } of [ ...byNode.values() ].sort( ( a, b ) => a.rec.index - b.rec.index ) ) {
@@ -918,6 +913,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			// state rule is never outranked by the rule's doubled scope (Spec 48 FR-48-109: a rule never fights a setting).
 			const guard = state ? '' : guardOf( heldStatesFor( { db, block: rec.name, attributes: node.attributes, cal, slot: target.slot, prop } ) );
 			decls.push( { r, prop, state, pseudo, guard, slot: cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
+			// The words inside this part inherit it: each keeps the draft's value through a rule of its own (lib/fill-inherit-pin.mjs).
+			! state && ! r.pin && kept.push( ...inheritPins( { rec, node, reads, target, cal, prop, widths: stated, values, row } ) );
 		}
 		// One rule per part, state and width range.
 		const groups = new Map();
@@ -956,10 +953,12 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 		out.bytes += bytes;
 		const why = 'all five equivalence layers failed and no setting of the block paints it on this part';
 		for ( const g of rules ) {
-			out.rules.push( { node: refOf( node ), block: rec.name, part: g.slot, state: g.state, range: rangeText( g.range ), declarations: g.decls.map( ( x ) => `${ x.prop }: ${ x.value }` ), css: g.css, bytes: Buffer.byteLength( g.css ), reason: why, tokens: [ ...new Set( g.decls.flatMap( ( x ) => x.d.refs ) ) ] } );
-			out.gaps.push( { node: refOf( node ), block: rec.name, slot: g.slot, properties: g.decls.map( ( x ) => x.prop ), range: g.range, css: g.css, how: PASS, control: g.decls.map( ( x ) => `a ${ x.prop }${ g.state ? ` (${ g.state })` : '' } setting on ${ g.slot || 'the root' }` ).join( '; ' ), reason: `custom-css: ${ why }` } );
+			const pinned = g.decls.filter( ( x ) => x.d.r.pin ).map( ( x ) => x.prop );
+			const own = g.decls.filter( ( x ) => ! x.d.r.pin );
+			out.rules.push( { node: refOf( node ), block: rec.name, part: g.slot, state: g.state, range: rangeText( g.range ), pinned, declarations: g.decls.map( ( x ) => `${ x.prop }: ${ x.value }` ), css: g.css, bytes: Buffer.byteLength( g.css ), reason: why, tokens: [ ...new Set( g.decls.flatMap( ( x ) => x.d.refs ) ) ] } );
+			own.length && out.gaps.push( { node: refOf( node ), block: rec.name, slot: g.slot, properties: own.map( ( x ) => x.prop ), range: g.range, css: g.css, how: PASS, control: own.map( ( x ) => `a ${ x.prop }${ g.state ? ` (${ g.state })` : '' } setting on ${ g.slot || 'the root' }` ).join( '; ' ), reason: `custom-css: ${ why }` } );
 		}
-		for ( const d of decls ) {
+		for ( const d of decls.filter( ( x ) => ! x.r.pin ) ) {
 			out.answered.push( { ...answer( d.r.row, d.widths ), settledDetail: `lib/fill-residual-css.mjs wrote it as Custom CSS (${ d.ranges.map( ( s ) => `${ rangeText( s.range ) } ${ s.value }` ).join( ', ' ) }): ${ why } (was: ${ d.r.row.reason })` } );
 		}
 		for ( const t of twins ) {
@@ -973,6 +972,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 	for ( const g of out.rules ) {
 		for ( const decl of g.declarations ) {
 			const property = decl.slice( 0, decl.indexOf( ':' ) );
+			if ( g.pinned?.includes( property ) ) {
+				continue;
+			}
 			const k = JSON.stringify( [ g.block, g.part, property, g.state ?? null ] );
 			rows.has( k ) || rows.set( k, { id: `residual:${ scope }:${ g.block }|${ g.part }|${ property }${ g.state ? `|${ g.state }` : '' }`, class: 'F-setting', framework: true, block: g.block, attribute: null, property, part: g.part, rowKey: g.part, state: g.state ?? null, surface: scope, instances: [], declared: [] } );
 			const row = rows.get( k );

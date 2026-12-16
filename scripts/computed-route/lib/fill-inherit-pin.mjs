@@ -1,0 +1,64 @@
+// An inherited text property written as a Custom CSS rule on a part passes to the words of every part inside it. Fill judged those
+// parts before the rule existed: a description whose font the draft sets to Source Sans 3 at 400 was settled "equal" to its own
+// calibrated paint (nothing written), then the residual pass wrote Montserrat 700 on the tile around it, and the clone's description
+// took the tile's font (Indus enquiry form, IN-120 and IN-147). The rule is the ancestor write that changes what the part inherits,
+// so the part's draft value is judged again here, after it: each text part inside the rule's part that the draft draws with another
+// value, and that no setting set on this node holds, gets a rule of its own beside the parent's, with the draft's value.
+//
+// inheritPins( { rec, node, reads, target, cal, prop, widths, values, row } )   the rows to add: [ { row, target, pin: true } ], one per
+//   such part. `values` is the rule's value at each width in `widths`. A part sitting inside another pinned or held part inherits that
+//   part's draft value, not the rule's, so it is judged against it (a span in a pinned description). Never for a state, a property
+//   that does not inherit, a pseudo-element or a special slot, a part with no words or one the draft does not read at a width.
+//
+// nests( outer, inner )   whether part `inner` sits inside part `outer` in the block's markup (every part sits inside the root): its
+//   path continues the outer one's. Two paths to one element under different wrappers (an icon's glyph with and without its link)
+//   are alternatives, not one inside the other.
+import { isInherited, paintedProps, canonicalName } from './css-families.mjs';
+import { LOOSE } from './resolve.mjs';
+
+export const nests = ( outer, inner ) => {
+	const [ o, i ] = [ String( outer ?? '' ).trim(), String( inner ?? '' ).trim() ];
+	return '' !== i && ( '' === o || ( i.length > o.length && i.startsWith( o ) && /^\s*>?\s/.test( i.slice( o.length ) ) ) );
+};
+
+const isSet = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
+
+// Whether a setting this node holds a value for paints `prop` at rest on `slot` (the part keeps its own look whatever the parts above it inherit).
+function heldAt( { cal, node, prop, slot } ) {
+	return Object.entries( cal?.settings ?? {} ).some( ( [ attr, o ] ) => ! o.state && isSet( node?.attributes?.[ attr ] ) && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( slot ) ) );
+}
+
+export function inheritPins( { rec, node, reads, target, cal, prop, widths, values, row } ) {
+	if ( ! isInherited( prop ) ) {
+		return [];
+	}
+	const at = ( t, w ) => {
+		const r = reads.widths?.[ w ]?.[ t.id ];
+		return r && ! r.missing && r.words && undefined !== r.styles?.[ prop ] && '' !== r.styles[ prop ] ? String( r.styles[ prop ] ).trim() : undefined;
+	};
+	const parts = rec.targets.filter( ( t ) => t.id !== target.id && t.slot && ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) && nests( target.slot, t.slot ) )
+		.sort( ( a, b ) => a.slot.length - b.slot.length );
+	const settled = [];
+	const pins = [];
+	for ( const t of parts ) {
+		const own = widths.filter( ( w ) => undefined !== at( t, w ) );
+		if ( ! own.length ) {
+			continue;
+		}
+		// What the part inherits: the nearest part above it that keeps its own draft value, else the rule's.
+		const above = settled.filter( ( s ) => nests( s.slot, t.slot ) ).sort( ( a, b ) => b.slot.length - a.slot.length )[ 0 ];
+		const inherited = ( w ) => ( above ? at( above, w ) : undefined ) ?? String( values[ w ] ).trim();
+		if ( heldAt( { cal, node, prop, slot: t.slot } ) ) {
+			settled.push( t );
+			continue;
+		}
+		const differs = own.filter( ( w ) => at( t, w ) !== inherited( w ) );
+		if ( ! differs.length ) {
+			continue;
+		}
+		settled.push( t );
+		const map = Object.fromEntries( own.map( ( w ) => [ w, at( t, w ) ] ) );
+		pins.push( { target: t, pin: true, row: { node: row.node, block: row.block, slot: t.slot, state: null, property: canonicalName( prop ), value: JSON.stringify( map ), reason: `inherit-pin: ${ target.slot || 'the root' } is written with ${ prop } ${ values[ differs[ 0 ] ] }, and the draft draws the words in ${ t.slot } with ${ at( t, differs[ 0 ] ) }, which they would inherit` } } );
+	}
+	return pins;
+}
