@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "return Boolean( r && l && l.x >= r.x + r.w );",
+		"replace": "return Boolean( r && l );",
+		"why": "a rail above or right of the list would get the layout container"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "return Boolean( r && l && l.x >= r.x + r.w );",
+		"replace": "return false;",
+		"why": "a rail beside the list would get no layout container"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "return Boolean( r && l && l.x >= r.x + r.w );",
+		"replace": "return Boolean( r && l && l.x > r.x + r.w );",
+		"why": "a list starting exactly at the rail's edge would get no container"
+	}
+]

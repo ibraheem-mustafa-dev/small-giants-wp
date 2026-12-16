@@ -1,0 +1,92 @@
+[
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": "const HOST_BLOCK = /^woocommerce\\//;",
+		"replace": "const HOST_BLOCK = /^(woocommerce|core)\\//;",
+		"why": "a core block with extension rows would get a derived record"
+	},
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": "const HOST_BLOCK = /^woocommerce\\//;",
+		"replace": "const HOST_BLOCK = /^woocommerce\\/product-template$/;",
+		"why": "the derived record would be a shop-only list, not every Woo host block"
+	},
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": "\t\t\tderived: true,\n",
+		"replace": "",
+		"why": "the setting would no longer say its placement is derived"
+	},
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": "\t\tsource: DERIVED_SOURCE,\n",
+		"replace": "\t\tsource: 'proved',\n",
+		"why": "the record would pass for a proved one"
+	},
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": " AND ( css_element IS NULL OR css_element = '' )",
+		"replace": "",
+		"why": "a row naming a part would be placed on the root"
+	},
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": "\t\t\tslot: '', slots: [ '' ], reaches: [ '' ],\n",
+		"replace": "\t\t\tslot: 'x', slots: [ 'x' ], reaches: [ 'x' ],\n",
+		"why": "a setting would paint a part that does not exist"
+	},
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": "const forms = listed.filter( modifierOf ).map( ( p ) => p.split( ':' )[ 1 ] );",
+		"replace": "const forms = [];",
+		"why": "the count and minimum forms would be lost, so the two rows could not be told apart"
+	},
+	{
+		"file": "lib/setting-record-host.mjs",
+		"find": "if ( DERIVED_SOURCE !== calibration?.source ) {",
+		"replace": "if ( false ) {",
+		"why": "a proved record's rows would also be offered as derived candidates"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "return hostRecord( handle, block, client );",
+		"replace": "return null;",
+		"why": "a Woo block would have no record again"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": ", ...derivedCandidates( ctx.db, ctx.calibration, block, short, state ) ]",
+		"replace": " ]",
+		"why": "the modifier rows would never be candidates, so nothing is written"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( 'grid-template-columns' === short && ! state ) {",
+		"replace": "if ( false ) {",
+		"why": "the minimum and the count would tie and write nothing"
+	},
+	{
+		"file": "lib/resolve-track-min.mjs",
+		"find": "(?:min\\(\\s*100%\\s*,\\s*)?",
+		"replace": "",
+		"why": "a minmax(min(100%, Npx), 1fr) draft would read as no minimum"
+	},
+	{
+		"file": "lib/resolve-track-min.mjs",
+		"find": "if ( ! auto.length || 1 !== mins.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a fixed-count draft would write a minimum"
+	},
+	{
+		"file": "lib/resolve-track-min.mjs",
+		"find": "( 'desktop' === tier || min !== above )",
+		"replace": "true",
+		"why": "a narrower width equal to the one above would repeat its value"
+	},
+	{
+		"file": "lib/resolve-track-min.mjs",
+		"find": "( 'desktop' === tier || min !== above )",
+		"replace": "( 'desktop' === tier )",
+		"why": "a narrower width that differs would lose its minimum"
+	}
+]

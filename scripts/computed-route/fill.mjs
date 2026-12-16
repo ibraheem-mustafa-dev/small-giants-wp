@@ -104,7 +104,7 @@ import { fillReport, unmappedList, readFailureRows, emptyPictureRows, passSettle
 import { emptySlotWrites, HOW as EMPTY_SLOT } from './lib/fill-empty-slot.mjs';
 import { calibrationFor } from './solve.mjs';
 import { prepareLooks, recordFixtures } from './lib/setting-record.mjs';
-import { assertPaints, treeBlocks, allowMissingPaintArg } from './lib/paint-gate.mjs';
+import { assertPaints, treeBlocks, allowMissingPaintArg, derivedBlocks } from './lib/paint-gate.mjs';
 import { motionSettled, motionRejudged, transitionListOutcomes } from './lib/fill-motion-settle.mjs';
 import { restWidthWrites } from './lib/fill-rest-width.mjs';
 import { stateMap } from './lib/state-map.mjs';
@@ -609,7 +609,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );
 		const steps = sweepSteps( reads.sweep, ( id ) => ( { node: refOf( flat[ Number( id.split( ':' )[ 0 ] ) ] ), slot: id.slice( id.indexOf( ':' ) + 1 ) } ) );
-		const report = fillReport( { client: o.client, surface: o.surface, draft: o.draftDir ? `${ o.draftDir } (served locally)` : url, nodes: nodes.length, targets: nodes.reduce( ( t, n ) => t + n.targets.length, 0 ), ...result, steps, entrances, snapshotPatch: { file: patchFile, entries: states.patchEntries }, sweepSkipped: false === o.sweep, missingPaint } );
+		const report = fillReport( { client: o.client, surface: o.surface, draft: o.draftDir ? `${ o.draftDir } (served locally)` : url, nodes: nodes.length, targets: nodes.reduce( ( t, n ) => t + n.targets.length, 0 ), ...result, steps, entrances, snapshotPatch: { file: patchFile, entries: states.patchEntries }, sweepSkipped: false === o.sweep, missingPaint, derivedRecords: derivedBlocks( treeBlocks( skeleton ), calFor ) } );
 		const divergences = fs.existsSync( ledgerFile ) ? path.relative( outDir, ledgerFile ).split( path.sep ).join( '/' ) : null;
 		const cfg = walkerConfigs( { surface: o.surface, nodes, tree, inventory, draftUrl: readUrl, liveUrl: o.liveUrl, open: o.open || null, opener: walkOpener, notApplicable: notOffered, divergences, state: Object.keys( entry.states || {} )[ 0 ] || 'opening', walk, prime: o.livePrime || null, writes: result.writes, settled: result.settled || [], calFor: nodeCal } );
 		const put = ( name, text ) => fs.writeFileSync( path.join( outDir, name ), text );

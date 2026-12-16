@@ -1,0 +1,86 @@
+// The record of a WooCommerce block SGS adds settings to (R251, Spec 48 FR-48-61 "Host blocks"). An `sgs/*` block has a setting record
+// proved against its own render (plugins/sgs-blocks/scripts/setting-record/); a `woocommerce/*` block has none, because WooCommerce
+// draws it and the record builder renders only blocks that have their own folder. The settings SGS adds to such a block are
+// rows of the framework DB's `block_attributes` (source `sgs-ext`, from the extension roster) that name the CSS property they paint
+// and, when they paint a part of the block, the part's name. A row with a css_property and no part paints the block's own root,
+// the one element every Woo block has, so a record of those rows is derived without drawing anything:
+//   - settings[ name ]  { slot: '', slots: [ '' ], property, forms, state, derived: true, ... } for each such row; a property with a
+//     modifier (`grid-template-columns:count`, a track count, lib/db.mjs::modifierOf) is placed as the property it modifies and its
+//     form is the modifier (`count`), as the resolver then writes a number of columns and never a track list;
+//   - elements          the root alone, with no default paint: a derived record knows nothing of the block's default look, so a
+//     read is judged against nothing (the resolver compares a draft value with a default only where the look holds one);
+//   - source, derived   `derived-from-attributes` and the reason, so every reader and report can say the placement is read from the
+//     rows, not proved against a render (lib/paint-gate.mjs::derivedLine, lib/fill-report.mjs).
+// A row that names a part of its own (a cart's summary bar, a filter's close button) has no element to be placed on and is left out,
+// so a block whose rows all name a part has no derived record and stays as it was (null). Never a block or setting name.
+import { modifierOf, listedProperties, attrRow } from './db.mjs';
+import { paintedProps } from './css-families.mjs';
+
+export const DERIVED_SOURCE = 'derived-from-attributes';
+const HOST_BLOCK = /^woocommerce\//;
+const WIDTHS = [ 375, 768, 1440 ];
+
+// Whether a block is one WooCommerce draws, which the derived record covers.
+export const isHostBlock = ( block ) => HOST_BLOCK.test( String( block ) );
+
+// The record of a block's root-placed extension rows, or null when the block is not a host block or has none. `db`: the framework
+// DB (read only).
+export function hostRecord( db, block, client = null ) {
+	if ( ! isHostBlock( block ) ) {
+		return null;
+	}
+	const rows = db.prepare( "SELECT attr_name, css_property, css_state FROM block_attributes WHERE block_slug = ? AND source = 'sgs-ext' AND css_property IS NOT NULL AND css_property != '' AND ( css_element IS NULL OR css_element = '' ) ORDER BY attr_name" ).all( block );
+	if ( ! rows.length ) {
+		return null;
+	}
+	const settings = {};
+	for ( const r of rows ) {
+		const listed = String( r.css_property ).split( ',' ).map( ( p ) => p.trim() ).filter( Boolean );
+		// `grid-template-columns:count`: the leaf after the colon is the form the property is held in.
+		const forms = listed.filter( modifierOf ).map( ( p ) => p.split( ':' )[ 1 ] );
+		const props = [ ...new Set( listed.map( ( p ) => modifierOf( p ) || listedProperties( p )[ 0 ] ).filter( Boolean ) ) ];
+		settings[ r.attr_name ] = {
+			slot: '', slots: [ '' ], reaches: [ '' ],
+			property: props[ 0 ],
+			...( props.length > 1 ? { properties: props } : {} ),
+			state: r.css_state || null,
+			forms,
+			transform: null,
+			reachedAt: [ ...WIDTHS ],
+			effects: [],
+			tiers: [ [] ],
+			derived: true,
+		};
+	}
+	return {
+		block,
+		client,
+		source: DERIVED_SOURCE,
+		derived: { why: `${ block } has no setting record: its ${ rows.length } extension setting${ 1 === rows.length ? '' : 's' } (${ rows.map( ( r ) => r.attr_name ).join( ', ' ) }) are placed on the block's root from their framework DB rows (a css_property and no part of their own), read and not proved against a render` },
+		settings,
+		discovered: {},
+		elements: { '': Object.fromEntries( WIDTHS.map( ( w ) => [ w, {} ] ) ) },
+		dead: [],
+		unplaced: {},
+		replacesBlock: [],
+		untestedStates: [],
+		unproved: {},
+		noMarker: [],
+		oneWidth: [],
+		rejected: [],
+		recordKey: null,
+	};
+}
+
+// The extension rows of a derived record's settings that paint `prop` in `state`, as the resolver's candidate rows
+// (lib/db.mjs::candidates shape), for a setting whose stored property is a modifier row (`grid-template-columns:count`):
+// candidates() never matches those by the property they modify, and a derived record states which property each holds.
+export function derivedCandidates( db, calibration, block, prop, state = null ) {
+	if ( DERIVED_SOURCE !== calibration?.source ) {
+		return [];
+	}
+	return Object.entries( calibration.settings || {} )
+		.filter( ( [ , e ] ) => e.derived && paintedProps( e ).includes( prop ) && ( e.state || null ) === ( state || null ) )
+		.map( ( [ name ] ) => attrRow( db, block, name ) )
+		.filter( Boolean );
+}

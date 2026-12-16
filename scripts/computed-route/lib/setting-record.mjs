@@ -35,6 +35,7 @@ import { INHERITED } from './calibrate-props.mjs';
 import { bandSetting } from './fill-band.mjs';
 import { variantOnlyOf } from './setting-variant.mjs';
 import { gatedByOf } from './resolve-switch-gate.mjs';
+import { hostRecord } from './setting-record-host.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
@@ -740,7 +741,8 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	const handle = db || ( dbMemo ||= openDb() );
 	const rec = recordRows( handle, block );
 	if ( ! rec.hasRecord ) {
-		return null;
+		// A WooCommerce block has no record: the root-placed rows of its extension settings give a derived one (lib/setting-record-host.mjs).
+		return hostRecord( handle, block, client );
 	}
 	const { look, missing } = client ? siteLook( block, client, { dir, repo, ...( undefined === build ? {} : { build } ) } ) : { missing: 'no client named, so no site look to read' };
 	const facts = look?.settingFacts || {};

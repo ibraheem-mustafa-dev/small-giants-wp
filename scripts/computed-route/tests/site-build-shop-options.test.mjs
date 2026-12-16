@@ -107,8 +107,6 @@ test( 'MUST FAIL: the shop draft decides the theme\'s shop options: the drawer w
 		sgs_shop_drawer_caps: true,
 		sgs_shop_filter_panel_style: 'plain',
 		sgs_shop_filter_desktop_heading: false,
-		sgs_shop_filters_width: 270,
-		sgs_shop_layout_gap: 40,
 		sgs_shop_toggle_count: true,
 		sgs_shop_toggle_place: 'toolbar',
 		sgs_shop_sticky_trigger: false,
@@ -208,7 +206,7 @@ test( 'runShopOptions writes only the site option with --apply and reads it back
 		const log = [];
 		assert.equal( runShopOptions( { repo: tmp, client: 'demo', runPhp, apply: false, log: ( l ) => log.push( l ), error: ( l ) => log.push( l ) } ), 0 );
 		assert.equal( writes.length, 0 );
-		assert.ok( log.some( ( l ) => /sgs_shop_filters_width is not written: the shop template tree has no sgs\/container carrying the class sgs-shop-layout/.test( l ) ), 'the rail width has a block home, and none in this tree' );
+		assert.ok( ! log.some( ( l ) => /sgs_shop_filters_width|sgs_shop_layout_gap/.test( l ) ), 'the rail width and gap are Fill\'s: the step names neither' );
 		assert.ok( log.some( ( l ) => /not written: sgs_shop_toggle_look: /.test( l ) ) );
 		assert.equal( runShopOptions( { repo: tmp, client: 'demo', runPhp, apply: true, log: () => {}, error: ( l ) => log.push( l ) } ), 0 );
 		assert.equal( writes.length, 1 );
@@ -216,7 +214,6 @@ test( 'runShopOptions writes only the site option with --apply and reads it back
 		// The options a block owns (settings.json) are no theme mod any more: they land on the template's blocks when the site build makes it.
 		assert.equal( writes[ 0 ].sgs_shop_filter_drawer_breakpoint, undefined );
 		assert.equal( mods.sgs_shop_count_label, undefined );
-		assert.equal( writes[ 0 ].sgs_shop_layout_gap, undefined );
 		assert.ok( log.some( ( l ) => /sgs_shop_sort_size is not written: the shop template tree has no woocommerce\/catalog-sorting/.test( l ) ), 'an option whose block the template lacks is reported' );
 		assert.ok( log.some( ( l ) => /^  sgs_shop_filter_drawer_breakpoint -> woocommerce\/product-filters sgsShopDrawerBreakpoint = 1060: set on the block when the site build makes the archive-product template/.test( l ) ), 'the dry run says where the drawer width lands' );
 		assert.ok( log.some( ( l ) => /^note: shop options: sgs_shop_count_label: woocommerce\/product-results-count holds sgsShopCountLabel "%d pairs" in the template, the draft's "%d frames"/.test( l ) ), 'a value the block holds that differs is noted' );
@@ -242,13 +239,13 @@ test( 'site-build.mjs runs the shop options step on its own flag, in a dry run a
 	assert.match( src, /provisionalIds, shopSwitchTerm: shopSwitchTerm\(\) \} \)/ );
 } );
 
-test( 'Eye Care\'s saved shop artefacts decide its sort menu, panel, rail width and gap, heading and on-off row as its draft draws them', () => {
+test( 'Eye Care\'s saved shop artefacts decide its sort menu, panel, heading and on-off row as its draft draws them, and no rail width or gap (Fill writes those)', () => {
 	const a = readShopArtefacts( { repo: REPO, client: 'eye-care-ward-end' } );
 	const d = values( decideShopOptions( a ) );
 	assert.equal( d.sgs_shop_sort_menu, 'menu_order|Featured\nprice|Price: low to high\nprice-desc|Price: high to low\nsgs_biggest_saving|Biggest saving\nsgs_brand_az|Brand A–Z' );
 	assert.equal( d.sgs_shop_filter_panel_style, 'plain' );
-	assert.equal( d.sgs_shop_filters_width, 270 );
-	assert.equal( d.sgs_shop_layout_gap, 40 );
+	assert.equal( d.sgs_shop_filters_width, undefined );
+	assert.equal( d.sgs_shop_layout_gap, undefined );
 	assert.equal( d.sgs_shop_filter_desktop_heading, false );
 	assert.equal( d.sgs_shop_filter_boolean_position, 'bottom' );
 	assert.equal( d.sgs_shop_hide_zero_decimals, true );
@@ -284,7 +281,7 @@ const SHOP_LAYOUT = () => [ node( 'sgs/container', { className: 'main' }, [ node
 const flat = ( list ) => list.flatMap( ( n ) => [ n, ...flat( n.innerBlocks || [] ) ] );
 const findNode = ( list, name ) => flat( list ).find( ( n ) => name === n.name );
 
-test( 'MUST FAIL: the shop template takes the on-off filter as an sgs/filter-switch block at the row place, the draft Filter button as an sgs/button with its kit, and the rail width and gap on the layout container; no shop option is left for a theme mod', () => {
+test( 'MUST FAIL: the shop template takes the on-off filter as an sgs/filter-switch block at the row place, the draft Filter button as an sgs/button with its kit, and the layout container as Fill left it; no shop option is left for a theme mod', () => {
 	const plan = planShopBlocks( ARTEFACTS(), SHOP_LAYOUT(), 'polarised' );
 	const panel = findNode( plan.tree, 'woocommerce/product-filters' );
 	assert.deepEqual( panel.innerBlocks.map( ( n ) => n.name ), [ 'woocommerce/product-filter-active', 'sgs/filter-switch' ], 'the draft on-off row follows its groups: the last block of the panel' );
@@ -292,7 +289,7 @@ test( 'MUST FAIL: the shop template takes the on-off filter as an sgs/filter-swi
 	const wrapper = plan.tree[ 0 ].innerBlocks;
 	assert.deepEqual( wrapper.map( ( n ) => n.name ), [ 'sgs/button', 'sgs/container' ], 'the Filter button sits ahead of the layout' );
 	assert.deepEqual( wrapper[ 0 ].attributes, { label: 'Filter', className: 'sgs-shop-filters__toggle', sgsShopTogglePlace: 'toolbar', sgsShopHideStickyTrigger: true } );
-	assert.deepEqual( wrapper[ 1 ].attributes, { className: 'sgs-shop-layout', gridTemplateColumns: { desktop: '270px 1fr' }, gap: { desktop: '40px' } } );
+	assert.deepEqual( wrapper[ 1 ].attributes, { className: 'sgs-shop-layout' }, 'the layout container keeps the tracks and gap Fill wrote on it: the step adds none' );
 	assert.equal( findNode( plan.tree, 'sgs/container' ) && wrapper[ 1 ].innerBlocks[ 0 ].attributes.sgsShopPanelStyle, 'plain' );
 	assert.deepEqual( plan.other, [], 'every decided option has a block, a site option or the switch place' );
 	assert.ok( ! plan.placed.written.some( ( w ) => 'sgs_shop_filter_boolean_position' === w.option ) );

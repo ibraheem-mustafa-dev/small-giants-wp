@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "( readsRegion ? { ...n, draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } :",
+		"replace": "( false ? { ...n } :",
+		"why": "the product list would get no draftRef"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "...( n.readsRegion ? { readsRegion: true } : {} ), innerBlocks",
+		"replace": "innerBlocks",
+		"why": "the marker would be lost in the copy, so the list is not read"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "( readsRegion ? { ...n, draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } :",
+		"replace": "( true ? { ...n, draftRef: finder( e ), draftFingerprint: m.fingerprint( e ) } :",
+		"why": "every inner block would read the region, the cards too"
+	},
+	{
+		"file": "data/skeleton-decisions.json",
+		"find": "\"name\": \"woocommerce/product-template\", \"readsRegion\": true,",
+		"replace": "\"name\": \"woocommerce/product-template\",",
+		"why": "the rule would no longer mark the list"
+	}
+]

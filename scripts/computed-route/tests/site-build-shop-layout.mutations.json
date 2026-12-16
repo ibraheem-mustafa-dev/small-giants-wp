@@ -127,13 +127,13 @@
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "if ( ev.rail && decided.set.sgs_shop_layout_gap ) {",
+		"find": "if ( railBeside( ev ) ) {",
 		"replace": "if ( false ) {",
 		"why": "the site build places no layout container"
 	},
 	{
 		"file": "lib/site-build-shop-options.mjs",
-		"find": "if ( ev.rail && decided.set.sgs_shop_layout_gap ) {",
+		"find": "if ( railBeside( ev ) ) {",
 		"replace": "if ( ev.rail ) {",
 		"why": "a column drawn above or to the right of the list gets the theme's left column"
 	},

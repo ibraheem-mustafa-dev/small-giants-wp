@@ -12,7 +12,8 @@
 //   - the wrapper's settings that lay children out (those the framework DB paints at the container's `inner` element, and `layout`)
 //     move to the new container; a wrapper holding anything else beside the two (a heading, a toolbar) stacks it around the layout,
 //     with its own gap;
-//   - a column width the bridge cannot carry (a fraction, a minmax()) is left for the measured one (placeShopSettings).
+//   - a column width the bridge cannot carry (a fraction, a minmax()) is not moved: the layout keeps the theme's own width and the note says so (no
+//     measured width is invented: the tracks and the gap on the container are the wrapper's own settings, which Fill wrote, R251).
 // No layout is placed, with a note, where the theme's two columns would not draw the draft: something between the two branches, the
 // list ahead of the column, or a lowest block that is no sgs/container. The caller says whether the draft draws the column to the
 // left of the list. It runs on the Filled tree, since Fill reads the draft's wrapper as one element.
@@ -85,7 +86,7 @@ export function placeShopLayout( tree ) {
 			if ( 'gridTemplateColumns' !== name || carried( own[ name ] ) ) {
 				attributes[ name ] = own[ name ];
 			} else {
-				notes.push( `the filter column's width ${ JSON.stringify( own[ name ] ) } is no single length, so the shop layout takes the width measured in the draft` );
+				notes.push( `the filter column's width ${ JSON.stringify( own[ name ] ) } is no single length the layout container can carry, so the shop layout keeps the theme's own column width (a gap row: no setting holds it)` );
 			}
 			if ( alone || 'gap' !== name ) {
 				delete own[ name ];
