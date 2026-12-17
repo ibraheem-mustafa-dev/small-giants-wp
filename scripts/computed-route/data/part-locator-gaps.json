@@ -341,7 +341,6 @@
 		"shopsort woocommerce/catalog-sorting": [],
 		"shopfilter woocommerce/product-filters": [],
 		"orderitems sgs/order-items": [
-			"thumb-image",
 			"wrapper"
 		]
 	},
@@ -352,18 +351,30 @@
 		},
 		"wc woocommerce/cart": {
 			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet"
+			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		},
 		"wc woocommerce/checkout": {
 			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet"
+			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		},
 		"drawer sgs/cart": {
 			"itemInfo": "the basket drawer's item info block (itemInfo) came into the framework database after the first baseline; no locator yet"
 		},
 		"shopfilter woocommerce/product-filters": {
 			"filter-drawer": "the shop filter drawer's header and drawer (filter-drawer, filter-header) came into the framework database after the first baseline; no locator yet",
-			"filter-header": "the shop filter drawer's header and drawer (filter-drawer, filter-header) came into the framework database after the first baseline; no locator yet"
+			"filter-header": "the shop filter drawer's header and drawer (filter-drawer, filter-header) came into the framework database after the first baseline; no locator yet",
+			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
+		},
+		"shopchips woocommerce/product-filter-chips": {
+			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
+		},
+		"shopcount woocommerce/product-results-count": {
+			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
+		},
+		"shopsort woocommerce/catalog-sorting": {
+			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		}
 	}
 }

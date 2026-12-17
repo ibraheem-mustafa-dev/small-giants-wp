@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'max-width', 'flex-basis', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ];",
-		"replace": "'max-width', 'flex-basis' ];",
+		"find": "'flex-basis', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top'",
+		"replace": "'flex-basis', 'margin-top'",
 		"why": "the padding the draft states is never read"
 	},
 	{

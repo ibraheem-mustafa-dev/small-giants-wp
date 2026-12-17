@@ -115,7 +115,7 @@
 			"entryOf": "shop"
 		},
 		"confirmation": {
-			"_comment": "The order confirmation's order lines card (F-44): sgs/order-items' look read from the draft's lines and their totals row on the confirmation page the template-order-confirmation entry names (its draftIndex). Parts are keyed by the css_element of the block's rows; its thumbnail settings carry no css_element in the database, so they have no locator yet. The order page needs a real order to be seen, so the surface carries verify false: --verify reads, compares and writes it but opens no live page.",
+			"_comment": "The order confirmation's order lines card (F-44): sgs/order-items' look read from the draft's lines and their totals row on the confirmation page the template-order-confirmation entry names (its draftIndex). Parts are keyed by the css_element of the block's rows; its thumbnail settings sit on the css_element thumb-image, located as the picture of each line. The order page needs a real order to be seen, so the surface carries verify false: --verify reads, compares and writes it but opens no live page.",
 			"group": "orderitems",
 			"block": "sgs/order-items",
 			"pageRole": "order-confirmation",
@@ -4723,6 +4723,30 @@
 				},
 				"value": {
 					"sameAs": "totalValue"
+				},
+				"thumb-image": {
+					"_comment": "The picture of each order line (the thumbnail settings sit on this part): its img, or where the draft paints the thumbnail as a CSS background (no img), the picture square itself.",
+					"any": [
+						{
+							"from": "lines",
+							"match": {
+								"tag": [
+									"img"
+								]
+							},
+							"perRoot": true,
+							"pick": "first"
+						},
+						{
+							"from": "lines",
+							"match": {
+								"paint": "image",
+								"square": true
+							},
+							"perRoot": true,
+							"pick": "first"
+						}
+					]
 				}
 			}
 		},

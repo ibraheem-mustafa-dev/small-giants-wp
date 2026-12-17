@@ -68,6 +68,13 @@ test( 'MUST FAIL: the order lines card\'s parts are found and paired with the or
 	}
 } );
 
+test( 'MUST FAIL: the order lines\' picture is the thumbnail part: the picture square a draft paints as a CSS background, or its img', async () => {
+	const square = await read( CARD( LINE( '1 × Zookies', 'Classic', '£21.50' ) ), [ 'thumb-image' ] );
+	assert.equal( ( square[ 'thumb-image' ] || [] ).length, 1, 'the 56px square painted with a background image is the picture' );
+	const img = await read( CARD( `<div style="display:grid;grid-template-columns:56px 1fr auto;gap:12px"><img alt="" width="80" height="40" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><div>1 × Zookies</div><div>Classic</div></div><div>£21.50</div></div>` ), [ 'thumb-image' ] );
+	assert.equal( ( img[ 'thumb-image' ] || [] ).length, 1, 'an img that is not square is the picture' );
+} );
+
 test( 'negative controls: a card of two lines reads each line, a totals row is never a line, and a page with no amounts has no lines', async () => {
 	const two = await read( CARD( LINE( '1 × Zookies', 'Classic', '£21.50' ) + LINE( '2 × Brownies', 'Gooey', '£9.00' ) ) );
 	assert.equal( two.row.length, 2 );

@@ -19,7 +19,7 @@ import { WC, applyPlanTree, checkoutDraft, planCheckoutContent } from './site-bu
 import { CART, applyCartPlanTree, cartDraft, planCartContent } from './site-build-cart-content.mjs';
 import { fingerprintOf } from './identity.mjs';
 import { inventoryModel } from './skeleton-model.mjs';
-import { attrRow, openDb } from './db.mjs';
+import { attrRow, openDb, paintsCss } from './db.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -35,12 +35,12 @@ export const defaultContent = ( role, repo = REPO ) => fs.readFileSync( path.joi
 function toNode( block, m, notes, db ) {
 	const el = block.draftKey ? m?.byKey?.[ block.draftKey ] : null;
 	block.draftKey && ! el && notes.push( `${ block.name } was read from ${ block.draftKey }, which the inventory does not hold, so Fill reads no look for it` );
-	// A setting that paints a property is never a node's attribute in a skeleton (lint rule R-47-10): the default composition's own
+	// A setting that paints a property (`paintsCss`: a mode or switch with an `input:` property paints nothing) is never a node's attribute in a skeleton (lint rule R-47-10): the default composition's own
 	// (the "You may be interested in" heading's colour and margin) travels in `decided`, which Fill writes as it stands.
 	const attributes = {};
 	const decided = { ...( block.decided ? structuredClone( block.decided ) : {} ) };
 	for ( const [ k, v ] of Object.entries( block.attrs ) ) {
-		( 'style' === k || attrRow( db, block.name, k )?.css_property ? decided : attributes )[ k ] = structuredClone( v );
+		( 'style' === k || paintsCss( attrRow( db, block.name, k ) ) ? decided : attributes )[ k ] = structuredClone( v );
 	}
 	return {
 		name: block.name,

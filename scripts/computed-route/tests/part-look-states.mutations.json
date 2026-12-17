@@ -30,15 +30,15 @@
 		"why": "a hover shadow setting is not a hover look row"
 	},
 	{
-		"file": "lib/fill-part-look.mjs",
-		"find": "row.attr_name.replace( /(Hover)$/, 'Colour$1' ), row.attr_name.replace( /(Hover)$/, 'Color$1' ) ]",
-		"replace": "]",
+		"file": "lib/part-look-resolve.mjs",
+		"find": "attr.replace( /(Hover)$/, 'Colour$1' ), attr.replace( /(Hover)$/, 'Color$1' ) ].find(",
+		"replace": "].find(",
 		"why": "a hover shadow's colour setting is not found, so its colour is written into the shadow text"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "companion && mark( companion, 'written', null, { code: 'companion' } );",
-		"replace": "void companion;",
+		"find": "const companion = rows.find( ( r ) => r.attr_name === attr && r.css_state && ! look.includes( r ) );\n\t\t\t\tcompanion && mark( companion, 'written', null, { code: 'companion' } );",
+		"replace": "const companion = rows.find( ( r ) => r.attr_name === attr && r.css_state && ! look.includes( r ) );\n\t\t\t\tvoid companion;",
 		"why": "the hover colour companion row stays reported as unread"
 	}
 ]

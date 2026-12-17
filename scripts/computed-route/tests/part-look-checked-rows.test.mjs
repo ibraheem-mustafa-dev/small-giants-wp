@@ -1,5 +1,5 @@
 // R138 (MM-143). A radio card or dot the draft draws chosen is read from the chosen copy: lib/fill-part-look.mjs::lookRowsOf keeps the
-// framework database's `checked` rows (sgsOptionChosenBackground|BorderColour|Shadow, sgsRadioIndicatorCheckedFill) for a part whose locator
+// framework database's `checked` rows (sgsOptionChosenBackground|BorderColour|Shadow|ShadowColour, sgsRadioIndicatorCheckedFill) for a part whose locator
 // names `checkedFrom`, buildLook writes them from the located chosen elements, and the part's rest settings are read from the copies that
 // are not chosen (a chosen card against the others is a state, not a conflict among instances: R125 a). Rows from the real database for
 // the recorded half, planted rows and reads for the rest, no browser.
@@ -11,12 +11,12 @@ import { READ_PROPS, buildLook, checkedFromOf, lookRowsOf } from '../lib/fill-pa
 import { blockRows } from '../lib/part-look-run.mjs';
 
 const WC = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.wc;
-const CHECKED = [ 'sgsOptionChosenBackground', 'sgsOptionChosenBorderColour', 'sgsOptionChosenShadow', 'sgsRadioIndicatorCheckedFill' ];
+const CHECKED = [ 'sgsOptionChosenBackground', 'sgsOptionChosenBorderColour', 'sgsOptionChosenShadow', 'sgsOptionChosenShadowColour', 'sgsRadioIndicatorCheckedFill' ];
 
 for ( const block of [ 'woocommerce/checkout', 'woocommerce/cart' ] ) {
 	test( `${ block }: the checked-state rows are among the rows the look reader pairs`, () => {
 		const { rows } = blockRows( block );
-		assert.deepEqual( rows.filter( ( r ) => 'checked' === r.css_state ).map( ( r ) => r.attr_name ).sort(), [ ...CHECKED ].sort(), 'the database holds the four checked rows' );
+		assert.deepEqual( rows.filter( ( r ) => 'checked' === r.css_state ).map( ( r ) => r.attr_name ).sort(), [ ...CHECKED ].sort(), 'the database holds the five checked rows' );
 		const kept = lookRowsOf( rows, WC ).map( ( r ) => r.attr_name );
 		assert.deepEqual( CHECKED.filter( ( a ) => ! kept.includes( a ) ), [], 'lookRowsOf drops a checked row, so the chosen option\'s look is never read' );
 	} );

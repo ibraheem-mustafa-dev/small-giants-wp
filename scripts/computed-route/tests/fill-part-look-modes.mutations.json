@@ -61,8 +61,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "value: null === key ? w.value : { ...( whole || {} ), [ key ]: w.value }",
-		"replace": "value: null === key ? w.value : { [ key ]: w.value }",
+		"find": "value: null === key ? value : { ...( whole || {} ), [ key ]: value }",
+		"replace": "value: null === key ? value : { [ key ]: value }",
 		"why": "a key write drops the object's other keys"
 	},
 	{
@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "attrExists: o.attrExists ?? settingDeclared( o.db ), pairedByFill",
-		"replace": "attrExists: o.attrExists ?? ( ( b ) => b.startsWith( 'sgs/' ) ), pairedByFill",
+		"find": "attrExists: o.attrExists ?? settingDeclared( o.db ),",
+		"replace": "attrExists: o.attrExists ?? ( ( b ) => b.startsWith( 'sgs/' ) ),",
 		"why": "settings are checked in block.json, which lists no WooCommerce block's extension settings"
 	},
 	{
@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "attrExists: o.attrExists ?? settingDeclared( o.db ), pairedByFill: o.pairedByFill } );",
-		"replace": "attrExists: o.attrExists ?? settingDeclared( o.db ) } );",
+		"find": ", pairedByFill: o.pairedByFill } );",
+		"replace": " } );",
 		"why": "Fill's pairing test is not handed to the writer"
 	},
 	{
