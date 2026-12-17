@@ -448,14 +448,18 @@ export function intakeInputsMissing( { client, build, stages, surfaces, keys, in
 // Returns { surfaces, base, target }: the retargeted manifest, the live address of every page read or built (the site's own,
 // unless `liveOverride` is given) and the site's target.
 // `only` is the run's --only list: a header, footer or drawer surface outside it keeps its committed id (nothing builds it), while one
-// inside it takes the site's own post or the run stops naming the row (lib/layout-posts.mjs). `layout` replaces the site read (tests);
+// inside it takes the site's own post or the run stops naming the row (lib/layout-posts.mjs). A surface outside it whose post ids belong
+// to a site that shares none with `site` is left out of the run's manifest and named in one log line (lib/site-targets.mjs::surfacesOnSite). `layout` replaces the site read (tests);
 // `client` names the client in that message.
 export function prepareSite( { site, surfaces, targets, repo, liveOverride = null, only = null, layout = null, client } ) {
 	const target = targetOf( site, targets );
 	assertUnprotected( site, targets );
 	assertScratchRunPlace( site, repo );
+	const left = [];
+	const placed = surfacesOnSite( surfaces, site, targets, { only, layout, client, left } );
+	left.length && console.log( `site-run: ${ left.length } surface(s) outside --only left out, their post ids belong to another site: ${ left.map( ( l ) => `${ l.key } (${ l.site })` ).join( ', ' ) }` );
 	return {
-		surfaces: surfacesOnSite( surfaces, site, targets, { only, layout, client } ),
+		surfaces: placed,
 		base: liveOverride ? liveOverride.replace( /\/+$/, '' ) : siteUrl( target, repo ),
 		target,
 	};

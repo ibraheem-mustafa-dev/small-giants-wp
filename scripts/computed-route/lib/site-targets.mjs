@@ -106,9 +106,23 @@ export function surfaceOnSite( entry, site, targets, { layout = null, client } =
 // Every entry of a surfaces.json object on `site` (surfaceOnSite each): the whole manifest of a run, so no stage reads an entry's old site.
 // No site returns the object as it is; one entry that cannot be matched to the site's post ids throws before any stage runs. `only` (a list
 // of keys) limits the layout post lookup, which throws for a layout the site lacks, to the surfaces the run builds: the others keep their
-// committed layout id and are not run. `layout`, `client`: see surfaceOnSite.
-export function surfacesOnSite( surfaces, site, targets, { only = null, layout = null, client } = {} ) {
-	return site ? Object.fromEntries( Object.entries( surfaces ).map( ( [ key, entry ] ) => [ key, surfaceOnSite( entry, site, targets, { layout: only && ! only.includes( key ) ? false : layout, client } ) ] ) ) : surfaces;
+// committed layout id and are not run. An entry outside `only` whose site does not share the run site's post ids (a surface built on a
+// scratch copy that is gone) is left out of the manifest, so no stage can read it, and its key and site go into `left` (an array the
+// caller prints); a run with no `only` still throws for it. `layout`, `client`: see surfaceOnSite.
+export function surfacesOnSite( surfaces, site, targets, { only = null, layout = null, client, left = null } = {} ) {
+	if ( ! site ) {
+		return surfaces;
+	}
+	const out = {};
+	for ( const [ key, entry ] of Object.entries( surfaces ) ) {
+		const outside = Boolean( only ) && ! only.includes( key );
+		if ( outside && entry?.site && entry.site !== site && ! sharesIds( entry.site, site, targets ) ) {
+			left?.push( { key, site: entry.site } );
+			continue;
+		}
+		out[ key ] = surfaceOnSite( entry, site, targets, { layout: outside ? false : layout, client } );
+	}
+	return out;
 }
 
 // A run that writes `site` stops when its target carries a `protected` reason. A site with no target carries none.

@@ -71,6 +71,19 @@ test( 'MUST FAIL: one entry that names a site with other post ids stops the whol
 	assert.throws( () => surfacesOnSite( { a: entry( { site: undefined } ) }, 'local-mediatest-x', targets ), /names no site/ );
 } );
 
+test( 'MUST FAIL: an entry outside --only whose post ids belong to another site is left out and named; inside --only, or with no --only, it still stops the run', () => {
+	const mixed = { ...manifest(), gone: entry( { site: 'local-other', envFile: '.claude/secrets/local-other.env', envKey: 'LOCALOTHER' } ) };
+	const left = [];
+	const on = surfacesOnSite( mixed, 'local-mediatest-x', targets, { only: [ 'home' ], left, layout: false } );
+	assert.ok( ! ( 'gone' in on ), 'no stage can read the entry' );
+	assert.deepEqual( left, [ { key: 'gone', site: 'local-other' } ] );
+	assert.equal( on.home.site, 'local-mediatest-x', 'the run\'s surface moves as before' );
+	assert.equal( on.contact.site, 'local-mediatest-x', 'an entry outside --only that shares the post ids still moves' );
+	assert.throws( () => surfacesOnSite( mixed, 'local-mediatest-x', targets, { only: [ 'home', 'gone' ], layout: false } ), /does not share post ids with local-other/, 'negative control: the run builds it' );
+	assert.throws( () => surfacesOnSite( mixed, 'local-mediatest-x', targets, { layout: false } ), /does not share post ids with local-other/, 'negative control: no --only' );
+	assert.throws( () => surfacesOnSite( { ...manifest(), odd: entry( { site: undefined } ) }, 'local-mediatest-x', targets, { only: [ 'home' ], layout: false } ), /names no site/, 'an entry naming no site still stops the run' );
+} );
+
 test( 'MUST FAIL: prepareSite on a scratch copy retargets every surface and takes the live address from that copy', async () => {
 	await withSecrets( () => {
 		const r = prepareSite( { site: 'local-mediatest-x', surfaces: manifest(), targets, repo: repo( 'worktree' ) } );
