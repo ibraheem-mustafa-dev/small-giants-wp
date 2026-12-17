@@ -917,7 +917,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `setting-record/included-files.php` | script-call | Loaded before the offline runner (php -d auto_prepend_file=...) by the setting check's renderer (render.py::Renderer): when the render ends it writes… |
 | `setting-record/instances.py` | manifest+script-call+skill | The renders an offline block check needs to see what every setting of one block changes. |
 | `setting-record/leaf_values.py` | script-call | Test values for the settings `instances.py` cannot value from a type and a name alone, read from the block's own code. |
-| `setting-record/loaded.py` | script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
+| `setting-record/loaded.py` | manifest+script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
 | `setting-record/proof.py` | manifest+script-call | Prove each placement the run found with the cascade, and decide its kind. |
 | `setting-record/removals.py` | script-call | The guard against a regeneration that silently drops placements (R248, 2026-12-16). |
 | `setting-record/render.py` | manifest+script-call+skill+test-import | Render a block offline through the plugin's own runner (scripts/qa/lib/render-css-harness.php), with a cache. |
@@ -1070,7 +1070,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1064 scripts
+#### `scripts/` — 1065 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1634,6 +1634,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/nav-current-item.mjs` | manifest+script-call | The header item a page marks as its own (R104). A draft's header names the item a page belongs to even when no menu link points at the page (a… |
 | `computed-route/lib/nav-current-run.mjs` | manifest+script-call | `intake.mjs --nav-current <client>`: the header item each draft page and product marks as its own (R104), read in the replayed draft |
 | `computed-route/lib/normalise.mjs` | manifest+script-call+skill | Value normalisation and token snapping (R-47-7). Measured values arrive as computed styles (px lengths, rgb() colours). Tokens come from the site's… |
+| `computed-route/lib/opener-made-links.mjs` | manifest+script-call | The controls of a draft component that the page map turns into ordinary links (R153, lib/intake-pagemap.mjs::linkMap): a control outside the header… |
 | `computed-route/lib/opener-offered.mjs` | manifest+script-call | The widths at which a visitor to the draft can open a state-driven surface (Spec 48 section 3.6). Fill and the walker open such a surface by setting… |
 | `computed-route/lib/origin-file.mjs` | script-call | The export an origin file belongs to (Spec 48 FR-48-10 item 3). A `<surface>.origin.json` names each block's draft element by the runtime's tpl… |
 | `computed-route/lib/origin-pairs.mjs` | manifest+script-call | The walker pairs a skeleton's own draft identities give (lib/fill-config.mjs::walkerPairs; the config text is lib/pairs.mjs::configText's). One pair… |
