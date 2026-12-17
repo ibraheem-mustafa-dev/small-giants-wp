@@ -331,8 +331,11 @@ def test_filter_chip_and_sort_settings_are_seeded_on_their_own_block(tmp_path):
     ):
         row = _row(conn, slug, attr)
         assert (row["css_property"], row["css_element"]) == (prop, element), f"{slug}.{attr}"
-    # Negative control: a setting with no single CSS property keeps css_property NULL.
-    assert _row(conn, "woocommerce/product-filter-chips", "sgsChipAllLabel")["css_property"] is None
+    # A mode or wording with no CSS property of its own is routed under `input:<name>` on its part; a behaviour
+    # setting that paints no part keeps css_property NULL (the negative control).
+    all_label = _row(conn, "woocommerce/product-filter-chips", "sgsChipAllLabel")
+    assert (all_label["css_property"], all_label["css_element"]) == ("input:text", "chip-all")
+    assert _row(conn, "woocommerce/product-filter-chips", "sgsChipSingle")["css_property"] is None
 
 
 def test_chip_shape_and_results_count_settings_are_seeded_with_their_part(tmp_path):
@@ -402,3 +405,22 @@ def test_seed_rows_rows_are_removed_when_the_rule_goes(tmp_path):
     assert not left & {"woocommerce/cart", "woocommerce/checkout"}
     # The other seedRows rules (the filter chips and sort look) keep their blocks.
     assert left == {"woocommerce/product-filter-chips", "woocommerce/catalog-sorting", "woocommerce/product-results-count"}
+
+
+def test_host_blocks_take_the_universal_rows_with_the_sgs_blocks_routing(tmp_path):
+    """A host block (WooCommerce's, named by a seedRows rule) declares no block.json, so the seeder gives it the universal
+    extensions' rows by the same predicate the sgs blocks use: the device-visibility switches carry the routing columns
+    an sgs block's rows carry, and product-collection's card gap and minimum width (a seedRows rule) get rows with a part."""
+    conn = _fixture(tmp_path)
+    SGS._seed_extension_attr_rows(conn, tmp_path)
+    _apply_layers(conn)
+    for slug in ("woocommerce/cart", "woocommerce/product-template", "woocommerce/product-collection"):
+        for attr, tier in (("sgsHideOnMobile", "mobile"), ("sgsHideOnTablet", "tablet"), ("sgsHideOnDesktop", "desktop")):
+            row = _row(conn, slug, attr)
+            assert row is not None, f"{slug} has no {attr} row"
+            assert (row["css_property"], row["css_element"], row["css_tier"]) == ("display", "wrapper", tier), f"{slug}.{attr}"
+    for attr, prop in (("sgsCardGap", "gap"), ("sgsCardMinWidth", "grid-template-columns:min")):
+        row = _row(conn, "woocommerce/product-collection", attr)
+        assert (row["css_property"], row["css_element"]) == (prop, "product-grid"), attr
+    # Negative control: an sgs-only denylist extension (focus rests) is not given to a host block.
+    assert _row(conn, "woocommerce/cart", "sgsFocusRests") is None

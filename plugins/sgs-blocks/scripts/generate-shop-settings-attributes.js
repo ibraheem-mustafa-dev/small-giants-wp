@@ -174,6 +174,7 @@ function rosterEntries( table ) {
 			// A setting that paints one CSS property on one part names them (the framework DB's routing columns: the part locators and the cloning pipeline find the setting by them).
 			s.css_property && bits.push( `"css_property": "${ s.css_property }"` );
 			s.css_element && bits.push( `"css_element": "${ s.css_element }"` );
+			s.css_state && bits.push( `"css_state": "${ s.css_state }"` );
 			out.push( `\t\t\t\t"${ s.attr }": { ${ bits.join( ', ' ) } }${ i < list.length - 1 ? ',' : '' }` );
 		} );
 		out.push( '\t\t\t}' );

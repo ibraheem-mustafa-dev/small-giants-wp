@@ -2931,6 +2931,13 @@ def _seed_extension_attr_rows(
                 if spec.get("blocks") and slug not in spec["blocks"]:
                     continue
                 wanted[(slug, attr)] = spec
+    # A host block takes the universal extensions too (device visibility, visibility conditions, custom CSS): the editor
+    # adds them to every block that supports className, and a host declares no block.json of its own to opt out, so each
+    # gets the rows a stand-in block.json (its name only) is given by the same predicate the sgs blocks use. A named
+    # extension's own spec for the same attribute wins.
+    for slug in wanted_blocks:
+        for attr, spec in _extension_rows_for_block(roster, {"name": slug, "supports": {}}).items():
+            wanted.setdefault((slug, attr), spec)
     if not dry_run:
         for slug, title in wanted_blocks.items():
             c.execute(

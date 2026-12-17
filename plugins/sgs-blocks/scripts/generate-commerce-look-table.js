@@ -73,14 +73,25 @@ function tableAttributes( table = readTable() ) {
 				throw new Error( `Row ${ id } names an unknown column "${ column }".` );
 			}
 			for ( const [ index, [ suffix, type ] ] of def.attrs.entries() ) {
-				// One CSS slot per property: a unit, a tablet or mobile size and a shadow colour carry no css_property.
-				const secondary = /(Unit|Tablet|Mobile)$/.test( suffix ) || ( 'text' !== def.kind && index > 0 );
+				// One CSS slot per property and device tier: a unit carries no css_property; a tablet or mobile size takes its
+				// base setting's property and part with css_tier tablet or mobile; a shadow colour paints box-shadow-color on the
+				// shadow's part.
+				const tier = /Tablet$/.test( suffix ) ? 'tablet' : /Mobile$/.test( suffix ) ? 'mobile' : '';
+				const secondary = /Unit$/.test( suffix ) || ( 'text' !== def.kind && 'shadow' !== def.kind && index > 0 );
+				const css = secondary
+					? ''
+					: 'text' === def.kind
+						? TEXT_CSS[ suffix ] || def.css
+						: 'shadow' === def.kind && index > 0
+							? 'box-shadow-color'
+							: def.css;
 				out.push( {
 					name: rowPrefix( id, row ) + suffix,
 					type,
 					row: id,
 					column,
-					css: secondary ? '' : 'text' === def.kind ? TEXT_CSS[ suffix ] || def.css : def.css,
+					css,
+					tier,
 					role: def.role,
 					element: row.element || id.replace( /_/g, '-' ),
 				} );
@@ -136,6 +147,9 @@ function rosterLine( a ) {
 	bits.push( `"role": "${ a.role }"` );
 	if ( a.css ) {
 		bits.push( `"css_property": "${ a.css }"`, `"css_element": "${ a.element }"` );
+		if ( a.tier ) {
+			bits.push( `"css_tier": "${ a.tier }"` );
+		}
 	}
 	bits.push( MARK );
 	return `\t\t\t\t"${ a.name }": { ${ bits.join( ', ' ) } },`;
