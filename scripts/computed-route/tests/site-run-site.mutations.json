@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/site-targets.mjs",
-		"find": "return site ? Object.fromEntries(",
-		"replace": "return true ? Object.fromEntries(",
+		"find": "\tif ( ! site ) {\n\t\treturn surfaces;\n\t}\n\tconst out = {};",
+		"replace": "\tif ( false ) {\n\t\treturn surfaces;\n\t}\n\tconst out = {};",
 		"why": "a run with no site rebuilds the manifest"
 	},
 	{
 		"file": "lib/site-targets.mjs",
-		"find": "return site ? Object.fromEntries(",
-		"replace": "return false ? Object.fromEntries(",
+		"find": "\tif ( ! site ) {\n\t\treturn surfaces;\n\t}\n\tconst out = {};",
+		"replace": "\tif ( true ) {\n\t\treturn surfaces;\n\t}\n\tconst out = {};",
 		"why": "a run on a named site keeps every entry's old site"
 	},
 	{
@@ -19,14 +19,14 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "\tassertScratchRunPlace( site, repo );\n\treturn {",
-		"replace": "\treturn {",
+		"find": "\tassertScratchRunPlace( site, repo );\n\tconst left = [];",
+		"replace": "\tconst left = [];",
 		"why": "a scratch copy runs in a main checkout"
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "surfaces: surfacesOnSite( surfaces, site, targets, { only, layout, client } ),",
-		"replace": "surfaces,",
+		"find": "\treturn {\n\t\tsurfaces: placed,",
+		"replace": "\treturn {\n\t\tsurfaces,",
 		"why": "the entries keep their old site"
 	},
 	{
@@ -136,5 +136,23 @@
 		"find": "applyOptions( { repo: REPO, client, site, origin: draftOrigin, write } )",
 		"replace": "applyOptions( { repo: REPO, client, origin: draftOrigin, write } )",
 		"why": "the applier does not tell its option step the site"
+	},
+	{
+		"file": "lib/site-targets.mjs",
+		"find": "if ( outside && entry?.site && entry.site !== site && ! sharesIds( entry.site, site, targets ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an entry outside --only whose post ids belong to another site still stops the run"
+	},
+	{
+		"file": "lib/site-targets.mjs",
+		"find": "if ( outside && entry?.site && entry.site !== site && ! sharesIds( entry.site, site, targets ) ) {",
+		"replace": "if ( outside && entry?.site ) {",
+		"why": "an entry outside --only that shares the run site's post ids is left out too"
+	},
+	{
+		"file": "lib/site-targets.mjs",
+		"find": "const outside = Boolean( only ) && ! only.includes( key );",
+		"replace": "const outside = ! only?.includes( key );",
+		"why": "with no --only every entry counts as outside, so an unmatched one is skipped instead of stopping the run"
 	}
 ]

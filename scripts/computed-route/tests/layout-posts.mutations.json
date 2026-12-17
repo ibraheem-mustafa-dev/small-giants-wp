@@ -109,14 +109,14 @@
 	},
 	{
 		"file": "lib/site-targets.mjs",
-		"find": "layout: only && ! only.includes( key ) ? false : layout, client",
-		"replace": "layout, client",
+		"find": "{ layout: outside ? false : layout, client }",
+		"replace": "{ layout, client }",
 		"why": "a layout surface outside the run is looked up and stops the run"
 	},
 	{
 		"file": "lib/site-targets.mjs",
-		"find": "layout: only && ! only.includes( key ) ? false : layout, client",
-		"replace": "layout: false, client",
+		"find": "{ layout: outside ? false : layout, client }",
+		"replace": "{ layout: false, client }",
 		"why": "no layout surface is looked up through the manifest"
 	},
 	{
@@ -127,8 +127,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "surfaces: surfacesOnSite( surfaces, site, targets, { only, layout, client } ),",
-		"replace": "surfaces: surfacesOnSite( surfaces, site, targets ),",
+		"find": "const placed = surfacesOnSite( surfaces, site, targets, { only, layout, client, left } );",
+		"replace": "const placed = surfacesOnSite( surfaces, site, targets, { left } );",
 		"why": "prepareSite does not look up the layout posts"
 	},
 	{
