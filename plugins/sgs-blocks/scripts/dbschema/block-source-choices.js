@@ -469,7 +469,7 @@ function controlsReading( fn, file, local, depth, out ) {
 	} );
 }
 
-function controlsOf( file, attributes, found ) {
+function controlsOf( file, attributes, found, cut = null ) {
 	const mod = load( file );
 	if ( ! mod ) {
 		return;
@@ -481,7 +481,7 @@ function controlsOf( file, attributes, found ) {
 		return found.get( attr );
 	};
 	walkNodes( mod.ast, ( n ) => {
-		if ( n.type !== 'JSXElement' ) {
+		if ( n.type !== 'JSXElement' || ( cut && cut.has( n ) ) ) {
 			return;
 		}
 		if ( CONTROLS.has( jsxName( n ) ) || TIER_COMPONENTS.has( jsxName( n ) ) ) {
@@ -599,6 +599,76 @@ function sourceFiles( blockDir, srcRoot ) {
 	return [ ...seen ];
 }
 
+// A shared panel the block renders with its layout controls switched off (`<ContainerWrapperControls showLayout={ false } />`, or
+// the equivalent `hide…Layout…` prop set true) does not draw the controls the panel guards on that prop (LayoutPanel's
+// `{ showLayout && <ToggleGroupControl … /> }`), so those controls offer this block no choices. The prop is a layout switch when
+// its name says Layout (show…Layout…, hide…Layout…) and the block passes the off value as a literal. The panel's other controls
+// are not guarded by the switch and stay (LayoutPanel's Align items shows whenever the stored layout is flex, stack or grid).
+const LAYOUT_SWITCH = /^(show|hide)(?:[A-Z]\w*)?Layout(?:[A-Z]\w*)?$/;
+
+// The layout switch props the block passes off, over every imported file, as { name: value the prop holds when off }.
+function layoutSwitchesOff( files ) {
+	const off = new Map();
+	for ( const file of files ) {
+		const mod = load( file );
+		mod && walkNodes( mod.ast, ( n ) => {
+			if ( n.type !== 'JSXElement' || ! isComponentElement( n ) ) {
+				return;
+			}
+			for ( const a of n.openingElement.attributes ) {
+				const name = a.type === 'JSXAttribute' ? a.name.name : null;
+				const match = name && LAYOUT_SWITCH.exec( name );
+				const value = match && a.value && a.value.type === 'JSXExpressionContainer' ? a.value.expression : null;
+				if ( value && value.type === 'BooleanLiteral' && value.value === ( match[ 1 ] === 'hide' ) ) {
+					off.set( name, match[ 1 ] === 'hide' );
+				}
+			}
+		} );
+	}
+	return off;
+}
+
+// Whether `test` is truthy (true), falsy (false) or undecided (null) when the identifier `local` holds `value`.
+function truth( test, local, value ) {
+	if ( test.type === 'Identifier' ) {
+		return test.name === local ? value : null;
+	}
+	if ( test.type === 'UnaryExpression' && test.operator === '!' ) {
+		const inner = truth( test.argument, local, value );
+		return inner === null ? null : ! inner;
+	}
+	if ( test.type === 'LogicalExpression' && test.operator === '&&' ) {
+		const sides = [ truth( test.left, local, value ), truth( test.right, local, value ) ];
+		return sides.includes( false ) ? false : null;
+	}
+	return null;
+}
+
+// Every node of a file that a switched-off layout prop keeps from rendering: the branch a guard on the prop cuts away.
+function layoutGuardedNodes( file, off ) {
+	const cut = new Set();
+	const mod = load( file );
+	const skip = ( node ) => node && walkNodes( node, ( m ) => cut.add( m ) );
+	mod && walkNodes( mod.ast, ( fn ) => {
+		if ( ! /^(FunctionDeclaration|ArrowFunctionExpression|FunctionExpression)$/.test( fn.type ) ) {
+			return;
+		}
+		for ( const [ prop, value ] of off ) {
+			const local = propLocalName( fn, prop );
+			local && walkNodes( fn.body, ( m ) => {
+				if ( m.type === 'LogicalExpression' && m.operator === '&&' && truth( m.left, local, value ) === false ) {
+					skip( m.right );
+				} else if ( m.type === 'ConditionalExpression' || m.type === 'IfStatement' ) {
+					const verdict = truth( m.test, local, value );
+					verdict === false && skip( m.consequent );
+					verdict === true && skip( m.alternate );
+				}
+			} );
+		}
+	} );
+	return cut;
+}
+
 function main() {
 	const blocksDir = path.resolve( process.argv[ 2 ] || '' );
 	if ( ! process.argv[ 2 ] || ! fs.existsSync( blocksDir ) ) {
@@ -616,9 +686,11 @@ function main() {
 		}
 		const attributes = new Set( Object.keys( JSON.parse( fs.readFileSync( manifest, 'utf8' ) ).attributes || {} ) );
 		const found = new Map();
-		for ( const file of sourceFiles( blockDir, srcRoot ) ) {
+		const files = sourceFiles( blockDir, srcRoot );
+		const layoutOff = layoutSwitchesOff( files );
+		for ( const file of files ) {
 			try {
-				controlsOf( file, attributes, found );
+				controlsOf( file, attributes, found, layoutOff.size ? layoutGuardedNodes( file, layoutOff ) : null );
 			} catch ( e ) {
 				process.stderr.write( `${ name }: ${ path.relative( blockDir, file ) } could not be parsed: ${ e.message }\n` );
 			}
