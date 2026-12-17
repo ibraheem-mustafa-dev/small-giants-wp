@@ -9,7 +9,7 @@ The measurement reads each client's register map (`sites/<client>/build/qa/regis
 Both are fixed:
 
 - `register-status` now says when a map is older than the run it reads, and lists the not-in-ledger items a row of the run now holds both measured values of (`6bf549578`). An item a live check found fixed counts as `fixed-live` (`6f6b89e7b`).
-- The three maps were rebuilt on the 17 December runs from that day's live checks of every open item (`49784acae`, `b784b33df`). A row is mapped only when it holds the item's draft and clone values on the item's own element.
+- The three maps were rebuilt on the 17 December runs from that day's live checks (`49784acae`, `b784b33df`). A row is mapped only when it holds the item's draft and clone values on the item's own element.
 
 | Client | Run | Fixed (row gone) | Fixed live | Still | Not in the ledger | Items |
 |---|---|---|---|---|---|---|
@@ -17,19 +17,21 @@ Both are fixed:
 | Indus | `E:/sgs-tmp/ledger-in/states-1217-1606` | 30 | 45 | 27 | 74 | 176 |
 | Eye Care | `E:/sgs-tmp/ledger-ec/states-1217-1734` | 20 | 20 | 9 | 148 | 197 |
 
-"Not in the ledger" items were each checked live on 17 December: the table counts what the ledger can see, and the live verdicts below count the rest.
+The table counts every item in the maps, but 143 of them are already settled in Bean's register (E:/sgs-tmp/checklist/reviewed.json: 117 closed, 24 merged into another item, 2 closed as not a fault), because `register-status` does not read the register's outcomes. Leaving those out, the open items are Mama's 99, Indus 71 and Eye Care 85 (255, eight of them not yet in a map), and 59 items still open in the register were found fixed on the live copies (Mama's 7, Indus 37, Eye Care 15).
 
 ## What the live checks found
 
-Three helpers checked every open item live at 1440, 768 and 375 on the rebuilt copies (Mama's `local-mediatest-full-mm` 8141, Indus `local-mediatest-in3` 8179, Eye Care `local-mediatest-ec-base` 8189), then traced each item still open to the fix built for it.
+Three helpers checked every open item logged after 10 December live at 1440, 768 and 375 on the rebuilt copies (Mama's `local-mediatest-full-mm` 8141, Indus `local-mediatest-in3` 8179, Eye Care `local-mediatest-ec-base` 8189), then traced each item still open to the fix built for it.
 
 | Class | Items | What it means |
 |---|---|---|
-| a | 49 | A fix landed but never reaches the item |
-| b | 66 | A fix landed and reaches it, but is wrong or incomplete |
-| c | 54 | No fix was built |
-| d | 20 | Already fixed; only the measurement was stale |
-| e | 48 | A different cause no fix card named |
+| a | 45 | A fix landed but never reaches the item |
+| b | 60 | A fix landed and reaches it, but is wrong or incomplete |
+| c | 49 | No fix was built |
+| d | 7 | Already fixed; only the measurement was stale |
+| e | 45 | A different cause no fix card named |
+
+These are the 206 traced items still open in the register; the appendix also lists 31 traced items the register had already closed or merged. The helpers traced the items logged after 10 December; 48 older open items were not traced (listed under "Still open outside the groups"), each with its board card.
 
 Every fix commit is in the code the copies were built from (`a5a8238f3`, Mama's `eb734244a`), so no gap comes from a fix that had not landed.
 
@@ -44,13 +46,13 @@ Each group spans the three clients, so one builder owns it across all of them (`
 5. **A2. Basket page and basket drawer (24: Mama's 21, Eye Care 3).** Part-look wrote `sgsItemNameLineHeight` 22.8 and `sgsShippingViaLineHeight` 19.6 with no unit, so the block reads them as multipliers and Mama's basket rows are about 500px tall (verified in the tree). R210 lets the cart block take the draft's wording, but `planCartContent` writes only the gift switch and the empty state. The header Fill never reads the basket drawer's parts. Eye Care's `itemTextGap` exists and nothing writes it (EC-245).
 6. **B. Hover end states (23: Mama's 12, Eye Care 6, Indus 5).** Hover colours resolve to the wrong token: Eye Care's breadcrumb hover is written `text-muted-shade` (#6B655E, the resting grey) where the draft's is #6F6152 (verified in the snapshot). The header's "rest-open" guard blocks the nav hover write. `addToCartHoverLift` has no presence reading. `sgs/text` has no hover transform setting. Indus's form button hover label colour is copied from the step counter (IN-217).
 7. **H. Already fixed (20).** Recorded as `fixed-live` in the rebuilt maps; nothing to build.
-8. **G. Data, content and decisions, no framework code (12).** Test brands and products, Indus's opening hours and Maps link (rerun the Site Info step: IN-195, IN-226), and four Mama's items WooCommerce cannot draw (a decision for Bean).
+8. **G. Data, content and decisions, no framework code (12).** Test brands and products, Indus's opening hours and Maps link (rerun the Site Info step: IN-195, IN-226), and Mama's items WooCommerce cannot draw as the draft does: the wallet buttons (MM-214) and the card fields (MM-221) come from the payment provider, and the postcode finder (MM-220) from a plugin. The rest of those items is ours to build: MM-212's item name and option line come from the plugin's cart item renderer, MM-214's "Checkout securely" label, delivery line and Keep shopping link are cart plan nodes, MM-220's arrival line and price alignment are settings, and MM-221's broken card icon and second payment option are the copy's payment-method settings.
 9. **E. Forms (10, Indus).** Solve overwrote the step counter's look by comparing it with the wrong draft element (IN-162). The applier took the pink error tint back as "no effect" because the first wrong field takes focus and its white focus colour hides the tint (IN-153). The form block draws defaults the draft does not have.
 
 ## Still open outside the groups
 
 - **Live tests (open cards):** R015, Mama's burger at 136px against 20 at 768 and 38 against 8 at 375. R067, Indus's Our Story timeline card radius 0 against 24px at 375 and 768. R150, Eye Care's lens-flow Back border 2px against 1px.
-- **Not yet checked live:** Indus IN-033, 115, 139, 140, 147, 152, 154, 155, 167, 168, 177, 178, 191; Eye Care EC-048, EC-146, EC-LF-03, EC-LF-11.
+- **Open, not yet traced to their fix (48):** Mama's MM-007, 016, 017, 028, 029, 032, 035, 039, 049, 058, 085, 091, 123, 139, 140, 141, 142; Indus IN-001, 006, 014, 019, 033, 041, 073, 074, 079, 111, 118; Eye Care EC-006, 013, 027, 040, 048, 073, 075, 089, 107, 108, 111, 114, 122, 125, 143, 146, 190, 202, EC-LF-03, EC-LF-11. MM-028, 032, 141, IN-033, EC-048, 146, EC-LF-03 and EC-LF-11 are not in a map yet.
 - **Cannot be read yet:** Mama's signed-in account pages (MM-179, MM-229 to 234), because the test shopper's password in `seed-mm.args.json` is refused on 8141. The ledger run never opens the basket drawer (MM-174, 197, 215, 216).
-- **Readings that disagree:** EC-279, EC-287 and EC-272. The draft's hover did not change on 17 December's checks, while the earlier register reading recorded a brown hover (111,97,82). One look at the draft settles them.
+- **Settled from the draft's code:** the draft's only brown hover is its global `a:hover{color:var(--accInk,#6F6152)}`, and it reaches links only. The checkout "Sign in" (EC-279) and "Forgotten your password?" (EC-287) are `<button>` elements with no `style-hover`, so the draft does not change on hover and the clone matches: not faults. EC-272 is real but misdescribed: the draft's delivery card hover is `border-color:#141414` only, and an unselected card rests at `#E6E1DA` (the `#F3F0EB` fill is the selected state). The clone writes `sgsOptionBorderColourHover: ink`, but every option rests at rgb(20,20,20), so hover shows no change: the route took the selected card's border as every option's rest border (live on 8189, 1440).
 - **Causes not proven:** 42 Mama's items and about 15 Indus items. Each has a likely cause and the named check that settles it in `results-gaps.json`.
