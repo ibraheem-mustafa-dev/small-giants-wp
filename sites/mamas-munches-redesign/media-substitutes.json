@@ -1,0 +1,12 @@
+{
+	"mamas-test": {
+		"sites/mamas-munches-redesign/handoff/assets/logo-round.png": {
+			"id": 6015,
+			"reason": "The live shop replaced attachment 92 (logo-round.png) with its light logo, logo-round-light.png; the draft's file stays the source."
+		},
+		"sites/mamas-munches-redesign/handoff/assets/photo-hero-mug.jpg": {
+			"id": 6016,
+			"reason": "The live shop replaced attachment 96 (photo-hero-mug.jpg) with its light photo, photo-hero-mug-light.jpg; the draft's file stays the source."
+		}
+	}
+}

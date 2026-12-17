@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { mediaAssets, paintedAsset, sha256, siteCredentials, uploadMedia } from '../lib/media-upload.mjs';
+import { mediaAssets, paintedAsset, readSubstitutes, sha256, siteCredentials, uploadMedia } from '../lib/media-upload.mjs';
 import { downloadStock, MAX_STOCK_BYTES, stockImages, stockKey, stockReview, stockSurvey } from '../lib/media-stock.mjs';
 
 const JPEG = Buffer.from( [ 0xff, 0xd8, 0xff, 0xe0 ] );
@@ -280,6 +280,66 @@ test( 'MUST FAIL: one failed liveness read does not re-upload a live attachment;
 	misses = 0;
 	const twice = await uploadMedia( { repo, client: 'acme', site: 'acme-test', map: first.map, creds, fetchImpl: flaky( 2 ), apply: true } );
 	assert.deepEqual( twice.uploaded, [ 'sites/acme/handoff/assets/hero.png' ] );
+} );
+
+// R260 (Mama's, 2026-12-17): the record kept the address the shop had before it moved to its own domain, and two attachments the shop owner
+// replaced with pictures of their own were never findable by file name, so a run planned to upload the draft's files over them.
+test( 'MUST FAIL: an attachment that serves the source bytes is live, and its URL and stored hash are refreshed from the site', async () => {
+	const repo = fixtureRepo();
+	const wp = fakeWordPress();
+	const creds = siteCredentials( repo, 'acme-test' );
+	const run = ( map, apply = true ) => uploadMedia( { repo, client: 'acme', site: 'acme-test', map, creds, fetchImpl: wp.fetchImpl, apply } );
+	const first = await run( { sites: {} } );
+	const stale = structuredClone( first.map );
+	for ( const f of stale.sites[ 'acme-test' ].files ) {
+		f.url = f.url.replace( 'https://acme.test', 'https://old-host.test' );
+		f.sanitised || ( f.storedSha256 = 'stale' );
+	}
+	const again = await run( stale );
+	assert.deepEqual( [ again.uploaded.length, again.skipped.length, wp.calls.uploads ], [ 0, 3, 3 ], 'nothing is uploaded over a live attachment' );
+	assert.deepEqual( again.map.sites[ 'acme-test' ].files, first.map.sites[ 'acme-test' ].files, 'the record is the site\'s own again: address and stored hash' );
+	assert.equal( ( await run( stale, false ) ).wouldUpload.length, 0, 'a dry run plans no upload either' );
+} );
+
+test( 'MUST FAIL: an attachment the client declared in place of an asset is the map\'s entry, never uploaded over; one the site lacks stops the run', async () => {
+	const repo = fixtureRepo();
+	const wp = fakeWordPress();
+	const creds = siteCredentials( repo, 'acme-test' );
+	const run = ( map ) => uploadMedia( { repo, client: 'acme', site: 'acme-test', map, creds, fetchImpl: wp.fetchImpl, apply: true } );
+	const first = await run( { sites: {} } );
+	wp.media.delete( 101 );
+	wp.media.set( 300, { id: 300, source_url: 'https://acme.test/wp-content/uploads/2026/11/hero-light.png', mime_type: 'image/png', body: Buffer.from( 'PNG-hero-light' ) } );
+	const declare = ( id ) => fs.writeFileSync( path.join( repo, 'sites/acme/media-substitutes.json' ), JSON.stringify( { 'acme-test': { 'sites/acme/handoff/assets/hero.png': { id, reason: 'the owner chose the light picture' } } } ) );
+	declare( 300 );
+	assert.deepEqual( readSubstitutes( repo, 'acme' )[ 'acme-test' ][ 'sites/acme/handoff/assets/hero.png' ].id, 300 );
+	const swapped = await run( first.map );
+	assert.deepEqual( [ swapped.uploaded.length, wp.calls.uploads ], [ 0, 3 ], 'hero.png is not uploaded' );
+	const hero = swapped.map.sites[ 'acme-test' ].files.find( ( f ) => f.asset.endsWith( 'hero.png' ) );
+	assert.deepEqual( [ hero.id, hero.url, hero.sha256, hero.storedSha256, hero.substitute ], [ 300, 'https://acme.test/wp-content/uploads/2026/11/hero-light.png', sha256( Buffer.from( 'PNG-hero' ) ), sha256( Buffer.from( 'PNG-hero-light' ) ), true ] );
+	declare( 999 );
+	await assert.rejects( () => run( first.map ), /attachment 999 .* does not serve/ );
+	assert.equal( wp.calls.uploads, 3, 'a missing substitute uploads nothing' );
+} );
+
+test( 'MUST FAIL: a protected site is read, never written: a run that needs no upload refreshes the map, one that needs an upload stops at it', async () => {
+	const repo = fixtureRepo();
+	const wp = fakeWordPress();
+	const creds = siteCredentials( repo, 'acme-test' );
+	const targets = { 'acme-test': { protected: 'the live shop' } };
+	const first = await uploadMedia( { repo, client: 'acme', site: 'acme-test', map: { sites: {} }, creds, fetchImpl: wp.fetchImpl, apply: true } );
+	const run = ( map ) => uploadMedia( { repo, client: 'acme', site: 'acme-test', map, creds, fetchImpl: wp.fetchImpl, apply: true, targets, guarded: true } );
+	// The suite runs with SGS_NO_SITE; this test judges the protection with `guarded`.
+	const kill = process.env.SGS_NO_SITE;
+	delete process.env.SGS_NO_SITE;
+	try {
+		const live = await run( first.map );
+		assert.deepEqual( [ live.uploaded.length, live.skipped.length ], [ 0, 3 ] );
+		wp.media.delete( 101 );
+		await assert.rejects( () => run( first.map ), /protected/ );
+		assert.equal( wp.calls.uploads, 3, 'nothing was written to the protected site' );
+	} finally {
+		kill === undefined || ( process.env.SGS_NO_SITE = kill );
+	}
 } );
 
 // A draft that paints stock images three ways: a literal with a query (two sizes of one photo), a literal with no query,
