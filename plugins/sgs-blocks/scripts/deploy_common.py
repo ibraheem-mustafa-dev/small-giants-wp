@@ -37,6 +37,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 # theme.json (None = the framework theme.json). A theme deploy ships the snapshot as
 # the theme's theme.json, so a deploy can never revert a client site to the framework
 # default — see resolve_theme_json_payload(). Keyed on this data, never on a site name.
+# "snapshot_pending": True marks a clone target whose client has no theme-snapshot.json yet (the clone's extractor writes it
+# on the first build). A theme deploy to it aborts before uploading (resolve_theme_json_payload fails closed) until the file
+# exists; delete the flag the day it does (the deploy self-test fails on a flag whose snapshot exists).
 # An optional "snapshot" (a repo-relative path) names the target's own snapshot when two
 # sites of one client need different theme.json files (target_snapshot_rel()).
 #
@@ -102,6 +105,7 @@ TARGETS = {
         "wp_content": "domains/lightgreen-whale-237337.hostingersite.com/public_html/wp-content",
         "explicit_opt_in_required": True,
         "client": "small-giants-studio",
+        "snapshot_pending": True,
         "kind": "test",
         "editor_mirror": "local-sgs",
     },
@@ -112,6 +116,7 @@ TARGETS = {
         "wp_content": "domains/palegreen-goose-450620.hostingersite.com/public_html/wp-content",
         "explicit_opt_in_required": True,
         "client": "mic",
+        "snapshot_pending": True,
         "kind": "test",
         "editor_mirror": "local-mic",
     },

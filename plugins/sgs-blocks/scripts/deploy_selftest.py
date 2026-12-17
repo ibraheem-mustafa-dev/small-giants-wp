@@ -32,6 +32,18 @@ from deploy_ship import SHIP_APPLY_FAILED, SHIP_UPLOAD_FAILED, step_ship, upload
 from deploy_verify import theme_json_verify_result
 
 
+def snapshot_data_fault(key: str, tgt: dict, root: Path = REPO_ROOT) -> str:
+    """The reason a target's snapshot data is wrong, or ''. A client target needs a preparable snapshot, unless it carries
+    "snapshot_pending" (a clone target whose client has none yet; its theme deploy aborts closed until one exists)."""
+    payload, why = resolve_theme_json_payload(tgt, root)
+    pending = bool(tgt.get("snapshot_pending"))
+    if payload is None and not pending:
+        return f"TARGETS['{key}']: {why}"
+    if payload is not None and pending:
+        return f"TARGETS['{key}'] is marked snapshot_pending but its snapshot exists: delete the flag"
+    return ""
+
+
 def self_test_theme_json() -> list[str]:
     """Self-test cases 8-15: the client theme.json survives a theme deploy (no network).
 
@@ -168,9 +180,24 @@ def self_test_theme_json() -> list[str]:
         if "client" not in tgt:
             failures.append(f"TARGETS['{key}'] has no 'client' key (use None for the framework default)")
             continue
-        payload, why = resolve_theme_json_payload(tgt)
-        if payload is None:
-            failures.append(f"TARGETS['{key}']: {why}")
+        fault = snapshot_data_fault(key, tgt)
+        if fault:
+            failures.append(fault)
+    # 16b. The data rule can fail: a client target with no snapshot and no pending flag, and a pending flag on a target whose
+    # snapshot exists, are both refused; a flagged target with no snapshot passes (and its deploy still aborts, case 13).
+    with tempfile.TemporaryDirectory(dir=scratch_dir()) as td:
+        root = Path(td)
+        (root / "sites" / "has").mkdir(parents=True)
+        (root / "sites" / "has" / "theme-snapshot.json").write_bytes(SNAPSHOT)
+        planted = [
+            ({"client": "gone"}, True, "a client target with no snapshot and no flag"),
+            ({"client": "has", "snapshot_pending": True}, True, "a pending flag on a target whose snapshot exists"),
+            ({"client": "gone", "snapshot_pending": True}, False, "a flagged target with no snapshot (positive control)"),
+            ({"client": "has"}, False, "a client target with a snapshot (positive control)"),
+        ]
+        for tgt, should_fail, label in planted:
+            if bool(snapshot_data_fault("planted", tgt, root)) != should_fail:
+                failures.append(f"case 16b: {label} {'passed' if should_fail else 'was refused'}")
     return failures
 
 
