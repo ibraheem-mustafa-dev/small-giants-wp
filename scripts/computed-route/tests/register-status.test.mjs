@@ -89,7 +89,7 @@ test( 'a row with no draftKey is found by its ref', () => {
 
 test( 'the status table lists each item', () => {
 	const md = statusMarkdown( statusOf( map( { A: { rows: [ mr() ] } } ), { s: ledger( [] ) } ) );
-	assert.match( md, /fixed 1, still 0/ );
+	assert.match( md, /fixed 1, fixed live 0, still 0/ );
 	assert.match( md, /\| A \| fixed \|/ );
 } );
 
@@ -141,4 +141,16 @@ test( 'MUST FAIL: a not-in-ledger item a row now holds both measured values of i
 	assert.deepEqual( staleness( m, runs ).rejudge, {} );
 	const many = { ...s, rejudge: { A: [ 'r1', 'r2', 'r3', 'r4', 'r5' ] } };
 	assert.match( statusMarkdown( { ...statusOf( m, runs ), staleness: many } ), /A \(r1; r2; r3; 2 more\)/ );
+} );
+
+test( 'MUST FAIL: an item a live check found fixed counts as fixed live, not not-in-ledger, and as newly fixed against a still baseline', () => {
+	const m = map( { A: { notInLedger: 'fixed-live: 2026-12-17, evidence x.json' }, B: { notInLedger: 'value-not-measured: names fixed-live: later' } } );
+	const r = statusOf( m, { s: ledger( [] ) } );
+	assert.deepEqual( [ r.items.A.status, r.items.B.status ], [ 'fixed-live', 'not-in-ledger' ] );
+	assert.deepEqual( [ r.counts[ 'fixed-live' ], r.counts[ 'not-in-ledger' ] ], [ 1, 1 ] );
+	assert.match( statusMarkdown( r ), /fixed live 1,/ );
+	const before = { items: { A: { status: 'still' } } };
+	assert.deepEqual( statusChange( before, r ).newlyFixed, [ 'A' ] );
+	assert.deepEqual( statusChange( r, { items: { A: { status: 'still' } } } ).regression, [ 'A' ] );
+	assert.equal( staleness( { ledger: { run: '2026-12-10' }, ...m }, { s: dated( [], 'x/2026-12-17T00-00-00' ) } ).notInLedger, 1 );
 } );
