@@ -54,16 +54,16 @@ test( 'MUST FAIL: a region the writer found twice (so replaced neither) is a pro
 	assert.equal( noRegionProblem( { surface: 's', commerce: null, region: null } ), null );
 } );
 
-const ROLES = { cart: { block: 'core/post-content' }, account: { block: 'sgs/account' }, shop: { block: 'woocommerce/product-collection' } };
+const ROLES = { cart: { block: 'woocommerce/cart' }, account: { block: 'sgs/account' }, shop: { block: 'woocommerce/product-collection' } };
 test( 'MUST FAIL: a tree of a commerce-role surface with no region block is refused; one holding it (at any depth), a role with no block and no role are not', () => {
 	const bare = [ { name: 'sgs/container', innerBlocks: [ { name: 'sgs/heading' } ] } ];
-	const held = [ { name: 'sgs/container', innerBlocks: [ { name: 'core/post-content' } ] } ];
-	assert.match( commerceRefusal( { role: 'cart', tree: bare, roles: ROLES, what: 'surface "basket"' } ), /surface "basket" is a cart surface .* holds no core\/post-content.*FR-48-87/ );
+	const held = [ { name: 'sgs/container', innerBlocks: [ { name: 'woocommerce/cart' } ] } ];
+	assert.match( commerceRefusal( { role: 'cart', tree: bare, roles: ROLES, what: 'surface "basket"' } ), /surface "basket" is a cart surface .* holds no woocommerce\/cart.*FR-48-87/ );
 	assert.equal( commerceRefusal( { role: 'cart', tree: held, roles: ROLES, what: 'x' } ), null );
 	assert.equal( commerceRefusal( { role: 'checkout', tree: bare, roles: ROLES, what: 'x' } ), null, 'a role the rule gives no block' );
 	assert.equal( commerceRefusal( { role: null, tree: bare, roles: ROLES, what: 'x' } ), null );
-	assert.equal( treeHoldsBlock( held, 'core/post-content' ), true );
-	assert.equal( treeHoldsBlock( bare, 'core/post-content' ), false );
+	assert.equal( treeHoldsBlock( held, 'woocommerce/cart' ), true );
+	assert.equal( treeHoldsBlock( bare, 'woocommerce/cart' ), false );
 } );
 
 test( 'rowCommerceRole: the account page is the account; the shop, cart, checkout and any other row none (the shop and product category rows build the shop template, checked by its slug)', () => {
@@ -88,7 +88,7 @@ test( 'MUST FAIL: Fill\'s check reads the page map for the surface\'s commerce r
 	const entry = { target: { template: 'cart' } };
 	const bare = [ { name: 'sgs/heading' } ];
 	assert.match( surfaceRefusal( { repo, client: 'c', entry, tree: bare, surface: 'template-cart' } ), /surface "template-cart" is a cart surface/ );
-	assert.equal( surfaceRefusal( { repo, client: 'c', entry, tree: [ { name: 'core/post-content' } ], surface: 'template-cart' } ), null );
+	assert.equal( surfaceRefusal( { repo, client: 'c', entry, tree: [ { name: 'woocommerce/cart' } ], surface: 'template-cart' } ), null );
 	const mapRepo = repoWith( { 'sites/c/build/page-map.json': [ { slug: 'my-account', postType: 'page', template: null, route: 'Account.dc.html', id: 9 } ] } );
 	assert.match( surfaceRefusal( { repo: mapRepo, client: 'c', entry: { target: { postId: 9 } }, tree: bare, surface: 'my-account' } ), /surface "my-account" is a account surface .* holds no sgs\/account/, 'the account page is told by its page-map row' );
 	assert.equal( surfaceRefusal( { repo, client: 'c', entry: { target: { template: 'page' } }, tree: bare, surface: 'about' } ), null, 'not a commerce surface' );

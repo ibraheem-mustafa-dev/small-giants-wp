@@ -29,7 +29,7 @@ const SAVED = { slug: 'form-the-form', postType: 'sgs_form', draftId: 'surfaces.
 
 test( 'MUST FAIL: a form surface on a WooCommerce page is that page\'s WooCommerce piece, never its own form', () => {
 	const r = run( FORM, { pageMap: [ CHECKOUT, CONTACT ], route: 'Checkout.dc.html' } );
-	assert.deepEqual( r.skeleton.map( ( n ) => [ n.name, n.innerBlocks.length ] ), [ [ 'core/post-content', 0 ] ], 'the checkout\'s Checkout block draws the form' );
+	assert.deepEqual( r.skeleton.map( ( n ) => [ n.name, n.innerBlocks.length ] ), [ [ 'woocommerce/checkout', 0 ] ], 'the checkout\'s Checkout block draws the form' );
 	assert.ok( r.proposal.rows.slice( 1 ).every( ( x ) => 'absorbed' === x.action && 'ownedPart' === x.rule ) );
 	assert.deepEqual( r.proposal.surfaceRole, { role: 'ownedPart', row: 'checkout', part: 'The form' } );
 	assert.ok( ! names( r.skeleton ).some( ( n ) => n.startsWith( 'sgs/form' ) ) );

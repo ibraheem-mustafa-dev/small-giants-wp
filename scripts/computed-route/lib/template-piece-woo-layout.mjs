@@ -1,5 +1,5 @@
 // The layout around WooCommerce's working block on the cart and checkout templates (Spec 48 FR-48-87; data/template-pieces.json
-// kind `woo-layout`). The skeleton placed `core/post-content` (the page's own Cart or Checkout block) at the draft's commerce
+// kind `woo-layout`). The skeleton placed WooCommerce's Cart or Checkout block (rules.commerceRegion.roles) at the draft's commerce
 // region (lib/skeleton-commerce-region.mjs::commerceRegion). That region is the element laying out the form beside the order
 // summary; WooCommerce's block draws both columns itself, so where every part the region lays out is one WooCommerce's block
 // draws, the block stands in for the whole layout element:
@@ -324,8 +324,10 @@ export function place( ctx, piece ) {
 	};
 	let block = null;
 	const dropped = [];
+	// The block the skeleton placed at the region: WooCommerce's Cart or Checkout block (rules.commerceRegion.roles).
+	const regionBlock = rule.roles?.[ ctx.commerce?.role ]?.block;
 	const prune = ( list ) => ( list || [] ).flatMap( ( n ) => {
-		if ( 'core/post-content' === n.name && ! keyOf( n ) && ! block ) {
+		if ( regionBlock === n.name && ! keyOf( n ) && ! block ) {
 			const variants = ( n.widthVariants || [] ).filter( ( w ) => ! inRegion( w.key ) );
 			const { widthVariants, ...rest } = n;
 			block = { ...rest, ...( variants.length ? { widthVariants: variants } : {} ), draftStandsFor: { tpl: region } };
@@ -374,7 +376,7 @@ export function place( ctx, piece ) {
 	} );
 	const pruned = band( split( prune( tree ) ) );
 	if ( ! block ) {
-		return leave( 'the tree holds no core/post-content placed at the region' );
+		return leave( `the tree holds no ${ regionBlock } placed at the region` );
 	}
 	// The head of the form column the draft keeps as its own: the plain text and headings before anything else, while their
 	// words are the draft's own (a live value would be a static imitation once copied).
@@ -412,7 +414,7 @@ export function place( ctx, piece ) {
 		// `run`: the region's element, which the block stands for (its form and order summary are the block's own drawing), whose paint no
 		// node reads any more (lib/template-pieces-context.mjs::piecesPaint); the head kept above the block is read at its own nodes.
 		// The region's other data branches (otherBranches: the empty basket) are the block's drawing too.
-		placed: [ { id: piece.id, block: 'core/post-content', at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ] } ],
+		placed: [ { id: piece.id, block: regionBlock, at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ] } ],
 		notes: [
 			...final.map( ( c ) => `${ ctx.key }: ${ c.key } is the ${ c.kind } WooCommerce's block draws (${ c.why })` ),
 			...head.filter( ( h ) => ! kept.includes( h ) ).map( ( h ) => `${ ctx.key }: ${ h.t.key } at the head of the form column is ${ 'express payment' === h.kind ? 'an express-payment group, drawn by the block\'s express payment' : 'divider' === h.kind ? 'the divider between express payment and the fields, drawn by the block' : `${ h.kind }, drawn by the block (it follows the column's own head)` }` ),

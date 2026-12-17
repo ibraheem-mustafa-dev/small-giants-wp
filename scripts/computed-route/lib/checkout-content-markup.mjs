@@ -64,6 +64,17 @@ export function serializeContent( tree ) {
 	return out( tree.inner );
 }
 
+// The settings a builder decided (a block's `decided` field: values the draft has no element for) written into the blocks' own
+// attributes, the form saved markup has. A skeleton node keeps them apart, so Fill writes them as they are.
+export function settleDecided( node ) {
+	node.inner.forEach( ( x ) => {
+		if ( 'string' !== typeof x ) {
+			x.decided && Object.assign( x.attrs, x.decided ) && ( x.changed = true );
+			settleDecided( x );
+		}
+	} );
+}
+
 // Every block of the tree, depth-first, each with its parent: [ { block, parent } ].
 export function blocksOf( tree ) {
 	const out = [];

@@ -130,7 +130,7 @@
             ]
           },
           {
-            "name": "core/post-content",
+            "name": "woocommerce/cart",
             "attributes": {
               "className": "cr-ref-template-cart-5"
             },

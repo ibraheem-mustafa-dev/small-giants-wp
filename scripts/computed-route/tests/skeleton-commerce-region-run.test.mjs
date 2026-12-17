@@ -26,7 +26,7 @@ test( 'MUST FAIL: the rules\' block standing for the whole region reports the re
 test( 'a region whose draft elements keep nodes outside the block, two such blocks, a linked block or no region report none', () => {
 	assert.equal( regionRun( { proposal: PROPOSAL, skeleton: TREE( [ { name: 'sgs/text', attributes: {}, draftRef: { tpl: 'Root/4#0' }, innerBlocks: [] } ] ), inventory: INVENTORY } ), null, 'a node outside the block built from inside the region' );
 	assert.equal( regionRun( { proposal: PROPOSAL, skeleton: TREE( [ { name: 'woocommerce/product-collection', attributes: {}, innerBlocks: [] } ] ), inventory: INVENTORY } ), null, 'two blocks' );
-	assert.equal( regionRun( { proposal: { commerceRegion: { ...PROPOSAL.commerceRegion, block: 'core/post-content' } }, skeleton: TREE(), inventory: INVENTORY } ), null, 'no node of the block' );
+	assert.equal( regionRun( { proposal: { commerceRegion: { ...PROPOSAL.commerceRegion, block: 'woocommerce/cart' } }, skeleton: TREE(), inventory: INVENTORY } ), null, 'no node of the block' );
 	assert.equal( regionRun( { proposal: {}, skeleton: TREE(), inventory: INVENTORY } ), null, 'no region' );
 	assert.equal( regionRun( { proposal: { commerceRegion: { note: 'several' } }, skeleton: TREE(), inventory: INVENTORY } ), null, 'a region left as a note' );
 } );

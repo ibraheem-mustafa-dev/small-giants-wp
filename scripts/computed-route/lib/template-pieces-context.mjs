@@ -2,6 +2,7 @@
 // builds a template is proposed, each working piece data/template-pieces.json names for that template is placed by its
 // builder (lib/template-pieces.mjs::placePieces) and the tree is checked. This file reads what the builders need from a
 // client's files and runs the pass at once (proposeSurface is synchronous):
+//   - `repo` and `client`: the checkout the route runs in and the client (the builder that reads the theme's parts or the client's snapshot);
 //   - `inventory`: the surface's skeleton inventory (the draft as a tree of elements);
 //   - `shopParts`: sites/<client>/build/shop-parts.json (lib/fill-shop-parts.mjs::loadShopParts), null when absent;
 //   - `draftFile` and `draftSource`: the surface's draft file (surfaces.json `draftIndex`) and its text, for the logic;
@@ -40,6 +41,7 @@ import * as shopSort from './template-piece-shop-sort.mjs';
 import * as order from './template-piece-order.mjs';
 import * as gift from './template-piece-gift.mjs';
 import * as wooLayout from './template-piece-woo-layout.mjs';
+import * as wooContent from './template-piece-woo-content.mjs';
 import * as frame from './template-piece-frame.mjs';
 import * as account from './template-piece-account.mjs';
 import * as related from './template-piece-related.mjs';
@@ -56,13 +58,13 @@ import { conservationRows, identityOf, paintProblems, unreadList, STRICT_DEFAULT
 import { recordFor, openersFor, recordView } from './skeleton-record.mjs';
 
 // The builders the pass runs, by piece kind.
-export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };
+export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };
 // The kinds whose builder reads the client's fact record (lib/template-piece-order.mjs::place, lib/template-piece-woo-layout.mjs::place
 // and lib/template-piece-frame.mjs::place read ctx.factRecord).
 export const FACT_KINDS = [ 'order', 'woo-layout', 'frame' ];
 // The kinds whose builder resolves draft links to site addresses (lib/template-piece-account.mjs::place and
-// lib/template-piece-breadcrumbs.mjs::place read ctx.draftLinks).
-export const LINK_KINDS = [ 'account', 'breadcrumbs' ];
+// lib/template-piece-breadcrumbs.mjs::place and lib/template-piece-woo-content.mjs::place read ctx.draftLinks).
+export const LINK_KINDS = [ 'account', 'breadcrumbs', 'woo-content' ];
 // The kinds whose builder reads the client's catalogue (lib/template-piece-related.mjs::place reads ctx.catalogue: its id key, brand and facets;
 // lib/template-piece-buybox-picks.mjs::pickModeAttrs reads its products' pick groups).
 export const CATALOGUE_KINDS = [ 'related', 'buybox' ];
@@ -108,6 +110,8 @@ export function pieceContext( { repo, client, entry, inventory, pieces = [], fac
 	const draftPath = draftFile ? path.join( folder, draftFile ) : null;
 	const pageRows = readRows( path.join( buildDir, 'page-map.json' ) );
 	return {
+		repo,
+		client,
 		inventory,
 		shopParts: loadShopParts( buildDir ),
 		draftFile,

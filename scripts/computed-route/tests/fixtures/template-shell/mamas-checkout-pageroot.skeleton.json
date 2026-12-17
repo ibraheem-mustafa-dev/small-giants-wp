@@ -185,7 +185,7 @@
 				},
 				"innerBlocks": [
 					{
-						"name": "core/post-content",
+						"name": "woocommerce/checkout",
 						"attributes": {},
 						"innerBlocks": [],
 						"widthVariants": [

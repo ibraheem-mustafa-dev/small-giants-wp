@@ -35,7 +35,7 @@ async function collect( jobs, dom ) {
 // The skeleton nodes (lib/fill-skeleton.mjs::skeletonNodes) of a main holding the stand-in block.
 const NODES = [
 	{ index: 0, node: { name: 'sgs/container', draftRef: { tpl: 'Root/16#0' } } },
-	{ index: 1, node: { name: 'core/post-content', draftStandsFor: { tpl: 'Root/17#0' } } },
+	{ index: 1, node: { name: 'woocommerce/checkout', draftStandsFor: { tpl: 'Root/17#0' } } },
 	{ index: 2, node: { name: 'sgs/heading', draftRef: { tpl: 'Root/34#0' } } },
 ];
 const MAIN_JOB = { id: '0:', finder: { tpl: 'Root/16#0' }, mark: 0, owner: 0, root: true, own: true };

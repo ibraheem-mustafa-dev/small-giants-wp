@@ -66,13 +66,13 @@ test( 'MUST FAIL: the basket\'s order lines and checkout link are the page\'s ow
 	// The drawer is listed first, so its checkout link is the first one met: each loop takes its nearest link.
 	const { skeleton, proposal, problems } = run( [ CART[ 0 ], ...DRAWER, ...CART.slice( 1 ) ], { role: 'cart', checkout: 'Checkout.dc.html' } );
 	assert.deepEqual( problems, [] );
-	assert.deepEqual( proposal.commerceRegion, { key: 'Root/3#0', role: 'cart', block: 'core/post-content' } );
-	const pc = find( skeleton, 'core/post-content' );
-	assert.ok( pc, 'the region is core/post-content' );
+	assert.deepEqual( proposal.commerceRegion, { key: 'Root/3#0', role: 'cart', block: 'woocommerce/cart' } );
+	const pc = find( skeleton, 'woocommerce/cart' );
+	assert.ok( pc, 'the region is woocommerce/cart' );
 	assert.equal( pc.draftRef, undefined, 'WooCommerce draws the region: Fill reads nothing into it' );
 	assert.deepEqual( pc.innerBlocks, [] );
 	assert.ok( find( skeleton, 'sgs/heading' ), 'the draft heading above the region is kept' );
-	assert.equal( names( skeleton ).filter( ( n ) => 'core/post-content' === n ).length, 1, 'the drawer, a fixed panel, is never the page\'s region' );
+	assert.equal( names( skeleton ).filter( ( n ) => 'woocommerce/cart' === n ).length, 1, 'the drawer, a fixed panel, is never the page\'s region' );
 	const rows = proposal.rows.filter( ( r ) => 'absorbed' === r.action && 'commerceRegion' === r.rule );
 	assert.ok( rows.some( ( r ) => 'Root/6#0' === r.key ), 'the checkout link is drawn by WooCommerce, never built' );
 } );
@@ -92,7 +92,7 @@ test( 'MUST FAIL: the checkout\'s payment fields and order lines are the Checkou
 	];
 	const { skeleton, proposal } = run( els, { role: 'checkout', checkout: null } );
 	assert.equal( proposal.commerceRegion.key, 'Root/3#0' );
-	assert.ok( find( skeleton, 'core/post-content' ) );
+	assert.ok( find( skeleton, 'woocommerce/checkout' ) );
 	assert.equal( names( skeleton ).includes( 'sgs/form' ), false, 'no SGS form imitates the checkout' );
 } );
 
@@ -109,7 +109,7 @@ test( 'MUST FAIL: the account\'s sign-in and register forms (password fields) ar
 	const { skeleton, proposal } = run( els, { role: 'account', checkout: null } );
 	assert.equal( proposal.commerceRegion.key, 'Root/3#0', 'the smallest element holding both forms\' password fields (read from the source tag too)' );
 	assert.ok( find( skeleton, 'sgs/account' ), 'the account page is an ordinary page holding WooCommerce\'s account piece' );
-	assert.equal( find( skeleton, 'core/post-content' ), null );
+	assert.equal( find( skeleton, 'woocommerce/cart' ), null );
 	assert.ok( find( skeleton, 'sgs/heading' ) );
 } );
 

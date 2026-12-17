@@ -1,7 +1,7 @@
 // A checkout found from the fields the visitor types into (rules.commerceRegion.checkoutEntry, Spec 48 FR-48-87): Eye Care's
 // real checkout draft (the shown elements of its page-checkout inventory) has contact, delivery and payment inputs and
 // wallet buttons, and its order lines loop is not shown (an empty basket), so the card-and-lines region does not exist. The
-// form region is still WooCommerce's working Checkout block (`core/post-content` printing the page's own content). Tests
+// form region is still WooCommerce's working Checkout block (`woocommerce/checkout` a node of the template's tree). Tests
 // marked MUST FAIL fail before the entry-field rule.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,12 +44,12 @@ const FIELDS = [ 756, 757, 786, 787, 788, 789, 790, 810, 811, 812 ].map( KEY );
 test( 'MUST FAIL: Eye Care\'s checkout (no card-and-lines region) gets WooCommerce\'s Checkout block at its entry fields and order summary; the heading stays', () => {
 	const { skeleton, proposal, problems } = proposeSkeleton( { inventory: INV, facts: facts(), surface: 'test', commerce: CHECKOUT, db } );
 	assert.deepEqual( problems, [] );
-	assert.deepEqual( proposal.commerceRegion, { key: KEY( 741 ), role: 'checkout', block: 'core/post-content' }, 'the column holding the form sections and the order summary beside it' );
-	const pc = find( skeleton, 'core/post-content' );
-	assert.ok( pc, 'the region is core/post-content, which prints the page\'s own Checkout block' );
+	assert.deepEqual( proposal.commerceRegion, { key: KEY( 741 ), role: 'checkout', block: 'woocommerce/checkout' }, 'the column holding the form sections and the order summary beside it' );
+	const pc = find( skeleton, 'woocommerce/checkout' );
+	assert.ok( pc, 'the region is woocommerce/checkout, which prints the page\'s own Checkout block' );
 	assert.equal( pc.draftRef, undefined, 'WooCommerce draws the region: Fill reads nothing into it' );
 	assert.deepEqual( pc.innerBlocks, [] );
-	assert.equal( names( skeleton ).filter( ( n ) => 'core/post-content' === n ).length, 1 );
+	assert.equal( names( skeleton ).filter( ( n ) => 'woocommerce/checkout' === n ).length, 1 );
 	assert.ok( find( skeleton, 'sgs/heading' ), 'the draft\'s heading above the region is kept' );
 	assert.equal( names( skeleton ).filter( ( n ) => /form|input|field/.test( n ) ).length, 0, 'no SGS form field imitates the checkout\'s fields' );
 	const absorbed = new Set( proposal.rows.filter( ( r ) => 'absorbed' === r.action && 'commerceRegion' === r.rule ).map( ( r ) => r.key ) );
@@ -99,7 +99,7 @@ test( 'negative controls: a checkout with card fields and order lines keeps its 
 	assert.equal( of( null ), null, 'an ordinary page has no commerce role, however many fields it holds' );
 	assert.equal( commerceOf( { target: { template: 'page' } }, [] ), null, 'only the checkout template\'s surface has the checkout role' );
 	const plain = proposeSkeleton( { inventory: INV, facts: facts(), surface: 'test', commerce: commerceOf( { target: { template: 'page' } }, [] ), db } );
-	assert.equal( find( plain.skeleton, 'core/post-content' ), null, 'a form page that is not the checkout is built from the draft as it is' );
+	assert.equal( find( plain.skeleton, 'woocommerce/checkout' ), null, 'a form page that is not the checkout is built from the draft as it is' );
 	assert.equal( plain.proposal.commerceRegion, undefined );
 	// The same page given an order lines loop and a card autocomplete token: found by the card fields and the lines, as before.
 	const lineProto = INV.elements.find( ( e ) => KEY( 835 ) === e.key );

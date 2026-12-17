@@ -43,11 +43,11 @@ import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf } from './shop-parts-logic.mjs';
 import { cutTo } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
-import { noteLinkAttrs, noteLookAttrs } from './site-build-note-look.mjs';
+import { noteLinkAttrs } from './site-build-note-look.mjs';
 import { loadSnapshot } from './normalise.mjs';
 import { blockRows } from './part-look-run.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
-import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent, wrapBlocks } from './checkout-content-markup.mjs';
+import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent, settleDecided, wrapBlocks } from './checkout-content-markup.mjs';
 
 export const WC = {
 	checkout: 'woocommerce/checkout',
@@ -438,12 +438,16 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 		const next = mapped.slice( at + 1 ).find( ( s ) => ! s.gift );
 		inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: WC.fields, anchor: before ? before.blocks[ before.blocks.length - 1 ] : next?.blocks[ 0 ] ?? null, before: ! before, why: `the gift step ${ draft.gift.key }` } );
 	}
-	// A note's words and link, and the text look its draft line has (size, weight, line height, spacing, case, style, alignment per device).
-	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ), ...( noteRows ? noteLookAttrs( { block: NOTE, rows: noteRows.rows, names: noteRows.names, element: n.look } ).attrs : {} ), ...( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {} ) } );
-	draft.notesBefore.forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) );
-	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) );
+	// A note's words and link are its attributes. Its text look is Fill's: the node carries the draft line it was read from (`draftKey`),
+	// so Fill reads the line's look through the main road. The link's colour and height have no draft element of their own
+	// (a note has one element), so they travel as the node's `decided` values.
+	const noteAttrs = ( n ) => ( { text: n.text, ...( n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : {} ) } );
+	const noteDecided = ( n ) => ( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {} );
+	const noteInsert = ( n, at ) => ( { block: NOTE, attrs: noteAttrs( n ), decided: noteDecided( n ), draftKey: n.key, ...at } );
+	draft.notesBefore.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: true, why: `the note ${ n.key } above the place-order button` } ) ) );
+	[ ...draft.notesAfter ].reverse().forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.fields, anchor: WC.actions, before: false, why: `the note ${ n.key } below the place-order button` } ) ) );
 	draft.payLater && inserts.push( { block: PAY_LATER, attrs: {}, parent: WC.totals, anchor: null, before: false, why: 'the summary\'s line carrying an instalment amount' } );
-	draft.summaryNotes.forEach( ( n ) => inserts.push( { block: NOTE, attrs: noteAttrs( n ), parent: WC.totals, anchor: null, before: false, why: `the summary's closing line ${ n.key }` } ) );
+	draft.summaryNotes.forEach( ( n ) => inserts.push( noteInsert( n, { parent: WC.totals, anchor: null, before: false, why: `the summary's closing line ${ n.key }` } ) ) );
 	draft.signup && options.push( { name: SIGNUP_OPTION, value: 'yes', why: 'the contact step draws a tick box to create an account' } );
 	draft.reminder && options.push( { name: REMINDER_OPTION, value: 'yes', why: 'the contact step draws a sign-in link' } );
 	return { sets, removes, moves, inserts, options };
@@ -451,19 +455,19 @@ export function planCheckoutContent( draft, { noteRows = null, snapshot = null }
 
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
-// The plan applied to the page's markup: { content, changes: [ text ], notes: [ text ] }. A setting the block holds with
-// another value is kept and noted; a class is added beside the block's own; a block already there is not placed again.
-// Removing and moving WooCommerce's blocks happen on the step's first run on the page only (`firstRun`, the page carrying no
-// CHECKOUT_MARKER): on a later run a block the client put back or moved is kept and noted. `root` is the WooCommerce block every
-// named block is looked for in (the Checkout block; the basket step, lib/site-build-cart-content.mjs, gives the Cart block).
-export function applyCheckoutPlan( text, plan, { firstRun = true, root = WC.checkout } = {} ) {
-	const tree = parseContent( text );
+// The plan applied to a block tree (checkout-content-markup.mjs::parseContent): { changes: [ text ], notes: [ text ], root: <the
+// root block>, missing? }. A setting the block holds with another value is kept and noted; a class is added beside the block's own; a
+// block already there is not placed again. A placed block carries the draft element it was read from (`draftKey`) and the settings the
+// builder decided (`decided`) as fields of the block, which lib/woo-content-tree.mjs::wooContentNode reads. Removing and moving
+// WooCommerce's blocks happen on `firstRun`; where it is false a block the client put back or moved is kept and noted. `root` is the
+// WooCommerce block every named block is looked for in (the Checkout block; the basket, lib/site-build-cart-content.mjs, gives the Cart block).
+export function applyPlanTree( tree, plan, { firstRun = true, root = WC.checkout } = {} ) {
 	const changes = [];
 	const notes = [];
 	const checkout = blocksOf( tree ).find( ( x ) => x.block.name === root )?.block;
 	if ( ! checkout ) {
-		notes.push( `the page holds no ${ root } block, so nothing is written into it` );
-		return { content: text, changes, notes, missing: true };
+		notes.push( `the content holds no ${ root } block, so nothing is written into it` );
+		return { changes, notes, missing: true, root: null };
 	}
 	const blockOf = ( name ) => ( name === root ? checkout : findBlock( checkout, name )?.block ?? null );
 	changes.push( ...modernSummary( checkout ) );
@@ -561,10 +565,18 @@ export function applyCheckoutPlan( text, plan, { firstRun = true, root = WC.chec
 			continue;
 		}
 		const anchor = ins.anchor ? parent.inner.find( ( x ) => 'string' !== typeof x && x.name === ins.anchor ) ?? null : null;
-		insertBlock( parent, newBlock( ins.block, ins.attrs ), { anchor, before: ins.before } );
+		insertBlock( parent, Object.assign( newBlock( ins.block, ins.attrs ), ins.draftKey ? { draftKey: ins.draftKey } : {}, ins.decided && Object.keys( ins.decided ).length ? { decided: ins.decided } : {} ), { anchor, before: ins.before } );
 		changes.push( `${ ins.block } placed in ${ ins.parent }${ anchor ? ` ${ ins.before ? 'before' : 'after' } ${ ins.anchor }` : '' } (${ ins.why }): ${ JSON.stringify( ins.attrs ) }` );
 	}
-	return { content: changes.length ? serializeContent( tree ) : text, changes, notes };
+	return { changes, notes, root: checkout };
+}
+
+// The plan applied to saved markup: { content, changes, notes, missing? } (applyPlanTree over the parsed text).
+export function applyCheckoutPlan( text, plan, opts = {} ) {
+	const tree = parseContent( text );
+	const result = applyPlanTree( tree, plan, opts );
+	settleDecided( tree );
+	return result.missing ? { content: text, changes: result.changes, notes: result.notes, missing: true } : { content: result.changes.length ? serializeContent( tree ) : text, changes: result.changes, notes: result.notes };
 }
 
 // The order-summary rows WooCommerce's current format holds inside the summary's totals block, in the order it saves them.
@@ -603,7 +615,7 @@ export function outlineContent( text ) {
 // The draft read and the plan for a client: { draft, plan } or { why } when there is nothing to read.
 // The placed note's attribute rows from the framework database (read only); null when the database is not there, so the note keeps its
 // words and link only.
-function noteRowsOf() {
+export function noteRowsOf() {
 	try {
 		return blockRows( NOTE );
 	} catch {

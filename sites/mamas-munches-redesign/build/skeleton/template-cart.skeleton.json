@@ -99,7 +99,7 @@
 						]
 					},
 					{
-						"name": "core/post-content",
+						"name": "woocommerce/cart",
 						"attributes": {},
 						"innerBlocks": []
 					}

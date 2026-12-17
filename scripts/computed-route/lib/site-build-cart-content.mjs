@@ -31,8 +31,8 @@ import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 import { keyName } from './intake-ast.mjs';
 import { ancestors, below, switchWords } from './template-piece-gift.mjs';
-import { GIFT, applyCheckoutPlan, outlineContent, readWooArtefacts, readWooPage, safeLink, writeWooPage } from './site-build-checkout-content.mjs';
-import { blocksOf, newBlock, parseContent, serializeContent } from './checkout-content-markup.mjs';
+import { GIFT, applyPlanTree, outlineContent, readWooArtefacts, readWooPage, safeLink, writeWooPage } from './site-build-checkout-content.mjs';
+import { blocksOf, newBlock, parseContent, serializeContent, settleDecided } from './checkout-content-markup.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -228,10 +228,12 @@ export function planCartContent( draft ) {
 	const replaces = [];
 	if ( draft.empty ) {
 		const { heading, lines, buttons } = draft.empty;
+		// The empty state's words are the blocks' attributes; the centring is the builder's own decision (the draft's empty box is drawn
+		// in another state and read by no node), so it travels as `decided`, which Fill writes as it is.
 		const centred = { textAlign: { desktop: 'center' } };
 		const parts = [
-			...( heading ? [ { name: EMPTY_PARTS.heading, attrs: { content: heading.text, level: heading.level, ...centred } } ] : [] ),
-			...lines.map( ( text ) => ( { name: EMPTY_PARTS.text, attrs: { text, ...centred } } ) ),
+			...( heading ? [ { name: EMPTY_PARTS.heading, attrs: { content: heading.text, level: heading.level }, decided: centred } ] : [] ),
+			...lines.map( ( text ) => ( { name: EMPTY_PARTS.text, attrs: { text }, decided: centred } ) ),
 			...buttons.map( ( b ) => ( { name: EMPTY_PARTS.button, attrs: { label: b.label, ...( b.url ? { url: b.url } : {} ) } } ) ),
 		];
 		replaces.push( { block: CART.empty, blocks: [ { name: EMPTY_PARTS.container, attrs: { layout: 'stack' }, children: parts } ], why: `the empty state ${ draft.empty.key }` } );
@@ -241,33 +243,32 @@ export function planCartContent( draft ) {
 
 // What WooCommerce's default empty-cart block holds: its message and New in store patterns, its spacer and its New in store product row.
 const STOCK_EMPTY = ( b ) => ( 'core/pattern' === b.name && /^woocommerce\/cart-(?:empty-message|new-in-store-message)$/.test( b.attrs?.slug ?? '' ) ) || 'core/spacer' === b.name || 'woocommerce/product-new' === b.name;
-const blockTree = ( { name, attrs, children = [] } ) => {
-	const b = newBlock( name, attrs );
+const blockTree = ( { name, attrs, decided = null, children = [] } ) => {
+	const b = Object.assign( newBlock( name, attrs ), decided ? { decided } : {} );
 	children.forEach( ( c, i ) => b.inner.push( ...( i ? [ '\n\n' ] : [] ), blockTree( c ) ) );
 	return b;
 };
 
-// The plan applied to the basket page's markup: { content, changes, notes, missing? }. An empty-cart block still holding only
-// WooCommerce's stock content has it replaced; one the client edited is kept and noted.
-export function applyCartPlan( text, plan ) {
-	const result = applyCheckoutPlan( text, plan, { root: CART.cart } );
+// The plan applied to a block tree: applyPlanTree's result. An empty-cart block still holding only WooCommerce's stock content has it
+// replaced; one that holds other content is kept and noted, unless the tree is the route's own (`replaceAny`: the block's content is
+// the theme's default composition, which the draft's empty state replaces whole).
+export function applyCartPlanTree( tree, plan, { replaceAny = false } = {} ) {
+	const result = applyPlanTree( tree, plan, { root: CART.cart } );
 	if ( result.missing || ! ( plan.replaces || [] ).length ) {
 		return result;
 	}
-	const tree = parseContent( result.content );
-	let done = false;
 	for ( const r of plan.replaces ) {
 		const hit = blocksOf( tree ).find( ( x ) => x.block.name === r.block )?.block;
 		if ( ! hit ) {
-			result.notes.push( `${ r.block }: the page holds no such block, so ${ r.why } is not placed` );
+			result.notes.push( `${ r.block }: the content holds no such block, so ${ r.why } is not placed` );
 			continue;
 		}
 		const kids = hit.inner.filter( ( x ) => 'string' !== typeof x );
 		if ( kids.some( ( b ) => EMPTY_PARTS.container === b.name ) ) {
 			continue;
 		}
-		if ( ! kids.length || ! kids.every( STOCK_EMPTY ) ) {
-			kids.length && result.notes.push( `${ r.block }: the page holds content other than WooCommerce's stock, kept (${ r.why })` );
+		if ( ! replaceAny && ( ! kids.length || ! kids.every( STOCK_EMPTY ) ) ) {
+			kids.length && result.notes.push( `${ r.block }: the content holds more than WooCommerce's stock, kept (${ r.why })` );
 			continue;
 		}
 		const strings = hit.inner.filter( ( x ) => 'string' === typeof x );
@@ -275,9 +276,16 @@ export function applyCartPlan( text, plan ) {
 		hit.inner = [ open, ...r.blocks.flatMap( ( b, i ) => [ ...( i ? [ '\n\n' ] : [] ), blockTree( b ) ] ), close ].filter( ( x ) => '' !== x );
 		hit.changed = true;
 		result.changes.push( `${ r.block } stock content replaced by ${ r.blocks.map( ( b ) => b.name ).join( ', ' ) } (${ r.why })` );
-		done = true;
 	}
-	return done ? { ...result, content: serializeContent( tree ) } : result;
+	return result;
+}
+
+// The plan applied to saved markup: { content, changes, notes, missing? } (applyCartPlanTree over the parsed text).
+export function applyCartPlan( text, plan ) {
+	const tree = parseContent( text );
+	const result = applyCartPlanTree( tree, plan );
+	settleDecided( tree );
+	return result.missing ? { content: text, changes: result.changes, notes: result.notes, missing: true } : { content: result.changes.length ? serializeContent( tree ) : text, changes: result.changes, notes: result.notes };
 }
 
 // The site's published products as { id, title, type, purchasable, path }: `title` decoded plain text, `path` the product page's

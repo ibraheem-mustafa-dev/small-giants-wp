@@ -12,13 +12,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { basketCounts, otherBranches, place, regionRule, templateView } from '../lib/template-piece-woo-layout.mjs';
 import { logicOf } from '../lib/shop-parts-logic.mjs';
-import { BUILDERS, piecesPass, placedLint } from '../lib/template-pieces-context.mjs';
+import { BUILDERS as ALL_BUILDERS, piecesPass, placedLint } from '../lib/template-pieces-context.mjs';
 import { openDb } from '../lib/db.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { checkPieces, countBlocks, loadPieces, placePieces } from '../lib/template-pieces.mjs';
 
+// These tests prove the layout piece alone: the content piece (tests/template-piece-woo-content.test.mjs) leaves the block bare here.
+const BUILDERS = { ...ALL_BUILDERS, 'woo-content': { place: ( ctx ) => ( { tree: ctx.tree } ) } };
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
 const FIX = path.join( HERE, 'fixtures', 'template-shell' );
@@ -97,7 +99,7 @@ const PAGE = ( swap = {} ) => {
 const PLANT = ( swap = {}, money = { 7: 'Show £10.00', 29: 'Your order Box £10.00 Total £10.00' } ) => plant( PAGE( swap ), { shown: { 7: { 375: true }, 8: { 375: true }, 9: { 375: true }, 11: false, 13: false, 29: { 768: true, 1440: true }, 31: { 768: true, 1440: true } }, money } );
 // The skeleton writer's tree read from <main>: the block at the region, the phone's toggle built beside it as its width variant.
 const MAIN_TREE = () => [ { name: 'sgs/container', attributes: { tagName: 'main' }, draftRef: { tpl: 'Root/4#0' }, innerBlocks: [
-	{ name: 'core/post-content', attributes: {}, innerBlocks: [], widthVariants: [ { key: 'Root/7#0', shown: [ 375 ] } ] },
+	{ name: 'woocommerce/checkout', attributes: {}, innerBlocks: [], widthVariants: [ { key: 'Root/7#0', shown: [ 375 ] } ] },
 	{ name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex' }, draftRef: { tpl: 'Root/7#0' }, widthShown: [ 375 ], innerBlocks: [
 		{ name: 'sgs/text', attributes: { text: 'Show' }, draftRef: { tpl: 'Root/8#0' } },
 		{ name: 'sgs/text', attributes: { text: '£10.00' }, draftRef: { tpl: 'Root/9#0' } },
@@ -105,22 +107,22 @@ const MAIN_TREE = () => [ { name: 'sgs/container', attributes: { tagName: 'main'
 ] } ];
 // The flip handler opens `open` (the second summary's condition); `other` opens nothing a summary reads.
 const OPENS = ( h ) => new Set( { flip: [ 'open' ], other: [ 'other' ] }[ h ] || [] );
-const ctxOf = ( planted, extra = {} ) => ( { key: 'checkout', tree: MAIN_TREE(), inventory: planted.inventory, factRecord: planted.facts, rootComponent: 'Pay', region: 'Root/5#0', opens: OPENS, records: [], ...extra } );
-const PIECE = { id: 'layout', block: 'core/post-content', required: false, kind: 'woo-layout' };
+const ctxOf = ( planted, extra = {} ) => ( { key: 'checkout', tree: MAIN_TREE(), inventory: planted.inventory, factRecord: planted.facts, rootComponent: 'Pay', region: 'Root/5#0', commerce: { role: 'checkout' }, opens: OPENS, records: [], ...extra } );
+const PIECE = { id: 'layout', block: 'woocommerce/checkout', required: false, kind: 'woo-layout' };
 
 test( 'MUST FAIL: the checkout block stands in for the element laying out the form beside the order summary, and the form column\'s own eyebrow and heading stay above it', () => {
 	const ctx = ctxOf( PLANT() );
 	const got = placePieces( { key: 'checkout', tree: ctx.tree, data: DATA, ctx, builders: BUILDERS } );
 	assert.deepEqual( got.problems, [] );
-	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/4#0', [ [ 'sgs/text', 'Root/16#0' ], [ 'sgs/heading', 'Root/17#0' ], [ 'core/post-content', null ] ] ] ] );
-	const block = nodes( got.tree ).find( ( n ) => 'core/post-content' === n.name );
+	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/4#0', [ [ 'sgs/text', 'Root/16#0' ], [ 'sgs/heading', 'Root/17#0' ], [ 'woocommerce/checkout', null ] ] ] ] );
+	const block = nodes( got.tree ).find( ( n ) => 'woocommerce/checkout' === n.name );
 	assert.deepEqual( block.draftStandsFor, { tpl: 'Root/5#0' } );
 	assert.equal( block.widthVariants, undefined );
 	const [ eyebrow, heading ] = got.tree[ 0 ].innerBlocks;
 	assert.deepEqual( eyebrow.attributes, { text: 'almost there' } );
 	assert.deepEqual( heading.attributes, { content: 'Pay', level: 'h1' } );
 	assert.equal( heading.draftFingerprint.tag, 'h1' );
-	assert.deepEqual( got.placed.find( ( p ) => 'layout' === p.id ), { id: 'layout', block: 'core/post-content', at: 'Root/5#0', run: [ 'Root/5#0' ] } );
+	assert.deepEqual( got.placed.find( ( p ) => 'layout' === p.id ), { id: 'layout', block: 'woocommerce/checkout', at: 'Root/5#0', run: [ 'Root/5#0' ] } );
 	// The run is the region the block stands for, not the heading and eyebrow kept above it (their nodes read their own elements).
 	assert.ok( ! got.placed.find( ( p ) => 'layout' === p.id ).run.some( ( k ) => [ 'Root/16#0', 'Root/17#0' ].includes( k ) ) );
 	assert.deepEqual( checkPieces( { key: 'checkout', tree: got.tree, data: DATA } ), [] );
@@ -156,12 +158,12 @@ test( 'a heading inside a fieldset stays with the block: only the column\'s head
 	const got = place( ctxOf( PLANT( { 15: [ 15, 24, 'div' ], 17: [ 17, 15, 'h2', { words: 'Your details' } ] } ) ), PIECE );
 	assert.equal( countBlocks( got.tree, 'sgs/heading' ), 0 );
 	assert.equal( countBlocks( got.tree, 'sgs/text' ), 0 );
-	assert.deepEqual( nodes( got.tree ).find( ( n ) => 'core/post-content' === n.name ).draftStandsFor, { tpl: 'Root/5#0' } );
+	assert.deepEqual( nodes( got.tree ).find( ( n ) => 'woocommerce/checkout' === n.name ).draftStandsFor, { tpl: 'Root/5#0' } );
 } );
 
 test( 'a heading whose words are a live value is not copied above the block', () => {
 	const got = place( ctxOf( PLANT( { 17: [ 17, 15, 'h1', { words: 'Hello {{ name }}', holes: [ { where: 'text' } ] } ] } ) ), PIECE );
-	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/4#0', [ [ 'sgs/text', 'Root/16#0' ], [ 'core/post-content', null ] ] ] ] );
+	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/4#0', [ [ 'sgs/text', 'Root/16#0' ], [ 'woocommerce/checkout', null ] ] ] ] );
 } );
 
 test( 'a region that also lays out a part WooCommerce does not draw is left as it is, naming the part', () => {
@@ -216,7 +218,7 @@ test( 'MUST FAIL: Mama\'s checkout read from its page: its own bar as the templa
 	assert.deepEqual( got.tree[ 1 ].innerBlocks.map( ( n ) => [ n.name, n.draftRef?.tpl ?? null, n.attributes ] ), [
 		[ 'sgs/text', 'Root/33#0', { text: 'last bit, promise' } ],
 		[ 'sgs/heading', 'Root/34#0', { content: 'Checkout', level: 'h1' } ],
-		[ 'core/post-content', null, {} ],
+		[ 'woocommerce/checkout', null, {} ],
 	] );
 	assert.deepEqual( got.tree[ 1 ].innerBlocks[ 2 ].draftStandsFor, { tpl: 'Root/17#0' } );
 	assert.equal( got.tree[ 1 ].innerBlocks[ 2 ].widthVariants, undefined );
@@ -238,7 +240,7 @@ test( 'Mama\'s checkout read from <main> (the committed inventory): the block st
 	const input = committed( MAMAS, 'template-checkout' );
 	const ctx = realCtx( MAMAS, 'Checkout', 'checkout', input, json( path.join( FIX, 'mamas-facts.json' ) ), { role: 'checkout', checkout: 'Checkout.dc.html' } );
 	const got = placePieces( { key: 'checkout', tree: input.tree, data: DATA, ctx, builders: BUILDERS } );
-	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/16#0', [ [ 'sgs/text', 'Root/33#0' ], [ 'sgs/heading', 'Root/34#0' ], [ 'core/post-content', null ] ] ] ] );
+	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/16#0', [ [ 'sgs/text', 'Root/33#0' ], [ 'sgs/heading', 'Root/34#0' ], [ 'woocommerce/checkout', null ] ] ] ] );
 	assert.equal( got.tree[ 0 ].templateFrame, undefined );
 	assert.ok( got.notes.some( ( n ) => /holds no node for its top bar Root\/7#0/.test( n ) ), got.notes.join( '\n' ) );
 } );
@@ -248,7 +250,7 @@ test( 'MUST FAIL: the pieces pass reads the commerce role from the page map and 
 	const entry = json( path.join( REPO, 'sites', MAMAS, 'build', 'surfaces.json' ) )[ 'template-checkout' ];
 	const got = piecesPass( { repo: REPO, client: MAMAS, entry, tree: input.tree, inventory: input.inventory, facts: json( path.join( FIX, 'mamas-facts.json' ) ) } );
 	assert.deepEqual( got.problems, [] );
-	assert.deepEqual( nodes( got.tree ).find( ( n ) => 'core/post-content' === n.name ).draftStandsFor, { tpl: 'Root/17#0' } );
+	assert.deepEqual( nodes( got.tree ).find( ( n ) => 'woocommerce/checkout' === n.name ).draftStandsFor, { tpl: 'Root/17#0' } );
 	assert.deepEqual( got.placed.map( ( p ) => p.id ), [ 'layout' ] );
 } );
 
@@ -266,7 +268,7 @@ test( 'Mama\'s basket: the Cart block stands in for the grid of lines and summar
 	const ctx = realCtx( MAMAS, 'Basket', 'cart', input, json( path.join( FIX, 'mamas-facts.json' ) ), { role: 'cart', checkout: 'Checkout.dc.html' } );
 	const got = placePieces( { key: 'cart', tree: input.tree, data: DATA, ctx, builders: BUILDERS } );
 	assert.deepEqual( got.problems, [] );
-	const block = nodes( got.tree ).find( ( n ) => 'core/post-content' === n.name );
+	const block = nodes( got.tree ).find( ( n ) => 'woocommerce/cart' === n.name );
 	assert.deepEqual( block.draftStandsFor, { tpl: 'Root/22#0' } );
 	const strip = ( tree ) => JSON.parse( JSON.stringify( tree, ( k, val ) => ( [ 'draftStandsFor', 'draftBandWrappers' ].includes( k ) ? undefined : val ) ) );
 	assert.deepEqual( strip( got.tree ), input.tree );
@@ -275,7 +277,7 @@ test( 'Mama\'s basket: the Cart block stands in for the grid of lines and summar
 	assert.ok( got.notes.some( ( n ) => /keeps the shared header and footer parts/.test( n ) ) );
 	// MUST FAIL: the empty basket (sc-if empty, items.length === 0, beside the grid's hasItems, items.length > 0) is the block's
 	// drawing too, so its draft elements are in the run.
-	assert.deepEqual( got.placed.find( ( p ) => 'core/post-content' === p.block ).run, [ 'Root/22#0', 'Root/14#0' ] );
+	assert.deepEqual( got.placed.find( ( p ) => 'woocommerce/cart' === p.block ).run, [ 'Root/22#0', 'Root/14#0' ] );
 	assert.ok( got.notes.some( ( n ) => /Root\/14#0 is the region's other data branch/.test( n ) ) );
 } );
 
@@ -296,8 +298,8 @@ test( 'Eye Care\'s checkout: the block stands in for the grid; its h1 above the 
 	const ctx = realCtx( EYE, 'Eye Care Birmingham', 'checkout', input, json( path.join( FIX, 'eye-care-facts.json' ) ), { role: 'checkout', checkout: 'checkout' } );
 	const got = placePieces( { key: 'checkout', tree: input.tree, data: DATA, ctx, builders: BUILDERS } );
 	assert.deepEqual( got.problems, [] );
-	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/737#0', [ [ 'sgs/heading', 'Root/738#0' ], [ 'core/post-content', null ] ] ] ] );
-	assert.deepEqual( nodes( got.tree ).find( ( n ) => 'core/post-content' === n.name ).draftStandsFor, { tpl: 'Root/739#0' } );
+	assert.deepEqual( shape( got.tree ), [ [ 'sgs/container', 'Root/737#0', [ [ 'sgs/heading', 'Root/738#0' ], [ 'woocommerce/checkout', null ] ] ] ] );
+	assert.deepEqual( nodes( got.tree ).find( ( n ) => 'woocommerce/checkout' === n.name ).draftStandsFor, { tpl: 'Root/739#0' } );
 	assert.equal( got.tree[ 0 ].templateFrame, undefined );
 	assert.ok( got.notes.some( ( n ) => /Eye Care Birmingham\/742 at the head of the form column is an express-payment group/.test( n ) ), got.notes.join( '\n' ) );
 } );
@@ -312,7 +314,7 @@ test( 'MUST FAIL: a piece counting the basket\'s lines beside the heading become
 	const got = placePieces( { key: 'cart', tree: input.tree, data: DATA, ctx: basketCtx( input ), builders: BUILDERS } );
 	assert.deepEqual( got.problems, [] );
 	const hero = got.tree[ 0 ].innerBlocks[ 0 ];
-	assert.deepEqual( shape( hero.innerBlocks ), [ [ 'sgs/text', 'Root/10#0' ], [ 'sgs/container', null, [ [ 'sgs/heading', 'Root/11#0' ], [ 'sgs/text', 'Root/12#0' ] ] ], [ 'core/post-content', null ] ] );
+	assert.deepEqual( shape( hero.innerBlocks ), [ [ 'sgs/text', 'Root/10#0' ], [ 'sgs/container', null, [ [ 'sgs/heading', 'Root/11#0' ], [ 'sgs/text', 'Root/12#0' ] ] ], [ 'woocommerce/cart', null ] ] );
 	const row = hero.innerBlocks[ 1 ];
 	// The row carries no style value (the skeleton lint) and no handover: its gap (one word space at the heading's 68px) and its
 	// centring (the count's vertical-align: middle) are read from the draft's elements and travel as its `decided`.
@@ -332,7 +334,7 @@ test( 'MUST FAIL: a piece counting the basket\'s lines beside the heading become
 	// What the piece placed passes the lint the pieces pass guards with.
 	assert.deepEqual( placedLint( input.tree, got.tree, openDb() ), [] );
 	// The rest of the tree is as before: only the heading changed.
-	assert.deepEqual( got.placed.find( ( p ) => 'core/post-content' === p.block ).run, [ 'Root/22#0', 'Root/14#0' ] );
+	assert.deepEqual( got.placed.find( ( p ) => 'woocommerce/cart' === p.block ).run, [ 'Root/22#0', 'Root/14#0' ] );
 } );
 
 test( 'MUST FAIL: a count the skeleton already built as its own block beside the heading is the live basket count there, never a second one', () => {

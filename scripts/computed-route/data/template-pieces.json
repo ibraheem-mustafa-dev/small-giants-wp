@@ -3,15 +3,17 @@
 	"templates": {
 		"cart": {
 			"pieces": [
-				{ "id": "basket", "block": "core/post-content", "required": true, "kind": "rule", "by": "commerceRegion" },
-				{ "id": "layout", "block": "core/post-content", "required": false, "kind": "woo-layout" },
+				{ "id": "basket", "block": "woocommerce/cart", "required": true, "kind": "rule", "by": "commerceRegion" },
+				{ "id": "layout", "block": "woocommerce/cart", "required": false, "kind": "woo-layout" },
+				{ "id": "content", "block": "woocommerce/cart", "required": false, "kind": "woo-content" },
 				{ "id": "frame", "block": "core/template-part", "required": false, "once": false, "kind": "frame" }
 			]
 		},
 		"checkout": {
 			"pieces": [
-				{ "id": "checkout", "block": "core/post-content", "required": true, "kind": "rule", "by": "commerceRegion" },
-				{ "id": "layout", "block": "core/post-content", "required": false, "kind": "woo-layout" },
+				{ "id": "checkout", "block": "woocommerce/checkout", "required": true, "kind": "rule", "by": "commerceRegion" },
+				{ "id": "layout", "block": "woocommerce/checkout", "required": false, "kind": "woo-layout" },
+				{ "id": "content", "block": "woocommerce/checkout", "required": false, "kind": "woo-content" },
 				{ "id": "frame", "block": "core/template-part", "required": false, "once": false, "kind": "frame" }
 			]
 		},
