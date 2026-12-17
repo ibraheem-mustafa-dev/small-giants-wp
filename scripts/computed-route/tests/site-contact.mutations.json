@@ -85,7 +85,7 @@
 	},
 	{
 		"file": "lib/media-upload.mjs",
-		"find": "\tfetchImpl === fetch && assertSiteContact( { site, readOnly: ! apply } );\n",
+		"find": "\tcontact( true );\n",
 		"replace": "",
 		"why": "uploadMedia calls a site under the switch"
 	},
@@ -193,7 +193,7 @@
 	},
 	{
 		"file": "lib/media-upload.mjs",
-		"find": "fetchImpl === fetch && assertSiteContact(",
+		"find": "guarded && assertSiteContact(",
 		"replace": "assertSiteContact(",
 		"why": "a test's own fetch is refused by the switch too"
 	}
