@@ -12611,7 +12611,7 @@
 		},
 		"html-attr:meta.content": {
 			"recognise": "scripts/computed-route/lib/intake-head.mjs#readHead",
-			"write": "theme/sgs-theme/functions.php#meta_description",
+			"write": "theme/sgs-theme/inc/meta-description.php#meta_description",
 			"check": "scripts/computed-route/lib/head-check.mjs#headCheck",
 			"note": "a head meta's content: charset and viewport in the draft's head are printed by WordPress (wp-includes/template-canvas.php) and checked on the live head by head-check.mjs::headCheck; a description (nothing writes it to a page excerpt yet), a meta outside the helmet (page microdata) and any other meta (theme-color, Open Graph, robots) are each their own missing:head row (lib/intake-head.mjs::readHead)"
 		},
@@ -12631,7 +12631,7 @@
 		},
 		"html-attr:meta.name": {
 			"recognise": "scripts/computed-route/lib/intake-head.mjs#readHead",
-			"write": "theme/sgs-theme/functions.php#meta_description",
+			"write": "theme/sgs-theme/inc/meta-description.php#meta_description",
 			"check": "scripts/computed-route/lib/head-check.mjs#headCheck",
 			"note": "a head meta's name: charset and viewport in the draft's head are printed by WordPress (wp-includes/template-canvas.php) and checked on the live head by head-check.mjs::headCheck; a description (nothing writes it to a page excerpt yet), a meta outside the helmet (page microdata) and any other meta (theme-color, Open Graph, robots) are each their own missing:head row (lib/intake-head.mjs::readHead)"
 		},
@@ -14553,7 +14553,7 @@
 		},
 		"html:meta": {
 			"recognise": "scripts/computed-route/lib/intake-head.mjs#readHead",
-			"write": "theme/sgs-theme/functions.php#meta_description",
+			"write": "theme/sgs-theme/inc/meta-description.php#meta_description",
 			"check": "scripts/computed-route/lib/head-check.mjs#headCheck",
 			"note": "<meta>: charset and viewport in the draft's head are printed by WordPress (wp-includes/template-canvas.php) and checked on the live head by head-check.mjs::headCheck; a description (nothing writes it to a page excerpt yet), a meta outside the helmet (page microdata) and any other meta (theme-color, Open Graph, robots) are each their own missing:head row (lib/intake-head.mjs::readHead)"
 		},
