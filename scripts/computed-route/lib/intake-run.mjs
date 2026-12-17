@@ -25,7 +25,7 @@ import { refreshIntakeSkeletons } from './skeleton-rerun.mjs';
 import { prepareLooksAhead } from './setting-record.mjs';
 import { parseAllowMissingPaint } from './paint-gate.mjs';
 import { openDb } from './db.mjs';
-import { sourcesOf, assertCurrent } from './freshness.mjs';
+import { sourcesOf, assertCurrent, changedSources } from './freshness.mjs';
 import { writeCatalogue } from './intake-catalogue-run.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -45,7 +45,7 @@ const MODES = { '--apply-review': 'apply', '--finalise': 'finalise', '--apply-pi
 // argv (after the script) to { mode: 'run'|'apply'|'finalise'|'apply-picks'|'render'|'rerun-skeletons'|'facts'|'page-map'|'palette-only'|'catalogue'|'nav-current', client, record, widths, surfaces,
 // repo } or { error }.
 export function parseArgs( argv ) {
-	const o = { mode: 'run', client: null, record: false, intoIntake: false, sections: null, goThrough: false, widths: WIDTHS, surfaces: null, repo: REPO, allowMissingPaint: [], rerunDefects: false };
+	const o = { mode: 'run', client: null, record: false, intoIntake: false, sections: null, goThrough: false, widths: WIDTHS, surfaces: null, repo: REPO, allowMissingPaint: [], rerunDefects: false, allStages: false };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const a = argv[ i ];
 		const value = () => ( i + 1 < argv.length && ! argv[ i + 1 ].startsWith( '--' ) ? argv[ ++i ] : null );
@@ -55,6 +55,8 @@ export function parseArgs( argv ) {
 			o.intoIntake = true;
 		} else if ( '--rerun-defects' === a ) {
 			o.rerunDefects = true;
+		} else if ( '--all-stages' === a ) {
+			o.allStages = true;
 		} else if ( '--go-through' === a ) {
 			o.goThrough = true;
 		} else if ( '--section' === a ) {
@@ -113,7 +115,7 @@ export function parseArgs( argv ) {
 	if ( o.intoIntake && 'palette-only' !== o.mode ) {
 		return { error: '--into-intake goes with --palette-only only' };
 	}
-	if ( 'run' !== o.mode && ( ( o.record && 'palette-only' !== o.mode ) || o.surfaces || o.widths !== WIDTHS || o.rerunDefects ) ) {
+	if ( 'run' !== o.mode && ( ( o.record && 'palette-only' !== o.mode ) || o.surfaces || o.widths !== WIDTHS || o.rerunDefects || o.allStages ) ) {
 		return { error: `${ Object.keys( MODES ).find( ( k ) => MODES[ k ] === o.mode ) } takes only the client (and --repo)` };
 	}
 	return o;
@@ -249,6 +251,52 @@ export function keptSurfaces( at, want, hashed ) {
 	return { saved, kept };
 }
 
+// The stages a `--surfaces` run leaves out when the saved intake.json holds their results: the palette reads (a browser visit per route)
+// and the two-pass draft defects (a forced visit per route and width). Each is a function of the export alone, which a `--surfaces`
+// run already holds unchanged (keptSurfaces), and each is among the longest stages of a run (in a measured 9-surface reread of 2,201 s: 537 s
+// of palette reads and 1,897 s of draft defects; in an 8-surface one of 3,120 s: 2,504 s of draft defects); no surface's skeleton reads either. The stages that read the
+// surfaces (routing, replay, census, page map, skeletons, inventory, facts, missing features) all still run.
+export const REREAD_SKIPPED = Object.freeze( [ 'tokens and palette', 'draft defects' ] );
+// The record fields each skipped stage supplies.
+const SKIPPED_FIELDS = Object.freeze( { 'tokens and palette': [ 'palette' ], 'draft defects': [ 'draftDefects', 'notDefects' ] } );
+
+// { skip: [ stage names ], saved, why } for a run: the stages whose saved results the record takes (none for a full run). A full run
+// (empty `skip`, `why` naming the reason) when: the run names no surfaces, `--all-stages` or `--rerun-defects` asks for every stage,
+// there is no saved intake.json, it is a palette-only record or lacks a field of a skipped stage, or it was taken from another
+// version of the export (a draft file changed: its palette and defects describe other pages).
+export function rereadPlan( { at, o, hashed } ) {
+	const full = ( why ) => ( { skip: [], saved: null, why } );
+	if ( ! o.surfaces ) {
+		return full( 'no --surfaces' );
+	}
+	if ( o.allStages || o.rerunDefects ) {
+		return full( o.allStages ? '--all-stages' : '--rerun-defects' );
+	}
+	let saved;
+	try {
+		saved = readJson( at.intake );
+	} catch {
+		return full( 'no saved intake.json that parses' );
+	}
+	const fields = Object.values( SKIPPED_FIELDS ).flat();
+	if ( saved.paletteOnly || fields.some( ( f ) => null == saved[ f ] ) || ! Array.isArray( saved.draftDefects ) || ! Array.isArray( saved.notDefects ) ) {
+		return full( 'the saved intake.json lacks the palette or the draft defects' );
+	}
+	if ( ! saved.sources ) {
+		return full( 'the saved intake.json records no sources, so it cannot be shown to describe this export' );
+	}
+	const changed = changedSources( saved.sources, at.folder, hashed );
+	return changed.length ? full( `the export changed since the saved intake.json (${ changed.slice( 0, 3 ).join( '; ' ) }${ changed.length > 3 ? '; ...' : '' })` ) : { skip: [ ...REREAD_SKIPPED ], saved, why: null };
+}
+
+// The record of a run that left stages out: the fields and gap rows of each skipped stage as the saved record holds them, and the
+// blocked hosts of both runs (a merged list merged again changes nothing).
+export function withSavedStages( record, { skip, saved } ) {
+	const kept = Object.fromEntries( skip.flatMap( ( stage ) => SKIPPED_FIELDS[ stage ].map( ( f ) => [ f, saved[ f ] ] ) ) );
+	const gaps = ( saved.gaps || [] ).filter( ( g ) => skip.includes( g.stage ) );
+	return { ...record, ...kept, gaps: [ ...record.gaps, ...gaps ], notices: { ...record.notices, blockedHosts: mergeBlocked( [ ...( saved.notices?.blockedHosts ?? [] ), ...record.notices.blockedHosts ] ) } };
+}
+
 // The record's skeleton entries once a `--surfaces` run has read some surfaces again: every saved entry in its saved order, the read
 // surfaces' own entries from this run (a surface the saved record lacked comes last), the rest as saved.
 export function withKeptSkeletons( read, { saved, kept } ) {
@@ -291,7 +339,11 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 		}
 		say( `--surfaces ${ o.surfaces.join( ',' ) }: those surfaces are read again; the other ${ Object.keys( keep.kept ).length } keep their saved skeletons` );
 	}
-	const job = { t0, manifestHash: manifest.manifestHash, defectsFile: at.defects, rerunDefects: o.rerunDefects, repo: o.repo, client: o.client, folder: at.folder, sources: hashed, entry: m.entry_drafts?.[ 0 ], harPath, record: o.record, widths: o.widths, surfaces: o.surfaces, inventoriesDir: at.inventories, factsFile: at.facts, runtimeSha: m.runtime_sha256 ?? 'none', progressFile: path.join( work, 'progress.log' ), blocksFile: path.join( work, 'look-blocks.json' ), outFile: path.join( work, 'result.json' ) };
+	const plan = rereadPlan( { at, o, hashed } );
+	o.surfaces && say( plan.skip.length
+		? `--surfaces: ${ plan.skip.join( ' and ' ) } are not read again; the saved intake.json taken on ${ String( plan.saved.takenOn ).slice( 0, 10 ) } holds them (--all-stages reads every stage)`
+		: `--surfaces: every stage runs (${ plan.why })` );
+	const job = { t0, skipStages: plan.skip, reuse: plan.skip.length ? { notDefects: plan.saved.notDefects } : null, manifestHash: manifest.manifestHash, defectsFile: at.defects, rerunDefects: o.rerunDefects, repo: o.repo, client: o.client, folder: at.folder, sources: hashed, entry: m.entry_drafts?.[ 0 ], harPath, record: o.record, widths: o.widths, surfaces: o.surfaces, inventoriesDir: at.inventories, factsFile: at.facts, runtimeSha: m.runtime_sha256 ?? 'none', progressFile: path.join( work, 'progress.log' ), blocksFile: path.join( work, 'look-blocks.json' ), outFile: path.join( work, 'result.json' ) };
 	fs.mkdirSync( at.inventories, { recursive: true } );
 	fs.writeFileSync( path.join( work, 'job.json' ), JSON.stringify( job ) );
 	fs.writeFileSync( job.progressFile, '' );
@@ -325,6 +377,7 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	const built = buildRecord( { client: o.client, takenOn: new Date().toISOString(), manifest, result, sources: hashed } );
 	const { attempts } = built;
 	let { record } = built;
+	plan.skip.length && ( record = withSavedStages( record, plan ) );
 	// The skeleton rows of the surfaces this run did not read are proposed again below from their saved inventories, with the read ones.
 	const readAgain = Object.keys( record.skeletons );
 	o.surfaces && ( record = { ...record, skeletons: withKeptSkeletons( record.skeletons, keep ) } );

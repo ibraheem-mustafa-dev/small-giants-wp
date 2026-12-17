@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Stage 1 of a client build (Spec 48 FR-48-17): intake, closed by the review (Bean's marks are optional: --go-through).
-//   node scripts/computed-route/intake.mjs <client> [--record] [--widths 375,768,1440] [--surfaces a,b] [--repo <path>]
+//   node scripts/computed-route/intake.mjs <client> [--record] [--widths 375,768,1440] [--surfaces a,b] [--all-stages] [--repo <path>]
 //     reads sites/<client>/handoff/ and writes sites/<client>/build/intake/{intake.json,review.md} and
 //     sites/<client>/build/page-map.json. --record (re)records the replay file; without it a missing one is an error.
 //     --widths sets the replay check, runtime census, recording and draft-defect widths (the skeleton inventory always
-//     reads 375, 768 and 1440); --surfaces reads only those surface slugs or surfaces.json ids again and keeps every other surface's saved skeleton (a full run is needed when the export changed).
+//     reads 375, 768 and 1440); --surfaces reads only those surface slugs or surfaces.json ids again and keeps every other surface's saved skeleton (a full run is needed when the export changed). On an unchanged export a --surfaces run also takes the palette and the draft defects from the saved intake.json instead of reading them again (they are the longest stages and no surface reads them); --all-stages (or --rerun-defects) reads every stage.
 //   node scripts/computed-route/intake.mjs --apply-review <client> [--section <row type>[,...]] [--go-through] [--repo <path>]
 //     reads review.md back, writes the dated marks into intake.json and the confirmed page-map.json, and saves Bean's
 //     block:<slug> marks and accepted finaliser picks to sites/<client>/build/skeleton/decisions.json. --section

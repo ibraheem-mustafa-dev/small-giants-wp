@@ -1,0 +1,16 @@
+[
+	{"file": "lib/intake-run.mjs", "find": "export const REREAD_SKIPPED = Object.freeze( [ 'tokens and palette', 'draft defects' ] );", "replace": "export const REREAD_SKIPPED = Object.freeze( [] );", "why": "a reread runs every stage again"},
+	{"file": "lib/intake-run.mjs", "find": "export const REREAD_SKIPPED = Object.freeze( [ 'tokens and palette', 'draft defects' ] );", "replace": "export const REREAD_SKIPPED = Object.freeze( [ 'tokens and palette', 'draft defects', 'inventory' ] );", "why": "the inventory stage is skipped too, so the facts and the animations come from the old run"},
+	{"file": "lib/intake-run.mjs", "find": "\tif ( ! o.surfaces ) {\n\t\treturn full( 'no --surfaces' );\n\t}", "replace": "", "why": "a full run reuses its own saved record"},
+	{"file": "lib/intake-run.mjs", "find": "\tif ( o.allStages || o.rerunDefects ) {", "replace": "\tif ( false ) {", "why": "--all-stages and --rerun-defects are ignored"},
+	{"file": "lib/intake-run.mjs", "find": "\tconst changed = changedSources( saved.sources, at.folder, hashed );\n\treturn changed.length ?", "replace": "\tconst changed = [];\n\treturn changed.length ?", "why": "a changed export reuses the old export's palette and defects"},
+	{"file": "lib/intake-run.mjs", "find": "\tif ( ! saved.sources ) {", "replace": "\tif ( false ) {", "why": "a record with no sources is trusted"},
+	{"file": "lib/intake-run.mjs", "find": "\tif ( saved.paletteOnly || fields.some(", "replace": "\tif ( false || fields.some(", "why": "a palette-only record is taken as a full one"},
+	{"file": "lib/intake-run.mjs", "find": "const gaps = ( saved.gaps || [] ).filter( ( g ) => skip.includes( g.stage ) );", "replace": "const gaps = ( saved.gaps || [] );", "why": "the saved census gap rows come back beside the new ones"},
+	{"file": "lib/intake-run.mjs", "find": "blockedHosts: mergeBlocked( [ ...( saved.notices?.blockedHosts ?? [] ), ...record.notices.blockedHosts ] )", "replace": "blockedHosts: record.notices.blockedHosts", "why": "the hosts only a skipped stage reached drop out of the notices"},
+	{"file": "lib/intake-run.mjs", "find": "\tplan.skip.length && ( record = withSavedStages( record, plan ) );\n", "replace": "", "why": "the record holds an empty palette and no draft defects"},
+	{"file": "lib/intake-run.mjs", "find": "skipStages: plan.skip, ", "replace": "", "why": "the worker runs every stage"},
+	{"file": "lib/intake-run-stages.mjs", "find": " && ! ( job.skipStages ?? [] ).includes( name ) );", "replace": " );", "why": "the worker ignores skipStages"},
+	{"file": "lib/intake-run-stages.mjs", "find": "...( job.reuse?.notDefects ? { notDefects: job.reuse.notDefects } : {} )", "replace": "", "why": "the inventory stage reads no draft defects"},
+	{"file": "lib/intake-run-worker.mjs", "find": "const stages = stagesFor( job );", "replace": "const stages = STAGES_ALL;", "why": "the worker ignores the job's stage list"}
+]

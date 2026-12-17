@@ -10,13 +10,15 @@
 // timing are still applied strictly in STAGES order, each once it and every stage before it have ended, so the result is
 // the one-at-a-time run's. A stage that opens a browser outside the pool (SLOT_STAGES) holds one pool slot meanwhile.
 // INTAKE_POOL=1 runs the stages one after another.
-// A job with `stages` (a list of stage names) runs only those stages, in STAGES order.
+// A job with `stages` (a list of stage names) runs only those stages, in STAGES order; one with `skipStages` leaves those out
+// (the parent takes their results from the saved record: lib/intake-run.mjs::rereadPlan), and `reuse.notDefects` stands in for
+// the draft defects stage's `ctx.notDefects`, the one field a later stage (inventory) reads from it.
 // Usage (internal): node lib/intake-run-worker.mjs <job.json>
 import fs from 'fs';
 import { createRequire } from 'module';
 import { assertSecretFree } from './intake-process.mjs';
 import { harnessSettings } from './intake-harness.mjs';
-import { STAGES, STAGE_NEEDS, SLOT_STAGES } from './intake-run-stages.mjs';
+import { STAGE_NEEDS, SLOT_STAGES, contextFor, stagesFor } from './intake-run-stages.mjs';
 import { mergeBlocked } from './intake-run-collapse.mjs';
 import { poolSize, withSlot } from './intake-pool.mjs';
 
@@ -41,8 +43,8 @@ async function main( jobFile ) {
 	// Each line starts with the seconds since the intake began (job.t0, the parent's clock), so a gap between lines shows where the time went.
 	const clock0 = job.t0 ?? Date.now();
 	const log = ( line ) => fs.appendFileSync( job.progressFile, `[+${ ( ( Date.now() - clock0 ) / 1000 ).toFixed( 1 ) }s] ${ line }\n` );
-	const ctx = { gaps: [], blocked: [] };
-	const stages = Array.isArray( job.stages ) ? STAGES.filter( ( [ name ] ) => job.stages.includes( name ) ) : STAGES;
+	const ctx = contextFor( job );
+	const stages = stagesFor( job );
 	const parts = {};
 	const timings = [];
 	const side = poolSize() > 1;

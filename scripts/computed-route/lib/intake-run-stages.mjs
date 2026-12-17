@@ -309,5 +309,12 @@ export const STAGE_NEEDS = Object.freeze( {
 	notices: [],
 } );
 
+// The context a worker run starts with: empty, plus the draft defects stage's `notDefects` when the job supplies the saved ones
+// (`reuse`, lib/intake-run.mjs::rereadPlan: the stage is skipped, and the inventory stage reads that one field from it).
+export const contextFor = ( job ) => ( { gaps: [], blocked: [], ...( job.reuse?.notDefects ? { notDefects: job.reuse.notDefects } : {} ) } );
+
+// The stages a worker run executes, in STAGES order: those the job lists (all without `stages`), less those it skips (`skipStages`).
+export const stagesFor = ( job ) => STAGES.filter( ( [ name ] ) => ( ! Array.isArray( job.stages ) || job.stages.includes( name ) ) && ! ( job.skipStages ?? [] ).includes( name ) );
+
 // The stages that open a browser outside the browser-unit pool: run side by side, each holds one pool slot.
 export const SLOT_STAGES = Object.freeze( [ 'replay', 'inventory', 'facts', 'replay top-up' ] );
