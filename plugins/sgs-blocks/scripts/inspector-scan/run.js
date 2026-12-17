@@ -133,6 +133,30 @@ function buildCtx( cache, rosterInfo ) {
 	};
 }
 
+/**
+ * Calls the optional `prefetch( ctx )` hook of every enabled rule, so a rule's slow child process starts at once and the rules
+ * that wait on it find the answer cached. A hook never rejects (a failure is left to the rule's own run, which reports it).
+ *
+ * @param {Object} table The rules table.
+ * @param {Object} ctx   What the hooks need to know (`blocksDir`).
+ * @return {Promise<void>} Resolves when every hook has finished.
+ */
+function startRulePrefetches( table, ctx ) {
+	const started = [];
+	for ( const ruleDef of table.rules ) {
+		if ( ruleDef.file === null || ruleDef.mode === 'off' ) continue;
+		try {
+			const mod = require( path.resolve( __dirname, ruleDef.file ) );
+			if ( 'function' === typeof mod.prefetch ) {
+				started.push( Promise.resolve( mod.prefetch( ctx ) ).catch( () => {} ) );
+			}
+		} catch ( e ) {
+			// a rule that cannot load is reported by runAllRules
+		}
+	}
+	return Promise.all( started ).then( () => {} );
+}
+
 function runAllRules( table, ctx ) {
 	const results = [];
 	for ( const ruleDef of table.rules ) {
@@ -337,7 +361,7 @@ function selfTestMain( ruleIdArg ) {
 	return anyFail ? 1 : 0;
 }
 
-function main() {
+async function main() {
 	const args = process.argv.slice( 2 );
 	const isCheck = args.includes( '--check' );
 	const isJson = args.includes( '--json' );
@@ -375,6 +399,10 @@ function main() {
 		process.exit( 1 );
 	}
 
+	// The slow child processes some rules wait on (rule 21's kit wiring, rule 34's dead-controls dump) start now and run beside
+	// the source parsing below.
+	const prefetching = startRulePrefetches( table, { blocksDir: BLOCKS_DIR } );
+
 	const cache = new SourceCache();
 	const rosterInfo = reconcile();
 	const { driftFindings, parseErrorFindings } = buildDriftAndParseFindings( cache, rosterInfo );
@@ -391,6 +419,7 @@ function main() {
 	);
 
 	const ctx = buildCtx( cache, rosterInfo );
+	await prefetching;
 	const results = runAllRules( table, ctx );
 	// A branch cut before the shared DB's last reseed is not at fault for what the DB's lead does to blocks it has not
 	// changed (scripts/lib/db_ahead.py): those findings are set aside, with one line saying so.
@@ -429,4 +458,7 @@ function main() {
 	}
 }
 
-main();
+main().catch( ( e ) => {
+	console.error( e );
+	process.exit( 1 );
+} );

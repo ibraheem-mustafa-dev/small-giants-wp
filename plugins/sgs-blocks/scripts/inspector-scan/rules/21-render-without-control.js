@@ -67,7 +67,7 @@ const path = require( 'path' );
 const { makeFinding } = require( '../core/finding' );
 const { resolveComponentFiles } = require( '../core/components' );
 const { mediaSystemOwns } = require( '../core/media-facts' );
-const { kitControls } = require( '../core/kit-facts' );
+const { kitControls, prefetchKitFacts } = require( '../core/kit-facts' );
 
 // Attribute keys that are documentation, not attributes. House convention,
 // mirrored from check-dead-controls.js:342-352 (WordPress would register these
@@ -1044,6 +1044,8 @@ module.exports = {
 	title: 'Every attribute the framework RENDERS has a control the client can reach',
 	scope: 'per-block',
 	needs: [ 'stripped:edit.js', 'stripped:render.php', 'json:block.json', 'components' ],
+	// Optional hook `run.js` calls for every enabled rule before the scan reads any source: start slow child processes here.
+	prefetch: ( ctx ) => prefetchKitFacts( ctx.blocksDir ),
 	run( ctx, block ) {
 		const blockJsonFile = path.join( ctx.blocksDir, block.tail, 'block.json' );
 		const blockJson = ctx.json( blockJsonFile );

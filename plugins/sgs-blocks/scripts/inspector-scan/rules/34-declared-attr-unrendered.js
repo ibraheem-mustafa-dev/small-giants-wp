@@ -77,7 +77,7 @@
 
 const fs = require( 'fs' );
 const path = require( 'path' );
-const { execFileSync } = require( 'child_process' );
+const { execFileSync, execFile } = require( 'child_process' );
 const { makeFinding } = require( '../core/finding' );
 const { mediaSystemOwns } = require( '../core/media-facts' );
 const { kitRenders } = require( '../core/kit-facts' );
@@ -171,6 +171,55 @@ function runDumpJson() {
 }
 
 /**
+ * The rows of one `--dump-json` answer, checked: throws when the dump is not a non-empty array of well-formed rows.
+ *
+ * @param {*} rows The parsed JSON.
+ * @return {Object[]} The same rows.
+ */
+function acceptDumpRows( rows ) {
+	if ( ! Array.isArray( rows ) || rows.length === 0 ) {
+		throw new Error(
+			'check-dead-controls.js --dump-json produced a zero-length dump ' +
+				`(got ${ Array.isArray( rows ) ? '0 rows' : typeof rows }) — expected thousands of ` +
+				'rows. Treated as a producer FAILURE, not "nothing to report".'
+		);
+	}
+	rows.forEach( assertDumpRowShape );
+	return rows;
+}
+
+/**
+ * Starts the dump now, without waiting, so the scan can run another slow child process beside it (core/kit-facts.js
+ * `prefetchKitFacts`); `run.js` awaits both before the rules run. On success the rows are cached exactly as `loadDumpRows` would
+ * cache them. On any failure nothing is cached: `loadDumpRows` then runs the dump itself and reports the failure as it always did.
+ *
+ * @return {Promise<void>} Resolves when the dump has finished, never rejects.
+ */
+function prefetchDumpRows() {
+	return new Promise( ( resolve ) => {
+		if ( cachedDumpRows || cachedDumpError ) {
+			resolve();
+			return;
+		}
+		execFile(
+			process.execPath,
+			[ CHECK_DEAD_CONTROLS_SCRIPT, '--dump-json' ],
+			{ encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+			( error, stdout ) => {
+				if ( ! error && ! cachedDumpRows ) {
+					try {
+						cachedDumpRows = acceptDumpRows( JSON.parse( stdout ) );
+					} catch ( e ) {
+						// left to loadDumpRows, which runs the dump again and raises the same failure itself
+					}
+				}
+				resolve();
+			}
+		);
+	} );
+}
+
+/**
  * Returns the per-(block,attr) dump rows check-dead-controls.js produces.
  *
  * Self-test seam (mirrors `_css-property-map.json`/`_surfaces.json` in
@@ -205,16 +254,7 @@ function loadDumpRows( ctx ) {
 	}
 	if ( ! cachedDumpRows ) {
 		try {
-			const rows = runDumpJson();
-			if ( ! Array.isArray( rows ) || rows.length === 0 ) {
-				throw new Error(
-					'check-dead-controls.js --dump-json produced a zero-length dump ' +
-						`(got ${ Array.isArray( rows ) ? '0 rows' : typeof rows }) — expected thousands of ` +
-						'rows. Treated as a producer FAILURE, not "nothing to report".'
-				);
-			}
-			rows.forEach( assertDumpRowShape );
-			cachedDumpRows = rows;
+			cachedDumpRows = acceptDumpRows( runDumpJson() );
 		} catch ( e ) {
 			cachedDumpError = e;
 			throw e;
@@ -288,6 +328,8 @@ module.exports = {
 	title: "Every attribute block.json declares is consumed somewhere on the render side (via check-dead-controls.js's verdict)",
 	scope: 'per-block',
 	needs: [ 'json:block.json' ],
+	// Optional hook `run.js` calls for every enabled rule before the scan reads any source: start slow child processes here.
+	prefetch: prefetchDumpRows,
 	run( ctx, block ) {
 		const blockJsonFile = path.join( ctx.blocksDir, block.tail, 'block.json' );
 		const blockJson = ctx.json( blockJsonFile );
