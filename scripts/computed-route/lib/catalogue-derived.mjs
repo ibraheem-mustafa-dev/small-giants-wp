@@ -11,7 +11,10 @@ import vm from 'node:vm';
 import { UNREAD, propertyNodes, valueOf } from './catalogue-source.mjs';
 import { keyName } from './intake-ast.mjs';
 
-const LIMIT_MS = 500;
+// How long one call of a draft's method may run before it is taken for a loop that never ends. It is wall-clock time (node's vm
+// cannot count work), so it is a hang guard only: a method that works for a few milliseconds took over 500 ms on a machine kept
+// busy by builds, was stopped, and its field was silently dropped. Seconds of slack cost a real runaway nothing but one wait.
+export const LIMIT_MS = 10000;
 const isThisCall = ( n ) => 'CallExpression' === n?.type && 'MemberExpression' === n.callee?.type && ! n.callee.computed && 'ThisExpression' === n.callee.object?.type;
 
 // The decorating objects of a source: the object literal holding the new fields, with the identifier of the record it extends.
@@ -56,20 +59,20 @@ function sandboxOf( ctx, src ) {
 
 // The text `this.<method>( record )` gives for each record, the way the draft's logic does at its initial state: an array of strings
 // in the records' order, or null when the method cannot be run in the sandbox or gives anything but a string for some record.
-export function derivedValues( ctx, src, method, records ) {
+export function derivedValues( ctx, src, method, records, limitMs = LIMIT_MS ) {
 	const { body, state } = sandboxOf( ctx, src );
 	if ( ! body ) {
 		return null;
 	}
 	try {
 		const sandbox = vm.createContext( Object.create( null ) );
-		const self = vm.runInContext( `({\n${ body }\n})`, sandbox, { timeout: LIMIT_MS } );
+		const self = vm.runInContext( `({\n${ body }\n})`, sandbox, { timeout: limitMs } );
 		self.state = JSON.parse( JSON.stringify( state ) );
 		self.props = {};
 		sandbox.self = self;
 		const values = records.map( ( r ) => {
 			sandbox.record = JSON.parse( JSON.stringify( r ) );
-			return vm.runInContext( `self[ ${ JSON.stringify( method ) } ]( record )`, sandbox, { timeout: LIMIT_MS } );
+			return vm.runInContext( `self[ ${ JSON.stringify( method ) } ]( record )`, sandbox, { timeout: limitMs } );
 		} );
 		return values.every( ( v ) => 'string' === typeof v ) ? values : null;
 	} catch {

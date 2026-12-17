@@ -38,17 +38,21 @@ const bar = ( records, name ) => at( records, `${ MAIN } > div:nth-child(${ BAR[
 const bare = ( records ) => toJsonl( records.map( ( { harness, ...r } ) => r ) );
 const changed = ( a, b ) => a.filter( ( r, i ) => JSON.stringify( { ...r, harness: 0 } ) !== JSON.stringify( { ...b[ i ], harness: 0 } ) ).map( ( r ) => r.path );
 
-// One run with a hook between opening the sandbox and preparing the page (a warm profile, a slow font host).
+// One run with a hook between opening the sandbox and preparing the page (a warm profile, a slow font host). The hook is given a promise
+// that settles once the run's records are read, for a host that must answer only after the read, however long the machine takes.
 async function customRun( setup, extra = {} ) {
 	const sb = await openSandbox( { folder: FIXTURE, index: INDEX, harPath, mode: 'replay' } );
 	try {
-		await setup( sb );
+		let read;
+		const readDone = new Promise( ( resolve ) => ( read = resolve ) );
+		await setup( sb, readDone );
 		const page = await sb.newPage();
 		await page.setViewportSize( { width: 1440, height: 900 } );
 		const o = await preparePage( page, { ...OPTS, ...extra } );
 		await gotoDraft( page, sb.origin, INDEX );
 		await settleRest( page, o );
 		const records = await readRecords( page, { surface: INDEX, mode: 'rest', width: 1440, harness: harnessSettings( o ) } );
+		read();
 		return { records, sb, page };
 	} finally {
 		await sb.close();
@@ -146,15 +150,21 @@ test( 'MUST FAIL (b): storage seeding clears a warm profile; with it off the sto
 } );
 
 test( 'MUST FAIL (b): the font wait reads a late font loaded; with it off the span keeps its fallback width', async () => {
-	// The font host answers 6 s late (real time); the harness settles in about 3 s.
+	// The font host answers 6 s late (real time): the run with the font wait on waits for it, whatever the machine's speed.
 	const slow = ( sb ) => sb.context.route( /^https:\/\/fonts\.gstatic\.com\//, async ( route ) => {
 		await new Promise( ( done ) => setTimeout( done, 6000 ) );
 		await route.fallback();
 	} );
+	// The run with the font wait off must read before the font arrives, so its host answers only once the records are read (a fixed
+	// delay would be won by the font on a machine slow enough for the harness to take longer than that).
+	const afterRead = ( sb, readDone ) => sb.context.route( /^https:\/\/fonts\.gstatic\.com\//, async ( route ) => {
+		await readDone;
+		await route.fallback().catch( () => {} );
+	} );
 	const waited = await customRun( slow );
 	assert.equal( at( waited.records, FONT ).box.w, at( ref.records, FONT ).box.w );
 	assert.equal( bare( waited.records ), bare( ref.records ) );
-	const early = await customRun( slow, { disable: [ 'fonts' ] } );
+	const early = await customRun( afterRead, { disable: [ 'fonts' ] } );
 	assert.notEqual( at( early.records, FONT ).box.w, at( ref.records, FONT ).box.w, 'the span already had the late font' );
 } );
 

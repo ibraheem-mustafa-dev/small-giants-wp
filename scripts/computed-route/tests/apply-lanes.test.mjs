@@ -19,10 +19,11 @@ after( () => {
 	children.forEach( ( c ) => c.kill() );
 	fs.rmSync( dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 50 } );
 } );
-// What `work` resolves, or an error when it is still waiting after 8 seconds: a wait that never ends is a failed test, not a stopped one.
+// What `work` resolves, or an error when it is still waiting after 2 minutes: a wait that never ends is a failed test, not a stopped one.
+// The appliers are real node processes, which a machine kept busy by builds takes many seconds to start, so the limit only catches a hang.
 const within = ( work ) => {
 	let timer;
-	return Promise.race( [ work, new Promise( ( _, reject ) => ( timer = setTimeout( () => reject( new Error( 'still waiting' ) ), 8000 ) ) ) ] ).finally( () => clearTimeout( timer ) );
+	return Promise.race( [ work, new Promise( ( _, reject ) => ( timer = setTimeout( () => reject( new Error( 'still waiting' ) ), 120000 ) ) ) ] ).finally( () => clearTimeout( timer ) );
 };
 
 // An applier: it reads for a while, waits for its place, then patches, re-reads and records in the site's turn. `quiet` has nothing to

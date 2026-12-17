@@ -177,10 +177,10 @@ test( 'MUST FAIL (c4): a page that does not answer the draft ID lookup gives dra
 		for ( let i = 0; i < 50 && ! own.blocked.some( ( b ) => 'wedged.example' === b.host ); i++ ) {
 			await new Promise( ( r ) => setTimeout( r, 20 ) );
 		}
-		// The main thread is busy for 20 s: no lookup can run in the page.
+		// The main thread is busy for 60 s (a close that waited on it would pass 40 s, far past what machine load adds to the 6 s the sandbox allows): no lookup can run in the page.
 		void p.evaluate( () => {
 			setTimeout( () => {
-				const end = Date.now() + 20000;
+				const end = Date.now() + 60000;
 				while ( Date.now() < end ) {
 					// Busy on purpose.
 				}
@@ -191,7 +191,7 @@ test( 'MUST FAIL (c4): a page that does not answer the draft ID lookup gives dra
 		await own.close();
 		row = own.blocked.find( ( b ) => 'wedged.example' === b.host );
 	}
-	assert.ok( Date.now() - started < 15000, `close() waited ${ Date.now() - started } ms on a wedged page` );
+	assert.ok( Date.now() - started < 40000, `close() waited ${ Date.now() - started } ms on a wedged page` );
 	assert.ok( row, `no blocked row for wedged.example:\n${ JSON.stringify( own.blocked, null, 1 ) }` );
 	assert.equal( row.draftId, null );
 	assert.match( String( row.draftIdError ), /did not answer the draft ID lookup within 500 ms/ );

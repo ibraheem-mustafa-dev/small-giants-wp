@@ -83,3 +83,43 @@ test( 'MUST FAIL: a lock is broken at once when its holder is gone, and waited o
 	assert.equal( out, 'ran', 'a live holder stalled for a second is waited out' );
 	assert.equal( sleeps, 20 );
 } );
+
+test( 'MUST FAIL: a lock another process took after the dead holder released it is never removed as the dead holder\'s', ( t ) => {
+	const lock = path.join( temp( t ), 'x.lock' );
+	fs.writeFileSync( lock, '111' );
+	let otherHolds = false;
+	// The interleaving a busy machine makes likely: this process has read holder 111 and is about to test it, 111 releases and exits,
+	// and process 222 takes the lock before this one acts on what it read.
+	const alive = ( pid ) => {
+		if ( 111 === pid ) {
+			fs.rmSync( lock );
+			fs.writeFileSync( lock, '222' );
+			otherHolds = true;
+			return false;
+		}
+		return true;
+	};
+	let ranWhileOtherHolds = null;
+	const out = withFileLock( lock, () => {
+		ranWhileOtherHolds = otherHolds;
+		return 'ran';
+	}, { alive, sleep: () => {
+		otherHolds = false;
+		fs.rmSync( lock );
+	} } );
+	assert.equal( out, 'ran' );
+	assert.equal( ranWhileOtherHolds, false, 'the work ran while process 222 held the lock' );
+	assert.deepEqual( fs.readdirSync( path.dirname( lock ) ), [], 'no lock or breaker guard is left' );
+} );
+
+test( 'a breaker guard a crashed process left is removed after 30 s, and the lock is then broken as before', ( t ) => {
+	const lock = path.join( temp( t ), 'x.lock' );
+	fs.writeFileSync( lock, '999999' );
+	fs.writeFileSync( `${ lock }.break`, '999998' );
+	const clock = Date.now();
+	fs.utimesSync( `${ lock }.break`, new Date( clock - 60000 ), new Date( clock - 60000 ) );
+	let sleeps = 0;
+	assert.equal( withFileLock( lock, () => 'ran', { alive: () => false, sleep: () => sleeps++ } ), 'ran' );
+	assert.equal( sleeps, 1, 'one wait while the old guard was cleared' );
+	assert.deepEqual( fs.readdirSync( path.dirname( lock ) ), [] );
+} );

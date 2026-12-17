@@ -11,7 +11,7 @@ test( 'LIVE R191: the Indus About timeline list keeps one text colour on hover, 
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
-		await page.goto( 'http://localhost:8179/about/', { waitUntil: 'networkidle' } );
+		await page.goto( 'http://localhost:8179/about/', { waitUntil: 'networkidle', timeout: 180000 } );
 		const sel = '.sgs-timeline__list';
 		await page.locator( sel ).first().scrollIntoViewIfNeeded();
 		const colour = () => page.locator( sel ).first().evaluate( ( el ) => getComputedStyle( el ).color );

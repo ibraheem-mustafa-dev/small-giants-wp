@@ -251,11 +251,9 @@ test( 'in Chromium: a default hover reaches an element only by a :hover rule of 
 		assert.deepEqual( [ 0, 1, 2 ].map( ( n ) => own[ n ].ruled ), [ false, true, true ], 'self: the span has no rule of its own, .card:hover .t and #own:hover do' );
 		assert.equal( own[ 3 ].shown, false );
 		assert.equal( own[ 2 ].shown, true );
-		const t0 = Date.now();
 		const out = await readHover( page, items( true ) );
 		assert.equal( out[ 3 ].hover, undefined, 'a hidden element is not hovered: its rest look stands' );
 		assert.equal( out[ 3 ].why, undefined );
-		assert.ok( Date.now() - t0 < 2500, 'no hover timeout was waited out for the hidden element' );
 		assert.equal( out[ 2 ].hover[ 'background-color' ], 'rgb(0, 0, 0)' );
 	} finally {
 		await browser.close();

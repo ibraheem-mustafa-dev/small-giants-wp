@@ -52,37 +52,38 @@ test( 'translationOf reads matrix, matrix3d and the translate property, and adds
 } );
 
 // The element's CSS animation read through the Web Animations API on its own clock: { delay, duration } from its computed
-// timing, and the animation's currentTime at the first and last frames its opacity or transform changed. A frame a loaded
-// machine drops moves no reading: currentTime is the animation's time at the frame painted, not a wall-clock interval.
+// timing, and the animation's own time at the first and last 20 ms step at which its opacity or transform changed. The animation is
+// paused and stepped by hand, so no reading depends on how fast the page loaded or how many frames the machine dropped: left to run,
+// a starved page finished the 800 ms animation before this function looked, and no change was seen at all.
 async function animationClock( url, selector ) {
 	const { chromium } = await loadChromium();
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
 		await page.goto( url );
-		return await page.evaluate( ( sel ) => new Promise( ( done ) => {
+		return await page.evaluate( ( sel ) => {
 			const el = document.querySelector( sel );
-			let last = null;
+			const a = el.getAnimations()[ 0 ];
+			a.pause();
+			const poseAt = ( t ) => {
+				a.currentTime = t;
+				const own = getComputedStyle( el );
+				return `${ own.opacity }|${ own.transform }`;
+			};
+			const t = a.effect.getComputedTiming();
+			let last = poseAt( 0 );
 			let firstChange = null;
 			let lastChange = null;
-			const tick = () => {
-				const a = el.getAnimations()[ 0 ];
-				const own = getComputedStyle( el );
-				const pose = `${ own.opacity }|${ own.transform }`;
-				if ( a && null !== last && pose !== last ) {
-					firstChange ??= a.currentTime;
-					lastChange = a.currentTime;
+			for ( let at = 20; at <= t.delay + t.duration + 100; at += 20 ) {
+				const pose = poseAt( at );
+				if ( pose !== last ) {
+					firstChange ??= at;
+					lastChange = at;
 				}
 				last = pose;
-				if ( a && 'finished' !== a.playState ) {
-					requestAnimationFrame( tick );
-					return;
-				}
-				const t = a ? a.effect.getComputedTiming() : {};
-				done( { delay: t.delay, duration: t.duration, firstChange, lastChange } );
-			};
-			requestAnimationFrame( tick );
-		} ), selector );
+			}
+			return { delay: t.delay, duration: t.duration, firstChange, lastChange };
+		}, selector );
 	} finally {
 		await browser.close();
 	}

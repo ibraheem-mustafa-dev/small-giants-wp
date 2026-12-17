@@ -13,7 +13,7 @@ test( "LIVE: the Contact page's WhatsApp glyph is drawn at the draft's ink size 
 	const browser = await chromium.launch( { headless: true } );
 	try {
 		const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
-		await page.goto( CLONE, { waitUntil: 'networkidle' } );
+		await page.goto( CLONE, { waitUntil: 'networkidle', timeout: 180000 } );
 		await page.waitForTimeout( 1000 );
 		const ink = await page.evaluate( () => {
 			const a = [ ...document.querySelectorAll( '[class*="wp-block-sgs-whatsapp"]' ) ].find( ( e ) => e.offsetParent && /^WhatsApp\s+0\d/.test( e.textContent.trim() ) );

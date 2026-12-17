@@ -91,7 +91,12 @@ test( 'NEGATIVE controls: nothing is written when the method cannot be run, give
 	// A method giving anything but words for a record is unread.
 	assert.equal( derivedValues( ctxOf( { decorate, methods: '  blurb(p){ return p.name === "A" ? 1 : "x"; }' } ), ctxOf( { decorate, methods: '  blurb(p){ return p.name === "A" ? 1 : "x"; }' } ).sources[ 0 ], 'blurb', RECORDS() ), null );
 	// A method still working after the limit is stopped, and gives nothing (a long loop that would end with words).
-	const slow = `  blurb(p){ for ( let i = 0; i < 4e9; i++ ) {} return p.name + ' ${ LONG } after a long wait.'; }`;
+	// The loop never ends, so only the limit stops it; the test hands a short limit so it does not wait the real one out.
+	const slow = `  blurb(p){ for ( ;; ) {} }`;
 	const slowCtx = ctxOf( { decorate, methods: slow } );
-	assert.equal( derivedValues( slowCtx, slowCtx.sources[ 0 ], 'blurb', RECORDS() ), null );
+	assert.equal( derivedValues( slowCtx, slowCtx.sources[ 0 ], 'blurb', RECORDS(), 200 ), null );
+	// A method that works for longer than the old 500 ms limit (a starved machine, as a busy build makes it) still gives its words.
+	const late = `  blurb(p){ const end = Date.now() + 700; while ( Date.now() < end ) {} return p.name + ' ${ LONG } after a pause.'; }`;
+	const lateCtx = ctxOf( { decorate, methods: late } );
+	assert.deepEqual( derivedValues( lateCtx, lateCtx.sources[ 0 ], 'blurb', RECORDS().slice( 0, 1 ) ), [ `${ RECORDS()[ 0 ].name } ${ LONG } after a pause.` ] );
 } );

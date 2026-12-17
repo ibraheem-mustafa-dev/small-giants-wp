@@ -125,6 +125,9 @@ export function hoverLookInPage( [ items, withRules ] ) {
 
 // How long a hover look that has not moved is given before it is read once more.
 export const HOVER_RETRY_MS = 150;
+// How long the browser may take to scroll to an element and move the mouse onto it before the hover is given up as failed. A
+// hang guard: a browser starved by other builds took over the 1 to 1.5 s this used to allow, and the hover came back unread.
+export const HOVER_ACTION_MS = 8000;
 
 // Reads each item at rest and under the mouse on an open page whose elements lib/ledger-page.mjs::readBatchInPage stamped.
 // Returns { [n]: { rest, hover?, why? } } for every item found (`rest` and `hover` keyed by property, a pseudo layer's as
@@ -148,7 +151,7 @@ export async function readHover( page, items ) {
 		}
 		const loc = page.locator( `[data-ledger-n~="${ it.n }"]` ).first();
 		try {
-			await loc.scrollIntoViewIfNeeded( { timeout: 1000 } );
+			await loc.scrollIntoViewIfNeeded( { timeout: HOVER_ACTION_MS } );
 			await loc.evaluate( ( el ) => {
 				const b = el.getBoundingClientRect();
 				const top = document.elementFromPoint( b.left + ( b.width / 2 ), b.top + ( b.height / 2 ) );
@@ -157,7 +160,7 @@ export async function readHover( page, items ) {
 				}
 			} );
 			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
-			await loc.hover( { force: true, timeout: 1500 } );
+			await loc.hover( { force: true, timeout: HOVER_ACTION_MS } );
 			await page.waitForTimeout( 40 );
 			let under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
 			// A look that has not moved under the mouse may be a page still reacting (a script adding its hover class a moment late): look once more.

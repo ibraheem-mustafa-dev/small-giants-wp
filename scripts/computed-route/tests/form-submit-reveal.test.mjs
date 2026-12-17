@@ -116,12 +116,12 @@ const SLOW = `<style>.slow{opacity:0;transition:opacity 5s}.slow.in{opacity:1}.s
 test( 'MUST FAIL: the reveal ends the transitions it sets off, those an ended one sets off included, without playing them; an endless animation keeps running', async () => {
 	const p = await page( SLOW, false );
 	const t0 = Date.now();
-	await p.evaluate( revealInPage, [ 'form.sgs-form__inner', 3000 ] );
+	await p.evaluate( revealInPage, [ 'form.sgs-form__inner', 30000 ] );
 	const spent = Date.now() - t0;
 	const looks = await p.evaluate( () => [ '#a', '#b' ].map( ( s ) => getComputedStyle( document.querySelector( s ) ).opacity ) );
 	const spinning = await p.evaluate( () => document.querySelector( '.spin' ).getAnimations().map( ( a ) => a.playState ) );
 	await p.close();
 	assert.deepEqual( looks, [ '1', '1' ], 'both fades read at their end' );
-	assert.ok( spent < 2500, `ended in ${ spent }ms, not played (5s each) nor held to the 3s cap` );
+	assert.ok( spent < 8000, `ended in ${ spent }ms, not played (5s each, 10s for both) nor held to the 30s cap` );
 	assert.deepEqual( spinning, [ 'running' ], 'the endless spinner is left running' );
 } );

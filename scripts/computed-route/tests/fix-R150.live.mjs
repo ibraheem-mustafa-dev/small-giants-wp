@@ -14,7 +14,7 @@ for ( const width of [ 1440, 768, 375 ] ) {
 		const browser = await chromium.launch( { headless: true } );
 		try {
 			const page = await browser.newPage( { viewport: { width, height: 900 } } );
-			await page.goto( CLONE, { waitUntil: 'networkidle' } );
+			await page.goto( CLONE, { waitUntil: 'networkidle', timeout: 180000 } );
 			await page.getByRole( 'button', { name: /Add my prescription/ } ).first().click();
 			await page.waitForTimeout( 800 );
 			await page.locator( '.sgs-choice-flow-question__option-button:visible' ).first().click();

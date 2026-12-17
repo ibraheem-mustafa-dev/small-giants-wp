@@ -15,7 +15,7 @@ test( "LIVE: the lens flow's typed prescription is a three-column grid with SPH,
 	const browser = await chromium.launch( { headless: true } );
 	try {
 		const page = await browser.newPage( { viewport: { width: 1440, height: 1000 } } );
-		await page.goto( CLONE, { waitUntil: 'networkidle' } );
+		await page.goto( CLONE, { waitUntil: 'networkidle', timeout: 180000 } );
 		await page.waitForTimeout( 1000 );
 		await page.getByRole( 'button', { name: /Add my prescription/ } ).first().click();
 		for ( let i = 0; i < 3; i++ ) {

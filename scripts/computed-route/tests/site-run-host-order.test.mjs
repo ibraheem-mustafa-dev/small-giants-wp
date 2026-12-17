@@ -8,7 +8,7 @@ import { workerPool } from '../lib/worker-pool.mjs';
 
 const HOSTS = { 'mega-a': 'header', 'mega-b': 'header' };
 // A gate that never opens fails the test (a rejected promise), it does not hang it.
-const within = ( promise, ms = 1000 ) => Promise.race( [ promise, new Promise( ( _, reject ) => setTimeout( () => reject( new Error( `still waiting after ${ ms } ms` ) ), ms ) ) ] );
+const within = ( promise, ms = 30000 ) => Promise.race( [ promise, new Promise( ( _, reject ) => setTimeout( () => reject( new Error( `still waiting after ${ ms } ms` ) ), ms ).unref() ) ] );
 const hostOf = ( k ) => HOSTS[ k ] ?? null;
 
 test( 'MUST FAIL before the fix: hostsFirst puts every surface that hosts another ahead of the rest, keeping each group\'s order', () => {
