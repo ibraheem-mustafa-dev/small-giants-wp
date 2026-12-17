@@ -485,7 +485,9 @@
       "slug": "sgs/accordion",
       "attr": "writingMode",
       "fields": {
-        "css_property": "writing-mode"
+        "css_property": "writing-mode",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
       }
     },
     {
@@ -4740,7 +4742,8 @@
       "slug": "sgs/before-after",
       "attr": "startPosition",
       "fields": {
-        "css_property": "clip-path,left,top"
+        "css_property": "clip-path,left,top",
+        "css_element": "divider"
       }
     },
     {
@@ -6317,7 +6320,8 @@
       "attr": "galleryColumnGap",
       "fields": {
         "css_property": "gap",
-        "css_layer": "GRID"
+        "css_layer": "GRID",
+        "css_element": "wrapper"
       }
     },
     {
@@ -6325,7 +6329,8 @@
       "attr": "galleryColumnRatio",
       "fields": {
         "css_property": "grid-template-columns",
-        "css_layer": "GRID"
+        "css_layer": "GRID",
+        "css_element": "wrapper"
       }
     },
     {
@@ -23202,9 +23207,63 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerCardLinkSize",
+      "attr": "drawerCardLinkFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkFontSize",
       "fields": {
         "css_property": "font-size",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardLink"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLinkTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_layer": "CONTENT",
         "css_element": "drawerCardLink"
       }
@@ -23238,9 +23297,63 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "drawerCardTagFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTag"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTagFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTag"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTagFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTag"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTagLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTag"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTagLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTag"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "drawerCardTagPadding",
       "fields": {
         "css_property": "padding",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTag"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTagTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_layer": "CONTENT",
         "css_element": "drawerCardTag"
       }
@@ -23256,9 +23369,63 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerCardTitleSize",
+      "attr": "drawerCardTitleFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTitle"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTitleFontSize",
       "fields": {
         "css_property": "font-size",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTitle"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTitleFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTitle"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTitleFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTitle"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTitleLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTitle"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTitleLineHeight",
+      "fields": {
+        "css_property": "grid-column,line-height",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCardTitle"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardTitleTextTransform",
+      "fields": {
+        "css_property": "text-transform",
         "css_layer": "CONTENT",
         "css_element": "drawerCardTitle"
       }
@@ -23279,6 +23446,69 @@
         "css_property": "background-image",
         "css_layer": "CONTENT",
         "css_element": "drawerLinks"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDescFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkDesc"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDescFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkDesc"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDescFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkDesc"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDescFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkDesc"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDescLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkDesc"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDescLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkDesc"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkDescTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkDesc"
       }
     },
     {
@@ -23310,6 +23540,132 @@
         "css_layer": "CONTENT",
         "css_element": "drawerLinks",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkLabelFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkLabel"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkLabelFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkLabel"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkLabelFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkLabel"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkLabelFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkLabel"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkLabelLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkLabel"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkLabelLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkLabel"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkLabelTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkLabel"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkNumFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkNumber"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkNumFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkNumber"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkNumFontStyle",
+      "fields": {
+        "css_property": "font-style",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkNumber"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkNumFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkNumber"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkNumLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkNumber"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkNumLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkNumber"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerLinkNumTextTransform",
+      "fields": {
+        "css_property": "text-transform",
+        "css_layer": "CONTENT",
+        "css_element": "drawerLinkNumber"
       }
     },
     {
@@ -38949,6 +39305,14 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "accordionStyle",
+      "fields": {
+        "css_property": "input:accordion-style",
+        "css_element": "item"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "borderColour",
       "fields": {
         "css_property": "border-color",
@@ -39170,6 +39534,14 @@
       "attr": "filterSearchFontFamily",
       "fields": {
         "css_property": "font-family",
+        "css_element": "search"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "filterSearchIcon",
+      "fields": {
+        "css_property": "input:search-icon",
         "css_element": "search"
       }
     },
@@ -39543,6 +39915,15 @@
     },
     {
       "slug": "sgs/accordion",
+      "attr": "layout",
+      "fields": {
+        "css_property": "input:layout",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
       "attr": "panelDuration",
       "fields": {
         "css_property": "transition-duration",
@@ -39554,6 +39935,14 @@
       "attr": "panelEasing",
       "fields": {
         "css_property": "transition-timing-function",
+        "css_element": "panel"
+      }
+    },
+    {
+      "slug": "sgs/accordion",
+      "attr": "panelEasingCustom",
+      "fields": {
+        "css_property": "input:easing-custom",
         "css_element": "panel"
       }
     },
@@ -41412,6 +41801,22 @@
     },
     {
       "slug": "sgs/before-after",
+      "attr": "afterFit",
+      "fields": {
+        "css_property": "input:after-fit",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "beforeFit",
+      "fields": {
+        "css_property": "input:before-fit",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
       "attr": "borderColour",
       "fields": {
         "css_property": "border-color",
@@ -41602,6 +42007,35 @@
         "css_property": "color-gradient",
         "css_element": "label",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "orientation",
+      "fields": {
+        "css_property": "input:orientation",
+        "css_element": "divider"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "reverseDirection",
+      "fields": {
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "shadowLiftOnHover",
+      "fields": {
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/before-after",
+      "attr": "showLabels",
+      "fields": {
+        "css_element": "label"
       }
     },
     {
@@ -42219,6 +42653,13 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "addToCartHoverLift",
+      "fields": {
+        "css_element": "add-to-cart"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "addToCartShadow",
       "fields": {
         "css_property": "box-shadow",
@@ -42230,6 +42671,20 @@
       "attr": "addToCartShadowColour",
       "fields": {
         "css_property": "box-shadow-color",
+        "css_element": "add-to-cart"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "addToCartShadowLiftOnHover",
+      "fields": {
+        "css_element": "add-to-cart"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "addToCartShowPrice",
+      "fields": {
         "css_element": "add-to-cart"
       }
     },
@@ -42287,6 +42742,14 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "buyboxLayout",
+      "fields": {
+        "css_property": "input:layout",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "cartActionsGap",
       "fields": {
         "css_property": "gap",
@@ -42301,6 +42764,14 @@
         "css_property": "gap",
         "css_layer": "GRID",
         "css_element": "config-col"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "gallerySavingBadgePosition",
+      "fields": {
+        "css_property": "input:position",
+        "css_element": "savingBadge"
       }
     },
     {
@@ -42376,6 +42847,14 @@
       "attr": "galleryStickerRotation",
       "fields": {
         "css_property": "transform",
+        "css_element": "gallery-sticker"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryStickerShape",
+      "fields": {
+        "css_property": "input:shape",
         "css_element": "gallery-sticker"
       }
     },
@@ -42461,6 +42940,14 @@
       "attr": "galleryTagRotation",
       "fields": {
         "css_property": "transform",
+        "css_element": "gallery-tag"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "galleryTagShape",
+      "fields": {
+        "css_property": "input:shape",
         "css_element": "gallery-tag"
       }
     },
@@ -43036,6 +43523,13 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "pickerShowSelectedValue",
+      "fields": {
+        "css_element": "picker-value"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "pickerStyle",
       "fields": {
         "css_property": "display",
@@ -43103,6 +43597,35 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "rrpShowPrice",
+      "fields": {
+        "css_element": "rrp-price"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "showPriceRow",
+      "fields": {
+        "css_element": "price-row"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "showStockStatus",
+      "fields": {
+        "css_element": "stock"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stackBelow",
+      "fields": {
+        "css_property": "input:stack-below",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "stickyBarBackground",
       "fields": {
         "css_property": "background-color",
@@ -43140,11 +43663,26 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "stickyEnabled",
+      "fields": {
+        "css_element": "config-col"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "stockInStockColour",
       "fields": {
         "css_property": "color",
         "role": "color",
         "css_element": "stock-in-stock"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "stockLinePosition",
+      "fields": {
+        "css_property": "input:position",
+        "css_element": "stock-hairline"
       }
     },
     {
@@ -50253,6 +50791,15 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "colourScheme",
+      "fields": {
+        "css_property": "input:colour-scheme",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "drawerAsideOrder",
       "fields": {
         "css_property": "order",
@@ -50340,6 +50887,13 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "drawerCardCompact",
+      "fields": {
+        "css_element": "drawerCard"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "drawerCardGap",
       "fields": {
         "css_property": "gap",
@@ -50355,6 +50909,15 @@
         "css_layer": "CONTENT",
         "css_element": "drawerCard",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerCardLayout",
+      "fields": {
+        "css_property": "input:card-layout",
+        "css_layer": "CONTENT",
+        "css_element": "drawerCard"
       }
     },
     {
@@ -50476,15 +51039,6 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerCardTagLetterSpacing",
-      "fields": {
-        "css_property": "letter-spacing",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCardTag"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "drawerCardTagMargin",
       "fields": {
         "css_property": "margin",
@@ -50503,20 +51057,9 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerCardTagSize",
+      "attr": "drawerCardWholeLink",
       "fields": {
-        "css_property": "font-size",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCardTag"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerCardTitleLineHeight",
-      "fields": {
-        "css_property": "line-height",
-        "css_layer": "CONTENT",
-        "css_element": "drawerCardTitle"
+        "css_element": "drawerCard"
       }
     },
     {
@@ -50559,15 +51102,6 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerLinkDescSize",
-      "fields": {
-        "css_property": "font-size",
-        "css_layer": "CONTENT",
-        "css_element": "drawerLinkDesc"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "drawerLinkDividerGradient",
       "fields": {
         "css_property": "border-color-gradient",
@@ -50596,15 +51130,6 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "drawerLinkLabelSize",
-      "fields": {
-        "css_property": "font-size",
-        "css_layer": "CONTENT",
-        "css_element": "drawerLinkLabel"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "drawerLinkMinHeight",
       "fields": {
         "css_property": "min-height",
@@ -50627,33 +51152,6 @@
       "attr": "drawerLinkNumColourGradient",
       "fields": {
         "css_property": "color-gradient",
-        "css_layer": "CONTENT",
-        "css_element": "drawerLinkNumber"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerLinkNumFontFamily",
-      "fields": {
-        "css_property": "font-family",
-        "css_layer": "CONTENT",
-        "css_element": "drawerLinkNumber"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerLinkNumSize",
-      "fields": {
-        "css_property": "font-size",
-        "css_layer": "CONTENT",
-        "css_element": "drawerLinkNumber"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerLinkNumWeight",
-      "fields": {
-        "css_property": "font-weight",
         "css_layer": "CONTENT",
         "css_element": "drawerLinkNumber"
       }
@@ -50767,9 +51265,34 @@
     },
     {
       "slug": "sgs/mega-panel",
+      "attr": "headings",
+      "fields": {
+        "css_element": "group"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
       "attr": "shadowColour",
       "fields": {
         "css_property": "box-shadow-color",
+        "css_layer": "OUTER",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "style",
+      "fields": {
+        "css_property": "input:style",
+        "css_layer": "CONTENT",
+        "css_element": "group"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "surfaceSaturate",
+      "fields": {
+        "css_property": "input:surface-saturate",
         "css_layer": "OUTER",
         "css_element": "wrapper"
       }
@@ -54602,6 +55125,14 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "ctaText",
+      "fields": {
+        "css_property": "input:text",
+        "css_element": "cta"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "descLinkColourGradient",
       "fields": {
         "css_property": "color-link-gradient",
@@ -54630,6 +55161,14 @@
       "attr": "imageHeight",
       "fields": {
         "css_property": "height",
+        "css_element": "image"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "imageRatio",
+      "fields": {
+        "css_property": "input:ratio",
         "css_element": "image"
       }
     },
@@ -54678,6 +55217,37 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "showCtaIcon",
+      "fields": {
+        "css_element": "cta"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "showCtaShadow",
+      "fields": {
+        "css_property": "input:show-shadow",
+        "css_element": "cta"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "showShadow",
+      "fields": {
+        "css_property": "input:show-shadow",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "sourceMode",
+      "fields": {
+        "css_property": "input:source-mode",
+        "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "swatchBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -54693,6 +55263,15 @@
         "role": "color",
         "css_element": "swatch",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "swatchMaxVisible",
+      "fields": {
+        "css_property": "input:max-visible",
+        "css_layer": "OUTER",
+        "css_element": "swatches"
       }
     },
     {
@@ -54785,6 +55364,14 @@
     },
     {
       "slug": "sgs/product-card",
+      "attr": "tagPadding",
+      "fields": {
+        "css_property": "input:padding",
+        "css_element": "tag"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
       "attr": "tagTextColourGradient",
       "fields": {
         "css_property": "color-gradient",
@@ -54834,6 +55421,14 @@
         "css_property": "flex-wrap",
         "css_layer": "OUTER",
         "css_element": "thumbs"
+      }
+    },
+    {
+      "slug": "sgs/product-card",
+      "attr": "variantStyle",
+      "fields": {
+        "css_property": "input:variant-style",
+        "css_element": "wrapper"
       }
     },
     {
