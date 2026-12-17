@@ -1,5 +1,5 @@
 {
-	"generated": "2026-11-15T23:05:42.104Z",
+	"generated": "2026-12-17T02:39:59.821Z",
 	"inventory": "2026-11-15T23:05:42.003Z",
 	"source": "http://127.0.0.1:54612/",
 	"surface": "page-checkout-dc-html",
@@ -50,15 +50,22 @@
 		"rows": 106,
 		"skeletonNodes": 5,
 		"expandedNodes": 5,
-		"low": 2,
+		"low": 1,
 		"removed": 101,
 		"unresolved": 0,
 		"byRule": {
-			"commerceRegion": 102
+			"commerceRegion": 102,
+			"figureText": 1
 		}
 	},
 	"widthAlternatives": [],
 	"problems": [],
+	"paintUnread": [],
+	"partPairing": {
+		"paired": 0,
+		"absent": 6,
+		"unpaired": []
+	},
 	"rows": [
 		{
 			"order": 0,
@@ -103,7 +110,7 @@
 			"words": "",
 			"block": "woocommerce/checkout",
 			"action": null,
-			"reason": "the checkout page's content is WooCommerce's Checkout block (kept by site build), which draws the payment form and the order summary (3 payment field(s); 2 order lines loop(s))",
+			"reason": "the checkout is WooCommerce's Checkout block, a node of the checkout template's tree with its inner blocks (lib/template-piece-woo-content.mjs), which draws the payment form and the order summary (3 payment field(s); 2 order lines loop(s))",
 			"source": "rule commerceRegion",
 			"confidence": 1,
 			"low": false,
@@ -115,8 +122,7 @@
 					"score": 1,
 					"share": 1,
 					"evidence": [
-						"rule commerceRegion: the checkout page's content is WooCommerce's Checkout block (kept by site build), which draws the payment form and the order summary (3 payment field(s); 2 order lines loop(s))",
-						"rules.coreExceptions: woocommerce/checkout is kept (a WooCommerce page's template copy prints the page's own content, WooCommerce's working block, where the draft's commerce region is (rules.commerceRegion))"
+						"rule commerceRegion: the checkout is WooCommerce's Checkout block, a node of the checkout template's tree with its inner blocks (lib/template-piece-woo-content.mjs), which draws the payment form and the order summary (3 payment field(s); 2 order lines loop(s))"
 					]
 				}
 			],
@@ -126,7 +132,13 @@
 				"1440": "shots/Root_17_0@1440.png"
 			},
 			"snippet": "<div style=\"max-width:1160px;margin:0 auto;display:grid;grid-template-columns:{{ L.cols }};gap:{{ L.gap }};align-items:start\" data-dc-tpl=\"17\"> <sc-if value=\"{{ isM }}\" hint-placeholder-val=\"{{ false }}\" data-dc-tpl=\"18\"> <button sc-camel-on-click=\"{{ toggleSum }}\" style=\"width:100%;min-height:60px;border:2px solid #3A2A22;border-radius:20px;background:#F9D5D3;padding:0 18px;display:flex;justify-c",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 2,
@@ -150,7 +162,13 @@
 				"1440": "shots/Root_31_0@1440.png"
 			},
 			"snippet": "<form sc-camel-on-submit=\"{{ pay }}\" style=\"display:flex;flex-direction:column;gap:22px;min-width:0\" data-dc-tpl=\"31\"> <div data-dc-tpl=\"32\"> <div style=\"font-family:'Caveat',cursive;font-size:28px;color:#8E3444;line-height:1\" data-dc-tpl=\"33\">last bit, promise</div> <h1 style=\"margin:4px 0 16px;font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:{{ L.h1 }};line-height:1\" data-dc-tpl",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 3,
@@ -174,7 +192,13 @@
 				"1440": "shots/Root_32_0@1440.png"
 			},
 			"snippet": "<div data-dc-tpl=\"32\"> <div style=\"font-family:'Caveat',cursive;font-size:28px;color:#8E3444;line-height:1\" data-dc-tpl=\"33\">last bit, promise</div> <h1 style=\"margin:4px 0 16px;font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:{{ L.h1 }};line-height:1\" data-dc-tpl=\"34\">Checkout</h1> <div style=\"display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px\" data-dc-tpl=\"35\"> <button type=",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 4,
@@ -198,7 +222,13 @@
 				"1440": "shots/Root_33_0@1440.png"
 			},
 			"snippet": "<div style=\"font-family:'Caveat',cursive;font-size:28px;color:#8E3444;line-height:1\" data-dc-tpl=\"33\">last bit, promise</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 5,
@@ -222,7 +252,13 @@
 				"1440": "shots/Root_34_0@1440.png"
 			},
 			"snippet": "<h1 style=\"margin:4px 0 16px;font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:{{ L.h1 }};line-height:1\" data-dc-tpl=\"34\">Checkout</h1>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 6,
@@ -246,7 +282,13 @@
 				"1440": "shots/Root_35_0@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px\" data-dc-tpl=\"35\"> <button type=\"button\" style=\"height:52px;border-radius:999px;border:2px solid #3A2A22;background:#000000;color:#FFFFFF;font-weight:700;font-size:{{ L.exp }};cursor:pointer\" data-dc-tpl=\"36\">Apple Pay</button> <button type=\"button\" style=\"height:52px;border-radius:999px;border:2px solid #3A2A22;background:#FFFFFF;",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 7,
@@ -270,7 +312,13 @@
 				"1440": "shots/Root_36_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" style=\"height:52px;border-radius:999px;border:2px solid #3A2A22;background:#000000;color:#FFFFFF;font-weight:700;font-size:{{ L.exp }};cursor:pointer\" data-dc-tpl=\"36\">Apple Pay</button>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 8,
@@ -294,7 +342,13 @@
 				"1440": "shots/Root_37_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" style=\"height:52px;border-radius:999px;border:2px solid #3A2A22;background:#FFFFFF;font-weight:700;font-size:{{ L.exp }};cursor:pointer\" data-dc-tpl=\"37\">Google Pay</button>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 9,
@@ -318,7 +372,13 @@
 				"1440": "shots/Root_38_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" style=\"height:52px;border-radius:999px;border:2px solid #3A2A22;background:#FFC439;font-weight:700;font-size:{{ L.exp }};cursor:pointer\" data-dc-tpl=\"38\">PayPal</button>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 10,
@@ -342,7 +402,13 @@
 				"1440": "shots/Root_39_0@1440.png"
 			},
 			"snippet": "<div style=\"display:flex;align-items:center;gap:12px;margin-top:18px;font-size:14px;font-weight:700\" data-dc-tpl=\"39\"><span style=\"flex:1;border-top:2px dashed rgba(58,42,34,.3)\" data-dc-tpl=\"40\"></span>or pay by card<span style=\"flex:1;border-top:2px dashed rgba(58,42,34,.3)\" data-dc-tpl=\"41\"></span></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 11,
@@ -366,7 +432,13 @@
 				"1440": "shots/Root_40_0@1440.png"
 			},
 			"snippet": "<span style=\"flex:1;border-top:2px dashed rgba(58,42,34,.3)\" data-dc-tpl=\"40\"></span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 12,
@@ -390,7 +462,13 @@
 				"1440": "shots/Root_41_0@1440.png"
 			},
 			"snippet": "<span style=\"flex:1;border-top:2px dashed rgba(58,42,34,.3)\" data-dc-tpl=\"41\"></span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 13,
@@ -414,7 +492,13 @@
 				"1440": "shots/Root_42_0@1440.png"
 			},
 			"snippet": "<fieldset style=\"border:2px solid #3A2A22;border-radius:26px;background:#FFFAF0;padding:{{ L.boxPad }};margin:0;min-width:0;display:flex;flex-direction:column;gap:14px\" data-dc-tpl=\"42\"> <legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"43\">1 · Your details</legend> <sc-if value=\"{{ signedIn }}\" hint-placeholder-val=\"{{ false }}\" data-dc-tpl=\"44\"> <div style",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 14,
@@ -438,7 +522,13 @@
 				"1440": "shots/Root_43_0@1440.png"
 			},
 			"snippet": "<legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"43\">1 · Your details</legend>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 15,
@@ -462,7 +552,13 @@
 				"1440": "shots/Root_50_0@1440.png"
 			},
 			"snippet": "<div style=\"font-size:15px\" data-dc-tpl=\"50\">Checking out as a guest. <a href=\"SignIn.dc.html?next=checkout\" style=\"font-weight:700;color:#3A2A22\" data-dc-tpl=\"51\">Have an account? Sign in</a></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 16,
@@ -486,7 +582,13 @@
 				"1440": "shots/Root_51_0@1440.png"
 			},
 			"snippet": "<a href=\"SignIn.dc.html?next=checkout\" style=\"font-weight:700;color:#3A2A22\" data-dc-tpl=\"51\">Have an account? Sign in</a>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 17,
@@ -510,7 +612,13 @@
 				"1440": "shots/Root_52_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"52\">Email<input type=\"email\" required=\"{{ true }}\" autocomplete=\"email\" placeholder=\"you@example.com\" value=\"{{ email }}\" sc-camel-on-change=\"{{ onEmail }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 18,
@@ -534,7 +642,13 @@
 				"1440": "shots/Root_53_0@1440.png"
 			},
 			"snippet": "<input type=\"email\" required=\"{{ true }}\" autocomplete=\"email\" placeholder=\"you@example.com\" value=\"{{ email }}\" sc-camel-on-change=\"{{ onEmail }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"53\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 19,
@@ -558,7 +672,13 @@
 				"1440": "shots/Root_54_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"54\">Mobile, for delivery updates (optional)<input type=\"tel\" autocomplete=\"tel\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"55\"></label>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 20,
@@ -582,7 +702,13 @@
 				"1440": "shots/Root_55_0@1440.png"
 			},
 			"snippet": "<input type=\"tel\" autocomplete=\"tel\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"55\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 21,
@@ -606,7 +732,13 @@
 				"1440": "shots/Root_57_0@1440.png"
 			},
 			"snippet": "<div style=\"border:2px dashed #3A2A22;border-radius:18px;padding:10px 16px\" data-dc-tpl=\"57\"> <label style=\"display:flex;align-items:center;gap:12px;cursor:pointer;min-height:52px\" data-dc-tpl=\"58\"> <input type=\"checkbox\" checked=\"{{ makeAcct }}\" sc-camel-on-change=\"{{ toggleAcct }}\" style=\"width:24px;height:24px;accent-color:#EE8088;flex:none\" data-dc-tpl=\"59\"> <span style=\"display:flex;flex-dire",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 22,
@@ -630,7 +762,13 @@
 				"1440": "shots/Root_58_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;align-items:center;gap:12px;cursor:pointer;min-height:52px\" data-dc-tpl=\"58\"> <input type=\"checkbox\" checked=\"{{ makeAcct }}\" sc-camel-on-change=\"{{ toggleAcct }}\" style=\"width:24px;height:24px;accent-color:#EE8088;flex:none\" data-dc-tpl=\"59\"> <span style=\"display:flex;flex-direction:column\" data-dc-tpl=\"60\"><span style=\"font-weight:700;font-size:16px\" data-dc-tpl=\"61\">C",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 23,
@@ -653,7 +791,13 @@
 				"1440": "shots/Root_59_0@1440.png"
 			},
 			"snippet": "<input type=\"checkbox\" checked=\"{{ makeAcct }}\" sc-camel-on-change=\"{{ toggleAcct }}\" style=\"width:24px;height:24px;accent-color:#EE8088;flex:none\" data-dc-tpl=\"59\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 24,
@@ -677,7 +821,13 @@
 				"1440": "shots/Root_60_0@1440.png"
 			},
 			"snippet": "<span style=\"display:flex;flex-direction:column\" data-dc-tpl=\"60\"><span style=\"font-weight:700;font-size:16px\" data-dc-tpl=\"61\">Create an account (optional)</span><span style=\"font-size:14px;color:#5E4A3D\" data-dc-tpl=\"62\">See your bake dates and manage subscriptions online.</span></span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 25,
@@ -701,7 +851,13 @@
 				"1440": "shots/Root_61_0@1440.png"
 			},
 			"snippet": "<span style=\"font-weight:700;font-size:16px\" data-dc-tpl=\"61\">Create an account (optional)</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 26,
@@ -725,7 +881,13 @@
 				"1440": "shots/Root_62_0@1440.png"
 			},
 			"snippet": "<span style=\"font-size:14px;color:#5E4A3D\" data-dc-tpl=\"62\">See your bake dates and manage subscriptions online.</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 27,
@@ -749,7 +911,13 @@
 				"1440": "shots/Root_71_0@1440.png"
 			},
 			"snippet": "<fieldset style=\"border:2px solid #3A2A22;border-radius:26px;background:#FFFAF0;padding:{{ L.boxPad }};margin:0;min-width:0;display:flex;flex-direction:column;gap:14px\" data-dc-tpl=\"71\"> <legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"72\">2 · Who’s it for?</legend> <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px\" data-dc-tpl=\"73\"> <button t",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 28,
@@ -773,7 +941,13 @@
 				"1440": "shots/Root_72_0@1440.png"
 			},
 			"snippet": "<legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"72\">2 · Who’s it for?</legend>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 29,
@@ -797,7 +971,13 @@
 				"1440": "shots/Root_73_0@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px\" data-dc-tpl=\"73\"> <button type=\"button\" sc-camel-on-click=\"{{ forMe }}\" aria-pressed=\"{{ isMe }}\" style=\"min-height:76px;border-radius:20px;border:2px solid #3A2A22;background:{{ me.bg }};box-shadow:{{ me.shadow }};font-weight:700;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:cent",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 30,
@@ -821,7 +1001,13 @@
 				"1440": "shots/Root_74_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" sc-camel-on-click=\"{{ forMe }}\" aria-pressed=\"{{ isMe }}\" style=\"min-height:76px;border-radius:20px;border:2px solid #3A2A22;background:{{ me.bg }};box-shadow:{{ me.shadow }};font-weight:700;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:box-shadow .2s, background .2s\" data-dc-tpl=\"74\"><span style=",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 31,
@@ -845,7 +1031,13 @@
 				"1440": "shots/Root_75_0@1440.png"
 			},
 			"snippet": "<span style=\"font-family:'Caveat',cursive;font-size:24px;font-weight:600\" data-dc-tpl=\"75\">for me</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 32,
@@ -869,7 +1061,13 @@
 				"1440": "shots/Root_76_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" sc-camel-on-click=\"{{ forHer }}\" aria-pressed=\"{{ isGift }}\" style=\"min-height:76px;border-radius:20px;border:2px solid #3A2A22;background:{{ her.bg }};box-shadow:{{ her.shadow }};font-weight:700;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:box-shadow .2s, background .2s\" data-dc-tpl=\"76\"><span s",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 33,
@@ -893,7 +1091,13 @@
 				"1440": "shots/Root_77_0@1440.png"
 			},
 			"snippet": "<span style=\"font-family:'Caveat',cursive;font-size:24px;font-weight:600\" data-dc-tpl=\"77\">it’s a gift ♥</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 34,
@@ -917,7 +1121,13 @@
 				"1440": "shots/Root_85_0@1440.png"
 			},
 			"snippet": "<fieldset style=\"border:2px solid #3A2A22;border-radius:26px;background:#FFFAF0;padding:{{ L.boxPad }};margin:0;min-width:0;display:flex;flex-direction:column;gap:14px\" data-dc-tpl=\"85\"> <legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"86\">{{ addrTitle }}</legend> <div style=\"display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end\" data-dc-tpl=",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 35,
@@ -941,7 +1151,13 @@
 				"1440": "shots/Root_86_0@1440.png"
 			},
 			"snippet": "<legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"86\">{{ addrTitle }}</legend>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 36,
@@ -965,7 +1181,13 @@
 				"1440": "shots/Root_87_0@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end\" data-dc-tpl=\"87\"> <label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"88\">Postcode<input autocomplete=\"postal-code\" placeholder=\"B1 1AA\" value=\"{{ addr.postcode }}\" sc-camel-on-change=\"{{ onAddr.postcode }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 37,
@@ -989,7 +1211,13 @@
 				"1440": "shots/Root_88_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"88\">Postcode<input autocomplete=\"postal-code\" placeholder=\"B1 1AA\" value=\"{{ addr.postcode }}\" sc-camel-on-change=\"{{ onAddr.postcode }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;text-transform:uppercase;width:100%;min-width:0\"",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 38,
@@ -1013,7 +1241,13 @@
 				"1440": "shots/Root_89_0@1440.png"
 			},
 			"snippet": "<input autocomplete=\"postal-code\" placeholder=\"B1 1AA\" value=\"{{ addr.postcode }}\" sc-camel-on-change=\"{{ onAddr.postcode }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;text-transform:uppercase;width:100%;min-width:0\" data-dc-tpl=\"89\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 39,
@@ -1037,7 +1271,13 @@
 				"1440": "shots/Root_90_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" style=\"height:54px;padding:0 18px;border-radius:14px;border:2px solid #3A2A22;background:#F9CF6E;font-weight:700;cursor:pointer\" data-dc-tpl=\"90\">Find address</button>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 40,
@@ -1061,7 +1301,13 @@
 				"1440": "shots/Root_91_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"91\">Address line 1<input autocomplete=\"address-line1\" value=\"{{ addr.line1 }}\" sc-camel-on-change=\"{{ onAddr.line1 }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"92\"></label>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 41,
@@ -1085,7 +1331,13 @@
 				"1440": "shots/Root_92_0@1440.png"
 			},
 			"snippet": "<input autocomplete=\"address-line1\" value=\"{{ addr.line1 }}\" sc-camel-on-change=\"{{ onAddr.line1 }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"92\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 42,
@@ -1109,7 +1361,13 @@
 				"1440": "shots/Root_93_0@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:{{ L.two }};gap:14px\" data-dc-tpl=\"93\"> <label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"94\">Address line 2 (optional)<input autocomplete=\"address-line2\" value=\"{{ addr.line2 }}\" sc-camel-on-change=\"{{ onAddr.line2 }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;fon",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 43,
@@ -1133,7 +1391,13 @@
 				"1440": "shots/Root_94_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"94\">Address line 2 (optional)<input autocomplete=\"address-line2\" value=\"{{ addr.line2 }}\" sc-camel-on-change=\"{{ onAddr.line2 }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"95\"></label>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 44,
@@ -1157,7 +1421,13 @@
 				"1440": "shots/Root_95_0@1440.png"
 			},
 			"snippet": "<input autocomplete=\"address-line2\" value=\"{{ addr.line2 }}\" sc-camel-on-change=\"{{ onAddr.line2 }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"95\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 45,
@@ -1181,7 +1451,13 @@
 				"1440": "shots/Root_96_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"96\">Town or city<input autocomplete=\"address-level2\" value=\"{{ addr.town }}\" sc-camel-on-change=\"{{ onAddr.town }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"97\"></label>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 46,
@@ -1205,7 +1481,13 @@
 				"1440": "shots/Root_97_0@1440.png"
 			},
 			"snippet": "<input autocomplete=\"address-level2\" value=\"{{ addr.town }}\" sc-camel-on-change=\"{{ onAddr.town }}\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"97\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 47,
@@ -1229,7 +1511,13 @@
 				"1440": "shots/Root_98_0@1440.png"
 			},
 			"snippet": "<div style=\"display:flex;flex-direction:column;gap:10px;margin-top:4px\" data-dc-tpl=\"98\"> <sc-for list=\"{{ methods }}\" as=\"d\" hint-placeholder-count=\"0\" data-dc-tpl=\"99\"> <button type=\"button\" sc-camel-on-click=\"{{ d.pick }}\" aria-pressed=\"{{ d.on }}\" style=\"min-height:66px;border-radius:18px;border:2px solid #3A2A22;background:{{ d.bg }};box-shadow:{{ d.shadow }};padding:10px 16px;display:grid;gr",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 48,
@@ -1253,7 +1541,13 @@
 				"1440": "shots/Root_100_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" sc-camel-on-click=\"{{ d.pick }}\" aria-pressed=\"{{ d.on }}\" style=\"min-height:66px;border-radius:18px;border:2px solid #3A2A22;background:{{ d.bg }};box-shadow:{{ d.shadow }};padding:10px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;cursor:pointer;transition:box-shadow .2s, background .2s\" data-dc-tpl=\"100\"><span style=\"widt",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 49,
@@ -1276,7 +1570,13 @@
 				"1440": "shots/Root_101_0@1440.png"
 			},
 			"snippet": "<span style=\"width:22px;height:22px;border-radius:99px;border:2px solid #3A2A22;background:{{ d.dot }}\" data-dc-tpl=\"101\"></span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 50,
@@ -1300,7 +1600,13 @@
 				"1440": "shots/Root_102_0@1440.png"
 			},
 			"snippet": "<span style=\"display:flex;flex-direction:column\" data-dc-tpl=\"102\"><b style=\"font-size:16px\" data-dc-tpl=\"103\">{{ d.name }}</b><span style=\"font-size:13px;color:#5E4A3D\" data-dc-tpl=\"104\">{{ d.eta }}</span></span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 51,
@@ -1324,7 +1630,13 @@
 				"1440": "shots/Root_103_0@1440.png"
 			},
 			"snippet": "<b style=\"font-size:16px\" data-dc-tpl=\"103\">{{ d.name }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 52,
@@ -1348,7 +1660,13 @@
 				"1440": "shots/Root_104_0@1440.png"
 			},
 			"snippet": "<span style=\"font-size:13px;color:#5E4A3D\" data-dc-tpl=\"104\">{{ d.eta }}</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 53,
@@ -1372,7 +1690,13 @@
 				"1440": "shots/Root_105_0@1440.png"
 			},
 			"snippet": "<b data-dc-tpl=\"105\">{{ d.price }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 54,
@@ -1396,7 +1720,13 @@
 				"1440": "shots/Root_100_1@1440.png"
 			},
 			"snippet": "<button type=\"button\" sc-camel-on-click=\"{{ d.pick }}\" aria-pressed=\"{{ d.on }}\" style=\"min-height:66px;border-radius:18px;border:2px solid #3A2A22;background:{{ d.bg }};box-shadow:{{ d.shadow }};padding:10px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;cursor:pointer;transition:box-shadow .2s, background .2s\" data-dc-tpl=\"100\"><span style=\"widt",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 55,
@@ -1419,7 +1749,13 @@
 				"1440": "shots/Root_101_1@1440.png"
 			},
 			"snippet": "<span style=\"width:22px;height:22px;border-radius:99px;border:2px solid #3A2A22;background:{{ d.dot }}\" data-dc-tpl=\"101\"></span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 56,
@@ -1443,7 +1779,13 @@
 				"1440": "shots/Root_102_1@1440.png"
 			},
 			"snippet": "<span style=\"display:flex;flex-direction:column\" data-dc-tpl=\"102\"><b style=\"font-size:16px\" data-dc-tpl=\"103\">{{ d.name }}</b><span style=\"font-size:13px;color:#5E4A3D\" data-dc-tpl=\"104\">{{ d.eta }}</span></span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 57,
@@ -1467,7 +1809,13 @@
 				"1440": "shots/Root_103_1@1440.png"
 			},
 			"snippet": "<b style=\"font-size:16px\" data-dc-tpl=\"103\">{{ d.name }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 58,
@@ -1491,7 +1839,13 @@
 				"1440": "shots/Root_104_1@1440.png"
 			},
 			"snippet": "<span style=\"font-size:13px;color:#5E4A3D\" data-dc-tpl=\"104\">{{ d.eta }}</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 59,
@@ -1515,7 +1869,13 @@
 				"1440": "shots/Root_105_1@1440.png"
 			},
 			"snippet": "<b data-dc-tpl=\"105\">{{ d.price }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 60,
@@ -1539,7 +1899,13 @@
 				"1440": "shots/Root_106_0@1440.png"
 			},
 			"snippet": "<fieldset style=\"border:2px solid #3A2A22;border-radius:26px;background:#FFFAF0;padding:{{ L.boxPad }};margin:0;min-width:0;display:flex;flex-direction:column;gap:14px\" data-dc-tpl=\"106\"> <legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"107\">4 · Payment</legend> <label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 61,
@@ -1563,7 +1929,13 @@
 				"1440": "shots/Root_107_0@1440.png"
 			},
 			"snippet": "<legend style=\"font-family:'Young Serif',serif;font-size:22px;padding:0 8px\" data-dc-tpl=\"107\">4 · Payment</legend>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 62,
@@ -1587,7 +1959,13 @@
 				"1440": "shots/Root_108_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"108\">Card number<input inputmode=\"numeric\" autocomplete=\"cc-number\" placeholder=\"1234 1234 1234 1234\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"109\"></label>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 63,
@@ -1611,7 +1989,13 @@
 				"1440": "shots/Root_109_0@1440.png"
 			},
 			"snippet": "<input inputmode=\"numeric\" autocomplete=\"cc-number\" placeholder=\"1234 1234 1234 1234\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"109\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 64,
@@ -1635,7 +2019,13 @@
 				"1440": "shots/Root_110_0@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:14px\" data-dc-tpl=\"110\"> <label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"111\">Expiry<input autocomplete=\"cc-exp\" placeholder=\"MM / YY\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"112",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 65,
@@ -1659,7 +2049,13 @@
 				"1440": "shots/Root_111_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"111\">Expiry<input autocomplete=\"cc-exp\" placeholder=\"MM / YY\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"112\"></label>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 66,
@@ -1683,7 +2079,13 @@
 				"1440": "shots/Root_112_0@1440.png"
 			},
 			"snippet": "<input autocomplete=\"cc-exp\" placeholder=\"MM / YY\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"112\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 67,
@@ -1707,7 +2109,13 @@
 				"1440": "shots/Root_113_0@1440.png"
 			},
 			"snippet": "<label style=\"display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px\" data-dc-tpl=\"113\">Security code<input inputmode=\"numeric\" autocomplete=\"cc-csc\" placeholder=\"CVC\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"114\"></label>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 68,
@@ -1731,7 +2139,13 @@
 				"1440": "shots/Root_114_0@1440.png"
 			},
 			"snippet": "<input inputmode=\"numeric\" autocomplete=\"cc-csc\" placeholder=\"CVC\" style=\"height:54px;border:2px solid #3A2A22;border-radius:14px;padding:0 16px;font-size:16px;background:#FFFFFF;width:100%;min-width:0\" data-dc-tpl=\"114\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 69,
@@ -1755,7 +2169,13 @@
 				"1440": "shots/Root_115_0@1440.png"
 			},
 			"snippet": "<div style=\"border:2px dashed #3A2A22;border-radius:20px;padding:14px 18px;font-size:14px;line-height:1.55\" data-dc-tpl=\"115\">Contains oats (gluten), eggs, milk and fenugreek unless you chose the vegan base. Made in a kitchen that handles tree nuts. <a href=\"Help.dc.html#allergens\" style=\"font-weight:700;color:#3A2A22\" data-dc-tpl=\"116\">Full allergen info</a></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 70,
@@ -1779,7 +2199,13 @@
 				"1440": "shots/Root_116_0@1440.png"
 			},
 			"snippet": "<a href=\"Help.dc.html#allergens\" style=\"font-weight:700;color:#3A2A22\" data-dc-tpl=\"116\">Full allergen info</a>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 71,
@@ -1803,7 +2229,13 @@
 				"1440": "shots/Root_117_0@1440.png"
 			},
 			"snippet": "<button type=\"submit\" style=\"height:66px;border-radius:999px;border:2px solid #3A2A22;background:#F9CF6E;font-weight:700;font-size:19px;cursor:pointer;box-shadow:4px 4px 0 #3A2A22;transition:transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s, background .2s\" style-hover=\"background:#FFFAF0;transform:translate(-3px,-3px);box-shadow:7px 7px 0 #3A2A22\" style-active=\"transform:translate(3px,3px);",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 72,
@@ -1827,7 +2259,13 @@
 				"1440": "shots/Root_118_0@1440.png"
 			},
 			"snippet": "<div style=\"font-size:13px;text-align:center;color:#5E4A3D\" data-dc-tpl=\"118\">By placing your order you agree to our <a href=\"Help.dc.html#legal\" style=\"color:#3A2A22\" data-dc-tpl=\"119\">terms</a>.</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 73,
@@ -1851,7 +2289,13 @@
 				"1440": "shots/Root_119_0@1440.png"
 			},
 			"snippet": "<a href=\"Help.dc.html#legal\" style=\"color:#3A2A22\" data-dc-tpl=\"119\">terms</a>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 74,
@@ -1874,7 +2318,13 @@
 				"1440": "shots/Root_121_0@1440.png"
 			},
 			"snippet": "<aside style=\"position:sticky;top:24px;background:#F9D5D3;border:2px solid #3A2A22;border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:8px 8px 0 #3A2A22\" data-dc-tpl=\"121\"> <div style=\"font-family:'Young Serif',serif;font-size:24px\" data-dc-tpl=\"122\">Your order</div> <sc-for list=\"{{ items }}\" as=\"it\" hint-placeholder-count=\"0\" data-dc-tpl=\"123\"><div style=\"displ",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 75,
@@ -1897,7 +2347,13 @@
 				"1440": "shots/Root_122_0@1440.png"
 			},
 			"snippet": "<div style=\"font-family:'Young Serif',serif;font-size:24px\" data-dc-tpl=\"122\">Your order</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 76,
@@ -1920,7 +2376,13 @@
 				"1440": "shots/Root_124_0@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center\" data-dc-tpl=\"124\"><div style=\"position:relative;width:56px;height:56px;border-radius:12px;border:2px solid #3A2A22;background-image:{{ it.bg }};background-size:cover;background-position:center\" data-dc-tpl=\"125\"><span style=\"position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:99px;b",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 77,
@@ -1943,7 +2405,13 @@
 				"1440": "shots/Root_125_0@1440.png"
 			},
 			"snippet": "<div style=\"position:relative;width:56px;height:56px;border-radius:12px;border:2px solid #3A2A22;background-image:{{ it.bg }};background-size:cover;background-position:center\" data-dc-tpl=\"125\"><span style=\"position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:99px;background:#3A2A22;color:#FFFAF0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-conte",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 78,
@@ -1966,7 +2434,13 @@
 				"1440": "shots/Root_126_0@1440.png"
 			},
 			"snippet": "<span style=\"position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:99px;background:#3A2A22;color:#FFFAF0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center\" data-dc-tpl=\"126\">{{ it.qty }}</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 79,
@@ -1989,7 +2463,13 @@
 				"1440": "shots/Root_127_0@1440.png"
 			},
 			"snippet": "<div style=\"min-width:0\" data-dc-tpl=\"127\"><div style=\"font-weight:700;font-size:15px\" data-dc-tpl=\"128\">{{ it.name }}</div><div style=\"font-size:13px;color:#4E3C31\" data-dc-tpl=\"129\">{{ it.variant }}</div></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 80,
@@ -2012,7 +2492,13 @@
 				"1440": "shots/Root_128_0@1440.png"
 			},
 			"snippet": "<div style=\"font-weight:700;font-size:15px\" data-dc-tpl=\"128\">{{ it.name }}</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 81,
@@ -2035,7 +2521,13 @@
 				"1440": "shots/Root_129_0@1440.png"
 			},
 			"snippet": "<div style=\"font-size:13px;color:#4E3C31\" data-dc-tpl=\"129\">{{ it.variant }}</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 82,
@@ -2058,7 +2550,13 @@
 				"1440": "shots/Root_130_0@1440.png"
 			},
 			"snippet": "<b data-dc-tpl=\"130\">{{ it.total }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 83,
@@ -2081,7 +2579,13 @@
 				"1440": "shots/Root_124_1@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center\" data-dc-tpl=\"124\"><div style=\"position:relative;width:56px;height:56px;border-radius:12px;border:2px solid #3A2A22;background-image:{{ it.bg }};background-size:cover;background-position:center\" data-dc-tpl=\"125\"><span style=\"position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:99px;b",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 84,
@@ -2104,7 +2608,13 @@
 				"1440": "shots/Root_125_1@1440.png"
 			},
 			"snippet": "<div style=\"position:relative;width:56px;height:56px;border-radius:12px;border:2px solid #3A2A22;background-image:{{ it.bg }};background-size:cover;background-position:center\" data-dc-tpl=\"125\"><span style=\"position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:99px;background:#3A2A22;color:#FFFAF0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-conte",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 85,
@@ -2127,7 +2637,13 @@
 				"1440": "shots/Root_126_1@1440.png"
 			},
 			"snippet": "<span style=\"position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:99px;background:#3A2A22;color:#FFFAF0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center\" data-dc-tpl=\"126\">{{ it.qty }}</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 86,
@@ -2150,7 +2666,13 @@
 				"1440": "shots/Root_127_1@1440.png"
 			},
 			"snippet": "<div style=\"min-width:0\" data-dc-tpl=\"127\"><div style=\"font-weight:700;font-size:15px\" data-dc-tpl=\"128\">{{ it.name }}</div><div style=\"font-size:13px;color:#4E3C31\" data-dc-tpl=\"129\">{{ it.variant }}</div></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 87,
@@ -2173,7 +2695,13 @@
 				"1440": "shots/Root_128_1@1440.png"
 			},
 			"snippet": "<div style=\"font-weight:700;font-size:15px\" data-dc-tpl=\"128\">{{ it.name }}</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 88,
@@ -2196,7 +2724,13 @@
 				"1440": "shots/Root_129_1@1440.png"
 			},
 			"snippet": "<div style=\"font-size:13px;color:#4E3C31\" data-dc-tpl=\"129\">{{ it.variant }}</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 89,
@@ -2219,7 +2753,13 @@
 				"1440": "shots/Root_130_1@1440.png"
 			},
 			"snippet": "<b data-dc-tpl=\"130\">{{ it.total }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 90,
@@ -2242,7 +2782,13 @@
 				"1440": "shots/Root_131_0@1440.png"
 			},
 			"snippet": "<div style=\"display:grid;grid-template-columns:1fr auto;gap:8px\" data-dc-tpl=\"131\"><input placeholder=\"Discount code\" style=\"height:48px;border:2px solid #3A2A22;border-radius:14px;padding:0 14px;font-size:15px;background:#FFFAF0;min-width:0\" data-dc-tpl=\"132\"><button type=\"button\" style=\"height:48px;padding:0 16px;border-radius:14px;border:2px solid #3A2A22;background:#FFFAF0;font-weight:700;curs",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 91,
@@ -2265,7 +2811,13 @@
 				"1440": "shots/Root_132_0@1440.png"
 			},
 			"snippet": "<input placeholder=\"Discount code\" style=\"height:48px;border:2px solid #3A2A22;border-radius:14px;padding:0 14px;font-size:15px;background:#FFFAF0;min-width:0\" data-dc-tpl=\"132\">",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 92,
@@ -2288,7 +2840,13 @@
 				"1440": "shots/Root_133_0@1440.png"
 			},
 			"snippet": "<button type=\"button\" style=\"height:48px;padding:0 16px;border-radius:14px;border:2px solid #3A2A22;background:#FFFAF0;font-weight:700;cursor:pointer\" data-dc-tpl=\"133\">Apply</button>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 93,
@@ -2311,7 +2869,13 @@
 				"1440": "shots/Root_134_0@1440.png"
 			},
 			"snippet": "<div style=\"display:flex;justify-content:space-between;padding-top:12px;border-top:2px dashed rgba(58,42,34,.3)\" data-dc-tpl=\"134\"><span data-dc-tpl=\"135\">Subtotal</span><b data-dc-tpl=\"136\">{{ subText }}</b></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 94,
@@ -2334,7 +2898,13 @@
 				"1440": "shots/Root_135_0@1440.png"
 			},
 			"snippet": "<span data-dc-tpl=\"135\">Subtotal</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 95,
@@ -2357,7 +2927,13 @@
 				"1440": "shots/Root_136_0@1440.png"
 			},
 			"snippet": "<b data-dc-tpl=\"136\">{{ subText }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 96,
@@ -2380,7 +2956,13 @@
 				"1440": "shots/Root_137_0@1440.png"
 			},
 			"snippet": "<div style=\"display:flex;justify-content:space-between\" data-dc-tpl=\"137\"><span data-dc-tpl=\"138\">Delivery</span><b data-dc-tpl=\"139\">{{ delText }}</b></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 97,
@@ -2403,7 +2985,13 @@
 				"1440": "shots/Root_138_0@1440.png"
 			},
 			"snippet": "<span data-dc-tpl=\"138\">Delivery</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 98,
@@ -2426,7 +3014,13 @@
 				"1440": "shots/Root_139_0@1440.png"
 			},
 			"snippet": "<b data-dc-tpl=\"139\">{{ delText }}</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 99,
@@ -2449,7 +3043,13 @@
 				"1440": "shots/Root_140_0@1440.png"
 			},
 			"snippet": "<div style=\"display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:2px dashed rgba(58,42,34,.3)\" data-dc-tpl=\"140\"><b style=\"font-size:17px\" data-dc-tpl=\"141\">Total</b><span style=\"font-family:'Young Serif',serif;font-size:30px\" data-dc-tpl=\"142\">{{ totalText }}</span></div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 100,
@@ -2472,7 +3072,13 @@
 				"1440": "shots/Root_141_0@1440.png"
 			},
 			"snippet": "<b style=\"font-size:17px\" data-dc-tpl=\"141\">Total</b>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 101,
@@ -2495,7 +3101,13 @@
 				"1440": "shots/Root_142_0@1440.png"
 			},
 			"snippet": "<span style=\"font-family:'Young Serif',serif;font-size:30px\" data-dc-tpl=\"142\">{{ totalText }}</span>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 102,
@@ -2518,7 +3130,13 @@
 				"1440": "shots/Root_143_0@1440.png"
 			},
 			"snippet": "<div style=\"font-size:14px;text-align:center\" data-dc-tpl=\"143\">Baked fresh for you · with you in 3–5 days</div>",
-			"attributes": {}
+			"attributes": {},
+			"conserve": [
+				{
+					"kind": "own-surface",
+					"rule": "commerceRegion"
+				}
+			]
 		},
 		{
 			"order": 103,
@@ -2597,19 +3215,19 @@
 			"words": "£30.45",
 			"block": "sgs/text",
 			"action": null,
-			"reason": null,
-			"source": null,
-			"confidence": 0.25,
-			"low": true,
+			"reason": "an element whose words are a figure (a price, a count, a measurement: at least one digit and no letter) in no painted box (no fill, border or shadow), inside the generic wrapper (block_composition: wrapper-shell) or at the root, is plain text (sgs/text): never a heading or a label (rules.label never takes a bare number), and a figure in a painted box (a round number badge) stays with the finaliser; a heading element keeps its tag's block, a link or control its own, and a Site Info value (a phone number) its Site Info block (2026-12-09, from the finaliser's answers)",
+			"source": "rule figureText",
+			"confidence": 1,
+			"low": false,
 			"stale": null,
-			"rule": null,
+			"rule": "figureText",
 			"candidates": [
 				{
 					"block": "sgs/text",
-					"score": 0.25,
+					"score": 1,
 					"share": 1,
 					"evidence": [
-						"html_tag_to_core_block: p -> sgs/text: the generic block for words in a span"
+						"rule figureText: an element whose words are a figure (a price, a count, a measurement: at least one digit and no letter) in no painted box (no fill, border or shadow), inside the generic wrapper (block_composition: wrapper-shell) or at the root, is plain text (sgs/text): never a heading or a label (rules.label never takes a bare number), and a figure in a painted box (a round number badge) stays with the finaliser; a heading element keeps its tag's block, a link or control its own, and a Site Info value (a phone number) its Site Info block (2026-12-09, from the finaliser's answers)"
 					]
 				}
 			],
@@ -2622,5 +3240,909 @@
 				"text": "£30.45"
 			}
 		}
-	]
+	],
+	"templatePieces": {
+		"placed": [
+			{
+				"id": "layout",
+				"block": "woocommerce/checkout",
+				"at": "Root/17#0",
+				"run": [
+					"Root/17#0"
+				]
+			}
+		],
+		"problems": [],
+		"notes": [
+			"checkout: Checkout/18 is the summary toggle WooCommerce's block draws (its control's onClick handler toggleSum opens sumOpen, which a summary's condition reads)",
+			"checkout: Checkout/22 is the duplicate summary WooCommerce's block draws (loops over {{ items }}, the list an order summary loops over)",
+			"checkout: Checkout/31 is the form WooCommerce's block draws (holds 10 checkout entry field(s))",
+			"checkout: Checkout/120 is the order summary WooCommerce's block draws (shows a currency amount and holds no checkout entry field)",
+			"checkout: Checkout/35 at the head of the form column is an express-payment group, drawn by the block's express payment",
+			"checkout: Checkout/39 at the head of the form column is the divider between express payment and the fields, drawn by the block",
+			"checkout: Checkout/33 (text) at the head of the form column stays the draft's own, above the block",
+			"checkout: Checkout/34 (heading) at the head of the form column stays the draft's own, above the block",
+			"checkout: sgs/container Root/19#0 is dropped: an element inside the region the block stands in for",
+			"checkout: Root/16#0 reads the region Root/17#0 as its content band (its width cap and centring)",
+			"checkout: step Root/85#0: its title is a live value (\"{{ addrTitle }}\"); the words it shows by default (\"3 · Delivery\") are written",
+			"checkout: woocommerce/checkout holds WooCommerce's default composition with the draft's words on it (15 changes)",
+			"checkout: the page's frame differs from the shared one (Checkout does not mount the shared header (SiteHeader); Checkout does not mount the shared footer (SiteFooter); its own top bar is Checkout/7 (<header>), beside its <main> and before it), but the surface's tree holds no node for its top bar Root/7#0 (its inventory is read from <main>: lib/template-frame.mjs::inventoryRootFor reads it from the page), so the copy keeps the shared header and footer",
+			"checkout: inside woocommerce/checkout's draft elements (Root/17#0) the draft paints 59 elements no located part of woocommerce/checkout reads, each a missing feature of woocommerce/checkout (proposal templatePieces.missingFeatures), not a paint conservation problem: Root/19#0 background/border/radius/padding/layout; Root/31#0 layout; Root/35#0 layout; Root/36#0 background/border/radius; Root/37#0 background/border/radius; Root/38#0 background/border/radius; Root/39#0 layout; Root/40#0 border; Root/41#0 border; Root/42#0 background/border/radius/padding/layout; Root/43#0 padding; Root/53#0 background/border/radius/padding; Root/55#0 background/border/radius/padding; Root/57#0 border/radius/padding; Root/58#0 layout; Root/59#0 width; Root/60#0 layout; Root/71#0 background/border/radius/padding/layout; Root/72#0 padding; Root/73#0 layout; Root/74#0 border/radius/background/shadow; Root/76#0 border/radius/background/shadow; Root/85#0 background/border/radius/padding/layout; Root/86#0 padding; Root/87#0 layout; Root/89#0 background/border/radius/padding; Root/90#0 background/border/radius/padding; Root/92#0 background/border/radius/padding; Root/93#0 layout; Root/95#0 background/border/radius/padding; Root/97#0 background/border/radius/padding; Root/98#0 layout; Root/100#0 border/radius/padding/background/shadow/layout; Root/101#0 border/radius/width/background; Root/102#0 layout; Root/100#1 border/radius/padding/background/shadow/layout; Root/101#1 border/radius/width/background; Root/102#1 layout; Root/106#0 background/border/radius/padding/layout; Root/107#0 padding; Root/109#0 background/border/radius/padding; Root/110#0 layout; Root/112#0 background/border/radius/padding; Root/114#0 background/border/radius/padding; Root/117#0 background/border/shadow/radius; Root/118#0 text-centre; Root/121#0 background/border/shadow/radius/padding/layout; Root/124#0 layout; Root/125#0 border/radius/width/background; Root/126#0 background/radius; Root/124#1 layout; Root/125#1 border/radius/width/background; Root/126#1 background/radius; Root/131#0 layout; Root/132#0 background/border/radius/padding; Root/133#0 background/border/radius/padding; Root/134#0 border/padding/layout; Root/137#0 layout; Root/140#0 border/padding/layout"
+		],
+		"missingFeatures": [
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/19#0",
+				"tag": "button",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding",
+					"layout"
+				],
+				"class": "kept-unnamed",
+				"state": "unrecorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/31#0",
+				"tag": "form",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/35#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/36#0",
+				"tag": "button",
+				"words": "Apple Pay",
+				"looks": [
+					"background",
+					"border",
+					"radius"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/37#0",
+				"tag": "button",
+				"words": "Google Pay",
+				"looks": [
+					"background",
+					"border",
+					"radius"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/38#0",
+				"tag": "button",
+				"words": "PayPal",
+				"looks": [
+					"background",
+					"border",
+					"radius"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/39#0",
+				"tag": "div",
+				"words": "or pay by card",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/40#0",
+				"tag": "span",
+				"words": "",
+				"looks": [
+					"border"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/41#0",
+				"tag": "span",
+				"words": "",
+				"looks": [
+					"border"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/42#0",
+				"tag": "fieldset",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/43#0",
+				"tag": "legend",
+				"words": "1 · Your details",
+				"looks": [
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/53#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/55#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/57#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/58#0",
+				"tag": "label",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/59#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"width"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/60#0",
+				"tag": "span",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/71#0",
+				"tag": "fieldset",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/72#0",
+				"tag": "legend",
+				"words": "2 · Who’s it for?",
+				"looks": [
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/73#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/74#0",
+				"tag": "button",
+				"words": "Send to my address",
+				"looks": [
+					"border",
+					"radius",
+					"background",
+					"shadow"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/76#0",
+				"tag": "button",
+				"words": "Send to someone else",
+				"looks": [
+					"border",
+					"radius",
+					"background",
+					"shadow"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/85#0",
+				"tag": "fieldset",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/86#0",
+				"tag": "legend",
+				"words": "3 · Delivery",
+				"looks": [
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/87#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/89#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/90#0",
+				"tag": "button",
+				"words": "Find address",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/92#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/93#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/95#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/97#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/98#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/100#0",
+				"tag": "button",
+				"words": "",
+				"looks": [
+					"border",
+					"radius",
+					"padding",
+					"background",
+					"shadow",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/101#0",
+				"tag": "span",
+				"words": "",
+				"looks": [
+					"border",
+					"radius",
+					"width",
+					"background"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/102#0",
+				"tag": "span",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/100#1",
+				"tag": "button",
+				"words": "",
+				"looks": [
+					"border",
+					"radius",
+					"padding",
+					"background",
+					"shadow",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/101#1",
+				"tag": "span",
+				"words": "",
+				"looks": [
+					"border",
+					"radius",
+					"width",
+					"background"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/102#1",
+				"tag": "span",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/106#0",
+				"tag": "fieldset",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/107#0",
+				"tag": "legend",
+				"words": "4 · Payment",
+				"looks": [
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/109#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/110#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/112#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/114#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/117#0",
+				"tag": "button",
+				"words": "Pay £30.45",
+				"looks": [
+					"background",
+					"border",
+					"shadow",
+					"radius"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/118#0",
+				"tag": "div",
+				"words": "By placing your order you agree to our .",
+				"looks": [
+					"text-centre"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/121#0",
+				"tag": "aside",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"shadow",
+					"radius",
+					"padding",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/124#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/125#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"border",
+					"radius",
+					"width",
+					"background"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/126#0",
+				"tag": "span",
+				"words": "1",
+				"looks": [
+					"background",
+					"radius"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/124#1",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/125#1",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"border",
+					"radius",
+					"width",
+					"background"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/126#1",
+				"tag": "span",
+				"words": "1",
+				"looks": [
+					"background",
+					"radius"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/131#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/132#0",
+				"tag": "input",
+				"words": "",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/133#0",
+				"tag": "button",
+				"words": "Apply",
+				"looks": [
+					"background",
+					"border",
+					"radius",
+					"padding"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/134#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"border",
+					"padding",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/137#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			},
+			{
+				"piece": "layout",
+				"block": "woocommerce/checkout",
+				"key": "Root/140#0",
+				"tag": "div",
+				"words": "",
+				"looks": [
+					"border",
+					"padding",
+					"layout"
+				],
+				"class": "own-surface",
+				"state": "recorded",
+				"part": null
+			}
+		]
+	}
 }

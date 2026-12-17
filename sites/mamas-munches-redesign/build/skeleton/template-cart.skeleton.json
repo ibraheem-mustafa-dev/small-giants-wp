@@ -17,8 +17,10 @@
 		},
 		"innerBlocks": [
 			{
-				"name": "sgs/hero",
-				"attributes": {},
+				"name": "sgs/container",
+				"attributes": {
+					"tagName": "div"
+				},
 				"draftRef": {
 					"tpl": "Root/9#0"
 				},
@@ -34,7 +36,7 @@
 				},
 				"innerBlocks": [
 					{
-						"name": "sgs/text",
+						"name": "sgs/label",
 						"attributes": {
 							"text": "nearly there"
 						},
@@ -57,27 +59,35 @@
 					{
 						"name": "sgs/container",
 						"attributes": {
-							"tagName": "div"
-						},
-						"draftRef": {
-							"tpl": "Root/11#0"
-						},
-						"draftFingerprint": {
-							"tag": "h1",
-							"cls": "",
-							"styleHash": "24723c92",
-							"parentTags": [
-								"main",
-								"div"
-							],
-							"textHash": "a7a6b6de",
-							"line": 14
+							"tagName": "div",
+							"layout": "flex"
 						},
 						"innerBlocks": [
 							{
+								"name": "sgs/heading",
+								"attributes": {
+									"content": "Your basket"
+								},
+								"draftRef": {
+									"tpl": "Root/11#0"
+								},
+								"draftFingerprint": {
+									"tag": "h1",
+									"cls": "",
+									"styleHash": "24723c92",
+									"parentTags": [
+										"main",
+										"div"
+									],
+									"textHash": "a7a6b6de",
+									"line": 14
+								},
+								"innerBlocks": []
+							},
+							{
 								"name": "sgs/text",
 								"attributes": {
-									"text": "2"
+									"text": "<span class=\"sgs-basket-count\">0</span>"
 								},
 								"draftRef": {
 									"tpl": "Root/12#0"
@@ -96,12 +106,260 @@
 								},
 								"innerBlocks": []
 							}
-						]
+						],
+						"decided": {
+							"layout": "flex",
+							"alignItems": {
+								"desktop": "center"
+							},
+							"gap": {
+								"desktop": "17px"
+							}
+						}
 					},
 					{
 						"name": "woocommerce/cart",
 						"attributes": {},
-						"innerBlocks": []
+						"innerBlocks": [
+							{
+								"name": "woocommerce/filled-cart-block",
+								"attributes": {},
+								"innerBlocks": [
+									{
+										"name": "woocommerce/cart-items-block",
+										"attributes": {},
+										"innerBlocks": [
+											{
+												"name": "woocommerce/cart-line-items-block",
+												"attributes": {},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/gift-order",
+												"attributes": {
+													"basketLabel": "This is a gift",
+													"basketHelp": "Add a note. The prices stay off the packing slip.",
+													"messagePlaceholder": "Congratulations, mama!",
+													"messageLimit": 200,
+													"basketFields": "note",
+													"characterCountText": ""
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "woocommerce/product-collection",
+												"attributes": {
+													"queryId": 0,
+													"query": {
+														"perPage": 3,
+														"pages": 1,
+														"offset": 0,
+														"postType": "product",
+														"order": "asc",
+														"orderBy": "title",
+														"search": "",
+														"exclude": [],
+														"inherit": false,
+														"taxQuery": {},
+														"isProductCollectionBlock": true,
+														"featured": false,
+														"woocommerceOnSale": false,
+														"woocommerceStockStatus": [
+															"instock",
+															"outofstock",
+															"onbackorder"
+														],
+														"woocommerceAttributes": [],
+														"woocommerceHandPickedProducts": [],
+														"filterable": false,
+														"relatedBy": {
+															"categories": true,
+															"tags": true
+														}
+													},
+													"tagName": "div",
+													"displayLayout": {
+														"type": "flex",
+														"columns": 3,
+														"shrinkColumns": true
+													},
+													"dimensions": {
+														"widthType": "fill"
+													},
+													"collection": "woocommerce/product-collection/cross-sells",
+													"hideControls": [
+														"filterable"
+													],
+													"queryContextIncludes": [
+														"collection"
+													]
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/heading",
+														"attributes": {
+															"content": "You may be interested in&hellip;",
+															"level": "h2"
+														},
+														"decided": {
+															"textColour": "text",
+															"margin": {
+																"desktop": {
+																	"bottom": "var:preset|spacing|30"
+																}
+															}
+														},
+														"innerBlocks": []
+													},
+													{
+														"name": "woocommerce/product-template",
+														"attributes": {},
+														"innerBlocks": [
+															{
+																"name": "sgs/product-card",
+																"attributes": {
+																	"showPickers": false,
+																	"ctaBehaviour": "learn-more",
+																	"showLadder": false
+																},
+																"decided": {
+																	"sourceMode": "wc-product"
+																},
+																"innerBlocks": []
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "woocommerce/cart-totals-block",
+										"attributes": {},
+										"innerBlocks": [
+											{
+												"name": "woocommerce/cart-order-summary-block",
+												"attributes": {},
+												"innerBlocks": [
+													{
+														"name": "woocommerce/cart-order-summary-heading-block",
+														"attributes": {},
+														"innerBlocks": []
+													},
+													{
+														"name": "woocommerce/cart-order-summary-coupon-form-block",
+														"attributes": {},
+														"innerBlocks": []
+													},
+													{
+														"name": "woocommerce/cart-order-summary-subtotal-block",
+														"attributes": {},
+														"innerBlocks": []
+													},
+													{
+														"name": "woocommerce/cart-order-summary-fee-block",
+														"attributes": {},
+														"innerBlocks": []
+													},
+													{
+														"name": "woocommerce/cart-order-summary-discount-block",
+														"attributes": {},
+														"innerBlocks": []
+													},
+													{
+														"name": "woocommerce/cart-order-summary-shipping-block",
+														"attributes": {},
+														"innerBlocks": []
+													},
+													{
+														"name": "woocommerce/cart-order-summary-taxes-block",
+														"attributes": {},
+														"innerBlocks": []
+													}
+												]
+											},
+											{
+												"name": "woocommerce/cart-express-payment-block",
+												"attributes": {},
+												"innerBlocks": []
+											},
+											{
+												"name": "woocommerce/proceed-to-checkout-block",
+												"attributes": {},
+												"innerBlocks": []
+											},
+											{
+												"name": "woocommerce/cart-accepted-payment-methods-block",
+												"attributes": {},
+												"innerBlocks": []
+											}
+										]
+									}
+								]
+							},
+							{
+								"name": "woocommerce/empty-cart-block",
+								"attributes": {},
+								"innerBlocks": [
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"layout": "stack"
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/heading",
+												"attributes": {
+													"content": "Nothing in here yet",
+													"level": "h2"
+												},
+												"decided": {
+													"textAlign": {
+														"desktop": "center"
+													}
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/text",
+												"attributes": {
+													"text": "Build your own box, or start small with the Taster Trio: 3 Zookies for £5, postage included."
+												},
+												"decided": {
+													"textAlign": {
+														"desktop": "center"
+													}
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/button",
+												"attributes": {
+													"label": "Build your box",
+													"url": "/#build"
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/button",
+												"attributes": {
+													"label": "Add a Taster Trio · £5"
+												},
+												"innerBlocks": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"draftStandsFor": {
+							"tpl": "Root/22#0"
+						}
+					}
+				],
+				"draftBandWrappers": [
+					{
+						"tpl": "Root/22#0"
 					}
 				]
 			}

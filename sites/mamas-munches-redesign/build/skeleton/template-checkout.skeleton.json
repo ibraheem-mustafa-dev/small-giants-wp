@@ -17,87 +17,269 @@
 		},
 		"innerBlocks": [
 			{
-				"name": "woocommerce/checkout",
-				"attributes": {},
-				"innerBlocks": [],
-				"widthVariants": [
-					{
-						"key": "Root/19#0",
-						"shown": [
-							375
-						]
-					}
-				]
-			},
-			{
-				"name": "sgs/container",
+				"name": "sgs/text",
 				"attributes": {
-					"tagName": "div",
-					"layout": "flex"
+					"text": "last bit, promise"
 				},
 				"draftRef": {
-					"tpl": "Root/19#0"
+					"tpl": "Root/33#0"
 				},
 				"draftFingerprint": {
-					"tag": "button",
+					"tag": "div",
 					"cls": "",
-					"styleHash": "642cdeb",
+					"styleHash": "c99acba9",
 					"parentTags": [
 						"main",
+						"div",
+						"form",
 						"div"
 					],
-					"textHash": "1505",
-					"line": 20
+					"textHash": "5e3f9c23",
+					"line": 30
+				}
+			},
+			{
+				"name": "sgs/heading",
+				"attributes": {
+					"content": "Checkout",
+					"level": "h1"
+				},
+				"draftRef": {
+					"tpl": "Root/34#0"
+				},
+				"draftFingerprint": {
+					"tag": "h1",
+					"cls": "",
+					"styleHash": "78052474",
+					"parentTags": [
+						"main",
+						"div",
+						"form",
+						"div"
+					],
+					"textHash": "5609b82d",
+					"line": 31
+				}
+			},
+			{
+				"name": "woocommerce/checkout",
+				"attributes": {
+					"sgsCheckoutStrings": {
+						"summaryTitle": "Your order",
+						"expressDivider": "or pay by card",
+						"createAccountLabel": "Create an account (optional)",
+						"loginLink": "Have an account? Sign in",
+						"loginPrefix": "Checking out as a guest. ",
+						"emailLabel": "Email",
+						"cityLabel": "Town or city"
+					}
 				},
 				"innerBlocks": [
 					{
-						"name": "sgs/text",
-						"attributes": {
-							"text": "Show order summary ▾"
-						},
-						"draftRef": {
-							"tpl": "Root/20#0"
-						},
-						"draftFingerprint": {
-							"tag": "span",
-							"cls": "",
-							"styleHash": "1505",
-							"parentTags": [
-								"main",
-								"div",
-								"button"
-							],
-							"textHash": "b178e25a",
-							"line": 20
-						},
-						"innerBlocks": []
+						"name": "woocommerce/checkout-fields-block",
+						"attributes": {},
+						"innerBlocks": [
+							{
+								"name": "woocommerce/checkout-express-payment-block",
+								"attributes": {},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-contact-information-block",
+								"attributes": {
+									"title": "1 · Your details"
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/gift-order",
+								"attributes": {
+									"stepTitle": "2 · Who’s it for?",
+									"optionMeLabel": "for me",
+									"optionMeText": "Send to my address",
+									"optionGiftLabel": "it’s a gift ♥",
+									"optionGiftText": "Send to someone else",
+									"recipientLabel": "Her name",
+									"recipientLimit": 40,
+									"messageLabel": "Your note",
+									"messagePlaceholder": "Congratulations, mama!",
+									"messageLimit": 200,
+									"giftOnlyLine": "We’ll leave the prices off the packing slip"
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-shipping-method-block",
+								"attributes": {},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-pickup-options-block",
+								"attributes": {},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-shipping-address-block",
+								"attributes": {
+									"title": "3 · Delivery"
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-billing-address-block",
+								"attributes": {},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-shipping-methods-block",
+								"attributes": {
+									"title": ""
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-payment-block",
+								"attributes": {
+									"title": "4 · Payment"
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-additional-information-block",
+								"attributes": {},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/commerce-note",
+								"attributes": {
+									"text": "Contains oats (gluten), eggs, milk and fenugreek unless you chose the vegan base. Made in a kitchen that handles tree nuts.",
+									"linkLabel": "Full allergen info",
+									"linkUrl": "/help/#allergens"
+								},
+								"draftRef": {
+									"tpl": "Root/115#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "52be4a4c",
+									"parentTags": [
+										"main",
+										"div",
+										"form"
+									],
+									"textHash": "c5e0b94",
+									"line": 107
+								},
+								"decided": {
+									"commerceNoteLinkMinHeight": {
+										"desktop": "17px"
+									}
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-actions-block",
+								"attributes": {
+									"placeOrderButtonLabel": "Pay",
+									"className": "is-style-with-price",
+									"priceSeparator": ""
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "woocommerce/checkout-terms-block",
+								"attributes": {
+									"text": "By placing your order you agree to our <a href=\"/help/#legal\">terms</a>."
+								},
+								"innerBlocks": []
+							}
+						]
 					},
 					{
-						"name": "sgs/text",
-						"attributes": {
-							"text": "£30.45"
-						},
-						"draftRef": {
-							"tpl": "Root/21#0"
-						},
-						"draftFingerprint": {
-							"tag": "span",
-							"cls": "",
-							"styleHash": "fe6e953a",
-							"parentTags": [
-								"main",
-								"div",
-								"button"
-							],
-							"textHash": "9856b6ea",
-							"line": 20
-						},
-						"innerBlocks": []
+						"name": "woocommerce/checkout-totals-block",
+						"attributes": {},
+						"innerBlocks": [
+							{
+								"name": "woocommerce/checkout-order-summary-block",
+								"attributes": {},
+								"innerBlocks": [
+									{
+										"name": "woocommerce/checkout-order-summary-cart-items-block",
+										"attributes": {},
+										"innerBlocks": []
+									},
+									{
+										"name": "woocommerce/checkout-order-summary-coupon-form-block",
+										"attributes": {},
+										"innerBlocks": []
+									},
+									{
+										"name": "woocommerce/checkout-order-summary-totals-block",
+										"attributes": {},
+										"innerBlocks": [
+											{
+												"name": "woocommerce/checkout-order-summary-subtotal-block",
+												"attributes": {},
+												"innerBlocks": []
+											},
+											{
+												"name": "woocommerce/checkout-order-summary-fee-block",
+												"attributes": {},
+												"innerBlocks": []
+											},
+											{
+												"name": "woocommerce/checkout-order-summary-discount-block",
+												"attributes": {},
+												"innerBlocks": []
+											},
+											{
+												"name": "woocommerce/checkout-order-summary-shipping-block",
+												"attributes": {},
+												"innerBlocks": []
+											},
+											{
+												"name": "woocommerce/checkout-order-summary-taxes-block",
+												"attributes": {},
+												"innerBlocks": []
+											}
+										]
+									}
+								]
+							},
+							{
+								"name": "sgs/commerce-note",
+								"attributes": {
+									"text": "Baked fresh for you · with you in 3–5 days"
+								},
+								"draftRef": {
+									"tpl": "Root/143#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "1324bbe5",
+									"parentTags": [
+										"main",
+										"div",
+										"aside"
+									],
+									"textHash": "3750f9d5",
+									"line": 120
+								},
+								"innerBlocks": []
+							}
+						]
 					}
 				],
-				"widthShown": [
-					375
-				]
+				"draftStandsFor": {
+					"tpl": "Root/17#0"
+				}
+			}
+		],
+		"draftBandWrappers": [
+			{
+				"tpl": "Root/17#0"
 			}
 		]
 	}

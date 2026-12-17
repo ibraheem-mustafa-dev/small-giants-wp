@@ -3,7 +3,8 @@
     "name": "core/template-part",
     "attributes": {
       "slug": "header",
-      "tagName": "header"
+      "tagName": "header",
+      "className": "cr-ref-template-cart-33"
     }
   },
   {
@@ -11,6 +12,10 @@
     "attributes": {
       "tagName": "main",
       "className": "cr-ref-template-cart-0",
+      "lineHeight": {
+        "desktop": 1.188
+      },
+      "lineHeightUnit": "",
       "textColour": "mm-cocoa",
       "minHeight": {
         "desktop": "0px"
@@ -20,26 +25,46 @@
       },
       "textColourHover": "mm-cocoa",
       "padding": {
-        "desktop": "40px",
-        "tablet": "32px",
-        "mobile": "20px"
+        "mobile": {
+          "top": "24px",
+          "right": "20px",
+          "bottom": "64px",
+          "left": "20px"
+        },
+        "tablet": {
+          "top": "36px",
+          "right": "32px",
+          "bottom": "80px",
+          "left": "32px"
+        },
+        "desktop": {
+          "top": "48px",
+          "right": "40px",
+          "bottom": "104px",
+          "left": "40px"
+        }
       }
     },
     "innerBlocks": [
       {
-        "name": "sgs/hero",
+        "name": "sgs/container",
         "attributes": {
+          "tagName": "div",
           "className": "cr-ref-template-cart-1",
-          "backgroundColourGradient": "none",
-          "minHeight": {
-            "mobile": "0px"
+          "maxWidth": {
+            "desktop": "1240px"
           },
-          "flexDirection": "row",
-          "textColourHover": "mm-cocoa"
+          "textColourHover": "mm-cocoa",
+          "padding": {
+            "desktop": {
+              "top": "0px",
+              "bottom": "0px"
+            }
+          }
         },
         "innerBlocks": [
           {
-            "name": "sgs/text",
+            "name": "sgs/label",
             "attributes": {
               "text": "nearly there",
               "className": "cr-ref-template-cart-2",
@@ -47,10 +72,11 @@
               "fontSize": {
                 "desktop": 28
               },
-              "lineHeight": {
-                "desktop": 1
-              },
+              "fontWeight": "400",
+              "lineHeight": 1,
               "lineHeightUnit": "",
+              "letterSpacing": 0,
+              "textTransform": "none",
               "textColour": "mm-script",
               "textColourHover": "mm-script"
             },
@@ -60,52 +86,78 @@
             "name": "sgs/container",
             "attributes": {
               "tagName": "div",
+              "layout": "flex",
               "className": "cr-ref-template-cart-3",
-              "fontFamily": "heading",
-              "fontSize": {
-                "mobile": 44,
-                "tablet": 54,
-                "desktop": 68
+              "alignItems": {
+                "desktop": "center"
               },
-              "lineHeight": {
-                "mobile": 1,
-                "tablet": 1,
-                "desktop": 1
-              },
-              "lineHeightUnit": "",
-              "letterSpacing": {
-                "mobile": -0.02,
-                "tablet": -0.02,
-                "desktop": -0.02
-              },
-              "margin": {
-                "desktop": {
-                  "top": "4px",
-                  "bottom": "24px"
-                }
-              },
-              "textColourHover": "mm-cocoa"
+              "gap": {
+                "desktop": "17px"
+              }
             },
             "innerBlocks": [
               {
+                "name": "sgs/heading",
+                "attributes": {
+                  "content": "Your basket",
+                  "className": "cr-ref-template-cart-4",
+                  "fontSize": {
+                    "mobile": 44,
+                    "tablet": 54,
+                    "desktop": 68
+                  },
+                  "lineHeight": {
+                    "mobile": 1,
+                    "tablet": 1,
+                    "desktop": 1
+                  },
+                  "lineHeightUnit": "",
+                  "letterSpacing": {
+                    "mobile": -0.02,
+                    "tablet": -0.02,
+                    "desktop": -0.02
+                  },
+                  "margin": {
+                    "desktop": {
+                      "top": "4px",
+                      "bottom": "24px"
+                    }
+                  },
+                  "level": "h1"
+                },
+                "innerBlocks": []
+              },
+              {
                 "name": "sgs/text",
                 "attributes": {
-                  "text": "2",
-                  "className": "cr-ref-template-cart-4",
-                  "fontFamily": "body",
+                  "text": "<span class=\"sgs-basket-count\">0</span>",
+                  "className": "cr-ref-template-cart-5",
                   "fontSize": {
                     "mobile": 17.6,
                     "tablet": 21.6,
                     "desktop": 27.2
                   },
                   "fontWeight": "700",
+                  "lineHeight": {
+                    "mobile": 1,
+                    "tablet": 1,
+                    "desktop": 1
+                  },
+                  "letterSpacing": {
+                    "mobile": -0.05,
+                    "tablet": -0.05,
+                    "desktop": -0.05
+                  },
+                  "backgroundColour": "mm-yellow",
                   "borderWidth": {
                     "right": "2px",
                     "bottom": "2px",
                     "left": "2px",
                     "top": "2px"
                   },
-                  "borderStyle": "solid",
+                  "borderStyle": {
+                    "desktop": "solid"
+                  },
                   "borderRadius": {
                     "desktop": {
                       "topLeft": "999px",
@@ -122,19 +174,639 @@
                       "left": "12px"
                     }
                   },
-                  "borderColourHover": "mm-cocoa",
-                  "textColourHover": "mm-cocoa"
+                  "borderColourHover": {
+                    "desktop": "mm-cocoa"
+                  },
+                  "sgsCustomCss": "& { vertical-align: middle; }",
+                  "sgsCustomCssId": "cb2caab68f5d",
+                  "sgsCustomCssNote": "Residual (no setting holds it): vertical-align"
                 },
                 "innerBlocks": []
               }
-            ]
+            ],
+            "decided": {
+              "layout": "flex",
+              "alignItems": {
+                "desktop": "center"
+              },
+              "gap": {
+                "desktop": "17px"
+              }
+            }
           },
           {
             "name": "woocommerce/cart",
             "attributes": {
-              "className": "cr-ref-template-cart-5"
+              "className": "cr-ref-template-cart-6",
+              "sgsCartItemsWrapPadding": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsExpressButtonsGap": {
+                "desktop": "8px"
+              },
+              "sgsItemInnerGap": {
+                "desktop": "16px"
+              },
+              "sgsItemDescriptionPadding": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsItemImageHeight": {
+                "mobile": "72px",
+                "tablet": "96px",
+                "desktop": "104px"
+              },
+              "sgsItemImageWidth": {
+                "mobile": "72px",
+                "tablet": "96px",
+                "desktop": "104px"
+              },
+              "sgsItemRemoveTextDecoration": "underline",
+              "sgsItemStepperHeight": {
+                "desktop": "44px"
+              },
+              "sgsColumnGap": {
+                "mobile": "20px",
+                "tablet": "24px",
+                "desktop": "40px"
+              },
+              "sgsRowGap": {
+                "mobile": "20px",
+                "tablet": "24px"
+              },
+              "sgsItemBackground": "mm-paper",
+              "sgsItemBorderRadius": {
+                "desktop": "24px"
+              },
+              "sgsItemBorderStyle": "solid",
+              "sgsItemBorderWidth": {
+                "desktop": {
+                  "right": "2px",
+                  "bottom": "2px",
+                  "left": "2px",
+                  "top": "2px"
+                }
+              },
+              "sgsItemGap": "16px",
+              "sgsItemPadding": {
+                "desktop": {
+                  "top": "14px",
+                  "right": "14px",
+                  "bottom": "14px",
+                  "left": "14px"
+                }
+              },
+              "sgsItemHideSeparators": true,
+              "sgsItemCellPadding": {
+                "desktop": {
+                  "top": "14px",
+                  "right": "14px",
+                  "bottom": "14px",
+                  "left": "14px"
+                }
+              },
+              "sgsItemTextGap": {
+                "desktop": "4px"
+              },
+              "sgsItemHideHeader": true,
+              "sgsItemThumbSize": {
+                "mobile": "72px",
+                "tablet": "96px",
+                "desktop": "104px"
+              },
+              "sgsItemImageBackground": "mm-pink-soft",
+              "sgsItemImageBorderRadius": {
+                "desktop": "16px"
+              },
+              "sgsItemImageBorderStyle": "solid",
+              "sgsItemImageBorderWidth": {
+                "desktop": {
+                  "right": "2px",
+                  "bottom": "2px",
+                  "left": "2px",
+                  "top": "2px"
+                }
+              },
+              "sgsItemNameColour": "mm-cocoa",
+              "sgsItemNameFontFamily": "heading",
+              "sgsItemNameFontSize": 19,
+              "sgsItemNameFontSizeTablet": 19,
+              "sgsItemNameFontSizeMobile": 19,
+              "sgsItemNameFontWeight": "400",
+              "sgsItemNameLineHeight": 22.8,
+              "sgsItemPriceColour": "mm-cocoa",
+              "sgsItemPriceFontFamily": "heading",
+              "sgsItemPriceFontSize": 20,
+              "sgsItemPriceFontSizeTablet": 20,
+              "sgsItemPriceFontSizeMobile": 20,
+              "sgsItemPriceFontWeight": "400",
+              "sgsItemRemoveColour": "mm-cocoa",
+              "sgsItemRemoveFontFamily": "body",
+              "sgsItemRemoveFontSize": 14,
+              "sgsItemRemoveFontSizeTablet": 14,
+              "sgsItemRemoveFontSizeMobile": 14,
+              "sgsItemRemoveFontWeight": "700",
+              "sgsItemStepperRadius": "999px",
+              "sgsItemStepperBackground": "mm-cream",
+              "sgsItemStepperBorderStyle": "solid",
+              "sgsItemStepperBorderWidth": {
+                "desktop": {
+                  "right": "2px",
+                  "bottom": "2px",
+                  "left": "2px",
+                  "top": "2px"
+                }
+              },
+              "sgsItemTextTop": {
+                "desktop": "0px"
+              },
+              "sgsItemHideUnitPrice": true,
+              "sgsItemVariantColour": "mm-muted",
+              "sgsItemVariantFontFamily": "body",
+              "sgsItemVariantFontSize": 14,
+              "sgsItemVariantFontSizeUnit": "px",
+              "sgsItemVariantFontWeight": "400",
+              "sgsItemVariantLineHeight": 1.4,
+              "sgsItemVariantLineHeightUnit": "",
+              "sgsButtonFontFamily": "body",
+              "sgsButtonFontSize": 18,
+              "sgsButtonFontSizeTablet": 18,
+              "sgsButtonFontSizeMobile": 18,
+              "sgsButtonFontWeight": "700",
+              "sgsButtonMinHeight": {
+                "desktop": "62px"
+              },
+              "sgsButtonPadding": {
+                "desktop": {
+                  "right": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsButtonBorderColour": "mm-cocoa",
+              "sgsButtonBorderStyle": "solid",
+              "sgsButtonBorderWidth": {
+                "desktop": {
+                  "right": "2px",
+                  "bottom": "2px",
+                  "left": "2px",
+                  "top": "2px"
+                }
+              },
+              "sgsShippingViaColour": "mm-muted",
+              "sgsShippingViaFontFamily": "body",
+              "sgsShippingViaFontWeight": "400",
+              "sgsShippingViaLineHeight": 19.6,
+              "sgsSummaryBackground": "mm-pink-soft",
+              "sgsSummaryBorderColour": "mm-cocoa",
+              "sgsSummaryBorderRadius": {
+                "desktop": {
+                  "topLeft": "28px",
+                  "topRight": "28px",
+                  "bottomRight": "28px",
+                  "bottomLeft": "28px"
+                }
+              },
+              "sgsSummaryBorderStyle": "solid",
+              "sgsSummaryBorderWidth": {
+                "desktop": {
+                  "top": "2px",
+                  "right": "2px",
+                  "bottom": "2px",
+                  "left": "2px"
+                }
+              },
+              "sgsSummaryPadding": {
+                "desktop": {
+                  "top": "24px",
+                  "right": "24px",
+                  "bottom": "24px",
+                  "left": "24px"
+                }
+              },
+              "sgsSummaryShadow": "8px 8px 0 0",
+              "sgsSummaryShadowColour": "mm-cocoa",
+              "sgsSummaryGap": {
+                "desktop": "12px"
+              },
+              "sgsSummaryMargin": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsSummaryFirstRowDivider": {
+                "desktop": {
+                  "width": "0px",
+                  "style": "none",
+                  "colour": "mm-cocoa"
+                }
+              },
+              "sgsSummaryHeadingColour": "mm-cocoa",
+              "sgsSummaryHeadingFontFamily": "heading",
+              "sgsSummaryHeadingFontSize": 26,
+              "sgsSummaryHeadingFontSizeTablet": 26,
+              "sgsSummaryHeadingFontSizeMobile": 26,
+              "sgsSummaryHeadingFontWeight": "400",
+              "sgsSummaryRowDivider": {
+                "desktop": {
+                  "width": "0px",
+                  "style": "none",
+                  "colour": "mm-cocoa"
+                }
+              },
+              "sgsSummaryRowLabelColour": "mm-cocoa",
+              "sgsSummaryRowLabelFontFamily": "body",
+              "sgsSummaryRowLabelFontSize": 16,
+              "sgsSummaryRowLabelFontSizeTablet": 16,
+              "sgsSummaryRowLabelFontSizeMobile": 16,
+              "sgsSummaryRowLabelFontWeight": "400",
+              "sgsSummaryRowValueColour": "mm-cocoa",
+              "sgsSummaryRowValueFontFamily": "body",
+              "sgsSummaryRowValueFontSize": 16,
+              "sgsSummaryRowValueFontSizeTablet": 16,
+              "sgsSummaryRowValueFontSizeMobile": 16,
+              "sgsSummaryRowValueFontWeight": "700",
+              "sgsSummaryWrapsButton": true,
+              "sgsSummaryTitleTextFontFamily": "heading",
+              "sgsSummaryTitleTextFontSize": 26,
+              "sgsSummaryTitleTextFontSizeUnit": "px",
+              "sgsSummaryTitleTextFontWeight": "400",
+              "sgsSummaryTitleTextMargin": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsSummaryTitleTextDeepMargin": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsTotalLabelColour": "mm-cocoa",
+              "sgsTotalLabelFontFamily": "body",
+              "sgsTotalLabelFontSize": 17,
+              "sgsTotalLabelFontSizeTablet": 17,
+              "sgsTotalLabelFontSizeMobile": 17,
+              "sgsTotalLabelFontWeight": "700",
+              "sgsTotalDivider": {
+                "desktop": {
+                  "width": "2px",
+                  "style": "dashed",
+                  "colour": "mm-rule"
+                }
+              },
+              "sgsTotalPadding": {
+                "desktop": {
+                  "top": "12px"
+                }
+              },
+              "sgsTotalValueColour": "mm-cocoa",
+              "sgsTotalValueFontFamily": "heading",
+              "sgsTotalValueFontSize": 30,
+              "sgsTotalValueFontSizeTablet": 30,
+              "sgsTotalValueFontSizeMobile": 30,
+              "sgsTotalValueFontWeight": "400",
+              "sgsTotalsItemFontFamily": "body",
+              "sgsTotalsItemFontSize": 16,
+              "sgsTotalsItemFontSizeUnit": "px",
+              "sgsTotalsItemFontWeight": "400",
+              "sgsTotalsItemMargin": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsTotalsItemPadding": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              },
+              "sgsTotalsWrapperPadding": {
+                "desktop": {
+                  "top": "0px",
+                  "right": "0px",
+                  "bottom": "0px",
+                  "left": "0px"
+                }
+              }
             },
-            "innerBlocks": []
+            "innerBlocks": [
+              {
+                "name": "woocommerce/filled-cart-block",
+                "attributes": {
+                  "className": "cr-ref-template-cart-7"
+                },
+                "innerBlocks": [
+                  {
+                    "name": "woocommerce/cart-items-block",
+                    "attributes": {
+                      "className": "cr-ref-template-cart-8"
+                    },
+                    "innerBlocks": [
+                      {
+                        "name": "woocommerce/cart-line-items-block",
+                        "attributes": {
+                          "className": "cr-ref-template-cart-9"
+                        },
+                        "innerBlocks": []
+                      },
+                      {
+                        "name": "sgs/gift-order",
+                        "attributes": {
+                          "basketLabel": "This is a gift",
+                          "basketHelp": "Add a note. The prices stay off the packing slip.",
+                          "messagePlaceholder": "Congratulations, mama!",
+                          "messageLimit": 200,
+                          "basketFields": "note",
+                          "characterCountText": "",
+                          "className": "cr-ref-template-cart-10",
+                          "giftHelpFontSize": {
+                            "desktop": 14
+                          },
+                          "giftHelpFontSizeUnit": "px",
+                          "giftHelpColour": "mm-muted"
+                        },
+                        "innerBlocks": []
+                      },
+                      {
+                        "name": "woocommerce/product-collection",
+                        "attributes": {
+                          "queryId": 0,
+                          "query": {
+                            "perPage": 3,
+                            "pages": 1,
+                            "offset": 0,
+                            "postType": "product",
+                            "order": "asc",
+                            "orderBy": "title",
+                            "search": "",
+                            "exclude": [],
+                            "inherit": false,
+                            "taxQuery": {},
+                            "isProductCollectionBlock": true,
+                            "featured": false,
+                            "woocommerceOnSale": false,
+                            "woocommerceStockStatus": [
+                              "instock",
+                              "outofstock",
+                              "onbackorder"
+                            ],
+                            "woocommerceAttributes": [],
+                            "woocommerceHandPickedProducts": [],
+                            "filterable": false,
+                            "relatedBy": {
+                              "categories": true,
+                              "tags": true
+                            }
+                          },
+                          "tagName": "div",
+                          "displayLayout": {
+                            "type": "flex",
+                            "columns": 3,
+                            "shrinkColumns": true
+                          },
+                          "dimensions": {
+                            "widthType": "fill"
+                          },
+                          "collection": "woocommerce/product-collection/cross-sells",
+                          "hideControls": [
+                            "filterable"
+                          ],
+                          "queryContextIncludes": [
+                            "collection"
+                          ],
+                          "className": "cr-ref-template-cart-11"
+                        },
+                        "innerBlocks": [
+                          {
+                            "name": "sgs/heading",
+                            "attributes": {
+                              "content": "You may be interested in&hellip;",
+                              "level": "h2",
+                              "className": "cr-ref-template-cart-12",
+                              "textColour": "text",
+                              "margin": {
+                                "desktop": {
+                                  "bottom": "var:preset|spacing|30"
+                                }
+                              }
+                            },
+                            "decided": {
+                              "textColour": "text",
+                              "margin": {
+                                "desktop": {
+                                  "bottom": "var:preset|spacing|30"
+                                }
+                              }
+                            },
+                            "innerBlocks": []
+                          },
+                          {
+                            "name": "woocommerce/product-template",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-13"
+                            },
+                            "innerBlocks": [
+                              {
+                                "name": "sgs/product-card",
+                                "attributes": {
+                                  "showPickers": false,
+                                  "ctaBehaviour": "learn-more",
+                                  "showLadder": false,
+                                  "className": "cr-ref-template-cart-14",
+                                  "sourceMode": "wc-product"
+                                },
+                                "decided": {
+                                  "sourceMode": "wc-product"
+                                },
+                                "innerBlocks": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "woocommerce/cart-totals-block",
+                    "attributes": {
+                      "className": "cr-ref-template-cart-15"
+                    },
+                    "innerBlocks": [
+                      {
+                        "name": "woocommerce/cart-order-summary-block",
+                        "attributes": {
+                          "className": "cr-ref-template-cart-16"
+                        },
+                        "innerBlocks": [
+                          {
+                            "name": "woocommerce/cart-order-summary-heading-block",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-17"
+                            },
+                            "innerBlocks": []
+                          },
+                          {
+                            "name": "woocommerce/cart-order-summary-coupon-form-block",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-18"
+                            },
+                            "innerBlocks": []
+                          },
+                          {
+                            "name": "woocommerce/cart-order-summary-subtotal-block",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-19"
+                            },
+                            "innerBlocks": []
+                          },
+                          {
+                            "name": "woocommerce/cart-order-summary-fee-block",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-20"
+                            },
+                            "innerBlocks": []
+                          },
+                          {
+                            "name": "woocommerce/cart-order-summary-discount-block",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-21"
+                            },
+                            "innerBlocks": []
+                          },
+                          {
+                            "name": "woocommerce/cart-order-summary-shipping-block",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-22"
+                            },
+                            "innerBlocks": []
+                          },
+                          {
+                            "name": "woocommerce/cart-order-summary-taxes-block",
+                            "attributes": {
+                              "className": "cr-ref-template-cart-23"
+                            },
+                            "innerBlocks": []
+                          }
+                        ]
+                      },
+                      {
+                        "name": "woocommerce/cart-express-payment-block",
+                        "attributes": {
+                          "className": "cr-ref-template-cart-24"
+                        },
+                        "innerBlocks": []
+                      },
+                      {
+                        "name": "woocommerce/proceed-to-checkout-block",
+                        "attributes": {
+                          "className": "cr-ref-template-cart-25"
+                        },
+                        "innerBlocks": []
+                      },
+                      {
+                        "name": "woocommerce/cart-accepted-payment-methods-block",
+                        "attributes": {
+                          "className": "cr-ref-template-cart-26"
+                        },
+                        "innerBlocks": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "woocommerce/empty-cart-block",
+                "attributes": {
+                  "className": "cr-ref-template-cart-27"
+                },
+                "innerBlocks": [
+                  {
+                    "name": "sgs/container",
+                    "attributes": {
+                      "layout": "stack",
+                      "className": "cr-ref-template-cart-28"
+                    },
+                    "innerBlocks": [
+                      {
+                        "name": "sgs/heading",
+                        "attributes": {
+                          "content": "Nothing in here yet",
+                          "level": "h2",
+                          "className": "cr-ref-template-cart-29",
+                          "textAlign": {
+                            "desktop": "center"
+                          }
+                        },
+                        "decided": {
+                          "textAlign": {
+                            "desktop": "center"
+                          }
+                        },
+                        "innerBlocks": []
+                      },
+                      {
+                        "name": "sgs/text",
+                        "attributes": {
+                          "text": "Build your own box, or start small with the Taster Trio: 3 Zookies for £5, postage included.",
+                          "className": "cr-ref-template-cart-30",
+                          "textAlign": {
+                            "desktop": "center"
+                          }
+                        },
+                        "decided": {
+                          "textAlign": {
+                            "desktop": "center"
+                          }
+                        },
+                        "innerBlocks": []
+                      },
+                      {
+                        "name": "sgs/button",
+                        "attributes": {
+                          "label": "Build your box",
+                          "url": "/#build",
+                          "className": "cr-ref-template-cart-31"
+                        },
+                        "innerBlocks": []
+                      },
+                      {
+                        "name": "sgs/button",
+                        "attributes": {
+                          "label": "Add a Taster Trio · £5",
+                          "className": "cr-ref-template-cart-32"
+                        },
+                        "innerBlocks": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "draftStandsFor": {
+              "tpl": "Root/22#0"
+            }
           }
         ]
       }
@@ -144,7 +816,8 @@
     "name": "core/template-part",
     "attributes": {
       "slug": "footer",
-      "tagName": "footer"
+      "tagName": "footer",
+      "className": "cr-ref-template-cart-34"
     }
   }
 ]
