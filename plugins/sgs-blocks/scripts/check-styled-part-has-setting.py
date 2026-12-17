@@ -681,28 +681,9 @@ def load_baseline(p='buttons'):
     return baseline_section(p)
 
 
-def ratchet(sites, baseline, p='buttons', scope=None, aside_out=None):
-    """Return failures: a key above its baseline count, a key not in it, a baseline key gone or lower.
-
-    `scope` (db_ahead.py) is given for the passes that read the framework DB: a key on a block the branch has not
-    changed is the DB's lead, not the branch's, so it is left out of the comparison and counted into `aside_out`."""
-    cats = GATED_CATS[p]
-    label = ' + '.join(cats)
-    live = keyed(sites, cats)
-    base = baseline.get('entries', {})
+def _ratchet_fails(label, live, base, ceiling):
+    """The ratchet's failures for one live count and one baseline."""
     fails = []
-    ceiling = baseline.get('ceiling')
-    if ceiling is None:
-        fails.append('no baseline for the %s pass: run --write-baseline --pass %s once, then commit data/styled-part-baseline.json' % (p, p))
-        return fails, live
-    base_sum = sum(base.values())
-    if scope is not None:
-        live_in = {k: n for k, n in live.items() if scope.covers_text(k)}
-        base_in = {k: n for k, n in base.items() if scope.covers_text(k)}
-        if aside_out is not None:
-            aside_out.append(len(live) - len(live_in) + len(base) - len(base_in))
-        ceiling -= base_sum - sum(base_in.values())
-        live, base = live_in, base_in
     total_live = sum(live.values())
     if total_live > ceiling:
         fails.append('%s is %d, above the ceiling %d' % (label, total_live, ceiling))
@@ -718,7 +699,32 @@ def ratchet(sites, baseline, p='buttons', scope=None, aside_out=None):
             fails.append('SLACK: %s is %d, baseline still %d; lower it with --write-baseline' % (k, live[k], n))
     if sum(base.values()) != ceiling:
         fails.append('ceiling %d does not equal the sum of the entries %d' % (ceiling, sum(base.values())))
-    return fails, live
+    return fails
+
+
+def ratchet(sites, baseline, p='buttons', scope=None, aside_out=None):
+    """Return failures: a key above its baseline count, a key not in it, a baseline key gone or lower.
+
+    `scope` (db_ahead.py) is given for the passes that read the framework DB: a key on a block the branch has not
+    changed is the DB's lead, not the branch's, so it is left out of the comparison; the number of failures that
+    leaves out is appended to `aside_out`."""
+    label = ' + '.join(GATED_CATS[p])
+    live = keyed(sites, GATED_CATS[p])
+    base = baseline.get('entries', {})
+    ceiling = baseline.get('ceiling')
+    if ceiling is None:
+        return ['no baseline for the %s pass: run --write-baseline --pass %s once, then commit data/styled-part-baseline.json' % (p, p)], live
+    fails = _ratchet_fails(label, live, base, ceiling)
+    if scope is None:
+        return fails, live
+    live_in = {k: n for k, n in live.items() if scope.covers_text(k)}
+    base_in = {k: n for k, n in base.items() if scope.covers_text(k)}
+    # the ceiling of the entries that stay: the whole ceiling less what the set-aside entries account for
+    ceiling_in = ceiling - (sum(base.values()) - sum(base_in.values()))
+    kept = _ratchet_fails(label, live_in, base_in, ceiling_in)
+    if aside_out is not None:
+        aside_out.append(len(fails) - len(kept))
+    return kept, live_in
 
 
 # ----------------------------------------------------------------------------
