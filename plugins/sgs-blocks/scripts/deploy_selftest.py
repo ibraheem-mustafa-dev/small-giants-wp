@@ -511,6 +511,111 @@ def self_test_oldshape_fetch() -> list[str]:
     return failures
 
 
+def self_test_shared_content_fetch() -> list[str]:
+    """The media guard and the oldshape audit ask the target for its saved content once, and the side-by-side checks never run more
+    jobs at once than the cap allows (no network: a counting fetch plays the target)."""
+    import threading  # noqa: PLC0415
+    import time as _time  # noqa: PLC0415
+    import deploy_guards  # noqa: PLC0415
+
+    failures: list[str] = []
+    page = {"store": "posts", "ID": 1, "sub": "", "post_type": "page", "post_name": "a", "post_status": "publish",
+            "post_content": "<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->", "md5": "x"}
+    records = [
+        page,
+        dict(page, ID=2, post_type="revision"),
+        dict(page, ID=3, post_status="trash"),
+        dict(page, ID=4, post_status="auto-draft"),
+        dict(page, ID=5, post_type="wp_template_part", post_status="publish"),
+        dict(page, ID=6, store="postmeta", post_type="postmeta:_k"),
+        {"store": "attachments", "files": {}},
+    ]
+
+    def run_together(export_cls) -> tuple[int, list]:
+        calls: list[int] = []
+
+        def fetch(_alias, _root):
+            calls.append(1)
+            _time.sleep(0.2)
+            return records
+
+        export = export_cls(False, "/x", fetch=fetch)
+        seen: list = []
+        threads = [threading.Thread(target=lambda: seen.append(export.records())) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        return len(calls), seen
+
+    class FetchesEveryTime(deploy_media_guard.SavedContentExport):
+        """The planted fault: no sharing, each caller fetches for itself."""
+        def records(self):
+            return self._fetch(self.use_alias, self.wp_root)
+
+    count, seen = run_together(deploy_media_guard.SavedContentExport)
+    if count != 1 or len(seen) != 4 or any(r is not records for r in seen):
+        failures.append(f"shared content fetch: four callers made {count} fetch(es) and got {len(seen)} result(s), expected one fetch and four results")
+    planted, _ = run_together(FetchesEveryTime)
+    if planted == 1:
+        failures.append("shared content fetch NEGATIVE CONTROL: a copy that fetches for every caller was not told apart from the shared one")
+
+    def broken(_alias, _root):
+        broken.calls += 1
+        raise RuntimeError("SSH export failed (exit 255): planted")
+    broken.calls = 0
+    export = deploy_media_guard.SavedContentExport(False, "/x", fetch=broken)
+    for _ in range(2):
+        try:
+            export.records()
+            failures.append("shared content fetch: a failed fetch returned records")
+        except RuntimeError:
+            pass
+    if broken.calls != 1:
+        failures.append(f"shared content fetch: a failed fetch was retried ({broken.calls} tries), so the second check could see a different answer")
+
+    kept = [p["ID"] for p in deploy_guards.posts_from_export(records)]
+    if kept != [1, 5]:
+        failures.append(f"oldshape audit: posts read from the export were {kept}, expected [1, 5] (no revision, trash, auto-draft, post meta or attachment map)")
+
+    ok = deploy_media_guard.SavedContentExport(False, "/x", fetch=lambda _a, _r: [page])
+    if deploy_media_guard.step_media_guard(False, False, "t", "/x/wp-content", post_cutover=True, export=ok) != 0:
+        failures.append("media guard: a clean shared export was refused")
+    bad = deploy_media_guard.SavedContentExport(False, "/x", fetch=broken)
+    if deploy_media_guard.step_media_guard(False, False, "t", "/x/wp-content", post_cutover=True, export=bad) != 1:
+        failures.append("media guard: a failed shared export did not fail closed")
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        shared_rc = deploy_guards.step_oldshape_audit(False, False, "t", "/x/wp-content", export=ok)
+        failed_rc = deploy_guards.step_oldshape_audit(False, False, "t", "/x/wp-content", export=bad)
+    if shared_rc != 0:
+        failures.append(f"oldshape audit: a clean shared export was refused (exit {shared_rc})")
+    if failed_rc != 1:
+        failures.append("oldshape audit: a failed shared export did not fail closed")
+    if ok.fetches != 1:
+        failures.append(f"shared content fetch: the media guard and the oldshape audit made {ok.fetches} fetches, expected 1")
+
+    def peak_running(cap) -> int:
+        running, peak, lock = [0], [0], threading.Lock()
+
+        def job() -> int:
+            with lock:
+                running[0] += 1
+                peak[0] = max(peak[0], running[0])
+            _time.sleep(0.15)
+            with lock:
+                running[0] -= 1
+            return 0
+
+        deploy_timing.timed_together([(f"cap-{i}", job, ()) for i in range(4)], max_workers=cap)
+        return peak[0]
+
+    if peak_running(2) != 2:
+        failures.append(f"timed_together: with a cap of 2, {peak_running(2)} jobs ran at once, expected exactly 2")
+    if peak_running(None) < 3:
+        failures.append("timed_together NEGATIVE CONTROL: with no cap the jobs did not run side by side, so the cap check cannot tell")
+    return failures
+
+
 def self_test_motion_qa_args() -> list[str]:
     """Self-test case 20: the motion-QA tier and parallel flags reach `npm run qa:motion` only when set (no deploy, no network).
 
@@ -1130,6 +1235,7 @@ def self_test() -> int:
     failures.extend(self_test_litespeed_probe())
     failures.extend(self_test_purge_legs())
     failures.extend(self_test_oldshape_fetch())
+    failures.extend(self_test_shared_content_fetch())
     failures.extend(self_test_upload_resume())
     failures.extend(deploy_delta.self_test())
     failures.extend(deploy_minify.self_test())

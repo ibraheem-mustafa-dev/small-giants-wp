@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import threading
 from deploy_scratch import scratch_dir
 from pathlib import Path
 
@@ -70,8 +71,57 @@ def verdict(returncode: int, stdout: str, stderr: str = "") -> tuple[bool, str]:
     return returncode == 0, "\n".join(lines[: FIRST_LINES + 1])
 
 
-def step_media_guard(dry_run: bool, use_alias: bool, target_key: str, wp_content: str, fetch=None, post_cutover=None) -> int:
-    """Return 0 to continue, 1 to refuse. `fetch` and `post_cutover` are test seams; the real ones use SSH and the detector."""
+def fetch_export(use_alias: bool, wp_root: str) -> list:
+    """The target's saved-content export as a list of records, fetched over SSH (raises RuntimeError, OSError, EOFError or ValueError).
+
+    The export is the whole saved corpus (70 MB of JSON on indus-test, 17 December): it is gzipped on the server so the
+    transfer is about a tenth of the bytes, and `pipefail` keeps a failed export from reading as an empty gzip stream.
+    """
+    remote = f"set -o pipefail; {export_command_for(wp_root)} | gzip -c"
+    out = subprocess.run(ssh_base_cmd(use_alias) + [remote], capture_output=True, timeout=600)
+    if out.returncode != 0:
+        raise RuntimeError(f"SSH export failed (exit {out.returncode}): {out.stderr.decode('utf-8', 'replace').strip()[:300]}")
+    return parse_export(gzip.decompress(out.stdout).decode("utf-8", errors="replace"))
+
+
+class SavedContentExport:
+    """One saved-content export of the target, fetched at most once however many deploy checks ask for it.
+
+    The media guard and the oldshape audit both read the target's saved post content, and over a slow link the fetch is most of
+    their time. Both take their records from one of these, so the target is asked once. `records()` is safe to call from several
+    threads at once: the first caller fetches, the others wait for that result. A failed fetch is kept, so every caller sees the
+    same error and none retries. `fetch` (use_alias, wp_root) -> records is the test seam.
+    """
+
+    def __init__(self, use_alias: bool, wp_root: str, fetch=None):
+        self.use_alias = use_alias
+        self.wp_root = wp_root
+        self._fetch = fetch_export if fetch is None else fetch
+        self._lock = threading.Lock()
+        self._done = False
+        self._records: list = []
+        self._error: Exception | None = None
+        self.fetches = 0
+
+    def records(self) -> list:
+        with self._lock:
+            if not self._done:
+                self.fetches += 1
+                try:
+                    self._records = self._fetch(self.use_alias, self.wp_root)
+                except (RuntimeError, subprocess.SubprocessError, OSError, EOFError, ValueError) as e:
+                    self._error = e
+                self._done = True
+        if self._error is not None:
+            raise self._error
+        return self._records
+
+
+def step_media_guard(dry_run: bool, use_alias: bool, target_key: str, wp_content: str, fetch=None, post_cutover=None, export=None) -> int:
+    """Return 0 to continue, 1 to refuse. `fetch` and `post_cutover` are test seams; the real ones use SSH and the detector.
+
+    `export` is a `SavedContentExport` shared with the other checks; without one the guard fetches for itself.
+    """
     try:
         cutover = build_is_post_cutover() if post_cutover is None else post_cutover
     except RuntimeError as e:
@@ -86,17 +136,12 @@ def step_media_guard(dry_run: bool, use_alias: bool, target_key: str, wp_content
     wp_root = wp_content.rsplit("/wp-content", 1)[0]
     log(f"[media-guard] post-cutover build: exporting saved content from {target_key} (read-only)")
     try:
-        if fetch is None:
-            # The export is the whole saved corpus (70 MB of JSON on indus-test, 17 December): it is gzipped on the server so the
-            # transfer is about a tenth of the bytes, and `pipefail` keeps a failed export from reading as an empty gzip stream.
-            remote = f"set -o pipefail; {export_command_for(wp_root)} | gzip -c"
-            out = subprocess.run(ssh_base_cmd(use_alias) + [remote], capture_output=True, timeout=600)
-            if out.returncode != 0:
-                raise RuntimeError(f"SSH export failed (exit {out.returncode}): {out.stderr.decode('utf-8', 'replace').strip()[:300]}")
-            raw = gzip.decompress(out.stdout).decode("utf-8", errors="replace")
+        if fetch is not None:
+            posts = parse_export(fetch(target_key))
+        elif export is not None:
+            posts = export.records()
         else:
-            raw = fetch(target_key)
-        posts = parse_export(raw)
+            posts = fetch_export(use_alias, wp_root)
     except (RuntimeError, subprocess.SubprocessError, OSError, EOFError, ValueError) as e:
         err(f"[media-guard] {target_key}: cannot read saved content: {e}")
         err("fail-closed on purpose: unchecked saved content cannot be shown free of old media attributes")

@@ -55,7 +55,7 @@ import deploy_multi  # several sites from one build (sibling module)
 # NON_BLOCK_POST_TYPES) are re-exported here.
 from deploy_common import BUILD_DIR, NON_BLOCK_POST_TYPES, PLUGIN_DIR, REPO_ROOT, SSH_ALIAS, TARGETS, err, fmt_cmd, log, resolve_exe, run, scp_base_cmd, ssh_base_cmd, ssh_has_alias  # noqa: F401 (re-exported)
 from deploy_cart_trigger_guard import step_cart_trigger_guard  # TEMPORARY, see the call in main()
-from deploy_media_guard import step_media_guard
+from deploy_media_guard import SavedContentExport, build_is_post_cutover, step_media_guard
 from deploy_shop_migrate import COPY_STALE, needs_copy_message, step_shop_migrate_copy, step_shop_migrate_precheck  # TEMPORARY, see the calls in main()
 from deploy_guards import deploy_roots_for_scope, deployed_dirty_files, resolve_theme_json_payload, should_isolate, split_dirty_by_payload, step_deploy_ownership, step_oldshape_audit, step_theme_json_guard, write_deploy_marker
 from deploy_selftest import self_test
@@ -64,6 +64,10 @@ from deploy_ship import SHIP_APPLY_FAILED, SHIP_STAGE_FAILED, SHIP_TREE_DIFFERS,
 from deploy_qa_tier import motion_qa_action, shipped_uncommitted
 from deploy_litespeed_probe import step_litespeed_probe
 from deploy_verify import page_weight_wanted, step_first_paint, step_motion_qa, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_verify, step_verify_payload, step_verify_theme_json
+
+
+# The pre-build checks that read the target run side by side, at most this many SSH connections at once.
+GUARD_SSH_AT_ONCE = 2
 
 
 def step_gate_full(dry_run: bool) -> int:
@@ -435,27 +439,36 @@ def main() -> int:
     # schemas in THIS tree. Runs before the build — no point compiling code that
     # would strand stored content (an InnerBlocks render that no longer reads an
     # old scalar shape).
-    # The checks below each read the target's stored content over their own SSH connection and WordPress start, and none uses
-    # another's result, so they run side by side (each still a timed stage of its own). The first refusal in the order listed
-    # stops the deploy with its own message, as when they ran one after the other.
+    # The checks below read the target over SSH and none uses another's result, so they run side by side (each still a timed
+    # stage of its own), two at a time: a WordPress start per check is what the host's small PHP limit pays for. The oldshape
+    # audit and the media guard read the same saved content, so when the media guard will fetch it (a post-cutover build) both
+    # take it from one fetch. The first refusal in the order below stops the deploy with its own message, as when they ran one
+    # after the other.
+    shared_export = None
+    if deploy_blocks and not args.skip_oldshape_audit and not args.dry_run:
+        try:
+            if build_is_post_cutover():
+                shared_export = SavedContentExport(use_alias, target["wp_content"].rsplit("/wp-content", 1)[0])
+        except RuntimeError:
+            pass  # the media guard reports an unreadable cutover marker itself
     guard_jobs: list[tuple[str, object, tuple]] = []
     if args.skip_oldshape_audit:
         log("[oldshape-audit] SKIPPED (--skip-oldshape-audit)")
     else:
         guard_jobs.append(("oldshape-audit", step_oldshape_audit,
-                           (args.dry_run, use_alias, target_key, target["wp_content"], args.box_string_report_only)))
+                           (args.dry_run, use_alias, target_key, target["wp_content"], args.box_string_report_only, shared_export)))
     if deploy_blocks:
-        guard_jobs.append(("media-guard", step_media_guard, (args.dry_run, use_alias, target_key, target["wp_content"])))
         # TEMPORARY: remove once every site is swept and deployed with the shared cart trigger settings. Delete this job and its import
         # above, `deploy_cart_trigger_guard.py`, its `import` and `.self_test()` call and printed case 29 in `deploy_selftest.py`, and its
         # table row and sentence in `.claude/deploy-architecture.md` (the module's docstring lists the same four).
         guard_jobs.append(("cart-trigger-guard", step_cart_trigger_guard, (args.dry_run, use_alias, target_key, target["wp_content"])))
+        guard_jobs.append(("media-guard", step_media_guard, (args.dry_run, use_alias, target_key, target["wp_content"], None, None, shared_export)))
     # TEMPORARY: remove once every site that runs the shop has been deployed with the shop settings copy and reported nothing to move.
     # Delete this job, the two calls below (`shop-settings-copy`), the import above, `deploy_shop_migrate.py`, its `import` and
     # `.self_test()` call and printed case 30 in `deploy_selftest.py`, the sync block in `scripts/local-wp/sync-build.sh` and the
     # sentence and table row in `.claude/deploy-architecture.md` (the module's docstring lists the same).
     guard_jobs.append(("shop-settings-precheck", step_shop_migrate_precheck, (args.dry_run, use_alias, target_key, target, deploy_theme, deploy_blocks)))
-    guard_results = dict(zip([job[0] for job in guard_jobs], timed_together(guard_jobs)))
+    guard_results = dict(zip([job[0] for job in guard_jobs], timed_together(guard_jobs, max_workers=GUARD_SSH_AT_ONCE)))
     if guard_results.get("oldshape-audit", 0) != 0:
         print("[ABORTED] reason: oldshape-audit-failed (stored content would "
               "silently lose render or attrs under the schemas being deployed)",

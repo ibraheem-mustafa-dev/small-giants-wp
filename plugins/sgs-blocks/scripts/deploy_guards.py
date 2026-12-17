@@ -306,8 +306,24 @@ def fetch_stored_posts(use_alias: bool, remote: str) -> tuple[list | None, str]:
         return None, f"could not read the post list from the target: {e}"
 
 
+# Statuses `wp post list --post_status=any` leaves out.
+OLDSHAPE_SKIPPED_STATUSES = ("trash", "auto-draft")
+
+
+def posts_from_export(records: list) -> list[dict]:
+    """The posts the oldshape audit reads, from a saved-content export (`deploy_media_guard.SavedContentExport`).
+
+    Keeps what the audit's own post list keeps: records of the posts table whose type is not in NON_BLOCK_POST_TYPES and whose
+    status is not trash or auto-draft. The export lists only rows holding block markup, and the audit finds nothing in a post
+    without any, so its verdicts are the same.
+    """
+    return [{"ID": r["ID"], "post_content": r.get("post_content") or ""} for r in records
+            if r.get("store") == "posts" and r.get("post_type") not in NON_BLOCK_POST_TYPES
+            and r.get("post_status") not in OLDSHAPE_SKIPPED_STATUSES]
+
+
 def step_oldshape_audit(dry_run: bool, use_alias: bool, target_key: str,
-                        wp_content: str, box_string_report_only: bool = False) -> int:
+                        wp_content: str, box_string_report_only: bool = False, export=None) -> int:
     """Pre-deploy content-compat gate. Scans the TARGET site's stored post_content against
     the LOCAL block.json schemas (i.e. the code about to be deployed) for:
       * stranded content — old scalar shapes an InnerBlocks render no longer reads
@@ -319,6 +335,9 @@ def step_oldshape_audit(dry_run: bool, use_alias: bool, target_key: str,
     already dispositioned in the casualty register live in
     oldshape-audit-baseline.json; only NEW findings fail the deploy. ON by
     default; --skip-oldshape-audit opts out (then compatibility is YOUR problem).
+
+    `export` is a `SavedContentExport` the media guard shares: the audit then reads its posts from that one fetch instead of
+    asking the target again.
     """
     if dry_run:
         log("[oldshape-audit] SKIPPED (--dry-run); would scan target post_content "
@@ -343,8 +362,15 @@ def step_oldshape_audit(dry_run: bool, use_alias: bool, target_key: str,
         "wp post list --post_type=\"$types\" --post_status=any --fields=ID,post_content "
         "--format=json"
     )
-    log("[oldshape-audit] fetching stored post_content from target (read-only)")
-    posts, why = fetch_stored_posts(use_alias, remote)
+    if export is not None:
+        log("[oldshape-audit] reading stored post_content from the target's saved-content export (read-only)")
+        try:
+            posts, why = posts_from_export(export.records()), ""
+        except (RuntimeError, subprocess.SubprocessError, OSError, EOFError, ValueError) as e:
+            posts, why = None, (f"SSH fetch failed: {e}" if str(e).startswith("SSH export failed") else f"could not read the saved-content export: {e}")
+    else:
+        log("[oldshape-audit] fetching stored post_content from target (read-only)")
+        posts, why = fetch_stored_posts(use_alias, remote)
     if posts is None and why.startswith("SSH fetch failed"):
         err(f"[oldshape-audit] {why}")
         err("fix connectivity first; use --skip-oldshape-audit ONLY if stored-content "
