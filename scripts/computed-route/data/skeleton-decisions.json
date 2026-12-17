@@ -858,7 +858,8 @@
 				"reason": "a section whose own children stand side by side, two or more of them holding words, with no picture filling a column, an img or a box painting a background image (an about page's text beside a list, a contact form beside a map, a shop's title beside its toolbar) is a row of the page, not a hero: the hero has one content column, so it would stack the columns"
 			},
 			"pageWrapper": {
-				"reason": "a section whose content below its h1 holds two or more worded columns side by side, none of them a link or button, with no picture filling a column, an img or a box painting a background image (the basket's item list beside its summary card) is the page's wrapper, not its hero: the hero has one content column and clips its overflow, which cuts a card's offset shadow at the section's edge; a row of buttons under a hero's title is its call to action and keeps it a hero"
+				"reason": "a section whose content below its h1 holds two or more worded columns side by side, none of them a link or button, with no picture filling a column, an img or a box painting a background image (the basket's item list beside its summary card) is the page's wrapper, not its hero: the hero has one content column and clips its overflow, which cuts a card's offset shadow at the section's edge; a row of buttons under a hero's title is its call to action and keeps it a hero; a picture inside the child that holds the h1 (a post's header with its image) or stacked below that child (an image in the post's body) is that content's own and does not make the wrapper a split hero: only a picture beside the h1's content does",
+				"headPicture": true
 			},
 			"splitMedia": {
 				"minWidthShare": 0.1,

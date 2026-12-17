@@ -2078,8 +2078,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 				return null;
 			}
 			// A section that holds the page's working columns below its h1 (the basket: items beside the summary) is the page's wrapper,
-			// not its hero: the hero clips its overflow, which cuts the summary card's offset shadow (rules.hero.pageWrapper).
-			if ( R.hero?.pageWrapper && ! media && ! backPictures.length && ! collage.stages.size && columnSetBelowH1( kidsB ) ) {
+			// not its hero: the hero clips its overflow, which cuts the summary card's offset shadow (rules.hero.pageWrapper). A picture
+			// inside the child that holds the h1 (a post's header with its image) or stacked below that child (an image in the post's
+			// body) is that content's own, never a split hero's picture, which stands beside the h1's content
+			// (rules.hero.pageWrapper.headPicture).
+			const h1Kid = kidsB.find( ( k ) => 'h1' === k.tag || holdsH1( k ) );
+			const pictureInContent = !! R.hero?.pageWrapper?.headPicture && !! h1Kid && pictures.every( ( p ) => desc( h1Kid ).includes( p ) || m.stacked( [ h1Kid, p ] ) );
+			if ( R.hero?.pageWrapper && ( ! media || pictureInContent ) && ! backPictures.length && ! collage.stages.size && columnSetBelowH1( kidsB ) ) {
 				return null;
 			}
 			// A split hero's order per device is the draft's (lib/skeleton-hero-order.mjs): its picture against every worded

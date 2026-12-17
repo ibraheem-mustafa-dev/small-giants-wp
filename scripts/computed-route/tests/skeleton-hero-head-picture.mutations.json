@@ -1,0 +1,32 @@
+[
+ {
+  "file": "lib/skeleton-rules.mjs",
+  "find": "if ( R.hero?.pageWrapper && ( ! media || pictureInContent ) &&",
+  "replace": "if ( R.hero?.pageWrapper && ! media &&",
+  "why": "any picture makes the wrapper a split hero (the rule before)"
+ },
+ {
+  "file": "lib/skeleton-rules.mjs",
+  "find": "if ( R.hero?.pageWrapper && ( ! media || pictureInContent ) &&",
+  "replace": "if ( R.hero?.pageWrapper &&",
+  "why": "any picture, even one beside the h1's content, leaves the section a wrapper"
+ },
+ {
+  "file": "lib/skeleton-rules.mjs",
+  "find": " || m.stacked( [ h1Kid, p ] ) )",
+  "replace": " )",
+  "why": "an image in the body below the header makes the wrapper a split hero"
+ },
+ {
+  "file": "data/skeleton-decisions.json",
+  "find": "\"headPicture\": true",
+  "replace": "\"headPicture\": false",
+  "why": "the decisions entry is removed"
+ },
+ {
+  "file": "lib/skeleton-rules.mjs",
+  "find": "desc( h1Kid ).includes( p ) ||",
+  "replace": "",
+  "why": "a picture inside the h1's own child is no longer counted as content"
+ }
+]
