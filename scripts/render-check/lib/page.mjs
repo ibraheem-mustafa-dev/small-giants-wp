@@ -150,7 +150,7 @@ export function noteFinalFigures() {
 		const list = root.nodeType === 1 ? [ ...( root.matches( NUMBER ) ? [ root ] : [] ), ...root.querySelectorAll( NUMBER ) ] : [];
 		for ( const e of list ) {
 			if ( ! known.has( e ) ) {
-				known.set( e, e.textContent );
+				known.set( e, e.textContent.replace( /\s+/g, ' ' ).trim() );
 			}
 		}
 	};
@@ -209,7 +209,7 @@ export async function stabilise( budgetMs ) {
 		i.addEventListener( 'load', r, { once: true } );
 		i.addEventListener( 'error', r, { once: true } );
 	} ) ).then( () => i.decode().catch( () => {} ) ) ) ) );
-	const counting = () => [ ...( window.__rcFinal || [] ) ].filter( ( [ e, text ] ) => e.isConnected && e.textContent !== text );
+	const counting = () => [ ...( window.__rcFinal || [] ) ].filter( ( [ e, text ] ) => e.isConnected && e.textContent.replace( /\s+/g, ' ' ).trim() !== text );
 	while ( counting().length && left() > 0 ) {
 		await new Promise( ( r ) => setTimeout( r, 100 ) );
 	}

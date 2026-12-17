@@ -25,7 +25,7 @@ async function load( browser, { target = 1955, css = 'main{max-width:600px;margi
 		const u = new URL( route.request().url() );
 		if ( u.pathname === '/' ) {
 			return route.fulfill( { contentType: 'text/html', body: `<!doctype html><html><head><link rel="stylesheet" href="/late.css"><script type="module" src="/view.js"></script></head>
-<body><main><div class="sgs-counter"><span class="sgs-counter__number" data-target="${ target }" data-duration="2000" data-separator="false">${ target }</span></div><img id="pic" src="/pic.png" style="display:block"></main></body></html>` } );
+<body><main><div class="sgs-counter"><span class="sgs-counter__number" data-target="${ target }" data-duration="2000" data-separator="false">\n\t${ target }\t</span></div><img id="pic" src="/pic.png" style="display:block"></main></body></html>` } );
 		}
 		if ( u.pathname === '/late.css' ) {
 			await wait( 700 );
