@@ -100,7 +100,7 @@ test( 'MUST FAIL: the opener names its root, and Fill reads the controls before 
 	const read = src( 'lib/fill-read.mjs' );
 	assert.ok( read.indexOf( 'page.evaluate( controlsInPage, { component: opener.component, root: opener.root ?? null } )' ) > 0 && read.indexOf( 'page.evaluate( controlsInPage' ) < read.indexOf( 'await openState( page, opener, width )' ) );
 	assert.match( read, /result\.opener\.controls\[ width \] = controls/ );
-	assert.match( src( 'fill.mjs' ), /widthsNotOffered\( \{ folder: [^}]*opener, controls: reads\.opener\?\.controls \} \)/ );
+	assert.match( src( 'fill.mjs' ), /widthsNotOffered\( \{ folder: [^}]*opener, controls: reads\.opener\?\.controls, links: [^}]*\} \) \} \)/ );
 	assert.match( src( 'fill.mjs' ), /notApplicable: notOffered,/ );
 	const text = ( notApplicable ) => baseConfigText( { surface: 's', draftUrl: 'http://d/', liveUrl: 'http://l/', notApplicable } );
 	assert.deepEqual( ( await import( `data:text/javascript,${ encodeURIComponent( text( { 375: 'why' } ) ) }` ) ).default.notApplicable, { 375: 'why' } );

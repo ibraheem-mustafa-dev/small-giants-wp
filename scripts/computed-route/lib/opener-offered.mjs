@@ -5,7 +5,8 @@
 // away. The answer is read from the code and from the rendered page:
 // - the surface's opening writes are the values its opener's ways set (lib/fill-open.mjs::stateOpener), less the empty ones when another is set;
 // - a control is a template element with a binding naming a function that COULD make one of those writes (lib/intake-pagemap-flow-openers.mjs::
-//   fnWrites, loose: every side of a condition, and any value the code does not give), outside the surface itself;
+//   fnWrites, loose: every side of a condition, and any value the code does not give), outside the surface itself, and not one the page map
+//   turns into an ordinary link (R153, lib/opener-made-links.mjs: a footer link to the page that the header's panel reaches);
 // - the page at rest, before the surface is opened, says which controls are shown at each width (controlsInPage).
 // Anything that could open it and is not seen at rest leaves every width applicable: a control inside a closed surface or on another page, the
 // component's own start or update, another component writing this one's state, a logic that does not parse.
@@ -55,8 +56,9 @@ export function couldOpen( writes, opening ) {
 }
 
 // The widths no visitor can open the surface at: { [width]: reason }. folder: the draft folder; opener: the surface's opener, its `dc` the
-// component holding the state; controls: { [width]: controlsInPage's answer with the surface closed }.
-export function widthsNotOffered( { folder, opener, controls } ) {
+// component holding the state; controls: { [width]: controlsInPage's answer with the surface closed }; links: the `data-dc-tpl` numbers of the
+// controls the page map makes ordinary links (lib/opener-made-links.mjs::controlsMadeLinks), which open nothing in the clone.
+export function widthsNotOffered( { folder, opener, controls, links = new Set() } ) {
 	const widths = Object.keys( controls || {} ).map( Number );
 	const opening = openingOf( opener );
 	const d = opener?.dc && opening.length && fs.existsSync( `${ folder }/${ opener.dc }.dc.html` ) ? loadDraft( folder, `${ opener.dc }.dc.html` ) : null;
@@ -75,7 +77,7 @@ export function widthsNotOffered( { folder, opener, controls } ) {
 	const opensBy = ( b ) => known.get( b ) ?? known.set( b, handlerFns( d.idx, b ).some( opens ) ).get( b );
 	const shownAt = new Map();
 	for ( const w of widths ) {
-		for ( const c of controls[ w ].filter( ( x ) => x.bindings.some( opensBy ) ) ) {
+		for ( const c of controls[ w ].filter( ( x ) => ! links.has( x.tpl ) && x.bindings.some( opensBy ) ) ) {
 			const at = shownAt.get( c.tpl ) ?? shownAt.set( c.tpl, [] ).get( c.tpl );
 			c.shown && at.push( w );
 		}

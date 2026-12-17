@@ -30,6 +30,7 @@ import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './l
 import { widthStateKeys } from './lib/state-reach.mjs';
 import { openerRefusals } from './lib/fill-opener-refusals.mjs';
 import { widthsNotOffered } from './lib/opener-offered.mjs';
+import { controlsMadeLinks } from './lib/opener-made-links.mjs';
 import { inputHashes, readSetFile } from './lib/census-reads.mjs';
 import { fillTree, nodeCalFor } from './lib/fill-resolve.mjs';
 import { openRunLedger } from './lib/run-ledger.mjs';
@@ -345,7 +346,7 @@ export async function fillSurface( o ) {
 		// is a gap row naming it, never a state silently left unwalked.
 		const walkOpener = opener?.state ? { ...opener, openedAt: openedAt( opener, reads.opener?.widths ) } : null;
 		// A width at which no visitor to the draft can open the surface is not applicable: Solve and the walk say so and compare nothing there.
-		const notOffered = walkOpener ? widthsNotOffered( { folder: path.join( repo, 'sites', o.client, 'handoff' ), opener, controls: reads.opener?.controls } ) : {};
+		const notOffered = walkOpener ? widthsNotOffered( { folder: path.join( repo, 'sites', o.client, 'handoff' ), opener, controls: reads.opener?.controls, links: controlsMadeLinks( { folder: path.join( repo, 'sites', o.client, 'handoff' ), dc: opener.dc } ) } ) : {};
 		Object.values( notOffered ).forEach( ( why ) => log( `not applicable: ${ why }` ) );
 		const walk = walkerStates( { entry, record: handoffRecord, facts, rootComponent: intakeParts.rootComponent, vocab: vocab.rows, opener: walkOpener, widthKeys, widths: WALK_WIDTHS } );
 		result.unmapped.push( ...walkRefusalRows( { walk, id: skeletonRecord?.id ?? null, nodes, flat, refOf } ) );

@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/opener-offered.mjs",
+		"find": "! links.has( x.tpl ) && x.bindings.some( opensBy )",
+		"replace": "x.bindings.some( opensBy )",
+		"why": "a control the page map makes a link still counts as one that opens the surface"
+	},
+	{
+		"file": "lib/opener-offered.mjs",
+		"find": "! links.has( x.tpl ) && x.bindings.some( opensBy )",
+		"replace": "! links.has( x.tpl ) || x.bindings.some( opensBy )",
+		"why": "a made link stays counted through its binding"
+	},
+	{
+		"file": "lib/opener-offered.mjs",
+		"find": "! links.has( x.tpl ) && x.bindings.some( opensBy )",
+		"replace": "x.bindings.some( opensBy ) && ( ! links.has( x.tpl ) || x.shown )",
+		"why": "a made link is dropped only where it is hidden"
+	},
+	{
+		"file": "lib/opener-made-links.mjs",
+		"find": "'row' === e.kind && made.has( e.from )",
+		"replace": "made.has( e.from )",
+		"why": "a control the link map leaves a control (a panel reaching two pages) counts as made a link"
+	},
+	{
+		"file": "lib/opener-made-links.mjs",
+		"find": "'row' === e.kind && made.has( e.from )",
+		"replace": "'row' === e.kind",
+		"why": "every link of the draft, not only the controls turned into links, is dropped"
+	},
+	{
+		"file": "lib/opener-made-links.mjs",
+		"find": "routing.links.filter( ( l ) => l.control )",
+		"replace": "routing.links",
+		"why": "a link the draft already had as a link counts as made one"
+	},
+	{
+		"file": "lib/opener-made-links.mjs",
+		"find": "[ String( at ) ]",
+		"replace": "[ String( at + 1 ) ]",
+		"why": "a control is named by the wrong template number"
+	},
+	{
+		"file": "lib/intake-pagemap.mjs",
+		"find": "&& ! o.inHeader.has(",
+		"replace": "&& false && ! o.inHeader.has(",
+		"why": "the header's own opener becomes a page link, and stops counting as the control that opens the panel"
+	},
+	{
+		"file": "lib/intake-pagemap-surfaces.mjs",
+		"find": "1 === reached.size && megaOpens.push(",
+		"replace": "reached.size >= 1 && megaOpens.push(",
+		"why": "a panel whose links reach two pages makes its footer link an ordinary link"
+	},
+	{
+		"file": "fill.mjs",
+		"find": "links: controlsMadeLinks(",
+		"replace": "links: new Set( [] ).add(",
+		"why": "Fill does not pass the page map's decision"
+	}
+]
