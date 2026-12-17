@@ -1,0 +1,5 @@
+[
+	{"file": "lib/nav-current-run.mjs", "find": "export const visitAddress = ( addresses, address ) => addresses.get( address ) ?? address;", "replace": "export const visitAddress = ( addresses, address ) => address;", "why": "a page is opened by its bare route key, which no hash or state-page draft can open"},
+	{"file": "lib/nav-current-run.mjs", "find": "return routing?.adapter && sandbox.length === routing.routes.length ? new Map(", "replace": "return routing?.adapter ? new Map(", "why": "a routing that visits only the entry maps its first route to the entry page"},
+	{"file": "lib/nav-current-run.mjs", "find": "const routing = JSON.parse( fs.readFileSync( intakeFile, 'utf8' ) ).routing;", "replace": "const routing = null;", "why": "the saved routing is never read"}
+]

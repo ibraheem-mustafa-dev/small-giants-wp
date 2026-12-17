@@ -9,6 +9,25 @@ import { loadCatalogue } from './catalogue-read.mjs';
 import { openSandbox, recheckManifest } from './intake-sandbox.mjs';
 import { navCurrentFile, navCurrentTargets, readNavCurrent } from './nav-current-item.mjs';
 import { rowKey } from './site-build-map.mjs';
+import { routeVisits } from './intake-run-stages.mjs';
+
+// The address the sandbox opens for each draft route (lib/intake-run-stages.mjs::routeVisits, the spelling the replay and census
+// stages visit): a hash route opens the entry at `#/<route>`, a state-page route opens the entry and sets the route's state, a
+// page-file route is its own file. A page row's `route` is the routing's key, which for a hash or state-page draft is no address the
+// sandbox can open: read as one, every page waited out its 60-second timeout and was never read (a measured hash draft: 29 pages, 1,742 s; a
+// state-page draft: 7 pages, 420 s, both ending with no page read). Map( route key -> sandbox address ); empty without a saved routing.
+export function routeAddresses( intakeFile, entry ) {
+	try {
+		const routing = JSON.parse( fs.readFileSync( intakeFile, 'utf8' ) ).routing;
+		const { sandbox } = routeVisits( routing, entry );
+		return routing?.adapter && sandbox.length === routing.routes.length ? new Map( sandbox.map( ( address, i ) => [ routing.routes[ i ].key, address ] ) ) : new Map();
+	} catch {
+		return new Map();
+	}
+}
+
+// The address `open` is given for a target: its route's sandbox address, or the address itself (a product address, a file route).
+export const visitAddress = ( addresses, address ) => addresses.get( address ) ?? address;
 
 // The file's content from the page map's rows and the catalogue, with `open( address )` giving a page of the draft. Pure of the sandbox, so
 // a test passes its own pages.
@@ -40,9 +59,10 @@ export async function runNavCurrentRead( o, { log = ( l ) => process.stderr.writ
 		return 1;
 	}
 	const entry = JSON.parse( fs.readFileSync( path.join( folder, 'MANIFEST.json' ), 'utf8' ) ).entry_drafts?.[ 0 ];
+	const addresses = routeAddresses( path.join( build, 'intake', 'intake.json' ), entry );
 	const sb = await sandbox( { folder, index: entry, harPath, mode: 'replay', widths: [ 1440 ] } );
 	try {
-		const record = await navCurrentRecord( { rows: JSON.parse( fs.readFileSync( mapFile, 'utf8' ) ), catalogue: loadCatalogue( o.repo, o.client ), open: ( address ) => sb.visit( address ), manifestHash: manifest.manifestHash } );
+		const record = await navCurrentRecord( { rows: JSON.parse( fs.readFileSync( mapFile, 'utf8' ) ), catalogue: loadCatalogue( o.repo, o.client ), open: ( address ) => sb.visit( visitAddress( addresses, address ) ), manifestHash: manifest.manifestHash } );
 		const file = navCurrentFile( o.repo, o.client );
 		fs.writeFileSync( file, `${ JSON.stringify( record, null, '\t' ) }\n` );
 		say( `wrote ${ path.relative( o.repo, file ) }: ${ Object.keys( record.pages ).length } page(s) and ${ Object.keys( record.products ).length } product(s) mark a header item other than their own link, of ${ record.targets } read` );
