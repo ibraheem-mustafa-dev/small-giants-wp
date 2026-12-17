@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import childProcess from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
 import { addRefs, stripRefs, nodeByRef, setAttr, assertWritable, assertQuiet, refOf, FORBIDDEN_POSTS } from '../lib/tree.mjs';
+import { frameworkDbPath } from '../lib/framework-db.mjs';
 
 const tree = () => [ { name: 'sgs/container', attributes: { className: 'keep' }, innerBlocks: [ { name: 'sgs/heading', attributes: { padding: { desktop: { top: '8px' }, mobile: { top: '4px' } } } } ] } ];
 const manifests = { calibrationTargets: { 'eye-care-test': { postId: 900 } }, surfaces: { footer: { target: { postId: 182 } }, product: { target: { template: 'single-product' } } } };
@@ -85,8 +86,9 @@ test( 'MUST FAIL: a local mirror (sshArgs null) skips the host check; an unreach
 		assert.throws( () => assertQuiet( [ '-o', 'ConnectTimeout=2', '-o', 'BatchMode=yes', '-p', '1', 'nobody@127.0.0.1' ] ) );
 		assert.equal( assertQuiet( null ), true );
 	} );
-	// Negative control: a reseed in the local list still fails the run.
-	withLocalList( 'python sgs-update-v2.py', () => assert.throws( () => assertQuiet( null ), /R-47-11: a deploy or reseed is running on this machine/ ) );
+	// Negative control: a reseed of this run's own database still fails the run. It names that database, because a
+	// reseed naming none writes the shared one, which a run on a private copy (SGS_FRAMEWORK_DB) rightly ignores.
+	withLocalList( `python sgs-update-v2.py --db "${ frameworkDbPath() }"`, () => assert.throws( () => assertQuiet( null ), /R-47-11: a deploy or reseed is running on this machine/ ) );
 } );
 
 // MUST FAIL: the project CLAUDE.md names the canary homepage, posts page and motion-QA fixture pages; a page it names that the list lacks could be written.
