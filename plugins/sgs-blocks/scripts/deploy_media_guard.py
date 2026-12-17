@@ -7,6 +7,7 @@ The detector is always called as a subprocess so this module never imports its g
 """
 from __future__ import annotations
 
+import gzip
 import json
 import subprocess
 import sys
@@ -86,16 +87,17 @@ def step_media_guard(dry_run: bool, use_alias: bool, target_key: str, wp_content
     log(f"[media-guard] post-cutover build: exporting saved content from {target_key} (read-only)")
     try:
         if fetch is None:
-            remote = export_command_for(wp_root)
-            out = subprocess.run(ssh_base_cmd(use_alias) + [remote], capture_output=True, text=True, encoding="utf-8",
-                                 errors="replace", timeout=240)
+            # The export is the whole saved corpus (70 MB of JSON on indus-test, 17 December): it is gzipped on the server so the
+            # transfer is about a tenth of the bytes, and `pipefail` keeps a failed export from reading as an empty gzip stream.
+            remote = f"set -o pipefail; {export_command_for(wp_root)} | gzip -c"
+            out = subprocess.run(ssh_base_cmd(use_alias) + [remote], capture_output=True, timeout=600)
             if out.returncode != 0:
-                raise RuntimeError(f"SSH export failed (exit {out.returncode}): {(out.stderr or '').strip()[:300]}")
-            raw = out.stdout
+                raise RuntimeError(f"SSH export failed (exit {out.returncode}): {out.stderr.decode('utf-8', 'replace').strip()[:300]}")
+            raw = gzip.decompress(out.stdout).decode("utf-8", errors="replace")
         else:
             raw = fetch(target_key)
         posts = parse_export(raw)
-    except (RuntimeError, subprocess.SubprocessError, OSError, ValueError) as e:
+    except (RuntimeError, subprocess.SubprocessError, OSError, EOFError, ValueError) as e:
         err(f"[media-guard] {target_key}: cannot read saved content: {e}")
         err("fail-closed on purpose: unchecked saved content cannot be shown free of old media attributes")
         return 1
