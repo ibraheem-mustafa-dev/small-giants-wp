@@ -279,6 +279,33 @@ def should_isolate(args: "argparse.Namespace", dirty_files: list[str]) -> bool:
     return True
 
 
+# A site's whole stored post_content runs to tens of megabytes of JSON, which takes minutes over the Hostinger link; gzip on the
+# server sends about a tenth of it. The limit is generous because a slow link is what this guards against.
+OLDSHAPE_FETCH_TIMEOUT_S = 600
+
+
+def fetch_stored_posts(use_alias: bool, remote: str) -> tuple[list | None, str]:
+    """Run `remote` (a command printing the posts as JSON) on the target through gzip and return (posts, "") or (None, why not).
+
+    The command's own exit status is kept (the output goes through a temporary file, so a failing `wp` is not hidden by gzip),
+    and text ahead of the JSON array (a PHP notice printed to stdout) is skipped, as before the compression.
+    """
+    import gzip  # noqa: PLC0415
+
+    packed = ("tmp=$(mktemp) && { " + remote + " > \"$tmp\" && gzip -c \"$tmp\"; rc=$?; rm -f \"$tmp\"; exit $rc; }")
+    try:
+        out = subprocess.run(ssh_base_cmd(use_alias) + [packed], capture_output=True, timeout=OLDSHAPE_FETCH_TIMEOUT_S)
+    except (subprocess.SubprocessError, OSError) as e:
+        return None, f"SSH fetch failed: {e}"
+    if out.returncode != 0:
+        return None, f"SSH fetch failed (exit {out.returncode}): {out.stderr.decode('utf-8', 'replace').strip()[:300]}"
+    try:
+        text = gzip.decompress(out.stdout).decode("utf-8", errors="replace")
+        return json.loads(text[text.index("["):]), ""
+    except (OSError, EOFError, ValueError, json.JSONDecodeError) as e:
+        return None, f"could not read the post list from the target: {e}"
+
+
 def step_oldshape_audit(dry_run: bool, use_alias: bool, target_key: str,
                         wp_content: str, box_string_report_only: bool = False) -> int:
     """Pre-deploy content-compat gate. Scans the TARGET site's stored post_content against
@@ -317,24 +344,14 @@ def step_oldshape_audit(dry_run: bool, use_alias: bool, target_key: str,
         "--format=json"
     )
     log("[oldshape-audit] fetching stored post_content from target (read-only)")
-    try:
-        out = subprocess.run(ssh_base_cmd(use_alias) + [remote], capture_output=True,
-                             text=True, encoding="utf-8", errors="replace", timeout=180)
-    except (subprocess.SubprocessError, OSError) as e:
-        err(f"[oldshape-audit] SSH fetch failed: {e}")
+    posts, why = fetch_stored_posts(use_alias, remote)
+    if posts is None and why.startswith("SSH fetch failed"):
+        err(f"[oldshape-audit] {why}")
         err("fix connectivity first; use --skip-oldshape-audit ONLY if stored-content "
             "compatibility has been verified another way")
         return 1
-    if out.returncode != 0:
-        err(f"[oldshape-audit] SSH fetch failed (exit {out.returncode}): "
-            f"{(out.stderr or '').strip()[:300]}")
-        err("fix connectivity first; use --skip-oldshape-audit ONLY if stored-content "
-            "compatibility has been verified another way")
-        return 1
-    try:
-        posts = json.loads(out.stdout[out.stdout.index("["):])
-    except (ValueError, json.JSONDecodeError) as e:
-        err(f"[oldshape-audit] could not read the post list from the target: {e}")
+    if posts is None:
+        err(f"[oldshape-audit] {why}")
         err("this is fail-closed on purpose — an unreadable content list cannot be "
             "audited, and an unaudited deploy is how content gets stranded silently")
         return 1

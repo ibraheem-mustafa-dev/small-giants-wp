@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from deploy_scratch import scratch_dir
 from pathlib import Path
@@ -309,9 +310,49 @@ def self_test_timing() -> list[str]:
         out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False)
         return out.stdout.strip() or "unknown"  # the process cwd, not the given directory
 
+    def check_together(fn) -> list[str]:
+        """fn(jobs) must run the jobs side by side, return their results in the order given, record one stage per job and
+        re-raise a job's error once the others have finished."""
+        import time as _time  # noqa: PLC0415
+        problems: list[str] = []
+        finished: list[str] = []
+
+        def nap(tag: str, seconds: float) -> str:
+            _time.sleep(seconds)
+            finished.append(tag)
+            return tag
+
+        def boom() -> str:
+            raise RuntimeError("planted")
+
+        deploy_timing.STAGES.clear()
+        began = _time.monotonic()
+        got = fn([("t-a", nap, ("a", 0.5)), ("t-b", nap, ("b", 0.1)), ("t-c", nap, ("c", 0.5))])
+        elapsed = _time.monotonic() - began
+        if got != ["a", "b", "c"]:
+            problems.append(f"results {got!r}, expected them in the order given")
+        if elapsed > 0.9:
+            problems.append(f"three 0.5s jobs took {elapsed:.2f}s, so they ran one after the other")
+        if sorted(deploy_timing.STAGES) != ["t-a", "t-b", "t-c"]:
+            problems.append(f"stages recorded {sorted(deploy_timing.STAGES)!r}, expected one per job")
+        finished.clear()
+        try:
+            fn([("t-x", boom, ()), ("t-y", nap, ("y", 0.3))])
+            problems.append("a job's error was swallowed")
+        except RuntimeError:
+            if finished != ["y"]:
+                problems.append("the error was raised before the other job finished")
+        deploy_timing.STAGES.clear()
+        return problems
+
+    def faulty_together(jobs):
+        return [deploy_timing.timed(name, fn, *args) for name, fn, args in jobs]  # one after the other
+
     with tempfile.TemporaryDirectory(dir=scratch_dir(), prefix="sgs-deploy-timing-") as td:
         base = Path(td)
         cases = [
+            ("independent checks run side by side, in order, one stage each, errors re-raised", check_together(deploy_timing.timed_together),
+             check_together(faulty_together)),
             ("short_commit reads the given directory's HEAD, not the process cwd", check_short_commit(deploy_timing.short_commit),
              check_short_commit(faulty_short_commit)),
             ("summary slowest first, percentages about 100", check_summary(deploy_timing.format_summary), check_summary(faulty_fmt)),
@@ -345,6 +386,128 @@ def self_test_litespeed_probe() -> list[str]:
         failures.append(f"litespeed probe: expected the media-lazy warning only, got {one}")
     if litespeed_warnings({"litespeed.conf.media-lazy": "0", "litespeed.conf.img_optm-webp": ""}) or litespeed_warnings({}):
         failures.append("litespeed probe: warned with both options off or missing")
+    return failures
+
+
+def self_test_purge_legs() -> list[str]:
+    """The four cache-purge legs run side by side, and each failure is still reported (no network: ssh and HTTPS are stubbed).
+
+    The stub answers every ssh command after 1s with the marker its leg waits for (or none for the leg named in `broken`) and
+    appends its start and end times to a file, so the legs that each take one call (page cache, pattern cache, migrations)
+    must show overlapping intervals.
+    """
+    import time as _time  # noqa: PLC0415
+
+    failures: list[str] = []
+    stub = (
+        "import os,sys,time\n"
+        "c=sys.argv[-1]\n"
+        "t0=time.time()\n"
+        "time.sleep(1)\n"
+        "m=[('is-active','Purged OK'),('delete_pattern_cache','SGS-PATTERN-CACHE-CLEARED'),('migrations run','SGS-MIGRATIONS-OK'),('test -e','GONE')]\n"
+        "open(os.environ['STUB_LOG'],'a').write(repr(([k for k,_ in m if k in c],t0,time.time()))+chr(10))\n"
+        "broken=__import__('os').environ.get('STUB_BROKEN','')\n"
+        "for key,out in m:\n"
+        "    if key in c and key!=broken:\n"
+        "        print(out)\n"
+    )
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self, n):
+            return b"SGS-OPCACHE-RESET-OK"
+
+    log_dir = tempfile.mkdtemp(dir=scratch_dir(), prefix="sgs-purge-legs-")
+    stub_log = Path(log_dir) / "calls.txt"
+
+    def run(broken: str) -> tuple[int, float, list[str]]:
+        lines: list[str] = []
+        saved = (deploy_verify.ssh_base_cmd, deploy_verify.urlopen_tls, deploy_verify.log, deploy_verify.err, os.environ.get("STUB_BROKEN"))
+        deploy_verify.ssh_base_cmd = lambda use_alias: [sys.executable, "-c", stub, "--"]
+        deploy_verify.urlopen_tls = lambda req, label: _Resp()
+        deploy_verify.log = lambda msg: lines.append(msg)
+        deploy_verify.err = lambda msg: lines.append("ERR " + msg)
+        os.environ["STUB_BROKEN"] = broken
+        os.environ["STUB_LOG"] = str(stub_log)
+        began = _time.monotonic()
+        try:
+            rc = deploy_verify.step_purge_caches(False, True, "/srv/site/wp-content", "example.test")
+        finally:
+            elapsed = _time.monotonic() - began
+            deploy_verify.ssh_base_cmd, deploy_verify.urlopen_tls, deploy_verify.log, deploy_verify.err = saved[:4]
+            if saved[4] is None:
+                os.environ.pop("STUB_BROKEN", None)
+            else:
+                os.environ["STUB_BROKEN"] = saved[4]
+        return rc, elapsed, lines
+
+    rc, _elapsed, lines = run("")
+    if rc != 0 or not any("all layers clear" in line for line in lines):
+        failures.append(f"purge legs: all four answering did not end in 'all layers clear': {lines}")
+    calls = [eval(line) for line in stub_log.read_text(encoding="utf-8").splitlines()]  # noqa: S307 - our own stub's repr()
+    spans = [(t0, t1) for text, t0, t1 in calls if set(text) & {"is-active", "delete_pattern_cache", "migrations run"}][:3]
+    if len(spans) != 3 or max(a for a, _ in spans) >= min(b for _, b in spans):
+        failures.append(f"purge legs: the page-cache, pattern-cache and migration calls did not overlap in time: {spans}")
+    shutil.rmtree(log_dir, ignore_errors=True)
+    for broken, want in (("is-active", "page-cache purge did not confirm"), ("delete_pattern_cache", "theme pattern cache did not clear"),
+                         ("migrations run", "pending SGS migrations did not run")):
+        _, _, lines = run(broken)
+        if not any(want in line for line in lines):
+            failures.append(f"purge legs: with the {broken} leg silent, '{want}' was not reported: {lines}")
+        if broken != "migrations run" and not any("NOT FULLY PURGED" in line for line in lines):
+            failures.append(f"purge legs: with the {broken} leg silent, the run did not say it was not fully purged")
+    return failures
+
+
+def self_test_oldshape_fetch() -> list[str]:
+    """The oldshape audit's content fetch through gzip: the post list survives the round trip with a notice ahead of it, a failing
+    `wp` keeps its own exit code, and an answer that is not gzip fails closed (a local bash plays the server; no network)."""
+    import deploy_guards  # noqa: PLC0415
+
+    failures: list[str] = []
+    bash = posix_bash()
+    if not bash:
+        return ["oldshape fetch: no bash on this machine to play the server"]
+    with tempfile.TemporaryDirectory(dir=scratch_dir(), prefix="sgs-oldshape-fetch-") as td:
+        bin_dir = Path(td) / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "wp").write_text(
+            "#!/bin/sh\n"
+            "[ -n \"$FAKE_WP_FAIL\" ] && exit 3\n"
+            "echo 'PHP Notice: something'\n"
+            "echo '[{\"ID\":7,\"post_content\":\"<!-- wp:sgs/hero /-->\"},{\"ID\":8,\"post_content\":\"\"}]'\n",
+            encoding="utf-8", newline="\n")
+        saved = deploy_guards.ssh_base_cmd
+        real_run = subprocess.run
+        env_base = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ.get("PATH", ""))
+
+        def with_env(extra: dict):
+            deploy_guards.ssh_base_cmd = lambda use_alias: [bash, "-c"]
+            deploy_guards.subprocess.run = lambda cmd, **kw: real_run(cmd, env=dict(env_base, **extra), **kw)
+            try:
+                return deploy_guards.fetch_stored_posts(True, "cd . && wp post list")
+            finally:
+                deploy_guards.ssh_base_cmd = saved
+                deploy_guards.subprocess.run = real_run
+
+        posts, why = with_env({})
+        if not posts or [p["ID"] for p in posts] != [7, 8] or why:
+            failures.append(f"oldshape fetch: expected posts 7 and 8 through gzip with a notice ahead of them, got {posts!r} ({why})")
+        posts, why = with_env({"FAKE_WP_FAIL": "1"})
+        if posts is not None or "exit 3" not in why:
+            failures.append(f"oldshape fetch: a failing wp must fail the fetch with its own exit code, got {posts!r} ({why})")
+    deploy_guards.ssh_base_cmd = lambda use_alias: [sys.executable, "-c", "import sys;sys.stdout.write('not gzip at all')", "--"]
+    try:
+        posts, why = deploy_guards.fetch_stored_posts(True, "x")
+    finally:
+        deploy_guards.ssh_base_cmd = saved
+    if posts is not None or "could not read" not in why:
+        failures.append(f"oldshape fetch: an answer that is not gzip must fail closed, got {posts!r} ({why})")
     return failures
 
 
@@ -965,6 +1128,8 @@ def self_test() -> int:
     failures.extend(self_test_motion_qa_args())
     failures.extend(self_test_page_weight())
     failures.extend(self_test_litespeed_probe())
+    failures.extend(self_test_purge_legs())
+    failures.extend(self_test_oldshape_fetch())
     failures.extend(self_test_upload_resume())
     failures.extend(deploy_delta.self_test())
     failures.extend(deploy_minify.self_test())

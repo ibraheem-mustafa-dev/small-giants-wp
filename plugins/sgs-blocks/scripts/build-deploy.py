@@ -59,7 +59,7 @@ from deploy_media_guard import step_media_guard
 from deploy_shop_migrate import COPY_STALE, needs_copy_message, step_shop_migrate_copy, step_shop_migrate_precheck  # TEMPORARY, see the calls in main()
 from deploy_guards import deploy_roots_for_scope, deployed_dirty_files, resolve_theme_json_payload, should_isolate, split_dirty_by_payload, step_deploy_ownership, step_oldshape_audit, step_theme_json_guard, write_deploy_marker
 from deploy_selftest import self_test
-from deploy_timing import finish as finish_timings, record as record_stage, stage, timed
+from deploy_timing import finish as finish_timings, record as record_stage, stage, timed, timed_together
 from deploy_ship import SHIP_APPLY_FAILED, SHIP_STAGE_FAILED, SHIP_TREE_DIFFERS, SHIP_UPLOAD_FAILED, run_isolated, step_build, step_collect, step_local_cleanup, step_ship
 from deploy_qa_tier import motion_qa_action, shipped_uncommitted
 from deploy_litespeed_probe import step_litespeed_probe
@@ -435,34 +435,39 @@ def main() -> int:
     # schemas in THIS tree. Runs before the build — no point compiling code that
     # would strand stored content (an InnerBlocks render that no longer reads an
     # old scalar shape).
+    # The checks below each read the target's stored content over their own SSH connection and WordPress start, and none uses
+    # another's result, so they run side by side (each still a timed stage of its own). The first refusal in the order listed
+    # stops the deploy with its own message, as when they ran one after the other.
+    guard_jobs: list[tuple[str, object, tuple]] = []
     if args.skip_oldshape_audit:
         log("[oldshape-audit] SKIPPED (--skip-oldshape-audit)")
     else:
-        rc = timed("oldshape-audit", step_oldshape_audit, args.dry_run, use_alias, target_key,
-                   target["wp_content"], args.box_string_report_only)
-        if rc != 0:
-            print("[ABORTED] reason: oldshape-audit-failed (stored content would "
-                  "silently lose render or attrs under the schemas being deployed)",
-                  flush=True)
-            return 1
-
-    if deploy_blocks and timed("media-guard", step_media_guard, args.dry_run, use_alias, target_key, target["wp_content"]) != 0:
-        print("[ABORTED] reason: media-guard-refused (saved content still holds old media attributes)", flush=True)
-        return 1
-
-    # TEMPORARY: remove once every site is swept and deployed with the shared cart trigger settings. Delete this block and its import
-    # above, `deploy_cart_trigger_guard.py`, its `import` and `.self_test()` call and printed case 29 in `deploy_selftest.py`, and its
-    # table row and sentence in `.claude/deploy-architecture.md` (the module's docstring lists the same four).
-    if deploy_blocks and timed("cart-trigger-guard", step_cart_trigger_guard, args.dry_run, use_alias, target_key, target["wp_content"]) != 0:
-        print("[ABORTED] reason: cart-trigger-guard-refused (saved content still holds the old cart trigger settings; sweep it first)", flush=True)
-        return 1
-
+        guard_jobs.append(("oldshape-audit", step_oldshape_audit,
+                           (args.dry_run, use_alias, target_key, target["wp_content"], args.box_string_report_only)))
+    if deploy_blocks:
+        guard_jobs.append(("media-guard", step_media_guard, (args.dry_run, use_alias, target_key, target["wp_content"])))
+        # TEMPORARY: remove once every site is swept and deployed with the shared cart trigger settings. Delete this job and its import
+        # above, `deploy_cart_trigger_guard.py`, its `import` and `.self_test()` call and printed case 29 in `deploy_selftest.py`, and its
+        # table row and sentence in `.claude/deploy-architecture.md` (the module's docstring lists the same four).
+        guard_jobs.append(("cart-trigger-guard", step_cart_trigger_guard, (args.dry_run, use_alias, target_key, target["wp_content"])))
     # TEMPORARY: remove once every site that runs the shop has been deployed with the shop settings copy and reported nothing to move.
-    # Delete this block, the two calls below (`shop-settings-copy`), the import above, `deploy_shop_migrate.py`, its `import` and
+    # Delete this job, the two calls below (`shop-settings-copy`), the import above, `deploy_shop_migrate.py`, its `import` and
     # `.self_test()` call and printed case 30 in `deploy_selftest.py`, the sync block in `scripts/local-wp/sync-build.sh` and the
     # sentence and table row in `.claude/deploy-architecture.md` (the module's docstring lists the same).
-    rc, shop_copy_has_work = timed("shop-settings-precheck", step_shop_migrate_precheck, args.dry_run, use_alias, target_key, target,
-                                   deploy_theme, deploy_blocks)
+    guard_jobs.append(("shop-settings-precheck", step_shop_migrate_precheck, (args.dry_run, use_alias, target_key, target, deploy_theme, deploy_blocks)))
+    guard_results = dict(zip([job[0] for job in guard_jobs], timed_together(guard_jobs)))
+    if guard_results.get("oldshape-audit", 0) != 0:
+        print("[ABORTED] reason: oldshape-audit-failed (stored content would "
+              "silently lose render or attrs under the schemas being deployed)",
+              flush=True)
+        return 1
+    if guard_results.get("media-guard", 0) != 0:
+        print("[ABORTED] reason: media-guard-refused (saved content still holds old media attributes)", flush=True)
+        return 1
+    if guard_results.get("cart-trigger-guard", 0) != 0:
+        print("[ABORTED] reason: cart-trigger-guard-refused (saved content still holds the old cart trigger settings; sweep it first)", flush=True)
+        return 1
+    rc, shop_copy_has_work = guard_results["shop-settings-precheck"]
     if rc != 0:
         print("[ABORTED] reason: shop-settings-precheck-refused (the shop settings copy cannot run clean on this site; nothing was uploaded)", flush=True)
         return 1

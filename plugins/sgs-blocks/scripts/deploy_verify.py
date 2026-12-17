@@ -77,107 +77,122 @@ def step_purge_caches(dry_run: bool, use_alias: bool, wp_content: str,
 
     webroot = (wp_content[: -len("/wp-content")]
                if wp_content.endswith("/wp-content") else wp_content)
-    ok_opcache = False
-    ok_page = False
+    # Four independent legs, each its own SSH call or two; they run side by side and report in this order below.
+    def leg_opcache() -> bool:
+        ok_opcache = False
+        probe = "sgs-opcache-" + os.urandom(8).hex() + ".php"
+        remote_probe = webroot + "/" + probe
+        php = ("<?php if (function_exists('opcache_reset')) { echo opcache_reset() "
+               "? 'SGS-OPCACHE-RESET-OK' : 'SGS-OPCACHE-RESET-FAILED'; } "
+               "else { echo 'SGS-OPCACHE-ABSENT'; }")
+        b64 = base64.b64encode(php.encode("utf-8")).decode("ascii")
+        write_cmd = ssh_base_cmd(use_alias) + [
+            "echo " + shlex.quote(b64) + " | base64 -d > " + shlex.quote(remote_probe)]
+        rm_cmd = ssh_base_cmd(use_alias) + ["rm -f " + shlex.quote(remote_probe)]
+        try:
+            w = subprocess.run(write_cmd, check=False, capture_output=True, text=True)
+            if w.returncode != 0:
+                err("[purge] could not write the OPcache probe (exit %d): %s"
+                    % (w.returncode, (w.stderr or "").strip()[:200]))
+            else:
+                import urllib.error
+                import urllib.request
+                url = "https://" + host + "/" + probe
+                try:
+                    req = urllib.request.Request(
+                        url, headers={"User-Agent": "sgs-deploy/opcache"})
+                    with urlopen_tls(req, "purge") as resp:
+                        body = resp.read(200).decode("utf-8", "replace")
+                    if "SGS-OPCACHE-RESET-OK" in body:
+                        log("[purge] OPcache: RESET (web pool)")
+                        ok_opcache = True
+                    elif "SGS-OPCACHE-ABSENT" in body:
+                        log("[purge] OPcache: not enabled on this host - nothing to reset")
+                        ok_opcache = True
+                    else:
+                        err("[purge] OPcache reset did not confirm; probe said: %r"
+                            % body.strip()[:120])
+                except (urllib.error.URLError, OSError) as e:
+                    err("[purge] OPcache probe request failed: %s" % e)
+        finally:
+            subprocess.run(rm_cmd, check=False, capture_output=True, text=True)
+            # Prove the probe is gone rather than assuming the rm landed - it is a
+            # publicly reachable file that resets a shared cache.
+            chk = subprocess.run(
+                ssh_base_cmd(use_alias)
+                + ["test -e " + shlex.quote(remote_probe)
+                   + " && echo PRESENT || echo GONE"],
+                check=False, capture_output=True, text=True)
+            if "PRESENT" in (chk.stdout or ""):
+                err("[purge] the OPcache probe is STILL on the server: %s "
+                    "- remove it by hand" % remote_probe)
 
-    # ---- leg 1: OPcache, via the WEB pool ---------------------------------
-    probe = "sgs-opcache-" + os.urandom(8).hex() + ".php"
-    remote_probe = webroot + "/" + probe
-    php = ("<?php if (function_exists('opcache_reset')) { echo opcache_reset() "
-           "? 'SGS-OPCACHE-RESET-OK' : 'SGS-OPCACHE-RESET-FAILED'; } "
-           "else { echo 'SGS-OPCACHE-ABSENT'; }")
-    b64 = base64.b64encode(php.encode("utf-8")).decode("ascii")
-    write_cmd = ssh_base_cmd(use_alias) + [
-        "echo " + shlex.quote(b64) + " | base64 -d > " + shlex.quote(remote_probe)]
-    rm_cmd = ssh_base_cmd(use_alias) + ["rm -f " + shlex.quote(remote_probe)]
-    try:
-        w = subprocess.run(write_cmd, check=False, capture_output=True, text=True)
-        if w.returncode != 0:
-            err("[purge] could not write the OPcache probe (exit %d): %s"
-                % (w.returncode, (w.stderr or "").strip()[:200]))
+        return ok_opcache
+
+    def leg_page() -> bool:
+        ok_page = False
+        # ---- leg 2: page cache (LiteSpeed) ------------------------------------
+        # Gated on the plugin actually being active so a target without LiteSpeed
+        # reports "not installed" rather than a red error on every deploy.
+        page_cmd = ssh_base_cmd(use_alias) + [
+            "cd " + shlex.quote(webroot) + " && "
+            "if wp plugin is-active litespeed-cache 2>/dev/null; then "
+            "wp litespeed-purge all 2>&1; else echo SGS-NO-LITESPEED; fi"]
+        pc = subprocess.run(page_cmd, check=False, capture_output=True, text=True)
+        out = ((pc.stdout or "") + (pc.stderr or "")).strip()
+        if "SGS-NO-LITESPEED" in out:
+            log("[purge] page cache: LiteSpeed not active on this target - skipped")
+            ok_page = True
+        elif pc.returncode == 0 and "Purged" in out:
+            log("[purge] page cache: PURGED (LiteSpeed)")
+            ok_page = True
         else:
-            import urllib.error
-            import urllib.request
-            url = "https://" + host + "/" + probe
-            try:
-                req = urllib.request.Request(
-                    url, headers={"User-Agent": "sgs-deploy/opcache"})
-                with urlopen_tls(req, "purge") as resp:
-                    body = resp.read(200).decode("utf-8", "replace")
-                if "SGS-OPCACHE-RESET-OK" in body:
-                    log("[purge] OPcache: RESET (web pool)")
-                    ok_opcache = True
-                elif "SGS-OPCACHE-ABSENT" in body:
-                    log("[purge] OPcache: not enabled on this host - nothing to reset")
-                    ok_opcache = True
-                else:
-                    err("[purge] OPcache reset did not confirm; probe said: %r"
-                        % body.strip()[:120])
-            except (urllib.error.URLError, OSError) as e:
-                err("[purge] OPcache probe request failed: %s" % e)
-    finally:
-        subprocess.run(rm_cmd, check=False, capture_output=True, text=True)
-        # Prove the probe is gone rather than assuming the rm landed - it is a
-        # publicly reachable file that resets a shared cache.
-        chk = subprocess.run(
-            ssh_base_cmd(use_alias)
-            + ["test -e " + shlex.quote(remote_probe)
-               + " && echo PRESENT || echo GONE"],
-            check=False, capture_output=True, text=True)
-        if "PRESENT" in (chk.stdout or ""):
-            err("[purge] the OPcache probe is STILL on the server: %s "
-                "- remove it by hand" % remote_probe)
+            err("[purge] page-cache purge did not confirm (exit %d): %s"
+                % (pc.returncode, out[:200]))
 
-    # ---- leg 2: page cache (LiteSpeed) ------------------------------------
-    # Gated on the plugin actually being active so a target without LiteSpeed
-    # reports "not installed" rather than a red error on every deploy.
-    page_cmd = ssh_base_cmd(use_alias) + [
-        "cd " + shlex.quote(webroot) + " && "
-        "if wp plugin is-active litespeed-cache 2>/dev/null; then "
-        "wp litespeed-purge all 2>&1; else echo SGS-NO-LITESPEED; fi"]
-    pc = subprocess.run(page_cmd, check=False, capture_output=True, text=True)
-    out = ((pc.stdout or "") + (pc.stderr or "")).strip()
-    if "SGS-NO-LITESPEED" in out:
-        log("[purge] page cache: LiteSpeed not active on this target - skipped")
-        ok_page = True
-    elif pc.returncode == 0 and "Purged" in out:
-        log("[purge] page cache: PURGED (LiteSpeed)")
-        ok_page = True
-    else:
-        err("[purge] page-cache purge did not confirm (exit %d): %s"
-            % (pc.returncode, out[:200]))
+        return ok_page
 
-    # ---- leg 3: theme pattern cache ---------------------------------------
-    pattern_cmd = ssh_base_cmd(use_alias) + [
-        "cd " + shlex.quote(webroot) + " && "
-        "wp eval 'wp_get_theme()->delete_pattern_cache(); echo \"SGS-PATTERN-CACHE-CLEARED\";' 2>&1"]
-    pt = subprocess.run(pattern_cmd, check=False, capture_output=True, text=True)
-    pout = ((pt.stdout or "") + (pt.stderr or "")).strip()
-    ok_patterns = "SGS-PATTERN-CACHE-CLEARED" in pout
-    if ok_patterns:
-        log("[purge] theme pattern cache: CLEARED")
-    else:
-        err("[purge] theme pattern cache did not clear (exit %d): %s"
-            % (pt.returncode, pout[:200]))
+    def leg_patterns() -> bool:
+        # ---- leg 3: theme pattern cache ---------------------------------------
+        pattern_cmd = ssh_base_cmd(use_alias) + [
+            "cd " + shlex.quote(webroot) + " && "
+            "wp eval 'wp_get_theme()->delete_pattern_cache(); echo \"SGS-PATTERN-CACHE-CLEARED\";' 2>&1"]
+        pt = subprocess.run(pattern_cmd, check=False, capture_output=True, text=True)
+        pout = ((pt.stdout or "") + (pt.stderr or "")).strip()
+        ok_patterns = "SGS-PATTERN-CACHE-CLEARED" in pout
+        if ok_patterns:
+            log("[purge] theme pattern cache: CLEARED")
+        else:
+            err("[purge] theme pattern cache did not clear (exit %d): %s"
+                % (pt.returncode, pout[:200]))
 
-    # ---- leg 4: pending SGS migrations -------------------------------------
-    # A release that ships a migration (includes/migrations/) needs it run on
-    # every site, or wp-admin shows "N migrations pending" until someone runs
-    # it by hand. The runner needs edit_theme_options, so it runs as the site's
-    # first administrator. Idempotent; a failure is reported, never fatal.
-    mig_cmd = ssh_base_cmd(use_alias) + [
-        "cd " + shlex.quote(webroot) + " && "
-        "uid=$(wp user list --role=administrator --field=ID --orderby=ID "
-        "--number=1 2>/dev/null) && "
-        "wp sgs migrations run --user=\"$uid\" 2>&1 && echo SGS-MIGRATIONS-OK"]
-    mg = subprocess.run(mig_cmd, check=False, capture_output=True, text=True)
-    mout = ((mg.stdout or "") + (mg.stderr or "")).strip()
-    if "SGS-MIGRATIONS-OK" in mout:
-        log("[migrate] %s" % mout.replace("SGS-MIGRATIONS-OK", "").strip()[:300])
-    else:
-        err("[migrate] pending SGS migrations did not run (exit %d): %s - run "
-            "`wp sgs migrations run --user=<admin id>` on the target"
-            % (mg.returncode, mout[:200]))
+        return ok_patterns
+
+    def leg_migrations() -> None:
+        # ---- leg 4: pending SGS migrations -------------------------------------
+        # A release that ships a migration (includes/migrations/) needs it run on
+        # every site, or wp-admin shows "N migrations pending" until someone runs
+        # it by hand. The runner needs edit_theme_options, so it runs as the site's
+        # first administrator. Idempotent; a failure is reported, never fatal.
+        mig_cmd = ssh_base_cmd(use_alias) + [
+            "cd " + shlex.quote(webroot) + " && "
+            "uid=$(wp user list --role=administrator --field=ID --orderby=ID "
+            "--number=1 2>/dev/null) && "
+            "wp sgs migrations run --user=\"$uid\" 2>&1 && echo SGS-MIGRATIONS-OK"]
+        mg = subprocess.run(mig_cmd, check=False, capture_output=True, text=True)
+        mout = ((mg.stdout or "") + (mg.stderr or "")).strip()
+        if "SGS-MIGRATIONS-OK" in mout:
+            log("[migrate] %s" % mout.replace("SGS-MIGRATIONS-OK", "").strip()[:300])
+        else:
+            err("[migrate] pending SGS migrations did not run (exit %d): %s - run "
+                "`wp sgs migrations run --user=<admin id>` on the target"
+                % (mg.returncode, mout[:200]))
+
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [pool.submit(leg) for leg in (leg_opcache, leg_page, leg_patterns, leg_migrations)]
+        ok_opcache, ok_page, ok_patterns, _ = [future.result() for future in futures]
 
     if ok_opcache and ok_page and ok_patterns:
         log("[purge] OK - all layers clear")

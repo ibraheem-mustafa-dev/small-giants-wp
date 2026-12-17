@@ -66,6 +66,22 @@ def timed(name: str, fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         return fn(*args, **kwargs)
 
 
+def timed_together(jobs: list[tuple[str, Callable[..., Any], tuple]]) -> list[Any]:
+    """Run independent read-only checks side by side, each as its own timed stage, and return their results in the order given.
+
+    ``jobs`` is a list of ``(stage name, function, args)``. Every job runs to its end, so one refusal does not hide another
+    check's message, and the caller reads the results in order to stop at the first refusal exactly as a serial run would.
+    A job that raises re-raises here, from the first such job in the given order, after the rest have finished.
+    """
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    if len(jobs) < 2:
+        return [timed(name, fn, *args) for name, fn, args in jobs]
+    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+        futures = [pool.submit(timed, name, fn, *args) for name, fn, args in jobs]
+        return [future.result() for future in futures]
+
+
 def format_summary(stages: dict[str, float], total_s: float | None = None) -> str:
     """The summary table, slowest first. Percentages are of the total, so they sum to about 100.
 
