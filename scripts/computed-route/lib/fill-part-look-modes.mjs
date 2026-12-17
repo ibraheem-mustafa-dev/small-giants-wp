@@ -82,7 +82,7 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 // The mode writes of part-look's surfaces onto the tree. results: runPartLook's report surfaces ({ [surface]: { block, build } });
 // wanted: partLookSurfacesFor's list; pairedByFill( block, write ): whether Fill's own pairing reads the write's setting (default:
 // every setting, so only the mode rules are written). Writes into the tree; returns { writes, unmapped, notes }.
-export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, pairedByFill = () => true, modes = readData( 'part-look-modes.json' ) } ) {
+export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, pairedByFill = () => true, modes = readData( 'part-look-modes.json' ) } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	for ( const { surface, block, cross } of wanted ) {
 		const r = results?.[ surface ];
@@ -122,7 +122,8 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, p
 				if ( undefined !== held ) {
 					continue;
 				}
-				const { before, after } = setAttr( node, { attr: top, value: null === key ? w.value : { ...( whole || {} ), [ key ]: w.value }, merge: 'replace' } );
+				const value = typedValue( w.value, null === key ? attrType( block, top ) : null );
+				const { before, after } = setAttr( node, { attr: top, value: null === key ? value : { ...( whole || {} ), [ key ]: value }, merge: 'replace' } );
 				out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: top, ...( null === key ? {} : { key } ), before, after, widths: w.mode ? [] : Object.keys( w.draft || {} ).map( Number ), how: w.mode ? 'part-look-mode' : 'part-look-look', note: `part-look ${ surface }${ cross ? ' (read on this page\'s loop cards)' : '' }: ${ what }` } );
 			}
 			for ( const g of ( r.build.gaps || [] ).filter( ( x ) => ruleSettingsOf( modes, block ).has( x.setting ) ) ) {
@@ -132,6 +133,14 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, p
 	}
 	return out;
 }
+
+// A device companion of a size (`sgsTermsFontSizeTablet`) is a number beside its unit setting, while part-look's resolver gives it as a
+// pixel length (`13px`): the build refuses a text length in a number setting, so a `<n>px` text is the number n there.
+const PX_TEXT = /^(-?\d+(?:\.\d+)?)px$/;
+export const typedValue = ( value, type ) => ( 'number' === type && 'string' === typeof value && PX_TEXT.test( value ) ? Number( PX_TEXT.exec( value )[ 1 ] ) : value );
+
+// The declared type of a setting of a block (block_attributes.attr_type), or null.
+export const settingType = ( db ) => ( block, attr ) => db.prepare( 'SELECT attr_type FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr )?.attr_type ?? null;
 
 // Whether the framework database holds a setting of a block (block_attributes, FP-1): WooCommerce's own blocks carry the framework's
 // extension settings (the chips' sgsChipCountPill, the cart's sgsFieldLabelPosition) that no SGS block.json lists.
@@ -159,6 +168,6 @@ export async function partLookModeWrites( o ) {
 	const refused = [ ...( report.refusals || [] ), ...( report.failures || [] ) ];
 	// A refused surface's read is not evidence: its rules are not written.
 	const ok = wanted.filter( ( w ) => ! refused.some( ( f ) => f.startsWith( `${ w.surface }:` ) ) );
-	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), pairedByFill: o.pairedByFill } );
+	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), pairedByFill: o.pairedByFill } );
 	return { ...got, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
 }

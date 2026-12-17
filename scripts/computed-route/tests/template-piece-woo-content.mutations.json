@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "const value = typedValue( w.value, null === key ? attrType( block, top ) : null );",
+		"replace": "const value = w.value;",
+		"why": "a size companion given as 13px would reach the template build as a text in a number setting, which the build refuses"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ),",
+		"replace": "",
+		"why": "Fill's run would pass no setting types, so no companion is converted"
+	}
+]

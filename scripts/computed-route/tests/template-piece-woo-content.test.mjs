@@ -12,7 +12,7 @@ import { place } from '../lib/template-piece-woo-content.mjs';
 import { wooContentNode, defaultContent } from '../lib/woo-content-tree.mjs';
 import { openDb } from '../lib/db.mjs';
 import { skeletonNodes } from '../lib/fill-skeleton.mjs';
-import { pairedByFill, partLookModeWrites, partLookSurfacesFor, readLocators } from '../lib/fill-part-look-modes.mjs';
+import { pairedByFill, partLookModeWrites, partLookSurfacesFor, readLocators, settingType, typedValue } from '../lib/fill-part-look-modes.mjs';
 import { addRefs, nodeByRef, refOf, stripRefs } from '../lib/tree.mjs';
 import { applyVerdicts } from '../lib/trial.mjs';
 import { shopLookPlan } from '../lib/site-run-shop-look.mjs';
@@ -131,6 +131,30 @@ test( 'MUST FAIL: a planted checkout part setting is written by Fill onto the Ch
 	// Negative control: with Fill's pairing the reader (an ordinary calibrated block), the entry makes the write Fill's own pairing's.
 	const plain = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey: 'template-checkout', nodes: [ { index: 0, name: 'sgs/container', node: {} } ], flat: [ { name: 'sgs/container', attributes: {} } ], refOf: () => 'r', attrExists: () => true, out: 'O', run: async () => ( { report } ) } );
 	assert.deepEqual( plain.writes, [] );
+	stripRefs( tree );
+} );
+
+// part-look's resolver gives a device companion of a size as a pixel length (`13px`), while the setting beside its unit is a number:
+// the template's build refuses a text in a number setting, so the write holds the number (live run on the Mama's scratch copy, 17 December:
+// the checkout build stopped on sgsTermsFontSizeTablet "13px").
+test( 'MUST FAIL: a size companion a part-look read gives as 13px is written to a number setting as 13', async () => {
+	const db = openDb();
+	assert.equal( settingType( db )( 'woocommerce/checkout', 'sgsTermsFontSizeTablet' ), 'number', 'the setting is a number in the framework DB' );
+	assert.equal( typedValue( '13px', 'number' ), 13 );
+	assert.equal( typedValue( '13.5px', 'number' ), 13.5 );
+	assert.equal( typedValue( '13px', 'string' ), '13px', 'a text setting keeps its length' );
+	assert.equal( typedValue( 'above', 'number' ), 'above', 'only a pixel length is converted' );
+	const { got } = passOf( 'template-checkout' );
+	const tree = got.tree;
+	const nodesOf = skeletonNodes( tree );
+	const flat = nodesOf.map( ( r ) => r.node );
+	addRefs( tree, 'checkout' );
+	const entry = { target: { template: 'checkout' }, draftDir: 'sites/x/handoff', draftIndex: 'Checkout.dc.html' };
+	const planted = { attr: 'sgsTermsFontSizeTablet', value: '13px', part: 'terms', property: 'font-size (companion of sgsTermsFontSize)', draft: { 768: '13px' } };
+	const report = { surfaces: { checkout: { block: 'woocommerce/checkout', build: { writes: [ planted ], gaps: [] } } }, refusals: [], failures: [], notes: [] };
+	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey: 'template-checkout', nodes: nodesOf, flat, refOf, db, pairedByFill: () => false, out: 'O', run: async () => ( { report } ) } );
+	assert.deepEqual( out.unmapped, [] );
+	assert.equal( flat.find( ( n ) => 'woocommerce/checkout' === n.name ).attributes.sgsTermsFontSizeTablet, 13 );
 	stripRefs( tree );
 } );
 
