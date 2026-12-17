@@ -282,7 +282,7 @@ export async function stabilise( budgetMs ) {
 
 // Scrolls the whole page once so every scroll entrance and lazy picture is started, then brings into view, one by one, any
 // scroll entrance the sweep did not reveal (`data-sgs-in` unset): an h2 stayed at its hidden start (opacity 0, 22 px down) on
-// one of two loads of an unchanged page, 4 of 259 captures on Indus, with its cause not proven (a page that loaded its reveal
+// one of two loads of an unchanged page, 4 of 259 captures on one client mirror, with its cause not proven (a page that loaded its reveal
 // script late is not it: the load event waits for it), so the leftover entrances are revealed whichever way the sweep missed
 // them. Each step waits for two drawn frames, not for a timer, since the page's observers report at a frame.
 export async function scrollThrough() {

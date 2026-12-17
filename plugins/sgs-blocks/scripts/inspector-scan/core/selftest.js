@@ -133,7 +133,7 @@ function runRuleAgainstFixture( mod, fixtureAbsPath ) {
 
 		// Same reasoning for the shared-component map (rules 01 and 18 read `ctx.components`, which is discovered from the REAL
 		// src/components). Whether a shared component wraps an <img> or a panel is a fact about the live tree, and the live
-		// tree can stop having one (the media refactor deleted the last image-wrapping component, MediaPicker), which left
+		// tree can stop having one (the media refactor deleted the last image-wrapping shared component), which left
 		// rule 18's shared-component branch with nothing real to test against. A fixture directory may seed the map by
 		// placing `_components-map.json` at its root, in the shape discover() returns; absent = the real discovery.
 		const componentsMapFile = path.join( tmpBase, '_components-map.json' );
