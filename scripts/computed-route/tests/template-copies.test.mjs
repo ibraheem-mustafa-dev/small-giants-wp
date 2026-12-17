@@ -275,7 +275,7 @@ test( 'MUST FAIL: a WooCommerce template no draft surface plays gets no manifest
 const surfacesFile = ( slugs ) => ( { 'sites/c/build/surfaces.json': Object.fromEntries( slugs.map( ( s ) => [ `template-${ s }`, { target: { template: s } } ] ) ) } );
 
 test( 'MUST FAIL: a stale tree file no manifest surface builds is never read, so its template is not rebuilt', () => {
-	const copy = copyTree( { slug: 'cart', whole: [ { name: 'sgs/heading', attributes: { content: 'Bag' } }, POST_CONTENT ] } );
+	const copy = copyTree( { slug: 'cart', whole: [ { name: 'sgs/heading', attributes: { content: 'Bag' } }, { name: 'woocommerce/cart' } ] } );
 	const files = { 'sites/c/build/trees/template/cart.json': copy };
 	const stale = planBuild( { rows: fresh( SHOP ), state: state(), repo: repoWith( files ), client: 'c' } );
 	assert.equal( stale.actions.some( ( a ) => 'template' === a.type && 'cart' === a.template ), false );

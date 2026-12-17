@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/template-pieces-context.mjs",
-		"find": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };",
-		"replace": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };",
+		"find": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };",
+		"replace": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, order, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };",
 		"why": "the shop's builder is not handed to the pass"
 	},
 	{
@@ -55,8 +55,8 @@
 	},
 	{
 		"file": "lib/template-pieces-context.mjs",
-		"find": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };",
-		"replace": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };",
+		"find": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };",
+		"replace": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };",
 		"why": "the order builder is not handed to the pass"
 	},
 	{
@@ -115,8 +115,8 @@
 	},
 	{
 		"file": "lib/template-pieces-context.mjs",
-		"find": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };",
-		"replace": "export const BUILDERS = { buybox, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };",
+		"find": "export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };",
+		"replace": "export const BUILDERS = { buybox, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };",
 		"why": "the gift builder is not handed to the pass"
 	},
 	{
@@ -143,5 +143,10 @@
 		"replace": "\tconst took = { why: 'off' };",
 		"why": "the buy box never takes the information column"
 	},
-	{"file": "lib/template-pieces-context.mjs", "find": "export const CATALOGUE_KINDS = [ 'related', 'buybox' ];", "replace": "export const CATALOGUE_KINDS = [ 'related' ];", "why": "the buy box's piece context reads the catalogue, so the product template gets Pick a set mode"}
+	{
+		"file": "lib/template-pieces-context.mjs",
+		"find": "export const CATALOGUE_KINDS = [ 'related', 'buybox' ];",
+		"replace": "export const CATALOGUE_KINDS = [ 'related' ];",
+		"why": "the buy box's piece context reads the catalogue, so the product template gets Pick a set mode"
+	}
 ]

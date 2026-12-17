@@ -1,61 +1,356 @@
 [
-	{"file":"lib/template-piece-woo-layout.mjs","find":"block = { ...rest, ...( variants.length ? { widthVariants: variants } : {} ), draftStandsFor: { tpl: region } };","replace":"block = { ...rest, ...( variants.length ? { widthVariants: variants } : {} ) };","why":"the block stands in for nothing, so a wrapper reads the region's column template"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"const variants = ( n.widthVariants || [] ).filter( ( w ) => ! inRegion( w.key ) );","replace":"const variants = n.widthVariants || [];","why":"the block keeps a width variant naming the dropped toggle, so Fill hides it on phones"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"if ( inRegion( keyOf( n ) ) ) {","replace":"if ( false ) {","why":"the static imitation of the summary toggle is kept beside the block"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"return !! t && ( t.key === regionKey || ( t.parentChain || [] ).includes( regionKey ) );","replace":"return !! t && t.key === regionKey;","why":"only the region's own element counts as inside it"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"if ( toggle ) {","replace":"if ( false ) {","why":"the summary toggle is never told apart from a summary"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"const twin = ( r ) => ! r.fields && ! r.money && r.lists.find( ( l ) => summaryLists.has( l ) );","replace":"const twin = ( r ) => false;","why":"the phone's second summary is no part the block draws"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":".filter( ( o ) => o !== r && ! o.fields && ( o.money || twin( o ) ) )","replace":".filter( ( o ) => o !== r && ! o.fields && o.money )","why":"a toggle is read only from a summary shown at rest"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"gates: gates.flatMap( ( g ) => keysRead( v.via( g.key ), env.keys ) )","replace":"gates: []","why":"no condition's state keys are read"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"const isEntry = ( t ) => isField( t ) && ( ( rule.checkoutEntry?.types || [] ).includes( typeOf( t ) ) || tokens.test( String( t.attrs?.autocomplete ?? t.attrs?.autoComplete ?? '' ) ) );","replace":"const isEntry = ( t ) => isField( t );","why":"a discount code box makes the order summary a form"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"\t\tif ( r.fields ) {","replace":"\t\tif ( false ) {","why":"the form is never told"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"if ( inside.some( v.isField ) || CONSTRUCTS.includes( t.tag ) ) {","replace":"if ( CONSTRUCTS.includes( t.tag ) ) {","why":"the head walks into the fieldsets and lifts a heading the block draws"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"} else if ( /^h[1-6]$/.test( t.tag ) ) {","replace":"} else if ( false ) {","why":"the page's heading is copied as plain text"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"&& ! ( k.events || [] ).length && ! v.submits( k ) ) ) {","replace":"&& ! ( k.events || [] ).length ) ) {","why":"buttons that submit the form read as express payment"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"} else if ( ws( t.words ) && kids.length >= 2 && kids.every(","replace":"} else if ( false && kids.length >= 2 && kids.every(","why":"the divider is never told"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"const submits = ( t ) => 'submit' === typeOf( t ) || ( ! typeOf( t ) && ( t.parentChain || [] ).some( ( k ) => 'form' === byKey[ k ]?.tag ) );","replace":"const submits = ( t ) => 'submit' === typeOf( t );","why":"a button with no type in a form is taken not to submit"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"if ( ! [ 'text', 'heading' ].includes( h.kind ) || v.liveWords( h.t ) ) {","replace":"if ( ! [ 'text', 'heading' ].includes( h.kind ) ) {","why":"a heading of live words is copied as a static imitation"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"( n === block ? [ ...nodes, n ] :","replace":"( n === block ? [ n, ...nodes ] :","why":"the eyebrow and heading go below the block"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"attributes: { content: words, level: h.t.tag }","replace":"attributes: { content: words }","why":"the page's h1 is written at the heading block's default level"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"if ( unknown.length || ! final.some(","replace":"if ( ! final.some(","why":"a region laying out a part the block does not draw is still replaced"},
-	{"file":"data/template-pieces.json","find":"{ \"id\": \"checkout\", \"block\": \"core/post-content\", \"required\": true, \"kind\": \"rule\", \"by\": \"commerceRegion\" },\n\t\t\t\t{ \"id\": \"layout\", \"block\": \"core/post-content\", \"required\": false, \"kind\": \"woo-layout\" },","replace":"{ \"id\": \"checkout\", \"block\": \"core/post-content\", \"required\": true, \"kind\": \"rule\", \"by\": \"commerceRegion\" },","why":"the checkout template has no layout piece"},
-	{"file":"lib/template-pieces-context.mjs","find":"order, 'woo-layout': wooLayout, frame, account, related, breadcrumbs, rating, reviews };","replace":"order, frame, account, related, breadcrumbs, rating, reviews };","why":"the layout piece has no builder"},
-	{"file":"lib/template-pieces-context.mjs","find":"export const FACT_KINDS = [ 'order', 'woo-layout', 'frame' ];","replace":"export const FACT_KINDS = [ 'order' ];","why":"the layout builder is handed no fact record"},
-	{"file":"lib/template-pieces-context.mjs","find":"commerce: commerceOf( entry, pageRows ),","replace":"commerce: null,","why":"the layout builder is handed no commerce role, so it finds no region"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ] } ],", "replace": "at: region } ],", "why": "the layout piece reports no replaced region, so its unread paint stays a problem"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ] } ],", "replace": "at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ), ...kept.map( ( h ) => h.t.key ) ] } ],", "why": "the kept heading and eyebrow are claimed as replaced"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ]", "replace": "run: [ region ]", "why": "the empty basket is not in the layout's run"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "( 'sc-else' === t.tag && i === at + 1 )", "replace": "false", "why": "the else of the region's branch is not its other branch"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": ".some( ( l ) => lists.has( l ) )", "replace": ".length > 0", "why": "a sibling counting another list is taken as the other branch"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "if ( ! lists.size ) {", "replace": "if ( false ) {", "why": "a branch counting no list still has other branches"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"const pruned = band( split( prune( tree ) ) );","replace":"const pruned = band( prune( tree ) );","why":"the basket count stays inside the heading as its rendered number"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"if ( inRegion( t ) || ! host ||","replace":"if ( ! host ||","why":"a count inside the region the block stands for is split out too"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"! ws( String( host.words ?? '' ).replace( /\\{\\{[^}]*\\}\\}/g, '' ) )","replace":"! ws( String( host.words ?? '' ) )","why":"a holder whose only words are the count is split"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"countedDecls( L, h.expr ).some( ( d ) => lines.has( d ) )","replace":"countedDecls( L, h.expr ).length > 0","why":"a count of any list is taken as the basket count"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"'text' === h.where && countedDecls","replace":"true && countedDecls","why":"a style or attribute hole is taken as the count's words"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"[ text ]: words }","replace":"[ text ]: n.attributes[ text ] }","why":"the heading keeps the count's rendered number in its words"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"innerBlocks: first ? [ chip, own ] : [ own, chip ]","replace":"innerBlocks: [ chip, own ]","why":"the count goes before the words"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"attributes: { text: LIVE_COUNT }","replace":"attributes: { text: ws( chipEl.words ) }","why":"the count is written as the draft's sample number"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"draftRef: { tpl: chipEl.key }, draftFingerprint","replace":"draftFingerprint","why":"the count reads no look of the draft's chip"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"! String( h.detail || '' ).includes( `{{ ${ expr } }}` ) && ","replace":"","why":"the handover about the code-filled count stays"},
-	{"file":"lib/template-piece-woo-layout.mjs","find":"...counted,","replace":"","why":"the split is not noted"},
-	{"file":"lib/shop-parts-logic.mjs","find":"return n.callee.object;","replace":"return n.arguments[ 0 ];","why":"a reduce counts its reducer, not its list"},
-	{"file":"lib/shop-parts-logic.mjs","find":"return values.length && decls.every( Boolean ) ? [ ...new Set( decls ) ] : [];","replace":"return [ ...new Set( decls.filter( Boolean ) ) ];","why":"a binding counting nothing is taken to count"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "const pruned = band( split( prune( tree ) ) );", "replace": "const pruned = split( prune( tree ) );", "why": "the region's width cap belongs to no node"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "if ( parentKey && keyOf( n ) === parentKey ) {", "replace": "if ( parentKey ) {", "why": "the first node of the tree reads the region as its band"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "...( banded ? [ `${ ctx.key }: ${ keyOf( banded ) } reads the region ${ region } as its content band (its width cap and centring)` ] : [] ),", "replace": "", "why": "the band is not noted"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "const computed = String( el?.resolved?.[ width ]?.[ property ] ?? '' ).trim();", "replace": "const computed = '';", "why": "the computed value is never read, so a heading sized by a class gets no gap and a count centred by a class no centring"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "el?.resolved?.[ width ]?.[ property ]", "replace": "el?.resolved?.[ 1440 ]?.[ property ]", "why": "every device reads the desktop size"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "r.value !== last && ( value[ device ] = r.value );", "replace": "'desktop' === device && ( value[ device ] = r.value );", "why": "a value is written for desktop only and inherited by the smaller devices"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "const raw = String( readAt( chipEl, 'vertical-align', width ) ?? '' ).trim().toLowerCase();", "replace": "const raw = /vertical-align\\s*:\\s*middle/i.test( chipEl?.attrs?.style ?? '' ) ? 'middle' : '';", "why": "the count's centring is read from the inline style only"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "...( unmapped.length ? { unmapped } : {} ),", "replace": "", "why": "a gap or alignment the draft did not give is dropped, not listed unmapped"},
-	{"file": "lib/fill-resolve.mjs", "find": "\t\twriteDecided( st, rec, ref );\n\t\tcarryUnmapped( st, rec, ref );\n\t\tif ( ! rec.targets.length ) {", "replace": "\t\tcarryUnmapped( st, rec, ref );\n\t\tif ( ! rec.targets.length ) {", "why": "the row with no draft element is never written its decided gap"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "{ top: 'flex-start', bottom: 'flex-end', baseline: 'baseline', middle: 'center' }", "replace": "{ middle: 'center' }", "why": "a count at top, bottom or baseline is taken as unreadable"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "readAt( chipEl, 'vertical-align', width )", "replace": "readAt( chipEl, 'vertical-align', 1440 )", "why": "every device takes the desktop alignment"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "Object.keys( gap.value ).length ? { gap: gap.value }", "replace": "gap.value.desktop ? { gap: gap.value }", "why": "a gap read at tablet and mobile is dropped when the desktop size was not read"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "'rules.commerceRegion.basketCount.wordSpaceEm is not set, so the word space cannot be measured'", "replace": "'the heading font size was not read'", "why": "a missing wordSpaceEm blames the font-size read"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "} else if ( null === last ) {", "replace": "} else {", "why": "a device that inherits a wider device's value is reported as unread"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "( o ) => `vertical-align: ${ o.raw } at ${ o.device }`", "replace": "( o ) => `vertical-align: ${ o.raw }`", "why": "the unmappable alignment does not say at which device"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": " && ! built.has( chipEl.key )", "replace": "", "why": "a count built apart is drawn twice"},
-	{"file": "lib/template-piece-woo-layout.mjs", "find": "if ( own && 'sgs/text' === n.name ) {", "replace": "if ( false ) {", "why": "a count built apart keeps the draft's fixed number"}
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "block = { ...rest, ...( variants.length ? { widthVariants: variants } : {} ), draftStandsFor: { tpl: region } };",
+		"replace": "block = { ...rest, ...( variants.length ? { widthVariants: variants } : {} ) };",
+		"why": "the block stands in for nothing, so a wrapper reads the region's column template"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const variants = ( n.widthVariants || [] ).filter( ( w ) => ! inRegion( w.key ) );",
+		"replace": "const variants = n.widthVariants || [];",
+		"why": "the block keeps a width variant naming the dropped toggle, so Fill hides it on phones"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( inRegion( keyOf( n ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the static imitation of the summary toggle is kept beside the block"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "return !! t && ( t.key === regionKey || ( t.parentChain || [] ).includes( regionKey ) );",
+		"replace": "return !! t && t.key === regionKey;",
+		"why": "only the region's own element counts as inside it"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( toggle ) {",
+		"replace": "if ( false ) {",
+		"why": "the summary toggle is never told apart from a summary"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const twin = ( r ) => ! r.fields && ! r.money && r.lists.find( ( l ) => summaryLists.has( l ) );",
+		"replace": "const twin = ( r ) => false;",
+		"why": "the phone's second summary is no part the block draws"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": ".filter( ( o ) => o !== r && ! o.fields && ( o.money || twin( o ) ) )",
+		"replace": ".filter( ( o ) => o !== r && ! o.fields && o.money )",
+		"why": "a toggle is read only from a summary shown at rest"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "gates: gates.flatMap( ( g ) => keysRead( v.via( g.key ), env.keys ) )",
+		"replace": "gates: []",
+		"why": "no condition's state keys are read"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const isEntry = ( t ) => isField( t ) && ( ( rule.checkoutEntry?.types || [] ).includes( typeOf( t ) ) || tokens.test( String( t.attrs?.autocomplete ?? t.attrs?.autoComplete ?? '' ) ) );",
+		"replace": "const isEntry = ( t ) => isField( t );",
+		"why": "a discount code box makes the order summary a form"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "\t\tif ( r.fields ) {",
+		"replace": "\t\tif ( false ) {",
+		"why": "the form is never told"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( inside.some( v.isField ) || CONSTRUCTS.includes( t.tag ) ) {",
+		"replace": "if ( CONSTRUCTS.includes( t.tag ) ) {",
+		"why": "the head walks into the fieldsets and lifts a heading the block draws"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "} else if ( /^h[1-6]$/.test( t.tag ) ) {",
+		"replace": "} else if ( false ) {",
+		"why": "the page's heading is copied as plain text"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "&& ! ( k.events || [] ).length && ! v.submits( k ) ) ) {",
+		"replace": "&& ! ( k.events || [] ).length ) ) {",
+		"why": "buttons that submit the form read as express payment"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "} else if ( ws( t.words ) && kids.length >= 2 && kids.every(",
+		"replace": "} else if ( false && kids.length >= 2 && kids.every(",
+		"why": "the divider is never told"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const submits = ( t ) => 'submit' === typeOf( t ) || ( ! typeOf( t ) && ( t.parentChain || [] ).some( ( k ) => 'form' === byKey[ k ]?.tag ) );",
+		"replace": "const submits = ( t ) => 'submit' === typeOf( t );",
+		"why": "a button with no type in a form is taken not to submit"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( ! [ 'text', 'heading' ].includes( h.kind ) || v.liveWords( h.t ) ) {",
+		"replace": "if ( ! [ 'text', 'heading' ].includes( h.kind ) ) {",
+		"why": "a heading of live words is copied as a static imitation"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "( n === block ? [ ...nodes, n ] :",
+		"replace": "( n === block ? [ n, ...nodes ] :",
+		"why": "the eyebrow and heading go below the block"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "attributes: { content: words, level: h.t.tag }",
+		"replace": "attributes: { content: words }",
+		"why": "the page's h1 is written at the heading block's default level"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( unknown.length || ! final.some(",
+		"replace": "if ( ! final.some(",
+		"why": "a region laying out a part the block does not draw is still replaced"
+	},
+	{
+		"file": "data/template-pieces.json",
+		"find": "{ \"id\": \"checkout\", \"block\": \"woocommerce/checkout\", \"required\": true, \"kind\": \"rule\", \"by\": \"commerceRegion\" },\n\t\t\t\t{ \"id\": \"layout\", \"block\": \"woocommerce/checkout\", \"required\": false, \"kind\": \"woo-layout\" },",
+		"replace": "{ \"id\": \"checkout\", \"block\": \"woocommerce/checkout\", \"required\": true, \"kind\": \"rule\", \"by\": \"commerceRegion\" },",
+		"why": "the checkout template has no layout piece"
+	},
+	{
+		"file": "lib/template-pieces-context.mjs",
+		"find": "'woo-layout': wooLayout, 'woo-content': wooContent, frame,",
+		"replace": "'woo-content': wooContent, frame,",
+		"why": "the layout piece has no builder"
+	},
+	{
+		"file": "lib/template-pieces-context.mjs",
+		"find": "export const FACT_KINDS = [ 'order', 'woo-layout', 'frame' ];",
+		"replace": "export const FACT_KINDS = [ 'order' ];",
+		"why": "the layout builder is handed no fact record"
+	},
+	{
+		"file": "lib/template-pieces-context.mjs",
+		"find": "commerce: commerceOf( entry, pageRows ),",
+		"replace": "commerce: null,",
+		"why": "the layout builder is handed no commerce role, so it finds no region"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ] } ],",
+		"replace": "at: region } ],",
+		"why": "the layout piece reports no replaced region, so its unread paint stays a problem"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ] } ],",
+		"replace": "at: region, run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ), ...kept.map( ( h ) => h.t.key ) ] } ],",
+		"why": "the kept heading and eyebrow are claimed as replaced"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "run: [ region, ...others.map( ( k ) => `Root/${ nOf( k ) }#0` ) ]",
+		"replace": "run: [ region ]",
+		"why": "the empty basket is not in the layout's run"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "( 'sc-else' === t.tag && i === at + 1 )",
+		"replace": "false",
+		"why": "the else of the region's branch is not its other branch"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": ".some( ( l ) => lists.has( l ) )",
+		"replace": ".length > 0",
+		"why": "a sibling counting another list is taken as the other branch"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( ! lists.size ) {",
+		"replace": "if ( false ) {",
+		"why": "a branch counting no list still has other branches"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const pruned = band( split( prune( tree ) ) );",
+		"replace": "const pruned = band( prune( tree ) );",
+		"why": "the basket count stays inside the heading as its rendered number"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( inRegion( t ) || ! host ||",
+		"replace": "if ( ! host ||",
+		"why": "a count inside the region the block stands for is split out too"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "! ws( String( host.words ?? '' ).replace( /\\{\\{[^}]*\\}\\}/g, '' ) )",
+		"replace": "! ws( String( host.words ?? '' ) )",
+		"why": "a holder whose only words are the count is split"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "countedDecls( L, h.expr ).some( ( d ) => lines.has( d ) )",
+		"replace": "countedDecls( L, h.expr ).length > 0",
+		"why": "a count of any list is taken as the basket count"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "'text' === h.where && countedDecls",
+		"replace": "true && countedDecls",
+		"why": "a style or attribute hole is taken as the count's words"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "[ text ]: words }",
+		"replace": "[ text ]: n.attributes[ text ] }",
+		"why": "the heading keeps the count's rendered number in its words"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "innerBlocks: first ? [ chip, own ] : [ own, chip ]",
+		"replace": "innerBlocks: [ chip, own ]",
+		"why": "the count goes before the words"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "attributes: { text: LIVE_COUNT }",
+		"replace": "attributes: { text: ws( chipEl.words ) }",
+		"why": "the count is written as the draft's sample number"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "draftRef: { tpl: chipEl.key }, draftFingerprint",
+		"replace": "draftFingerprint",
+		"why": "the count reads no look of the draft's chip"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "! String( h.detail || '' ).includes( `{{ ${ expr } }}` ) && ",
+		"replace": "",
+		"why": "the handover about the code-filled count stays"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "...counted,",
+		"replace": "",
+		"why": "the split is not noted"
+	},
+	{
+		"file": "lib/shop-parts-logic.mjs",
+		"find": "return n.callee.object;",
+		"replace": "return n.arguments[ 0 ];",
+		"why": "a reduce counts its reducer, not its list"
+	},
+	{
+		"file": "lib/shop-parts-logic.mjs",
+		"find": "return values.length && decls.every( Boolean ) ? [ ...new Set( decls ) ] : [];",
+		"replace": "return [ ...new Set( decls.filter( Boolean ) ) ];",
+		"why": "a binding counting nothing is taken to count"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const pruned = band( split( prune( tree ) ) );",
+		"replace": "const pruned = split( prune( tree ) );",
+		"why": "the region's width cap belongs to no node"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( parentKey && keyOf( n ) === parentKey ) {",
+		"replace": "if ( parentKey ) {",
+		"why": "the first node of the tree reads the region as its band"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "...( banded ? [ `${ ctx.key }: ${ keyOf( banded ) } reads the region ${ region } as its content band (its width cap and centring)` ] : [] ),",
+		"replace": "",
+		"why": "the band is not noted"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const computed = String( el?.resolved?.[ width ]?.[ property ] ?? '' ).trim();",
+		"replace": "const computed = '';",
+		"why": "the computed value is never read, so a heading sized by a class gets no gap and a count centred by a class no centring"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "el?.resolved?.[ width ]?.[ property ]",
+		"replace": "el?.resolved?.[ 1440 ]?.[ property ]",
+		"why": "every device reads the desktop size"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "r.value !== last && ( value[ device ] = r.value );",
+		"replace": "'desktop' === device && ( value[ device ] = r.value );",
+		"why": "a value is written for desktop only and inherited by the smaller devices"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "const raw = String( readAt( chipEl, 'vertical-align', width ) ?? '' ).trim().toLowerCase();",
+		"replace": "const raw = /vertical-align\\s*:\\s*middle/i.test( chipEl?.attrs?.style ?? '' ) ? 'middle' : '';",
+		"why": "the count's centring is read from the inline style only"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "...( unmapped.length ? { unmapped } : {} ),",
+		"replace": "",
+		"why": "a gap or alignment the draft did not give is dropped, not listed unmapped"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "\t\twriteDecided( st, rec, ref );\n\t\tcarryUnmapped( st, rec, ref );\n\t\tif ( ! rec.targets.length ) {",
+		"replace": "\t\tcarryUnmapped( st, rec, ref );\n\t\tif ( ! rec.targets.length ) {",
+		"why": "the row with no draft element is never written its decided gap"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "{ top: 'flex-start', bottom: 'flex-end', baseline: 'baseline', middle: 'center' }",
+		"replace": "{ middle: 'center' }",
+		"why": "a count at top, bottom or baseline is taken as unreadable"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "readAt( chipEl, 'vertical-align', width )",
+		"replace": "readAt( chipEl, 'vertical-align', 1440 )",
+		"why": "every device takes the desktop alignment"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "Object.keys( gap.value ).length ? { gap: gap.value }",
+		"replace": "gap.value.desktop ? { gap: gap.value }",
+		"why": "a gap read at tablet and mobile is dropped when the desktop size was not read"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "'rules.commerceRegion.basketCount.wordSpaceEm is not set, so the word space cannot be measured'",
+		"replace": "'the heading font size was not read'",
+		"why": "a missing wordSpaceEm blames the font-size read"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "} else if ( null === last ) {",
+		"replace": "} else {",
+		"why": "a device that inherits a wider device's value is reported as unread"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "( o ) => `vertical-align: ${ o.raw } at ${ o.device }`",
+		"replace": "( o ) => `vertical-align: ${ o.raw }`",
+		"why": "the unmappable alignment does not say at which device"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": " && ! built.has( chipEl.key )",
+		"replace": "",
+		"why": "a count built apart is drawn twice"
+	},
+	{
+		"file": "lib/template-piece-woo-layout.mjs",
+		"find": "if ( own && 'sgs/text' === n.name ) {",
+		"replace": "if ( false ) {",
+		"why": "a count built apart keeps the draft's fixed number"
+	}
 ]

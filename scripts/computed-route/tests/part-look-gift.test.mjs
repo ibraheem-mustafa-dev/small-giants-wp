@@ -17,6 +17,7 @@ import { readTick } from '../lib/part-look-tick.mjs';
 import { readLiveSurface } from '../lib/part-look-verify.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { shopLookPlan } from '../lib/site-run-shop-look.mjs';
+import { partLookSurfacesFor } from '../lib/fill-part-look-modes.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const DATA = path.join( HERE, '..', 'data' );
@@ -164,7 +165,11 @@ test( 'MUST FAIL: the basket gift surface belongs to the cart surface, is writte
 	assert.match( cli, /if \( loc\.placedWhereDrawn && site && \( compare \|\| write \|\| verify \) && ! readSavedBlock\( \{ site, postId: result\.postId, block: loc\.block \} \)\.count \) \{/ );
 	const run = fs.readFileSync( path.join( HERE, '..', 'lib', 'part-look-run.mjs' ), 'utf8' );
 	assert.match( run, /'tick' === spec\.probe && await readTick\(/ );
-	// The site run's shop-look stage takes it with the basket.
+	// Fill takes it with the basket (the cart template's tree holds the block), and the site run's shop-look stage leaves it out.
+	assert.equal( loc.fillTemplate, 'cart' );
 	const plan = shopLookPlan( { locators: LOC, surfaces: { cart: { target: { postId: 101 } } }, rows: [ { postType: 'page', template: 'cart' } ], keys: [ 'cart' ], only: [ 'cart' ] } );
-	assert.ok( plan.items.some( ( i ) => 'cart-gift' === i.surface && 'cart' === i.owner && 'run' === i.action ) );
+	assert.ok( ! plan.items.some( ( i ) => 'cart-gift' === i.surface ) );
+	const nodes = [ { index: 0, name: 'woocommerce/cart', node: {} }, { index: 1, name: 'sgs/gift-order', node: {} } ];
+	assert.deepEqual( partLookSurfacesFor( { locators: LOC, template: 'cart', nodes, surfaceKey: 'template-cart' } ).map( ( w ) => w.surface ).sort(), [ 'cart', 'cart-gift' ] );
+	assert.deepEqual( partLookSurfacesFor( { locators: LOC, template: 'cart', nodes: nodes.slice( 0, 1 ), surfaceKey: 'template-cart' } ).map( ( w ) => w.surface ), [ 'cart' ], 'a basket template without the block reads no gift look' );
 } );

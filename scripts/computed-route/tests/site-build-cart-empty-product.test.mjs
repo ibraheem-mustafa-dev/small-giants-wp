@@ -10,8 +10,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cartDraft, cartPlanFor, planCartContent, runCartContent } from '../lib/site-build-cart-content.mjs';
+import { cartDraft, planCartContent } from '../lib/site-build-cart-content.mjs';
 import { parseTemplate } from '../lib/shop-parts-read.mjs';
+import { cartPlanFor } from './woo-content-text-helper.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
 const filled = '<sc-if value="{{ hasItems }}"><div><sc-for list="{{ items }}" as="it"><div>{{ it.name }}</div></sc-for></div></sc-if>';
@@ -111,26 +112,6 @@ test( 'Mama\'s real basket draft: the Taster Trio button is linked to a simple p
 	const missing = cartPlanFor( { repo: REPO, client: 'mamas-munches-redesign', products: [] } );
 	assert.equal( missing.draft.empty.buttons.find( ( b ) => /Taster Trio/.test( b.label ) ).url, null );
 	assert.ok( missing.draft.gaps.some( ( g ) => /no product titled "Taster Trio"/.test( g ) ) );
-} );
-
-test( 'a run on a site reads its products first, then writes the basket page with the product\'s address', () => {
-	let page = fs.readFileSync( path.join( REPO, 'scripts', 'computed-route', 'tests', 'fixtures', 'cart-content', 'wc-default-cart.html' ), 'utf8' );
-	const lines = [];
-	const runPhp = ( php ) => {
-		if ( /post_title/.test( php ) ) {
-			return JSON.stringify( { products: [ product( 88, 'Taster Trio' ) ] } );
-		}
-		const written = /base64_decode\( '([^']+)' \)/.exec( php );
-		if ( written ) {
-			page = Buffer.from( written[ 1 ], 'base64' ).toString( 'utf8' );
-			return JSON.stringify( { ok: true, error: '' } );
-		}
-		return JSON.stringify( { id: 12, content: Buffer.from( page ).toString( 'base64' ), marker: '', options: {} } );
-	};
-	const code = runCartContent( { repo: REPO, client: 'mamas-munches-redesign', runPhp, apply: true, log: ( l ) => lines.push( l ), error: ( l ) => lines.push( l ) } );
-	assert.equal( code, 0, lines.join( '\n' ) );
-	assert.match( page, /"url":"\?add-to-cart=88"/ );
-	assert.ok( ! lines.some( ( l ) => /Taster Trio/.test( l ) && /^note:/.test( l ) ), 'no gap is reported for the linked button' );
 } );
 
 test( 'the product list is read once, and only for a draft with a button that adds a product', () => {

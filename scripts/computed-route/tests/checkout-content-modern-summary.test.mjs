@@ -9,8 +9,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyCheckoutPlan, checkoutPlanFor } from '../lib/site-build-checkout-content.mjs';
+import { checkoutPlanFor } from '../lib/site-build-checkout-content.mjs';
 import { blocksOf, parseContent, serializeContent } from '../lib/checkout-content-markup.mjs';
+import { applyCheckoutPlan } from './woo-content-text-helper.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );

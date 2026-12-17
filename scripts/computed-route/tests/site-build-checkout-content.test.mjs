@@ -10,8 +10,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHECKOUT_MARKER, GIFT, NOTE, PAY_LATER, REMINDER_OPTION, SIGNUP_OPTION, WC, applyCheckoutPlan, checkoutDraft, checkoutPlanFor, outlineContent, planCheckoutContent, readCheckoutArtefacts, runCheckoutContent, escHtml, safeLink } from '../lib/site-build-checkout-content.mjs';
+import { CHECKOUT_MARKER, GIFT, NOTE, PAY_LATER, REMINDER_OPTION, SIGNUP_OPTION, WC, checkoutDraft, checkoutPlanFor, planCheckoutContent, readCheckoutArtefacts, runCheckoutOptions, escHtml, safeLink } from '../lib/site-build-checkout-content.mjs';
 import { blocksOf, parseContent, removeBlock, serializeAttrs, serializeContent } from '../lib/checkout-content-markup.mjs';
+import { applyCheckoutPlan, outlineContent } from './woo-content-text-helper.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -176,85 +177,83 @@ test( 'negative controls: what the draft does not draw is left as WooCommerce ha
 	assert.equal( draft.gift, null );
 } );
 
-// A fake site for the run: the checkout page, its CHECKOUT_MARKER and the two options; `drop` makes a write keep the old markup.
-function fakeSite( { page = DEFAULT, marker = '', options = { [ SIGNUP_OPTION ]: 'no', [ REMINDER_OPTION ]: 'yes' } } = {} ) {
-	const site = { page, marker, options, drop: false, calls: [] };
+// A fake site for the options step: the checkout page's id, its CHECKOUT_MARKER and the two options; `drop` makes a write keep the old
+// options and `noMarker` keeps the marker off the page.
+function fakeSite( { marker = '', options = { [ SIGNUP_OPTION ]: 'no', [ REMINDER_OPTION ]: 'yes' }, id = 8 } = {} ) {
+	const site = { marker, options, id, drop: false, calls: [] };
 	site.runPhp = ( php ) => {
 		site.calls.push( php );
 		if ( php.includes( 'update_post_meta' ) ) {
-			const b64 = /base64_decode\( '([^']+)' \)/.exec( php )?.[ 1 ];
-			b64 && ! site.drop && ( site.page = Buffer.from( b64, 'base64' ).toString( 'utf8' ) );
 			site.marker = site.noMarker ? site.marker : new RegExp( `update_post_meta\\( 8, '${ CHECKOUT_MARKER }', '([0-9a-f]{64})' \\)` ).exec( php )?.[ 1 ] ?? site.marker;
 			for ( const m of php.matchAll( /update_option\( '([a-z_]+)', '([a-z]+)' \)/g ) ) {
-				site.options = { ...site.options, [ m[ 1 ] ]: m[ 2 ] };
+				site.drop || ( site.options = { ...site.options, [ m[ 1 ] ]: m[ 2 ] } );
 			}
-			return '{"ok":true,"error":""}';
+			return '{"ok":true}';
 		}
-		return JSON.stringify( { id: 8, content: Buffer.from( site.page ).toString( 'base64' ), marker: site.marker, options: site.options } );
+		return JSON.stringify( { id: site.id, marker: site.marker, options: site.options } );
 	};
 	return site;
 }
 const writes = ( site ) => site.calls.filter( ( c ) => c.includes( 'update_post_meta' ) );
 
-test( 'the run reads the page, writes only with --apply, marks the page, reads it back and fails when the site holds other markup', () => {
+test( 'the options step reads the site, writes only with --apply, marks the page, reads it back and fails when the site keeps other options', () => {
 	const site = fakeSite();
 	const log = [];
-	assert.equal( runCheckoutContent( { repo: REPO, client: EC, runPhp: site.runPhp, apply: false, log: ( l ) => log.push( l ) } ), 0 );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: site.runPhp, apply: false, log: ( l ) => log.push( l ) } ), 0 );
 	assert.deepEqual( writes( site ), [], 'a dry run writes nothing' );
 	assert.ok( log.some( ( l ) => l.includes( `option ${ SIGNUP_OPTION }: "no" -> yes` ) ) );
 	assert.ok( ! log.some( ( l ) => l.includes( `option ${ REMINDER_OPTION }` ) ), 'an option the site already holds is not planned' );
-	assert.equal( runCheckoutContent( { repo: REPO, client: EC, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
-	assert.match( writes( site )[ 0 ], /^kses_remove_filters\(\); \$r = wp_update_post\(/ );
-	assert.match( site.page, /"placeOrderButtonLabel":"Pay now"/ );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
 	assert.equal( site.options[ SIGNUP_OPTION ], 'yes' );
+	assert.doesNotMatch( writes( site )[ 0 ], /wp_update_post|post_content/, 'the options step never writes the page\'s content' );
 	assert.match( site.marker, /^[0-9a-f]{64}$/, 'the page records the step\'s first run' );
 	site.calls.length = 0;
-	assert.equal( runCheckoutContent( { repo: REPO, client: EC, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
-	assert.deepEqual( writes( site ), [], 'a page already written is not written again' );
-	// A first run with nothing to change still marks the page, without saving its content.
-	const done = fakeSite( { page: site.page, options: { [ SIGNUP_OPTION ]: 'yes', [ REMINDER_OPTION ]: 'yes' } } );
-	assert.equal( runCheckoutContent( { repo: REPO, client: EC, runPhp: done.runPhp, apply: true, log: () => {} } ), 0 );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
+	assert.deepEqual( writes( site ), [], 'a page already marked is not written again' );
+	// A first run with nothing to change still marks the page.
+	const done = fakeSite( { options: { [ SIGNUP_OPTION ]: 'yes', [ REMINDER_OPTION ]: 'yes' } } );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: done.runPhp, apply: true, log: () => {} } ), 0 );
 	assert.equal( writes( done ).length, 1 );
-	assert.doesNotMatch( writes( done )[ 0 ], /wp_update_post/ );
 	assert.match( done.marker, /^[0-9a-f]{64}$/ );
-	site.page = DEFAULT;
-	site.drop = true;
+	const kept = fakeSite();
+	kept.drop = true;
 	const errors = [];
-	assert.equal( runCheckoutContent( { repo: REPO, client: EC, runPhp: site.runPhp, apply: true, log: () => {}, error: ( e ) => errors.push( e ) } ), 1 );
-	assert.match( errors[ 0 ], /holds other markup than was written/ );
-	// A site that kept the markup but not the marker fails the read-back.
+	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: kept.runPhp, apply: true, log: () => {}, error: ( e ) => errors.push( e ) } ), 1 );
+	assert.match( errors[ 0 ], new RegExp( `${ SIGNUP_OPTION } reads "no"` ) );
+	// A site that kept the options but not the marker fails the read-back.
 	const unmarked = fakeSite();
 	unmarked.noMarker = true;
 	const missed = [];
-	assert.equal( runCheckoutContent( { repo: REPO, client: EC, runPhp: unmarked.runPhp, apply: true, log: () => {}, error: ( e ) => missed.push( e ) } ), 1 );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: unmarked.runPhp, apply: true, log: () => {}, error: ( e ) => missed.push( e ) } ), 1 );
 	assert.match( missed[ 0 ], new RegExp( `the page carries no ${ CHECKOUT_MARKER }` ) );
-	// A page with no Checkout block (a classic shortcode checkout) gets nothing, options included.
-	const classic = fakeSite( { page: '<!-- wp:shortcode -->[woocommerce_checkout]<!-- /wp:shortcode -->' } );
-	assert.equal( runCheckoutContent( { repo: REPO, client: EC, runPhp: classic.runPhp, apply: true, log: () => {} } ), 0 );
-	assert.deepEqual( writes( classic ), [] );
+	// A site with no checkout page gets nothing.
+	const none = fakeSite( { id: 0 } );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: EC, runPhp: none.runPhp, apply: true, log: () => {} } ), 0 );
+	assert.deepEqual( writes( none ), [] );
 } );
 
-test( 'MUST FAIL: a rerun keeps the client\'s own changes: a put-back order note, the terms moved above the button, an option turned off', () => {
-	// The first run, then the client's edits on the site.
+test( 'MUST FAIL: a rerun keeps an option the client turned off, and a plan applied to a client\'s edited markup keeps what they moved until a first run', () => {
 	const site = fakeSite();
-	assert.equal( runCheckoutContent( { repo: REPO, client: MM, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
-	assert.doesNotMatch( site.page, /checkout-order-note-block/ );
-	const note = '<!-- wp:woocommerce/checkout-order-note-block -->\n<div class="wp-block-woocommerce-checkout-order-note-block"></div>\n<!-- /wp:woocommerce/checkout-order-note-block -->\n\n';
-	const terms = /<!-- wp:woocommerce\/checkout-terms-block [^]*?<!-- \/wp:woocommerce\/checkout-terms-block -->/.exec( site.page )[ 0 ];
-	site.page = site.page.replace( `\n\n${ terms }`, '' ).replace( '<!-- wp:woocommerce/checkout-actions-block', `${ note }${ terms }\n\n<!-- wp:woocommerce/checkout-actions-block` );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: MM, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
 	site.options = { ...site.options, [ SIGNUP_OPTION ]: 'no' };
-	const edited = site.page;
 	const log = [];
 	site.calls.length = 0;
-	assert.equal( runCheckoutContent( { repo: REPO, client: MM, runPhp: site.runPhp, apply: true, log: ( l ) => log.push( l ) } ), 0 );
-	assert.equal( site.page, edited, 'the client\'s page is left as they made it' );
+	assert.equal( runCheckoutOptions( { repo: REPO, client: MM, runPhp: site.runPhp, apply: true, log: ( l ) => log.push( l ) } ), 0 );
 	assert.deepEqual( writes( site ), [] );
 	assert.equal( site.options[ SIGNUP_OPTION ], 'no' );
-	assert.ok( log.some( ( l ) => /checkout-order-note-block: the page holds it after the step's first run .*kept/.test( l ) ) );
-	assert.ok( log.some( ( l ) => /checkout-terms-block: the page holds it above woocommerce\/checkout-actions-block .*kept/.test( l ) ) );
 	assert.ok( log.some( ( l ) => l.includes( `note: option ${ SIGNUP_OPTION } reads "no" after the step's first run` ) ) );
-	// The same edits on a page the step has not run on yet (no marker) are the first run's to make.
-	const fresh = applyCheckoutPlan( edited, checkoutPlanFor( { repo: REPO, client: MM } ).plan, { firstRun: true } );
+	// The plan's page edits: a put-back order note and terms moved above the button are kept after the first run, the first run's to make before.
+	const { plan } = checkoutPlanFor( { repo: REPO, client: MM } );
+	const first = applyCheckoutPlan( DEFAULT, plan );
+	assert.doesNotMatch( first.content, /checkout-order-note-block/ );
+	const note = '<!-- wp:woocommerce/checkout-order-note-block -->\n<div class="wp-block-woocommerce-checkout-order-note-block"></div>\n<!-- /wp:woocommerce/checkout-order-note-block -->\n\n';
+	const terms = /<!-- wp:woocommerce\/checkout-terms-block [^]*?<!-- \/wp:woocommerce\/checkout-terms-block -->/.exec( first.content )[ 0 ];
+	const edited = first.content.replace( `\n\n${ terms }`, '' ).replace( '<!-- wp:woocommerce/checkout-actions-block', `${ note }${ terms }\n\n<!-- wp:woocommerce/checkout-actions-block` );
+	const kept = applyCheckoutPlan( edited, plan, { firstRun: false } );
+	assert.equal( kept.content, edited, 'the client\'s markup is left as they made it' );
+	assert.ok( kept.notes.some( ( l ) => /checkout-order-note-block: the page holds it after the step's first run .*kept/.test( l ) ) );
+	assert.ok( kept.notes.some( ( l ) => /checkout-terms-block: the page holds it above woocommerce\/checkout-actions-block .*kept/.test( l ) ) );
+	const fresh = applyCheckoutPlan( edited, plan, { firstRun: true } );
 	assert.ok( fresh.changes.some( ( c ) => c.includes( 'checkout-order-note-block removed' ) ) );
 	assert.ok( fresh.changes.some( ( c ) => c.includes( 'checkout-terms-block moved after' ) ) );
 } );
@@ -286,12 +285,13 @@ test( 'MUST FAIL: the terms link is escaped for its attribute, and a script or d
 	assert.equal( escHtml( `a"b'c<d>&e&amp;` ), 'a&quot;b&#39;c&lt;d&gt;&amp;e&amp;' );
 } );
 
-test( 'the site build runs the step alone, against a saved page, and last in a whole build', () => {
+test( 'the site build runs the options step alone and after the shop options in a whole build, and no step writes the checkout page\'s content', () => {
 	const src = fs.readFileSync( path.join( HERE, '..', 'site-build.mjs' ), 'utf8' ).replace( /\r\n/g, '\n' );
-	assert.match( src, /if \( args\.includes\( '--checkout-content' \) \) \{\n\ttry \{\n\t\tprocess\.exit\( runCheckoutContent\( \{ repo, client, runPhp: wpEvalRunner\( target, site, repo, \{ readOnly: ! apply \} \), apply \} \) \);/ );
+	assert.match( src, /if \( args\.includes\( '--checkout-options' \) \) \{\n\ttry \{\n\t\tprocess\.exit\( runCheckoutOptions\( \{ repo, client, runPhp: wpEvalRunner\( target, site, repo, \{ readOnly: ! apply \} \), apply \} \) \);/ );
 	const whole = src.slice( src.indexOf( 'runShopOptions( { repo, client, runPhp, apply: true } )' ) );
-	assert.match( whole, /runCheckoutContent\( \{ repo, client, runPhp, apply: true \} \)/, 'a whole build writes the checkout content after the shop options' );
-	assert.match( src, /runShopOptions\( \{ repo, client, runPhp, apply: false \} \) \|\| runCheckoutContent\( \{ repo, client, runPhp, apply: false \} \)/, 'a whole dry run prints it' );
+	assert.match( whole, /runCheckoutOptions\( \{ repo, client, runPhp, apply: true \} \)/, 'a whole build writes the options after the shop options' );
+	assert.match( src, /runShopOptions\( \{ repo, client, runPhp, apply: false \} \) \|\| runCheckoutOptions\( \{ repo, client, runPhp, apply: false \} \)/, 'a whole dry run prints it' );
+	assert.doesNotMatch( src, /--checkout-content|--cart-content|runCartContent|runCheckoutContent/, 'the checkout and basket content are nodes of the templates\' trees, not page markup' );
 	const lines = outlineContent( planned( EC ).content );
 	assert.equal( lines[ 0 ].split( ' ' )[ 0 ], WC.checkout );
 	assert.ok( lines.includes( '    woocommerce/checkout-contact-information-block {"title":"Contact"}' ) );

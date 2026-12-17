@@ -43,9 +43,9 @@
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",
-		"find": "...( noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {} )",
-		"replace": "",
-		"why": "the placed note takes its link's height"
+		"find": "noteRows ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {}",
+		"replace": "{}",
+		"why": "the placed note decides no link height"
 	},
 	{
 		"file": "lib/site-build-checkout-content.mjs",

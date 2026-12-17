@@ -2,7 +2,7 @@
 // `commerceNoteLinkColour` (the only checkout link-colour setting: woocommerce/checkout has none, its sgsTermsColour paints the terms
 // line's text and is part-look's), written as the site's palette slug where the client's theme snapshot holds that colour and as a hex
 // literal only where it does not (lib/normalise.mjs::snapColour, the route's colour-to-token helper; lib/normalise.mjs::loadSnapshot
-// reads the snapshot, lib/site-build-note-look.mjs::noteLinkAttrs writes the setting). The saved inventories carry no resolved styles,
+// reads the snapshot, lib/site-build-note-look.mjs::noteLinkAttrs decides the setting). The saved inventories carry no resolved styles,
 // so each test plants the link's resolved colour on Mama's allergy-note link. A note with no link, a link hidden at every width, a
 // block without the setting, or a link with no colour writes nothing.
 // Run: node tools/run-tests.mjs tests/fix-R125-note-link-colour.test.mjs
@@ -33,7 +33,11 @@ function planFor( { colour = rgb( token.colour ), rows = ROWS, snapshot = SNAPSH
 	hide && ( e.visible = { 375: false, 768: false, 1440: false } );
 	return planCheckoutContent( checkoutDraft( { inventory, source: a.source, link: LINK } ), { noteRows: rows, snapshot } );
 }
-const noteOf = ( plan, startsWith ) => plan.inserts.find( ( i ) => NOTE === i.block && i.attrs.text.startsWith( startsWith ) )?.attrs;
+// The note's words and link are its attributes; the link's colour and height are `decided` (the handover Fill writes as it stands).
+const noteOf = ( plan, startsWith ) => {
+	const i = plan.inserts.find( ( x ) => NOTE === x.block && x.attrs.text.startsWith( startsWith ) );
+	return i ? { ...i.attrs, ...i.decided } : undefined;
+};
 
 test( 'MUST FAIL: the note link\'s colour is written as the palette slug the snapshot holds it as, not a literal', () => {
 	assert.equal( noteOf( planFor(), 'Contains oats' ).commerceNoteLinkColour, token.slug );

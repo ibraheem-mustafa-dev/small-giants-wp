@@ -11,6 +11,11 @@ import { piecesPass, placedLint } from '../lib/template-pieces-context.mjs';
 import { place } from '../lib/template-piece-woo-content.mjs';
 import { wooContentNode, defaultContent } from '../lib/woo-content-tree.mjs';
 import { openDb } from '../lib/db.mjs';
+import { skeletonNodes } from '../lib/fill-skeleton.mjs';
+import { pairedByFill, partLookModeWrites, partLookSurfacesFor, readLocators } from '../lib/fill-part-look-modes.mjs';
+import { addRefs, nodeByRef, refOf, stripRefs } from '../lib/tree.mjs';
+import { applyVerdicts } from '../lib/trial.mjs';
+import { shopLookPlan } from '../lib/site-run-shop-look.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -91,4 +96,51 @@ test( 'with no draft, the node is WooCommerce\'s default composition as nodes, o
 		}
 		assert.ok( have.length >= names.length, `${ role }: every block of the part is a node` );
 	}
+} );
+
+// A setting on a part of the Checkout block (the field labels' position, which the block's own setting record places on the checkout's
+// field class) read from the draft by part-look's offline read: Fill writes it onto the Checkout node of the template's tree, where Solve's
+// rebuild keeps it and its trial judges it. A WooCommerce host block has a setting-record entry, yet Fill's pairing cannot read its parts
+// (the draft has no element for them), so the entry does not make Fill the reader.
+test( 'MUST FAIL: a planted checkout part setting is written by Fill onto the Checkout node in the tree, and Solve\'s trial verdict reaches it', async () => {
+	const { got } = passOf( 'template-checkout' );
+	const tree = got.tree;
+	const nodesOf = skeletonNodes( tree );
+	const flat = nodesOf.map( ( r ) => r.node );
+	addRefs( tree, 'checkout' );
+	const refFor = ( n ) => refOf( n );
+	const entry = { target: { template: 'checkout' }, draftDir: 'sites/x/handoff', draftIndex: 'Checkout.dc.html' };
+	const planted = { attr: 'sgsFieldLabelPosition', value: 'above', part: 'field', property: 'position', draft: { 1440: 'above', 768: 'above', 375: 'above' } };
+	const report = { surfaces: { checkout: { block: 'woocommerce/checkout', build: { writes: [ planted ], gaps: [] } } }, refusals: [], failures: [], notes: [] };
+	const wanted = partLookSurfacesFor( { locators: readLocators(), template: 'checkout', nodes: nodesOf, surfaceKey: 'template-checkout' } );
+	assert.deepEqual( wanted.map( ( w ) => w.surface ), [ 'checkout' ], 'the checkout surface is Fill\'s to read on the checkout template' );
+	const calibrated = { settings: { sgsFieldLabelPosition: { slot: 'field' } } };
+	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey: 'template-checkout', nodes: nodesOf, flat, refOf: refFor, attrExists: () => true, pairedByFill: ( block, w ) => pairedByFill( block, calibrated, w ), out: 'O', run: async () => ( { report } ) } );
+	assert.deepEqual( out.unmapped, [] );
+	assert.equal( out.writes.length, 1 );
+	const block = flat.find( ( n ) => 'woocommerce/checkout' === n.name );
+	assert.equal( block.attributes.sgsFieldLabelPosition, 'above' );
+	assert.equal( out.writes[ 0 ].node, refOf( block ) );
+	// Solve rebuilds from this tree, so the setting is there to be judged: a rejecting trial verdict takes it back out of the tree.
+	const start = structuredClone( tree );
+	delete nodeByRef( start, refOf( block ) ).attributes.sgsFieldLabelPosition;
+	const w = { ref: refOf( block ), block: 'woocommerce/checkout', attr: 'sgsFieldLabelPosition', group: 'g', round: 1 };
+	const verdict = applyVerdicts( { tree, start, writes: [ w ], gaps: {}, blocked: new Map(), results: [ { ref: w.ref, attr: w.attr, verdict: 'reject', delta: 9, worse: [] } ] } );
+	assert.equal( nodeByRef( tree, w.ref ).attributes.sgsFieldLabelPosition, undefined );
+	assert.deepEqual( verdict.rejected, [ w ] );
+	// Negative control: with Fill's pairing the reader (an ordinary calibrated block), the entry makes the write Fill's own pairing's.
+	const plain = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey: 'template-checkout', nodes: [ { index: 0, name: 'sgs/container', node: {} } ], flat: [ { name: 'sgs/container', attributes: {} } ], refOf: () => 'r', attrExists: () => true, out: 'O', run: async () => ( { report } ) } );
+	assert.deepEqual( plain.writes, [] );
+	stripRefs( tree );
+} );
+
+test( 'MUST FAIL: the shop-look stage no longer plans the basket, the checkout or the gift switch: Fill writes them', () => {
+	const locators = readLocators();
+	const surfaces = { cart: {}, checkout: {}, 'my-account': {}, product: {} };
+	const plan = shopLookPlan( { locators, surfaces, rows: [ { postType: 'page', template: 'cart', role: 'cart' } ], keys: Object.keys( surfaces ), seed: { file: 'S', why: null } } );
+	const planned = ( plan.items || [] ).map( ( i ) => i.surface );
+	for ( const gone of [ 'cart', 'checkout', 'cart-gift' ] ) {
+		assert.equal( planned.includes( gone ), false, `${ gone } is not the stage's` );
+	}
+	assert.ok( planned.includes( 'my-account' ), 'the account is still part-look\'s' );
 } );

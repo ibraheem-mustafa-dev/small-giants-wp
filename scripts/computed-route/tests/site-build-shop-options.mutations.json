@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "site-build.mjs",
-		"find": " || runShopOptions( { repo, client, runPhp, apply: false } ) || runCheckoutContent(",
-		"replace": " || runCheckoutContent(",
+		"find": " || runShopOptions( { repo, client, runPhp, apply: false } ) || runCheckoutOptions(",
+		"replace": " || runCheckoutOptions(",
 		"why": "the dry run does not plan the shop options"
 	},
 	{

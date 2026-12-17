@@ -11,10 +11,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CART, applyCartPlan, cartDraft, cartPlanFor, giftSettings, planCartContent, runCartContent } from '../lib/site-build-cart-content.mjs';
+import { CART, cartDraft, giftSettings, planCartContent } from '../lib/site-build-cart-content.mjs';
 import { GIFT } from '../lib/site-build-checkout-content.mjs';
 import { blocksOf, parseContent, removeBlock, serializeContent } from '../lib/checkout-content-markup.mjs';
 import { parseTemplate } from '../lib/shop-parts-read.mjs';
+import { applyCartPlan, cartPlanFor } from './woo-content-text-helper.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -148,54 +149,9 @@ test( 'a page with no Cart block (a classic shortcode basket) gets nothing', () 
 	assert.equal( r.missing, true );
 } );
 
-function fakeSite( { page = DEFAULT } = {} ) {
-	const site = { page, drop: false, calls: [] };
-	site.runPhp = ( php ) => {
-		site.calls.push( php );
-		if ( php.includes( 'wp_update_post' ) ) {
-			const b64 = /base64_decode\( '([^']+)' \)/.exec( php )?.[ 1 ];
-			b64 && ! site.drop && ( site.page = Buffer.from( b64, 'base64' ).toString( 'utf8' ) );
-			return '{"ok":true,"error":""}';
-		}
-		return JSON.stringify( { id: 7, content: Buffer.from( site.page ).toString( 'base64' ), marker: '', options: {} } );
-	};
-	return site;
-}
-const writes = ( site ) => site.calls.filter( ( c ) => c.includes( 'wp_update_post' ) );
-
-test( 'the run reads the basket page, writes only with --apply, reads it back and fails when the site holds other markup', () => {
-	const site = fakeSite();
-	const log = [];
-	assert.equal( runCartContent( { repo: REPO, client: MM, runPhp: site.runPhp, apply: false, log: ( l ) => log.push( l ) } ), 0 );
-	assert.deepEqual( writes( site ), [], 'a dry run writes nothing' );
-	assert.match( site.calls.find( ( c ) => /get_option/.test( c ) ), /get_option\( 'woocommerce_cart_page_id' \)/, 'the basket page is the one WooCommerce names' );
-	assert.ok( site.calls.every( ( c ) => /get_option|wp_update_post|post_title/.test( c ) ), 'the run reads the basket page and the products, nothing else' );
-	assert.ok( log.some( ( l ) => /dry run/.test( l ) ) );
-	assert.equal( runCartContent( { repo: REPO, client: MM, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
-	assert.equal( writes( site ).length, 1 );
-	assert.doesNotMatch( writes( site )[ 0 ], /update_post_meta/, 'the basket page carries no marker' );
-	assert.equal( treeOf( site.page ).filter( ( b ) => b.name === GIFT ).length, 1 );
-	site.calls.length = 0;
-	assert.equal( runCartContent( { repo: REPO, client: MM, runPhp: site.runPhp, apply: true, log: () => {} } ), 0 );
-	assert.deepEqual( writes( site ), [], 'a page already holding the gift is not written again' );
-	const dropped = fakeSite();
-	dropped.drop = true;
-	const errors = [];
-	assert.equal( runCartContent( { repo: REPO, client: MM, runPhp: dropped.runPhp, apply: true, log: () => {}, error: ( e ) => errors.push( e ) } ), 1 );
-	assert.match( errors[ 0 ], /holds other markup than was written/ );
-	// A client whose cart surface has no draft page (Eye Care's basket is WooCommerce's own) has nothing to do and reads no site.
-	const none = fakeSite();
-	const said = [];
-	assert.equal( runCartContent( { repo: REPO, client: 'eye-care-ward-end', runPhp: none.runPhp, apply: true, log: ( l ) => said.push( l ) } ), 0 );
-	assert.deepEqual( none.calls, [] );
-	assert.match( said[ 0 ], /nothing to do/ );
-} );
-
-test( 'the site build runs the step alone, against a saved page, and after the checkout content in a whole build', () => {
+test( 'the site build has no step that writes the basket page: the basket\'s extra blocks are nodes of the cart template\'s tree', () => {
 	const src = fs.readFileSync( path.join( HERE, '..', 'site-build.mjs' ), 'utf8' ).replace( /\r\n/g, '\n' );
-	assert.match( src, /if \( args\.includes\( '--cart-content' \) \) \{\n\ttry \{\n\t\tprocess\.exit\( runCartContent\( \{ repo, client, runPhp: wpEvalRunner\( target, site, repo, \{ readOnly: ! apply \} \), apply \} \) \);/ );
-	assert.match( src, /args\.includes\( '--cart-content' \) \? runCartContent\( \{ repo, client, content \} \) : runCheckoutContent/ );
-	const whole = src.slice( src.indexOf( 'runCheckoutContent( { repo, client, runPhp, apply: true } )' ) );
-	assert.match( whole, /if \( ! templatesOnly && ! onlyRows && 0 !== runCartContent\( \{ repo, client, runPhp, apply: true \} \) \) \{\n\t\tthrow new Error\( 'the cart content did not complete' \);/, 'a whole build writes the basket content after the checkout content, and a failure stops it' );
-	assert.match( src, /runCheckoutContent\( \{ repo, client, runPhp, apply: false \} \) \|\| runCartContent\( \{ repo, client, runPhp, apply: false \} \)/, 'a whole dry run prints it' );
+	assert.doesNotMatch( src, /cart-content|runCartContent/ );
+	const lib = fs.readFileSync( path.join( HERE, '..', 'lib', 'site-build-cart-content.mjs' ), 'utf8' );
+	assert.doesNotMatch( lib, /runCartContent|wp_update_post|readWooPage|writeWooPage/, 'the module plans and applies to a tree; it writes no page' );
 } );

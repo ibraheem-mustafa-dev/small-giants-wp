@@ -26,7 +26,11 @@ function planFor( { rows = ROWS, tweak = null } = {} ) {
 	tweak && tweak( inventory );
 	return planCheckoutContent( checkoutDraft( { inventory, source: a.source, link: LINK } ), { noteRows: rows } );
 }
-const noteOf = ( plan, startsWith ) => plan.inserts.find( ( i ) => NOTE === i.block && i.attrs.text.startsWith( startsWith ) )?.attrs;
+// The note's words and link are its attributes; the link's height is `decided` (the handover Fill writes as it stands).
+const noteOf = ( plan, startsWith ) => {
+	const i = plan.inserts.find( ( x ) => NOTE === x.block && x.attrs.text.startsWith( startsWith ) );
+	return i ? { ...i.attrs, ...i.decided } : undefined;
+};
 const LINK_KEY = 'Root/116#0';
 
 test( 'MUST FAIL: the allergy note\'s link takes the draft\'s 17px height as its minimum height, so the line is not 44px tall', () => {

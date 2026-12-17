@@ -22,9 +22,9 @@ const repoWith = ( files ) => {
 	return repo;
 };
 const ROWS = ( ids = {} ) => [ row( { slug: 'cart', title: 'Your bag', template: 'cart', id: ids.cart ?? null } ), row( { slug: 'checkout', title: 'Checkout', template: 'checkout', id: ids.checkout ?? null } ) ];
-// A copy holding the theme's cart part: WooCommerce's piece is in the part, but the tree holds no core/post-content.
+// A copy holding the theme's cart part: WooCommerce's piece is in the part, but the tree holds no WooCommerce block of its own.
 const PART_ONLY = [ { name: 'core/template-part', attributes: { slug: 'header' } }, { name: 'sgs/container', innerBlocks: [ { name: 'core/template-part', attributes: { slug: 'sgs-cart-content' } } ] } ];
-const WITH_REGION = [ { name: 'sgs/container', innerBlocks: [ { name: 'core/post-content' } ] } ];
+const WITH_REGION = [ { name: 'sgs/container', innerBlocks: [ { name: 'woocommerce/cart' }, { name: 'woocommerce/checkout' } ] } ];
 const UNPLAYED_CART = { target: { template: 'cart' }, copy: { from: 'page', unplayed: 'page:cart' } };
 const PLAYED = ( slug ) => ( { target: { template: slug }, copy: { from: 'fill', row: `page:${ slug }` } } );
 const planWith = ( files ) => planBuild( { rows: ROWS(), state: state(), repo: repoWith( files ), client: 'c' } );
@@ -61,8 +61,8 @@ test( 'NEGATIVE: a drawn cart or checkout copy with no region block still stops 
 		'sites/c/build/trees/template/checkout.json': PART_ONLY,
 	} );
 	assert.equal( refusals( p ).length, 2, p.problems.join( '\n' ) );
-	assert.match( refusals( p ).join( '\n' ), /the cart template .* holds no core\/post-content/ );
-	assert.match( refusals( p ).join( '\n' ), /the checkout template .* holds no core\/post-content/ );
+	assert.match( refusals( p ).join( '\n' ), /the cart template .* holds no woocommerce\/cart/ );
+	assert.match( refusals( p ).join( '\n' ), /the checkout template .* holds no woocommerce\/checkout/ );
 } );
 
 test( 'NEGATIVE: a played template surface wins over its rows\' noDraft entries; a drawn copy holding the region is built', () => {

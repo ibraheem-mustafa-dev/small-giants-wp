@@ -12,9 +12,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CART, EMPTY_PARTS, applyCartPlan, cartDraft, cartPlanFor, planCartContent } from '../lib/site-build-cart-content.mjs';
+import { CART, EMPTY_PARTS, cartDraft, planCartContent } from '../lib/site-build-cart-content.mjs';
 import { blocksOf, parseContent } from '../lib/checkout-content-markup.mjs';
 import { parseTemplate } from '../lib/shop-parts-read.mjs';
+import { applyCartPlan, cartPlanFor } from './woo-content-text-helper.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -78,7 +79,7 @@ test( 'a second run changes nothing and says nothing; a client\'s own content in
 	const edited = DEFAULT.replace( '<!-- wp:woocommerce/product-new {"columns":4,"rows":1} /-->', '<!-- wp:paragraph --><p>Mine</p><!-- /wp:paragraph -->' );
 	const kept = applyCartPlan( edited, plan );
 	assert.match( EMPTY.exec( kept.content )[ 1 ], /<p>Mine<\/p>/ );
-	assert.ok( kept.notes.some( ( n ) => /empty-cart-block: the page holds content other than WooCommerce's stock/.test( n ) ), kept.notes.join( '; ' ) );
+	assert.ok( kept.notes.some( ( n ) => /empty-cart-block: the content holds more than WooCommerce's stock, kept/.test( n ) ), kept.notes.join( '; ' ) );
 } );
 
 test( 'a heading tag or the largest line is the heading; lines under it are text; a link to a page of the site is a button with its address', () => {
@@ -117,5 +118,5 @@ test( 'control: a draft with no empty state plans no replacement, and a page wit
 	assert.equal( plan.replaces.length, 1 );
 	const bare = DEFAULT.replace( EMPTY, '' );
 	const r = applyCartPlan( bare, plan );
-	assert.ok( r.notes.some( ( n ) => /woocommerce\/empty-cart-block: the page holds no such block/.test( n ) ), r.notes.join( '; ' ) );
+	assert.ok( r.notes.some( ( n ) => /woocommerce\/empty-cart-block: the content holds no such block/.test( n ) ), r.notes.join( '; ' ) );
 } );

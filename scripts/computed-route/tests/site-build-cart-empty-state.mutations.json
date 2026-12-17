@@ -37,8 +37,8 @@
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",
-		"find": "if ( ! kids.length || ! kids.every( STOCK_EMPTY ) ) {",
-		"replace": "if ( ! kids.length ) {",
+		"find": "if ( ! replaceAny && ( ! kids.length || ! kids.every( STOCK_EMPTY ) ) ) {",
+		"replace": "if ( ! replaceAny && ! kids.length ) {",
 		"why": "a client's own content in the block is kept"
 	},
 	{
