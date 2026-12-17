@@ -16,6 +16,11 @@
  *      browsers whose owner script is no longer running — left by a run that was killed outright,
  *      where no exit handler could run.
  *
+ * A script that has awaited `browser.close()` calls `.disarm()` on what `closeBrowserOnExit()`
+ * returned: Playwright's close resolves only once the browser process has exited, so the exit
+ * scan has nothing left to find, and on Windows that scan starts PowerShell (9 to 12 seconds on a
+ * busy machine, measured 2026-12-17).
+ *
  * Windows kills with `taskkill /T /F` (Chrome's renderer and GPU children go with it); elsewhere
  * SIGKILL on the browser process.
  *
@@ -100,7 +105,7 @@ function sweepOrphans() {
 /**
  * Kill this script's tagged browser on every way out of the script, and sweep orphans now.
  *
- * @return {Function} The clean-up, callable directly.
+ * @return {Function} The clean-up, callable directly; its `.disarm()` cancels it once the browser is closed.
  */
 function closeBrowserOnExit() {
 	sweepOrphans();
@@ -111,6 +116,9 @@ function closeBrowserOnExit() {
 		}
 		done = true;
 		taggedBrowsers().filter( ( b ) => b.owner === process.pid ).forEach( ( b ) => killTree( b.pid ) );
+	};
+	kill.disarm = () => {
+		done = true;
 	};
 	process.once( 'exit', kill );
 	for ( const sig of [ 'SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK' ] ) {

@@ -14,6 +14,9 @@ import { lintRun } from '../lib/lint.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const WALKER = path.join( HERE, '..', 'draft-live-walk.mjs' );
+// A walk of this tiny page takes 60 to 95 s (browser start, four states at two widths, two process scans); the
+// limit leaves room for a suite running other work at the same time, where 110 s was passed on 2026-12-17.
+const WALK_LIMIT = 300000;
 const PAGE = `<!doctype html><html><head><style>body{margin:0}@media (max-width:600px){#wide{display:none}}</style></head><body>
 <header id="bar"><span id="label">Start</span> <button id="go">Go</button> <button id="wide">Wide</button></header>
 <script>go.onclick = () => { label.textContent = 'Gone'; }; wide.onclick = () => { label.textContent = 'Wide'; };</script></body></html>`;
@@ -40,8 +43,8 @@ before( () => {
 };
 ` );
 	const out = path.join( dir, 'out' );
-	const r = spawnSync( process.execPath, [ WALKER, path.join( dir, 'cfg.mjs' ), '--out', out, '--headless', '--no-review', '--lean' ], { encoding: 'utf8', timeout: 110000 } );
-	const report = fs.existsSync( path.join( out, 'report.json' ) ) ? JSON.parse( fs.readFileSync( path.join( out, 'report.json' ), 'utf8' ) ) : { runs: [], failed: `${ r.stdout }\n${ r.stderr }` };
+	const r = spawnSync( process.execPath, [ WALKER, path.join( dir, 'cfg.mjs' ), '--out', out, '--headless', '--no-review', '--lean' ], { encoding: 'utf8', timeout: WALK_LIMIT } );
+	const report = fs.existsSync( path.join( out, 'report.json' ) ) ? JSON.parse( fs.readFileSync( path.join( out, 'report.json' ), 'utf8' ) ) : { runs: [], failed: `${ r.error ? r.error.message + ' (the walk was cut off before it wrote report.json)\n' : '' }${ r.stdout }\n${ r.stderr }` };
 	walk = { report, status: r.status, stdout: r.stdout, md: fs.existsSync( path.join( out, 'report.md' ) ) ? fs.readFileSync( path.join( out, 'report.md' ), 'utf8' ) : '' };
 } );
 after( () => fs.rmSync( dir, { recursive: true, force: true } ) );

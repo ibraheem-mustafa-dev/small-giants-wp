@@ -356,7 +356,7 @@ async function walkSide( browser, side, width, draftStates = null ) {
 // PARITY_PROXY_SPKI (the proxy CA's SPKI hash) trusts that one key and routes through HTTPS_PROXY;
 // PARITY_CHROMIUM points at the installed browser. Unset (a local run), nothing changes.
 const cloudProxy = process.env.PARITY_PROXY_SPKI && process.env.HTTPS_PROXY;
-closeOnExit.closeBrowserOnExit();
+const closeBrowser = closeOnExit.closeBrowserOnExit();
 const browser = await chromium.launch( {
 	headless: argv.includes( '--headless' ),
 	args: [ '--hide-scrollbars', ...closeOnExit.browserOwnerArgs(), ...( cloudProxy ? [ '--ignore-certificate-errors-spki-list=' + process.env.PARITY_PROXY_SPKI ] : [] ) ],
@@ -416,6 +416,7 @@ for ( const { width, draft, live } of walked ) {
 	}
 }
 await browser.close();
+closeBrowser.disarm();
 const measured = results.runs.filter( ( r ) => ! r.notApplicable );
 const unseen = false === cfg.links || lean || ! measured.length ? [] : unseenLabels( cfg, allLiveLinks, origins ).filter( ( r ) => ! linksSeen.has( r.key ) );
 if ( unseen.length ) {

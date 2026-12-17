@@ -1,0 +1,6 @@
+[
+	{ "file": "../lib/close-browser-on-exit.js", "find": "kill.disarm = () => {\n\t\tdone = true;\n\t};", "replace": "kill.disarm = () => {};", "why": "disarm does nothing, the exit scan still runs" },
+	{ "file": "../lib/close-browser-on-exit.js", "find": "\tconst kill = () => {\n\t\tif ( done ) {", "replace": "\tconst kill = () => {\n\t\tif ( false ) {", "why": "an armed clean-up no longer guards against running twice, and a disarm is ignored" },
+	{ "file": "draft-live-walk.mjs", "find": "await browser.close();\ncloseBrowser.disarm();", "replace": "await browser.close();", "why": "the walker never disarms, every walk pays the exit scan" },
+	{ "file": "draft-live-walk.mjs", "find": "await browser.close();\ncloseBrowser.disarm();", "replace": "closeBrowser.disarm();\nawait browser.close();", "why": "disarmed before the browser is closed, a failing close leaves the browser behind" }
+]
