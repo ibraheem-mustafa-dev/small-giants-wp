@@ -6,7 +6,12 @@
  * that holds the block. This is the gate that loads it.
  *
  * Usage (repo root; the mirror must already hold the build under test, `scripts/local-wp/sync-build.sh <local-site>`):
- *   node plugins/sgs-blocks/scripts/editor-crash/check-editor-loads.mjs --site local-indus [--ids 90,149] [--limit N] [--strict-invalid]
+ *   node plugins/sgs-blocks/scripts/editor-crash/check-editor-loads.mjs --site local-indus [--ids 90,149] [--limit N] [--strict-invalid] [--parallel N]
+ *
+ * --parallel N opens N editor pages at once in the one signed-in browser context (default 3; 1 is one after another). The first target
+ * always runs alone: it carries the name check and the planted crash. Measured 2026-12-17 on a scratch copy of local-indus, 24 targets:
+ * 1 at a time 195 s, 3 at once 69 to 72 s and 4 at once 68 s, every run clean; 8 at once 119 s and, in another run, a failed
+ * no-content-write row (the editor's autosave attempt, aborted by the guard), so 3 is the default.
  *
  * What it records for every target (each in its own editor load):
  *   crashed    elements the editor draws for a block whose edit() threw: "This block has encountered an error ..."
@@ -40,6 +45,7 @@ if ( ! siteKey || ! /^local-[a-z0-9-]+$/.test( siteKey ) ) {
 const onlyIds = option( 'ids' ) ? option( 'ids' ).split( ',' ).map( ( v ) => v.trim() ).filter( Boolean ) : null;
 const limit = Number( option( 'limit', '0' ) ); // 0 = every target
 const strictInvalid = args.includes( '--strict-invalid' );
+const parallel = Math.max( 1, Math.floor( Number( option( 'parallel', '3' ) ) ) || 1 );
 const reporter = makeReporter();
 const { verdict, control, note, attempt } = reporter;
 
@@ -111,15 +117,21 @@ function plantCrash() {
 
 const browser = await chromium.launch( { headless: true } );
 const context = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
-const page = await context.newPage();
 const writes = [];
-let consoleErrors = [];
-page.on( 'dialog', ( dialog ) => dialog.accept().catch( () => {} ) );
-page.on( 'pageerror', ( error ) => consoleErrors.push( `pageerror: ${ String( error.message ).slice( 0, 200 ) }` ) );
-page.on( 'console', ( message ) => {
-	if ( message.type() === 'error' && ! /Failed to load resource/i.test( message.text() ) ) consoleErrors.push( message.text().slice( 0, 200 ) );
-} );
-const guardWrites = () => page.route( '**/*', ( route ) => {
+/** A page of the context with its own list of console errors: { page, errors }. */
+async function newWorker() {
+	const worker = { page: await context.newPage(), errors: [] };
+	worker.page.on( 'dialog', ( dialog ) => dialog.accept().catch( () => {} ) );
+	worker.page.on( 'pageerror', ( error ) => worker.errors.push( `pageerror: ${ String( error.message ).slice( 0, 200 ) }` ) );
+	worker.page.on( 'console', ( message ) => {
+		if ( message.type() === 'error' && ! /Failed to load resource/i.test( message.text() ) ) worker.errors.push( message.text().slice( 0, 200 ) );
+	} );
+	return worker;
+}
+const main = await newWorker();
+const page = main.page;
+// On the context, so every page it opens is guarded.
+const guardWrites = () => context.route( '**/*', ( route ) => {
 	const request = route.request();
 	if ( [ 'GET', 'HEAD', 'OPTIONS' ].includes( request.method() ) || /\/wp\/v2\/block-renderer\//.test( request.url() ) ) return route.continue();
 	writes.push( `${ request.method() } ${ request.url() }` );
@@ -189,8 +201,8 @@ if ( ! targets ) await finish();
 note( 'targets', { count: targets.length } );
 
 /** Opens one target and waits for its blocks to load and stop changing. Returns the editor state. */
-async function openTarget( target ) {
-	consoleErrors = [];
+async function openTarget( { page, errors }, target ) {
+	errors.length = 0;
 	await page.goto( `${ site.url }${ target.url }`, { waitUntil: 'domcontentloaded', timeout: 60000 } );
 	await page.waitForSelector( 'iframe[name="editor-canvas"]', { timeout: 60000 } );
 	const deadline = Date.now() + 60000;
@@ -210,37 +222,52 @@ async function openTarget( target ) {
 	return page.evaluate( readEditorState );
 }
 
-let controlDone = false;
-let namesChecked = false;
-for ( const target of targets ) {
-	const state = await attempt( `open ${ target.label }`, () => openTarget( target ) );
-	if ( ! state ) continue;
-	const errors = [ ...new Set( consoleErrors ) ];
+/** Opens one target on `worker` and records its verdicts. Returns the editor state, or null when the target could not be opened. */
+async function checkTarget( worker, target ) {
+	const state = await attempt( `open ${ target.label }`, () => openTarget( worker, target ) );
+	if ( ! state ) return null;
+	const errors = [ ...new Set( worker.errors ) ];
 	verdict( state.crashed.length === 0, `no-crash ${ target.label }`, { blocks: state.blocks, crashed: [ ...new Set( state.crashed ) ] } );
 	verdict( errors.length === 0, `no-console-error ${ target.label }`, { errors: errors.slice( 0, 3 ) } );
 	if ( state.invalid.length ) {
 		if ( strictInvalid ) verdict( false, `no-invalid-block ${ target.label }`, { invalid: [ ...new Set( state.invalid ) ] } );
 		else note( `invalid-blocks ${ target.label }`, { count: state.invalid.length, types: [ ...new Set( state.invalid ) ].slice( 0, 5 ) } );
 	}
-	if ( ! namesChecked ) {
-		namesChecked = true;
-		const byPackage = importedNamesByPackage();
-		const wanted = runtimeOnlyPackages( byPackage ).map( ( pkg ) => [ pkg, [ ...byPackage.get( pkg ) ] ] );
-		await attempt( 'runtime-import-names', async () => {
-			const missing = await page.evaluate( missingRuntimeNames, wanted );
-			verdict( missing.length === 0, 'every-wordpress-import-exists-at-runtime', { packages: wanted.length, names: wanted.reduce( ( n, [ , list ] ) => n + list.length, 0 ), missing } );
-			const wrong = await page.evaluate( missingRuntimeNames, [ [ '@wordpress/dom', [ 'stripHTML' ] ] ] );
-			control( wrong.length === 1, 'name-check-sees-the-stripHTML-mistake', { reported: wrong } );
-		} );
-	}
-	if ( ! controlDone ) {
-		controlDone = true;
-		await attempt( 'negative-control', async () => {
-			await page.evaluate( plantCrash );
-			await page.waitForTimeout( 1500 );
-			const after = await page.evaluate( readEditorState );
-			control( after.crashed.includes( 'sgs-gate/planted-crash' ), 'detector-sees-a-planted-crash', { crashed: [ ...new Set( after.crashed ) ].slice( 0, 3 ) } );
-		} );
+	return state;
+}
+
+/** On the first editor that opened: the runtime-import name check and the negative control (a planted crash the detector must see). */
+async function checkOnce() {
+	const byPackage = importedNamesByPackage();
+	const wanted = runtimeOnlyPackages( byPackage ).map( ( pkg ) => [ pkg, [ ...byPackage.get( pkg ) ] ] );
+	await attempt( 'runtime-import-names', async () => {
+		const missing = await page.evaluate( missingRuntimeNames, wanted );
+		verdict( missing.length === 0, 'every-wordpress-import-exists-at-runtime', { packages: wanted.length, names: wanted.reduce( ( n, [ , list ] ) => n + list.length, 0 ), missing } );
+		const wrong = await page.evaluate( missingRuntimeNames, [ [ '@wordpress/dom', [ 'stripHTML' ] ] ] );
+		control( wrong.length === 1, 'name-check-sees-the-stripHTML-mistake', { reported: wrong } );
+	} );
+	await attempt( 'negative-control', async () => {
+		await page.evaluate( plantCrash );
+		await page.waitForTimeout( 1500 );
+		const after = await page.evaluate( readEditorState );
+		control( after.crashed.includes( 'sgs-gate/planted-crash' ), 'detector-sees-a-planted-crash', { crashed: [ ...new Set( after.crashed ) ].slice( 0, 3 ) } );
+	} );
+}
+
+// Targets run one after another until the first editor has opened and carried the two checks above; the rest share `parallel` pages.
+let next = 0;
+let once = false;
+while ( next < targets.length && ! once ) {
+	if ( await checkTarget( main, targets[ next++ ] ) ) {
+		once = true;
+		await checkOnce();
 	}
 }
+const queue = targets.slice( next );
+const workers = [ main ];
+for ( let i = 1; i < Math.min( parallel, queue.length ); i++ ) workers.push( await newWorker() );
+note( 'pages-at-once', { parallel: workers.length } );
+await Promise.all( workers.map( async ( worker ) => {
+	while ( queue.length ) await checkTarget( worker, queue.shift() );
+} ) );
 await finish();
