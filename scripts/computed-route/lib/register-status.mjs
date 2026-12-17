@@ -1,9 +1,11 @@
 // The status of each register item in a ledger run (tools/register-status.mjs). The register map (sites/<client>/build/qa/register-map.json)
 // says which ledger rows are each item's fault; an item is `fixed` when every one of its rows is gone from the run, `still` when any
 // row remains, `not-in-ledger` when the ledger cannot see it (the map says why), and `unreadable` when the run holds none of the
-// surfaces or widths its rows are read at. Pure functions.
+// surfaces or widths its rows are read at. `staleness` says whether the map was judged on an older run than the one read, and which
+// not-in-ledger items now have rows holding their measured draft and clone values. Pure functions.
 import { entriesOf, rowKey } from './ledger-compare.mjs';
 import { hoverRelabelKey, GRID_TRACKS } from './ledger-noise.mjs';
+import { candidatesFor, valueNamed } from './register-candidates.mjs';
 
 export const STATUSES = [ 'fixed', 'still', 'noisy', 'not-in-ledger', 'unreadable' ];
 
@@ -86,11 +88,45 @@ export function statusChange( before, after ) {
 	return out;
 }
 
+// The date (YYYY-MM-DD) of a ledger run: the newest fill run folder or skeleton inventory any of its surfaces was read from.
+export function runDateOf( ledgers ) {
+	const dates = Object.values( ledgers ).flatMap( ( l ) => [ String( l.fillRun ?? '' ).split( /[\\/]/ ).pop(), l.records?.inventory?.written ] ).map( ( s ) => String( s ?? '' ).match( /^\d{4}-\d{2}-\d{2}/ )?.[ 0 ] ).filter( Boolean );
+	return dates.length ? dates.sort().pop() : null;
+}
+
+// Whether the map's judgements are older than the run: { mapRun, run, stale, notInLedger, rejudge }. A map is stale when it records
+// no run date, or the run is newer than the run it was built on; its not-in-ledger reasons were then judged on code that has since
+// changed. recheck ({ id: { verdict, draft, clone, widths } }, the per-item reads tools/register-candidates.mjs takes) lets each
+// not-in-ledger item the recheck did not call fixed be searched again: rejudge lists the items a row of this run now holds both
+// the item's draft value and its clone value for, with those rows.
+export function staleness( map, ledgers, recheck = null ) {
+	const mapRun = map.ledger?.run ?? null;
+	const run = runDateOf( ledgers );
+	const notIn = Object.entries( map.items ?? {} ).filter( ( [ , i ] ) => ! i.rows?.length ).map( ( [ id ] ) => id );
+	const rejudge = {};
+	for ( const id of notIn ) {
+		const r = recheck?.[ id ];
+		if ( ! r?.draft || ! r?.clone || 'fixed' === r.verdict ) {
+			continue;
+		}
+		const rows = candidatesFor( ledgers, r, { top: 20, min: 4 } ).filter( ( c ) => valueNamed( c.entry.draft, String( r.draft ) ) && valueNamed( c.entry.live, String( r.clone ) ) );
+		if ( rows.length ) {
+			rejudge[ id ] = rows.map( ( c ) => `${ c.entry.surface } ${ c.entry.draftKey ?? c.entry.ref } ${ c.entry.property }@${ c.widths.join( '/' ) }` );
+		}
+	}
+	return { mapRun, run, stale: ! mapRun || ( !! run && run > mapRun ), notInLedger: notIn.length, rejudge };
+}
+
+const staleLines = ( s ) => [
+	...( s.stale ? [ `The map was built on ${ s.mapRun ?? 'an unrecorded run' }; this run is ${ s.run ?? 'undated' }. Its ${ s.notInLedger } not-in-ledger reasons were judged on an older run: re-judge them (tools/register-candidates.mjs) before trusting the not-in-ledger count.`, '' ] : [] ),
+	...( Object.keys( s.rejudge ).length ? [ `Not-in-ledger items a row of this run now holds the draft and clone values of (re-judge): ${ Object.entries( s.rejudge ).map( ( [ id, rows ] ) => `${ id } (${ rows.slice( 0, 3 ).join( '; ' ) }${ rows.length > 3 ? `; ${ rows.length - 3 } more` : '' })` ).join( ', ' ) }.`, '' ] : [] ),
+];
+
 const mdRow = ( id, i ) => `| ${ id } | ${ i.status } | ${ i.rows } | ${ i.present.length } | ${ i.gone.length } | ${ ( i.why ?? ( i.noisy?.length ? `noisy: ${ i.noisy.join( ', ' ) } is a known noisy row (lib/ledger-noise.mjs)` : '' ) ).replace( /\|/g, '/' ).slice( 0, 90 ) } |`;
 
 export function statusMarkdown( result, change = null ) {
 	const c = result.counts;
-	const out = [ '# Register status', '', `fixed ${ c.fixed }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }.`, '' ];
+	const out = [ '# Register status', '', `fixed ${ c.fixed }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }.`, '', ...( result.staleness ? staleLines( result.staleness ) : [] ) ];
 	if ( change ) {
 		out.push( `Since the baseline: newly fixed ${ change.newlyFixed.length } (${ change.newlyFixed.join( ', ' ) || '-' }); regression ${ change.regression.length } (${ change.regression.join( ', ' ) || '-' }); still ${ change.stillStill.length }; unreadable ${ change.unreadable.length }.`, '' );
 	}

@@ -6,7 +6,7 @@
 // Negative controls: the run the map was built from marks every item still; a renumbered ref changes nothing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { statusOf, statusChange, mapRowKeys, statusMarkdown } from '../lib/register-status.mjs';
+import { statusOf, statusChange, mapRowKeys, statusMarkdown, staleness, runDateOf } from '../lib/register-status.mjs';
 import { candidatesFor, scoreEntry, numbersIn } from '../lib/register-candidates.mjs';
 
 const row = ( over = {} ) => ( { ref: 'cr-ref-s-1', draftKey: 'Root/1#0', part: '', property: 'font-size', state: 'rest', stage: 'block-render', draft: '14px', live: { value: '9.5px' }, widths: [ 1440 ], ...over } );
@@ -101,4 +101,44 @@ test( 'candidates: the row whose draft and clone values are the item\'s values s
 	assert.ok( c.every( ( x ) => x.entry.property !== 'gap' ) );
 	assert.deepEqual( numbersIn( 'x 11.5px, -2' ), [ 11.5, -2 ] );
 	assert.ok( scoreEntry( { property: 'gap', draft: '40px', live: '3px', width: 1440, surface: 's' }, item ) < 3 );
+} );
+
+const dated = ( rows, fillRun ) => ( { ...ledger( rows ), fillRun } );
+
+test( 'MUST FAIL: a map built on an older run than the one read is stale, and says how many reasons need re-judging', () => {
+	const m = { ledger: { run: '2026-12-10' }, items: { A: { notInLedger: 'value-not-measured: no row' }, B: { rows: [ mr() ] } } };
+	const s = staleness( m, { s: dated( [], 'E:\\qa\\fill\\s\\2026-12-17T10-33-12' ) } );
+	assert.deepEqual( [ s.mapRun, s.run, s.stale, s.notInLedger ], [ '2026-12-10', '2026-12-17', true, 1 ] );
+	assert.match( statusMarkdown( { ...statusOf( m, { s: ledger( [] ) } ), staleness: s } ), /built on 2026-12-10; this run is 2026-12-17\. Its 1 not-in-ledger/ );
+} );
+
+test( 'negative control: a map built on the run it is read against is not stale, and says nothing', () => {
+	const m = { ledger: { run: '2026-12-17' }, items: { A: { notInLedger: 'x' } } };
+	const s = staleness( m, { s: dated( [], 'qa/fill/s/2026-12-17T10-33-12' ) } );
+	assert.equal( s.stale, false );
+	assert.doesNotMatch( statusMarkdown( { ...statusOf( m, { s: ledger( [] ) } ), staleness: s } ), /built on|re-judge/ );
+} );
+
+test( 'MUST FAIL: a map that records no run date is stale; the run date is the newest fill folder or inventory', () => {
+	assert.equal( staleness( { items: {} }, { s: dated( [], 'x/2026-12-10T00-00-00' ) } ).stale, true );
+	assert.equal( runDateOf( { a: dated( [], 'x/2026-12-10T00-00-00' ), b: { ...ledger( [] ), records: { inventory: { written: '2026-12-14T09:00:00Z' } } } } ), '2026-12-14' );
+	assert.equal( runDateOf( { a: ledger( [] ) } ), null );
+} );
+
+test( 'MUST FAIL: a not-in-ledger item a row now holds both measured values of is listed to re-judge; one value alone, or a fixed recheck, is not', () => {
+	const m = { ledger: { run: '2026-12-10' }, items: { A: { notInLedger: 'value-not-measured' }, B: { notInLedger: 'value-not-measured' }, C: { notInLedger: 'value-not-measured' }, D: { rows: [ mr() ] } } };
+	const runs = { s: dated( [ row() ], 'x/2026-12-17T00-00-00' ) };
+	const recheck = {
+		A: { verdict: 'still', draft: 'heading 14px', clone: 'heading 9.5px', widths: [ 1440 ] },
+		B: { verdict: 'still', draft: 'heading 14px', clone: 'heading 20px', widths: [ 1440 ] },
+		C: { verdict: 'fixed', draft: 'heading 14px', clone: 'heading 9.5px', widths: [ 1440 ] },
+		D: { verdict: 'still', draft: 'heading 14px', clone: 'heading 9.5px', widths: [ 1440 ] },
+	};
+	const s = staleness( m, runs, recheck );
+	assert.deepEqual( Object.keys( s.rejudge ), [ 'A' ] );
+	assert.match( s.rejudge.A[ 0 ], /^s Root\/1#0 font-size@1440$/ );
+	assert.match( statusMarkdown( { ...statusOf( m, runs ), staleness: s } ), /re-judge\): A \(s Root\/1#0 font-size@1440\)/ );
+	assert.deepEqual( staleness( m, runs ).rejudge, {} );
+	const many = { ...s, rejudge: { A: [ 'r1', 'r2', 'r3', 'r4', 'r5' ] } };
+	assert.match( statusMarkdown( { ...statusOf( m, runs ), staleness: many } ), /A \(r1; r2; r3; 2 more\)/ );
 } );
