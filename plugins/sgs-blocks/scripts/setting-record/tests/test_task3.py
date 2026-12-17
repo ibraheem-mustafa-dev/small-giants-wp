@@ -208,6 +208,8 @@ def test_a_block_written_in_sass_has_its_rules_read(tmp_path, monkeypatch):
     (plugin / 'assets' / 'css').mkdir(parents=True)
     (plugin / 'src' / 'blocks' / 'demo' / 'style.scss').write_text('.sgs-demo { &__part { color: red; } }', encoding='utf-8')
     monkeypatch.setenv('SGS_SASS', D.sass_command(PLUGIN)[0])
+    # The scratch plugin has no node_modules; the build's CSS rewrites (diff.py::node_env) take the real plugin's packages.
+    monkeypatch.setenv('SGS_NODE_PATH', str(PLUGIN / 'node_modules'))
     rules = D.static_rules(plugin, 'demo', [])
     assert ('.sgs-demo__part', 'color', 'red', '', 'src/blocks/demo/style.scss') in rules
 

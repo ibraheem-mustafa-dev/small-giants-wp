@@ -70,10 +70,10 @@ REDESIGN = REPO / "sites/mamas-munches-redesign/build/intake/intake.json"
 
 
 def _translucent_rows():
-    """The redesign client's real intake rows whose colour carries alpha (--mm-rule, --mm-rule-soft, --mm-tape)."""
+    """The redesign client's real intake rows whose colour carries alpha (--mm-rule, --mm-rule-soft, --mm-tape, --mm-underline)."""
     rows = json.loads(REDESIGN.read_text(encoding="utf-8"))["palette"]["rows"]
     picked = [(r["token"], r["hex"], r["role"]) for r in rows if len(r["hex"]) == 9]
-    assert {t for t, _, _ in picked} == {"--mm-rule", "--mm-rule-soft", "--mm-tape"}
+    assert {t for t, _, _ in picked} == {"--mm-rule", "--mm-rule-soft", "--mm-tape", "--mm-underline"}
     return picked
 
 

@@ -76,7 +76,11 @@ def test_folding_sums_a_signature_met_on_several_pages():
 def test_other_entry_drafts_come_from_the_manifest():
     handoff = REPO / "sites" / "mamas-munches-redesign" / "handoff"
     names = [p.name for p in entry_buttons.other_entry_drafts(handoff, "Home.dc.html")]
-    assert len(names) == 10 and "Home.dc.html" not in names and names[0] == "Shop.dc.html"
+    # The manifest's entry_drafts, less the entry draft itself, in manifest order: the count follows the export (it was 10
+    # before the blog drafts joined), so it is read from the manifest rather than written here.
+    entries = json.loads((handoff / "MANIFEST.json").read_text(encoding="utf-8"))["entry_drafts"]
+    assert names == [n for n in entries if n != "Home.dc.html" and (handoff / n).is_file()]
+    assert len(names) >= 10 and "Home.dc.html" not in names and names[0] == "Shop.dc.html"
 
 
 def test_a_merge_keeps_every_committed_preset_key_the_run_did_not_measure():
