@@ -89,17 +89,17 @@
  ],
  "proofCache": [
   {
-   "fp": "6b979ebdc316b243",
+   "fp": "27e347eb457749d2",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d35acf0862d0d033",
+   "fp": "bd5f16a76f7b6452",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4d4695c75c771ddf",
+   "fp": "66dc2b06ee6f7dfe",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -137,7 +137,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "4a7c0decf65d9e2e",
+  "check": "c9111bee229b19f7",
   "inputs": {
    "includes/account/helpers-account-render-css.php": "703bbb983585294d",
    "includes/account/helpers-account-signed-out.php": "3f3ef7c0ec818f80",
@@ -410,10 +410,10 @@
    "reach:src/shared/carousel/arrows-row.css": "6d8156940869aad9",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
    "fixture:wc-product-filter-removable-chips.html": "8e8ff3b87345bd84",
-   "fixture-entry": "bc6b5c7d479d4909",
+   "fixture-entry": "f9cc31f9eb40764d",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "18fb0910cc05ac16",
+  "outputs": "7df6a838a76250d3",
   "theme": "121b9cf4fc282328",
   "classes": [
    "is-layout-flex",

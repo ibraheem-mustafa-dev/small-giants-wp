@@ -89,17 +89,17 @@
  ],
  "proofCache": [
   {
-   "fp": "b55bb0e9188f2758",
+   "fp": "1a1d2b472f6ac1a1",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8f534d9ad046dc95",
+   "fp": "a2f23bf89564602c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8df91382a2a057cd",
+   "fp": "1c3e9d9962478769",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -138,7 +138,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "4a7c0decf65d9e2e",
+  "check": "c9111bee229b19f7",
   "inputs": {
    "includes/account/helpers-account-render-css.php": "703bbb983585294d",
    "includes/account/helpers-account-signed-out.php": "3f3ef7c0ec818f80",
@@ -411,10 +411,10 @@
    "reach:src/shared/carousel/arrows-row.css": "6d8156940869aad9",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
    "fixture:wc-product-filter-active.html": "3e21b8a993fe37ca",
-   "fixture-entry": "a0a849803938c6d8",
+   "fixture-entry": "9e24ea8e8c8496e6",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "20eace741d978579",
+  "outputs": "44ccfb1b6c6dc6ab",
   "theme": "121b9cf4fc282328",
   "classes": [
    "is-layout-flex",

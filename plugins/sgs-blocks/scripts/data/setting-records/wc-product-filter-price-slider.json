@@ -89,17 +89,17 @@
  ],
  "proofCache": [
   {
-   "fp": "71da29719629326b",
+   "fp": "75974a36e4aadc3a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "78d385c80b8f29c3",
+   "fp": "4612827215405d27",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "849343830a237a98",
+   "fp": "13b9f842bacabcfe",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -137,7 +137,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "4a7c0decf65d9e2e",
+  "check": "c9111bee229b19f7",
   "inputs": {
    "includes/account/helpers-account-render-css.php": "703bbb983585294d",
    "includes/account/helpers-account-signed-out.php": "3f3ef7c0ec818f80",
@@ -410,10 +410,10 @@
    "reach:src/shared/carousel/arrows-row.css": "6d8156940869aad9",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
    "fixture:wc-product-filter-price-slider.html": "92e8abc2c37f311a",
-   "fixture-entry": "d65e057b02abd323",
+   "fixture-entry": "01a7b3ba7be0289d",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "00740febb505038d",
+  "outputs": "fa6be63eb864aee9",
   "theme": "b4fbac1e6940934f",
   "classes": [
    "max",
