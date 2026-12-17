@@ -23,6 +23,11 @@ const WOO_CSS = read( 'theme/sgs-theme/assets/css/woocommerce.css' );
 // WooCommerce's own rule that shows its drawn tick, as the Eye Care clone serves it.
 const WC_MARK_RULE = 'input[type=checkbox].wc-block-product-filter-checkbox-list__input:checked+.wc-block-product-filter-checkbox-list__mark{display:block;pointer-events:none}';
 
+// WooCommerce's own checkbox-list rules for the input (product-filter-checkbox-list-style.css: the input's drawn box and the rule that clears its pseudo-elements),
+// so the theme's rules meet the markup and the cascade a real shop page has: the input carries only `wc-block-product-filter-checkbox-list__input`,
+// and no ancestor carries `wc-block-product-filter-checkbox-list` (the block's root is `wp-block-woocommerce-product-filter-checkbox-list`).
+const WC_BOX_RULES = 'input[type=checkbox].wc-block-product-filter-checkbox-list__input{appearance:none;background:transparent;border:1px solid transparent;border-radius:2px;display:block;font-size:inherit;height:1em;margin:0;width:1em}input[type=checkbox].wc-block-product-filter-checkbox-list__input:checked:after,input[type=checkbox].wc-block-product-filter-checkbox-list__input:checked:before{content:none}';
+
 let browser;
 before( async () => {
 	browser = await chromium.launch( { headless: true } );
@@ -31,7 +36,7 @@ after( () => browser?.close() );
 
 async function render( bodyHtml, { vars = '', bodyClass = 'sgs-choice-controls' } = {} ) {
 	const page = await browser.newPage( { viewport: { width: 1000, height: 800 } } );
-	await page.setContent( `<!doctype html><html><head><style>:root{${ vars }}</style><style>${ WC_MARK_RULE }</style><style>${ CHOICE_CSS }</style><style>${ WOO_CSS }</style></head><body class="${ bodyClass }" style="margin:0;background:#fff">${ bodyHtml }</body></html>` );
+	await page.setContent( `<!doctype html><html><head><style>:root{${ vars }}</style><style>${ WC_BOX_RULES }${ WC_MARK_RULE }</style><style>${ bodyClass.includes( 'sgs-choice-controls' ) ? CHOICE_CSS : '' }</style><style>${ WOO_CSS }</style></head><body class="${ bodyClass }" style="margin:0;background:#fff">${ bodyHtml }</body></html>` );
 	return page;
 }
 
@@ -95,24 +100,53 @@ test( 'negative control (fault 2): without labelLayout the label stays the inlin
 } );
 
 test( 'MUST FAIL (fault 3): a ticked shop-filter box shows no WooCommerce drawn tick beside the native one', async () => {
-	const page = await render( '<div class="sgs-shop-filters"><div class="wc-block-product-filter-checkbox-list"><label><input class="wc-block-product-filter-checkbox-list__input" type="checkbox" checked><span class="wc-block-product-filter-checkbox-list__mark"></span> Frames</label></div></div>' );
+	const page = await render( '<div class="sgs-shop-filters"><div class="wp-block-woocommerce-product-filter-checkbox-list"><label><input class="wc-block-product-filter-checkbox-list__input" type="checkbox" checked><span class="wc-block-product-filter-checkbox-list__mark"></span> Frames</label></div></div>' );
 	const shown = await page.evaluate( () => getComputedStyle( document.querySelector( '.wc-block-product-filter-checkbox-list__mark' ) ).display );
 	await page.close();
 	assert.equal( shown, 'none', `WooCommerce's drawn tick is display ${ shown } on a ticked filter box, so two ticks show` );
 } );
 
 test( 'MUST FAIL (fault 4): a shop filter box set under 22px (sgsShopListBoxSize) is that size high, not held at the 22px minimum', async () => {
-	const page = await render( '<div class="sgs-shop-filters" style="--sgs-filter-box-size:16px"><div class="wc-block-product-filter-checkbox-list"><label><input class="wc-block-product-filter-checkbox-list__input" type="checkbox"> Frames</label></div></div>' );
+	const page = await render( '<div class="sgs-shop-filters" style="--sgs-filter-box-size:16px"><div class="wp-block-woocommerce-product-filter-checkbox-list"><label><input class="wc-block-product-filter-checkbox-list__input" type="checkbox"> Frames</label></div></div>' );
 	const box = await page.evaluate( () => { const r = document.querySelector( 'input' ).getBoundingClientRect(); return { w: r.width, h: r.height }; } );
 	await page.close();
 	assert.deepEqual( box, { w: 16, h: 16 }, `the filter box is ${ box.w }x${ box.h } with sgsShopListBoxSize 16px` );
 } );
 
 test( 'negative control: with no box size set the filter box takes the site size (22px)', async () => {
-	const page = await render( '<div class="sgs-shop-filters"><div class="wc-block-product-filter-checkbox-list"><label><input class="wc-block-product-filter-checkbox-list__input" type="checkbox"> Frames</label></div></div>' );
+	const page = await render( '<div class="sgs-shop-filters"><div class="wp-block-woocommerce-product-filter-checkbox-list"><label><input class="wc-block-product-filter-checkbox-list__input" type="checkbox"> Frames</label></div></div>' );
 	const h = await page.evaluate( () => document.querySelector( 'input' ).getBoundingClientRect().height );
 	await page.close();
 	assert.equal( h, 22 );
+} );
+
+const WC_LIST = ( attrs = '' ) => `<div class="wp-block-woocommerce-product-filter-checkbox-list"><fieldset><div class="wc-block-product-filter-checkbox-list__items"><div class="wc-block-product-filter-checkbox-list__item"><label class="wc-block-product-filter-checkbox-list__label"><span class="wc-block-product-filter-checkbox-list__input-wrapper"><input class="wc-block-product-filter-checkbox-list__input" type="checkbox" ${ attrs }><svg class="wc-block-product-filter-checkbox-list__mark"></svg></span><span>Frames</span></label></div></div></fieldset></div>`;
+const boxOf = ( page ) => page.evaluate( () => {
+	const i = document.querySelector( 'input' );
+	const s = getComputedStyle( i );
+	const r = i.getBoundingClientRect();
+	return { w: r.width, h: r.height, border: s.borderTopWidth, appearance: s.appearance, tick: getComputedStyle( i, '::after' ).content };
+} );
+
+test( 'MUST FAIL (filter box markup): WooCommerce\'s printed checkbox-list markup takes the tick box size and border width a block sets', async () => {
+	const page = await render( `<div class="sgs-shop-filters" style="--sgs-filter-box-size:31px;--sgs-filter-box-border:5px">${ WC_LIST() }</div>`, { bodyClass: '' } );
+	const box = await boxOf( page );
+	await page.close();
+	assert.deepEqual( [ box.w, box.h, box.border ], [ 31, 31, '5px' ], `the box is ${ box.w }x${ box.h } with a ${ box.border } border for sgsShopListBoxSize 31px and sgsShopListBoxBorderWidth 5px` );
+} );
+
+test( 'MUST FAIL (filter box markup): on a site that has not opted in, a ticked filter box draws its own tick on the input', async () => {
+	const page = await render( `<div class="sgs-shop-filters">${ WC_LIST( 'checked' ) }</div>`, { bodyClass: '' } );
+	const box = await boxOf( page );
+	await page.close();
+	assert.deepEqual( [ box.w, box.h, box.border, box.tick ], [ 18, 18, '2px', '""' ], 'a ticked box with no size or border set is 18px, 2px bordered, and carries the drawn tick' );
+} );
+
+test( 'negative control (filter box markup): no size or border set on an opted-in site leaves the native box at the site size', async () => {
+	const page = await render( `<div class="sgs-shop-filters">${ WC_LIST() }</div>` );
+	const box = await boxOf( page );
+	await page.close();
+	assert.deepEqual( [ box.w, box.h, box.border, box.appearance ], [ 22, 22, '0px', 'auto' ], 'the site-wide box is 22px, borderless and native' );
 } );
 
 test( 'MUST FAIL (fault 5): Eye Care\'s snapshot opts in with the draft\'s own tick box: accent #141414, a 16px or 18px box and the label on its own row', () => {

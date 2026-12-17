@@ -210,7 +210,7 @@
 				"sgsShopCardMinWidth": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "grid-template-columns:min", "css_element": "wrapper" },
 				"sgsShopGridGap": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "layout", "css_property": "gap", "css_element": "wrapper" },
 				"sgsShopColumnsWide": { "type": "number", "role": "layout" },
-				"sgsShopNarrowLayout": { "type": "string", "role": "layout" }
+				"sgsShopNarrowLayout": { "type": "string", "role": "layout", "css_property": "input:layout", "css_element": "wrapper" }
 			}
 		},
 		{
@@ -241,7 +241,7 @@
 				"sgsShopSortRrpMetaKey": { "type": "string", "role": "behaviour" },
 				"sgsShopSortBrandAz": { "type": "boolean", "role": "behaviour" },
 				"sgsShopSortOptions": { "type": "array", "role": "content" },
-				"sgsShopSortArrow": { "type": "string", "role": "visual" },
+				"sgsShopSortArrow": { "type": "string", "role": "visual", "css_property": "input:arrow", "css_element": "sort-select" },
 				"sgsShopSortSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography" }
 			}
 		},
@@ -276,8 +276,8 @@
 				"sgsShopListRowSpacing": { "type": "string", "role": "layout", "css_property": "padding", "css_element": "list-label" },
 				"sgsShopListFontWeight": { "type": "string", "role": "typography", "css_property": "font-weight", "css_element": "list-label" },
 				"sgsShopListCountSize": { "type": "string", "role": "typography", "css_property": "font-size", "css_element": "list-count" },
-				"sgsShopListBoxSize": { "type": "string", "role": "layout" },
-				"sgsShopListBoxBorderWidth": { "type": "string", "role": "visual" },
+				"sgsShopListBoxSize": { "type": "string", "role": "layout", "css_property": "height,width", "css_element": "list-box" },
+				"sgsShopListBoxBorderWidth": { "type": "string", "role": "visual", "css_property": "border-width", "css_element": "list-box" },
 				"sgsShopListHoverColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "list-label", "css_state": "hover" },
 				"sgsShopListCountColour": { "type": "string", "role": "colour-text", "css_property": "color", "css_element": "list-count" }
 			}
@@ -296,7 +296,7 @@
 			"file": "shop-settings/attributes.generated.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-removable-chips" ], "seedRows": true, "gen": "shop-settings" },
 			"attributes": {
-				"sgsShopChipLook": { "type": "string", "role": "visual" }
+				"sgsShopChipLook": { "type": "string", "role": "visual", "css_property": "input:look", "css_element": "wrapper" }
 			}
 		},
 		{
@@ -304,7 +304,7 @@
 			"file": "shop-settings/attributes.generated.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-active" ], "seedRows": true, "gen": "shop-settings" },
 			"attributes": {
-				"sgsShopActivePlacement": { "type": "string", "role": "layout" },
+				"sgsShopActivePlacement": { "type": "string", "role": "layout", "css_property": "input:placement", "css_element": "wrapper" },
 				"sgsShopActiveHideGroupName": { "type": "boolean", "role": "content" }
 			}
 		},
@@ -313,7 +313,7 @@
 			"file": "shop-settings/attributes.generated.js",
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-price-slider" ], "seedRows": true, "gen": "shop-settings" },
 			"attributes": {
-				"sgsShopSliderLook": { "type": "string", "role": "visual" }
+				"sgsShopSliderLook": { "type": "string", "role": "visual", "css_property": "input:look", "css_element": "wrapper" }
 			}
 		},
 		{

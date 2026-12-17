@@ -55,7 +55,7 @@ export const SHOP_SETTING_STRINGS = {
 	sgsShopListRowSpacing: { label: __( 'Space above and below each option', 'sgs-blocks' ), help: __( 'Leave empty to keep 2px.', 'sgs-blocks' ) },
 	sgsShopListFontWeight: { label: __( 'Option text weight', 'sgs-blocks' ), help: __( 'Leave empty to keep 400.', 'sgs-blocks' ), options: [ __( 'Theme default', 'sgs-blocks' ), __( '300 Light', 'sgs-blocks' ), __( '400 Regular', 'sgs-blocks' ), __( '500 Medium', 'sgs-blocks' ), __( '600 Semi-bold', 'sgs-blocks' ), __( '700 Bold', 'sgs-blocks' ) ] },
 	sgsShopListCountSize: { label: __( 'Count text size', 'sgs-blocks' ), help: __( 'The number beside each option. Never smaller than 8px.', 'sgs-blocks' ) },
-	sgsShopListBoxSize: { label: __( 'Tick box size', 'sgs-blocks' ), help: __( 'Never smaller than 10px. A site on the site-wide tick box look keeps that size. Leave empty to keep 18px.', 'sgs-blocks' ) },
+	sgsShopListBoxSize: { label: __( 'Tick box size', 'sgs-blocks' ), help: __( 'Never smaller than 10px. Leave empty to keep 18px, or the site-wide tick box size on a site that uses that look.', 'sgs-blocks' ) },
 	sgsShopListBoxBorderWidth: { label: __( 'Tick box border width', 'sgs-blocks' ), help: __( 'Leave empty to keep 2px. Unused on a site on the site-wide tick box look.', 'sgs-blocks' ) },
 	sgsShopListHoverColour: { label: __( 'Option text colour on hover', 'sgs-blocks' ), help: __( 'Leave empty to keep the text colour.', 'sgs-blocks' ) },
 	sgsShopListCountColour: { label: __( 'Count colour', 'sgs-blocks' ), help: __( 'Leave empty to keep the theme\'s colour.', 'sgs-blocks' ) },

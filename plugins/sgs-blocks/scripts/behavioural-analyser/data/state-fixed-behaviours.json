@@ -3053,7 +3053,7 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-product-filter-checkbox-list input[type=\"checkbox\"]:checked",
+   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked",
    "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
   },
   {
@@ -3063,7 +3063,7 @@
   },
   {
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
-   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-product-filter-checkbox-list input[type=\"checkbox\"]:checked::after",
+   "selector": ":where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type=\"checkbox\"].wc-block-product-filter-checkbox-list__input:checked::after",
    "reason": "fixed paint, no setting: the drawn tick box a site keeps until it opts in to the shared tick box look (baseline 2026-10-20, selector re-keyed 2026-11-18)"
   },
   {

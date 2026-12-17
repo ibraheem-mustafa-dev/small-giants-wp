@@ -2033,7 +2033,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
  * none, a border, a fill) and hiding WooCommerce's SVG tick, which only belongs to that drawn box. The checkbox list block's tick-box
  * size setting, when set, overrides the site-wide size here. */
 :where(body.sgs-choice-controls) .sgs-shop-filters.sgs-shop-filters .wc-block-components-checkbox input[type="checkbox"],
-:where(body.sgs-choice-controls) .sgs-shop-filters.sgs-shop-filters .wc-block-product-filter-checkbox-list input[type="checkbox"] {
+:where(body.sgs-choice-controls) .sgs-shop-filters.sgs-shop-filters input[type="checkbox"].wc-block-product-filter-checkbox-list__input {
 	appearance: auto;
 	-webkit-appearance: auto;
 	width: var(--sgs-filter-box-size, var(--sgs-checkbox-size));
@@ -2049,7 +2049,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 
 /* Any other site keeps the drawn square: the native checkbox hidden, a bordered box, a themed tick on the checked input. */
 :where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-components-checkbox input[type="checkbox"],
-:where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-product-filter-checkbox-list input[type="checkbox"] {
+:where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type="checkbox"].wc-block-product-filter-checkbox-list__input {
 	appearance: none;
 	-webkit-appearance: none;
 	width: var(--sgs-filter-box-size, 18px); /* the checkbox list block's setting */
@@ -2064,7 +2064,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 }
 
 :where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-components-checkbox input[type="checkbox"]:checked,
-:where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-product-filter-checkbox-list input[type="checkbox"]:checked {
+:where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type="checkbox"].wc-block-product-filter-checkbox-list__input:checked {
 	background: var(--wp--preset--color--primary);
 	border-color: var(--wp--preset--color--primary);
 }
@@ -2080,7 +2080,7 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 
 /* Checkmark via pseudo-element on the checked input (a site that has not opted in to the shared tick box look). */
 :where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-components-checkbox input[type="checkbox"]:checked::after,
-:where(body:not(.sgs-choice-controls)) .sgs-shop-filters .wc-block-product-filter-checkbox-list input[type="checkbox"]:checked::after {
+:where(body:not(.sgs-choice-controls)) .sgs-shop-filters input[type="checkbox"].wc-block-product-filter-checkbox-list__input:checked::after {
 	content: "";
 	position: absolute;
 	inset: 2px 3px 3px;
