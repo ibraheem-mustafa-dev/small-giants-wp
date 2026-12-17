@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2467 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 2474 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1075 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 10 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -383,7 +383,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `dbschema/retire_table.py` | script-call+test-import | Retire a knowledge-base table: back up, archive it reversibly, then DROP it. |
 | `dbschema/sandbox.py` | script-call+skill | Run DB-touching scripts against a throwaway database, never the live one. |
 | `dbschema/seed_history.py` | manifest+script-call | Record the last N seeding runs' row counts and REPORT what moved unexpectedly. |
-| `dbschema/seed_motion_fields.py` | script-call | - seeds `motion_targets` and `motion_fields` (Spec 38A FR-38A-3, section 6.4). |
+| `dbschema/seed_motion_fields.py` | script-call+test-import | - seeds `motion_targets` and `motion_fields` (Spec 38A FR-38A-3, section 6.4). |
 | `dbschema/seed_reference_data.py` | manifest+script-call+skill+test-import | - idempotent seeders for the framework DB's reference tables. |
 | `dbschema/tree_guard.py` | script-call+test-import | - refuse to write the shared framework DB from a stale checkout. |
 | `dbschema/wp_reference_archive.py` | script-call+test-import | Preserve the ORPHANED WordPress reference corpus (`hooks` + `docs`). |
@@ -917,7 +917,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `setting-record/included-files.php` | script-call | Loaded before the offline runner (php -d auto_prepend_file=...) by the setting check's renderer (render.py::Renderer): when the render ends it writes… |
 | `setting-record/instances.py` | manifest+script-call+skill | The renders an offline block check needs to see what every setting of one block changes. |
 | `setting-record/leaf_values.py` | script-call | Test values for the settings `instances.py` cannot value from a type and a name alone, read from the block's own code. |
-| `setting-record/loaded.py` | script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
+| `setting-record/loaded.py` | manifest+script-call+skill | Which files of src/shared a block's front end loads: what its browser verdicts depend on beyond its own folder. |
 | `setting-record/proof.py` | manifest+script-call | Prove each placement the run found with the cascade, and decide its kind. |
 | `setting-record/removals.py` | script-call | The guard against a regeneration that silently drops placements (R248, 2026-12-16). |
 | `setting-record/render.py` | manifest+script-call+skill+test-import | Render a block offline through the plugin's own runner (scripts/qa/lib/render-css-harness.php), with a cache. |
@@ -1070,7 +1070,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1061 scripts
+#### `scripts/` — 1062 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1653,7 +1653,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/part-look-address.mjs` | manifest+script-call | The address of the finished page each part-look surface is read at (Spec 48 FR-48-87). Pure; part-look.mjs passes the site's facts in. |
 | `computed-route/lib/part-look-compare.mjs` | script-call | The comparison of what the route would write with what a site already holds (template-rework Task 4): every look setting of a block is classed as… |
 | `computed-route/lib/part-look-controls.mjs` | manifest+script-call | The buy box's controls by what they do, never by their words (Spec 43 FR-43-25, the button kit's flow opener). A product page draws a control that… |
-| `computed-route/lib/part-look-gaps.mjs` | manifest+script-call | What part-look decided, put into the streams the main road reports through (Spec 48 FR-48-87): the run ledger |
 | `computed-route/lib/part-look-hover.mjs` | manifest+script-call | The hovered look of located draft parts (the part-look reader's hover read, Spec 48 FR-48-81 and FR-48-87). A located element is a target of the main… |
 | `computed-route/lib/part-look-instances.mjs` | manifest+script-call | Which block of a post takes each shop look setting when the post holds more than one block of the surface's type (a header that draws one basket… |
 | `computed-route/lib/part-look-modes.mjs` | manifest+script-call | The content and mode settings of a block that choose what a part shows (template-rework Task 4, product page and shop listing): whether a card draws… |
@@ -1664,7 +1663,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/part-look-run.mjs` | manifest+script-call | The effects of the part-look command (part-look.mjs): the framework database rows, the browser read of a served draft, the read of a site's saved… |
 | `computed-route/lib/part-look-signed-in.mjs` | manifest+script-call | The signed-in views of an account surface for the part-look command (template-rework Task 7): the orders list, an order's page, the addresses and the… |
 | `computed-route/lib/part-look-tick.mjs` | manifest+script-call | The parts a tick box shows only once it is ticked (a locator group's `probe: tick`, data/part-locators.json: the basket gift switch's note box, which… |
-| `computed-route/lib/part-look-verify.mjs` | manifest+script-call | The verify pass of the part-look command (template-rework Task 4, follow-up): after the writes, open the scratch copy's own page in the same state (a… |
+| `computed-route/lib/part-look-verify.mjs` | manifest+script-call | The verify pass of the part-look command (template-rework Task 4, follow-up): open the scratch copy's own page in the same state (a filled basket)… |
 | `computed-route/lib/process-lock.mjs` | manifest+script-call | A lock held by a running process, shared across processes on this machine: a folder made atomically with mkdir, holding owner.json { label, pid, ...… |
 | `computed-route/lib/propose-apart.mjs` | manifest+script-call | Proposes a site run's surfaces on a thread of their own. A proposal is synchronous and waits for the look builder when a look is missing… |
 | `computed-route/lib/propose-worker.mjs` | manifest+script-call | The thread lib/propose-apart.mjs starts: one job per message, in the order they arrive. A job proposes one surface and answers with only what the… |
@@ -1692,7 +1691,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/resolve-shorthand.mjs` | manifest+script-call | The tie rule for a longhand setting and a shorthand setting that both paint one property on one element (lib/resolve.mjs::resolve): `rowGap`… |
 | `computed-route/lib/resolve-side-effects.mjs` | manifest+script-call | The tie rule for settings that all paint one property on one element, by what else each one paints there |
 | `computed-route/lib/resolve-switch-gate.mjs` | manifest+script-call | The tie rule for settings that paint one element and the way a switch of the block draws it (lib/resolve.mjs::resolve). A block that draws a part… |
-| `computed-route/lib/resolve-track-min.mjs` | manifest+script-call | A derived record places two settings on the grid-template-columns of one Woo block: a track count (`count` form) and a track minimum (`min` form, the… |
+| `computed-route/lib/resolve-track-min.mjs` | manifest+script-call | A Woo block's record, derived or proved, places two settings on the grid-template-columns of one block: a track count (`count` form) and a track… |
 | `computed-route/lib/resolve.mjs` | manifest+script-call | The one property-to-setting engine (FR-47-1, R-47-3). Given a block, the rendered element (slot) a difference sits on, a CSS property, a state and… |
 | `computed-route/lib/resting-copy.mjs` | script-call | Which copy of a repeated element stands for the whole loop's resting look. A loop's copies are one element drawn once per item, and a copy can be in… |
 | `computed-route/lib/reveal-merge.mjs` | manifest+script-call | Reveal states of a draft surface, the pure half (Spec 48 §3.4 step 1). Content a draft shows only after a click (a closed accordion's answer, a later… |
@@ -1722,14 +1721,14 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-build-account-registration.mjs` | manifest+script-call | WooCommerce's "create an account" switch on the My Account page (Spec 48 FR-48-55, the site build's part 6 beside the coming-soon switch)… |
 | `computed-route/lib/site-build-addon-prices.mjs` | manifest+script-call | The add-on prices of a client's choice flows (Spec 43 FR-43-17, FR-43-18; Spec 48 FR-48-6): a cloned question names a group of the site's add-on… |
 | `computed-route/lib/site-build-apply.mjs` | manifest+script-call | The site build's writer (Spec 48 FR-48-55): runs one phase of a plan (lib/site-build-plan.mjs) against a site. |
-| `computed-route/lib/site-build-cart-content.mjs` | manifest+script-call | The basket page's own extra blocks (Spec 48 FR-48-55, the site build's basket content step). WooCommerce's Cart block keeps its inner blocks in the… |
+| `computed-route/lib/site-build-cart-content.mjs` | manifest+script-call | The basket's own extra blocks (Spec 48 FR-48-55, FR-48-87). WooCommerce's Cart block keeps its inner blocks in the markup of the page that prints it… |
 | `computed-route/lib/site-build-catalogue-axes.mjs` | manifest+script-call | A product the route made is brought into line with its catalogue record on every run (Spec 48 FR-48-92: the clone owns what it builds, R-48-2). For… |
 | `computed-route/lib/site-build-catalogue-facets.mjs` | manifest+script-call | The facets of the catalogue step of the site build (Spec 48 FR-48-92): each facet of catalogue.json |
 | `computed-route/lib/site-build-catalogue-php.mjs` | manifest+script-call | The PHP the catalogue step of the site build runs through `wp eval-file -` (lib/site-build-catalogue.mjs, Spec 48 FR-48-92): one read of what the… |
 | `computed-route/lib/site-build-catalogue-picks.mjs` | manifest+script-call | The catalogue step's pick groups (Spec 48 FR-48-92, Spec 27 FR-27-PS1): each `picks` entry of a catalogue product |
 | `computed-route/lib/site-build-catalogue-toggle.mjs` | manifest+script-call | The shop's on-off filter (Spec 48 FR-48-61): a catalogue facet whose field is true or false (`kind: boolean`, Polarised on a frame) is a one-switch… |
 | `computed-route/lib/site-build-catalogue.mjs` | manifest+script-call | The catalogue step of the site build (Spec 48 FR-48-55, FR-48-92): every product of sites/<client>/build/catalogue.json made on one site as a… |
-| `computed-route/lib/site-build-checkout-content.mjs` | manifest+script-call | The checkout page's own words, steps and extra blocks (Spec 48 FR-48-55, the site build's checkout content step; MERGED F-24). |
+| `computed-route/lib/site-build-checkout-content.mjs` | manifest+script-call | The checkout's own words, steps and extra blocks (Spec 48 FR-48-55, FR-48-87; MERGED F-24). WooCommerce's Checkout block keeps them in the markup of… |
 | `computed-route/lib/site-build-flow-links.mjs` | script-call | The product flow links (Spec 48 FR-48-55, Spec 43 FR-43-25): a page-map `product` row naming the choice flow its page opens (`opensFlow`… |
 | `computed-route/lib/site-build-flow-opener-label.mjs` | manifest+script-call | The words of a flow's opener button and its note (Spec 43 FR-43-25, the button kit's flow opener): the buy box shows the linked choice flow's… |
 | `computed-route/lib/site-build-flow-product.mjs` | manifest+script-call | The catalogue product a choice flow adds to the basket (Spec 48 FR-48-100, Spec 43 FR-43-25): the site build sets the saved flow's own… |
@@ -1740,7 +1739,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-build-menus-step.mjs` | manifest+script-call | The site build's menus step on its own (`site-build.mjs --menus`, Spec 48 FR-48-55 part 3): the page map's menus and their mega-menu bindings reach a… |
 | `computed-route/lib/site-build-menus.mjs` | manifest+script-call | The menus the page map asks for (Spec 48 FR-48-55 part 3), as ordered item lists the planner matches against a site's classic menus. A row's `menus`… |
 | `computed-route/lib/site-build-nav-current.mjs` | manifest+script-call | The header item each page and product marks as its own (Spec 02 FR-2-60, R104): the post meta `sgs_nav_current_item` the menu blocks read when… |
-| `computed-route/lib/site-build-note-look.mjs` | manifest+script-call | The text look of a note the checkout content step places (lib/site-build-checkout-content.mjs): the note lives in the checkout PAGE's content, so the… |
+| `computed-route/lib/site-build-note-look.mjs` | manifest+script-call | The link look of a note the checkout plan places (lib/site-build-checkout-content.mjs): the settings the builder decides for the link inside it… |
 | `computed-route/lib/site-build-options.mjs` | script-call | The site options the site build applies (Spec 48 FR-48-55): the draft's behaviours that belong to the whole site (the route fade is… |
 | `computed-route/lib/site-build-plan.mjs` | manifest+script-call | The site build's plan (Spec 48 FR-48-55): the page map compared with a site's state (lib/site-build-state.mjs), as the actions that would make the… |
 | `computed-route/lib/site-build-shop-blocks.mjs` | manifest+script-call | Where each shop option lands (Spec 48 FR-48-61, shop plan Task 4): on the attribute of the block in the shop template that draws it, not in a theme… |
@@ -1764,7 +1763,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/site-run-opener-row.mjs` | manifest+script-call | Where the site run reads a modal or choice-flow surface live (Spec 48 FR-48-30, FR-48-95). Such a surface has no page of its own, so it is read at a… |
 | `computed-route/lib/site-run-order.mjs` | manifest+script-call | The order a site run builds its surfaces in (Spec 48 FR-48-57, FR-48-55): template copies first, so a page never shows its post inside the theme's… |
 | `computed-route/lib/site-run-rank.mjs` | script-call | Ranks a site run's open walker rows (PF11). A clone run leaves thousands of open rows per page and a real gap is one row in about two thousand, so… |
-| `computed-route/lib/site-run-shop-look.mjs` | manifest+script-call | The shop-look stage of a site run (Spec 48 FR-48-87): part-look.mjs --write for each shop part the client has, after apply and before the walk. The… |
 | `computed-route/lib/site-run-solve-tree.mjs` | script-call | The tree a surface's run built, kept where surfaces.json names the surface's tree (`tree`). Solve (solve.mjs) reads and repairs that file, and a site… |
 | `computed-route/lib/site-run-solve.mjs` | manifest+script-call | The Solve stage of a site run and its place among the passes. Solve (solve.mjs) rebuilds the post from the tree file surfaces.json names, and the… |
 | `computed-route/lib/site-run-stale-templates.mjs` | manifest+script-call | A saved template copy no surface builds any more, removed before a site run builds (Spec 48 FR-48-55 step 8 and FR-48-56). |
@@ -1915,6 +1913,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/template-piece-related.mjs` | manifest+script-call | Related products on the product template (F-54): a draft section listing other products ("You might also like", "More from Ray-Ban", "Similar… |
 | `computed-route/lib/template-piece-reviews.mjs` | manifest+script-call | The product page's reviews section (EC-128; Spec 48 FR-48-96): a section the draft shows only when the shown product has reviews, holding a loop of… |
 | `computed-route/lib/template-piece-shop-sort.mjs` | manifest+script-call | The shop listing's sorting and results count (Spec 48 FR-48-61, FR-48-87, FR-48-99): the draft's sort control and its count of the listing become… |
+| `computed-route/lib/template-piece-woo-content.mjs` | manifest+script-call | The content of WooCommerce's Cart and Checkout blocks on the cart and checkout templates (Spec 48 FR-48-87, data/template-pieces.json kind… |
 | `computed-route/lib/template-piece-woo-layout.mjs` | manifest+script-call | The layout around WooCommerce's working block on the cart and checkout templates (Spec 48 FR-48-87; data/template-pieces.json kind `woo-layout`). The… |
 | `computed-route/lib/template-pieces-context.mjs` | manifest+script-call | The template-pieces pass of a proposed skeleton (Spec 48 FR-48-96, FR-48-99): after the skeleton of a surface that builds a template is proposed… |
 | `computed-route/lib/template-pieces.mjs` | manifest+script-call | The working piece of each template (Spec 48 FR-48-56, FR-48-87, FR-48-96, FR-48-99): data/template-pieces.json names, per template slug and per… |
@@ -1932,6 +1931,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/walker-lint.mjs` | script-call | FR-48-12 item 1: the walker config's lint as a route gate. Each surface's generated walker config (walkerFull, else the hand walker) is linted with… |
 | `computed-route/lib/walker-states.mjs` | manifest+script-call+skill | The walker states a generated walker config walks (Spec 48 §3.6, FR-48-13): every state the surface's `surfaces.json` entry maps, in its order, each… |
 | `computed-route/lib/winning-rule.mjs` | script-call | Names the CSS rule that wins for a row whose setting already holds the draft value (Hardcode rows the tree holds): the rule that paints the live… |
+| `computed-route/lib/woo-content-tree.mjs` | manifest+script-call | The Cart and Checkout blocks' own content as skeleton nodes (Spec 48 FR-48-87, R250). WooCommerce's Cart and Checkout blocks keep their inner blocks… |
 | `computed-route/lib/worker-pool.mjs` | manifest+script-call | How many workers a run takes, set by the machine and not by a fixed number, so a run on its own uses the machine and several runs side by side share… |
 | `computed-route/lib/wp-run-session.mjs` | manifest+script-call | One logged-in browser for a run that builds pages on a site (scripts/lib/wp-session.js): the run launches it once, every scripts/wp-build-page.js… |
 | `computed-route/lib/wp-slug.mjs` | manifest+script-call | WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline: lower case, a hyphen at every camelCase, letter/digit and… |
@@ -1940,7 +1940,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/media-upload.mjs` | manifest+script-call+skill | Media upload to an ID map (Spec 48 FR-48-58): lib/media-upload.mjs over one client and one site. |
 | `computed-route/origin.mjs` | manifest+script-call+skill | Origin command (Spec 48 route-accuracy R4): the exact draft identity of a committed tree's blocks. |
 | `computed-route/pairs.mjs` | manifest+script-call+skill | Block pairing command (plan .claude/plans/archive/2026-10-04-spec47-full-coverage.md). |
-| `computed-route/part-look.mjs` | manifest+script-call | Reads a client's shop look from its draft and says which settings of the Cart, Checkout, `sgs/account` and `sgs/cart` blocks it would write… |
+| `computed-route/part-look.mjs` | manifest+script-call | Reads a client's shop look from its draft and says which settings of the Cart, Checkout, `sgs/account` and `sgs/cart` blocks it holds… |
 | `computed-route/refresh-pairs.mjs` | manifest+script-call | Refreshes a surface's block-to-draft pairs from the saved post and the draft's inventory, with no clone route and no write to the site… |
 | `computed-route/register-sweep.mjs` | script-call | Register <-> sweep command (A4). |
 | `computed-route/shop-fixtures.mjs` | manifest+script-call+skill | Spec 48 section 16, "Minimum fixture products": creates a simple and a variable WooCommerce product (price, stock, image) on a test site for the shop… |
@@ -1955,6 +1955,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/sweep.mjs` | manifest+script-call+skill | Sweep command: reads every surface's latest Solve report (`<buildDir>/qa/solve/<surface>/<timestamp>/solve-report.json`) and writes… |
 | `computed-route/toast-read.mjs` | script-call | The draft's add-to-bag message into the site's toast tokens and words (Spec 48 FR-48-87, lib/draft-toast.mjs): opens the served draft at each width… |
 | `computed-route/tools/block-choice.mjs` | manifest+script-call | Offline: the block the route chose for each draft section against the block a person chose when building the same page by hand, surface by surface… |
+| `computed-route/tools/browser-ceilings.mjs` | script-call | Generous browser ceilings for the route's test processes. `tools/run-tests.mjs` starts every test file with `--import` of this file, which gives each… |
 | `computed-route/tools/cause-table.mjs` | — | The cause table: turns the cross-client census JSON (census-all.mjs --json --out <file>.json) into two CSVs for the dashboard. |
 | `computed-route/tools/check-discovered-reads.mjs` | script-call | The detector for the discovered-record read shape (card R037; migration-method): every reader of a discovered setting's per-value reads goes through… |
 | `computed-route/tools/check-mutation-lists.mjs` | — | Static check of every mutation list under tests/ and under ../parity/tests/ (lib/mutation-lists.mjs): each entry's find must occur exactly once in… |
