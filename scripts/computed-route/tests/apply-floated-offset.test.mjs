@@ -30,9 +30,10 @@ test( 'in a page, the layout top and transform shift sum to the floated offset f
 		const read = ( id ) => page.evaluate( async ( i ) => {
 			const el = document.getElementById( i );
 			el.focus();
-			await new Promise( ( r ) => setTimeout( r, 400 ) );
 			const l = el.nextElementSibling;
 			const cs = getComputedStyle( l );
+			// The .2 s transition is waited out on its own clock (it is running once the style is read), not by a fixed 400 ms a starved page can overrun.
+			await Promise.all( l.getAnimations().map( ( a ) => a.finished ) );
 			const seen = { translate: cs.translate, transform: cs.transform };
 			l.style.setProperty( 'transform', 'none', 'important' );
 			l.style.setProperty( 'transition', 'none', 'important' );

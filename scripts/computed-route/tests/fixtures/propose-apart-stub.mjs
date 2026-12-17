@@ -8,7 +8,12 @@ export function buildLooks( blocks, client, { jobs } ) {
 	built = `${ client } ${ blocks.length } ${ jobs }`;
 	return blocks.slice( 1 );
 }
-export function proposeSurface( { surface, runLedger } ) {
+export function proposeSurface( { surface, runLedger, flag } ) {
+	if ( 'waits-for-main' === surface ) {
+		// Blocks this thread until the run's own thread sets the shared flag: on the run's thread the flag could never be set, so the
+		// wait would end only by its 30 s limit (a result of 'timed-out'), at any machine speed.
+		return { proposal: { counts: { skeletonNodes: 1, low: 0 }, tree: () => null }, problems: [ Atomics.wait( new Int32Array( flag ), 0, 0, 30000 ) ] };
+	}
 	if ( 'throws' === surface ) {
 		throw Object.assign( new Error( 'no look' ), { failureClass: 'paint' } );
 	}

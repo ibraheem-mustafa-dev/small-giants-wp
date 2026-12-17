@@ -31,11 +31,16 @@ const within = ( work ) => {
 const APPLIER = path.join( dir, 'applier.mjs' );
 fs.writeFileSync( APPLIER, `import fs from 'node:fs';
 import { writeAndCheck } from ${ JSON.stringify( new URL( '../lib/apply-write.mjs', import.meta.url ).href ) };
-const [ , , dir, key, kind ] = process.argv;
+const [ , , dir, key, kind, together = '[]' ] = process.argv;
 const say = ( what ) => fs.appendFileSync( dir + '/events.log', what + ' ' + key + '\\n' );
 const pause = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 say( 'read' );
 await pause( 400 );
+// The appliers of a wave that must read side by side wait until each has started its read, so they overlap at any machine speed (read
+// one after another, the first would wait out its minute for a start that never comes and stop).
+for ( const end = Date.now() + 60000; Date.now() < end && JSON.parse( together ).some( ( k ) => ! fs.readFileSync( dir + '/events.log', 'utf8' ).includes( 'read ' + k + '\\n' ) ); ) {
+	await pause( 20 );
+}
 if ( 'fails' === kind ) {
 	throw new Error( 'the draft did not load' );
 }
@@ -51,7 +56,7 @@ const op = { surface: key, postId: 1, ref: key, block: 'sgs/text', family: 'f', 
 
 let worlds = 0;
 // A run over appliers of `kinds` ({ key: kind }): its events, what stopped, and an `apply` that takes its place as the site run's stage does.
-function world( kinds = {} ) {
+function world( kinds = {}, together = [] ) {
 	const at = path.join( dir, `w${ ++worlds }` );
 	fs.mkdirSync( at );
 	const failed = [];
@@ -59,7 +64,7 @@ function world( kinds = {} ) {
 	const apply = async ( item, readsDone ) => {
 		const own = ( waits[ item.key ] = { ms: 0 } );
 		const code = await new Promise( ( resolve ) => {
-			const child = spawn( process.execPath, [ APPLIER, at, item.key, kinds[ item.key ] ?? 'writes' ], { stdio: [ 'ignore', 'ignore', 'ignore', 'ipc' ] } );
+			const child = spawn( process.execPath, [ APPLIER, at, item.key, kinds[ item.key ] ?? 'writes', JSON.stringify( together ) ], { stdio: [ 'ignore', 'ignore', 'ignore', 'ipc' ] } );
 			children.push( child );
 			writeInPlace( child, () => readsDone( own ) );
 			child.on( 'close', resolve );
@@ -78,7 +83,7 @@ const items = ( ...keys ) => keys.map( ( key ) => ( { key } ) );
 const write = ( key ) => [ `write ${ key }`, `checked ${ key }`, `marked ${ key }` ];
 
 test( 'MUST FAIL: two appliers of a wave read at the same time, and write one after the other in the wave\'s order once both have read', async () => {
-	const w = world();
+	const w = world( {}, [ 'a', 'b' ] );
 	const done = await within( applyWave( items( 'a', 'b' ), { pool: w.poolOf( 2 ), apply: w.apply } ) );
 	const events = w.events();
 	assert.deepEqual( events.slice( 0, 2 ).sort(), [ 'read a', 'read b' ], 'the second read starts before the first ends' );

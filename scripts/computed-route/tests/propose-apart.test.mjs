@@ -14,16 +14,28 @@ const from = new URL( './fixtures/propose-apart-stub.mjs', import.meta.url ).hre
 test( 'MUST FAIL: a proposal that blocks leaves the run\'s thread free, and two asked together run one after the other with the wait recorded', async ( t ) => {
 	const p = proposeApart( { from } );
 	t.after( () => p.close() );
-	let ticks = 0;
-	const timer = setInterval( () => ticks++, 20 );
 	const first = { ms: 0 };
 	const second = { ms: 0 };
 	const [ a, b ] = await Promise.all( [ p.propose( { surface: 'a', runLedger: 'C:/x/run.jsonl' }, first ), p.propose( { surface: 'b', runLedger: null }, second ) ] );
-	clearInterval( timer );
-	assert.ok( ticks >= 10, `the run's own timers kept firing (${ ticks })` );
 	assert.deepEqual( a, { proposal: { counts: { skeletonNodes: 5, low: 1 } }, problems: [ 'a', 'true', 'C:/x/run.jsonl', 'true' ] } );
 	assert.deepEqual( b.problems, [ 'b', 'true', 'null', 'true' ] );
 	assert.ok( second.ms - first.ms >= 350, `the second waited for the first (${ first.ms } then ${ second.ms })` );
+} );
+
+test( 'MUST FAIL: a proposal that blocks its thread leaves the run\'s own thread free to run its timers', async ( t ) => {
+	const p = proposeApart( { from } );
+	t.after( () => p.close() );
+	const flag = new SharedArrayBuffer( 4 );
+	// The run's own timer sets the flag the blocked proposal waits on: with the proposal on its own thread the wait ends at once ('ok'),
+	// or finds the flag already set ('not-equal') when the thread started after the timer; with the proposal on this thread the timer
+	// could never run and the wait would end only by its 30 s limit ('timed-out'), whatever the machine's speed.
+	setTimeout( () => {
+		Atomics.store( new Int32Array( flag ), 0, 1 );
+		Atomics.notify( new Int32Array( flag ), 0 );
+	}, 20 );
+	const answer = await p.propose( { surface: 'waits-for-main', flag } );
+	assert.equal( answer.problems.length, 1 );
+	assert.notEqual( answer.problems[ 0 ], 'timed-out', 'the run\'s own timer never ran while the proposal blocked' );
 } );
 
 test( 'a proposal that throws fails with its own message and class, and the next one still runs', async ( t ) => {
