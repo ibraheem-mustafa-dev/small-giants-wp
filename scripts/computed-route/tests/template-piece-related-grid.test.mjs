@@ -47,7 +47,8 @@ const elements = ( { style, cards, layout = LAYOUT } ) => [
 const n = ( name, key, innerBlocks = [] ) => ( { name, attributes: {}, innerBlocks, draftRef: { tpl: key } } );
 const tree = ( cards ) => [ n( 'sgs/container', 'Root/1#0', [ n( 'sgs/heading', 'Root/2#0' ), n( 'sgs/container', 'Root/3#0', Array.from( { length: cards }, ( _, c ) => n( 'sgs/container', `Root/4#${ c }` ) ) ) ] ) ];
 const run = ( { style = FILL, cards = 4, layout = LAYOUT } = {} ) => place( { key: 'single-product', tree: tree( cards ), inventory: { elements: elements( { style, cards, layout } ) }, draftSource: SOURCE, catalogue: { source: { idKey: 'id' }, products: [] } }, PIECE );
-const collection = ( got ) => got.tree[ 0 ].innerBlocks[ 1 ].attributes;
+// The collection's settings: what it carries and what the builder decided (the painting ones travel as `decided`).
+const collection = ( got ) => ( { ...got.tree[ 0 ].innerBlocks[ 1 ].attributes, ...got.tree[ 0 ].innerBlocks[ 1 ].decided } );
 
 test( 'MUST FAIL: an auto-fill grid of 4 cards is the collection\'s minimum card width per device, not a column count of the cards drawn', () => {
 	const a = collection( run() );

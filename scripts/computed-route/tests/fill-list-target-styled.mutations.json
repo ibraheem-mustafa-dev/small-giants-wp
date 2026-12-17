@@ -1,13 +1,13 @@
 [
 	{
 		"file": "lib/fill-list-content.mjs",
-		"find": "\t\t.filter( ( r ) => ! r.css_property || itemText( r.attr_name ) );",
-		"replace": "\t\t.filter( ( r ) => ! r.css_property );",
+		"find": "\t\t.filter( ( r ) => ! paintsCss( r ) || itemText( r.attr_name ) );",
+		"replace": "\t\t.filter( ( r ) => ! paintsCss( r ) );",
 		"why": "a text-item array the DB styles is not taken as the list"
 	},
 	{
 		"file": "lib/fill-list-content.mjs",
-		"find": "\t\t.filter( ( r ) => ! r.css_property || itemText( r.attr_name ) );",
+		"find": "\t\t.filter( ( r ) => ! paintsCss( r ) || itemText( r.attr_name ) );",
 		"replace": "\t\t.filter( () => true );",
 		"why": "a styled array of non-text items is taken as the list"
 	},

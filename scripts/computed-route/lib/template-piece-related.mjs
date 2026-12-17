@@ -371,6 +371,11 @@ export function place( ctx, piece ) {
 		// The card is read at the root of the card the first copy mounts (lib/template-piece-draft.mjs::mountedRoot), and stands for
 		// every product the collection lists (`itemTemplate`), each drawn with its one set of settings (`eachRecord`), so Fill never
 		// takes one product's variant for it.
+		// The minimum card width and the space between the cards paint (R-47-10), so they travel as `decided`, which Fill writes as it stands.
+		const decided = {
+			...( cardMinWidth ? { sgsCardMinWidth: cardMinWidth } : {} ),
+			...( Object.keys( cardGap ).length ? { sgsCardGap: cardGap } : {} ),
+		};
 		const node = {
 			name: piece.block,
 			attributes: {
@@ -378,11 +383,10 @@ export function place( ctx, piece ) {
 				query: { inherit: false, perPage: rel.count, pages: 1, offset: 0, postType: 'product', isProductCollectionBlock: true },
 				tagName: 'div',
 				displayLayout: { type: 'flex', columns: Math.min( columns, rel.count ), shrinkColumns: true },
-				...( cardMinWidth ? { sgsCardMinWidth: cardMinWidth } : {} ),
-				...( Object.keys( cardGap ).length ? { sgsCardGap: cardGap } : {} ),
 				...( Object.keys( visibleCards ).length ? { sgsVisibleCards: visibleCards } : {} ),
 				...( tax ? { sgsSameTermAs: tax } : { collection: RELATED_COLLECTION } ),
 			},
+			...( Object.keys( decided ).length ? { decided } : {} ),
 			innerBlocks: [ { name: 'woocommerce/product-template', attributes: {}, innerBlocks: [ { name: 'sgs/product-card', attributes: { sourceMode: 'wc-product' }, innerBlocks: [], draftRef: { tpl: mountedRoot( index, loop.copies[ 0 ] ) }, itemTemplate: true, eachRecord: true } ] } ],
 		};
 		const list = nodes[ 0 ].list;

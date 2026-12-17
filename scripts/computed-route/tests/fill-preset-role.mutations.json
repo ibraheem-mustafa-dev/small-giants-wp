@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/fill-content-selector.mjs",
-		"find": "AND role = 'select-from-enum' AND css_property IS NULL",
-		"replace": "AND role IN ( 'select-from-enum', 'button-preset' ) AND css_property IS NULL",
+		"find": "AND role = 'select-from-enum' AND \" + NO_PAINT_SQL + \"",
+		"replace": "AND role IN ( 'select-from-enum', 'button-preset' ) AND \" + NO_PAINT_SQL + \"",
 		"why": "a preset choice becomes a content selector"
 	}
 ]
