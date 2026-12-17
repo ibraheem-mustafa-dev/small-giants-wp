@@ -682,15 +682,10 @@ function collect_call_site_param_bindings(array $files, array $funcParams): arra
     if (empty($funcParams)) {
         return $bindings;
     }
-    $callRegex = '/\b(' . implode('|', array_map('preg_quote', array_keys($funcParams))) . ')\s*\(/i';
-    // A pattern this build cannot compile (PCRE's 64 KB compiled-size limit, reached by the name list) makes every
-    // preg_match_all below return false, so no statement ever yields a binding. Say so once and return the same empty
-    // map, instead of tokenizing every file and failing the compile again for each of its statements (about 42,000
-    // times, 147 s of a 150 s run on 2026-12-17).
-    if (false === @preg_match($callRegex, '')) {
-        fwrite(STDERR, "WARN: call-site parameter bindings skipped: the pattern over " . count($funcParams) . " function names does not compile here (" . preg_last_error_msg() . ")\n");
-        return $bindings;
-    }
+    // Any identifier followed by `(`, looked up in $funcParams below. One alternation over every function name was tried first:
+    // with the tree's thousands of names it exceeds PCRE's compiled-size limit, so every preg_match_all returned false and no
+    // call site ever bound a parameter (found 2026-12-17: the pattern failed at offset 81890 on PHP 8.5).
+    $callRegex = '/\b([A-Za-z_][A-Za-z0-9_]*)\s*\(/';
     foreach ($files as $file) {
         if (!is_file($file)) {
             continue;
@@ -698,7 +693,12 @@ function collect_call_site_param_bindings(array $files, array $funcParams): arra
         $statements = tokenize_to_statements(file_get_contents($file));
         foreach ($statements as $stmt) {
             $text = $stmt['text'];
-            if (!preg_match_all($callRegex, $text, $cm, PREG_OFFSET_CAPTURE)) {
+            $found = preg_match_all($callRegex, $text, $cm, PREG_OFFSET_CAPTURE);
+            if (false === $found) {
+                // Never read a failed match as "no calls": that is how this detector recorded nothing without saying so.
+                throw new RuntimeException('call-site parameter bindings: the call pattern failed on ' . $file . ' (' . preg_last_error_msg() . ')');
+            }
+            if (0 === $found) {
                 continue;
             }
             foreach ($cm[0] as $i => $whole) {
@@ -1747,6 +1747,22 @@ function d1_self_test(string $repoRoot): int {
         }
     }
 
+    // --- 10. LIMITATION B at the size of the real tree ----------------------
+    // Check 9 binds one helper among a handful of names. The real scan holds thousands of function names, and a call pattern
+    // built as one alternation over them stops compiling (PCRE's size limit), so no call site bound any parameter and the
+    // sanitised helper parameters were never attributed. Same fixture, 8,000 extra declared names: the binding must still be found.
+    if (is_file($fixture)) {
+        $crowd = [];
+        for ($n = 0; $n < 8000; $n++) {
+            $crowd[sprintf('fx_padding_function_name_%05d_for_pattern_size', $n)] = ['file' => $fixture, 'params' => ['x']];
+        }
+        $crowd['fx_resolve_shrink_target'] = ['file' => $fixture, 'params' => ['fx_block', 'fx_raw_target']];
+        $manyBindings = collect_call_site_param_bindings([$fixture], $crowd);
+        if (empty($manyBindings['fx_resolve_shrink_target']['fx_raw_target'])) {
+            $failures[] = 'CHECK 10: with 8,000 declared function names the call-site binding of fx_raw_target was not found — the call pattern does not scale to the real tree.';
+        }
+    }
+
     if ([] !== $failures) {
         foreach ($failures as $f) {
             fwrite(STDERR, "FAIL: $f\n");
@@ -1754,7 +1770,7 @@ function d1_self_test(string $repoRoot): int {
         fwrite(STDERR, 'SELF-TEST: ' . count($failures) . " failure(s).\n");
         return 1;
     }
-    fwrite(STDERR, "SELF-TEST: PASS (9 checks, 2 negative controls included).\n");
+    fwrite(STDERR, "SELF-TEST: PASS (10 checks, 2 negative controls included).\n");
     return 0;
 }
 
