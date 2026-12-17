@@ -60,7 +60,12 @@ def test_real_tier_objects_state_the_choices_of_one_tier():
         "textAlign": {"type": "object", "default": {}},  # feature-grid reads no text alignment: neither
     }
     merged = _SEED._with_source_declarations(attrs, "feature-grid", "sgs/feature-grid", source, gaps)
-    assert merged["alignItems"]["enum"] == ["stretch", "start", "center", "end"]
+    # feature-grid's own list is the first four. The reader takes the union over edit.js and every module it imports, and
+    # feature-grid imports the container's ContainerWrapperControls (drawn with showLayout={false}, but the reader does not
+    # evaluate that prop), so LayoutPanel's align-items list is in the union too: it gained Baseline in 41c8f15b7. The first four
+    # keep their order; Baseline is the shared panel's, a value CSS honours on a grid.
+    assert merged["alignItems"]["enum"][:4] == ["stretch", "start", "center", "end"]
+    assert set(merged["alignItems"]["enum"]) <= {"stretch", "start", "center", "end", "baseline"}
     # Every layout alignment setting the 2026-11-22 per-device change moved onto TierSelectControl states its choices
     # (sgs/container's LayoutPanel): a renamed or new per-device control the reader does not know empties them all.
     layout = {a: {"type": "object", "default": {}} for a in ("alignItems", "justifyContent", "justifyItems", "alignContent")}

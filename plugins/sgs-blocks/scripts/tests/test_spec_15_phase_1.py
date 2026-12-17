@@ -193,27 +193,28 @@ def _count_sigs_for_block(block_short_slug: str, tmp_db_path: Path) -> int:
 class TestExtractSignatures:
     """Tests for the PHP/JS behavioural signature extractor."""
 
-    def test_hero_headline_has_wp_kses_post_on_h1(self) -> None:
+    def test_whatsapp_cta_label_has_esc_html_on_span(self) -> None:
         """
-        Happy path: sgs/hero 'headline' attribute should produce a signature
-        with output_function='wp_kses_post' and output_element='h1'.
+        Happy path: sgs/whatsapp-cta 'label' attribute should produce a signature
+        with output_function='esc_html' and output_element='span'.
 
-        The render.php assigns $headline = $attributes['headline'] and later
-        echoes it inside <h1 ...>wp_kses_post($headline)</h1>.
+        render.php assigns $label = $attributes['label'] and echoes esc_html( $label ) inside the
+        label <span>. (This test read sgs/hero's 'headline' until 1e214d49a moved the hero's
+        content into InnerBlocks, so the hero's render.php no longer outputs a headline.)
         """
-        sig = _extract_sig_for_attr("hero", "headline")
+        sig = _extract_sig_for_attr("whatsapp-cta", "label")
 
         assert sig is not None, (
-            "Expected a signature for sgs/hero 'headline' — got None. "
-            "Check that render.php contains wp_kses_post($headline) near an <h1 tag."
+            "Expected a signature for sgs/whatsapp-cta 'label' — got None. "
+            "Check that render.php echoes esc_html( $label ) inside a tag."
         )
-        assert sig.get("output_function") == "wp_kses_post", (
-            f"Expected output_function='wp_kses_post', got {sig.get('output_function')!r}. "
-            "The headline var is escaped with wp_kses_post() in render.php."
+        assert sig.get("output_function") == "esc_html", (
+            f"Expected output_function='esc_html', got {sig.get('output_function')!r}. "
+            "The label var is escaped with esc_html() in render.php."
         )
-        assert sig.get("output_element") == "h1", (
-            f"Expected output_element='h1', got {sig.get('output_element')!r}. "
-            "render.php emits the headline inside an <h1> tag."
+        assert sig.get("output_element") == "span", (
+            f"Expected output_element='span', got {sig.get('output_element')!r}. "
+            "render.php emits the label inside a <span> tag."
         )
 
     def test_back_to_top_is_deprecated_stub_returns_zero_signatures(

@@ -161,7 +161,8 @@ def test_container_gets_child_sizing_rows(tmp_path):
     assert row is not None, "sgs/container opted into childSizing but has no sgsChildSizing row"
     assert row["source"] == "sgs-ext"
     assert row["attr_type"] == "object"
-    assert json.loads(row["enum_values"]) == ["fit", "fill", "fixed"]
+    # `span` joined the choices in 4d5a62316 (a child can span grid columns).
+    assert json.loads(row["enum_values"]) == ["fit", "fill", "fixed", "span"]
     assert row["tier_shape"] == "tier_object"
     assert row["default_value"] == "{}"
     assert "sgsChildWidth" in _attrs(conn, "sgs/container")
@@ -305,8 +306,9 @@ def test_named_rule_with_seed_rows_seeds_the_woocommerce_blocks(tmp_path):
         assert {"sgsFieldBackground", "sgsItemBorderRadius", "sgsStepTitleFontSize", "sgsBarBackground"} <= attrs
         row = _row(conn, slug, "sgsFieldBackground")
         assert row["default_value"] is None, "the look settings carry no default: absent is WooCommerce's look"
-    # Negative control: a named extension without seedRows still seeds nothing for its block.
-    assert not _attrs(conn, "woocommerce/product-collection")
+    # Negative control: a named extension without seedRows still seeds nothing for its block (core/post-content's list
+    # settings; product-collection now has rows because shop-settings and cardMinWidth carry seedRows, afbc283f5 and 18a6773b7).
+    assert not _attrs(conn, "core/post-content")
 
 
 def test_filter_chip_and_sort_settings_are_seeded_on_their_own_block(tmp_path):
@@ -353,7 +355,11 @@ def test_chip_shape_and_results_count_settings_are_seeded_with_their_part(tmp_pa
     ):
         row = _row(conn, slug, attr)
         assert (row["css_property"], row["css_element"], row["attr_type"]) == (prop, element, kind), f"{slug}.{attr}"
-    assert _attrs(conn, "woocommerce/product-results-count") == {"sgsCountFontSize", "sgsCountFontWeight"}
+    # The results count also takes its shop-settings labels (afbc283f5) and the universal rows every host block takes (18a6773b7);
+    # nothing of the chips' or the sort select's own settings.
+    count_attrs = _attrs(conn, "woocommerce/product-results-count")
+    assert {"sgsCountFontSize", "sgsCountFontWeight", "sgsShopCountLabel", "sgsHideOnMobile"} <= count_attrs
+    assert not {a for a in count_attrs if a.startswith(("sgsChip", "sgsSort"))}
 
 
 def test_native_setting_rows_are_seeded_with_their_part_and_survive_the_reset(tmp_path):
@@ -403,8 +409,9 @@ def test_seed_rows_rows_are_removed_when_the_rule_goes(tmp_path):
     assert not _attrs(conn, "woocommerce/cart")
     left = {r[0] for r in conn.execute("SELECT slug FROM blocks WHERE source = 'woocommerce'").fetchall()}
     assert not left & {"woocommerce/cart", "woocommerce/checkout"}
-    # The other seedRows rules (the filter chips and sort look) keep their blocks.
-    assert left == {"woocommerce/product-filter-chips", "woocommerce/catalog-sorting", "woocommerce/product-results-count"}
+    # Every other seedRows rule keeps its blocks (read from the roster: the filter look, the shop settings, the card minimum).
+    kept = {b for e in without if (e.get("rule") or {}).get("seedRows") for b in e["rule"].get("blocks", [])}
+    assert kept and left == kept
 
 
 def test_host_blocks_take_the_universal_rows_with_the_sgs_blocks_routing(tmp_path):

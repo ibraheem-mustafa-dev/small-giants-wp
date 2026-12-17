@@ -325,7 +325,8 @@ def _run_main(pts, monkeypatch, *, server, gs_state, gs_body, post_ok=True, extr
     monkeypatch.setattr(sys, "argv", ["push-theme-snapshot.py", "--client", "unit-client",
                                       "--target", "user@host", "--target-domain", "unit.example.com",
                                       "--yes", *extra_args])
-    monkeypatch.setattr(pts, "load_local_snapshot", lambda client: snapshot if snapshot is not None else _full_roster_snap(pts))
+    # load_local_snapshot( client, target_domain ) since 068f4810d.
+    monkeypatch.setattr(pts, "load_local_snapshot", lambda client, target_domain=None: snapshot if snapshot is not None else _full_roster_snap(pts))
     status = server_status or ("found" if server is not None else "absent")
     monkeypatch.setattr(pts, "fetch_server_theme_json", lambda *a, **k: (server, status))
     monkeypatch.setattr(pts, "discover_global_styles_state", lambda *a, **k: gs_state)
@@ -531,7 +532,7 @@ def test_push_refuses_a_snapshot_without_focus_tokens_before_any_network_action(
         monkeypatch.setattr(pts, name, _boom)
     monkeypatch.setattr(sys, "argv", ["push-theme-snapshot.py", "--client", "unit-client", "--target", "user@host",
                                       "--target-domain", "unit.example.com", "--yes"])
-    monkeypatch.setattr(pts, "load_local_snapshot", lambda client: bare)
+    monkeypatch.setattr(pts, "load_local_snapshot", lambda client, target_domain=None: bare)
     assert pts.main() == 2
     err = capsys.readouterr().err
     assert "custom.focus.ring" in err and "check-snapshot-focus-tokens.py" in err and "nothing was sent" in err
@@ -549,7 +550,7 @@ def test_push_refuses_a_snapshot_missing_a_roster_slug_before_any_network_action
         monkeypatch.setattr(pts, name, _boom)
     monkeypatch.setattr(sys, "argv", ["push-theme-snapshot.py", "--client", "unit-client", "--target", "user@host",
                                       "--target-domain", "unit.example.com", "--yes"])
-    monkeypatch.setattr(pts, "load_local_snapshot", lambda client: trimmed)
+    monkeypatch.setattr(pts, "load_local_snapshot", lambda client, target_domain=None: trimmed)
     code = pts.main()
     assert code != 0
     assert "section-text" in capsys.readouterr().err

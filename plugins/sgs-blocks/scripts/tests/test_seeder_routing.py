@@ -117,11 +117,13 @@ def test_a_typography_helper_marks_the_text_outline_hover_colour_as_hover():
 
 def test_a_derived_contracts_cover_every_former_hand_entry():
     former = {
+        # The border suffixes (ColourBorder, ColourBorderHover, BorderStyle, BorderWidth, BorderRadius) are no longer here:
+        # bea3f3315 moved the helper's border onto sgs_border_element_decls(), so they are routed through that assembler's map
+        # (asserted below), not read out of the helper's own body.
         "sgs_button_element_style_css": {
-            "ColourBackground": "background-color", "ColourText": "color", "ColourBorder": "border-color",
+            "ColourBackground": "background-color", "ColourText": "color",
             "ColourBackgroundHover": "background-color", "ColourTextHover": "color",
-            "ColourBorderHover": "border-color", "BorderStyle": "border-style", "BorderWidth": "border-width",
-            "BorderRadius": "border-radius", "FontWeight": "font-weight", "FontSize": "font-size",
+            "FontWeight": "font-weight", "FontSize": "font-size",
             "Padding": "padding", "WidthType": "width",
         },
         "sgs_typography_css_rule": {
@@ -136,6 +138,8 @@ def test_a_derived_contracts_cover_every_former_hand_entry():
     for helper, suffixes in former.items():
         for suffix, prop in suffixes.items():
             assert helpers[helper].suffix_props.get(suffix) == {prop}, (helper, suffix)
+    border_moved = {"ColourBorder", "ColourBorderHover", "BorderStyle", "BorderWidth", "BorderRadius"}
+    assert not border_moved & set(helpers["sgs_button_element_style_css"].suffix_props), "the border is painted by sgs_border_element_decls()"
     composers = es._helper_contracts()["composers"]
     assert composers["sgs_overlay_decls"] == {
         0: {"background-color"}, 1: {"background-image"}, 2: {"opacity"}, 3: {"mix-blend-mode"},
@@ -145,7 +149,8 @@ def test_a_derived_contracts_cover_every_former_hand_entry():
 def test_a_hover_suffixes_take_the_hover_state_from_the_helper_body():
     """sgs_link_colour_css paints LinkColourHover through sgs_hover_state_rules();
     sgs_button_element_style_css builds its *Hover declarations for
-    sgs_hover_guarded_rule(). Their resting twins stay stateless."""
+    sgs_hover_guarded_rule() (a hover emitter although its body names no `:hover`: it hands its selector to the hover-on-touch
+    contract, 25ece0473). Their resting twins stay stateless. The border hover colour is no longer this helper's: bea3f3315."""
     states: dict = {}
     php = (
         "$css = sgs_link_colour_css( $attributes, 'description', '.u .sgs-timeline__description' );\n"
@@ -153,7 +158,7 @@ def test_a_hover_suffixes_take_the_hover_state_from_the_helper_body():
     )
     attrs = {
         "descriptionLinkColour", "descriptionLinkColourHover",
-        "ctaColourBackground", "ctaColourBackgroundHover", "ctaColourTextHover", "ctaColourBorderHover",
+        "ctaColourBackground", "ctaColourBackgroundHover", "ctaColourTextHover",
         "ctaBorderWidth",
     }
     props, _elements = es._attrs_from_helper_calls(php, attrs, "timeline", states)
@@ -162,7 +167,6 @@ def test_a_hover_suffixes_take_the_hover_state_from_the_helper_body():
         "descriptionLinkColourHover": {"hover"},
         "ctaColourBackgroundHover": {"hover"},
         "ctaColourTextHover": {"hover"},
-        "ctaColourBorderHover": {"hover"},
     }
 
 

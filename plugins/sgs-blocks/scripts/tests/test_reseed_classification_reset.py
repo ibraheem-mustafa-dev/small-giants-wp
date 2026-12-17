@@ -76,6 +76,8 @@ def _run_apply_with_fake_layer1(conn, fake_layer1: dict):
         patch.object(SGS, "_collect_boxfamily_overrides", return_value={}),
         patch.object(SGS, "_collect_fx_attr_namespace_overrides", return_value={}),
         patch.object(SGS, "_collect_extension_attr_overrides", return_value={}),
+        # Layer 2.7 reads `source='native'` rows, a column this minimal table does not carry (layer 2.7, 13b727842, came after the test).
+        patch.object(SGS, "_collect_native_setting_overrides", return_value={}),
         patch.object(SGS, "ATTR_CLASSIFICATION_OVERRIDES", {}),
     ):
         return SGS._apply_attr_classification_overrides(

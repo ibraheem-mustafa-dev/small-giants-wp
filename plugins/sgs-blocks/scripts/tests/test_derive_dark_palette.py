@@ -357,7 +357,7 @@ def test_dark_palette_contrast_error_names_every_pair():
 
 def test_real_snapshot_derives_with_no_failures(snapshot_with_dark):
     """The bakery client turns on with zero hand-set colours: page text turns light,
-    the yellow button keeps its dark label through fill-scoped ink, and the three
+    the yellow button keeps its dark label through fill-scoped ink, and the
     name-guessed pairings that already fail in light mode are warnings."""
     result = ddp.derive(snapshot_with_dark)
     palette = _palette_dict(snapshot_with_dark)
@@ -368,7 +368,9 @@ def test_real_snapshot_derives_with_no_failures(snapshot_with_dark):
     button_ink = result["ink"]["element"]["button"]
     assert button_ink["base"] == {"text": palette["text"]}
     assert set(button_ink) <= {"base", "hover"} and set(result["ink"]) == {"element"}
-    assert {w["slug"] for w in result["warnings"]} == {"text-inverse", "primary-text", "accent-text"}
+    # `heading-inverse` (30f8367a6, 2 November) is the heading colour on a dark ground: light text paired by name with `primary`,
+    # which fails in light mode exactly as `text-inverse` does (ratio 2.4), so it is a fourth warning of the same kind.
+    assert {w["slug"] for w in result["warnings"]} == {"text-inverse", "primary-text", "accent-text", "heading-inverse"}
     assert all(w["mode"] == "light" for w in result["warnings"])
     # Page text really inverted: light enough for every dark surface.
     for slug, hexc in result["dark"].items():

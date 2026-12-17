@@ -9,8 +9,9 @@ one. This module derives, from the includes/ source alone:
 - the **hover markers**: `:hover` and `(hover: hover)` in a string literal, plus any
   constant (`const X = '...'` / `define( 'X', '...' )`) whose value holds one;
 - the **hover emitters**: functions that wrap one of their parameters in a rule
-  whose selector or media query carries a hover marker (`sgs_hover_state_rules`,
-  `sgs_hover_guarded_rule`, and anything that forwards a parameter into them);
+  whose selector or media query carries a hover marker, or that pass the selector to a
+  function named for hover (`sgs_hover_state_rules`, `sgs_hover_guarded_rule`, and
+  anything that forwards a parameter into them);
 - the **hover attributes** of a rewritten helper body: every attribute whose value
   reaches an emitter's declarations argument, or is concatenated after a hover
   marker in the same statement.
@@ -28,6 +29,10 @@ _STRING_RE = re.compile(r"'([^'\\]*(?:\\.[^'\\]*)*)'|\"([^\"\\]*(?:\\.[^\"\\]*)*
 _CONST_RE = re.compile(
     r"\bconst\s+(\w+)\s*=\s*'([^']*)'|\bdefine\(\s*'(\w+)'\s*,\s*'([^']*)'"
 )
+# A call to a function whose name says `hover` (`sgs_touch_hover_contract_members( ... )`): a wrapper that hands its selector
+# to the hover-on-touch contract carries no `:hover` literal of its own (sgs_hover_guarded_rule since 25ece0473), but the
+# rule it writes is a hover rule all the same.
+_HOVER_CALL_RE = re.compile(r"\b\w*hover\w*\s*\(", re.IGNORECASE)
 _MAX_ROUNDS = 6
 
 
@@ -55,14 +60,27 @@ def has_marker(text: str, constants: frozenset[str]) -> bool:
     return bool(_marker_positions(text, constants))
 
 
+def _selector_goes_to_hover_call(fn: PhpFunction, decls_param: str) -> bool:
+    """Whether the function passes one of its other parameters (the selector) to a function named for hover."""
+    for cm in _HOVER_CALL_RE.finditer(fn.body):
+        close = matching_close(fn.body, cm.end() - 1, "(", ")")
+        args = fn.body[cm.end() : close] if close > 0 else ""
+        if any(p != decls_param and re.search(r"\$" + re.escape(p) + r"\b", args) for p in fn.params):
+            return True
+    return False
+
+
 def derive_hover_emitters(index: "dict[str, PhpFunction]", constants: frozenset[str]) -> dict[str, int]:
     """{function: index of the parameter it paints inside a hover rule}."""
     emitters: dict[str, int] = {}
     for name, fn in index.items():
-        if fn.owner_class or not _marker_positions(fn.body, constants):
+        if fn.owner_class:
             continue
+        marked = bool(_marker_positions(fn.body, constants))
         for i, p in enumerate(fn.params):
-            if re.search(r"'[^'\\]*\{'\s*\.\s*\$" + re.escape(p) + r"\b", fn.body):
+            if re.search(r"'[^'\\]*\{'\s*\.\s*\$" + re.escape(p) + r"\b", fn.body) and (
+                marked or _selector_goes_to_hover_call(fn, p)
+            ):
                 emitters[name] = i
                 break
     for _ in range(_MAX_ROUNDS):
