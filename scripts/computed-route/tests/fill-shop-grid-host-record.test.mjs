@@ -2,8 +2,7 @@
 // and gap are SGS extension settings on WooCommerce's `woocommerce/product-template`. Since R257 that block has a proved setting
 // record (wc-product-template.json, the DB's `setting_placements`), so Fill reads it like any block's: the record places each
 // setting on the list's element in the client's site look, and Fill reads the draft's grid at the node the skeleton gives a
-// draftRef and writes the settings through the resolver. The site look is a fixture here (the builder's output for the list: the
-// root element and the value forms of the two grid settings). The derived record of lib/setting-record-host.mjs answers only for a
+// draftRef and writes the settings through the resolver. The site look is a fixture here (the builder's output for the list: the root element). The derived record of lib/setting-record-host.mjs answers only for a
 // host block with no proved record, so its tests use a planted host block, `woocommerce/planted-grid`, that no record names.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,14 +45,14 @@ before( () => {
 	plant.run( 'woocommerce/planted-part', 'sgsPlantedBar', 'background-color', 'bar' );
 	rw.close();
 	db = openDb( copy );
-	// The site look of the list: its root draws the grid; the settings' value forms are a count and a minimum width.
+	// The site look of the list: its root draws the grid, and it states no value forms: the two track settings' forms come from their rows' modifiers.
 	const box = { display: 'grid', 'grid-template-columns': '200px 200px', 'column-gap': '16px', 'row-gap': '16px' };
 	lookDir = path.join( work, 'look' );
 	fs.mkdirSync( path.join( lookDir, 'c' ), { recursive: true } );
 	fs.writeFileSync( path.join( lookDir, 'c', 'wc-product-template.json' ), JSON.stringify( {
 		block: LIST, format: 1, elements: { '': Object.fromEntries( THREE.map( ( w ) => [ w, box ] ) ) },
 		pathClasses: { '': [ 'wc-block-product-template', 'sgs-shop-set', 'sgs-wc-product-template', 'wp-block-woocommerce-product-template' ] },
-		pathAttrs: {}, settingFacts: { sgsShopGridColumns: { forms: [ 'count' ] }, sgsShopCardMinWidth: { forms: [ 'min' ] } },
+		pathAttrs: {}, settingFacts: {},
 		conditionalParts: {}, discovered: [], text: [], presence: {}, link: [], themeLoaded: {}, outside: [], site: 'c',
 	} ) );
 } );

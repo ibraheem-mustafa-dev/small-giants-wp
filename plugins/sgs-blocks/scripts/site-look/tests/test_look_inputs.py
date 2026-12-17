@@ -329,3 +329,17 @@ def test_the_builder_stops_at_a_stylesheet_the_key_leaves_out():
     LI.check_sheets(SL.PLUGIN, 'icon', fixture, [own])
     with pytest.raises(RuntimeError, match='cart'):
         LI.check_sheets(SL.PLUGIN, 'icon', fixture, [own, foreign])
+
+
+def test_a_host_blocks_key_holds_the_themes_woocommerce_sheets():
+    """The builder loads the theme's WooCommerce sheets for a host block (diff.py::sheet_files), so its key holds them: a look of
+    wc-cart that loaded them but left them out of its key stopped every host block's look (R250)."""
+    import host_block as HB
+    theme = HB.theme_sheets(SL.PLUGIN)
+    assert theme, 'the theme ships WooCommerce sheets'
+    fixture = json.loads(SL.FIXTURES.read_text(encoding='utf-8'))['sgs/icon']
+    assert set(theme) <= set(LI.block_files(SL.PLUGIN, 'wc-cart', fixture))
+    assert not set(theme) & set(LI.block_files(SL.PLUGIN, 'icon', fixture)), 'an sgs block does not'
+    LI.check_sheets(SL.PLUGIN, 'wc-cart', fixture, theme)
+    assert LI.files_hash(theme, SL.PLUGIN), 'a sheet beside the plugin is hashed under the repository root'
+

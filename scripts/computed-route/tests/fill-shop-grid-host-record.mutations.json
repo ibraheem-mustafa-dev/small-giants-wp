@@ -94,5 +94,11 @@
 		"find": "( host && calibration?.settings?.[ r.attr_name ] )",
 		"replace": "false",
 		"why": "a proved host record's track minimum and count would tie and write nothing, as only a derived record's were told apart"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "forms: facts?.forms || modifierForms( block, row?.css_property ),",
+		"replace": "forms: facts?.forms || [],",
+		"why": "a proved host record would state no form for its track count and minimum, so Fill could not tell them apart"
 	}
 ]

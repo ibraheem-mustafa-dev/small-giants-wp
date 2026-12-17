@@ -35,7 +35,7 @@ import { INHERITED } from './calibrate-props.mjs';
 import { bandSetting } from './fill-band.mjs';
 import { variantOnlyOf } from './setting-variant.mjs';
 import { gatedByOf } from './resolve-switch-gate.mjs';
-import { hostRecord } from './setting-record-host.mjs';
+import { hostRecord, modifierForms } from './setting-record-host.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../../..' );
@@ -592,7 +592,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		property: splitProperty( physicalSize( prop ) ).short,
 		...manyProperties( main.flatMap( ( r ) => r.props ).filter( ( p ) => long( [ p ] ).some( ( q ) => primaryProps.includes( q ) ) ), prop ),
 		state: row?.css_state || main[ 0 ].state || null,
-		forms: facts?.forms || [],
+		forms: facts?.forms || modifierForms( block, row?.css_property ),
 		transform: null,
 		reachedAt: WIDTHS.filter( ( w ) => reached.has( w ) ),
 		effects,

@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'setting-record'))
 
 import diff as D  # noqa: E402
+import host_block as HB  # noqa: E402
 import render as RN  # noqa: E402
 
 # SITE_LOOK_MUTATE=<mechanism> switches one mechanism off, so its must-fail test can be seen failing (tests/test_look_inputs.py)
@@ -99,7 +100,9 @@ def block_files(plugin: Path, short: str, fixture: dict) -> list:
     blocks = plugin / 'src' / 'blocks'
     if 'look-scope' in MUTATE:
         return sorted(f for f in blocks.rglob('*') if f.is_file())
-    return sorted({f for b in blocks_drawn(short, fixture) for f in RN._files(blocks / b)} | sheet_sources(plugin, short, fixture))
+    own = {f for b in blocks_drawn(short, fixture) for f in RN._files(blocks / b)} | sheet_sources(plugin, short, fixture)
+    # A WooCommerce block's settings are relayed through the theme's WooCommerce sheets, which the builder loads (diff.py::sheet_files).
+    return sorted(own | set(HB.theme_sheets(plugin) if HB.is_host(short) else []))
 
 
 def shared_sheets(plugin: Path) -> list:
@@ -128,7 +131,9 @@ def files_hash(files, base: Path) -> str:
     """One hash of these files: each one's path under `base` and its content."""
     h = hashlib.md5()
     for f in files:
-        h.update(f'{f.relative_to(base).as_posix()}:{_md5(f)};'.encode())
+        # A host block's theme sheets sit beside the plugin, so their path is read under the repository root.
+        under = base if f.is_relative_to(base) else base.parents[1]
+        h.update(f'{f.relative_to(under).as_posix()}:{_md5(f)};'.encode())
     return h.hexdigest()
 
 

@@ -25,6 +25,13 @@ const WIDTHS = [ 375, 768, 1440 ];
 // Whether a block is one WooCommerce draws, which the derived record covers.
 export const isHostBlock = ( block ) => HOST_BLOCK.test( String( block ) );
 
+// The form a host block's setting holds a property in when its stored property names a modifier (`grid-template-columns:count` is a
+// track count, `:min` a track minimum), as hostRecord gives a derived setting; [] for any other row and any block no WooCommerce draws.
+// A proved record's site look states no forms for these rows, and Fill tells the two apart by them (lib/resolve-track-min.mjs).
+export const modifierForms = ( block, stored ) => ( isHostBlock( block )
+	? String( stored ?? '' ).split( ',' ).map( ( p ) => p.trim() ).filter( modifierOf ).map( ( p ) => p.split( ':' )[ 1 ] )
+	: [] );
+
 // The record of a block's root-placed extension rows, or null when the block is not a host block or has none. `db`: the framework
 // DB (read only).
 export function hostRecord( db, block, client = null ) {
