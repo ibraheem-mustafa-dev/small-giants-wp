@@ -9,6 +9,7 @@
 // file that names Playwright, Chromium or the walker; every test when none is named): a checkout without the driver would otherwise
 // fail one test at a time, each with a "Cannot find module" that no test owns. A run of non-browser tests only prints the same
 // problems as a warning and goes on.
+// Every test process starts with tools/browser-ceilings.mjs preloaded (`--import`): generous navigation and action ceilings on each browser page.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,11 +57,14 @@ export function hasBrowserTest( files = [], route = ROUTE ) {
 	} );
 }
 
+// Each test process starts with tools/browser-ceilings.mjs preloaded: generous navigation and action ceilings on every browser page it opens.
+export const CEILINGS_ARGS = [ '--import', pathToFileURL( path.join( ROUTE, 'tools', 'browser-ceilings.mjs' ) ).href ];
+
 // The command that runs `files` (every test when none): the node arguments and the environment. `live` selects the live tests
 // (`tests/*.live.mjs`) instead: read-only checks of a rebuilt clone against its draft, which need the draft servers and the clone's
 // site running, so the default suite (`tests/*.test.mjs`) holds none of them and stays green on a machine with no site up.
 export function testCommand( files = [], env = process.env, live = false ) {
-	return { args: [ '--test', ...( files.length ? files : [ live ? 'tests/*.live.mjs' : 'tests/*.test.mjs' ] ) ], env: { ...env, SGS_NO_SITE: '1' } };
+	return { args: [ ...CEILINGS_ARGS, '--test', ...( files.length ? files : [ live ? 'tests/*.live.mjs' : 'tests/*.test.mjs' ] ) ], env: { ...env, SGS_NO_SITE: '1' } };
 }
 
 if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( import.meta.url ) ) {

@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { driverProblems, driverMessage, hasBrowserTest, testCommand, DRIVER_FOLDERS } from '../tools/run-tests.mjs';
+import { driverProblems, driverMessage, hasBrowserTest, testCommand, CEILINGS_ARGS, DRIVER_FOLDERS } from '../tools/run-tests.mjs';
 
 const TOOL = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'tools', 'run-tests.mjs' );
 
@@ -17,6 +17,7 @@ const checkout = ( installed = [] ) => {
 	const tools = path.join( repo, 'scripts', 'computed-route', 'tools' );
 	fs.mkdirSync( tools, { recursive: true } );
 	fs.copyFileSync( TOOL, path.join( tools, 'run-tests.mjs' ) );
+	fs.copyFileSync( path.join( path.dirname( TOOL ), 'browser-ceilings.mjs' ), path.join( tools, 'browser-ceilings.mjs' ) );
 	fs.mkdirSync( path.join( repo, 'scripts', 'computed-route', 'lib' ), { recursive: true } );
 	fs.copyFileSync( path.join( path.dirname( TOOL ), '..', 'lib', 'temp-guard.mjs' ), path.join( repo, 'scripts', 'computed-route', 'lib', 'temp-guard.mjs' ) );
 	for ( const folder of installed ) {
@@ -89,9 +90,9 @@ test( 'the message lists every problem on its own line', () => {
 // The default suite holds no live test: a LIVE test reads a rebuilt clone and its draft over the network, so it fails on a machine with
 // no site up whatever the code does. Live tests live in tests/*.live.mjs and run with `--live`.
 test( 'MUST FAIL: the default command runs tests/*.test.mjs, and --live runs tests/*.live.mjs, never both', () => {
-	assert.deepEqual( testCommand().args, [ '--test', 'tests/*.test.mjs' ] );
-	assert.deepEqual( testCommand( [], {}, true ).args, [ '--test', 'tests/*.live.mjs' ] );
-	assert.deepEqual( testCommand( [ 'tests/a.test.mjs' ], {}, true ).args, [ '--test', 'tests/a.test.mjs' ], 'a named file is run as named' );
+	assert.deepEqual( testCommand().args, [ ...CEILINGS_ARGS, '--test', 'tests/*.test.mjs' ] );
+	assert.deepEqual( testCommand( [], {}, true ).args, [ ...CEILINGS_ARGS, '--test', 'tests/*.live.mjs' ] );
+	assert.deepEqual( testCommand( [ 'tests/a.test.mjs' ], {}, true ).args, [ ...CEILINGS_ARGS, '--test', 'tests/a.test.mjs' ], 'a named file is run as named' );
 	assert.equal( testCommand( [], {}, true ).env.SGS_NO_SITE, '1' );
 } );
 

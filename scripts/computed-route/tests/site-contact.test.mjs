@@ -17,7 +17,7 @@ import { remoteBlockHash } from '../lib/deploy-hash.mjs';
 import { assertQuiet } from '../lib/tree.mjs';
 import { adminSession } from '../lib/trial-page.mjs';
 import { uploadMedia } from '../lib/media-upload.mjs';
-import { testCommand } from '../tools/run-tests.mjs';
+import { testCommand, CEILINGS_ARGS } from '../tools/run-tests.mjs';
 import { entryPoints, lintFolder, lintTestSpawns, maskStringsAndComments, spawnedEntryPoints } from '../lint.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -156,8 +156,8 @@ test( 'MUST FAIL: the mutation checker and the test runner set SGS_NO_SITE for e
 	const t = testCommand( [], { PATH: 'p', SGS_NO_SITE: '0' } );
 	assert.equal( t.env.SGS_NO_SITE, '1' );
 	assert.equal( t.env.PATH, 'p' );
-	assert.deepEqual( t.args, [ '--test', 'tests/*.test.mjs' ] );
-	assert.deepEqual( testCommand( [ 'tests/a.test.mjs' ], {} ).args, [ '--test', 'tests/a.test.mjs' ] );
+	assert.deepEqual( t.args, [ ...CEILINGS_ARGS, '--test', 'tests/*.test.mjs' ] );
+	assert.deepEqual( testCommand( [ 'tests/a.test.mjs' ], {} ).args, [ ...CEILINGS_ARGS, '--test', 'tests/a.test.mjs' ] );
 	assert.equal( JSON.parse( source( ROUTE, 'package.json' ) ).scripts.test, 'node tools/run-tests.mjs' );
 	assert.match( source( ROUTE, 'README.md' ), /node scripts\/computed-route\/tools\/run-tests\.mjs/ );
 } );
