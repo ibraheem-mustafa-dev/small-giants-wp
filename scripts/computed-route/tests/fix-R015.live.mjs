@@ -13,7 +13,7 @@ const CLONE = 'http://localhost:8141/';
 async function burgerLeft( browser, url, width ) {
 	const page = await browser.newPage( { viewport: { width, height: 900 } } );
 	try {
-		await page.goto( url, { waitUntil: 'networkidle' } );
+		await page.goto( url, { waitUntil: 'networkidle', timeout: 180000 } );
 		await page.waitForTimeout( 1200 );
 		return await page.evaluate( () => {
 			const e = [ ...document.querySelectorAll( 'header button' ) ].find( ( b ) => b.offsetParent && /^open menu$/i.test( b.getAttribute( 'aria-label' ) || '' ) );

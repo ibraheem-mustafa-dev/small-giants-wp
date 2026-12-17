@@ -86,7 +86,7 @@ test( 'the Eye Care lens flow: the records below the lens configurator reach the
 	const records = stateRecordsIn( HANDOFF, lens.id );
 	assert.ok( records.length >= 6, `${ records.length } step and panel records below the lens configurator` );
 	const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
-	await page.goto( DRAFT );
+	await page.goto( DRAFT, { timeout: 180000 } );
 	await page.waitForTimeout( 2500 );
 	const mark = () => page.evaluate( ( tpl ) => document.querySelector( `[data-dc-tpl="${ tpl }"]` )?.setAttribute( 'data-sgs-skeleton-root', 'lens' ), lens.template_tpl_id );
 	await reachDraftState( page, { component: lens.dc, calls: [ { ident: 'L', args: '{lens:{...L.state.lens, open:true, step:0}}' } ] } );

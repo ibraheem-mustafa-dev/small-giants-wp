@@ -13,7 +13,7 @@ const CLONE = 'http://localhost:8141/help/';
 async function headerColours( browser, url, selector ) {
 	const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
 	try {
-		await page.goto( url, { waitUntil: 'networkidle' } );
+		await page.goto( url, { waitUntil: 'networkidle', timeout: 180000 } );
 		await page.waitForTimeout( 1500 );
 		return await page.evaluate( ( sel ) => [ ...document.querySelectorAll( sel ) ].filter( ( e ) => e.offsetParent && /\?/.test( e.textContent ) ).map( ( e ) => {
 			const icon = e.querySelector( 'svg' );

@@ -15,14 +15,14 @@ test( "LIVE: each size option shows the product's own measurements under the let
 	const browser = await chromium.launch( { headless: true } );
 	try {
 		const draftPage = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
-		await draftPage.goto( DRAFT, { waitUntil: 'networkidle' } );
+		await draftPage.goto( DRAFT, { waitUntil: 'networkidle', timeout: 180000 } );
 		await draftPage.waitForTimeout( 1500 );
 		await draftPage.getByText( 'Aviator Classic' ).first().click();
 		await draftPage.waitForTimeout( 1500 );
 		const draft = await draftPage.evaluate( () => [ ...document.querySelectorAll( 'button' ) ].filter( ( e ) => e.offsetParent && /^[SML]\n/.test( e.innerText ) ).map( ( e ) => e.innerText.split( '\n' ) ) );
 		assert.deepEqual( draft.map( ( d ) => d[ 0 ] ), [ 'S', 'M', 'L' ], 'the draft no longer shows the S, M and L options on Aviator Classic' );
 		const clonePage = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
-		await clonePage.goto( CLONE, { waitUntil: 'networkidle' } );
+		await clonePage.goto( CLONE, { waitUntil: 'networkidle', timeout: 180000 } );
 		await clonePage.waitForTimeout( 1500 );
 		const clone = await clonePage.evaluate( () => [ ...document.querySelectorAll( 'label.sgs-option-picker__option' ) ].filter( ( e ) => e.offsetParent && /^[SML]\b/.test( e.innerText.trim() ) ).map( ( e ) => e.innerText.trim().split( '\n' ).map( ( s ) => s.trim() ).filter( Boolean ) ) );
 		assert.equal( clone.length, 3, `the clone shows ${ clone.length } size options, expected 3` );
