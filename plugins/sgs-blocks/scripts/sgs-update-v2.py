@@ -444,28 +444,84 @@ _REBUILD_SEEDERS: tuple[tuple[str, str, str], ...] = (
 #    pattern_coverage reads FROM patterns, so it is order-dependent on this.
 
 
+# A seeder child that runs out of time (or exits non-zero) leaves its output as the last run wrote it, and the next step then
+# reads that stale output as if it were fresh: the component scan left `components` at 964 rows for weeks, and on a loaded
+# machine the css-property classifier left a stale css-property-classifications.json for the sub-step after it (17 December).
+# So a child whose output a later step reads never degrades to a warning: the reseed stops, exits 1 and names the child and
+# what it left stale. Seam for tests: SGS_SEEDER_CHILD_TIMEOUT_S shortens the limit so a real child can be made to run past it.
+SEEDER_CHILD_TIMEOUT_S = int(os.environ.get("SGS_SEEDER_CHILD_TIMEOUT_S", "300"))
+# The generators of stages 6 and 11 had no limit at all (a hung child hung the reseed); they take the same one.
+
+
+def _child_failed(label: str, why: str, left_stale: str) -> "NoReturn":
+    """Stop the reseed loudly: exit status 1, the child named, and what it left stale named."""
+    message = (f"RESEED FAILED: {label} {why}. Left stale: {left_stale}. Nothing after this step ran; "
+               "fix the cause and run the reseed again before any build, deploy or role-map regeneration.")
+    print(message, flush=True)
+    raise SystemExit(message)
+
+
+def _run_child(label: str, command: list, left_stale: str, timeout: int, **kwargs) -> subprocess.CompletedProcess:
+    """Run a child process whose output a later step reads; a timeout, a failure to start or a non-zero exit stops the reseed."""
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
+                                encoding="utf-8", errors="replace", **kwargs)
+    except subprocess.TimeoutExpired:
+        _child_failed(label, f"timed out after {timeout}s", left_stale)
+    except OSError as exc:
+        _child_failed(label, f"could not start ({exc})", left_stale)
+    if result.returncode != 0:
+        tail = (result.stderr or result.stdout or "").strip()[-300:]
+        _child_failed(label, f"exited {result.returncode} ({tail})", left_stale)
+    return result
+
+
+# Stages that may report an error and still let the run go on: a missing network or site must not stop a reseed of local files.
+_STAGES_MAY_FAIL = frozenset({2, 8})
+
+
+def _stage_failure(stage_num: int, result: dict) -> str:
+    """The error a stage reported, or "" when it reported none (or is one that may fail)."""
+    if stage_num in _STAGES_MAY_FAIL or not isinstance(result, dict):
+        return ""
+    if result.get("error"):
+        return str(result["error"])[:200]
+    if str(result.get("status", "")).upper() == "ERROR":
+        return "status ERROR"
+    return ""
+
+
 def _run_standalone_seeders(scripts: Path) -> None:
-    """Run the audited standalone seeders that no reseed ever invoked."""
+    """Run the audited standalone seeders that no reseed ever invoked.
+
+    Every seeder is tried, so one run lists every gap; any failure then ends the run with exit status 1.
+    """
+    failed: list[str] = []
     for rel, table, _why in _REBUILD_SEEDERS:
         script = scripts / rel
         if not script.exists():
             print(f"[--rebuild] SKIP {rel} (not found)", file=sys.stderr)
             continue
         print(f"[--rebuild] seeding {table} via {rel} ...")
-        result = subprocess.run(
-            [sys.executable, str(script)], cwd=str(scripts),
-            capture_output=True, text=True,
-        )
+        try:
+            result = subprocess.run(
+                [sys.executable, str(script)], cwd=str(scripts),
+                capture_output=True, text=True, timeout=SEEDER_CHILD_TIMEOUT_S,
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            print(f"[--rebuild] FAILED: {rel} ({exc.__class__.__name__}); table {table} left stale", file=sys.stderr)
+            failed.append(f"{rel} (table {table})")
+            continue
         if result.returncode != 0:
-            # Non-fatal: a rebuild that seeds 9 of 10 tables and says so is more
-            # useful than one that aborts. The comparison report shows the gap.
-            print(f"[--rebuild] WARNING: {rel} exited {result.returncode}",
-                  file=sys.stderr)
+            print(f"[--rebuild] FAILED: {rel} exited {result.returncode}; table {table} left stale", file=sys.stderr)
             for line in (result.stderr or "").strip().splitlines()[-4:]:
                 print(f"    {line}", file=sys.stderr)
+            failed.append(f"{rel} (table {table})")
         else:
             print(f"[--rebuild] {table} seeded")
     print()
+    if failed:
+        _child_failed("the --rebuild standalone seeders", "failed: " + ", ".join(failed), "the tables named")
 
 
 def ensure_schema_metadata(conn: sqlite3.Connection) -> None:
@@ -1920,13 +1976,6 @@ def _run_canonical_assignment(conn: sqlite3.Connection) -> None:
     print(f"Stage 1 tail (canonical assignment): {tail[-1] if tail else 'completed'}")
 
 
-# A seeder child that runs out of time leaves its output file as the last run wrote it, and the step only prints a warning.
-# On a loaded machine the css-property classifier's 60 seconds ran out before it wrote css-property-classifications.json
-# (17 December), so the sub-step after it read the previous classification. The children take 10 to 20 seconds when the
-# machine is free.
-SEEDER_CHILD_TIMEOUT_S = 300
-
-
 def _run_inspector_control_type_seed(conn: sqlite3.Connection) -> None:
     """Run extract-signatures.py --task-b-only as a Stage 1 tail step (2026-07-21).
 
@@ -1939,30 +1988,18 @@ def _run_inspector_control_type_seed(conn: sqlite3.Connection) -> None:
     SOLE writer, and its policy now overwrites on disagreement (see
     extract_inspector_control_types's own docstring — audit-justified: 88/93
     DERIVED_CORRECT, 0 STORED_CORRECT). Wiring it here makes the corrected values
-    durable across every reseed, mirroring `_run_canonical_assignment` exactly — same subprocess pattern, same
-    swallow-as-warning failure handling.
+    durable across every reseed, mirroring `_run_canonical_assignment`: a timeout or a failure stops the reseed (`_run_child`),
+    because a failed run leaves the previous `inspector_control_type` values in place for every later step to read.
     """
-    try:
-        seeder_script = REPO_ROOT / "plugins/sgs-blocks/scripts/behavioural-analyser/extract-signatures.py"
-        if not seeder_script.exists():
-            print("Stage 1 tail (inspector-control-type seed): WARN script missing — not applied")
-            return
-        conn.commit()  # release the write lock for the subprocess's own connection
-        result = subprocess.run(
-            ["python", str(seeder_script), "--task-b-only"],
-            capture_output=True, text=True, timeout=SEEDER_CHILD_TIMEOUT_S,
-            encoding="utf-8", errors="replace",
-        )
-        if result.returncode == 0:
-            tail = [ln for ln in (result.stdout or "").splitlines() if "written=" in ln]
-            print(f"Stage 1 tail (inspector-control-type seed): {tail[-1] if tail else 'completed'}")
-        else:
-            print(
-                f"Stage 1 tail (inspector-control-type seed): WARN exit={result.returncode}; "
-                f"stderr={result.stderr[:200]}"
-            )
-    except Exception as exc:  # noqa: BLE001
-        print(f"Stage 1 tail (inspector-control-type seed): WARN {exc}")
+    seeder_script = REPO_ROOT / "plugins/sgs-blocks/scripts/behavioural-analyser/extract-signatures.py"
+    if not seeder_script.exists():
+        _child_failed("inspector-control-type seeder (extract-signatures.py --task-b-only)", "is missing", "block_attributes.inspector_control_type")
+    conn.commit()  # release the write lock for the subprocess's own connection
+    result = _run_child("inspector-control-type seeder (extract-signatures.py --task-b-only)",
+                        ["python", str(seeder_script), "--task-b-only"],
+                        "block_attributes.inspector_control_type", SEEDER_CHILD_TIMEOUT_S)
+    tail = [ln for ln in (result.stdout or "").splitlines() if "written=" in ln]
+    print(f"Stage 1 tail (inspector-control-type seed): {tail[-1] if tail else 'completed'}")
 
 
 def _run_css_property_classifier_seed(conn: sqlite3.Connection) -> None:
@@ -1977,8 +2014,8 @@ def _run_css_property_classifier_seed(conn: sqlite3.Connection) -> None:
     blocks whose block.json/style.css had since changed, absent for blocks
     added after the last manual run. Wiring it here mirrors
     `_run_inspector_control_type_seed` exactly —
-    same subprocess pattern, same swallow-as-warning failure handling, same
-    "never block the rest of /sgs-update on this step" contract.
+    same subprocess pattern, but a timeout or a failure stops the reseed
+    (`_run_child`) rather than warn.
 
     ⛔ CALL ORDER IS LOAD-BEARING. This must run BEFORE Stage 1 sub-step C
     (`_apply_attr_classification_overrides`), which reads the regenerated JSON as
@@ -1988,29 +2025,20 @@ def _run_css_property_classifier_seed(conn: sqlite3.Connection) -> None:
     the current classification and /sgs-update had to be run twice to converge.
     JSON-only with no DB mutation of its own (the `conn.commit()` below only
     releases the write lock for the subprocess), so running this early is safe.
+
+    A timeout or a failure stops the reseed (`_run_child`): sub-step C would otherwise read the previous JSON as the base layer.
     """
-    try:
-        seeder_script = REPO_ROOT / "plugins/sgs-blocks/scripts/behavioural-analyser/extract-signatures.py"
-        if not seeder_script.exists():
-            print("Stage 1 tail (css-property classifier seed): WARN script missing — not applied")
-            return
-        conn.commit()  # release the write lock for the subprocess's own connection
-        result = subprocess.run(
-            ["python", str(seeder_script), "--task-a-only",
-             "--classifications-out", str(_CSS_PROPERTY_CLASSIFICATIONS_JSON_PATH)],
-            capture_output=True, text=True, timeout=SEEDER_CHILD_TIMEOUT_S,
-            encoding="utf-8", errors="replace",
-        )
-        if result.returncode == 0:
-            tail = [ln for ln in (result.stdout or "").splitlines() if "css_property_written=" in ln]
-            print(f"Stage 1 tail (css-property classifier seed): {tail[-1] if tail else 'completed'}")
-        else:
-            print(
-                f"Stage 1 tail (css-property classifier seed): WARN exit={result.returncode}; "
-                f"stderr={result.stderr[:200]}"
-            )
-    except Exception as exc:  # noqa: BLE001
-        print(f"Stage 1 tail (css-property classifier seed): WARN {exc}")
+    seeder_script = REPO_ROOT / "plugins/sgs-blocks/scripts/behavioural-analyser/extract-signatures.py"
+    label = "css-property classifier (extract-signatures.py --task-a-only)"
+    stale = _CSS_PROPERTY_CLASSIFICATIONS_JSON_PATH.name
+    if not seeder_script.exists():
+        _child_failed(label, "is missing", stale)
+    conn.commit()  # release the write lock for the subprocess's own connection
+    result = _run_child(label, ["python", str(seeder_script), "--task-a-only",
+                                "--classifications-out", str(_CSS_PROPERTY_CLASSIFICATIONS_JSON_PATH)],
+                        stale, SEEDER_CHILD_TIMEOUT_S)
+    tail = [ln for ln in (result.stdout or "").splitlines() if "css_property_written=" in ln]
+    print(f"Stage 1 tail (css-property classifier seed): {tail[-1] if tail else 'completed'}")
 
 
 _ADOPTION_SCAN: dict = {}
@@ -2167,31 +2195,19 @@ def _run_component_adoption_seed(conn) -> None:
     problem it exists to solve.
 
     Idempotent (full replace). Subprocess, like the Stage 6/7/10 calls, so it
-    cannot import-side-effect this module. WARN-not-fail: a scanner problem must
-    not take down an entire /sgs-update run, and no downstream consumer would be
-    corrupted by a stale adoption row.
+    cannot import-side-effect this module. A timeout or a failure stops the reseed
+    (`_run_child`): the scan exited 2 from 27 November and the table stayed at its
+    old 964 rows for weeks because this step only warned.
     """
     script = Path(__file__).resolve().parent / "seed-component-adoption.py"
-    if not script.exists():
-        print("Stage 1 tail (component adoption): WARN script missing — ledger NOT refreshed")
-        _discard_component_scan()
-        return
+    label = "component adoption seeder (seed-component-adoption.py)"
     try:
-        result = subprocess.run(
-            [sys.executable, str(script), "--apply", *_collect_component_scan()],
-            capture_output=True, text=True, timeout=300,
-            encoding="utf-8", errors="replace",
-        )
-        if result.returncode == 0:
-            tail = [ln for ln in (result.stdout or "").strip().splitlines() if ln.strip()]
-            print(f"Stage 1 tail (component adoption): {tail[-1] if tail else 'completed'}")
-        else:
-            print(
-                f"Stage 1 tail (component adoption): WARN exit={result.returncode}; "
-                f"{(result.stderr or '').strip()[:300]}"
-            )
-    except Exception as exc:
-        print(f"Stage 1 tail (component adoption): WARN {exc}")
+        if not script.exists():
+            _child_failed(label, "is missing", "the components table")
+        result = _run_child(label, [sys.executable, str(script), "--apply", *_collect_component_scan()],
+                            "the components table", SEEDER_CHILD_TIMEOUT_S)
+        tail = [ln for ln in (result.stdout or "").strip().splitlines() if ln.strip()]
+        print(f"Stage 1 tail (component adoption): {tail[-1] if tail else 'completed'}")
     finally:
         _discard_component_scan()
 
@@ -2216,32 +2232,18 @@ def _run_motion_fx_registry_seed(conn: sqlite3.Connection) -> None:
     not otherwise touch. It never writes block_attributes.css_property.
     Running the seeder script itself (rather than importing its module-level
     side effects) keeps this a pure subprocess call, matching
-    `_run_inspector_control_type_seed` exactly
-    — same swallow-as-warning failure handling, same "never block the rest of
-    /sgs-update on this step" contract. Idempotent: a clean run reports zero
-    row changes on every subsequent call.
+    `_run_inspector_control_type_seed` exactly: a timeout or a failure stops
+    the reseed (`_run_child`). Idempotent: a clean run reports zero row
+    changes on every subsequent call.
     """
-    try:
-        seeder_script = REPO_ROOT / "plugins/sgs-blocks/scripts/seed-motion-fx-registry.py"
-        if not seeder_script.exists():
-            print("Stage 1 tail (motion-fx registry seed): WARN script missing — not applied")
-            return
-        conn.commit()  # release the write lock for the subprocess's own connection
-        result = subprocess.run(
-            ["python", str(seeder_script)],
-            capture_output=True, text=True, timeout=SEEDER_CHILD_TIMEOUT_S,
-            encoding="utf-8", errors="replace",
-        )
-        if result.returncode == 0:
-            tail = [ln for ln in (result.stdout or "").splitlines() if "done:" in ln.lower()]
-            print(f"Stage 1 tail (motion-fx registry seed): {tail[-1] if tail else 'completed'}")
-        else:
-            print(
-                f"Stage 1 tail (motion-fx registry seed): WARN exit={result.returncode}; "
-                f"stderr={result.stderr[:200]}"
-            )
-    except Exception as exc:  # noqa: BLE001
-        print(f"Stage 1 tail (motion-fx registry seed): WARN {exc}")
+    seeder_script = REPO_ROOT / "plugins/sgs-blocks/scripts/seed-motion-fx-registry.py"
+    label = "motion-fx registry seeder (seed-motion-fx-registry.py)"
+    if not seeder_script.exists():
+        _child_failed(label, "is missing", "the fx_effects table")
+    conn.commit()  # release the write lock for the subprocess's own connection
+    result = _run_child(label, ["python", str(seeder_script)], "the fx_effects table", SEEDER_CHILD_TIMEOUT_S)
+    tail = [ln for ln in (result.stdout or "").splitlines() if "done:" in ln.lower()]
+    print(f"Stage 1 tail (motion-fx registry seed): {tail[-1] if tail else 'completed'}")
 
 
 def _run_motion_fields_seed(conn: sqlite3.Connection) -> None:
@@ -2697,39 +2699,21 @@ def _extract_variation_attribute_values(block_dir: Path) -> "dict | None":
     Returns `{variant_name: {attr_name: value, ...}, ...}` (plain JSON values,
     already excluding any attribute the extractor could not statically
     evaluate — see that script's docstring), or `None` when the block has no
-    `variations.js`, or the extraction failed (missing `node`, parse error,
-    non-JSON output). A `None` return means "seed this block exactly as
-    before" (name-only) — this is a soft-optional enrichment, never a hard
-    dependency for `/sgs-update` to complete.
+    `variations.js`. A block that has one and whose extraction fails (missing `node`, a timeout, a non-zero exit, non-JSON
+    output) stops the reseed (`_run_child`): seeding it name-only would silently drop its variant values.
     """
     variations_path = block_dir / "variations.js"
     if not variations_path.exists():
         return None
+    label = f"variant-values extractor for {block_dir.name}"
+    stale = f"the variant values of {block_dir.name} in the variant tables"
     if not _VARIATIONS_VALUE_EXTRACTOR.exists():
-        print(
-            f"Stage 1 (variant-values): WARN extractor script missing at "
-            f"{_VARIATIONS_VALUE_EXTRACTOR} — falling back to name-only for {block_dir.name}"
-        )
-        return None
-    try:
-        proc = subprocess.run(
-            ["node", str(_VARIATIONS_VALUE_EXTRACTOR), str(variations_path)],
-            capture_output=True, text=True, timeout=30, check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        print(f"Stage 1 (variant-values): WARN failed to run extractor for {block_dir.name}: {exc}")
-        return None
-    if proc.returncode != 0:
-        print(
-            f"Stage 1 (variant-values): WARN extractor exited {proc.returncode} for "
-            f"{block_dir.name}: {(proc.stderr or '').strip()}"
-        )
-        return None
+        _child_failed(label, f"is missing ({_VARIATIONS_VALUE_EXTRACTOR})", stale)
+    proc = _run_child(label, ["node", str(_VARIATIONS_VALUE_EXTRACTOR), str(variations_path)], stale, SEEDER_CHILD_TIMEOUT_S)
     try:
         payload = json.loads(proc.stdout)
     except ValueError as exc:
-        print(f"Stage 1 (variant-values): WARN extractor emitted non-JSON for {block_dir.name}: {exc}")
-        return None
+        _child_failed(label, f"emitted non-JSON ({exc})", stale)
     variants = payload.get("variants") if isinstance(payload, dict) else None
     if not isinstance(variants, dict):
         return None
@@ -6038,17 +6022,9 @@ def stage_6_spec_doc_regen(dry_run: bool = False) -> dict:
         print("Stage 6 [dry-run]: would regenerate spec (DB not found for count)")
         return {"dry_run": True}
 
-    result = subprocess.run(
-        [sys.executable, str(script), "--db", str(SGS_DB), "--output", str(output_path)],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    if result.returncode != 0:
-        error_msg = (result.stderr or result.stdout or "").strip()[:400]
-        print(f"Stage 6 ERROR: generate-block-reference.py failed — {error_msg}")
-        return {"error": error_msg, "exit_code": result.returncode}
+    result = _run_child("Stage 6 generate-block-reference.py",
+                        [sys.executable, str(script), "--db", str(SGS_DB), "--output", str(output_path)],
+                        str(output_path), SEEDER_CHILD_TIMEOUT_S)
 
     output_line = (result.stdout or "").strip()
     print(f"Stage 6: {output_line}")
@@ -6747,17 +6723,8 @@ def stage_11_motion_fx_artefact_regen(dry_run: bool = False) -> dict:
         ("fx-effects", effects_script),
         ("fx-qualifying-blocks", blocks_script),
     ):
-        result = subprocess.run(
-            [sys.executable, str(script)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        if result.returncode != 0:
-            error_msg = (result.stderr or result.stdout or "").strip()[:400]
-            print(f"Stage 11 ERROR ({label}): {script.name} failed — {error_msg}")
-            return {"error": error_msg, "exit_code": result.returncode, "failed_generator": label}
+        result = _run_child(f"Stage 11 {script.name} ({label})", [sys.executable, str(script)],
+                            "the generated motion-fx artefacts it writes", SEEDER_CHILD_TIMEOUT_S)
 
         output_lines = [ln for ln in (result.stdout or "").strip().splitlines() if ln]
         output_line = output_lines[-1] if output_lines else ""
@@ -6804,6 +6771,16 @@ def _prerun_scanners(scripts_dir: Path, scanners: list[tuple[str, str, list[str]
     for item in [s for s in scanners if s[1] == "build-roster"]:
         label, outcome = run_one(item)
         outcomes[label] = outcome
+        # The roster is what every scanner after it reads: a roster that was not rebuilt is stale, not "no findings".
+        stale = "consistency/roster.json (the denominator every scanner after it reads)"
+        if outcome is None:
+            _child_failed("Stage 12 consistency/build-roster.py", "is missing", stale)
+        if isinstance(outcome, subprocess.TimeoutExpired):
+            _child_failed("Stage 12 consistency/build-roster.py", f"timed out after {SCANNER_TIMEOUT_S}s", stale)
+        if isinstance(outcome, Exception):
+            _child_failed("Stage 12 consistency/build-roster.py", f"could not run ({outcome})", stale)
+        if outcome.returncode != 0:
+            _child_failed("Stage 12 consistency/build-roster.py", f"exited {outcome.returncode} ({(outcome.stderr or outcome.stdout or '').strip()[-300:]})", stale)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for label, outcome in pool.map(run_one, [s for s in scanners if s[1] != "build-roster"]):
             outcomes[label] = outcome
@@ -7957,6 +7934,9 @@ def main() -> None:
             _start_identity_derivation(conn)
         results[stage_num] = dispatch[stage_num]()
         stage_seconds[stage_num] = time.perf_counter() - stage_began
+        failure = _stage_failure(stage_num, results[stage_num])
+        if failure:
+            _child_failed(f"Stage {stage_num}", f"reported an error ({failure})", f"what Stage {stage_num} writes")
         # The data-file reference tables (roles, suffixes, slots) have no stage writer: apply them after stage 1 on
         # every run, so a role added to or removed from data/roles.json reaches the DB without --rebuild, and before
         # stage 12 regenerates consistency/attr-role-map.json from it.
