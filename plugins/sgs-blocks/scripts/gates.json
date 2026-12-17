@@ -2621,13 +2621,13 @@
   },
   {
     "id": "setting-record-changed",
-    "cmd": "python scripts/setting-record/check.py --changed --no-proof",
+    "cmd": "python scripts/lib/setting_record_fast.py --changed --no-proof",
     "tier": "fast",
     "added_D": null,
     "added_commit": null,
     "budget_ms": 3000,
     "order": 285,
-    "tier_reason": "Every build: the blocks a change touches (setting-record/changed.py), each re-rendered and compared with its committed record without the proof (the record's proofKeys make that exact); an untouched library takes seconds. Never the whole library (Bean, 2026-11-22)."
+    "tier_reason": "Every build: the blocks a change touches (setting-record/changed.py), each re-rendered and compared with its committed record without the proof (the record's proofKeys make that exact); an untouched library takes seconds. Never the whole library (Bean, 2026-11-22). Run through lib/setting_record_fast.py, which is check.py with run-long memos on (a file hashed once, a sheet parsed once, a remembered pass signed once) and changes nothing else."
   },
   {
     "id": "setting-record-fixture-split",
@@ -3135,5 +3135,14 @@
     "budget_ms": 4000,
     "order": 322,
     "tier_reason": "A new or changed motion block needs its entry in tests/fixtures/motion/render-paths.json and its parts on every render path; only the blocks this branch changed are rendered (lib/changed_blocks.py), so a new block fails here, not at the batch. run-motion-gates (full) still renders every block."
+  },
+  {
+    "id": "setting-record-fast-selftest",
+    "cmd": "python scripts/lib/setting_record_fast.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 323
   }
 ]
