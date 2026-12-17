@@ -57,6 +57,7 @@ import identity_scan as S  # noqa: E402
 from identity_editor import StyleIndex, icon_pickers  # noqa: E402
 from identity_markup import MARKUP, DbInputs, Extractor, Paths, load_db_inputs  # noqa: E402
 from framework_db import framework_db_path  # noqa: E402
+from db_ahead import branch_scope  # noqa: E402
 
 DEFAULT_DB = framework_db_path()
 FACTS = ("renders-tag", "renders-role", "renders-aria", "open-state", "self-moving", "platform", "context", "accepts-kind")
@@ -499,6 +500,15 @@ def check(db: Path) -> int:
     gone, new = sorted(set(stored) - set(fresh)), sorted(set(fresh) - set(stored))
     moved = sum(1 for k in set(stored) & set(fresh) if stored[k] != fresh[k])
     live_gone, live_new = sorted(stored_live - fresh_live), sorted(fresh_live - stored_live)
+    # A branch cut before the DB's last reseed is not at fault for rows on blocks it has not changed (db_ahead.py).
+    scope = branch_scope()
+    gone, ahead_gone = scope.split(gone, lambda k: k[0])
+    new, ahead_new = scope.split(new, lambda k: k[0])
+    live_gone, ahead_live_gone = scope.split(live_gone, lambda k: k[0])
+    live_new, ahead_live_new = scope.split(live_new, lambda k: k[0])
+    aside = len(ahead_gone) + len(ahead_new) + len(ahead_live_gone) + len(ahead_live_new)
+    if aside:
+        print(scope.line("block-identity-facts", aside, "row(s)"))
     if not gone and not new and not live_gone and not live_new:
         print(f"[block-identity-facts] OK: {len(fresh)} rows match the code and {len(fresh_live)} live rows match block-live-facts.json ({moved} evidence citations moved, not a drift)")
         return 0

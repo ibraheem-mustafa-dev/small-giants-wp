@@ -13,6 +13,7 @@ from wf_inputs import load_inputs
 from wf_links import ADVISORY, LINK_MEANING
 from wf_scan import scan
 from wf_paths import BASELINE, Roots, real_roots
+from db_ahead import Scope, branch_scope  # noqa: E402 (wf_paths puts scripts/lib on the path)
 
 
 def run(roots: Roots, with_dump: bool = True) -> dict:
@@ -63,12 +64,24 @@ def main(argv: list[str] | None = None, roots: Roots | None = None, baseline_pat
     ap.add_argument("--accept", nargs="+", metavar="ID", help="add only these current gaps (<block>::<attr>::<link>) to the baseline")
     ap.add_argument("--json", metavar="FILE", help="write the full report (records, findings, summary)")
     args = ap.parse_args(argv)
+    # The shared DB can be ahead of a branch cut before its last reseed (scripts/lib/db_ahead.py): the branch is not at
+    # fault for that. A run against a miniature fixture tree (roots given) has no such DB, so it counts everything.
+    scope = branch_scope() if roots is None else Scope("current")
     roots = roots or real_roots()
     baseline_path = baseline_path or BASELINE
     t0 = time.perf_counter()
     report = run(roots, with_dump=with_dump)
     elapsed = time.perf_counter() - t0
+    aside = {"attributes": 0, "blocks": 0, "gaps": 0}
+    report["unseeded"], ahead = scope.split(report["unseeded"], lambda g: g.split("::", 1)[0])
+    aside["attributes"] = len(ahead)
+    report["unknown_blocks"], ahead = scope.split(report["unknown_blocks"], lambda b: b)
+    aside["blocks"] = len(ahead)
+    gaps_now, _advisory, _fixed = wf_baseline.compare(report["findings"], wf_baseline.load(baseline_path), ADVISORY)
+    aside["gaps"] = len(scope.split(gaps_now, lambda g: g.split("::", 1)[0])[1])
     print_summary(report)
+    if sum(aside.values()):
+        print(scope.line("wiring-fingerprint", sum(aside.values()), "finding(s) (" + ", ".join(f"{n} {k}" for k, n in aside.items() if n) + ")"))
     if args.json:
         Path(args.json).write_text(json.dumps(report, indent=1, sort_keys=True, default=sorted) + "\n", encoding="utf-8", newline="\n")
         print(f"  report written: {args.json}")
@@ -101,6 +114,7 @@ def main(argv: list[str] | None = None, roots: Roots | None = None, baseline_pat
         print(f"  {len(fixed)} baselined gap(s) are fixed; tighten with --update-baseline:")
         for g in fixed[:40]:
             print("    " + g)
+    new_blocking = scope.split(new_blocking, lambda g: g.split("::", 1)[0])[0]
     if new_blocking:
         by_id = {wf_baseline.gap_id(f): f for f in report["findings"]}
         print(f"[wiring-fingerprint] FAIL: {len(new_blocking)} new gap(s) not in the baseline:")

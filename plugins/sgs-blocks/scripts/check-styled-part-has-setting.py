@@ -681,18 +681,29 @@ def load_baseline(p='buttons'):
     return baseline_section(p)
 
 
-def ratchet(sites, baseline, p='buttons'):
-    """Return failures: a key above its baseline count, a key not in it, a baseline key gone or lower."""
+def ratchet(sites, baseline, p='buttons', scope=None, aside_out=None):
+    """Return failures: a key above its baseline count, a key not in it, a baseline key gone or lower.
+
+    `scope` (db_ahead.py) is given for the passes that read the framework DB: a key on a block the branch has not
+    changed is the DB's lead, not the branch's, so it is left out of the comparison and counted into `aside_out`."""
     cats = GATED_CATS[p]
     label = ' + '.join(cats)
     live = keyed(sites, cats)
     base = baseline.get('entries', {})
     fails = []
-    total_live = sum(live.values())
     ceiling = baseline.get('ceiling')
     if ceiling is None:
         fails.append('no baseline for the %s pass: run --write-baseline --pass %s once, then commit data/styled-part-baseline.json' % (p, p))
         return fails, live
+    base_sum = sum(base.values())
+    if scope is not None:
+        live_in = {k: n for k, n in live.items() if scope.covers_text(k)}
+        base_in = {k: n for k, n in base.items() if scope.covers_text(k)}
+        if aside_out is not None:
+            aside_out.append(len(live) - len(live_in) + len(base) - len(base_in))
+        ceiling -= base_sum - sum(base_in.values())
+        live, base = live_in, base_in
+    total_live = sum(live.values())
     if total_live > ceiling:
         fails.append('%s is %d, above the ceiling %d' % (label, total_live, ceiling))
     for k, n in sorted(live.items()):
@@ -1009,6 +1020,7 @@ def load_renames(blocks=''):
 # ----------------------------------------------------------------------------
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib'))
 from framework_db import framework_db_path  # noqa: E402  ($SGS_FRAMEWORK_DB when set, else the shared database)
+from db_ahead import branch_scope  # noqa: E402
 
 FRAMEWORK_DB = str(framework_db_path())
 ATTR_COLUMNS = ('block_slug', 'attr_name', 'attr_type', 'default_value', 'enum_values', 'role',
@@ -2304,12 +2316,17 @@ def pass_sites(p, corpus, cfg, attrs):
     return run_unmapped(corpus, cfg, attrs)
 
 
-def check_pass(p, corpus, cfg, attrs, baseline, wide=None):
-    """(failures, sites) for the parts and unmapped passes: cross-checks plus the ratchet."""
+def check_pass(p, corpus, cfg, attrs, baseline, wide=None, scope=None):
+    """(failures, sites) for the parts and unmapped passes: cross-checks plus the ratchet.
+
+    `scope` (db_ahead.py) is the real run's; the self-test's planted corpora pass none and are held to everything."""
     sites, _ = pass_sites(p, corpus, cfg, attrs)
     fails = (crosscheck_parts(corpus, cfg, sites, wide) if p == 'parts'
              else crosscheck_unmapped(corpus, cfg, sites, attrs))
-    rfails, _ = ratchet(sites, baseline, p)
+    aside = []
+    rfails, _ = ratchet(sites, baseline, p, scope, aside)
+    if aside and aside[0]:
+        print(scope.line('styled-part-has-setting', aside[0], 'baselined or live site(s)'))
     return fails + rfails, sites
 
 
@@ -2323,7 +2340,7 @@ def run_pass(p, a, corpus, cfg, attrs, results):
         if p == 'buttons':
             rc, _ = run_check(corpus, cfg, load_baseline('buttons'), wide_enumeration())
             return rc
-        allf, sites = check_pass(p, corpus, cfg, attrs, load_baseline(p), wide_parts() if p == 'parts' else None)
+        allf, sites = check_pass(p, corpus, cfg, attrs, load_baseline(p), wide_parts() if p == 'parts' else None, branch_scope())
         t = tally_for(p, sites)
         n = sum(t.get(c, 0) for c in gated)
         if allf:

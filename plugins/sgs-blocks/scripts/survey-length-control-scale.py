@@ -59,6 +59,7 @@ import os as _os
 import sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "lib"))
 from framework_db import framework_db_path  # noqa: E402
+from db_ahead import branch_scope  # noqa: E402
 DB_PATH = str(framework_db_path())
 
 MOUNT = '<SgsLengthControl'
@@ -478,10 +479,18 @@ def cmd_check():
             print('  ! %s' % f)
         return 1
     bad = []
+    # A branch cut before the DB's last reseed is not at fault for a mount on a block it has not changed
+    # (scripts/lib/db_ahead.py): the DB's rows decide each mount's scale.
+    scope = branch_scope()
+    aside = 0
     for key, items in tally(mounts).items():
-        if len(items) > CEILING[key]:
-            bad.append('%s: %d exceeds ceiling %d' % (key, len(items), CEILING[key]))
-            bad += ['    %s:%d %s' % (m['file'], m['line'], m['label']) for m in items]
+        counted = [m for m in items if scope.covers_text(m['file'])]
+        aside += len(items) - len(counted)
+        if len(counted) > CEILING[key]:
+            bad.append('%s: %d exceeds ceiling %d' % (key, len(counted), CEILING[key]))
+            bad += ['    %s:%d %s' % (m['file'], m['line'], m['label']) for m in counted]
+    if aside:
+        print(scope.line('length-control-scale', aside, 'mount(s)'))
     if bad:
         print('CHECK FAILED:')
         print('\n'.join(bad))

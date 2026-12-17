@@ -21,6 +21,7 @@ const { printHuman, printJson } = require( './core/report' );
 const { testRule, runLiveInformational } = require( './core/selftest' );
 const components = require( './core/components' );
 const { blockSourceCtx } = require( './core/block-files' );
+const { branchScope } = require( '../lib/db-ahead' );
 
 const RULES_JSON_PATH = path.resolve( __dirname, 'rules.json' );
 const RULES_DIR = path.resolve( __dirname, 'rules' );
@@ -391,6 +392,16 @@ function main() {
 
 	const ctx = buildCtx( cache, rosterInfo );
 	const results = runAllRules( table, ctx );
+	// A branch cut before the shared DB's last reseed is not at fault for what the DB's lead does to blocks it has not
+	// changed (scripts/lib/db_ahead.py): those findings are set aside, with one line saying so.
+	const scope = branchScope();
+	let setAside = 0;
+	for ( const r of results ) {
+		const kept = r.findings.filter( ( f ) => f.status !== 'FLAGGED' || scope.covers( f.block ) );
+		setAside += r.findings.length - kept.length;
+		r.findings = kept;
+	}
+	if ( setAside ) console.log( scope.line( 'inspector-scan', setAside, 'finding(s)' ) );
 	const stats = cache.stats();
 
 	if ( isJson ) {

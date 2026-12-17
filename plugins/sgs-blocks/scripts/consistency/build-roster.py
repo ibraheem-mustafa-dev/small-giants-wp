@@ -30,6 +30,7 @@ import sys as _sys
 
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([_os.pardir] * 1), "lib"))
 from framework_db import framework_db_path  # noqa: E402
+from db_ahead import branch_scope  # noqa: E402
 import json
 import re
 import sqlite3
@@ -138,6 +139,32 @@ def q(sql: str):
     finally:
         conn.close()
     return [dict(r) for r in rows]
+
+
+def hold_to_branch(roster: list) -> list:
+    """A branch cut before the DB's last reseed keeps its own roster entries for blocks it has not changed.
+
+    The DB is ahead of such a branch (scripts/lib/db_ahead.py): it holds blocks the tree lacks and newer values for
+    blocks the tree has, so rebuilding the roster from it would fail the freshness check, and the scanner after it, for
+    something the branch did not do. A block the branch changed still takes the DB's entry, so a branch that needs a
+    reseed still fails. A tree that contains origin/main, or one that changed a seeder input, takes the DB whole."""
+    scope = branch_scope()
+    if not scope.db_ahead or scope.global_paths:
+        return roster
+    try:
+        have = {b["slug"]: b for b in json.loads(OUT.read_text(encoding="utf-8"))["blocks"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return roster
+    db = {b["slug"]: b for b in roster}
+    held, aside = [], 0
+    for slug in sorted(set(db) | set(have)):
+        entry = db.get(slug) if scope.covers(slug) else have.get(slug)
+        aside += entry != db.get(slug)
+        if entry is not None:
+            held.append(entry)
+    if aside:
+        print(scope.line("roster", aside, "roster entr(y/ies)"))
+    return held
 
 
 def build_payload() -> dict:
@@ -267,6 +294,7 @@ def build_payload() -> dict:
             },
         })
 
+    roster = hold_to_branch(roster)
     payload = {
         "_meta": {
             "purpose": "Spec 35 UNIT A0 roster — the audit denominator. DB-first, regenerate after /sgs-update.",

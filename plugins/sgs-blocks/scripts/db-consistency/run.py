@@ -37,6 +37,7 @@ import sys as _sys
 
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([_os.pardir] * 1), "lib"))
 from framework_db import framework_db_path  # noqa: E402
+from db_ahead import branch_scope  # noqa: E402
 import argparse
 import importlib
 import importlib.util
@@ -223,8 +224,14 @@ def main() -> int:
     finally:
         conn.close()
 
-    _print_report(violations)
+    # A branch older than the shared DB is not at fault for the DB's lead (scripts/lib/db_ahead.py): findings on
+    # blocks it has not changed are set aside with one line; a branch that contains origin/main loses nothing.
+    scope = branch_scope()
+    violations, ahead = scope.split(violations, lambda v: v.block)
+    if ahead:
+        print(scope.line("F6", len(ahead), "violation(s)"))
 
+    _print_report(violations)
 
     if args.check:
         if violations:
