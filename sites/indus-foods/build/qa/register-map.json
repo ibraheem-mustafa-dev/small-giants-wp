@@ -1,10 +1,10 @@
 {
 	"client": "indus-foods",
 	"ledger": {
-		"site": "http://localhost:8143",
-		"records": "E:/sgs-tmp/wt-in2/sites/indus-foods/build",
-		"run": "2026-12-10",
-		"runFolder": "E:/sgs-tmp/ledger-in-ls/final",
+		"site": "http://localhost:8179",
+		"records": "E:/sgs-tmp/wt-in3/sites/indus-foods/build",
+		"run": "2026-12-17",
+		"runFolder": "E:/sgs-tmp/ledger-in/states-1217-1606",
 		"surfacesRead": [
 			"about",
 			"apply",
@@ -49,16 +49,16 @@
 			"why-independents-still-matter"
 		],
 		"pairingMismatched": [
-			"template-single (15 of 51 checked nodes)"
+			"template-single (1 of 50 checked nodes)"
 		],
-		"note": "Rows value-aligned to the recheck2 measure: each mapped row holds the draft value and the clone value the recheck read, at a width the item names. Read with states (overlays, hover, declared click states). Surfaces whose skeleton and served page disagree (pairingMismatched) have those rows marked mispaired and no item is mapped to them."
+		"note": "Rebuilt on the 17 December run. Each mapped row holds the draft value and the clone value of the item's own read (the 10 December recheck for IN-001 to IN-120, the 17 December live check for IN-121 up), at a width the item names. Items the live check on 17 December found fixed carry 'fixed-live' and no rows, because their old rows are stale or never existed. A not-in-ledger item names the category and why no row holds its values on this run. Surfaces whose skeleton and served page disagree (pairingMismatched) have their rows marked mispaired and no item is mapped to them. Items not checked on 17 December and absent from the map: IN-033, IN-115 (open in the 11 December register but never mapped), IN-139, IN-140, IN-147, IN-152, IN-154, IN-155, IN-167, IN-168, IN-177, IN-178, IN-191."
 	},
 	"items": {
 		"IN-001": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-002": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-004": {
 			"rows": [
@@ -72,77 +72,19 @@
 						375
 					],
 					"note": "draft 54 -> clone 60"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/276#0",
-					"part": ".sgs-testimonial__quote",
-					"property": "font-size",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 18px -> clone 60px"
 				}
 			],
-			"note": "icon-only button 54x52, padding 14/18 -> 60x52, padding 16/16",
-			"confidence": "value-aligned"
+			"note": "icon-only WhatsApp button, 375: draft 54x52 (22px img icon) against clone 60 wide in the ledger (live read 17 December: 50.5x52 with an 18.5px svg). The home review-quote row this item carried on 10 December is the separate review-quote fault, now NEW-IN-review-quote.",
+			"confidence": "value-aligned (which icon Bean meant is inferred, not recorded)"
 		},
 		"IN-005": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/251#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 16 -> clone 20"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/293#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 16 -> clone 20"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/274#0",
-					"part": "",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 0 -> clone 60"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/287#0",
-					"part": "",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 0 -> clone 150"
-				}
-			],
-			"note": "caret turns 0 to 180deg, transform .3s cubic-bezier(.16,.84,.32,1) (83deg at 60ms) -> caret now turns over .3s with default ease (20deg at 60ms, 180 by 150ms)",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-005; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-006": {
-			"notInLedger": "behaviour: markup or script behaviour with no computed-style row"
+			"notInLedger": "behaviour: markup or script behaviour with no computed-style row (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-007": {
-			"notInLedger": "behaviour: markup or script behaviour with no computed-style row"
+			"notInLedger": "behaviour: markup or script behaviour with no computed-style row (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-008": {
 			"rows": [
@@ -203,58 +145,19 @@
 			"confidence": "value-aligned"
 		},
 		"IN-010": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-011": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-012": {
-			"rows": [
-				{
-					"surface": "drawer-site-menu",
-					"draftKey": "Root/197#0",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 335 -> clone 294"
-				},
-				{
-					"surface": "drawer-site-menu",
-					"draftKey": "Root/199#0",
-					"part": ".sgs-button__icon",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 40 -> clone 29"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root/727#0",
-					"part": ".sgs-button__icon",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 40 -> clone 29"
-				}
-			],
-			"note": "CTA arrow circle 40x40; button 335 wide -> 29x40 oval; button 294 wide",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-012; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-013": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-014": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-017": {
 			"rows": [
@@ -350,13 +253,13 @@
 			"confidence": "value-aligned"
 		},
 		"IN-019": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the re-judge run listed rows on form-enquiry (y at 1440) and a Ramadan x row that merely share a number with the item (pill 102x32 against 98x29); the item is the pill's size, padding and ground, which no row holds (re-judged on the 2026-12-17 run)"
 		},
 		"IN-020": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-021": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-022": {
 			"rows": [
@@ -391,7 +294,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-023": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the re-judge run listed opacity rows (about, our-story) that share a number with the item; the item is a 1px row line colour (rgba white .08 against #DCE3E9), which no row holds (re-judged on the 2026-12-17 run)"
 		},
 		"IN-025": {
 			"rows": [
@@ -566,7 +469,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-032": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-034": {
 			"rows": [
@@ -644,56 +547,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-037": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/672#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 20 -> clone 40"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root/720#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 140 -> clone 40"
-				},
-				{
-					"surface": "falak-rice-exclusive-uk-distribution",
-					"draftKey": "Root/347#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 20px -> clone 40px"
-				},
-				{
-					"surface": "food-service",
-					"draftKey": "Root/345#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						768
-					],
-					"note": "draft 32 -> clone 40"
-				}
-			],
-			"note": "copyright x 140 / 32 / 20 -> x 180 / 64 / 40",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-037; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-038": {
 			"rows": [
@@ -733,10 +587,10 @@
 			"confidence": "value-aligned"
 		},
 		"IN-040": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-041": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows))"
+			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-042": {
 			"rows": [
@@ -769,7 +623,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-043": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-044": {
 			"rows": [
@@ -940,107 +794,13 @@
 			"confidence": "value-aligned"
 		},
 		"IN-052": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-053": {
-			"rows": [
-				{
-					"surface": "mega-about",
-					"draftKey": "Root/67#0",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 618 -> clone 1120"
-				},
-				{
-					"surface": "mega-brands",
-					"draftKey": "Root/95#0",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 1078 -> clone 1120"
-				},
-				{
-					"surface": "mega-sectors",
-					"draftKey": "Root/85#0",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 1078 -> clone 1120"
-				},
-				{
-					"surface": "mega-trade",
-					"draftKey": "Root/67#0",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 618 -> clone 1120"
-				}
-			],
-			"note": "About/Trade 618 wide, Brands/Sectors 1078 -> all 1120",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-053; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-054": {
-			"rows": [
-				{
-					"surface": "mega-about",
-					"draftKey": "Root/70#0",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 270 -> clone 1070"
-				},
-				{
-					"surface": "mega-about",
-					"draftKey": "Root/70#1",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 270 -> clone 1070"
-				},
-				{
-					"surface": "mega-about",
-					"draftKey": "Root/70#2",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 270 -> clone 1070"
-				},
-				{
-					"surface": "mega-about",
-					"draftKey": "Root/70#3",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 270 -> clone 1070"
-				}
-			],
-			"note": "image frame 252x130, links 270 wide, aside beside the links -> frame 252x130 now fits; links 1070 wide and the aside stacked below them",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-054; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-055": {
 			"rows": [
@@ -1060,7 +820,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-056": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page)"
+			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a drawer or mega-menu panel exists only while open; the ledger reads the resting page) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-057": {
 			"rows": [
@@ -1245,7 +1005,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-061": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-062": {
 			"rows": [
@@ -1284,27 +1044,13 @@
 			"confidence": "value-aligned"
 		},
 		"IN-064": {
-			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+			"notInLedger": "motion: the re-judge run listed flex-grow rows that share a number; the item is a hover playbackRate (0.15 against 1), which is not a ledger property (re-judged on the 2026-12-17 run)"
 		},
 		"IN-065": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: the re-judge run listed column-gap and margin rows that share a number; the item is 20 image slots against printed placeholder brand names, which no row holds (re-judged on the 2026-12-17 run)"
 		},
 		"IN-067": {
-			"rows": [
-				{
-					"surface": "header",
-					"draftKey": "Root/9#0",
-					"part": "",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft -46 -> clone 0"
-				}
-			],
-			"note": "hover misses only at 44-46px from top (none in the button), none below -> top 0.5-4.5px miss, hover persists 1-9px below bottom, all 4 buttons",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-067; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-069": {
 			"rows": [
@@ -1415,13 +1161,13 @@
 			"confidence": "value-aligned"
 		},
 		"IN-072": {
-			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+			"notInLedger": "motion: the re-judge run listed flex-grow, opacity and margin rows that share a number; the item is a transition list, which no row holds (re-judged on the 2026-12-17 run)"
 		},
 		"IN-073": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows))"
+			"notInLedger": "value-not-measured: the re-judge run listed opacity rows that share a number; the item is the date colour on a hovered circle, which no row holds (re-judged on the 2026-12-17 run)"
 		},
 		"IN-074": {
-			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+			"notInLedger": "motion: an animation or transition timing the ledger does not compare (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-075": {
 			"rows": [
@@ -1567,29 +1313,13 @@
 			"confidence": "value-aligned"
 		},
 		"IN-079": {
-			"notInLedger": "motion: an animation or transition timing the ledger does not compare"
+			"notInLedger": "motion: an animation or transition timing the ledger does not compare (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-080": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-081": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/274#0",
-					"part": "",
-					"property": "text-align",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft center -> clone start"
-				}
-			],
-			"note": "card text-align center -> text-align start",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-081; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-082": {
 			"rows": [
@@ -1642,55 +1372,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-085": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/656#0",
-					"part": ".sgs-container > .sgs-container__inner",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						375,
-						1440
-					],
-					"note": "draft 0 -> clone 80"
-				},
-				{
-					"surface": "mega-about",
-					"draftKey": "Root/67#0",
-					"part": "",
-					"property": "column-gap",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 0px -> clone 2px"
-				},
-				{
-					"surface": "mega-about",
-					"draftKey": "Root/67#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 0px -> clone 2px"
-				},
-				{
-					"surface": "mega-trade",
-					"draftKey": "Root/67#0",
-					"part": "",
-					"property": "column-gap",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 0px -> clone 2px"
-				}
-			],
-			"note": "all 3 badges border 4px solid #fff, shadow 0 16px 28px -16px rgba(10,126,168,.8) -> shadow matches and badges 2-3 white border, but badge 1 border 4px rgb(44,62,80) (slate ri",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-085; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-093": {
 			"rows": [
@@ -1723,7 +1405,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-095": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-096": {
 			"rows": [
@@ -1758,7 +1440,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-097": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-098": {
 			"rows": [
@@ -1789,25 +1471,10 @@
 			"confidence": "value-aligned"
 		},
 		"IN-099": {
-			"rows": [
-				{
-					"surface": "about",
-					"draftKey": "Root/345#1",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 668 -> clone 106"
-				}
-			],
-			"note": "touch strip shown: timeline wrapper 595 / 668 tall -> wrapper 73 / 106 tall (header only)",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-099); a residual difference named there is not this item's wording"
 		},
 		"IN-101": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-102": {
 			"rows": [
@@ -1864,141 +1531,37 @@
 			"confidence": "value-aligned"
 		},
 		"IN-103": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-106": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-108": {
-			"rows": [
-				{
-					"surface": "careers",
-					"draftKey": "Root/323#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 1240 -> clone 644"
-				},
-				{
-					"surface": "careers",
-					"draftKey": "Root/323#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 100 -> clone 58"
-				},
-				{
-					"surface": "careers",
-					"draftKey": "Root/331#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 100 -> clone 58"
-				},
-				{
-					"surface": "careers",
-					"draftKey": "Root/333#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 100 -> clone 58"
-				}
-			],
-			"note": "hero heading x 100 (1240 band) -> x 58, width 644",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-108; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-109": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-110": {
-			"rows": [
-				{
-					"surface": "about",
-					"draftKey": "Root/331#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 226 -> clone 335"
-				},
-				{
-					"surface": "certifications",
-					"draftKey": "Root/331#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 258 -> clone 299"
-				}
-			],
-			"note": "label pill 226px (About), 258px (certs) -> 1240 / 704 / 335px; 644 / 316 / 299px",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-110); a residual difference named there is not this item's wording"
 		},
 		"IN-111": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-113": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows))"
+			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-114": {
-			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key)"
+			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-116": {
-			"rows": [
-				{
-					"surface": "form-enquiry",
-					"draftKey": "Root>EnquiryForm@468#0/8#0",
-					"part": "",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						768,
-						1440
-					],
-					"note": "draft 12 -> clone 0"
-				},
-				{
-					"surface": "form-enquiry",
-					"draftKey": "Root>EnquiryForm@468#0/21#0",
-					"part": "",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 12 -> clone 0"
-				}
-			],
-			"note": "row border-top 1px solid rgba(30,42,60,.12) -> 0px none",
-			"confidence": "value-aligned"
+			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-116; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-117": {
-			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page"
+			"notInLedger": "page-not-readable: a form surface (sgs_form post) the ledger reads on no page (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-118": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: a clicked state of a form; the ledger reads the resting page)"
+			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: a clicked state of a form; the ledger reads the resting page) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-119": {
 			"rows": [
@@ -2057,6 +1620,790 @@
 				}
 			],
 			"note": "title 17px/700, description 15px/400 -> title 17px/700 (fixed), description 14.875px/700 (still bold)",
+			"confidence": "value-aligned"
+		},
+		"IN-122": {
+			"notInLedger": "mispaired: the draft breadcrumb's last crumb (Apply for Trade Account) is paired with the clone's middle crumb (Trade /), so no colour row pairs the draft value rgb(44,62,80) with the clone's rgb(74,85,99); only a weight row (500 against 600) is held on that pairing"
+		},
+		"IN-124": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-124)"
+		},
+		"IN-125": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-125)"
+		},
+		"IN-126": {
+			"notInLedger": "value-not-measured: the 17 December live read gave a verdict (still) without a measured pair of values, and no row of the run holds the pull quote's gold top line or blue quote mark"
+		},
+		"IN-127": {
+			"notInLedger": "value-not-measured: a hover colour on the first of two All articles links (the gold-underlined one stays navy on the clone, turns blue on the draft); the run holds no hover colour row for it"
+		},
+		"IN-128": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-128)"
+		},
+		"IN-129": {
+			"notInLedger": "value-not-measured: More from the blog cards: the only card row on the blog surface (border-radius) pairs the draft 3px with the clone 20px, the reverse of the item (draft rounded, clone square), so it is another part"
+		},
+		"IN-130": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-130)"
+		},
+		"IN-131": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-131)"
+		},
+		"IN-132": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-132)"
+		},
+		"IN-133": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-133)"
+		},
+		"IN-134": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-134)"
+		},
+		"IN-135": {
+			"notInLedger": "missing-content: the filter button row exists in the draft only; the run holds no row for it"
+		},
+		"IN-136": {
+			"notInLedger": "value-not-measured: the blog card rows are paired to the cards but the item's draft and clone values (white against grey, short against long date) are held only as whole-card text, not colours"
+		},
+		"IN-137": {
+			"notInLedger": "value-not-measured: cards per row is a computed track list (grid-template-columns), which the ledger does not hold as a stable row"
+		},
+		"IN-138": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-138)"
+		},
+		"IN-141": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-141)"
+		},
+		"IN-142": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-142)"
+		},
+		"IN-145": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-145)"
+		},
+		"IN-146": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-146)"
+		},
+		"IN-148": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-148)"
+		},
+		"IN-149": {
+			"notInLedger": "value-not-measured: the message box counter is held by no row (13px grey-brown below the box against 14px lighter grey inside it)"
+		},
+		"IN-150": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-150)"
+		},
+		"IN-151": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-151)"
+		},
+		"IN-153": {
+			"notInLedger": "behaviour: the invalid-state tint and the missing topic message are a script and markup behaviour; the ledger holds no invalid state row"
+		},
+		"IN-156": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-156)"
+		},
+		"IN-157": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-157)"
+		},
+		"IN-158": {
+			"notInLedger": "missing-content: native Choose File button against the dashed drop zone; no row pairs the two, and the drop zone height (125 against 52) is held by no row"
+		},
+		"IN-159": {
+			"notInLedger": "motion: hover lift on the Careers and Catalogue buttons; the run holds no transform hover row for either button"
+		},
+		"IN-160": {
+			"notInLedger": "behaviour: native validation popup against inline messages is script behaviour, no computed-style row"
+		},
+		"IN-161": {
+			"notInLedger": "behaviour: the printed consent message is markup and script, no computed-style row"
+		},
+		"IN-162": {
+			"rows": [
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/10#0",
+					"part": ".sgs-form__status-row > .sgs-form__step-counter",
+					"property": "font-size",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 13px -> clone 16px"
+				},
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/10#0",
+					"part": ".sgs-form__status-row > .sgs-form__step-counter",
+					"property": "text-transform",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft uppercase -> clone none"
+				},
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/10#0",
+					"part": ".sgs-form__status-row > .sgs-form__step-counter",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft rgb(10, 126, 168) -> clone rgb(44, 62, 80)"
+				}
+			],
+			"note": "Apply step counter: draft 13px uppercase teal rgb(10,126,168), clone 16px navy rgb(44,62,80), no uppercase. The 'printed twice' part has no row.",
+			"confidence": "value-aligned"
+		},
+		"IN-163": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-163)"
+		},
+		"IN-164": {
+			"rows": [
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/49#0",
+					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					"property": "font-size",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 16px -> clone 13px"
+				},
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/49#0",
+					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 700 -> clone 500"
+				},
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/49#0",
+					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 205 -> clone 167"
+				}
+			],
+			"note": "Apply choice chips: draft 16px/700 and 205 wide, clone 13px/500 and 167 wide (first chip only; the other chips of the group carry the same rows).",
+			"confidence": "value-aligned"
+		},
+		"IN-165": {
+			"notInLedger": "value-not-measured: the ledger holds the contact cards' padding as 22px against 0 and a column-gap row of 18px against 0, not the item's 40px card padding and 18px gap against flush inputs"
+		},
+		"IN-166": {
+			"rows": [
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/85#0",
+					"part": ".sgs-form__inner > .sgs-form__actions > .sgs-form__button:nth-of-type(2)",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 152 -> clone 124"
+				}
+			],
+			"note": "Apply Continue button: draft 152 wide, clone 124 wide at 1440. The arrow and the 'Takes about 5 minutes' note have no row.",
+			"confidence": "value-aligned"
+		},
+		"IN-169": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-169)"
+		},
+		"IN-170": {
+			"rows": [
+				{
+					"surface": "certifications",
+					"draftKey": "Root/316#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375
+					],
+					"note": "draft 716 -> clone 680"
+				},
+				{
+					"surface": "certifications",
+					"draftKey": "Root/330#0",
+					"part": ".sgs-hero__content",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 613 -> clone 651"
+				}
+			],
+			"note": "Certifications banner: draft 611 tall and text column 613, clone 585 tall and text column 651 at 1440 (heights also read at 768 and 375).",
+			"confidence": "value-aligned"
+		},
+		"IN-171": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-171)"
+		},
+		"IN-172": {
+			"notInLedger": "value-not-measured: cannot-check on 17 December (the probe read the header button); the certifications and food-service breadcrumb rows hold other values"
+		},
+		"IN-173": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-173)"
+		},
+		"IN-174": {
+			"notInLedger": "behaviour: the nested accordion answer text is missing on the clone; no row holds the answer height"
+		},
+		"IN-175": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-175)"
+		},
+		"IN-176": {
+			"notInLedger": "missing-content: the timeline card layout (wide card with tall photo, swipe hint arrow) is held only as element present or missing rows, not as the item's values"
+		},
+		"IN-179": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-179)"
+		},
+		"IN-180": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-180)"
+		},
+		"IN-181": {
+			"rows": [
+				{
+					"surface": "terms",
+					"draftKey": "Root/650#0",
+					"part": "",
+					"property": "font-size",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 20px -> clone 22px"
+				}
+			],
+			"note": "Terms section heading: draft 20px, clone 22px (first heading; the other headings carry the same rows). The missing number on the first section has no row.",
+			"confidence": "value-aligned"
+		},
+		"IN-182": {
+			"notInLedger": "value-not-measured: the list markers and their position (teal 01 to 07 inside the line against native markers outside) are held by no row"
+		},
+		"IN-183": {
+			"rows": [
+				{
+					"surface": "header",
+					"draftKey": "Root/48#5",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(3) > .sgs-nav-bar-menu__link > .sgs-nav-bar-menu__link-text",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(30, 42, 60) -> clone rgb(10, 126, 168)"
+				}
+			],
+			"note": "Header menu link colour at 1440: draft navy rgb(30,42,60), clone blue rgb(10,126,168). Only this link (the third item) holds a colour row in the run; the other five links hold none.",
+			"confidence": "value-aligned (one of six links)"
+		},
+		"IN-184": {
+			"notInLedger": "missing-content: the draft prints Optional beside the label; no row holds it"
+		},
+		"IN-185": {
+			"rows": [
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/49#0",
+					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					"property": "font-size",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 16px -> clone 13px"
+				},
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/49#0",
+					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 700 -> clone 500"
+				},
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/49#0",
+					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 205 -> clone 167"
+				}
+			],
+			"note": "Same chip fault as IN-164, read at 1440: draft 16px/700 and 205 wide, clone 13px/500 and 167 wide.",
+			"confidence": "value-aligned"
+		},
+		"IN-186": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-186)"
+		},
+		"IN-187": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-187)"
+		},
+		"IN-188": {
+			"notInLedger": "value-not-measured: the About counter-to-cards gap (48 against 2) is held by no row; the run holds a Form row near the same numbers which is another element"
+		},
+		"IN-189": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-189)"
+		},
+		"IN-190": {
+			"notInLedger": "mispaired: the draft list is not a ul, so its text offset (20px) has no row paired to the clone list (24px)"
+		},
+		"IN-192": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-192)"
+		},
+		"IN-193": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/277#0",
+					"part": ".sgs-testimonial__footer",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 58 -> clone 48"
+				}
+			],
+			"note": "Review card footer: draft 58 tall (round logo badge beside the name), clone 48 tall with no badge.",
+			"confidence": "value-aligned"
+		},
+		"IN-194": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-194)"
+		},
+		"IN-195": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/677#1",
+					"part": "",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft Friday 9:30am – 12pm, 2:30 – 5pm -> clone Monday – Thursday 09:30–17:00 Friday 09:30–12:00, 14:3"
+				}
+			],
+			"note": "Footer opening hours: draft writes the times as 9:30am - 12pm, 2:30 - 5pm (the row's draft text is Friday's line), clone writes 09:30-17:00 style.",
+			"confidence": "value-aligned"
+		},
+		"IN-197": {
+			"notInLedger": "value-not-measured: the home hero image y (218.4 against 206.2 at 1440) is held by no row"
+		},
+		"IN-198": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/249#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375
+					],
+					"note": "draft 656 -> clone 737"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/249#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 591 -> clone 604"
+				}
+			],
+			"note": "Home heritage timeline section height: draft 656 at 375 and 591 at 768, clone 737 and 604.",
+			"confidence": "value-aligned"
+		},
+		"IN-199": {
+			"notInLedger": "value-not-measured: the footer link column width (131.7 against 119.8) is held by no row"
+		},
+		"IN-200": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-200)"
+		},
+		"IN-201": {
+			"notInLedger": "behaviour: toggle buttons that allow several choices against radio inputs; markup, no computed-style row"
+		},
+		"IN-202": {
+			"rows": [
+				{
+					"surface": "drawer-site-menu",
+					"draftKey": "Root/122#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						768
+					],
+					"note": "draft 400 -> clone 299"
+				}
+			],
+			"note": "Drawer content width at 768: draft 400, clone 299. The missing logo and smaller links have no row.",
+			"confidence": "value-aligned"
+		},
+		"IN-206": {
+			"notInLedger": "value-not-measured: cannot-check on 17 December (the pill appears only on the open mega trigger); no hover row of the header menu holds it"
+		},
+		"IN-207": {
+			"notInLedger": "value-not-measured: the gold underline under the current page is a pseudo-element the run holds no row for"
+		},
+		"IN-209": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-209)"
+		},
+		"IN-210": {
+			"rows": [
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/36#0",
+					"part": "",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft Reply by Email Phone WhatsApp -> clone Email Phone WhatsApp"
+				}
+			],
+			"note": "Contact form Reply by group: draft text 'Reply by Email Phone WhatsApp', clone 'Email Phone WhatsApp' (label missing). The unreadable pill colours have no row.",
+			"confidence": "value-aligned"
+		},
+		"IN-211": {
+			"rows": [
+				{
+					"surface": "form-enquiry",
+					"draftKey": "Root>EnquiryForm@468#0/42#0",
+					"part": ".sgs-form__inner > .sgs-form__actions > .sgs-form__button:nth-of-type(3)",
+					"property": "transform",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft matrix(1.04, 0, 0, 1.04, 0, -2.08) -> clone none"
+				}
+			],
+			"note": "Contact Send message hover: draft matrix(1.04,0,0,1.04,0,-2.08), clone none. The nearly-square shape is a separate part of the item with no row.",
+			"confidence": "value-aligned"
+		},
+		"IN-213": {
+			"notInLedger": "value-not-measured: the round image (200 against 192 at 768) is held by no row; a careers row near it is another element"
+		},
+		"IN-214": {
+			"notInLedger": "behaviour: the success card shows only after a send; cannot-check on 17 December without writing a form entry"
+		},
+		"IN-215": {
+			"notInLedger": "value-not-measured: the valid-field border and tick are a form state the ledger does not read"
+		},
+		"IN-216": {
+			"rows": [
+				{
+					"surface": "contact",
+					"draftKey": "Root/535#0",
+					"part": "",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 55–58 Stratford Street North -> clone 0121 771 4330"
+				}
+			],
+			"note": "Contact Visit card bold line: draft '55-58 Stratford Street North', clone '0121 771 4330'.",
+			"confidence": "value-aligned"
+		},
+		"IN-217": {
+			"rows": [
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/85#0",
+					"part": ".sgs-form__inner > .sgs-form__actions > .sgs-form__button:nth-of-type(2)",
+					"property": "color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(255, 255, 255) -> clone rgb(10, 126, 168)"
+				},
+				{
+					"surface": "form-trade-application",
+					"draftKey": "Root>TradeApplication@466#0/85#0",
+					"part": ".sgs-form__inner > .sgs-form__actions > .sgs-form__button:nth-of-type(2)",
+					"property": "transform",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft matrix(1.04, 0, 0, 1.04, 0, -2.08) -> clone none"
+				}
+			],
+			"note": "Apply Continue hover: draft white label and matrix(1.04,0,0,1.04,0,-2.08) lift and grow, clone blue label on the blue fill and no transform.",
+			"confidence": "value-aligned"
+		},
+		"IN-218": {
+			"notInLedger": "value-not-measured: the arrow colour on hover is held by no row (the run's careers button hover colour rows hold other values)"
+		},
+		"IN-219": {
+			"rows": [
+				{
+					"surface": "retail",
+					"draftKey": "Root/338#0",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(216, 202, 80) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "retail",
+					"draftKey": "Root/338#1",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(10, 126, 168) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "wholesale",
+					"draftKey": "Root/338#0",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(216, 202, 80) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "wholesale",
+					"draftKey": "Root/338#1",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(10, 126, 168) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "manufacturing",
+					"draftKey": "Root/338#0",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(0, 0, 0) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "manufacturing",
+					"draftKey": "Root/338#1",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(10, 126, 168) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "sanam",
+					"draftKey": "Root/338#0",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(0, 0, 0) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "sanam",
+					"draftKey": "Root/338#1",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(10, 126, 168) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "food-service",
+					"draftKey": "Root/338#0",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(0, 0, 0) -> clone rgb(44, 62, 80)"
+				},
+				{
+					"surface": "food-service",
+					"draftKey": "Root/338#1",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(10, 126, 168) -> clone rgb(44, 62, 80)"
+				}
+			],
+			"note": "Sector and brand page buttons on hover at 1440: draft keeps each button's own colour (gold rgb(216,202,80) or blue rgb(10,126,168)), clone turns them navy rgb(44,62,80). One row per button that holds one.",
+			"confidence": "value-aligned"
+		},
+		"IN-220": {
+			"notInLedger": "value-not-measured: cannot-check on 17 December; the card hover shadow and border were not read"
+		},
+		"IN-221": {
+			"notInLedger": "motion: tilt, growth and shadow on hover are individual transform properties the ledger does not compare; motion matches on the 17 December live read, only the Google icon ring differs"
+		},
+		"IN-222": {
+			"notInLedger": "value-not-measured: the plus icon colour on hover is held by no row (the run's accordion hover rows hold the question text colour, which is already equal)"
+		},
+		"IN-223": {
+			"notInLedger": "behaviour: the fixed blur overlay behind an opened mega menu is held by no row"
+		},
+		"IN-224": {
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-224)"
+		},
+		"IN-225": {
+			"notInLedger": "motion: the round arrow grows through transform and the individual scale property stacked (48.5px against 46.2px); the ledger reads transform only"
+		},
+		"IN-226": {
+			"notInLedger": "behaviour: the Maps link target (maps/dir against maps/search) is an href, no computed-style row"
+		},
+		"IN-227": {
+			"notInLedger": "behaviour: the logo is an svg with no link around it; markup, no computed-style row"
+		},
+		"IN-228": {
+			"rows": [
+				{
+					"surface": "header",
+					"draftKey": "Root/56#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						768
+					],
+					"note": "draft 431 -> clone 360"
+				}
+			],
+			"note": "Burger button x at 768: draft 431, clone 360 (71px apart, which is the 81px against 10px gap the item names). Derived: the Register button itself holds no row.",
+			"confidence": "derived"
+		},
+		"NEW-IN-review-quote": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/276#0",
+					"part": ".sgs-testimonial__quote",
+					"property": "font-size",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 18px -> clone 60px"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/276#0",
+					"part": ".sgs-testimonial__quote",
+					"property": "font-size",
+					"state": "rest",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 16px -> clone 60px"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/276#0",
+					"part": ".sgs-testimonial__quote",
+					"property": "font-weight",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 400 -> clone 800"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/276#0",
+					"part": ".sgs-testimonial__quote",
+					"property": "color",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft rgb(44, 62, 80) -> clone rgb(10, 126, 168)"
+				},
+				{
+					"surface": "home",
+					"draftKey": "Root/276#0",
+					"part": ".sgs-testimonial__quote",
+					"property": "font-family",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft \"Source Sans 3\", \"Source Sans Pro\", system-ui, sans-serif -> clone Montserrat, \"Montserrat Fallback\", sans-serif"
+				}
+			],
+			"note": "Home first review slide: the quote renders 60px Montserrat 800 blue (rgb(10,126,168)) where the draft has 18px (16px at 375 and 768) Source Sans 3 400 navy (rgb(44,62,80)). Found by the 17 December live check; Solve paired the quote with the draft's opening-quote glyph (gaps-D1). Drives IN-193 and IN-213 as well.",
 			"confidence": "value-aligned"
 		}
 	}

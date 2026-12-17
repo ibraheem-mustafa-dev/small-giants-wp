@@ -1,10 +1,10 @@
 {
 	"client": "mamas-munches-redesign",
 	"ledger": {
-		"site": "http://localhost:8141 (local-mediatest-full-mm), basket on scratch copy http://localhost:8187",
+		"site": "http://localhost:8141 (local-mediatest-full-mm at eb734244a, built 17 December)",
 		"records": "E:/sgs-tmp/wt-mm2/sites/mamas-munches-redesign/build",
-		"run": "2026-12-10",
-		"runFolder": "E:/sgs-tmp/ledger-mm-ls/final",
+		"run": "2026-12-17",
+		"runFolder": "E:/sgs-tmp/ledger-mm/states-1217-1534",
 		"surfacesRead": [
 			"contact",
 			"drawer-menu",
@@ -22,21 +22,18 @@
 			"template-checkout",
 			"template-order-confirmation"
 		],
-		"pairingMismatched": [
-			"my-account (1 of 7 checked nodes)",
-			"product (2 of 29 checked nodes)"
-		],
-		"note": "Rows value-aligned to the recheck2 measure: each mapped row holds the draft value and the clone value the recheck read, at a width the item names. Read with states (drawer open, hover, declared click states, checkout and cart with a product in the basket). Home, help, gifts, footer, header and drawer-menu were rebuilt after recheck2: their items are mapped but their agreement with recheck2 is not possible."
+		"pairingMismatched": [],
+		"note": "Rebuilt on the 17 December run (states read: drawer open, hover on paired elements, declared click states, checkout with a product in the basket). The 10 December map held 72 items, 43 of them not in the ledger; its rows and reasons were re-judged against this run and the register's 148 to 234 range (77 items) was added from the 17 December live check (E:/sgs-tmp/manual-check-1217/mm/results.json). Each mapped row holds the item's draft value and its clone value at a width the item names (some give the clone side in words or are partial; their confidence says so). 'fixed-live' items were read live on 17 December as fixed (or the row was a measurement artefact) and map to no row. Rows the 10 December map named that held another element (MM-013, 033, 034, 039, 052, 061, 062, 074, 077, 084, 090, 095, 143) are now not in the ledger with the reason."
 	},
 	"items": {
 		"MM-004": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the strip's short wording at 375 or its overflow"
 		},
 		"MM-007": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the menu button (burger) 48x48 against 44x44: the header rows with those sizes (Root>SiteHeader@7#0/28#0 and /49#0) are the basket button"
 		},
 		"MM-008": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: the header ledger holds no hover rows (the burger hover circle is a :hover paint))"
+			"notInLedger": "value-not-measured: the menu button's hover is not a row (the run reads hover at 1024 and more, and the button shows below that); the header rows with 48 against 44 are the basket button"
 		},
 		"MM-012": {
 			"rows": [
@@ -65,71 +62,110 @@
 					"note": "draft 330 -> clone 375"
 				}
 			],
-			"note": "drawer 330px at 375, 400px at 768 (min(88vw,400px)), pinned left -> dialog 375px at 375 and 768px at 768 (full width)",
+			"note": "drawer 330px at 375, 400px at 768 (min(88vw,400px)), pinned left -> dialog 375px at 375 and 768px at 768 (full width); the two w rows no longer differ in the 17 December run",
 			"confidence": "value-aligned"
 		},
 		"MM-013": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/170#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 0 -> clone 2"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/175#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 0 -> clone 2"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/180#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 0 -> clone 2"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/185#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 0 -> clone 2"
-				}
-			],
-			"note": "drawer slides in from x -346 to 0 over about 300ms -> dialog at x 0, transform none in every frame from the click to 1.6s",
-			"confidence": "value-aligned"
+			"notInLedger": "motion: the drawer slide-in (x -346 to 0 over about 300ms) is a frame sequence the ledger does not hold; the home x rows the 10 December map named (0 to 2) are other elements"
 		},
 		"MM-014": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the drawer or basket dialog is opened state the ledger does not read)"
+			"notInLedger": "value-not-measured: no row holds the drawer's logo and close positions (x20 and x270 against x12 overlap)"
 		},
 		"MM-016": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the drawer or basket dialog is opened state the ledger does not read)"
+			"rows": [
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/73#0",
+					"part": "",
+					"property": "text",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft Shop all → Zookies → Taster Trio 3 fo... -> clone Shop all Zookies Taster Trio 3 for £5..."
+				},
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/74#0",
+					"part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(1) > .sgs-nav-drawer-menu__link",
+					"property": "text",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft Shop all → -> clone Shop all"
+				},
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/76#0",
+					"part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(2) > .sgs-nav-drawer-menu__link",
+					"property": "text",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft Zookies → -> clone Zookies"
+				}
+			],
+			"note": "each menu link ends in an arrow inside a 32px cream circle with a 2px cocoa border -> links read \"Shop all\", \"Zookies\": no trailing arrow, no circle; the rows hold the arrow words only, the circle is not a row",
+			"confidence": "value-aligned (the arrow words; the circle is not a row)"
 		},
 		"MM-017": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the drawer or basket dialog is opened state the ledger does not read)"
+			"rows": [
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/79#0",
+					"part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(4) > .sgs-nav-drawer-menu__link > .sgs-nav-drawer-menu__badge",
+					"property": "font-family",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft Karla -> clone \"Young Serif\", \"Young Serif Fallback\"..."
+				},
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/79#0",
+					"part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(4) > .sgs-nav-drawer-menu__link > .sgs-nav-drawer-menu__badge",
+					"property": "border-top-width",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft 2px -> clone 0px"
+				},
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/83#0",
+					"part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(2) > .sgs-nav-drawer-menu__link > .sgs-nav-drawer-menu__badge",
+					"property": "font-family",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft Karla -> clone \"Young Serif\", \"Young Serif Fallback\"..."
+				},
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/83#0",
+					"part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(2) > .sgs-nav-drawer-menu__link > .sgs-nav-drawer-menu__badge",
+					"property": "background-color",
+					"state": "open",
+					"widths": [
+						375,
+						768
+					],
+					"note": "draft rgb(249, 213, 211) -> clone rgb(249, 207, 110)"
+				}
+			],
+			"note": "badges Karla, 2px solid cocoa border; 3 for 5 pounds rgb(249,207,110), 10% off rgb(249,213,211) -> both Young Serif, border 0 none, both rgb(249,207,110)",
+			"confidence": "value-aligned"
 		},
 		"MM-018": {
 			"rows": [
@@ -143,7 +179,7 @@
 						375,
 						768
 					],
-					"note": "draft 140 -> clone 55"
+					"note": "draft 140 -> clone 55; draft 175 -> clone 55"
 				},
 				{
 					"surface": "drawer-menu",
@@ -155,124 +191,73 @@
 						375,
 						768
 					],
-					"note": "draft 140 -> clone 112"
+					"note": "draft 140 -> clone 112; draft 175 -> clone 112"
 				}
 			],
-			"note": "Sign in and Create account side by side, 140px each (375), 175px (768) -> Sign in 55px and Create account 112px, padding 0 left/right; stacked at 375, side by side ",
+			"note": "Sign in and Create account side by side, 140px each (375), 175px (768) -> Sign in 55px and Create account 112px, padding 0 left/right; stacked at 375, side by side but narrow at 768",
 			"confidence": "value-aligned"
 		},
 		"MM-023": {
-			"notInLedger": "motion: drawer slide or entrance stagger"
+			"notInLedger": "motion: the stagger of the menu links is a frame sequence the ledger does not hold"
 		},
 		"MM-024": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the drawer or basket dialog is opened state the ledger does not read)"
+			"notInLedger": "page-not-readable: the basket drawer is not opened by the 17 December run, so no row holds its heading, items or subtotal"
 		},
 		"MM-029": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the pink separator between the trust-bar items (the clone prints none, so there is no live element)"
 		},
 		"MM-030": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the logo's x at 375 (109 against 11)"
 		},
 		"MM-031": {
-			"notInLedger": "value-not-measured: the rebuilt footer ledger has no heading colour row (no rgb(142,52,68) difference left)"
+			"notInLedger": "value-not-measured: the rebuilt footer ledger has no heading colour row (no rgb(142,52,68) difference)"
 		},
 		"MM-033": {
-			"rows": [
-				{
-					"surface": "drawer-menu",
-					"draftKey": "Root>SiteHeader@7#0/107#0",
-					"part": "",
-					"property": "column-gap",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 6px -> clone 0px"
-				},
-				{
-					"surface": "drawer-menu",
-					"draftKey": "Root>SiteHeader@7#0/107#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 6px -> clone 0px"
-				},
-				{
-					"surface": "drawer-menu",
-					"draftKey": "Root>SiteHeader@7#0/112#0",
-					"part": "",
-					"property": "column-gap",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 6px -> clone 0px"
-				},
-				{
-					"surface": "drawer-menu",
-					"draftKey": "Root>SiteHeader@7#0/112#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 6px -> clone 0px"
-				}
-			],
-			"note": "list 204px; links 34px apart (padding 6px 0, gap 2px) -> list 230px; links 39-40px apart (li padding 6px, line-height 25.5px, gap 0)",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the drawer link list (204 against 230px) or its link pitch (34 against 39-40px); the gap rows the 10 December map named (drawer Root>SiteHeader@7#0/107#0 and /112#0, 6px against 0) are the contact cards"
 		},
 		"MM-034": {
+			"notInLedger": "value-not-measured: the footer link hover (thickness and offset of the underline, colour) has no row; the footer font-size rows the 10 December map named are the footer heading"
+		},
+		"MM-035": {
 			"rows": [
 				{
 					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/8#0",
+					"ref": "cr-ref-footer-29",
 					"part": "",
-					"property": "font-size",
-					"state": "tablet",
-					"widths": [
-						375,
-						1440
-					],
-					"note": "draft 42px -> clone 52px"
-				}
-			],
-			"note": "hover: shift right 4px, colour stays rgb(58,42,34), cream underline 2px thick, offset 4px -> hover: shift right 4px, text turns dark pink rgb(142,52,68), cream underline with thicknes",
-			"confidence": "value-aligned"
-		},
-		"MM-035": {
-			"notInLedger": "value-not-measured: no footer social glyph size or stroke row"
-		},
-		"MM-036": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: WhatsApp hover border)"
-		},
-		"MM-037": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: Instagram hover border and tilt)"
-		},
-		"MM-039": {
-			"rows": [
-				{
-					"surface": "help",
-					"draftKey": "Root/21#1",
-					"part": ".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill",
-					"property": "x",
+					"property": "icon-fill",
 					"state": "rest",
 					"widths": [
-						768
+						375,
+						768,
+						1440
 					],
-					"note": "draft -2 -> clone 2"
+					"note": "draft none -> clone rgb(255, 255, 255)"
+				},
+				{
+					"surface": "footer",
+					"ref": "cr-ref-footer-29",
+					"part": ".sgs-icon__shape > .sgs-icon__svg",
+					"property": "icon-fill",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft none -> clone rgb(255, 255, 255)"
 				}
 			],
-			"note": "✦ own span in Karla, -webkit-text-stroke 1px rgb(58,42,34), turning; greeting rotate(-2deg -> ✦ own span in Karla, turning smoothly (2.4s linear loop); greeting rotate -2deg in Caveat;",
-			"confidence": "value-aligned"
+			"note": "WhatsApp glyph fill none (stroked outline) -> glyph fill rgb(255,255,255) (filled); the two icon-fill rows hold the fill, the stroke and size are not matched",
+			"confidence": "value-aligned (the fill only)"
+		},
+		"MM-036": {
+			"notInLedger": "value-not-measured: no hover row holds the WhatsApp icon's border (rgb(58,42,34) against rgb(37,211,102))"
+		},
+		"MM-037": {
+			"notInLedger": "value-not-measured: no hover row holds the Instagram icon's border or tilt"
+		},
+		"MM-039": {
+			"notInLedger": "value-not-measured: -webkit-text-stroke is not a ledger property; the row the 10 December map named (help option-picker pill x) is another element and is gone"
 		},
 		"MM-040": {
 			"rows": [
@@ -290,14 +275,14 @@
 					"note": "draft 212 -> clone 180"
 				}
 			],
-			"note": "arrow in a 40x40 cocoa circle, button 212px -> arrow is part of the label (one span), no circle, button 180px",
+			"note": "arrow in a 40x40 cocoa circle, button 212px -> arrow is part of the label (one span), no circle, button 180px; the w row no longer differs in the 17 December run",
 			"confidence": "value-aligned"
 		},
 		"MM-041": {
-			"notInLedger": "motion: the sticker float animation"
+			"notInLedger": "motion: the sticker float animation is a frame sequence the ledger does not hold"
 		},
 		"MM-042": {
-			"notInLedger": "value-not-measured: no row for the label offset inside the circle"
+			"notInLedger": "value-not-measured: no row holds the label offset inside the circle (53px against 15px)"
 		},
 		"MM-043": {
 			"rows": [
@@ -309,13 +294,10 @@
 					"state": "rest",
 					"widths": [
 						375,
-						375,
 						768,
-						768,
-						1440,
 						1440
 					],
-					"note": "draft 167 -> clone 65"
+					"note": "draft 167 -> clone 125"
 				},
 				{
 					"surface": "home",
@@ -325,17 +307,14 @@
 					"state": "rest",
 					"widths": [
 						375,
-						375,
 						768,
-						768,
-						1440,
 						1440
 					],
-					"note": "draft 67 -> clone 98"
+					"note": "draft 67 -> clone 43"
 				}
 			],
-			"note": "ribbon 167x67, 2px border, pink background, padding 8/22/8/14 -> plain text 65x98, no border, no background, no padding",
-			"confidence": "value-aligned"
+			"note": "ribbon 167x67, 2px border, pink background, padding 8/22/8/14 -> plain text 65x98 on 10 December; the clone box is 125x43 in the 17 December run, so the clone side of the measure has moved",
+			"confidence": "one side matches (the draft 167x67 is the item's; the clone value moved since the 10 December read)"
 		},
 		"MM-044": {
 			"rows": [
@@ -350,7 +329,7 @@
 						768,
 						1440
 					],
-					"note": "draft 70 -> clone 42"
+					"note": "draft 70 -> clone 42; draft 78 -> clone 42"
 				}
 			],
 			"note": "trust bar 78px (1440) / 70px (768, 375) -> 42px at every width",
@@ -368,7 +347,7 @@
 						768,
 						1440
 					],
-					"note": "draft 445 -> clone 304"
+					"note": "draft 445 -> clone 304; draft 787 -> clone 462"
 				},
 				{
 					"surface": "home",
@@ -380,7 +359,7 @@
 						768,
 						1440
 					],
-					"note": "draft 445 -> clone 304"
+					"note": "draft 445 -> clone 304; draft 787 -> clone 462"
 				},
 				{
 					"surface": "home",
@@ -392,7 +371,7 @@
 						768,
 						1440
 					],
-					"note": "draft 445 -> clone 304"
+					"note": "draft 445 -> clone 304; draft 787 -> clone 462"
 				}
 			],
 			"note": "cards 445px (1440), 787px (768) -> 304px, 462px",
@@ -405,22 +384,7 @@
 			"notInLedger": "value-not-measured: price and arrow widths at 375 have no row"
 		},
 		"MM-052": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/8#0",
-					"part": "",
-					"property": "font-size",
-					"state": "tablet",
-					"widths": [
-						375,
-						1440
-					],
-					"note": "draft 42px -> clone 34px"
-				}
-			],
-			"note": "arrow border rgb(58,42,34), glyph 16px -> border rgb(58,42,34) (fixed), glyph 32px, visibly larger (crop-arrow-1440.png against crop",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the arrow glyph's size (16px against 32px); the footer font-size rows the 10 December map named are the footer heading"
 		},
 		"MM-053": {
 			"notInLedger": "value-not-measured: the from-price line wrap has no row"
@@ -432,71 +396,10 @@
 			"notInLedger": "missing-content: the disclaimer's trailing link has no ledger row"
 		},
 		"MM-061": {
-			"rows": [
-				{
-					"surface": "header",
-					"draftKey": "Root>SiteHeader@7#0/49#0",
-					"part": ".sgs-cart__trigger",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 48 -> clone 44"
-				}
-			],
-			"note": "4 dots; prev/next 52px circles together in the header row top right (x1226/1288 at 1440);  -> 6 dots; 44px arrows on both sides of the track (x80 and x1276 at 1440); the testimonial ::",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the slider's dot count, arrow size or arrow position; the header basket-button row the 10 December map named is another element"
 		},
 		"MM-062": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/14#0",
-					"part": ".sgs-gallery__grid",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 375 -> clone 335"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/4#0",
-					"part": "",
-					"property": "w",
-					"state": "desktop",
-					"widths": [
-						375
-					],
-					"note": "draft 295 -> clone 335"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/5#0",
-					"part": "",
-					"property": "w",
-					"state": "desktop",
-					"widths": [
-						375
-					],
-					"note": "draft 295 -> clone 335"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/14#0",
-					"part": "",
-					"property": "w",
-					"state": "desktop",
-					"widths": [
-						375
-					],
-					"note": "draft 295 -> clone 375"
-				}
-			],
-			"note": "track 375 wide (-20px bleed), cards 295 wide at 375, arrows in the header row -> track 235 wide inside a 335 section, cards 235 wide, arrows at x0 and x291 beside the card",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the slider track and card widths (295 against 235 at 375); the footer width rows the 10 December map named are the footer gallery"
 		},
 		"MM-063": {
 			"rows": [
@@ -514,94 +417,23 @@
 					"note": "draft 700 -> clone 400"
 				}
 			],
-			"note": "\"Help & FAQs\" link font-weight 700 -> font-weight 400",
+			"note": "\"Help & FAQs\" link font-weight 700 -> font-weight 400; the row no longer differs in the 17 December run",
 			"confidence": "value-aligned"
 		},
 		"MM-064": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: FAQ open and close icon and its turn)"
+			"notInLedger": "value-not-measured: no row holds the FAQ item's open look or the plus ring turning 45deg (declared click states read: none of their rows has these values)"
 		},
 		"MM-066": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: FAQ icon turns 45 degrees when opened)"
+			"notInLedger": "value-not-measured: no row holds the plus glyph's turn (transform 45deg, a separate x icon on the clone)"
 		},
 		"MM-071": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/14#0",
-					"part": ".sgs-gallery__grid",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 0 -> clone 20"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/42#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 0 -> clone 20"
-				},
-				{
-					"surface": "shop",
-					"draftKey": "Root/21#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						1440
-					],
-					"note": "draft 0 -> clone 20"
-				},
-				{
-					"surface": "template-cart",
-					"draftKey": "Root/9#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 100 -> clone 40"
-				}
-			],
-			"note": "hero inner grid 1240 wide, padding 0, margin-left 60 at 1440; label x100 -> grid 921 wide, padding 40 (32 at 768, 20 at 375), margin-left 219.56 at 1440; label x299",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the hero inner grid width and margin (1240 against 921); the x rows the 10 December map named sit on the trust bar and the filter chips, not the hero"
 		},
 		"MM-072": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the sort control's position at the right edge of the grid"
 		},
 		"MM-073": {
 			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/20#0",
-					"part": ".sgs-container__inner",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 20 -> clone 0"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/20#0",
-					"part": ".sgs-container__inner",
-					"property": "x",
-					"state": "tablet",
-					"widths": [
-						375
-					],
-					"note": "draft 32 -> clone 0"
-				},
 				{
 					"surface": "shop",
 					"draftKey": "Root/21#0",
@@ -627,27 +459,11 @@
 					"note": "draft 28px -> clone 0px"
 				}
 			],
-			"note": "filter chips margin-top 32 (28 at 768, 20 at 375), max-width 1240 -> margin-top 0 at every width, max-width none; chips start at the hero bottom (y368)",
+			"note": "filter chips margin-top 32 (28 at 768, 20 at 375), max-width 1240 -> margin-top 0 at every width, max-width none; the ledger holds the max-width at every width and the margin-top at 768 only",
 			"confidence": "value-aligned"
 		},
 		"MM-074": {
-			"rows": [
-				{
-					"surface": "gifts",
-					"draftKey": "Root>ProductCard@40#0/9#0",
-					"part": ".sgs-product-card__body > .sgs-product-card__price-row > .sgs-product-card__price-group > .sgs-product-card__price",
-					"property": "font-size",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 18px -> clone 12px"
-				}
-			],
-			"note": "tag yellow #F9CF6E, 2px cocoa border, 999px radius, 12px sentence case; price 21px (18 at  -> tag pale cream color(srgb 0.995 0.959 0.875), no border, 6px radius, 12px sentence case; p",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the tag's colour, border or radius; the price font-size row the 10 December map named (21 against 12) is not the item's clone value (21px on both sides)"
 		},
 		"MM-075": {
 			"rows": [
@@ -664,58 +480,11 @@
 					"note": "draft 34 -> clone 29"
 				}
 			],
-			"note": "arrow in a 34x34 cocoa circle -> arrow in a 28.8x34 cocoa oval (.sgs-button__icon), 16px glyph",
+			"note": "arrow in a 34x34 cocoa circle -> arrow in a 28.8x34 cocoa oval (.sgs-button__icon); the w row no longer differs in the 17 December run",
 			"confidence": "value-aligned"
 		},
 		"MM-077": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/16#0",
-					"part": ".sgs-gallery__grid > .sgs-gallery__item:nth-of-type(1)",
-					"property": "y",
-					"state": "tablet",
-					"widths": [
-						375
-					],
-					"note": "draft -2 -> clone 6"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/39#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 42 -> clone 20"
-				},
-				{
-					"surface": "product",
-					"draftKey": "Root/122#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						375,
-						375,
-						375,
-						768,
-						768,
-						768,
-						768,
-						1440,
-						1440,
-						1440,
-						1440
-					],
-					"note": "draft 2 -> clone 20"
-				}
-			],
-			"note": "picked pill: cocoa text rgb(58,42,34), #F9CF6E, 2px cocoa border, 3px 3px shadow, translat -> picked pill: white text, #F9CF6E, yellow border, no shadow, no offset; unpicked \"Under £20",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the picked pill's text colour, border, shadow or offset; the rows the 10 December map named are other elements"
 		},
 		"MM-078": {
 			"rows": [
@@ -744,22 +513,9 @@
 						1440
 					],
 					"note": "draft absolute -> clone relative"
-				},
-				{
-					"surface": "gifts",
-					"draftKey": "Root/68#0",
-					"part": "",
-					"property": "position",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft absolute -> clone relative"
 				}
 			],
-			"note": "note absolutely placed at the picture's bottom right (x1001 y583 at 1440; x161 at 375), ti -> note tilted 4deg (fixed) but in normal flow (position relative) at x772 y685 at 1440, x14 ",
+			"note": "note absolutely placed at the picture's bottom right, tilted 4deg -> note tilted 4deg but in normal flow (position relative); the two position rows no longer differ in the 17 December run (the third row the 10 December map named, gifts Root/68#0, is the logo and belongs to MM-082)",
 			"confidence": "value-aligned"
 		},
 		"MM-080": {
@@ -771,12 +527,15 @@
 					"property": "h",
 					"state": "rest",
 					"widths": [
+						375,
+						768,
 						1440
-					]
+					],
+					"note": "draft 505 -> clone 519; draft 664 -> clone 649; draft 986 -> clone 968"
 				}
 			],
-			"note": "card grid height 505 in the draft",
-			"confidence": "matched by element and property only (colour, presence or structure the number check cannot compare)"
+			"note": "four product cards 505px tall -> four 87px cards that each read only 'This product is currently unavailable.' on 10 December; the card grid's clone height is 519 in the 17 December run, so the clone side has moved",
+			"confidence": "one side matches (the draft 505 is the item's; the clone value moved since the 10 December read)"
 		},
 		"MM-081": {
 			"notInLedger": "value-not-measured: step number circle has no row"
@@ -793,7 +552,8 @@
 						375,
 						768,
 						1440
-					]
+					],
+					"note": "draft absolute -> clone relative"
 				},
 				{
 					"surface": "gifts",
@@ -805,129 +565,42 @@
 						375,
 						768,
 						1440
-					]
-				}
-			],
-			"note": "logo absolute and tilted 10deg in the draft",
-			"confidence": "one side matches (rebuilt surface or a changed value)"
-		},
-		"MM-083": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"MM-084": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root>SiteFooter@250#0/20#0",
-					"part": ".sgs-container__inner",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768
 					],
-					"note": "draft 335 -> clone 375"
+					"note": "draft absolute -> clone static"
 				}
 			],
-			"note": "search input 640 wide (1440 and 768), 335 at 375; one 2px border with a 4px shadow -> input 452 (1440), 343 (768), 271 (375); the field root .sgs-form-field draws a second 2px ",
+			"note": "note tilted -2deg; logo absolute top right of the note (25px from right, 15px from top at 1440), tilted 10deg -> note tilted -2deg (fixed); logo tilted 10deg but in flow at the top left (436px from right at 1440, 222 at 768, 253 at 375) above \"Dear Aisha\"",
 			"confidence": "value-aligned"
 		},
+		"MM-083": {
+			"notInLedger": "value-not-measured: no row holds the form field root's second border (draft none, clone 2px)"
+		},
+		"MM-084": {
+			"notInLedger": "value-not-measured: no row holds the search input's width (640 against 452); the footer container row the 10 December map named is another element"
+		},
 		"MM-085": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the picked filter's text colour, shadow or offset"
 		},
 		"MM-087": {
 			"notInLedger": "value-not-measured: FAQ list width has no row"
 		},
 		"MM-088": {
-			"notInLedger": "value-not-measured: answers count width has no row"
+			"notInLedger": "value-not-measured: the answers count's width has no row"
 		},
 		"MM-090": {
-			"rows": [
-				{
-					"surface": "home",
-					"ref": "cr-ref-home-30",
-					"part": ".sgs-trust-bar__badge:nth-of-type(1)",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 20 -> clone 2"
-				},
-				{
-					"surface": "home",
-					"ref": "cr-ref-home-30",
-					"part": ".sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__circle",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 20 -> clone 2"
-				}
-			],
-			"note": "48px circle, 2px cocoa border, \"→\" at font-size 20 -> 48px circle, 2px cocoa border (border fixed), \"→\" emoji glyph at 32px (33x37 glyph box)",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the arrow glyph's size (20px against 32px); the trust-bar y rows the 10 December map named are another element"
 		},
 		"MM-091": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the hero column widths (952 and 240 against 656 and 656) or the logo size"
 		},
 		"MM-095": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/175#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 0 -> clone 3"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/180#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 0 -> clone 3"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/185#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						1440
-					],
-					"note": "draft 0 -> clone 3"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/170#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						768
-					],
-					"note": "draft 0 -> clone 3"
-				}
-			],
-			"note": "unpicked tiles #FFFAF0 with no shadow; picked #F9CF6E with 3px shadow; no tick -> every tile rgb(249,207,110); picked tile has the 3px shadow and a visible tick",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: no row holds the tile fills, the picked shadow or the tick; the home x rows the 10 December map named (0 against 3) are other elements"
 		},
 		"MM-096": {
 			"rows": [
 				{
 					"surface": "form-send",
-					"draftKey": "Root/50#0",
+					"draftKey": "Root/50#1",
 					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
 					"property": "font-size",
 					"state": "rest",
@@ -937,19 +610,6 @@
 						1440
 					],
 					"note": "draft 15px -> clone 13px"
-				},
-				{
-					"surface": "form-send",
-					"draftKey": "Root/50#0",
-					"part": ".sgs-form-field__group > .sgs-container > .sgs-form-tile:nth-of-type(1)",
-					"property": "font-weight",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 700 -> clone 500"
 				},
 				{
 					"surface": "form-send",
@@ -982,189 +642,682 @@
 			"confidence": "value-aligned"
 		},
 		"MM-097": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "value-not-measured: no row holds the form field root's box (draft none, clone 2px)"
 		},
 		"MM-098": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: FAQ icon swap when opened)"
+			"notInLedger": "value-not-measured: no row holds the plus glyph's turn or the icon swap on the FAQ"
 		},
 		"MM-123": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
+			"notInLedger": "missing-content: the 'why have an account?' block is not on the clone, so there is no live element for a presence row"
 		},
 		"MM-128": {
+			"notInLedger": "fixed-live: 2026-12-17, the basket count badge is yellow rgb(249,207,110) live: the fill is drawn on a ::after layer, so the element's own background-color reads transparent and the ledger row template-cart Root/12#0 background-color is a measurement artefact (commit 3885922fd landed the fix; evidence E:/sgs-tmp/manual-check-1217/mm/crops/counter-clone.png and E:/sgs-tmp/manual-check-1217/mm/results-gaps.json MM-128)"
+		},
+		"MM-129": {
+			"notInLedger": "missing-content: the gift box is not on the clone basket, so there is no live element; the draft box (Root/41#0 to Root/46#0) is listed unpaired (other-block) in the cart ledger"
+		},
+		"MM-131": {
+			"notInLedger": "mispaired: the draft's summary card (Root/56#0) is listed unpaired (other-block) in the cart ledger, so no row holds the 480px summary block against the card edge"
+		},
+		"MM-132": {
+			"notInLedger": "missing-content: the gift tick box is not on the clone basket (see MM-129), so there is no live element"
+		},
+		"MM-133": {
+			"notInLedger": "value-not-measured: the only x row of the checkout top bar is at 375 (Root/12#0, 288 against 248); none holds x at 1440 or 768"
+		},
+		"MM-134": {
+			"notInLedger": "fixed-live: 2026-12-17, the checkout step boxes are 22px apart in the draft and the clone at 1440, 768 and 375 (sgsStepMargin bottom 22px); the home Root/222#0 gap rows the 10 December map named are another element (commit f3be9d2a4 landed the fix; evidence E:/sgs-tmp/manual-check-1217/mm/results-gaps.json MM-134)"
+		},
+		"MM-136": {
+			"notInLedger": "mispaired: the draft's 'Baked fresh for you' line (Root/143#0) is listed unpaired (other-block) in the checkout ledger: the clone draws it as a separate note outside the card"
+		},
+		"MM-137": {
+			"notInLedger": "value-not-measured: no row holds the item badge's size or offset (22px and 6px against 20px and 10px)"
+		},
+		"MM-138": {
+			"notInLedger": "value-not-measured: no row holds the terms line's 13px/400 against the checkbox label's 16px/700"
+		},
+		"MM-139": {
+			"notInLedger": "value-not-measured: no row holds the allergy-note link's inline-flex and 44px line; the template-order-confirmation row Root/80#0 display (inline against inline-flex) is the 'Keep browsing' button, another element"
+		},
+		"MM-140": {
+			"notInLedger": "value-not-measured: no row holds the step legend's position on the box border (16px against 31-37px)"
+		},
+		"MM-142": {
+			"notInLedger": "mispaired: the draft's coupon input (Root/131#0, Root/132#0) is listed unpaired (other-block) in the checkout ledger: the clone draws a collapsed 'Add coupons' link"
+		},
+		"MM-143": {
+			"notInLedger": "value-not-measured: no row holds the radio dot (22px solid cocoa against a 10px black ::before dot); the x rows the 10 December map named (2 against 22) are other elements"
+		},
+		"MM-148": {
+			"notInLedger": "mispaired: the draft's 'Paid' line and thumbnail frame (Root/39#0, Root/33#0) are listed unpaired (no-node) in the order-confirmation ledger: the clone draws the order items as one sgs/order-items element, so no row holds either"
+		},
+		"MM-151": {
+			"rows": [
+				{
+					"surface": "product",
+					"draftKey": "Root/9#0",
+					"part": "",
+					"property": "text-decoration-line",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft none -> clone underline"
+				}
+			],
+			"note": "breadcrumb: Zookies a plain span (no underline) -> Zookies still drawn underlined; the row holds the underline, the Home / Shop wording is fixed",
+			"confidence": "value-aligned"
+		},
+		"MM-152": {
+			"notInLedger": "value-not-measured: the photo frame (28px radius, 2px border, offset shadow) and the tag tilt have no row holding the draft and clone value"
+		},
+		"MM-153": {
+			"notInLedger": "value-not-measured: no row holds the thumbnails' dark offset shadow against the clone's 2px border with no shadow"
+		},
+		"MM-154": {
+			"notInLedger": "value-not-measured: no row holds the pack-size panel (pink fill, 28px radius), the 26px serif numbers or the 87x87 button size"
+		},
+		"MM-155": {
+			"notInLedger": "value-not-measured: no row holds the pack buttons' 'each' lines or their pound totals"
+		},
+		"MM-156": {
+			"notInLedger": "value-not-measured: no row holds the Base and Chips buttons' 15px/700 against 13px/500 on the product page (the form-send tile rows with those numbers are the contact page's 'A gift' and 'My order' tiles, another element)"
+		},
+		"MM-157": {
+			"notInLedger": "value-not-measured: no row holds the picked option's text colour (rgb(58,42,34) against rgb(255,255,255)) on the product page"
+		},
+		"MM-160": {
+			"notInLedger": "value-not-measured: the buy button's hover lift and its label separator have no row (no hover or text row for it in the 17 December run)"
+		},
+		"MM-161": {
+			"notInLedger": "value-not-measured: the review cards' title, stars and date have no row; the quote letter-spacing rows (product Root/131#0 to Root/131#2, normal against 2px) hold the draft side but the item gives the clone side only as 'wide-spaced'"
+		},
+		"MM-162": {
+			"notInLedger": "value-not-measured: no row holds the related cards' button words ('Add to basket' against 'Pick flavours') or the tag pills' colour and case"
+		},
+		"MM-163": {
+			"notInLedger": "fixed-live: 2026-12-17, read live on http://localhost:8141 against the draft at 127.0.0.1:5390 at 1440/768: hover: shadow 8px 8px (was none); no lift (evidence E:/sgs-tmp/manual-check-1217/mm/res/product-hover2.json)"
+		},
+		"MM-164": {
+			"notInLedger": "behaviour: sideways scroll against a wrapped second row at 375 (grid-auto-flow and overflow have no row)"
+		},
+		"MM-165": {
+			"notInLedger": "value-not-measured: the current-page highlight (aria-current) of the header menu and of the phone menu has no row; the drawer-menu text rows hold the link words, not which link is highlighted"
+		},
+		"MM-166": {
+			"notInLedger": "fixed-live: 2026-12-17, read live on http://localhost:8141 against the draft at 127.0.0.1:5390 at 1440/768: no large preview (sgs-buybox-pick--no-prev); choices full width; only a one-line 'Your 20: All 20 Strawberry' caption (evidence E:/sgs-tmp/manual-check-1217/mm/crops/p1440-buybox.png)"
+		},
+		"MM-168": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root>SiteFooter@250#0/21#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 100 -> clone 140"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root>SiteFooter@250#0/27#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 100 -> clone 140"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root>SiteFooter@250#0/55#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 100 -> clone 140"
+				}
+			],
+			"note": "footer heading x=100 -> x=140 at 1440 (top row, link columns and bottom row all 40px further in)",
+			"confidence": "value-aligned"
+		},
+		"MM-169": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/126#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 24px"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root>SiteFooter@250#0/5#0",
+					"part": "",
+					"property": "row-gap",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 12px -> clone 24px"
+				}
+			],
+			"note": "heading to 'All gifts' link 12px, Instagram header to 'Follow along' 12px -> 24px (the two header rows at 1440); footer link pitch and the reviews header gap at 375 have no row of this value",
+			"confidence": "value-aligned (two of the four gaps the item names)"
+		},
+		"MM-170": {
+			"rows": [
+				{
+					"surface": "home",
+					"draftKey": "Root/42#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 78 -> clone 42"
+				}
+			],
+			"note": "4 badges centred in a 78px band at 1440 -> badges spread edge to edge in a band the item gives as about 40px; the band row holds 78 -> 42",
+			"confidence": "value-aligned (the clone band is given as about 40; the badge spread is not a row)"
+		},
+		"MM-171": {
+			"rows": [
+				{
+					"surface": "drawer-menu",
+					"draftKey": "Root>SiteHeader@7#0/92#0",
+					"part": "",
+					"property": "w",
+					"state": "open",
+					"widths": [
+						375
+					],
+					"note": "draft 140 -> clone 55"
+				}
+			],
+			"note": "Sign in / Create account side by side, 140px each -> stacked and narrow (Sign in about 55px wide)",
+			"confidence": "value-aligned"
+		},
+		"MM-172": {
+			"rows": [
+				{
+					"surface": "template-checkout",
+					"draftKey": "Root/12#0",
+					"part": "",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						375
+					],
+					"note": "draft Secure -> clone Secure checkout"
+				},
+				{
+					"surface": "template-checkout",
+					"draftKey": "Root/12#0",
+					"part": ".sgs-trust-bar__badge:nth-of-type(1)",
+					"property": "text",
+					"state": "rest",
+					"widths": [
+						375
+					],
+					"note": "draft Secure -> clone Secure checkout"
+				}
+			],
+			"note": "top bar says 'Secure' at 375 -> clone prints 'Secure checkout'",
+			"confidence": "value-aligned"
+		},
+		"MM-173": {
+			"notInLedger": "fixed-live: 2026-12-17, read live on http://localhost:8141 against the draft at 127.0.0.1:5390 at 1440/768/375: footer logo rotate -8deg and six photo tiles rotate -2 to 2deg at 1440, 768 and 375 (CSS rotate property) (evidence E:/sgs-tmp/manual-check-1217/mm/res/footrot2.json)"
+		},
+		"MM-174": {
+			"notInLedger": "page-not-readable: the basket drawer is not opened by the 17 December run (the header is read at rest and in its sign-in states), so no row holds its Checkout button"
+		},
+		"MM-175": {
+			"notInLedger": "value-not-measured: the drawer-menu ledger holds no hover row (0 hover targets), so the row slide (padding-left 0 to 8px) has no row"
+		},
+		"MM-176": {
+			"notInLedger": "value-not-measured: no row holds the dashed line under the Contact row (the border-style rows of the drawer are the contact cards and the badges)"
+		},
+		"MM-177": {
+			"rows": [
+				{
+					"surface": "gifts",
+					"draftKey": "Root/36#0",
+					"part": "",
+					"property": "letter-spacing",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft normal -> clone -0.81px"
+				},
+				{
+					"surface": "gifts",
+					"draftKey": "Root/47#0",
+					"part": "",
+					"property": "letter-spacing",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft normal -> clone -0.81px"
+				},
+				{
+					"surface": "gifts",
+					"draftKey": "Root/58#0",
+					"part": "",
+					"property": "letter-spacing",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft normal -> clone -0.81px"
+				},
+				{
+					"surface": "help",
+					"draftKey": "Root/40#0",
+					"part": "",
+					"property": "letter-spacing",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft normal -> clone -0.63px"
+				},
+				{
+					"surface": "help",
+					"draftKey": "Root/67#0",
+					"part": "",
+					"property": "letter-spacing",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft normal -> clone -0.63px"
+				},
+				{
+					"surface": "product",
+					"draftKey": "Root/125#0",
+					"part": "",
+					"property": "letter-spacing",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft normal -> clone -0.72px"
+				},
+				{
+					"surface": "product",
+					"draftKey": "Root/135#0",
+					"part": "",
+					"property": "letter-spacing",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft normal -> clone -0.72px"
+				}
+			],
+			"note": "sub-headings letter-spacing normal -> -0.63 to -0.81px on Gifts, Help and Product (the Contact and Shop sub-headings and the footer hold other values, -0.36 and -0.39, and are left out); the page-heading rows are not matched",
+			"confidence": "value-aligned (sub-headings on Gifts, Help and Product)"
+		},
+		"MM-178": {
+			"notInLedger": "value-not-measured: the review headline and date have no row; the quote letter-spacing rows (home Root/229#0 to Root/229#5, normal against 1.998px) hold the draft side but the item gives the clone side only as 'wide-spaced'"
+		},
+		"MM-179": {
+			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
+		},
+		"MM-180": {
+			"notInLedger": "fixed-live: 2026-12-17, read live on http://localhost:8141 against the draft at 127.0.0.1:5390 at 1440/768/375: ribbon -6deg (rotate property), words add no extra rotation (no transform on the text) (evidence E:/sgs-tmp/manual-check-1217/mm/crops/rib1440.png)"
+		},
+		"MM-181": {
 			"rows": [
 				{
 					"surface": "template-cart",
 					"draftKey": "Root/12#0",
 					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 37 -> clone 34; draft 44 -> clone 39"
+				}
+			],
+			"note": "basket count circle 43x44 at 1440, 40x37 at 768 -> pill 44x39, 41x34; the h rows hold 44 -> 39 at 1440 and 37 -> 34 at 768",
+			"confidence": "value-aligned"
+		},
+		"MM-182": {
+			"notInLedger": "mispaired: the draft's 'Summary' heading (Root/57#0) is listed unpaired (other-block) in the cart ledger: a woocommerce block prints the clone's 'Cart totals', so no row holds the two words"
+		},
+		"MM-183": {
+			"notInLedger": "mispaired: the draft's 'Total' label (Root/65#0) is listed unpaired (other-block) in the cart ledger: a woocommerce block prints 'Estimated total', so no row holds the two words"
+		},
+		"MM-185": {
+			"notInLedger": "missing-content: the empty basket's pink card and round logo are not drawn on the clone, so no presence row holds them (the cart's empty state is read, with 12 rows of its own, none of them these)"
+		},
+		"MM-186": {
+			"notInLedger": "mispaired: the draft's basket item row (Root/29#0 to Root/40#0) is listed unpaired (other-block) in the cart ledger: woocommerce draws the clone's rows, so no row holds the row height, price or Remove link"
+		},
+		"MM-187": {
+			"notInLedger": "mispaired: the draft's checkout summary card elements are listed unpaired in the checkout ledger (the clone draws the summary with woocommerce blocks), so no row holds its padding or frame"
+		},
+		"MM-188": {
+			"notInLedger": "mispaired: the draft's Apply button is listed unpaired (other-block) in the checkout ledger: a woocommerce block draws the clone's, so no row holds its size"
+		},
+		"MM-189": {
+			"notInLedger": "fixed-live: 2026-12-17, read live on http://localhost:8141 against the draft at 127.0.0.1:5390 at 1440/768: input y 686-734, Subtotal y 757 (no overlap); open on load, as the draft's field is always visible (evidence E:/sgs-tmp/manual-check-1217/mm/res/co2.json)"
+		},
+		"MM-190": {
+			"notInLedger": "mispaired: the draft's 'Discount code' field (Root/131#0, Root/132#0) is listed unpaired (other-block) in the checkout ledger and the cart's draft elements likewise: woocommerce prints 'Add coupons'"
+		},
+		"MM-191": {
+			"notInLedger": "fixed-live: 2026-12-17, read live on http://localhost:8141 against the draft at 127.0.0.1:5390 at 1440/768: 'Royal Mail Tracked 48' line now 13px/400 (was 9.95px) (evidence E:/sgs-tmp/manual-check-1217/mm/res/co-1440.txt)"
+		},
+		"MM-192": {
+			"notInLedger": "mispaired: the draft's summary card (the aside) is listed unpaired (other-block): no row holds its start position or sticky offset"
+		},
+		"MM-193": {
+			"notInLedger": "missing-content: the clone has no gift fields at checkout (they sit on the basket page), so there is no live element for a presence row to hold"
+		},
+		"MM-194": {
+			"notInLedger": "value-not-measured: the dots' painted size matches the draft (live 17 December at 375: ::before 34x12 active and 12x12 against the draft's 34x12 and 12x12); the ledger dot row (home cr-ref-home-182 .sgs-testimonial-slider__dot h 12 against 34) reads the transparent 34x34 button box around the painted dot, not the item's value; the 48x33 arrows have no row"
+		},
+		"MM-195": {
+			"rows": [
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/39#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(1) > .sgs-nav-bar-menu__link",
+					"property": "color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(58, 42, 34) -> clone rgb(249, 207, 110)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/39#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(1) > .sgs-nav-bar-menu__link",
 					"property": "background-color",
-					"state": "rest",
+					"state": "hover",
 					"widths": [
-						375,
-						768,
-						1440
-					]
-				}
-			],
-			"note": "basket count pill yellow in the draft, transparent on the clone",
-			"confidence": "one side matches (rebuilt surface or a changed value)"
-		},
-		"MM-129": {
-			"notInLedger": "missing-content: the gift box is not on the clone basket and the read basket is empty"
-		},
-		"MM-131": {
-			"notInLedger": "page-not-readable: the cart summary block shows only with items in the basket"
-		},
-		"MM-132": {
-			"notInLedger": "missing-content: the gift box is not on the clone basket and the read basket is empty"
-		},
-		"MM-133": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"MM-134": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/222#0",
-					"part": "",
-					"property": "column-gap",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
 						1440
 					],
-					"note": "draft 22px -> clone 0px"
+					"note": "draft rgb(249, 213, 211) -> clone rgba(0, 0, 0, 0)"
 				},
 				{
-					"surface": "home",
-					"draftKey": "Root/222#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "rest",
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/39#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(1) > .sgs-nav-bar-menu__link",
+					"property": "border-top-color",
+					"state": "hover",
 					"widths": [
-						375,
-						768,
 						1440
 					],
-					"note": "draft 22px -> clone 0px"
+					"note": "draft rgb(58, 42, 34) -> clone rgb(238, 128, 136)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/40#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(3) > .sgs-nav-bar-menu__link",
+					"property": "color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(58, 42, 34) -> clone rgb(249, 207, 110)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/40#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(3) > .sgs-nav-bar-menu__link",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(249, 213, 211) -> clone rgba(0, 0, 0, 0)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/40#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(3) > .sgs-nav-bar-menu__link",
+					"property": "border-top-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(58, 42, 34) -> clone rgb(238, 128, 136)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/41#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(4) > .sgs-nav-bar-menu__link",
+					"property": "color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(58, 42, 34) -> clone rgb(249, 207, 110)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/41#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(4) > .sgs-nav-bar-menu__link",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(249, 213, 211) -> clone rgba(0, 0, 0, 0)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/41#0",
+					"part": ".sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(4) > .sgs-nav-bar-menu__link",
+					"property": "border-top-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(58, 42, 34) -> clone rgb(238, 128, 136)"
 				}
 			],
-			"note": "22px between step boxes -> 0px between step boxes",
+			"note": "nav link hover: pink pill background rgb(249,213,211), text colour unchanged -> text turns yellow rgb(249,207,110), border pink, no pill",
 			"confidence": "value-aligned"
 		},
-		"MM-136": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
+		"MM-196": {
+			"notInLedger": "value-not-measured: the item names a line and no value; the drawer chrome rows (drawer-menu Root>SiteHeader@7#0/57#0 .sgs-nav-drawer__chrome border-bottom-width 1px against 0px, border-bottom-style solid against none, state open) would hold it, so map them if a line against none is taken as the value"
 		},
-		"MM-137": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
+		"MM-197": {
+			"notInLedger": "page-not-readable: the empty basket drawer is not opened by the 17 December run, so no row holds its Taster Trio button"
 		},
-		"MM-138": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
+		"MM-199": {
+			"notInLedger": "mispaired: the draft's 'Baked fresh for you' line (Root/143#0) is listed unpaired (other-block) in the checkout ledger: the clone draws it as a separate note outside the card"
 		},
-		"MM-139": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
+		"MM-200": {
+			"notInLedger": "mispaired: the draft's pay form (Root/31#0) is listed unpaired (other-block) in the checkout ledger: woocommerce draws the terms line and the 'Place Order' button"
 		},
-		"MM-140": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"MM-142": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"MM-143": {
+		"MM-202": {
 			"rows": [
 				{
-					"surface": "contact",
-					"draftKey": "Root/85#0",
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/45#0",
 					"part": "",
-					"property": "x",
-					"state": "rest",
+					"property": "background-color",
+					"state": "hover",
 					"widths": [
-						375,
-						375,
-						375,
-						375,
-						768,
-						768,
-						768,
-						768,
-						1440,
-						1440,
-						1440,
 						1440
 					],
-					"note": "draft 2 -> clone 22"
-				},
-				{
-					"surface": "help",
-					"draftKey": "Root/33#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						768,
-						768,
-						768,
-						768,
-						768,
-						768,
-						768,
-						768,
-						768,
-						768,
-						768,
-						768,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440,
-						1440
-					],
-					"note": "draft 2 -> clone 22"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/249#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						375,
-						375,
-						375,
-						768,
-						768,
-						768,
-						768,
-						1440,
-						1440,
-						1440,
-						1440
-					],
-					"note": "draft 2 -> clone 22"
+					"note": "draft rgb(249, 213, 211) -> clone rgba(0, 0, 0, 0)"
 				}
 			],
-			"note": "22px solid cocoa dot (2px cocoa border, cocoa fill) on the picked Royal Mail option -> 22px white ring with 2px cocoa border and a 10px black ::before dot (input.wc-block-compon",
-			"confidence": "value-aligned"
+			"note": "hover on the person icon: pink circle rgb(249,213,211) -> no change; the drawer close x half of the item is not a row of this run",
+			"confidence": "value-aligned (the person icon half)"
+		},
+		"MM-203": {
+			"rows": [
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/49#0",
+					"part": "",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(249, 207, 110) -> clone rgba(0, 0, 0, 0)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/49#0",
+					"part": ".sgs-cart__trigger",
+					"property": "background-color",
+					"state": "hover",
+					"widths": [
+						1440
+					],
+					"note": "draft rgb(249, 207, 110) -> clone rgba(0, 0, 0, 0)"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/49#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 145 -> clone 147"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/49#0",
+					"part": ".sgs-cart__trigger",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 145 -> clone 147"
+				},
+				{
+					"surface": "header",
+					"draftKey": "Root>SiteHeader@7#0/49#0",
+					"part": ".sgs-cart__trigger",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						1440
+					],
+					"note": "draft 48 -> clone 44"
+				}
+			],
+			"note": "basket pill 145x48, hover yellow rgb(249,207,110) -> pill 147x44, hover shows no yellow; the lift is not matched (the row says none, the item says the clone lifts)",
+			"confidence": "value-aligned (the hover fill and the pill size)"
+		},
+		"MM-204": {
+			"notInLedger": "value-not-measured: the hover lift of the pills has no row; the rest-state y rows of the gifts option-picker pill (-2 against 0) are the picked pill's offset, not the hover lift"
+		},
+		"MM-205": {
+			"notInLedger": "value-not-measured: the hover state of the option pills (colour and lift) has no row: the ledger holds no hover row for the option-picker pill"
+		},
+		"MM-206": {
+			"notInLedger": "fixed-live: 2026-12-17, read live on http://localhost:8141 against the draft at 127.0.0.1:5390 at 1440: tile (figure) lifts 6px (translate 0 -6px), rotate -2deg to 0deg, 6px 6px cocoa shadow; no caption on the clone to compare (evidence E:/sgs-tmp/manual-check-1217/mm/res/footrot2.json + gal.mjs output)"
+		},
+		"MM-207": {
+			"notInLedger": "value-not-measured: the credit link's hover underline has no row (no hover row for the footer credit)"
+		},
+		"MM-208": {
+			"notInLedger": "value-not-measured: the button's text and border colours and its hover (cream fill, 7px shadow, lift) have no row; the size row (w 200 -> 203) is declared fixed in the item"
+		},
+		"MM-209": {
+			"notInLedger": "page-not-readable: the Sign in page is not a surface of the 17 December run (my-account reads the signed-out account page), so no row holds the Sign in button hover"
+		},
+		"MM-210": {
+			"notInLedger": "missing-content: the free-delivery card is absent on the clone; the draft card (Root/23#0 to Root/27#0) is listed unpaired (other-block) in the cart ledger, so no presence row holds it"
+		},
+		"MM-211": {
+			"notInLedger": "mispaired: the draft's item cards (Root/29#0) are listed unpaired (other-block) in the cart ledger: woocommerce draws the clone's rows, so no row holds the card gap or height"
+		},
+		"MM-212": {
+			"notInLedger": "mispaired: the draft's item name and option lines (Root/32#0, Root/33#0) are listed unpaired (other-block) in the cart ledger: woocommerce prints the clone's wording"
+		},
+		"MM-213": {
+			"notInLedger": "mispaired: the draft's 'Delivery' label (Root/62#0) is listed unpaired (other-block) in the cart ledger: woocommerce prints 'Shipping' and the 'Add a gift card' row"
+		},
+		"MM-214": {
+			"notInLedger": "mispaired: the draft's checkout button and the payment buttons under it (Root/67#0 to Root/70#0) are listed unpaired (other-block) in the cart ledger"
+		},
+		"MM-215": {
+			"notInLedger": "page-not-readable: the basket drawer with products is not opened by the 17 December run, so no row holds its item rows"
+		},
+		"MM-216": {
+			"notInLedger": "page-not-readable: the basket drawer with products is not opened by the 17 December run, so no row holds its Checkout button or subtotal block"
+		},
+		"MM-217": {
+			"notInLedger": "mispaired: the draft's 'Checking out as a guest' line (Root/50#0) is listed unpaired (other-block) in the checkout ledger: woocommerce draws the clone's login link and guest note"
+		},
+		"MM-218": {
+			"notInLedger": "missing-content: the Mobile field and the dashed 'Create an account (optional)' box are not drawn on the clone; the draft's (Root/54#0, Root/61#0) are listed unpaired (other-block) in the checkout ledger"
+		},
+		"MM-219": {
+			"notInLedger": "missing-content: the clone checkout has no 'Who is it for' step; the draft tiles (Root/75#0 to Root/77#0) are listed unpaired (other-block) in the checkout ledger"
+		},
+		"MM-220": {
+			"notInLedger": "mispaired: the draft's delivery box (Root/88#0 and the postcode field) is listed unpaired (other-block) in the checkout ledger: woocommerce draws the clone's shipping address block"
+		},
+		"MM-221": {
+			"notInLedger": "mispaired: the draft's payment box card fields (Root/108#0) are listed unpaired (other-block) in the checkout ledger: woocommerce draws the clone's payment blocks"
+		},
+		"MM-223": {
+			"notInLedger": "value-not-measured: no row holds the summary item line's wrap (five lines in a 64px column against one line)"
+		},
+		"MM-224": {
+			"notInLedger": "value-not-measured: no row holds the '<- Basket' link's underline, weight or width in the checkout top bar"
+		},
+		"MM-225": {
+			"notInLedger": "missing-content: the gift controls are not at the clone's checkout, so there is no live element for a presence row to hold"
+		},
+		"MM-227": {
+			"notInLedger": "page-not-readable: the Sign in page is not a surface of the 17 December run (my-account reads the signed-out account page), so no row holds the Forgotten your password link"
+		},
+		"MM-228": {
+			"notInLedger": "page-not-readable: the Sign in page is not a surface of the 17 December run (my-account reads the signed-out account page), so no row holds the line under the card or the shop link"
+		},
+		"MM-229": {
+			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
+		},
+		"MM-230": {
+			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
+		},
+		"MM-231": {
+			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
+		},
+		"MM-232": {
+			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
+		},
+		"MM-233": {
+			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
+		},
+		"MM-234": {
+			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
 		}
 	}
 }
