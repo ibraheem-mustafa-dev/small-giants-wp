@@ -1920,6 +1920,13 @@ def _run_canonical_assignment(conn: sqlite3.Connection) -> None:
     print(f"Stage 1 tail (canonical assignment): {tail[-1] if tail else 'completed'}")
 
 
+# A seeder child that runs out of time leaves its output file as the last run wrote it, and the step only prints a warning.
+# On a loaded machine the css-property classifier's 60 seconds ran out before it wrote css-property-classifications.json
+# (17 December), so the sub-step after it read the previous classification. The children take 10 to 20 seconds when the
+# machine is free.
+SEEDER_CHILD_TIMEOUT_S = 300
+
+
 def _run_inspector_control_type_seed(conn: sqlite3.Connection) -> None:
     """Run extract-signatures.py --task-b-only as a Stage 1 tail step (2026-07-21).
 
@@ -1943,7 +1950,7 @@ def _run_inspector_control_type_seed(conn: sqlite3.Connection) -> None:
         conn.commit()  # release the write lock for the subprocess's own connection
         result = subprocess.run(
             ["python", str(seeder_script), "--task-b-only"],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, timeout=SEEDER_CHILD_TIMEOUT_S,
             encoding="utf-8", errors="replace",
         )
         if result.returncode == 0:
@@ -1991,7 +1998,7 @@ def _run_css_property_classifier_seed(conn: sqlite3.Connection) -> None:
         result = subprocess.run(
             ["python", str(seeder_script), "--task-a-only",
              "--classifications-out", str(_CSS_PROPERTY_CLASSIFICATIONS_JSON_PATH)],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, timeout=SEEDER_CHILD_TIMEOUT_S,
             encoding="utf-8", errors="replace",
         )
         if result.returncode == 0:
@@ -2222,7 +2229,7 @@ def _run_motion_fx_registry_seed(conn: sqlite3.Connection) -> None:
         conn.commit()  # release the write lock for the subprocess's own connection
         result = subprocess.run(
             ["python", str(seeder_script)],
-            capture_output=True, text=True, timeout=60,
+            capture_output=True, text=True, timeout=SEEDER_CHILD_TIMEOUT_S,
             encoding="utf-8", errors="replace",
         )
         if result.returncode == 0:
