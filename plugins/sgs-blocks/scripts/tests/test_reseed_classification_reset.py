@@ -59,7 +59,8 @@ def _make_db() -> sqlite3.Connection:
             css_layer TEXT,
             css_element TEXT,
             css_state TEXT,
-            css_tier TEXT
+            css_tier TEXT,
+            source TEXT NOT NULL DEFAULT 'sgs'
         )
         """
     )

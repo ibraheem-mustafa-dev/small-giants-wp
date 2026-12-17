@@ -119,7 +119,7 @@ def _make_minimal_db(
     property_suffixes: list[tuple],  # (css_property, suffix, role, kind_override)
     block_attributes: list[tuple],   # (block_slug, attr_name) or (block_slug, attr_name, role)
     blocks: list[tuple] | None = None,  # (slug, variant_attr) or (slug, variant_attr, tier)
-    variant_slots: list[tuple] | None = None,  # (block_slug, variant_value, unique_slot)
+    variant_slots: list[tuple] | None = None,  # (block_slug, variant_value, unique_slot) or (..., slot_value)
     block_composition: list[tuple] | None = None,  # (block_slug, has_inner_blocks) or (..., composition_role, container_kind)
     roles: list[tuple] | None = None,  # (role_name,)
     variant_enum: list[tuple] | None = None,  # (block_slug, attr_name, enum_values_json)
@@ -163,7 +163,7 @@ def _make_minimal_db(
     )
     conn.execute(
         "CREATE TABLE variant_slots "
-        "(block_slug TEXT, variant_value TEXT, unique_slot TEXT)"
+        "(block_slug TEXT, variant_value TEXT, unique_slot TEXT, slot_value TEXT)"
     )
     conn.execute(
         "CREATE TABLE block_composition "
@@ -195,7 +195,12 @@ def _make_minimal_db(
             else:
                 conn.execute("INSERT INTO blocks (slug, variant_attr, tier) VALUES (?,?,?)", row)
     if variant_slots:
-        conn.executemany("INSERT INTO variant_slots VALUES (?,?,?)", variant_slots)
+        # A 3-tuple is a name-only (capability) variant: slot_value NULL, as sgs-update-v2.py seeds it.
+        for row in variant_slots:
+            conn.execute(
+                "INSERT INTO variant_slots (block_slug, variant_value, unique_slot, slot_value) VALUES (?,?,?,?)",
+                row if len(row) == 4 else (*row, None),
+            )
     if block_composition:
         for row in block_composition:
             if len(row) == 2:
@@ -406,11 +411,12 @@ class TestCheck5VariantReseed:
             "split": ["splitImage", "minHeight"],  # minHeight shared → not a discriminator
         }
         result = recompute_discriminators(variants)
-        assert ("standard", "backgroundImage") in result
-        assert ("split", "splitImage") in result
+        # Name-only variants carry slot_value None (the tuple shape matches the value-aware recompute).
+        assert ("standard", "backgroundImage", None) in result
+        assert ("split", "splitImage", None) in result
         # minHeight is shared between both variants → excluded from BOTH.
-        assert ("standard", "minHeight") not in result
-        assert ("split", "minHeight") not in result
+        assert ("standard", "minHeight", None) not in result
+        assert ("split", "minHeight", None) not in result
 
     def test_check5_flags_stale_variant_slots(self, tmp_path):
         """Plant: block.json says {split:splitImage}, DB has a stale gridTemplateColumns row → Violation."""
@@ -492,6 +498,29 @@ class TestCheck5VariantReseed:
         v = violations[0]
         assert "splitImageMobile" in v.detail
         assert "missing from DB" in v.detail
+
+    def test_check5_flags_slot_value_on_a_name_only_variant(self, tmp_path):
+        """A name-only (block.json) variant stores slot_value NULL; a row carrying a value is drift."""
+        block_dir = tmp_path / "valued-variant"
+        block_dir.mkdir()
+        bj = {"name": "sgs/valued-variant", "supports": {"sgs": {"variants": {
+            "standard": ["backgroundImage"], "split": ["splitImage"],
+        }}}}
+        (block_dir / "block.json").write_text(json.dumps(bj), encoding="utf-8")
+        conn = _make_minimal_db(
+            property_suffixes=[],
+            block_attributes=[],
+            blocks=[("sgs/valued-variant", "variant")],
+            variant_slots=[
+                ("sgs/valued-variant", "standard", "backgroundImage"),
+                ("sgs/valued-variant", "split", "splitImage", '"x"'),
+            ],
+        )
+        with patch.object(check_variant_reseed, "_BLOCKS_DIR", tmp_path):
+            violations = check_variant_reseed.run(conn)
+        conn.close()
+        assert violations, "a slot_value on a name-only variant must be flagged"
+        assert all(v.block == "sgs/valued-variant" for v in violations)
 
     def test_check5_passes_when_in_sync(self, tmp_path):
         """block.json recompute == DB rows → no Violation."""
