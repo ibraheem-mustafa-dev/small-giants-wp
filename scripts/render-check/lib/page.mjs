@@ -280,12 +280,30 @@ export async function stabilise( budgetMs ) {
 	return { rested, counting: counting().length, unarmed: unarmed(), ms: Math.round( performance.now() - t0 ) };
 }
 
+// Scrolls the whole page once so every scroll entrance and lazy picture is started, then brings into view, one by one, any
+// scroll entrance the sweep did not reveal (`data-sgs-in` unset): an h2 stayed at its hidden start (opacity 0, 22 px down) on
+// one of two loads of an unchanged page, 4 of 259 captures on Indus, with its cause not proven (a page that loaded its reveal
+// script late is not it: the load event waits for it), so the leftover entrances are revealed whichever way the sweep missed
+// them. Each step waits for two drawn frames, not for a timer, since the page's observers report at a frame.
 export async function scrollThrough() {
-	for ( let y = 0; y < document.documentElement.scrollHeight; y += 500 ) {
+	const frames = () => new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) );
+	const SCROLL = '[data-sgs-me~="scroll"]';
+	for ( let y = 0; y < document.documentElement.scrollHeight; y += 400 ) {
 		scrollTo( { top: y, behavior: 'instant' } );
-		await new Promise( ( r ) => setTimeout( r, 50 ) );
+		await frames();
+		await new Promise( ( r ) => setTimeout( r, 30 ) );
+	}
+	scrollTo( { top: document.documentElement.scrollHeight, behavior: 'instant' } );
+	await frames();
+	// Whatever the sweep did not reveal (an observer that was not yet watching it) is brought into view by itself.
+	for ( const e of document.querySelectorAll( SCROLL + ':not([data-sgs-in])' ) ) {
+		if ( e.getClientRects().length ) {
+			e.scrollIntoView( { block: 'center', behavior: 'instant' } );
+			await frames();
+		}
 	}
 	scrollTo( { top: 0, behavior: 'instant' } );
+	await frames();
 	await document.fonts.ready;
 }
 
