@@ -121,7 +121,7 @@ test( 'real exports: each picks its adapter; every link resolves or is a gap row
 	assert.ok( accounted( a ) );
 	const b = readRouting( { folder: real( 'mamas-munches-redesign' ) } );
 	assert.equal( b.adapter, 'files' );
-	assert.equal( b.routes.length, 11 );
+	assert.equal( b.routes.length, 15, 'the 11 shop pages and the blog handoff merged in de854ab63: Blog, BlogAuthor, BlogPost, BlogSearch' );
 	assert.ok( accounted( b ) );
 	const c = readRouting( { folder: real( 'eye-care-ward-end' ) } );
 	assert.equal( c.adapter, 'state-page' );
