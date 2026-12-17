@@ -2,7 +2,7 @@
 // list read gold at 1440 alone (the draft draws the strip at the other widths), so lib/fill-state.mjs::holdDefaults wrote textColourHover =
 // the draft's gold to hold the block's own hover colour off, while the resting colour row of the same element was left open by the main
 // pass (its per-width shape goes to the width ladder later): the clone showed slate at rest and gold on hover (the LIVE test
-// tests/fix-R191.test.mjs, which needs a rerun). The calibration is the sgs/timeline record's colour settings
+// tests/fix-R191.live.mjs, which needs a rerun). The calibration is the sgs/timeline record's colour settings
 // (tests/fixtures/fix-R191/timeline.calibration.json). Mutation list: tests/fix-R191-hold.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';

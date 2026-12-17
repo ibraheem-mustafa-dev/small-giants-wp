@@ -1,7 +1,7 @@
 // LIVE (R191, D9-e): read-only. Indus About clone: the timeline list's text colour must not change on hover where the draft's does
 // not. Today `.sgs-timeline__list` computes rgb(30, 42, 60) at rest and rgb(216, 202, 80) on hover at 1440 (Fill's state hold wrote
 // textColourHover brand-gold while the rest colour was never saved). Passes after a rebuild when rest and hover agree and equal the
-// draft root's colour at 1440. Needs http://localhost:8179 (clone) and http://127.0.0.1:5392 (draft). Run: node tools/run-tests.mjs tests/fix-R191.test.mjs
+// draft root's colour at 1440. Needs http://localhost:8179 (clone) and http://127.0.0.1:5392 (draft). Run: node tools/run-tests.mjs --live tests/fix-R191.live.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

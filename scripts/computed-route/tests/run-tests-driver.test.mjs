@@ -97,7 +97,7 @@ test( 'MUST FAIL: the default command runs tests/*.test.mjs, and --live runs tes
 
 test( 'MUST FAIL: no test in the default suite is a LIVE test (move it to tests/<name>.live.mjs)', () => {
 	const tests = path.resolve( path.dirname( TOOL ), '..', 'tests' );
-	const live = fs.readdirSync( tests ).filter( ( f ) => f.endsWith( '.test.mjs' ) && /^\s*(?:test|it)\(\s*[`'"]LIVE:/m.test( fs.readFileSync( path.join( tests, f ), 'utf8' ) ) );
+	const live = fs.readdirSync( tests ).filter( ( f ) => f.endsWith( '.test.mjs' ) && /^\s*(?:test|it)\(\s*[`'"]LIVE\b/m.test( fs.readFileSync( path.join( tests, f ), 'utf8' ) ) );
 	assert.deepEqual( live, [] );
 	assert.ok( fs.readdirSync( tests ).some( ( f ) => f.endsWith( '.live.mjs' ) ), 'the live tests exist beside the default suite' );
 } );
