@@ -20,7 +20,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 | Directory | Runnable files | Holds |
 |---|---|---|
 | `scripts/` | 2465 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1071 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `plugins/sgs-blocks/scripts/` | 1073 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 10 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -62,7 +62,7 @@ Every field below is extracted from the script's own executable code (regex over
 
 **`plugins/sgs-blocks/scripts/consistency/build-roster.py`** (build)
 - Path constants: `OUT` = Path(__file__).parent / "roster.json"; `BLOCKS_DIR` = Path(__file__).parent.parent.parent / "src" / "blocks"
-- Reads: `css_path`, `out_path`, `sqlite3:str(DB_PATH`
+- Reads: `OUT`, `css_path`, `out_path`, `sqlite3:str(DB_PATH`
 - Writes: `OUT`, `tmp_out`
 - DB tables (sgs-framework.db): block_attributes, block_supports, blocks, sqlite_master
 - Non-zero exit sites: UNVERIFIED (none found by regex — may exit via an uncaught exception, or always exit 0)
@@ -121,7 +121,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 942 scripts
+#### `plugins/sgs-blocks/scripts/` — 944 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -551,6 +551,8 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/changed_blocks.py` | manifest+script-call | which block folders under src/blocks/ this branch has changed. |
 | `lib/colour-panel-rows.js` | manifest+script-call | Reads the rows each block hands its main `SgsColourPanel`, and where the two kits mount, for check-colour-count.py. |
 | `lib/context-keys.js` | script-call | The one answer to "is this context key consumed?" for check-dead-controls.js, check-editor-render-parity.js and the wiring-fingerprint gate. A key is… |
+| `lib/db-ahead.js` | script-call | db_ahead.py decides, and names the blocks the branch changed; this file only runs `python db_ahead.py --json` and wraps the answer. A gate that… |
+| `lib/db_ahead.py` | manifest+script-call | tell "the framework DB is ahead of this branch" from "this branch is ahead of the DB". |
 | `lib/e14-js-leaf.js` | script-call | E14: a control whose element no PHP markup emits because front-end JS builds it (`const time = el( 'span', 'sgs-x__time', '0:00' );`). |
 | `lib/e14-markup-splice.js` | script-call | E14 markup splice (triage section 7, gap 13). |
 | `lib/e14-unknown-tag.js` | script-call | E14: a bare tag in a declaring selector (`.x figcaption`) against an element whose tag name the markup builds at run time (`<%1$s class="x__cap">`). |
