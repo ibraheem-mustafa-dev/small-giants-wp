@@ -113,6 +113,18 @@ test( 'MUST FAIL: a kept entry takes this run\'s site, credentials and post id, 
 	assert.equal( out.entries.header.tree, 'custom.json', 'a hand-set field is still kept' );
 } );
 
+test( 'MUST FAIL: a kept entry takes the template placement this run\'s page map gives, so a page now building its whole template keeps no shell it once sat under', () => {
+	const rows = [ row( 'page', 'blog', 131, { template: 'home' } ), row( 'page', 'about', 92, { template: 'page' } ) ];
+	const existing = { blog: { target: { postId: 131 }, shell: 'home', tree: 'custom.json' }, about: { shell: 'home', copy: { from: 'whole' } } };
+	const out = run( rows, [], { existing } );
+	assert.deepEqual( out.entries.blog.target, { template: 'home' } );
+	assert.deepEqual( out.entries.blog.copy, { from: 'whole' } );
+	assert.equal( Object.hasOwn( out.entries.blog, 'shell' ), false, 'the shell the page map no longer gives is dropped' );
+	assert.equal( out.entries.blog.tree, 'custom.json', 'a hand-set field is still kept' );
+	assert.equal( out.entries.about.shell, 'page' );
+	assert.equal( Object.hasOwn( out.entries.about, 'copy' ), false, 'the copy the page map no longer gives is dropped' );
+} );
+
 test( 'a kept entry already pointing at this run\'s site and post is unchanged (negative control)', () => {
 	const entries = run( [ row( 'page', 'home', 6 ) ] ).entries;
 	assert.deepEqual( run( [ row( 'page', 'home', 6 ) ], [], { existing: entries } ).entries, entries );

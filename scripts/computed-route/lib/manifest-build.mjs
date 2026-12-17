@@ -397,8 +397,14 @@ export function buildManifest( { client, site, rows, records, intake = null, fac
 			const stale = intakeSurface && Object.hasOwn( have, 'intakeSurface' ) && ! Object.hasOwn( intake.skeletons, have.intakeSurface );
 			// A template copy's source is generated truth, as it is for a copy that reads no draft: a copy once made from the page
 			// shell is Filled at its row once the row matches a record.
-			entries[ key ] = { ...entry, ...have, ...placeOf( entry ), ...( isTemplate ? { copy: row.templateOf.copy } : {} ), ...( noDraft ? { noDraft } : {} ), ...( stale ? { intakeSurface } : {} ) };
+			entries[ key ] = { ...entry, ...have, ...placeOf( entry ), ...( noDraft ? { noDraft } : {} ), ...( stale ? { intakeSurface } : {} ) };
 			noDraft || delete entries[ key ].noDraft;
+			// Where the surface sits among the template copies (its own `copy`, or the `shell` it builds under) is generated truth,
+			// as its place is: a field this run's page map no longer gives is dropped, so a page now building its whole template
+			// keeps no shell it once sat under.
+			for ( const f of [ 'copy', 'shell' ] ) {
+				Object.hasOwn( entry, f ) ? ( entries[ key ][ f ] = entry[ f ] ) : delete entries[ key ][ f ];
+			}
 			// An existing entry's walker fields do not survive for a page the run never walks: a re-apply drops them.
 			walked || ( delete entries[ key ].walker, delete entries[ key ].walkerFull );
 		} else {

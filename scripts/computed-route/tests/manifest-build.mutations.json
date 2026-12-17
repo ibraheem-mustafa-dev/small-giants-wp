@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/manifest-build.mjs", "find": "Object.hasOwn( entry, f ) ? ( entries[ key ][ f ] = entry[ f ] ) : delete entries[ key ][ f ];", "replace": "Object.hasOwn( entry, f ) && ! Object.hasOwn( have, f ) && ( entries[ key ][ f ] = entry[ f ] );", "why": "a kept copy or shell wins over the generated placement" },
+	{ "file": "lib/manifest-build.mjs", "find": "for ( const f of [ 'copy', 'shell' ] ) {", "replace": "for ( const f of [ 'copy' ] ) {", "why": "a stale shell survives" },
+	{ "file": "lib/manifest-build.mjs", "find": "for ( const f of [ 'copy', 'shell' ] ) {", "replace": "for ( const f of [ 'shell' ] ) {", "why": "a stale copy survives" }
+]
