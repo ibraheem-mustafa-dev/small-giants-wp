@@ -3181,7 +3181,7 @@
     "added_commit": null,
     "budget_ms": 8000,
     "order": 325,
-    "why": "Every typography family and paint-table setting a block paints has a part (css_element), so a part whose weight can be set can always have its family set (Bean, 16 December: every font setting goes through the shared typography helper). It was never wired into a tier, which is how the sgs/form-field-tiles gap returned."
+    "tier_reason": "Every typography family and paint-table setting a block paints has a part (css_element), so a part whose weight can be set can always have its family set (Bean, 16 December: every font setting goes through the shared typography helper). It was never wired into a tier, which is how the sgs/form-field-tiles gap returned."
   },
   {
     "id": "check-typography-family-has-part-self-test",
