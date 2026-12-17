@@ -23,7 +23,7 @@ import { draftLogicOf, stateReads } from './skeleton-narrowing.mjs';
 import { isThisMember, isFn, subtree, resolveName, classMethod, keyName } from './intake-ast.mjs';
 import { propRefs, elementsOf, oneString } from './intake-ast-eval.mjs';
 import { rootData, holeField } from './fill-list-items.mjs';
-import { matchFields, keyRoles, fieldRoles } from './fill-list-content.mjs';
+import { matchFields, keyRoles, fieldRoles, contentKeysSql } from './fill-list-content.mjs';
 import { mountBinding } from './mount-handler.mjs';
 import { isRing } from './skeleton-child-slots.mjs';
 import { stable } from './reveal-merge.mjs';
@@ -483,7 +483,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 			const fieldElement = new Map();
 			const fields = [ ...new Map( templates( t.component ).filter( ( x ) => ( x.membership?.scFor || [] ).some( ( f ) => f.key === loop.key ) )
 				.flatMap( ( x ) => ( x.holes || [] ).map( ( h ) => holeField( h, x.realTag || x.tag ) ).filter( ( f ) => f && f.head === loop.as ).map( ( f ) => ( fieldElement.has( f.name ) || fieldElement.set( f.name, x.key ), f ) ) ).map( ( f ) => [ f.name, { name: f.name, image: f.image } ] ) ).values() ];
-			const childKeys = ( child ) => facts.q( "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( css_property IS NULL OR css_property = '' ) ORDER BY rowid", child ).map( ( r ) => ( { key: r.attr_name, type: r.attr_type, role: r.role } ) );
+			const childKeys = ( child ) => facts.q( contentKeysSql(), child ).map( ( r ) => ( { key: r.attr_name, type: r.attr_type, role: r.role } ) );
 			const fit = ( R.slider.blocks || [] ).find( ( b ) => {
 				const child = facts.composition[ b.block ]?.accepts?.[ 0 ];
 				const keys = child ? childKeys( child ) : [];

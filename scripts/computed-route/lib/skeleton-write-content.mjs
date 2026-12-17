@@ -6,6 +6,7 @@
 import { trailingIcons } from './skeleton-trailing-icons.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
+import { NO_PAINT_SQL } from './db.mjs';
 import { LOGO_HANDOVER } from './skeleton-write-units.mjs';
 import { absorbedInto } from './skeleton-write-record.mjs';
 import { templateOf, templateOfRecord } from './motion-behaviour-settings.mjs';
@@ -67,7 +68,7 @@ export function printsDefaultText( facts, block, attr ) {
 }
 
 // The block's content setting that holds a number (a number-typed content setting of the number slot), or null.
-const slotSetting = ( facts, block, sql ) => facts.q?.( `SELECT attr_name FROM block_attributes WHERE block_slug = ? AND css_property IS NULL AND ${ sql } ORDER BY rowid LIMIT 1`, block )?.[ 0 ]?.attr_name ?? null;
+const slotSetting = ( facts, block, sql ) => facts.q?.( `SELECT attr_name FROM block_attributes WHERE block_slug = ? AND ${ NO_PAINT_SQL } AND ${ sql } ORDER BY rowid LIMIT 1`, block )?.[ 0 ]?.attr_name ?? null;
 const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 // A draft text that is entirely a number (digits, comma thousands separators, one decimal part), as that number; else null.
 export const numberOf = ( words ) => ( NUMBER.test( String( words ?? '' ).trim() ) ? Number( String( words ).trim().replace( /,/g, '' ) ) : null );

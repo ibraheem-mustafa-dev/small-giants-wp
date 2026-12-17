@@ -175,7 +175,7 @@
 	},
 	{
 		"file": "lib/skeleton-facts.mjs",
-		"find": "|| facts.attr( r.footerSlots.rowBlock, a ).css_property ).forEach",
+		"find": "|| paintsCss( facts.attr( r.footerSlots.rowBlock, a ) ) ).forEach",
 		"replace": ").forEach",
 		"why": "a style setting in stackedRow would be accepted, so the skeleton would carry a style value"
 	},

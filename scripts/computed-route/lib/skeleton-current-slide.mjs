@@ -6,7 +6,7 @@
 // (lib/fill-list-items.mjs::currentFieldElements). It is read once and stands for every item (the slide node carries
 // `itemTemplate`, and Fill gives each item a copy, lib/fill-list-content.mjs::expandTemplate).
 import { currentFieldElements } from './fill-list-items.mjs';
-import { matchFields } from './fill-list-content.mjs';
+import { matchFields, contentKeysSql } from './fill-list-content.mjs';
 import { glyphy } from './skeleton-part-pairing.mjs';
 import { slideSlots } from './skeleton-child-slots.mjs';
 
@@ -20,7 +20,7 @@ export function currentSlide( { facts, factRecord, inventory, rootKey, rootCompo
 	if ( ! cur ) {
 		return null;
 	}
-	const keys = facts.q( "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( css_property IS NULL OR css_property = '' ) ORDER BY rowid", slideBlock )
+	const keys = facts.q( contentKeysSql(), slideBlock )
 		.map( ( r ) => ( { key: r.attr_name, type: r.attr_type, role: r.role } ) );
 	const { map } = matchFields( cur.fields.map( ( f ) => ( { name: f.name, image: f.image } ) ), keys );
 	const slideFields = cur.fields.filter( ( f ) => ! f.image && map[ f.name ] && entry( f.element )?.template?.key )

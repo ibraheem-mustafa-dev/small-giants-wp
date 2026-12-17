@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "AND role = ? AND ${ NO_PAINT_SQL }`, slug, role );",
+		"replace": "AND role = ? AND css_property IS NULL`, slug, role );",
+		"why": "attrsByRole asks css_property IS NULL again"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "AND role = ? AND ${ NO_PAINT_SQL } ORDER BY rowid LIMIT 1`",
+		"replace": "AND role = ? AND css_property IS NULL ORDER BY rowid LIMIT 1`",
+		"why": "firstAttrByRole asks css_property IS NULL again"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "|| paintsCss( facts.attr( r.headerSlots.rowBlock, hc ) ) ) ) {",
+		"replace": "|| facts.attr( r.headerSlots.rowBlock, hc ).css_property ) ) {",
+		"why": "the header columns check reads the raw css_property"
+	},
+	{
+		"file": "lib/skeleton-facts.mjs",
+		"find": "|| paintsCss( facts.attr( r.footerSlots.rowBlock, a ) ) ).forEach",
+		"replace": "|| facts.attr( r.footerSlots.rowBlock, a ).css_property ).forEach",
+		"why": "the footer stacked-row check reads the raw css_property"
+	},
+	{
+		"file": "lib/skeleton-write-content.mjs",
+		"find": "WHERE block_slug = ? AND ${ NO_PAINT_SQL } AND ${ sql }",
+		"replace": "WHERE block_slug = ? AND css_property IS NULL AND ${ sql }",
+		"why": "slotSetting asks css_property IS NULL again"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "AND \" + NO_PAINT_SQL + \" AND enum_values IS NOT NULL",
+		"replace": "AND css_property IS NULL AND enum_values IS NOT NULL",
+		"why": "markerEnumRows asks css_property IS NULL again"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "AND ( \" + NO_PAINT_SQL + \" OR css_property = '' )\"",
+		"replace": "AND ( css_property IS NULL OR css_property = '' )\"",
+		"why": "the shared content-keys query asks css_property IS NULL again"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "db.prepare( contentKeysSql( [ 'string', 'object', 'number', 'integer' ] ) )",
+		"replace": "db.prepare( \"SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND css_property IS NULL AND attr_type IN ( 'string', 'object', 'number', 'integer' ) ORDER BY rowid\" )",
+		"why": "the list pass keeps its own copy of the query"
+	},
+	{
+		"file": "lib/skeleton-current-slide.mjs",
+		"find": "facts.q( contentKeysSql(), slideBlock )",
+		"replace": "facts.q( \"SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND css_property IS NULL ORDER BY rowid\", slideBlock )",
+		"why": "the current-slide reader keeps its own copy of the query"
+	},
+	{
+		"file": "lib/skeleton-widgets.mjs",
+		"find": "facts.q( contentKeysSql(), child )",
+		"replace": "facts.q( \"SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND css_property IS NULL ORDER BY rowid\", child )",
+		"why": "the slider reader keeps its own copy of the query"
+	}
+]

@@ -13,8 +13,13 @@ import { rowLeadFinder } from './skeleton-drawn-lead.mjs';
 import { markerPart, markerSlotAt, itemSlotAt, markerSettingsFrom, ordinal, glyph } from './fill-list-marker.mjs';
 import { unitSlots } from './skeleton-child-slots.mjs';
 import { paintsBox } from './skeleton-paint-conservation.mjs';
+import { NO_PAINT_SQL } from './db.mjs';
 
 export const LOGO_HANDOVER = { owner: 'site-info', kind: 'presence', detail: 'the logo image: a logo block\'s image setting paints a measured size, so a skeleton cannot hold it; choose the site logo in the editor' };
+
+// A block's enum settings that paint no CSS property (lib/db.mjs::NO_PAINT_SQL): the rows lib/fill-list-marker.mjs::markerSettingsFrom
+// reads the marker kind and the number style from.
+export const markerEnumRows = ( facts, slug ) => facts.q( "SELECT attr_name, enum_values, default_value FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND " + NO_PAINT_SQL + " AND enum_values IS NOT NULL", slug );
 
 export function makeUnits( ctx ) {
 	const { m, facts, cls, R, view, overrides, base, finder, rootOf, w, siteLink } = ctx;
@@ -267,7 +272,7 @@ export function makeUnits( ctx ) {
 	// the marker kinds, the one holding `decimal`): the kind the rows' markers draw, `none` with no marker, and for typed
 	// ordinals the number style that prints them; a value the enum lacks is left to the block's default.
 	function markerAttrs( slug, rows ) {
-		const S = markerSettingsFrom( facts.q( "SELECT attr_name, enum_values, default_value FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND css_property IS NULL AND enum_values IS NOT NULL", slug ) );
+		const S = markerSettingsFrom( markerEnumRows( facts, slug ) );
 		const marker = rows?.[ 0 ]?.marker ?? null;
 		const kind = marker?.kind ?? 'none';
 		const out = {};

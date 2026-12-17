@@ -26,6 +26,7 @@ import { listItems } from './fill-list-items.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { variantSpec, coveringVariant } from './fill-item-variant.mjs';
+import { NO_PAINT_SQL } from './db.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it).
 export const COVERAGE_WRITES = [
@@ -141,6 +142,12 @@ export function takeUnmatched( fields, keys ) {
 const typeOf = ( v ) => ( Array.isArray( v ) ? 'array' : null === v ? null : 'number' === typeof v ? 'number' : typeof v );
 const one = ( t ) => [].concat( t ?? [] )[ 0 ] ?? null;
 
+// The SQL for a block's content settings an item's fields can fill, with the block slug as its one parameter: the text-content,
+// content and image-object settings that paint no CSS property (lib/db.mjs::NO_PAINT_SQL), in declaration order; `types` narrows
+// attr_type. The one definition the list pass, the current-slide reader and the slider reader share.
+export const contentKeysSql = ( types = null ) => "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( " + NO_PAINT_SQL + " OR css_property = '' )"
+	+ ( types ? ` AND attr_type IN ( ${ types.map( ( t ) => `'${ t }'` ).join( ', ' ) } )` : '' ) + ' ORDER BY rowid';
+
 // Where a block keeps its list: { kind: 'attr', attr, keys } or { kind: 'children', child, keys }, keys [{ key, type, html }];
 // null when it keeps none. schemaOf( block ): the block.json attributes.
 // A content array the DB also lists a CSS property for (process steps' `steps`, read as `left,right` because the steps place
@@ -168,7 +175,7 @@ export function listTarget( db, block, schemaOf ) {
 		return null;
 	}
 	const child = allowed[ 0 ];
-	const keys = db.prepare( "SELECT attr_name, attr_type, role FROM block_attributes WHERE block_slug = ? AND role IN ( 'text-content', 'content', 'image-object' ) AND ( css_property IS NULL OR css_property = '' ) AND attr_type IN ( 'string', 'object', 'number', 'integer' ) ORDER BY rowid" ).all( child )
+	const keys = db.prepare( contentKeysSql( [ 'string', 'object', 'number', 'integer' ] ) ).all( child )
 		.map( ( r ) => ( { key: r.attr_name, type: r.attr_type, role: r.role, html: false } ) );
 	// A child block with an accessible-name setting of its own (`ariaLabel`, `...AriaLabel`) keeps a name-only draft field there
 	// (lib/fill-link-attrs.mjs), so the field is no visible words for its text keys.

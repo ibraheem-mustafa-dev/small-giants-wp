@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { brandRegistry } from './brand-registry.mjs';
 import { UNIT_PARTS } from './skeleton-child-slots.mjs';
 import { openItems } from './handoff-open-items.mjs';
+import { paintsCss, NO_PAINT_SQL } from './db.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '../../..' );
@@ -30,9 +31,9 @@ export function loadFacts( { db, client, repo = REPO, siteName = null, decisions
 	const capsOf = ( slug ) => ( capsCache[ slug ] ||= q( 'SELECT capability FROM block_capabilities WHERE block_slug = ?', slug ).map( ( r ) => r.capability ) );
 	const blocksWithCap = ( cap ) => q( 'SELECT DISTINCT block_slug FROM block_capabilities WHERE capability = ?', cap ).map( ( r ) => r.block_slug );
 	const attr = ( slug, name ) => q( 'SELECT attr_name, attr_type, default_value, enum_values, role, css_property FROM block_attributes WHERE block_slug = ? AND attr_name = ?', slug, name )[ 0 ] || null;
-	const attrsByRole = ( slug, role ) => q( 'SELECT attr_name, attr_type FROM block_attributes WHERE block_slug = ? AND role = ? AND css_property IS NULL', slug, role );
+	const attrsByRole = ( slug, role ) => q( `SELECT attr_name, attr_type FROM block_attributes WHERE block_slug = ? AND role = ? AND ${ NO_PAINT_SQL }`, slug, role );
 	// The first (by declaration order) content setting of a role: a block's primary text and link settings.
-	const firstAttrByRole = ( slug, role ) => q( 'SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = ? AND css_property IS NULL ORDER BY rowid LIMIT 1', slug, role )[ 0 ]?.attr_name || null;
+	const firstAttrByRole = ( slug, role ) => q( `SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = ? AND ${ NO_PAINT_SQL } ORDER BY rowid LIMIT 1`, slug, role )[ 0 ]?.attr_name || null;
 	const blocksWithDisplayType = ( kind ) => q( "SELECT block_slug FROM block_attributes WHERE attr_name = 'displayType' AND enum_values LIKE ?", `%"${ kind }"%` ).map( ( r ) => r.block_slug );
 	const enumOf = ( slug, name ) => {
 		const a = attr( slug, name );
@@ -148,7 +149,7 @@ export function decisionsProblems( facts ) {
 		problems.push( `rules.footerSlots must name three slots and a slot attribute that ${ r.footerSlots.rowBlock } has` );
 	}
 	const hc = r.headerSlots?.columnsSetting;
-	if ( hc && ( ! facts.attr( r.headerSlots.rowBlock, hc ) || facts.attr( r.headerSlots.rowBlock, hc ).css_property ) ) {
+	if ( hc && ( ! facts.attr( r.headerSlots.rowBlock, hc ) || paintsCss( facts.attr( r.headerSlots.rowBlock, hc ) ) ) ) {
 		problems.push( `rules.headerSlots.columnsSetting must name a structural setting ${ r.headerSlots.rowBlock } has` );
 	}
 	// A rule's item look settings (`itemSlots`) are settings of its own block.
@@ -223,7 +224,7 @@ export function decisionsProblems( facts ) {
 	// The tile size's count is a setting of the logo block, and so is its cap at each device.
 	const tileSize = r.marquee?.labelledLogos?.tileSize;
 	tileSize && [ tileSize.count, ...[ 'desktop', 'tablet', 'mobile' ].map( ( d ) => tileSize.cap?.[ d ] ) ].some( ( a ) => ! a || ! facts.attr( r.marquee.logoBlock, a ) ) && problems.push( `rules.marquee.labelledLogos.tileSize must name a count setting and a cap setting for desktop, tablet and mobile ${ r.marquee.logoBlock } has` );
-	Object.keys( r.footerSlots?.stackedRow || {} ).filter( ( a ) => ! facts.attr( r.footerSlots.rowBlock, a ) || facts.attr( r.footerSlots.rowBlock, a ).css_property ).forEach( ( a ) => problems.push( `rules.footerSlots.stackedRow.${ a } must name a structural setting ${ r.footerSlots.rowBlock } has (no CSS property: a skeleton carries no style value)` ) );
+	Object.keys( r.footerSlots?.stackedRow || {} ).filter( ( a ) => ! facts.attr( r.footerSlots.rowBlock, a ) || paintsCss( facts.attr( r.footerSlots.rowBlock, a ) ) ).forEach( ( a ) => problems.push( `rules.footerSlots.stackedRow.${ a } must name a structural setting ${ r.footerSlots.rowBlock } has (no CSS property: a skeleton carries no style value)` ) );
 	// A commerce region's block: a core block only as a listed exception, WooCommerce's own block (outside the framework
 	// database), or a known SGS block; its money pattern compiles.
 	for ( const [ role, spec ] of Object.entries( r.commerceRegion?.roles || {} ) ) {
