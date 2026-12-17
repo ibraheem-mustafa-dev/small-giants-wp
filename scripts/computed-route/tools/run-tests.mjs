@@ -3,7 +3,7 @@
 // `--live` every tests/*.live.mjs, the read-only checks of a rebuilt clone against its draft that need the draft servers and the clone running), which
 // is also `npm test` in this folder. It runs `node --test` with SGS_NO_SITE=1 in the environment, so no test process can log in to,
 // run wp-cli on, build on or call a WordPress site whatever a test does (scripts/lib/no-site.js, lib/site-contact.mjs). Exits with
-// node --test's status. Run one suite at a time: the timing tests fail when two overlap. It refuses to start with the system temp
+// node --test's status. It refuses to start with the system temp
 // folder on C: (lib/temp-guard.mjs). Before any test starts it checks the browser driver that the browser tests and the walker
 // load (`driverProblems`) and exits 2 naming what is missing when the selected files include a browser test (`hasBrowserTest`: a
 // file that names Playwright, Chromium or the walker; every test when none is named): a checkout without the driver would otherwise
