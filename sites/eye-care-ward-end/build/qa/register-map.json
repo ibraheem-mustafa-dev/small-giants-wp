@@ -1459,6 +1459,18 @@
   },
   "NEW-DOUBLE-HEADER-NAV": {
    "notInLedger": "fixed-live: 2026-12-17, the header nav printed twice at 1180 and wider on the 17 December build; header rebuilt on local-mediatest-ec-base at 17:07, live at 1140/1200/1440 the left half holds Sunglasses, Brands, Lenses and the right half About Eye Care, Help, as in the draft (evidence E:/sgs-tmp/fw-proof/navtwice.mjs; E:/sgs-tmp/manual-check-1217/ec/out/dnav.json)"
+  },
+  "EC-048": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440: the mega menu brand card (Gucci) links to /shop/?brands=gucci, the shop opens with the Gucci tick box checked and the list filtered to 16 frames; the draft's single-page app applies the same filter (evidence E:/sgs-tmp/manual-check-1217/ec/out/r2shop.json)"
+  },
+  "EC-146": {
+   "notInLedger": "value-not-measured: 2026-12-17 hand check on the clone at 1440, 768 and 375: the content padding now matches (content x385 in both), but the draft's close is a plain x on the same header row as the title (title and x centred on y126) while the clone's close is a ringed 44px circle at top right (659,17) and its title sits on a lower row (y105); the ledger holds no row that pairs the draft's close and title row with the clone's at this element, so the item stays open (evidence E:/sgs-tmp/manual-check-1217/ec/out/r2modal.json)"
+  },
+  "EC-LF-03": {
+   "notInLedger": "value-not-measured: 2026-12-17 hand check on the clone: the close button now sits top right (100x42 at 1312,16 in both) and the Not-sure card has its WhatsApp icon (both fixed); the Back button is still 82x52 with an 8px radius and 2px border against the draft's 80x52, 0 radius and 1px border, and the ledger's flow rows for it are settled as equal or ambiguous, so none holds the draft and clone values on the Back element (evidence E:/sgs-tmp/manual-check-1217/ec/out/r2lens5.json)"
+  },
+  "EC-LF-11": {
+   "notInLedger": "value-not-measured: 2026-12-17 hand check on the clone: the Type it in grid now matches the draft (SPH, CYL and AXIS columns, inputs 247 wide, rows aligned) so that half is fixed; the upload panel still carries a 13px label above a 120px dropzone where the draft has its heading inside a 189px box with a Choose file button, and no ledger row holds those two values at that element (evidence E:/sgs-tmp/manual-check-1217/ec/out/r2lens5.json)"
   }
  }
 }

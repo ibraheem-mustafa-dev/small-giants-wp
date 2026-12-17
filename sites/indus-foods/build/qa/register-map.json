@@ -51,7 +51,7 @@
 		"pairingMismatched": [
 			"template-single (1 of 50 checked nodes)"
 		],
-		"note": "Rebuilt on the 17 December run. Each mapped row holds the draft value and the clone value of the item's own read (the 10 December recheck for IN-001 to IN-120, the 17 December live check for IN-121 up), at a width the item names. Items the live check on 17 December found fixed carry 'fixed-live' and no rows, because their old rows are stale or never existed. A not-in-ledger item names the category and why no row holds its values on this run. Surfaces whose skeleton and served page disagree (pairingMismatched) have their rows marked mispaired and no item is mapped to them. Items not checked on 17 December and absent from the map: IN-033, IN-115 (open in the 11 December register but never mapped), IN-139, IN-140, IN-147, IN-152, IN-154, IN-155, IN-167, IN-168, IN-177, IN-178, IN-191."
+		"note": "Rebuilt on the 17 December run. Each mapped row holds the draft value and the clone value of the item's own read (the 10 December recheck for IN-001 to IN-120, the 17 December live check for IN-121 up), at a width the item names. Items the live check on 17 December found fixed carry 'fixed-live' and no rows, because their old rows are stale or never existed. A not-in-ledger item names the category and why no row holds its values on this run. Surfaces whose skeleton and served page disagree (pairingMismatched) have their rows marked mispaired and no item is mapped to them. Items not checked on 17 December and absent from the map: IN-115 (open in the 11 December register but never mapped), IN-139, IN-140, IN-147, IN-152, IN-154, IN-155, IN-167, IN-168, IN-177, IN-178, IN-191."
 	},
 	"items": {
 		"IN-001": {
@@ -81,7 +81,7 @@
 			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-005; E:/sgs-tmp/manual-check-1217/in/gaps/)"
 		},
 		"IN-006": {
-			"notInLedger": "behaviour: markup or script behaviour with no computed-style row (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results-older.json IN-006)"
 		},
 		"IN-007": {
 			"notInLedger": "behaviour: markup or script behaviour with no computed-style row (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
@@ -471,6 +471,25 @@
 		"IN-032": {
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
+		"IN-033": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/684#0",
+					"part": "",
+					"property": "x",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "footer logo x inside its column: draft 68 / 232 / 91 (centred by auto margin), clone 0 at all three widths"
+				}
+			],
+			"note": "Footer logo centred in the draft, left-aligned on the clone (live read 17 December, round 2: x 140/32/20 against draft 231/264/88 on the page). Draft x matches the auto margin (91.28, 232, 67.5).",
+			"confidence": "value-aligned"
+		},
 		"IN-034": {
 			"rows": [
 				{
@@ -590,7 +609,7 @@
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-041": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: a hover or pointer-position behaviour; this ledger run read no hover state (0 state rows)) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
+			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results-older.json IN-041; a separate hover underline sweep the draft lacks is logged there)"
 		},
 		"IN-042": {
 			"rows": [
@@ -1650,7 +1669,7 @@
 			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-131)"
 		},
 		"IN-132": {
-			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-132)"
+			"notInLedger": "value-not-measured: 17 December verifier re-measure found it still open (1440 photo frame draft 555x416 at x785,y240 (banner y~133-742: 110px above, 86px below); clone 589x442 at x751,y177 (banner 133-707: 44px above, 88px below), so the clone photo sits 63px higher, 34px wider, 26px taller, not centred. 768 frame top draft 483 vs clone 439; 375 draft 508 vs clone 472 (s)"
 		},
 		"IN-133": {
 			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/checked-by-main-session.json IN-133)"
@@ -2086,7 +2105,7 @@
 			"notInLedger": "value-not-measured: the gold underline under the current page is a pseudo-element the run holds no row for"
 		},
 		"IN-209": {
-			"notInLedger": "fixed-live: 2026-12-17, live check says fixed (evidence: E:/sgs-tmp/manual-check-1217/in/results.json IN-209)"
+			"notInLedger": "value-not-measured: 17 December verifier re-measure found it still open (Second box gone: inputs identical rects (1440 name 570x62 at x141; textarea 1158 wide, parents no border) and typed text starts x160 in both. But label sits at x157 in clone vs x160 in draft (768: 89 vs 92; 375: 59 vs 62), so typed text is 3px right of the label (draft 0); textarea 173.5 tall vs 166)"
 		},
 		"IN-210": {
 			"rows": [
@@ -2405,6 +2424,24 @@
 			],
 			"note": "Home first review slide: the quote renders 60px Montserrat 800 blue (rgb(10,126,168)) where the draft has 18px (16px at 375 and 768) Source Sans 3 400 navy (rgb(44,62,80)). Found by the 17 December live check; Solve paired the quote with the draft's opening-quote glyph (gaps-D1). Drives IN-193 and IN-213 as well.",
 			"confidence": "value-aligned"
+		},
+		"IN-229": {
+			"notInLedger": "value-not-measured: recorded 17 December from a re-measure outside the 17 December ledger run (E:/sgs-tmp/manual-check-1217/close-verify.json); not yet paired with a ledger row"
+		},
+		"IN-230": {
+			"notInLedger": "value-not-measured: recorded 17 December from a re-measure outside the 17 December ledger run (E:/sgs-tmp/manual-check-1217/close-verify.json); not yet paired with a ledger row"
+		},
+		"IN-231": {
+			"notInLedger": "value-not-measured: recorded 17 December from a re-measure outside the 17 December ledger run (E:/sgs-tmp/manual-check-1217/close-verify.json); not yet paired with a ledger row"
+		},
+		"IN-232": {
+			"notInLedger": "value-not-measured: recorded 17 December from a re-measure outside the 17 December ledger run (E:/sgs-tmp/manual-check-1217/close-verify.json); not yet paired with a ledger row"
+		},
+		"IN-233": {
+			"notInLedger": "value-not-measured: recorded 17 December from a re-measure outside the 17 December ledger run (E:/sgs-tmp/manual-check-1217/close-verify.json); not yet paired with a ledger row"
+		},
+		"IN-234": {
+			"notInLedger": "value-not-measured: recorded 17 December from a re-measure outside the 17 December ledger run (E:/sgs-tmp/manual-check-1217/close-verify.json); not yet paired with a ledger row"
 		}
 	}
 }

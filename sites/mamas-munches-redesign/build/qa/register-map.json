@@ -23,7 +23,7 @@
 			"template-order-confirmation"
 		],
 		"pairingMismatched": [],
-		"note": "Rebuilt on the 17 December run (states read: drawer open, hover on paired elements, declared click states, checkout with a product in the basket). The 10 December map held 72 items, 43 of them not in the ledger; its rows and reasons were re-judged against this run and the register's 148 to 234 range (77 items) was added from the 17 December live check (E:/sgs-tmp/manual-check-1217/mm/results.json). Each mapped row holds the item's draft value and its clone value at a width the item names (some give the clone side in words or are partial; their confidence says so). 'fixed-live' items were read live on 17 December as fixed (or the row was a measurement artefact) and map to no row. Rows the 10 December map named that held another element (MM-013, 033, 034, 039, 052, 061, 062, 074, 077, 084, 090, 095, 143) are now not in the ledger with the reason."
+		"note": "Rebuilt on the 17 December run (states read: drawer open, hover on paired elements, declared click states, checkout with a product in the basket). The 10 December map held 72 items, 43 of them not in the ledger; its rows and reasons were re-judged against this run and the register's 148 to 234 range (77 items) was added from the 17 December live check (E:/sgs-tmp/manual-check-1217/mm/results.json). Each mapped row holds the item's draft value and its clone value at a width the item names (some give the clone side in words or are partial; their confidence says so). 'fixed-live' items were read live on 17 December as fixed (or the row was a measurement artefact) and map to no row. Rows the 10 December map named that held another element (MM-013, 033, 034, 039, 052, 061, 062, 074, 077, 084, 090, 095, 143) are now not in the ledger with the reason. Round 2 (17 December) added MM-028 (rows), MM-032 (value-not-measured) and MM-141 (fixed-live)."
 	},
 	"items": {
 		"MM-004": {
@@ -1318,6 +1318,43 @@
 		},
 		"MM-234": {
 			"notInLedger": "page-not-readable: signed-in account page: the rc-customer sign-in was rejected on the 8141 copy on 17 December, so no signed-in page opens, and the run's my-account surface reads the signed-out page only"
+		},
+		"MM-028": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root>SiteFooter@250#0/18#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						768,
+						1440
+					],
+					"note": "draft 79 -> clone 77"
+				},
+				{
+					"surface": "footer",
+					"draftKey": "Root>SiteFooter@250#0/18#0",
+					"part": "",
+					"property": "padding",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft top 14, bottom 14 -> clone 0/0 (block-render)"
+				}
+			],
+			"note": "yellow strip: height row and padding row on the trust-bar; the 48px gap between the cream band and the strip is a container gap that has no row",
+			"confidence": "medium"
+		},
+		"MM-032": {
+			"notInLedger": "value-not-measured: the item is the distance from the middle footer row's content to the dashed lines of the neighbouring rows; no row holds it, and the container gap that causes it (clone 48px, draft normal) has no row because the draft has no gap value"
+		},
+		"MM-141": {
+			"notInLedger": "fixed-live: the clone's basket has one dashed 2px rule above the total and no rule under it or around Add coupons at 375, 768 and 1440 (live 17 December, res/r2p-*.json); MM-184 is the same"
 		}
 	}
 }
