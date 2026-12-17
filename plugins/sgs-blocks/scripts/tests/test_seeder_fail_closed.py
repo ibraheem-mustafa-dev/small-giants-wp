@@ -122,3 +122,33 @@ def test_the_limit_is_a_real_timeout_not_a_loop(planted):
     with pytest.raises(SystemExit):
         update._run_child("planted child", planted["command"], "its output", 1)
     assert 0.9 < time.monotonic() - began < 15
+
+
+def test_a_motion_fields_seed_that_raises_rolls_back_and_stops_the_reseed(monkeypatch, capsys):
+    """The in-process seeder: a planted exception stops the reseed (exit 1, tables named) and leaves the connection's rows as they were."""
+    import seed_motion_fields
+
+    conn = _conn()
+    conn.execute("CREATE TABLE motion_targets (x)")
+    conn.commit()
+
+    def raises(connection):
+        connection.execute("INSERT INTO motion_targets VALUES ('half written')")
+        raise RuntimeError("planted failure")
+
+    monkeypatch.setattr(seed_motion_fields, "seed_motion_fields", raises)
+    with pytest.raises(SystemExit) as stop:
+        update._run_motion_fields_seed(conn)
+    message = str(stop.value.code)
+    assert "RESEED FAILED" in message and "motion fields seeder" in message and "planted failure" in message
+    assert "motion_targets and motion_fields" in message
+    assert conn.execute("SELECT COUNT(*) FROM motion_targets").fetchone()[0] == 0  # rolled back, not half written
+    assert "RESEED FAILED" in capsys.readouterr().out
+
+
+def test_a_motion_fields_seed_that_works_returns_normally(monkeypatch, capsys):
+    import seed_motion_fields
+
+    monkeypatch.setattr(seed_motion_fields, "seed_motion_fields", lambda connection: (3, 7))
+    update._run_motion_fields_seed(_conn())
+    assert "motion_targets=3, motion_fields=7" in capsys.readouterr().out

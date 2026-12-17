@@ -2247,7 +2247,11 @@ def _run_motion_fx_registry_seed(conn: sqlite3.Connection) -> None:
 
 
 def _run_motion_fields_seed(conn: sqlite3.Connection) -> None:
-    """Seed `motion_targets` and `motion_fields` (Spec 38A FR-38A-3) from the motion schema and the block.json files."""
+    """Seed `motion_targets` and `motion_fields` (Spec 38A FR-38A-3) from the motion schema and the block.json files.
+
+    An exception rolls the seed back and stops the reseed (`_child_failed`): the two tables would keep the previous run's rows
+    and every later step would read them as current, the same fault as a seeder child that times out.
+    """
     try:
         dbschema = Path(__file__).resolve().parent / "dbschema"
         if str(dbschema) not in sys.path:
@@ -2257,7 +2261,8 @@ def _run_motion_fields_seed(conn: sqlite3.Connection) -> None:
         print(f"Stage 1 tail (motion fields seed): motion_targets={targets}, motion_fields={fields}")
     except Exception as exc:  # noqa: BLE001
         conn.rollback()
-        print(f"Stage 1 tail (motion fields seed): WARN {exc}")
+        _child_failed("motion fields seeder (dbschema/seed_motion_fields.py)", f"raised {type(exc).__name__}: {str(exc)[:300]}",
+                      "the motion_targets and motion_fields tables")
 
 
 # ---------------------------------------------------------------------------
