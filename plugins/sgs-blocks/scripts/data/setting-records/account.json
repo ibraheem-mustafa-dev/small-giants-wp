@@ -55885,7 +55885,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "4a7c0decf65d9e2e",
+  "check": "c9111bee229b19f7",
   "inputs": {
    "includes/account/class-account-dashboard.php": "78442eff4aa215c2",
    "includes/account/class-account-endpoints.php": "62ecbc25b415ec75",

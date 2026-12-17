@@ -2683,7 +2683,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "4a7c0decf65d9e2e",
+  "check": "c9111bee229b19f7",
   "inputs": {
    "includes/accordion-default-open.php": "c8d797e6d2253cc1",
    "includes/account/helpers-account-render-css.php": "703bbb983585294d",
