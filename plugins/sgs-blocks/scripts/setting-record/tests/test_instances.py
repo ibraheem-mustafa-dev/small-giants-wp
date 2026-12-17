@@ -164,6 +164,35 @@ def test_boolean_is_flipped():
     assert [i['attrs']['showIcon'] for i in setting_instances(plan, 'showIcon')] == [False]
 
 
+def test_must_fail_fixture_values_value_a_setting_no_generic_rule_can():
+    # Catches: a text setting whose only valid values are the ones its table lists (a select's option) getting 'Sample text',
+    # a value no painter reads, so the record files the setting under testedNoPaint.
+    bj = block({'chipLook': {'type': 'string', 'default': ''}})
+    plain = I.plan_block(bj, plugin=PLUGIN)
+    assert [i['attrs']['chipLook'] for i in setting_instances(plain, 'chipLook')] == ['Sample text']
+    fixture = {'attributes': {}, 'variants': [{}], 'values': {'chipLook': ['pills', '']}}
+    named = I.plan_block(bj, fixture, plugin=PLUGIN)
+    assert [i['attrs']['chipLook'] for i in setting_instances(named, 'chipLook')] == ['pills'], 'a value equal to the baseline is no instance'
+
+
+def test_must_fail_a_host_blocks_precondition_on_a_woocommerce_attribute_reaches_the_plan():
+    # Catches: a precondition naming one of WooCommerce's own attributes (`customChipBackground`, read through a list of names, never as
+    # `$attrs['customChipBackground']`) dropped as unknown, so the switch that paints it (`sgsChipPaintButtons`) is tried with nothing to paint.
+    host = {'name': 'woocommerce/product-filter-chips', 'attributes': {'sgsChipPaintButtons': {'type': 'boolean', 'default': False}}}
+    fixture = {'attributes': {}, 'variants': [{}], 'preconditions': {'sgsChipPaintButtons': {'customChipBackground': '#eeeeee'}}}
+    plan = I.plan_block(host, fixture, plugin=PLUGIN)
+    assert [i['attrs'] for i in setting_instances(plan, 'sgsChipPaintButtons')] == [{'customChipBackground': '#eeeeee', 'sgsChipPaintButtons': True}]
+    own = {'name': 'sgs/not-a-host', 'attributes': host['attributes']}
+    plain = I.plan_block(own, fixture, plugin=PLUGIN)
+    assert [i['attrs'] for i in setting_instances(plain, 'sgsChipPaintButtons')] == [{'sgsChipPaintButtons': True}], 'a block of ours keeps the stricter test'
+
+
+def test_fixture_values_leave_other_settings_to_the_generic_rules():
+    bj = block({'chipLook': {'type': 'string', 'default': ''}, 'showIcon': {'type': 'boolean', 'default': False}})
+    named = I.plan_block(bj, {'attributes': {}, 'variants': [{}], 'values': {'chipLook': ['pills']}}, plugin=PLUGIN)
+    assert [i['attrs']['showIcon'] for i in setting_instances(named, 'showIcon')] == [True]
+
+
 # ---------------------------------------------------------------- extensions, records, placeholders
 def test_extension_attribute_is_listed_unvalued():
     bj = block({'label': {'type': 'string', 'default': ''}}, {'enabledExtensions': ['floatPosition']})

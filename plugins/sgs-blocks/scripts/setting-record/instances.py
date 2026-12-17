@@ -560,6 +560,15 @@ def code_reads(plugin, attr: str) -> bool:
     return re.search(r"\[\s*['\"]" + re.escape(attr) + r"['\"]\s*\]", code_corpus(str(plugin))) is not None
 
 
+def code_names(plugin, attr: str) -> bool:
+    """True when some PHP of the plugin names `attr` as a quoted string anywhere. A WooCommerce block's own settings (the
+    chips' `customChipBackground`) are read through a list of names (`sgs_filter_look_colour( $attrs, array( 'customChipBackground',
+    'chipBackground' ) )`), never as `$attrs['customChipBackground']`, so `code_reads` does not see them."""
+    if plugin is None:
+        return False
+    return re.search(r"['\"]" + re.escape(attr) + r"['\"]", code_corpus(str(plugin))) is not None
+
+
 def preconditions(row: dict, schema: dict, current: dict, ctx: dict) -> dict:
     """The attributes a setting's part needs before the setting can paint (calibrate-instances.mjs::preconditionsFor)."""
     out = {}
@@ -577,7 +586,9 @@ def preconditions(row: dict, schema: dict, current: dict, ctx: dict) -> dict:
                 out[s] = {'desktop': {'kind': 'image', **IMAGE}}
     # An attribute counts when block.json or the extension roster defines it, or when the plugin's PHP reads it
     # (`sgsMotion`, which every block carries from the motion model and no block.json lists).
-    known = lambda a: a in schema or a in (ctx.get('extensionAttrs') or ()) or code_reads(ctx.get('plugin'), a)  # noqa: E731
+    host = bool(ctx.get('host'))
+    known = lambda a: a in schema or a in (ctx.get('extensionAttrs') or ()) or code_reads(ctx.get('plugin'), a) \
+        or (host and code_names(ctx.get('plugin'), a))  # noqa: E731
     for a, v in (ctx.get('settingPreconditions', {}).get(name) or {}).items():
         if known(a) and current.get(a) != v:
             out[a] = v
@@ -667,6 +678,16 @@ def differ_per_tier(v: dict, held, pool) -> dict:
         pick = next((c for c in cands if c != eff.get(t) and c != prev and not isinstance(c, (dict, list))), v[t])
         out[t] = prev = pick
     return out
+
+
+def fixture_values(fixture: dict, attr: str, current: dict, d: dict) -> list:
+    """The test values the fixture names for one setting (`values`: setting -> [value, ...]): for a setting no generic rule
+    can value, such as a select whose choices only the setting's own table lists, a number held to a range, or a CSS length
+    the painter prints only above a floor. Each value that moves the setting off what `current` holds is one instance.
+    An empty list when the fixture names none."""
+    held = current.get(attr, d.get('default'))
+    return [{'label': f'fixture-{re.sub(r"[^a-z0-9]+", "-", str(v), flags=re.I).strip("-") or "value"}', 'attrs': {attr: v}}
+            for v in (fixture.get('values') or {}).get(attr, []) if v != held]
 
 
 def values_for(row: dict, d: dict, schema: dict, current: dict):
@@ -1097,7 +1118,8 @@ def plan_block(bj: dict, fixture: dict | None = None, *, places: dict | None = N
     fams = box_families(bj)
     vattr, vslots = variant_slots(bj)
     ctx = {'variantAttr': vattr, 'variantSlots': vslots, 'settingPreconditions': fixture.get('preconditions') or {},
-           'familyPreconditions': fixture.get('familyPreconditions') or {}, 'extensionAttrs': set(extensions or {}), 'plugin': plugin}
+           'familyPreconditions': fixture.get('familyPreconditions') or {}, 'extensionAttrs': set(extensions or {}), 'plugin': plugin,
+           'host': HOST.is_host(str(bj.get('name') or ''))}
     variants = [variant_attributes(fixture.get('attributes'), v) for v in (fixture.get('variants') or [{}])]
     settings = [a for a in schema if a not in units]
     rows = {}
@@ -1128,7 +1150,7 @@ def plan_block(bj: dict, fixture: dict | None = None, *, places: dict | None = N
             if a in (fixture.get('_unvalued') or {}):
                 unvalued.setdefault(a, fixture['_unvalued'][a])
                 continue
-            res = values_for(row, schema[a], schema, vattrs)
+            res = fixture_values(fixture, a, vattrs, schema[a]) or values_for(row, schema[a], schema, vattrs)
             if isinstance(res, tuple):
                 unvalued.setdefault(a, res[1])
                 if row['props']:

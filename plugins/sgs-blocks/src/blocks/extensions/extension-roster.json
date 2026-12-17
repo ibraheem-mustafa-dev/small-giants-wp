@@ -177,7 +177,7 @@
 				"sgsChipCountSize": { "type": "string", "default": "", "role": "visual", "css_property": "height", "css_element": "chip-count", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipCountFontSize": { "type": "string", "default": "", "role": "visual", "css_property": "font-size", "css_element": "chip-count", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipAllLabel": { "type": "string", "default": "", "role": "visual", "css_property": "input:text", "css_element": "chip-all", "blocks": [ "woocommerce/product-filter-chips" ] },
-				"sgsChipAllCount": { "type": "boolean", "default": false, "role": "visual", "blocks": [ "woocommerce/product-filter-chips" ] },
+				"sgsChipAllCount": { "type": "boolean", "default": false, "role": "visual", "css_property": "input:count", "css_element": "chip-all", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipSelectedShadow": { "type": "string", "default": "", "role": "visual", "css_property": "box-shadow", "css_element": "chip-selected", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipSelectedShadowColour": { "type": "string", "default": "", "role": "visual", "css_property": "box-shadow-color", "css_element": "chip-selected", "blocks": [ "woocommerce/product-filter-chips" ] },
 				"sgsChipSelectedOffsetX": { "type": "string", "default": "", "role": "layout", "css_property": "translate", "css_element": "chip-selected", "blocks": [ "woocommerce/product-filter-chips" ] },

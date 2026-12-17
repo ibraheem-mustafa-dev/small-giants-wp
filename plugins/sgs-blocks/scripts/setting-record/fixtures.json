@@ -1,6 +1,6 @@
 {
 	"_meta": {
-		"purpose": "Per-block fixtures for the offline setting check (instances.py) and the site look (../site-look/site_look.py). `attributes` is the plain block, as a new node renders it, with the stand-ins it needs to render offline at all; the site look draws it alone. `checkAttributes` is what the check adds to test a part's settings (a shown label, a background image, a content width); instances.py::check_fixture lays it over `attributes` for every render the check plans (split_fixtures.py decides and guards the split). Also per block: variants, partner preconditions, children, parents and paint states (a state with `partsOnly`, a list of part classes, keeps only the parts those classes name and what sits inside them, so the settings of parts only a partner setting draws are placed there without moving the default look), plus `harness` (the render harness options: stubWoocommerce, renderFile, postFile, productFile, attachmentsFile; paths relative to this folder) and `post` (steps the renderer applies to the rendered markup, standing in for a view script). Seeded from calibration's fixture file, retired 2026-11-23, and the motion render paths (see each block's `notes`); Fill reads these entries too (computed-route lib/setting-record.mjs::recordFixtures)."
+		"purpose": "Per-block fixtures for the offline setting check (instances.py) and the site look (../site-look/site_look.py). `attributes` is the plain block, as a new node renders it, with the stand-ins it needs to render offline at all; the site look draws it alone. `checkAttributes` is what the check adds to test a part's settings (a shown label, a background image, a content width); instances.py::check_fixture lays it over `attributes` for every render the check plans (split_fixtures.py decides and guards the split). Also per block: variants, partner preconditions, `values` (the test values for a setting no generic rule can value, setting -> [value, ...]: a select's choices, a number held to a range, a length a painter prints only above a floor), children, parents and paint states (a state with `partsOnly`, a list of part classes, keeps only the parts those classes name and what sits inside them, so the settings of parts only a partner setting draws are placed there without moving the default look), plus `harness` (the render harness options: stubWoocommerce, renderFile, postFile, productFile, attachmentsFile; paths relative to this folder) and `post` (steps the renderer applies to the rendered markup, standing in for a view script). Seeded from calibration's fixture file, retired 2026-11-23, and the motion render paths (see each block's `notes`); Fill reads these entries too (computed-route lib/setting-record.mjs::recordFixtures)."
 	},
 	"_shared": {
 		"purpose": "Partners and reasons for settings every block receives from a shared extension; a block's own preconditions win.",
@@ -5334,6 +5334,11 @@
 	},
 	"woocommerce/cart": {
 		"attributes": {},
+		"values": {
+			"sgsStackBelow": [
+				"700px"
+			]
+		},
 		"variants": [
 			{}
 		],
@@ -5343,6 +5348,12 @@
 	},
 	"woocommerce/catalog-sorting": {
 		"attributes": {},
+		"values": {
+			"sgsShopSortArrow": [
+				"browser",
+				"joined"
+			]
+		},
 		"variants": [
 			{}
 		],
@@ -5352,6 +5363,11 @@
 	},
 	"woocommerce/checkout": {
 		"attributes": {},
+		"values": {
+			"sgsStackBelow": [
+				"700px"
+			]
+		},
 		"variants": [
 			{}
 		],
@@ -5378,6 +5394,11 @@
 	},
 	"woocommerce/product-filter-active": {
 		"attributes": {},
+		"values": {
+			"sgsShopActivePlacement": [
+				"bar"
+			]
+		},
 		"variants": [
 			{}
 		],
@@ -5396,6 +5417,24 @@
 	},
 	"woocommerce/product-filter-chips": {
 		"attributes": {},
+		"values": {
+			"sgsShopSwatchHoverScale": [
+				120
+			]
+		},
+		"preconditions": {
+			"sgsChipAllCount": {
+				"sgsChipAllLabel": "All"
+			},
+			"sgsChipPaintButtons": {
+				"customChipBackground": "#eeeeee",
+				"customChipBorder": "#999999",
+				"customChipText": "#222222",
+				"customSelectedChipBackground": "#111111",
+				"customSelectedChipBorder": "#000000",
+				"customSelectedChipText": "#ffffff"
+			}
+		},
 		"variants": [
 			{}
 		],
@@ -5405,6 +5444,11 @@
 	},
 	"woocommerce/product-filter-price-slider": {
 		"attributes": {},
+		"values": {
+			"sgsShopSliderLook": [
+				"thin"
+			]
+		},
 		"variants": [
 			{}
 		],
@@ -5414,6 +5458,11 @@
 	},
 	"woocommerce/product-filter-removable-chips": {
 		"attributes": {},
+		"values": {
+			"sgsShopChipLook": [
+				"pills"
+			]
+		},
 		"variants": [
 			{}
 		],
@@ -5441,6 +5490,11 @@
 	},
 	"woocommerce/product-template": {
 		"attributes": {},
+		"values": {
+			"sgsShopNarrowLayout": [
+				"grid"
+			]
+		},
 		"parents": [
 			{
 				"name": "sgs/container",
