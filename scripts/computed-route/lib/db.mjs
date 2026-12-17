@@ -10,9 +10,14 @@ export const DB_PATH = frameworkDbPath();
 
 const COLS = 'block_slug, attr_name, attr_type, default_value, enum_values, is_responsive, css_property, css_element, css_state, css_tier, tier_shape, box_family, source, role';
 
+// How long a read waits for a writer that holds the database (a reseed or a publish committing, on the shared file): SQLite's
+// own default is not to wait, so a reader that arrived during a commit failed with "database is locked" although the commit
+// ends within moments.
+export const BUSY_MS = 60000;
+
 // Opens the database read-only. `file` overrides the path (tests).
 export function openDb( file = DB_PATH ) {
-	return new DatabaseSync( file, { readOnly: true } );
+	return new DatabaseSync( file, { readOnly: true, timeout: BUSY_MS } );
 }
 
 const plain = ( r ) => ( { ...r } );

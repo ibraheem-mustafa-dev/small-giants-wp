@@ -46,7 +46,7 @@ export function removeOrphanCopies( dir, isAlive = alive ) {
 export function copyFrameworkDb( shared, dir, pid = process.pid ) {
 	const file = path.join( dir, `${ PREFIX }${ pid }.db` );
 	fs.rmSync( file, { force: true } );
-	const db = new DatabaseSync( shared, { readOnly: true } );
+	const db = new DatabaseSync( shared, { readOnly: true, timeout: 60000 } );
 	try {
 		db.exec( `VACUUM INTO '${ file.replace( /'/g, "''" ) }'` );
 	} finally {
