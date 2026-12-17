@@ -1,29 +1,25 @@
 /**
  * NEGATIVE CONTROL for TRANSITIVE shared-component resolution.
  *
- * This edit.js renders <BackgroundPanel> and nothing else. Neither attribute
- * above is named in this file, nor in BackgroundPanel.js, which forwards the
- * whole `attributes` / `setAttributes` pair down to <GradientOverlayControl>
- * (BackgroundPanel.js:102). The names only ever appear TWO levels down, in
- * src/components/GradientOverlayControl.js's DEFAULT_ATTR_NAMES (:73-76).
+ * This edit.js renders <BackgroundPanel> and nothing else. Neither of the two overlay attributes in block.json
+ * is named in this file, nor in BackgroundPanel.js, which forwards the
+ * whole props object down to <BackgroundMediaPanel> (src/blocks/container/
+ * components/BackgroundPanel.js). The names only ever appear TWO levels down, in
+ * BackgroundMediaPanel.js, which destructures `backgroundOverlayColour` and
+ * `backgroundOverlayGradient` from the attributes it is given.
  *
  * A resolver that expands one level lands on a file naming neither and reports
  * two false defects. That is exactly what happened on the live tree: a QC
  * council measured 20 such findings across the four blocks rendering
  * <BackgroundPanel> (container, hero, trust-bar).
  *
- * ⛔ NARROWED 2026-08-19 (C0), and this is why — it is the whole point of the
- * fixture. It previously declared FIVE attributes, asserting GradientOverlayControl
- * owned overlayGradientAngle/From/To as well. It no longer does: the component was
- * PARAMETERISED to `attrNames = DEFAULT_ATTR_NAMES` (:81), which names exactly two
- * keys — `overlayGradient` and `backgroundOverlayColour`. The other three are named
- * nowhere in src/components/ and survive only in src/blocks/hero/. So this fixture
- * had been FAILING at HEAD, correctly, for the reason its own docblock predicted:
- * "if GradientOverlayControl stops owning these attributes, this fixture starts
- * flagging and says so." It did, and nobody read it. The assertion is UNCHANGED —
- * only the premise was corrected to the two names the component genuinely owns.
- * ⛔ Do NOT re-add the other three to make a future failure go away; that would be
- * asserting a fact about the tree that is not true.
+ * RE-AIMED 2026-12-17: this fixture used to name `overlayGradient` and rely on
+ * BackgroundPanel -> GradientOverlayControl. The media refactor (Spec 49 8.2)
+ * made BackgroundPanel forward to BackgroundMediaPanel and nothing on that path
+ * names `overlayGradient` any more, so the rule flagged it, correctly: the premise
+ * was stale, the rule was right. The attribute is now the one the chain does
+ * name. If the chain changes again this fixture starts flagging and says so.
+ * Do NOT name an attribute the chain does not own to make a failure go away.
  *
  * Shared components resolve against the REAL src/ tree, not the fixture copy
  * (see REAL_SRC in core/components.js and the same reasoning in core/selftest.js),

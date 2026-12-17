@@ -418,6 +418,15 @@
     "order": 48
   },
   {
+    "id": "inspector-scan-selftest",
+    "cmd": "node scripts/inspector-scan/run.js --self-test --fixtures-only",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 10000,
+    "order": 324
+  },
+  {
     "id": "check-element-manifest-conformance",
     "cmd": "node scripts/check-element-manifest-conformance.js --check",
     "tier": "fast",

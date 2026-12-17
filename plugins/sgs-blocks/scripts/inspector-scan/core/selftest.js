@@ -131,6 +131,24 @@ function runRuleAgainstFixture( mod, fixtureAbsPath ) {
 			}
 		}
 
+		// Same reasoning for the shared-component map (rules 01 and 18 read `ctx.components`, which is discovered from the REAL
+		// src/components). Whether a shared component wraps an <img> or a panel is a fact about the live tree, and the live
+		// tree can stop having one (the media refactor deleted the last image-wrapping component, MediaPicker), which left
+		// rule 18's shared-component branch with nothing real to test against. A fixture directory may seed the map by
+		// placing `_components-map.json` at its root, in the shape discover() returns; absent = the real discovery.
+		const componentsMapFile = path.join( tmpBase, '_components-map.json' );
+		if ( fs.existsSync( componentsMapFile ) ) {
+			try {
+				ctx.components = JSON.parse( fs.readFileSync( componentsMapFile, 'utf8' ) );
+			} catch ( e ) {
+				return {
+					pass: false,
+					reason: `fixture root has a malformed _components-map.json: ${ e.message }`,
+					findings: [],
+				};
+			}
+		}
+
 		// Same reasoning again for rule 34 (34-declared-attr-unrendered, Task 2,
 		// 2026-08-27): it now consumes `check-dead-controls.js --dump-json`'s
 		// per-(block,attr) verdicts instead of re-deriving consumption itself. That

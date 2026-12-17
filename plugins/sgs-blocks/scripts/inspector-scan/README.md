@@ -64,6 +64,8 @@ An advisory rule reports and never fails the build. Each carries an `advisoryRea
 4. Give the self-test a **must-flag fixture**. A silently-disabled rule returns zero findings, which looks exactly like a clean tree; only a fixture it is required to catch can tell the difference.
 5. Start `advisory` with a measured `advisoryReason`. Promote to `gate` once it runs quiet.
 
+**The self-test is a gate.** `node scripts/inspector-scan/run.js --self-test --fixtures-only` (gate `inspector-scan-selftest`, fast tier, about 5 seconds) runs every rule against its fixtures and the harness meta-check; without `--fixtures-only` it also scans the real tree for each rule (informational, about 110 seconds). A fixture that leans on the live tree (a shared component's file, an attribute a component names) goes stale when that tree changes: on 17 December rules 18 and 21 failed because the media refactor deleted `MediaPicker` and rerouted `BackgroundPanel`. A fixture directory may seed what the live tree cannot supply: `_components-map.json` (the shared-component map), `_css-property-map.json`, `_dead-controls-dump.json`, `_placement-reach.json`.
+
 ⚠ **Prefer an AST walk to a regex.** JSX children are a tree. Two regexes were tried for the empty-container rule and both were wrong in opposite directions — one found 0 (a char class cannot cross the `=>` in an arrow-function prop) and one found 471 (it matched the closing `>` of the last self-closing child). A false absence and a false flood from one question.
 
 ---

@@ -3,6 +3,6 @@
 	"title": "Fixture — control lives TWO components deep",
 	"attributes": {
 		"backgroundOverlayColour": { "type": "string", "default": "" },
-		"overlayGradient": { "type": "boolean", "default": false }
+		"backgroundOverlayGradient": { "type": "string", "default": "" }
 	}
 }

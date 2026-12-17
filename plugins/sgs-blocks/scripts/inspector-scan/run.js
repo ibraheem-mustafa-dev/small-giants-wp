@@ -301,7 +301,7 @@ function buildDriftAndParseFindings( cache, rosterInfo ) {
 	return { driftFindings, parseErrorFindings };
 }
 
-function selfTestMain( ruleIdArg ) {
+function selfTestMain( ruleIdArg, fixturesOnly = false ) {
 	const { table } = loadRulesTable();
 	const targets = ruleIdArg ? table.rules.filter( ( r ) => r.id === ruleIdArg ) : table.rules;
 	if ( ruleIdArg && targets.length === 0 ) {
@@ -324,10 +324,13 @@ function selfTestMain( ruleIdArg ) {
 			continue;
 		}
 		const result = testRule( ruleDef, mod );
-		const liveCount = runLiveInformational( mod, realCtxFactory() );
+		// The live scan of the real tree is informational (it never decides pass or fail) and takes about 80 of the self-test's
+		// 110 seconds; the `inspector-scan-run` gate already scans the real tree, so the self-test gate skips it (--fixtures-only).
+		const liveCount = fixturesOnly ? null : runLiveInformational( mod, realCtxFactory() );
+		const liveNote = fixturesOnly ? 'fixtures only' : `live scan, informational: ${ liveCount === null ? 'error running against real tree' : liveCount + ' finding(s)' }`;
 		if ( result.pass ) {
 			console.log(
-				`RULE ${ ruleDef.id } — PASS  (live scan, informational: ${ liveCount === null ? 'error running against real tree' : liveCount + ' finding(s)' })`
+				`RULE ${ ruleDef.id } — PASS  (${ liveNote })`
 			);
 		} else {
 			anyFail = true;
@@ -371,7 +374,7 @@ async function main() {
 	if ( selfTestIdx !== -1 ) {
 		const next = args[ selfTestIdx + 1 ];
 		const ruleId = next && ! next.startsWith( '--' ) ? next : null;
-		process.exit( selfTestMain( ruleId ) );
+		process.exit( selfTestMain( ruleId, args.includes( '--fixtures-only' ) ) );
 		return;
 	}
 

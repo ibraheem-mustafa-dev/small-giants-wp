@@ -1,0 +1,7 @@
+{
+	"ok": true,
+	"reason": null,
+	"exportsMap": {
+		"FixtureImagePicker": { "source": "./FixtureImagePicker", "exported": true, "wrapsPanel": false, "wrapsImage": true, "selfRoutesGroup": null }
+	}
+}

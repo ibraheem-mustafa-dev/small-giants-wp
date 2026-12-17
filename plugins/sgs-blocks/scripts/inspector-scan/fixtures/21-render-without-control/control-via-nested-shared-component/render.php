@@ -7,7 +7,7 @@
  */
 
 $overlay  = isset( $attributes['backgroundOverlayColour'] ) ? $attributes['backgroundOverlayColour'] : '';
-$gradient = isset( $attributes['overlayGradient'] ) ? $attributes['overlayGradient'] : false;
+$gradient = isset( $attributes['backgroundOverlayGradient'] ) ? $attributes['backgroundOverlayGradient'] : '';
 
 $css = $gradient ? sprintf( 'linear-gradient(180deg, %s, transparent)', $overlay ) : $overlay;
 
