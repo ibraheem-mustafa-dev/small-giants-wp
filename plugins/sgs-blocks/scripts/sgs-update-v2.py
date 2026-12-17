@@ -6764,9 +6764,12 @@ def stage_11_motion_fx_artefact_regen(dry_run: bool = False) -> dict:
 # Stage 12 — Run DB/roster-keyed audit scanners (report-only)
 # ---------------------------------------------------------------------------
 
-SCANNER_WORKERS = 6
-# A scanner that takes 120s on its own gets twice that when six run at once.
-SCANNER_TIMEOUT_S = 240
+# Every scanner has its own process, so the pool takes the whole roster at once (23 scanners on a 32-core machine) up to the
+# cores the machine has.
+SCANNER_WORKERS = max(6, min(os.cpu_count() or 6, 24))
+# A scanner that takes 120s on its own gets longer when many run at once on a busy machine.
+SCANNER_TIMEOUT_S = 600
+SCANNER_SECONDS: dict[str, float] = {}
 
 
 def _prerun_scanners(scripts_dir: Path, scanners: list[tuple[str, str, list[str]]], workers: int = SCANNER_WORKERS) -> dict[str, object]:
@@ -6782,10 +6785,13 @@ def _prerun_scanners(scripts_dir: Path, scanners: list[tuple[str, str, list[str]
         if not path.exists():
             return label, None
         command = ["node" if rel_path.endswith(".js") else sys.executable, str(path)] + args
+        began = time.perf_counter()
         try:
             return label, subprocess.run(command, capture_output=True, text=True, timeout=SCANNER_TIMEOUT_S, encoding="utf-8", errors="replace")
         except Exception as exc:  # re-raised in the caller's own try block
             return label, exc
+        finally:
+            SCANNER_SECONDS[label] = time.perf_counter() - began
 
     outcomes: dict[str, object] = {}
     for item in [s for s in scanners if s[1] == "build-roster"]:
@@ -7077,7 +7083,13 @@ def stage_12_run_audit_scanners(dry_run: bool = False, self_test: bool = False) 
 
     findings_by_scanner: dict[str, dict] = {}
     total_findings = 0
+    stage_began = time.perf_counter()
     prerun = _prerun_scanners(scripts_dir, scanners)
+    slowest = sorted(SCANNER_SECONDS.items(), key=lambda row: -row[1])[:5]
+    print(
+        f"Stage 12 scanner run: {time.perf_counter() - stage_began:.1f}s wall; slowest "
+        + ", ".join(f"{label} {secs:.1f}s" for label, secs in slowest)
+    )
 
     for rel_path, label, args in scanners:
         script_path = scripts_dir / rel_path

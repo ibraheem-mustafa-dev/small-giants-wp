@@ -683,6 +683,14 @@ function collect_call_site_param_bindings(array $files, array $funcParams): arra
         return $bindings;
     }
     $callRegex = '/\b(' . implode('|', array_map('preg_quote', array_keys($funcParams))) . ')\s*\(/i';
+    // A pattern this build cannot compile (PCRE's 64 KB compiled-size limit, reached by the name list) makes every
+    // preg_match_all below return false, so no statement ever yields a binding. Say so once and return the same empty
+    // map, instead of tokenizing every file and failing the compile again for each of its statements (about 42,000
+    // times, 147 s of a 150 s run on 2026-12-17).
+    if (false === @preg_match($callRegex, '')) {
+        fwrite(STDERR, "WARN: call-site parameter bindings skipped: the pattern over " . count($funcParams) . " function names does not compile here (" . preg_last_error_msg() . ")\n");
+        return $bindings;
+    }
     foreach ($files as $file) {
         if (!is_file($file)) {
             continue;

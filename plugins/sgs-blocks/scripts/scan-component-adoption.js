@@ -133,7 +133,7 @@ function surfaceName( file ) {
  * existed. Deliberately restricted to SCREAMING_CASE so bare-identifier matching
  * never loosens detection for an actual component.
  */
-function exportedConstants( file ) {
+function exportedConstantsOf( file ) {
 	let src = '';
 	try {
 		src = stripJsComments( fs.readFileSync( file, 'utf8' ) );
@@ -145,7 +145,7 @@ function exportedConstants( file ) {
 	return [ ...out ];
 }
 
-function exportedNames( file ) {
+function exportedNamesOf( file ) {
 	const names = new Set( [ surfaceName( file ) ] );
 	let src = '';
 	try {
@@ -164,6 +164,20 @@ function exportedNames( file ) {
 	}
 	return [ ...names ];
 }
+
+/**
+ * The two readers above, read once per file: they are pure on a file that does not change during the run, and the
+ * closure pass below asks about every file once per host per pass (a few hundred thousand asks).
+ */
+const memoPerFile = ( fn ) => {
+	const memo = new Map();
+	return ( file ) => {
+		if ( ! memo.has( file ) ) memo.set( file, fn( file ) );
+		return memo.get( file );
+	};
+};
+const exportedConstants = memoPerFile( exportedConstantsOf );
+const exportedNames = memoPerFile( exportedNamesOf );
 
 /**
  * One line of what a surface UNIFIES. Taken from the file's own leading
@@ -253,6 +267,10 @@ if ( fs.existsSync( EXT_DIR ) ) {
 		editSources.set( `extension:${ path.basename( f, '.js' ) }`, fs.readFileSync( path.join( EXT_DIR, f ), 'utf8' ) );
 	}
 }
+// Every edit source with its comments stripped, once: both the component loop below and the util loop strip each of them
+// per file otherwise.
+const editCode = new Map();
+for ( const [ slug, src ] of editSources ) editCode.set( slug, stripJsComments( src ) );
 for ( const file of componentFiles ) {
 	// Match on every name the file OFFERS, not just what it is called.
 	const names = exportedNames( file );
@@ -262,8 +280,7 @@ for ( const file of componentFiles ) {
 	const referenced = consts.length
 		? new RegExp( `(?:^|[^A-Za-z0-9_$])(?:${ consts.join( '|' ) })(?:[^A-Za-z0-9_$]|$)`, 'm' )
 		: null;
-	for ( const [ slug, src ] of editSources ) {
-		const code = stripJsComments( src );
+	for ( const [ slug, code ] of editCode ) {
 		if ( called.test( code ) || mounted.test( code ) || ( referenced && referenced.test( code ) ) ) {
 			if ( ! adopters.has( file ) ) adopters.set( file, new Set() );
 			adopters.get( file ).add( slug );
@@ -289,6 +306,22 @@ const closureTargets = [ ...componentFiles, ...utilFiles ];
 const compSrc = new Map();
 for ( const f of componentFiles ) compSrc.set( f, stripJsComments( fs.readFileSync( f, 'utf8' ) ) );
 
+const closureMatcherCache = new Map();
+function closureMatchers( inner ) {
+	if ( ! closureMatcherCache.has( inner ) ) {
+		const nms = exportedNames( inner );
+		const cst = exportedConstants( inner );
+		closureMatcherCache.set( inner, {
+			mounted: new RegExp( `<(?:${ nms.join( '|' ) })[\\s/>]` ),
+			called: new RegExp( `(?:^|[^A-Za-z0-9_$])(?:${ nms.join( '|' ) })\\s*\\(` ),
+			refd: cst.length
+				? new RegExp( `(?:^|[^A-Za-z0-9_$])(?:${ cst.join( '|' ) })(?:[^A-Za-z0-9_$]|$)` )
+				: null,
+		} );
+	}
+	return closureMatcherCache.get( inner );
+}
+
 for ( let pass = 0; pass < 12; pass++ ) {
 	let grew = false;
 	for ( const host of componentFiles ) {
@@ -300,13 +333,7 @@ for ( let pass = 0; pass < 12; pass++ ) {
 			// Exported names, not the surface name — nothing writes `<colour-picker`,
 			// it writes `<ColorPalette`. Matching the folder name left three indexed
 			// directories and two component-consumed utils reading a false 0.
-			const nms = exportedNames( inner );
-			const cst = exportedConstants( inner );
-			const mounted = new RegExp( `<(?:${ nms.join( '|' ) })[\\s/>]` );
-			const called = new RegExp( `(?:^|[^A-Za-z0-9_$])(?:${ nms.join( '|' ) })\\s*\\(` );
-			const refd = cst.length
-				? new RegExp( `(?:^|[^A-Za-z0-9_$])(?:${ cst.join( '|' ) })(?:[^A-Za-z0-9_$]|$)` )
-				: null;
+			const { mounted, called, refd } = closureMatchers( inner );
 			if ( ! mounted.test( src ) && ! called.test( src ) && ! ( refd && refd.test( src ) ) ) continue;
 			if ( ! adopters.has( inner ) ) adopters.set( inner, new Set() );
 			const target = adopters.get( inner );
@@ -339,8 +366,7 @@ for ( const file of utilFiles ) {
 		.matchAll( /export\s+(?:const|function)\s+([A-Za-z0-9_$]+)/g ) ].map( ( m ) => m[ 1 ] );
 	const names = exported.length ? exported : [ base ];
 	const set = new Set( adopters.get( file ) || [] );   // closure results first
-	for ( const [ slug, src ] of editSources ) {
-		const code = stripJsComments( src );
+	for ( const [ slug, code ] of editCode ) {
 		if ( names.some( ( n ) => new RegExp( `(?:^|[^A-Za-z0-9_$])${ n }\\s*[(,)]` ).test( code ) ) ) {
 			set.add( slug );
 		}
@@ -501,6 +527,26 @@ if ( fs.existsSync( HELPER_CATALOGUE ) ) {
 // ---------------------------------------------------------------------------
 // `name` is the table's PRIMARY KEY. A duplicate would be silently swallowed by
 // an INSERT OR REPLACE, losing a whole surface with no error — so fail here.
+// `name` is the key, and two surfaces can share one: files in different folders with one basename
+// (button-kit/colour-rows.js and carousel-dots/colour-rows.js), or one file reached as two families (a helpers file that
+// also adds a render_block filter is both a render-helper and an injector). The first kind takes its folder as a prefix
+// (`button-kit/colour-rows`), the second its family as a suffix (`helpers-shadow-bleed:injector`); a clash left after both
+// stops the run below.
+const groupBy = ( list, key ) => {
+	const groups = new Map();
+	for ( const r of list ) groups.set( key( r ), [ ...( groups.get( key( r ) ) || [] ), r ] );
+	return groups;
+};
+for ( const group of groupBy( rows, ( r ) => r.name ).values() ) {
+	if ( group.length > 1 && new Set( group.map( ( r ) => r.file_path ) ).size > 1 ) {
+		for ( const r of group ) r.name = `${ path.basename( path.dirname( r.file_path ) ) }/${ r.name }`;
+	}
+}
+for ( const group of groupBy( rows, ( r ) => r.name ).values() ) {
+	if ( group.length > 1 && new Set( group.map( ( r ) => r.file_path ) ).size === 1 ) {
+		for ( const r of group ) r.name = `${ r.name }:${ r.family }`;
+	}
+}
 const seen = new Map();
 for ( const r of rows ) {
 	if ( seen.has( r.name ) ) {
