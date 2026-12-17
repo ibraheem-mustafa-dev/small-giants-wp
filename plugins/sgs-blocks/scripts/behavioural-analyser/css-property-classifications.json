@@ -25224,6 +25224,25 @@
     },
     {
       "slug": "sgs/nav-drawer",
+      "attr": "chromeButtonColourText",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "chromeButton"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
+      "attr": "chromeButtonColourTextHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "chromeButton",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/nav-drawer",
       "attr": "chromeButtonPadding",
       "fields": {
         "css_property": "padding",
@@ -52449,29 +52468,10 @@
     },
     {
       "slug": "sgs/nav-drawer",
-      "attr": "chromeButtonColourText",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "chromeButton"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
       "attr": "chromeButtonColourTextGradient",
       "fields": {
         "css_property": "color-gradient",
         "css_element": "chromeButton"
-      }
-    },
-    {
-      "slug": "sgs/nav-drawer",
-      "attr": "chromeButtonColourTextHover",
-      "fields": {
-        "css_property": "color",
-        "role": "color",
-        "css_element": "chromeButton",
-        "css_state": "hover"
       }
     },
     {
