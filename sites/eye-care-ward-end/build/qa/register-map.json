@@ -1,1374 +1,1464 @@
 {
-	"client": "eye-care-ward-end",
-	"ledger": {
-		"site": "http://localhost:8142 (local-mediatest-full-ec)",
-		"records": "E:/sgs-tmp/wt-ec2/sites/eye-care-ward-end/build",
-		"run": "2026-12-10",
-		"runFolder": "E:/sgs-tmp/ledger-ec-ls/final",
-		"surfacesRead": [
-			"about",
-			"contact",
-			"drawer-eye-care-birmingham",
-			"flow-choice-flow-add-prescription-lenses",
-			"footer",
-			"form-submit-contact",
-			"header",
-			"help",
-			"home",
-			"mega-menu-brands",
-			"mega-menu-help",
-			"mega-menu-lenses",
-			"mega-menu-sunglasses",
-			"modal-size-guide",
-			"my-account",
-			"prescription-lenses",
-			"product",
-			"shop",
-			"template-checkout",
-			"template-order-confirmation"
-		],
-		"pairingMismatched": [
-			"shop (19 of 22 checked nodes)"
-		],
-		"note": "Rows value-aligned to the recheck2 measure: each mapped row holds the draft value and the clone value the recheck read (lib/register-candidates.mjs::valueNamed), at a width the item names. Read with states (overlays, hover, declared click states, checkout with a basket, Gucci). Surfaces whose skeleton and served page disagree (pairingMismatched) have those rows marked mispaired and no item is mapped to them."
-	},
-	"items": {
-		"EC-001": {
-			"rows": [
-				{
-					"surface": "header",
-					"draftKey": "Root/8#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 1440 -> clone 1325"
-				}
-			],
-			"note": "bar 1440 wide, items spread edge to edge (first icon x24, last label ends 1416) -> bar 1325 wide centred (margin 57.5 each side), items x81-1359; icons no longer overlap tex",
-			"confidence": "value-aligned"
-		},
-		"EC-002": {
-			"notInLedger": "motion: the marquee below the breakpoint and the two-per-line layout at 768 are behaviours; the ledger holds no row for the overflow"
-		},
-		"EC-003": {
-			"notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value)"
-		},
-		"EC-006": {
-			"notInLedger": "behaviour: the burger-to-links breakpoint (1024 and 1059/1060) is not a ledger width"
-		},
-		"EC-008": {
-			"rows": [
-				{
-					"surface": "modal-size-guide",
-					"draftKey": "Root/1269#0",
-					"part": "",
-					"property": "h",
-					"state": "open",
-					"widths": [
-						768
-					],
-					"note": "draft 77 -> clone 72"
-				},
-				{
-					"surface": "product",
-					"draftKey": "Root/404#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						768
-					],
-					"note": "draft 77 -> clone 72"
-				}
-			],
-			"note": "burger bars 6.5px apart (y 70.8 and 77.3) -> bars 1.5px apart (y 70.5 and 72), read as one line",
-			"confidence": "value-aligned"
-		},
-		"EC-009": {
-			"rows": [
-				{
-					"surface": "header",
-					"draftKey": "Root/28#0",
-					"part": "",
-					"property": "h",
-					"state": "scrolled",
-					"widths": [
-						1440
-					],
-					"note": "draft 26 -> clone 32"
-				},
-				{
-					"surface": "header",
-					"draftKey": "Root/29#0",
-					"part": "",
-					"property": "h",
-					"state": "scrolled",
-					"widths": [
-						1440
-					],
-					"note": "draft 18 -> clone 22"
-				},
-				{
-					"surface": "header",
-					"draftKey": "Root/29#0",
-					"part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
-					"property": "w",
-					"state": "scrolled",
-					"widths": [
-						1440
-					],
-					"note": "draft 40 -> clone 48"
-				},
-				{
-					"surface": "header",
-					"draftKey": "Root/29#0",
-					"part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
-					"property": "h",
-					"state": "scrolled",
-					"widths": [
-						1440
-					],
-					"note": "draft 18 -> clone 22"
-				}
-			],
-			"note": "scrolled logos 40x18 and 92x26 -> stay 48x22 and 110x32 while the header shrinks",
-			"confidence": "value-aligned"
-		},
-		"EC-010": {
-			"rows": [
-				{
-					"surface": "header",
-					"draftKey": "Root/15#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 63 -> clone 79"
-				},
-				{
-					"surface": "header",
-					"draftKey": "Root/31#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 94 -> clone 79"
-				}
-			],
-			"note": "columns 63/170/94; burger box at x8; bag ends 359 -> columns 78.8/168.4/78.8; burger box at x16 (icon 8px further in); bag ends 363",
-			"confidence": "value-aligned"
-		},
-		"EC-012": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/1142#0",
-					"part": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1) > .sgs-icon-list__text > .sgs-icon-list__item-link",
-					"property": "font-size",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 14px -> clone 16px"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root/1158#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 54 -> clone 60"
-				},
-				{
-					"surface": "help",
-					"draftKey": "Root/651#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375,
-						375
-					],
-					"note": "draft 0 -> clone 16"
-				}
-			],
-			"note": "54x52, padding 0 18 0 14, icon 22 -> 60x52, padding 0 16, icon 28",
-			"confidence": "value-aligned"
-		},
-		"EC-013": {
-			"notInLedger": "motion: the drawer item entrance delay is an animation"
-		},
-		"EC-014": {
-			"rows": [
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"draftKey": "Root/1163#0",
-					"part": "",
-					"property": "x",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 24 -> clone 48"
-				},
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"draftKey": "Root/1166#0",
-					"part": "",
-					"property": "x",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 24 -> clone 48"
-				},
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"draftKey": "Root/1172#0",
-					"part": "",
-					"property": "x",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 24 -> clone 48"
-				},
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"draftKey": "Root/1177#0",
-					"part": "",
-					"property": "x",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 24 -> clone 48"
-				}
-			],
-			"note": "logo left and one close (x321) in the top strip; content at x24 -> one close icon, drawn over the logo at the top left; content inset to x48 (24px further in",
-			"confidence": "value-aligned"
-		},
-		"EC-015": {
-			"rows": [
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"draftKey": "Root/1167#0",
-					"part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(1) > .sgs-nav-drawer-menu__link",
-					"property": "text",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft Sunglasses -> clone Shop"
-				}
-			],
-			"note": "Sunglasses; Glasses SOON; Size guide -> Shop; no Glasses row; no Size guide",
-			"confidence": "value-aligned"
-		},
-		"EC-017": {
-			"rows": [
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"draftKey": "Root/1178#0",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 327 -> clone 154"
-				}
-			],
-			"note": "phone card 327 wide (full row) -> 154 wide; social cards 91 wide with 30px shapes",
-			"confidence": "value-aligned"
-		},
-		"EC-018": {
-			"notInLedger": "value-not-measured: no ledger row holds this value (the footer, contact and header rows that carry similar numbers belong to other elements)"
-		},
-		"EC-019": {
-			"rows": [
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"ref": "cr-ref-drawer-eye-care-birmingham-8",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 102 -> clone 91"
-				},
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"ref": "cr-ref-drawer-eye-care-birmingham-9",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 102 -> clone 91"
-				},
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"ref": "cr-ref-drawer-eye-care-birmingham-10",
-					"part": "",
-					"property": "w",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 102 -> clone 91"
-				},
-				{
-					"surface": "drawer-eye-care-birmingham",
-					"ref": "cr-ref-drawer-eye-care-birmingham-8",
-					"part": "",
-					"property": "paint-w",
-					"state": "open",
-					"widths": [
-						375,
-						768
-					],
-					"note": "draft 102 -> clone 30"
-				}
-			],
-			"note": "three cards 102 wide each, filling the row -> link boxes 91 wide but the painted card (icon shape) 30px, 44px for WhatsApp",
-			"confidence": "value-aligned"
-		},
-		"EC-022": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the close glyph of the bag drawer / filter pop-up; the ledger reads no opened overlay)"
-		},
-		"EC-023": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/159#0",
-					"part": ".sgs-card-grid__item:nth-of-type(1)",
-					"property": "color",
-					"state": "hover",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/159#1",
-					"part": ".sgs-card-grid__item:nth-of-type(2)",
-					"property": "color",
-					"state": "hover",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/159#2",
-					"part": ".sgs-card-grid__item:nth-of-type(3)",
-					"property": "color",
-					"state": "hover",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/159#3",
-					"part": ".sgs-card-grid__item:nth-of-type(4)",
-					"property": "color",
-					"state": "hover",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
-				}
-			],
-			"note": "item name and price stay rgb(20,20,20) on the white panel -> item name and price turn rgb(250,248,245) on the white panel while the pointer is on the d",
-			"confidence": "value-aligned"
-		},
-		"EC-027": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the add-to-bag message and the bag drawer are opened states; the ledger reads neither)"
-		},
-		"EC-028": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the add-to-bag message and the bag drawer are opened states; the ledger reads neither)"
-		},
-		"EC-029": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the add-to-bag message and the bag drawer are opened states; the ledger reads neither)"
-		},
-		"EC-032": {
-			"rows": [
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-7",
-					"part": ".sgs-icon__shape > .sgs-icon__svg",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 18 -> clone 32"
-				},
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-7",
-					"part": ".sgs-icon__shape > .sgs-icon__svg",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 18 -> clone 32"
-				},
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-8",
-					"part": ".sgs-icon__shape > .sgs-icon__svg",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 18 -> clone 32"
-				},
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-8",
-					"part": ".sgs-icon__shape > .sgs-icon__svg",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 18 -> clone 32"
-				}
-			],
-			"note": "18x18 full-colour image glyphs -> 32x32 svg glyphs; Instagram fill white on white (invisible)",
-			"confidence": "value-aligned"
-		},
-		"EC-034": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/1141#0",
-					"part": ".sgs-icon-list__heading",
-					"property": "color",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft rgb(119, 113, 106) -> clone rgb(20, 20, 20)"
-				}
-			],
-			"note": "Shop, Help, Visit or call: 11.5px uppercase rgb(119,113,106) -> all three 11.5px uppercase but rgb(20,20,20)",
-			"confidence": "value-aligned"
-		},
-		"EC-035": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-036": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/1155#0",
-					"part": "",
-					"property": "x",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 1330 -> clone 546"
-				}
-			],
-			"note": "copyright one line 512 wide; Privacy/Terms at the right (x1330) -> copyright one line 512 wide; Privacy/Terms sit just after it at x546",
-			"confidence": "value-aligned"
-		},
-		"EC-040": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a mega menu panel is an opened state the ledger does not read (the four mega-menu surfaces give 0 rows))"
-		},
-		"EC-042": {
-			"rows": [
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/73#0",
-					"part": "",
-					"property": "font-family",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft Outfit, system-ui, sans-serif -> clone ui-monospace, SFMono-Regular, Menlo, Con"
-				},
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/73#0",
-					"part": "",
-					"property": "letter-spacing",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 2.3px -> clone 1.54px"
-				},
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/73#0",
-					"part": "",
-					"property": "color",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(119, 113, 106) -> clone rgb(94, 88, 79)"
-				},
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/79#0",
-					"part": "",
-					"property": "font-family",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft Outfit, system-ui, sans-serif -> clone ui-monospace, SFMono-Regular, Menlo, Con"
-				}
-			],
-			"note": "BY STYLE, SHOP BY: Outfit 11.5px, 2.3px tracking, rgb(119,113,106) -> shown, but ui-monospace 11px weight 500, 1.54px tracking, rgb(94,88,79)",
-			"confidence": "value-aligned"
-		},
-		"EC-049": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/1141#0",
-					"part": ".sgs-icon-list__heading",
-					"property": "color",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(119, 113, 106) -> clone rgb(20, 20, 20)"
-				}
-			],
-			"note": "name 14px spaced 2.8px; count 11.5px rgb(119,113,106); name to count 27px -> name matches; count 9.5px rgb(20,20,20); name to count 21px",
-			"confidence": "value-aligned"
-		},
-		"EC-050": {
-			"rows": [
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/73#0",
-					"part": "",
-					"property": "font-family",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft Outfit 11.5px (line-height 17.25px) -> clone ui-monospace"
-				}
-			],
-			"note": "the ALL 40 BRANDS heading font: Outfit against ui-monospace; the 30px gap now matches",
-			"confidence": "judged"
-		},
-		"EC-051": {
-			"rows": [
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/80#0",
-					"part": "",
-					"property": "h",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 196 -> clone 358"
-				},
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/80#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 2px -> clone 20px"
-				}
-			],
-			"note": "seven columns, rows 2px apart, list 196px tall -> seven columns now, rows 20px apart plus doubled 5px padding, list 358px tall",
-			"confidence": "value-aligned"
-		},
-		"EC-056": {
-			"notInLedger": "value-not-measured: no ledger row holds this value (the footer, contact and header rows that carry similar numbers belong to other elements)"
-		},
-		"EC-057": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a mega menu panel is an opened state the ledger does not read (the four mega-menu surfaces give 0 rows))"
-		},
-		"EC-058": {
-			"notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value)"
-		},
-		"EC-066": {
-			"notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value)"
-		},
-		"EC-068": {
-			"notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value)"
-		},
-		"EC-069": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root>Frame Card@137#0/0#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 446 -> clone 411"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root>Frame Card@137#1/0#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 446 -> clone 411"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root>Frame Card@137#2/0#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 446 -> clone 411"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root>Frame Card@137#3/0#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 446 -> clone 411"
-				}
-			],
-			"note": "card 446 high with rating, SAVE badge, old price -> card 411 high: no rating, no SAVE badge, no old price, no POLARISED tag",
-			"confidence": "value-aligned"
-		},
-		"EC-070": {
-			"notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value)"
-		},
-		"EC-071": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-073": {
-			"notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value)"
-		},
-		"EC-075": {
-			"notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value)"
-		},
-		"EC-076": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/184#0",
-					"part": ".sgs-google-reviews__aggregate > .sgs-google-reviews__aggregate-main > .sgs-google-reviews__aggregate-text > .sgs-google-reviews__score-row > .sgs-google-reviews__count",
-					"property": "text",
-					"state": "rest",
-					"widths": [
-						375,
-						1440
-					],
-					"note": "draft 15 reviews -> clone 13 reviews"
-				}
-			],
-			"note": "G icon, 4.7, stars, 15 reviews, two buttons -> Google wordmark, \"13 reviews\", no score or stars; the two buttons are back",
-			"confidence": "value-aligned"
-		},
-		"EC-078": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-079": {
-			"rows": [
-				{
-					"surface": "shop",
-					"draftKey": "Root/267#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						768
-					],
-					"note": "draft 3790 -> clone 1576 (fill)"
-				}
-			],
-			"note": "filter rail: the clone shows the 1576px panel in the page at 768 where the draft has a button (700 is not a ledger width)",
-			"confidence": "one side"
-		},
-		"EC-080": {
-			"rows": [
-				{
-					"surface": "header",
-					"draftKey": "Root/45#0",
-					"part": ".sgs-cart__trigger > .sgs-cart__pill-label",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 16 -> clone 19"
-				}
-			],
-			"note": "\"16 frames\" -> \"Showing all 19 results\"",
-			"confidence": "value-aligned"
-		},
-		"EC-081": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/164#0",
-					"part": ".sgs-card-grid__item:nth-of-type(1) > .sgs-card-grid__image-wrap > .sgs-card-grid__no-image-label",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 13 -> clone 15"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/164#1",
-					"part": ".sgs-card-grid__item:nth-of-type(6) > .sgs-card-grid__image-wrap > .sgs-card-grid__no-image-label",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 13 -> clone 15"
-				}
-			],
-			"note": "81x44, white, square, 1px ink border, uppercase 12.5px 400 -> 335x44, black pill, 2px border, icon, 15px 600",
-			"confidence": "value-aligned"
-		},
-		"EC-082": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-083": {
-			"rows": [
-				{
-					"surface": "modal-size-guide",
-					"draftKey": "Root/1235#0",
-					"part": "",
-					"property": "column-gap",
-					"state": "open",
-					"widths": [
-						375
-					],
-					"note": "draft 16px -> clone 0px"
-				},
-				{
-					"surface": "modal-size-guide",
-					"draftKey": "Root/1235#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "open",
-					"widths": [
-						375
-					],
-					"note": "draft 16px -> clone 0px"
-				}
-			],
-			"note": "16px between heading (ends about y198) and sort (y214) -> 0px: heading ends y198, sort starts y198",
-			"confidence": "value-aligned"
-		},
-		"EC-085": {
-			"notInLedger": "value-not-measured: the filter chips, segments and labels take no font-size, height or padding row (the shop ledger pairs draft Root/249 and Root/278 with other clone elements, e.g. a 12px label with a 48px heading)"
-		},
-		"EC-086": {
-			"notInLedger": "value-not-measured: the filter chips, segments and labels take no font-size, height or padding row (the shop ledger pairs draft Root/249 and Root/278 with other clone elements, e.g. a 12px label with a 48px heading)"
-		},
-		"EC-087": {
-			"rows": [
-				{
-					"surface": "flow-choice-flow-add-prescription-lenses",
-					"draftKey": "Root/1321#0",
-					"part": ".sgs-choice-flow-question__title",
-					"property": "font-weight",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 500 -> clone 400"
-				}
-			],
-			"note": "price labels 12px; brand names 14.5px 500 -> price labels 14.5px; brand rows 14px 400",
-			"confidence": "value-aligned"
-		},
-		"EC-089": {
-			"notInLedger": "mispaired: the only row that held this item's values sits on a skeleton node whose live block is another block (ledger.json pairing.mismatched: shop), so the row is not this element's"
-		},
-		"EC-090": {
-			"notInLedger": "value-not-measured: the range slider track and thumb are pseudo-element looks; the ledger pairs no row to them"
-		},
-		"EC-091": {
-			"notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the filter pop-up at 375 is an opened state the ledger does not read)"
-		},
-		"EC-092": {
-			"notInLedger": "mispaired: the only row that held this item's values sits on a skeleton node whose live block is another block (ledger.json pairing.mismatched: shop), so the row is not this element's"
-		},
-		"EC-093": {
-			"rows": [
-				{
-					"surface": "header",
-					"draftKey": "Root/15#0",
-					"part": ".sgs-nav-bar-menu__bar",
-					"property": "shown",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft shown -> clone hidden"
-				},
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/51#0",
-					"part": "",
-					"property": "shown",
-					"state": "open",
-					"widths": [
-						375
-					],
-					"note": "draft shown -> clone hidden"
-				},
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/72#0",
-					"part": "",
-					"property": "shown",
-					"state": "open",
-					"widths": [
-						375
-					],
-					"note": "draft shown -> clone hidden"
-				},
-				{
-					"surface": "mega-menu-brands",
-					"draftKey": "Root/73#0",
-					"part": "",
-					"property": "shown",
-					"state": "open",
-					"widths": [
-						375
-					],
-					"note": "draft shown -> clone hidden"
-				}
-			],
-			"note": "category headings shown -> headings hidden, chevrons on the left, no brand search in the pop-up",
-			"confidence": "value-aligned"
-		},
-		"EC-094": {
-			"notInLedger": "behaviour: the breakpoints (1100, 1060, 1040, 900, 700) are widths the ledger does not read"
-		},
-		"EC-095": {
-			"notInLedger": "behaviour: the breakpoints (1100, 1060, 1040, 900, 700) are widths the ledger does not read"
-		},
-		"EC-096": {
-			"notInLedger": "behaviour: a parent item that points at EC-098, 099, 100, 103, 105, 106, 107 (and the missing star line); it has no measure of its own"
-		},
-		"EC-098": {
-			"notInLedger": "missing-content: the Polarised tag has no draft or clone row on the card"
-		},
-		"EC-100": {
-			"notInLedger": "value-not-measured: card body padding and the placeholder image words are in a product card the ledger rows (Frame Card) do not read at those parts"
-		},
-		"EC-105": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: the ledger read no hover rows on the shop or product page)"
-		},
-		"EC-106": {
-			"notInLedger": "value-not-measured: card body padding and the placeholder image words are in a product card the ledger rows (Frame Card) do not read at those parts"
-		},
-		"EC-107": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: the ledger read no hover rows on the shop or product page)"
-		},
-		"EC-108": {
-			"notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: the ledger read no hover rows on the shop or product page)"
-		},
-		"EC-109": {
-			"notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 62 rows) and no row holds this item's draft and clone value"
-		},
-		"EC-110": {
-			"notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 62 rows) and no row holds this item's draft and clone value"
-		},
-		"EC-111": {
-			"notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order)"
-		},
-		"EC-112": {
-			"rows": [
-				{
-					"surface": "about",
-					"draftKey": "Root/609#0",
-					"part": "",
-					"property": "font-weight",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 500 -> clone 600"
-				},
-				{
-					"surface": "contact",
-					"draftKey": "Root/666#0",
-					"part": "",
-					"property": "font-weight",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 500 -> clone 600"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/242#0",
-					"part": "",
-					"property": "font-weight",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 500 -> clone 600"
-				},
-				{
-					"surface": "header",
-					"draftKey": "Root/45#0",
-					"part": ".sgs-cart__trigger > .sgs-cart__pill-label",
-					"property": "y",
-					"state": "rest",
-					"widths": [
-						768,
-						1440
-					],
-					"note": "draft 11 -> clone 9"
-				}
-			],
-			"note": "price Playfair 38 500; picker labels 13px uppercase; option names 10.5px; instalments 12.5 -> price Outfit 17 700; labels 9.5px 600; option names 9.5px; instalments 16px",
-			"confidence": "value-aligned"
-		},
-		"EC-113": {
-			"notInLedger": "value-not-measured: the line under the price row has no ledger row (the only border rows are the accordion headers)"
-		},
-		"EC-114": {
-			"notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order)"
-		},
-		"EC-115": {
-			"notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order)"
-		},
-		"EC-116": {
-			"notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order)"
-		},
-		"EC-117": {
-			"notInLedger": "missing-content: colour name, \"Which size am I?\" and size tiles are missing in the clone and the ledger has no presence row for them"
-		},
-		"EC-118": {
-			"notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order)"
-		},
-		"EC-119": {
-			"notInLedger": "value-not-measured: the two buy buttons; the ledger rows for those elements compare equal-width columns, not the button text, stacking or width"
-		},
-		"EC-120": {
-			"notInLedger": "value-not-measured: buy box price, picker label and subline fonts have no ledger row (the product ledger lists no font-size or font-family row for them)"
-		},
-		"EC-121": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-122": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page)"
-		},
-		"EC-124": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page)"
-		},
-		"EC-125": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page)"
-		},
-		"EC-126": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page)"
-		},
-		"EC-127": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page)"
-		},
-		"EC-128": {
-			"notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 62 rows) and no row holds this item's draft and clone value"
-		},
-		"EC-129": {
-			"notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 62 rows) and no row holds this item's draft and clone value"
-		},
-		"EC-130": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-131": {
-			"notInLedger": "value-not-measured: the sale badge position at 768 has no ledger row"
-		},
-		"EC-132": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-133": {
-			"notInLedger": "value-not-measured: the gap from the last card to the footer has no single ledger row (only padding and heights of the Similar section)"
-		},
-		"EC-134": {
-			"notInLedger": "page-not-readable: recheck2 found nothing to read for this item"
-		},
-		"EC-138": {
-			"rows": [
-				{
-					"surface": "about",
-					"draftKey": "Root/609#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 155 -> clone 161"
-				}
-			],
-			"note": "label 14px, icon 19px, button 155 wide -> label size matches (weight 600 against 500), icon 24px, button 161 wide",
-			"confidence": "value-aligned"
-		},
-		"EC-143": {
-			"notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: the open accordion title and answer are read after a click)"
-		},
-		"EC-148": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-152": {
-			"rows": [
-				{
-					"surface": "contact",
-					"draftKey": "Root/677#0",
-					"part": "",
-					"property": "element",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft present -> clone missing at 375/768/1440 (fill)"
-				},
-				{
-					"surface": "contact",
-					"draftKey": "Root/700#0",
-					"part": "",
-					"property": "element",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft present -> clone missing at 375/768/1440 (fill)"
-				}
-			],
-			"note": "contact page business-info blocks present in the draft, missing in the clone",
-			"confidence": "element only"
-		},
-		"EC-153": {
-			"rows": [
-				{
-					"surface": "form-submit-contact",
-					"draftKey": "Root/684#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 243 -> clone 497"
-				},
-				{
-					"surface": "form-submit-contact",
-					"draftKey": "Root/684#0",
-					"part": ".sgs-form-field__input",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 243 -> clone 497"
-				},
-				{
-					"surface": "form-submit-contact",
-					"draftKey": "Root/685#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 243 -> clone 497"
-				},
-				{
-					"surface": "form-submit-contact",
-					"draftKey": "Root/685#0",
-					"part": ".sgs-form-field__input",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						1440
-					],
-					"note": "draft 243 -> clone 497"
-				}
-			],
-			"note": "two fields per row (243 + 243) -> one per row (497 wide each)",
-			"confidence": "value-aligned"
-		},
-		"EC-155": {
-			"notInLedger": "value-not-measured: no ledger row holds this value (the footer, contact and header rows that carry similar numbers belong to other elements)"
-		},
-		"EC-162": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-163": {
-			"rows": [
-				{
-					"surface": "contact",
-					"draftKey": "Root/701#0",
-					"part": ".sgs-business-info > .sgs-business-info__link > .sgs-business-info__icon > svg",
-					"property": "element",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft present -> clone missing at 375/768/1440 (fill)"
-				}
-			],
-			"note": "the address link of the map card is missing in the clone",
-			"confidence": "element only"
-		},
-		"EC-164": {
-			"notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value"
-		},
-		"EC-184": {
-			"notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them"
-		},
-		"EC-185": {
-			"rows": [
-				{
-					"surface": "form-submit-contact",
-					"draftKey": "Root/695#0",
-					"part": "",
-					"property": "column-gap",
-					"state": "sent",
-					"widths": [
-						1440
-					],
-					"note": "draft 14px -> clone 0px"
-				},
-				{
-					"surface": "form-submit-contact",
-					"draftKey": "Root/695#0",
-					"part": "",
-					"property": "row-gap",
-					"state": "sent",
-					"widths": [
-						1440
-					],
-					"note": "draft 14px -> clone 0px"
-				},
-				{
-					"surface": "flow-choice-flow-add-prescription-lenses",
-					"draftKey": "Root/1305#0",
-					"part": ".sgs-choice-flow__body > .sgs-choice-flow__inner > .sgs-container:nth-of-type(1) > .sgs-choice-flow-question",
-					"property": "column-gap",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 14px -> clone 0px"
-				},
-				{
-					"surface": "flow-choice-flow-add-prescription-lenses",
-					"draftKey": "Root/1305#0",
-					"part": ".sgs-choice-flow__body > .sgs-choice-flow__inner > .sgs-container:nth-of-type(1) > .sgs-choice-flow-question",
-					"property": "row-gap",
-					"state": "open",
-					"widths": [
-						1440
-					],
-					"note": "draft 14px -> clone 0px"
-				}
-			],
-			"note": "14px (input end y507 to next label y521) -> 0px (y503 to y503)",
-			"confidence": "value-aligned"
-		},
-		"EC-186": {
-			"notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them"
-		},
-		"EC-187": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/1142#0",
-					"part": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1) > .sgs-icon-list__text > .sgs-icon-list__item-link",
-					"property": "font-size",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 14px -> clone 16px"
-				}
-			],
-			"note": "labels 13, keep 14, forgotten 13.5, helper 12.5px -> labels 16, keep 13, forgotten 16, helper 16px",
-			"confidence": "value-aligned"
-		},
-		"EC-188": {
-			"notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them"
-		},
-		"EC-189": {
-			"notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them"
-		},
-		"EC-190": {
-			"notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them"
-		},
-		"EC-192": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-193": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-195": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-197": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-198": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-199": {
-			"rows": [
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-7",
-					"part": "",
-					"property": "color",
-					"state": "hover",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(111, 97, 82) -> clone rgb(20, 20, 20)"
-				},
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-8",
-					"part": "",
-					"property": "color",
-					"state": "hover",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(111, 97, 82) -> clone rgb(20, 20, 20)"
-				},
-				{
-					"surface": "footer",
-					"draftKey": "Root/1136#0",
-					"part": "",
-					"property": "color",
-					"state": "hover",
-					"widths": [
-						1440
-					],
-					"note": "draft rgb(111, 97, 82) -> clone rgb(20, 20, 20)"
-				}
-			],
-			"note": "option \"Free\" rgb(111,97,82), descriptions rgb(94,88,79), field words grey placeholders -> \"Free\" and descriptions rgb(20,20,20); field words ink labels",
-			"confidence": "value-aligned"
-		},
-		"EC-200": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-202": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-204": {
-			"notInLedger": "mispaired: the only row that held this item's values sits on a skeleton node whose live block is another block (ledger.json pairing.mismatched: shop), so the row is not this element's"
-		},
-		"EC-205": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-206": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-209": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-210": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-212": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-213": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		},
-		"EC-214": {
-			"notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 59 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value"
-		}
-	}
+ "client": "eye-care-ward-end",
+ "ledger": {
+  "site": "http://localhost:8189 (local-mediatest-ec-base)",
+  "records": "E:/sgs-tmp/wt-ec-base/sites/eye-care-ward-end/build",
+  "run": "2026-12-17",
+  "runFolder": "E:/sgs-tmp/ledger-ec/states-1217-1734",
+  "surfacesRead": [
+   "about",
+   "contact",
+   "drawer-eye-care-birmingham",
+   "flow-choice-flow-add-prescription-lenses",
+   "footer",
+   "form-submit-contact",
+   "header",
+   "help",
+   "home",
+   "mega-menu-brands",
+   "mega-menu-help",
+   "mega-menu-lenses",
+   "mega-menu-sunglasses",
+   "modal-size-guide",
+   "my-account",
+   "prescription-lenses",
+   "product",
+   "shop",
+   "template-checkout",
+   "template-order-confirmation"
+  ],
+  "pairingMismatched": [],
+  "note": "Rows value-aligned to today's hand checks (E:/sgs-tmp/manual-check-1217/ec/recheck-1217b.json, last in the --recheck order) and to the 10 December recheck2 reads for items not re-read: each mapped row holds the item's draft value and clone value (lib/register-candidates.mjs::valueNamed) on the item's own element, at a width the item names; a row that held both values on another element is dropped. Every surface of the run pairs cleanly (pairing.mismatched empty on all 20), so the old mispaired reasons are re-judged. Items found fixed on the live clone on 17 December carry fixed-live with the evidence file. Surfaces read with states (overlays, hover, declared click states, checkout with a basket, Gucci)."
+ },
+ "items": {
+  "EC-001": {
+   "rows": [
+    {
+     "surface": "header",
+     "draftKey": "Root/8#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 1440 -> clone 1325"
+    }
+   ],
+   "note": "bar 1440 wide, items spread edge to edge (first icon x24, last label ends 1416) -> bar 1325 wide centred (margin 57.5 each side), items x81-1359; icons no longer overlap tex",
+   "confidence": "value-aligned"
+  },
+  "EC-002": {
+   "notInLedger": "motion: the marquee below the breakpoint and the two-per-line layout at 768 are behaviours; the ledger holds no row for the overflow Re-judged 2026-12-17 on states-1217-1734: the one row holding none and 375px (drawer Root/1162#0 max-width) is the drawer, not the brand strip; on 17 December at 768 the clone shows all four claims on one line running off the right edge, so the item stays open."
+  },
+  "EC-003": {
+   "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-006": {
+   "notInLedger": "behaviour: the burger-to-links breakpoint (1024 and 1059/1060) is not a ledger width Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-008": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 375: draft burger bars 6.5px apart (y70.8 / 77.3); clone same 6.5px apart (evidence E:/sgs-tmp/manual-check-1217/ec/out/old-1.json)"
+  },
+  "EC-009": {
+   "rows": [
+    {
+     "surface": "header",
+     "draftKey": "Root/28#0",
+     "part": "",
+     "property": "h",
+     "state": "scrolled",
+     "widths": [
+      1440
+     ],
+     "note": "draft 26 -> clone 32"
+    },
+    {
+     "surface": "header",
+     "draftKey": "Root/29#0",
+     "part": "",
+     "property": "h",
+     "state": "scrolled",
+     "widths": [
+      1440
+     ],
+     "note": "draft 18 -> clone 22"
+    },
+    {
+     "surface": "header",
+     "draftKey": "Root/29#0",
+     "part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+     "property": "w",
+     "state": "scrolled",
+     "widths": [
+      1440
+     ],
+     "note": "draft 40 -> clone 48"
+    },
+    {
+     "surface": "header",
+     "draftKey": "Root/29#0",
+     "part": ".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el",
+     "property": "h",
+     "state": "scrolled",
+     "widths": [
+      1440
+     ],
+     "note": "draft 18 -> clone 22"
+    }
+   ],
+   "note": "scrolled logos 40x18 and 92x26 -> stay 48x22 and 110x32 while the header shrinks",
+   "confidence": "value-aligned"
+  },
+  "EC-010": {
+   "rows": [
+    {
+     "surface": "header",
+     "draftKey": "Root/17#0",
+     "part": ".sgs-nav-bar-menu__toggle-wrap > .sgs-nav-bar-menu__burger",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375
+     ],
+     "note": "draft 38 -> clone 44"
+    }
+   ],
+   "note": "burger box 38 wide -> 44 wide at 375 (header Root/17#0, the burger inside .sgs-nav-bar-menu__toggle-wrap); the old rows (Root/15#0 and Root/31#0 columns) named the header columns, not the burger",
+   "confidence": "value-aligned"
+  },
+  "EC-012": {
+   "rows": [
+    {
+     "surface": "footer",
+     "draftKey": "Root/1158#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375
+     ],
+     "note": "draft 54 -> clone 51"
+    }
+   ],
+   "note": "floating WhatsApp 54x52, icon 22 -> 50.5x52, icon 18.5 at 375 (footer Root/1158#0 is the floating button, live .cr-ref-footer-25 51x52); the old font-size and help rows named other elements and are dropped",
+   "confidence": "value-aligned"
+  },
+  "EC-013": {
+   "notInLedger": "motion: the drawer item entrance delay is an animation Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-014": {
+   "rows": [
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "draftKey": "Root/1163#0",
+     "part": "",
+     "property": "x",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 24 -> clone 48"
+    },
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "draftKey": "Root/1166#0",
+     "part": "",
+     "property": "x",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 24 -> clone 48"
+    },
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "draftKey": "Root/1172#0",
+     "part": "",
+     "property": "x",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 24 -> clone 48"
+    },
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "draftKey": "Root/1177#0",
+     "part": "",
+     "property": "x",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 24 -> clone 48"
+    }
+   ],
+   "note": "logo left and one close (x321) in the top strip; content at x24 -> one close icon, drawn over the logo at the top left; content inset to x48 (24px further in",
+   "confidence": "value-aligned"
+  },
+  "EC-015": {
+   "rows": [
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "draftKey": "Root/1167#0",
+     "part": ".sgs-nav-drawer-menu__bar > .sgs-nav-drawer-menu__item:nth-of-type(1) > .sgs-nav-drawer-menu__link",
+     "property": "text",
+     "state": "open",
+     "widths": [
+      375
+     ],
+     "note": "draft Sunglasses -> clone Shop"
+    }
+   ],
+   "note": "drawer links Sunglasses, Brands, Prescription lenses, ..., Size guide -> Shop, Brands, Prescription lenses; no Size guide",
+   "confidence": "value-aligned"
+  },
+  "EC-017": {
+   "rows": [
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "draftKey": "Root/1178#0",
+     "part": "",
+     "property": "w",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 327 -> clone 154"
+    }
+   ],
+   "note": "phone card 327 wide (full row) -> 154 wide; social cards 91 wide with 30px shapes",
+   "confidence": "value-aligned"
+  },
+  "EC-018": {
+   "notInLedger": "value-not-measured: no ledger row holds this value (the footer, contact and header rows that carry similar numbers belong to other elements) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-019": {
+   "rows": [
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "ref": "cr-ref-drawer-eye-care-birmingham-8",
+     "part": "",
+     "property": "w",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 102 -> clone 91"
+    },
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "ref": "cr-ref-drawer-eye-care-birmingham-9",
+     "part": "",
+     "property": "w",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 102 -> clone 91"
+    },
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "ref": "cr-ref-drawer-eye-care-birmingham-10",
+     "part": "",
+     "property": "w",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 102 -> clone 91"
+    },
+    {
+     "surface": "drawer-eye-care-birmingham",
+     "ref": "cr-ref-drawer-eye-care-birmingham-8",
+     "part": "",
+     "property": "paint-w",
+     "state": "open",
+     "widths": [
+      375,
+      768
+     ],
+     "note": "draft 102 -> clone 30"
+    }
+   ],
+   "note": "three cards 102 wide each, filling the row -> link boxes 91 wide but the painted card (icon shape) 30px, 44px for WhatsApp",
+   "confidence": "value-aligned"
+  },
+  "EC-022": {
+   "notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the close glyph of the bag drawer / filter pop-up; the ledger reads no opened overlay) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-023": {
+   "rows": [
+    {
+     "surface": "home",
+     "draftKey": "Root/159#0",
+     "part": ".sgs-card-grid__item:nth-of-type(1)",
+     "property": "color",
+     "state": "hover",
+     "widths": [
+      1440
+     ],
+     "note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root/159#1",
+     "part": ".sgs-card-grid__item:nth-of-type(2)",
+     "property": "color",
+     "state": "hover",
+     "widths": [
+      1440
+     ],
+     "note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root/159#2",
+     "part": ".sgs-card-grid__item:nth-of-type(3)",
+     "property": "color",
+     "state": "hover",
+     "widths": [
+      1440
+     ],
+     "note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root/159#3",
+     "part": ".sgs-card-grid__item:nth-of-type(4)",
+     "property": "color",
+     "state": "hover",
+     "widths": [
+      1440
+     ],
+     "note": "draft rgb(20, 20, 20) -> clone rgb(250, 248, 245)"
+    }
+   ],
+   "note": "item name and price stay rgb(20,20,20) on the white panel -> item name and price turn rgb(250,248,245) on the white panel while the pointer is on the d",
+   "confidence": "value-aligned"
+  },
+  "EC-027": {
+   "notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the add-to-bag message and the bag drawer are opened states; the ledger reads neither) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-028": {
+   "notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the add-to-bag message and the bag drawer are opened states; the ledger reads neither) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-029": {
+   "notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the add-to-bag message and the bag drawer are opened states; the ledger reads neither) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-032": {
+   "rows": [
+    {
+     "surface": "footer",
+     "ref": "cr-ref-footer-7",
+     "part": ".sgs-icon__shape > .sgs-icon__svg",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 18 -> clone 32"
+    },
+    {
+     "surface": "footer",
+     "ref": "cr-ref-footer-7",
+     "part": ".sgs-icon__shape > .sgs-icon__svg",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 18 -> clone 32"
+    },
+    {
+     "surface": "footer",
+     "ref": "cr-ref-footer-8",
+     "part": ".sgs-icon__shape > .sgs-icon__svg",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 18 -> clone 32"
+    },
+    {
+     "surface": "footer",
+     "ref": "cr-ref-footer-8",
+     "part": ".sgs-icon__shape > .sgs-icon__svg",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 18 -> clone 32"
+    }
+   ],
+   "note": "18x18 full-colour image glyphs -> 32x32 svg glyphs; Instagram fill white on white (invisible)",
+   "confidence": "value-aligned"
+  },
+  "EC-034": {
+   "rows": [
+    {
+     "surface": "footer",
+     "draftKey": "Root/1141#0",
+     "part": ".sgs-icon-list__heading",
+     "property": "color",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft rgb(119, 113, 106) -> clone rgb(20, 20, 20)"
+    }
+   ],
+   "note": "Shop, Help, Visit or call: 11.5px uppercase rgb(119,113,106) -> all three 11.5px uppercase but rgb(20,20,20)",
+   "confidence": "value-aligned"
+  },
+  "EC-035": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-036": {
+   "rows": [
+    {
+     "surface": "footer",
+     "draftKey": "Root/1155#0",
+     "part": "",
+     "property": "x",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 1330 -> clone 546"
+    }
+   ],
+   "note": "copyright one line 512 wide; Privacy/Terms at the right (x1330) -> copyright one line 512 wide; Privacy/Terms sit just after it at x546",
+   "confidence": "value-aligned"
+  },
+  "EC-040": {
+   "notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a mega menu panel is an opened state the ledger does not read (the four mega-menu surfaces give 0 rows)) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-042": {
+   "rows": [
+    {
+     "surface": "mega-menu-brands",
+     "draftKey": "Root/73#0",
+     "part": "",
+     "property": "font-family",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft Outfit, system-ui, sans-serif -> clone ui-monospace, SFMono-Regular, Menlo, Con"
+    },
+    {
+     "surface": "mega-menu-brands",
+     "draftKey": "Root/73#0",
+     "part": "",
+     "property": "letter-spacing",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft 2.3px -> clone 1.54px"
+    },
+    {
+     "surface": "mega-menu-brands",
+     "draftKey": "Root/73#0",
+     "part": "",
+     "property": "color",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft rgb(119, 113, 106) -> clone rgb(94, 88, 79)"
+    },
+    {
+     "surface": "mega-menu-brands",
+     "draftKey": "Root/79#0",
+     "part": "",
+     "property": "font-family",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft Outfit, system-ui, sans-serif -> clone ui-monospace, SFMono-Regular, Menlo, Con"
+    }
+   ],
+   "note": "BY STYLE, SHOP BY: Outfit 11.5px, 2.3px tracking, rgb(119,113,106) -> shown, but ui-monospace 11px weight 500, 1.54px tracking, rgb(94,88,79)",
+   "confidence": "value-aligned"
+  },
+  "EC-049": {
+   "rows": [
+    {
+     "surface": "footer",
+     "draftKey": "Root/1141#0",
+     "part": ".sgs-icon-list__heading",
+     "property": "color",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft rgb(119, 113, 106) -> clone rgb(20, 20, 20)"
+    }
+   ],
+   "note": "name 14px spaced 2.8px; count 11.5px rgb(119,113,106); name to count 27px -> name matches; count 9.5px rgb(20,20,20); name to count 21px",
+   "confidence": "value-aligned"
+  },
+  "EC-050": {
+   "rows": [
+    {
+     "surface": "mega-menu-brands",
+     "draftKey": "Root/73#0",
+     "part": "",
+     "property": "font-family",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft Outfit 11.5px (line-height 17.25px) -> clone ui-monospace"
+    }
+   ],
+   "note": "the ALL 40 BRANDS heading font: Outfit against ui-monospace; the 30px gap now matches",
+   "confidence": "judged"
+  },
+  "EC-051": {
+   "rows": [
+    {
+     "surface": "mega-menu-brands",
+     "draftKey": "Root/80#0",
+     "part": "",
+     "property": "h",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft 196 -> clone 358"
+    },
+    {
+     "surface": "mega-menu-brands",
+     "draftKey": "Root/80#0",
+     "part": "",
+     "property": "row-gap",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft 2px -> clone 20px"
+    }
+   ],
+   "note": "seven columns, rows 2px apart, list 196px tall -> seven columns now, rows 20px apart plus doubled 5px padding, list 358px tall",
+   "confidence": "value-aligned"
+  },
+  "EC-056": {
+   "notInLedger": "value-not-measured: no ledger row holds this value (the footer, contact and header rows that carry similar numbers belong to other elements) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-057": {
+   "notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: a mega menu panel is an opened state the ledger does not read (the four mega-menu surfaces give 0 rows)) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-058": {
+   "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-066": {
+   "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-068": {
+   "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-069": {
+   "rows": [
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#0/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#1/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#2/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#3/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#4/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#5/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#6/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root>Frame Card@137#7/0#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 446 -> clone 413"
+    }
+   ],
+   "note": "card 446 high with rating, SAVE badge, old price -> 413 high: no rating, retail price label",
+   "confidence": "value-aligned"
+  },
+  "EC-070": {
+   "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: the rows holding 16px and 17.5px (product Root/418#1 tabs line-height) are the tab labels, not the card brand name."
+  },
+  "EC-071": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-073": {
+   "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-075": {
+   "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: the rows holding 28px and 0px (drawer Root/1177#0 and shop Root/267#0 padding-top) are other sections, not the gap above the reviews card on the product page."
+  },
+  "EC-076": {
+   "rows": [
+    {
+     "surface": "home",
+     "draftKey": "Root/184#0",
+     "part": ".sgs-google-reviews__aggregate > .sgs-google-reviews__aggregate-main > .sgs-google-reviews__aggregate-text > .sgs-google-reviews__score-row > .sgs-google-reviews__count",
+     "property": "text",
+     "state": "rest",
+     "widths": [
+      375,
+      1440
+     ],
+     "note": "draft 15 reviews -> clone 13 reviews"
+    }
+   ],
+   "note": "G icon, 4.7, stars, 15 reviews, two buttons -> Google wordmark, \"13 reviews\", no score or stars; the two buttons are back",
+   "confidence": "value-aligned"
+  },
+  "EC-078": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-079": {
+   "notInLedger": "value-not-measured: Filter button position at 768 (beside the sort row, y204, against below it, y301): shop filter elements, pseudo elements and the filter pop-up; the shop ledger pairs 25 nodes and no row holds this item (the old row, Root/267#0 height 3790 against 1576, is a different value). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-080": {
+   "rows": [
+    {
+     "surface": "header",
+     "draftKey": "Root/45#0",
+     "part": ".sgs-cart__trigger > .sgs-cart__pill-label",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 16 -> clone 19"
+    }
+   ],
+   "note": "\"16 frames\" -> \"Showing all 19 results\"",
+   "confidence": "value-aligned"
+  },
+  "EC-081": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 768,375: draft Filter button 81x44 white 1px border 12.5px uppercase 400; clone same look (evidence E:/sgs-tmp/manual-check-1217/ec/out/old-1.json)"
+  },
+  "EC-082": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-083": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 375: draft heading ends y198, sort starts y214; clone same (evidence E:/sgs-tmp/manual-check-1217/ec/out/old-1.json)"
+  },
+  "EC-085": {
+   "notInLedger": "value-not-measured: the filter chips, segments and labels take no font-size, height or padding row (the shop ledger pairs draft Root/249 and Root/278 with other clone elements, e.g. a 12px label with a 48px heading) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-086": {
+   "notInLedger": "value-not-measured: the filter chips, segments and labels take no font-size, height or padding row (the shop ledger pairs draft Root/249 and Root/278 with other clone elements, e.g. a 12px label with a 48px heading) Re-judged 2026-12-17 on states-1217-1734: the rows holding 0px and 10px (form, help, prescription-lenses and product tab margins) are other elements."
+  },
+  "EC-087": {
+   "notInLedger": "value-not-measured: price label size in the shop filter (12px against 14.5px): shop (546 rows, 25 nodes paired) holds no row with both values. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-089": {
+   "rows": [
+    {
+     "surface": "shop",
+     "draftKey": "Root/305#0",
+     "part": "",
+     "property": "h",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 40 -> clone 66"
+    }
+   ],
+   "note": "brand search: draft one input 40 high -> clone filter-search wrapper 66 high (shop pairing is clean today: 25 nodes checked, none mismatched; the old mispaired reason no longer holds)",
+   "confidence": "value-aligned"
+  },
+  "EC-090": {
+   "notInLedger": "value-not-measured: the range slider track and thumb are pseudo-element looks; the ledger pairs no row to them Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-091": {
+   "notInLedger": "value-not-measured: the opened overlay is read now (state open on the drawer, mega-menu and modal surfaces, and the bag drawer by its walker opener) and no row holds this item's draft and clone value (earlier reason: the filter pop-up at 375 is an opened state the ledger does not read) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-092": {
+   "notInLedger": "value-not-measured: close button glyph (28px x in a 44px button against a 20x20 svg): the shop and drawer ledgers pair the button but no row holds the glyph sizes; the shop pairing is clean today, so the old mispaired reason no longer holds. Re-judged 2026-12-17 on states-1217-1734: the rows that hold 28/20 or 18/20 (header Root/15#0 x@768, home Root/208#0 reviews arrow icons) are other elements."
+  },
+  "EC-093": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440: draft no Show more button; clone no Show more button; 17 brands listed (evidence E:/sgs-tmp/manual-check-1217/ec/out/old-1.json)"
+  },
+  "EC-094": {
+   "notInLedger": "behaviour: the breakpoints (1100, 1060, 1040, 900, 700) are widths the ledger does not read Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-095": {
+   "notInLedger": "behaviour: the breakpoints (1100, 1060, 1040, 900, 700) are widths the ledger does not read Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-096": {
+   "notInLedger": "behaviour: a parent item that points at EC-098, 099, 100, 103, 105, 106, 107 (and the missing star line); it has no measure of its own Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-098": {
+   "notInLedger": "missing-content: the Polarised tag has no draft or clone row on the card Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-100": {
+   "notInLedger": "value-not-measured: card body padding and the placeholder image words are in a product card the ledger rows (Frame Card) do not read at those parts Re-judged 2026-12-17 on states-1217-1734: the rows holding 18px and 20px (home reviews arrow icons) are other elements."
+  },
+  "EC-105": {
+   "notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: the ledger read no hover rows on the shop or product page) Re-judged 2026-12-17 on states-1217-1734: hover is read; the rows holding scale-like values (flow border, help opacity, brand strip opacity, product tab gap) are other elements."
+  },
+  "EC-106": {
+   "notInLedger": "value-not-measured: card body padding and the placeholder image words are in a product card the ledger rows (Frame Card) do not read at those parts Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-107": {
+   "notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: the ledger read no hover rows on the shop or product page) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-108": {
+   "notInLedger": "value-not-measured: hover is read now (state hover, widths of 1024 and more, on paired elements) and no hover row holds this item's draft and clone value (earlier reason: the ledger read no hover rows on the shop or product page) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-109": {
+   "notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 38 rows) and no row holds this item's draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-110": {
+   "notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 38 rows) and no row holds this item's draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-111": {
+   "notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-112": {
+   "rows": [
+    {
+     "surface": "about",
+     "draftKey": "Root/609#0",
+     "part": "",
+     "property": "font-weight",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 500 -> clone 600"
+    },
+    {
+     "surface": "contact",
+     "draftKey": "Root/666#0",
+     "part": "",
+     "property": "font-weight",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 500 -> clone 600"
+    },
+    {
+     "surface": "home",
+     "draftKey": "Root/242#0",
+     "part": "",
+     "property": "font-weight",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 500 -> clone 600"
+    },
+    {
+     "surface": "header",
+     "draftKey": "Root/45#0",
+     "part": ".sgs-cart__trigger > .sgs-cart__pill-label",
+     "property": "y",
+     "state": "rest",
+     "widths": [
+      768,
+      1440
+     ],
+     "note": "draft 11 -> clone 9"
+    }
+   ],
+   "note": "price Playfair 38 500; picker labels 13px uppercase; option names 10.5px; instalments 12.5 -> price Outfit 17 700; labels 9.5px 600; option names 9.5px; instalments 16px",
+   "confidence": "value-aligned"
+  },
+  "EC-113": {
+   "notInLedger": "value-not-measured: the line under the price row has no ledger row (the only border rows are the accordion headers) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-114": {
+   "notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-115": {
+   "notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-116": {
+   "notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-117": {
+   "notInLedger": "missing-content: colour name, \"Which size am I?\" and size tiles are missing in the clone and the ledger has no presence row for them Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-118": {
+   "notInLedger": "value-not-measured: the order of the buy box elements; the product ledger pairs them to other elements (no single row holds the draft order against the clone order) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-119": {
+   "notInLedger": "value-not-measured: the two buy buttons; the ledger rows for those elements compare equal-width columns, not the button text, stacking or width Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-120": {
+   "notInLedger": "value-not-measured: buy box price, picker label and subline fonts have no ledger row (the product ledger lists no font-size or font-family row for them) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-121": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: the rows holding 14px and 12px (choice-flow footer gap) are another element, not the list rows."
+  },
+  "EC-122": {
+   "notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-124": {
+   "notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-125": {
+   "notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-126": {
+   "notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-127": {
+   "notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: tab and accordion open states; the ledger reads only the resting page) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-128": {
+   "notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 38 rows) and no row holds this item's draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-129": {
+   "notInLedger": "value-not-measured: the Gucci product page is read now (product state gucci, 38 rows) and no row holds this item's draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-130": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-131": {
+   "notInLedger": "value-not-measured: the sale badge position at 768 has no ledger row Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-132": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-133": {
+   "notInLedger": "value-not-measured: the gap from the last card to the footer has no single ledger row (only padding and heights of the Similar section) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-134": {
+   "notInLedger": "page-not-readable: recheck2 found nothing to read for this item Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-138": {
+   "rows": [
+    {
+     "surface": "about",
+     "draftKey": "Root/609#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375,
+      1440
+     ],
+     "note": "draft 155 -> clone 152"
+    }
+   ],
+   "note": "About button 155 wide, icon 19 -> 152.3 wide, icon 16",
+   "confidence": "value-aligned"
+  },
+  "EC-143": {
+   "notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: the open accordion title and answer are read after a click) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-148": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-152": {
+   "rows": [
+    {
+     "surface": "contact",
+     "draftKey": "Root/677#0",
+     "part": "",
+     "property": "element",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft present -> clone missing at 375/768/1440 (fill)"
+    },
+    {
+     "surface": "contact",
+     "draftKey": "Root/700#0",
+     "part": "",
+     "property": "element",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft present -> clone missing at 375/768/1440 (fill)"
+    }
+   ],
+   "note": "contact page business-info blocks present in the draft, missing in the clone",
+   "confidence": "element only"
+  },
+  "EC-153": {
+   "rows": [
+    {
+     "surface": "form-submit-contact",
+     "draftKey": "Root/684#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 243 -> clone 497"
+    },
+    {
+     "surface": "form-submit-contact",
+     "draftKey": "Root/684#0",
+     "part": ".sgs-form-field__input",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 243 -> clone 497"
+    },
+    {
+     "surface": "form-submit-contact",
+     "draftKey": "Root/685#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 243 -> clone 497"
+    },
+    {
+     "surface": "form-submit-contact",
+     "draftKey": "Root/685#0",
+     "part": ".sgs-form-field__input",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 243 -> clone 497"
+    }
+   ],
+   "note": "two fields per row (243 + 243) -> one per row (497 wide each)",
+   "confidence": "value-aligned"
+  },
+  "EC-155": {
+   "notInLedger": "value-not-measured: no ledger row holds this value (the footer, contact and header rows that carry similar numbers belong to other elements) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-162": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-163": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,375: draft address beside map (y1649 at 375); clone address beside map (y1648 at 375) (evidence E:/sgs-tmp/manual-check-1217/ec/out/old-1.json)"
+  },
+  "EC-164": {
+   "notInLedger": "value-not-measured: the rows the earlier map named are gone from the run (they paired the draft element with another live block) and no row holds this draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-184": {
+   "notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-185": {
+   "rows": [
+    {
+     "surface": "form-submit-contact",
+     "draftKey": "Root/695#0",
+     "part": "",
+     "property": "column-gap",
+     "state": "sent",
+     "widths": [
+      1440
+     ],
+     "note": "draft 14px -> clone 0px"
+    },
+    {
+     "surface": "form-submit-contact",
+     "draftKey": "Root/695#0",
+     "part": "",
+     "property": "row-gap",
+     "state": "sent",
+     "widths": [
+      1440
+     ],
+     "note": "draft 14px -> clone 0px"
+    },
+    {
+     "surface": "flow-choice-flow-add-prescription-lenses",
+     "draftKey": "Root/1305#0",
+     "part": ".sgs-choice-flow__body > .sgs-choice-flow__inner > .sgs-container:nth-of-type(1) > .sgs-choice-flow-question",
+     "property": "column-gap",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft 14px -> clone 0px"
+    },
+    {
+     "surface": "flow-choice-flow-add-prescription-lenses",
+     "draftKey": "Root/1305#0",
+     "part": ".sgs-choice-flow__body > .sgs-choice-flow__inner > .sgs-container:nth-of-type(1) > .sgs-choice-flow-question",
+     "property": "row-gap",
+     "state": "open",
+     "widths": [
+      1440
+     ],
+     "note": "draft 14px -> clone 0px"
+    }
+   ],
+   "note": "14px (input end y507 to next label y521) -> 0px (y503 to y503)",
+   "confidence": "value-aligned"
+  },
+  "EC-186": {
+   "notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-187": {
+   "rows": [
+    {
+     "surface": "footer",
+     "draftKey": "Root/1142#0",
+     "part": ".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1) > .sgs-icon-list__text > .sgs-icon-list__item-link",
+     "property": "font-size",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 14px -> clone 16px"
+    }
+   ],
+   "note": "labels 13, keep 14, forgotten 13.5, helper 12.5px -> labels 16, keep 13, forgotten 16, helper 16px",
+   "confidence": "value-aligned"
+  },
+  "EC-188": {
+   "notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-189": {
+   "notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-190": {
+   "notInLedger": "value-not-measured: the sign-in form fields are absorbed into sgs/account; every draft form element (Root/862 to Root/883) is unpaired with no live element, so the ledger holds no spacing, font or position row for them Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-192": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-193": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-195": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-197": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-198": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-199": {
+   "notInLedger": "value-not-measured: delivery option colours (\"Free\" and descriptions on the checkout): the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-200": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-202": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-204": {
+   "notInLedger": "value-not-measured: checkout tick boxes (18x18, no border against 20x18, 1px border): the checkout is read with a basket but its tick boxes sit in WooCommerce blocks that no skeleton node pairs; the shop pairing is clean today, so the old mispaired reason no longer holds. Re-judged 2026-12-17 on states-1217-1734: the rows that hold 28/20 or 18/20 (header Root/15#0 x@768, home Root/208#0 reviews arrow icons) are other elements."
+  },
+  "EC-205": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-206": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-209": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-210": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-212": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-213": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
+  },
+  "EC-214": {
+   "notInLedger": "value-not-measured: the checkout is read now with a product in the basket on both sides (template-checkout, 79 rows) but the draft elements of this item are absorbed into WooCommerce checkout blocks that no skeleton node pairs, so no row holds its draft and clone value Re-judged 2026-12-17 on states-1217-1734: the one row holding 28 and 20 (header Root/15#0 x@375) is the header, not the checkout spacing."
+  },
+  "EC-215": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 700,1024,1160,1440: draft phone hides below 1160px, no ellipsis; clone phone hides below 1160px, no ellipsis; no cut-off text at any width 700-1440 (evidence E:/sgs-tmp/manual-check-1217/ec/out/chrome1-c-1440.json)"
+  },
+  "EC-216": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,768,375: draft 15.5px / 500 Playfair; clone 15.5px / 500 Playfair (evidence E:/sgs-tmp/manual-check-1217/ec/out/home-c-1440.json)"
+  },
+  "EC-217": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,768,375: draft gradient tint full height, band means (pixel crop); clone identical overlay full height; band means match (evidence E:/sgs-tmp/manual-check-1217/ec/shots/P-hero-768.png)"
+  },
+  "EC-218": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440: draft h1 and button move 1:1 with scroll; image offset factor 0.18; clone same: text moves with scroll, only the image offsets at 0.18 (evidence E:/sgs-tmp/manual-check-1217/ec/out/zoom.json)"
+  },
+  "EC-219": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,768,375: draft pixel strip below brand slider; clone pixel strip matches (evidence E:/sgs-tmp/manual-check-1217/ec/shots/P-hero-768.png)"
+  },
+  "EC-220": {
+   "rows": [
+    {
+     "surface": "contact",
+     "draftKey": "Root/666#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375,
+      768,
+      1440
+     ],
+     "note": "draft 238 -> clone 234"
+    }
+   ],
+   "note": "WhatsApp button 238 wide (text box 238) -> 234 wide (text box 153); the form box height and the Send message offset have no row",
+   "confidence": "value-aligned"
+  },
+  "EC-221": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,768,375: draft tick circle pops 48 to 72 to 64 wide; clone same pop sequence 48 to 72 to 64 (evidence E:/sgs-tmp/manual-check-1217/ec/shots/done-c-1440.png)"
+  },
+  "EC-222": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440: draft Back to the shop button does not rise; clone does not rise (evidence E:/sgs-tmp/manual-check-1217/ec/out/hovprod-c.json)"
+  },
+  "EC-223": {
+   "notInLedger": "behaviour: the footer \"All brands\" element is an anchor with a click handler in the draft and a span in the clone; the ledger reads no href or click, and no footer tag row names it. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-225": {
+   "notInLedger": "missing-content: the draft lists 40 brands in the brand filter and every product has a picture; the clone catalogue holds three test brands and no pictures: catalogue data, not a ledger property. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-226": {
+   "notInLedger": "value-not-measured: Brands mega panel names start x 52/246/1021 against 64/258/1033 and case: mega-menu-brands (155 rows, 6 nodes paired) holds no row with both. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-227": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,375: draft hero image zooms 1555 to 1440 wide over 3s (ease-out); clone hero image zooms 1548 to 1440 over 3s; the zoom is the wrapper .sgs-bg-media scale 1.075 to 1 (evidence E:/sgs-tmp/manual-check-1217/ec/out/hero2.json)"
+  },
+  "EC-228": {
+   "notInLedger": "behaviour: the Sunglasses mega shortcuts: where the link goes (draft href # opening the filtered shop, clone /shop/) is a target, not a measured value. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-229": {
+   "notInLedger": "behaviour: phone-menu \"Brands\" opens the shop All brands view in the draft and the plain shop in the clone: a link target. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-230": {
+   "notInLedger": "behaviour: the signed-in account state prints the sign-in hero; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-231": {
+   "notInLedger": "missing-content: the draft drawer carries a 97x28 wordmark at 24,28 and the clone has none; the close X now matches. No row holds it. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-232": {
+   "notInLedger": "motion: the close fade (draft vanishes at once, clone fades about 300 to 400ms) is an animation the ledger does not sample. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-233": {
+   "notInLedger": "value-not-measured: sign-in form input widths and start x: the form sits inside sgs/account and the draft form elements are unpaired with no live element; the ledger holds my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-234": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 375: draft open fade: one opacity chain; clone identical opacity chain (evidence E:/sgs-tmp/manual-check-1217/ec/out/drawer-c-375.json)"
+  },
+  "EC-235": {
+   "notInLedger": "value-not-measured: address card border and padding: the form sits inside sgs/account and the draft form elements are unpaired with no live element; the ledger holds my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-238": {
+   "notInLedger": "value-not-measured: Klarna line size and colour in the cart drawer: the bag drawer is an opened state and no row holds this item. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-241": {
+   "notInLedger": "motion: Checkout hover in the cart drawer (background 20 to 42, text unchanged): a hover state of the opened bag drawer; no hover row holds it. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-243": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,768,375: draft photo column 733 / 664 / 333; clone photo 731x731 loaded; 733 col at 1440, 664 at 768, 333 at 375 (evidence E:/sgs-tmp/manual-check-1217/ec/out/prod-c-1440.json)"
+  },
+  "EC-245": {
+   "notInLedger": "value-not-measured: cart drawer item row height, link height and title size: the bag drawer is an opened state and no row holds this item. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-247": {
+   "notInLedger": "value-not-measured: empty brand slots after Ferrari Scuderia filled stone grey in the draft: mega-menu-brands (155 rows, 6 nodes paired) pairs no row to the empty slots. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-248": {
+   "notInLedger": "value-not-measured: drawer phone card pinned to the drawer bottom (y 894/682) against following the links (y 657/569): drawer-eye-care-birmingham (85 rows, 9 nodes paired) holds no y row with both. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-249": {
+   "notInLedger": "value-not-measured: Women and Men buttons painted white against transparent: shop (546 rows, 25 nodes paired) holds no row with both values. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-250": {
+   "notInLedger": "value-not-measured: price range slider: one input and 12px labels against two inputs and 14.5px labels: shop (546 rows, 25 nodes paired) holds no row with both values. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-253": {
+   "notInLedger": "value-not-measured: count and chevron spacing (a 4.9px ::after chevron): shop (546 rows, 25 nodes paired) holds no row with both values. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-254": {
+   "notInLedger": "value-not-measured: directions link 12px uppercase against 16px, and the map section background: no contact row holds both values. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-256": {
+   "notInLedger": "value-not-measured: sign-in card width, border and padding: the form sits inside sgs/account and the draft form elements are unpaired with no live element; the ledger holds my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-257": {
+   "notInLedger": "missing-content: review cards: round avatars, stars and date row against square avatars and no stars or date: no row holds them. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-259": {
+   "notInLedger": "motion: the buy-box entrance (y 276 to 259 over about 600ms) is an animation the ledger does not sample. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-260": {
+   "notInLedger": "value-not-measured: Klarna text bold and separate against one paragraph: no product row holds it. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-261": {
+   "notInLedger": "value-not-measured: size tiles 106 wide on one row against 164 wide wrapping: no product row holds it. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-262": {
+   "rows": [
+    {
+     "surface": "product",
+     "draftKey": "Root/422#0",
+     "part": "",
+     "property": "text",
+     "state": "gucci",
+     "widths": [
+      1440
+     ],
+     "note": "draft \"Cat-eye shape in Acetate, Ivory ... category 2\" -> clone \"Pilot shape in Metal, Gold ... category 3\""
+    }
+   ],
+   "note": "Gucci description list: \"Cat-eye shape in Acetate, Ivory ... category 2\" -> \"Pilot shape in Metal, Gold ... category 3\"",
+   "confidence": "value-aligned"
+  },
+  "EC-263": {
+   "notInLedger": "value-not-measured: Details grid 4 columns against 1: no product row holds it. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-264": {
+   "notInLedger": "missing-content: the two SVG frame diagrams in Sizing are absent from the clone; no row holds them. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-265": {
+   "notInLedger": "value-not-measured: photo frame y 215 against 247 on the product page: no product row holds it. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-266": {
+   "rows": [
+    {
+     "surface": "home",
+     "draftKey": "Root/127#0",
+     "part": ".sgs-brand-strip__track > .sgs-brand-strip__set > .sgs-brand-strip__item:nth-of-type(1)",
+     "property": "opacity",
+     "state": "rest",
+     "widths": [
+      1440
+     ],
+     "note": "draft 0.75 -> clone 1"
+    }
+   ],
+   "note": "brand strip items at opacity .75 in the draft, 1 in the clone (rest state); the hover darkening has no row",
+   "confidence": "value-aligned"
+  },
+  "EC-267": {
+   "notInLedger": "value-not-measured: brand strip gaps (even 53px against 8 and -4px): no home row holds both. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-268": {
+   "notInLedger": "value-not-measured: pay-button row and \"or pay by card\" above Contact (clone has none): the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-269": {
+   "notInLedger": "value-not-measured: Mobile box and create-account line (clone shows the WooCommerce contact block instead): the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-270": {
+   "notInLedger": "value-not-measured: \"Already have an account? Sign in\" link position and style: the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-271": {
+   "notInLedger": "value-not-measured: delivery cards: two side by side in the draft, stacked radio rows in the clone: the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-272": {
+   "notInLedger": "value-not-measured: hover fill of a checkout delivery card (draft claim: warm grey 239,234,226): it did not reproduce on the draft on 17 December, so the item cannot be measured until Bean sees the draft once; template-checkout (79 rows, 3 nodes paired), state rest only holds no hover row. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-273": {
+   "notInLedger": "value-not-measured: Your bag card position, width and coupon row: the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-274": {
+   "notInLedger": "value-not-measured: order Edit link size, colour and hover: the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-275": {
+   "notInLedger": "value-not-measured: order summary variation text (\"Frame only · Size M\"): the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-276": {
+   "notInLedger": "value-not-measured: pay bar 648x56 against 663x52: the one row holding 648 and 663 (template-checkout Root/814#0 w, 1440) reads the live commerce-note box (cr-ref-template-checkout-14, 663x19), not the pay bar (skeleton node 13, no draftRef, rows dropped), so it is not this element (template-checkout (79 rows, 3 nodes paired), state rest only). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-277": {
+   "notInLedger": "value-not-measured: secure-payment line distance under the pay bar: the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-278": {
+   "notInLedger": "motion: Pay now hover (background only in the draft; the clone also rises 3px and recolours the border): a hover state read only on paired elements at 1024 and wider; template-checkout holds 79 rows, all state rest. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-279": {
+   "notInLedger": "value-not-measured: \"Sign in\" link hover on the checkout (draft claim: turns brown 111,97,82): no hover change on the draft on 17 December and the clone has none either; the checkout block has no link hover setting; template-checkout (79 rows, 3 nodes paired), state rest only holds no hover row. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-280": {
+   "notInLedger": "value-not-measured: order summary white framed card: the checkout is read with a product in the basket on both sides (template-checkout (79 rows, 3 nodes paired), state rest only) but the draft elements are absorbed into WooCommerce checkout blocks that no skeleton node pairs. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-281": {
+   "notInLedger": "behaviour: one click on Pay now places the order in the draft; the clone needs two clicks: an interaction the ledger does not run. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-282": {
+   "notInLedger": "value-not-measured: order confirmation heading \"order EC-10482\" against \"Thank you - order 684.\": template-order-confirmation (17 rows, 10 nodes paired) holds no text row with both. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-283": {
+   "notInLedger": "value-not-measured: footer link rows 31px apart against 21px, address on two lines against one: no footer row holds both. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-285": {
+   "notInLedger": "behaviour: the password strength bar appears while typing: an interaction the ledger does not run (my-account (41 rows, 5 nodes paired), state rest only (logged out)). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-286": {
+   "notInLedger": "behaviour: the lost-password view is a separate state of the account page; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-287": {
+   "notInLedger": "value-not-measured: \"Forgotten your password?\" link hover (draft claim: 74,69,62 to 20,20,20): no hover change on the draft on 17 December and the clone has none; sgs/account has loginLinkColourHover but nothing writes it; my-account (41 rows, 5 nodes paired), state rest only (logged out) holds no hover row. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-288": {
+   "notInLedger": "behaviour: opening view after sign-in (Orders, \"Hello, Aisha\") exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-289": {
+   "notInLedger": "behaviour: the signed-in menu entries (Orders, Subscriptions, Addresses) exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-290": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440: draft menu text grey to near-black on hover; clone grey to near-black on Addresses, Wishlist, Account details, Sign out (evidence E:/sgs-tmp/manual-check-1217/ec/out/pg-c-1440-acct.json)"
+  },
+  "EC-291": {
+   "notInLedger": "behaviour: the signed-in header dot exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-292": {
+   "notInLedger": "behaviour: the signed-in order row and banner exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-293": {
+   "notInLedger": "behaviour: the order detail view exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-294": {
+   "notInLedger": "behaviour: the address cards view exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-295": {
+   "notInLedger": "behaviour: the address edit form exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-296": {
+   "notInLedger": "behaviour: the account details and password form exists only when signed in; the ledger reads my-account (41 rows, 5 nodes paired), state rest only (logged out). Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-297": {
+   "notInLedger": "value-not-measured: product breadcrumb hover (grey to brown): hover is read now (state hover, widths of 1024 and more, on paired elements; product has 5 hover rows) and no hover row holds this item. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-298": {
+   "notInLedger": "value-not-measured: size box hover (border only in the draft; fill and text colour in the clone): hover is read now (state hover, widths of 1024 and more, on paired elements; product has 5 hover rows) and no hover row holds this item. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-299": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440: draft both buy buttons rise 2px, colours as drawn; clone both rise 2px (CSS translate), colours match (evidence E:/sgs-tmp/manual-check-1217/ec/out/hovprod-c.json)"
+  },
+  "EC-300": {
+   "notInLedger": "value-not-measured: shop card hover (name colour, rise and shadow): hover is read now (state hover, widths of 1024 and more, on paired elements; product has 5 hover rows) and no hover row holds this item. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-301": {
+   "notInLedger": "value-not-measured: home shape tile hover (lift against grow): hover is read now (state hover, widths of 1024 and more, on paired elements; product has 5 hover rows) and no hover row holds this item. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-302": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440: draft FAQ rows and text links: no change in my run; contact button 20 to 42; clone same (evidence E:/sgs-tmp/manual-check-1217/ec/out/hscan-help-c.json)"
+  },
+  "EC-303": {
+   "notInLedger": "value-not-measured: sort and filter toggles, brand rows and dots hover: hover is read now (state hover, widths of 1024 and more, on paired elements; product has 5 hover rows) and no hover row holds this item. Re-judged 2026-12-17 on states-1217-1734: no row of any surface holds this draft and clone value at a width the item names."
+  },
+  "EC-304": {
+   "notInLedger": "fixed-live: 2026-12-17, hand check on the clone at 1440,768,375: draft floating WhatsApp darkens and rises 3px; clone darkens and rises 3px; label colour 20,20,20 to 111,97,82 (draft keeps it) (evidence E:/sgs-tmp/manual-check-1217/ec/out/home-c-1440.json)"
+  },
+  "NEW-DOUBLE-HEADER-NAV": {
+   "notInLedger": "fixed-live: 2026-12-17, the header nav printed twice at 1180 and wider on the 17 December build; header rebuilt on local-mediatest-ec-base at 17:07, live at 1140/1200/1440 the left half holds Sunglasses, Brands, Lenses and the right half About Eye Care, Help, as in the draft (evidence E:/sgs-tmp/fw-proof/navtwice.mjs; E:/sgs-tmp/manual-check-1217/ec/out/dnav.json)"
+  }
+ }
 }
