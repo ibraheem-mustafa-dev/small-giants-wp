@@ -22,7 +22,9 @@ export function controlsMadeLinks( { folder, dc } ) {
 	let out = new Set();
 	try {
 		const routing = readRouting( { folder } );
-		const { linkMap } = proposePageMap( { folder, routing, surfacesHint: null } );
+		// The same page map the intake builds (lib/intake-run-stages.mjs: surfaces.json read from the folder), so a panel route the page
+		// map holds only through that record is rewritten here as it is there.
+		const { linkMap } = proposePageMap( { folder, routing } );
 		const d = loadDraft( folder, `${ dc }.dc.html` );
 		const made = new Set( routing.links.filter( ( l ) => l.control ).map( ( l ) => l.from ) );
 		out = new Set( linkMap.filter( ( e ) => 'row' === e.kind && made.has( e.from ) ).flatMap( ( e ) => {
