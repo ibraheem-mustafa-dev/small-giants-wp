@@ -513,6 +513,8 @@ describe( 'flip', () => {
 			stagger: 0.03,
 			absolute: true,
 			nested: true,
+			// fx-flip.js::FLIP_STATE (71e21f549): the cards are never rotated or skewed, so Flip skips the matrix maths.
+			simple: true,
 			onComplete: expect.any( Function ),
 		} );
 	} );

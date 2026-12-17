@@ -17,6 +17,7 @@ export const COLOUR_ATTRS = [
 	'backgroundColour',
 	'backgroundColourGradient',
 	'cardBackground',
+	'cardBackgroundHover',
 	'starEmptyColour',
 	'sourceLabelColour',
 	'scoreColour',

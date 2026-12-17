@@ -128,8 +128,10 @@ describe( 'the Keyboard focus row', () => {
 		expect( inPanel( 'Hover' ) ).toBeNull();
 	} );
 
+	// filter-switch holds no hover value and no motion (focus-switch-home.json lists it as ""); gift-order gained hover border
+	// colours in be443fcfe, so its home is now Advanced.
 	it( 'is not drawn for a block with no hover value', () => {
-		mount( 'sgs/gift-order' );
+		mount( 'sgs/filter-switch' );
 		expect( row() ).toBeNull();
 	} );
 
@@ -153,7 +155,7 @@ describe( 'the Keyboard focus row', () => {
 	} );
 
 	it( 'a Hover panel with no filler draws an empty slot', () => {
-		mount( 'sgs/gift-order' );
+		mount( 'sgs/filter-switch' );
 		expect( host.querySelectorAll( 'input[type="checkbox"]' ) ).toHaveLength( 0 );
 	} );
 

@@ -186,7 +186,8 @@ describe( 'sgs/form motion states', () => {
 		mockRef = root.querySelector( 'form' );
 		mockCtx = { currentStep: 0, totalSteps: 1, formId: 'f' };
 		def.state = { restUrl: '/x/', nonce: 'n' };
-		global.fetch = jest.fn( () => 'request' );
+		// fetchWithNonce (src/shared/rest-nonce.js) calls window.fetch( ... ).then( ... ), so the stub returns a promise.
+		global.fetch = jest.fn( () => Promise.resolve( { ok: true, status: 200 } ) );
 		const event = { preventDefault: jest.fn() };
 
 		def.actions.submitForm( event ).next();

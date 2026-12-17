@@ -107,10 +107,12 @@ describe( 'sgs/hero — edit.js', () => {
 		expect( typeof Edit ).toBe( 'function' );
 	} );
 
-	test( 'renders without throwing', () => {
+	test( 'renders without throwing', async () => {
 		expect( () => {
 			mounted = mount( Edit, makeProps( { badges: [], ctaPrimaryText: '', ctaSecondaryText: '' } ) );
 		} ).not.toThrow();
+		// The hero loads its shared media panels as a lazy chunk (448694c61); let it resolve inside act.
+		await act( async () => {} );
 	} );
 
 	test( 'InspectorControls are present in the rendered tree', () => {

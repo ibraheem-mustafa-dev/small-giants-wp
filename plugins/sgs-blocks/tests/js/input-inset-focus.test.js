@@ -26,7 +26,15 @@ describe( 'input focus', () => {
 			expect( read( `plugins/sgs-blocks/src/blocks/form/${ sheet }` ) ).not.toMatch( /\.sgs-form-field__input:focus-visible\s*\{/ );
 		}
 		expect( read( 'theme/sgs-theme/assets/css/woocommerce.css' ) ).not.toMatch( /text-input input:focus/ );
-		expect( read( 'plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php' ) ).not.toMatch( /':focus'/ );
+		// The one `':focus'` selector the file prints is the active field's padding rule (sgs_commerce_look_active_padding_css,
+		// cb9d5bcfe), which WooCommerce re-pads at higher specificity; it paints no border. Everything else stays free of it.
+		const fields = read( 'plugins/sgs-blocks/includes/woocommerce/commerce-look/fields.php' );
+		const padding = fields.indexOf( 'function sgs_commerce_look_active_padding_css' );
+		expect( padding ).toBeGreaterThan( -1 );
+		const paddingEnd = fields.indexOf( '\n}\n', padding );
+		const outsidePadding = fields.slice( 0, padding ) + fields.slice( paddingEnd );
+		expect( outsidePadding ).not.toMatch( /':focus'/ );
+		expect( fields.slice( padding, paddingEnd ) ).not.toMatch( /border/ );
 	} );
 
 	test( 'the form declares the sent message as a part', () => {

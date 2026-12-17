@@ -97,14 +97,15 @@ function defaultsOf( blockDir ) {
 	return out;
 }
 
-function visibleRows( slug, extra, tab ) {
+async function visibleRows( slug, extra, tab ) {
 	const blockDir = path.join( __dirname, '../../src/blocks', slug );
 	const Edit = require( path.join( blockDir, 'edit.js' ) ).default;
 	mockTabState.active = tab;
 	const container = document.createElement( 'div' );
 	document.body.appendChild( container );
 	const root = createRoot( container );
-	act( () => {
+	// Async act: the shared media panels load as lazy chunks (448694c61), and they must resolve inside act.
+	await act( async () => {
 		root.render(
 			React.createElement( Edit, {
 				clientId: 'tab-reach-1',
@@ -123,15 +124,16 @@ function visibleRows( slug, extra, tab ) {
 	return labels;
 }
 
-function reachable( slug, extra ) {
-	return new Set( [ ...visibleRows( slug, extra, 'settings' ), ...visibleRows( slug, extra, 'styles' ) ] );
+async function reachable( slug, extra ) {
+	return new Set( [ ...( await visibleRows( slug, extra, 'settings' ) ), ...( await visibleRows( slug, extra, 'styles' ) ) ] );
 }
 
 const CASES = [
 	{
 		slug: 'nav-drawer',
 		name: 'top row with a logo, a button slot and the rating',
-		attrs: { chromeLogoUrl: 'https://example.test/logo.png', chromeSlotType: 'button', chromeRating: true },
+		attrs: { // A logo is a stored Source (src/utils/logo-source.js), no longer a bare URL (78987d6ea).
+			chromeLogoSource: { desktop: { kind: 'image', url: 'https://example.test/logo.png' } }, chromeSlotType: 'button', chromeRating: true },
 		labels: [
 			'Top row background',
 			'Logo box background',
@@ -192,11 +194,11 @@ const CASES = [
 ];
 
 describe( 'every colour row is reachable on an inspector tab', () => {
-	it.each( CASES.map( ( c ) => [ `${ c.slug }: ${ c.name }`, c ] ) )( '%s', ( _title, c ) => {
-		const seen = reachable( c.slug, c.attrs );
+	it.each( CASES.map( ( c ) => [ `${ c.slug }: ${ c.name }`, c ] ) )( '%s', async ( _title, c ) => {
+		const seen = await reachable( c.slug, c.attrs );
 		const missing = c.labels.filter( ( l ) => ! seen.has( l ) );
 		expect( missing ).toEqual( [] );
-	} );
+	}, 60000 ); // The first case loads and transforms the block's lazy panel chunks inside act: 14 s cold.
 
 	it( 'the choice flow\'s button kit panels sit outside every other fill, so their Styles fill shows (Back\'s colours live there)', () => {
 		// The kit panel (components/button-kit/BuiltinButtonPanelBody.js) is one top-level <InspectorControls group="styles">,

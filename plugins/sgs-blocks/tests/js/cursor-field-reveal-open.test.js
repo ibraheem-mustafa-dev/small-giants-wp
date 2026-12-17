@@ -114,5 +114,8 @@ test( 'the touch stylesheet keeps the image layer while the reveal is open', () 
 	const css = readFileSync( join( __dirname, '../../assets/css/fx-cursor-field.css' ), 'utf8' );
 	const touch = css.slice( css.indexOf( '@media not all and (hover: hover) and (pointer: fine)' ) );
 	const rule = touch.slice( 0, touch.indexOf( '}' ) );
-	expect( rule ).toContain( ':not([data-sgs-cursor-field="image-reveal"][data-sgs-reveal-open])::before' );
+	// The tap flag (the touch "circle" mode) keeps the layer too, so the selector exempts either flag.
+	expect( rule ).toContain(
+		':not([data-sgs-cursor-field="image-reveal"]:is([data-sgs-reveal-open], [data-sgs-reveal-tap]))::before'
+	);
 } );

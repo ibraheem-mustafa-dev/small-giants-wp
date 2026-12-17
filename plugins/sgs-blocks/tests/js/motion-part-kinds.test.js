@@ -110,12 +110,17 @@ describe( 'the Entrance and reveal text and SVG list on real block.json parts', 
 } );
 
 describe( 'the Effects panel list on real block.json parts', () => {
+	// Both background layers declare `availableWhen`, so the panel filters them by the media kind each device shows
+	// (kind-fit.js, Spec 49 FR-49-40; kindsFit defers to it, aaccd22e7) rather than by the static `svg` marker alone.
+	const shows = ( kind ) => ( { desktop: kind, tablet: kind, mobile: kind } );
 	it( 'offers the SVG loop and draw on the background SVG layer, and neither on the background image', () => {
 		const elements = elementsOf( 'hero' );
 		expect( elements[ 'svg-bg' ].svg ).toBe( true );
-		const layer = effectOptions( 'sgs/hero', 'svg-bg', elements );
-		expect( layer ).toEqual( expect.arrayContaining( [ 'svg-loop', 'draw', 'ken-burns' ] ) );
-		const image = effectOptions( 'sgs/hero', 'background', elements );
+		const layer = effectOptions( 'sgs/hero', 'svg-bg', elements, shows( 'svg' ) );
+		expect( layer ).toEqual( expect.arrayContaining( [ 'svg-loop', 'draw' ] ) );
+		// Ken Burns needs a photo (fx_effects.media_kinds: image), so the SVG layer no longer lists it.
+		expect( layer ).not.toContain( 'ken-burns' );
+		const image = effectOptions( 'sgs/hero', 'background', elements, shows( 'image' ) );
 		expect( image ).toContain( 'ken-burns' );
 		expect( image ).not.toContain( 'svg-loop' );
 		expect( image ).not.toContain( 'draw' );

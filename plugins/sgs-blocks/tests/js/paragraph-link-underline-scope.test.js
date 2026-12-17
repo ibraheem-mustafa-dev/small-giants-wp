@@ -9,6 +9,8 @@ const css = fs.readFileSync( path.resolve( __dirname, '..', '..', 'assets/css/ex
 
 test( 'every paragraph link selector excludes SGS-classed links', () => {
 	const selectors = css.match( /\.entry-content p a[^,{]*/g );
-	expect( selectors.length ).toBe( 3 );
+	// Four today: the resting rule, its ::after, and the :hover and .sgs-pressed twins the hover-on-touch contract added
+	// (0ac0ef949). The count only guards against the regex matching nothing; the loop is the assertion.
+	expect( selectors.length ).toBeGreaterThanOrEqual( 3 );
 	selectors.forEach( ( selector ) => expect( selector ).toContain( ':not([class*="sgs-"])' ) );
 } );

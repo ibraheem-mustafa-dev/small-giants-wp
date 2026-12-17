@@ -163,7 +163,7 @@ describe( 'express defer loader', () => {
 		expect( add.mock.calls.filter( ( [ n ] ) => 'scroll' === n ) ).toHaveLength( 0 );
 	} );
 
-	test( 'the buttons coming within a screen of the viewport also starts it', () => {
+	test( 'buttons already on screen as the page loads also start it, with no margin (73ab42556: ones further down wait for an interaction)', () => {
 		let callback;
 		let options;
 		window.IntersectionObserver = class {
@@ -178,7 +178,7 @@ describe( 'express defer loader', () => {
 		build();
 		load();
 		expect( appendedOrder ).toEqual( [] );
-		expect( options.rootMargin ).toBe( '100% 0px 100% 0px' );
+		expect( options.rootMargin ).toBe( '0px' );
 		callback( [ { isIntersecting: false } ] );
 		expect( appendedOrder ).toEqual( [] );
 		callback( [ { isIntersecting: true } ] );

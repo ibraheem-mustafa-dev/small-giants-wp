@@ -36,14 +36,14 @@ const EASING_FOR = {
 
 /**
  * @param {string} css  Stylesheet source.
- * @param {string} sel  Exact selector.
+ * @param {string} sel  A selector the rule lists (a rule may share its declarations across a selector list, as the buy box's secondary style does with the flow opener).
  * @param {string} prop Property name.
  * @return {string|null} The declared value outside any at-rule, or null.
  */
 function declValue( css, sel, prop ) {
 	let found = null;
 	postcss.parse( css ).walkRules( ( rule ) => {
-		if ( rule.parent.type !== 'root' || rule.selector.trim() !== sel ) {
+		if ( rule.parent.type !== 'root' || ! rule.selectors.map( ( one ) => one.trim() ).includes( sel ) ) {
 			return;
 		}
 		rule.walkDecls( prop, ( decl ) => {
