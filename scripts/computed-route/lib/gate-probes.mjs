@@ -9,7 +9,7 @@
 // walker state map), openPage({ width }) -> page (default: a new Playwright page on url), walk(row) -> a fresh walker
 // report (default: the walker on a served draft),
 // renderBlock(block, attrs) -> { status, html } (the block renderer; needed to trial candidate settings), today }.
-import { listedProperties } from './db.mjs';
+import { listedProperties, PAINT_SQL } from './db.mjs';
 import { openRows, settingState, cssProp } from './solve-rows.mjs';
 import { enumerateInPage, winnerInPage } from './gate-probes-page.mjs';
 import { withOrigin } from './rule-origin.mjs';
@@ -150,7 +150,7 @@ export function createProbes( o ) {
 			throw new Error( `${ live.unread } stylesheet(s) or rule(s) could not be read, so no rule can be ruled out` );
 		}
 		const slugs = [ block, ...( row.ancestors || [] ) ];
-		const rows = o.db.prepare( `SELECT block_slug, attr_name, css_property, attr_type, enum_values FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND css_property IS NOT NULL AND block_slug IN ( ${ slugs.map( () => '?' ).join( ',' ) } )` ).all( ...slugs );
+		const rows = o.db.prepare( `SELECT block_slug, attr_name, css_property, attr_type, enum_values FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND ${ PAINT_SQL } AND block_slug IN ( ${ slugs.map( () => '?' ).join( ',' ) } )` ).all( ...slugs );
 		const candidates = rows.filter( ( r ) => listedProperties( r.css_property ).includes( prop ) );
 		if ( ! candidates.length ) {
 			return { changed: false, evidence: `no rule from an SGS class declares ${ prop } on ${ row.ref } (${ live.hits.length } other matching rule(s)) and no setting of ${ slugs.join( ', ' ) } lists it` };

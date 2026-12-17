@@ -1,0 +1,8 @@
+[
+	{"file": "lib/db.mjs", "find": "AND source IN ( 'sgs', 'sgs-ext' ) AND ${ PAINT_SQL }` ).all( block ).map( plain );", "replace": "AND source IN ( 'sgs', 'sgs-ext' ) AND css_property IS NOT NULL` ).all( block ).map( plain );", "why": "the painting settings include a mode keyed input:"},
+	{"file": "lib/db.mjs", "find": "AND ${ PAINT_SQL } AND inspector_control_type IS NOT NULL`", "replace": "AND css_property IS NOT NULL AND inspector_control_type IS NOT NULL`", "why": "a mode keyed input: has its editor control read as a painted setting's"},
+	{"file": "lib/db.mjs", "find": "AND ${ NO_PAINT_SQL } AND enum_values IS NOT NULL`", "replace": "AND css_property IS NULL AND enum_values IS NOT NULL`", "why": "the enum modes leave out a mode keyed input:"},
+	{"file": "lib/setting-record-host.mjs", "find": "AND css_property != '' AND css_property NOT LIKE 'input:%' AND", "replace": "AND css_property IS NOT NULL AND css_property != '' AND", "why": "a host block's derived record holds a mode keyed input: as a property"},
+	{"file": "lib/gate-chain.mjs", "find": "const unrouted = fitting.filter( ( r ) => ! paintsCss( r ) && onState( r ) );", "replace": "const unrouted = [];", "why": "no setting is ever unrouted"},
+	{"file": "lib/gate-chain.mjs", "find": "const routed = fitting.filter( ( r ) => paintsCss( r ) && onState( r ) );", "replace": "const routed = fitting.filter( ( r ) => onState( r ) );", "why": "a fitting NULL row counts as routed"}
+]

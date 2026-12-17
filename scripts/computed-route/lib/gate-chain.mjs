@@ -7,7 +7,7 @@
 // class. The database is read through lib/db.mjs (read-only); live reads (emission, the probes, the re-check) are
 // functions the caller injects, so the chain runs offline on fixtures.
 import { compareDR } from './fill-confirm.mjs';
-import { listedProperties } from './db.mjs';
+import { listedProperties, paintsCss, PAINT_SQL } from './db.mjs';
 import { settingFits } from './triage.mjs';
 import { fromCommand, fromFile, isEvidence } from './gate-evidence.mjs';
 import { nameState } from './name-fit.mjs';
@@ -113,7 +113,8 @@ function g2IntentRead( i ) {
 // does a NULL css_property row whose name fits (lib/triage.mjs::settingFits, the name test triage uses, read against the
 // DB's routed css_property values so a name spelling box-shadow-color never fits color) fail I-unrouted. A fitting row
 // that exists only on another state fails I-unrouted: nothing routes the property on this state. Otherwise passes with
-// no settings: G4 and G5 decide whether one of them is the route's miss. A failure names the setting it judged
+// no settings: G4 and G5 decide whether one of them is the route's miss. A mode or switch keyed `input:<name>` paints nothing (lib/db.mjs::paintsCss):
+// it is neither a routed setting nor an unrouted one, and its key is no property of the vocabulary. A failure names the setting it judged
 // (`setting: { block, attr }`).
 function g3DbRead( i ) {
 	if ( ! i?.db || blank( i.block ) || blank( i.property ) ) {
@@ -127,18 +128,18 @@ function g3DbRead( i ) {
 		const slugs = [ i.block, ...( i.ancestors || [] ) ];
 		rows = i.db.prepare( `SELECT block_slug, attr_name, css_property, css_state, role, source FROM block_attributes WHERE source IN ( 'sgs', 'sgs-ext' ) AND block_slug IN ( ${ slugs.map( () => '?' ).join( ',' ) } )` ).all( ...slugs );
 		roles = new Map( i.db.prepare( 'SELECT role_name, classification FROM roles' ).all().map( ( r ) => [ r.role_name, r.classification ] ) );
-		vocabulary = [ ...new Set( i.db.prepare( 'SELECT DISTINCT css_property FROM block_attributes WHERE css_property IS NOT NULL' ).all().flatMap( ( r ) => String( r.css_property ).split( ',' ) ).map( ( p ) => p.split( ':' )[ 0 ].trim() ).filter( Boolean ) ) ];
+		vocabulary = [ ...new Set( i.db.prepare( `SELECT DISTINCT css_property FROM block_attributes WHERE ${ PAINT_SQL }` ).all().flatMap( ( r ) => String( r.css_property ).split( ',' ) ).map( ( p ) => p.split( ':' )[ 0 ].trim() ).filter( Boolean ) ) ];
 		states = i.db.prepare( 'SELECT DISTINCT css_state FROM block_attributes WHERE css_state IS NOT NULL' ).all().map( ( r ) => r.css_state );
 	} catch ( e ) {
 		return fail( 'I-stale', `the DB cannot be read: ${ String( e.message || e ).slice( 0, 100 ) }` );
 	}
 	const state = i.state || null;
-	const fitting = rows.filter( ( r ) => ( null !== r.css_property ? listedProperties( r.css_property ).includes( i.property ) : settingFits( r.attr_name, r, i.property, [], vocabulary ) ) );
-	const named = ( r ) => ( null === r.css_property && ! r.css_state ? nameState( r.attr_name, states ) : null );
+	const fitting = rows.filter( ( r ) => ( paintsCss( r ) ? listedProperties( r.css_property ).includes( i.property ) : null === r.css_property && settingFits( r.attr_name, r, i.property, [], vocabulary ) ) );
+	const named = ( r ) => ( ! paintsCss( r ) && ! r.css_state ? nameState( r.attr_name, states ) : null );
 	const stateOf = ( r ) => r.css_state || named( r ) || null;
 	const onState = ( r ) => stateOf( r ) === state;
-	const routed = fitting.filter( ( r ) => null !== r.css_property && onState( r ) );
-	const unrouted = fitting.filter( ( r ) => null === r.css_property && onState( r ) );
+	const routed = fitting.filter( ( r ) => paintsCss( r ) && onState( r ) );
+	const unrouted = fitting.filter( ( r ) => ! paintsCss( r ) && onState( r ) );
 	const elsewhere = fitting.filter( ( r ) => ! onState( r ) );
 	const label = ( r ) => `${ r.block_slug } ${ r.attr_name } (css_property ${ r.css_property ?? 'NULL' }, role ${ r.role })`;
 	const judged = ( r ) => ( { setting: { block: r.block_slug, attr: r.attr_name } } );

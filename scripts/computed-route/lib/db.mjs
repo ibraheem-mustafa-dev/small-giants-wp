@@ -97,18 +97,18 @@ export const listedProperties = ( stored ) => String( stored ?? '' ).split( ',' 
 
 // Every setting of one block that paints a CSS property, SGS-owned only (R-47-10: never native_wp or core style).
 export function attrsFor( db, block ) {
-	return db.prepare( `SELECT ${ COLS } FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND css_property IS NOT NULL` ).all( block ).map( plain );
+	return db.prepare( `SELECT ${ COLS } FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND ${ PAINT_SQL }` ).all( block ).map( plain );
 }
 
 // A block's routed settings' editor control types, { attr_name: inspector_control_type }, for a marker whose stored
 // shape only its control states (lib/calibrate-markers.mjs: the tri-state on/off switch).
 export function controlsOf( db, block ) {
-	return Object.fromEntries( db.prepare( `SELECT attr_name, inspector_control_type FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND css_property IS NOT NULL AND inspector_control_type IS NOT NULL` ).all( block ).map( ( r ) => [ r.attr_name, r.inspector_control_type ] ) );
+	return Object.fromEntries( db.prepare( `SELECT attr_name, inspector_control_type FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND ${ PAINT_SQL } AND inspector_control_type IS NOT NULL` ).all( block ).map( ( r ) => [ r.attr_name, r.inspector_control_type ] ) );
 }
 
 // A block's enum settings with no css_property (a layout mode, say): calibration discovers what each value changes.
 export function enumSettings( db, block ) {
-	return db.prepare( `SELECT ${ COLS } FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND css_property IS NULL AND enum_values IS NOT NULL` ).all( block ).map( plain );
+	return db.prepare( `SELECT ${ COLS } FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND ${ NO_PAINT_SQL } AND enum_values IS NOT NULL` ).all( block ).map( plain );
 }
 
 // The settings of a block that paint `prop` (a CSS shorthand such as "padding", or one listed in a comma list such
@@ -148,6 +148,8 @@ export function statesVocabulary( db ) {
 // `NO_PAINT_SQL` is the same test in a query on block_attributes.
 export const paintsCss = ( row ) => !! row?.css_property && ! String( row.css_property ).startsWith( 'input:' );
 export const NO_PAINT_SQL = "( css_property IS NULL OR css_property LIKE 'input:%' )";
+// The same test as `paintsCss`, in a query: a row that names a CSS property to paint.
+export const PAINT_SQL = "( css_property IS NOT NULL AND css_property NOT LIKE 'input:%' )";
 
 // The other rows sharing a flat_sibling base name (width, widthTablet, widthMobile).
 export function siblings( db, block, attr ) {

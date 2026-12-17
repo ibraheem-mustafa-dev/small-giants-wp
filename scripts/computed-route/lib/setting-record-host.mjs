@@ -38,7 +38,7 @@ export function hostRecord( db, block, client = null ) {
 	if ( ! isHostBlock( block ) ) {
 		return null;
 	}
-	const rows = db.prepare( "SELECT attr_name, css_property, css_state FROM block_attributes WHERE block_slug = ? AND source = 'sgs-ext' AND css_property IS NOT NULL AND css_property != '' AND ( css_element IS NULL OR css_element = '' ) ORDER BY attr_name" ).all( block );
+	const rows = db.prepare( "SELECT attr_name, css_property, css_state FROM block_attributes WHERE block_slug = ? AND source = 'sgs-ext' AND css_property != '' AND css_property NOT LIKE 'input:%' AND ( css_element IS NULL OR css_element = '' ) ORDER BY attr_name" ).all( block );
 	if ( ! rows.length ) {
 		return null;
 	}
