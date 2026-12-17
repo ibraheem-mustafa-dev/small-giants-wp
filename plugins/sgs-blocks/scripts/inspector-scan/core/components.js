@@ -188,6 +188,44 @@ function collect( re, src, sink, group ) {
 }
 
 /**
+ * What one component file imports, declares and lists, read once per version of the file: rule 27 resolves the map for every
+ * block, and each resolve read and parsed every file in these folders again (about 600 files a time). The key holds the
+ * path, the modified time and the size, so an edited file is read again.
+ */
+const FILE_NAMES = new Map();
+function fileNames( full ) {
+	let stat = null;
+	try {
+		stat = fs.statSync( full );
+	} catch ( e ) {
+		stat = null;
+	}
+	const key = stat ? `${ full }|${ stat.mtimeMs }|${ stat.size }` : null;
+	if ( key && FILE_NAMES.has( key ) ) return FILE_NAMES.get( key );
+
+	let src = '';
+	try {
+		src = fs.readFileSync( full, 'utf8' );
+	} catch ( e ) {
+		src = '';
+	}
+	const imported = new Set();
+	collect( IMPORT_NAMED_RE, src, imported );
+	collect( IMPORT_DEFAULT_RE, src, imported );
+
+	const declared = new Set();
+	collect( DECL_EXPORT_RE, src, declared );
+	collect( LOCAL_DECL_RE, src, declared );
+
+	const listed = new Set();
+	collect( EXPORT_LIST_RE, src, listed );
+
+	const names = { imported, declared, listed };
+	if ( key ) FILE_NAMES.set( key, names );
+	return names;
+}
+
+/**
  * Resolve every shared control component to the file that DEFINES it.
  *
  * Corpus: src/components/ (framework-wide), src/blocks/<block>/components/
@@ -204,29 +242,17 @@ function collect( re, src, sink, group ) {
 function resolveComponentFiles( extraDirs ) {
 	const strong = new Map(); // declared here — authoritative
 	const weak = new Map(); // re-exported or filename-only — fallback
+	const indexed = new Set(); // a folder named twice (the real components folder is also an extra dir) adds nothing the second time
 
 	const addDir = ( dir ) => {
+		const resolved = path.resolve( dir );
+		if ( indexed.has( resolved ) ) return;
+		indexed.add( resolved );
 		if ( ! fs.existsSync( dir ) ) return;
 		for ( const f of fs.readdirSync( dir ) ) {
 			if ( ! f.endsWith( '.js' ) || 'index.js' === f ) continue;
 			const full = path.join( dir, f );
-			let src = '';
-			try {
-				src = fs.readFileSync( full, 'utf8' );
-			} catch ( e ) {
-				src = '';
-			}
-
-			const imported = new Set();
-			collect( IMPORT_NAMED_RE, src, imported );
-			collect( IMPORT_DEFAULT_RE, src, imported );
-
-			const declared = new Set();
-			collect( DECL_EXPORT_RE, src, declared );
-			collect( LOCAL_DECL_RE, src, declared );
-
-			const listed = new Set();
-			collect( EXPORT_LIST_RE, src, listed );
+			const { imported, declared, listed } = fileNames( full );
 
 			// STRONG: declared in this file and not merely an imported binding.
 			for ( const n of declared ) {

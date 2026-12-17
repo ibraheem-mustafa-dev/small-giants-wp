@@ -730,23 +730,32 @@ def _loop_prefixes(corpus, var_name):
     loop_re = re.compile(
         r"foreach\s*\(\s*\$([A-Za-z_][A-Za-z0-9_]*)\s+as\s+\$" + re.escape(var_name) + r"\s*=>"
     )
+    keys_of_array = {}  # an array variable looped over by several loops is read once
     for loop in loop_re.finditer(corpus):
-        array_re = re.compile(
-            r"\$" + re.escape(loop.group(1)) + r"\s*=\s*(?:array\s*\(|\[)(.*?)(?:\)|\])\s*;", re.DOTALL
-        )
-        for arr in array_re.finditer(corpus):
-            prefixes.update(re.findall(r"['\"]([A-Za-z0-9_]+)['\"]\s*=>", arr.group(1)))
+        array_var = loop.group(1)
+        if array_var not in keys_of_array:
+            array_re = re.compile(
+                r"\$" + re.escape(array_var) + r"\s*=\s*(?:array\s*\(|\[)(.*?)(?:\)|\])\s*;", re.DOTALL
+            )
+            keys = set()
+            for arr in array_re.finditer(corpus):
+                keys.update(re.findall(r"['\"]([A-Za-z0-9_]+)['\"]\s*=>", arr.group(1)))
+            keys_of_array[array_var] = keys
+        prefixes.update(keys_of_array[array_var])
     return prefixes
 
 
 def collect_prefixed_helper_consumed(corpus):
     consumed = set()
+    loop_prefixes_of = {}  # a loop variable passed to several helpers is read once
     for fn_name, suffixes in PREFIXED_HELPER_SUFFIXES.items():
         pattern = re.compile(re.escape(fn_name) + r"\s*\(\s*[^,]+,\s*['\"]([A-Za-z0-9_]*)['\"]")
         prefixes = [m.group(1) for m in pattern.finditer(corpus)]
         var_pattern = re.compile(re.escape(fn_name) + r"\s*\(\s*[^,]+,\s*\$([A-Za-z_][A-Za-z0-9_]*)\s*[,)]")
         for m in var_pattern.finditer(corpus):
-            prefixes.extend(_loop_prefixes(corpus, m.group(1)))
+            if m.group(1) not in loop_prefixes_of:
+                loop_prefixes_of[m.group(1)] = _loop_prefixes(corpus, m.group(1))
+            prefixes.extend(loop_prefixes_of[m.group(1)])
         for prefix in prefixes:
             for suffix in suffixes:
                 if prefix:

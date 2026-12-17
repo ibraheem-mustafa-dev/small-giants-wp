@@ -113,6 +113,10 @@ class ButtonKit:
         self._call_re = _call_re(self.function)
         self._mounts: dict[str, set[str]] = {}
         self._twin_calls: dict[str, set[str]] = {}
+        # Both answers depend only on files that do not change during a run, and `credits` asks for them once per attribute
+        # (about 3,700 times a run, 24,000 file reads): each is worked out once per file and once per list of editor files.
+        self._editor_src_memo: dict[str, str | None] = {}
+        self._wrapper_prefixes_memo: dict[tuple[str, ...], frozenset[str]] = {}
         self._twin_wrappers: dict[str, set[str]] = {}
         self._twin_bases: set[str] | None = None
 
@@ -192,13 +196,22 @@ class ButtonKit:
         return self._twin_calls[rel]
 
     def _editor_src(self, rel: str) -> str | None:
-        path = self._plugin / rel
-        if rel.endswith((".js", ".jsx")) and path.is_file():
-            return LINE_COMMENT_RE.sub("", BLOCK_COMMENT_RE.sub("", read(path)))
-        return None
+        if rel not in self._editor_src_memo:
+            path = self._plugin / rel
+            self._editor_src_memo[rel] = (
+                LINE_COMMENT_RE.sub("", BLOCK_COMMENT_RE.sub("", read(path)))
+                if rel.endswith((".js", ".jsx")) and path.is_file() else None
+            )
+        return self._editor_src_memo[rel]
 
     def _wrapper_prefixes(self, editor_files: list[str]) -> set[str]:
         """The literal prefixes the block's editor files pass to a wrapper of the twin."""
+        key = tuple(editor_files)
+        if key not in self._wrapper_prefixes_memo:
+            self._wrapper_prefixes_memo[key] = frozenset(self._wrapper_prefixes_uncached(editor_files))
+        return set(self._wrapper_prefixes_memo[key])
+
+    def _wrapper_prefixes_uncached(self, editor_files: list[str]) -> set[str]:
         names: set[str] = set()
         for rel in editor_files:
             self._twin_prefixes(rel)
