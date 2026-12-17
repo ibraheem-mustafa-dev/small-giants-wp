@@ -127,7 +127,7 @@ def run(a) -> int:
     extra_file = site.REPO / "sites" / client / "render-check.json"
     extra = json.loads(extra_file.read_text(encoding="utf-8")) if extra_file.exists() else {}
 
-    stamp = time.strftime("%m%d%H%M%S")
+    stamp = time.strftime("%m%d%H%M%S") + secrets.token_hex(1)  # two runs started in one second must not share a name
     run_dir = Path(a.out) if a.out else SCRATCH / "runs" / f"{time.strftime('%Y%m%d-%H%M%S')}-{a.source}"
     run_dir.mkdir(parents=True, exist_ok=True)
     names = {"a": f"local-mediatest-rc{stamp}a", "b": f"local-mediatest-rc{stamp}b"}
