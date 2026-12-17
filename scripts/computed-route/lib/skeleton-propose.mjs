@@ -19,7 +19,7 @@ import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, slideParts, avatarBadge } from './skeleton-current-slide.mjs';
-import { attrsFor } from './db.mjs';
+import { attrsFor, paintsCss } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
@@ -500,7 +500,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		itemsIn && ( node.draftItemHolder = itemsIn );
 		// A setting the rule chose from the draft's structure (a word-only item style): no styling answer of Fill changes it.
 		// So does any setting a rule gave the block that the database says paints CSS (a strip's layout): a skeleton's attributes hold none (lint.mjs::lintSkeleton).
-		const paints = r.rule ? Object.keys( node.attributes ).filter( ( k ) => facts.attr( block, k )?.css_property ) : [];
+		const paints = r.rule ? Object.keys( node.attributes ).filter( ( k ) => paintsCss( facts.attr( block, k ) ) ) : [];
 		if ( paints.length ) {
 			const { attributes } = node;
 			node.attributes = Object.fromEntries( Object.entries( attributes ).filter( ( [ k ] ) => ! paints.includes( k ) ) );

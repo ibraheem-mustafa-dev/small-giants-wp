@@ -1,0 +1,26 @@
+[
+ {
+  "file": "lib/db.mjs",
+  "find": "! String( row.css_property ).startsWith( 'input:' );",
+  "replace": "true;",
+  "why": "an input: key counts as a painted CSS property (the rule before)"
+ },
+ {
+  "file": "lib/db.mjs",
+  "find": "export const NO_PAINT_SQL = \"( css_property IS NULL OR css_property LIKE 'input:%' )\";",
+  "replace": "export const NO_PAINT_SQL = \"( css_property IS NULL )\";",
+  "why": "the structure query leaves out every input: row"
+ },
+ {
+  "file": "lint.mjs",
+  "find": "paintsCss( attrRow( db, n.name, k ) ) ) {",
+  "replace": "attrRow( db, n.name, k )?.css_property ) {",
+  "why": "the lint refuses an input: setting as a painted look"
+ },
+ {
+  "file": "lint.mjs",
+  "find": "if ( 'style' === k || paintsCss( attrRow( db, n.name, k ) ) ) {",
+  "replace": "if ( 'style' === k ) {",
+  "why": "the lint refuses no painted setting"
+ }
+]

@@ -137,6 +137,13 @@ export function statesVocabulary( db ) {
 	return { rows: db.prepare( 'SELECT state, family, kind, token, reach, call, note FROM states ORDER BY id' ).all().map( plain ), missing: null };
 }
 
+// Whether a setting's row paints a CSS property. The seeder keys a mode or switch that paints none under `input:<name>` (a source
+// mode, a layout choice, a stack-below width) once a block's element map names it, so a row with that key decides what the block
+// draws and paints nothing: a skeleton carries it as an attribute, never as a decided look. `paintsCss` is the test on a row;
+// `NO_PAINT_SQL` is the same test in a query on block_attributes.
+export const paintsCss = ( row ) => !! row?.css_property && ! String( row.css_property ).startsWith( 'input:' );
+export const NO_PAINT_SQL = "( css_property IS NULL OR css_property LIKE 'input:%' )";
+
 // The other rows sharing a flat_sibling base name (width, widthTablet, widthMobile).
 export function siblings( db, block, attr ) {
 	const base = attr.replace( /(Tablet|Mobile)$/, '' );

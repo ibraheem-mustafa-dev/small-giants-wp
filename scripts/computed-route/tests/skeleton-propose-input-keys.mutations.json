@@ -1,0 +1,8 @@
+[
+ {
+  "file": "lib/skeleton-propose.mjs",
+  "find": "filter( ( k ) => paintsCss( facts.attr( block, k ) ) ) : [];",
+  "replace": "filter( ( k ) => facts.attr( block, k )?.css_property ) : [];",
+  "why": "a rule's mode setting (sourceMode) is moved to the node's decided as if it painted"
+ }
+]

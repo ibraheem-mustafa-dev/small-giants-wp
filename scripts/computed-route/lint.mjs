@@ -26,7 +26,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
-import { openDb, attrRow } from './lib/db.mjs';
+import { openDb, attrRow, paintsCss } from './lib/db.mjs';
 import { readTree, walk } from './lib/tree.mjs';
 import { lintSurfaces } from './lib/references.mjs';
 import { load } from './lib/ledger.mjs';
@@ -287,7 +287,7 @@ export function lintSkeleton( tree, db, label = 'skeleton' ) {
 			problems.push( `${ label } node ${ i } (${ n.name }) types ${ brand.label }'s address in linkUrl for brand "${ brand.slug }" with no metadata.bindings.linkUrl to Site Info "${ brand.siteInfoKey }"` );
 		}
 		for ( const k of Object.keys( n.attributes || {} ) ) {
-			if ( 'style' === k || attrRow( db, n.name, k )?.css_property ) {
+			if ( 'style' === k || paintsCss( attrRow( db, n.name, k ) ) ) {
 				problems.push( `${ label } node ${ i } (${ n.name }) carries style value ${ k }: a value the skeleton decides (a heading level, a column count, a list of steps) travels in the node's decided, which Fill writes; any other look is Fill's to read from the draft` );
 			}
 		}
