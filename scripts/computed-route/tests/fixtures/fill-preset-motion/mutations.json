@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-preset.mjs",
-		"find": "return { same, clash: ! same && lifts.length > 0, want, got: lifts[ 0 ] };",
+		"find": "return { same, clash: ! same && got.length > 0 && got.every( ( g ) => undefined !== g ), want, got: lifts[ 0 ] };",
 		"replace": "return { same, clash: false, want, got: lifts[ 0 ] };",
 		"why": "a differing lift would not be named"
 	},

@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "if ( R.hero?.pageWrapper && ! media && ! backPictures.length && ! collage.stages.size && columnSetBelowH1( kidsB ) ) {",
+		"find": "if ( R.hero?.pageWrapper && ( ! media || pictureInContent ) && ! backPictures.length && ! collage.stages.size && columnSetBelowH1( kidsB ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a section holding the page's working columns below its h1 is the hero"
 	},
@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "R.hero?.pageWrapper && ! media && ! backPictures.length &&",
+		"find": "R.hero?.pageWrapper && ( ! media || pictureInContent ) && ! backPictures.length &&",
 		"replace": "R.hero?.pageWrapper &&",
 		"why": "a hero with a picture beside its content is a page wrapper"
 	},

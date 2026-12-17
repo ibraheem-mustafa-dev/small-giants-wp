@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/apply-summary.mjs",
-		"find": "'unpaired', 'structural', 'no-effect' ]",
-		"replace": "'unpaired', 'no-effect' ]",
+		"find": "'unpaired', 'structural', 'no-effect', 'differs' ]",
+		"replace": "'unpaired', 'no-effect', 'differs' ]",
 		"why": "the status list drops a column the applier prints"
 	},
 	{

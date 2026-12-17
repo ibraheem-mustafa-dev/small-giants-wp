@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/fill-preset.mjs",
-		"find": "draftLifts: ! sameMatrix( transformMatrix( lift.got ), transformMatrix( 'none' ), { tolPx: 0.5 } ) }",
+		"find": "draftLifts: undefined !== lift.got && ! sameMatrix( transformMatrix( lift.got ), transformMatrix( 'none' ), { tolPx: 0.5 } ) }",
 		"replace": "draftLifts: true }",
 		"why": "a still draft is recorded as lifting, so its lift goes back on"
 	},
