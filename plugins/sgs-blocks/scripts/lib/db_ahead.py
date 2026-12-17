@@ -45,6 +45,10 @@ import tree_guard  # noqa: E402
 
 T = TypeVar("T")
 
+# A gate runs beside a dozen others on a loaded machine, where a git call has taken far over tree_guard's 30 seconds;
+# a timeout reads as "unknown" and holds the branch to everything, so allow a call two minutes.
+GIT_TIMEOUT = 120
+
 PLUGIN = "plugins/sgs-blocks/"
 BLOCKS = PLUGIN + "src/blocks/"
 # Path prefixes (below the plugin folder) whose change can move rows of every block: what the seeder, the classifier,
@@ -157,7 +161,7 @@ def _block_name(tree: Path, directory: str, base: str) -> str | None:
     if path.is_file():
         text = path.read_text(encoding="utf-8", errors="replace")
     else:
-        shown = tree_guard._git(tree, "show", f"{base}:{BLOCKS}{directory}/block.json")
+        shown = tree_guard._git(tree, "show", f"{base}:{BLOCKS}{directory}/block.json", timeout=GIT_TIMEOUT)
         if shown is not None and shown.returncode == 0:
             text = shown.stdout
     try:
@@ -169,21 +173,21 @@ def _block_name(tree: Path, directory: str, base: str) -> str | None:
 def branch_scope(tree: Path | None = None) -> Scope:
     """The scope of `tree` (default: the checkout this file is in) against the shared DB."""
     tree = Path(tree) if tree else Path(__file__).resolve().parents[4]
-    status = tree_guard.check_tree(tree)
+    status = tree_guard.check_tree(tree, timeout=GIT_TIMEOUT)
     if status.state == "unknown":
         return Scope("unknown", detail=status.detail)
     if status.state == "current":
         return Scope("current", detail=status.detail)
-    base = tree_guard._git(tree, "merge-base", "HEAD", tree_guard.ORIGIN_REF)
+    base = tree_guard._git(tree, "merge-base", "HEAD", tree_guard.ORIGIN_REF, timeout=GIT_TIMEOUT)
     if base is None or base.returncode != 0 or not base.stdout.strip():
         return Scope("unknown", detail="git merge-base found no common commit with origin/main")
     base_sha = base.stdout.strip()
-    behind = tree_guard._git(tree, "rev-list", "--count", f"HEAD..{tree_guard.ORIGIN_REF}")
+    behind = tree_guard._git(tree, "rev-list", "--count", f"HEAD..{tree_guard.ORIGIN_REF}", timeout=GIT_TIMEOUT)
     behind_n = int(behind.stdout.strip() or 0) if behind is not None and behind.returncode == 0 else 0
     # what the branch changed: its commits since the merge-base, its uncommitted edits, its new untracked files
-    changed = set(_lines(tree_guard._git(tree, "diff", "--name-only", "-z", base_sha, "HEAD")))
-    changed |= set(_lines(tree_guard._git(tree, "diff", "--name-only", "-z", "HEAD")))
-    changed |= set(_lines(tree_guard._git(tree, "ls-files", "-z", "--others", "--exclude-standard")))
+    changed = set(_lines(tree_guard._git(tree, "diff", "--name-only", "-z", base_sha, "HEAD", timeout=GIT_TIMEOUT)))
+    changed |= set(_lines(tree_guard._git(tree, "diff", "--name-only", "-z", "HEAD", timeout=GIT_TIMEOUT)))
+    changed |= set(_lines(tree_guard._git(tree, "ls-files", "-z", "--others", "--exclude-standard", timeout=GIT_TIMEOUT)))
     touched: set[str] = set()
     for directory in {d for d in map(_block_dir, changed) if d}:
         touched.add(directory)

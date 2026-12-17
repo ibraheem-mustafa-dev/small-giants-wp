@@ -48,28 +48,28 @@ class TreeStatus:
     detail: str
 
 
-def _git(tree: Path, *args: str) -> subprocess.CompletedProcess[str] | None:
+def _git(tree: Path, *args: str, timeout: int = 30) -> subprocess.CompletedProcess[str] | None:
     try:
         return subprocess.run(
-            ["git", "-C", str(tree), *args], capture_output=True, text=True, timeout=30, check=False
+            ["git", "-C", str(tree), *args], capture_output=True, text=True, timeout=timeout, check=False
         )
     except (OSError, subprocess.SubprocessError):
         return None
 
 
-def check_tree(tree: Path) -> TreeStatus:
-    """Classify ``tree`` against the local ``origin/main`` ref."""
-    head = _git(tree, "rev-parse", "--verify", "--quiet", "HEAD")
+def check_tree(tree: Path, timeout: int = 30) -> TreeStatus:
+    """Classify ``tree`` against the local ``origin/main`` ref (``timeout``: seconds each git call may take)."""
+    head = _git(tree, "rev-parse", "--verify", "--quiet", "HEAD", timeout=timeout)
     if head is None:
         return TreeStatus("unknown", "", "", "git is not available")
     if 0 != head.returncode:
         return TreeStatus("unknown", "", "", f"{tree} is not a git work tree with a commit")
-    origin = _git(tree, "rev-parse", "--verify", "--quiet", ORIGIN_REF)
+    origin = _git(tree, "rev-parse", "--verify", "--quiet", ORIGIN_REF, timeout=timeout)
     if origin is None or 0 != origin.returncode:
         return TreeStatus("unknown", head.stdout.strip(), "", "the local ref origin/main does not exist")
     head_sha = head.stdout.strip()
     origin_sha = origin.stdout.strip()
-    ancestor = _git(tree, "merge-base", "--is-ancestor", ORIGIN_REF, "HEAD")
+    ancestor = _git(tree, "merge-base", "--is-ancestor", ORIGIN_REF, "HEAD", timeout=timeout)
     if ancestor is None:
         return TreeStatus("unknown", head_sha, origin_sha, "git merge-base could not run")
     if 0 == ancestor.returncode:
