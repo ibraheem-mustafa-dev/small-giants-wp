@@ -41,7 +41,7 @@ if ( ! $user ) {
 // the opening hours sgs/business-info prints for displayType hours (its option sgs_site_info, as fixtures.json's harness holds it)
 $info = get_option( 'sgs_site_info' );
 $info = is_array( $info ) ? $info : array();
-if ( empty( $info['opening_hours'] ) ) {
+if ( empty( array_filter( (array) ( $info['opening_hours'] ?? array() ) ) ) ) {
 	$info['opening_hours'] = array( 'mon' => '9:00-17:00', 'tue' => '9:00-17:00', 'wed' => '9:00-17:00', 'thu' => '9:00-17:00', 'fri' => '9:00-17:00', 'sat' => '10:00-14:00', 'sun' => 'Closed' );
 	update_option( 'sgs_site_info', $info );
 }

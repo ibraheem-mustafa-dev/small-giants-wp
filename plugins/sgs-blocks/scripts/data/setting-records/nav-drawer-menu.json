@@ -1693,7 +1693,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "Georgia, serif"
    ]
@@ -1710,7 +1709,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -1731,7 +1729,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -1750,7 +1747,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -1772,7 +1768,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "italic"
    ]
@@ -1787,7 +1782,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "700"
    ]
@@ -1804,7 +1798,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -1825,7 +1818,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -1844,7 +1836,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": 37,
@@ -1866,7 +1857,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     37
    ]
@@ -1882,8 +1872,7 @@
     "@media(max-width:1023.98px)"
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     {
      "desktop": "center",
@@ -1903,8 +1892,7 @@
     "@media(max-width:767.98px)"
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     {
      "desktop": "center",
@@ -1923,7 +1911,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "center",
@@ -1947,7 +1934,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "center",
@@ -1968,7 +1954,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "center",
@@ -1987,7 +1972,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "center",
@@ -2009,7 +1993,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     3
    ]
@@ -2024,7 +2007,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "underline"
    ]
@@ -2039,7 +2021,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -2054,7 +2035,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn:focus-visible",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -2069,7 +2049,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn:hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -2101,7 +2080,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -2122,7 +2100,6 @@
    ],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -2141,7 +2118,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     {
      "desktop": "37px",
@@ -2163,7 +2139,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "uppercase"
    ]
@@ -2178,7 +2153,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "balance"
    ]
@@ -2193,7 +2167,6 @@
    "tiers": [],
    "selector": ".sgs-nav-drawer-menu .sgs-nav-drawer-menu__drill-back-btn",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "vertical-rl"
    ]

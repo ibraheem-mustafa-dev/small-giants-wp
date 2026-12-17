@@ -1,7 +1,7 @@
 {
  "block": "sgs/cart",
- "scriptHash": "f41d0137bfad91f6",
- "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "016d30a02efeedf7",
+ "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "freeDeliveryBandBg",
@@ -86,6 +86,88 @@
    ]
   },
   {
+   "setting": "freeDeliveryBandBorderColourHover",
+   "part": "sgs-cart__free-delivery",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryBandBorderColourHover-hex-v0",
+    "freeDeliveryBandBorderColourHover-hex-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryBandBorderColourHover",
+   "part": "sgs-cart__free-delivery",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryBandBorderColourHover-hex-v0",
+    "freeDeliveryBandBorderColourHover-hex-v0/complete"
+   ]
+  },
+  {
    "setting": "freeDeliveryBandBorderStyle",
    "part": "sgs-cart__free-delivery",
    "props": [
@@ -123,7 +205,118 @@
    },
    "tested": [
     "freeDeliveryBandBorderStyle-kw-dashed-v0",
-    "freeDeliveryBandBorderStyle-kw-dashed-v0/complete"
+    "freeDeliveryBandBorderStyle-kw-dashed-v0/complete",
+    "freeDeliveryBandBorderStyle-kw-none-v0",
+    "freeDeliveryBandBorderStyle-kw-none-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryBandBorderStyle",
+   "part": "sgs-cart__free-delivery",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryBandBorderStyle-kw-dashed-v0",
+    "freeDeliveryBandBorderStyle-kw-dashed-v0/complete",
+    "freeDeliveryBandBorderStyle-kw-none-v0",
+    "freeDeliveryBandBorderStyle-kw-none-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryBandBorderWidth",
+   "part": "sgs-cart__free-delivery",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "768": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryBandBorderWidth-box-v0",
+    "freeDeliveryBandBorderWidth-box-v0/complete",
+    "freeDeliveryBandBorderWidth-box-tiers-v0",
+    "freeDeliveryBandBorderWidth-box-tiers-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryBandBorderWidth",
+   "part": "sgs-cart__free-delivery",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryBandBorderWidth-box-v0",
+    "freeDeliveryBandBorderWidth-box-v0/complete",
+    "freeDeliveryBandBorderWidth-box-tiers-v0",
+    "freeDeliveryBandBorderWidth-box-tiers-v0/complete"
    ]
   },
   {
@@ -164,7 +357,75 @@
    },
    "tested": [
     "freeDeliveryBandBorderWidth-box-v0",
-    "freeDeliveryBandBorderWidth-box-v0/complete"
+    "freeDeliveryBandBorderWidth-box-v0/complete",
+    "freeDeliveryBandBorderWidth-box-tiers-v0",
+    "freeDeliveryBandBorderWidth-box-tiers-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryBandBorderWidth",
+   "part": "sgs-cart__free-delivery",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryBandBorderWidth-box-v0",
+    "freeDeliveryBandBorderWidth-box-v0/complete",
+    "freeDeliveryBandBorderWidth-box-tiers-v0",
+    "freeDeliveryBandBorderWidth-box-tiers-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryBandBorderWidth",
+   "part": "sgs-cart__free-delivery",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryBandBorderWidth-box-v0",
+    "freeDeliveryBandBorderWidth-box-v0/complete",
+    "freeDeliveryBandBorderWidth-box-tiers-v0",
+    "freeDeliveryBandBorderWidth-box-tiers-v0/complete"
    ]
   },
   {
@@ -205,7 +466,9 @@
    },
    "tested": [
     "freeDeliveryBandBorderWidth-box-v0",
-    "freeDeliveryBandBorderWidth-box-v0/complete"
+    "freeDeliveryBandBorderWidth-box-v0/complete",
+    "freeDeliveryBandBorderWidth-box-tiers-v0",
+    "freeDeliveryBandBorderWidth-box-tiers-v0/complete"
    ]
   },
   {
@@ -894,6 +1157,72 @@
     "border-radius"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-radius": "999px"
+     },
+     "changed": {
+      "border-radius": "21px 23px 25px 27px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-radius": "999px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryTrackRadius-corners-tiers-v0",
+    "freeDeliveryTrackRadius-corners-tiers-v0/complete",
+    "freeDeliveryTrackRadius-tiers-radius-v0",
+    "freeDeliveryTrackRadius-tiers-radius-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryTrackRadius",
+   "part": "sgs-cart__free-delivery-track",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-radius": "999px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "freeDeliveryTrackRadius-corners-tiers-v0",
+    "freeDeliveryTrackRadius-corners-tiers-v0/complete",
+    "freeDeliveryTrackRadius-tiers-radius-v0",
+    "freeDeliveryTrackRadius-tiers-radius-v0/complete"
+   ]
+  },
+  {
+   "setting": "freeDeliveryTrackRadius",
+   "part": "sgs-cart__free-delivery-track",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
    "tiers": [],
    "verdict": "proved",
    "kind": "value",
@@ -903,7 +1232,7 @@
       "border-radius": "999px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "11px 13px 17px 19px"
      }
     },
     "768": {
@@ -911,7 +1240,7 @@
       "border-radius": "999px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "21px 23px 25px 27px"
      }
     },
     "375": {
@@ -919,13 +1248,15 @@
       "border-radius": "999px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "3px 5px 7px 9px"
      }
     }
    },
    "tested": [
-    "freeDeliveryTrackRadius-length-v0",
-    "freeDeliveryTrackRadius-length-v0/complete"
+    "freeDeliveryTrackRadius-corners-tiers-v0",
+    "freeDeliveryTrackRadius-corners-tiers-v0/complete",
+    "freeDeliveryTrackRadius-tiers-radius-v0",
+    "freeDeliveryTrackRadius-tiers-radius-v0/complete"
    ]
   },
   {
@@ -944,7 +1275,7 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85) color(srgb 0.227451 0.164706 0.133333 / 0.85) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     },
     "768": {
@@ -952,7 +1283,7 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85) color(srgb 0.227451 0.164706 0.133333 / 0.85) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     },
     "375": {
@@ -960,7 +1291,7 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85) color(srgb 0.227451 0.164706 0.133333 / 0.85) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     }
    },
@@ -984,7 +1315,7 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85) color(srgb 0.227451 0.164706 0.133333 / 0.85) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     },
     "768": {
@@ -992,7 +1323,7 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85) color(srgb 0.227451 0.164706 0.133333 / 0.85) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     },
     "375": {
@@ -1000,12 +1331,748 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85) color(srgb 0.227451 0.164706 0.133333 / 0.85) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     }
    },
    "tested": [
     "itemActionBorderColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderColourHover",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderColourHover",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderColourHover",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.85)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderColourHover",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderStyle",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderStyle-kw-dashed-v0",
+    "itemActionBorderStyle-kw-none-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderStyle",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderStyle-kw-dashed-v0",
+    "itemActionBorderStyle-kw-none-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderStyle",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderStyle-kw-dashed-v0",
+    "itemActionBorderStyle-kw-none-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderStyle",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderStyle-kw-dashed-v0",
+    "itemActionBorderStyle-kw-none-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "768": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-add-options",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "768": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "none"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionBorderWidth",
+   "part": "sgs-cart__item-save-for-later",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemActionBorderWidth-box-v0",
+    "itemActionBorderWidth-box-tiers-v0"
    ]
   },
   {
@@ -1186,6 +2253,48 @@
    },
    "tested": [
     "itemActionFontSize-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemActionTextDecoration",
+   "part": "sgs-cart__item-action",
+   "props": [
+    "text-decoration"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "text-decoration": "underline"
+     },
+     "changed": {
+      "text-decoration": "none"
+     }
+    },
+    "768": {
+     "plain": {
+      "text-decoration": "underline"
+     },
+     "changed": {
+      "text-decoration": "none"
+     }
+    },
+    "375": {
+     "plain": {
+      "text-decoration": "underline"
+     },
+     "changed": {
+      "text-decoration": "none"
+     }
+    }
+   },
+   "tested": [
+    "itemActionTextDecoration-enum-none-v0",
+    "itemActionTextDecoration-enum-underline-v0",
+    "itemActionTextDecoration-enum-line-through-v0"
    ]
   },
   {
@@ -1753,109 +2862,6 @@
    ]
   },
   {
-   "setting": "itemGap",
-   "part": "sgs-cart__item",
-   "props": [
-    "gap"
-   ],
-   "state": null,
-   "tiers": [
-    "@media(max-width:1023.98px)"
-   ],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "768": {
-     "plain": {
-      "gap": "12px"
-     },
-     "changed": {
-      "gap": "23px"
-     }
-    },
-    "375": {
-     "plain": {
-      "gap": "12px"
-     },
-     "changed": {
-      "gap": "7px"
-     }
-    }
-   },
-   "tested": [
-    "itemGap-tiers-v0",
-    "itemGap-tiers-panelActionsLayout-stacked-v0"
-   ]
-  },
-  {
-   "setting": "itemGap",
-   "part": "sgs-cart__item",
-   "props": [
-    "gap"
-   ],
-   "state": null,
-   "tiers": [
-    "@media(max-width:767.98px)"
-   ],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "375": {
-     "plain": {
-      "gap": "12px"
-     },
-     "changed": {
-      "gap": "7px"
-     }
-    }
-   },
-   "tested": [
-    "itemGap-tiers-v0",
-    "itemGap-tiers-panelActionsLayout-stacked-v0"
-   ]
-  },
-  {
-   "setting": "itemGap",
-   "part": "sgs-cart__item",
-   "props": [
-    "gap"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "1440": {
-     "plain": {
-      "gap": "12px"
-     },
-     "changed": {
-      "gap": "37px"
-     }
-    },
-    "768": {
-     "plain": {
-      "gap": "12px"
-     },
-     "changed": {
-      "gap": "23px"
-     }
-    },
-    "375": {
-     "plain": {
-      "gap": "12px"
-     },
-     "changed": {
-      "gap": "7px"
-     }
-    }
-   },
-   "tested": [
-    "itemGap-tiers-v0",
-    "itemGap-tiers-panelActionsLayout-stacked-v0"
-   ]
-  },
-  {
    "setting": "itemNameFontFamily",
    "part": "sgs-cart__item-name",
    "props": [
@@ -2276,6 +3282,500 @@
    ]
   },
   {
+   "setting": "itemQtyBg",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "background-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "background-color": "rgba(128, 128, 128, 0.12)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "background-color": "rgba(128, 128, 128, 0.12)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "background-color": "rgba(128, 128, 128, 0.12)"
+     },
+     "changed": {
+      "background-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBg-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderColour",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderColourHover",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderColourHover",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderStyle",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "dashed"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderStyle-kw-dashed-v0",
+    "itemQtyBorderStyle-kw-none-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderStyle",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "3px"
+     },
+     "changed": {
+      "border-width": "0px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderStyle-kw-dashed-v0",
+    "itemQtyBorderStyle-kw-none-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderWidth",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "removed",
+   "values": {
+    "768": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "shown_at_every_width": true,
+   "tested": [
+    "itemQtyBorderWidth-box-v0",
+    "itemQtyBorderWidth-box-tiers-v0",
+    "itemQtyBorderWidth-box-v0#second",
+    "itemQtyBorderWidth-box-tiers-v0#second"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderWidth",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "removed",
+   "values": {
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "shown_at_every_width": true,
+   "tested": [
+    "itemQtyBorderWidth-box-v0",
+    "itemQtyBorderWidth-box-tiers-v0",
+    "itemQtyBorderWidth-box-v0#second",
+    "itemQtyBorderWidth-box-tiers-v0#second"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderWidth",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "removed",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "solid"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "shown_at_every_width": true,
+   "tested": [
+    "itemQtyBorderWidth-box-v0",
+    "itemQtyBorderWidth-box-tiers-v0",
+    "itemQtyBorderWidth-box-v0#second",
+    "itemQtyBorderWidth-box-tiers-v0#second"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderWidth",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderWidth-box-v0",
+    "itemQtyBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderWidth",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderWidth-box-v0",
+    "itemQtyBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyBorderWidth",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "0px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyBorderWidth-box-v0",
+    "itemQtyBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyColour",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "color"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyColour-hex-v0"
+   ]
+  },
+  {
    "setting": "itemQtyFontSize",
    "part": "sgs-cart__item-stepper",
    "props": [
@@ -2663,6 +4163,68 @@
     "border-radius"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-radius": "999px"
+     },
+     "changed": {
+      "border-radius": "21px 23px 25px 27px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-radius": "999px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyRadius-corners-tiers-v0",
+    "itemQtyRadius-tiers-radius-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyRadius",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-radius": "999px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "itemQtyRadius-corners-tiers-v0",
+    "itemQtyRadius-tiers-radius-v0"
+   ]
+  },
+  {
+   "setting": "itemQtyRadius",
+   "part": "sgs-cart__item-stepper",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
    "tiers": [],
    "verdict": "proved",
    "kind": "value",
@@ -2672,7 +4234,7 @@
       "border-radius": "999px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "11px 13px 17px 19px"
      }
     },
     "768": {
@@ -2680,7 +4242,7 @@
       "border-radius": "999px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "21px 23px 25px 27px"
      }
     },
     "375": {
@@ -2688,12 +4250,13 @@
       "border-radius": "999px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "3px 5px 7px 9px"
      }
     }
    },
    "tested": [
-    "itemQtyRadius-length-v0"
+    "itemQtyRadius-corners-tiers-v0",
+    "itemQtyRadius-tiers-radius-v0"
    ]
   },
   {
@@ -2712,7 +4275,7 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7) color(srgb 0.227451 0.164706 0.133333 / 0.7) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     },
     "768": {
@@ -2720,7 +4283,7 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7) color(srgb 0.227451 0.164706 0.133333 / 0.7) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     },
     "375": {
@@ -2728,12 +4291,92 @@
       "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7)"
      },
      "changed": {
-      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7) color(srgb 0.227451 0.164706 0.133333 / 0.7) rgb(19, 87, 155)"
+      "border-color": "rgb(19, 87, 155)"
      }
     }
    },
    "tested": [
     "itemRemoveBorderColour-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemRemoveBorderColourHover",
+   "part": "sgs-cart__item-remove",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "color(srgb 0.227451 0.164706 0.133333 / 0.7)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemRemoveBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "itemRemoveBorderColourHover",
+   "part": "sgs-cart__item-remove",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(58, 42, 34)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "itemRemoveBorderColourHover-hex-v0"
    ]
   },
   {
@@ -2977,6 +4620,106 @@
    ]
   },
   {
+   "setting": "itemRemoveMinHeight",
+   "part": "sgs-cart__item-remove",
+   "props": [
+    "min-height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "min-height": "24px"
+     },
+     "changed": {
+      "min-height": "123px"
+     }
+    },
+    "375": {
+     "plain": {
+      "min-height": "24px"
+     },
+     "changed": {
+      "min-height": "107px"
+     }
+    }
+   },
+   "tested": [
+    "itemRemoveMinHeight-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemRemoveMinHeight",
+   "part": "sgs-cart__item-remove",
+   "props": [
+    "min-height"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "min-height": "24px"
+     },
+     "changed": {
+      "min-height": "107px"
+     }
+    }
+   },
+   "tested": [
+    "itemRemoveMinHeight-tiers-v0"
+   ]
+  },
+  {
+   "setting": "itemRemoveMinHeight",
+   "part": "sgs-cart__item-remove",
+   "props": [
+    "min-height"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "min-height": "24px"
+     },
+     "changed": {
+      "min-height": "137px"
+     }
+    },
+    "768": {
+     "plain": {
+      "min-height": "24px"
+     },
+     "changed": {
+      "min-height": "123px"
+     }
+    },
+    "375": {
+     "plain": {
+      "min-height": "24px"
+     },
+     "changed": {
+      "min-height": "107px"
+     }
+    }
+   },
+   "tested": [
+    "itemRemoveMinHeight-tiers-v0"
+   ]
+  },
+  {
    "setting": "itemRemovePadding",
    "part": "sgs-cart__item-remove",
    "props": [
@@ -3161,6 +4904,109 @@
    ]
   },
   {
+   "setting": "itemTextGap",
+   "part": "sgs-cart__item-info",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "gap": "4px"
+     },
+     "changed": {
+      "gap": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "gap": "4px"
+     },
+     "changed": {
+      "gap": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemTextGap-tiers-v0",
+    "itemTextGap-tiers-panelActionsLayout-stacked-v0"
+   ]
+  },
+  {
+   "setting": "itemTextGap",
+   "part": "sgs-cart__item-info",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "gap": "4px"
+     },
+     "changed": {
+      "gap": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemTextGap-tiers-v0",
+    "itemTextGap-tiers-panelActionsLayout-stacked-v0"
+   ]
+  },
+  {
+   "setting": "itemTextGap",
+   "part": "sgs-cart__item-info",
+   "props": [
+    "gap"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "gap": "4px"
+     },
+     "changed": {
+      "gap": "37px"
+     }
+    },
+    "768": {
+     "plain": {
+      "gap": "4px"
+     },
+     "changed": {
+      "gap": "23px"
+     }
+    },
+    "375": {
+     "plain": {
+      "gap": "4px"
+     },
+     "changed": {
+      "gap": "7px"
+     }
+    }
+   },
+   "tested": [
+    "itemTextGap-tiers-v0",
+    "itemTextGap-tiers-panelActionsLayout-stacked-v0"
+   ]
+  },
+  {
    "setting": "itemThumbBg",
    "part": "sgs-cart__item-thumb",
    "props": [
@@ -3207,6 +5053,68 @@
     "border-radius"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-radius": "4px"
+     },
+     "changed": {
+      "border-radius": "21px 23px 25px 27px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-radius": "4px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "itemThumbRadius-corners-tiers-v0",
+    "itemThumbRadius-tiers-radius-v0"
+   ]
+  },
+  {
+   "setting": "itemThumbRadius",
+   "part": "sgs-cart__item-thumb",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-radius": "4px"
+     },
+     "changed": {
+      "border-radius": "3px 5px 7px 9px"
+     }
+    }
+   },
+   "tested": [
+    "itemThumbRadius-corners-tiers-v0",
+    "itemThumbRadius-tiers-radius-v0"
+   ]
+  },
+  {
+   "setting": "itemThumbRadius",
+   "part": "sgs-cart__item-thumb",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
    "tiers": [],
    "verdict": "proved",
    "kind": "value",
@@ -3216,7 +5124,7 @@
       "border-radius": "4px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "11px 13px 17px 19px"
      }
     },
     "768": {
@@ -3224,7 +5132,7 @@
       "border-radius": "4px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "21px 23px 25px 27px"
      }
     },
     "375": {
@@ -3232,12 +5140,13 @@
       "border-radius": "4px"
      },
      "changed": {
-      "border-radius": "37px"
+      "border-radius": "3px 5px 7px 9px"
      }
     }
    },
    "tested": [
-    "itemThumbRadius-length-v0"
+    "itemThumbRadius-corners-tiers-v0",
+    "itemThumbRadius-tiers-radius-v0"
    ]
   },
   {
@@ -3273,220 +5182,6 @@
      },
      "changed": {
       "position": "relative"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "border-color",
-    "border-style",
-    "border-width"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "value",
-   "values": {
-    "1440": {
-     "plain": {
-      "border-color": "rgb(58, 42, 34)",
-      "border-style": "none",
-      "border-width": "0px"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
-      "border-style": "dashed none none",
-      "border-width": "37px 0px 0px"
-     }
-    },
-    "768": {
-     "plain": {
-      "border-color": "rgb(58, 42, 34)",
-      "border-style": "none",
-      "border-width": "0px"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
-      "border-style": "dashed none none",
-      "border-width": "23px 0px 0px"
-     }
-    },
-    "375": {
-     "plain": {
-      "border-color": "rgb(58, 42, 34)",
-      "border-style": "none",
-      "border-width": "0px"
-     },
-     "changed": {
-      "border-color": "rgb(19, 87, 155) rgb(58, 42, 34) rgb(58, 42, 34)",
-      "border-style": "dashed none none",
-      "border-width": "7px 0px 0px"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "content"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "content": "none"
-     },
-     "changed": {
-      "content": "\"\""
-     }
-    },
-    "768": {
-     "plain": {
-      "content": "none"
-     },
-     "changed": {
-      "content": "\"\""
-     }
-    },
-    "375": {
-     "plain": {
-      "content": "none"
-     },
-     "changed": {
-      "content": "\"\""
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "inset"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "inset": "auto"
-     },
-     "changed": {
-      "inset": "-26.5px 0px 143.734px"
-     }
-    },
-    "768": {
-     "plain": {
-      "inset": "auto"
-     },
-     "changed": {
-      "inset": "-19.5px 0px 150.734px"
-     }
-    },
-    "375": {
-     "plain": {
-      "inset": "auto"
-     },
-     "changed": {
-      "inset": "-11.5px 0px 158.734px"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "pointer-events"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "pointer-events": "auto"
-     },
-     "changed": {
-      "pointer-events": "none"
-     }
-    },
-    "768": {
-     "plain": {
-      "pointer-events": "auto"
-     },
-     "changed": {
-      "pointer-events": "none"
-     }
-    },
-    "375": {
-     "plain": {
-      "pointer-events": "auto"
-     },
-     "changed": {
-      "pointer-events": "none"
-     }
-    }
-   },
-   "tested": [
-    "separators-leaves-v0"
-   ]
-  },
-  {
-   "setting": "separators",
-   "part": "sgs-cart__item::before",
-   "props": [
-    "position"
-   ],
-   "state": null,
-   "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
-   "values": {
-    "1440": {
-     "plain": {
-      "position": "static"
-     },
-     "changed": {
-      "position": "absolute"
-     }
-    },
-    "768": {
-     "plain": {
-      "position": "static"
-     },
-     "changed": {
-      "position": "absolute"
-     }
-    },
-    "375": {
-     "plain": {
-      "position": "static"
-     },
-     "changed": {
-      "position": "absolute"
      }
     }
    },

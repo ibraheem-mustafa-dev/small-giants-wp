@@ -1,7 +1,7 @@
 {
  "block": "sgs/google-reviews",
- "scriptHash": "02afd26dd4955e2e",
- "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "66fbfbfcda571e7d",
+ "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "accentColour",
@@ -2681,15 +2681,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "background-clip": "border-box"
      },
      "changed": {
-      "background-clip": "padding-box"
+      "background-clip": "border-box"
      }
     },
     "768": {
@@ -2697,7 +2696,7 @@
       "background-clip": "border-box"
      },
      "changed": {
-      "background-clip": "padding-box"
+      "background-clip": "border-box"
      }
     },
     "375": {
@@ -2705,10 +2704,11 @@
       "background-clip": "border-box"
      },
      "changed": {
-      "background-clip": "padding-box"
+      "background-clip": "border-box"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -2761,15 +2761,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "border-color": "rgb(26, 115, 232)"
      },
      "changed": {
-      "border-color": "rgba(0, 0, 0, 0)"
+      "border-color": "rgb(26, 115, 232)"
      }
     },
     "768": {
@@ -2777,7 +2776,7 @@
       "border-color": "rgb(26, 115, 232)"
      },
      "changed": {
-      "border-color": "rgba(0, 0, 0, 0)"
+      "border-color": "rgb(26, 115, 232)"
      }
     },
     "375": {
@@ -2785,10 +2784,11 @@
       "border-color": "rgb(26, 115, 232)"
      },
      "changed": {
-      "border-color": "rgba(0, 0, 0, 0)"
+      "border-color": "rgb(26, 115, 232)"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -2921,15 +2921,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "-webkit-mask": "none"
      },
      "changed": {
-      "-webkit-mask": "linear-gradient(rgb(255, 255, 255) 0px, rgb(255, 255, 255) 0px) content-box exclude, linear-gradient(rgb(255, 255, 255) 0px, rgb(255, 255, 255) 0px) exclude"
+      "-webkit-mask": "none"
      }
     },
     "768": {
@@ -2937,7 +2936,7 @@
       "-webkit-mask": "none"
      },
      "changed": {
-      "-webkit-mask": "linear-gradient(rgb(255, 255, 255) 0px, rgb(255, 255, 255) 0px) content-box exclude, linear-gradient(rgb(255, 255, 255) 0px, rgb(255, 255, 255) 0px) exclude"
+      "-webkit-mask": "none"
      }
     },
     "375": {
@@ -2945,10 +2944,11 @@
       "-webkit-mask": "none"
      },
      "changed": {
-      "-webkit-mask": "linear-gradient(rgb(255, 255, 255) 0px, rgb(255, 255, 255) 0px) content-box exclude, linear-gradient(rgb(255, 255, 255) 0px, rgb(255, 255, 255) 0px) exclude"
+      "-webkit-mask": "none"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3002,8 +3002,7 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "value",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
@@ -3012,7 +3011,7 @@
      },
      "changed": {
       "background-color": "rgba(0, 0, 0, 0)",
-      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+      "background-image": "none"
      }
     },
     "768": {
@@ -3022,7 +3021,7 @@
      },
      "changed": {
       "background-color": "rgba(0, 0, 0, 0)",
-      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+      "background-image": "none"
      }
     },
     "375": {
@@ -3032,10 +3031,11 @@
      },
      "changed": {
       "background-color": "rgba(0, 0, 0, 0)",
-      "background-image": "linear-gradient(90deg, rgb(19, 87, 155) 0%, rgb(155, 19, 87) 100%)"
+      "background-image": "none"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3095,15 +3095,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "border-radius": "0px"
      },
      "changed": {
-      "border-radius": "50%"
+      "border-radius": "0px"
      }
     },
     "768": {
@@ -3111,7 +3110,7 @@
       "border-radius": "0px"
      },
      "changed": {
-      "border-radius": "50%"
+      "border-radius": "0px"
      }
     },
     "375": {
@@ -3119,10 +3118,11 @@
       "border-radius": "0px"
      },
      "changed": {
-      "border-radius": "50%"
+      "border-radius": "0px"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3175,15 +3175,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "content": "none"
      },
      "changed": {
-      "content": "\"\""
+      "content": "none"
      }
     },
     "768": {
@@ -3191,7 +3190,7 @@
       "content": "none"
      },
      "changed": {
-      "content": "\"\""
+      "content": "none"
      }
     },
     "375": {
@@ -3199,10 +3198,11 @@
       "content": "none"
      },
      "changed": {
-      "content": "\"\""
+      "content": "none"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3255,15 +3255,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "inset": "auto"
      },
      "changed": {
-      "inset": "0px"
+      "inset": "auto"
      }
     },
     "768": {
@@ -3271,7 +3270,7 @@
       "inset": "auto"
      },
      "changed": {
-      "inset": "0px"
+      "inset": "auto"
      }
     },
     "375": {
@@ -3279,10 +3278,11 @@
       "inset": "auto"
      },
      "changed": {
-      "inset": "0px"
+      "inset": "auto"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3335,15 +3335,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "margin": "0px"
      },
      "changed": {
-      "margin": "-2px"
+      "margin": "0px"
      }
     },
     "768": {
@@ -3351,7 +3350,7 @@
       "margin": "0px"
      },
      "changed": {
-      "margin": "-2px"
+      "margin": "0px"
      }
     },
     "375": {
@@ -3359,10 +3358,11 @@
       "margin": "0px"
      },
      "changed": {
-      "margin": "-2px"
+      "margin": "0px"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3415,15 +3415,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "mask-composite": "add"
      },
      "changed": {
-      "mask-composite": "exclude, exclude"
+      "mask-composite": "add"
      }
     },
     "768": {
@@ -3431,7 +3430,7 @@
       "mask-composite": "add"
      },
      "changed": {
-      "mask-composite": "exclude, exclude"
+      "mask-composite": "add"
      }
     },
     "375": {
@@ -3439,10 +3438,11 @@
       "mask-composite": "add"
      },
      "changed": {
-      "mask-composite": "exclude, exclude"
+      "mask-composite": "add"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3495,15 +3495,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "padding": "0px"
      },
      "changed": {
-      "padding": "2px"
+      "padding": "0px"
      }
     },
     "768": {
@@ -3511,7 +3510,7 @@
       "padding": "0px"
      },
      "changed": {
-      "padding": "2px"
+      "padding": "0px"
      }
     },
     "375": {
@@ -3519,10 +3518,11 @@
       "padding": "0px"
      },
      "changed": {
-      "padding": "2px"
+      "padding": "0px"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3575,15 +3575,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "pointer-events": "auto"
      },
      "changed": {
-      "pointer-events": "none"
+      "pointer-events": "auto"
      }
     },
     "768": {
@@ -3591,7 +3590,7 @@
       "pointer-events": "auto"
      },
      "changed": {
-      "pointer-events": "none"
+      "pointer-events": "auto"
      }
     },
     "375": {
@@ -3599,10 +3598,11 @@
       "pointer-events": "auto"
      },
      "changed": {
-      "pointer-events": "none"
+      "pointer-events": "auto"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]
@@ -3655,15 +3655,14 @@
    ],
    "state": "focus",
    "tiers": [],
-   "verdict": "proved",
-   "kind": "switched-on",
+   "verdict": "removed",
    "values": {
     "1440": {
      "plain": {
       "position": "static"
      },
      "changed": {
-      "position": "absolute"
+      "position": "static"
      }
     },
     "768": {
@@ -3671,7 +3670,7 @@
       "position": "static"
      },
      "changed": {
-      "position": "absolute"
+      "position": "static"
      }
     },
     "375": {
@@ -3679,10 +3678,11 @@
       "position": "static"
      },
      "changed": {
-      "position": "absolute"
+      "position": "static"
      }
     }
    },
+   "shown_at_every_width": true,
    "tested": [
     "arrowColourBorderHoverGradient-gradient-v0"
    ]

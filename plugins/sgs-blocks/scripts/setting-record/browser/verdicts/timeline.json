@@ -1,8 +1,58 @@
 {
  "block": "sgs/timeline",
- "scriptHash": "af7c540a127f9d14",
- "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "0ea1bb1420a9b981",
+ "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
+  {
+   "setting": "orientation",
+   "part": "wp-block-sgs-container",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "orientation",
+   "part": "wp-block-sgs-container",
+   "props": [
+    "width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
   {
    "setting": "scrollEffect",
    "part": "sgs-fx-motion-path",
@@ -201,6 +251,56 @@
    "verdict": "unproven",
    "reason": "the part is on no element at width(s) [375] on both pages",
    "values": {
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "scrollEffect",
+   "part": "wp-block-sgs-container",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
+    "375": {
+     "plain": {},
+     "changed": {}
+    }
+   }
+  },
+  {
+   "setting": "scrollEffect",
+   "part": "wp-block-sgs-container",
+   "props": [
+    "width"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "unproven",
+   "reason": "the part is on no element at width(s) [1440, 768, 375] on both pages",
+   "values": {
+    "1440": {
+     "plain": {},
+     "changed": {}
+    },
+    "768": {
+     "plain": {},
+     "changed": {}
+    },
     "375": {
      "plain": {},
      "changed": {}

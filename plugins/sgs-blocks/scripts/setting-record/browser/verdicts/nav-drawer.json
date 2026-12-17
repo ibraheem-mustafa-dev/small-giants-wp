@@ -1,7 +1,7 @@
 {
  "block": "sgs/nav-drawer",
- "scriptHash": "d7ef051a6c24be35",
- "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "00115baa71d9b7ae",
+ "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "anchor",

@@ -1,7 +1,7 @@
 {
  "block": "sgs/gift-order",
- "scriptHash": "28496247e341b2dd",
- "measured": "2026-12-01, on the local scratch site local-mediatest-setrec running the plugin build of b811a13d3, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "8fafa66be03841b4",
+ "measured": "2026-12-17, on the local scratch site local-mediatest-srpass running the plugin build of ca51c642f, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "fieldBackground",
@@ -84,6 +84,86 @@
    ]
   },
   {
+   "setting": "fieldBorderColourHover",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColourHover-hex-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderColourHover",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "768": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-color": "rgb(118, 118, 118)"
+     },
+     "changed": {
+      "border-color": "rgb(19, 87, 155)"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderColourHover-hex-v0"
+   ]
+  },
+  {
    "setting": "fieldBorderRadius",
    "part": "sgs-gift-order__input",
    "props": [
@@ -139,7 +219,7 @@
       "border-style": "solid"
      },
      "changed": {
-      "border-style": "none"
+      "border-style": "dashed"
      }
     },
     "768": {
@@ -147,7 +227,7 @@
       "border-style": "solid"
      },
      "changed": {
-      "border-style": "none"
+      "border-style": "dashed"
      }
     },
     "375": {
@@ -155,20 +235,13 @@
       "border-style": "solid"
      },
      "changed": {
-      "border-style": "none"
+      "border-style": "dashed"
      }
     }
    },
    "tested": [
-    "fieldBorderStyle-enum-none-v0",
-    "fieldBorderStyle-enum-solid-v0",
-    "fieldBorderStyle-enum-dashed-v0",
-    "fieldBorderStyle-enum-dotted-v0",
-    "fieldBorderStyle-enum-double-v0",
-    "fieldBorderStyle-enum-groove-v0",
-    "fieldBorderStyle-enum-ridge-v0",
-    "fieldBorderStyle-enum-inset-v0",
-    "fieldBorderStyle-enum-outset-v0"
+    "fieldBorderStyle-kw-dashed-v0",
+    "fieldBorderStyle-kw-none-v0"
    ]
   },
   {
@@ -208,15 +281,70 @@
     }
    },
    "tested": [
-    "fieldBorderStyle-enum-none-v0",
-    "fieldBorderStyle-enum-solid-v0",
-    "fieldBorderStyle-enum-dashed-v0",
-    "fieldBorderStyle-enum-dotted-v0",
-    "fieldBorderStyle-enum-double-v0",
-    "fieldBorderStyle-enum-groove-v0",
-    "fieldBorderStyle-enum-ridge-v0",
-    "fieldBorderStyle-enum-inset-v0",
-    "fieldBorderStyle-enum-outset-v0"
+    "fieldBorderStyle-kw-dashed-v0",
+    "fieldBorderStyle-kw-none-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderWidth",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "768": {
+     "plain": {
+      "border-style": "inset"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-style": "inset"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderWidth-box-v0",
+    "fieldBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderWidth",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "375": {
+     "plain": {
+      "border-style": "inset"
+     },
+     "changed": {
+      "border-style": "solid"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderWidth-box-v0",
+    "fieldBorderWidth-box-tiers-v0"
    ]
   },
   {
@@ -256,7 +384,70 @@
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0"
+    "fieldBorderWidth-box-v0",
+    "fieldBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderWidth",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "768": {
+     "plain": {
+      "border-width": "2px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    },
+    "375": {
+     "plain": {
+      "border-width": "2px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderWidth-box-v0",
+    "fieldBorderWidth-box-tiers-v0"
+   ]
+  },
+  {
+   "setting": "fieldBorderWidth",
+   "part": "sgs-gift-order__input",
+   "props": [
+    "border-width"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "border-width": "2px"
+     },
+     "changed": {
+      "border-width": "11px 13px 17px 19px"
+     }
+    }
+   },
+   "tested": [
+    "fieldBorderWidth-box-v0",
+    "fieldBorderWidth-box-tiers-v0"
    ]
   },
   {
@@ -296,7 +487,8 @@
     }
    },
    "tested": [
-    "fieldBorderWidth-box-v0"
+    "fieldBorderWidth-box-v0",
+    "fieldBorderWidth-box-tiers-v0"
    ]
   },
   {

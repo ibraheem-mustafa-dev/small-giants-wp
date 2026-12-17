@@ -3829,18 +3829,6 @@
    "accepted": "proved on sgs/trustpilot-reviews"
   },
   {
-   "setting": "dotBorderStyle",
-   "part": "sgs-gallery__dot",
-   "props": [
-    "box-sizing"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part"
-  },
-  {
    "setting": "dotBorderWidth",
    "part": "sgs-gallery__dot",
    "props": [
@@ -4069,46 +4057,6 @@
     }
    ],
    "accepted": "proved on sgs/trustpilot-reviews"
-  },
-  {
-   "setting": "dotBorderWidth",
-   "part": "sgs-gallery__dot",
-   "props": [
-    "box-sizing"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    {
-     "top": "11px",
-     "right": "13px",
-     "bottom": "17px",
-     "left": "19px"
-    },
-    {
-     "desktop": {
-      "top": "11px",
-      "right": "13px",
-      "bottom": "17px",
-      "left": "19px"
-     },
-     "tablet": {
-      "top": "21px",
-      "right": "23px",
-      "bottom": "25px",
-      "left": "27px"
-     },
-     "mobile": {
-      "top": "3px",
-      "right": "5px",
-      "bottom": "7px",
-      "left": "9px"
-     }
-    }
-   ]
   },
   {
    "setting": "dotColour",
@@ -4150,7 +4098,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-gallery.wp-block-sgs-gallery .sgs-gallery__dot--active:hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]

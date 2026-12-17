@@ -90,8 +90,7 @@
    "state": "active",
    "tiers": [],
    "selector": ":where( .sgs-google-reviews__pause:active )",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -105,8 +104,7 @@
    "state": "active",
    "tiers": [],
    "selector": ":where( .sgs-google-reviews__pause:active )",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -789,66 +787,6 @@
   },
   {
    "setting": "arrowColourBackground",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBackground",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBackground",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "isolation"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBackground",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "position"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBackground",
    "part": "sgs-google-reviews__pause::after",
    "props": [
     "background-color"
@@ -857,7 +795,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -871,8 +808,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -886,8 +822,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -901,8 +836,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -916,8 +850,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -931,8 +864,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -946,8 +878,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -1097,66 +1028,6 @@
   },
   {
    "setting": "arrowColourBackgroundGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "isolation"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "position"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundGradient",
    "part": "sgs-google-reviews__pause::after",
    "props": [
     "background-image"
@@ -1165,7 +1036,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1179,8 +1049,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1194,8 +1063,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1209,8 +1077,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1224,8 +1091,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1239,8 +1105,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1254,8 +1119,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1389,36 +1253,6 @@
   },
   {
    "setting": "arrowColourBackgroundHover",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "isolation"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundHover",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "position"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundHover",
    "part": "sgs-google-reviews__pause::after",
    "props": [
     "background-color"
@@ -1427,7 +1261,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible::after",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -1442,7 +1275,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::after",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -1456,8 +1288,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -1471,8 +1302,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -1486,8 +1316,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -1501,8 +1330,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -1516,8 +1344,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -1531,8 +1358,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "#13579b"
    ]
@@ -1666,36 +1492,6 @@
   },
   {
    "setting": "arrowColourBackgroundHoverGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "isolation"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundHoverGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "position"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBackgroundHoverGradient",
    "part": "sgs-google-reviews__pause::after",
    "props": [
     "background-image"
@@ -1704,7 +1500,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible::after",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1719,7 +1514,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::after",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1733,8 +1527,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1748,8 +1541,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1763,8 +1555,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1778,8 +1569,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1793,8 +1583,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1808,8 +1597,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::after",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -1879,41 +1667,10 @@
    "props": [
     "border-color"
    ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBorder",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourBorder",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -2169,8 +1926,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2184,8 +1940,7 @@
    "state": "focus",
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2199,8 +1954,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2214,23 +1968,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "position"
-   ],
-   "state": null,
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2244,8 +1982,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2260,8 +1997,7 @@
    "state": "focus",
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2276,8 +2012,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2293,7 +2028,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2307,8 +2041,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2322,8 +2055,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2337,8 +2069,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2352,8 +2083,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2367,8 +2097,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2382,8 +2111,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2397,8 +2125,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2412,8 +2139,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2487,7 +2213,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -2502,7 +2227,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -2866,41 +2590,10 @@
    "props": [
     "background-clip"
    ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "background-clip"
-   ],
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2914,53 +2607,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "position"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "position"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "-webkit-mask"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -2974,24 +2621,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "background-color",
-    "background-image"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3007,22 +2637,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
    "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "border-radius"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3036,23 +2650,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "content"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3066,23 +2664,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "inset"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3096,23 +2678,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "margin"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3126,23 +2692,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "mask-composite"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3156,23 +2706,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "padding"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3186,23 +2720,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "pointer-events"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3216,23 +2734,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourBorderHoverGradient",
-   "part": "sgs-google-reviews__pause::before",
-   "props": [
-    "position"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:has(:focus-visible)::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3246,8 +2748,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover::before",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3496,43 +2997,12 @@
    "setting": "arrowColourText",
    "part": "sgs-google-reviews__pause",
    "props": [
-    "border-color"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourText",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "#13579b"
-   ]
-  },
-  {
-   "setting": "arrowColourText",
-   "part": "sgs-google-reviews__pause",
-   "props": [
     "color"
    ],
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -3633,8 +3103,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3649,37 +3118,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
    "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourTextGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "focus",
-   "tiers": [],
-   "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
-   "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
-   ]
-  },
-  {
-   "setting": "arrowColourTextGradient",
-   "part": "sgs-google-reviews__pause",
-   "props": [
-    "border-color"
-   ],
-   "state": "hover",
-   "tiers": [],
-   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3693,8 +3131,7 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3752,7 +3189,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -3767,7 +3203,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -3880,8 +3315,7 @@
    "state": "focus",
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3895,8 +3329,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3911,7 +3344,6 @@
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3926,7 +3358,6 @@
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3940,8 +3371,7 @@
    "state": "focus",
    "tiers": [],
    "selector": ".sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:focus-visible",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -3955,8 +3385,7 @@
    "state": "hover",
    "tiers": [],
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-google-reviews.wp-block-sgs-google-reviews .sgs-google-reviews__pause:hover",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
    ]
@@ -19168,8 +18597,7 @@
    "state": "active",
    "tiers": [],
    "selector": ":where( .sgs-google-reviews__pause:active )",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "dark"
    ]
@@ -19183,8 +18611,7 @@
    "state": "active",
    "tiers": [],
    "selector": ":where( .sgs-google-reviews__pause:active )",
-   "kind": "value",
-   "unproved": "script-built-part",
+   "kind": "switched-on",
    "values": [
     "dark"
    ]
