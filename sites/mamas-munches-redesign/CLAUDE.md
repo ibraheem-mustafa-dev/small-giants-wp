@@ -15,6 +15,7 @@ Bean's blog design (Blog, BlogPost, BlogSearch, BlogAuthor) is on the live shop 
 - **The sample post** is post 6142, "What’s actually in a lactation cookie?", published 17 December in Ingredients with its sources section. The topic filters on the Blog page list only categories that hold a published post, so a new category shows once it has one.
 - **To hide the blog:** set the post and the Blog page to draft (`wp post update 6142 6140 --post_status=draft`), remove the Blog item from the `footer-help` menu, and set `page_for_posts` to 0; the templates can stay, as nothing links to them. Purge LiteSpeed (`wp litespeed-purge all`) afterwards.
 - **Not run on the live shop:** `build/seo/slim-live.php` from the blog branch also rewrites the home, shop and three product descriptions and the site-wide Slim SEO settings, so only the two blog descriptions were set by hand.
+- **The blog surfaces cannot be rerun yet:** `build/surfaces.json` names `local-mediatest-mm-blog` (the blog's scratch copy, deleted at the blog close-out) as the site of `blog`, `blog-author`, `blog-post` and `blog-search`, and their posts 6137 to 6143 exist on no other copy. A Mama's site run on any copy of `local-mamas` passes `--only` without those four (the run leaves them out of its manifest and says so in one log line; a run that builds them, or names no `--only`, stops). To rerun them, rebuild them on a new copy and repoint the four entries.
 
 ## Live shop: open items (2026-11-23)
 
