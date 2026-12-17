@@ -30,7 +30,8 @@ db_of() { echo "wp_$(echo "${1#local-}" | tr '-' '_')"; }
 # WSL user leaves one), so the file is made world-writable once and opened read-only, which flock needs no more than.
 take_lock() {
   local f=/var/lock/scratch-mirror.lock
-  [ -e "$f" ] || install -m 666 /dev/null "$f" 2>/dev/null || [ -e "$f" ] || die "cannot create $f"
+  # An append never replaces a file another run made and locked meanwhile (install would), so both lock one file.
+  [ -e "$f" ] || ( umask 0; : >>"$f" ) 2>/dev/null || [ -e "$f" ] || die "cannot create $f"
   exec 9<"$f"
   flock 9
 }
