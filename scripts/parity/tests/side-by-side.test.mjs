@@ -66,3 +66,12 @@ test( 'control: a short pair is joined as before', async () => {
 	assert.deepEqual( await colourAt( out, 10, 100 ), [ 0, 128, 0 ] );
 	assert.deepEqual( await colourAt( out, 375 + 24 + 10, 100 ), [ 0, 0, 255 ] );
 } );
+
+test( 'MUST FAIL: a screenshot that is not an image stops the pair instead of leaving a blank half', async () => {
+	const draft = await shot( 'draft-ok.png', 'rgb(0, 128, 0)', 900, 1 );
+	const live = path.join( dir, 'live-corrupt.png' );
+	fs.writeFileSync( live, 'not a png' );
+	const out = path.join( dir, 'pair-corrupt.png' );
+	await assert.rejects( sideBySide( browser, draft, live, out, 375 ), /live-corrupt\.png did not load as an image/ );
+	assert.equal( fs.existsSync( out ), false, 'no pair is written' );
+} );

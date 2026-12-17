@@ -56,6 +56,12 @@ export async function sideBySide( browser, draftPng, livePng, outPng, width ) {
 		img.addEventListener( 'load', done, { once: true } );
 		img.addEventListener( 'error', done, { once: true } );
 	} ) ) ) ) ) );
+	// A screenshot that failed to load (a corrupt or empty file) would leave a blank half, so it stops the pair instead.
+	const unread = await page.evaluate( () => [ ...document.images ].map( ( img, i ) => ( img.naturalWidth ? null : i ) ).filter( ( i ) => null !== i ) );
+	if ( unread.length ) {
+		await page.close();
+		throw new Error( `side-by-side: ${ unread.map( ( i ) => [ draftPng, livePng ][ i ] ).join( ' and ' ) } did not load as an image` );
+	}
 	await page.screenshot( { path: outPng, fullPage: true } );
 	await page.close();
 }
