@@ -74,15 +74,18 @@ export function hostRecord( db, block, client = null ) {
 	};
 }
 
-// The extension rows of a derived record's settings that paint `prop` in `state`, as the resolver's candidate rows
-// (lib/db.mjs::candidates shape), for a setting whose stored property is a modifier row (`grid-template-columns:count`):
-// candidates() never matches those by the property they modify, and a derived record states which property each holds.
-export function derivedCandidates( db, calibration, block, prop, state = null ) {
-	if ( DERIVED_SOURCE !== calibration?.source ) {
+// The extension rows of a host block's record that paint `prop` in `state`, as the resolver's candidate rows (lib/db.mjs::candidates
+// shape), for a setting whose stored property is a modifier row (`grid-template-columns:count`, a track count; `:min`, a track
+// minimum): candidates() never matches those by the property they modify, and the record states which property each holds. A derived
+// record offers every one of its rows; a proved record offers the settings whose stored property names a modifier. A block that is
+// no host block gets none.
+export function modifierCandidates( db, calibration, block, prop, state = null ) {
+	if ( ! isHostBlock( block ) ) {
 		return [];
 	}
-	return Object.entries( calibration.settings || {} )
-		.filter( ( [ , e ] ) => e.derived && paintedProps( e ).includes( prop ) && ( e.state || null ) === ( state || null ) )
+	const derived = DERIVED_SOURCE === calibration?.source;
+	return Object.entries( calibration?.settings || {} )
+		.filter( ( [ , e ] ) => ( derived ? e.derived : true ) && paintedProps( e ).includes( prop ) && ( e.state || null ) === ( state || null ) )
 		.map( ( [ name ] ) => attrRow( db, block, name ) )
-		.filter( Boolean );
+		.filter( ( row ) => row && ( derived || String( row.css_property || '' ).split( ',' ).some( ( p ) => modifierOf( p.trim() ) ) ) );
 }

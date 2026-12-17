@@ -43,9 +43,9 @@
 	},
 	{
 		"file": "lib/setting-record-host.mjs",
-		"find": "if ( DERIVED_SOURCE !== calibration?.source ) {",
-		"replace": "if ( false ) {",
-		"why": "a proved record's rows would also be offered as derived candidates"
+		"find": "( derived || String( row.css_property || '' ).split( ',' ).some( ( p ) => modifierOf( p.trim() ) ) )",
+		"replace": "true",
+		"why": "a proved record would offer every row of its settings, not only the rows that name a modifier"
 	},
 	{
 		"file": "lib/setting-record.mjs",
@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": ", ...derivedCandidates( ctx.db, ctx.calibration, block, short, state ) ]",
+		"find": ", ...modifierCandidates( ctx.db, ctx.calibration, block, short, state ) ]",
 		"replace": " ]",
 		"why": "the modifier rows would never be candidates, so nothing is written"
 	},
@@ -88,5 +88,11 @@
 		"find": "( 'desktop' === tier || min !== above )",
 		"replace": "( 'desktop' === tier )",
 		"why": "a narrower width that differs would lose its minimum"
+	},
+	{
+		"file": "lib/resolve-track-min.mjs",
+		"find": "( host && calibration?.settings?.[ r.attr_name ] )",
+		"replace": "false",
+		"why": "a proved host record's track minimum and count would tie and write nothing, as only a derived record's were told apart"
 	}
 ]

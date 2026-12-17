@@ -28,7 +28,7 @@ import { deepMerge } from './deep-merge.mjs';
 export { valueBlind };
 import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
-import { derivedCandidates } from './setting-record-host.mjs';
+import { modifierCandidates } from './setting-record-host.mjs';
 import { trackMinTie } from './resolve-track-min.mjs';
 
 export const COVERAGE_WRITES = [
@@ -801,10 +801,10 @@ function resolveUnowned( input, ctx ) {
 	const tagAt = ( p ) => Object.values( ctx.calibration?.elements?.[ p ] || {} ).find( ( v ) => v?._tag )?._tag;
 	const sameKind = ( p ) => ! input.anyIndex || ! input.tag || ! tagAt( p ) || tagAt( p ) === input.tag;
 	const { short, side } = splitProperty( prop );
-	let rows = [ ...candidates( ctx.db, block, short, state ), ...( short !== prop ? candidates( ctx.db, block, prop, state ) : [] ), ...derivedCandidates( ctx.db, ctx.calibration, block, short, state ) ]
+	let rows = [ ...candidates( ctx.db, block, short, state ), ...( short !== prop ? candidates( ctx.db, block, prop, state ) : [] ), ...modifierCandidates( ctx.db, ctx.calibration, block, short, state ) ]
 		.filter( ( r, i, all ) => all.findIndex( ( x ) => x.attr_name === r.attr_name ) === i )
 		.filter( ( r ) => ! ( 'background-image' === short && borderGradientOnly( r ) ) );
-	// A derived record's track minimum and track count are told apart by the form the draft declares (lib/resolve-track-min.mjs).
+	// A host block record's track minimum and track count are told apart by the form the draft declares (lib/resolve-track-min.mjs).
 	if ( 'grid-template-columns' === short && ! state ) {
 		const tie = trackMinTie( { rows, calibration: ctx.calibration, declaredForm: input.declaredForm } );
 		if ( tie.write ) {
