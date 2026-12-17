@@ -53,7 +53,7 @@ export function intoIntake( { intake = null, reviewMd = null, palette, client, t
 	const applied = new Map( ( intake?.review || [] ).filter( ( r ) => 'palette-role' === r.rowType ).map( ( r ) => [ r.rowId, r ] ) );
 	const oldRows = new Map( ( intake?.palette?.rows || [] ).map( ( r ) => [ r.token, r ] ) );
 	const markOf = ( id ) => parsed?.rowMarks[ id ] ?? ( ticked && 'palette-role' === parsed.rowSection[ id ] ? 'accept' : null ) ?? applied.get( id )?.mark ?? null;
-	const next = created ? { schemaVersion: '1', client, takenOn, paletteOnly: { note: PALETTE_ONLY_NOTE }, palette, review: [] } : { ...intake, palette };
+	const next = created ? { schemaVersion: '1', client, takenOn, paletteOnly: { note: PALETTE_ONLY_NOTE }, palette, review: [] } : ( ( { rereadBasis, ...rest } ) => ( { ...rest, palette } ) )( intake );
 	const rows = reviewRows( { palette } );
 	const kept = [];
 	const dropped = [];

@@ -99,7 +99,7 @@ export function readSaved( file ) {
 	}
 }
 
-const isTimeout = ( g ) => 'defect-visit' === g.construct && /timed out/.test( g.error || '' );
+export const isTimeout = ( g ) => 'defect-visit' === g.construct && /timed out/.test( g.error || '' );
 
 // Whether a stage result may be saved: no forced visit timed out.
 export const saveable = ( result ) => ! ( result.gaps || [] ).some( isTimeout );

@@ -9,7 +9,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { REREAD_SKIPPED, rereadPlan, withSavedStages, pathsFor } from '../lib/intake-run.mjs';
+import { REREAD_SKIPPED, rereadPlan, withSavedStages, pathsFor, failedStage } from '../lib/intake-run.mjs';
+import { rereadCode, rereadBasis, basisProblem, PALETTE_ROOTS } from '../lib/intake-reread-basis.mjs';
+import { intoIntake } from '../lib/intake-palette-into.mjs';
 import { sourcesOf } from '../lib/freshness.mjs';
 import { STAGES, contextFor, stagesFor } from '../lib/intake-run-stages.mjs';
 import { inventoryStage } from '../lib/intake-inventory.mjs';
@@ -18,9 +20,11 @@ const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const tmp = ( p ) => fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), p ) );
 
 const BLOCK = ( host ) => ( { url: `https://${ host }/a.css`, host, reason: 'blocked', draftId: 'A', draftIds: [ 'A' ] } );
+// What the run being planned reads at, and the basis the saved record holds (the same, unless a test changes it).
+const NOW = { widths: [ 375, 768, 1440 ], code: 'code-1' };
 const SAVED = ( sources ) => ( {
-	client: 'c', takenOn: '2026-12-14T10:00:00.000Z', sources, palette: { tokens: [ 't' ], rows: [], unused: [], oneOff: [] }, draftDefects: [ { id: 'd1' } ], notDefects: [ { id: 'n1' } ],
-	gaps: [ { construct: 'defect-visit', stage: 'draft defects', error: 'x', draftId: 'a' }, { construct: 'palette-usage', stage: 'tokens and palette', error: 'y', draftId: 'b' }, { construct: 'census', stage: 'census', error: 'old', draftId: 'c' } ],
+	client: 'c', takenOn: '2026-12-14T10:00:00.000Z', sources, rereadBasis: { ...NOW }, palette: { tokens: [ 't' ], rows: [], unused: [], oneOff: [] }, draftDefects: [ { id: 'd1' } ], notDefects: [ { id: 'n1' } ],
+	gaps: [ { construct: 'defect-visit', stage: 'draft defects', error: 'x', draftId: 'a' }, { construct: 'palette:token', stage: 'tokens and palette', error: 'y', draftId: 'b' }, { construct: 'census', stage: 'census', error: 'old', draftId: 'c' } ],
 	notices: { prose: [], blockedHosts: [ BLOCK( 'old.example' ) ] },
 } );
 
@@ -37,7 +41,7 @@ function client( edit = ( s ) => s ) {
 	saved && fs.writeFileSync( at.intake, JSON.stringify( saved ) );
 	return { at, hashed, repo };
 }
-const run = ( c, o = {} ) => rereadPlan( { at: c.at, hashed: c.hashed, o: { surfaces: [ 'a' ], allStages: false, rerunDefects: false, ...o } } );
+const run = ( c, o = {}, basis = NOW ) => rereadPlan( { at: c.at, hashed: c.hashed, basis, o: { surfaces: [ 'a' ], allStages: false, rerunDefects: false, widths: NOW.widths, ...o } } );
 
 test( 'MUST FAIL: a surfaces run on an unchanged export takes the saved palette and draft defects, and every other stage still runs', () => {
 	const p = run( client() );
@@ -130,4 +134,90 @@ test( 'MUST FAIL: runIntake hands the plan to the worker and merges the saved st
 	assert.ok( src.indexOf( 'withSavedStages( record, plan )' ) > src.indexOf( 'buildRecord(' ), 'merged after the worker result becomes a record' );
 	assert.ok( src.indexOf( 'withSavedStages( record, plan )' ) < src.indexOf( 'refreshIntakeSkeletons(' ), 'merged before the skeleton refresh reads the record\'s inventory' );
 	assert.ok( src.indexOf( 'rereadPlan(' ) < src.indexOf( 'const job = {' ), 'the plan is made before the job is written' );
+} );
+
+test( 'MUST FAIL: a run at other widths than the saved palette and draft defects were read at runs every stage, and so does one with no widths recorded', () => {
+	const reason = ( p, re ) => ( assert.deepEqual( p.skip, [] ), assert.match( p.why, re ) );
+	reason( run( client(), {}, { ...NOW, widths: [ 1440 ] } ), /read at widths 375,768,1440, this run reads 1440/ );
+	reason( run( client( ( s ) => ( { ...s, rereadBasis: { ...NOW, widths: [ 1440 ] } } ) ) ), /read at widths 1440, this run reads 375,768,1440/ );
+	reason( run( client( ( { rereadBasis, ...s } ) => s ) ), /records no widths and code hash/ );
+	reason( run( client( ( s ) => ( { ...s, rereadBasis: { code: 'code-1' } } ) ) ), /records no widths/ );
+	assert.equal( basisProblem( { widths: [ 1440, 375 ], code: 'x' }, { widths: [ 375, 1440 ], code: 'x' } ) === null, false, 'the same widths in another order are another run' );
+} );
+
+test( 'MUST FAIL: a saved palette or draft-defect stage that failed, or whose forced visit timed out, is never reused', () => {
+	const gapped = ( ...gaps ) => run( client( ( s ) => ( { ...s, gaps: [ ...s.gaps, ...gaps ] } ) ) );
+	const stopped = ( p, re ) => ( assert.deepEqual( p.skip, [] ), assert.match( p.why, re ) );
+	stopped( gapped( { construct: 'stage:draft defects', stage: 'draft defects', error: 'page.goto: boom', draftId: 'a' } ), /draft defects stage failed \(page\.goto: boom\)/ );
+	stopped( gapped( { construct: 'stage:tokens and palette', stage: 'tokens and palette', error: 'no palette', draftId: 'a' } ), /tokens and palette stage failed/ );
+	stopped( gapped( { construct: 'defect-visit', stage: 'draft defects', error: 'the visit timed out after 60000ms', draftId: 'a' } ), /draft-defect visit timed out/ );
+	stopped( gapped( { construct: 'palette-usage', stage: 'tokens and palette', error: 'the 1440 rest reading failed', draftId: 'a' } ), /palette reading failed/ );
+	assert.deepEqual( gapped( { construct: 'stage:census', stage: 'census', error: 'x', draftId: 'a' }, { construct: 'defect-visit', stage: 'draft defects', error: 'threw', draftId: 'a' } ).skip, [ ...REREAD_SKIPPED ], 'a failure of a stage that runs again, or a visit that did not time out, is no reason' );
+	assert.equal( failedStage( [] ), null );
+} );
+
+test( 'MUST FAIL: palette or draft-defect code that changed since the saved intake.json runs every stage; the route commit is not the test', () => {
+	const p = run( client(), {}, { ...NOW, code: 'code-2' } );
+	assert.deepEqual( p.skip, [] );
+	assert.match( p.why, /code that reads the palette and the draft defects changed/ );
+	assert.deepEqual( p.basis, { ...NOW, code: 'code-2' }, 'a run that reads every stage records the basis it read at' );
+	const c = client();
+	assert.deepEqual( run( { ...c, hashed: sourcesOf( c.at.folder, { commit: 'def' } ) } ).skip, [ ...REREAD_SKIPPED ] );
+	assert.deepEqual( run( c ).basis, NOW );
+} );
+
+// A lib folder holding the stage code the hash follows, small enough to change one file at a time.
+function lib() {
+	const dir = tmp( 'reread-lib-' );
+	const put = ( f, text ) => fs.writeFileSync( path.join( dir, f ), text );
+	put( 'intake-run-defects.mjs', "import './intake-defects-a.mjs';\n" );
+	put( 'intake-defects-a.mjs', "import './shared.mjs';\nexport const a = 1;\n" );
+	put( 'draft-defects-b.mjs', 'export const b = 1;\n' );
+	put( 'shared.mjs', 'export const shared = 1;\n' );
+	PALETTE_ROOTS.forEach( ( f ) => put( f, `export const x = '${ f }';\n` ) );
+	put( 'palette-helper.mjs', 'export const h = 1;\n' );
+	put( 'intake-palette.mjs', "import './palette-helper.mjs';\nexport const x = 1;\n" );
+	put( 'intake-run-stages.mjs', "export const STAGES = [\n\t[ 'census', () => 1 ],\n\t[ 'tokens and palette', async () => 2 ],\n\t[ 'site info', () => 3 ],\n\t[ 'skeletons', () => 4 ],\n];\n" );
+	return { dir, put, code: () => rereadCode( dir ) };
+}
+
+test( 'MUST FAIL: the code hash follows the draft-defect modules, the palette modules, what they import and the palette stage\'s own body, and nothing else', () => {
+	const l = lib();
+	const base = l.code();
+	assert.equal( l.code(), base, 'the same code, the same hash' );
+	const changes = [
+		[ 'a defect module', 'intake-defects-a.mjs', "import './shared.mjs';\nexport const a = 2;\n" ],
+		[ 'a second defect module', 'draft-defects-b.mjs', 'export const b = 2;\n' ],
+		[ 'the defect stage entry', 'intake-run-defects.mjs', "import './intake-defects-a.mjs';\n// changed\n" ],
+		[ 'a module a defect module imports', 'shared.mjs', 'export const shared = 2;\n' ],
+		[ 'a palette module', 'tokens.mjs', 'export const x = 2;\n' ],
+		[ 'a module the palette reads import', 'palette-helper.mjs', 'export const h = 2;\n' ],
+		[ 'the palette stage body', 'intake-run-stages.mjs', "export const STAGES = [\n\t[ 'census', () => 1 ],\n\t[ 'tokens and palette', async () => 22 ],\n\t[ 'site info', () => 3 ],\n\t[ 'skeletons', () => 4 ],\n];\n" ],
+	];
+	for ( const [ what, file, text ] of changes ) {
+		const before = fs.readFileSync( path.join( l.dir, file ), 'utf8' );
+		l.put( file, text );
+		assert.notEqual( l.code(), base, `${ what } changes the hash` );
+		l.put( file, before );
+		assert.equal( l.code(), base );
+	}
+	l.put( 'intake-run-stages.mjs', "export const STAGES = [\n\t[ 'census', () => 11 ],\n\t[ 'tokens and palette', async () => 2 ],\n\t[ 'site info', () => 3 ],\n\t[ 'skeletons', () => 44 ],\n];\n" );
+	assert.equal( l.code(), base, 'another stage\'s body is not part of it' );
+	l.put( 'intake-run-stages.mjs', "// no markers\n" );
+	assert.notEqual( l.code(), base, 'a file without the stage markers is hashed whole' );
+	const bare = l.code();
+	l.put( 'intake-run-stages.mjs', "// no markers, another body\n" );
+	assert.notEqual( l.code(), bare, 'every byte of a file without the markers counts' );
+	assert.deepEqual( rereadBasis( [ 375, 1440 ], l.dir ).widths, [ 375, 1440 ] );
+	assert.equal( basisProblem( rereadBasis( NOW.widths, l.dir ), rereadBasis( NOW.widths, l.dir ) ), null );
+} );
+
+test( 'MUST FAIL: the run records its basis (the saved one when it kept stages), and a palette-only write drops it', async () => {
+	const { runIntake } = await import( '../lib/intake-run.mjs' );
+	assert.match( String( runIntake ), /rereadBasis: plan\.skip\.length \? plan\.saved\.rereadBasis : plan\.basis/ );
+	const schema = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'intake.schema.json' ), 'utf8' ) );
+	assert.deepEqual( schema.properties.rereadBasis.required, [ 'widths', 'code' ] );
+	const into = intoIntake( { intake: { client: 'c', palette: { tokens: [], rows: [], unused: [], oneOff: [] }, rereadBasis: { ...NOW }, review: [] }, reviewMd: null, palette: { tokens: [], rows: [], unused: [], oneOff: [] }, client: 'c', takenOn: 'now' } );
+	assert.equal( 'rereadBasis' in into.intake, false, 'a replaced palette is no longer the saved basis\'s' );
+	assert.equal( into.intake.client, 'c' );
 } );

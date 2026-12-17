@@ -38,6 +38,26 @@
       "type": "string",
       "minLength": 1
     },
+    "rereadBasis": {
+      "type": "object",
+      "required": [
+        "widths",
+        "code"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "widths": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "sources": {
       "type": "object",
       "required": [

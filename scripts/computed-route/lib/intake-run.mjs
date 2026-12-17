@@ -26,6 +26,8 @@ import { prepareLooksAhead } from './setting-record.mjs';
 import { parseAllowMissingPaint } from './paint-gate.mjs';
 import { openDb } from './db.mjs';
 import { sourcesOf, assertCurrent, changedSources } from './freshness.mjs';
+import { rereadBasis, basisProblem } from './intake-reread-basis.mjs';
+import { saveable } from './intake-defects-store.mjs';
 import { writeCatalogue } from './intake-catalogue-run.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -262,10 +264,12 @@ const SKIPPED_FIELDS = Object.freeze( { 'tokens and palette': [ 'palette' ], 'dr
 
 // { skip: [ stage names ], saved, why } for a run: the stages whose saved results the record takes (none for a full run). A full run
 // (empty `skip`, `why` naming the reason) when: the run names no surfaces, `--all-stages` or `--rerun-defects` asks for every stage,
-// there is no saved intake.json, it is a palette-only record or lacks a field of a skipped stage, or it was taken from another
-// version of the export (a draft file changed: its palette and defects describe other pages).
-export function rereadPlan( { at, o, hashed } ) {
-	const full = ( why ) => ( { skip: [], saved: null, why } );
+// there is no saved intake.json, it is a palette-only record or lacks a field of a skipped stage, it was taken from another
+// version of the export (a draft file changed: its palette and defects describe other pages), at other widths or by other
+// palette and draft-defect code (`rereadBasis`, lib/intake-reread-basis.mjs; none recorded is a mismatch), or a skipped stage
+// failed there (`failedStage`). `basis` (default: this run's) is what the run records in its own intake.json.
+export function rereadPlan( { at, o, hashed, basis = rereadBasis( o.widths ) } ) {
+	const full = ( why ) => ( { skip: [], saved: null, why, basis } );
 	if ( ! o.surfaces ) {
 		return full( 'no --surfaces' );
 	}
@@ -286,7 +290,28 @@ export function rereadPlan( { at, o, hashed } ) {
 		return full( 'the saved intake.json records no sources, so it cannot be shown to describe this export' );
 	}
 	const changed = changedSources( saved.sources, at.folder, hashed );
-	return changed.length ? full( `the export changed since the saved intake.json (${ changed.slice( 0, 3 ).join( '; ' ) }${ changed.length > 3 ? '; ...' : '' })` ) : { skip: [ ...REREAD_SKIPPED ], saved, why: null };
+	if ( changed.length ) {
+		return full( `the export changed since the saved intake.json (${ changed.slice( 0, 3 ).join( '; ' ) }${ changed.length > 3 ? '; ...' : '' })` );
+	}
+	const other = basisProblem( saved.rereadBasis, basis );
+	if ( other ) {
+		return full( other );
+	}
+	const failed = failedStage( saved.gaps || [] );
+	return failed ? full( failed ) : { skip: [ ...REREAD_SKIPPED ], saved, why: null, basis };
+}
+
+// Why a saved skipped stage's result cannot stand in for a clean one, or null: the stage threw (its record fields are then the empty defaults),
+// a forced defect visit timed out (a result intake-defects-store.mjs::saveable never saves), or a palette route read failed (a partial usage).
+export function failedStage( gaps ) {
+	const stage = gaps.find( ( g ) => REREAD_SKIPPED.includes( g.stage ) && String( g.construct ).startsWith( 'stage:' ) );
+	if ( stage ) {
+		return `the saved intake.json's ${ stage.stage } stage failed (${ String( stage.error ).slice( 0, 80 ) })`;
+	}
+	if ( ! saveable( { gaps } ) ) {
+		return 'a forced draft-defect visit timed out in the saved intake.json, so its draft defects are partial';
+	}
+	return gaps.some( ( g ) => 'palette-usage' === g.construct && 'tokens and palette' === g.stage ) ? 'a route\'s palette reading failed in the saved intake.json, so its palette usage is partial' : null;
 }
 
 // The record of a run that left stages out: the fields and gap rows of each skipped stage as the saved record holds them, and the
@@ -378,6 +403,7 @@ export async function runIntake( o, { log = ( l ) => process.stderr.write( `${ l
 	const { attempts } = built;
 	let { record } = built;
 	plan.skip.length && ( record = withSavedStages( record, plan ) );
+	record = { ...record, rereadBasis: plan.skip.length ? plan.saved.rereadBasis : plan.basis };
 	// The skeleton rows of the surfaces this run did not read are proposed again below from their saved inventories, with the read ones.
 	const readAgain = Object.keys( record.skeletons );
 	o.surfaces && ( record = { ...record, skeletons: withKeptSkeletons( record.skeletons, keep ) } );
