@@ -3,6 +3,9 @@
 // into a style table), with ::before and ::after. settle: finish every finite animation and transition, park every
 // endless one at its start, pause videos. breakpoints: every width a stylesheet's media query switches at.
 // probeTargets: one visible element per distinct interactive kind, marked for the forced hover and focus probes.
+// stabilise: brings a loaded page to rest before it is read (fonts, stylesheets, pictures, counters, animations, layout).
+// noteFinalFigures and instantMotion: context init scripts that note each counter's printed figure and finish each Web
+// Animations API animation as it is made.
 
 export function recordTree( [ rootSel, PROPS ] ) {
 	const GENERATED = /\bsgs-c-\S+|\bsgs-m-\S+|\bsgs-cl-\S+|\bsgs-[a-z-]*-[0-9a-f]{6,}\b|\bwp-container-\S+|\bwp-elements-\S+|\bis-visible\b|\bsgs-in-view\b|\bsgs-focus-source\b|\bsgs-motion\S*/g;
