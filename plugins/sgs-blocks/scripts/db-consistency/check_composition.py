@@ -15,7 +15,7 @@ source-derived (block.json + save.js + render.php) and depend only on a
 block_composition ROW existing for the slug.
 
 FIX command for the violations: "run python plugins/sgs-blocks/scripts/sgs-update-v2.py --stage 1"; a block with no block_composition row also
-needs its row added to scripts/data/block-composition.json first (the seeder, not this stage, writes the table)
+needs its row in scripts/data/block-composition.json first (scripts/sync-block-composition.py --write adds the default row and npm run build runs it; the seeder, not this stage, writes the table)
 """
 from __future__ import annotations
 
@@ -240,7 +240,7 @@ def run(conn: sqlite3.Connection) -> list[Violation]:
                     f"{slug}: present in src/blocks/ but has NO row in block_composition — "
                     "fail-CLOSED (was silently skipped in the old guard)."
                 ),
-                fix=f"Add a row for {slug} to plugins/sgs-blocks/scripts/data/block-composition.json (its composition_role is seed data; dbschema/seed_reference_data.py seeds the table from that file). Then {_FIX_CMD}",
+                fix=f"Run python plugins/sgs-blocks/scripts/sync-block-composition.py --write (npm run build does it) to add the default content-block row for {slug} to plugins/sgs-blocks/scripts/data/block-composition.json (set another composition_role there if the block is a section root, wrapper shell or leaf; dbschema/seed_reference_data.py seeds the table from that file). Then {_FIX_CMD}",
                 key=composition_key(slug),
             ))
             continue
