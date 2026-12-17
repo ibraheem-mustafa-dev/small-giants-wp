@@ -219,6 +219,18 @@
   "sgs/trustpilot-reviews": 10,
   "sgs/whatsapp-cta": 7,
   "sgs/wishlist-link": 3,
-  "sgs/wishlist-panel": 3
+  "sgs/wishlist-panel": 3,
+  "woocommerce/cart": 19,
+  "woocommerce/catalog-sorting": 5,
+  "woocommerce/checkout": 62,
+  "woocommerce/product-collection": 5,
+  "woocommerce/product-filter-active": 3,
+  "woocommerce/product-filter-checkbox-list": 9,
+  "woocommerce/product-filter-chips": 6,
+  "woocommerce/product-filter-price-slider": 3,
+  "woocommerce/product-filter-removable-chips": 3,
+  "woocommerce/product-filters": 3,
+  "woocommerce/product-results-count": 3,
+  "woocommerce/product-template": 6
  }
 }
