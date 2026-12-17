@@ -212,3 +212,21 @@ def describe(d: dict) -> str:
             items = list(d[k].items())
             bits.append(("" if k == "style" else k + " ") + "; ".join(f"{p}: {v[0]} -> {v[1]}" for p, v in items[:6]) + (f" (+{len(items) - 6})" if len(items) > 6 else ""))
     return f"{d['kind']} `{d['el'][:100]}` #{d['n']} [{d['where']}] " + " | ".join(bits)
+
+
+def dom_diffs(round_dir, key: str, response_diffs: list[str]) -> tuple[list[dict], dict]:
+    """Element differences of one state@width on both sides, plus a screenshot difference outside unchanged pictures, and
+    each side's probe index ({"<element>|<kind>": i}) that the crop pairs are cut from. Module-level so a process pool can
+    run it: one comparison reads two capture files and two screenshots, and a whole site has hundreds."""
+    import json
+
+    o, nn = (json.loads((round_dir / s / f"{key}.json").read_text(encoding="utf-8")) for s in "ab")
+    d = capture_diffs(o, nn)
+    pngs = [round_dir / s / f"{key}.png" for s in "ab"]
+    if all(p.exists() for p in pngs):
+        stems = changed_picture_stems(response_diffs)
+        px = pixel_diff(pngs[0], pngs[1], masks(o, stems) + masks(nn, stems))
+        if px:
+            d.append(px)
+    probes = {s: {p["key"] + "|" + p["kind"]: p["i"] for p in x.get("probes", [])} for s, x in zip("ab", (o, nn))}
+    return d, probes

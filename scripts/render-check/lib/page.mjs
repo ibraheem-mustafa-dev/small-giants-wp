@@ -52,6 +52,34 @@ export function recordTree( [ rootSel, PROPS ] ) {
 	};
 	const root = rootSel ? document.querySelector( rootSel ) : document.body;
 	const els = root ? [ ...( rootSel ? [ root ] : [] ), ...root.querySelectorAll( '*' ) ] : [];
+	// An auto margin's used value, read with getComputedStyle, can be a stale one: Chrome keeps the margin its last layout
+	// of the box stored and skips storing it again when a cached layout is reused, so an element with an unchanged box
+	// (same position, same size, same parent) reads 0px on one load and 60px on another (proved on a container with
+	// `margin-inline: auto` and a max-width: 4 loads in 14 read 0px with identical boxes). The box is what renders, and it
+	// is recorded as it is; the margin is made fresh before it is read, by giving each auto margin a different value for
+	// one layout and putting the page's own back, with no frame drawn in between.
+	const SIDES = [ 'margin-top', 'margin-right', 'margin-bottom', 'margin-left' ];
+	const held = [];
+	for ( const e of els ) {
+		if ( e.computedStyleMap && e.style && ! e.closest( 'svg' ) ) {
+			const map = e.computedStyleMap();
+			const auto = SIDES.filter( ( p ) => String( map.get( p ) ) === 'auto' );
+			if ( auto.length ) {
+				held.push( [ e, auto, e.getAttribute( 'style' ) ] );
+			}
+		}
+	}
+	if ( held.length ) {
+		const x = scrollX;
+		const y = scrollY;
+		held.forEach( ( [ e, auto ] ) => auto.forEach( ( p ) => e.style.setProperty( p, '0px', 'important' ) ) );
+		void document.documentElement.offsetHeight;
+		held.forEach( ( [ e, , original ] ) => ( original === null ? e.removeAttribute( 'style' ) : e.setAttribute( 'style', original ) ) );
+		void document.documentElement.offsetHeight;
+		if ( scrollX !== x || scrollY !== y ) {
+			scrollTo( { left: x, top: y, behavior: 'instant' } );
+		}
+	}
 	const out = [];
 	for ( const e of els ) {
 		const tag = e.tagName.toLowerCase();
@@ -82,8 +110,8 @@ export function recordTree( [ rootSel, PROPS ] ) {
 	return { els: out, styles, scrollHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth };
 }
 
-export async function settle() {
-	for ( let pass = 0; pass < 3; pass++ ) {
+export async function settle( passes = 3 ) {
+	for ( let pass = 0; pass < passes; pass++ ) {
 		for ( const anim of document.getAnimations() ) {
 			try {
 				const timing = anim.effect && anim.effect.getComputedTiming ? anim.effect.getComputedTiming() : null;
@@ -103,6 +131,143 @@ export async function settle() {
 		} );
 		await new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) );
 	}
+}
+
+// Counters the page prints at their final figure, noted before any script can restart them from zero: the counter
+// block counts up from 0 over its own duration once scrolled into view, so a read taken mid-count shows a number that
+// depends on timing alone. Installed by capture.mjs as a context init script (self-contained: it runs in the page).
+export function noteFinalFigures() {
+	const NUMBER = '.sgs-counter__number';
+	const known = ( window.__rcFinal = new Map() );
+	const note = ( root ) => {
+		const list = root.nodeType === 1 ? [ ...( root.matches( NUMBER ) ? [ root ] : [] ), ...root.querySelectorAll( NUMBER ) ] : [];
+		for ( const e of list ) {
+			if ( ! known.has( e ) ) {
+				known.set( e, e.textContent );
+			}
+		}
+	};
+	new MutationObserver( ( muts ) => muts.forEach( ( m ) => m.addedNodes.forEach( note ) ) ).observe( document, { childList: true, subtree: true } );
+	document.addEventListener( 'DOMContentLoaded', () => note( document.documentElement ) );
+}
+
+// Every animation the page starts through the Web Animations API is brought to its end the moment it is made (an endless one
+// is parked at its start): the screenshot's own window resize makes the page replay an entrance (a drawer's logo draws itself
+// again, from nothing), and a screenshot taken a frame into the replay shows a blank logo on one load and the finished one on
+// the next. An animation made after the page was brought to rest therefore never shows its start. Installed by capture.mjs as
+// a context init script (self-contained: it runs in the page); the element's own code still sees `finished` resolve.
+export function instantMotion() {
+	const original = Element.prototype.animate;
+	Element.prototype.animate = function ( ...args ) {
+		const animation = original.apply( this, args );
+		try {
+			const timing = animation.effect && animation.effect.getComputedTiming ? animation.effect.getComputedTiming() : null;
+			if ( timing && timing.iterations === Infinity ) {
+				animation.pause();
+				animation.currentTime = 0;
+			} else {
+				animation.finish();
+			}
+		} catch ( e ) {
+			// An animation that cannot be finished is left to run.
+		}
+		return animation;
+	};
+}
+
+// Brings a loaded page to the one state every load reaches: fonts ready, every stylesheet loaded, every picture the page
+// has started loading decoded, every counter at the figure its markup printed, then (after animations are finished by
+// settle) the page's text and element boxes unchanged for three readings 100 ms apart. Bounded, so a page that never
+// rests is still read; returns what it waited for, so a capture can say it did not rest.
+export async function stabilise( budgetMs ) {
+	const t0 = performance.now();
+	const left = () => Math.max( 0, budgetMs - ( performance.now() - t0 ) );
+	const within = ( p ) => Promise.race( [ p, new Promise( ( r ) => setTimeout( r, left() ) ) ] );
+	await within( document.fonts.ready );
+	await within( Promise.all( [ ...document.querySelectorAll( 'link[rel~="stylesheet"]' ) ].map( ( l ) => ( l.sheet ? Promise.resolve() : new Promise( ( r ) => {
+		l.addEventListener( 'load', r, { once: true } );
+		l.addEventListener( 'error', r, { once: true } );
+	} ) ) ) ) );
+	// Every picture is loaded and decoded before the page is read: a lazy one the scroll-through has not made the browser
+	// fetch yet is made eager (a picture already loaded is unaffected), and the wait is on completion, not on a fixed
+	// time, since a busy machine takes far longer to fetch a picture than an idle one and the screenshot is otherwise
+	// taken with some pictures blank.
+	document.querySelectorAll( 'img[loading="lazy"]' ).forEach( ( i ) => {
+		if ( ! i.complete ) {
+			i.loading = 'eager';
+		}
+	} );
+	await new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) );
+	await within( Promise.all( [ ...document.images ].filter( ( i ) => i.currentSrc || i.complete ).map( ( i ) => ( i.complete ? Promise.resolve() : new Promise( ( r ) => {
+		i.addEventListener( 'load', r, { once: true } );
+		i.addEventListener( 'error', r, { once: true } );
+	} ) ).then( () => i.decode().catch( () => {} ) ) ) ) );
+	const counting = () => [ ...( window.__rcFinal || [] ) ].filter( ( [ e, text ] ) => e.isConnected && e.textContent !== text );
+	while ( counting().length && left() > 0 ) {
+		await new Promise( ( r ) => setTimeout( r, 100 ) );
+	}
+	const frames = () => new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) );
+	const signature = () => {
+		let h = 5381;
+		const mix = ( n ) => {
+			h = ( ( h * 33 ) ^ n ) >>> 0;
+		};
+		for ( const e of document.body.querySelectorAll( '*' ) ) {
+			const r = e.getBoundingClientRect();
+			mix( Math.round( r.x * 10 ) );
+			mix( Math.round( r.y * 10 ) );
+			mix( Math.round( r.width * 10 ) );
+			mix( Math.round( r.height * 10 ) );
+		}
+		const t = document.body.innerText;
+		for ( let i = 0; i < t.length; i++ ) {
+			mix( t.charCodeAt( i ) );
+		}
+		return h + ':' + document.documentElement.scrollHeight + ':' + document.documentElement.scrollWidth;
+	};
+	// Finishes every finite animation and parks every endless one at its start; returns how many finite animations it
+	// finished. The page starts animations of its own after load (an entrance armed when its logo first shows), so this runs
+	// on every turn of the loop below, not once.
+	const finish = () => {
+		let acted = 0;
+		for ( const anim of document.getAnimations() ) {
+			try {
+				const timing = anim.effect && anim.effect.getComputedTiming ? anim.effect.getComputedTiming() : null;
+				if ( timing && timing.iterations === Infinity ) {
+					anim.pause();
+					anim.currentTime = 0;
+				} else if ( anim.playState !== 'finished' ) {
+					anim.finish();
+					acted++;
+				}
+			} catch ( e ) {
+				// An animation with no finite end that is not marked endless: leave it.
+			}
+		}
+		return acted;
+	};
+	// An inline logo the svg-parts script has booted but not yet armed is held hidden (sgs_svg_parts_hide_css) until its
+	// entrance starts, which waits for the page to report it visible: one that is drawn inside the viewport is waited for.
+	const unarmed = () => [ ...document.querySelectorAll( '[data-sgs-svg-parts-booted]:not([data-sgs-svg-armed])' ) ].filter( ( e ) => {
+		const r = e.getBoundingClientRect();
+		return e.getClientRects().length && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+	} ).length;
+	let last = null;
+	let same = 0;
+	let rested = false;
+	while ( left() > 0 ) {
+		await frames();
+		const acted = finish();
+		const now = signature();
+		same = now === last && ! acted && ! unarmed() ? same + 1 : 0;
+		last = now;
+		if ( same >= 3 ) {
+			rested = true;
+			break;
+		}
+		await new Promise( ( r ) => setTimeout( r, 100 ) );
+	}
+	return { rested, counting: counting().length, unarmed: unarmed(), ms: Math.round( performance.now() - t0 ) };
 }
 
 export async function scrollThrough() {

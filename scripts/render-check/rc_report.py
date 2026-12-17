@@ -80,6 +80,8 @@ def write(run_dir: Path, meta: dict, results: dict) -> None:
         L.append(f"Steps on the after copy: {'; '.join(meta['steps'])}.")
     if meta.get("seed_steps"):
         L.append(f"Seed steps on both copies: {'; '.join(meta['seed_steps'])}.")
+    if meta.get("timings"):
+        L.append("Wall time by phase (s): " + ", ".join(f"{k} {v}" for k, v in meta["timings"].items()) + f"; total {round(sum(meta['timings'].values()))}.")
     if meta.get("viewer_errors"):
         L.append("Viewer failures: " + "; ".join(meta["viewer_errors"]))
     L += ["", "## Every state", "", "| State | Viewer | Reached before | Reached after | Result |", "|---|---|---|---|---|"]

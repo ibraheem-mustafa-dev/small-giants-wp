@@ -15,7 +15,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { recordTree, settle, scrollThrough, breakpoints, probeTargets } from './lib/page.mjs';
+import { recordTree, settle, stabilise, noteFinalFigures, instantMotion, scrollThrough, breakpoints, probeTargets } from './lib/page.mjs';
 import { blockNoisy, makeViewer } from './lib/session.mjs';
 import { normaliser, recordHost } from './lib/normalise.mjs';
 import { runActions } from './lib/actions.mjs';
@@ -26,6 +26,9 @@ const { chromium } = await import( pathToFileURL( path.join( HERE, '../../plugin
 const cfg = JSON.parse( fs.readFileSync( process.argv[ 2 ], 'utf8' ) );
 const PROPS = JSON.parse( fs.readFileSync( path.join( HERE, 'lib/props.json' ), 'utf8' ) );
 const PROBE_CAP = 30;
+// The longest a page is given to come to rest (stabilise in lib/page.mjs) before it is read as it is.
+const REST_MS = 8000;
+const PROBE_PASSES = 1;
 const TEXTY = /html|css|javascript|json|text|svg|xml/;
 const DROP_PARAMS = new Set( [ 'ver', '_wpnonce', 'nonce', '_', 'v' ] );
 fs.mkdirSync( cfg.out, { recursive: true } );
@@ -38,7 +41,10 @@ function requestKey( req, norm ) {
 	return req.method() + ' ' + u.pathname.replace( /-[0-9a-f]{16,}(?=\.|\/|$)/g, '-H' ) + ( q.length ? '?' + q.join( '&' ) : '' ) + bodyHash;
 }
 
-const browser = await chromium.launch( { args: [ '--hide-scrollbars' ] } );
+// Text is antialiased in grey on every load: Chrome draws it with coloured sub-pixel fringes or in grey depending on whether
+// its layer was promoted at the moment of painting (proved on one page: two screenshots of the same unchanged page,
+// 7650 pixels apart in every line of the hero's text, one fringed and one grey), which has nothing to do with the build.
+const browser = await chromium.launch( { args: [ '--hide-scrollbars', '--disable-lcd-text' ] } );
 
 // Viewers per side, made on first use. A viewer whose making threw (a sign-in click that timed out on a busy machine), or
 // whose sign-in left neither a cookie nor the sign-in page's error after 60 s, is made once more before every state that
@@ -100,14 +106,24 @@ async function openState( page, st, origin, w ) {
 		await page.waitForTimeout( 250 );
 	}
 	await page.evaluate( scrollThrough );
-	await page.waitForTimeout( 400 );
+	await page.evaluate( settle );
+	await page.evaluate( stabilise, REST_MS );
 	const acted = await runActions( page, st.actions );
 	fails.push( ...acted.fails );
 	if ( acted.absent ) {
 		return { fails, status, absent: acted.absent };
 	}
+	if ( ( st.actions || [] ).length ) {
+		await page.evaluate( settle );
+		await page.evaluate( stabilise, REST_MS );
+	}
+	// The pointer moves only once the page is at rest: a block that publishes the pointer's place in its own box (the cursor
+	// field's `--sgs-cursor-local-*`, drawn into a clip-path) reads the box where it is at that moment, so a move made while
+	// an endless animation is still carrying the box (12 px apart on two loads of one unchanged page) leaves a value that
+	// belongs to no resting layout.
 	await page.mouse.move( 0, 0 );
 	await page.evaluate( settle );
+	const rest = await page.evaluate( stabilise, REST_MS );
 	for ( const s of [ ...( st.assert || [] ), ...( ( st.assertAt || {} )[ w ] || [] ) ] ) {
 		if ( ! await visibleAny( page, s ) ) {
 			fails.push( 'not shown: ' + s );
@@ -127,7 +143,7 @@ async function openState( page, st, origin, w ) {
 			fails.push( 'text not shown: ' + t );
 		}
 	}
-	return { fails, status, absent: null };
+	return { fails, status, absent: null, rest };
 }
 
 async function newContext( st, side, w ) {
@@ -137,6 +153,8 @@ async function newContext( st, side, w ) {
 	}
 	const ctx = await browser.newContext( { viewport: { width: w, height: 900 }, reducedMotion: cfg.motion || 'no-preference', storageState: v.state } );
 	await blockNoisy( ctx );
+	await ctx.addInitScript( noteFinalFigures );
+	await ctx.addInitScript( instantMotion );
 	return { ctx };
 }
 
@@ -244,10 +262,13 @@ async function hashJobOnce( st, side ) {
 		const urls = new Set( await page.evaluate( pictureUrls ) );
 		await page.waitForTimeout( 500 );
 		( await page.evaluate( pictureUrls ) ).forEach( ( u ) => urls.add( u ) );
-		for ( const u of urls ) {
+		// Fetched side by side: a page with a hundred pictures was a hundred round trips one after another.
+		const fetched = await Promise.all( [ ...urls ].map( async ( u ) => {
 			const res = await ctx.request.get( u ).catch( () => null );
-			const k = 'GET ' + new URL( u ).pathname;
-			responses[ k ] = [ res ? await hashBody( res.status(), res.headers()[ 'content-type' ] || '', await res.body(), norm ) : 'unreadable' ];
+			return [ 'GET ' + new URL( u ).pathname, [ res ? await hashBody( res.status(), res.headers()[ 'content-type' ] || '', await res.body(), norm ) : 'unreadable' ] ];
+		} ) );
+		for ( const [ k, h ] of fetched ) {
+			responses[ k ] = h;
 		}
 		// A file fetched twice counts once (load order is not the render); an unreadable copy beside a readable one is
 		// the same file the browser had already let go of.
@@ -278,13 +299,19 @@ async function domJobOnce( job, side ) {
 	let fails = [];
 	try {
 		let absent;
-		( { fails, absent } = await openState( page, st, cfg.sides[ side ].origin, job.width ) );
+		let rest;
+		const clock = [ Date.now() ];
+		const lap = () => clock.push( Date.now() );
+		( { fails, absent, rest } = await openState( page, st, cfg.sides[ side ].origin, job.width ) );
 		if ( absent ) {
 			await ctx.close();
 			return { name, fails, absent };
 		}
+		lap();
 		const data = await page.evaluate( recordTree, [ null, PROPS ] );
+		lap();
 		data.props = PROPS;
+		data.rest = rest;
 		data.probes = [];
 		if ( job.shots ) {
 			// A full-page screenshot resizes the window for a moment, which moves fixed parts and can trigger
@@ -296,17 +323,11 @@ async function domJobOnce( job, side ) {
 						e.setAttribute( 'data-rc-fixed', '' );
 					}
 				}
-				document.querySelectorAll( 'img[loading="lazy"]' ).forEach( ( i ) => ( i.loading = 'eager' ) );
 				const s = document.createElement( 'style' );
 				s.id = 'rc-fixed';
 				s.textContent = '[data-rc-fixed]{visibility:hidden!important}';
 				document.head.append( s );
 			} );
-			// Every picture finishes loading and decoding (up to 5 s) before the screenshot.
-			await page.evaluate( () => Promise.race( [
-				Promise.all( [ ...document.images ].map( ( i ) => ( i.complete ? Promise.resolve() : new Promise( ( r ) => i.addEventListener( 'load', r, { once: true } ) ) ).then( () => i.decode().catch( () => {} ) ) ) ),
-				new Promise( ( r ) => setTimeout( r, 5000 ) ),
-			] ) );
 			// The boxes of elements an endless animation moves, left out of the pixel comparison (rc_compare.py::masks).
 			data.endless = await page.evaluate( () => document.getAnimations()
 				.filter( ( a ) => a.effect && a.effect.target && a.effect.getComputedTiming().iterations === Infinity )
@@ -321,6 +342,7 @@ async function domJobOnce( job, side ) {
 				document.querySelectorAll( '[data-rc-fixed]' ).forEach( ( e ) => e.removeAttribute( 'data-rc-fixed' ) );
 			} );
 		}
+		lap();
 		const keys = await page.evaluate( probeTargets, PROBE_CAP );
 		const cdp = await ctx.newCDPSession( page );
 		await cdp.send( 'DOM.enable' );
@@ -333,7 +355,9 @@ async function domJobOnce( job, side ) {
 			}
 			for ( const [ kind, classes ] of [ [ 'hover', [ 'hover' ] ], [ 'focus', [ 'focus', 'focus-visible' ] ] ] ) {
 				await cdp.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: classes } );
-				await page.evaluate( settle );
+				// One pass: forcing a state starts its transitions and the first pass finishes them (the page itself was
+				// brought to rest above); the two further passes the page needs were the longest part of every probe.
+				await page.evaluate( settle, PROBE_PASSES );
 				const rec = await page.evaluate( recordTree, [ `[data-rc-probe="${ i }"]`, PROPS ] );
 				data.probes.push( { key: keys[ i ], i, kind, els: rec.els, styles: rec.styles } );
 				if ( job.shots && ( job.probeShots || [] ).includes( keys[ i ] + '|' + kind ) ) {
@@ -352,7 +376,11 @@ async function domJobOnce( job, side ) {
 				await cdp.send( 'CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] } );
 			}
 		}
+		lap();
 		data.fails = fails;
+		// Where the time of one capture went (ms): open and settle the page, read it, screenshot, probes.
+		data.ms = [ 1, 2, 3, 4 ].map( ( i ) => clock[ i ] - clock[ i - 1 ] );
+		timing.push( data.ms );
 		fs.writeFileSync( path.join( dir, name + '.json' ), recordHost( cfg.sides[ side ].origin )( JSON.stringify( data ) ) );
 	} catch ( e ) {
 		fails.push( 'threw: ' + String( e ).split( '\n' )[ 0 ].slice( 0, 200 ) );
@@ -373,6 +401,7 @@ async function pool( tasks, n ) {
 	return results;
 }
 
+const timing = [];
 const sides = Object.keys( cfg.sides );
 const t0 = Date.now();
 if ( cfg.mode === 'hash' ) {
@@ -407,6 +436,8 @@ if ( cfg.mode === 'hash' ) {
 	} );
 	fs.writeFileSync( path.join( cfg.out, '_absent.json' ), JSON.stringify( absent, null, 1 ) );
 	fs.writeFileSync( path.join( cfg.out, '_fails.json' ), JSON.stringify( fails, null, 1 ) );
+	const sum = [ 0, 1, 2, 3 ].map( ( i ) => Math.round( timing.reduce( ( t, m ) => t + m[ i ], 0 ) / 1000 ) );
+	console.log( `dom pass time summed over captures (s): open ${ sum[ 0 ] }, read ${ sum[ 1 ] }, screenshot ${ sum[ 2 ] }, probes ${ sum[ 3 ] }` );
 	console.log( `dom pass: ${ res.length } captures in ${ Math.round( ( Date.now() - t0 ) / 1000 ) } s, ${ res.filter( ( r ) => r[ 1 ].fails.length ).length } with failures` );
 } else {
 	console.error( 'capture.mjs: mode must be hash or dom' );

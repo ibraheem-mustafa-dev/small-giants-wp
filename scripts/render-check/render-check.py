@@ -3,7 +3,7 @@
 
   python scripts/render-check/render-check.py --from local-mamas --before <checkout|site> --after <checkout|site>
       [--step CMD]... [--seed-step CMD]... [--target mamas-test] [--accepted FILE|none] [--only state,state]
-      [--motion no-preference|reduce] [--jobs N] [--keep] [--keep-shots] [--out DIR]
+      [--motion no-preference|reduce] [--jobs N] [--force-dom] [--keep] [--keep-shots] [--out DIR]
   python scripts/render-check/render-check.py --self-test [--main-build DIR] [--cards-build DIR]
 
 Two scratch copies of the mirror are made (scripts/local-wp/scratch-mirror.sh): side a gets the before build, side b
@@ -29,12 +29,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import secrets
 import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+import traceback
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -72,17 +74,12 @@ def capture(cfg: dict, out: Path) -> None:
         raise site.SiteError(f"capture.mjs exited {r.returncode} in {out}")
 
 
-def dom_diffs(round_dir: Path, key: str, response_diffs: list[str]) -> tuple[list[dict], dict, dict]:
-    """Element differences of one state@width on both sides, plus a screenshot difference outside unchanged pictures."""
-    o, nn = (json.loads((round_dir / s / f"{key}.json").read_text(encoding="utf-8")) for s in "ab")
-    d = cmp.capture_diffs(o, nn)
-    pngs = [round_dir / s / f"{key}.png" for s in "ab"]
-    if all(p.exists() for p in pngs):
-        stems = cmp.changed_picture_stems(response_diffs)
-        px = cmp.pixel_diff(pngs[0], pngs[1], cmp.masks(o, stems) + cmp.masks(nn, stems))
-        if px:
-            d.append(px)
-    return d, o, nn
+def compare_all(round_dir: Path, jobs: list[tuple[str, list[str]]]) -> list[tuple[list[dict], dict]]:
+    """dom_diffs for each (state@width, response diffs) in order, spread over the machine's cores."""
+    if len(jobs) < 4:
+        return [cmp.dom_diffs(round_dir, k, rd) for k, rd in jobs]
+    with ProcessPoolExecutor(min(8, os.cpu_count() or 2)) as ex:
+        return list(ex.map(cmp.dom_diffs, [round_dir] * len(jobs), [k for k, _ in jobs], [rd for _, rd in jobs]))
 
 
 def run_step(cmd: str, name: str, port: int) -> None:
@@ -101,7 +98,22 @@ def build_label(b: str) -> str:
     return f"{b} at {sha or '?'}" + (" with local changes" if dirty else "")
 
 
+class Phases:
+    """Wall time of each phase of a run, printed as it ends and written to the report."""
+
+    def __init__(self) -> None:
+        self.t = time.monotonic()
+        self.log: dict[str, float] = {}
+
+    def done(self, name: str) -> None:
+        now = time.monotonic()
+        self.log[name] = round(self.log.get(name, 0) + now - self.t, 1)
+        self.t = now
+        print(f"render-check: {name} {self.log[name]} s", flush=True)
+
+
 def run(a) -> int:
+    ph = Phases()
     target, client = site.target_for(a.source, a.target)
     accepted_file = None if a.accepted == "none" else Path(a.accepted) if a.accepted else site.REPO / "sites" / client / f"render-accepted.{target}.json"
     entries = []
@@ -131,12 +143,15 @@ def run(a) -> int:
         # mirror, so both hold the same snapshot even while another session writes to the mirror. Each copy's port is
         # chosen as its create starts, so a port taken by another run during side a's minutes is never reused.
         ports = {"a": site.create(a.source, names["a"])}
+        ph.done("copy a")
         ports["b"] = site.create(names["a"], names["b"])
+        ph.done("copy b")
         print(f"render-check: copies {names['a']} :{ports['a']} (before) and {names['b']} :{ports['b']} (after) in {run_dir}", flush=True)
         with ThreadPoolExecutor(2) as ex:
             jobs = [ex.submit(site.sync_build, Path(b), names[s]) for s, b in (("a", a.before), ("b", a.after)) if b != "site"]
             for f in jobs:
                 f.result()
+        ph.done("build sync")
         pwd = secrets.token_urlsafe(14)
         args_file = run_dir / "seed-args.json"
         args_file.write_text(json.dumps({"password": pwd, "product": extra.get("product")}), encoding="utf-8")
@@ -151,6 +166,7 @@ def run(a) -> int:
                 run_step(cmd, names[s], ports[s])
         for cmd in a.step:
             run_step(cmd, names["b"], ports["b"])
+        ph.done("seed and steps")
         states = site.states(names["a"], seed_file) + extra.get("states", [])
         seen = [s["name"] for s in states]
         twice = sorted({n for n in seen if seen.count(n) > 1})
@@ -162,8 +178,8 @@ def run(a) -> int:
             if unknown:
                 raise site.SiteError(f"--only names no such state on this site: {', '.join(unknown)} (states: {', '.join(seen)})")
             states = [s for s in states if s["name"] in keep]
-        for s in "ab":
-            site.snapshot(names[s])
+        with ThreadPoolExecutor(2) as ex:
+            list(ex.map(site.snapshot, names.values()))
 
         base = {"sides": {s: {"origin": f"http://localhost:{ports[s]}", "port": ports[s]} for s in "ab"},
                 "customer": {"user": seeds["a"]["customer"]["login"], "pwd": pwd + ("-wrong" if a.break_sign_in else "")},
@@ -173,15 +189,19 @@ def run(a) -> int:
             with ThreadPoolExecutor(2) as ex:
                 list(ex.map(site.restore, names.values()))
 
-        restore()
+        ph.done("states and snapshot")
+        # No restore here: the snapshot was just taken, so the databases already are the snapshot.
         capture(dict(base, mode="hash"), run_dir / "hash")
+        ph.done("hash pass")
         hashed = {s: json.loads((run_dir / "hash" / f"{s}.json").read_text(encoding="utf-8"))["states"] for s in "ab"}
         # A state whose bytes differ is loaded once more on both sides: bytes that match on either load pass, since
         # a build that changed them would change them on every load.
         again = [st for st in states if all(hashed[s][st["name"]]["reached"] for s in "ab") and cmp.hash_diff(hashed["a"][st["name"]], hashed["b"][st["name"]])]
         if again:
             restore()
+            ph.done("restore")
             capture(dict(base, mode="hash", states=again), run_dir / "hash-r2")
+            ph.done("hash pass 2")
             hashed2 = {s: json.loads((run_dir / "hash-r2" / f"{s}.json").read_text(encoding="utf-8"))["states"] for s in "ab"}
             for st in again:
                 n = st["name"]
@@ -205,7 +225,7 @@ def run(a) -> int:
                 r["verdict"] = "unreached"
             else:
                 r["response_diffs"] = cmp.hash_diff(ha, hb)
-                if not r["response_diffs"]:
+                if not r["response_diffs"] and not a.force_dom:
                     r["verdict"] = "identical bytes"
                 else:
                     r["verdict"] = "render identical"
@@ -215,10 +235,13 @@ def run(a) -> int:
 
         if dom_jobs:
             restore()
+            ph.done("restore")
             capture(dict(base, mode="dom", domJobs=dom_jobs), run_dir / "dom-r1")
+            ph.done("dom round 1")
             r1 = {}
             fails1 = json.loads((run_dir / "dom-r1" / "_fails.json").read_text(encoding="utf-8"))
             absent1 = json.loads((run_dir / "dom-r1" / "_absent.json").read_text(encoding="utf-8"))
+            todo = []
             for j in dom_jobs:
                 key = f"{j['state']}@{j['width']}"
                 gone = [s for s in "ab" if f"{s}|{key}" in absent1]
@@ -236,13 +259,18 @@ def run(a) -> int:
                     for s in "ab":
                         res["fails"][s] += [f"at {j['width']}: {x}" for x in fails1.get(f"{s}|{key}", [])]
                     continue
-                d, _, _ = dom_diffs(run_dir / "dom-r1", key, results[j["state"]]["response_diffs"])
+                todo.append((j, key))
+            ph.done("round 1 files")
+            for (j, key), (d, _) in zip(todo, compare_all(run_dir / "dom-r1", [(k, results[j["state"]]["response_diffs"]) for j, k in todo])):
                 if d:
                     r1[key] = (j, d)
             if r1:
+                ph.done("compare round 1")
                 restore()
+                ph.done("restore")
                 jobs2 = [dict(j, shots=True, probeShots=sorted({x["probe"] for x in d if "probe" in x})) for j, d in r1.values()]
                 capture(dict(base, mode="dom", domJobs=jobs2), run_dir / "dom-r2")
+                ph.done("dom round 2")
                 fails2 = json.loads((run_dir / "dom-r2" / "_fails.json").read_text(encoding="utf-8"))
                 absent2 = json.loads((run_dir / "dom-r2" / "_absent.json").read_text(encoding="utf-8"))
                 for key, (j, d1) in r1.items():
@@ -257,7 +285,7 @@ def run(a) -> int:
                             reasons = why[s] or ([] if p.exists() else ["no capture"])
                             res["fails"][s] += [f"at {j['width']}, round two: {x}" for x in reasons]
                         continue
-                    d2, o, nn = dom_diffs(run_dir / "dom-r2", key, results[j["state"]]["response_diffs"])
+                    d2, probes = cmp.dom_diffs(run_dir / "dom-r2", key, results[j["state"]]["response_diffs"])
                     conf, flap = cmp.confirmed(d1, d2)
                     res = results[j["state"]]
                     if not conf:
@@ -267,12 +295,12 @@ def run(a) -> int:
                         if e:
                             d["accepted_by"] = e
                     unaccepted = [d for d in conf if not d.get("accepted_by")]
-                    probes = {s: {p["key"] + "|" + p["kind"]: p["i"] for p in x.get("probes", [])} for s, x in zip("ab", (o, nn))}
                     res["widths"][j["width"]] = {"confirmed": conf, "accepted": [d for d in conf if d.get("accepted_by")], "flapping": flap,
                                                  "pairs": rc_report.make_pairs(run_dir, j["state"], j["width"], unaccepted or conf, probes["a"], probes["b"])}
                     if res["verdict"] != "unreached":
                         res["verdict"] = "differs" if unaccepted or res["verdict"] == "differs" else "differs (accepted)"
 
+        ph.done("compare")
         unreached = [n for n, r in results.items() if r["verdict"] == "unreached"]
         differs = [n for n, r in results.items() if r["verdict"] == "differs"]
         code = 2 if unreached else 1 if differs else 0
@@ -300,6 +328,9 @@ def run(a) -> int:
                     left.append(n)
                     print(f"render-check: could not drop {n}: {e}", file=sys.stderr)
             meta["dropped"] = not left
+        meta.setdefault("exit", 3)
+        meta.setdefault("verdict", "run did not finish (see the error above)")
+        meta["timings"] = ph.log
         rc_report.write(run_dir, meta, locals().get("results", {}))
         if not a.keep_shots:
             # The crop pairs are cut from dom-r2 by rc_report.write above, so the raw captures go only after it.
@@ -323,6 +354,7 @@ def main() -> int:
     # Browser pages at once on the scratch copies: half the logical CPUs (the old default, 6, was half of that machine's 12 threads). A fixed pool
     # with no load check, so each page also has a processor for the copy's PHP.
     ap.add_argument("--jobs", type=int, default=default_workers(0.5), help=f"browser pages at once (default {default_workers(0.5)}: half the logical CPUs)")
+    ap.add_argument("--force-dom", action="store_true", help="run the DOM pass on every reached state, also where the bytes are identical (the null test: the same build on both sides must show no difference)")
     ap.add_argument("--keep", action="store_true", help="leave the copies for inspection (drop them with scratch-mirror.sh)")
     ap.add_argument("--keep-shots", action="store_true", help="keep the raw captures (dom-r1, dom-r2, hash, hash-r2) after the report")
     ap.add_argument("--out")
@@ -341,6 +373,7 @@ def main() -> int:
         return run(a)
     except Exception as e:  # noqa: BLE001 - exit 1 means "a difference", so anything unexpected must exit 3
         print(f"render-check: run could not be made: {type(e).__name__}: {e}", file=sys.stderr)
+        traceback.print_exc()
         return 3
 
 
