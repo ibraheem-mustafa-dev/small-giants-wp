@@ -135,6 +135,9 @@ def test_l2_csv_export_reports_added_and_unchanged(monkeypatch, tmp_path):
     conn.close()
     monkeypatch.setattr(mod, "SGS_DB", db)
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    # A job running on a private database copy sets $SGS_FRAMEWORK_DB, which moves the CSV folder beside that copy, where the
+    # first export is not all new and the export removes the copy's other CSVs: this test owns its folder whatever the environment.
+    monkeypatch.delenv("SGS_FRAMEWORK_DB", raising=False)
     first = mod.stage_13_export_db_to_csv()
     assert first["tables_added"] == 1
     second = mod.stage_13_export_db_to_csv()

@@ -2,19 +2,25 @@
 import importlib.util
 import sqlite3
 import sys
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 
+# A scanner that has `together` names (the side-by-side scanners) waits, up to a minute, until every one of them has logged its
+# start before it ends, so the scanners overlap exactly when the pool runs them side by side, at any machine speed: one after
+# another, the first would wait out the minute for starts that never come and the test would fail on its exit code.
 SCANNER_TEMPLATE = """import time
 log = open(r'{log}', 'a')
 log.write('{name} start ' + str(time.time()) + '\\n')
 log.flush()
-time.sleep(1.0)
+deadline = time.time() + 60
+while time.time() < deadline and not all(open(r'{log}').read().count(n + ' start') for n in {together!r}):
+    time.sleep(0.05)
+ok = all(open(r'{log}').read().count(n + ' start') for n in {together!r})
 log.write('{name} end ' + str(time.time()) + '\\n')
 log.close()
+raise SystemExit(0 if ok else 3)
 """
 
 
@@ -59,11 +65,10 @@ def test_scanner_pool_runs_build_roster_first_and_alone_and_the_rest_together(tm
     scripts = tmp_path / "s"
     scripts.mkdir()
     for name in ("build-roster", "a", "b", "c"):
-        (scripts / f"{name}.py").write_text(SCANNER_TEMPLATE.format(log=log, name=name), encoding="utf-8")
+        together = [] if name == "build-roster" else ["a", "b", "c"]
+        (scripts / f"{name}.py").write_text(SCANNER_TEMPLATE.format(log=log, name=name, together=together), encoding="utf-8")
     scanners = [("a.py", "a", []), ("build-roster.py", "build-roster", []), ("b.py", "b", []), ("c.py", "c", []), ("gone.py", "gone", [])]
-    began = time.perf_counter()
     outcomes = update._prerun_scanners(scripts, scanners, workers=3)
-    elapsed = time.perf_counter() - began
     assert set(outcomes) == {"build-roster", "a", "b", "c", "gone"}
     assert outcomes["gone"] is None and all(outcomes[k].returncode == 0 for k in ("build-roster", "a", "b", "c"))
     events = [line.split() for line in log.read_text().splitlines()]
@@ -72,7 +77,6 @@ def test_scanner_pool_runs_build_roster_first_and_alone_and_the_rest_together(tm
     starts = sorted(float(t) for n, e, t in events if n != "build-roster" and e == "start")
     first_end = min(float(t) for n, e, t in events if n != "build-roster" and e == "end")
     assert starts[-1] < first_end  # all three overlapped; run one after another the last would start after the first ended
-    assert elapsed < 6
 
 
 def test_a_refresh_where_every_source_failed_is_not_stamped(monkeypatch):
