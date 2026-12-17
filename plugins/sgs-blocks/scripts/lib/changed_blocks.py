@@ -60,6 +60,18 @@ def changed_block_dirs(repo: Path, always_all: tuple[str, ...] = (), base_ref: s
     return sorted(d for d in found if (repo / BLOCKS_REL / d / "block.json").is_file())
 
 
+def contains_base(repo: Path, base_ref: str = "origin/main") -> bool | None:
+    """Whether HEAD already has every commit of `base_ref` (this checkout is up to date with it); None when unknown (no git,
+    no such ref). A gate that blames a stale shared file on the tree asks this first: a tree behind origin/main is not
+    the one that owes the refresh."""
+    try:
+        done = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", base_ref, "HEAD"],
+                              capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return {0: True, 1: False}.get(done.returncode)
+
+
 def _run(repo: Path, *args: str) -> None:
     subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
 
@@ -102,6 +114,15 @@ def self_test() -> int:
         (repo / "shared.txt").write_text("y", encoding="utf-8")
         check("a change under an always-all prefix gives None (check everything)", changed_block_dirs(repo, ("shared.txt",)) is None)
         check("an unknown base ref gives None, never an empty list", changed_block_dirs(repo, base_ref="origin/nope") is None)
+        check("a tree that holds origin/main contains it", contains_base(repo) is True)
+        check("an unknown base ref is None, not False", contains_base(repo, "origin/nope") is None)
+        _run(repo, "checkout", "-q", "-b", "side")
+        (repo / "other.txt").write_text("z", encoding="utf-8")
+        _run(repo, "add", "other.txt")
+        _run(repo, "commit", "-m", "side")
+        _run(repo, "push", "origin", "HEAD:main")
+        _run(repo, "checkout", "-q", "HEAD~1")
+        check("a tree behind origin/main does not contain it", contains_base(repo) is False)
     print("self-test:", "FAIL" if failures else "ok")
     return 1 if failures else 0
 

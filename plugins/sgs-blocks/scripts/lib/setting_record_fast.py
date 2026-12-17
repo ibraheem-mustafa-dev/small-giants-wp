@@ -14,7 +14,17 @@ reads stale, and each machine re-renders about 80 blocks once (the 1,000 to 2,00
 module changes no behaviour of the check, so it lives outside the hashed set and patches the four functions in memory.
 
     python scripts/lib/setting_record_fast.py --changed --no-proof      (the arguments are check.py's)
-    python scripts/lib/setting_record_fast.py --self-test               (the memos: equal answers, a changed file is read again)
+    python scripts/lib/setting_record_fast.py --stamps-current          (pre-deploy gate: no committed stamp behind the files)
+    python scripts/lib/setting_record_fast.py --self-test               (the memos and the stamps verdict)
+
+WHY --stamps-current: a record's stamp (setting-record/stamp.py) names the inputs its last full check read. A commit that
+moves a shared file (media-base.css reaches 66 blocks, class-sgs-container-wrapper.php 26) without refreshing the
+stamps leaves `--changed` selecting those blocks on every machine that has not yet rendered them (a 1,000 to 2,000 s
+first run in a fresh checkout), and the stamps stay behind until someone pays for `check.py --changed --restamp`. The
+build cannot refresh them itself (a stamp says the record was checked in full with the proof, and a build runs without
+it), so the gate that stands before a deploy refuses a tree that holds origin/main yet carries a stale stamp: whoever
+lands the shared-file change runs the restamp once and commits the records with it. A tree behind origin/main is
+skipped (it is not the one that owes the refresh).
 
 UK English throughout.
 """
@@ -107,6 +117,36 @@ def install() -> None:
                           "scripted_reset": original_reset, "read_css": original_read_css}
 
 
+def stale_verdict(reasons: dict, contains_main) -> tuple[int, str]:
+    """(exit code, message) for the stamps gate: `reasons` is changed.plan(...)['reasons'] ({block: {'own': [...], 'core':
+    [...]}} for each record a change moves); `contains_main` is changed_blocks.contains_base."""
+    if not reasons:
+        return 0, "setting-record stamps: every committed stamp matches the files"
+    if contains_main is not True:
+        why = "this tree is behind origin/main" if contains_main is False else "origin/main is not known here"
+        return 0, f"setting-record stamps: {len(reasons)} behind the files, not enforced ({why})"
+    own = sorted(b for b, r in reasons.items() if r["own"])
+    core_only = len(reasons) - len(own)
+    shown = ", ".join(f"{b} ({r['own'][0]})" for b, r in sorted(reasons.items()) if r["own"])[:600]
+    return 1, (f"FAIL setting-record stamps: {len(own)} record(s) with a moved input of their own and {core_only} with only a "
+               f"moved shared file or check, on a tree that holds origin/main. Refresh them once and commit the records "
+               f"with the change that moved the file: python plugins/sgs-blocks/scripts/setting-record/check.py --changed "
+               f"--restamp. Own: {shown or 'none'}")
+
+
+def stamps_current() -> int:
+    install()
+    import changed as CH
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from changed_blocks import contains_base
+
+    plugin = SETTING_RECORD.parents[1]
+    plan = CH.plan(plugin, plugin / "scripts" / "data" / "setting-records", SETTING_RECORD / "fixtures.json", remember=False)
+    code, message = stale_verdict(plan["reasons"], contains_base(plugin.parents[1]))
+    print(message, file=sys.stderr if code else sys.stdout)
+    return code
+
+
 def self_test() -> int:
     import os
     import tempfile
@@ -182,6 +222,12 @@ def self_test() -> int:
             check("each distinct remaining stamp is signed once", len(calls) == len(set(calls)) == 2)
         finally:
             ST.signature = real_signature
+    behind = {"sgs/a": {"own": ["media-base.css changed"], "core": []}, "sgs/b": {"own": [], "core": ["the check's code changed"]}}
+    check("no stale stamp passes", stale_verdict({}, True)[0] == 0)
+    code, text = stale_verdict(behind, True)
+    check("a stale stamp on a tree that holds origin/main fails and names the fix", code == 1 and "--restamp" in text and "sgs/a" in text)
+    check("a stale stamp on a tree behind origin/main is not enforced", stale_verdict(behind, False)[0] == 0)
+    check("a stale stamp with no origin/main known is not enforced", stale_verdict(behind, None)[0] == 0)
     print("self-test:", "FAIL" if failures else "ok")
     return 1 if failures else 0
 
@@ -189,6 +235,8 @@ def self_test() -> int:
 def main() -> int:
     if sys.argv[1:] == ["--self-test"]:
         return self_test()
+    if sys.argv[1:] == ["--stamps-current"]:
+        return stamps_current()
     install()
     sys.argv = [str(SETTING_RECORD / "check.py"), *sys.argv[1:]]
     try:

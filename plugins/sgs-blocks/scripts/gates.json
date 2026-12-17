@@ -3155,6 +3155,16 @@
     "order": 323
   },
   {
+    "id": "setting-record-stamps-current",
+    "cmd": "python scripts/lib/setting_record_fast.py --stamps-current",
+    "tier": "full",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 60000,
+    "order": 324,
+    "tier_reason": "Pre-deploy: a tree that holds origin/main carries no record stamp behind the files (setting-record/stamp.py::select, no remembered passes). A commit that moves a shared file (media-base.css reaches 66 blocks) without refreshing the stamps leaves every fresh checkout to re-render those blocks in the fast gate (1,000 to 2,000 s on 17 December); the build cannot restamp (a stamp needs the proof), so this stops the deploy until `check.py --changed --restamp` has run once and its records are committed. A tree behind origin/main is skipped."
+  },
+  {
     "id": "db-ahead-self-test",
     "cmd": "python scripts/lib/db_ahead.py --self-test",
     "tier": "fast",
