@@ -14,6 +14,7 @@ import { chromium } from 'playwright';
 import { addHandlerPatterns, readToastInPage, TOAST_PROPS } from './lib/draft-toast.mjs';
 import { toastOf, writeToastFiles } from './lib/site-run-toast.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
+import { gotoRetrying } from './lib/goto-retry.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 const flag = ( name, fallback = null ) => {
@@ -29,7 +30,7 @@ export async function readToast( { draft, widths = [ 1440, 768, 375 ], browser =
 	try {
 		for ( const width of widths ) {
 			const page = await ( await own.newContext( { viewport: { width, height: 900 } } ) ).newPage();
-			await page.goto( draft, { waitUntil: 'load' } );
+			await gotoRetrying( page, draft, { waitUntil: 'load' } );
 			await page.waitForTimeout( 3000 );
 			reads[ width ] = await page.evaluate( readToastInPage, { patterns, props: TOAST_PROPS } );
 			await page.context().close();

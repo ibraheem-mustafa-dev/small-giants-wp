@@ -1,0 +1,11 @@
+[
+	{"file": "lib/goto-retry.mjs", "find": "if ( attempt >= tries || ! TRANSIENT.test( String( e?.message ) ) ) {", "replace": "if ( attempt >= tries ) {", "why": "any failure, a 404 included, is loaded again"},
+	{"file": "lib/goto-retry.mjs", "find": "if ( attempt >= tries || ! TRANSIENT.test( String( e?.message ) ) ) {", "replace": "if ( true ) {", "why": "a transient failure is thrown at once"},
+	{"file": "lib/goto-retry.mjs", "find": "await sleep( backoffMs * attempt );", "replace": "await sleep( backoffMs );", "why": "the wait does not grow"},
+	{"file": "lib/goto-retry.mjs", "find": "await page.goto( 'about:blank' ).catch( () => {} );\n", "replace": "", "why": "the half-loaded document stays"},
+	{"file": "lib/goto-retry.mjs", "find": "return await page.goto( url, options );", "replace": "return await page.goto( url );", "why": "the retry forgets the load's options"},
+	{"file": "lib/goto-retry.mjs", "find": "CONNECTION_(?:FAILED|RESET|REFUSED|CLOSED|TIMED_OUT)|", "replace": "", "why": "a failed connection to the draft server is not retried"},
+	{"file": "lib/goto-retry.mjs", "find": "Timeout \\d+ms exceeded|", "replace": "", "why": "a timeout is not retried"},
+	{"file": "toast-read.mjs", "find": "await gotoRetrying( page, draft, { waitUntil: 'load' } );", "replace": "await page.goto( draft, { waitUntil: 'load' } );", "why": "the toast read opens the draft with one bare load"},
+	{"file": "lib/skeleton-inventory.mjs", "find": "await gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }", "replace": "await page.goto( url, { waitUntil: 'networkidle', timeout: 90000 }", "why": "the inventory read opens the draft with one bare load"}
+]

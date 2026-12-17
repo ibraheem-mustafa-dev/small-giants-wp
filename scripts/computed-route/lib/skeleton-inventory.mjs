@@ -15,6 +15,7 @@ import { recId } from './reveal-merge.mjs';
 import { clockDriven } from './harness-evaluate.mjs';
 import { ALL_TEXT_CAP } from './skeleton-model.mjs';
 import { uaKeyOf } from './skeleton-paint-conservation.mjs';
+import { gotoRetrying } from './goto-retry.mjs';
 
 export const INVENTORY_WIDTHS = [ 1440, 375, 768 ];
 // The attributes kept per element: what a block needs to know (link, name, label, image source) and the style attribute
@@ -590,7 +591,7 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 		for ( const w of INVENTORY_WIDTHS ) {
 			const ctx = await browser.newContext( { viewport: { width: w, height: 900 } } );
 			const page = await ctx.newPage();
-			await page.goto( url, { waitUntil: 'networkidle', timeout: 90000 } );
+			await gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } );
 			await applyStateRoute( page );
 			await settle( page, root );
 			const args = [ root, tplKeyOf.toString(), ATTRS, tplLineOf.toString(), strips, holdsOtherRoot.toString(), ALL_TEXT_CAP, codeItemsOf.toString(), RESOLVED, PAINT_INITIAL, NOT_DRAFT_DATA.source, PAINT_CURRENT_COLOUR, svgMarkupOf.toString() ];
