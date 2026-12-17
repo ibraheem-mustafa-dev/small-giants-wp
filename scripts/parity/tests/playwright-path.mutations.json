@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/playwright-path.mjs",
+		"find": "path.join( here, '../computed-route/node_modules' )",
+		"replace": "null",
+		"why": "the route's own install is not a fallback"
+	},
+	{
+		"file": "lib/playwright-path.mjs",
+		"find": "env.SGS_NODE_PATH, ",
+		"replace": "",
+		"why": "SGS_NODE_PATH is ignored"
+	},
+	{
+		"file": "lib/playwright-path.mjs",
+		"find": "path.join( here, '../../plugins/sgs-blocks/node_modules' ), env.SGS_NODE_PATH, path.join( here, '../computed-route/node_modules' ) ]",
+		"replace": "path.join( here, '../computed-route/node_modules' ), env.SGS_NODE_PATH, path.join( here, '../../plugins/sgs-blocks/node_modules' ) ]",
+		"why": "the plugin's install no longer comes first"
+	}
+]

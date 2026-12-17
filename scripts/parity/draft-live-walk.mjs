@@ -58,9 +58,14 @@ import { openDevtools, settleAnimations, settleReveals, declaredValues, DECLARED
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
 import { collectGlyphs } from './lib/glyph-contrast.mjs';
+import { playwrightIndex } from './lib/playwright-path.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const { chromium, devices } = await import( pathToFileURL( path.join( HERE, '../../plugins/sgs-blocks/node_modules/playwright/index.mjs' ) ).href );
+const PLAYWRIGHT = playwrightIndex( { here: HERE } );
+if ( ! PLAYWRIGHT ) {
+	throw new Error( 'playwright is not installed under plugins/sgs-blocks, $SGS_NODE_PATH or scripts/computed-route (run npm ci in one of them)' );
+}
+const { chromium, devices } = await import( pathToFileURL( PLAYWRIGHT ).href );
 
 const argv = process.argv.slice( 2 );
 const flag = ( name ) => {
