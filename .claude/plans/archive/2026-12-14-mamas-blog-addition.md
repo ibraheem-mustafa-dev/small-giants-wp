@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 ---
 
 # Mama's Munches blog addition
@@ -65,7 +65,7 @@ The work lives off `main` on purpose: branch `feature/mamas-blog` (pushed to ori
 
 ## First action
 
-Task 8's last step: land the merged handoff from `feature/mamas-blog` on `main` (only when Front H is not mid-rerun on Mama's; keep the four handoff files byte for byte, CRLF), then delete the branch, the worktree `E:/sgs-tmp/wt-mm-blog`, `E:/sgs-tmp/mm-blog/` and the scratch copy `local-mediatest-mm-blog`. The blog is live (Task 9, 17 December).
+None: the plan is finished (17 December). The blog is live, the merged handoff is on `main` (`9fbf911b5`), and the branch, its worktree, the scratch folder and the scratch copy are deleted.
 
 ## Wave 1: A copy of the shop to build on
 
@@ -123,11 +123,11 @@ Why: the blog is an addition only. Changes: none. Done when: `node scripts/compu
 
 ### Task 8: Docs and the route's gaps
 
-Why: the route's limits are recorded where Front H will find them. Changes: Spec 48 FR-48-118, parked with its trigger (done 14 December: the add-on handoff, drawn result lists and the `author` template). The register gets the route's faults from Tasks 3 and 6: a page-wide `<article>` wrapper proposed as a split `sgs/hero` (Task 3 finding 1), and the `mamas-test` media record naming attachments the live shop removed (finding 2). `sites/mamas-munches-redesign/CLAUDE.md` records the blog; the merged handoff lands on `main` (when Front H is not mid-rerun on Mama's) and the temporary folder `sites/mamas-munches-blog/` is deleted. Landing the merged handoff: merge `feature/mamas-blog` (worktree `E:/sgs-tmp/wt-mm-blog`) only after checking the four handoff files stay byte for byte as the branch stores them (CRLF line endings, as main stores the shop's handoff; `.gitattributes` `* text=auto eol=lf` converts them otherwise and the MANIFEST hashes then fail), and expect Mama's intake to need rerunning on main (the gitignored outputs git does not hold, such as the intake facts, are copied to `E:/sgs-tmp/mm-blog/worktree-backup/`). Do not delete the branch, the worktree, `E:/sgs-tmp/mm-blog/` or the scratch copy `local-mediatest-mm-blog` until the blog is live. Touches: `.claude/specs/48-CLONING-SYSTEM.md`, `.claude/reports/2026-12-01-clone-faults/`, the site brief. Done when: `python .claude/hooks/handoff-preflight.py --check` passes. Depends on: 6. Status: in progress (the handoff merge is left)
+Why: the route's limits are recorded where Front H will find them. Changes: Spec 48 FR-48-118, parked with its trigger (done 14 December: the add-on handoff, drawn result lists and the `author` template). The register gets the route's faults from Tasks 3 and 6: a page-wide `<article>` wrapper proposed as a split `sgs/hero` (Task 3 finding 1), and the `mamas-test` media record naming attachments the live shop removed (finding 2). `sites/mamas-munches-redesign/CLAUDE.md` records the blog; the merged handoff lands on `main` (when Front H is not mid-rerun on Mama's) and the temporary folder `sites/mamas-munches-blog/` is deleted. Landing the merged handoff: merge `feature/mamas-blog` (worktree `E:/sgs-tmp/wt-mm-blog`) only after checking the four handoff files stay byte for byte as the branch stores them (CRLF line endings, as main stores the shop's handoff; `.gitattributes` `* text=auto eol=lf` converts them otherwise and the MANIFEST hashes then fail), and expect Mama's intake to need rerunning on main (the gitignored outputs git does not hold, such as the intake facts, are copied to `E:/sgs-tmp/mm-blog/worktree-backup/`). Do not delete the branch, the worktree, `E:/sgs-tmp/mm-blog/` or the scratch copy `local-mediatest-mm-blog` until the blog is live. Touches: `.claude/specs/48-CLONING-SYSTEM.md`, `.claude/reports/2026-12-01-clone-faults/`, the site brief. Done when: `python .claude/hooks/handoff-preflight.py --check` passes. Depends on: 6. Status: done (17 December)
 
 - [x] The register entries (sent to Front H, which owns the register, 16 December) and the site brief.
 - [x] The temporary client folder (sites/mamas-munches-blog) deleted (`9dd685442`: its copied `theme-snapshot.json` failed `ShopLoadMoreButtonTest` on the deploy).
-- [ ] The merged handoff landed on `main` from `feature/mamas-blog`.
+- [x] The merged handoff landed on `main` from `feature/mamas-blog` (`9fbf911b5`, 17 December: the four handoff files byte for byte as exported, `handoff-check.mjs` passes; the theme snapshot's new `mm-underline` colour reached the live shop by a theme-only deploy of that commit). The branch, the worktree, `E:/sgs-tmp/mm-blog/` and the scratch copy are deleted.
 
 ## Wave 3: Live
 
