@@ -25,6 +25,16 @@ die() { echo "scratch-mirror: $*" >&2; exit 1; }
 
 db_of() { echo "wp_$(echo "${1#local-}" | tr '-' '_')"; }
 
+# The lock every create and drop takes for Apache's files, on fd 9. /run/lock is world-writable and sticky, and Linux's
+# protected_regular refuses even root an open-for-write of a file another user created there (a render-check run as the
+# WSL user leaves one), so the file is made world-writable once and opened read-only, which flock needs no more than.
+take_lock() {
+  local f=/var/lock/scratch-mirror.lock
+  [ -e "$f" ] || install -m 666 /dev/null "$f" 2>/dev/null || [ -e "$f" ] || die "cannot create $f"
+  exec 9<"$f"
+  flock 9
+}
+
 # The mirrors' login files live in the shared checkout's .claude/secrets (gitignored), found through git's common dir so a
 # worktree's copy of this script reaches them too. A scratch copy has its source's users, so its file is the source's
 # with the address changed; the editor check and the computed-route tools read <name>.env.
@@ -100,7 +110,8 @@ secrets_dir() {
   dotgit="$root/.git"
   if [ -f "$dotgit" ]; then
     # A worktree: .git names its folder under the main repository's .git/worktrees, often as a Windows path.
-    gitdir="$(sed -n 's/^gitdir: //p' "$dotgit" | tr -d '')"
+    gitdir="$(sed -n 's/^gitdir: //p' "$dotgit" | tr -d '
+')"
     [[ "$gitdir" =~ ^[A-Za-z]: ]] && gitdir="$(wslpath -u "$gitdir")"
     root="$(dirname "$(dirname "$(dirname "$gitdir")")")"
   fi
@@ -120,8 +131,7 @@ create() {
   # The port is claimed at once, under a lock every create and drop takes for Apache's files: the copy's site file is
   # written now (not enabled until the copy is ready), so a create started meanwhile sees the port as taken. Without
   # it two creates minutes apart both passed the check and served two copies on one port.
-  exec 9>/var/lock/scratch-mirror.lock
-  flock 9
+  take_lock
   ! grep -q "^Listen $port\$" /etc/apache2/ports.conf || die "port $port is already listened on"
   ! ss -ltn | grep -q ":$port " || die "port $port is in use"
   ! grep -qs "\*:$port>" /etc/apache2/sites-available/*.conf || die "port $port is claimed by another copy"
@@ -173,8 +183,7 @@ drop() {
   local name="$1" dir="/var/www/$1" db port
   [[ "$name" =~ $NAME_RE ]] || die "name must match $NAME_RE"
   db="$(db_of "$name")"
-  exec 9>/var/lock/scratch-mirror.lock
-  flock 9
+  take_lock
   if [ -f "/etc/apache2/sites-available/$name.conf" ]; then
     port="$(grep -oE '\*:[0-9]+' "/etc/apache2/sites-available/$name.conf" | cut -d: -f2)"
     a2dissite -q "$name" >/dev/null || true
