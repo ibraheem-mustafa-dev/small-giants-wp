@@ -94,10 +94,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -189,6 +191,67 @@ def tokenize_file(php_binary: str, file_path: Path) -> dict:
     return json.loads(proc.stdout)
 
 
+# One PHP process per file cost about 50 s over the ~1,000 production files (process start-up, not tokenising). The
+# tokenizer takes many files per process (--batch), so the scan starts a few dozen processes instead, side by side.
+# The Windows command line holds about 32,000 characters; a batch stays well under that.
+_BATCH_FILES = 40
+_BATCH_CHARS = 20000
+
+
+def _batches(files: list[Path]) -> list[list[Path]]:
+    batches: list[list[Path]] = []
+    current: list[Path] = []
+    chars = 0
+    for path in files:
+        size = len(str(path)) + 1
+        if current and (len(current) >= _BATCH_FILES or chars + size > _BATCH_CHARS):
+            batches.append(current)
+            current, chars = [], 0
+        current.append(path)
+        chars += size
+    if current:
+        batches.append(current)
+    return batches
+
+
+def tokenize_files(php_binary: str, files: list[Path], workers: int | None = None) -> dict[Path, dict]:
+    """Tokenise many files with a few PHP processes (tokenize-calls.php --batch), in parallel.
+    Returns {path: {"calls": [...], "definitions": [...]}}, the same per-file result tokenize_file gives. Any batch
+    failure raises RuntimeError naming the files: a file never goes silently unscanned."""
+    results: dict[Path, dict] = {}
+
+    def run(batch: list[Path]) -> dict[Path, dict]:
+        try:
+            proc = subprocess.run(
+                [php_binary, str(_TOKENIZER), "--batch", *[str(p) for p in batch]],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+            )
+            parsed = json.loads(proc.stdout)
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(
+                f"tokenize-calls.php failed on a batch starting at {batch[0]}: {exc.stderr.strip()}"
+            ) from exc
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"tokenize-calls.php produced invalid JSON for a batch starting at {batch[0]}: {exc}"
+            ) from exc
+        missing = [str(p) for p in batch if str(p) not in parsed]
+        if missing:
+            raise RuntimeError(f"tokenize-calls.php returned no result for: {missing}")
+        return {p: parsed[str(p)] for p in batch}
+
+    batches = _batches(files)
+    if not batches:
+        return results
+    with ThreadPoolExecutor(max_workers=workers or min(8, max(2, (os.cpu_count() or 4) // 2))) as pool:
+        for part in pool.map(run, batches):
+            results.update(part)
+    return results
+
+
 def iter_target_php_files(roots: list[Path] | None = None) -> list[Path]:
     roots = _TARGET_ROOTS if roots is None else roots
     files: list[Path] = []
@@ -223,17 +286,9 @@ def scan_files(
     calls_by_key: dict[str, Finding] = {}
     local_defined: set[str] = set()
 
+    tokenised = tokenize_files(php_binary, files)
     for path in files:
-        try:
-            result = tokenize_file(php_binary, path)
-        except subprocess.CalledProcessError as exc:
-            raise RuntimeError(
-                f"tokenize-calls.php failed on {path}: {exc.stderr.strip()}"
-            ) from exc
-        except json.JSONDecodeError as exc:
-            raise RuntimeError(
-                f"tokenize-calls.php produced invalid JSON for {path}: {exc}"
-            ) from exc
+        result = tokenised[path]
 
         try:
             rel_file = str(path.relative_to(repo_root)).replace("\\", "/")
@@ -476,6 +531,32 @@ def run_self_test() -> bool:
                   "comment or string as if it were a real call — the "
                   "tokenizer is not being used correctly.")
             ok = False
+
+        # Assertion 6 — the batched scan (many files, one PHP process, several processes side by side) gives each
+        # file exactly the result the one-file-per-process run gives, across more files than one batch holds.
+        extra = []
+        for n in range(_BATCH_FILES * 2 + 3):
+            extra_file = fixture_dir / f"extra-{n}.php"
+            extra_file.write_text(f"<?php\nfunction extra_fn_{n}() {{ return wc_get_product( {n} ); }}\n", encoding="utf-8")
+            extra.append(extra_file)
+        everything = [fixture_php, *extra]
+        batched = tokenize_files(php_binary, everything, workers=3)
+        single = {path: tokenize_file(php_binary, path) for path in everything}
+        if batched == single and len(_batches(everything)) > 1:
+            print("[dead-api-calls] self-test PASS: the batched scan matches the one-file-per-process scan "
+                  f"on {len(everything)} files in {len(_batches(everything))} batches.")
+        else:
+            print("[dead-api-calls] self-test FAIL: the batched scan differs from the one-file-per-process scan "
+                  "(or did not split into several batches).")
+            ok = False
+
+        # Assertion 7 — a file the tokenizer cannot read stops the scan; it is never skipped silently.
+        try:
+            tokenize_files(php_binary, [fixture_php, fixture_dir / "does-not-exist.php"])
+            print("[dead-api-calls] self-test FAIL: an unreadable file in a batch was skipped silently.")
+            ok = False
+        except RuntimeError:
+            print("[dead-api-calls] self-test PASS: an unreadable file in a batch stops the scan.")
 
     return ok
 

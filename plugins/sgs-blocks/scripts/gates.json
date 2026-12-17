@@ -18,6 +18,26 @@
     "order": 1
   },
   {
+    "id": "sync-block-composition-write",
+    "cmd": "python scripts/sync-block-composition.py --write",
+    "tier": "generator",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 1,
+    "tier_reason": "Appends the default block_composition row to scripts/data/block-composition.json for each new sgs/* block, so no one adds it by hand (db-consistency-run fails a block with no row)."
+  },
+  {
+    "id": "focus-switch-home-write",
+    "cmd": "node scripts/check-focus-switch-home.js --write",
+    "tier": "generator",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": null,
+    "order": 1,
+    "tier_reason": "Rewrites src/blocks/extensions/focus-switch-home.json (where each block's Keyboard focus switch sits) from the survey of the blocks, so a new block needs no hand --write; check-focus-switch-home (fast) then only fails a stale file when the build was skipped."
+  },
+  {
     "id": "clean-build",
     "cmd": "npm run clean:build",
     "tier": "generator",
@@ -137,12 +157,11 @@
   {
     "id": "check-dead-api-calls",
     "cmd": "python scripts/check-dead-api-calls.py --check",
-    "tier": "full",
+    "tier": "fast",
     "added_D": null,
     "added_commit": "d1e36104",
-    "budget_ms": 50722,
-    "order": 16,
-    "tier_reason": "Pre-deploy: a build ships nothing; build-deploy.py runs the full tier before every deploy, and `npm start` still runs it on every dev start (prestart). 46 s per build otherwise."
+    "budget_ms": 3000,
+    "order": 16
   },
   {
     "id": "check-control-ux",
@@ -392,12 +411,11 @@
   {
     "id": "inspector-scan-run",
     "cmd": "node scripts/inspector-scan/run.js --check",
-    "tier": "full",
+    "tier": "fast",
     "added_D": "D99",
     "added_commit": "7af5f95f",
-    "budget_ms": 37957,
-    "order": 48,
-    "tier_reason": "11.3s / 8.1% — whole-repo static inspector-rule scan."
+    "budget_ms": 12000,
+    "order": 48
   },
   {
     "id": "check-element-manifest-conformance",
@@ -3088,5 +3106,34 @@
     "added_commit": null,
     "budget_ms": 1500,
     "order": 318
+  },
+  {
+    "id": "sync-block-composition",
+    "cmd": "python scripts/sync-block-composition.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 200,
+    "order": 320,
+    "tier_reason": "Every sgs/* block has its row in block-composition.json (the generator above writes it on build)."
+  },
+  {
+    "id": "sync-block-composition-selftest",
+    "cmd": "python scripts/sync-block-composition.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 300,
+    "order": 321
+  },
+  {
+    "id": "check-motion-part-render-paths-changed",
+    "cmd": "python scripts/check-motion-part-render-paths.py --check --changed",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 4000,
+    "order": 322,
+    "tier_reason": "A new or changed motion block needs its entry in tests/fixtures/motion/render-paths.json and its parts on every render path; only the blocks this branch changed are rendered (lib/changed_blocks.py), so a new block fails here, not at the batch. run-motion-gates (full) still renders every block."
   }
 ]

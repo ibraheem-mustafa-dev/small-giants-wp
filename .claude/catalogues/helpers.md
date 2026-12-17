@@ -644,9 +644,9 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_link_source_site_info_keys` | `function sgs_link_source_site_info_keys(): array` | Link sources that read Site Info through Sgs_Site_Info_Binding::link_for_key(), keyed by source value, valued by the Site Info key.… | no markup |
 | `sgs_link_source_post_id` | `function sgs_link_source_post_id( string $source ): int` | The post ID a `post:<id>` source names, or 0 for any other value. | no markup |
 | `sgs_link_source_is_safe_url` | `function sgs_link_source_is_safe_url( string $url ): bool` | True when a resolved URL may become an href: http, https, mailto or tel, or a scheme-less relative path or fragment. Anything else… | no markup |
-| `sgs_resolve_link_source` | `function sgs_resolve_link_source( string $source, string $typed_url ): array` | Resolve a link source to a final href plus any extra attributes the source needs on the rendered link element. | no markup |
-| `sgs_link_source_href` | `function sgs_link_source_href( string $source, string $typed_url ): string` | The resolved href alone, for a call site that prints its own anchor. Unescaped: the caller escapes with esc_url() as before. Pair with… | no markup |
-| `sgs_link_source_attrs_html` | `function sgs_link_source_attrs_html( string $source ): string` | The extra attributes a source puts on its link element, as escaped HTML with a leading space (' data-sgs-link-source="top"'), or '' for… | no markup |
+| `sgs_resolve_link_source` | `function sgs_resolve_link_source( string $source, string $typed_url, array $context = array() ): array` | Resolve a link source to a final href plus any extra attributes the source needs on the rendered link element. | aria aria-current |
+| `sgs_link_source_href` | `function sgs_link_source_href( string $source, string $typed_url ): string` | The resolved href alone, for a call site that prints its own anchor. Unescaped: the caller escapes with esc_url() as before. Pair with… | aria aria-current |
+| `sgs_link_source_attrs_html` | `function sgs_link_source_attrs_html( string $source ): string` | The extra attributes a source puts on its link element, as escaped HTML with a leading space (' data-sgs-link-source="top"'), or '' for… | aria aria-current |
 
 #### `includes/helpers-link-underline.php` — 2 function(s)
 
@@ -659,7 +659,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_link_attributes` | `function sgs_link_attributes( ?array $link ): string` | Resolve an `SgsLinkControl` object attr into a safe HTML attribute string for an `<a>` tag (href + target + rel), ready to interpolate… | no markup |
+| `sgs_link_attributes` | `function sgs_link_attributes( ?array $link ): string` | Resolve an `SgsLinkControl` object attr into a safe HTML attribute string for an `<a>` tag (href + target + rel), ready to interpolate… | aria aria-current |
 
 #### `includes/helpers-list-markers.php` — 5 function(s)
 

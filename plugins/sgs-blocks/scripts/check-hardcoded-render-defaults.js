@@ -110,6 +110,7 @@
 const fs   = require( 'fs' );
 const path = require( 'path' );
 const os   = require( 'os' );
+const { Worker, isMainThread, parentPort, workerData } = require( 'worker_threads' );
 
 const { spliceFragments } = require( './lib/e14-markup-splice' );
 const { bareTagMatchesUnknownTag } = require( './lib/e14-unknown-tag' );
@@ -5204,7 +5205,35 @@ function printSurvey( allFindings, netNew, accepted, baselineSize, blockCount, v
 	}
 }
 
-function main() {
+/**
+ * Every block's findings, in block order. checkBlock reads only that block's own files (plus lazy read-only caches),
+ * so the blocks are dealt round-robin to worker threads that each run this file's checkBlock; the answer is the same
+ * list the one-thread loop gave (the verdict is compared on --json in the commit that added this). SGS_HRD_SERIAL=1
+ * runs them in this thread.
+ */
+function collectFindings( blockDirs ) {
+	const workers = Math.min( Number( process.env.SGS_HRD_WORKERS ) || 6, blockDirs.length );
+	if ( workers < 2 || process.env.SGS_HRD_SERIAL ) {
+		return Promise.resolve( blockDirs.flatMap( ( dir ) => checkBlock( dir ) ) );
+	}
+	const perBlock = new Array( blockDirs.length );
+	const jobs = [];
+	for ( let w = 0; w < workers; w++ ) {
+		const indexes = blockDirs.map( ( _, i ) => i ).filter( ( i ) => i % workers === w );
+		jobs.push( new Promise( ( resolve, reject ) => {
+			const worker = new Worker( __filename, { workerData: { dirs: indexes.map( ( i ) => blockDirs[ i ] ) } } );
+			worker.once( 'message', ( found ) => {
+				found.forEach( ( findings, k ) => { perBlock[ indexes[ k ] ] = findings; } );
+				resolve();
+			} );
+			worker.once( 'error', reject );
+			worker.once( 'exit', ( code ) => { if ( code !== 0 ) reject( new Error( `worker exited with ${ code }` ) ); } );
+		} ) );
+	}
+	return Promise.all( jobs ).then( () => perBlock.flat() );
+}
+
+async function main() {
 	const args            = process.argv.slice( 2 );
 	const check           = args.includes( '--check' );
 	const asJson          = args.includes( '--json' );
@@ -5222,10 +5251,7 @@ function main() {
 		.map( ( d ) => path.join( BLOCKS_DIR, d.name ) );
 
 	// Collect all findings across all blocks.
-	let allFindings = [];
-	for ( const dir of blockDirs ) {
-		allFindings = allFindings.concat( checkBlock( dir ) );
-	}
+	const allFindings = await collectFindings( blockDirs );
 
 	// Deduplicate (same property+value in a single block+file can appear on
 	// multiple lines — keep all lines for reporting but deduplicate for the
@@ -5345,4 +5371,11 @@ function main() {
 	}
 }
 
-main();
+if ( isMainThread ) {
+	main().catch( ( error ) => {
+		process.stderr.write( `[check-hardcoded-render-defaults] ${ error.stack || error }\n` );
+		process.exit( 2 );
+	} );
+} else {
+	parentPort.postMessage( workerData.dirs.map( ( dir ) => checkBlock( dir ) ) );
+}

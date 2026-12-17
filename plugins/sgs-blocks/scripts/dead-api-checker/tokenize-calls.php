@@ -11,8 +11,11 @@
  * token types (T_IF, T_ARRAY, T_MATCH, T_ISSET...), never T_STRING, so a
  * "T_STRING immediately followed by '('" scan skips them automatically.
  *
- * Usage: php tokenize_calls.php <path-to-php-file>
+ * Usage: php tokenize-calls.php <path-to-php-file>
+ *        php tokenize-calls.php --batch <file> [<file> ...]
  * Output (stdout): JSON { "calls": [...], "definitions": [...] }
+ *   With --batch: JSON { "<file as given>": { "calls": [...], "definitions": [...] }, ... }
+ *   (one PHP process for many files; a file that cannot be read exits 1, as the single-file form does).
  *
  *   calls[]       — { "name": "wc_get_price_html", "line": 42 }
  *                    Every bare/namespaced GLOBAL function call: a T_STRING
@@ -42,73 +45,6 @@
 // Not a WordPress runtime context (a bare CLI script invoked as a
 // subprocess) — direct filesystem calls / json_encode() are correct here,
 // not the WP_Filesystem / wp_json_encode() wrappers WPCS otherwise expects.
-$target_path = $argv[1] ?? null;
-if ( null === $target_path || ! is_readable( $target_path ) ) {
-	fwrite( STDERR, 'tokenize-calls.php: cannot read file: ' . ( $target_path ?? '(none)' ) . "\n" );
-	exit( 1 );
-}
-
-$src = file_get_contents( $target_path );
-if ( false === $src ) {
-	fwrite( STDERR, "tokenize-calls.php: failed to read file contents\n" );
-	exit( 1 );
-}
-
-$raw = token_get_all( $src );
-
-// -----------------------------------------------------------------------
-// Flatten to a uniform token list WITH accurate line numbers, dropping
-// whitespace/comments (irrelevant to call/definition detection, and their
-// removal is what lets "immediately followed by (" work across formatting
-// styles like `foo (` or `foo  (`).
-// -----------------------------------------------------------------------
-$line     = 1;
-$filtered = array();
-foreach ( $raw as $tok ) {
-	if ( is_array( $tok ) ) {
-		list( $token_type, $text, $tline ) = $tok;
-		$line = $tline; // PHP gives an accurate starting line for array tokens.
-		if ( T_WHITESPACE === $token_type || T_COMMENT === $token_type || T_DOC_COMMENT === $token_type ) {
-			$line += substr_count( $text, "\n" );
-			continue;
-		}
-		$filtered[] = array(
-			'type' => $token_type,
-			'text' => $text,
-			'line' => $line,
-		);
-		$line += substr_count( $text, "\n" );
-	} else {
-		// Single-character token (operators, punctuation) — token_get_all
-		// gives no line number for these, so we carry the running line
-		// count forward from the last array token (accurate: the token
-		// stream is contiguous over the whole source).
-		$filtered[] = array(
-			'type' => null,
-			'text' => $tok,
-			'line' => $line,
-		);
-		$line += substr_count( $tok, "\n" );
-	}
-}
-
-$n = count( $filtered );
-
-// -----------------------------------------------------------------------
-// Track whether we are inside a class/trait/interface/enum BODY, so a
-// `function name(` declared there is flagged is_method=true and excluded
-// from the global-function allowlist by the caller.
-// -----------------------------------------------------------------------
-$class_like_keyword_types = array( T_CLASS, T_TRAIT, T_INTERFACE );
-if ( defined( 'T_ENUM' ) ) {
-	$class_like_keyword_types[] = T_ENUM;
-}
-
-$brace_kind_stack  = array(); // each entry: 'class' | 'other'.
-$pending_class_like = false;
-
-$calls       = array();
-$definitions = array();
 
 /**
  * A qualified-name (namespace-path) walk-back: given index $i pointing at
@@ -133,74 +69,162 @@ function sgs_walk_back_qualified_name( array $filtered, int $i ): int {
 	return $k;
 }
 
-for ( $i = 0; $i < $n; $i++ ) {
-	$tok = $filtered[ $i ];
+/**
+ * Tokenize one PHP source string into its global-call and definition lists.
+ *
+ * @param string $src PHP source text.
+ * @return array { calls: array, definitions: array }
+ */
+function sgs_tokenize_source( string $src ): array {
+	$raw = token_get_all( $src );
 
-	// --- brace-depth tracking for class-body detection ------------------
-	if ( in_array( $tok['type'], $class_like_keyword_types, true ) ) {
-		$pending_class_like = true;
-	}
-	if ( '{' === $tok['text'] ) {
-		$brace_kind_stack[] = $pending_class_like ? 'class' : 'other';
-		$pending_class_like = false;
-	} elseif ( '}' === $tok['text'] ) {
-		array_pop( $brace_kind_stack );
-	}
-
-	// --- function DECLARATIONS -------------------------------------------
-	if ( T_FUNCTION === $tok['type'] ) {
-		$j = $i + 1;
-		if ( isset( $filtered[ $j ] ) && '&' === $filtered[ $j ]['text'] ) {
-			$j++; // By-reference return: function &foo().
-		}
-		if ( isset( $filtered[ $j ] ) && T_STRING === $filtered[ $j ]['type'] ) {
-			$is_method = in_array( 'class', $brace_kind_stack, true );
-			$definitions[] = array(
-				'name'      => $filtered[ $j ]['text'],
-				'line'      => $filtered[ $j ]['line'],
-				'is_method' => $is_method,
+	// -----------------------------------------------------------------------
+	// Flatten to a uniform token list WITH accurate line numbers, dropping
+	// whitespace/comments (irrelevant to call/definition detection, and their
+	// removal is what lets "immediately followed by (" work across formatting
+	// styles like `foo (` or `foo  (`).
+	// -----------------------------------------------------------------------
+	$line     = 1;
+	$filtered = array();
+	foreach ( $raw as $tok ) {
+		if ( is_array( $tok ) ) {
+			list( $token_type, $text, $tline ) = $tok;
+			$line = $tline; // PHP gives an accurate starting line for array tokens.
+			if ( T_WHITESPACE === $token_type || T_COMMENT === $token_type || T_DOC_COMMENT === $token_type ) {
+				$line += substr_count( $text, "\n" );
+				continue;
+			}
+			$filtered[] = array(
+				'type' => $token_type,
+				'text' => $text,
+				'line' => $line,
 			);
-			// Advance $i past the name token itself, so the next loop
-			// iteration does NOT re-examine it as a "T_STRING immediately
-			// followed by (" — without this, every named declaration
-			// (`function foo(`) was ALSO double-counted as a call to
-			// itself (caught by manual tokenizer verification before this
-			// script's own --self-test existed to catch it structurally).
-			$i = $j;
+			$line += substr_count( $text, "\n" );
+		} else {
+			// Single-character token (operators, punctuation) — token_get_all
+			// gives no line number for these, so we carry the running line
+			// count forward from the last array token (accurate: the token
+			// stream is contiguous over the whole source).
+			$filtered[] = array(
+				'type' => null,
+				'text' => $tok,
+				'line' => $line,
+			);
+			$line += substr_count( $tok, "\n" );
 		}
-		continue; // Never treat a declaration's name as a call.
 	}
 
-	// --- function / method / static / instantiation CALLS ---------------
-	if ( T_STRING === $tok['type'] ) {
-		$next = $filtered[ $i + 1 ] ?? null;
-		if ( null === $next || '(' !== $next['text'] ) {
-			continue; // not followed by "(" — not a call.
-		}
+	$n = count( $filtered );
 
-		$before_chain_idx = sgs_walk_back_qualified_name( $filtered, $i );
-		$before            = $before_chain_idx >= 0 ? $filtered[ $before_chain_idx ] : null;
-		$before_type       = $before['type'] ?? null;
-
-		$excluded_types = array( T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_NEW );
-		if ( defined( 'T_NULLSAFE_OBJECT_OPERATOR' ) ) {
-			$excluded_types[] = T_NULLSAFE_OBJECT_OPERATOR;
-		}
-
-		if ( in_array( $before_type, $excluded_types, true ) ) {
-			continue; // method call / static call / `new Foo(...)` — not a global function call.
-		}
-
-		$calls[] = array(
-			'name' => $tok['text'],
-			'line' => $tok['line'],
-		);
+	// -----------------------------------------------------------------------
+	// Track whether we are inside a class/trait/interface/enum BODY, so a
+	// `function name(` declared there is flagged is_method=true and excluded
+	// from the global-function allowlist by the caller.
+	// -----------------------------------------------------------------------
+	$class_like_keyword_types = array( T_CLASS, T_TRAIT, T_INTERFACE );
+	if ( defined( 'T_ENUM' ) ) {
+		$class_like_keyword_types[] = T_ENUM;
 	}
-}
 
-echo json_encode(
-	array(
+	$brace_kind_stack  = array(); // each entry: 'class' | 'other'.
+	$pending_class_like = false;
+
+	$calls       = array();
+	$definitions = array();
+
+	for ( $i = 0; $i < $n; $i++ ) {
+		$tok = $filtered[ $i ];
+
+		// --- brace-depth tracking for class-body detection ------------------
+		if ( in_array( $tok['type'], $class_like_keyword_types, true ) ) {
+			$pending_class_like = true;
+		}
+		if ( '{' === $tok['text'] ) {
+			$brace_kind_stack[] = $pending_class_like ? 'class' : 'other';
+			$pending_class_like = false;
+		} elseif ( '}' === $tok['text'] ) {
+			array_pop( $brace_kind_stack );
+		}
+
+		// --- function DECLARATIONS -------------------------------------------
+		if ( T_FUNCTION === $tok['type'] ) {
+			$j = $i + 1;
+			if ( isset( $filtered[ $j ] ) && '&' === $filtered[ $j ]['text'] ) {
+				$j++; // By-reference return: function &foo().
+			}
+			if ( isset( $filtered[ $j ] ) && T_STRING === $filtered[ $j ]['type'] ) {
+				$is_method = in_array( 'class', $brace_kind_stack, true );
+				$definitions[] = array(
+					'name'      => $filtered[ $j ]['text'],
+					'line'      => $filtered[ $j ]['line'],
+					'is_method' => $is_method,
+				);
+				// Advance $i past the name token itself, so the next loop
+				// iteration does NOT re-examine it as a "T_STRING immediately
+				// followed by (" — without this, every named declaration
+				// (`function foo(`) was ALSO double-counted as a call to
+				// itself (caught by manual tokenizer verification before this
+				// script's own --self-test existed to catch it structurally).
+				$i = $j;
+			}
+			continue; // Never treat a declaration's name as a call.
+		}
+
+		// --- function / method / static / instantiation CALLS ---------------
+		if ( T_STRING === $tok['type'] ) {
+			$next = $filtered[ $i + 1 ] ?? null;
+			if ( null === $next || '(' !== $next['text'] ) {
+				continue; // not followed by "(" — not a call.
+			}
+
+			$before_chain_idx = sgs_walk_back_qualified_name( $filtered, $i );
+			$before            = $before_chain_idx >= 0 ? $filtered[ $before_chain_idx ] : null;
+			$before_type       = $before['type'] ?? null;
+
+			$excluded_types = array( T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_NEW );
+			if ( defined( 'T_NULLSAFE_OBJECT_OPERATOR' ) ) {
+				$excluded_types[] = T_NULLSAFE_OBJECT_OPERATOR;
+			}
+
+			if ( in_array( $before_type, $excluded_types, true ) ) {
+				continue; // method call / static call / `new Foo(...)` — not a global function call.
+			}
+
+			$calls[] = array(
+				'name' => $tok['text'],
+				'line' => $tok['line'],
+			);
+		}
+	}
+
+	return array(
 		'calls'       => $calls,
 		'definitions' => $definitions,
-	)
-);
+	);
+}
+
+$sgs_args  = array_slice( $argv, 1 );
+$sgs_batch = ( isset( $sgs_args[0] ) && '--batch' === $sgs_args[0] );
+if ( $sgs_batch ) {
+	array_shift( $sgs_args );
+}
+if ( ! $sgs_args ) {
+	fwrite( STDERR, "tokenize-calls.php: cannot read file: (none)\n" );
+	exit( 1 );
+}
+
+$sgs_results = array();
+foreach ( $sgs_args as $sgs_path ) {
+	if ( ! is_readable( $sgs_path ) ) {
+		fwrite( STDERR, 'tokenize-calls.php: cannot read file: ' . $sgs_path . "\n" );
+		exit( 1 );
+	}
+	$sgs_src = file_get_contents( $sgs_path );
+	if ( false === $sgs_src ) {
+		fwrite( STDERR, "tokenize-calls.php: failed to read file contents\n" );
+		exit( 1 );
+	}
+	$sgs_results[ $sgs_path ] = sgs_tokenize_source( $sgs_src );
+}
+
+echo json_encode( $sgs_batch ? $sgs_results : reset( $sgs_results ) );

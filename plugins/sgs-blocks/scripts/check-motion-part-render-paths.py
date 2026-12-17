@@ -349,9 +349,20 @@ def load_fixture(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def run(mode: str, blocks_dir: Path, fixture_path: Path) -> int:
+def only_blocks(blocks: dict, fixture: dict, short_names: list[str]) -> tuple[dict, dict]:
+    """The motion blocks and fixture entries of just these block folders (`--changed`). A folder that is not a motion
+    block drops out with its entry, so an entry left behind for a block that stopped being one still fails (it is kept)."""
+    keep = set(short_names)
+    return ({slug: b for slug, b in blocks.items() if slug in keep},
+            {**fixture, "blocks": {k: v for k, v in fixture.get("blocks", {}).items() if k in keep}})
+
+
+def run(mode: str, blocks_dir: Path, fixture_path: Path, only: list[str] | None = None) -> int:
     blocks = motion_blocks(blocks_dir)
     fixture = load_fixture(fixture_path)
+    if only is not None:
+        slugs = [json.loads((blocks_dir / d / "block.json").read_text(encoding="utf-8"))["name"].split("/", 1)[-1] for d in only]
+        blocks, fixture = only_blocks(blocks, fixture, slugs)
     results = render_all(fixture, blocks)
     errors, notes, rows = evaluate(fixture, blocks, results)
     if mode == "survey":
@@ -423,6 +434,13 @@ def self_test() -> int:
     cases.append(("an entry with one rendered path and one unrendered path passes", e == []))
     e = evaluate({"blocks": {"t": {"paths": {"a": {}}}}}, {"t": block({"thing": {}})}, {"t": {"a": {"ok": False, "error": "boom"}}})[0]
     cases.append(("a path whose render fails is caught", any("did not render" in x for x in e)))
+    scoped_blocks, scoped_fixture = only_blocks({"a": block({"thing": {}}), "b": block({"thing": {}})},
+                                                {"blocks": {"a": {"paths": {"x": {}}}, "b": {"paths": {"x": {}}}}}, ["a"])
+    cases.append(("--changed keeps only the named blocks and their fixture entries",
+                  list(scoped_blocks) == ["a"] and list(scoped_fixture["blocks"]) == ["a"]))
+    new_block_only = only_blocks({"new": block({"thing": {}})}, {"blocks": {}}, ["new"])
+    e = evaluate(new_block_only[1], new_block_only[0], {})[0]
+    cases.append(("--changed on a new motion block with no fixture entry fails before any render", any("no entry" in x for x in e)))
     failures = 0
     for label, ok in cases:
         failures += 0 if ok else 1
@@ -439,10 +457,21 @@ def main() -> int:
     group.add_argument("--self-test", action="store_true", help="planted failures must be caught; the controls must pass")
     parser.add_argument("--blocks", type=Path, default=BLOCKS)
     parser.add_argument("--fixture", type=Path, default=FIXTURE)
+    parser.add_argument("--changed", action="store_true",
+                        help="only the blocks this branch changed (lib/changed_blocks.py); everything when that cannot be told "
+                             "or when the fixture, the harness or this script changed. A new block is checked here, in the fast tier")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    return run("survey" if args.survey else "check", args.blocks, args.fixture)
+    only = None
+    if args.changed:
+        sys.path.insert(0, str(SCRIPTS / "lib"))
+        from changed_blocks import changed_block_dirs
+        always = ("plugins/sgs-blocks/tests/fixtures/motion/", "plugins/sgs-blocks/scripts/qa/lib/",
+                  "plugins/sgs-blocks/includes/")  # PHP every render loads; the editor-only extensions never reach the harness
+        only = changed_block_dirs(REPO, always)
+        print(f"check-motion-part-render-paths --changed: {'every block' if only is None else (', '.join(only) or 'no block changed')}")
+    return run("survey" if args.survey else "check", args.blocks, args.fixture, only)
 
 
 if __name__ == "__main__":
