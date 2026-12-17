@@ -10,6 +10,7 @@ import { recordsFor, stateLook } from './apply-records.mjs';
 import { groupHosts, groupRead } from './apply-group-read.mjs';
 import { partReads } from './apply-part-hover.mjs';
 import { SCALE_TOL } from './css-equivalence/tolerance.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 export const HOVER_READ_PROPS = [ ...HOVER_PROPS, 'border-top-width', 'text-decoration-thickness', 'gap' ];
 // Hover looks the motion layer holds; the state family leaves them to it.
@@ -49,7 +50,7 @@ async function hoverRead( page, { keys, finderOf, resolveSrc, wait = 700 } ) {
 				break;
 			}
 			await page.mouse.move( at.x, at.y );
-			await page.waitForTimeout( 80 );
+			await settleAfter( page, 80 );
 			over = await page.evaluate( ( [ f, src ] ) => {
 				// eslint-disable-next-line no-new-func
 				return !! new Function( `return (${ src });` )()( f )?.matches( ':hover' );
@@ -60,10 +61,10 @@ async function hoverRead( page, { keys, finderOf, resolveSrc, wait = 700 } ) {
 			await page.mouse.move( 1, 1 );
 			continue;
 		}
-		await page.waitForTimeout( wait );
+		await settleAfter( page, wait );
 		out[ key ] = await page.evaluate( hoverStyles, [ finder, HOVER_READ_PROPS, resolveSrc, PAINT_SRC, { paintPart: true } ] );
 		await page.mouse.move( 1, 1 );
-		await page.waitForTimeout( 150 );
+		await settleAfter( page, 150 );
 	}
 	return out;
 }

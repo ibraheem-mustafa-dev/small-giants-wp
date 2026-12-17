@@ -41,6 +41,7 @@ export async function fetchOrigin( url, init, { attempts = 5, delayMs = 100, fet
 			if ( ! isNoBufs( e ) || i >= attempts ) {
 				throw e;
 			}
+			// A retry back-off, a deliberate dwell between attempts.
 			await new Promise( ( r ) => setTimeout( r, delayMs * i ) );
 		}
 	}
@@ -370,6 +371,7 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 			const step = Math.max( 200, window.innerHeight - 100 );
 			for ( let y = 0; y < document.documentElement.scrollHeight; y += step ) {
 				window.scrollTo( 0, y );
+				// A deliberate dwell between scroll steps, so what a step reveals has started before the next step.
 				await new Promise( ( r ) => setTimeout( r, 60 ) );
 			}
 			window.scrollTo( 0, 0 );

@@ -100,7 +100,7 @@ export function stateDraftSource( state, component ) {
 	const ways = state.ways.map( ( w ) => ( { op: 'reach' === w.via ? 'reach' : 'set', patch: 'reach' === w.via ? { calls: w.calls, keep: w.bounds.map( ( b ) => b.key ) } : w.keys, bounds: w.bounds || [] } ) );
 	return `async ( h ) => {
 		${ 'scroll' === state.reach ? `await h.page.evaluate( ${ scrollPage.toString() }, ${ SCROLL_TO } );
-		await h.page.waitForTimeout( 400 );` : '' }
+		await h.wait( 400 );` : '' }
 		const ways = ${ JSON.stringify( ways ) };
 		const width = h.page.viewportSize?.()?.width ?? null;
 		const fits = ${ fitsWidth.toString() };
@@ -109,7 +109,7 @@ export function stateDraftSource( state, component ) {
 			const reached = await h.page.evaluate( ${ logicState.toString() }, { comp: ${ JSON.stringify( component ) }, op: way.op, patch: way.patch } );
 			h.log.push( { type: 'click', target: ${ JSON.stringify( `state "${ state.name }" on ${ component }` ) }, hit: reached > 0 } );
 		}
-		await h.page.waitForTimeout( 900 );
+		await h.wait( 900 );
 	}`;
 }
 
@@ -119,7 +119,7 @@ export function stateLiveSource( state, root ) {
 	if ( 'scroll' === state.reach ) {
 		return `async ( h ) => {
 		await h.page.evaluate( ${ scrollPage.toString() }, ${ SCROLL_TO } );
-		await h.page.waitForTimeout( 1300 );
+		await h.wait( 1300 );
 	}`;
 	}
 	if ( 'owner' !== state.reach ) {
@@ -129,7 +129,7 @@ export function stateLiveSource( state, root ) {
 		const r = ${ root ? `await h.page.evaluate( ${ openOwner.toString() }, ${ JSON.stringify( root ) } )` : `{ clicked: false, why: 'the surface has no live root to open' }` };
 		h.log.push( { type: 'click', target: ${ JSON.stringify( `the control of ${ root || 'the surface' } for state "${ state.name }"` ) }, hit: r.clicked || / is open already$/.test( r.why || '' ) } );
 		r.why && console.log( 'live state ' + ${ JSON.stringify( state.name ) } + ': ' + r.why );
-		await h.page.waitForTimeout( 900 );
+		await h.wait( 900 );
 	}`;
 }
 

@@ -119,7 +119,8 @@ test( 'stateAct: a plain rest read has no action; an overlay opens on its own si
 	assert.equal( stateAct( { cfg: walker( [ 'default' ] ), st: { name: REST, state: null }, side: 'draft' } ), null );
 	// The walker helpers take a page that can listen to requests; the actions here only note which side ran them.
 	const waits = [];
-	const page = { on() {}, waitForTimeout: async ( ms ) => waits.push( ms ) };
+	// The wait after an action is run on the page's own clock (settleAfter), so the planted page records the dwell it is asked for.
+	const page = { on() {}, evaluate: async ( fn, arg ) => ( 'number' === typeof arg ? waits.push( arg ) : undefined ) };
 	const ran = [];
 	const cfg = walker( [ 'top', 's' ], { draft: { open: async ( h ) => ran.push( `open ${ h.side }` ) }, live: { open: async ( h ) => ran.push( `open ${ h.side }` ) } } );
 	const st = { name: 's', state: { name: 's', draft: async ( h ) => ran.push( `state ${ h.side }` ), live: async ( h ) => {
@@ -262,7 +263,8 @@ test( 'in Chromium: a default hover reaches an element only by a :hover rule of 
 
 test( 'stateAct: a first click that found nothing is run again and a control drawn late is pressed; a miss after a hit is never run again', async () => {
 	const waits = [];
-	const page = { on() {}, waitForTimeout: async ( ms ) => waits.push( ms ) };
+	// The wait after an action is run on the page's own clock (settleAfter), so the planted page records the dwell it is asked for.
+	const page = { on() {}, evaluate: async ( fn, arg ) => ( 'number' === typeof arg ? waits.push( arg ) : undefined ) };
 	const cfg = { states: [ { name: 'default' }, { name: 's' } ] };
 	// MUST FAIL: the control is drawn on the third try, so the state is read with nothing missed.
 	let tries = 0;

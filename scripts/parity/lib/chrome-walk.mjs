@@ -18,6 +18,7 @@ export async function sampleTimeline( page, pairs, side, RESOLVE ) {
 	const samples = [];
 	let last = 0;
 	for ( const t of SAMPLES ) {
+		// A deliberate dwell: the motion is sampled at fixed times after the action, so the time itself is the measurement.
 		await page.waitForTimeout( t - last );
 		last = t;
 		// A tap that navigates destroys the page mid-sample: the sample reads as nothing there.
@@ -64,9 +65,11 @@ export async function hoverChrome( page, p, side, RESOLVE, centreOf, reach, wait
 	await page.mouse.move( at.x, at.y );
 	const mids = [];
 	for ( const ms of [ 60, 140 ] ) {
+		// A deliberate dwell: the hover is sampled mid-transition at 60 and 140 ms, so the time itself is the measurement.
 		await page.waitForTimeout( ms );
 		mids.push( await page.evaluate( hoverDetail, [ p[ side ], RESOLVE ] ) );
 	}
+	// A deliberate dwell: the end look is read after the rule's own transition time.
 	await page.waitForTimeout( Math.max( 0, wait - 200 ) );
 	const end = await page.evaluate( hoverDetail, [ p[ side ], RESOLVE ] );
 	return { at, fx: [ ...hoverEffects( rest, end, mids ) ] };

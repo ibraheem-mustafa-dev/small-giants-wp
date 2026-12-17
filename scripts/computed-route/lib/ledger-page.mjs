@@ -7,7 +7,7 @@ import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { readHover } from './ledger-hover.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
-import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { settleAnimations, settleAfter } from '../../parity/lib/devtools.mjs';
 
 // The look read on every element: the walker's list and the rest of what the eye sees (margins, offsets on every side, the
 // stacking, blend, filter and background family, the overflow and wrapping).
@@ -143,16 +143,17 @@ export async function readPage( browser, url, width, items, { settleMs = 1500, h
 		await page.goto( url, { waitUntil: 'load', timeout: 90000 } );
 		// A state-page draft's route travels as a `#@state/page=<route>` fragment (lib/state-route.mjs); a url without one is untouched.
 		await applyStateRoute( page );
-		await page.waitForTimeout( 800 );
+		await settleAfter( page, 800 );
 		await page.evaluate( async () => {
 			const step = Math.max( 300, Math.floor( innerHeight * 0.8 ) );
 			for ( let y = 0; y < document.documentElement.scrollHeight; y += step ) {
 				window.scrollTo( { top: y, behavior: 'instant' } );
+				// A deliberate dwell between scroll steps, so the observers and lazy loads a step triggers fire before the next step.
 				await new Promise( ( r ) => setTimeout( r, 60 ) );
 			}
 			window.scrollTo( { top: 0, behavior: 'instant' } );
 		} );
-		await page.waitForTimeout( settleMs );
+		await settleAfter( page, settleMs );
 		const acted = act ? await act( page ) : null;
 		if ( act ) {
 			await settleAnimations( page, { floor: actSettleMs, cap: 3000 } );

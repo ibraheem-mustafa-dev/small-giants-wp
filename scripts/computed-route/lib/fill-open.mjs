@@ -190,7 +190,7 @@ export function openerSource( opener ) {
 		if ( way ) {
 			await h.page.evaluate( ${ logicState.toString() }, { comp: ${ JSON.stringify( opener.component ) }, op: way.op, patch: way.patch } );
 		}
-		await h.page.waitForTimeout( 900 );
+		await h.wait( 900 );
 	}`;
 }
 
@@ -248,7 +248,7 @@ export function liveOpenerSource( opener, root ) {
 		if ( way ) {
 			const r = await h.page.evaluate( ${ openOwner.toString() }, ${ JSON.stringify( root ) } );
 			r.why && console.log( \`live open at \${ width }px: \${ r.why }\` );
-			await h.page.waitForTimeout( 900 );
+			await h.wait( 900 );
 		}
 	}`;
 }

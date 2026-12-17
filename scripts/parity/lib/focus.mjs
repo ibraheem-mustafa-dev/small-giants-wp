@@ -2,6 +2,7 @@
 // after mouse clicks never matches :focus-visible, so the ring a keyboard user sees is reached the way
 // they reach it: focus goes to the tabbable control just before the pair's own, then a real Tab moves it on.
 import { FOCUS_PROPS } from './collect.mjs';
+import { settleAfter } from './devtools.mjs';
 
 // In the page: the pair's focus target (itself, its first tabbable descendant or its tabbable
 // ancestor) and focus parked on the tabbable control before it in document order.
@@ -86,7 +87,7 @@ export async function focusPass( page, p, side, RESOLVE ) {
 		return { none: true };
 	}
 	await page.keyboard.press( 'Tab' );
-	await page.waitForTimeout( p.focusWait ?? 300 );
+	await settleAfter( page, p.focusWait ?? 300 );
 	// readFocus blurs the control; no Escape, which would close the drawer or dialog the state opened.
 	const out = await page.evaluate( readFocus, props ).catch( () => null );
 	return out && { ...out, rest: parked.rest };

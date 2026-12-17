@@ -9,6 +9,7 @@
 import { MARK, openDisclosure, closeDisclosure, shownInPage } from './site-check-nav.mjs';
 import { successVerdict } from './form-submit-run.mjs';
 import { submitForm } from './form-submit-page.mjs';
+import { settleAfter, ACTION_MS } from '../../parity/lib/devtools.mjs';
 
 const SETTLE_MS = 700;
 export const FLOW_ROOT = '[data-wp-interactive="sgs/choice-flow"]';
@@ -135,10 +136,10 @@ async function flowSteps( page, f, { url, shoot } ) {
 		return { status: 'fail', subject, url, selector, screenshot: await shoot( `${ id }-no-option` ), error: `step ${ s0.at + 1 } shows no option button` };
 	}
 	await option.click();
-	await page.waitForTimeout( SETTLE_MS );
+	await settleAfter( page, SETTLE_MS );
 	if ( ( await state() ).cont ) {
 		await page.locator( `[${ MARK }="${ id }"] .sgs-choice-flow__continue` ).first().click();
-		await page.waitForTimeout( SETTLE_MS );
+		await settleAfter( page, SETTLE_MS );
 	}
 	const s1 = await state();
 	if ( s1.at === s0.at ) {
@@ -149,7 +150,7 @@ async function flowSteps( page, f, { url, shoot } ) {
 		return { status: 'fail', subject, url, selector, screenshot, error: `moved to step ${ s1.at + 1 } but no Back control shows` };
 	}
 	await page.locator( `[${ MARK }="${ id }"] .sgs-choice-flow__nav-back` ).first().click();
-	await page.waitForTimeout( SETTLE_MS );
+	await settleAfter( page, SETTLE_MS );
 	const s2 = await state();
 	return s2.at === s0.at ?
 		{ status: 'pass', subject, url, selector, screenshot, detail: `step ${ s0.at + 1 } -> ${ s1.at + 1 } of ${ s0.steps }, Back returned to step ${ s0.at + 1 }` } :
@@ -160,7 +161,7 @@ async function flowSteps( page, f, { url, shoot } ) {
 // would wait for one).
 const successTextOf = async ( page, scope ) => {
 	const shown = page.locator( `${ scope } .sgs-form__message--success:visible` );
-	return await shown.count() ? shown.first().innerText( { timeout: 2000 } ).catch( () => '' ) : '';
+	return await shown.count() ? shown.first().innerText( { timeout: ACTION_MS } ).catch( () => '' ) : '';
 };
 
 // One form, submitted once with a marked test entry on the page that renders it: the success verdict is
@@ -188,6 +189,7 @@ export async function formItem( page, form, { url, shoot, marker, rowsSince = nu
 	const startUrl = url;
 	let successText = '';
 	for ( let waited = 0; waited < 10000; waited += 500 ) {
+		// A poll interval: the loop's own condition (the address changed, or the success words showed) is read every 500 ms, up to 10 s.
 		await page.waitForTimeout( 500 );
 		successText = page.url() !== startUrl ? '' : await successTextOf( page, scope );
 		if ( successText || page.url() !== startUrl ) {

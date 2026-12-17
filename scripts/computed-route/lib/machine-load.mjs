@@ -18,6 +18,7 @@ export async function machineLoad( sampleMs = 5000, { cpus = os.cpus, freemem = 
 		return a;
 	}, { idle: 0, all: 0 } );
 	const a = total();
+	// The sampling window: the load is the difference between two reads this far apart.
 	await new Promise( ( r ) => setTimeout( r, sampleMs ) );
 	const b = total();
 	const all = b.all - a.all;

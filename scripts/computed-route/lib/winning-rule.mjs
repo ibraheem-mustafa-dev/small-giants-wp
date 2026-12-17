@@ -111,6 +111,7 @@ export async function readWinningRules( rows, { liveUrl, restState = 'opening', 
 			} finally {
 				await page.close();
 			}
+			// A deliberate pause between widths: the live host is asked for one page at a time, a moment apart.
 			await new Promise( ( res ) => setTimeout( res, 1500 ) );
 		}
 	} finally {

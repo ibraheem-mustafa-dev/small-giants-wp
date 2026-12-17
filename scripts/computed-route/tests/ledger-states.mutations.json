@@ -181,7 +181,7 @@
 	},
 	{
 		"file": "lib/ledger-states.mjs",
-		"find": "\t\t\tawait page.waitForTimeout( retryWaitMs );\n",
+		"find": "\t\t\tawait settleAfter( page, retryWaitMs );\n",
 		"replace": "",
 		"why": "a retry waits for the page"
 	},

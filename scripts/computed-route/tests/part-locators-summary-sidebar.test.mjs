@@ -43,8 +43,9 @@ const CART = ( link ) => `<!doctype html><body style="margin:0;font:16px sans-se
 
 test( 'MUST FAIL: Mama\'s Checkout draft has its summary aside found as the summary sidebar', async () => {
 	const page = await context.newPage();
-	await page.goto( `${ served.url }Checkout.dc.html` );
-	await page.waitForFunction( () => document.querySelector( 'aside' ), null, { timeout: 15000 } );
+	// Generous ceilings: a busy machine can take a minute to load the page; the call returns the moment it has.
+	await page.goto( `${ served.url }Checkout.dc.html`, { timeout: 180000 } );
+	await page.waitForFunction( () => document.querySelector( 'aside' ), null, { timeout: 120000 } );
 	const r = await read( page );
 	await page.close();
 	assert.equal( r.summary.length, 1 );

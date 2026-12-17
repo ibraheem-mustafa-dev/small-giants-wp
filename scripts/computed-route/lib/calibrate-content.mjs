@@ -7,6 +7,7 @@ import { WIDTHS, CAL_PREFIX, EDITOR_TIMEOUT_MS } from './calibrate-props.mjs';
 import { preconditionsFor, variantAttributes } from './calibrate-instances.mjs';
 import { elementPath } from '../../parity/lib/ref-trace.mjs';
 import { linkShape } from './link-shape.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 // The marker a text setting prints: letters and digits only, so esc_html, esc_attr, sanitize_text_field and wp_kses
 // all leave it unchanged, wp_trim_words cannot split it (it carries no space), and percent-encoding is a no-op. It is
@@ -289,7 +290,7 @@ export async function readContentAll( page, url, instances, needles ) {
 			await p.setViewportSize( { width: w, height: 900 } );
 			await p.goto( `${ url }${ url.includes( '?' ) ? '&' : '?' }cb=${ Date.now() }`, { waitUntil: 'domcontentloaded', timeout: EDITOR_TIMEOUT_MS } );
 			await p.waitForSelector( `.${ CAL_PREFIX }0`, { state: 'attached', timeout: EDITOR_TIMEOUT_MS } );
-			await p.waitForTimeout( 800 );
+			await settleAfter( p, 800 );
 			out[ w ] = await p.evaluate( readContentInPage, contentReadArgs( instances.length, needles ) );
 		} finally {
 			await p.close();

@@ -167,6 +167,7 @@ export async function readToastInPage( { patterns, props } ) {
 			} catch ( e ) {
 				continue;
 			}
+			// A deliberate dwell: a toast the draft's method raises shows within this time or the method raised none, so the absence of a toast is the answer and no condition could end the wait earlier.
 			await new Promise( ( r ) => setTimeout( r, 700 ) );
 			if ( toastEls().some( ( e ) => ! before.has( e ) ) ) {
 				break;

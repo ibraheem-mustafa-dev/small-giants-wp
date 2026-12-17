@@ -12,6 +12,7 @@ import { walkerStates, walkRefusalRows, stateLiveSource } from '../lib/walker-st
 import { baseConfigText, WALK_WIDTHS } from '../lib/fill-config.mjs';
 import { stateGroups, groupWidths } from '../lib/state-live.mjs';
 import { lintConfig } from '../../parity/lib/lint.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 const { chromium } = await import( 'playwright' );
 
@@ -130,7 +131,7 @@ async function runAction( fn, width ) {
 	const page = await browser.newPage( { viewport: { width, height: 800 } } );
 	try {
 		await page.setContent( '<!doctype html><html><body style="margin:0"><div style="height:3000px"></div></body></html>' );
-		const h = { page, log: [] };
+		const h = { page, wait: ( ms ) => settleAfter( page, ms ), log: [] };
 		await fn( h );
 		return { scrollY: await page.evaluate( () => scrollY ), log: h.log };
 	} finally {
@@ -187,13 +188,13 @@ test( 'MUST FAIL: an owner state opens the live root through its control, a skip
 	try {
 		for ( const open of [ false, true ] ) {
 			await page.setContent( OWNED( open ) );
-			const h = { page, log: [] };
+			const h = { page, wait: ( ms ) => settleAfter( page, ms ), log: [] };
 			await cfg.states[ 1 ].live( h );
 			assert.equal( await page.evaluate( () => ! document.getElementById( 'panel' ).hidden ), true, 'the panel is open on live' );
 			assert.deepEqual( h.log.map( ( e ) => e.hit ), [ true ], open ? 'a panel open already is a hit, never toggled shut' : 'the control was clicked' );
 		}
 		await page.setContent( '<!doctype html><p>nothing controls it</p>' );
-		const miss = { page, log: [] };
+		const miss = { page, wait: ( ms ) => settleAfter( page, ms ), log: [] };
 		await cfg.states[ 1 ].live( miss );
 		assert.deepEqual( miss.log.map( ( e ) => e.hit ), [ false ], 'nothing controls the root: a miss' );
 	} finally {
@@ -212,7 +213,7 @@ test( 'MUST FAIL: a state name from the draft is text in the generated live acti
 	const realLog = console.log;
 	console.log = ( ...a ) => logged.push( a.join( ' ' ) );
 	try {
-		await action( { page: { evaluate: async () => ( { clicked: false, why: 'nothing controls it' } ), waitForTimeout: async () => {} }, log: [] } );
+		await action( { page: { evaluate: async () => ( { clicked: false, why: 'nothing controls it' } ), waitForTimeout: async () => {} }, wait: async () => {}, log: [] } );
 	} finally {
 		console.log = realLog;
 	}

@@ -88,6 +88,7 @@ export async function openDetachedSession( site, env, timeout = 120000 ) {
 			proc.kill();
 			throw new Error( `the shared browser did not open its debugging port ${ port }` );
 		}
+		// A poll interval: the browser's debugging port is tried again every 250 ms, up to the deadline above.
 		await new Promise( ( r ) => setTimeout( r, 250 ) );
 	}
 	process.env.SGS_CDP_URL = url;

@@ -396,6 +396,7 @@ async function measureUaPadding( page, records, into ) {
 
 // Scrolls the whole page so scroll-triggered entrances fire, then rests on the root.
 async function settle( page, rootSelector ) {
+	// Real time on purpose, here and below: this page runs under the harness's virtual clock (clockDriven), where a wait on the page's own timers would never end.
 	await page.waitForTimeout( 2500 );
 	await page.evaluate( async ( sel ) => {
 		for ( let y = 0; y < document.body.scrollHeight; y += 600 ) {

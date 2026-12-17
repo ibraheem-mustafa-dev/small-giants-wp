@@ -1,6 +1,7 @@
 // The helpers handed to a config's open() and state actions, and the anchor-offset check,
 // for draft-live-walk.mjs.
 import { centreOf } from './collect.mjs';
+import { settleAfter } from './devtools.mjs';
 
 // Every goto, click, tap and hover is logged per state (h.log) for the drive check: pass
 // { nav: true } on a click that only navigates (a single-page draft's menu link), so it counts
@@ -11,10 +12,11 @@ import { centreOf } from './collect.mjs';
 // compares nothing, and a read during the swap loses its context. Waits for the real page (up to 15s), then idle.
 export async function waitOutHostCheck( page ) {
 	for ( let t = 0; t < 50 && /checking your browser/i.test( await page.title().catch( () => 'checking your browser' ) ); t++ ) {
+		// A poll interval: the host's "checking your browser" page is tried again every 300 ms, up to 15 s.
 		await page.waitForTimeout( 300 );
 	}
 	await page.waitForLoadState( 'networkidle' ).catch( () => {} );
-	await page.waitForTimeout( 500 );
+	await settleAfter( page, 500 );
 }
 
 // An address without its fragment, parsed so that `http://h:5000` and `http://h:5000/` are one address (page.url() always
@@ -72,7 +74,7 @@ export function makeHelpers( page, side, { cb, RESOLVE, onAction } ) {
 	page.on( 'requestfailed', () => inflight-- );
 	const after = async ( opts ) => {
 		const spent = onAction ? await onAction( h ) : 0;
-		await page.waitForTimeout( Math.max( 0, ( opts.wait ?? 700 ) - spent ) );
+		await settleAfter( page, Math.max( 0, ( opts.wait ?? 700 ) - spent ) );
 		if ( opts.quiet ) {
 			await h.quiet();
 		}
@@ -90,11 +92,12 @@ export function makeHelpers( page, side, { cb, RESOLVE, onAction } ) {
 	} );
 	const h = {
 		page, side, log: [],
-		wait: ( ms ) => page.waitForTimeout( ms ),
+		wait: ( ms ) => settleAfter( page, ms ),
 		// Resolves once no request has been in flight for 500ms (15s at most).
 		quiet: async () => {
 			for ( let calm = 0, t = 0; calm < 5 && t < 150; t++ ) {
 				calm = inflight > 0 ? 0 : calm + 1;
+				// A poll interval: the request count is read every 100 ms until it has stayed at none for 5 reads.
 				await page.waitForTimeout( 100 );
 			}
 		},

@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { addOneLine } from './site-check-parts.mjs';
+import { settleAfter, ACTION_MS } from '../../parity/lib/devtools.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SELECTOR_TABLE = path.resolve( HERE, '..', '..', '..', 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
@@ -21,11 +22,11 @@ const LOAD = { waitUntil: 'load', timeout: 45000 };
 const ACTIONS = {
 	'open-coupon-on-cart': async ( page, block ) => {
 		if ( 'cart' === block ) {
-			await page.locator( '.wc-block-components-totals-coupon .wc-block-components-panel__button' ).first().click( { timeout: 4000 } ).catch( () => {} );
+			await page.locator( '.wc-block-components-totals-coupon .wc-block-components-panel__button' ).first().click( { timeout: ACTION_MS } ).catch( () => {} );
 		}
 	},
 	'tick-order-note': async ( page ) => {
-		await page.locator( '.wc-block-checkout__add-note .wc-block-components-checkbox__input' ).first().check( { timeout: 4000, force: true } ).catch( () => {} );
+		await page.locator( '.wc-block-checkout__add-note .wc-block-components-checkbox__input' ).first().check( { timeout: ACTION_MS, force: true } ).catch( () => {} );
 	},
 };
 
@@ -56,7 +57,7 @@ async function probeGroup( rows, { block, url, base, newPage, width, action } ) 
 		await page.waitForSelector( '.wc-block-components-sidebar-layout', { state: 'visible', timeout: 8000 } ).catch( () => {} );
 		// The line items and totals mount after the layout does.
 		await page.waitForSelector( '.wc-block-components-product-name', { state: 'attached', timeout: 20000 } ).catch( () => {} );
-		await page.waitForTimeout( 1500 );
+		await settleAfter( page, 1500 );
 		if ( ACTIONS[ action ] ) {
 			await ACTIONS[ action ]( page, block );
 		}

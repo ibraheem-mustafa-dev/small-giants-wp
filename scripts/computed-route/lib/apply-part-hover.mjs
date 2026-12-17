@@ -4,6 +4,8 @@
 // (lib/setting-record.mjs::loadRecord settings[ attr ].slot), among the elements inside the block's own element. The read lands in facts[ key ].parts[ slot ] and a
 // check with `part: <slot>` reads it (apply.mjs::judge).
 
+import { settleAfter } from '../../parity/lib/devtools.mjs';
+
 // A slot that ends in a pseudo-element (`.sgs-cart__trigger::after`) names a layer of its host element: { host, pseudo } with the
 // host's slot and the pseudo-element ('' for an ordinary part). No finder can find a pseudo-element, so it is read through its host:
 // the host is found and hovered, and the layer's style is the host's pseudo style.
@@ -135,7 +137,7 @@ export async function partReads( page, { parts, finderOf, resolveSrc, settled, w
 			await page.mouse.move( 1, 1 );
 			await settled( page, finder, resolveSrc );
 			out[ key ][ slot ].inside = await page.evaluate( insideRoot, [ root, finder, resolveSrc ] );
-			await page.waitForTimeout( 150 );
+			await settleAfter( page, 150 );
 			const rest = await page.evaluate( styleOf, [ finder, props, resolveSrc, pseudo ] );
 			let over = false;
 			for ( let tries = 0; tries < 3 && ! over; tries++ ) {
@@ -144,7 +146,7 @@ export async function partReads( page, { parts, finderOf, resolveSrc, settled, w
 					break;
 				}
 				await page.mouse.move( at.x, at.y );
-				await page.waitForTimeout( 80 );
+				await settleAfter( page, 80 );
 				over = await page.evaluate( ( [ f, src, x, y ] ) => {
 					// eslint-disable-next-line no-new-func
 					const el = new Function( `return (${ src });` )()( f );
@@ -154,11 +156,11 @@ export async function partReads( page, { parts, finderOf, resolveSrc, settled, w
 				}, [ finder, resolveSrc, at.x, at.y ] );
 			}
 			if ( over ) {
-				await page.waitForTimeout( wait );
+				await settleAfter( page, wait );
 				out[ key ][ slot ] = { rest, hover: await page.evaluate( styleOf, [ finder, props, resolveSrc, pseudo ] ), inside: out[ key ][ slot ].inside };
 			}
 			await page.mouse.move( 1, 1 );
-			await page.waitForTimeout( 150 );
+			await settleAfter( page, 150 );
 		}
 	}
 	return out;

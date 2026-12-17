@@ -11,6 +11,7 @@
 // Page views only: the mouse moves, nothing is clicked, typed or written.
 import { covered } from './ledger-paint.mjs';
 import { paintedProps } from './css-families.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 const PSEUDO = /(::(?:before|after))$/;
 
@@ -161,11 +162,11 @@ export async function readHover( page, items ) {
 			} );
 			const before = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
 			await loc.hover( { force: true, timeout: HOVER_ACTION_MS } );
-			await page.waitForTimeout( 40 );
+			await settleAfter( page, 40 );
 			let under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
 			// A look that has not moved under the mouse may be a page still reacting (a script adding its hover class a moment late): look once more.
 			if ( JSON.stringify( under?.look ) === JSON.stringify( before?.look ) ) {
-				await page.waitForTimeout( HOVER_RETRY_MS );
+				await settleAfter( page, HOVER_RETRY_MS );
 				under = ( await page.evaluate( hoverLookInPage, [ [ it ], false ] ) )[ it.n ];
 			}
 			out[ it.n ] = { rest: before?.look || r.look, hover: under?.look || null };

@@ -132,7 +132,7 @@ test( 'MUST FAIL: the walker config opens the way Fill opened at that width (els
 	for ( const [ width, text ] of [ [ 375, 'Step 2 Layout stacked' ], [ 1440, 'Step 1 Layout side' ] ] ) {
 		const h = await pageAt( width );
 		try {
-			await open( { page: h.page } );
+			await open( { page: h.page, wait: ( ms ) => h.page.waitForTimeout( ms ) } );
 			assert.match( await dialogText( h.page ), new RegExp( text ) );
 			assert.deepEqual( await readDraftState( h.page, { component: 'Home', key: 'w' } ), [ width ] );
 		} finally {

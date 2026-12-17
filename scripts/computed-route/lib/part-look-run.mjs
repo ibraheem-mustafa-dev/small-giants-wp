@@ -21,6 +21,7 @@ import { placeOf } from './part-look-modes.mjs';
 import { readProducts } from './site-build-cart-content.mjs';
 import { pictureOf } from './skeleton-carried.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -69,14 +70,14 @@ export async function openPage( browser, { url, width, config } ) {
 	await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
 	await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
 	await page.evaluate( () => document.fonts?.ready );
-	await page.waitForTimeout( 900 );
+	await settleAfter( page, 900 );
 	if ( config?.route || config?.init ) {
 		const failure = await runOpeningSteps( page, { route: config.route || null, init: config.init || null } );
 		if ( failure ) {
 			await ctx.close();
 			throw new Error( failure );
 		}
-		await page.waitForTimeout( 900 );
+		await settleAfter( page, 900 );
 	}
 	// A state the handoff record documents opens as Fill opens its state surfaces (lib/fill-open.mjs::openState: the ways of the opener
 	// lib/part-look-opening.mjs::documentedOpenings built, each tried in order); one no way opens fails the open.
@@ -86,7 +87,7 @@ export async function openPage( browser, { url, width, config } ) {
 			await ctx.close();
 			throw new Error( verdict.reason || `the state ${ config.opener.id ?? '' } did not open` );
 		}
-		await page.waitForTimeout( 900 );
+		await settleAfter( page, 900 );
 	}
 	// A visitor's clicks after the opening steps (lib/part-look-opening.mjs: add to the basket, then the basket button), each on the
 	// shown element the draft stamps with that template number in one of the components named (`hosts`: the served page's own markup
@@ -104,7 +105,7 @@ export async function openPage( browser, { url, width, config } ) {
 			await ctx.close();
 			throw new Error( `no shown element stamped ${ hosts.join( ' or ' ) }/${ click.tpl } to click` );
 		}
-		await page.waitForTimeout( 700 );
+		await settleAfter( page, 700 );
 	}
 	return { ctx, page };
 }
@@ -128,7 +129,7 @@ export const unlocatedParts = ( group, reads ) => ( group?.mustLocate || [] ).fi
 export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at( -1 ), hi = WIDTHS[ 0 ], settle = 350 } ) {
 	const besideAt = async ( width ) => {
 		await page.setViewportSize( { width, height: 900 } );
-		await page.waitForTimeout( settle );
+		await settleAfter( page, settle );
 		const found = await page.evaluate( findPartsInPage, { spec, names: [ part, of ], props: [], pages, pxTol: PX_TOL } );
 		const [ mine, ref ] = [ part, of ].map( ( n ) => ( found[ n ] || [] ).find( ( i ) => i.box?.w > 0 && i.box?.h > 0 ) );
 		return !! mine && !! ref && 'right' === placeOf( ref.box, mine.box );

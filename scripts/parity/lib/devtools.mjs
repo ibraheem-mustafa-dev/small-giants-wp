@@ -35,12 +35,70 @@ export function endTransitions() {
 	return list.length ? new Promise( ( done ) => requestAnimationFrame( () => requestAnimationFrame( () => done( list.length ) ) ) ) : 0;
 }
 
+// The ceiling for one Playwright action (click, check, hover, innerText) that waits for its element to be visible, stable and
+// enabled. The action returns the moment the element is ready; a busy machine can make that take seconds, so the ceiling is generous
+// and only a page that never shows the element reaches it.
+export const ACTION_MS = 20000;
+
+// Waits `ms` on the page's own timer queue, not the caller's clock: a timer the page set a moment before (a script adding its
+// hover class after 100 ms) is due before this one, however long a busy machine makes the page take to run either. A page whose
+// timers do not run (a virtual clock installed, a page that is closing) is waited on by the caller's clock instead, after
+// `2 * ms + 1500` ms, so this never waits for ever.
+export async function pageDwell( page, ms ) {
+	if ( ms <= 0 ) {
+		return;
+	}
+	let timer;
+	const guard = new Promise( ( resolve ) => ( timer = setTimeout( resolve, ( 2 * ms ) + 1500 ) ) );
+	await Promise.race( [ page.evaluate( ( t ) => new Promise( ( done ) => setTimeout( done, t ) ), ms ).catch( () => page.waitForTimeout( ms ).catch( () => {} ) ), guard ] );
+	clearTimeout( timer );
+}
+
+// In-page: the finite document-timeline animations and transitions still running that end within `withinMs` from now. One that
+// ends later is decorative (a slow background drift), not the reaction to what the caller just did, and is not waited for.
+export function motionLeft( withinMs ) {
+	return document.getAnimations().filter( ( a ) => {
+		if ( ! ( 'running' === a.playState || a.pending ) || a.timeline !== document.timeline ) {
+			return false;
+		}
+		const t = a.effect?.getComputedTiming?.();
+		return !! t && Number.isFinite( t.endTime ) && ( t.endTime - ( a.currentTime ?? 0 ) ) / ( a.playbackRate || 1 ) <= withinMs;
+	} ).length;
+}
+
+// What to call after an action (a hover, a click, a resize, a scroll, a page load) before reading what it changed. Waits `floorMs` on the
+// page's own clock (pageDwell: scripts that react late, which nothing in the page announces; set it above the longest such delay), then
+// until no animation or transition the action set off is still running, up to `cap` ms (the ceiling, wide enough that only a hang
+// reaches it). Ends none of them. Returns { settled, waited }: settled is false when the ceiling was reached.
+export async function settleAfter( page, floorMs, { cap = 5000 } = {} ) {
+	const start = Date.now();
+	await pageDwell( page, floorMs );
+	let timer;
+	const guard = new Promise( ( resolve ) => ( timer = setTimeout( () => resolve( false ), cap + 1500 ) ) );
+	const quiet = page.evaluate( ( [ src, within, ceiling ] ) => new Promise( ( done ) => {
+		const left = new Function( `return (${ src });` )();
+		const end = Date.now() + ceiling;
+		const look = () => {
+			const n = left( within );
+			if ( ! n || Date.now() >= end ) {
+				done( ! n );
+				return;
+			}
+			setTimeout( look, 50 );
+		};
+		look();
+	} ), [ motionLeft.toString(), cap, cap ] ).catch( () => true );
+	const settled = await Promise.race( [ quiet, guard ] );
+	clearTimeout( timer );
+	return { settled, waited: Date.now() - start };
+}
+
 // Waits `floor` ms (scripts that start an animation late), then takes every CSS transition to its end (endTransitions),
 // those an ended one sets off included, and waits until no finite animation is left, up to `cap` ms: a read sees the page's
 // end state without a transition being played out. Returns { settled, waited, pending }.
 export async function settleAnimations( page, { floor = 300, cap = 6000, step = 50 } = {} ) {
 	const start = Date.now();
-	await page.waitForTimeout( floor );
+	await pageDwell( page, floor );
 	for ( ;; ) {
 		if ( await page.evaluate( endTransitions ).catch( () => 0 ) && Date.now() - start < cap ) {
 			continue;
@@ -50,6 +108,7 @@ export async function settleAnimations( page, { floor = 300, cap = 6000, step = 
 		if ( ! pending || waited >= cap ) {
 			return { settled: ! pending, waited, pending };
 		}
+		// A poll interval: the loop's own condition (no finite animation left) is read every `step` ms, up to `cap`.
 		await page.waitForTimeout( step );
 	}
 }
@@ -59,7 +118,7 @@ export async function settleAnimations( page, { floor = 300, cap = 6000, step = 
 // uses settleAnimations. Returns { settled, waited, pending }.
 export async function waitForMotion( page, { floor = 300, cap = 6000, step = 50 } = {} ) {
 	const start = Date.now();
-	await page.waitForTimeout( floor );
+	await pageDwell( page, floor );
 	for ( ;; ) {
 		const pending = await page.evaluate( unfinishedAnimations, null ).catch( () => 0 );
 		const waited = Date.now() - start;
@@ -141,6 +200,7 @@ export async function triggerArmed( page, { floor = 250, cap = 6000 } = {} ) {
 		}
 	}
 	await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
+	// A deliberate dwell after the scroll: the entrances it set off start before the caller counts the armed ones left.
 	await page.waitForTimeout( 60 );
 	return { armed: armed.length, played: armed.length - unfired.length, unfired };
 }

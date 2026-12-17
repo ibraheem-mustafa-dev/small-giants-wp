@@ -6,6 +6,7 @@ import { HOVER_PROPS, hoverStyles } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { attrRow } from './db.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 const FLAGS = [ 'hoverAsCard', 'sgsBlockLink', 'sgsBlockLinkAuto' ];
 
@@ -100,7 +101,7 @@ export async function groupRead( page, { keys, finderOf, resolveSrc, side, settl
 	for ( const key of keys ) {
 		await settled( page, finderOf( key ), resolveSrc );
 		await page.mouse.move( 1, 1 );
-		await page.waitForTimeout( 450 );
+		await settleAfter( page, 450 );
 		const scan = await page.evaluate( groupScan, [ finderOf( key ), resolveSrc, side ] );
 		if ( ! scan?.point || ! scan.children.length ) {
 			out[ key ] = { unreached: true, why: scan ? `no free point ${ JSON.stringify( [ scan.box, scan.hits ] ) }` : 'card not found' };
@@ -115,10 +116,10 @@ export async function groupRead( page, { keys, finderOf, resolveSrc, side, settl
 		let over = false;
 		for ( let tries = 0; tries < 3 && ! over; tries++ ) {
 			await page.mouse.move( point.x, point.y );
-			await page.waitForTimeout( 120 );
+			await settleAfter( page, 120 );
 			over = await page.evaluate( ( [ f, src ] ) => !! new Function( `return (${ src });` )()( f )?.matches( ':hover' ), [ finderOf( key ), resolveSrc ] );
 			if ( ! over ) {
-				await page.waitForTimeout( 400 );
+				await settleAfter( page, 400 );
 				point = ( await page.evaluate( groupScan, [ finderOf( key ), resolveSrc, side ] ) )?.point ?? point;
 			}
 		}
@@ -127,14 +128,14 @@ export async function groupRead( page, { keys, finderOf, resolveSrc, side, settl
 			await page.mouse.move( 1, 1 );
 			continue;
 		}
-		await page.waitForTimeout( wait );
+		await settleAfter( page, wait );
 		const children = [];
 		for ( const c of scan.children ) {
 			children.push( { key: c.key, box: c.box, text: c.text, rest: rest[ c.key ], hover: await read( page, c, resolveSrc ) } );
 		}
 		out[ key ] = { children, card: scan.card };
 		await page.mouse.move( 1, 1 );
-		await page.waitForTimeout( 150 );
+		await settleAfter( page, 150 );
 	}
 	return out;
 }

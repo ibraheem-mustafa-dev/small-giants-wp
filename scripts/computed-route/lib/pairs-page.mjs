@@ -7,6 +7,7 @@ import { liftExclusions, rootFor, assertReachable } from './pairs.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { applyStateRoute } from './state-route.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 // The words (tagged with their elements) of the page, as the walker's automatic check collects them.
 export function collectTagged( page, side, cfg, lifted = [], state = null ) {
@@ -275,7 +276,7 @@ export async function openDraft( browser, cfg, width, state = null ) {
 		const h = makeHelpers( page, 'draft', { cb: ( u ) => u.replace( '{cb}', String( Date.now() ) ), RESOLVE, onAction: null } );
 		h.log = [];
 		await page.goto( cfg.draft.url.replace( '{cb}', String( Date.now() ) ), { waitUntil: 'networkidle', timeout: 90000 } ).catch( () => {} );
-		await page.waitForTimeout( 1500 );
+		await settleAfter( page, 1500 );
 		await waitOutHostCheck( page );
 		await applyStateRoute( page );
 		if ( cfg.draft.open ) {
@@ -284,14 +285,15 @@ export async function openDraft( browser, cfg, width, state = null ) {
 		await page.evaluate( async () => {
 			for ( let y = 0; y < document.body.scrollHeight; y += 600 ) {
 				window.scrollTo( 0, y );
+				// A deliberate dwell between scroll steps, so the observers and lazy loads a step triggers fire before the next step.
 				await new Promise( ( r ) => setTimeout( r, 120 ) );
 			}
 			window.scrollTo( 0, 0 );
 		} );
-		await page.waitForTimeout( 1500 );
+		await settleAfter( page, 1500 );
 		if ( state ) {
 			await state.draft( h );
-			await page.waitForTimeout( 700 );
+			await settleAfter( page, 700 );
 		}
 	} );
 }
@@ -307,7 +309,7 @@ export async function openLive( browser, cfg, width, state = null ) {
 				throw new Error( `the live page ${ cfg.live.url } did not open: ${ e.message }` );
 			}
 		} );
-		await page.waitForTimeout( 2500 );
+		await settleAfter( page, 2500 );
 		await waitOutHostCheck( page );
 		const h = makeHelpers( page, 'live', { cb: ( u ) => u.replace( '{cb}', String( Date.now() ) ), RESOLVE: resolveFinder.toString(), onAction: null } );
 		h.log = [];
@@ -317,7 +319,7 @@ export async function openLive( browser, cfg, width, state = null ) {
 		}
 		if ( state ) {
 			await state.live( h );
-			await page.waitForTimeout( 700 );
+			await settleAfter( page, 700 );
 		}
 	} );
 }

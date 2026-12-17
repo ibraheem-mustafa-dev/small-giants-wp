@@ -50,7 +50,8 @@ export async function sideBySide( browser, draftPng, livePng, outPng, width ) {
 	const uri = ( f ) => 'data:image/png;base64,' + fs.readFileSync( f ).toString( 'base64' );
 	await page.setContent( `<body style="margin:0;display:flex;gap:24px;background:#c00;align-items:flex-start">
 		<img src="${ uri( draftPng ) }" style="width:${ width }px"><img src="${ uri( livePng ) }" style="width:${ width }px"></body>` );
-	await page.waitForTimeout( 100 );
+	// The screenshot waits for both images to decode, not for a fixed time.
+	await page.evaluate( () => Promise.all( [ ...document.images ].map( ( img ) => img.decode() ) ) );
 	await page.screenshot( { path: outPng, fullPage: true } );
 	await page.close();
 }

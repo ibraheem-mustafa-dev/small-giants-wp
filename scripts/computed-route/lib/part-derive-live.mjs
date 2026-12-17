@@ -8,6 +8,7 @@ import { loadChromium } from './fill-read.mjs';
 import { findPartsInPage } from './fill-part-look-page.mjs';
 import { openLivePage } from './part-look-verify.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 // The parts the live page starts from (`seeds`: a hand locator and a selector of the block's) and the parts it derives (`targets`:
 // a setting's part with no hand locator and a selector).
@@ -47,7 +48,7 @@ export async function deriveAcross( page, { selectors, seeds, targets, widths = 
 		}
 		if ( page.viewportSize()?.width !== w ) {
 			await page.setViewportSize( { width: w, height: 900 } );
-			await page.waitForTimeout( 400 );
+			await settleAfter( page, 400 );
 		}
 		const found = [ ...seeds, ...Object.keys( derived ) ];
 		const r = await page.evaluate( findPartsInPage, { spec: liveSpec( { seeds: found, selectors } ), names: [], props: [], pages: {}, derive: { selectors, seeds: found, targets: left }, pxTol: PX_TOL } );
@@ -114,7 +115,7 @@ export async function deriveOnLiveSignedIn( { base, pagePath, login, orderView =
 			await page.setViewportSize( { width: widths[ 0 ], height: 900 } );
 			await page.goto( `${ base }${ p }`, { waitUntil: 'load', timeout: 60000 } );
 			await page.evaluate( () => document.fonts && document.fonts.ready ).catch( () => {} );
-			await page.waitForTimeout( 900 );
+			await settleAfter( page, 900 );
 			const r = await deriveAcross( page, { selectors, seeds, targets: left, widths, derived, tag: p === orderView ? { view: 'detail' } : {} } );
 			// A part not drawn on a later view keeps the reason a view that draws it gave.
 			why = keepReasons( why, r.why );

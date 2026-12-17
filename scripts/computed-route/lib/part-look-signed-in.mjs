@@ -27,6 +27,7 @@ import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
 import { readHover } from './part-look-hover.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 // The parts of a locator group a view reads: 'detail' the parts marked `view: "detail"`, 'tab' every other part.
 export function partsOfView( parts, view ) {
@@ -223,7 +224,7 @@ export async function readItemView( { openFirstTab, openItem, read, notes, width
 const settle = async ( page ) => {
 	await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
 	await page.evaluate( () => document.fonts?.ready ).catch( () => {} );
-	await page.waitForTimeout( 900 );
+	await settleAfter( page, 900 );
 };
 
 // Signs the draft in on one width's page and leaves it on the signed-in account: through the sign-in page file, then the account
@@ -238,13 +239,13 @@ export async function signInDraft( { page, mainFile, signinFile = null, signinRo
 		if ( failure ) {
 			throw new Error( `${ where }: ${ failure }` );
 		}
-		await page.waitForTimeout( 900 );
+		await settleAfter( page, 900 );
 	}
 	const failure = await page.evaluate( signInInPage, { identity: 'reader@example.com', password: 'Reader-pass-2026' } );
 	if ( failure ) {
 		throw new Error( `${ where }: ${ failure }` );
 	}
-	await page.waitForTimeout( settleMs );
+	await settleAfter( page, settleMs );
 	signinFile && await goto( mainFile );
 	return where;
 }
@@ -311,7 +312,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 					notes,
 					open: async ( i ) => {
 						const opened = await page.evaluate( menuInPage, { action: 'open', index: i } );
-						await page.waitForTimeout( 700 );
+						await settleAfter( page, 700 );
 						return opened;
 					},
 					read: async ( i ) => {
@@ -325,12 +326,12 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 					notes,
 					openFirstTab: async () => {
 						const opened = await page.evaluate( menuInPage, { action: 'open', index: 0 } );
-						await page.waitForTimeout( 700 );
+						await settleAfter( page, 700 );
 						return opened;
 					},
 					openItem: async () => {
 						const opened = await page.evaluate( openItemInPage );
-						opened && await page.waitForTimeout( 900 );
+						opened && await settleAfter( page, 900 );
 						return opened;
 					},
 					read: () => read( page, width, 'detail', partsOfView( parts, 'detail' ) ),
@@ -403,7 +404,7 @@ export async function readLiveSignedIn( { base, pagePath, login, orderView = nul
 				for ( const p of paths ) {
 					await page.goto( `${ base }${ p }`, { waitUntil: 'load', timeout: 60000 } );
 					await page.evaluate( () => document.fonts && document.fonts.ready ).catch( () => {} );
-					await page.waitForTimeout( 900 );
+					await settleAfter( page, 900 );
 					const found = await page.evaluate( readLiveInPage, { selectors, props } );
 					mergeViewReads( { reads, filled, found: Object.fromEntries( Object.entries( found ).map( ( [ part, r ] ) => [ part, r.instances ] ) ), width, view: p } );
 					1440 === width && Object.entries( found ).forEach( ( [ part, r ] ) => ( shown[ part ] = Math.max( shown[ part ] || 0, r.instances.length ) ) );
@@ -450,7 +451,7 @@ export async function shootLiveSignedIn( { base, pagePath, login, orderView = nu
 		const paths = liveViewPaths( { accountPath: new URL( page.url() ).pathname, menu: await page.evaluate( liveMenuInPage ), orderView } );
 		for ( const p of paths ) {
 			await page.goto( `${ base }${ p }`, { waitUntil: 'load', timeout: 60000 } );
-			await page.waitForTimeout( 1200 );
+			await settleAfter( page, 1200 );
 			const file = path.join( dir, shotName( { prefix, path: p, width } ) );
 			await page.screenshot( { path: file, fullPage: true } );
 			files[ p ] = file;

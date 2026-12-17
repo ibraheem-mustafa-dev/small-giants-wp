@@ -7,6 +7,7 @@ import os from 'os';
 import path from 'path';
 import { serveDraft } from './draft.mjs';
 import { REPO, sha256 } from './handoff.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 const DATA = path.join( REPO, 'scripts', 'computed-route', 'data' );
 export const PROBE_FIXTURE = path.join( DATA, 'runtime-probe.dc.html' );
@@ -32,7 +33,7 @@ export async function probeRuntime( supportFile, { fixture = PROBE_FIXTURE, time
 		await page.goto( srv.url + PAGE, { waitUntil: 'networkidle', timeout } );
 		await page.waitForSelector( '#dc-root', { state: 'attached', timeout } );
 		await page.waitForFunction( () => document.querySelector( '#dc-root [data-dc-tpl]' ) && 'function' === typeof window.__dcAnnotatedTemplate && window.__dcAnnotatedTemplate( window.__dcRootName() ), null, { timeout } );
-		await page.waitForTimeout( 500 );
+		await settleAfter( page, 500 );
 		return await page.evaluate( () => {
 			const list = ( rootNode ) => [ ...rootNode.querySelectorAll( '[data-dc-tpl]' ) ].map( ( el ) => [ el.tagName.toLowerCase(), el.getAttribute( 'data-dc-tpl' ) ] );
 			const rootName = window.__dcRootName();

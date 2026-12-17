@@ -4,7 +4,7 @@ import { DEFAULT_PROPS, HOVER_PROPS, ACTIVE_PROPS, FOCUS_PROPS, collectRunning, 
 import { TEXT_CARRIED } from './ref-trace.mjs';
 import { PAINT_SRC } from './paint.mjs';
 import { hoverChrome } from './chrome-walk.mjs';
-import { forcedHover, forcedPseudo, declaredValues, DECLARED_PROPS } from './devtools.mjs';
+import { forcedHover, forcedPseudo, declaredValues, DECLARED_PROPS, settleAfter } from './devtools.mjs';
 import { focusPass } from './focus.mjs';
 import { INTERACTIVE_CAP } from './auto-compare.mjs';
 
@@ -53,9 +53,9 @@ export async function scrollInPass( page, scrollIns, side, snap, RESOLVE ) {
 	for ( const p of scrollIns ) {
 		await page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) );
 		await page.evaluate( centreOf, [ p[ side ], RESOLVE ] );
-		await page.waitForTimeout( 60 );
+		await settleAfter( page, 60 );
 		snap[ p.name ].scroll.running = await page.evaluate( collectRunning, [ p[ side ], RESOLVE ] );
-		await page.waitForTimeout( p.scrollWait ?? 1500 );
+		await settleAfter( page, p.scrollWait ?? 1500 );
 		snap[ p.name ].scroll.post = await page.evaluate( hoverStyles, [ p[ side ], SCROLL_PROPS, RESOLVE, PAINT_SRC ] );
 	}
 }
@@ -66,10 +66,11 @@ export async function revealSweep( page, y ) {
 	const [ vh, total ] = await page.evaluate( () => [ innerHeight, document.documentElement.scrollHeight ] );
 	for ( let top = 0; top < total; top += Math.round( vh * 0.8 ) ) {
 		await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), top );
+		// A deliberate dwell between scroll steps, so the scroll entrances a step triggers start before the next step.
 		await page.waitForTimeout( 250 );
 	}
 	await page.evaluate( ( t ) => window.scrollTo( { top: t, behavior: 'instant' } ), y );
-	await page.waitForTimeout( 1200 );
+	await settleAfter( page, 1200 );
 }
 
 // Hover end states of the `hover: true` pairs, under a real pointer aimed at the visible part of the element (collect.mjs::hoverPointOf). With a DevTools session (ref-traced walks) every
@@ -110,13 +111,13 @@ export async function hoverPass( page, pairs, side, snap, { state, h, RESOLVE, f
 				continue;
 			}
 			await page.mouse.move( at.x, at.y );
-			await page.waitForTimeout( p.hoverWait ?? 800 );
+			await settleAfter( page, p.hoverWait ?? 800 );
 		}
 		snap[ p.name ].hover = await page.evaluate( hoverStyles, [ p[ side ], p.hoverProps || HOVER_PROPS, RESOLVE, PAINT_SRC, { ...readOpts( pairs, p, side, propsFor ), icon: true } ] );
 		// Under the real pointer the matched rules are the hovered ones.
 		await declaredIn( cdp, snap[ p.name ], p[ side ], 'hover', RESOLVE, false );
 		await page.mouse.move( 1, 1 );
-		await page.waitForTimeout( 400 );
+		await settleAfter( page, 400 );
 	}
 }
 
@@ -195,6 +196,7 @@ export async function sampleLines( page, pairs, side, RESOLVE ) {
 	const samples = [];
 	let last = 0;
 	for ( const t of LINE_SAMPLES ) {
+		// A deliberate dwell: the line is sampled at fixed times after the action, so the time itself is the measurement.
 		await page.waitForTimeout( t - last );
 		last = t;
 		// A tap that navigates destroys the page mid-sample: the sample reads as nothing there.

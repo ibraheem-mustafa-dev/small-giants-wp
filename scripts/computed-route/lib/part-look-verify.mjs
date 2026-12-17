@@ -11,6 +11,7 @@ import path from 'node:path';
 import { loadChromium } from './fill-read.mjs';
 import { COVERS, LOOKS, WIDTHS, buildLook, lookRowsOf, primitive, readPart, samePrimitive } from './fill-part-look.mjs';
 import { sameSetting } from './part-look-compare.mjs';
+import { settleAfter, ACTION_MS } from '../../parity/lib/devtools.mjs';
 
 // A declared selector that opens with :has( or :not( says which state of the block the part belongs to (`:not(:has(nav))` is the signed-out
 // account), so it holds on the block's root; read as it stands it would match the page's own html element and almost everything in it.
@@ -322,7 +323,7 @@ export function seedOf( text ) {
 // none), throws: a read taken with the panel closed would compare nothing of the panel.
 export async function openBasketDrawer( page ) {
 	try {
-		await page.locator( '.sgs-cart__trigger:visible' ).first().click( { timeout: 5000 } );
+		await page.locator( '.sgs-cart__trigger:visible' ).first().click( { timeout: ACTION_MS } );
 	} catch ( e ) {
 		throw new Error( `the basket trigger could not be clicked (no visible .sgs-cart__trigger, or it refused the click): ${ String( e.message ).split( '\n' )[ 0 ] }` );
 	}
@@ -357,7 +358,7 @@ export async function openLivePage( page, { base, pagePath, product = null, open
 	if ( product ) {
 		await page.waitForSelector( '.wc-block-components-product-name, .sgs-cart__item', { state: 'attached', timeout: 20000 } ).catch( () => {} );
 	}
-	await page.waitForTimeout( 1500 );
+	await settleAfter( page, 1500 );
 	return page;
 }
 
@@ -377,8 +378,8 @@ export async function readLiveSurface( { base, pagePath, selectors, props, produ
 			try {
 				const page = await openLivePage( await ctx.newPage(), { base, pagePath, product, openDrawer } );
 				if ( tick ) {
-					await page.locator( tick ).locator( 'visible=true' ).first().check( { timeout: 5000 } ).catch( () => {} );
-					await page.waitForTimeout( 500 );
+					await page.locator( tick ).locator( 'visible=true' ).first().check( { timeout: ACTION_MS } ).catch( () => {} );
+					await settleAfter( page, 500 );
 				}
 				const found = await page.evaluate( readLiveInPage, { selectors, props } );
 				for ( const [ part, r ] of Object.entries( found ) ) {
@@ -415,11 +416,12 @@ export async function shootLiveSurface( { base, pagePath, product = null, file }
 		await page.evaluate( async () => {
 			for ( let y = 0; y < document.documentElement.scrollHeight; y += 600 ) {
 				window.scrollTo( 0, y );
+				// A deliberate dwell between scroll steps, so the observers and lazy loads a step triggers fire before the next step.
 				await new Promise( ( r ) => setTimeout( r, 100 ) );
 			}
 			window.scrollTo( 0, 0 );
 		} ).catch( () => {} );
-		await page.waitForTimeout( 1200 );
+		await settleAfter( page, 1200 );
 		await page.screenshot( { path: file, fullPage: true } );
 	} finally {
 		await browser.close();

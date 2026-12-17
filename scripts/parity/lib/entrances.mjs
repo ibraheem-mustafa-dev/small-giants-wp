@@ -22,6 +22,7 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 	// A region that opens with the action (a drawer, a panel) is waited for: its root shows a moment after the click.
 	let root = findRoot();
 	for ( let waited = 0; ! root && waited < waitMs; waited += 20 ) {
+		// A poll interval: the region's root is looked for every 20 ms, up to waitMs.
 		await new Promise( ( r ) => setTimeout( r, 20 ) );
 		root = findRoot();
 	}
@@ -255,6 +256,7 @@ export async function sampleEntrances( page, side, cfg, { route = null, probe = 
 	}
 	await page.reload( { waitUntil: 'domcontentloaded' } );
 	for ( let t = 0; t < 50 && /checking your browser/i.test( await page.title().catch( () => '' ) ); t++ ) {
+		// A poll interval: the host's "checking your browser" page is tried again every 300 ms, up to 15 s.
 		await page.waitForTimeout( 300 );
 	}
 	const root = cfg.auto?.root?.[ side ] || null;

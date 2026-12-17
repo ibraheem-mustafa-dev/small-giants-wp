@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { uidsIn, mapUids, ruleDiff, selfCheck, untriable, withWrite, judgeTrial, anchorTops, savedBlock, turnTrial } from './trial.mjs';
 import { secretsPath } from './site-targets.mjs';
-import { settleReveals } from '../../parity/lib/devtools.mjs';
+import { settleReveals, settleAfter } from '../../parity/lib/devtools.mjs';
 import { readEnv, adminSession, renderBlock, styleOf, rootClassOf, rulesInPage, parseInPage, cssOf, applyTrialInPage, undoTrialInPage, rulesPrintInPage, measureInPage, scopeInPage, anchorInPage } from './trial-page.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -111,7 +111,7 @@ async function tryOne( { cand, attrs, session, pageOf, finders, widths, draft } 
 	for ( const w of widths ) {
 		const page = pageOf( w );
 		await page.setViewportSize( viewportOf( w ) );
-		await page.waitForTimeout( 150 );
+		await settleAfter( page, 150 );
 		// What a write on the block can move, read on this width's own page (a phone page can show other parts).
 		const scope = await page.evaluate( scopeInPage, [ RESOLVE, finders, sel ] );
 		scope.forEach( ( n ) => scoped.add( n ) );
@@ -120,7 +120,7 @@ async function tryOne( { cand, attrs, session, pageOf, finders, widths, draft } 
 		const pick = Object.fromEntries( [ ...scope, ...( anchors[ w ] ? [ anchors[ w ] ] : [] ) ].map( ( n ) => [ n, finders[ n ] ] ) );
 		const t = await turnTrial( {
 			read: () => page.evaluate( measureInPage, [ RESOLVE, pick, sel ] ), rules: () => page.evaluate( rulesPrintInPage ), apply: () => page.evaluate( applyTrialInPage, [ css, removed ] ),
-			undo: () => page.evaluate( undoTrialInPage ), wait: () => page.waitForTimeout( 100 ),
+			undo: () => page.evaluate( undoTrialInPage ), wait: () => settleAfter( page, 100 ),
 		} );
 		const { before: m0, after: m1 } = t;
 		restored = restored && t.restored;

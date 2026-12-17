@@ -11,6 +11,7 @@ import { normalLineBox } from './fill-normal-keywords.mjs';
 import { restingCopyIndex } from './resting-copy.mjs';
 import { ariaStates } from './skeleton-state-copies.mjs';
 import { openDb, statesVocabulary } from './db.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 export const FIELD_REST_PROPS = [ 'background-color', 'color', 'border-top-color', 'border-top-width', 'border-top-style', 'font-size', 'font-weight' ];
 export const FIELD_FOCUS_PROPS = [ 'background-color', 'border-top-color', 'border-top-width', 'box-shadow', 'outline-color', 'outline-style', 'outline-width' ];
@@ -316,6 +317,7 @@ async function aimAt( page, { finder, resolveSrc, index } ) {
 	}, [ finder, resolveSrc, index ] );
 	let at = await where();
 	for ( let i = 0; at && i < 8; i++ ) {
+		// A poll interval, not a wait for something: the tile's position is read again until two reads agree (the loop's own condition, at most 8 reads).
 		await page.waitForTimeout( 300 );
 		const now = await where();
 		const still = now && Math.abs( now.x - at.x ) < PX_TOL && Math.abs( now.y - at.y ) < PX_TOL;
@@ -338,10 +340,10 @@ async function multiRead( page, { finder, resolveSrc, selected, chosen, other } 
 	}
 	await page.mouse.click( at.x, at.y );
 	await page.mouse.move( 1, 1 );
-	await page.waitForTimeout( 700 );
+	await settleAfter( page, 700 );
 	await aimAt( page, { finder, resolveSrc, index: chosen } );
 	await page.mouse.move( 1, 1 );
-	await page.waitForTimeout( 400 );
+	await settleAfter( page, 400 );
 	const after = await page.evaluate( tileFacts, [ finder, resolveSrc, [ 'background-color' ], [], [], chosen ] );
 	return after?.tile?.[ 'background-color' ] === ground;
 }
@@ -363,7 +365,7 @@ async function tileProbe( page, { finder, resolveSrc, matchers } ) {
 	let hover = null;
 	for ( let i = 0; i < 3 && ! hover?.hovered; i++ ) {
 		await page.mouse.move( at.x, at.y );
-		await page.waitForTimeout( 700 );
+		await settleAfter( page, 700 );
 		hover = await page.evaluate( tileFacts, args( plan.rest ) );
 	}
 	const chosen = null === plan.picked ? plan.rest : plan.picked;
@@ -371,7 +373,7 @@ async function tileProbe( page, { finder, resolveSrc, matchers } ) {
 		await page.mouse.click( at.x, at.y );
 	}
 	await page.mouse.move( 1, 1 );
-	await page.waitForTimeout( 700 );
+	await settleAfter( page, 700 );
 	const selected = await page.evaluate( tileFacts, args( chosen ) );
 	const other = null === plan.picked ? plan.rest + 1 : plan.rest;
 	return { rest, hover: hover?.hovered ? hover : null, selected, multi: await multiRead( page, { finder, resolveSrc, selected, chosen, other } ) };

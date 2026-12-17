@@ -5,6 +5,7 @@
 // positive evidence either way; a press that changed nothing (no chip became pressed) reads neither, and the setting is left alone.
 // Each instance of `chip-selected` and `chip` in `found` carries its `key` (lib/fill-part-look-page.mjs::findPartsInPage's pathOf).
 import { selectorOfKey } from './part-look-hover.mjs';
+import { settleAfter, ACTION_MS } from '../../parity/lib/devtools.mjs';
 
 const pressedOf = ( selector ) => {
 	const el = document.querySelector( selector );
@@ -25,8 +26,8 @@ export async function readPress( { page, found, settleMs = 350, log = () => {} }
 		return null;
 	}
 	try {
-		await page.locator( otherSel ).first().click( { timeout: 4000 } );
-		await page.waitForTimeout( settleMs );
+		await page.locator( otherSel ).first().click( { timeout: ACTION_MS } );
+		await settleAfter( page, settleMs );
 		const [ pressedNow, wasPressed ] = await Promise.all( [ page.evaluate( pressedOf, otherSel ), page.evaluate( pressedOf, chosenSel ) ] );
 		if ( ! pressedNow ) {
 			return null;

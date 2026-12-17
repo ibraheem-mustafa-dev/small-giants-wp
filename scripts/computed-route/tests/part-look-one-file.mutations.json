@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/part-look-signed-in.mjs",
-		"find": "\t\tif ( failure ) {\n\t\t\tthrow new Error( `${ where }: ${ failure }` );\n\t\t}\n\t\tawait page.waitForTimeout( 900 );",
-		"replace": "\t\tawait page.waitForTimeout( 900 );",
+		"find": "\t\tif ( failure ) {\n\t\t\tthrow new Error( `${ where }: ${ failure }` );\n\t\t}\n\t\tawait settleAfter( page, 900 );",
+		"replace": "\t\tawait settleAfter( page, 900 );",
 		"why": "a route that could not run is read anyway"
 	},
 	{

@@ -102,6 +102,7 @@ export async function readRest( page, floor = 300 ) {
 	await settleAnimations( page, { floor } );
 	let last = await page.evaluate( restSignature );
 	for ( let i = 0; i < 8; i++ ) {
+		// A poll interval: the rest signature is read again every 150 ms until two reads agree (the loop's own condition).
 		await page.waitForTimeout( 150 );
 		const now = await page.evaluate( restSignature );
 		if ( ! restDiff( last, now ).length ) {

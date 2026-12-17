@@ -17,6 +17,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { makeHelpers } from '../../parity/lib/helpers.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 // The state name of a surface read at rest and of one read with its overlay open.
 export const REST = 'rest';
@@ -119,7 +120,7 @@ export function stateAct( { cfg, st, side, retries = 2, retryWaitMs = 1200 } ) {
 			if ( ! missedOf( mine ).length || attempt >= retries || mine.some( ( e ) => 'click' === e.type && e.hit ) ) {
 				break;
 			}
-			await page.waitForTimeout( retryWaitMs );
+			await settleAfter( page, retryWaitMs );
 		}
 		return { log: h.log, missed: missedOf( h.log.slice( from ) ) };
 	};

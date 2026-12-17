@@ -8,6 +8,7 @@
 // readGlyphs runs in the page; glyphContrastRows judges what it read, so the rule is tested without a browser.
 import { contrast } from '../../computed-route/lib/intake-palette-usage.mjs';
 import { parseColour, toHex } from '../../computed-route/lib/normalise.mjs';
+import { settleAfter, ACTION_MS } from './devtools.mjs';
 
 export const MIN_RATIO = 3;
 export const ICON_MAX = 64;
@@ -152,11 +153,11 @@ export async function collectGlyphs( page ) {
 	const style = await page.addStyleTag( { content: '*, *::before, *::after { transition: none !important; animation-play-state: paused !important; }' } ).catch( () => null );
 	for ( const h of hostIds.slice( 0, HOVER_CAP ) ) {
 		const host = page.locator( `[${ MARK }-host="${ h }"]` ).first();
-		const ok = await host.hover( { timeout: 1500, force: true } ).then( () => true, () => false );
+		const ok = await host.hover( { timeout: ACTION_MS, force: true } ).then( () => true, () => false );
 		if ( ! ok ) {
 			continue;
 		}
-		await page.waitForTimeout( 60 );
+		await settleAfter( page, 60 );
 		for ( const g of rest.filter( ( x ) => x.host === h ) ) {
 			hover.set( g.i, await page.evaluate( rereadGlyph, [ MARK, g.i ] ) );
 		}

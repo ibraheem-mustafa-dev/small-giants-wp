@@ -6,6 +6,7 @@
 // button whose `aria-controls` names the drawer, a <dialog> (sgs/nav-drawer).
 
 import { LINK_TYPES } from './site-build-menu-links.mjs';
+import { settleAfter, ACTION_MS } from '../../parity/lib/devtools.mjs';
 
 const SETTLE_MS = 600;
 export const MARK = 'data-site-check';
@@ -246,7 +247,7 @@ export async function openDisclosure( page, trigger, target ) {
 	for ( const [ how, act ] of ways ) {
 		tried.push( how );
 		await act().catch( () => {} );
-		await page.waitForTimeout( SETTLE_MS );
+		await settleAfter( page, SETTLE_MS );
 		if ( page.url() !== startUrl ) {
 			const navigated = page.url();
 			await page.goto( startUrl, { waitUntil: 'load' } );
@@ -265,12 +266,12 @@ export async function openDisclosure( page, trigger, target ) {
 export async function closeDisclosure( page, trigger, target, closer = null ) {
 	const ways = [];
 	if ( closer ) {
-		ways.push( [ `the close button (${ closer })`, () => page.locator( `[${ MARK }="${ target }"] ${ closer }` ).first().click( { timeout: 3000 } ) ] );
+		ways.push( [ `the close button (${ closer })`, () => page.locator( `[${ MARK }="${ target }"] ${ closer }` ).first().click( { timeout: ACTION_MS } ) ] );
 	}
 	ways.push( [ 'Escape', () => page.keyboard.press( 'Escape' ) ], [ 'pointer and focus moved away', () => release( page ) ] );
 	for ( const [ how, act ] of ways ) {
 		await act().catch( () => {} );
-		await page.waitForTimeout( SETTLE_MS );
+		await settleAfter( page, SETTLE_MS );
 		if ( isClosed( await stateOf( page, trigger, target ) ) ) {
 			return { closed: true, how };
 		}
@@ -357,8 +358,8 @@ export async function drawerItem( page, { width, url, shoot, phoneWidth = 375 } 
 	if ( closedShows.shows ) {
 		return { status: 'fail', subject, url, selector, screenshot: await shoot( `drawer-${ width }-shows-closed` ), error: `the drawer #${ m.controls } renders while closed (a <dialog> without open shows with display ${ closedShows.display }), covering the page and the burger, so the burger cannot be clicked and a screenshot shows a drawer that was never opened` };
 	}
-	await page.locator( `[${ MARK }="burger"]` ).first().click( { timeout: 5000 } ).catch( () => {} );
-	await page.waitForTimeout( SETTLE_MS );
+	await page.locator( `[${ MARK }="burger"]` ).first().click( { timeout: ACTION_MS } ).catch( () => {} );
+	await settleAfter( page, SETTLE_MS );
 	const opened = await stateOf( page, 'burger', 'drawer' );
 	if ( ! isOpen( opened ) ) {
 		return { status: 'fail', subject, url, selector, screenshot: await shoot( `drawer-${ width }-not-open` ), error: `the drawer #${ m.controls } did not show after the burger's click (shown ${ opened.shown }, aria-expanded ${ opened.expanded })` };

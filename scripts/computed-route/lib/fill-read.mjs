@@ -6,7 +6,7 @@ import path from 'path';
 import { DEFAULT_PROPS, PSEUDO_PROPS, resolveFinder, collectPair } from '../../parity/lib/collect.mjs';
 import { REF_PROPS } from '../../parity/lib/ref-trace.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
-import { openDevtools, settleAnimations, declaredValues } from '../../parity/lib/devtools.mjs';
+import { openDevtools, settleAnimations, declaredValues, settleAfter } from '../../parity/lib/devtools.mjs';
 import { makeHelpers } from '../../parity/lib/helpers.mjs';
 import { SCOPE_ATTR, scopeFinder, scopeSelector, finderKind } from './fill-skeleton.mjs';
 import { contentType } from './draft.mjs';
@@ -417,7 +417,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, branches } );
 			for ( const width of READ_WIDTHS ) {
 				await page.setViewportSize( { width, height: 900 } );
-				await page.waitForTimeout( 80 );
+				await settleAfter( page, 80 );
 				const want = Object.fromEntries( Object.entries( missing ).map( ( [ id, by ] ) => [ id, Object.fromEntries( ( by[ width ] || [] ).map( ( p ) => [ p, true ] ) ) ] ) );
 				for ( const [ id, styles ] of Object.entries( await readExtras( page, jobs.filter( ( j ) => ! j.reveal && result.widths[ width ][ j.id ] && ! result.widths[ width ][ j.id ].missing ), want, RESOLVE ) ) ) {
 					result.widths[ width ][ id ].styles = { ...result.widths[ width ][ id ].styles, ...styles };
@@ -435,7 +435,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 			const { ctx, page } = await openPage( browser, devices, { url, open, opener, width: 1440, origin, external, mirror, branches } );
 			for ( const width of SWEEP_WIDTHS ) {
 				await page.setViewportSize( { width, height: 900 } );
-				await page.waitForTimeout( 80 );
+				await settleAfter( page, 80 );
 				const snaps = await page.evaluate( collectMany, [ stamped, COLLECT, RESOLVE, PAINT_SRC, PROPS, null, SCOPE_ATTR ] );
 				for ( const [ id, s ] of Object.entries( snaps ) ) {
 					const series = ( result.sweep[ id ] ??= {} );

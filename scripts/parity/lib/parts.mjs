@@ -10,6 +10,7 @@ import { HOVER_PROPS, hoverPointOf, hoverStyles } from './collect.mjs';
 import { PAINT_SRC } from './paint.mjs';
 import { sameValue } from './compare.mjs';
 import { TRANSFORM_PARTS, sameTransform, effectiveText } from './transform.mjs';
+import { settleAfter } from './devtools.mjs';
 
 // A part's destination as both sides can name it alike: tel: digits, a mailto: address, or another site's host, path and
 // query, lower-case, without www. or a trailing slash. null for '#', javascript: and the page's own site (a draft's own
@@ -225,22 +226,22 @@ export async function readParts( page, finder, others, RESOLVE, wait = 800 ) {
 		const rec = { name: part.name, dup: part.dup, worded: part.worded, root: part.root, kind: part.kind, href: part.href, site: part.site, pos: part.pos, box: part.box, rest: await styles(), layers: { rest: await page.evaluate( partLayers, [ part.i ] ) }, effects: {} };
 		await page.evaluate( effectArm, [ part.i ] );
 		await page.mouse.move( at.x, at.y );
-		await page.waitForTimeout( wait );
+		await settleAfter( page, wait );
 		rec.effects.hover = await page.evaluate( effectRead );
 		rec.hover = await styles();
 		rec.layers.hover = await page.evaluate( partLayers, [ part.i ] );
 		await page.evaluate( effectArm, [ part.i ] );
 		await page.mouse.down();
-		await page.waitForTimeout( 400 );
+		await settleAfter( page, 400 );
 		rec.effects.press = await page.evaluate( effectRead );
 		await page.mouse.move( 1, 1 );
 		await page.mouse.up();
-		await page.waitForTimeout( 400 );
+		await settleAfter( page, 400 );
 		out.push( rec );
 	}
 	await page.evaluate( partsRestore ).catch( () => 0 );
 	if ( list.length ) {
-		await page.waitForTimeout( 300 );
+		await settleAfter( page, 300 );
 	}
 	return out;
 }

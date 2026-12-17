@@ -153,6 +153,7 @@ export async function revealInPage( [ form, capMs, restore = true ] ) {
 	if ( ! root ) {
 		return { x, y: y0 };
 	}
+	// A deliberate dwell between reveal rounds (a frame and 120 ms) so an animation a finished one sets off has started before the next look; the rounds are bounded by REVEAL_ROUNDS and capMs.
 	const frame = () => new Promise( ( r ) => requestAnimationFrame( () => setTimeout( r, 120 ) ) );
 	const tick = () => new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) );
 	const top = root.getBoundingClientRect().top + scrollY;
@@ -220,6 +221,7 @@ async function walkSteps( page, skip, { marker = null, form = FORM_SELECTOR, set
 		await next.click();
 		let after = before;
 		for ( let waited = 0; waited < settleMs && after.at === before.at; waited += 200 ) {
+			// A poll interval: the loop's own condition (the step moved) is read every 200 ms, up to settleMs.
 			await page.waitForTimeout( 200 );
 			after = await page.evaluate( stepInPage, form );
 		}

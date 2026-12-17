@@ -113,6 +113,7 @@ async function awaitPanel( page, args, base ) {
 	await settleAnimations( page, { floor: 120, cap: 3000 } );
 	let shown = await page.evaluate( fireScript, args );
 	while ( null !== base && null !== shown && shown <= base && Date.now() - start < PANEL_WAIT_MS ) {
+		// A poll interval: the loop's own condition (the panel count rose) is read every 50 ms, up to PANEL_WAIT_MS.
 		await page.waitForTimeout( 50 );
 		shown = await page.evaluate( fireScript, args );
 	}

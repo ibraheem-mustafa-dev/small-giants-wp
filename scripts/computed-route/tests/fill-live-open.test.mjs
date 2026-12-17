@@ -10,6 +10,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import { baseConfigText } from '../lib/fill-config.mjs';
 import { liveOpenerSource } from '../lib/fill-open.mjs';
+import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 const { chromium } = await import( 'playwright' );
 
@@ -53,7 +54,7 @@ async function runOpen( cfg, width, page = {} ) {
 	const p = await browser.newPage( { viewport: { width, height: 800 } } );
 	try {
 		await p.goto( pathToFileURL( file ).href );
-		await cfg.live.open( { page: p } );
+		await cfg.live.open( { page: p, wait: ( ms ) => settleAfter( p, ms ) } );
 		return await p.evaluate( () => ( { open: document.getElementById( 'sgs-nav-drawer-1' ).open, cart: document.getElementById( 'cart-drawer' ).open, clicks: window.clicks } ) );
 	} finally {
 		await p.close();

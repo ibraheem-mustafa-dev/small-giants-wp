@@ -234,6 +234,7 @@ export async function ensureFonts( page, opts = {} ) {
 // as it is.
 async function advance( page, ms, o ) {
 	if ( o.disable.includes( 'clock' ) ) {
+		// Real time on purpose: with the harness clock disabled the page runs on its own clock, and this dwell is the settle the caller asked for.
 		await page.waitForTimeout( ms );
 		return;
 	}

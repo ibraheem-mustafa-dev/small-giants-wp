@@ -23,5 +23,6 @@ export async function scrollThrough( [ pause, maxSteps ] ) {
 // page: a Playwright page with the draft open.
 export async function fireScrollReveals( page ) {
 	await page.evaluate( scrollThrough, [ STEP_PAUSE_MS, MAX_STEPS ] );
+	// A deliberate dwell after the scroll: entrances the last step set off finish their own timing. (Not parity/lib/devtools.mjs::settleAfter: that module imports this one.)
 	await page.waitForTimeout( SETTLE_MS );
 }

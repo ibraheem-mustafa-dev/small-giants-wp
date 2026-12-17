@@ -159,7 +159,7 @@ test( 'MUST FAIL: a state-driven surface\'s walker opens the same draft state Fi
 	const cfg = await load( walkerConfigs( { surface: 'fx', nodes, tree, draftUrl: 'http://127.0.0.1:1/draft.html', liveUrl: 'http://live/', open: 'About', opener, divergences: null, state: 'open' } ) );
 	assert.equal( typeof cfg.draft.open, 'function' );
 	const calls = [];
-	const h = { page: { evaluate: async ( fn, arg ) => calls.push( [ fn.name, arg ] ), waitForTimeout: async () => {} }, clickText: async () => calls.push( 'clickText' ) };
+	const h = { page: { evaluate: async ( fn, arg ) => calls.push( [ fn.name, arg ] ) }, wait: async () => {}, clickText: async () => calls.push( 'clickText' ) };
 	await cfg.draft.open( h );
 	assert.deepEqual( calls, [ [ 'logicState', { comp: 'Root', op: 'set', patch: { active: 1 } } ] ] );
 	const plain = await load( walkerConfigs( { surface: 'fx', nodes, tree, draftUrl: 'http://127.0.0.1:1/draft.html', liveUrl: 'http://live/', open: 'About', divergences: null, state: 'opening' } ) );
