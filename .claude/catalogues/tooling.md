@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2460 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1068 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2465 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1071 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 10 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -28,20 +28,22 @@ Worktrees under `.claude/worktrees/` mirror this tree — never cite them as a s
 
 ### The prebuild gate chain — what actually blocks a build
 
-Derived from `package.json`'s `prebuild` PLUS `scripts/gates.json`, in execution order. ⛔ **These are TWO tiers, not one chain.** The five generators and the `fast` tier run on every build. The `full` tier — `check-dead-api-calls`, `check-render-undefined-vars`, `check-render-undefined-vars-selftest`, `inspector-scan-run`, `audit-block-file-consistency`, `wiring-fingerprint-tests`, `wiring-fingerprint-mutation-proof`, `survey-spacing-defaults`, `survey-spacing-defaults-selftest`, `run-motion-gates`, `migrate-core-blocks-tests`, `check-fx-off-switch-css`, `check-tap-area-fits-shape`, `block-identity-facts-check`, `test-media-adoption-selftest`, `assert-gate-wiring`, `test-media-base-css`, `test-scrim-state`, `setting-record-fixture-split`, `setting-record-dead-paint`, `setting-record-dead-paint-selftest`, `retire-calibration`, `php-suite-1`, `php-suite-2`, `php-suite-3`, `php-suite-4`, `php-suite-5`, `php-suite-6` — was measured at 76.1% of the old chain's time and now runs PRE-DEPLOY only, via `build-deploy.py`'s `step_gate_full()`. Every gate that blocked before still blocks; only the timing changed. Run `npm run gate:list` for each gate's tier and measured cost, and `npm run gate:wired` to prove the `full` tier is still reachable. This chain is what `npm run build` runs first, and what every `/handoff` and deploy relies on. Each entry's purpose is quoted from the script's own header.
+Derived from `package.json`'s `prebuild` PLUS `scripts/gates.json`, in execution order. ⛔ **These are TWO tiers, not one chain.** The five generators and the `fast` tier run on every build. The `full` tier — `check-render-undefined-vars`, `check-render-undefined-vars-selftest`, `audit-block-file-consistency`, `wiring-fingerprint-tests`, `wiring-fingerprint-mutation-proof`, `survey-spacing-defaults`, `survey-spacing-defaults-selftest`, `run-motion-gates`, `migrate-core-blocks-tests`, `check-fx-off-switch-css`, `check-tap-area-fits-shape`, `block-identity-facts-check`, `test-media-adoption-selftest`, `assert-gate-wiring`, `test-media-base-css`, `test-scrim-state`, `setting-record-fixture-split`, `setting-record-dead-paint`, `setting-record-dead-paint-selftest`, `retire-calibration`, `php-suite-1`, `php-suite-2`, `php-suite-3`, `php-suite-4`, `php-suite-5`, `php-suite-6` — was measured at 76.1% of the old chain's time and now runs PRE-DEPLOY only, via `build-deploy.py`'s `step_gate_full()`. Every gate that blocked before still blocks; only the timing changed. Run `npm run gate:list` for each gate's tier and measured cost, and `npm run gate:wired` to prove the `full` tier is still reachable. This chain is what `npm run build` runs first, and what every `/handoff` and deploy relies on. Each entry's purpose is quoted from the script's own header.
 
 | # | Script | Purpose (from its own header) |
 |---|---|---|
 | 1 | `build-roster.py` | Spec 35 UNIT A0 — enumerate the block roster + per-block surface flags from the DB. |
-| 2 | `generate-icons.js` | Generates includes/lucide-icons.php from lucide-static SVG files, plus the SGS icon library (assets/icons/sgs-icons.json) merged into the same PHP map so… |
-| 3 | `generate-extension-attributes.js` | Single source of truth for the cross-block `sgs*` editor-extension attributes. |
-| 4 | `generate-svg-allowlist.js` | Single source of truth for the SVG sanitiser allowlist, PHP -> JS. |
-| 5 | `generate-media-attributes.mjs` | Writes the atoms' attributes into each adopting block's committed `block.json` (marked `"_generated": "media-atoms"`) and the matching entries of… |
-| 6 | `generate-button-attributes.mjs` | Writes the built-in button kit's attributes into each declaring block's committed `block.json` (marked `"_generated": "button-kit"`) and the matching… |
-| 7 | `generate-carousel-dots-attributes.mjs` | Writes the carousel dots kit's attributes into each declaring block's committed `block.json` (marked `"_generated": "carousel-dots"`) and the matching… |
-| 8 | `run-motion-fx-generators.js` | motion-fx generator chain (seed-motion-fx-registry.py, generate-fx-effects-php.py, generate-fx-qualifying-blocks.py, generate-motion-presets-json.py). |
+| 2 | `sync-block-composition.py` | every sgs/* block has a row in scripts/data/block-composition.json. |
+| 3 | `check-focus-switch-home.js` | The "Keyboard focus" switch (`sgsFocusRests`) is one block-wide row, not a panel of its own (Bean, 2026-11-25). Where it lands depends on the block (Bean… |
+| 4 | `generate-icons.js` | Generates includes/lucide-icons.php from lucide-static SVG files, plus the SGS icon library (assets/icons/sgs-icons.json) merged into the same PHP map so… |
+| 5 | `generate-extension-attributes.js` | Single source of truth for the cross-block `sgs*` editor-extension attributes. |
+| 6 | `generate-svg-allowlist.js` | Single source of truth for the SVG sanitiser allowlist, PHP -> JS. |
+| 7 | `generate-media-attributes.mjs` | Writes the atoms' attributes into each adopting block's committed `block.json` (marked `"_generated": "media-atoms"`) and the matching entries of… |
+| 8 | `generate-button-attributes.mjs` | Writes the built-in button kit's attributes into each declaring block's committed `block.json` (marked `"_generated": "button-kit"`) and the matching… |
+| 9 | `generate-carousel-dots-attributes.mjs` | Writes the carousel dots kit's attributes into each declaring block's committed `block.json` (marked `"_generated": "carousel-dots"`) and the matching… |
+| 10 | `run-motion-fx-generators.js` | motion-fx generator chain (seed-motion-fx-registry.py, generate-fx-effects-php.py, generate-fx-qualifying-blocks.py, generate-motion-presets-json.py). |
 
-**8 gating scripts.** Regenerate this whole section with:
+**10 gating scripts.** Regenerate this whole section with:
 
 ```bash
 python plugins/sgs-blocks/scripts/generate-tooling-catalogue.py
@@ -49,9 +51,14 @@ python plugins/sgs-blocks/scripts/generate-tooling-catalogue.py
 
 ### I/O inventory — what each prebuild + commit-gate script reads/writes
 
-Scope: every script actually executed by the **prebuild chain** (8 resolved scripts) and the **commit-gate chain** (`.githooks/sgs-gates.sh`, 1 resolved scripts) — 9 unique scripts after de-duplication (2 run in both chains). This is the set that runs automatically, so it is the set documented with inputs/outputs first; the other ~450 scripts in the full library below are NOT covered here.
+Scope: every script actually executed by the **prebuild chain** (10 resolved scripts) and the **commit-gate chain** (`.githooks/sgs-gates.sh`, 1 resolved scripts) — 11 unique scripts after de-duplication (2 run in both chains). This is the set that runs automatically, so it is the set documented with inputs/outputs first; the other ~450 scripts in the full library below are NOT covered here.
 
 Every field below is extracted from the script's own executable code (regex over `open()`/`.read_text()`/`.write_text()`/`fs.readFileSync`/`fs.writeFileSync`/`sqlite3.connect()`/SQL keywords/argparse/`sys.exit()`/`process.exitCode`) — **never from a docstring or comment**, per this generator's own stale-header finding above. A script with no recognised call shape (e.g. I/O built dynamically, or delegated to a helper module) shows **UNVERIFIED** rather than an invented mechanism. `Read-only` is stated explicitly whenever no write call site was found at all.
+
+**`plugins/sgs-blocks/scripts/check-focus-switch-home.js`** (build)
+- Reads: UNVERIFIED (no recognised read call site found)
+- Writes: `jsonPath`
+- Non-zero exit sites found: exit(2)
 
 **`plugins/sgs-blocks/scripts/consistency/build-roster.py`** (build)
 - Path constants: `OUT` = Path(__file__).parent / "roster.json"; `BLOCKS_DIR` = Path(__file__).parent.parent.parent / "src" / "blocks"
@@ -95,6 +102,13 @@ Every field below is extracted from the script's own executable code (regex over
 - Writes: **read-only** — no write call site found in source
 - Non-zero exit sites: UNVERIFIED (none found by regex — may exit via an uncaught exception, or always exit 0)
 
+**`plugins/sgs-blocks/scripts/sync-block-composition.py`** (build)
+- Reads: `composition`, `composition_file`, `manifest`
+- Writes: `composition`, `composition_file`
+- DB tables (sgs-framework.db): plugins
+- CLI flags read: `--check`, `--self-test`, `--write`
+- Non-zero exit sites: UNVERIFIED (none found by regex — may exit via an uncaught exception, or always exit 0)
+
 **`scripts/check-route-test-deletions.py`** (commit)
 - Reads: UNVERIFIED (no recognised read call site found)
 - Writes: **read-only** — no write call site found in source
@@ -107,7 +121,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 939 scripts
+#### `plugins/sgs-blocks/scripts/` — 942 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -214,7 +228,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-exit-guards.py` | manifest | Fail when a PHP file's direct-access guard names a constant WordPress never defines. |
 | `check-extension-roster.js` | manifest+script-call+skill | Fails when src/blocks/extensions/extension-roster.json drifts from the code it describes. The roster feeds… |
 | `check-focus-rests-static.py` | manifest | a static stylesheet hover look keeps the resting look on keyboard focus when asked. |
-| `check-focus-switch-home.js` | manifest+script-call | The "Keyboard focus" switch (`sgsFocusRests`) is one block-wide row, not a panel of its own (Bean, 2026-11-25). Where it lands depends on the block… |
+| `check-focus-switch-home.js` | manifest+npm+script-call | The "Keyboard focus" switch (`sgsFocusRests`) is one block-wide row, not a panel of its own (Bean, 2026-11-25). Where it lands depends on the block… |
 | `check-focus-system.js` | manifest+npm+script-call | .claude/plans/archive/2026-10-17-unified-focus-system.md §3). One focus system file |
 | `check-font-weight-allowlist.py` | manifest+npm | Gate: every font-weight a PHP file prints is allowlisted, never stripped or only escaped. |
 | `check-framework-db-resolver.py` | manifest+script-call | every script a reseed runs asks lib/framework_db for its database. |
@@ -249,7 +263,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-motion-off-switch-coverage.py` | manifest | Detector: which motion effects honour the per-tier off switch (Spec 38A). |
 | `check-motion-paint-slots.py` | — | every paint slot has one owner or a refusal (Spec 38A FR-38A-49, section 10). |
 | `check-motion-param-reads.py` | — | : every effect parameter is read by that effect's runtime (FR-38A-48). |
-| `check-motion-part-render-paths.py` | script-call | every offered motion part reaches an element on every render path (Spec 38A |
+| `check-motion-part-render-paths.py` | manifest+script-call | every offered motion part reaches an element on every render path (Spec 38A |
 | `check-motion-part-selectors.py` | script-call | every declared motion part reaches an element (Spec 38A section 6.2, FR-38A-16). |
 | `check-motion-pause-control.py` | manifest+npm | content that moves on its own carries the shared pause control. |
 | `check-motion-schema.py` | script-call | the sgsMotion schema is well formed and complete (Spec 38A FR-38A-2, FR-38A-55). |
@@ -355,7 +369,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `db-consistency/check_variant_reseed.py` | script-call | Check #5: variant_slots ↔ block.json determinism. |
 | `db-consistency/models.py` | script-call | shared data types for the F6 DB-consistency suite. |
 | `db-consistency/run.py` | manifest+npm+script-call+skill+test-import | F6 DB-as-code consistency suite shared runner. |
-| `dbschema/block-source-choices.js` | script-call | The allowed values of a block's "choose from a list" settings, read from the block's own editor source. |
+| `dbschema/block-source-choices.js` | script-call+test-import | The allowed values of a block's "choose from a list" settings, read from the block's own editor source. |
 | `dbschema/block-source-php.php` | script-call | What a block's own PHP states about its settings, read with PHP's tokenizer. |
 | `dbschema/block_source.py` | script-call+test-import | What a block's own source declares that block.json does not: allowed values and item fields. |
 | `dbschema/capture_seed_data.py` | manifest+script-call | Capture the Phase-1 Group-5 seed tables from a LIVE database into data files. |
@@ -483,7 +497,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `image-sequence-prep.py` | — | turns a video into frames the sgs/image-sequence block can use. |
 | `inspector-scan/core/baseline.js` | manifest+script-call+skill+test-import | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.7 source=spec evidence=hybrid baseline shape (keyed… |
 | `inspector-scan/core/block-files.js` | script-call | The per-block source context every rule shares. A block's behaviour is not only in edit.js and render.php: edit.js imports components from inside the… |
-| `inspector-scan/core/components.js` | manifest+script-call+skill | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.5 source=file evidence=live-read… |
+| `inspector-scan/core/components.js` | manifest+script-call+skill+test-import | GROUND-TRUTH: spec=.claude/reports/2026-08-03-spec35-scanner/02-scanner-architecture.md §4.5 source=file evidence=live-read… |
 | `inspector-scan/core/extensions.js` | manifest+script-call+test-import | GROUND-TRUTH: spec=task brief 2026-08-08 (extensionsDir plumbing) source=file evidence=live-read plugins/sgs-blocks/src/blocks/extensions/ on… |
 | `inspector-scan/core/finding.js` | manifest+script-call | GROUND-TRUTH: spec=none source=file evidence=live-read plugins/sgs-blocks/scripts/inspector-scan/core/roster.js (`BLOCKS_DIR =… |
 | `inspector-scan/core/golden.js` | manifest+script-call | core/golden.js — the shared GOLDEN-CONTROL engine (C4 step 1, 2026-08-19). |
@@ -534,6 +548,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/button-block-json.mjs` | script-call | Writes the built-in button kit's attributes into each declaring block's committed `block.json`, and the framework-database override entries that… |
 | `lib/carousel-dots-block-json.mjs` | script-call | Writes the carousel dots kit's attributes into each declaring block's committed `block.json`, and the framework-database override entries that… |
 | `lib/cart-trigger-sweep.php` | script-call | The cart trigger sweep's rewrite: the icon button's and the text pill's separate padding, size and radius become one shared set. |
+| `lib/changed_blocks.py` | manifest+script-call | which block folders under src/blocks/ this branch has changed. |
 | `lib/colour-panel-rows.js` | manifest+script-call | Reads the rows each block hands its main `SgsColourPanel`, and where the two kits mount, for check-colour-count.py. |
 | `lib/context-keys.js` | script-call | The one answer to "is this context key consumed?" for check-dead-controls.js, check-editor-render-parity.js and the wiring-fingerprint gate. A key is… |
 | `lib/e14-js-leaf.js` | script-call | E14: a control whose element no PHP markup emits because front-end JS builds it (`const time = el( 'span', 'sgs-x__time', '0:00' );`). |
@@ -559,6 +574,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/render_emits.py` | script-call | render_emits -- does a block's own render emit a given attribute? |
 | `lib/scalar_tier_rules.py` | script-call+test-import | Rules for attributes that moved from one scalar to a {desktop, tablet, mobile} object. |
 | `lib/setting_record_cache.py` | script-call+test-import | Keeps the setting-record render cache (setting-record/render.py::CACHE_ROOT) from growing without end. |
+| `lib/setting_record_fast.py` | manifest | the build gate `setting-record/check.py --changed`, with the run-long memos switched on. |
 | `lib/site-secrets.mjs` | script-call+test-import | A site's login file and key for the plugin's Node probes: they come from the site's entry in scripts/computed-route/calibration-targets.json… |
 | `lib/site_secrets.py` | script-call+test-import | A site's secrets file and key, from its entry in scripts/computed-route/calibration-targets.json. |
 | `lib/spacing-sweep.php` | script-call | The spacing migration's attribute rewrite: the one function the WP-CLI sweep of saved content |
@@ -968,6 +984,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `sweep-builtin-button-attrs.php` | manifest+script-call | WP-CLI sweep: the built-in button migration's rename and reshape of saved content. |
 | `sweep-cart-trigger-attrs.php` | script-call | WP-CLI sweep: the basket trigger's shared settings (one radius, size and padding for the icon button and the text pill). |
 | `sweep-spacing-attrs.php` | script-call | WP-CLI sweep: the spacing migration's move of saved flat padding and margin into the owned attributes. |
+| `sync-block-composition.py` | manifest+npm+script-call | every sgs/* block has a row in scripts/data/block-composition.json. |
 | `sync-business-info.py` | script-call+skill+test-import | Tier-1 business-data extractor + pusher (D325, Spec 33 FR-33-14). |
 | `sync-container-wrapping-blocks.py` | script-call+test-import | Detects every SGS block that is container-bearing (wraps children via InnerBlocks, |
 | `sync-snapshot-shadow-presets.py` | manifest | Every client theme snapshot carries the framework's shadow presets, shadow colour and hover map. |
@@ -1051,7 +1068,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1060 scripts
+#### `scripts/` — 1061 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1963,7 +1980,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/residual-classify.mjs` | — | Classifies a Fill run's UNMAPPED rows the way the residual Custom CSS pass does (lib/fill-residual-css.mjs::classifyRow): residual (class a: all five… |
 | `computed-route/tools/retire-calibration.mjs` | hook+manifest+npm+script-call | The detector for retiring calibration (the browser that measured every block on a site, with its cache bookkeeping): the setting record (DB table… |
 | `computed-route/tools/route-sweep.mjs` | manifest+script-call | The all-client regression sweep: proposes (and optionally Fills) every surface of every client from frozen saved records, offline, and compares the… |
-| `computed-route/tools/run-tests.mjs` | manifest+script-call | The route's test command: `node scripts/computed-route/tools/run-tests.mjs [test file ...]` (default every tests/*.test.mjs), which is also `npm… |
+| `computed-route/tools/run-tests.mjs` | manifest+script-call | The route's test command: `node scripts/computed-route/tools/run-tests.mjs [--live] [test file ...]` (default every tests/*.test.mjs; with `--live`… |
 | `computed-route/tools/run-timings.mjs` | manifest+script-call | Times the stages of site runs and records the machine's load beside them (lib/run-timings.mjs). |
 | `computed-route/tools/scratch-target.mjs` | manifest+script-call | Records a scratch copy of a local mirror as a site target, so a route run can name it with `--site` (lib/site-targets.mjs). |
 | `computed-route/tools/serve-draft.mjs` | hook+script-call | Serves a draft folder in a process of its own (lib/draft.mjs::serveDraftApart starts it): node scripts/computed-route/tools/serve-draft.mjs <folder>… |
@@ -2068,6 +2085,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/neutralise.mjs` | manifest+script-call | "Does it paint?" (Spec 48 route-accuracy R5, GAP-CHECKLIST 8): a layout difference is proven inert in the open live page instead of judged by a rule.… |
 | `parity/lib/paint.mjs` | manifest+script-call+test-import | Where a pair's properties are painted, for draft-live-walk.mjs's in-page collectors: collect.mjs::collectPair and hoverStyles rebuild these from… |
 | `parity/lib/parts.mjs` | manifest+script-call+skill+test-import | Inner interactive parts and effect layers (GAP-CHECKLIST.md section 29). The hover pass reads each pair's own element; the links, buttons and toggles… |
+| `parity/lib/playwright-path.mjs` | manifest+script-call | Where the walker loads Playwright from. A checkout with no `plugins/sgs-blocks/node_modules` (a fresh worktree) still has the route's own pinned… |
 | `parity/lib/prime.mjs` | manifest+script-call | The walker's live-side priming (config field `live.prime`): before the live page's first load, each entry is sent in order in the live page's own… |
 | `parity/lib/ratio.mjs` | manifest+script-call+skill+test-import | The computed forms of `aspect-ratio`: "auto", "16 / 9", "1.5" (one number is "n / 1") and "auto 16 / 9". |
 | `parity/lib/ref-trace.mjs` | manifest+script-call | Ref tracing (GAP-CHECKLIST.md section 16). A config with `refPrefix` (e.g. 'cr-ref-') gets, on every style, hover and box row, the measured live… |
