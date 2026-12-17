@@ -8,11 +8,11 @@ Discovers by glob, not by list:
 A script that does not mention a flag in its source is shown as "n/a" for it, not as a failure. Writes nothing;
 exits 1 when any run fails. Run from anywhere:  python plugins/sgs-blocks/scripts/run-motion-gates.py [--jobs N]
 
---jobs N runs N scripts at a time (default 1, one after another) and the table keeps discovery order. That is safe
-because every script writes only to its own temp folder under --check and --self-test (the real-tree writes sit behind
---fix/--apply/--update-baseline, which this runner never passes). The default stays 1 because the full tier already
-runs six gates at once: four motion scripts on top of that pushed check-motion-entrance-cascade.py --self-test from
-33s to past the 600s timeout on a loaded machine (2026-11-11) and failed gate:full. Self-test: --self-test.
+--jobs N runs N scripts at a time (default one per logical CPU, lib/machine_cores.py; 1 = one after another) and the table
+keeps discovery order. That is safe because every script writes only to its own temp folder under --check and --self-test
+(the real-tree writes sit behind --fix/--apply/--update-baseline, which this runner never passes), and none of them reaches
+a live site: check-motion-stagger-drift.py --site reads one over REST, but only by hand, and this runner never passes it.
+Self-test: --self-test.
 """
 from __future__ import annotations
 
@@ -22,6 +22,9 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from machine_cores import default_workers  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 SCRIPTS = Path(__file__).resolve().parent
@@ -47,7 +50,7 @@ def run(script: Path, flag: str) -> tuple[str, float, str]:
     return ("ok" if done.returncode == 0 else "FAIL"), time.monotonic() - started, tail
 
 
-DEFAULT_JOBS = 1
+DEFAULT_JOBS = default_workers()
 
 
 def discover(scripts: Path = SCRIPTS) -> list[tuple[Path, str]]:
@@ -92,6 +95,8 @@ def self_test() -> int:
         return found
 
     real, planted = problems_with(execute), problems_with(finishing_order)
+    if DEFAULT_JOBS != default_workers() or DEFAULT_JOBS < 1:
+        real.append(f"the default jobs ({DEFAULT_JOBS}) are not the machine's logical CPUs ({default_workers()})")
     for line in real:
         print("FAIL", line)
     if not planted:

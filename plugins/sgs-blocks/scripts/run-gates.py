@@ -67,6 +67,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 import setting_record_cache  # noqa: E402
+from machine_cores import default_workers  # noqa: E402
 
 if sys.stdout.encoding is None or sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -513,6 +514,10 @@ def do_self_test() -> int:
     with contextlib.redirect_stdout(io.StringIO()):
         execute(stub_gates, "self-test", False, 1, runner=lambda g: (serial.append(g["id"]) or 0, "", 0.0))
     check("--jobs 1 runs in roster order", serial == [g["id"] for g in stub_gates], str(serial))
+    helped = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--help"], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace").stdout
+    check("the default --jobs is one gate per logical CPU of this machine (machine_cores), not a number set for one PC",
+          f"(default {default_workers()}: one per logical CPU" in " ".join(helped.split()), " ".join(helped.split())[-300:])
 
     # 5. An unrecognised interpreter is refused, not shelled out blindly.
     code, out, _ = run_one({"id": "_st_bad", "cmd": "rm -rf /"})
@@ -658,12 +663,12 @@ def main() -> int:
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="stream output of passing gates too")
     # Gates run side by side by default: each is its own process writing only to its own temp
-    # paths, and a full-tier run at 1, 4 and 6 at once gave identical verdicts (720s, 242s,
-    # 151s on a 12-thread machine). Half the logical CPUs, at most 6, leaves room for the
-    # gates that spawn their own workers. --jobs 1 runs them one at a time for debugging.
-    default_jobs = max(1, min(6, (os.cpu_count() or 2) // 2))
+    # paths, and a full-tier run at 1, 4 and 6 at once gave identical verdicts. One gate per
+    # logical CPU (lib/machine_cores.py); the gates that spawn their own workers share the
+    # machine with the rest. --jobs 1 runs them one at a time for debugging.
+    default_jobs = default_workers()
     ap.add_argument("--jobs", type=int, default=default_jobs, metavar="N",
-                    help=f"run N gates at once (default {default_jobs}: half the CPUs, at most 6; 1 = one at a time)")
+                    help=f"run N gates at once (default {default_jobs}: one per logical CPU; 1 = one at a time)")
     args = ap.parse_args()
 
     if args.self_test:

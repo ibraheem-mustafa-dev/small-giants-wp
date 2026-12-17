@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { recordTree, settle, scrollThrough, breakpoints, probeTargets } from './lib/page.mjs';
 import { blockNoisy, makeViewer } from './lib/session.mjs';
@@ -381,7 +382,7 @@ if ( cfg.mode === 'hash' ) {
 			tasks.push( async () => [ side, st.name, await hashJob( st, side ) ] );
 		}
 	}
-	const res = await pool( tasks, cfg.jobs || 6 );
+	const res = await pool( tasks, cfg.jobs || Math.max( 1, Math.floor( os.availableParallelism() / 2 ) ) );
 	for ( const side of sides ) {
 		const states = {};
 		res.filter( ( r ) => r[ 0 ] === side ).forEach( ( [ , n, r ] ) => ( states[ n ] = r ) );
@@ -395,7 +396,7 @@ if ( cfg.mode === 'hash' ) {
 			tasks.push( async () => [ side, await domJob( job, side ) ] );
 		}
 	}
-	const res = await pool( tasks, cfg.jobs || 6 );
+	const res = await pool( tasks, cfg.jobs || Math.max( 1, Math.floor( os.availableParallelism() / 2 ) ) );
 	const fails = {};
 	const absent = {};
 	res.forEach( ( [ side, r ] ) => {

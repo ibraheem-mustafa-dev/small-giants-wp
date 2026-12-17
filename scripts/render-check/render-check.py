@@ -3,7 +3,7 @@
 
   python scripts/render-check/render-check.py --from local-mamas --before <checkout|site> --after <checkout|site>
       [--step CMD]... [--seed-step CMD]... [--target mamas-test] [--accepted FILE|none] [--only state,state]
-      [--motion no-preference|reduce] [--jobs 6] [--keep] [--keep-shots] [--out DIR]
+      [--motion no-preference|reduce] [--jobs N] [--keep] [--keep-shots] [--out DIR]
   python scripts/render-check/render-check.py --self-test [--main-build DIR] [--cards-build DIR]
 
 Two scratch copies of the mirror are made (scripts/local-wp/scratch-mirror.sh): side a gets the before build, side b
@@ -39,6 +39,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1] / "plugins" / "sgs-blocks" / "scripts" / "lib"))
+from machine_cores import default_workers  # noqa: E402
 import rc_compare as cmp  # noqa: E402
 import rc_report  # noqa: E402
 import rc_site as site  # noqa: E402
@@ -318,7 +320,9 @@ def main() -> int:
     ap.add_argument("--accepted", help="accepted-differences file, or `none`")
     ap.add_argument("--only", help="comma-separated state names")
     ap.add_argument("--motion", default="no-preference", choices=("no-preference", "reduce"))
-    ap.add_argument("--jobs", type=int, default=6)
+    # Browser pages at once on the scratch copies: half the logical CPUs (the old default, 6, was half of that machine's 12 threads). A fixed pool
+    # with no load check, so each page also has a processor for the copy's PHP.
+    ap.add_argument("--jobs", type=int, default=default_workers(0.5), help=f"browser pages at once (default {default_workers(0.5)}: half the logical CPUs)")
     ap.add_argument("--keep", action="store_true", help="leave the copies for inspection (drop them with scratch-mirror.sh)")
     ap.add_argument("--keep-shots", action="store_true", help="keep the raw captures (dom-r1, dom-r2, hash, hash-r2) after the report")
     ap.add_argument("--out")

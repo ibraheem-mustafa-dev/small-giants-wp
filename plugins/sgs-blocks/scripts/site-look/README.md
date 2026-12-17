@@ -6,7 +6,7 @@ The cloning route needs two things about a block: where each of its settings pai
 
 ```
 python site_look.py --snapshot sites/<client>/theme-snapshot.json --site <site> --out DIR --blocks sgs/button,sgs/cart [--woocommerce]
-python site_look.py --snapshot ... --site <site> --out DIR --all --jobs 4
+python site_look.py --snapshot ... --site <site> --out DIR --all [--jobs N]     N blocks at once; default a quarter of the logical CPUs, at least 2
 python site_look.py ... --check-parts      the completeness check: every part of the block's own that the record places is drawn by a render, or listed in unreachable-parts.json
 python -m pytest tests                     each mechanism has a test that fails with SITE_LOOK_MUTATE=<mechanism>
 ```

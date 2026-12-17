@@ -30,6 +30,14 @@ def build(tmp: Path, short: str, snapshot: dict | None = None, woocommerce: bool
     return json.loads((tmp / 't' / f'{short}.json').read_text(encoding='utf-8'))
 
 
+def test_default_jobs_follow_the_machine():
+    """--jobs defaults to a quarter of this machine's logical CPUs (at least 2), never a number chosen for one PC."""
+    sys.path.insert(0, str(LOOK.parents[1] / 'scripts' / 'lib'))
+    from machine_cores import default_workers
+    out = subprocess.run([sys.executable, str(LOOK / 'site_look.py'), '--help'], capture_output=True, text=True).stdout
+    assert f"default {default_workers(0.25, minimum=2)}: a quarter of the logical CPUs" in ' '.join(out.split())
+
+
 def mamas() -> dict:
     return json.loads(SNAPSHOT.read_text(encoding='utf-8'))
 

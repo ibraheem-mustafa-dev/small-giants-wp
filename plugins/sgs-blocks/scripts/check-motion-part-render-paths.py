@@ -247,7 +247,7 @@ def render_all(fixture: dict, blocks: dict[str, dict]) -> dict[str, dict[str, di
     workdir = Path(tempfile.mkdtemp(prefix="motion-render-paths-"))
     results: dict[str, dict[str, dict]] = {}
     try:
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=os.cpu_count() or 8) as pool:
             for (slug, pid, _a, _p), res in zip(jobs, pool.map(lambda j: php_render(j[0], j[2], j[3], workdir), jobs)):
                 results.setdefault(slug, {})[pid] = res
     finally:

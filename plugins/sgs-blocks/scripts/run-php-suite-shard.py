@@ -49,6 +49,9 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from machine_cores import default_workers  # noqa: E402
+
 _PLUGIN_DIR = Path(__file__).resolve().parent.parent
 _TIMES_JSON = _PLUGIN_DIR / "scripts" / "data" / "php-suite-times.json"
 _PHPUNIT = ["php", "vendor/bin/phpunit"]
@@ -246,6 +249,12 @@ def do_self_test() -> int:
         if not cond:
             failures.append(name)
 
+    helped = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--help"], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace").stdout
+    check("--each-alone runs one test file per logical CPU by default (machine_cores), not a number set for one PC",
+          default_workers() >= 1 and f"default: one per logical CPU ({default_workers()})" in " ".join(helped.split()),
+          " ".join(helped.split())[-300:])
+
     files = [f"tests/php/T{i:02d}Test.php" for i in range(20)]
     times = {f: float(i + 1) for i, f in enumerate(files[:18])}  # the last two have no recorded time
     parts = plan(files, times, 6)
@@ -307,7 +316,8 @@ def main() -> int:
     ap.add_argument("--plan", action="store_true", help="print each part's files instead of running one")
     ap.add_argument("--times-from", metavar="JUNIT_XML", help="rewrite the times file from a whole-suite JUnit log")
     ap.add_argument("--each-alone", action="store_true", help="run every test file in its own process")
-    ap.add_argument("--jobs", type=int, default=6, metavar="N", help="with --each-alone, files run at once (default 6)")
+    ap.add_argument("--jobs", type=int, default=default_workers(), metavar="N",
+                    help=f"with --each-alone, files run at once (default: one per logical CPU ({default_workers()}))")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
 

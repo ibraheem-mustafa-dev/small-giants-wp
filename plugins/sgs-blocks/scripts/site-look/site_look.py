@@ -54,7 +54,9 @@ PLUGIN = HERE.parents[1]
 REPO = PLUGIN.parents[1]
 SETREC = PLUGIN / 'scripts' / 'setting-record'
 sys.path.insert(0, str(SETREC))
+sys.path.insert(0, str(PLUGIN / 'scripts' / 'lib'))
 
+from machine_cores import default_workers  # noqa: E402
 import computed as CP  # noqa: E402
 import host_block as H  # noqa: E402
 import instances as I  # noqa: E402
@@ -1732,7 +1734,9 @@ def main(argv=None) -> int:
     ap.add_argument('--blocks')
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--woocommerce', action='store_true')
-    ap.add_argument('--jobs', type=int, default=4)
+    # A quarter of the logical CPUs, at least 2: each block's render takes its own CPU-count of render workers (setting-record/render.py::WORKERS)
+    default_jobs = default_workers(0.25, minimum=2)
+    ap.add_argument('--jobs', type=int, default=default_jobs, help=f'blocks built at once (default {default_jobs}: a quarter of the logical CPUs, at least 2)')
     ap.add_argument('--check-parts', action='store_true', help='fail when a part the record places is drawn by no render and not listed in unreachable-parts.json')
     ap.add_argument('--per-client-facts', action='store_true',
                     help="read the value forms and content facts under this client's CSS instead of taking the shared ones")

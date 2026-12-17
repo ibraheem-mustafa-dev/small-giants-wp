@@ -16,8 +16,8 @@ const configs = Array.isArray( defaultConfig )
 	? defaultConfig
 	: [ defaultConfig ];
 
-// SGS_BUILD_WORKERS (a whole number) caps the minifier's worker count on a machine short of memory. Unset keeps the
-// default of one worker per CPU.
+// SGS_BUILD_WORKERS (a whole number) sets the minifier's worker count. Unset keeps the default of one worker per CPU, which is
+// what a build wants on any machine with the memory for it; set it only to hold a build back (a machine sharing its memory).
 const buildWorkers = Number.parseInt( process.env.SGS_BUILD_WORKERS || '', 10 );
 if ( buildWorkers > 0 ) {
 	for ( const config of configs ) {
