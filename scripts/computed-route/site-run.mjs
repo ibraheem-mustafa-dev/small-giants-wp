@@ -92,7 +92,7 @@ import { isContentOnlySurface, isUnwalkedWooPage, wooContentRole } from './lib/s
 import { walkChecked } from './lib/site-check-openers.mjs';
 import { failureClass, failureCounts } from './lib/failure-class.mjs';
 import { walkArgs, walkNone } from './lib/site-run-walk.mjs';
-import { openerRow, openersUnrecorded } from './lib/site-run-opener-row.mjs';
+import { openerRow, openersUnrecorded, needsShopAddresses } from './lib/site-run-opener-row.mjs';
 import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
 import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
@@ -1008,9 +1008,10 @@ async function siteRun( argv, openRecord ) {
 	} );
 	// The order confirmation is read at a real order: one test order (pending, so no email) for the run, deleted at its end.
 	const shown = {};
-	// The shop templates' live addresses and the checkout walk's basket product, asked of the live site once (read-only).
+	// The shop templates' live addresses (also where a flow a product opens is read) and the checkout walk's basket product, asked of
+	// the live site once (read-only).
 	let liveFacts = null;
-	if ( keys.some( ( k ) => [ 'single-product', 'archive-product', 'checkout' ].includes( surfaces[ k ]?.target?.template ) ) ) {
+	if ( needsShopAddresses( keys, surfaces, rows ) ) {
 		try {
 			liveFacts = readLiveFacts( runPhp( liveFactsPhp( { productSlugs: draftProductSlugs( keys.map( ( k ) => intake.skeletons?.[ surfaces[ k ].intakeSurface ]?.route ) ) } ) ) );
 		} catch ( e ) {

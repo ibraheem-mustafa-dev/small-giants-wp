@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { openerRow, openersUnrecorded } from '../lib/site-run-opener-row.mjs';
+import { openerRow, openersUnrecorded, needsShopAddresses } from '../lib/site-run-opener-row.mjs';
 import { liveAddress, runExit, stageRecord } from '../site-run.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -60,4 +60,14 @@ test( 'MUST FAIL: a modal or flow surface in a page map that records no opener i
 	const status = { 'modal-x': { openers: stageRecord( { ok: true, skipped: 'read at the home page, where it is not placed' } ) } };
 	assert.equal( runExit( status, { strict: true } ), 1, '--strict fails a surface read at the home page for want of a recorded opener' );
 	assert.equal( runExit( status ), 0, 'a run without --strict still passes' );
+} );
+
+test( 'MUST FAIL: a run of only a flow a product opens asks for the live shop addresses, so it is not read at the home page', () => {
+	const surfaces = { lens: { target: { postId: 120 } }, guide: { target: { postId: 118 } }, home: { target: { postId: 1 } }, product: { target: { template: 'single-product' } } };
+	assert.equal( needsShopAddresses( [ 'lens' ], surfaces, ROWS ), true, 'the lens flow is read at the product, whose address comes from the live shop' );
+	assert.equal( needsShopAddresses( [ 'product' ], surfaces, ROWS ), true, 'a product template surface, as before' );
+	// Negative controls: a modal a page opens and a plain page need no shop query.
+	assert.equal( needsShopAddresses( [ 'guide', 'home' ], surfaces, ROWS ), false );
+	const siteRun = fs.readFileSync( path.join( HERE, '..', 'site-run.mjs' ), 'utf8' );
+	assert.ok( siteRun.includes( 'if ( needsShopAddresses( keys, surfaces, rows ) ) {' ), 'site-run asks for the live shop facts by this rule' );
 } );
