@@ -48,7 +48,7 @@ test( 'MUST FAIL: the builder is asked for each SGS block once, with the client 
 	const many = fakeStart();
 	await prepareLooksAhead( Array.from( { length: 20 }, ( _, i ) => `sgs/b${ i }` ), 'acme', { repo, dir, build: true, start: many.start, jobs: 9 } );
 	assert.equal( many.calls[ 0 ].args[ many.calls[ 0 ].args.indexOf( '--jobs' ) + 1 ], '9' );
-	// By default the builder beside the browsers takes 4 workers however many the machine has room for.
+	// By default the builder beside the browsers takes half the workers the machine has room for (SGS_LOOK_JOBS or the worker ceiling).
 	const was = process.env.SGS_LOOK_JOBS;
 	process.env.SGS_LOOK_JOBS = '12';
 	const dflt = fakeStart();
@@ -57,7 +57,7 @@ test( 'MUST FAIL: the builder is asked for each SGS block once, with the client 
 	} finally {
 		undefined === was ? delete process.env.SGS_LOOK_JOBS : ( process.env.SGS_LOOK_JOBS = was );
 	}
-	assert.equal( dflt.calls[ 0 ].args[ dflt.calls[ 0 ].args.indexOf( '--jobs' ) + 1 ], '4' );
+	assert.equal( dflt.calls[ 0 ].args[ dflt.calls[ 0 ].args.indexOf( '--jobs' ) + 1 ], '6' );
 } );
 
 test( 'a client that runs a shop gets the shop flag, as prepareLooks gives it', async () => {

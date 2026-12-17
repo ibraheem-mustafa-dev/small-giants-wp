@@ -14,6 +14,12 @@ test( 'MUST FAIL: the machine has room only while the processor, memory and C: e
 	assert.equal( hasRoom( room, { ...ROOM, freeMemBytes: room.freeMem + 1 } ), false, 'a caller\'s own limit is used' );
 } );
 
+test( 'MUST FAIL: the floors are crash floors, not a reserve: 2 GB of memory, a processor under 95% busy, 10 GB on C:', () => {
+	const GB = 1024 ** 3;
+	assert.deepEqual( ROOM, { cpuBusy: 0.95, freeMemBytes: 2 * GB, freeCBytes: 10 * GB } );
+	assert.equal( hasRoom( { cpuBusy: 0.9, freeMem: 3 * GB, freeC: 10 * GB } ), true, 'a busy machine with 3 GB free still has room' );
+} );
+
 test( 'MUST FAIL: a load sample gives the share of processor time not idle between two readings, and the free memory', async () => {
 	const GB = 1024 ** 3;
 	const reading = ( idle, busy ) => [ { times: { user: busy, nice: 0, sys: 0, idle, irq: 0 } }, { times: { user: busy, nice: 0, sys: 0, idle, irq: 0 } } ];

@@ -4,8 +4,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 const GB = 1024 ** 3;
-// The room one more worker needs: the processor busy below this share, and this much memory and space on C: free.
-export const ROOM = { cpuBusy: 0.85, freeMemBytes: 8 * GB, freeCBytes: 10 * GB };
+// The room one more worker needs. A run uses the machine, so these are floors against a crash and not a reserve: the processor
+// saturated (busy at or above 95%, where another worker only slows the rest and trips their timeouts), under 2 GB of memory free (a
+// browser or Python worker that cannot allocate dies), or under 10 GB free on C: (the disk-space floor).
+export const ROOM = { cpuBusy: 0.95, freeMemBytes: 2 * GB, freeCBytes: 10 * GB };
 
 // The machine's load: CPU busy share over `sampleMs`, free memory and free space on C:, in bytes. `cpus` and `freemem` are for tests.
 export async function machineLoad( sampleMs = 5000, { cpus = os.cpus, freemem = os.freemem } = {} ) {

@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { workerCeiling, siteCeiling, jobsFlag, workerPool, MIN_WORKERS } from '../lib/worker-pool.mjs';
+import os from 'node:os';
+import { workerCeiling, siteCeiling, jobsFlag, workerPool, MIN_WORKERS, WORKER_BYTES } from '../lib/worker-pool.mjs';
 import { parseArgs } from '../tools/route-sweep.mjs';
 
 const GB = 1024 ** 3;
@@ -31,16 +32,23 @@ async function peakOf( { items = 60, ticks = 4, loads = () => ROOMY, ...options 
 	return { peak, results, added, seen };
 }
 
-test( 'MUST FAIL: the ceiling follows the processors and the memory free now, and is never under three', () => {
-	assert.equal( workerCeiling( { cores: 32, freeMem: 40 * GB } ), 12 );
-	assert.equal( workerCeiling( { cores: 32, freeMem: 14 * GB } ), 7 );
-	assert.equal( workerCeiling( { cores: 4, freeMem: 40 * GB } ), MIN_WORKERS );
+test( 'MUST FAIL: the ceiling is every logical processor, held back only by the memory free now, and is never under three', () => {
+	assert.equal( workerCeiling( { cores: 32, freeMem: 40 * GB } ), 32 );
+	assert.equal( workerCeiling( { cores: 32, freeMem: 14 * GB } ), 14 );
+	assert.equal( workerCeiling( { cores: 8, freeMem: 40 * GB } ), 8 );
+	assert.equal( workerCeiling( { cores: 2, freeMem: 40 * GB } ), MIN_WORKERS );
 	assert.equal( workerCeiling( { cores: 32, freeMem: GB } ), MIN_WORKERS );
+} );
+
+test( 'MUST FAIL: with no argument the ceiling is derived from this machine, not a number chosen for one PC', () => {
+	assert.equal( workerCeiling(), workerCeiling( { cores: os.availableParallelism(), freeMem: os.freemem() } ) );
+	assert.equal( workerCeiling( { freeMem: 1000 * GB } ), Math.max( MIN_WORKERS, os.availableParallelism() ) );
+	assert.equal( WORKER_BYTES, GB );
 } );
 
 test( 'MUST FAIL: only a local copy takes more than three; a hosted site blocks bursts of loads', () => {
 	const machine = { cores: 32, freeMem: 40 * GB };
-	assert.equal( siteCeiling( 'local-acme', machine ), 12 );
+	assert.equal( siteCeiling( 'local-acme', machine ), 32 );
 	assert.equal( siteCeiling( 'acme-test', machine ), MIN_WORKERS );
 } );
 
@@ -53,20 +61,32 @@ test( 'MUST FAIL: --jobs is a whole number of workers, and absent means the mach
 	}
 } );
 
-test( 'MUST FAIL: a run with the machine to itself climbs from three workers to the ceiling, one at a time, and does every item once', async () => {
-	const { peak, results, added } = await peakOf( { items: 200, ticks: 12, ceiling: 8 } );
-	assert.equal( peak, 8 );
-	assert.deepEqual( added.slice( 0, 5 ), [ 4, 5, 6, 7, 8 ] );
+test( 'MUST FAIL: a run with the machine to itself doubles from three workers to the ceiling and does every item once', async () => {
+	const { peak, results, added } = await peakOf( { items: 200, ticks: 12, ceiling: 20 } );
+	assert.equal( peak, 20 );
+	assert.deepEqual( added.slice( 0, 3 ), [ 6, 12, 20 ] );
 	assert.deepEqual( [ ...results ].sort( ( a, b ) => a - b ), Array.from( { length: 200 }, ( _, i ) => i ) );
 } );
 
-test( 'MUST FAIL: a busy processor or little free memory keeps a run at three', async () => {
-	assert.equal( ( await peakOf( { ceiling: 8, loads: () => ( { ...ROOMY, cpuBusy: 0.95 } ) } ) ).peak, MIN_WORKERS );
-	assert.equal( ( await peakOf( { ceiling: 8, loads: () => ( { ...ROOMY, freeMem: 4 * GB } ) } ) ).peak, MIN_WORKERS );
+test( 'MUST FAIL: a saturated processor or memory under the floor keeps a run at three', async () => {
+	assert.equal( ( await peakOf( { ceiling: 8, loads: () => ( { ...ROOMY, cpuBusy: 0.97 } ) } ) ).peak, MIN_WORKERS );
+	assert.equal( ( await peakOf( { ceiling: 8, loads: () => ( { ...ROOMY, freeMem: GB } ) } ) ).peak, MIN_WORKERS );
+	assert.equal( ( await peakOf( { ceiling: 8, loads: () => ( { ...ROOMY, freeC: GB } ) } ) ).peak, MIN_WORKERS );
+} );
+
+test( 'MUST FAIL: a processor 90% busy or 4 GB of memory free is still room: only a crash floor holds a run back', async () => {
+	assert.equal( ( await peakOf( { items: 200, ticks: 12, ceiling: 8, loads: () => ( { ...ROOMY, cpuBusy: 0.9 } ) } ) ).peak, 8 );
+	assert.equal( ( await peakOf( { items: 200, ticks: 12, ceiling: 8, loads: () => ( { ...ROOMY, freeMem: 40 * GB } ) } ) ).peak, 8 );
+} );
+
+test( 'MUST FAIL: a growth step never takes more workers than the memory free beyond the floor holds', async () => {
+	// 5 GB free is 3 GB above the 2 GB floor: three workers a sample (a real run sees its free memory fall as they start), not the doubling.
+	const { added } = await peakOf( { items: 200, ticks: 12, ceiling: 32, loads: () => ( { ...ROOMY, freeMem: 5 * GB } ) } );
+	assert.deepEqual( added.slice( 0, 3 ), [ 6, 9, 12 ] );
 } );
 
 test( 'MUST FAIL: when free memory runs short, workers beyond three end after their item', async () => {
-	const { peak, seen, results } = await peakOf( { items: 200, ticks: 12, ceiling: 8, loads: ( n ) => ( n < 10 ? ROOMY : { ...ROOMY, freeMem: 4 * GB } ) } );
+	const { peak, seen, results } = await peakOf( { items: 200, ticks: 12, ceiling: 8, loads: ( n ) => ( n < 10 ? ROOMY : { ...ROOMY, freeMem: GB } ) } );
 	assert.ok( peak > MIN_WORKERS, 'it had grown first' );
 	assert.ok( seen.slice( -30 ).every( ( s ) => s.now <= MIN_WORKERS ), 'the last items ran three at a time' );
 	assert.equal( results.length, 200 );
@@ -99,4 +119,11 @@ test( 'MUST FAIL: the site run and the sweep take their workers from here', () =
 	assert.match( source, /workerPool\( list, fn, \{\s*jobs: asked, ceiling,/ );
 	assert.ok( parseArgs( [ '--records', 'r', '--out', 'o' ] ).jobs >= MIN_WORKERS );
 	assert.equal( parseArgs( [ '--records', 'r', '--out', 'o', '--jobs', '2' ] ).jobs, 2 );
+} );
+
+test( 'MUST FAIL: the ledger run, the apply and the look builder default from the machine, not from a number', () => {
+	const read = ( file ) => fs.readFileSync( new URL( file, import.meta.url ), 'utf8' );
+	assert.match( read( '../tools/ledger-run-all.mjs' ), /flag\( '--parallel', siteCeiling\( site \) \)/ );
+	assert.equal( ( read( '../apply.mjs' ).match( /flag\( '--jobs', workerCeiling\(\) \)/g ) ?? [] ).length, 2 );
+	assert.match( read( '../lib/setting-record.mjs' ), /jobs = Math\.max\( 1, Math\.floor\( lookJobs\(\) \/ 2 \) \)/ );
 } );

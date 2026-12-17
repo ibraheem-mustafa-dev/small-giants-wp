@@ -367,8 +367,8 @@ test( 'MUST FAIL: the workers of the look builder follow the free memory and pro
 	assert.equal( args[ args.indexOf( '--jobs' ) + 1 ], '9' );
 	const gb = 1024 ** 3;
 	assert.equal( lookJobs( { SGS_LOOK_JOBS: '3' } ), 3 );
-	assert.equal( lookJobs( {}, { cores: 32, freeMem: 40 * gb } ), 12 );
-	assert.equal( lookJobs( {}, { cores: 32, freeMem: 10 * gb } ), 5 );
+	assert.equal( lookJobs( {}, { cores: 32, freeMem: 40 * gb } ), 32 );
+	assert.equal( lookJobs( {}, { cores: 32, freeMem: 10 * gb } ), 10 );
 } );
 
 test( 'MUST FAIL: a setting that paints height and width keeps both properties, in a placed entry, a bare one and one placed from its row', () => {

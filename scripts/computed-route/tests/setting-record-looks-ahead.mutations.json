@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/setting-record.mjs",
-		"find": "jobs = Math.min( 4, lookJobs() )",
+		"find": "jobs = Math.max( 1, Math.floor( lookJobs() / 2 ) )",
 		"replace": "jobs = lookJobs()",
 		"why": "the builder beside the browsers takes every worker the machine has room for"
 	},

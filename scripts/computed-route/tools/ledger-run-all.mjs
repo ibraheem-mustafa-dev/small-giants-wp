@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time.
 //   node scripts/computed-route/tools/ledger-run-all.mjs <client> --site <scratch copy | url> --records <build dir> --out <run dir>
-//        [--parallel 4] [--only a,b] [--config <ledger-run.json>] [--draft-url <url>] [--prime-site <scratch copy address>]
+//        [--parallel n] [--only a,b] [--config <ledger-run.json>] [--draft-url <url>] [--prime-site <scratch copy address>]
 // Surfaces: one per folder of <records>/qa/fill. Writes <run dir>/<surface>/ledger.json (what ledger-compare.mjs and
 // register-status.mjs read) and <run dir>/<surface>.log. --config (default <records>/qa/ledger-run.json) names, per surface, the
 // draft route and live page a page-less surface is read at: { "surfaces": { "<slug>": { "route": "<draft route>", "live": "<path on the site>" } } }
@@ -9,11 +9,13 @@
 // read at rest and in every state its walker config holds (an overlay opened, a scrolled header, a sent form) and in the states --config
 // declares for it (tools/clone-ledger.mjs, lib/ledger-states.mjs). A surface whose live side needs a product in the basket is read only with
 // --prime-site <a scratch copy>: priming writes a session, so it never runs on --site; without it that surface fails (exit 3, no ledger).
-// Exit 0 when every surface ran, 1 when one failed (its log is named).
+// --parallel n: surfaces at once (default: lib/worker-pool.mjs::siteCeiling, every logical processor the memory holds on a local scratch copy and three on a hosted
+// site, which refuses bursts of automated loads). Exit 0 when every surface ran, 1 when one failed (its log is named).
 import fs from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
+import { siteCeiling } from '../lib/worker-pool.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
@@ -49,7 +51,7 @@ const run = ( s ) => new Promise( ( resolve ) => {
 const started = Date.now();
 const queue = [ ...surfaces ];
 const done = [];
-await Promise.all( Array.from( { length: Number( flag( '--parallel', 4 ) ) }, async () => {
+await Promise.all( Array.from( { length: Number( flag( '--parallel', siteCeiling( site ) ) ) }, async () => {
 	while ( queue.length ) {
 		done.push( await run( queue.shift() ) );
 	}

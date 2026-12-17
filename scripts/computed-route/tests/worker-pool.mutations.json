@@ -1,13 +1,13 @@
 [
 	{
 		"file": "lib/worker-pool.mjs",
-		"find": "cores * 3 / 8",
-		"replace": "cores / 8",
+		"find": "Math.min( cores, Math.floor( freeMem / WORKER_BYTES ) )",
+		"replace": "Math.min( Math.floor( cores / 8 ), Math.floor( freeMem / WORKER_BYTES ) )",
 		"why": "a run on its own leaves most of the processor idle"
 	},
 	{
 		"file": "lib/worker-pool.mjs",
-		"find": "Math.floor( freeMem / ( 2 * GB ) )",
+		"find": "Math.floor( freeMem / WORKER_BYTES )",
 		"replace": "Infinity",
 		"why": "the memory free now is ignored"
 	},
@@ -31,15 +31,27 @@
 	},
 	{
 		"file": "lib/worker-pool.mjs",
-		"find": "running < ceiling && hasRoom( now )",
-		"replace": "running < ceiling",
+		"find": "step > 0 && hasRoom( now )",
+		"replace": "step > 0",
 		"why": "a full machine is given more workers"
 	},
 	{
 		"file": "lib/worker-pool.mjs",
-		"find": "running < ceiling && hasRoom( now )",
-		"replace": "hasRoom( now )",
+		"find": "Math.min( running, ceiling - running, pending.length",
+		"replace": "Math.min( running, pending.length",
 		"why": "the ceiling is ignored"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "Math.floor( ( now.freeMem - ROOM.freeMemBytes ) / WORKER_BYTES )",
+		"replace": "Infinity",
+		"why": "a growth step ignores the memory free beyond the floor"
+	},
+	{
+		"file": "lib/worker-pool.mjs",
+		"find": "Math.min( running, ceiling",
+		"replace": "Math.min( 1, ceiling",
+		"why": "workers are added one at a time, not doubled"
 	},
 	{
 		"file": "lib/worker-pool.mjs",
@@ -76,5 +88,17 @@
 		"find": "flag( '--jobs' ) ?? workerCeiling()",
 		"replace": "flag( '--jobs' ) ?? 2",
 		"why": "the sweep is back on two"
+	},
+	{
+		"file": "apply.mjs",
+		"find": "flag( '--jobs', workerCeiling() ) ), readAndDecide",
+		"replace": "flag( '--jobs', 4 ) ), readAndDecide",
+		"why": "the apply is back on four"
+	},
+	{
+		"file": "tools/ledger-run-all.mjs",
+		"find": "flag( '--parallel', siteCeiling( site ) )",
+		"replace": "flag( '--parallel', 4 )",
+		"why": "the ledger run is back on four"
 	}
 ]

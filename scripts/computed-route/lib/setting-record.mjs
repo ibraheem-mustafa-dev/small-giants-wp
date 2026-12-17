@@ -106,7 +106,7 @@ const checked = new Set();
 // block is then checked for this process, so siteLook does not ask the builder again. Nothing is built with SGS_NO_SITE
 // set, for a client with no theme snapshot, or for blocks already checked. Returns the blocks the builder could not build.
 // `run` stands in for spawnSync (tests); `jobs` is how many are built at once.
-// The builder's worker processes per run: what the machine has room for (worker-pool.mjs::workerCeiling; a worker holds under 1 GB), or SGS_LOOK_JOBS.
+// The builder's worker processes per run: what the machine has room for (worker-pool.mjs::workerCeiling: a worker per logical processor, a worker holds under 1 GB), or SGS_LOOK_JOBS.
 export const lookJobs = ( env = process.env, machine = undefined ) => Math.max( 1, Number( env.SGS_LOOK_JOBS ) || workerCeiling( machine ) );
 // A block the builder could not build keeps its reason for this process: it is never built again, and siteLook reports the reason.
 const failures = new Map();
@@ -150,7 +150,7 @@ export function prepareLooks( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO
 // prepareLooks that follows still does that, finds the looks current and retries any block the builder could not build.
 // Resolves with the builder's exit code, or null when nothing was started (no build, no snapshot, no sgs block); never
 // rejects. `start` stands in for spawn (tests).
-export function prepareLooksAhead( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO, build = lookBuildOn(), start = spawn, jobs = Math.min( 4, lookJobs() ) } = {} ) {
+export function prepareLooksAhead( blocks, client, { dir = SITE_LOOK_DIR, repo = REPO, build = lookBuildOn(), start = spawn, jobs = Math.max( 1, Math.floor( lookJobs() / 2 ) ) } = {} ) {
 	const snapshot = path.join( repo, 'sites', String( client ), 'theme-snapshot.json' );
 	const sgs = [ ...new Set( blocks ) ].filter( ( b ) => ! checked.has( `${ dir }|${ client }|${ b }` ) && /^sgs\//.test( b ) );
 	if ( ! build || ! client || ! sgs.length || ! fs.existsSync( snapshot ) ) {

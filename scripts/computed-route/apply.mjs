@@ -5,7 +5,7 @@
 // The one block it adds is a bare decorative layer the draft paints and the post lacks (the layers family, lib/apply-family-layers.mjs):
 // an `sgs/decorative-image` inserted beside its draft siblings by an insert op of patch-block-attrs.php, rolled back by removing it.
 //   node scripts/computed-route/apply.mjs <client> [--surfaces a,b] [--families x,y] [--widths 1440,768,375]
-//        [--draft http://127.0.0.1:5181] [--site <local mirror or scratch copy>] [--jobs 4] [--fresh] [--retry] [--write]
+//        [--draft http://127.0.0.1:5181] [--site <local mirror or scratch copy>] [--jobs N] [--fresh] [--retry] [--write]
 // --site names the copy of the surfaces' site to read and write (it must share their post ids; default: the first surface's own);
 // a --write run on a scratch copy (`local-mediatest*`) runs from a git worktree.
 // Output in sites/<client>/build/qa/apply/: <surface>.plan.json (every target's outcome), summary.md, and with --write
@@ -36,6 +36,7 @@ import { changesPost, matches, patchesFor } from './lib/apply-ops.mjs';
 import { pendingProblem, recordChecks, undoneOf } from './lib/apply-run-files.mjs';
 import { writeAndCheck } from './lib/apply-write.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
+import { workerCeiling } from './lib/worker-pool.mjs';
 import { applyOptions } from './apply-options.mjs';
 import { loadDraftSource } from './lib/apply-intent.mjs';
 import { loadPanelGap } from './lib/apply-panel-gap.mjs';
@@ -320,7 +321,7 @@ export function applySite( { surfaces, named = null, targets, repo, write = fals
 async function main() {
 	const client = process.argv[ 2 ];
 	if ( ! client || client.startsWith( '--' ) ) {
-		console.error( 'usage: node scripts/computed-route/apply.mjs <client> [--surfaces a,b] [--families x,y] [--widths 1440,768,375] [--draft <origin>] [--site <local mirror or scratch copy>] [--jobs 4] [--fresh] [--allow-missing-paint sgs/a,sgs/b] [--write]' );
+		console.error( 'usage: node scripts/computed-route/apply.mjs <client> [--surfaces a,b] [--families x,y] [--widths 1440,768,375] [--draft <origin>] [--site <local mirror or scratch copy>] [--jobs N] [--fresh] [--allow-missing-paint sgs/a,sgs/b] [--write]' );
 		process.exit( 2 );
 	}
 	const write = has( '--write' );
@@ -470,7 +471,7 @@ async function main() {
 		};
 		// The browser closes with the last read: a run can wait minutes for its place to write, and the re-read opens its own.
 		try {
-			await pool( surfaces, Number( flag( '--jobs', 4 ) ), readAndDecide );
+			await pool( surfaces, Number( flag( '--jobs', workerCeiling() ) ), readAndDecide );
 		} finally {
 			await browser.close();
 		}
@@ -488,7 +489,7 @@ async function main() {
 					const reader = await chromium.launch();
 					const reads = {};
 					try {
-						await pool( surfaces.filter( ( s ) => allOps.some( ( o ) => o.surface === s.name ) ), Number( flag( '--jobs', 4 ) ), async ( surface ) => {
+						await pool( surfaces.filter( ( s ) => allOps.some( ( o ) => o.surface === s.name ) ), Number( flag( '--jobs', workerCeiling() ) ), async ( surface ) => {
 							reads[ surface.name ] = await liveReads( { browser: reader, surface, widths, props, extras: { ...extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex: indexOf( surface ), db } ), parts: partsOf( allOps.filter( ( o ) => o.surface === surface.name ) ) } } );
 						} );
 					} finally {
