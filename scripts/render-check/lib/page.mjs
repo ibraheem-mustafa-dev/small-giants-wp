@@ -295,10 +295,13 @@ export async function scrollThrough() {
 	}
 	scrollTo( { top: document.documentElement.scrollHeight, behavior: 'instant' } );
 	await frames();
-	// Whatever the sweep did not reveal (an observer that was not yet watching it) is brought into view by itself.
+	// Whatever the sweep did not reveal (an observer that was not yet watching it) is brought into view by itself. Only the window
+	// scrolls, never scrollIntoView, which also scrolls a carousel's own list sideways to the card (the timeline's list ended
+	// at scrollLeft 960 and the two copies' screenshots differed there by a strip).
 	for ( const e of document.querySelectorAll( SCROLL + ':not([data-sgs-in])' ) ) {
 		if ( e.getClientRects().length ) {
-			e.scrollIntoView( { block: 'center', behavior: 'instant' } );
+			const r = e.getBoundingClientRect();
+			scrollTo( { top: r.top + scrollY + r.height / 2 - innerHeight / 2, behavior: 'instant' } );
 			await frames();
 		}
 	}

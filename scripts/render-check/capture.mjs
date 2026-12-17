@@ -90,7 +90,15 @@ function loadingShown( [ sel, payment ] ) {
 // Load a state and bring it to rest; returns the list of reasons it was not reached (empty when reached).
 async function openState( page, st, origin, w ) {
 	const fails = [];
-	const resp = await page.goto( origin + st.path, { waitUntil: 'load', timeout: 60000 } );
+	// A load that times out names the requests still open, so a stalled server shows as one and a slow page as another.
+	const open = new Set();
+	page.on( 'request', ( r ) => open.add( r.url() ) );
+	for ( const ev of [ 'requestfinished', 'requestfailed' ] ) {
+		page.on( ev, ( r ) => open.delete( r.url() ) );
+	}
+	const resp = await page.goto( origin + st.path, { waitUntil: 'load', timeout: 60000 } ).catch( ( e ) => {
+		throw new Error( String( e ).split( '\n' )[ 0 ] + ' (still open: ' + ( [ ...open ].slice( 0, 3 ).map( ( u ) => u.replace( origin, '' ) ).join( ', ' ) || 'none' ) + ')' );
+	} );
 	const status = resp ? resp.status() : 0;
 	if ( ! resp || ( status >= 400 && status !== st.allowStatus ) ) {
 		fails.push( 'status ' + status );
