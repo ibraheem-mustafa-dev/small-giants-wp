@@ -158,7 +158,7 @@ test( 'MUST FAIL: site-run, apply and solve all move a layout surface onto the s
 	assert.equal( applySite( { surfaces: loaded, named: 'local-mediatest-x', targets, repo: '/nowhere', layout: POSTS } ).surfaces[ 0 ].postId, 2221 );
 	assert.equal( siteOverride( manifest().footer, 'local-mediatest-x', targets, () => 'http://localhost:8179', { layout: POSTS } ).surface.target.postId, 2225, 'solve writes the post the site holds' );
 	assert.equal( siteOverride( manifest().footer, null, targets, () => '' ).surface.target.postId, 205, 'negative control: no --site, the surface as it is' );
-	assert.deepEqual( POST_STAGES.slice().sort(), [ 'apply', 'build', 'shop-look', 'solve', 'verify', 'walk' ], 'the stages that open a surface\'s post on the site' );
+	assert.deepEqual( POST_STAGES.slice().sort(), [ 'apply', 'build', 'solve', 'verify', 'walk' ], 'the stages that open a surface\'s post on the site' );
 } ) );
 
 test( 'MUST FAIL: the commands that open a layout post on a site read its id from the surface moved onto that site', () => {

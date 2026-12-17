@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "! cross && recs.length && out.unmapped.push(",
+		"replace": "false && out.unmapped.push(",
+		"why": "what no setting holds never reaches Fill's rows"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || ! pairedByFill( block, w ) ) );",
+		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => w.mode );",
+		"why": "a look of a block Fill's pairing never reads is not written"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "if ( template && own === template ) {",
+		"replace": "if ( false && template && own === template ) {",
+		"why": "a surface read on a page template is not Fill's"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "surfaceKey && ( loc.entryOf || surface ) === surfaceKey && out.push(",
+		"replace": "false && out.push(",
+		"why": "a surface with no page template (the account, the header's basket) is not Fill's"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "\t\t...( build?.noSetting || [] ).map( ( n ) => part( 'no-setting', n.part, n.property, widest( n.draft ) ) ),\n",
+		"replace": "",
+		"why": "a look no setting holds is not a row"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "\t\t...( build?.unpaired || [] ).map( ( u ) => part( 'unpaired', u.part, '(part)', null, ` (${ u.settings } settings)` ) ),\n",
+		"replace": "",
+		"why": "a part with no draft element is not a row"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "draft[ 1440 ] ?? Object.values",
+		"replace": "draft[ 768 ] ?? Object.values",
+		"why": "the row's value is not the widest width's"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "\t\t...( build?.noLocator || [] ).map( ( u ) => part( 'no-locator', u.part, '(part)', null, ` (${ u.settings } settings)` ) ),\n",
+		"replace": "",
+		"why": "a part with no locator is not a row"
+	},
+	{
+		"file": "site-run.mjs",
+		"find": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk' ];",
+		"replace": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk' ];",
+		"why": "the shop-look stage is back in the list of stages"
+	}
+]

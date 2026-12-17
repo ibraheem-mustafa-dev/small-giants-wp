@@ -103,7 +103,7 @@ test( 'MUST FAIL: a page is read only after the shared parts it shows are writte
 	const rank = ( c ) => ( 'home' === c.key ? 2 : 1 );
 	const same = async ( c ) => c;
 	const verified = [];
-	await within( runPasses( { ready: items( 'home', 'header', 'menu' ), pool: w.poolOf( 3 ), waves: ( list ) => solveWaves( list, rank ), build: same, solve: same, apply: w.apply, verify: async ( c ) => ( verified.push( w.events().length ), c ), shopLook: async () => {}, walk: same } ) );
+	await within( runPasses( { ready: items( 'home', 'header', 'menu' ), pool: w.poolOf( 3 ), waves: ( list ) => solveWaves( list, rank ), build: same, solve: same, apply: w.apply, verify: async ( c ) => ( verified.push( w.events().length ), c ), walk: same } ) );
 	const events = w.events();
 	for ( const key of [ 'header', 'menu' ] ) {
 		assert.ok( events.indexOf( `marked ${ key }` ) < events.indexOf( 'read home' ), events.join( ', ' ) );
@@ -156,7 +156,7 @@ test( 'MUST FAIL: an applier whose run is gone does not write; one started by ha
 
 test( 'MUST FAIL: site-run.mjs starts each applier on a channel, writes its marker in its place, and builds in the site\'s turn', () => {
 	const source = fs.readFileSync( new URL( '../site-run.mjs', import.meta.url ), 'utf8' );
-	const stage = source.slice( source.indexOf( 'async function applyStage(' ), source.indexOf( 'async function shopLookStage(' ) );
+	const stage = source.slice( source.indexOf( 'async function applyStage(' ), source.indexOf( 'async function toastStage(' ) );
 	assert.match( stage, /\( child \) => writeInPlace\( child, \(\) => readsDone\( waits \) \)/ );
 	assert.ok( stage.indexOf( 'await readsDone( waits );' ) > 0 && stage.indexOf( 'await readsDone( waits );' ) < stage.indexOf( 'markPost(' ) );
 	assert.match( source, /stdio: \[ 'ignore', 'pipe', 'pipe', \.\.\.\( onChild \? \[ 'ipc' \] : \[\] \) \]/ );

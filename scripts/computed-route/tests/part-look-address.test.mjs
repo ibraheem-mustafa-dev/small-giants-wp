@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { livePathOf } from '../lib/part-look-address.mjs';
 import { liveSelectorsFor, readLiveSurface } from '../lib/part-look-verify.mjs';
-import { shopLookArgs } from '../lib/site-run-shop-look.mjs';
 
 const json = ( f ) => JSON.parse( fs.readFileSync( new URL( f, import.meta.url ), 'utf8' ) );
 const LOC = json( '../data/part-locators.json' );
@@ -34,11 +33,6 @@ test( 'MUST FAIL WITHOUT THE RULE: every part the shop\'s chips, count and sort 
 		assert.deepEqual( r.none, {}, surface );
 		assert.deepEqual( Object.keys( r.selectors ), parts );
 	}
-} );
-
-test( 'MUST FAIL WITHOUT THE RULE: a site run asks part-look to open a draft page by what intake read, so a client with no part-look.json is not refused', () => {
-	assert.ok( shopLookArgs( { client: 'acme', site: 's', out: 'o', item: { surface: 'alpha', verify: false } } ).includes( '--derive' ) );
-	assert.match( fs.readFileSync( new URL( '../part-look.mjs', import.meta.url ), 'utf8' ), /derive: argv\.includes\( '--derive' \)/ );
 } );
 
 // A fake browser that records what the read waits for, in order with the click that opens the panel.

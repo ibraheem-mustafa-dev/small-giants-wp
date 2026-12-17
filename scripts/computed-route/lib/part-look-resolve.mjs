@@ -6,8 +6,8 @@
 // it for a setting the record places and keeps its own conversion (`toSetting`) only for one the record does not place (a WooCommerce
 // block's, whose derived record is another card's).
 //
-// What the resolver cannot place is reported, never written another way: a gap is the part's `noSetting` row (the run ledger and the
-// sweep, lib/part-look-gaps.mjs), which is where the main road files the same value.
+// What the resolver cannot place is reported, never written another way: a gap is the part's `noSetting` row (Fill's unmapped rows, the run ledger and the
+// sweep, lib/fill-part-look-modes.mjs::gapRows), which is where the main road files the same value.
 import { resolveProperty, defaultPaint, notPainted } from './fill-prop.mjs';
 import { fluidForm } from './resolve.mjs';
 import { initialOf } from './css-families.mjs';

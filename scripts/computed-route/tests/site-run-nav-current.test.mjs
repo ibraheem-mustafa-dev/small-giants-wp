@@ -1,5 +1,5 @@
 // R104 inside the site run (lib/site-run-nav-current.mjs): the one full rerun, `site-run.mjs <client> --site <site> --stages
-// inventory,propose,fill,build,solve,apply,shop-look,walk`, reads the draft's header marks before it proposes and writes each page's and product's own
+// inventory,propose,fill,build,solve,apply,walk`, reads the draft's header marks before it proposes and writes each page's and product's own
 // menu item after it builds, recording the menus' item identifiers first; the skeleton then carries markPageOwnItem on the header and drawer menus.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ import { NAV_CURRENT_META } from '../lib/nav-current-item.mjs';
 import { fakeWp } from './r104-fake-wp.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const FULL = 'inventory,propose,fill,build,solve,apply,shop-look,walk'.split( ',' );
+const FULL = 'inventory,propose,fill,build,solve,apply,walk'.split( ',' );
 const row = ( o ) => ( { route: null, parent: null, template: null, menus: [], collection: 'static', flags: [], id: null, ...o } );
 
 function repoWith( { navCurrent } ) {
@@ -41,7 +41,7 @@ test( 'the stage list of the one full rerun runs both the reader and the writer;
 	assert.deepEqual( navCurrentSteps( FULL ), { read: true, write: true } );
 	assert.deepEqual( navCurrentSteps( [ 'inventory', 'propose' ] ), { read: true, write: false } );
 	assert.deepEqual( navCurrentSteps( [ 'build' ] ), { read: false, write: true } );
-	assert.deepEqual( navCurrentSteps( [ 'solve', 'apply', 'shop-look', 'walk' ] ), { read: false, write: false }, 'negative control: a run of the later stages alone touches neither' );
+	assert.deepEqual( navCurrentSteps( [ 'solve', 'apply', 'walk' ] ), { read: false, write: false }, 'negative control: a run of the later stages alone touches neither' );
 } );
 
 test( 'the reader runs for the full rerun with the repository and client, and not for a run that does not propose', async () => {
@@ -84,7 +84,7 @@ test( 'runPasses writes the own menu items after every surface is built and befo
 	await runPasses( {
 		ready: [ 'a', 'b' ], pool, waves: ( l ) => [ l ],
 		build: async ( c ) => ( order.push( `build ${ c }` ), c ), toast: async () => order.push( 'toast' ), navCurrent: async () => order.push( 'nav-current' ),
-		solve: async ( c ) => ( order.push( `solve ${ c }` ), c ), apply: async ( c ) => ( order.push( `apply ${ c }` ), c ), shopLook: async () => {}, walk: async () => {},
+		solve: async ( c ) => ( order.push( `solve ${ c }` ), c ), apply: async ( c ) => ( order.push( `apply ${ c }` ), c ), walk: async () => {},
 	} );
 	assert.deepEqual( order.slice( 0, 5 ), [ 'build a', 'build b', 'toast', 'nav-current', 'solve a' ] );
 } );

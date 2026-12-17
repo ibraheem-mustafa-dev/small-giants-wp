@@ -136,7 +136,7 @@ test( 'MUST FAIL: a new client\'s chain runs every step in order, builds the sit
 	assert.equal( w.launches.filter( ( a ) => 'inventory,propose' === a[ a.indexOf( '--stages' ) + 1 ] ).length, 0, 'no propose pass hunts for blocks to measure' );
 	const surfaces = w.launches.at( -1 );
 	assert.deepEqual( surfaces.slice( 0, 4 ), [ 'acme', '--site', SITE, '--only' ] );
-	assert.equal( surfaces[ surfaces.indexOf( '--stages' ) + 1 ], 'inventory,propose,fill,build,solve,apply,shop-look,walk' );
+	assert.equal( surfaces[ surfaces.indexOf( '--stages' ) + 1 ], 'inventory,propose,fill,build,solve,apply,walk' );
 	assert.equal( surfaces.includes( '--strict' ), false, 'a clone run is not strict: strict is for tests only (Bean, S1)' );
 	assert.equal( fs.existsSync( path.join( w.repo, 'sites', 'acme', 'theme-snapshot.json' ) ), true, 'a client with no snapshot gets the extraction as its snapshot' );
 	assert.equal( 'committed', readState( w.file ).steps.tokens.to );
@@ -397,7 +397,7 @@ test( 'MUST FAIL: a surface with a skeleton row awaiting an agent pick fails the
 	const r = await w.go();
 	assert.equal( statusOf( r ).surfaces, 'fail' );
 	assert.match( r.lines.find( ( l ) => l.startsWith( 'FAIL surfaces' ) ), /header finalise: 1 skeleton row awaits an agent pick; next: run node scripts\/computed-route\/intake\.mjs --finalise acme.*--apply-picks acme.*--allow-unpicked/ );
-	assert.deepEqual( w.launches.filter( ( a ) => 'inventory,propose,fill,build,solve,apply,shop-look,walk' === a[ a.indexOf( '--stages' ) + 1 ] ), [], 'no surface run was started' );
+	assert.deepEqual( w.launches.filter( ( a ) => 'inventory,propose,fill,build,solve,apply,walk' === a[ a.indexOf( '--stages' ) + 1 ] ), [], 'no surface run was started' );
 	const allowed = world( { pending: true } );
 	const r2 = await allowed.go( { options: { allowUnpicked: true } } );
 	assert.equal( statusOf( r2 ).surfaces, 'ok', r2.lines.join( '\n' ) );
@@ -409,7 +409,7 @@ test( 'MUST FAIL: a surface that fails a stage fails the surfaces step with the 
 	const launch = w.ports.launch;
 	w.ports.launch = async ( args ) => {
 		const r = await launch( args );
-		if ( 'inventory,propose,fill,build,solve,apply,shop-look,walk' === args[ args.indexOf( '--stages' ) + 1 ] ) {
+		if ( 'inventory,propose,fill,build,solve,apply,walk' === args[ args.indexOf( '--stages' ) + 1 ] ) {
 			r.status.footer.fill = { ok: false, seconds: 3, detail: 'exit 1: opener failure' };
 		}
 		return r;

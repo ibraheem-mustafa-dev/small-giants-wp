@@ -1,5 +1,5 @@
 // The solve stage of a site run (lib/site-run-solve.mjs): Solve starts once every surface is built and ends before any apply, so what the
-// applier and the shop look patch into a post is still there at the end; what the build recorded is written again from the Solved tree; a
+// applier patches into a post is still there at the end; what the build recorded is written again from the Solved tree; a
 // failed Solve leaves the surface as its build left it; a surface with nothing to compare is not applicable. The site is an object in
 // memory and Solve is its real loop (lib/solve-loop.mjs) with fake walks. Nothing runs a site.
 import test, { after } from 'node:test';
@@ -20,9 +20,9 @@ const readJson = ( f ) => JSON.parse( fs.readFileSync( f, 'utf8' ) );
 const pool = ( list, fn ) => Promise.all( list.map( fn ) );
 const tick = () => new Promise( ( r ) => setImmediate( r ) );
 
-// A site of `keys`: each post holds { filled, solved, applied, shop }. The build writes the post from the Filled tree and keeps the tree where
-// Solve reads it, as site-run.mjs::buildStage does; Solve writes `solved` into its tree and rebuilds the post from it; the applier and
-// the shop look patch the post and no tree.
+// A site of `keys`: each post holds { filled, solved, applied }. The build writes the post from the Filled tree and keeps the tree where
+// Solve reads it, as site-run.mjs::buildStage does; Solve writes `solved` into its tree and rebuilds the post from it; the applier
+// patches the post and no tree.
 function world( keys, { failSolve = [], failRebuild = [] } = {} ) {
 	const buildDir = fs.mkdtempSync( path.join( os.tmpdir(), 'site-run-solve-' ) );
 	made.push( buildDir );
@@ -80,22 +80,20 @@ function world( keys, { failSolve = [], failRebuild = [] } = {} ) {
 		},
 		apply: async ( ctx ) => ( events.push( `apply ${ ctx.key }` ), posts[ ctx.key ].applied = true, ctx ),
 		closeSession: async () => events.push( 'session closed' ),
-		shopLook: async () => ( events.push( 'shop-look' ), Object.values( posts ).forEach( ( p ) => ( p.shop = true ) ) ),
 		walk: async ( ctx ) => events.push( `walk ${ ctx.key }` ),
 	};
 	return { buildDir, posts, events, recorded, errors, passes };
 }
 
-test( 'MUST FAIL: what the applier and the shop look wrote into a post is still there at the end of a full run, beside what Solve wrote', async () => {
+test( 'MUST FAIL: what the applier wrote into a post is still there at the end of a full run, beside what Solve wrote', async () => {
 	const w = world( [ 'home', 'header' ] );
 	await runPasses( w.passes );
-	assert.deepEqual( w.posts.home, { filled: 'home', solved: true, applied: true, shop: true } );
-	assert.deepEqual( w.posts.header, { filled: 'header', solved: true, applied: true, shop: true } );
-	// negative control: the same stages with Solve after the applier and the shop look lose both, which is what the order is for
+	assert.deepEqual( w.posts.home, { filled: 'home', solved: true, applied: true } );
+	assert.deepEqual( w.posts.header, { filled: 'header', solved: true, applied: true } );
+	// negative control: the same stages with Solve after the applier lose what the applier wrote, which is what the order is for
 	const late = world( [ 'home' ] );
-	const { build, solve, apply, shopLook, ready } = late.passes;
+	const { build, solve, apply, ready } = late.passes;
 	const ctx = await apply( await build( ready[ 0 ] ) );
-	await shopLook();
 	await solve( ctx );
 	assert.deepEqual( late.posts.home, { filled: 'home', solved: true } );
 } );
@@ -109,8 +107,7 @@ test( 'MUST FAIL: no Solve starts before every surface is built, no apply before
 	before( /^built / , /^solve / );
 	before( /^solved /, /^apply / );
 	before( /^apply /, /^session closed/ );
-	before( /^session closed/, /^shop-look/ );
-	before( /^shop-look/, /^walk / );
+	before( /^session closed/, /^walk / );
 } );
 
 test( 'MUST FAIL: a run without Solve applies after every build too, and its later passes are the same', async () => {
@@ -123,7 +120,7 @@ test( 'MUST FAIL: a run without Solve applies after every build too, and its lat
 		return out;
 	};
 	await runPasses( { ...w.passes, pool: one, solve: async ( ctx ) => ctx, verify: async ( ctx ) => ( w.events.push( `verify ${ ctx.key }` ), ctx ) } );
-	assert.deepEqual( w.events, [ 'build a', 'built a', 'build b', 'built b', 'apply a', 'apply b', 'verify a', 'verify b', 'session closed', 'shop-look', 'walk a', 'walk b' ] );
+	assert.deepEqual( w.events, [ 'build a', 'built a', 'build b', 'built b', 'apply a', 'apply b', 'verify a', 'verify b', 'session closed', 'walk a', 'walk b' ] );
 } );
 
 test( 'a surface whose build or apply stopped goes no further', async () => {
@@ -133,7 +130,7 @@ test( 'a surface whose build or apply stopped goes no further', async () => {
 	assert.ok( ! w.events.some( ( e ) => / a$/.test( e ) || /^walk/.test( e ) ) );
 	const off = world( [ 'a' ] );
 	await runPasses( { ...off.passes, build: async () => undefined } );
-	assert.deepEqual( off.events, [ 'session closed', 'shop-look' ] );
+	assert.deepEqual( off.events, [ 'session closed' ] );
 } );
 
 test( 'MUST FAIL: after Solve the records are written from the tree Solve left, which is what the post holds', async () => {
@@ -146,7 +143,7 @@ test( 'MUST FAIL: after Solve the records are written from the tree Solve left, 
 test( 'MUST FAIL: a Solve that fails mid-round leaves the post, the tree file and the records as the build left them, and the surface goes on', async () => {
 	const w = world( [ 'home' ], { failSolve: [ 'home' ] } );
 	await runPasses( w.passes );
-	assert.deepEqual( w.posts.home, { filled: 'home', applied: true, shop: true }, 'the unjudged write is gone and the later stages ran' );
+	assert.deepEqual( w.posts.home, { filled: 'home', applied: true }, 'the unjudged write is gone and the later stages ran' );
 	assert.deepEqual( readJson( path.join( w.buildDir, 'trees/page/home.json' ) )[ 0 ].attributes, { filled: 'home' } );
 	assert.deepEqual( w.recorded.home[ 0 ].attributes, { filled: 'home' } );
 	assert.equal( readJournal( journalFile( w.buildDir, 'home' ) ), null, 'no crash journal names writes the tree no longer holds' );
@@ -226,9 +223,8 @@ test( 'MUST FAIL: the shared parts are Solved first, then the template copies, t
 } );
 
 test( 'MUST FAIL: Solve without the stages that patch the post after it is refused, naming them', () => {
-	assert.match( solveStagesProblem( [ 'build', 'solve', 'walk' ] ), /solve without apply and shop-look.*add apply,shop-look/ );
-	assert.match( solveStagesProblem( [ 'solve', 'apply' ] ), /solve without shop-look:/ );
-	assert.equal( solveStagesProblem( [ 'solve', 'apply', 'shop-look' ] ), '' );
+	assert.match( solveStagesProblem( [ 'build', 'solve', 'walk' ] ), /solve without apply.*add apply/ );
+	assert.equal( solveStagesProblem( [ 'solve', 'apply' ] ), '' );
 	assert.equal( solveStagesProblem( [ 'build' ] ), '', 'negative control: a list without solve' );
 	assert.match( source, /if \( solveStagesProblem\( stages \) \) \{\n\t\tthrow new Error/ );
 } );
@@ -240,15 +236,15 @@ test( 'MUST FAIL: the gate chain\'s tree is the page\'s shell around the Solved 
 	assert.deepEqual( wholeTree( [], content ), content );
 } );
 
-test( 'MUST FAIL: site-run.mjs wires the stage: its place, the passes, the records Solve makes stale, and a failed Solve that blocks no shop look', () => {
-	assert.match( source, /'build', 'toast', 'solve', 'apply', 'shop-look', 'walk' \];/ );
+test( 'MUST FAIL: site-run.mjs wires the stage: its place, the passes, the records Solve makes stale, and a failed Solve whose rebuild failed too', () => {
+	assert.match( source, /'build', 'toast', 'solve', 'apply', 'walk' \];/ );
 	assert.match( source, /await runPasses\( \{\n[^\n]*, pool, waves: \( list \) => solveWaves\( list, rank \),\n\t+build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass,/ );
 	const body = source.slice( source.indexOf( 'function recordSolved(' ), source.indexOf( 'async function applyPass(' ) );
 	assert.match( body, /writeCopy\( build, slug, tree, null \);\n\t+recordTemplate\( slug, treeHash\( tree \) \);/, 'a template: its copy and its record' );
 	assert.match( body, /markPost\( \{ postId: entry\.target\.postId/, 'the content marker' );
 	assert.match( body, /hash && markTree\( \{ postId: entry\.target\.postId, hash/, 'the built-tree hash' );
 	assert.equal( body.match( /builtTrees\.set\( key,/g ).length, 2, 'the gate chain\'s tree, for a template and for a post' );
-	assert.match( source, /! r\.ok && \( SOLVE !== stage \|\| lostPosts\.has\( key \) \)/ );
+	assert.match( source, /return lostPosts\.has\( key \) \? null : ctx;/, 'a Solve whose rebuild failed too stops the surface' );
 	assert.match( source, /note\( key, SOLVE, true, 0, null, none, true \);/, 'nothing to compare is not applicable' );
 	assert.match( source, /launchSolve\( \{ repo: REPO, client, site, key, allowMissingPaint,/ );
 	assert.equal( SOLVE, 'solve' );

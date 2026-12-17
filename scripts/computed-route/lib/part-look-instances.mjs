@@ -73,49 +73,6 @@ export function savedView( blocks, takers ) {
 	return { attrs: blocks.length ? attrs : {}, disagree };
 }
 
-// A className token only this block of the type holds: the address patch-block-attrs.php writes one block of several by.
-export function ownTokenOf( blocks, i ) {
-	const tokens = ( b ) => String( b?.className ?? '' ).split( /\s+/ ).filter( Boolean );
-	return tokens( blocks[ i ] ).find( ( t ) => blocks.every( ( b, j ) => j === i || ! tokens( b ).includes( t ) ) ) ?? null;
-}
-
-// The patch operations for a post: `perBlock[i]` is { set, unset } for block i. One block keeps the single-match operation by type;
-// of several, a setting every block takes with one value is one `all` operation and the rest are each block's own, addressed by
-// its own className token.
-export function patchOpsFor( { block, blocks, perBlock } ) {
-	const op = ( match, set, unset, all ) => ( { match, block, ...( all ? { all: true } : {} ), ...( Object.keys( set ).length ? { set } : {} ), ...( unset.length ? { unset } : {} ) } );
-	if ( blocks.length <= 1 ) {
-		const { set = {}, unset = [] } = perBlock[ 0 ] || {};
-		return Object.keys( set ).length || unset.length ? [ op( '*', set, unset, false ) ] : [];
-	}
-	const key = ( v ) => JSON.stringify( v );
-	const shared = { set: {}, unset: [] };
-	const names = new Set( perBlock.flatMap( ( p ) => Object.keys( p.set || {} ) ) );
-	for ( const name of names ) {
-		const vals = perBlock.map( ( p ) => ( name in ( p.set || {} ) ? key( p.set[ name ] ) : null ) );
-		if ( vals.every( ( v ) => null !== v && v === vals[ 0 ] ) ) {
-			shared.set[ name ] = perBlock[ 0 ].set[ name ];
-		}
-	}
-	for ( const name of new Set( perBlock.flatMap( ( p ) => p.unset || [] ) ) ) {
-		perBlock.every( ( p ) => ( p.unset || [] ).includes( name ) ) && shared.unset.push( name );
-	}
-	const ops = Object.keys( shared.set ).length || shared.unset.length ? [ op( '*', shared.set, shared.unset, true ) ] : [];
-	perBlock.forEach( ( p, i ) => {
-		const set = Object.fromEntries( Object.entries( p.set || {} ).filter( ( [ n ] ) => ! ( n in shared.set ) ) );
-		const unset = ( p.unset || [] ).filter( ( n ) => ! shared.unset.includes( n ) );
-		if ( ! Object.keys( set ).length && ! unset.length ) {
-			return;
-		}
-		const token = ownTokenOf( blocks, i );
-		if ( ! token ) {
-			throw new Error( `block ${ i + 1 } of the ${ blocks.length } ${ block } blocks takes settings the others do not and has no className token of its own to address it by` );
-		}
-		ops.push( op( token, set, unset, false ) );
-	} );
-	return ops;
-}
-
 const jsonOr = ( s ) => {
 	try {
 		return JSON.parse( s );
@@ -129,7 +86,6 @@ const jsonOr = ( s ) => {
 //   view      the saved settings verify and compare read (each setting as the blocks that take it hold it)
 //   takes     ( attr, i ) whether block i takes the setting
 //   unplaced  the settings no block takes (their part's owner is drawn by none of the blocks)
-//   split     ( set, unset ) -> perBlock for patchOpsFor; a setting the blocks held differently is put back as each held it
 export function instancePlan( { blocks, spec, owners = {}, writes = [], rows = [] } ) {
 	const parts = new Map();
 	for ( const w of writes ) {
@@ -148,12 +104,5 @@ export function instancePlan( { blocks, spec, owners = {}, writes = [], rows = [
 		view,
 		takes: ( attr, i ) => on( attr ).includes( i ),
 		unplaced: ( attrs ) => attrs.filter( ( a ) => ! on( a ).length ),
-		split: ( set = {}, unset = [] ) => list.map( ( b, i ) => {
-			const mine = { set: Object.fromEntries( Object.entries( set ).filter( ( [ a ] ) => on( a ).includes( i ) ) ), unset: [] };
-			for ( const a of unset.filter( ( n ) => on( n ).includes( i ) ) ) {
-				view.disagree.has( a ) && undefined !== b[ a ] ? ( mine.set[ a ] = b[ a ] ) : mine.unset.push( a );
-			}
-			return mine;
-		} ),
 	};
 }

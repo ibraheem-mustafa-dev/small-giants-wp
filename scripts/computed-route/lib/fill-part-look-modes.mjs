@@ -28,6 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
+import { instancePlan } from './part-look-instances.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const json = ( v ) => JSON.stringify( v ?? null );
@@ -79,10 +80,26 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 	return out;
 }
 
+// What part-look found and no setting holds, as the unmapped rows Fill reports (and the run ledger and the sweep count): a look the draft's
+// element carries and no setting of its part holds, a located part whose settings no draft element pairs, and a part with no locator. They
+// sit on the first node of the block: the gap is the surface's, not one node's.
+const GAP_REASONS = { 'no-setting': 'a look the draft element carries and no setting of its part holds', unpaired: 'a locator, no draft element', 'no-locator': 'no locator for the part, so the draft was not read for it' };
+export function gapRows( { surface, block, build, ref } ) {
+	const widest = ( draft ) => ( draft ? draft[ 1440 ] ?? Object.values( draft ).find( ( v ) => undefined !== v && null !== v ) ?? null : null );
+	const part = ( kind, p, property, value, extra = '' ) => ( { node: ref, block, slot: p ?? '', property, value: json( value ), state: null, reason: `part-look ${ surface }: ${ GAP_REASONS[ kind ] }${ extra }` } );
+	return [
+		...( build?.noSetting || [] ).map( ( n ) => part( 'no-setting', n.part, n.property, widest( n.draft ) ) ),
+		...( build?.unpaired || [] ).map( ( u ) => part( 'unpaired', u.part, '(part)', null, ` (${ u.settings } settings)` ) ),
+		...( build?.noLocator || [] ).map( ( u ) => part( 'no-locator', u.part, '(part)', null, ` (${ u.settings } settings)` ) ),
+	];
+}
+
 // The mode writes of part-look's surfaces onto the tree. results: runPartLook's report surfaces ({ [surface]: { block, build } });
 // wanted: partLookSurfacesFor's list; pairedByFill( block, write ): whether Fill's own pairing reads the write's setting (default:
-// every setting, so only the mode rules are written). Writes into the tree; returns { writes, unmapped, notes }.
-export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, pairedByFill = () => true, modes = readData( 'part-look-modes.json' ) } ) {
+// every setting, so only the mode rules are written); instanceOf( surface, block ): { spec, owners, rows } of the surface's locator group,
+// so a setting read from a part only some of several nodes of the block draw goes to those nodes (lib/part-look-instances.mjs::instancePlan).
+// Writes into the tree; returns { writes, unmapped, notes }.
+export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, pairedByFill = () => true, instanceOf = () => null, modes = readData( 'part-look-modes.json' ) } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	for ( const { surface, block, cross } of wanted ) {
 		const r = results?.[ surface ];
@@ -94,7 +111,10 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 		// its calibration holds no entry for); a calibrated setting's look is Fill's own pairing's, and a built-in button preset is
 		// lib/fill-preset.mjs's.
 		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || ! pairedByFill( block, w ) ) );
-		for ( const rec of recs ) {
+		const group = recs.length > 1 ? instanceOf( surface, block ) : null;
+		const plan = group ? instancePlan( { blocks: recs.map( ( rec ) => flat[ rec.index ].attributes || {} ), spec: group.spec, owners: group.owners, writes: decided, rows: group.rows } ) : null;
+		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: r.build, ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
+		for ( const [ i, rec ] of recs.entries() ) {
 			const node = flat[ rec.index ];
 			const ref = refOf( node );
 			for ( const w of decided ) {
@@ -105,6 +125,9 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				const dot = w.attr.indexOf( '.' );
 				const top = dot < 0 ? w.attr : w.attr.slice( 0, dot );
 				const key = dot < 0 ? null : w.attr.slice( dot + 1 );
+				if ( plan && ! plan.takes( top, i ) ) {
+					continue;
+				}
 				if ( ! attrExists( block, top ) ) {
 					out.unmapped.push( { ...row, reason: `part-look ${ surface }: ${ block } has no ${ top } setting (${ what })` } );
 					continue;
@@ -168,6 +191,15 @@ export async function partLookModeWrites( o ) {
 	const refused = [ ...( report.refusals || [] ), ...( report.failures || [] ) ];
 	// A refused surface's read is not evidence: its rules are not written.
 	const ok = wanted.filter( ( w ) => ! refused.some( ( f ) => f.startsWith( `${ w.surface }:` ) ) );
-	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), pairedByFill: o.pairedByFill } );
+	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), pairedByFill: o.pairedByFill, instanceOf: o.instanceOf ?? instanceOfLocators( { locators, db: o.db } ) } );
 	return { ...got, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
+}
+
+// The locator group and framework database rows of a surface's block, for the instance plan: the part each setting was read from and the
+// owner each part belongs to (data/part-locators.json `groups`).
+export function instanceOfLocators( { locators, db } ) {
+	return ( surface, block ) => {
+		const group = locators?.groups?.[ locators.surfaces?.[ surface ]?.group ];
+		return group ? { spec: { anchors: group.anchors, parts: group.parts, probe: group.probe, probePart: group.probePart }, owners: group.owners || {}, rows: db ? db.prepare( 'SELECT * FROM block_attributes WHERE block_slug = ?' ).all( block ) : [] } : null;
+	};
 }

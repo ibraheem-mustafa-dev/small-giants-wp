@@ -256,22 +256,6 @@ export function assertMayWrite( site, targets = readTargets() ) {
 	assertSiteContact( { site, targets } );
 }
 
-// Writes settings to a post's block on a scratch copy through scripts/local-wp/patch-block-attrs.py (it backs the post up first).
-// `set` is { attr: value } and `unset` a list of attribute names for the post's one block of the type; `ops`
-// (lib/part-look-instances.mjs patchOpsFor) addresses each of several.
-export function patchBlock( { site, postId, block, set = {}, unset = [], ops = null, file, dryRun = false } ) {
-	assertMayWrite( site );
-	ops ??= [ { match: '*', block, ...( Object.keys( set ).length ? { set } : {} ), ...( unset.length ? { unset } : {} ) } ];
-	fs.mkdirSync( path.dirname( file ), { recursive: true } );
-	fs.writeFileSync( file, JSON.stringify( ops, null, '\t' ) );
-	const args = [ path.join( REPO, 'scripts', 'local-wp', 'patch-block-attrs.py' ), '--site', site, '--post', String( postId ), '--patch', file, ...( dryRun ? [ '--dry-run' ] : [] ) ];
-	const r = spawnSync( 'python', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 } );
-	if ( 0 !== r.status ) {
-		throw new Error( `patch-block-attrs.py failed for post ${ postId }: ${ ( r.stderr || r.stdout || '' ).trim().split( '\n' ).slice( -4 ).join( ' ' ) }` );
-	}
-	return ( r.stdout || '' ).trim();
-}
-
 // The id of a site's saved block template (wp_template) of a slug: the post the route's own copy of the template lives in.
 export function templateIdOf( site, slug ) {
 	if ( ! WSL_SITE.test( site ) || ! /^[a-z0-9-]+$/.test( slug ) ) {

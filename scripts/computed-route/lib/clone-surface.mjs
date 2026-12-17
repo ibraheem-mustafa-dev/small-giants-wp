@@ -1,7 +1,7 @@
 // The surface command's logic (clone-surface.mjs): one or more surfaces of a client taken through every stage by site-run.mjs, with
 // nothing left to a hand step. A clone goes through by default (Spec 48 section 8), so the command is the whole pass test: it
 // succeeds only when every stage of SURFACE_STAGES ran and passed for each surface, in site-run.mjs's own order (Solve after every build, before
-// the applier and the shop look: lib/site-run-solve.mjs).
+// the applier: lib/site-run-solve.mjs).
 //   - finaliserVerdict: the finaliser picks. A skeleton row the writer is unsure of awaits an agent's pick (intake.mjs --finalise
 //     and --apply-picks); a surface with such rows fails the command, naming the next action, unless the run names the allowance
 //     `--allow-unpicked` (the rows then go through on the writer's proposal, listed).
@@ -20,7 +20,7 @@ import { needsFinaliser } from './intake-run-finalise.mjs';
 import { stageLine, stageProblems } from '../site-run.mjs';
 import { SOLVE } from './site-run-solve.mjs';
 
-export const SURFACE_STAGES = [ 'inventory', 'propose', 'fill', 'build', SOLVE, 'apply', 'shop-look', 'walk' ];
+export const SURFACE_STAGES = [ 'inventory', 'propose', 'fill', 'build', SOLVE, 'apply', 'walk' ];
 export const RETRY_STAGES = SURFACE_STAGES.slice( SURFACE_STAGES.indexOf( 'build' ) );
 const TIMEOUT = /time[ -]?out|timed out|ETIMEDOUT/i;
 

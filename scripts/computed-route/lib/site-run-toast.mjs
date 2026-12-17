@@ -9,9 +9,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { toastTokens } from './draft-toast.mjs';
-import { hasShop } from './site-run-shop-look.mjs';
+import { roleOfRow } from './skeleton-commerce-region.mjs';
 
 export const TOAST = 'toast';
+
+// Whether the client has a basket, checkout, account, shop or product surface: a row of its page map that plays a commerce role
+// (lib/skeleton-commerce-region.mjs::roleOfRow) or is a product. A client with none (a brochure site) has no add-to-bag message to read.
+export const hasShop = ( rows ) => ( rows || [] ).some( ( r ) => roleOfRow( r ) || 'product' === r?.postType );
 const WIDTHS = [ 1440, 768, 375 ];
 
 // The plan of one run. `asked`: whether --stages names the stage; `rows`: the client's page map; `surfaces`: its surfaces.json; `keys`: the

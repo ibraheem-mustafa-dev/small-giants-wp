@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unknownStages } from '../site-run.mjs';
 import { runPasses } from '../lib/site-run-solve.mjs';
-import { runToastStage, toastOf, toastPlan, writeToastFiles } from '../lib/site-run-toast.mjs';
+import { hasShop, runToastStage, toastOf, toastPlan, writeToastFiles } from '../lib/site-run-toast.mjs';
 
 const source = fs.readFileSync( fileURLToPath( new URL( '../site-run.mjs', import.meta.url ) ), 'utf8' );
 const SNAPSHOT = { palette: [ { slug: 'ink', colour: { r: 20, g: 20, b: 20, a: 1 } }, { slug: 'paper', colour: { r: 250, g: 248, b: 245, a: 1 } } ] };
@@ -40,8 +40,8 @@ test( 'site-run recognises the toast stage, after build and before Solve and app
 test( 'the run takes the toast read once every surface is built, before the first Solve', async () => {
 	const order = [];
 	const step = ( name ) => async ( ctx ) => ( order.push( name ), ctx );
-	await runPasses( { ready: [ 'a' ], pool: async ( list, fn ) => Promise.all( list.map( fn ) ), build: step( 'build' ), toast: async () => void order.push( 'toast' ), solve: step( 'solve' ), apply: step( 'apply' ), waves: ( l ) => [ l ], shopLook: async () => void order.push( 'shop' ), walk: step( 'walk' ) } );
-	assert.deepEqual( order, [ 'build', 'toast', 'solve', 'apply', 'shop', 'walk' ] );
+	await runPasses( { ready: [ 'a' ], pool: async ( list, fn ) => Promise.all( list.map( fn ) ), build: step( 'build' ), toast: async () => void order.push( 'toast' ), solve: step( 'solve' ), apply: step( 'apply' ), waves: ( l ) => [ l ], walk: step( 'walk' ) } );
+	assert.deepEqual( order, [ 'build', 'toast', 'solve', 'apply', 'walk' ] );
 } );
 
 test( 'the plan skips a run that does not name the stage and a client with no shop, and looks at each draft page once', () => {
@@ -90,4 +90,11 @@ test( 'the first width\'s look is the site\'s, a width that reads differently is
 	const files = writeToastFiles( { out, reads: { 1440: found() }, result: { tokens: { colour: 'red' }, words: null, notes: [], unmapped: [] } } );
 	assert.deepEqual( files, [ 'theme-snapshot.patch.json', 'toast-read.json' ] );
 	assert.equal( fs.existsSync( path.join( out, 'site-options.json' ) ), false );
+} );
+
+test( 'a client has a shop when its page map holds a commerce row or a product, and a brochure site has none', () => {
+	assert.equal( hasShop( [ { postType: 'product', template: 'single-product' } ] ), true );
+	assert.equal( hasShop( [ { postType: 'page', template: 'my-account', slug: 'my-account' } ] ), true, 'the account page counts' );
+	assert.equal( hasShop( [ { postType: 'page', template: 'page' }, { postType: 'sgs_header' } ] ), false );
+	assert.equal( hasShop( [] ), false );
 } );

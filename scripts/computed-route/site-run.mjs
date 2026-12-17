@@ -20,8 +20,8 @@
 // before (lib/site-run-layout.mjs, FR-48-55); a run whose `--only` leaves it out changes no pointer.
 // A layout surface's post is the site's own, never the id surfaces.json recorded on another copy (lib/layout-posts.mjs, FR-48-55): prepareSite resolves it.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
-//        [--stages inventory,propose,fill,build,toast,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
-//        [--fresh-draft] [--no-copies] [--strict] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]
+//        [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
+//        [--fresh-draft] [--no-copies] [--strict]
 // --site is the only site the run reads or writes (prepareSite): every surfaces.json entry moves onto it, its address is the live
 // address (--live-base overrides it), and a protected site, a site with other post ids than the surfaces' and a scratch copy
 // (`local-mediatest*`) in a main checkout are refused before any stage. The run stops before any stage, naming the file and how to
@@ -31,14 +31,14 @@
 // { ok: true, skipped: <reason> } and printed `skip`. The process exits 1 when any stage failed; --strict also exits 1 when any
 // stage did not run, and lists them. --no-copies adds no template copy to an --only run: a page under a shell builds from the shell
 // already recorded, and fails with a message when none is. A run whose --stages leaves out fill builds and applies the surface's
-// newest Fill (fillOutDir), so a timed-out build is retried with --stages build,solve,apply,shop-look.
+// newest Fill (fillOutDir), so a timed-out build is retried with --stages build,solve,apply.
 // The solve stage (lib/site-run-solve.mjs, solveStage) runs solve.mjs on each surface once EVERY surface of the run is built, so it measures
-// finished pages, and before any apply, because Solve rebuilds the post from the tree file surfaces.json names and the applier and the shop look
-// patch the saved post: a --stages list with solve and without apply and shop-look is refused. Solves run <jobs> at a time, each writing
+// finished pages, and before any apply, because Solve rebuilds the post from the tree file surfaces.json names and the applier
+// patches the saved post: a --stages list with solve and without apply is refused. Solves run <jobs> at a time, each writing
 // only its own post, tree and qa/solve/<surface> folder; their builds take turns (lib/build-turn.mjs). After it the content marker, the built-tree hash, a
 // template's copy and record and the gate chain's tree are written again from the Solved tree (recordSolved). A surface with nothing to
 // compare is recorded not applicable. A failed Solve is a failed stage naming its log; the post is built again from the tree it had before
-// Solve, and the surface goes on to its apply, shop look and walk; only a surface whose rebuild failed too stops there.
+// Solve, and the surface goes on to its apply and walk; only a surface whose rebuild failed too stops there.
 // The apply stage (apply.mjs for that surface with --write) sets the existing block settings the Fill and build cannot see, from the draft's
 // runtime. It goes in Solve's waves (shared parts, then pages). The surfaces of a wave read and decide side by side, then write and are checked one
 // at a time, each in the site's turn (lib/apply-lanes.mjs, lib/apply-write.mjs), so no page is read while a post is half changed. It runs on a local
@@ -52,18 +52,9 @@
 // element that appears, at 1440, 768 and 375) and leaves `theme-snapshot.patch.json` (`settings.custom.toast.*`, for the theme extractor's
 // `--patch`), `site-options.json` (the `addedToBag` words, for `site-build.mjs --promote-options`) and `toast-read.json` in the run's `toast`
 // folder. It reads the draft only and writes no site.
-// The shop-look stage (Spec 48 FR-48-87, lib/site-run-shop-look.mjs, shopLookStage) runs once all surfaces are built and applied and before
-// any walk, so the walk measures the finished look: part-look.mjs --surface <s> --write for each part-look surface the client has (the
-// Cart and Checkout blocks, `sgs/account` signed out and in, the header's basket, the product page's buy box, the shop's cards, chips,
-// sorting and count, the order confirmation), one at a time, each recorded under its own name. It belongs to the surface part-look reads
-// (data/part-locators.json `entryOf`), so --only runs just the part-look surfaces of the surfaces in the run; a client whose page map has no
-// basket, checkout, account, shop or product records the stage not applicable. part-look's own write guard stays the only one: on a site it
-// refuses (not a `local-mediatest-*` scratch copy, protected, SGS_NO_SITE) each surface is recorded skipped with that reason and the run goes
-// on; a surface part-look REFUSES or whose write fails is a failed stage with part-look's message. With --shop-seed (the output of
-// scripts/render-check/seed.php on the copy, resolved against the folder the run starts from; --shop-login <user:pass> adds the signed-in
-// views) the write is followed by --verify, and a verify that is not a full match is a failed stage (with the write count and the verdict);
-// without a seed the stage says "written, not verified". After a write the owner post's content marker is stored again only where it
-// matched the content before the write (so a hand-edited post is never marked as the clone's own) and part-look wrote values.
+// The shop's looks (the basket, the checkout, the account, the header's basket drawer, the product page, the shop's cards, chips, sorting and
+// count, the order confirmation) are no stage of this run: Fill writes each into the tree of the surface that holds its block
+// (lib/fill-part-look-modes.mjs::partLookModeWrites reads the draft through part-look.mjs's draft read) and Solve judges it like any setting.
 // The run ledger (lib/run-ledger.mjs): every surface's stages append what they did with each draft look to
 // sites/<client>/build/qa/ledger/<surface>/<Fill stamp>/run.jsonl (the skeleton's drops, Fill's records and silent drops, the
 // build's saved markup against Fill's writes in built.json beside it, the applier's plan); --stages ...,verify adds the verify
@@ -104,7 +95,7 @@ import { walkArgs, walkNone } from './lib/site-run-walk.mjs';
 import { openerRow, openersUnrecorded } from './lib/site-run-opener-row.mjs';
 import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
-import { buildThenMarkPost, contentMarked, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
+import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
 import { layoutRowsOnSite } from './lib/layout-posts.mjs';
@@ -140,7 +131,6 @@ import { pageMapStaleProblem, PAGE_MAP_STAGES } from './lib/page-map-fresh.mjs';
 import { runToastStage, TOAST, toastPlan } from './lib/site-run-toast.mjs';
 import { readToast } from './toast-read.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
-import { SHOP_LOOK, shopLookArgs, shopLookMayMark, shopLookOutcome, shopLookPlan, shopSeedOf } from './lib/site-run-shop-look.mjs';
 import { SOLVE, runPasses, solveNone, solveStagesProblem, solveSurface, solveWaves, wholeTree } from './lib/site-run-solve.mjs';
 import { launchSolve } from './lib/site-run-launch.mjs';
 import { rebaseDraftUrl, serveSurfaceDraft } from './lib/solve-draft.mjs';
@@ -154,10 +144,10 @@ const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..
 // The run-level stage names of R104's two steps in status.json.
 const NAV_CURRENT_READ = 'nav-current';
 const NAV_CURRENT_WRITE = 'nav-current-write';
-const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk' ];
+const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk' ];
 // The stages that open, write or read a surface's post on the site (the others read the draft alone): only a run with one of them needs a
 // layout surface's post to exist on the site.
-export const POST_STAGES = [ 'build', 'solve', 'apply', 'shop-look', 'walk', 'verify' ];
+export const POST_STAGES = [ 'build', 'solve', 'apply', 'walk', 'verify' ];
 // The stages a run takes only when --stages names them: verify (tools/clone-ledger.mjs reads the built page against the draft
 // and the run ledger file, after apply).
 const ASKED_STAGES = [ 'verify' ];
@@ -479,7 +469,7 @@ async function siteRun( argv, openRecord ) {
 	const flag = ( n, d = null ) => ( argv.includes( n ) ? argv[ argv.indexOf( n ) + 1 ] : d );
 	const site = flag( '--site' );
 	if ( ! client || ! site ) {
-		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,shop-look,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b] [--shop-seed <seed-out.json>] [--shop-login <user:pass>]' );
+		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--no-copies] [--strict] [--allow-missing-paint sgs/a,sgs/b]' );
 	}
 	const stages = ( flag( '--stages' ) || ALL_STAGES.join( ',' ) ).split( ',' );
 	if ( unknownStages( stages ).length ) {
@@ -508,11 +498,6 @@ async function siteRun( argv, openRecord ) {
 	let intake = readJson( path.join( build, 'intake', 'intake.json' ) );
 	const withCopies = ! argv.includes( '--no-copies' );
 	const strict = argv.includes( '--strict' );
-	// --shop-seed <file> (the output of scripts/render-check/seed.php on the site) lets the shop-look stage verify what it writes;
-	// --shop-login <user:pass> adds the signed-in account views. Without a seed file the stage says "written, not verified". The seed path
-	// is resolved against the folder the run was started from, because part-look is spawned from the repository root.
-	const shopSeed = shopSeedOf( { given: flag( '--shop-seed' ) } );
-	const shopLogin = flag( '--shop-login' );
 	// --allow-missing-paint <blocks> (lib/paint-gate.mjs): passed to propose, fill, solve and apply, each of which prints the blocks it used without default paint.
 	const allowMissingPaint = allowMissingPaintArg( argv );
 	allowMissingPaint.length && console.log( `site-run: --allow-missing-paint ${ allowMissingPaint.join( ',' ) }: a stage whose tree uses one of these without default paint prints it in its log, and Fill's report lists it` );
@@ -984,59 +969,6 @@ async function siteRun( argv, openRecord ) {
 		note( 'run', TOAST, true, Date.now() - t, `read from ${ r.key }: ${ Object.keys( r.result.tokens ).length } tokens${ r.result.words ? `, words "${ r.result.words }"` : '' }, ${ r.files.join( ', ' ) } in ${ path.relative( REPO, out ) }${ r.result.unmapped.length ? `; ${ r.result.unmapped.length } unmapped` : '' }` );
 	}
 
-	// The shop-look stage (lib/site-run-shop-look.mjs): part-look.mjs --write for each part-look surface the plan takes, one at a time (each
-	// writes a post or template of the site). Every outcome is a record under the part-look surface's own name (`run` when the stage has
-	// nothing to do); the stage never fails the run for a refused site.
-	async function shopLookStage() {
-		const plan = shopLookPlan( {
-			locators: readJson( path.join( REPO, 'scripts', 'computed-route', 'data', 'part-locators.json' ) ), surfaces, rows, keys, only,
-			asked: stages.includes( SHOP_LOOK ), refusal: await shopLookRefusal(), seed: shopSeed, login: shopLogin,
-			blocked: failedStageOf,
-		} );
-		if ( plan.none ) {
-			return note( 'run', SHOP_LOOK, true, 0, null, plan.none.reason, plan.none.na );
-		}
-		for ( const item of plan.items ) {
-			if ( 'skip' === item.action ) {
-				note( item.surface, SHOP_LOOK, true, 0, null, item.reason, item.na );
-				continue;
-			}
-			const t = Date.now();
-			const logFile = path.join( dir, `${ item.surface }.${ SHOP_LOOK }.log` );
-			// part-look patches the owner post's content. The marker is read first: it matches the content only where this clone built or
-			// applied the post and no person has edited it since (a post WooCommerce keeps is never built, so it holds no marker).
-			const owner = surfaces[ item.owner ];
-			const kept = isUnwalkedWooPage( owner.target, surfaceReach( { key: item.owner, entry: owner, skel: intake.skeletons?.[ owner.intakeSurface ], rows, withContent, routing: intake.routing ?? null } ).row );
-			const markedBefore = ! kept && contentMarked( { postId: owner.target?.postId, runPhp, note: markerNote( item.surface ) } );
-			const r = await run( 'node', shopLookArgs( { client, item, site, out: path.join( dir, SHOP_LOOK, item.surface ), seed: shopSeed.file, login: shopLogin } ), { logFile } );
-			const outcome = shopLookOutcome( { code: r.code, log: fs.readFileSync( logFile, 'utf8' ), item } );
-			// The marker is stored again over what part-look left only when this clone owned the content before (shopLookMayMark): a hand
-			// edit is never marked as the clone's own, and a post the clone never built stays unmarked.
-			shopLookMayMark( { outcome, markedBefore, kept } ) && markPost( { postId: owner.target?.postId, runPhp, note: markerNote( item.surface ) } );
-			note( item.surface, SHOP_LOOK, outcome.ok, Date.now() - t, outcome.detail );
-		}
-	}
-
-	// The first failed stage of this run that left a surface without a finished post, as "<stage>: <why>", or null. A failed Solve is one only when
-	// the post could not be built again (lostPosts).
-	function failedStageOf( key ) {
-		const failed = Object.entries( status[ key ] || {} ).find( ( [ stage, r ] ) => ! r.ok && ( SOLVE !== stage || lostPosts.has( key ) ) );
-		return failed ? `${ failed[ 0 ] }: ${ failed[ 1 ].detail ?? 'failed' }` : null;
-	}
-
-	// Why part-look.mjs --write would refuse the run's site, or null (lib/part-look-run.mjs::assertMayWrite is the only write guard).
-	async function shopLookRefusal() {
-		if ( ! stages.includes( SHOP_LOOK ) ) {
-			return null;
-		}
-		try {
-			( await import( './lib/part-look-run.mjs' ) ).assertMayWrite( site, readTargets() );
-			return null;
-		} catch ( e ) {
-			return String( e.message || e ).split( '\n' )[ 0 ];
-		}
-	}
-
 	// The build rows of one surface (lib/run-ledger-build.mjs): each Fill write against what the build saved.
 	function buildLedgerRows( { key, ctx, tree, builtFile } ) {
 		const report = readJson( path.join( ctx.out, 'fill-report.json' ) );
@@ -1155,7 +1087,6 @@ async function siteRun( argv, openRecord ) {
 				}
 			},
 			toast: () => toastStage().catch( ( e ) => note( 'run', TOAST, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
-			shopLook: () => shopLookStage().catch( ( e ) => note( 'run', SHOP_LOOK, false, 0, String( e.message || e ).slice( 0, 400 ) ) ),
 			walk: walkStage,
 		} );
 	} finally {

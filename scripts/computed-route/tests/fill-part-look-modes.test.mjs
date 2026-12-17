@@ -169,12 +169,13 @@ test( 'MUST FAIL: a block Fill\'s own pairing never reads takes part-look\'s loo
 	] );
 	assert.deepEqual( [ out.writes[ 0 ].slot, out.writes[ 0 ].widths ], [ 'chip', [ 375, 768, 1440 ] ] );
 	assert.equal( flat[ 1 ].attributes.ctaColourBackground, undefined, 'the card\'s look is its own pairing\'s' );
-	assert.deepEqual( out.unmapped, [], 'a look no setting holds stays in part-look\'s own report (part-look/report.md beside the fill report)' );
+	assert.deepEqual( out.unmapped.map( ( u ) => `${ u.node } ${ u.slot } ${ u.property }` ), [ 'cr-ref-0 chip border-radius', 'cr-ref-1 cta padding' ], 'a look no setting holds is a Fill row on the first node of its block' );
+	assert.ok( out.unmapped.every( ( u ) => /^part-look (shop-chips|shop): a look the draft element carries and no setting of its part holds$/.test( u.reason ) ) );
 	// Negative control: with no pairedByFill (every block read by Fill's own pairing), only the rules are written.
 	const plain = flatOf( nodes );
 	const old = modeWrites( { results: CHIP_RESULTS(), wanted: wantedHere, nodes, flat: plain, refOf: refOf( plain ), attrExists: () => true } );
 	assert.deepEqual( old.writes.map( ( w ) => w.attr ), [ 'sgsChipCountPill', 'showWishlist' ] );
-	assert.deepEqual( old.unmapped, [] );
+	assert.equal( old.unmapped.length, 2, 'the gaps are the same whoever pairs the setting' );
 } );
 
 test( 'MUST FAIL: partLookModeWrites hands Fill\'s pairing test to the writer', async () => {

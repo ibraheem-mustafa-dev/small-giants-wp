@@ -1,7 +1,7 @@
 // The Solve stage of a site run and its place among the passes. Solve (solve.mjs) rebuilds the post from the tree file surfaces.json names, and
-// the applier and the shop look patch the saved post without writing that file, so Solve runs after every build and before any of them:
+// the applier patches the saved post without writing that file, so Solve runs after every build and before any apply:
 // anything patched earlier would be erased. The decisions are here, so a test can prove each without a site.
-//   runPasses           the run after Fill: builds, the toast read, Solves, applies, the shop look, walks
+//   runPasses           the run after Fill: builds, the toast read, Solves, applies, walks
 //   solveStagesProblem  why a --stages list cannot hold Solve, or ''
 //   solveNone           why a surface has nothing for Solve to compare, or null
 //   solveWaves          the order surfaces are Solved and applied in
@@ -22,8 +22,8 @@ const REFUSED = 2;
 // take a surface and resolve it, or nothing when the surface stopped. No Solve starts before every surface is built (a page is measured with its
 // header, footer, forms and template in place) and no apply before every Solve ended; without Solve in the run, `solve` hands each surface
 // on. Solves and applies go wave by wave (`waves`), an apply wave reading side by side and writing in order (lib/apply-lanes.mjs). The verify
-// stage reads the pages once nothing is left to apply. The shop look then writes into the finished posts, and the walks measure the result.
-export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, shopLook, walk } ) {
+// stage reads the pages once nothing is left to apply. The walks then measure the result.
+export async function runPasses( { ready, pool, build, toast = async () => {}, navCurrent = async () => {}, solve, apply, verify = async ( ctx ) => ctx, waves, closeSession = async () => {}, walk } ) {
 	const kept = async ( list, fn ) => ( await pool( list, fn ) ).filter( Boolean );
 	const built = await kept( ready, build );
 	await toast();
@@ -39,13 +39,12 @@ export async function runPasses( { ready, pool, build, toast = async () => {}, n
 	}
 	const finished = await kept( applied, verify );
 	await closeSession();
-	await shopLook();
 	await pool( finished, walk );
 }
 
 // Why `stages` cannot hold Solve: it rebuilds each post, so the stages that patch the post afterwards must run in the same run.
 export function solveStagesProblem( stages ) {
-	const missing = [ 'apply', 'shop-look' ].filter( ( s ) => ! stages.includes( s ) );
+	const missing = [ 'apply' ].filter( ( s ) => ! stages.includes( s ) );
 	return stages.includes( SOLVE ) && missing.length ? `--stages names solve without ${ missing.join( ' and ' ) }: Solve rebuilds each post from its tree, which erases what ${ missing.join( ' and ' ) } wrote into it; add ${ missing.join( ',' ) } after solve` : '';
 }
 

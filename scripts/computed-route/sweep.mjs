@@ -4,40 +4,27 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { reportStatus, readWalkerCaveats, aggregate } from './lib/sweep.mjs';
-import { latestGapRows, withGapRows } from './lib/part-look-gaps.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 
 // sweepStart (epoch ms) is when the SOLVE batch this sweep reports on began, not when the aggregation runs.
 // Solve always writes before the sweep reads, so passing the aggregation's own clock would mark every surface
 // stale. Omitted, the predates-sweep check is skipped and only incomplete-run is reported, which needs no clock.
-// The shop look's gap rows (a look no setting holds, a part with no locator or no draft element, a part the live check did not compare;
-// `<buildDir>/qa/part-look-gaps/<part-look surface>/<stamp>/gaps.json`, lib/part-look-gaps.mjs) join the report of the surface part-look
-// wrote into as unmapped rows, so a commerce surface is counted like a page. A surface with no Solve report stays unmeasured.
 export function sweep( surfacesFile, date, out = null, sweepStart = null ) {
 	const buildDir = path.dirname( path.resolve( surfacesFile ) );
 	const manifest = JSON.parse( fs.readFileSync( surfacesFile, 'utf8' ) );
 	const names = Object.keys( manifest );
 	const entries = [];
 	const unmeasured = [];
-	const gaps = latestGapRows( buildDir );
 	for ( const surface of names ) {
 		const { file, stale } = reportStatus( path.join( buildDir, 'qa', 'solve' ), surface, sweepStart );
 		if ( ! file ) {
 			unmeasured.push( surface );
 			continue;
 		}
-		const mine = gaps.filter( ( g ) => g.owner === surface );
-		// A gap file older than the Solve batch predates the surface's rebuild: the surface reports an older run, like a stale Solve report.
-		const old = null !== sweepStart && mine.find( ( g ) => g.mtimeMs < sweepStart );
-		entries.push( { surface, config: manifest[ surface ].walker, reportPath: path.relative( REPO, file ).split( path.sep ).join( '/' ), report: withGapRows( JSON.parse( fs.readFileSync( file, 'utf8' ) ), mine.flatMap( ( g ) => g.rows ) ), stale: stale || ( old ? { reason: 'part-look-predates-sweep', report: path.relative( REPO, old.file ).split( path.sep ).join( '/' ), newestRun: null } : null ), caveats: readWalkerCaveats( file ) } );
+		entries.push( { surface, config: manifest[ surface ].walker, reportPath: path.relative( REPO, file ).split( path.sep ).join( '/' ), report: JSON.parse( fs.readFileSync( file, 'utf8' ) ), stale, caveats: readWalkerCaveats( file ) } );
 	}
 	const result = aggregate( entries, unmeasured, date );
-	// How many of each surface's issues the shop look added (its rows are named by the part-look surface and part).
-	for ( const surface of Object.keys( result.surfaces ) ) {
-		const n = result.rows.filter( ( r ) => r.surface === surface && String( r.pair ).startsWith( 'part-look:' ) ).length;
-		n && ( result.surfaces[ surface ].partLook = n );
-	}
 	const file = path.resolve( out || path.join( buildDir, 'qa', 'sweep', date, 'sweep.json' ) );
 	fs.mkdirSync( path.dirname( file ), { recursive: true } );
 	fs.writeFileSync( file, JSON.stringify( result, null, 1 ) );

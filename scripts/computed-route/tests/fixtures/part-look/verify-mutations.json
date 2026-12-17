@@ -1,24 +1,6 @@
 [
 	{
 		"file": "lib/part-look-verify.mjs",
-		"find": "if ( undefined !== saved0[ w.attr ] && sameSetting( w.value, saved0[ w.attr ] ) ) {",
-		"replace": "if ( false ) {",
-		"why": "a setting that already holds the value is written again"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "undefined === saved0[ attr ] ? revertUnset.push( attr ) : ( revertSet[ attr ] = saved0[ attr ] );",
-		"replace": "revertUnset.push( attr );",
-		"why": "a taken-back write removes the setting instead of restoring its old value"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
-		"find": "if ( cand && stillDiffers.has( `${ cand.part }|${ cand.property }` ) ) {",
-		"replace": "if ( false ) {",
-		"why": "a write that changed nothing is kept"
-	},
-	{
-		"file": "lib/part-look-verify.mjs",
 		"find": "if ( cmp1.matched.has( key ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a no-setting row that already matches is kept"

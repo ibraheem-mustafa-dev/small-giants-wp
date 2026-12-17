@@ -1,12 +1,13 @@
-// A post holding several blocks of a shop surface's type (lib/part-look-instances.mjs): every block takes the one drawer's look,
-// and a setting of a part only some blocks draw goes to those blocks, addressed by their own className token.
+// A surface holding several nodes of a shop block's type (lib/part-look-instances.mjs): every node takes the one drawer's look,
+// and a setting of a part only some nodes draw goes to those nodes (lib/fill-part-look-modes.mjs::modeWrites).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { blockDraws, instancePlan, ownTokenOf, patchOpsFor, rootAnchorsOf, savedView, takersOf } from '../lib/part-look-instances.mjs';
+import { blockDraws, instancePlan, rootAnchorsOf, savedView, takersOf } from '../lib/part-look-instances.mjs';
 import { blockAttrsIn } from '../lib/part-look-run.mjs';
+import { modeWrites } from '../lib/fill-part-look-modes.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const drawer = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'part-locators.json' ), 'utf8' ) ).groups.drawer;
@@ -32,24 +33,25 @@ const planFor = ( blocks ) => instancePlan( { blocks, spec, owners: drawer.owner
 const setOf = ( names ) => Object.fromEntries( writes.filter( ( w ) => names.includes( w.attr ) ).map( ( w ) => [ w.attr, w.value ] ) );
 const all = writes.map( ( w ) => w.attr );
 
-test( 'MUST FAIL before the fix: a header with a pill and an icon basket writes the drawer to both and each button to its own block', () => {
-	const blocks = [ pill, icon ];
-	const plan = planFor( blocks );
-	const perBlock = blocks.map( ( _, i ) => ( { set: setOf( all.filter( ( a ) => plan.takes( a, i ) ) ), unset: [] } ) );
-	const ops = patchOpsFor( { block: 'sgs/cart', blocks, perBlock } );
-	assert.deepEqual( ops, [
-		{ match: '*', block: 'sgs/cart', all: true, set: { panelBg: 'paper', badgeColour: 'pink', panelHeading: 'Your basket' } },
-		{ match: 'cr-ref-header-9', block: 'sgs/cart', set: { triggerPadding: { desktop: { right: '18px' } } } },
-		{ match: 'cr-ref-header-14', block: 'sgs/cart', set: { iconColour: 'cocoa' } },
-	] );
+// Fill's tree holds the header's two basket nodes: the writes of part-look's read go to the nodes that draw the part.
+const fresh = ( attrs ) => ( { name: 'sgs/cart', attributes: { ...attrs } } );
+const lookOf = ( nodes, blockWrites ) => modeWrites( { results: { header: { block: 'sgs/cart', build: { writes: blockWrites, gaps: [] } } }, wanted: [ { surface: 'header', block: 'sgs/cart', cross: false } ], nodes: nodes.map( ( node, index ) => ( { index, name: 'sgs/cart', node } ) ), flat: nodes, refOf: ( n ) => `r${ nodes.indexOf( n ) }`, attrExists: () => true, pairedByFill: () => false, instanceOf: () => ( { spec, owners: drawer.owners, rows } ) } );
+const held = ( node ) => Object.fromEntries( Object.entries( node.attributes ).filter( ( [ a ] ) => ! [ 'triggerStyle', 'className' ].includes( a ) ) );
+
+test( 'MUST FAIL before the fix: a header with a pill and an icon basket writes the drawer to both nodes and each button to its own node', () => {
+	const nodes = [ fresh( { triggerStyle: 'pill', className: 'cr-ref-header-9' } ), fresh( { triggerStyle: 'icon', className: 'cr-ref-header-14' } ) ];
+	const out = lookOf( nodes, writes );
+	assert.deepEqual( out.unmapped.filter( ( u ) => /conflict/.test( u.reason ) ), [] );
+	assert.deepEqual( held( nodes[ 0 ] ), { panelBg: 'paper', triggerPadding: { desktop: { right: '18px' } }, badgeColour: 'pink', panelHeading: 'Your basket' } );
+	assert.deepEqual( held( nodes[ 1 ] ), { panelBg: 'paper', iconColour: 'cocoa', badgeColour: 'pink', panelHeading: 'Your basket' } );
 } );
 
-test( 'negative control: a post with one block of the type keeps the single-match operation by type, with no all', () => {
+test( 'negative control: a surface with one node of the type takes every setting, its trigger style aside', () => {
 	const plan = planFor( [ pill ] );
-	assert.ok( all.every( ( a ) => plan.takes( a, 0 ) ), 'the one block takes every setting, its trigger style aside' );
-	assert.deepEqual( patchOpsFor( { block: 'sgs/cart', blocks: [ pill ], perBlock: [ { set: { panelBg: 'paper' }, unset: [] } ] } ), [ { match: '*', block: 'sgs/cart', set: { panelBg: 'paper' } } ] );
-	assert.deepEqual( patchOpsFor( { block: 'sgs/cart', blocks: [], perBlock: [ { set: { panelBg: 'paper' }, unset: [ 'x' ] } ] } ), [ { match: '*', block: 'sgs/cart', set: { panelBg: 'paper' }, unset: [ 'x' ] } ] );
-	assert.deepEqual( patchOpsFor( { block: 'sgs/cart', blocks: [ pill ], perBlock: [ { set: {}, unset: [] } ] } ), [] );
+	assert.ok( all.every( ( a ) => plan.takes( a, 0 ) ) );
+	const node = fresh( { triggerStyle: 'pill' } );
+	lookOf( [ node ], writes );
+	assert.deepEqual( Object.keys( held( node ) ).sort(), [ 'badgeColour', 'iconColour', 'panelBg', 'panelHeading', 'triggerPadding' ] );
 } );
 
 test( 'one basket block that draws the pill on desktop and the icon on tablet takes both buttons\' settings', () => {
@@ -86,30 +88,17 @@ test( 'a block draws an owner when its setting holds the value at some device, o
 test( 'a setting of a button no block draws is unplaced and written to none', () => {
 	const plan = planFor( [ { ...pill, className: 'x' }, { ...pill, className: 'y' } ] );
 	assert.deepEqual( plan.unplaced( all ), [ 'iconColour' ] );
-	assert.deepEqual( plan.split( setOf( all ) ).map( ( p ) => Object.keys( p.set ).includes( 'iconColour' ) ), [ false, false ] );
+	const nodes = [ fresh( { triggerStyle: 'pill', className: 'x' } ), fresh( { triggerStyle: 'pill', className: 'y' } ) ];
+	lookOf( nodes, writes );
+	assert.deepEqual( nodes.map( ( n ) => 'iconColour' in n.attributes ), [ false, false ] );
 } );
 
-test( 'a block taking its own settings with no className token of its own is refused', () => {
-	assert.equal( ownTokenOf( [ { className: 'a shared' }, { className: 'shared' } ], 0 ), 'a' );
-	assert.equal( ownTokenOf( [ { className: 'shared' }, { className: 'shared b' } ], 0 ), null );
-	assert.equal( ownTokenOf( [ {}, { className: 'b' } ], 0 ), null );
-	assert.throws( () => patchOpsFor( { block: 'sgs/cart', blocks: [ { className: 'shared' }, { className: 'shared' } ], perBlock: [ { set: { a: 1 } }, { set: { a: 2 } } ] } ), /no className token of its own/ );
-	assert.deepEqual( patchOpsFor( { block: 'sgs/cart', blocks: [ {}, {} ], perBlock: [ { set: { a: 1 }, unset: [ 'u' ] }, { set: { a: 1 }, unset: [ 'u' ] } ] } ), [ { match: '*', block: 'sgs/cart', all: true, set: { a: 1 }, unset: [ 'u' ] } ], 'shared settings need no token' );
-} );
-
-test( 'the saved view holds what the takers agree on; a setting they hold differently is put back as each held it', () => {
+test( 'the saved view holds what the takers agree on; a setting they hold differently is left out and listed', () => {
 	const blocks = [ { ...pill, panelBg: 'a' }, { ...icon, panelBg: 'b' } ];
 	const plan = planFor( blocks );
 	assert.ok( plan.view.disagree.has( 'panelBg' ) );
 	assert.equal( plan.view.attrs.panelBg, undefined );
 	assert.equal( plan.view.attrs.triggerStyle, undefined, 'each block holds its own trigger style' );
-	const back = plan.split( {}, [ 'panelBg', 'badgeColour' ] );
-	assert.deepEqual( back, [ { set: { panelBg: 'a' }, unset: [ 'badgeColour' ] }, { set: { panelBg: 'b' }, unset: [ 'badgeColour' ] } ] );
-	assert.deepEqual( patchOpsFor( { block: 'sgs/cart', blocks, perBlock: back } ), [
-		{ match: '*', block: 'sgs/cart', all: true, unset: [ 'badgeColour' ] },
-		{ match: 'cr-ref-header-9', block: 'sgs/cart', set: { panelBg: 'a' } },
-		{ match: 'cr-ref-header-14', block: 'sgs/cart', set: { panelBg: 'b' } },
-	] );
 	const same = savedView( [ { x: 1, y: 2 }, { x: 1 } ], new Map( [ [ 'y', [ 0 ] ] ] ) );
 	assert.deepEqual( same.attrs, { x: 1, y: 2 } );
 	assert.equal( same.disagree.size, 0 );
@@ -133,12 +122,6 @@ test( 'every block of the type is read from the post, one saved with no settings
 	assert.equal( r.count, 2 );
 	assert.deepEqual( r.all, [ { triggerStyle: 'pill' }, {} ] );
 	assert.deepEqual( r.attrs, { triggerStyle: 'pill' } );
-} );
-
-test( 'an unset of a button\'s setting goes only to the block that draws that button', () => {
-	const blocks = [ pill, icon ];
-	const plan = planFor( blocks );
-	assert.deepEqual( patchOpsFor( { block: 'sgs/cart', blocks, perBlock: plan.split( {}, [ 'triggerPadding' ] ) } ), [ { match: 'cr-ref-header-9', block: 'sgs/cart', unset: [ 'triggerPadding' ] } ] );
 } );
 
 test( 'a block that saves no trigger style draws the button its database default names', () => {

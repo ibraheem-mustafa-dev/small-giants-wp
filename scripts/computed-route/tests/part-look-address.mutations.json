@@ -24,12 +24,6 @@
 		"why": "a surface with no template takes the first row that has none"
 	},
 	{
-		"file": "lib/site-run-shop-look.mjs",
-		"find": "'--write', '--derive',",
-		"replace": "'--write',",
-		"why": "a one-file draft with no part-look.json entry is refused in a site run"
-	},
-	{
 		"file": "part-look.mjs",
 		"find": "derive: argv.includes( '--derive' ), ",
 		"replace": "",

@@ -4,7 +4,7 @@
 // tools/run-timings.mjs `sample` writes. A record without startedAt or waitedSeconds still counts in the totals; what cannot be known
 // from it is null, never 0. Pure: no file, clock or process.
 
-export const STAGE_ORDER = [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', 'shop-look', 'walk', 'verify', 'gate-chain', 'framework-backlog', 'custom-css-log' ];
+export const STAGE_ORDER = [ 'inventory', 'propose', 'fill', 'build', 'solve', 'apply', 'walk', 'verify', 'gate-chain', 'framework-backlog', 'custom-css-log' ];
 
 const time = ( iso ) => ( iso ? Date.parse( iso ) : NaN );
 const sum = ( list ) => list.reduce( ( a, b ) => a + b, 0 );

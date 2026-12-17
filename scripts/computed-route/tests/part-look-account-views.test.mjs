@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
 import { menuInPage, partsOfView, tabRecord, viewInPage } from '../lib/part-look-signed-in.mjs';
-import { mergeKeyWrites } from '../part-look.mjs';
+import { modeWrites } from '../lib/fill-part-look-modes.mjs';
 
 const MODES = JSON.parse( fs.readFileSync( new URL( '../data/part-look-modes.json', import.meta.url ), 'utf8' ) );
 const LOCATORS = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) );
@@ -140,11 +140,17 @@ test( 'MUST FAIL: the order words: the order page title with its number put back
 	assert.match( modes( 'ordersNumberPrefix', { 'order-number': at( [ el( { text: 'Order 12 today' } ) ] ) } ).gaps[ 0 ].what, /one prefix/, 'words after the number are no order number' );
 } );
 
-test( 'MUST FAIL: a write to one wording key is merged into the saved wording map with the other key writes; any other write is set whole', () => {
-	const writes = [ { attr: 'strings.orders', value: 'Orders' }, { attr: 'menuOrder', value: [ 'orders' ] }, { attr: 'strings.addresses', value: 'Addresses' } ];
-	assert.deepEqual( mergeKeyWrites( writes, { strings: { signIn: 'Sign in' }, menuOrder: [ 'x' ] } ), { strings: { signIn: 'Sign in', orders: 'Orders', addresses: 'Addresses' }, menuOrder: [ 'orders' ] } );
-	assert.deepEqual( mergeKeyWrites( writes ), { strings: { orders: 'Orders', addresses: 'Addresses' }, menuOrder: [ 'orders' ] } );
-	assert.deepEqual( mergeKeyWrites( [ { attr: 'strings.orders', value: 'O' } ], { strings: [ 'a' ] } ), { strings: { orders: 'O' } }, 'a saved list is not taken for the wording map' );
+test( 'MUST FAIL: a write to one wording key is merged into the wording map the node holds, beside the other key writes; any other write is set whole', () => {
+	const node = { name: 'sgs/account', attributes: { strings: { signIn: 'Sign in' } } };
+	const writes = [ { attr: 'strings.orders', value: 'Orders', mode: true }, { attr: 'menuOrder', value: [ 'orders' ], mode: true }, { attr: 'strings.addresses', value: 'Addresses', mode: true } ];
+	const out = modeWrites( { results: { 'my-account': { block: 'sgs/account', build: { writes, gaps: [] } } }, wanted: [ { surface: 'my-account', block: 'sgs/account', cross: false } ], nodes: [ { index: 0, name: 'sgs/account', node } ], flat: [ node ], refOf: () => 'r0', attrExists: () => true } );
+	assert.deepEqual( out.unmapped, [] );
+	assert.deepEqual( node.attributes, { strings: { signIn: 'Sign in', orders: 'Orders', addresses: 'Addresses' }, menuOrder: [ 'orders' ] } );
+	// A saved list is not taken for the wording map: the write is a conflict row and the node is left as it was.
+	const list = { name: 'sgs/account', attributes: { strings: [ 'a' ] } };
+	const clash = modeWrites( { results: { 'my-account': { block: 'sgs/account', build: { writes: [ writes[ 0 ] ], gaps: [] } } }, wanted: [ { surface: 'my-account', block: 'sgs/account', cross: false } ], nodes: [ { index: 0, name: 'sgs/account', node: list } ], flat: [ list ], refOf: () => 'r0', attrExists: () => true } );
+	assert.match( clash.unmapped[ 0 ].reason, /conflict: strings holds/ );
+	assert.deepEqual( list.attributes.strings, [ 'a' ] );
 } );
 
 let browser;

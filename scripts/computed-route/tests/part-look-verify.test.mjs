@@ -97,50 +97,33 @@ test( 'the comparison matches a draft value with a live one, ignores font fallba
 	assert.equal( c.differs.find( ( d ) => 'text-transform' === d.property ).live[ 1440 ], 'uppercase' );
 } );
 
-// A fake live page whose text-transform follows a saved attribute, standing in for the scratch copy.
-function fake( { saved = {}, effect = true } ) {
-	const state = { saved: { ...saved }, patches: [] };
-	return {
-		state,
-		readLive: async () => ( { reads: { heading: at( { 'text-transform': effect && 'none' === state.saved.hTransform ? 'none' : 'uppercase' } ) }, shown: {} } ),
-		patch: async ( { set, unset } ) => {
-			state.patches.push( { set, unset } );
-			Object.assign( state.saved, set );
-			unset.forEach( ( a ) => delete state.saved[ a ] );
-		},
-		readSaved: async () => ( { ...state.saved } ),
-	};
+// A fake live page: its text-transform is `shown`, whatever the saved settings hold (the verify pass reads and changes nothing).
+function fake( { shown = 'uppercase' } = {} ) {
+	return { readLive: async () => ( { reads: { heading: at( { 'text-transform': shown } ) }, shown: {} } ) };
 }
 const inputs = ( extra = {} ) => ( {
 	block: 'woocommerce/cart', rows: [ row( 'hTransform', 'text-transform', 'heading' ) ], names: [ 'hTransform' ], locators: LOC( lookup( [ 'heading' ] ) ),
 	reads: { heading: at( { 'text-transform': 'none' } ) }, snapshot: null, ...extra,
 } );
 
-test( 'a property that differs live and that a setting holds is written, even when the draft value is the CSS initial', async () => {
+test( 'MUST FAIL: a property that differs live and that a setting holds is a still-differs row naming the setting, and nothing is written', async () => {
 	const f = fake( {} );
 	const bi = inputs();
 	const built = buildLook( bi );
-	assert.equal( built.writes.length, 0 );
 	const v = await verifySurface( { buildInputs: bi, built, ...f } );
-	assert.deepEqual( f.state.patches[ 0 ].set, { hTransform: 'none' } );
-	assert.deepEqual( v.kept, [ 'hTransform' ] );
-	assert.equal( v.stillDiffers.length, 0 );
+	assert.equal( v.stillDiffers.length, 1 );
+	assert.equal( v.stillDiffers[ 0 ].property, 'text-transform' );
+	assert.match( v.stillDiffers[ 0 ].why, /hTransform/ );
+	assert.equal( 'kept' in v || 'takenBack' in v || 'noEffect' in v, false, 'the pass has no write to keep or take back' );
+	assert.equal( v.counts.differs, 1 );
 } );
 
-test( 'a write that changes nothing is taken back and listed', async () => {
-	const f = fake( { effect: false } );
+test( 'a page that shows the draft\'s value has nothing that still differs', async () => {
+	const f = fake( { shown: 'none' } );
 	const bi = inputs();
 	const v = await verifySurface( { buildInputs: bi, built: buildLook( bi ), ...f } );
-	assert.equal( v.takenBack.length, 1 );
-	assert.equal( f.state.saved.hTransform, undefined );
-	assert.match( v.stillDiffers[ 0 ].why, /taken back/ );
-} );
-
-test( 'a taken-back write restores the value the setting held before', async () => {
-	const f = fake( { saved: { hTransform: 'capitalize' }, effect: false } );
-	const bi = inputs();
-	await verifySurface( { buildInputs: bi, built: buildLook( bi ), ...f } );
-	assert.equal( f.state.saved.hTransform, 'capitalize' );
+	assert.equal( v.stillDiffers.length, 0 );
+	assert.equal( v.counts.differs, 0 );
 } );
 
 test( 'a differing property no setting of the part holds stays in the table with its live value and joins the no-setting rows', async () => {
@@ -154,7 +137,6 @@ test( 'a differing property no setting of the part holds stays in the table with
 	assert.equal( v.noSetting[ 0 ].property, 'font-style' );
 	assert.equal( v.noSetting[ 0 ].live[ 1440 ], 'italic' );
 	assert.equal( v.droppedNoSetting, 1 );
-	assert.equal( f.state.patches.length, 0 );
 } );
 
 test( 'two parts one live selector finds are one row of the still-differs table', async () => {
@@ -184,15 +166,6 @@ test( 'negative control: verify and write without a scratch copy are refused bef
 	await assert.rejects( runPartLook( { client: 'nobody', verify: true } ), /--verify needs --site/ );
 	await assert.rejects( runPartLook( { client: 'nobody', verify: true, site: 'local-mamas' } ), /not a scratch copy/ );
 	await assert.rejects( runPartLook( { client: 'nobody', verify: true, site: 'mamas-test' } ), /not a scratch copy/ );
-} );
-
-test( 'a setting that already holds the draft\'s value while the page shows another is not written again and says so', async () => {
-	const f = fake( { saved: { hTransform: 'none' }, effect: false } );
-	const bi = inputs();
-	const v = await verifySurface( { buildInputs: bi, built: buildLook( bi ), ...f } );
-	assert.equal( f.state.patches.length, 0 );
-	assert.deepEqual( v.noEffect, [ 'hTransform' ] );
-	assert.match( v.stillDiffers[ 0 ].why, /already holds the draft's value/ );
 } );
 
 test( 'a draft line height of normal is the same look as a live ratio of the font\'s own range, and not as a 1.4', () => {

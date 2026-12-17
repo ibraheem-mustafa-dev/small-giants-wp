@@ -109,8 +109,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": ", pairedByFill: o.pairedByFill } );",
-		"replace": " } );",
+		"find": ", pairedByFill: o.pairedByFill, instanceOf:",
+		"replace": ", instanceOf:",
 		"why": "Fill's pairing test is not handed to the writer"
 	},
 	{

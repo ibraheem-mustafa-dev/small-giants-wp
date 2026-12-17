@@ -15,7 +15,6 @@ import { skeletonNodes } from '../lib/fill-skeleton.mjs';
 import { pairedByFill, partLookModeWrites, partLookSurfacesFor, readLocators, settingType, typedValue } from '../lib/fill-part-look-modes.mjs';
 import { addRefs, nodeByRef, refOf, stripRefs } from '../lib/tree.mjs';
 import { applyVerdicts } from '../lib/trial.mjs';
-import { shopLookPlan } from '../lib/site-run-shop-look.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -156,15 +155,4 @@ test( 'MUST FAIL: a size companion a part-look read gives as 13px is written to 
 	assert.deepEqual( out.unmapped, [] );
 	assert.equal( flat.find( ( n ) => 'woocommerce/checkout' === n.name ).attributes.sgsTermsFontSizeTablet, 13 );
 	stripRefs( tree );
-} );
-
-test( 'MUST FAIL: the shop-look stage no longer plans the basket, the checkout or the gift switch: Fill writes them', () => {
-	const locators = readLocators();
-	const surfaces = { cart: {}, checkout: {}, 'my-account': {}, product: {} };
-	const plan = shopLookPlan( { locators, surfaces, rows: [ { postType: 'page', template: 'cart', role: 'cart' } ], keys: Object.keys( surfaces ), seed: { file: 'S', why: null } } );
-	const planned = ( plan.items || [] ).map( ( i ) => i.surface );
-	for ( const gone of [ 'cart', 'checkout', 'cart-gift' ] ) {
-		assert.equal( planned.includes( gone ), false, `${ gone } is not the stage's` );
-	}
-	assert.ok( planned.includes( 'my-account' ), 'the account is still part-look\'s' );
 } );

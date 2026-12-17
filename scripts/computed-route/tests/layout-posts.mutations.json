@@ -133,8 +133,8 @@
 	},
 	{
 		"file": "site-run.mjs",
-		"find": "export const POST_STAGES = [ 'build', 'solve', 'apply', 'shop-look', 'walk', 'verify' ];",
-		"replace": "export const POST_STAGES = [ 'build', 'solve', 'apply', 'shop-look', 'walk' ];",
+		"find": "export const POST_STAGES = [ 'build', 'solve', 'apply', 'walk', 'verify' ];",
+		"replace": "export const POST_STAGES = [ 'build', 'solve', 'apply', 'walk' ];",
 		"why": "the verify stage runs without its layout post"
 	},
 	{

@@ -31,15 +31,9 @@
 	},
 	{
 		"file": "lib/site-run-solve.mjs",
-		"find": "\tawait shopLook();\n\tawait pool( finished, walk );",
-		"replace": "\tawait pool( finished, walk );\n\tawait shopLook();",
-		"why": "the walks measure the page before its shop look"
-	},
-	{
-		"file": "lib/site-run-solve.mjs",
-		"find": "[ 'apply', 'shop-look' ].filter(",
-		"replace": "[ 'apply' ].filter(",
-		"why": "solve without shop-look is let through"
+		"find": "[ 'apply' ].filter(",
+		"replace": "[].filter(",
+		"why": "solve without apply is let through"
 	},
 	{
 		"file": "lib/site-run-solve.mjs",
@@ -148,12 +142,6 @@
 		"find": "solveStagesProblem( stages ) ) {",
 		"replace": "false ) {",
 		"why": "the run accepts solve without the stages that follow it"
-	},
-	{
-		"file": "site-run.mjs",
-		"find": "( SOLVE !== stage || lostPosts.has( key ) )",
-		"replace": "true",
-		"why": "a failed Solve whose post was restored blocks the shop look"
 	},
 	{
 		"file": "site-run.mjs",

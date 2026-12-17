@@ -27,7 +27,7 @@ const READS = { a: all( {} ), d: all( {} ), e: all( {} ) };
 const inputs = ( rows = ROWS, locators = LOCATORS, reads = READS ) => ( { block: 'sgs/cart', rows, names: rows.map( ( r ) => r.attr_name ), locators, reads } );
 const verify = async ( { rows, locators, reads, live, selectors, selectorsNone = {}, notDrawn = [] } ) => {
 	const buildInputs = inputs( rows, locators, reads );
-	return verifySurface( { buildInputs, built: buildLook( buildInputs ), readLive: async () => ( { reads: live, shown: {} } ), patch: async () => {}, readSaved: async () => ( {} ), selectors, selectorsNone, notDrawn } );
+	return verifySurface( { buildInputs, built: buildLook( buildInputs ), readLive: async () => ( { reads: live, shown: {} } ), selectors, selectorsNone, notDrawn } );
 };
 
 test( 'MUST FAIL: a verify that compared one part of five is not a full match, and names each part it did not compare with why', async () => {

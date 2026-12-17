@@ -1,29 +1,24 @@
 #!/usr/bin/env node
 // Reads a client's shop look from its draft and says which settings of the Cart, Checkout, `sgs/account` and `sgs/cart` blocks it
-// would write (template-rework Task 4, Spec 48 FR-48-87).
+// holds (template-rework Task 4, Spec 48 FR-48-87). Fill is its writer: lib/fill-part-look-modes.mjs::partLookModeWrites calls runPartLook's
+// draft read and writes the settings onto the nodes of the surface's tree; this command reads, compares and checks, and writes no site.
 //
 //   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>]
-//                                             [--compare] [--write [--only <attr,attr>] [--dry-run]] [--out <dir>] [--headed]
+//                                             [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--out <dir>] [--headed]
 //
 // It serves the client's draft itself, opens each surface at 1440, 768 and 375, locates each part of the block by the structure
 // in data/part-locators.json, reads its computed look and pairs it with the settings the framework database holds for that part
 // (lib/fill-part-look.mjs). It writes report.json and report.md under sites/<client>/build/qa/part-look/<timestamp>/.
 //   --compare  reads the saved block settings of each surface's post on --site (read-only) and classes every setting as equal,
 //              differs, hand-set only (with the reason) or route only, and counts the hand-written Custom CSS.
-//   --write    patches the settings into those posts with scripts/local-wp/patch-block-attrs.py. It refuses any site that is not a
-//              `local-mediatest-*` scratch copy, a protected target, or a run under SGS_NO_SITE. --only limits the write to the named settings.
-//   --verify   after the writes, opens the scratch copy's own page with the basket filled (--seed <seed.php output>; the product surface is
+//   --verify   opens the scratch copy's own page with the basket filled (--seed <seed.php output>; the product surface is
 //              read on a real product instead, linked to a choice flow where the draft draws the flow's opener), reads each paired part on the
-//              live page at the three widths, writes the settings whose live value differs from the draft's (and takes back a write that changed
-//              nothing) and reports what still differs. It needs a `local-mediatest-*` --site; set SGS_SECRETS_ROOT in a worktree.
+//              live page at the three widths and reports what still differs from the draft. It changes no setting. It needs a `local-mediatest-*` --site; set SGS_SECRETS_ROOT in a worktree.
 //              Every part with settings it did not compare (no locator, no draft element, no live selector or element, no look read
 //              on both sides) is listed as not verified, first, and the surface is a full match only when none is and nothing differs.
 //              --strict exits 1 when any verified surface is not a full match (by default the verdict is printed and the run passes).
 //              A surface whose draft located parts and whose live read compared none of them fails: the report is written, each reason is
 //              printed as VERIFY FAILED and the exit code is 1. A header read whose basket panel stays shut throws (exit 2).
-//   --run-ledger <file>  the run ledger file (lib/run-ledger.mjs) the gap rows and written values are appended to; a --write or --verify run
-//              without it appends to the surface's newest run file under qa/ledger (none: only a note), and writes the sweep's input file under
-//              qa/part-look-gaps (lib/part-look-gaps.mjs), so sweep.mjs counts the surface's open looks.
 //   --derive   opens a surface the client's part-look.json does not describe from the draft's own facts (the route intake read, the documented
 //              states of its overlays). A site run always passes it; the client's own entry still wins.
 // A locator group's `mustLocate` part (the basket drawer's panel) the draft read does not locate refuses the surface (REFUSED, exit 1):
@@ -39,12 +34,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
-import { buildLook, lookRowsOf, refutedHeld, tableSelector } from './lib/fill-part-look.mjs';
+import { buildLook, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
-import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, patchBlock, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
-import { instancePlan, patchOpsFor } from './lib/part-look-instances.mjs';
+import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
+import { instancePlan } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
 import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-derive.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
@@ -65,7 +60,6 @@ import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mj
 import { layoutEntryOnSite } from './lib/layout-posts.mjs';
 import { layoutPostsOf, readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
 import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf } from './lib/part-look-signed-in.mjs';
-import { streamPartLook } from './lib/part-look-gaps.mjs';
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -165,11 +159,11 @@ export function routeHandlersOf( { roleRoutes, goRoutes = new Map() } ) {
 // the client's own entries, so a run reads a part-look surface on another surface's draft page (Fill reads the shop card's rules
 // on the product page's related cards, lib/fill-part-look-modes.mjs). derive: open a surface the client's part-look.json does not
 // describe from the draft's own facts (lib/part-look-opening.mjs: the route intake read, the documented states of its overlays).
-export async function runPartLook( { client, repo = REPO, entries = {}, derive = false, runLedger = null, surfaces: wanted = SURFACES, site = null, compare = false, write = false, verify = false, seed = null, login = null, shots = true, only = null, dryRun = false, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
-	if ( ( compare || write || verify ) && ! site ) {
-		throw new Error( `${ verify ? '--verify' : ( write ? '--write' : '--compare' ) } needs --site <scratch copy>` );
+export async function runPartLook( { client, repo = REPO, entries = {}, derive = false, surfaces: wanted = SURFACES, site = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
+	if ( ( compare || verify ) && ! site ) {
+		throw new Error( `${ verify ? '--verify' : '--compare' } needs --site <scratch copy>` );
 	}
-	( write || verify ) && assertMayWrite( site );
+	verify && assertMayWrite( site );
 	const buildDir = path.join( repo, 'sites', client, 'build' );
 	const manifest = readJson( path.join( buildDir, 'surfaces.json' ) );
 	const rows = fs.existsSync( path.join( buildDir, 'page-map.json' ) ) ? readJson( path.join( buildDir, 'page-map.json' ) ) : [];
@@ -233,10 +227,10 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			continue;
 		}
 		// A surface Fill writes into a template's tree (data/part-locators.json `fillTemplate`: the basket, the checkout and the gift switch) is
-		// written there by Fill's own run (lib/fill-part-look-modes.mjs::partLookModeWrites); a write or verify here would patch a page post
+		// written there by Fill's own run (lib/fill-part-look-modes.mjs::partLookModeWrites); a verify here would read a page post
 		// the template does not print, so it is refused.
-		if ( loc.fillTemplate && ( write || verify ) ) {
-			refusals.push( `${ surface }: Fill writes this surface into the ${ loc.fillTemplate } template's tree, so part-look does not write or verify it (run the site run's fill stage)` );
+		if ( loc.fillTemplate && verify ) {
+			refusals.push( `${ surface }: Fill writes this surface into the ${ loc.fillTemplate } template's tree, so part-look does not verify it (run the site run's fill stage)` );
 			continue;
 		}
 		// A surface that reads another's entry (the signed-in views) opens the way that surface does.
@@ -417,28 +411,28 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			return { saved, plan: instancePlan( { blocks: saved.all, spec, owners: group.owners, writes: build.writes, rows: blockRowsOf } ) };
 		};
 		// A block the site build places only where the draft draws its part (data/part-locators.json `placedWhereDrawn`: the basket's
-		// gift switch, lib/site-build-cart-content.mjs) is read, and never compared, written or verified on a post that does not hold it.
-		if ( loc.placedWhereDrawn && site && ( compare || write || verify ) && ! readSavedBlock( { site, postId: result.postId, block: loc.block } ).count ) {
-			notes.push( `${ surface }: post ${ result.postId } holds no ${ loc.block } (${ loc.placedWhereDrawn }), so nothing is compared, written or verified` );
+		// gift switch, lib/site-build-cart-content.mjs) is read, and never compared or verified on a post that does not hold it.
+		if ( loc.placedWhereDrawn && site && ( compare || verify ) && ! readSavedBlock( { site, postId: result.postId, block: loc.block } ).count ) {
+			notes.push( `${ surface }: post ${ result.postId } holds no ${ loc.block } (${ loc.placedWhereDrawn }), so nothing is compared or verified` );
 			results[ surface ] = result;
 			continue;
 		}
-		if ( compare || write ) {
+		if ( compare ) {
 			const { saved, plan } = planOf();
 			if ( saved.count > 1 ) {
 				notes.push( `${ surface }: post ${ result.postId } holds ${ saved.count } ${ loc.block } blocks; each takes the settings of the parts it draws` );
 				const unplaced = plan.unplaced( build.writes.map( ( w ) => w.attr ) );
-				unplaced.length && notes.push( `${ surface }: no ${ loc.block } block draws the part of ${ unplaced.join( ', ' ) }, so they are not written` );
+				unplaced.length && notes.push( `${ surface }: no ${ loc.block } block draws the part of ${ unplaced.join( ', ' ) }, so they are not compared` );
 			}
 			result.customCss = customCssOf( saved.attrs );
 			if ( compare ) {
 				result.compare = compareSettings( { writes: build.writes, settings: build.settings, saved: plan.view.attrs, lookAttrs: lookRows.map( ( r ) => r.attr_name ), site: snapshot } );
 			}
 		}
-		// A surface whose page needs what a run cannot open (the order confirmation shows only at a real order's address) is read,
-		// compared and written, never verified (its locator's `verify: false`).
+		// A surface whose page needs what a run cannot open (the order confirmation shows only at a real order's address) is read
+		// and compared, never verified (its locator's `verify: false`).
 		const verifies = verify && false !== loc.verify;
-		verify && ! verifies && notes.push( `${ surface }: not verified (its page shows only at a real order's address); read, compared and written only` );
+		verify && ! verifies && notes.push( `${ surface }: not verified (its page shows only at a real order's address); read and compared only` );
 		const base0 = verifies || shots ? ( site ? siteUrl( targetOf( site, readTargets() ), REPO ) : null ) : null;
 		const openerDrawn = Object.entries( group.parts ).some( ( [ name, p ] ) => [].concat( p.match?.shopPart ?? [] ).includes( OPENER_PART ) && located( name ) );
 		let productPath = null;
@@ -456,34 +450,14 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			result.shots = { before: path.join( outDir, `${ surface }-before-1440.png` ) };
 			await shootLiveSurface( { base: base0, pagePath: pagePathOf(), product: false === loc.basket || ! seed ? null : seedOf( fs.readFileSync( seed, 'utf8' ) ), file: result.shots.before } );
 		}
-		if ( write ) {
-			const picked = build.writes.filter( ( w ) => ! only || only.includes( w.attr ) || only.includes( w.companionOf ) );
-			const { saved, plan } = planOf();
-			const top = ( attr ) => attr.split( '.' )[ 0 ];
-			// A setting the draft proves the block must not hold (lib/fill-part-look.mjs::refutedHeld) is taken off where a block holds it.
-			const perBlock = ( saved.count ? saved.all : [ {} ] ).map( ( attrs, i ) => ( { set: mergeKeyWrites( picked.filter( ( w ) => plan.takes( top( w.attr ), i ) ), attrs ), unset: refutedHeld( build.settings, attrs, only ) } ) );
-			const ops = patchOpsFor( { block: loc.block, blocks: saved.all, perBlock } );
-			const count = new Set( perBlock.flatMap( ( p ) => Object.keys( p.set ) ) ).size;
-			result.unset = [ ...new Set( perBlock.flatMap( ( p ) => p.unset ) ) ];
-			result.unset.length && notes.push( `${ surface }: ${ result.unset.join( ', ' ) } taken off: the draft proves the block must not hold ${ 1 === result.unset.length ? 'it' : 'them' } (a value an earlier pass wrote)` );
-			result.written = { site, count, output: ops.length ? patchBlock( { site, postId: result.postId, block: loc.block, ops, file: path.join( outDir, `patch-${ surface }.json` ), dryRun } ) : 'nothing to write on this surface' };
-		}
 		if ( verifies ) {
 			const verifyLive = liveSelectorsFor( { parts: partNames, blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
 			const base = siteUrl( targetOf( site, readTargets() ), REPO );
 			const product = seed && false !== loc.basket && ! loc.signedIn ? seedOf( fs.readFileSync( seed, 'utf8' ) ) : null;
-			let n = 0;
-			let verifyPlan = null;
 			result.verify = await verifySurface( {
 				buildInputs: { block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver, selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ), faultOf: faultsOf( { block: loc.block, blockKey, table, listed } ), tableParts, switches, policy: loc.instances || null, liveSelectors: live.selectors },
 				built: build,
 				readLive: () => ( loc.signedIn ? readLiveSignedIn( { base, pagePath: pagePathOf(), login: signedIn.login, orderView: signedIn.orderView, selectors: verifyLive.selectors, props: READ_PROPS, headed } ) : readLiveSurface( { base, pagePath: pagePathOf(), selectors: verifyLive.selectors, props: READ_PROPS, product, openDrawer: 'header' === surface, tick: 'tick' === group.probe ? liveMap?.blocks?.[ loc.block ]?.[ group.probePart ] ?? null : null, headed } ) ),
-				// One read before the first write: a setting the blocks held differently is put back as each held it.
-				patch: async ( { set, unset } ) => {
-					const { saved, plan } = ( verifyPlan ??= planOf() );
-					return patchBlock( { site, postId: result.postId, block: loc.block, ops: patchOpsFor( { block: loc.block, blocks: saved.all, perBlock: plan.split( set, unset ) } ), file: path.join( outDir, `patch-verify-${ surface }-${ ++n }.json` ) } );
-				},
-				readSaved: async () => ( verifyPlan ??= planOf() ).plan.view.attrs,
 				selectorsNone: verifyLive.none, selectors: verifyLive.selectors, notDrawn: notDrawnOf( derivedParts ), log,
 			} );
 			failures.push( ...result.verify.failures.map( ( f ) => `${ surface }: ${ f }` ) );
@@ -497,10 +471,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		results[ surface ] = result;
 	}
 	const totals = totalsOf( results );
-	// A run that writes or verifies (the shop-look stage) puts its gaps and written values into the run ledger and the sweep's input (lib/part-look-gaps.mjs).
-	const streams = write || verify || runLedger ? streamPartLook( { buildDir, results, stamp, reportFile: path.relative( repo, path.join( outDir, 'report.json' ) ).split( path.sep ).join( '/' ), runLedger, write, dryRun, only } ) : null;
-	streams?.notes.forEach( ( n ) => notes.push( n ) );
-	const report = { client, site, compare, generated: new Date().toISOString(), outDir, widths: [ 1440, 768, 375 ], notes, refusals, failures, totals, ...( streams ? { streams: { ledger: Object.fromEntries( Object.entries( streams.ledger ).map( ( [ k, v ] ) => [ k, { file: v.file, rows: v.rows } ] ) ), gaps: streams.gaps } } : {} ), surfaces: results };
+	const report = { client, site, compare, generated: new Date().toISOString(), outDir, widths: [ 1440, 768, 375 ], notes, refusals, failures, totals, surfaces: results };
 	fs.writeFileSync( path.join( outDir, 'report.json' ), `${ JSON.stringify( report, null, '\t' ) }\n` );
 	fs.writeFileSync( path.join( outDir, 'report.md' ), reportMarkdown( { client, site, compare, generated: report.generated, surfaces: results, totals, notes, refusals, failures } ) );
 	return { outDir, totals, report, failures, refusals };
@@ -511,22 +482,6 @@ function accountStringKeys() {
 	const parts = readJson( ACCOUNT_PARTS_FILE );
 	const file = path.join( REPO, parts.stringsSource?.file || '' );
 	return fs.existsSync( file ) ? phpListKeys( fs.readFileSync( file, 'utf8' ), parts.stringsSource.list ) : [];
-}
-
-// The settings a write sets: { attr: value }. A write to one key of an object setting (`strings.orders`) is merged into that setting's
-// saved object (`saved`, the block's saved settings) with the other writes to it, because a write replaces a setting whole.
-export function mergeKeyWrites( writes, saved = {} ) {
-	const set = {};
-	for ( const w of writes ) {
-		const dot = w.attr.indexOf( '.' );
-		if ( dot < 0 ) {
-			set[ w.attr ] = w.value;
-			continue;
-		}
-		const top = w.attr.slice( 0, dot );
-		set[ top ] = { ...( set[ top ] ?? ( saved?.[ top ] && 'object' === typeof saved[ top ] && ! Array.isArray( saved[ top ] ) ? saved[ top ] : {} ) ), [ w.attr.slice( dot + 1 ) ]: w.value };
-	}
-	return set;
 }
 
 // The surfaces a --strict verify fails: every verified surface that is not a full match (a part with settings not verified, a pair
@@ -553,13 +508,13 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	try {
 		const client = flag( '--client' );
 		if ( ! client ) {
-			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--write [--only <attr,attr>] [--dry-run]] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--run-ledger <run.jsonl>] [--out <dir>] [--headed]' );
+			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
 		}
 		const surface = flag( '--surface' );
 		if ( surface && ! SURFACES.includes( surface ) ) {
 			throw new Error( `--surface must be one of ${ SURFACES.join( ', ' ) }` );
 		}
-		const r = await runPartLook( { client, surfaces: surface ? [ surface ] : SURFACES, site: flag( '--site' ), compare: argv.includes( '--compare' ), write: argv.includes( '--write' ), verify: argv.includes( '--verify' ), shots: ! argv.includes( '--no-shots' ), seed: flag( '--seed' ), login: loginOf( flag( '--login' ) ), only: flag( '--only' ) ? flag( '--only' ).split( ',' ) : null, dryRun: argv.includes( '--dry-run' ), out: flag( '--out' ), derive: argv.includes( '--derive' ), runLedger: flag( '--run-ledger' ), headed: argv.includes( '--headed' ) } );
+		const r = await runPartLook( { client, surfaces: surface ? [ surface ] : SURFACES, site: flag( '--site' ), compare: argv.includes( '--compare' ), verify: argv.includes( '--verify' ), shots: ! argv.includes( '--no-shots' ), seed: flag( '--seed' ), login: loginOf( flag( '--login' ) ), out: flag( '--out' ), derive: argv.includes( '--derive' ), headed: argv.includes( '--headed' ) } );
 		for ( const [ block, t ] of Object.entries( r.totals ) ) {
 			console.log( `${ block }: ${ t.written } values to write (${ t.knownFaultWrites } known not to paint), table rows paired ${ t.tableRowsPaired}/${ t.tableRowsPresent }, parts paired ${ t.partsPaired }/${ t.partsWithSettings }, ${ t.unpaired } unpaired, ${ t.noLocator } no locator, ${ t.noSetting } no setting${ t.compare ? `; compare: equal ${ t.compare.equal }, differs ${ t.compare.differs }, hand-set only ${ t.compare.handSetOnly }, route only ${ t.compare.routeOnly }` : '' }` );
 		}

@@ -1,7 +1,6 @@
-// The verify pass of the part-look command (template-rework Task 4, follow-up): after the writes, open the scratch copy's own page in
-// the same state (a filled basket), find each paired part on the live page, read the looks the draft was read for and compare.
-//   - a property that differs and that a setting of the part holds is written (the draft's value, even when it is the CSS initial),
-//     the page is read again, and a write that changed nothing is taken back and listed;
+// The verify pass of the part-look command (template-rework Task 4, follow-up): open the scratch copy's own page in the same state (a
+// filled basket), find each paired part on the live page, read the looks the draft was read for and compare. It changes no setting.
+//   - a property that differs and that a setting of the part holds is a "still differs" row naming the setting;
 //   - a property that differs with no setting of the part joins the "no setting" rows with the live value beside the draft's;
 //   - a property that already matches is dropped from "no setting";
 //   - the rest is the "still differs" table: part, property, draft, live, why.
@@ -9,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadChromium } from './fill-read.mjs';
-import { COVERS, LOOKS, WIDTHS, buildLook, lookRowsOf, primitive, readPart, samePrimitive } from './fill-part-look.mjs';
+import { COVERS, LOOKS, WIDTHS, lookRowsOf, primitive, readPart, samePrimitive } from './fill-part-look.mjs';
 import { sameSetting } from './part-look-compare.mjs';
 import { settleAfter, ACTION_MS } from '../../parity/lib/devtools.mjs';
 
@@ -147,92 +146,29 @@ export function notVerifiedParts( { parts, built, draftLocated, selectorsNone = 
 	return out;
 }
 
-// The planning and checking of one surface. `buildInputs` are buildLook's arguments (without `force`); `built` its result for the
-// state written; `readLive()` returns { reads, shown } for the page now; `patch( { set, unset } )` writes to the scratch copy;
-// `readSaved()` returns the block's saved attributes.
-export async function verifySurface( { buildInputs, built, readLive, patch, readSaved, selectorsNone = {}, selectors = {}, notDrawn = [], log = () => {} } ) {
+// The checking of one surface. `buildInputs` are buildLook's arguments; `built` its result; `readLive()` returns { reads, shown } for the page
+// now. Nothing is written: Fill wrote the clone's settings before, and a difference the page still shows is a row with its reason.
+export async function verifySurface( { buildInputs, built, readLive, selectorsNone = {}, selectors = {}, notDrawn = [], log = () => {} } ) {
 	const { rows } = buildInputs;
 	const first = await readLive();
-	const cmp0 = compareParts( { draftReads: buildInputs.reads, liveReads: first.reads, policy: buildInputs.policy } );
+	const cmp1 = compareParts( { draftReads: buildInputs.reads, liveReads: first.reads, policy: buildInputs.policy } );
 	// Switches: a part the draft does not draw must not show on the page.
 	const showing = ( w ) => ( 'display' === w.property ? ( first.shown[ w.part ] || 0 ) > 0 : ( first.reads[ w.part ]?.[ 1440 ] || [] ).some( ( i ) => parseFloat( i.styles[ w.property ] ) > 0 ) );
 	const stillShown = built.writes.filter( ( w ) => w.visibility && showing( w ) ).map( ( w ) => ( { part: w.part, property: w.property, draft: { 1440: 'not drawn' }, live: { 1440: 'display' === w.property ? `${ first.shown[ w.part ] } element(s) shown` : 'drawn' }, why: `the switch ${ w.attr } is written and the part still shows` } ) );
-	const forceAttrs = new Set();
-	const candidates = [];
-	for ( const d of cmp0.differs ) {
-		for ( const r of rowsHolding( rows, d.part, d.property ) ) {
-			forceAttrs.add( r.attr_name );
-			candidates.push( { ...d, attr: r.attr_name } );
-		}
-	}
-	const saved0 = forceAttrs.size ? await readSaved() : {};
-	const forced = forceAttrs.size ? buildLook( { ...buildInputs, force: forceAttrs } ) : { writes: [], settings: {} };
-	const set = {};
-	const noEffect = [];
-	for ( const w of forced.writes ) {
-		if ( ! forceAttrs.has( w.attr ) && ! forceAttrs.has( w.companionOf ) ) {
-			continue;
-		}
-		if ( undefined !== saved0[ w.attr ] && sameSetting( w.value, saved0[ w.attr ] ) ) {
-			noEffect.push( w.attr );
-		} else {
-			set[ w.attr ] = w.value;
-		}
-	}
-	let cmp1 = cmp0;
-	let lastReads = first.reads;
-	const kept = [];
-	const takenBack = [];
-	if ( Object.keys( set ).length ) {
-		log( `verify: writing ${ Object.keys( set ).length } settings the live page showed a difference for` );
-		await patch( { set, unset: [] } );
-		const second = await readLive();
-		lastReads = second.reads;
-		cmp1 = compareParts( { draftReads: buildInputs.reads, liveReads: second.reads, policy: buildInputs.policy } );
-		const stillDiffers = new Set( cmp1.differs.map( ( d ) => `${ d.part }|${ d.property }` ) );
-		const revertSet = {};
-		const revertUnset = [];
-		for ( const attr of Object.keys( set ) ) {
-			const row = rows.find( ( r ) => r.attr_name === attr );
-			if ( ! row ) {
-				kept.push( attr );
-				continue;
-			}
-			const cand = candidates.find( ( c ) => c.attr === attr );
-			if ( cand && stillDiffers.has( `${ cand.part }|${ cand.property }` ) ) {
-				takenBack.push( { attr, part: cand.part, property: cand.property, value: set[ attr ] } );
-				undefined === saved0[ attr ] ? revertUnset.push( attr ) : ( revertSet[ attr ] = saved0[ attr ] );
-			} else {
-				kept.push( attr );
-			}
-		}
-		for ( const t of takenBack ) {
-			// a companion written with the setting (its unit) goes back with it
-			const companion = Object.keys( set ).filter( ( a ) => a.startsWith( t.attr ) && a !== t.attr );
-			companion.forEach( ( a ) => ( undefined === saved0[ a ] ? revertUnset.push( a ) : ( revertSet[ a ] = saved0[ a ] ) ) );
-		}
-		if ( Object.keys( revertSet ).length || revertUnset.length ) {
-			log( `verify: taking back ${ takenBack.length } writes that changed nothing` );
-			await patch( { set: revertSet, unset: revertUnset } );
-		}
-	}
 	// The table of what still differs, with the reason.
 	const rowsFor = ( part, property ) => rowsHolding( rows, part, property );
 	const stillDiffers = [ ...stillShown ];
 	for ( const d of cmp1.differs ) {
 		const holders = rowsFor( d.part, d.property );
-		const back = takenBack.find( ( t ) => t.part === d.part && t.property === d.property );
 		let why;
 		if ( ! holders.length ) {
 			why = 'no setting of the part holds this look';
-		} else if ( back ) {
-			why = `${ back.attr } was written with the draft's value and the page did not change (taken back)`;
-		} else if ( holders.some( ( h ) => noEffect.includes( h.attr_name ) ) ) {
-			const h = holders.find( ( x ) => noEffect.includes( x.attr_name ) );
-			why = `${ h.attr_name } already holds the draft's value and the page shows another${ buildInputs.faultOf?.( h.attr_name ) ? ` (known: ${ buildInputs.faultOf( h.attr_name ) })` : '' }`;
+		} else if ( 'written' === built.settings?.[ holders[ 0 ].attr_name ]?.status ) {
+			const h = holders[ 0 ];
+			why = `${ h.attr_name } holds the draft's value and the page shows another${ buildInputs.faultOf?.( h.attr_name ) ? ` (known: ${ buildInputs.faultOf( h.attr_name ) })` : '' }`;
 		} else {
 			const h = holders[ 0 ];
-			why = `${ h.attr_name } was not written: ${ forced.settings?.[ h.attr_name ]?.reason || built.settings?.[ h.attr_name ]?.reason || 'unknown' }`;
+			why = `${ h.attr_name } was not written: ${ built.settings?.[ h.attr_name ]?.reason || 'unknown' }`;
 		}
 		// Two parts that one live selector finds (a part the look table names twice) are one row.
 		const same = stillDiffers.find( ( x ) => x.selector && x.selector === selectors[ d.part ] && x.property === d.property );
@@ -259,7 +195,7 @@ export async function verifySurface( { buildInputs, built, readLive, patch, read
 	// A surface whose draft located parts and whose live read compared none of them proved nothing: it fails, with the parts and why.
 	const failures = [];
 	const draftLocated = Object.keys( buildInputs.reads || {} ).filter( ( part ) => Object.values( buildInputs.reads[ part ] || {} ).some( ( l ) => l.length ) );
-	const notVerified = notVerifiedParts( { parts: partsWithSettings( rows, buildInputs.locators ), built, draftLocated, selectorsNone, selectors, liveReads: lastReads, compared: cmp1.compared, notDrawn } );
+	const notVerified = notVerifiedParts( { parts: partsWithSettings( rows, buildInputs.locators ), built, draftLocated, selectorsNone, selectors, liveReads: first.reads, compared: cmp1.compared, notDrawn } );
 	const nNot = Object.keys( notVerified ).length;
 	if ( draftLocated.length && 0 === cmp1.compared.size ) {
 		const reasons = [
@@ -268,7 +204,7 @@ export async function verifySurface( { buildInputs, built, readLive, patch, read
 		];
 		failures.push( `the draft located ${ draftLocated.length } part${ 1 === draftLocated.length ? '' : 's' } (${ draftLocated.join( ', ' ) }) and the live read compared no part and property pair${ reasons.length ? `: ${ reasons.join( '; ' ) }` : '' }` );
 	}
-	return { stillDiffers, kept, takenBack, noEffect, noSetting, droppedNoSetting: dropped, failures, counts: { compared: cmp1.compared.size, matched: cmp1.matched.size, differs: cmp1.differs.length, written: kept.length, takenBack: takenBack.length, stillShown: stillShown.length, noSettingBefore: built.noSetting.length, noSettingAfter: noSetting.filter( ( n ) => false !== n.liveRead ).length, partsWithSettings: partsWithSettings( rows, buildInputs.locators ).length, notVerified: nNot, notDrawn: Object.values( notVerified ).filter( ( r ) => NOT_ON_SURFACE === r ).length }, notVerified, allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };
+	return { stillDiffers, noSetting, droppedNoSetting: dropped, failures, counts: { compared: cmp1.compared.size, matched: cmp1.matched.size, differs: cmp1.differs.length, stillShown: stillShown.length, noSettingBefore: built.noSetting.length, noSettingAfter: noSetting.filter( ( n ) => false !== n.liveRead ).length, partsWithSettings: partsWithSettings( rows, buildInputs.locators ).length, notVerified: nNot, notDrawn: Object.values( notVerified ).filter( ( r ) => NOT_ON_SURFACE === r ).length }, notVerified, allMatch: 0 === nNot && cmp1.compared.size > 0 && 0 === cmp1.differs.length && 0 === stillShown.length };
 }
 
 // ---- the browser effect -------------------------------------------------------------------------------------------------
