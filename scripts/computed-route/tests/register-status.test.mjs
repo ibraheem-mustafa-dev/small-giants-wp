@@ -194,3 +194,25 @@ test( 'negative control: with no register every item keeps its measured status a
 	assert.deepEqual( r.unmapped, [] );
 	assert.doesNotMatch( statusMarkdown( r ), /not in the map/ );
 } );
+
+test( 'MUST FAIL: only a settling outcome closes an item; one still waiting on a check stays open and, when the map lacks it, is unmapped', () => {
+	const m = map( { 'MM-001': { rows: [ mr() ] }, 'MM-002': { rows: [ mr() ] } } );
+	const register = { 'MM-001': { outcome: 'check' }, 'MM-002': { outcome: 'moved' }, 'MM-003': { outcome: 'check' } };
+	const r = statusOf( m, { s: ledger( [ row() ] ) }, { register } );
+	assert.equal( r.items[ 'MM-001' ].status, 'still' );
+	assert.equal( r.items[ 'MM-002' ].status, 'closed' );
+	assert.deepEqual( r.unmapped, [ 'MM-003' ] );
+} );
+
+test( 'MUST FAIL: an item the register closed that the run still measures is listed, so a regression cannot hide behind closed', () => {
+	const m = map( { A: { rows: [ mr() ] }, B: { rows: [ mr( { property: 'gap' } ) ] } } );
+	const r = statusOf( m, { s: ledger( [ row() ] ) }, { register: { A: { outcome: 'closed' }, B: { outcome: 'closed' } } } );
+	assert.deepEqual( r.closedStill, [ 'A' ] );
+	assert.match( statusMarkdown( r ), /Closed in the register but still measured \(1\): A/ );
+} );
+
+test( 'control: a map run recorded with a time compares with the run by its date', () => {
+	const s = staleness( { ledger: { run: '2026-12-17T09:00' }, items: {} }, { s: { ...ledger( [] ), fillRun: 'runs/2026-12-17T10' } } );
+	assert.equal( s.stale, false );
+	assert.equal( staleness( { ledger: { run: '2026-12-16T23:00' }, items: {} }, { s: { ...ledger( [] ), fillRun: 'runs/2026-12-17T10' } } ).stale, true );
+} );

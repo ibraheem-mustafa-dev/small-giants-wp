@@ -22,12 +22,16 @@
 	{"file": "lib/register-status.mjs", "find": "\t\t} else if ( FIXED.includes( now.status ) && ! FIXED.includes( was ) ) {", "replace": "\t\t} else if ( 'fixed' === now.status && 'fixed' !== was ) {", "why": "a live fix is newly fixed against a still baseline"},
 	{"file": "lib/register-status.mjs", "find": "\t\t} else if ( 'still' === now.status && FIXED.includes( was ) ) {", "replace": "\t\t} else if ( 'still' === now.status && 'fixed' === was ) {", "why": "a live fix that is still again is a regression"},
 	{"file": "lib/register-status.mjs", "find": " && ! /^fixed-live:/.test( i.notInLedger ?? '' ) && ! settled( register, id ) ).map(", "replace": " && ! settled( register, id ) ).map(", "why": "a live fix is no not-in-ledger reason to re-judge"},
-	{"file": "lib/register-status.mjs", "find": "const settled = ( register, id ) => !! register?.[ id ]?.outcome && 'open' !== register[ id ].outcome;", "replace": "const settled = ( register, id ) => false;", "why": "an item the register closed reads closed"},
-	{"file": "lib/register-status.mjs", "find": " && 'open' !== register[ id ].outcome;", "replace": ";", "why": "an item still open in the register keeps its measured status"},
+	{"file": "lib/register-status.mjs", "find": "const settled = ( register, id ) => SETTLED.includes( register?.[ id ]?.outcome );", "replace": "const settled = ( register, id ) => false;", "why": "an item the register closed reads closed"},
+	{"file": "lib/register-status.mjs", "find": "const settled = ( register, id ) => SETTLED.includes( register?.[ id ]?.outcome );", "replace": "const settled = ( register, id ) => !! register?.[ id ]?.outcome && 'open' !== register[ id ].outcome;", "why": "an item still open, or waiting on a check, keeps its measured status"},
 	{"file": "lib/register-status.mjs", "find": "measured: items[ id ].status, ", "replace": "", "why": "a closed item keeps what the run measured"},
 	{"file": "lib/register-status.mjs", "find": " && prefixes.has( id.split( '-' )[ 0 ] )", "replace": "", "why": "another client's open items are not this map's unmapped items"},
-	{"file": "lib/register-status.mjs", "find": "'open' === r?.outcome && ! map.items", "replace": "! map.items", "why": "a closed register item is not unmapped"},
+	{"file": "lib/register-status.mjs", "find": "! settled( register, id ) && ! map.items?.[ id ]", "replace": "! map.items?.[ id ]", "why": "a closed register item is not unmapped"},
 	{"file": "lib/register-status.mjs", "find": " && ! settled( register, id ) ).map(", "replace": " ).map(", "why": "a closed item is no not-in-ledger reason to re-judge"},
 	{"file": "lib/register-status.mjs", "find": "...( unmapped.length ? [", "replace": "...( false ? [", "why": "the unmapped items are named in the status page"},
-	{"file": "lib/register-status.mjs", "find": "'unreadable', 'closed' ];", "replace": "'unreadable' ];", "why": "closed items are counted"}
+	{"file": "lib/register-status.mjs", "find": "'unreadable', 'closed' ];", "replace": "'unreadable' ];", "why": "closed items are counted"},
+	{"file": "lib/register-status.mjs", "find": "const SETTLED = [ 'closed', 'merged', 'closed-not-a-fault', 'moved' ];", "replace": "const SETTLED = [ 'closed', 'merged', 'closed-not-a-fault' ];", "why": "an item moved into another is settled"},
+	{"file": "lib/register-status.mjs", "find": "! settled( register, id ) && ! map.items?.[ id ]", "replace": "'open' === r?.outcome && ! map.items?.[ id ]", "why": "an item waiting on a check that the map lacks is unmapped"},
+	{"file": "lib/register-status.mjs", "find": "filter( ( id ) => 'closed' === items[ id ].status && 'still' === items[ id ].measured );", "replace": "filter( ( id ) => 'closed' === items[ id ].status );", "why": "only a settled item the run still measures is listed as closed but still"},
+	{"file": "lib/register-status.mjs", "find": "...( closedStill.length ? [", "replace": "...( false ? [", "why": "the settled items still measured are named in the status page"}
 ]

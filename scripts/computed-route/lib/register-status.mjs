@@ -3,8 +3,9 @@
 // row remains, `not-in-ledger` when the ledger cannot see it (the map says why), `fixed-live` when the map has no row for it because
 // a live check found it fixed (its reason starts `fixed-live:` and names the check), and `unreadable` when the run holds none of the
 // surfaces or widths its rows are read at. Given the register's outcomes (opts.register, { id: { outcome } }), an item the register
-// closed, merged or ruled not a fault is `closed` and keeps what the run measured in `measured`, and the register's open items of
-// this client that the map lacks are listed in `unmapped`. `staleness` says whether the map was judged on an older run than the one read, and which
+// settled (closed, merged, ruled not a fault or moved) is `closed` and keeps what the run measured in `measured`, `closedStill` lists the
+// settled items the run still measures, and the register's unsettled items of this client that the map lacks are listed in
+// `unmapped`. `staleness` says whether the map was judged on an older run than the one read, and which
 // not-in-ledger items now have rows holding their measured draft and clone values. Pure functions.
 import { entriesOf, rowKey } from './ledger-compare.mjs';
 import { hoverRelabelKey, GRID_TRACKS } from './ledger-noise.mjs';
@@ -30,13 +31,15 @@ function relabelled( surfaceEntries, mapRow, width ) {
 	return !! want && [ ...surfaceEntries.values() ].some( ( e ) => hoverRelabelKey( e ) === want );
 }
 
-// Whether the register (reviewed.json: { id: { outcome } }) has settled an item: any outcome but open.
-const settled = ( register, id ) => !! register?.[ id ]?.outcome && 'open' !== register[ id ].outcome;
+// Whether the register (reviewed.json: { id: { outcome } }) has settled an item: closed, merged, ruled not a fault or moved into
+// another item. An open item, or one waiting on a check, is not settled.
+const SETTLED = [ 'closed', 'merged', 'closed-not-a-fault', 'moved' ];
+const settled = ( register, id ) => SETTLED.includes( register?.[ id ]?.outcome );
 
-// The register's open items of the map's clients (the id prefixes of its numbered items, MM- for MM-001) that the map lacks.
+// The register's unsettled items (open, or waiting on a check) of the map's clients (the id prefixes of its numbered items, MM- for MM-001) that the map lacks.
 function unmappedOf( map, register ) {
 	const prefixes = new Set( Object.keys( map.items ?? {} ).map( ( id ) => id.match( /^([A-Z]+)-\d/ )?.[ 1 ] ).filter( Boolean ) );
-	return Object.entries( register ?? {} ).filter( ( [ id, r ] ) => 'open' === r?.outcome && ! map.items?.[ id ] && prefixes.has( id.split( '-' )[ 0 ] ) ).map( ( [ id ] ) => id ).sort();
+	return Object.entries( register ?? {} ).filter( ( [ id, r ] ) => ! settled( register, id ) && ! map.items?.[ id ] && prefixes.has( id.split( '-' )[ 0 ] ) ).map( ( [ id ] ) => id ).sort();
 }
 
 // Status of every item: ledgers is { surface: ledger }. Returns { items: { id: { status, rows, present, gone, why?, measured? } },
@@ -81,7 +84,8 @@ export function statusOf( map, ledgers, opts = {} ) {
 		}
 	}
 	const counts = Object.fromEntries( STATUSES.map( ( s ) => [ s, Object.values( items ).filter( ( i ) => i.status === s ).length ] ) );
-	return { items, counts, unmapped: unmappedOf( map, opts.register ) };
+	const closedStill = Object.keys( items ).filter( ( id ) => 'closed' === items[ id ].status && 'still' === items[ id ].measured );
+	return { items, counts, unmapped: unmappedOf( map, opts.register ), closedStill };
 }
 
 // The change per item between two status results (before is the older run): newly fixed, regression (fixed or not-in-ledger
@@ -147,7 +151,8 @@ const mdRow = ( id, i ) => `| ${ id } | ${ i.status } | ${ i.rows } | ${ i.prese
 export function statusMarkdown( result, change = null ) {
 	const c = result.counts;
 	const unmapped = result.unmapped ?? [];
-	const out = [ '# Register status', '', `fixed ${ c.fixed }, fixed live ${ c[ 'fixed-live' ] }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }; closed in the register ${ c.closed ?? 0 }.`, '', ...( unmapped.length ? [ `Open in the register and not in the map (${ unmapped.length }): ${ unmapped.join( ', ' ) }. Add each to the map.`, '' ] : [] ), ...( result.staleness ? staleLines( result.staleness ) : [] ) ];
+	const closedStill = result.closedStill ?? [];
+	const out = [ '# Register status', '', `fixed ${ c.fixed }, fixed live ${ c[ 'fixed-live' ] }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }; closed in the register ${ c.closed ?? 0 }.`, '', ...( unmapped.length ? [ `Open in the register and not in the map (${ unmapped.length }): ${ unmapped.join( ', ' ) }. Add each to the map.`, '' ] : [] ), ...( closedStill.length ? [ `Closed in the register but still measured (${ closedStill.length }): ${ closedStill.join( ', ' ) }. A regression, or a row that is another element's: check each.`, '' ] : [] ), ...( result.staleness ? staleLines( result.staleness ) : [] ) ];
 	if ( change ) {
 		out.push( `Since the baseline: newly fixed ${ change.newlyFixed.length } (${ change.newlyFixed.join( ', ' ) || '-' }); regression ${ change.regression.length } (${ change.regression.join( ', ' ) || '-' }); still ${ change.stillStill.length }; unreadable ${ change.unreadable.length }.`, '' );
 	}

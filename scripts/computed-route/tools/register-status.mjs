@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Marks each open register item fixed, still, not-in-ledger or unreadable from a ledger run and the client's register map.
+// Marks each register item fixed, fixed-live, still, noisy, not-in-ledger, unreadable or closed from a ledger run, the client's
+// register map and (with --register) the review page's outcomes.
 //   node scripts/computed-route/tools/register-status.mjs <ledger run dir> --map <register-map.json> [--out <file stem>]
 //        [--baseline <earlier status .json>] [--recheck <a.json,b.json>] [--register <reviewed.json>] [--include-judged-equal]
 // <ledger run dir>: one <surface>/ledger.json per surface (tools/clone-ledger.mjs --out <dir>/<surface>). The map is
@@ -17,6 +18,11 @@ import { statusOf, statusChange, statusMarkdown, staleness } from '../lib/regist
 
 const argv = process.argv.slice( 2 );
 const flag = ( n, d = null ) => ( -1 === argv.indexOf( n ) ? d : argv[ argv.indexOf( n ) + 1 ] );
+const bare = [ '--map', '--out', '--baseline', '--recheck', '--register' ].filter( ( n ) => argv.includes( n ) && ( ! flag( n ) || flag( n ).startsWith( '--' ) ) );
+if ( bare.length ) {
+	console.error( `${ bare.join( ', ' ) } needs a value` );
+	process.exit( 2 );
+}
 const dir = argv.find( ( a, i ) => ! a.startsWith( '--' ) && ! [ '--map', '--out', '--baseline', '--recheck', '--register' ].includes( argv[ i - 1 ] ) );
 if ( ! dir || ! flag( '--map' ) ) {
 	console.error( 'usage: register-status.mjs <ledger run dir> --map <register-map.json> [--out <file stem>] [--baseline <status.json>] [--recheck <a.json,b.json>] [--register <reviewed.json>] [--include-judged-equal]' );
