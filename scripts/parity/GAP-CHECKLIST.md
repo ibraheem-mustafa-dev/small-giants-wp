@@ -411,6 +411,6 @@ The sections from 20 on are Session C lane L2 (Spec 48 FR-47-6). Every one has a
 ## 47. A tall phone screenshot stopped the walk at its side-by-side picture (2026-12-17)
 
 - **Gap:** `lib/report.mjs::sideBySide` waited for both halves of a pair with `img.decode()`, which Chromium refuses (EncodingError) for an image too large to decode up front, such as a 375px page shot at three device pixels (about 1125 by 26,700, 30 megapixels) that the page still draws. Five Eye Care walks (home, header, footer, the drawer, the brands menu) stopped with no pair and no report.
-- **Detected by:** `sideBySide` waits for the load when a decode is refused (`decode().catch`, then `load` or `error`), so the pair is joined in both halves' own colours.
+- **Detected by:** `sideBySide` waits for the load when a decode is refused (`decode().catch`, then `load` or `error`), so the pair is joined in both halves' own colours. A screenshot that did not load (`naturalWidth` 0) stops the pair with an error that names the half, instead of drawing a blank half (`f3918bd97`).
 - **Proof:** `tests/side-by-side.test.mjs`: a planted 30-megapixel pair is drawn in both halves (MUST FAIL: the same EncodingError on the old code) and a short pair as before; mutations `tests/side-by-side.mutations.json`, 1 of 1 killed.
 - **Falsified by:** a walk of a long page at 375 that ends with no `pair-375-*.png` and no `report.json`.
