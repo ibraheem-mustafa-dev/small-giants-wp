@@ -1,6 +1,6 @@
 # Render scope
 
-Answers in seconds, from two built checkouts, the question the render check (`scripts/render-check/`) takes half an hour a site to answer by rendering: which pages can this plugin or theme change alter at all?
+Answers in seconds, from two built checkouts, the question the render check (`scripts/render-check/`) answers by rendering: which pages can this plugin or theme change alter at all?
 
 ```
 python scripts/render-scope/render-scope.py --before <checkout> --after <checkout> --mirrors local-mamas,local-indus,local-eye-care
@@ -20,10 +20,10 @@ A shared file whose only loaders are known blocks can be named with `--used-by <
 
 ## What to do with the answer
 
-Run the shortest check that answers the question, sized to what the change can reach and what a miss would cost (Bean, 2026-11-19 and 2026-11-21). This script gives the reach; the session judges the value of each run before starting it:
+Run the check that answers the question, sized to what the change can reach. This script gives the reach; start the runs at once, on every mirror the change reaches, side by side:
 
 - **Narrow `shared` first.** For each shared file, name its real loaders with `--used-by` (say in the commit message how you know). A change that is only additive (a new function, a new class prefix, a CSS fallback equal to the old value, new settings off by default with a test showing an unset block renders byte for byte as before) reaches nothing that renders today. Only a file every page draws through in a changed way (the theme's global styles, the focus system, a default every page uses) leaves the reach at every page.
-- **Once per mechanism.** The code is the same on every site, so run on the one mirror that carries most of the affected blocks (Mama's when the live shop's basket, checkout or account is reached). Add another site only for a block, page or saved setting that site alone shows, and then only those states.
+- **Mechanism and site.** The code is the same on every site, so the mirror that carries most of the affected blocks (Mama's when the live shop's basket, checkout or account is reached) answers for the mechanism. Add another site for a block, page or saved setting that site alone shows, and then only those states.
 - **Only the states that hold the change** (`--only`), unless a template, header, footer or other site-wide post holds it.
 - **Read a difference before re-running.** Look at its pair and read both copies; a flip the unchanged copy also shows is an existing fault: record it and move on.
 - **Say what ran** in the commit message: which states, on which mirror, and why that was enough.
