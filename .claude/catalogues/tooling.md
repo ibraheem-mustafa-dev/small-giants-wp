@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 2457 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1064 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 2460 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1068 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 10 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -107,7 +107,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 933 scripts
+#### `plugins/sgs-blocks/scripts/` — 939 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -242,7 +242,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-motion-bundle-budget.py` | npm+script-call | Spec 38 (Motion System) Tier G bundle-size budget gate. |
 | `check-motion-control-sets.py` | manifest+script-call | per-effect control sets and Intensity presets agree with Spec 38A section 5.4 |
 | `check-motion-db-rows.py` | manifest+script-call | every motion field and every declared part has a row in `motion_field_rows` (Spec 38A FR-38A-3). |
-| `check-motion-entrance-cascade.py` | script-call | a Spec 38A entrance owns its animation longhands in a real browser cascade. |
+| `check-motion-entrance-cascade.py` | — | a Spec 38A entrance owns its animation longhands in a real browser cascade. |
 | `check-motion-fx-list-match.py` | script-call | no reader of `data-sgs-fx` may match the whole value (Spec 38A FR-38A-23). |
 | `check-motion-item-parts.py` | manifest+npm+skill | - a block that repeats items names its repeated-item motion parts "Each ..." and lists them first. |
 | `check-motion-literals.py` | manifest+script-call | no hard-coded motion time or easing in block CSS (Spec 38A FR-38A-53). |
@@ -253,7 +253,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-motion-part-selectors.py` | script-call | every declared motion part reaches an element (Spec 38A section 6.2, FR-38A-16). |
 | `check-motion-pause-control.py` | manifest+npm | content that moves on its own carries the shared pause control. |
 | `check-motion-schema.py` | script-call | the sgsMotion schema is well formed and complete (Spec 38A FR-38A-2, FR-38A-55). |
-| `check-motion-stagger-drift.py` | test-import | stored stagger delays must match what the helper would write (Spec 38A FR-38A-25). |
+| `check-motion-stagger-drift.py` | script-call+test-import | stored stagger delays must match what the helper would write (Spec 38A FR-38A-25). |
 | `check-motion-style-writes.py` | — | front-end motion scripts write custom properties only (Spec 38A FR-38A-47). |
 | `check-motion-token-consumers.py` | script-call | motion tokens and their readers agree (Spec 38A section 7, FR-38A-14, FR-38A-15). |
 | `check-named-extension-scope.py` | manifest+npm+script-call | Detector: a `named` extension's attributes are registered on its named blocks only. |
@@ -551,6 +551,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/identity_values.py` | script-call | identity_values -- the values a block's code settles (the resolving half of `identity_markup.py`). |
 | `lib/jsx-scan.js` | manifest+script-call | Shared reader for the editor-inspector detectors (Stage E2 codemods): parse one source file with @babel/parser, walk its JSX with the chain of… |
 | `lib/kit-show-when.mjs` | script-call | Validation of a kit declaration's `showWhen` (the condition under which a built-in button or the carousel dots print), shared by the button kit's and… |
+| `lib/machine_cores.py` | script-call+test-import | the default worker or job count of a Python tool, set by the machine it runs on. |
 | `lib/media-block-json.mjs` | manifest+script-call | Writes the media atoms' attributes into each adopting block's committed `block.json`, and the framework-database override entries that describe them. |
 | `lib/media-slot-schema.mjs` | script-call | Builds `schemas/media-slot.schema.json` (Spec 49 FR-49-34) from the adopted settings and the value shapes in… |
 | `lib/motion_spec_pins.py` | script-call | motion_spec_pins -- the motion schema's spec-stated values, compared with Spec 38A itself. |
@@ -843,6 +844,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `qa/lib/focus-selftest-browser.mjs` | script-call | The browser half of probe-focus-system.mjs --self-test: a small fixture that exercises the probe's own measuring rules |
 | `qa/lib/focus-site.mjs` | script-call+test-import | `--site` mode of probe-focus-system.mjs: resolve a target's URL from its secrets file, load each requested page SERIALLY (parallel loads trip the… |
 | `qa/lib/google-reviews-settings-stub.php` | script-call | Thin stand-in for SGS\Blocks\Google_Reviews_Settings |
+| `qa/lib/host-render.php` | script-call | The render of a host block: a WooCommerce block SGS adds settings to (plugins/sgs-blocks/scripts/setting-record/host_block.py). |
 | `qa/lib/live-colour-probe.php` | script-call | WP-CLI probe for check-custom-colour-survives.py --live: renders each job's block through the real render_block() on a live site and prints the… |
 | `qa/lib/manifest-stub.php` | script-call | A variable product's configurator for the render harness, loaded only by `--manifest-file` (with `--product-file` naming a `"type": "variable"`… |
 | `qa/lib/motion-targets-stubs.php` | script-call | Stand-ins the render harness loads only under `--motion-targets` (scripts/check-motion-part-render-paths.py is the caller): the block type registry… |
@@ -879,17 +881,21 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `seed_motion_fx_data.py` | manifest+script-call+skill | the data seed-motion-fx-registry.py writes: FX_EFFECTS (one row per fx_effects effect) |
 | `setting-record/accept.py` | manifest+script-call+skill+test-import | Entries accepted because the same shape is proved on another block (Bean, 2026-11-22: the certainty an entry needs). |
 | `setting-record/browser/apply_verdicts.py` | — | Apply the browser pass's verdicts (browser/verdicts/<block>.json) to the committed records, without re-running the offline proof. |
+| `setting-record/browser/capture_host.py` | script-call | Capture the markup WooCommerce draws for each host block (../host_block.py) from a scratch copy, for the offline record check. |
 | `setting-record/browser/prove_script_parts.py` | script-call | Settle every `script-built-part` record entry in a real browser, on a local scratch WordPress site. |
 | `setting-record/browser/wp_content_fixtures.php` | script-call | Scratch fixtures for the browser pass on the blocks that read the site's own content (browser/README.md): four published posts, each with a featured… |
 | `setting-record/browser/wp_fixtures.php` | script-call | Scratch fixtures for the browser pass: a branded simple product (20) and a variable product whose one variation costs 10, both purchasable. |
 | `setting-record/browser/wp_nav_fixtures.php` | script-call | Scratch fixtures for the browser pass on sgs/nav-bar-menu: the stand-in posts of ../fixtures/menu-post.json (the menu, its mega panel, a page) at the… |
 | `setting-record/browser/wp_pages.php` | script-call | $spec = json_decode( file_get_contents( $args[0] ?? '/mnt/e/sgs-tmp/setting-record-task2/lane-c/pages.json' ), true ); $out = array(); foreach (… |
+| `setting-record/browser/wp_product.php` | script-call | A plain simple product for a basket (capture_host.py): wp eval-file wp_product.php. Made once on a scratch copy, found again by its SKU; prints its… |
+| `setting-record/browser/wp_template.php` | script-call+test-import | Sets the content of block templates of the active theme on a scratch copy: wp eval-file wp_template.php <file.json> where the file maps a template… |
 | `setting-record/cascade.py` | script-call | A small CSS cascade: flatten stylesheets (nesting, @media, @supports, @layer, @container), match rules to elements |
 | `setting-record/changed.py` | manifest+script-call | Which blocks the setting check runs on in a build gate (check.py --changed): only those a change can touch, never the |
 | `setting-record/check.py` | manifest+script-call+skill | The setting-record check: run a block's real render code offline for every setting and compare what changes with the |
 | `setting-record/check_dead_paint.py` | manifest | A setting the record tested as painting nothing, that the route cannot place from the database either, and that could paint. |
 | `setting-record/computed.py` | manifest+script-call | Compute a property's value on an element of a rendered page, offline: the cascade (cascade.py), inheritance, var() |
 | `setting-record/diff.py` | hook+manifest+script-call+test-import | What one setting changes: a plain render and a changed render of the same block compared, as placements. |
+| `setting-record/host_block.py` | script-call | Host blocks: the WooCommerce blocks SGS adds settings to (Spec 48 FR-48-119). |
 | `setting-record/included-files.php` | script-call | Loaded before the offline runner (php -d auto_prepend_file=...) by the setting check's renderer (render.py::Renderer): when the render ends it writes… |
 | `setting-record/instances.py` | manifest+script-call+skill | The renders an offline block check needs to see what every setting of one block changes. |
 | `setting-record/leaf_values.py` | script-call | Test values for the settings `instances.py` cannot value from a type and a name alone, read from the block's own code. |
@@ -1683,7 +1689,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/saved-inventory-reread.mjs` | manifest+script-call | A site run takes the inventory of a state-driven or form surface from the one intake saved |
 | `computed-route/lib/scroll-reveals.mjs` | manifest+script-call | A page's scroll reveals, fired before the page is read. A Claude Design draft holds a section at `opacity: 0` and a small translate (set by its own… |
 | `computed-route/lib/setting-families.mjs` | manifest+script-call | The detector for draft looks a block already has a setting for and Fill left unwritten: from a saved Fill run's report |
-| `computed-route/lib/setting-record-host.mjs` | manifest+script-call | The record of a WooCommerce block SGS adds settings to (R251, Spec 48 FR-48-61 "Host blocks"). An `sgs/*` block has a setting record proved against… |
+| `computed-route/lib/setting-record-host.mjs` | manifest+script-call | The fallback record of a WooCommerce block SGS adds settings to (R251, Spec 48 FR-48-61 "Host blocks"; FR-48-119). A host block with a proved setting… |
 | `computed-route/lib/setting-record.mjs` | manifest+script-call+test-import | The route's one reader of what a block's settings do and what the block looks like on a site (setting record plan, Task 4). It replaces calibration… |
 | `computed-route/lib/setting-variant.mjs` | manifest+script-call | A setting that belongs to one variant of a block (Spec 48 FR-48-8, R-47-4; plan RF1): the nav menus' `featured*` settings style the item the author… |
 | `computed-route/lib/shop-fixture-sites.mjs` | script-call | The sites the route's shop fixtures may be written to: fresh test sites that hold no client content. shop-fixtures.mjs refuses |
@@ -1907,7 +1913,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/walker-lint.mjs` | script-call | FR-48-12 item 1: the walker config's lint as a route gate. Each surface's generated walker config (walkerFull, else the hand walker) is linted with… |
 | `computed-route/lib/walker-states.mjs` | manifest+script-call+skill | The walker states a generated walker config walks (Spec 48 §3.6, FR-48-13): every state the surface's `surfaces.json` entry maps, in its order, each… |
 | `computed-route/lib/winning-rule.mjs` | script-call | Names the CSS rule that wins for a row whose setting already holds the draft value (Hardcode rows the tree holds): the rule that paints the live… |
-| `computed-route/lib/worker-pool.mjs` | manifest+script-call | How many workers a run takes, set by the machine and not by a fixed number, so a run on its own uses most of the processor and several runs side by… |
+| `computed-route/lib/worker-pool.mjs` | manifest+script-call | How many workers a run takes, set by the machine and not by a fixed number, so a run on its own uses the machine and several runs side by side share… |
 | `computed-route/lib/wp-run-session.mjs` | manifest+script-call | One logged-in browser for a run that builds pages on a site (scripts/lib/wp-session.js): the run launches it once, every scripts/wp-build-page.js… |
 | `computed-route/lib/wp-slug.mjs` | manifest+script-call | WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline: lower case, a hyphen at every camelCase, letter/digit and… |
 | `computed-route/lint.mjs` | manifest+script-call+skill | The route's own gate (R-47-1, R-47-10). |
@@ -1943,7 +1949,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/tools/equal-context.mjs` | manifest+script-call | Lists every settled `equal` row of saved Fill reports whose baseline is the block's default look and whose node sits in a context other than the one… |
 | `computed-route/tools/hand-vs-clone.mjs` | manifest | The answer sheet, first step of a live run on a surface the owner built by hand: the hand-built blocks against the clone's Fill tree, block by block… |
 | `computed-route/tools/ledger-compare.mjs` | manifest+script-call | Compares two runs of the clone difference ledger, so a merged batch shows what flipped. |
-| `computed-route/tools/ledger-run-all.mjs` | — | Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time. |
+| `computed-route/tools/ledger-run-all.mjs` | manifest | Runs tools/clone-ledger.mjs over every surface of a client, several at a time, and prints the wall-clock time. |
 | `computed-route/tools/mutate.mjs` | manifest+script-call | Mutation check for a MUST FAIL test (a delivery plan's closing standard): node scripts/computed-route/tools/mutate.mjs <route dir> <mutations.json>… |
 | `computed-route/tools/no-setting-count.mjs` | — | Counts the `no-setting` rows of a client's Fill runs by the cause signatures of .claude/reports/2026-10-25-no-setting-diagnosis.md, so every route… |
 | `computed-route/tools/paint-conservation.mjs` | manifest+script-call | Lists every painted draft element that no skeleton node reads (lib/skeleton-paint-conservation.mjs::conservationRows), over the saved inventory… |
@@ -2093,7 +2099,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `render-check/rc_report.py` | script-call | The render check's report: report.json (everything) and report.md (what a reader acts on), plus a before-and-after |
 | `render-check/rc_selftest.py` | script-call | The render check's self-test, on scratch copies of the shop mirror named by MIRROR. Proves five things: |
 | `render-check/rc_site.py` | script-call | Scratch copies for the render check: made with scripts/local-wp/scratch-mirror.sh, given a build with that build's |
-| `render-check/render-check.py` | script-call | Before-and-after render check: does a build or a step change what a site's pages render? |
+| `render-check/render-check.py` | script-call+test-import | Before-and-after render check: does a build or a step change what a site's pages render? |
 | `render-check/seed.php` | manifest+script-call | Seeds a scratch copy for the render check: one customer with fixed details, one saved item, one order of fixed date and order key, and the product… |
 | `render-check/selftest/account-wishlist-cards.php` | script-call | Self-test seed step: sets `wishlistLayout` to `cards` on every `sgs/account` block in the account page's content, so the signed-in saved-items view… |
 | `render-check/selftest/negate-product-image.php` | script-call | Self-test step: inverts the colours of the seeded product's main photo and every resized copy of it, in place and under the same file names, so… |
