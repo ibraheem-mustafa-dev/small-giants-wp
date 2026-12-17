@@ -8,6 +8,7 @@ import { preconditionsFor, variantAttributes } from './calibrate-instances.mjs';
 import { elementPath } from '../../parity/lib/ref-trace.mjs';
 import { linkShape } from './link-shape.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { NO_PAINT_SQL, paintsCss } from './db.mjs';
 
 // The marker a text setting prints: letters and digits only, so esc_html, esc_attr, sanitize_text_field and wp_kses
 // all leave it unchanged, wp_trim_words cannot split it (it carries no space), and percent-encoding is a no-op. It is
@@ -42,7 +43,7 @@ const COLS = 'block_slug, attr_name, attr_type, default_value, enum_values, is_r
 const list = ( roles ) => roles.map( () => '?' ).join( ', ' );
 
 // The framework-database rows a structure choice is drawn from; isStructureRow decides which of them are one.
-export const STRUCTURE_WHERE = 'css_property IS NULL AND enum_values IS NOT NULL';
+export const STRUCTURE_WHERE = `${ NO_PAINT_SQL } AND enum_values IS NOT NULL`;
 const NUMBER_TYPES = [ 'number', 'integer' ];
 
 // One block's content settings by role, SGS-owned only (R-47-10: never native_wp or a core style). `db` is an
@@ -141,7 +142,7 @@ export function structureValues( row, schema = {} ) {
 // and is either a string enum in a STRUCTURE_ROLES role (a layout, a mode) or a choice among numbers in any role (how many
 // bars a burger draws): a list of numbers with no CSS property changes which parts render, whatever its role says.
 export function isStructureRow( row, schema = {} ) {
-	if ( null != row.css_property || ! structureValues( row, schema ).length ) {
+	if ( paintsCss( row ) || ! structureValues( row, schema ).length ) {
 		return false;
 	}
 	return types( row, schema ).includes( 'string' ) ? STRUCTURE_ROLES.includes( row.role ) : true;

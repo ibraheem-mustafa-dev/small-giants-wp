@@ -26,7 +26,7 @@ import { listItems } from './fill-list-items.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { variantSpec, coveringVariant } from './fill-item-variant.mjs';
-import { NO_PAINT_SQL } from './db.mjs';
+import { NO_PAINT_SQL, paintsCss } from './db.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it).
 export const COVERAGE_WRITES = [
@@ -155,7 +155,7 @@ export const contentKeysSql = ( types = null ) => "SELECT attr_name, attr_type, 
 export function listTarget( db, block, schemaOf ) {
 	const itemText = ( attr ) => Object.values( ( schemaOf( block ) || {} )[ attr ]?.items?.properties || {} ).some( ( p ) => 'text-content' === p?.role );
 	const arrays = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND attr_type = 'array' AND role = 'content' ORDER BY attr_name" ).all( block )
-		.filter( ( r ) => ! r.css_property || itemText( r.attr_name ) );
+		.filter( ( r ) => ! paintsCss( r ) || itemText( r.attr_name ) );
 	if ( 1 === arrays.length ) {
 		const attr = arrays[ 0 ].attr_name;
 		const def = ( schemaOf( block ) || {} )[ attr ] || {};

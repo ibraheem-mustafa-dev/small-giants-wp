@@ -9,6 +9,7 @@
 // default draws (another detail in place of the default one). An enum whose values only add parts (the social icons' colour
 // mode, which adds the brand mark's own paths) is a look on a node that holds no value.
 import { blockSchema } from './resolve.mjs';
+import { NO_PAINT_SQL } from './db.mjs';
 
 const BY_DB = new WeakMap();
 
@@ -16,7 +17,7 @@ const rolesOf = ( db, block ) => {
 	const byBlock = BY_DB.get( db ) ?? new Map();
 	BY_DB.set( db, byBlock );
 	if ( ! byBlock.has( block ) ) {
-		byBlock.set( block, db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND role = 'select-from-enum' AND css_property IS NULL AND enum_values IS NOT NULL" ).all( block ).map( ( r ) => r.attr_name ) );
+		byBlock.set( block, db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND role = 'select-from-enum' AND " + NO_PAINT_SQL + " AND enum_values IS NOT NULL" ).all( block ).map( ( r ) => r.attr_name ) );
 	}
 	return byBlock.get( block );
 };

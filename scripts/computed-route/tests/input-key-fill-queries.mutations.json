@@ -1,0 +1,9 @@
+[
+	{"file": "lib/fill-content-selector.mjs", "find": "AND role = 'select-from-enum' AND \" + NO_PAINT_SQL + \" AND enum_values IS NOT NULL\"", "replace": "AND role = 'select-from-enum' AND css_property IS NULL AND enum_values IS NOT NULL\"", "why": "the content selector query asks css_property IS NULL"},
+	{"file": "lib/calibrate-content.mjs", "find": "export const STRUCTURE_WHERE = `${ NO_PAINT_SQL } AND enum_values IS NOT NULL`;", "replace": "export const STRUCTURE_WHERE = 'css_property IS NULL AND enum_values IS NOT NULL';", "why": "the structure query asks css_property IS NULL"},
+	{"file": "lib/calibrate-content.mjs", "find": "if ( paintsCss( row ) || ! structureValues( row, schema ).length ) {", "replace": "if ( null != row.css_property || ! structureValues( row, schema ).length ) {", "why": "a structure row keyed input: is taken for a painted look"},
+	{"file": "lib/capabilities.mjs", "find": "if ( paintsCss( r ) ) {", "replace": "if ( String( r.css_property ?? '' ).trim() ) {", "why": "a mode keyed input: is a styling setting"},
+	{"file": "lib/fill-fixture.mjs", "find": "a.startsWith( stem ) && paintsCss( attrRow( db, block, a ) ) );", "replace": "a.startsWith( stem ) && attrRow( db, block, a )?.css_property );", "why": "a switch is taken to gate a mode keyed input:"},
+	{"file": "lib/fill-fixture.mjs", "find": "if ( paintsCss( attrRow( db, block, name ) ) || gatedBy", "replace": "if ( attrRow( db, block, name )?.css_property || gatedBy", "why": "a mode keyed input: is a fixture precondition"},
+	{"file": "lib/fill-list-content.mjs", "find": ".filter( ( r ) => ! paintsCss( r ) || itemText( r.attr_name ) );", "replace": ".filter( ( r ) => ! r.css_property || itemText( r.attr_name ) );", "why": "a content array keyed input: is read as a style"}
+]

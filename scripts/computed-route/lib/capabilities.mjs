@@ -9,7 +9,7 @@ import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { htmlTagNames } from 'html-tag-names';
 import { htmlElementAttributes } from 'html-element-attributes';
-import { DB_PATH, openDb, isPseudoProperty } from './db.mjs';
+import { DB_PATH, openDb, isPseudoProperty, paintsCss } from './db.mjs';
 import { loadRegistry } from './intake-registry.mjs';
 
 const ROUTE = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..' );
@@ -48,7 +48,7 @@ export function settingKind( r ) {
 	if ( 'sgsMotion' === r.attr_name || 'motion' === r.role || isPseudoProperty( r.css_property ) ) {
 		return 'motion';
 	}
-	if ( String( r.css_property ?? '' ).trim() ) {
+	if ( paintsCss( r ) ) {
 		return 'styling';
 	}
 	const e = String( r.enum_values ?? '' ).trim();

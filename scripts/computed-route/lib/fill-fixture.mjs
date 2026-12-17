@@ -4,7 +4,7 @@
 // though the block's own defaults paint none of it. Fill compares the draft with the unstyled value of every property
 // such a precondition paints, so the draft's real value is written, and a written setting carries the switch the
 // fixture turned on for it. Scaffolding (brand names, links, words, inner blocks) is never a precondition.
-import { attrRow } from './db.mjs';
+import { attrRow, paintsCss } from './db.mjs';
 import { types } from './calibrate-markers.mjs';
 import { gatingToggle } from './calibrate-instances.mjs';
 import { LOOSE } from './resolve.mjs';
@@ -31,7 +31,7 @@ function gatedBy( db, block, name, schema ) {
 	if ( ! stem ) {
 		return [];
 	}
-	return Object.keys( schema ).filter( ( a ) => a !== name && a.startsWith( stem ) && attrRow( db, block, a )?.css_property );
+	return Object.keys( schema ).filter( ( a ) => a !== name && a.startsWith( stem ) && paintsCss( attrRow( db, block, a ) ) );
 }
 
 // The fixture attributes whose value differs from the block's default and that style the block: a setting with a
@@ -48,7 +48,7 @@ export function fixturePreconditions( block, fixtures, schema, db ) {
 		if ( ! def || json( value ) === json( def.default ) ) {
 			continue;
 		}
-		if ( attrRow( db, block, name )?.css_property || gatedBy( db, block, name, schema ).length ) {
+		if ( paintsCss( attrRow( db, block, name ) ) || gatedBy( db, block, name, schema ).length ) {
 			out[ name ] = value;
 		}
 	}
@@ -63,7 +63,7 @@ const partners = ( prop ) => ( /^border(-(top|right|bottom|left))?-width$/.test(
 export function taintedProps( block, preconds, schema, db, cal ) {
 	const out = new Map();
 	for ( const name of Object.keys( preconds ) ) {
-		const own = attrRow( db, block, name )?.css_property ? [ name ] : gatedBy( db, block, name, schema );
+		const own = paintsCss( attrRow( db, block, name ) ) ? [ name ] : gatedBy( db, block, name, schema );
 		for ( const a of own ) {
 			const slot = cal?.settings?.[ a ]?.slot;
 			if ( undefined === slot ) {
