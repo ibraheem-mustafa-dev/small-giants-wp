@@ -203,7 +203,12 @@ test( 'a discount code box in the order summary is no checkout entry field; an e
 // The real inputs: the fact record extracts in tests/fixtures/template-shell and the committed drafts.
 const MAMAS = 'mamas-munches-redesign';
 const EYE = 'eye-care-ward-end';
-const committed = ( client, surface ) => ( { tree: json( path.join( REPO, 'sites', client, 'build', 'skeleton', `${ surface }.skeleton.json` ) ), inventory: json( path.join( REPO, 'sites', client, 'build', 'skeleton', `${ surface }.inventory.json` ) ) } );
+// The committed skeleton is a propose output: its Cart or Checkout block already holds the default composition the woo-content piece
+// placed (lib/template-piece-woo-content.mjs). The layout piece's own input is the block with no content yet, so the committed tree's
+// region is emptied; `bare` is the same tree with every WooCommerce region's content cut, to compare the layout piece's work alone.
+const REGION = /^woocommerce\/(cart|checkout)$/;
+const bare = ( tree ) => ( tree || [] ).map( ( n ) => ( { ...n, innerBlocks: REGION.test( n.name ) ? [] : bare( n.innerBlocks ) } ) );
+const committed = ( client, surface ) => ( { tree: bare( json( path.join( REPO, 'sites', client, 'build', 'skeleton', `${ surface }.skeleton.json` ) ) ), inventory: json( path.join( REPO, 'sites', client, 'build', 'skeleton', `${ surface }.inventory.json` ) ) } );
 const realCtx = ( client, component, key, input, facts, commerce ) => ( { key, tree: input.tree, inventory: input.inventory, factRecord: facts, rootComponent: component, handoffDir: path.join( REPO, 'sites', client, 'handoff' ), commerce } );
 
 test( 'MUST FAIL: Mama\'s checkout read from its page: its own bar as the template\'s part, then a main holding the eyebrow, the h1 and the Checkout block standing in for the column grid, with no footer', () => {
@@ -271,7 +276,7 @@ test( 'Mama\'s basket: the Cart block stands in for the grid of lines and summar
 	const block = nodes( got.tree ).find( ( n ) => 'woocommerce/cart' === n.name );
 	assert.deepEqual( block.draftStandsFor, { tpl: 'Root/22#0' } );
 	const strip = ( tree ) => JSON.parse( JSON.stringify( tree, ( k, val ) => ( [ 'draftStandsFor', 'draftBandWrappers' ].includes( k ) ? undefined : val ) ) );
-	assert.deepEqual( strip( got.tree ), input.tree );
+	assert.deepEqual( strip( got.tree ), strip( input.tree ) );
 	// The grid's parent reads the grid as its content band.
 	assert.deepEqual( nodes( got.tree ).filter( ( n ) => n.draftBandWrappers ).map( ( n ) => [ n.draftRef.tpl, n.draftBandWrappers ] ), [ [ 'Root/9#0', [ { tpl: 'Root/22#0' } ] ] ] );
 	assert.ok( got.notes.some( ( n ) => /keeps the shared header and footer parts/.test( n ) ) );
