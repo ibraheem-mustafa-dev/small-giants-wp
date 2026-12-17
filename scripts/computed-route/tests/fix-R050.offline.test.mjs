@@ -1,4 +1,4 @@
-// Card R050, offline half (the LIVE half is tests/fix-R050.test.mjs, which needs a rebuild of Mama's Help): a loop's copies read their parts
+// Card R050, offline half (the LIVE half is tests/fix-R050.live.mjs, which needs a rebuild of Mama's Help): a loop's copies read their parts
 // through one representative copy, so every accordion item's draftSlots name item 2's header (Root/27#1). The walker paired each item's header
 // with that one element (lib/origin-pairs.mjs::outsideSlotPairs), so items 3 to 12 owned nothing of their own on the draft side while the
 // clone's own header was owned: the draft item root's text came from its eyebrow (12px, pink rgb(142, 52, 68)) and Solve wrote that onto the

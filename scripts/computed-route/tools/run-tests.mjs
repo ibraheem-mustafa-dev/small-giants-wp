@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// The route's test command: `node scripts/computed-route/tools/run-tests.mjs [test file ...]` (default every tests/*.test.mjs), which
+// The route's test command: `node scripts/computed-route/tools/run-tests.mjs [--live] [test file ...]` (default every tests/*.test.mjs; with
+// `--live` every tests/*.live.mjs, the read-only checks of a rebuilt clone against its draft that need the draft servers and the clone running), which
 // is also `npm test` in this folder. It runs `node --test` with SGS_NO_SITE=1 in the environment, so no test process can log in to,
 // run wp-cli on, build on or call a WordPress site whatever a test does (scripts/lib/no-site.js, lib/site-contact.mjs). Exits with
 // node --test's status. Run one suite at a time: the timing tests fail when two overlap. It refuses to start with the system temp
@@ -55,20 +56,23 @@ export function hasBrowserTest( files = [], route = ROUTE ) {
 	} );
 }
 
-// The command that runs `files` (every test when none): the node arguments and the environment.
-export function testCommand( files = [], env = process.env ) {
-	return { args: [ '--test', ...( files.length ? files : [ 'tests/*.test.mjs' ] ) ], env: { ...env, SGS_NO_SITE: '1' } };
+// The command that runs `files` (every test when none): the node arguments and the environment. `live` selects the live tests
+// (`tests/*.live.mjs`) instead: read-only checks of a rebuilt clone against its draft, which need the draft servers and the clone's
+// site running, so the default suite (`tests/*.test.mjs`) holds none of them and stays green on a machine with no site up.
+export function testCommand( files = [], env = process.env, live = false ) {
+	return { args: [ '--test', ...( files.length ? files : [ live ? 'tests/*.live.mjs' : 'tests/*.test.mjs' ] ) ], env: { ...env, SGS_NO_SITE: '1' } };
 }
 
 if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( import.meta.url ) ) {
 	assertTempOffC( 'run-tests' );
-	const files = process.argv.slice( 2 );
+	const live = process.argv.slice( 2 ).includes( '--live' );
+	const files = process.argv.slice( 2 ).filter( ( a ) => '--live' !== a );
 	const missing = await driverProblems();
 	if ( missing.length && hasBrowserTest( files ) ) {
 		console.error( driverMessage( missing ) );
 		process.exit( 2 );
 	}
 	missing.length && console.error( `run-tests: warning: the browser driver is not whole, and no selected test uses a browser:\n${ missing.map( ( m ) => `  - ${ m }` ).join( '\n' ) }` );
-	const { args, env } = testCommand( files );
+	const { args, env } = testCommand( files, process.env, live );
 	process.exitCode = spawnSync( process.execPath, args, { cwd: ROUTE, env, stdio: 'inherit' } ).status ?? 1;
 }

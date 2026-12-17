@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { driverProblems, driverMessage, hasBrowserTest, DRIVER_FOLDERS } from '../tools/run-tests.mjs';
+import { driverProblems, driverMessage, hasBrowserTest, testCommand, DRIVER_FOLDERS } from '../tools/run-tests.mjs';
 
 const TOOL = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'tools', 'run-tests.mjs' );
 
@@ -84,4 +84,20 @@ test( 'MUST FAIL: a run of non-browser tests warns about a broken driver and goe
 
 test( 'the message lists every problem on its own line', () => {
 	assert.equal( driverMessage( [ 'a', 'b' ] ), 'run-tests: the browser driver is not whole, so no test was started:\n  - a\n  - b' );
+} );
+
+// The default suite holds no live test: a LIVE test reads a rebuilt clone and its draft over the network, so it fails on a machine with
+// no site up whatever the code does. Live tests live in tests/*.live.mjs and run with `--live`.
+test( 'MUST FAIL: the default command runs tests/*.test.mjs, and --live runs tests/*.live.mjs, never both', () => {
+	assert.deepEqual( testCommand().args, [ '--test', 'tests/*.test.mjs' ] );
+	assert.deepEqual( testCommand( [], {}, true ).args, [ '--test', 'tests/*.live.mjs' ] );
+	assert.deepEqual( testCommand( [ 'tests/a.test.mjs' ], {}, true ).args, [ '--test', 'tests/a.test.mjs' ], 'a named file is run as named' );
+	assert.equal( testCommand( [], {}, true ).env.SGS_NO_SITE, '1' );
+} );
+
+test( 'MUST FAIL: no test in the default suite is a LIVE test (move it to tests/<name>.live.mjs)', () => {
+	const tests = path.resolve( path.dirname( TOOL ), '..', 'tests' );
+	const live = fs.readdirSync( tests ).filter( ( f ) => f.endsWith( '.test.mjs' ) && /^\s*(?:test|it)\(\s*[`'"]LIVE:/m.test( fs.readFileSync( path.join( tests, f ), 'utf8' ) ) );
+	assert.deepEqual( live, [] );
+	assert.ok( fs.readdirSync( tests ).some( ( f ) => f.endsWith( '.live.mjs' ) ), 'the live tests exist beside the default suite' );
 } );
