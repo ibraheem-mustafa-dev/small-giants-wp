@@ -2,13 +2,15 @@
 // says which ledger rows are each item's fault; an item is `fixed` when every one of its rows is gone from the run, `still` when any
 // row remains, `not-in-ledger` when the ledger cannot see it (the map says why), `fixed-live` when the map has no row for it because
 // a live check found it fixed (its reason starts `fixed-live:` and names the check), and `unreadable` when the run holds none of the
-// surfaces or widths its rows are read at. `staleness` says whether the map was judged on an older run than the one read, and which
+// surfaces or widths its rows are read at. Given the register's outcomes (opts.register, { id: { outcome } }), an item the register
+// closed, merged or ruled not a fault is `closed` and keeps what the run measured in `measured`, and the register's open items of
+// this client that the map lacks are listed in `unmapped`. `staleness` says whether the map was judged on an older run than the one read, and which
 // not-in-ledger items now have rows holding their measured draft and clone values. Pure functions.
 import { entriesOf, rowKey } from './ledger-compare.mjs';
 import { hoverRelabelKey, GRID_TRACKS } from './ledger-noise.mjs';
 import { candidatesFor, valueNamed } from './register-candidates.mjs';
 
-export const STATUSES = [ 'fixed', 'fixed-live', 'still', 'noisy', 'not-in-ledger', 'unreadable' ];
+export const STATUSES = [ 'fixed', 'fixed-live', 'still', 'noisy', 'not-in-ledger', 'unreadable', 'closed' ];
 const FIXED = [ 'fixed', 'fixed-live' ];
 
 // The identities of the rows one map row stands for: one per width it names (every width the run read when it names none).
@@ -28,7 +30,17 @@ function relabelled( surfaceEntries, mapRow, width ) {
 	return !! want && [ ...surfaceEntries.values() ].some( ( e ) => hoverRelabelKey( e ) === want );
 }
 
-// Status of every item: ledgers is { surface: ledger }. Returns { items: { id: { status, rows, present, gone, why? } }, counts }.
+// Whether the register (reviewed.json: { id: { outcome } }) has settled an item: any outcome but open.
+const settled = ( register, id ) => !! register?.[ id ]?.outcome && 'open' !== register[ id ].outcome;
+
+// The register's open items of the map's clients (the id prefixes of its numbered items, MM- for MM-001) that the map lacks.
+function unmappedOf( map, register ) {
+	const prefixes = new Set( Object.keys( map.items ?? {} ).map( ( id ) => id.match( /^([A-Z]+)-\d/ )?.[ 1 ] ).filter( Boolean ) );
+	return Object.entries( register ?? {} ).filter( ( [ id, r ] ) => 'open' === r?.outcome && ! map.items?.[ id ] && prefixes.has( id.split( '-' )[ 0 ] ) ).map( ( [ id ] ) => id ).sort();
+}
+
+// Status of every item: ledgers is { surface: ledger }. Returns { items: { id: { status, rows, present, gone, why?, measured? } },
+// counts, unmapped }.
 export function statusOf( map, ledgers, opts = {} ) {
 	const entries = Object.fromEntries( Object.entries( ledgers ).map( ( [ s, l ] ) => [ s, entriesOf( s, l, opts ) ] ) );
 	const items = {};
@@ -63,8 +75,13 @@ export function statusOf( map, ledgers, opts = {} ) {
 		const status = present.length ? 'still' : ( noisy.length ? 'noisy' : ( unread.length ? 'unreadable' : 'fixed' ) );
 		items[ id ] = { status, rows: item.rows.length, present, gone, ...( noisy.length ? { noisy } : {} ), ...( unread.length ? { why: [ ...new Set( unread ) ].join( '; ' ) } : {} ) };
 	}
+	for ( const id of Object.keys( items ) ) {
+		if ( settled( opts.register, id ) ) {
+			items[ id ] = { ...items[ id ], status: 'closed', measured: items[ id ].status, why: `register: ${ opts.register[ id ].outcome }` };
+		}
+	}
 	const counts = Object.fromEntries( STATUSES.map( ( s ) => [ s, Object.values( items ).filter( ( i ) => i.status === s ).length ] ) );
-	return { items, counts };
+	return { items, counts, unmapped: unmappedOf( map, opts.register ) };
 }
 
 // The change per item between two status results (before is the older run): newly fixed, regression (fixed or not-in-ledger
@@ -100,11 +117,12 @@ export function runDateOf( ledgers ) {
 // no run date, or the run is newer than the run it was built on; its not-in-ledger reasons were then judged on code that has since
 // changed. recheck ({ id: { verdict, draft, clone, widths } }, the per-item reads tools/register-candidates.mjs takes) lets each
 // not-in-ledger item the recheck did not call fixed be searched again: rejudge lists the items a row of this run now holds both
-// the item's draft value and its clone value for, with those rows.
-export function staleness( map, ledgers, recheck = null ) {
+// the item's draft value and its clone value for, with those rows. An item the register settled (register, as statusOf takes it)
+// needs no re-judging.
+export function staleness( map, ledgers, recheck = null, register = null ) {
 	const mapRun = map.ledger?.run ?? null;
 	const run = runDateOf( ledgers );
-	const notIn = Object.entries( map.items ?? {} ).filter( ( [ , i ] ) => ! i.rows?.length && ! /^fixed-live:/.test( i.notInLedger ?? '' ) ).map( ( [ id ] ) => id );
+	const notIn = Object.entries( map.items ?? {} ).filter( ( [ id, i ] ) => ! i.rows?.length && ! /^fixed-live:/.test( i.notInLedger ?? '' ) && ! settled( register, id ) ).map( ( [ id ] ) => id );
 	const rejudge = {};
 	for ( const id of notIn ) {
 		const r = recheck?.[ id ];
@@ -128,7 +146,8 @@ const mdRow = ( id, i ) => `| ${ id } | ${ i.status } | ${ i.rows } | ${ i.prese
 
 export function statusMarkdown( result, change = null ) {
 	const c = result.counts;
-	const out = [ '# Register status', '', `fixed ${ c.fixed }, fixed live ${ c[ 'fixed-live' ] }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }.`, '', ...( result.staleness ? staleLines( result.staleness ) : [] ) ];
+	const unmapped = result.unmapped ?? [];
+	const out = [ '# Register status', '', `fixed ${ c.fixed }, fixed live ${ c[ 'fixed-live' ] }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }; closed in the register ${ c.closed ?? 0 }.`, '', ...( unmapped.length ? [ `Open in the register and not in the map (${ unmapped.length }): ${ unmapped.join( ', ' ) }. Add each to the map.`, '' ] : [] ), ...( result.staleness ? staleLines( result.staleness ) : [] ) ];
 	if ( change ) {
 		out.push( `Since the baseline: newly fixed ${ change.newlyFixed.length } (${ change.newlyFixed.join( ', ' ) || '-' }); regression ${ change.regression.length } (${ change.regression.join( ', ' ) || '-' }); still ${ change.stillStill.length }; unreadable ${ change.unreadable.length }.`, '' );
 	}

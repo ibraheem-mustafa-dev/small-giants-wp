@@ -154,3 +154,43 @@ test( 'MUST FAIL: an item a live check found fixed counts as fixed live, not not
 	assert.deepEqual( statusChange( r, { items: { A: { status: 'still' } } } ).regression, [ 'A' ] );
 	assert.equal( staleness( { ledger: { run: '2026-12-10' }, ...m }, { s: dated( [], 'x/2026-12-17T00-00-00' ) } ).notInLedger, 1 );
 } );
+
+test( 'MUST FAIL: an item the register closed, merged or ruled not a fault reads closed and keeps what the run measured; an open one keeps its status', () => {
+	const m = map( { A: { rows: [ mr() ] }, B: { rows: [ mr() ] }, C: { notInLedger: 'value-not-measured: x' }, D: { rows: [ mr() ] } } );
+	const register = { A: { outcome: 'closed' }, B: { outcome: 'open' }, C: { outcome: 'merged' }, D: { outcome: 'closed-not-a-fault' } };
+	const r = statusOf( m, { s: ledger( [ row() ] ) }, { register } );
+	assert.equal( r.items.A.status, 'closed' );
+	assert.equal( r.items.A.measured, 'still' );
+	assert.match( r.items.A.why, /register: closed/ );
+	assert.equal( r.items.B.status, 'still' );
+	assert.equal( r.items.C.status, 'closed' );
+	assert.equal( r.items.C.measured, 'not-in-ledger' );
+	assert.equal( r.items.D.status, 'closed' );
+	assert.equal( r.counts.closed, 3 );
+	assert.equal( r.counts.still, 1 );
+	assert.equal( r.counts[ 'not-in-ledger' ], 0 );
+} );
+
+test( 'MUST FAIL: an open register item of this client that the map lacks is listed as unmapped; another client\'s, or a closed one, is not', () => {
+	const m = map( { 'MM-001': { rows: [ mr() ] } } );
+	const register = { 'MM-001': { outcome: 'open' }, 'MM-002': { outcome: 'open' }, 'MM-003': { outcome: 'closed' }, 'EC-009': { outcome: 'open' } };
+	const r = statusOf( m, { s: ledger( [] ) }, { register } );
+	assert.deepEqual( r.unmapped, [ 'MM-002' ] );
+	assert.match( statusMarkdown( r ), /closed in the register 0/ );
+	assert.match( statusMarkdown( r ), /Open in the register and not in the map \(1\): MM-002/ );
+} );
+
+test( 'MUST FAIL: a closed item is not counted among the not-in-ledger reasons to re-judge', () => {
+	const m = { ledger: { run: '2026-12-10' }, items: { A: { notInLedger: 'value-not-measured: x' }, B: { notInLedger: 'value-not-measured: y' } } };
+	const s = staleness( m, { s: { ...ledger( [] ), fillRun: 'runs/2026-12-17T10' } }, null, { A: { outcome: 'closed' } } );
+	assert.equal( s.notInLedger, 1 );
+} );
+
+test( 'negative control: with no register every item keeps its measured status and nothing is unmapped', () => {
+	const m = map( { A: { rows: [ mr() ] } } );
+	const r = statusOf( m, { s: ledger( [ row() ] ) } );
+	assert.equal( r.items.A.status, 'still' );
+	assert.equal( r.items.A.measured, undefined );
+	assert.deepEqual( r.unmapped, [] );
+	assert.doesNotMatch( statusMarkdown( r ), /not in the map/ );
+} );
