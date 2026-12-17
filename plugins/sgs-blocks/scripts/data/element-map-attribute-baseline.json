@@ -219,6 +219,9 @@
   "sgs/trustpilot-reviews": 10,
   "sgs/whatsapp-cta": 7,
   "sgs/wishlist-link": 3,
-  "sgs/wishlist-panel": 3
+  "sgs/wishlist-panel": 3,
+  "woocommerce/cart": 1,
+  "woocommerce/checkout": 1,
+  "woocommerce/product-filter-chips": 1
  }
 }

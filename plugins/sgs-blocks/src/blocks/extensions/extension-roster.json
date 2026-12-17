@@ -288,7 +288,7 @@
 			"rule": { "mode": "named", "blocks": [ "woocommerce/product-filter-chips" ], "seedRows": true, "gen": "shop-settings" },
 			"attributes": {
 				"sgsShopOptionSize": { "type": "object", "tier_shape": "tier_object", "is_responsive": 1, "role": "typography" },
-				"sgsShopSwatchHoverScale": { "type": "number", "role": "visual" }
+				"sgsShopSwatchHoverScale": { "type": "number", "role": "visual", "css_property": "transform", "css_element": "chip", "css_state": "hover" }
 			}
 		},
 		{
