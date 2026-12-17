@@ -55,7 +55,7 @@
 	},
 	{
 		"file": "lib/catalogue-derived.mjs",
-		"find": "sandbox.record = JSON.parse( JSON.stringify( r ) );\n\t\t\treturn vm.runInContext( `self[ ${ JSON.stringify( method ) } ]( record )`, sandbox, { timeout: LIMIT_MS } );",
+		"find": "sandbox.record = JSON.parse( JSON.stringify( r ) );\n\t\t\treturn vm.runInContext( `self[ ${ JSON.stringify( method ) } ]( record )`, sandbox, { timeout: limitMs } );",
 		"replace": "sandbox.record = JSON.parse( JSON.stringify( r ) );\n\t\t\treturn vm.runInContext( `self[ ${ JSON.stringify( method ) } ]( record )`, sandbox, {} );",
 		"why": "a method that never ends is not stopped"
 	},

@@ -23,7 +23,7 @@
 	{"file": "lib/ledger-page.mjs", "find": "\t\t\t\t\trec.snap.text = '';", "replace": "", "why": "an aria-label is not words"},
 	{"file": "lib/ledger-page.mjs", "find": "rec.snap.text === aria.slice( 0, 400 ) && ! String( el.innerText || '' ).trim() ) {", "replace": "rec.snap.text === aria.slice( 0, 400 ) ) {", "why": "an element painting words that equal its label keeps them"},
 	{"file": "lib/ledger-hover.mjs", "find": "\t\tif ( ! r.ruled || ! r.shown ) {", "replace": "\t\tif ( ! r.shown ) {", "why": "an element no :hover rule reaches is not hovered"},
-	{"file": "lib/ledger-hover.mjs", "find": "\t\t\tawait loc.hover( { force: true, timeout: 1500 } );", "replace": "", "why": "the element is hovered with the real mouse"},
+	{"file": "lib/ledger-hover.mjs", "find": "\t\t\tawait loc.hover( { force: true, timeout: HOVER_ACTION_MS } );", "replace": "", "why": "the element is hovered with the real mouse"},
 	{"file": "lib/ledger-hover.mjs", "find": "\t\t\t\tif ( part !== ( t.slot || '' ) ) {", "replace": "\t\t\t\tif ( false ) {", "why": "only the hover settings painting the target's own part"},
 	{"file": "lib/ledger-hover.mjs", "find": "\t\t\tif ( 'hover' !== rec?.state ) {", "replace": "\t\t\tif ( false ) {", "why": "only hover settings"},
 	{"file": "lib/ledger-hover.mjs", "find": "\t\tif ( moves && ! same( p, dH, lH ) ) {", "replace": "\t\tif ( ! same( p, dH, lH ) ) {", "why": "a difference already there at rest is the rest row's"},
