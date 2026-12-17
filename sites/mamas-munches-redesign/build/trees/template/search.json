@@ -1,283 +1,1495 @@
 [
-  {
-    "name": "core/template-part",
-    "attributes": {
-      "slug": "header",
-      "tagName": "header"
-    }
+ {
+  "name": "core/template-part",
+  "attributes": {
+   "slug": "header",
+   "tagName": "header"
   },
-  {
+  "innerBlocks": []
+ },
+ {
+  "name": "sgs/container",
+  "attributes": {
+   "tagName": "main",
+   "minHeight": {
+    "desktop": "0px"
+   },
+   "contentWidth": {
+    "desktop": "full"
+   },
+   "textColour": "mm-cocoa",
+   "textColourHover": "mm-cocoa",
+   "lineHeight": {
+    "desktop": 1.188
+   },
+   "lineHeightUnit": "",
+   "className": "cr-ref-blog-search-0"
+  },
+  "innerBlocks": [
+   {
     "name": "sgs/container",
     "attributes": {
-      "tagName": "main",
-      "anchor": "main",
-      "contentWidth": {
-        "desktop": "full"
+     "tagName": "section",
+     "className": "cr-ref-blog-search-1",
+     "contentWidth": {
+      "desktop": "full"
+     },
+     "backgroundColour": "mm-pink-band",
+     "padding": {
+      "mobile": {
+       "top": "24px",
+       "right": "20px",
+       "bottom": "30px",
+       "left": "20px"
+      },
+      "tablet": {
+       "top": "40px",
+       "right": "32px",
+       "bottom": "36px",
+       "left": "32px"
+      },
+      "desktop": {
+       "top": "52px",
+       "right": "40px",
+       "bottom": "44px",
+       "left": "40px"
       }
+     },
+     "borderWidth": {
+      "top": "0px",
+      "right": "0px",
+      "left": "0px",
+      "bottom": "2px"
+     },
+     "borderStyle": {
+      "desktop": "solid"
+     },
+     "borderColour": {
+      "desktop": "mm-cocoa"
+     }
     },
     "innerBlocks": [
-      {
-        "name": "sgs/container",
-        "attributes": {
-          "tagName": "div",
-          "backgroundColour": "surface-alt",
-          "contentWidth": {
-            "desktop": "normal"
-          },
-          "padding": {
-            "desktop": {
-              "top": "var:preset|spacing|60",
-              "bottom": "var:preset|spacing|40"
-            }
-          },
-          "flexWrap": "wrap",
-          "layout": "stack"
-        },
-        "innerBlocks": [
-          {
-            "name": "core/template-part",
-            "attributes": {
-              "slug": "sgs-archive-toolbar"
-            }
-          },
-          {
-            "name": "core/query-title",
-            "attributes": {
-              "type": "search"
-            }
-          },
-          {
-            "name": "core/search",
-            "attributes": {
-              "label": "Search",
-              "showLabel": false,
-              "placeholder": "Search this site…",
-              "buttonText": "Search",
-              "buttonPosition": "button-inside",
-              "buttonUseIcon": true,
-              "style": {
-                "border": {
-                  "radius": "8px"
-                }
-              },
-              "backgroundColor": "surface"
-            }
-          }
-        ]
+     {
+      "name": "sgs/container",
+      "attributes": {
+       "tagName": "div",
+       "layout": "stack",
+       "gap": {
+        "desktop": "14px"
+       },
+       "flexWrap": {
+        "desktop": "nowrap"
+       },
+       "maxWidth": {
+        "desktop": "1240px"
+       },
+       "contentWidth": {
+        "desktop": "full"
+       },
+       "sgsCustomCss": "& { width: 100%; margin-inline: auto; }",
+       "sgsCustomCssId": "03237d664f94",
+       "sgsCustomCssNote": "Residual (no setting holds it): width, centring"
       },
-      {
+      "innerBlocks": [
+       {
+        "name": "sgs/breadcrumbs",
+        "attributes": {
+         "className": "cr-ref-blog-search-2",
+         "separator": "›",
+         "itemGap": "8px",
+         "fontSize": {
+          "desktop": 14
+         },
+         "fontWeight": "700",
+         "lineHeight": {
+          "desktop": 1.214
+         },
+         "linkColour": "mm-cocoa",
+         "currentColour": "mm-cocoa",
+         "separatorColour": "mm-cocoa",
+         "linkUnderline": "always",
+         "linkUnderlineColour": "#3A2A2259",
+         "linkUnderlineColourHover": "mm-pink",
+         "linkUnderlineThickness": "2px",
+         "linkUnderlineOffset": "3px",
+         "showCurrentCrumb": true,
+         "middleCrumbLabel": "Blog",
+         "middleCrumbUrl": "/blog/",
+         "currentCrumbLabel": "Search"
+        },
+        "innerBlocks": []
+       },
+       {
+        "name": "sgs/heading",
+        "attributes": {
+         "margin": {
+          "desktop": {
+           "bottom": "0px"
+          },
+          "mobile": {
+           "bottom": "0px"
+          },
+          "tablet": {
+           "bottom": "0px"
+          }
+         },
+         "content": "Search results",
+         "anchor": "search-title",
+         "fontSize": {
+          "mobile": 36,
+          "tablet": 46,
+          "desktop": 56
+         },
+         "letterSpacing": {
+          "mobile": -0.02,
+          "tablet": -0.02,
+          "desktop": -0.02
+         },
+         "textWrap": "balance",
+         "className": "cr-ref-blog-search-9",
+         "level": "h1",
+         "metadata": {
+          "bindings": {
+           "content": {
+            "source": "sgs/archive",
+            "args": {
+             "key": "search",
+             "format": "Results for “%s”"
+            }
+           }
+          }
+         }
+        },
+        "innerBlocks": []
+       },
+       {
+        "name": "sgs/text",
+        "attributes": {
+         "margin": {
+          "desktop": {
+           "bottom": "0px"
+          },
+          "mobile": {
+           "bottom": "0px"
+          },
+          "tablet": {
+           "bottom": "0px"
+          }
+         },
+         "text": "",
+         "fontSize": {
+          "desktop": 17
+         },
+         "fontWeight": "700",
+         "lineHeight": {
+          "desktop": 1.176
+         },
+         "className": "cr-ref-blog-search-10",
+         "metadata": {
+          "bindings": {
+           "text": {
+            "source": "sgs/archive",
+            "args": {
+             "key": "count",
+             "format": "%s posts found",
+             "formatOne": "%s post found"
+            }
+           }
+          }
+         }
+        },
+        "innerBlocks": []
+       },
+       {
         "name": "sgs/container",
         "attributes": {
-          "tagName": "div",
-          "contentWidth": {
-            "desktop": "normal"
-          },
-          "padding": {
-            "desktop": {
-              "top": "var:preset|spacing|50",
-              "bottom": "var:preset|spacing|60"
-            }
-          },
-          "flexWrap": "wrap"
+         "tagName": "div",
+         "className": "cr-ref-blog-search-11",
+         "maxWidth": {
+          "desktop": "640px"
+         },
+         "contentWidth": {
+          "desktop": "full"
+         },
+         "sgsCustomCss": "& { width: 100%; margin: 8px 0 0; } & .wp-block-search { margin: 0; } & .wp-block-search__inside-wrapper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; border: 0; padding: 0; } & .wp-block-search__input { height: 62px; min-height: 62px; padding: 0 20px 0 52px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A2A22' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E\") no-repeat 20px center / 20px 20px; color: var(--wp--preset--color--mm-cocoa); font-size: 17px; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); } & .wp-block-search__button { height: 62px; min-height: 62px; margin: 0; padding: 0 24px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-yellow); color: var(--wp--preset--color--mm-cocoa); font-size: 17px; font-weight: 700; box-shadow: 4px 4px 0 0 var(--wp--preset--color--mm-cocoa); cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease; } & .wp-block-search__button:hover, & .wp-block-search__button:focus-visible { transform: translate(-3px, -3px); background: var(--wp--preset--color--mm-pink-soft); box-shadow: 7px 7px 0 0 var(--wp--preset--color--mm-cocoa); } @media (prefers-reduced-motion: reduce) { & .wp-block-search__button { transition: none; } & .wp-block-search__button:hover, & .wp-block-search__button:focus-visible { transform: none; } }",
+         "sgsCustomCssId": "c9a2658ca3ef",
+         "sgsCustomCssNote": "Residual (core search form has no SGS settings): field and button look, and the button's hover (the drafts' lift onto pink)"
         },
         "innerBlocks": [
-          {
-            "name": "core/query",
-            "attributes": {
-              "queryId": 1,
-              "query": {
-                "perPage": 10,
-                "pages": 0,
-                "offset": 0,
-                "postType": "post",
-                "order": "desc",
-                "orderBy": "relevance",
-                "inherit": true
-              }
-            },
+         {
+          "name": "core/search",
+          "attributes": {
+           "label": "Search the blog",
+           "showLabel": false,
+           "placeholder": "Search posts, e.g. fenugreek",
+           "buttonText": "Search",
+           "buttonPosition": "button-outside",
+           "buttonUseIcon": false,
+           "query": {
+            "post_type": "post"
+           }
+          },
+          "innerBlocks": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "sgs/container",
+    "attributes": {
+     "ariaLabel": "Results",
+     "contentWidth": {
+      "desktop": "full"
+     },
+     "padding": {
+      "mobile": {
+       "top": "40px",
+       "right": "20px",
+       "bottom": "64px",
+       "left": "20px"
+      },
+      "tablet": {
+       "top": "56px",
+       "right": "32px",
+       "bottom": "80px",
+       "left": "32px"
+      },
+      "desktop": {
+       "top": "72px",
+       "right": "40px",
+       "bottom": "104px",
+       "left": "40px"
+      }
+     },
+     "textColourHover": "mm-cocoa",
+     "className": "cr-ref-blog-search-14"
+    },
+    "innerBlocks": [
+     {
+      "name": "sgs/container",
+      "attributes": {
+       "tagName": "div",
+       "maxWidth": {
+        "desktop": "1240px"
+       },
+       "textColourHover": "mm-cocoa",
+       "className": "cr-ref-blog-search-15"
+      },
+      "innerBlocks": [
+       {
+        "name": "sgs/container",
+        "attributes": {
+         "layout": "grid",
+         "tagName": "div",
+         "gridTemplateColumns": {
+          "mobile": "1fr",
+          "tablet": "repeat(2, minmax(0px, 1fr))",
+          "desktop": "repeat(3, minmax(0px, 1fr))"
+         },
+         "gap": {
+          "tablet": "24px",
+          "desktop": "var(--wp--preset--spacing--80)",
+          "mobile": "22px"
+         },
+         "textColourHover": "mm-cocoa",
+         "className": "cr-ref-blog-search-16",
+         "sgsCustomCss": "& .wp-block-query, & .wp-block-post-template, & .wp-block-post-template > li { display: contents; } & .wp-block-query-pagination { grid-column: 1 / -1; gap: 8px; margin-top: 12px; } & .wp-block-query-pagination .page-numbers, & .wp-block-query-pagination-previous, & .wp-block-query-pagination-next { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper); color: var(--wp--preset--color--mm-cocoa); font-size: 14px; font-weight: 700; text-decoration: none; } & .wp-block-query-pagination .page-numbers.current { background: var(--wp--preset--color--mm-yellow); box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); } & .wp-block-query-no-results { grid-column: 1 / -1; }",
+         "sgsCustomCssId": "6698356d6cb2",
+         "sgsCustomCssNote": "Residual (core Query Loop wrappers): the grid lays out the loop cards; pagination look; Residual (core Query Loop wrappers): the empty state spans the grid"
+        },
+        "innerBlocks": [
+         {
+          "name": "core/query",
+          "attributes": {
+           "queryId": 4,
+           "query": {
+            "perPage": null,
+            "pages": 0,
+            "offset": 0,
+            "postType": "post",
+            "order": "desc",
+            "orderBy": "date",
+            "author": "",
+            "search": "",
+            "exclude": [],
+            "sticky": "",
+            "inherit": true
+           }
+          },
+          "innerBlocks": [
+           {
+            "name": "core/post-template",
+            "attributes": {},
             "innerBlocks": [
-              {
-                "name": "core/query-total",
-                "attributes": {
-                  "style": {
-                    "spacing": {
-                      "margin": {
-                        "bottom": "var:preset|spacing|30"
-                      }
-                    }
-                  }
-                }
+             {
+              "name": "sgs/container",
+              "attributes": {
+               "tagName": "article",
+               "textColourHover": "mm-cocoa",
+               "className": "cr-ref-blog-search-17"
               },
-              {
-                "name": "core/post-template",
-                "innerBlocks": [
-                  {
-                    "name": "sgs/container",
-                    "attributes": {
-                      "tagName": "div",
-                      "padding": {
-                        "desktop": {
-                          "bottom": "var:preset|spacing|40"
-                        }
-                      },
-                      "flexWrap": "wrap",
-                      "borderWidth": {
-                        "bottom": "1px"
-                      },
-                      "borderColour": "var:preset|color|surface-alt",
-                      "borderStyle": "solid"
-                    },
-                    "innerBlocks": [
-                      {
-                        "name": "core/post-title",
-                        "attributes": {
-                          "level": 2,
-                          "isLink": true
-                        }
-                      },
-                      {
-                        "name": "core/post-date",
-                        "attributes": {
-                          "fontSize": "small",
-                          "textColor": "text-muted"
-                        }
-                      },
-                      {
-                        "name": "core/post-excerpt",
-                        "attributes": {
-                          "moreText": "Read more",
-                          "excerptLength": 30
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "name": "core/query-pagination",
+              "innerBlocks": [
+               {
+                "name": "sgs/container",
                 "attributes": {
-                  "layout": {
-                    "type": "flex",
-                    "justifyContent": "center"
-                  },
-                  "style": {
-                    "spacing": {
-                      "margin": {
-                        "top": "var:preset|spacing|50"
-                      }
-                    }
+                 "sgsFocusRests": true,
+                 "layout": "stack",
+                 "tagName": "div",
+                 "shadowHover": "rgb(58, 42, 34) 7px 7px 0px 0px",
+                 "overflow": "hidden",
+                 "boxHeight": {
+                  "desktop": "100%"
+                 },
+                 "flexWrap": {
+                  "desktop": "nowrap"
+                 },
+                 "borderColourHover": {
+                  "desktop": "mm-cocoa"
+                 },
+                 "borderWidth": {
+                  "right": "2px",
+                  "bottom": "2px",
+                  "left": "2px",
+                  "top": "2px"
+                 },
+                 "borderRadius": {
+                  "desktop": {
+                   "topLeft": "24px",
+                   "topRight": "24px",
+                   "bottomRight": "24px",
+                   "bottomLeft": "24px"
                   }
+                 },
+                 "borderStyle": {
+                  "desktop": "solid"
+                 },
+                 "backgroundColour": "mm-paper",
+                 "backgroundColourHover": "mm-paper",
+                 "textColourHover": "mm-cocoa",
+                 "sgsMotion": {
+                  "v": 1,
+                  "elements": {
+                   "root": {
+                    "hover": {
+                     "state": {
+                      "values": {
+                       "rotate": 0,
+                       "translateX": "-token:distance.sm",
+                       "translateY": "-token:distance.sm",
+                       "duration": 350,
+                       "easing": "cubic-bezier(0.3, 1.4, 0.5, 1)",
+                       "paintDuration": 350,
+                       "paintEasing": "token:easing.ease",
+                       "restRotate": -0.8
+                      }
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "className": "cr-ref-blog-search-18",
+                 "sgsBlockLinkSource": "current-post"
                 },
                 "innerBlocks": [
-                  {
-                    "name": "core/query-pagination-previous"
+                 {
+                  "name": "sgs/container",
+                  "attributes": {
+                   "tagName": "div",
+                   "borderColourHover": {
+                    "desktop": "mm-cocoa"
+                   },
+                   "borderWidth": {
+                    "top": "0px",
+                    "right": "0px",
+                    "left": "0px",
+                    "bottom": "2px"
+                   },
+                   "borderStyle": {
+                    "desktop": "solid"
+                   },
+                   "textColourHover": "mm-cocoa",
+                   "className": "cr-ref-blog-search-19"
                   },
-                  {
-                    "name": "core/query-pagination-numbers"
+                  "innerBlocks": [
+                   {
+                    "name": "sgs/media",
+                    "attributes": {
+                     "sgsCustomCss": "& .sgs-media-el { width: 100%; }",
+                     "sgsCustomCssId": "c2f15e0506d1",
+                     "sgsCustomCssNote": "Residual (no setting holds it): width",
+                     "height": {
+                      "desktop": "auto"
+                     },
+                     "source": {
+                      "desktop": {
+                       "kind": "image",
+                       "url": "https://mamasmunches.com/wp-content/uploads/2026/10/photo-pair-love-1.jpg",
+                       "mime": "image/jpeg",
+                       "width": 608,
+                       "height": 608,
+                       "id": 97
+                      }
+                     },
+                     "alt": "Two wrapped packs of Zookies with a Baked With Love tag",
+                     "ratio": {
+                      "desktop": "4 / 3"
+                     },
+                     "className": "cr-ref-blog-search-20",
+                     "imageFromPost": true
+                    },
+                    "innerBlocks": []
+                   },
+                   {
+                    "name": "sgs/label",
+                    "attributes": {
+                     "sgsCustomCss": "& { left: 14px; top: 14px; }",
+                     "sgsCustomCssId": "cf893b39eaca",
+                     "sgsCustomCssNote": "Residual (no setting holds it): left, top",
+                     "sgsPosition": {
+                      "desktop": "absolute"
+                     },
+                     "text": "Ingredients",
+                     "textColourHover": "mm-cocoa",
+                     "backgroundColour": "mm-yellow",
+                     "fontSize": {
+                      "desktop": 13
+                     },
+                     "fontWeight": "700",
+                     "lineHeight": 1.154,
+                     "letterSpacing": 0,
+                     "textTransform": "none",
+                     "padding": {
+                      "desktop": {
+                       "top": "4px",
+                       "right": "12px",
+                       "bottom": "4px",
+                       "left": "12px"
+                      }
+                     },
+                     "borderRadius": {
+                      "desktop": "999px"
+                     },
+                     "borderWidth": {
+                      "right": "2px",
+                      "bottom": "2px",
+                      "left": "2px",
+                      "top": "2px"
+                     },
+                     "borderStyle": {
+                      "desktop": "solid"
+                     },
+                     "borderColourHover": {
+                      "desktop": "mm-cocoa"
+                     },
+                     "className": "cr-ref-blog-search-21",
+                     "metadata": {
+                      "bindings": {
+                       "text": {
+                        "source": "sgs/post",
+                        "args": {
+                         "key": "category"
+                        }
+                       }
+                      }
+                     }
+                    },
+                    "innerBlocks": []
+                   }
+                  ]
+                 },
+                 {
+                  "name": "sgs/container",
+                  "attributes": {
+                   "sgsChildSizing": {
+                    "desktop": "fill"
+                   },
+                   "layout": "stack",
+                   "tagName": "div",
+                   "gap": {
+                    "desktop": "var(--wp--preset--spacing--40)"
+                   },
+                   "flexWrap": {
+                    "desktop": "nowrap"
+                   },
+                   "padding": {
+                    "desktop": {
+                     "top": "20px",
+                     "right": "20px",
+                     "bottom": "22px",
+                     "left": "20px"
+                    }
+                   },
+                   "textColourHover": "mm-cocoa",
+                   "className": "cr-ref-blog-search-22"
                   },
-                  {
-                    "name": "core/query-pagination-next"
-                  }
-                ]
-              },
-              {
-                "name": "core/query-no-results",
-                "innerBlocks": [
-                  {
+                  "innerBlocks": [
+                   {
+                    "name": "sgs/heading",
+                    "attributes": {
+                     "margin": {
+                      "desktop": {
+                       "bottom": "0px"
+                      }
+                     },
+                     "content": "What’s actually in a lactation cookie?",
+                     "fontSize": {
+                      "mobile": 22,
+                      "tablet": 23,
+                      "desktop": 24
+                     },
+                     "lineHeight": {
+                      "mobile": 1.15,
+                      "tablet": 1.15,
+                      "desktop": 1.15
+                     },
+                     "lineHeightUnit": "",
+                     "className": "cr-ref-blog-search-23",
+                     "metadata": {
+                      "bindings": {
+                       "content": {
+                        "source": "sgs/post",
+                        "args": {
+                         "key": "title"
+                        }
+                       }
+                      }
+                     },
+                     "level": "h2"
+                    },
+                    "innerBlocks": []
+                   },
+                   {
+                    "name": "sgs/text",
+                    "attributes": {
+                     "text": "Oats, flaxseed, fenugreek and plenty of chocolate. What each one is doing in your Zookie, and what it can’t promise.",
+                     "textColour": "mm-body",
+                     "lineHeight": {
+                      "desktop": 1.55
+                     },
+                     "lineHeightUnit": "",
+                     "firstLetterFontSizeUnit": "px",
+                     "textColourHover": "mm-body",
+                     "className": "cr-ref-blog-search-24",
+                     "metadata": {
+                      "bindings": {
+                       "text": {
+                        "source": "sgs/post",
+                        "args": {
+                         "key": "excerpt"
+                        }
+                       }
+                      }
+                     }
+                    },
+                    "innerBlocks": []
+                   },
+                   {
                     "name": "sgs/container",
                     "attributes": {
-                      "tagName": "div",
-                      "contentWidth": {
-                        "desktop": "500px"
-                      },
-                      "padding": {
-                        "desktop": {
-                          "top": "var:preset|spacing|70",
-                          "bottom": "var:preset|spacing|70"
-                        }
-                      },
-                      "flexWrap": "wrap"
+                     "layout": "flex",
+                     "tagName": "div",
+                     "gap": {
+                      "desktop": "var(--wp--preset--spacing--50)"
+                     },
+                     "justifyContent": {
+                      "desktop": "space-between"
+                     },
+                     "flexWrap": {
+                      "desktop": "nowrap"
+                     },
+                     "padding": {
+                      "desktop": {
+                       "top": "12px"
+                      }
+                     },
+                     "borderColourHover": {
+                      "desktop": "mm-cocoa"
+                     },
+                     "borderWidth": {
+                      "right": "0px",
+                      "bottom": "0px",
+                      "left": "0px",
+                      "top": "2px"
+                     },
+                     "borderStyle": {
+                      "desktop": "dashed"
+                     },
+                     "textColourHover": "mm-cocoa",
+                     "fontSize": {
+                      "desktop": 14
+                     },
+                     "fontWeight": "600",
+                     "lineHeight": {
+                      "desktop": 1.214
+                     },
+                     "lineHeightUnit": "",
+                     "className": "cr-ref-blog-search-25"
                     },
                     "innerBlocks": [
-                      {
-                        "name": "sgs/heading",
-                        "attributes": {
-                          "content": "No results found",
-                          "textAlign": {
-                            "desktop": "center"
-                          },
-                          "level": "h2"
-                        }
-                      },
-                      {
-                        "name": "sgs/text",
-                        "attributes": {
-                          "text": "Sorry, no content matched your search. Please try a different search term.",
-                          "textAlign": {
-                            "desktop": "center"
-                          },
-                          "textColour": "text-muted"
-                        }
-                      },
-                      {
-                        "name": "sgs/text",
-                        "attributes": {
-                          "text": "Try fewer or different words, or browse from here:",
-                          "textAlign": {
-                            "desktop": "center"
-                          },
-                          "textColour": "text-muted",
-                          "fontSize": {
-                            "desktop": "small"
-                          },
-                          "margin": {
-                            "desktop": {
-                              "top": "var:preset|spacing|40"
-                            }
+                     {
+                      "name": "sgs/text",
+                      "attributes": {
+                       "text": "18 Nov 2026",
+                       "className": "cr-ref-blog-search-26",
+                       "metadata": {
+                        "bindings": {
+                         "text": {
+                          "source": "sgs/post",
+                          "args": {
+                           "key": "date",
+                           "dateFormat": "j M Y"
                           }
+                         }
                         }
+                       }
                       },
-                      {
-                        "name": "sgs/multi-button",
-                        "attributes": {
-                          "justifyContent": {
-                            "desktop": "center"
-                          },
-                          "margin": {
-                            "desktop": {
-                              "top": "var:preset|spacing|20"
-                            }
+                      "innerBlocks": []
+                     },
+                     {
+                      "name": "sgs/button",
+                      "attributes": {
+                       "padding": {
+                        "desktop": {
+                         "right": "0px",
+                         "left": "0px"
+                        }
+                       },
+                       "label": "6 min read",
+                       "minHeight": {
+                        "desktop": "auto"
+                       },
+                       "fontWeight": "600",
+                       "textTransform": "none",
+                       "fontSize": {
+                        "desktop": 14
+                       },
+                       "lineHeight": {
+                        "desktop": 1.214
+                       },
+                       "lineHeightUnit": "",
+                       "letterSpacing": {
+                        "desktop": 0
+                       },
+                       "colourText": "mm-cocoa",
+                       "colourTextHover": "mm-cocoa",
+                       "colourBackground": "#00000000",
+                       "colourBackgroundHover": "#00000000",
+                       "borderStyle": {
+                        "desktop": "none"
+                       },
+                       "borderWidth": {
+                        "right": "0px",
+                        "bottom": "0px",
+                        "left": "0px",
+                        "top": "0px"
+                       },
+                       "borderRadius": {
+                        "desktop": {
+                         "topLeft": "0px",
+                         "topRight": "0px",
+                         "bottomRight": "0px",
+                         "bottomLeft": "0px"
+                        }
+                       },
+                       "visualOnly": true,
+                       "className": "cr-ref-blog-search-27",
+                       "textAlign": {
+                        "desktop": "left"
+                       },
+                       "metadata": {
+                        "bindings": {
+                         "label": {
+                          "source": "sgs/post",
+                          "args": {
+                           "key": "readingTime",
+                           "format": "%s min read"
                           }
+                         }
+                        }
+                       }
+                      },
+                      "innerBlocks": []
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               }
+              ]
+             }
+            ]
+           },
+           {
+            "name": "core/query-no-results",
+            "attributes": {},
+            "innerBlocks": [
+             {
+              "name": "sgs/container",
+              "attributes": {
+               "tagName": "div",
+               "layout": "stack",
+               "gap": {
+                "desktop": "40px"
+               }
+              },
+              "innerBlocks": [
+               {
+                "name": "sgs/container",
+                "attributes": {
+                 "tagName": "div",
+                 "layout": "stack",
+                 "gap": {
+                  "desktop": "var(--wp--preset--spacing--40)"
+                 },
+                 "borderWidth": {
+                  "top": "2px",
+                  "right": "2px",
+                  "bottom": "2px",
+                  "left": "2px"
+                 },
+                 "borderStyle": {
+                  "desktop": "dashed"
+                 },
+                 "borderColour": {
+                  "desktop": "mm-cocoa"
+                 },
+                 "borderRadius": {
+                  "desktop": {
+                   "topLeft": "24px",
+                   "topRight": "24px",
+                   "bottomRight": "24px",
+                   "bottomLeft": "24px"
+                  }
+                 },
+                 "padding": {
+                  "desktop": {
+                   "top": "36px",
+                   "right": "36px",
+                   "bottom": "36px",
+                   "left": "36px"
+                  },
+                  "mobile": {
+                   "top": "24px",
+                   "right": "20px",
+                   "bottom": "24px",
+                   "left": "20px"
+                  }
+                 },
+                 "maxWidth": {
+                  "desktop": "760px"
+                 }
+                },
+                "innerBlocks": [
+                 {
+                  "name": "sgs/heading",
+                  "attributes": {
+                   "content": "No posts about that yet",
+                   "level": "h2",
+                   "fontFamily": "heading",
+                   "fontWeight": "400",
+                   "margin": {
+                    "desktop": {
+                     "top": "0px",
+                     "bottom": "0px"
+                    }
+                   }
+                  },
+                  "innerBlocks": []
+                 },
+                 {
+                  "name": "sgs/text",
+                  "attributes": {
+                   "text": "Try a shorter word, or browse by topic. Still stuck? <a href=\"/contact/\"><strong>Ask Zainab</strong></a> and she might write about it.",
+                   "textColour": "mm-body",
+                   "fontSize": {
+                    "desktop": 17
+                   },
+                   "lineHeight": {
+                    "desktop": 1.6
+                   },
+                   "lineHeightUnit": ""
+                  },
+                  "innerBlocks": []
+                 },
+                 {
+                  "name": "sgs/container",
+                  "attributes": {
+                   "tagName": "nav",
+                   "ariaLabel": "Blog topics",
+                   "className": "cr-ref-blog-14",
+                   "layout": "flex",
+                   "flexDirection": "row",
+                   "flexWrap": {
+                    "desktop": "wrap",
+                    "tablet": "wrap",
+                    "mobile": "wrap"
+                   },
+                   "alignItems": {
+                    "desktop": "center"
+                   },
+                   "gap": {
+                    "desktop": "8px",
+                    "mobile": "8px"
+                   },
+                   "margin": {
+                    "desktop": {
+                     "top": "4px"
+                    }
+                   },
+                   "padding": {
+                    "desktop": {
+                     "top": "2px",
+                     "right": "2px",
+                     "bottom": "6px",
+                     "left": "2px"
+                    }
+                   },
+                   "sgsCustomCss": "& { margin-top: 4px; } & .wp-block-terms-query, & .wp-block-term-template, & .wp-block-term { display: contents; } & .wp-block-term-template { margin: 0; padding: 0; list-style: none; } & .sgs-button { white-space: nowrap; } & .sgs-button[aria-current=\"page\"] { background-color: var(--wp--preset--color--mm-yellow); box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }",
+                   "sgsCustomCssId": "8b694a1b6ea6",
+                   "sgsCustomCssNote": "Residual (core Terms Query wrappers; no setting holds it): the live topic list sits in the pill row, a pill keeps its words on one line, and the current topic's pill is yellow"
+                  },
+                  "innerBlocks": [
+                   {
+                    "name": "sgs/button",
+                    "attributes": {
+                     "fontSize": {
+                      "desktop": 15
+                     },
+                     "fontWeight": "700",
+                     "lineHeight": {
+                      "desktop": 1.2
+                     },
+                     "textTransform": "none",
+                     "letterSpacing": {
+                      "desktop": 0
+                     },
+                     "colourText": "mm-cocoa",
+                     "colourTextHover": "mm-cocoa",
+                     "colourBackground": "mm-paper",
+                     "colourBackgroundHover": "mm-paper",
+                     "borderWidth": {
+                      "top": "2px",
+                      "right": "2px",
+                      "bottom": "2px",
+                      "left": "2px"
+                     },
+                     "borderStyle": {
+                      "desktop": "solid"
+                     },
+                     "borderColour": {
+                      "desktop": "mm-cocoa"
+                     },
+                     "borderRadius": {
+                      "desktop": {
+                       "topLeft": "999px",
+                       "topRight": "999px",
+                       "bottomRight": "999px",
+                       "bottomLeft": "999px"
+                      }
+                     },
+                     "padding": {
+                      "desktop": {
+                       "top": "0px",
+                       "right": "16px",
+                       "bottom": "0px",
+                       "left": "16px"
+                      }
+                     },
+                     "minHeight": {
+                      "desktop": "44px"
+                     },
+                     "label": "All posts",
+                     "url": "/blog/"
+                    },
+                    "innerBlocks": []
+                   },
+                   {
+                    "name": "core/terms-query",
+                    "attributes": {
+                     "termQuery": {
+                      "perPage": 0,
+                      "taxonomy": "category",
+                      "order": "asc",
+                      "orderBy": "name",
+                      "include": [],
+                      "hideEmpty": true,
+                      "showNested": false,
+                      "inherit": false
+                     },
+                     "tagName": "div"
+                    },
+                    "innerBlocks": [
+                     {
+                      "name": "core/term-template",
+                      "attributes": {},
+                      "innerBlocks": [
+                       {
+                        "name": "sgs/button",
+                        "attributes": {
+                         "fontSize": {
+                          "desktop": 15
+                         },
+                         "fontWeight": "700",
+                         "lineHeight": {
+                          "desktop": 1.2
+                         },
+                         "textTransform": "none",
+                         "letterSpacing": {
+                          "desktop": 0
+                         },
+                         "colourText": "mm-cocoa",
+                         "colourTextHover": "mm-cocoa",
+                         "colourBackground": "mm-paper",
+                         "colourBackgroundHover": "mm-paper",
+                         "borderWidth": {
+                          "top": "2px",
+                          "right": "2px",
+                          "bottom": "2px",
+                          "left": "2px"
+                         },
+                         "borderStyle": {
+                          "desktop": "solid"
+                         },
+                         "borderColour": {
+                          "desktop": "mm-cocoa"
+                         },
+                         "borderRadius": {
+                          "desktop": {
+                           "topLeft": "999px",
+                           "topRight": "999px",
+                           "bottomRight": "999px",
+                           "bottomLeft": "999px"
+                          }
+                         },
+                         "padding": {
+                          "desktop": {
+                           "top": "0px",
+                           "right": "16px",
+                           "bottom": "0px",
+                           "left": "16px"
+                          }
+                         },
+                         "minHeight": {
+                          "desktop": "44px"
+                         },
+                         "label": "Topic",
+                         "url": "/blog/",
+                         "linkSource": "current-term",
+                         "metadata": {
+                          "bindings": {
+                           "label": {
+                            "source": "sgs/term",
+                            "args": {
+                             "key": "name"
+                            }
+                           }
+                          }
+                         }
+                        },
+                        "innerBlocks": []
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  ]
+                 }
+                ]
+               },
+               {
+                "name": "sgs/heading",
+                "attributes": {
+                 "content": "Latest posts",
+                 "level": "h2",
+                 "fontFamily": "heading",
+                 "fontWeight": "400",
+                 "margin": {
+                  "desktop": {
+                   "top": "0px",
+                   "bottom": "0px"
+                  }
+                 }
+                },
+                "innerBlocks": []
+               },
+               {
+                "name": "sgs/container",
+                "attributes": {
+                 "layout": "grid",
+                 "tagName": "div",
+                 "gridTemplateColumns": {
+                  "mobile": "1fr",
+                  "tablet": "repeat(2, minmax(0px, 1fr))",
+                  "desktop": "repeat(3, minmax(0px, 1fr))"
+                 },
+                 "gap": {
+                  "tablet": "24px",
+                  "desktop": "var(--wp--preset--spacing--80)",
+                  "mobile": "22px"
+                 },
+                 "textColourHover": "mm-cocoa",
+                 "className": "cr-ref-blog-search-16 sgs-search-latest",
+                 "sgsCustomCss": "& .wp-block-query, & .wp-block-post-template, & .wp-block-post-template > li { display: contents; } & .wp-block-query-pagination { grid-column: 1 / -1; gap: 8px; margin-top: 12px; } & .wp-block-query-pagination .page-numbers, & .wp-block-query-pagination-previous, & .wp-block-query-pagination-next { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 14px; border: 2px solid var(--wp--preset--color--mm-cocoa); border-radius: 999px; background: var(--wp--preset--color--mm-paper); color: var(--wp--preset--color--mm-cocoa); font-size: 14px; font-weight: 700; text-decoration: none; } & .wp-block-query-pagination .page-numbers.current { background: var(--wp--preset--color--mm-yellow); box-shadow: 3px 3px 0 0 var(--wp--preset--color--mm-cocoa); }",
+                 "sgsCustomCssId": "279c354aa297",
+                 "sgsCustomCssNote": "Residual (core Query Loop wrappers): the grid lays out the loop cards; pagination look"
+                },
+                "innerBlocks": [
+                 {
+                  "name": "core/query",
+                  "attributes": {
+                   "queryId": 5,
+                   "query": {
+                    "perPage": 3,
+                    "pages": 0,
+                    "offset": 0,
+                    "postType": "post",
+                    "order": "desc",
+                    "orderBy": "date",
+                    "author": "",
+                    "search": "",
+                    "exclude": [],
+                    "sticky": "",
+                    "inherit": false
+                   }
+                  },
+                  "innerBlocks": [
+                   {
+                    "name": "core/post-template",
+                    "attributes": {},
+                    "innerBlocks": [
+                     {
+                      "name": "sgs/container",
+                      "attributes": {
+                       "tagName": "article",
+                       "textColourHover": "mm-cocoa",
+                       "className": "cr-ref-blog-search-17"
+                      },
+                      "innerBlocks": [
+                       {
+                        "name": "sgs/container",
+                        "attributes": {
+                         "sgsFocusRests": true,
+                         "layout": "stack",
+                         "tagName": "div",
+                         "shadowHover": "rgb(58, 42, 34) 7px 7px 0px 0px",
+                         "overflow": "hidden",
+                         "boxHeight": {
+                          "desktop": "100%"
+                         },
+                         "flexWrap": {
+                          "desktop": "nowrap"
+                         },
+                         "borderColourHover": {
+                          "desktop": "mm-cocoa"
+                         },
+                         "borderWidth": {
+                          "right": "2px",
+                          "bottom": "2px",
+                          "left": "2px",
+                          "top": "2px"
+                         },
+                         "borderRadius": {
+                          "desktop": {
+                           "topLeft": "24px",
+                           "topRight": "24px",
+                           "bottomRight": "24px",
+                           "bottomLeft": "24px"
+                          }
+                         },
+                         "borderStyle": {
+                          "desktop": "solid"
+                         },
+                         "backgroundColour": "mm-paper",
+                         "backgroundColourHover": "mm-paper",
+                         "textColourHover": "mm-cocoa",
+                         "sgsMotion": {
+                          "v": 1,
+                          "elements": {
+                           "root": {
+                            "hover": {
+                             "state": {
+                              "values": {
+                               "rotate": 0,
+                               "translateX": "-token:distance.sm",
+                               "translateY": "-token:distance.sm",
+                               "duration": 350,
+                               "easing": "cubic-bezier(0.3, 1.4, 0.5, 1)",
+                               "paintDuration": 350,
+                               "paintEasing": "token:easing.ease",
+                               "restRotate": -0.8
+                              }
+                             }
+                            }
+                           }
+                          }
+                         },
+                         "className": "cr-ref-blog-search-18",
+                         "sgsBlockLinkSource": "current-post"
                         },
                         "innerBlocks": [
-                          {
-                            "name": "sgs/button",
+                         {
+                          "name": "sgs/container",
+                          "attributes": {
+                           "tagName": "div",
+                           "borderColourHover": {
+                            "desktop": "mm-cocoa"
+                           },
+                           "borderWidth": {
+                            "top": "0px",
+                            "right": "0px",
+                            "left": "0px",
+                            "bottom": "2px"
+                           },
+                           "borderStyle": {
+                            "desktop": "solid"
+                           },
+                           "textColourHover": "mm-cocoa",
+                           "className": "cr-ref-blog-search-19"
+                          },
+                          "innerBlocks": [
+                           {
+                            "name": "sgs/media",
                             "attributes": {
-                              "label": "Home",
-                              "url": "/",
-                              "inheritStyle": "secondary",
-                              "borderRadius": {
-                                "desktop": "8px"
+                             "sgsCustomCss": "& .sgs-media-el { width: 100%; }",
+                             "sgsCustomCssId": "c2f15e0506d1",
+                             "sgsCustomCssNote": "Residual (no setting holds it): width",
+                             "height": {
+                              "desktop": "auto"
+                             },
+                             "source": {
+                              "desktop": {
+                               "kind": "image",
+                               "url": "https://mamasmunches.com/wp-content/uploads/2026/10/photo-pair-love-1.jpg",
+                               "mime": "image/jpeg",
+                               "width": 608,
+                               "height": 608,
+                               "id": 97
                               }
+                             },
+                             "alt": "Two wrapped packs of Zookies with a Baked With Love tag",
+                             "ratio": {
+                              "desktop": "4 / 3"
+                             },
+                             "className": "cr-ref-blog-search-20",
+                             "imageFromPost": true
+                            },
+                            "innerBlocks": []
+                           },
+                           {
+                            "name": "sgs/label",
+                            "attributes": {
+                             "sgsCustomCss": "& { left: 14px; top: 14px; }",
+                             "sgsCustomCssId": "cf893b39eaca",
+                             "sgsCustomCssNote": "Residual (no setting holds it): left, top",
+                             "sgsPosition": {
+                              "desktop": "absolute"
+                             },
+                             "text": "Ingredients",
+                             "textColourHover": "mm-cocoa",
+                             "backgroundColour": "mm-yellow",
+                             "fontSize": {
+                              "desktop": 13
+                             },
+                             "fontWeight": "700",
+                             "lineHeight": 1.154,
+                             "letterSpacing": 0,
+                             "textTransform": "none",
+                             "padding": {
+                              "desktop": {
+                               "top": "4px",
+                               "right": "12px",
+                               "bottom": "4px",
+                               "left": "12px"
+                              }
+                             },
+                             "borderRadius": {
+                              "desktop": "999px"
+                             },
+                             "borderWidth": {
+                              "right": "2px",
+                              "bottom": "2px",
+                              "left": "2px",
+                              "top": "2px"
+                             },
+                             "borderStyle": {
+                              "desktop": "solid"
+                             },
+                             "borderColourHover": {
+                              "desktop": "mm-cocoa"
+                             },
+                             "className": "cr-ref-blog-search-21",
+                             "metadata": {
+                              "bindings": {
+                               "text": {
+                                "source": "sgs/post",
+                                "args": {
+                                 "key": "category"
+                                }
+                               }
+                              }
+                             }
+                            },
+                            "innerBlocks": []
+                           }
+                          ]
+                         },
+                         {
+                          "name": "sgs/container",
+                          "attributes": {
+                           "sgsChildSizing": {
+                            "desktop": "fill"
+                           },
+                           "layout": "stack",
+                           "tagName": "div",
+                           "gap": {
+                            "desktop": "var(--wp--preset--spacing--40)"
+                           },
+                           "flexWrap": {
+                            "desktop": "nowrap"
+                           },
+                           "padding": {
+                            "desktop": {
+                             "top": "20px",
+                             "right": "20px",
+                             "bottom": "22px",
+                             "left": "20px"
                             }
-                          }
+                           },
+                           "textColourHover": "mm-cocoa",
+                           "className": "cr-ref-blog-search-22"
+                          },
+                          "innerBlocks": [
+                           {
+                            "name": "sgs/heading",
+                            "attributes": {
+                             "margin": {
+                              "desktop": {
+                               "bottom": "0px"
+                              }
+                             },
+                             "content": "What’s actually in a lactation cookie?",
+                             "fontSize": {
+                              "mobile": 22,
+                              "tablet": 23,
+                              "desktop": 24
+                             },
+                             "lineHeight": {
+                              "mobile": 1.15,
+                              "tablet": 1.15,
+                              "desktop": 1.15
+                             },
+                             "lineHeightUnit": "",
+                             "className": "cr-ref-blog-search-23",
+                             "metadata": {
+                              "bindings": {
+                               "content": {
+                                "source": "sgs/post",
+                                "args": {
+                                 "key": "title"
+                                }
+                               }
+                              }
+                             },
+                             "level": "h3"
+                            },
+                            "innerBlocks": []
+                           },
+                           {
+                            "name": "sgs/container",
+                            "attributes": {
+                             "layout": "flex",
+                             "tagName": "div",
+                             "gap": {
+                              "desktop": "var(--wp--preset--spacing--50)"
+                             },
+                             "justifyContent": {
+                              "desktop": "space-between"
+                             },
+                             "flexWrap": {
+                              "desktop": "nowrap"
+                             },
+                             "padding": {
+                              "desktop": {
+                               "top": "12px"
+                              }
+                             },
+                             "borderColourHover": {
+                              "desktop": "mm-cocoa"
+                             },
+                             "borderWidth": {
+                              "right": "0px",
+                              "bottom": "0px",
+                              "left": "0px",
+                              "top": "2px"
+                             },
+                             "borderStyle": {
+                              "desktop": "dashed"
+                             },
+                             "textColourHover": "mm-cocoa",
+                             "fontSize": {
+                              "desktop": 14
+                             },
+                             "fontWeight": "600",
+                             "lineHeight": {
+                              "desktop": 1.214
+                             },
+                             "lineHeightUnit": "",
+                             "className": "cr-ref-blog-search-25"
+                            },
+                            "innerBlocks": [
+                             {
+                              "name": "sgs/text",
+                              "attributes": {
+                               "text": "18 Nov 2026",
+                               "className": "cr-ref-blog-search-26",
+                               "metadata": {
+                                "bindings": {
+                                 "text": {
+                                  "source": "sgs/post",
+                                  "args": {
+                                   "key": "date",
+                                   "dateFormat": "j M Y"
+                                  }
+                                 }
+                                }
+                               }
+                              },
+                              "innerBlocks": []
+                             },
+                             {
+                              "name": "sgs/button",
+                              "attributes": {
+                               "padding": {
+                                "desktop": {
+                                 "right": "0px",
+                                 "left": "0px"
+                                }
+                               },
+                               "label": "6 min read",
+                               "minHeight": {
+                                "desktop": "auto"
+                               },
+                               "fontWeight": "600",
+                               "textTransform": "none",
+                               "fontSize": {
+                                "desktop": 14
+                               },
+                               "lineHeight": {
+                                "desktop": 1.214
+                               },
+                               "lineHeightUnit": "",
+                               "letterSpacing": {
+                                "desktop": 0
+                               },
+                               "colourText": "mm-cocoa",
+                               "colourTextHover": "mm-cocoa",
+                               "colourBackground": "#00000000",
+                               "colourBackgroundHover": "#00000000",
+                               "borderStyle": {
+                                "desktop": "none"
+                               },
+                               "borderWidth": {
+                                "right": "0px",
+                                "bottom": "0px",
+                                "left": "0px",
+                                "top": "0px"
+                               },
+                               "borderRadius": {
+                                "desktop": {
+                                 "topLeft": "0px",
+                                 "topRight": "0px",
+                                 "bottomRight": "0px",
+                                 "bottomLeft": "0px"
+                                }
+                               },
+                               "visualOnly": true,
+                               "className": "cr-ref-blog-search-27",
+                               "textAlign": {
+                                "desktop": "left"
+                               },
+                               "metadata": {
+                                "bindings": {
+                                 "label": {
+                                  "source": "sgs/post",
+                                  "args": {
+                                   "key": "readingTime",
+                                   "format": "%s min read"
+                                  }
+                                 }
+                                }
+                               }
+                              },
+                              "innerBlocks": []
+                             }
+                            ]
+                           }
+                          ]
+                         }
                         ]
-                      }
+                       }
+                      ]
+                     }
                     ]
-                  }
+                   }
+                  ]
+                 }
                 ]
-              }
+               }
+              ]
+             }
             ]
-          }
+           },
+           {
+            "name": "core/query-pagination",
+            "attributes": {
+             "paginationArrow": "arrow",
+             "layout": {
+              "type": "flex",
+              "justifyContent": "center"
+             }
+            },
+            "innerBlocks": [
+             {
+              "name": "core/query-pagination-previous",
+              "attributes": {
+               "label": "Newer posts"
+              },
+              "innerBlocks": []
+             },
+             {
+              "name": "core/query-pagination-numbers",
+              "attributes": {},
+              "innerBlocks": []
+             },
+             {
+              "name": "core/query-pagination-next",
+              "attributes": {
+               "label": "Older posts"
+              },
+              "innerBlocks": []
+             }
+            ]
+           }
+          ]
+         }
         ]
-      }
+       }
+      ]
+     }
     ]
+   }
+  ]
+ },
+ {
+  "name": "core/template-part",
+  "attributes": {
+   "slug": "footer",
+   "tagName": "footer"
   },
-  {
-    "name": "core/template-part",
-    "attributes": {
-      "slug": "footer",
-      "tagName": "footer"
-    }
-  }
+  "innerBlocks": []
+ }
 ]

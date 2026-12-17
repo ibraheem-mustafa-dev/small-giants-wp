@@ -1,0 +1,15 @@
+{
+  "_about": "What the sample post needs besides its tree (saved with wp-build-page.js --create post). Category and picture are named by slug and file because their IDs differ between sites; look them up on the target first.",
+  "title": "What’s actually in a lactation cookie?",
+  "slug": "whats-in-a-lactation-cookie",
+  "status_live": "draft until Bean says Zainab has approved it",
+  "author_login": "Zed",
+  "category_slug": "ingredients",
+  "featured_image_file": "photo-hero-mug-light.jpg",
+  "excerpt": "Oats, flaxseed, fenugreek and a generous handful of chocolate. Here’s what each ingredient is doing in your Zookie, who should skip them, and what a cookie can’t promise.",
+  "author_profile": {
+    "description": "Zainab started baking lactation cookies for a friend who was struggling to feed her newborn. Now she bakes every Zookie to order, and writes about food for breastfeeding mums, the first 40 days and gifting new mums.",
+    "user_meta": { "sgs_job_title": "Founder & baker, Mama’s Munches, Birmingham" }
+  },
+  "footer_menu_item": "wp menu item add-post <footer-help menu id> <Blog page id> --title=Blog --position=2"
+}

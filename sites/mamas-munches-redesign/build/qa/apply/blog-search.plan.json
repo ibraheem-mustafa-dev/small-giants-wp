@@ -1,0 +1,676 @@
+{
+ "rows": [
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-0",
+   "key": "cr-ref-blog-search-0",
+   "tpl": "Root/12#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-1",
+   "key": "cr-ref-blog-search-1",
+   "tpl": "Root/13#0",
+   "block": "sgs/hero",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: backgroundColourHover, textColourHover, borderColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-2",
+   "key": "cr-ref-blog-search-2",
+   "tpl": "Root/16#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-3",
+   "key": "cr-ref-blog-search-3",
+   "tpl": "Root/17#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-4",
+   "key": "cr-ref-blog-search-4",
+   "tpl": "Root/18#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-duration",
+   "why": "sgs/button has no hover transition-duration setting; the records give 200",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-4",
+   "key": "cr-ref-blog-search-4",
+   "tpl": "Root/18#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-timing-function",
+   "why": "sgs/button has no hover transition-timing-function setting; the records give ease",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-4",
+   "key": "cr-ref-blog-search-4",
+   "tpl": "Root/18#0",
+   "block": "sgs/button",
+   "family": "statemotion",
+   "status": "written",
+   "prop": "hover motion",
+   "why": "the draft does not move on hover; the live sgs/button moves {\"scale\":1,\"x\":-3,\"y\":-3,\"rotate\":0}"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-6",
+   "key": "cr-ref-blog-search-6",
+   "tpl": "Root/20#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-7",
+   "key": "cr-ref-blog-search-7",
+   "tpl": "Root/21#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-duration",
+   "why": "sgs/button has no hover transition-duration setting; the records give 200",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-7",
+   "key": "cr-ref-blog-search-7",
+   "tpl": "Root/21#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-timing-function",
+   "why": "sgs/button has no hover transition-timing-function setting; the records give ease",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-7",
+   "key": "cr-ref-blog-search-7",
+   "tpl": "Root/21#0",
+   "block": "sgs/button",
+   "family": "statemotion",
+   "status": "written",
+   "prop": "hover motion",
+   "why": "the draft does not move on hover; the live sgs/button moves {\"scale\":1,\"x\":-3,\"y\":-3,\"rotate\":0}"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-9",
+   "key": "cr-ref-blog-search-9",
+   "tpl": "Root/24#0",
+   "block": "sgs/heading",
+   "family": "chrome",
+   "status": "written",
+   "prop": "level",
+   "why": "Root/24#0 is a h1 in the draft"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-11",
+   "key": "cr-ref-blog-search-11",
+   "tpl": "Root/26#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-11",
+   "key": "cr-ref-blog-search-11",
+   "tpl": "Root/26#0",
+   "block": "sgs/container",
+   "family": "width",
+   "status": "equal",
+   "prop": "columns",
+   "why": "the tracks sit on an inner part of sgs/container and gridTemplateColumns already holds the draft's 2 tracks"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-12",
+   "key": "cr-ref-blog-search-12",
+   "tpl": "Root>Field@27#0/10#0",
+   "block": "sgs/form-field-text",
+   "family": "clip",
+   "status": "no-setting",
+   "prop": "overflow",
+   "why": "sgs/form-field-text has no overflow setting"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-13",
+   "key": "cr-ref-blog-search-13",
+   "tpl": "Root>Button@28#0/10#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: colourTextHover, colourBackgroundHover, boxShadowHover, colourBackgroundHoverGradient",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-13",
+   "key": "cr-ref-blog-search-13",
+   "tpl": "Root>Button@28#0/10#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "equal",
+   "prop": "gap",
+   "why": "no draft hover record of this element names gap: its hover gap is not its own",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-13",
+   "key": "cr-ref-blog-search-13",
+   "tpl": "Root>Button@28#0/10#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-duration",
+   "why": "sgs/button has no hover transition-duration setting; the records give 200",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-13",
+   "key": "cr-ref-blog-search-13",
+   "tpl": "Root>Button@28#0/10#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-timing-function",
+   "why": "sgs/button has no hover transition-timing-function setting; the records give cubic-bezier(.3,1.6,.5,1), ease",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-13",
+   "key": "cr-ref-blog-search-13",
+   "tpl": "Root>Button@28#0/10#0",
+   "block": "sgs/button",
+   "family": "statemotion",
+   "status": "equal",
+   "prop": "hover motion",
+   "why": "the live hover pose gives the draft pose",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-14",
+   "key": "cr-ref-blog-search-14",
+   "tpl": "Root/30#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-15",
+   "key": "cr-ref-blog-search-15",
+   "tpl": "Root/31#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-16",
+   "key": "cr-ref-blog-search-16",
+   "tpl": "Root/32#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-16",
+   "key": "cr-ref-blog-search-16",
+   "tpl": "Root/32#0",
+   "block": "sgs/container",
+   "family": "width",
+   "status": "equal",
+   "prop": "columns",
+   "why": "the tracks sit on an inner part of sgs/container and gridTemplateColumns already holds the draft's 1 tracks"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-17",
+   "key": "cr-ref-blog-search-17",
+   "tpl": "Root/34#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-18",
+   "key": "cr-ref-blog-search-18",
+   "tpl": "Root/35#0",
+   "block": "sgs/container",
+   "family": "clip",
+   "status": "equal",
+   "prop": "overflow",
+   "why": "the live box already clips"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-18",
+   "key": "cr-ref-blog-search-18",
+   "tpl": "Root/35#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-duration",
+   "why": "sgs/container has no hover transition-duration setting; the records give 350",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-18",
+   "key": "cr-ref-blog-search-18",
+   "tpl": "Root/35#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-timing-function",
+   "why": "sgs/container has no hover transition-timing-function setting; the records give cubic-bezier(.3,1.4,.5,1), ease",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-18",
+   "key": "cr-ref-blog-search-18",
+   "tpl": "Root/35#0",
+   "block": "sgs/container",
+   "family": "statemotion",
+   "status": "equal",
+   "prop": "hover motion",
+   "why": "the live hover pose gives the draft pose",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-18",
+   "key": "cr-ref-blog-search-18",
+   "tpl": "Root/35#0",
+   "block": "sgs/container",
+   "family": "link",
+   "status": "equal",
+   "prop": "card-link",
+   "why": "the card links"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-19",
+   "key": "cr-ref-blog-search-19",
+   "tpl": "Root/36#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover, borderColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-21",
+   "key": "cr-ref-blog-search-21",
+   "tpl": "Root/38#0",
+   "block": "sgs/label",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover, borderColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-22",
+   "key": "cr-ref-blog-search-22",
+   "tpl": "Root/39#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-23",
+   "key": "cr-ref-blog-search-23",
+   "tpl": "Root/40#0",
+   "block": "sgs/heading",
+   "family": "chrome",
+   "status": "equal",
+   "prop": "level",
+   "why": "Root/40#0 is a h2 in the draft: renders h2 already"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-24",
+   "key": "cr-ref-blog-search-24",
+   "tpl": "Root/41#0",
+   "block": "sgs/text",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-25",
+   "key": "cr-ref-blog-search-25",
+   "tpl": "Root/42#0",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover, borderColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-27",
+   "key": "cr-ref-blog-search-27",
+   "tpl": "Root/44#0",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: colourTextHover, colourBackgroundHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-28",
+   "key": "cr-ref-blog-search-28",
+   "tpl": "Root/34#1",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-29",
+   "key": "cr-ref-blog-search-29",
+   "tpl": "Root/35#1",
+   "block": "sgs/container",
+   "family": "clip",
+   "status": "equal",
+   "prop": "overflow",
+   "why": "the live box already clips"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-29",
+   "key": "cr-ref-blog-search-29",
+   "tpl": "Root/35#1",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-duration",
+   "why": "sgs/container has no hover transition-duration setting; the records give 350",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-29",
+   "key": "cr-ref-blog-search-29",
+   "tpl": "Root/35#1",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "no-setting",
+   "prop": "hover transition-timing-function",
+   "why": "sgs/container has no hover transition-timing-function setting; the records give cubic-bezier(.3,1.4,.5,1), ease",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-29",
+   "key": "cr-ref-blog-search-29",
+   "tpl": "Root/35#1",
+   "block": "sgs/container",
+   "family": "statemotion",
+   "status": "equal",
+   "prop": "hover motion",
+   "why": "the live hover pose gives the draft pose",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-29",
+   "key": "cr-ref-blog-search-29",
+   "tpl": "Root/35#1",
+   "block": "sgs/container",
+   "family": "link",
+   "status": "equal",
+   "prop": "card-link",
+   "why": "the card links"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-30",
+   "key": "cr-ref-blog-search-30",
+   "tpl": "Root/36#1",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover, borderColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-32",
+   "key": "cr-ref-blog-search-32",
+   "tpl": "Root/38#1",
+   "block": "sgs/label",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover, borderColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-33",
+   "key": "cr-ref-blog-search-33",
+   "tpl": "Root/39#1",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-34",
+   "key": "cr-ref-blog-search-34",
+   "tpl": "Root/40#1",
+   "block": "sgs/heading",
+   "family": "chrome",
+   "status": "equal",
+   "prop": "level",
+   "why": "Root/40#1 is a h2 in the draft: renders h2 already"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-35",
+   "key": "cr-ref-blog-search-35",
+   "tpl": "Root/41#1",
+   "block": "sgs/text",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-36",
+   "key": "cr-ref-blog-search-36",
+   "tpl": "Root/42#1",
+   "block": "sgs/container",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: textColourHover, borderColourHover",
+   "state": "hover"
+  },
+  {
+   "surface": "blog-search",
+   "ref": "cr-ref-blog-search-38",
+   "key": "cr-ref-blog-search-38",
+   "tpl": "Root/44#1",
+   "block": "sgs/button",
+   "family": "state",
+   "status": "unchecked",
+   "prop": "stray hover",
+   "why": "hover with no draft record found: colourTextHover, colourBackgroundHover",
+   "state": "hover"
+  }
+ ],
+ "ops": [
+  {
+   "surface": "blog-search",
+   "postId": 6143,
+   "ref": "cr-ref-blog-search-4",
+   "key": "cr-ref-blog-search-4",
+   "block": "sgs/button",
+   "family": "statemotion",
+   "status": "op",
+   "prop": "hover motion",
+   "state": "hover",
+   "why": "the draft does not move on hover; the live sgs/button moves {\"scale\":1,\"x\":-3,\"y\":-3,\"rotate\":0}",
+   "writes": [
+    {
+     "attr": "builtInHoverLift",
+     "value": false
+    }
+   ],
+   "checks": [
+    {
+     "width": 1440,
+     "state": "hover",
+     "prop": "transform",
+     "motion": true,
+     "want": {
+      "scale": 1,
+      "x": 0,
+      "y": 0,
+      "rotate": 0
+     }
+    }
+   ]
+  },
+  {
+   "surface": "blog-search",
+   "postId": 6143,
+   "ref": "cr-ref-blog-search-7",
+   "key": "cr-ref-blog-search-7",
+   "block": "sgs/button",
+   "family": "statemotion",
+   "status": "op",
+   "prop": "hover motion",
+   "state": "hover",
+   "why": "the draft does not move on hover; the live sgs/button moves {\"scale\":1,\"x\":-3,\"y\":-3,\"rotate\":0}",
+   "writes": [
+    {
+     "attr": "builtInHoverLift",
+     "value": false
+    }
+   ],
+   "checks": [
+    {
+     "width": 1440,
+     "state": "hover",
+     "prop": "transform",
+     "motion": true,
+     "want": {
+      "scale": 1,
+      "x": 0,
+      "y": 0,
+      "rotate": 0
+     }
+    }
+   ]
+  },
+  {
+   "surface": "blog-search",
+   "postId": 6143,
+   "ref": "cr-ref-blog-search-9",
+   "key": "cr-ref-blog-search-9",
+   "block": "sgs/heading",
+   "family": "chrome",
+   "status": "op",
+   "prop": "level",
+   "why": "Root/24#0 is a h1 in the draft",
+   "writes": [
+    {
+     "attr": "level",
+     "value": "h1"
+    }
+   ],
+   "checks": []
+  }
+ ]
+}

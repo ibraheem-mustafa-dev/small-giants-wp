@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Button</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="tokens/colors.css">
+<link rel="stylesheet" href="tokens/typography.css">
+<link rel="stylesheet" href="tokens/spacing.css">
+<style>:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--focus-offset)}</style>
+</helmet>
+<sc-if value="{{ is.primaryBigLink }}" hint-placeholder-val="{{ false }}"><a href="{{ href }}" data-part="{{ dataPart }}" aria-label="{{ ariaLabel }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--mm-space-10);border:var(--mm-outline-width) solid var(--mm-cocoa);border-radius:var(--mm-radius-pill);color:var(--mm-cocoa);font-family:var(--mm-font-body);font-weight:var(--mm-weight-bold);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--mm-dur-press) var(--mm-ease-spring), box-shadow var(--mm-dur-press), background var(--mm-dur-press);background:var(--mm-yellow);box-shadow:var(--mm-shadow-4);height:{{ h }};padding:0 {{ px }};font-size:var(--mm-size-17)" style-hover="background:var(--mm-pink-soft);transform:translate(var(--mm-lift-md),var(--mm-lift-md));box-shadow:var(--mm-shadow-7)" style-active="transform:translate(var(--mm-press),var(--mm-press));box-shadow:var(--mm-shadow-0)">{{ label }}<sc-if value="{{ arrow }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">→</span></sc-if></a></sc-if>
+<sc-if value="{{ is.primaryBigButton }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ press }}" disabled="{{ disabled }}" data-part="{{ dataPart }}" aria-label="{{ ariaLabel }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--mm-space-10);border:var(--mm-outline-width) solid var(--mm-cocoa);border-radius:var(--mm-radius-pill);color:var(--mm-cocoa);font-family:var(--mm-font-body);font-weight:var(--mm-weight-bold);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--mm-dur-press) var(--mm-ease-spring), box-shadow var(--mm-dur-press), background var(--mm-dur-press);background:var(--mm-yellow);box-shadow:var(--mm-shadow-4);height:{{ h }};padding:0 {{ px }};font-size:var(--mm-size-17)" style-hover="background:var(--mm-pink-soft);transform:translate(var(--mm-lift-md),var(--mm-lift-md));box-shadow:var(--mm-shadow-7)" style-active="transform:translate(var(--mm-press),var(--mm-press));box-shadow:var(--mm-shadow-0)">{{ label }}<sc-if value="{{ arrow }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">→</span></sc-if></button></sc-if>
+<sc-if value="{{ is.primarySmLink }}" hint-placeholder-val="{{ false }}"><a href="{{ href }}" data-part="{{ dataPart }}" aria-label="{{ ariaLabel }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--mm-space-10);border:var(--mm-outline-width) solid var(--mm-cocoa);border-radius:var(--mm-radius-pill);color:var(--mm-cocoa);font-family:var(--mm-font-body);font-weight:var(--mm-weight-bold);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--mm-dur-press) var(--mm-ease-spring), box-shadow var(--mm-dur-press), background var(--mm-dur-press);background:var(--mm-yellow);box-shadow:var(--mm-shadow-3);height:var(--mm-control-sm);padding:0 var(--mm-space-20);font-size:var(--mm-size-16)" style-hover="transform:translate(var(--mm-lift-sm),var(--mm-lift-sm));box-shadow:var(--mm-shadow-5)" style-active="transform:translate(var(--mm-press),var(--mm-press));box-shadow:var(--mm-shadow-0)">{{ label }}<sc-if value="{{ arrow }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">→</span></sc-if></a></sc-if>
+<sc-if value="{{ is.primarySmButton }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ press }}" disabled="{{ disabled }}" data-part="{{ dataPart }}" aria-label="{{ ariaLabel }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--mm-space-10);border:var(--mm-outline-width) solid var(--mm-cocoa);border-radius:var(--mm-radius-pill);color:var(--mm-cocoa);font-family:var(--mm-font-body);font-weight:var(--mm-weight-bold);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--mm-dur-press) var(--mm-ease-spring), box-shadow var(--mm-dur-press), background var(--mm-dur-press);background:var(--mm-yellow);box-shadow:var(--mm-shadow-3);height:var(--mm-control-sm);padding:0 var(--mm-space-20);font-size:var(--mm-size-16)" style-hover="transform:translate(var(--mm-lift-sm),var(--mm-lift-sm));box-shadow:var(--mm-shadow-5)" style-active="transform:translate(var(--mm-press),var(--mm-press));box-shadow:var(--mm-shadow-0)">{{ label }}<sc-if value="{{ arrow }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">→</span></sc-if></button></sc-if>
+<sc-if value="{{ is.secondaryBigLink }}" hint-placeholder-val="{{ false }}"><a href="{{ href }}" data-part="{{ dataPart }}" aria-label="{{ ariaLabel }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--mm-space-10);border:var(--mm-outline-width) solid var(--mm-cocoa);border-radius:var(--mm-radius-pill);color:var(--mm-cocoa);font-family:var(--mm-font-body);font-weight:var(--mm-weight-bold);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--mm-dur-press) var(--mm-ease-spring), box-shadow var(--mm-dur-press), background var(--mm-dur-press);background:var(--mm-paper);box-shadow:var(--mm-shadow-4);height:{{ h }};padding:0 {{ px }};font-size:var(--mm-size-17)" style-hover="background:var(--mm-yellow);transform:translate(var(--mm-lift-md),var(--mm-lift-md));box-shadow:var(--mm-shadow-7)" style-active="transform:translate(var(--mm-press),var(--mm-press));box-shadow:var(--mm-shadow-0)">{{ label }}<sc-if value="{{ arrow }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">→</span></sc-if></a></sc-if>
+<sc-if value="{{ is.secondaryBigButton }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ press }}" disabled="{{ disabled }}" data-part="{{ dataPart }}" aria-label="{{ ariaLabel }}" style="display:inline-flex;align-items:center;justify-content:center;gap:var(--mm-space-10);border:var(--mm-outline-width) solid var(--mm-cocoa);border-radius:var(--mm-radius-pill);color:var(--mm-cocoa);font-family:var(--mm-font-body);font-weight:var(--mm-weight-bold);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform var(--mm-dur-press) var(--mm-ease-spring), box-shadow var(--mm-dur-press), background var(--mm-dur-press);background:var(--mm-paper);box-shadow:var(--mm-shadow-4);height:{{ h }};padding:0 {{ px }};font-size:var(--mm-size-17)" style-hover="background:var(--mm-yellow);transform:translate(var(--mm-lift-md),var(--mm-lift-md));box-shadow:var(--mm-shadow-7)" style-active="transform:translate(var(--mm-press),var(--mm-press));box-shadow:var(--mm-shadow-0)">{{ label }}<sc-if value="{{ arrow }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">→</span></sc-if></button></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"version":{"editor":"enum","options":["primary","secondary"],"default":"primary"},"size":{"editor":"enum","options":["sm","md","lg"],"default":"md"},"label":{"editor":"text","default":"Button"},"href":{"editor":null},"onPress":{"editor":null},"disabled":{"editor":null},"arrow":{"editor":"boolean","default":false},"ariaLabel":{"editor":null},"dataPart":{"editor":null},"$preview":{"width":260,"height":90}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const version = p.version === 'secondary' ? 'secondary' : 'primary';
+    const size = p.size === 'sm' || p.size === 'lg' ? p.size : 'md';
+    const link = !!p.href;
+    const key = version === 'primary' ? (size === 'sm' ? 'primarySm' : 'primaryBig') : 'secondaryBig';
+    const is = {};
+    ['primaryBig', 'primarySm', 'secondaryBig'].forEach(k => { is[k + 'Link'] = link && key === k; is[k + 'Button'] = !link && key === k; });
+    return {
+      is,
+      label: p.label ?? 'Button',
+      href: p.href || null,
+      press: p.onPress || null,
+      disabled: p.disabled ? true : null,
+      arrow: !!p.arrow,
+      ariaLabel: p.ariaLabel || null,
+      dataPart: p.dataPart || null,
+      h: size === 'lg' ? 'var(--mm-control-lg)' : 'var(--mm-control-md)',
+      px: size === 'lg' ? 'var(--mm-space-24)' : 'var(--mm-space-26)'
+    };
+  }
+}
+</script>
+</body>
+</html>

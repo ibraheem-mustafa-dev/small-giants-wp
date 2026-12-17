@@ -1,0 +1,13 @@
+{
+	"manifestHash": "64448d550a63ea371b53d0db0a0fb4d4e5470b0d948785a63140ce66a8917569",
+	"targets": 17,
+	"pages": {},
+	"products": {
+		"zookies": "Shop",
+		"trial": "Gifts",
+		"giftbox": "Gifts",
+		"care40": "Gifts",
+		"giftcard": "Gifts"
+	},
+	"gaps": []
+}

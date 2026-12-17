@@ -1,0 +1,4131 @@
+[
+	{
+		"name": "sgs/container",
+		"attributes": {
+			"tagName": "main"
+		},
+		"draftRef": {
+			"tpl": "Root/12#0"
+		},
+		"draftFingerprint": {
+			"tag": "main",
+			"cls": "",
+			"styleHash": "1505",
+			"parentTags": [],
+			"textHash": "1505",
+			"line": 15
+		},
+		"innerBlocks": [
+			{
+				"name": "sgs/hero",
+				"attributes": {},
+				"draftRef": {
+					"tpl": "Root/13#0"
+				},
+				"draftFingerprint": {
+					"tag": "section",
+					"cls": "",
+					"styleHash": "76b848f4",
+					"parentTags": [
+						"main"
+					],
+					"textHash": "1505",
+					"line": 17
+				},
+				"innerBlocks": [
+					{
+						"name": "sgs/container",
+						"attributes": {
+							"tagName": "div",
+							"layout": "stack"
+						},
+						"draftRef": {
+							"tpl": "Root/14#0"
+						},
+						"draftFingerprint": {
+							"tag": "div",
+							"cls": "",
+							"styleHash": "b95db433",
+							"parentTags": [
+								"main",
+								"section"
+							],
+							"textHash": "1505",
+							"line": 18
+						},
+						"innerBlocks": [
+							{
+								"name": "sgs/container",
+								"attributes": {
+									"tagName": "nav"
+								},
+								"draftRef": {
+									"tpl": "Root/15#0"
+								},
+								"draftFingerprint": {
+									"tag": "nav",
+									"cls": "",
+									"styleHash": "1505",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 19
+								},
+								"innerBlocks": [
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "div",
+											"layout": "flex"
+										},
+										"draftRef": {
+											"tpl": "Root/16#0"
+										},
+										"draftFingerprint": {
+											"tag": "ol",
+											"cls": "",
+											"styleHash": "b244307a",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"nav"
+											],
+											"textHash": "1505",
+											"line": 19
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div"
+												},
+												"draftRef": {
+													"tpl": "Root/17#0"
+												},
+												"draftFingerprint": {
+													"tag": "li",
+													"cls": "",
+													"styleHash": "1505",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"nav",
+														"ol"
+													],
+													"textHash": "1505",
+													"line": 19
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/button",
+														"attributes": {
+															"label": "Home",
+															"url": "/"
+														},
+														"draftRef": {
+															"tpl": "Root/18#0"
+														},
+														"draftFingerprint": {
+															"tag": "a",
+															"cls": "scp0",
+															"styleHash": "57bfb304",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"nav",
+																"ol",
+																"li"
+															],
+															"textHash": "7c85fa4a",
+															"line": 19
+														},
+														"innerBlocks": []
+													}
+												]
+											},
+											{
+												"name": "sgs/icon-list",
+												"attributes": {
+													"markerType": "none",
+													"items": [
+														{
+															"text": "›"
+														},
+														{
+															"text": "Blog"
+														}
+													]
+												},
+												"draftRef": {
+													"tpl": "Root/19#0"
+												},
+												"draftFingerprint": {
+													"tag": "li",
+													"cls": "",
+													"styleHash": "1505",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"nav",
+														"ol"
+													],
+													"textHash": "2959f",
+													"line": 19
+												},
+												"innerBlocks": [],
+												"draftSlots": {
+													".sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)": {
+														"tpl": "Root/19#0"
+													},
+													".sgs-icon-list > .sgs-icon-list__item:nth-of-type(2)": {
+														"tpl": "Root/20#0"
+													}
+												}
+											}
+										]
+									}
+								]
+							},
+							{
+								"name": "sgs/label",
+								"attributes": {
+									"text": "from Zainab’s kitchen ✦"
+								},
+								"draftRef": {
+									"tpl": "Root/21#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "319ebd4d",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "4e0ad976",
+									"line": 20
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/heading",
+								"attributes": {
+									"content": "The Mama’s Munches blog"
+								},
+								"draftRef": {
+									"tpl": "Root/22#0"
+								},
+								"draftFingerprint": {
+									"tag": "h1",
+									"cls": "",
+									"styleHash": "bf893a37",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "572b811b",
+									"line": 21
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/text",
+								"attributes": {
+									"text": "Honest, practical notes for breastfeeding mums and the people who love them: what’s in your cookies, getting through the first 40 days, and gifts she’ll actually use."
+								},
+								"draftRef": {
+									"tpl": "Root/23#0"
+								},
+								"draftFingerprint": {
+									"tag": "p",
+									"cls": "",
+									"styleHash": "6914c3bb",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "60062944",
+									"line": 22
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/container",
+								"attributes": {
+									"tagName": "div",
+									"layout": "grid"
+								},
+								"draftRef": {
+									"tpl": "Root/24#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "c6dc2020",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 23
+								},
+								"innerBlocks": [
+									{
+										"name": "sgs/form-field-text",
+										"attributes": {
+											"leadingIcon": "search"
+										},
+										"draftRef": {
+											"tpl": "Root>Field@25#0/10#0"
+										},
+										"draftFingerprint": {
+											"tag": "input",
+											"cls": "",
+											"styleHash": "b2584e44",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div",
+												"div",
+												"label"
+											],
+											"textHash": "1505",
+											"line": 10
+										},
+										"innerBlocks": [],
+										"draftSlots": {
+											".sgs-form-field__input": {
+												"tpl": "Root>Field@25#0/10#0"
+											}
+										}
+									},
+									{
+										"name": "sgs/button",
+										"attributes": {
+											"label": "Search",
+											"url": "/blog-search/"
+										},
+										"draftRef": {
+											"tpl": "Root>Button@26#0/6#0"
+										},
+										"draftFingerprint": {
+											"tag": "a",
+											"cls": "scpf scpg",
+											"styleHash": "1ff9d5b4",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div",
+												"div"
+											],
+											"textHash": "c6efe58b",
+											"line": 8
+										},
+										"innerBlocks": []
+									}
+								],
+								"draftBandWrappers": [
+									{
+										"tpl": "Root/25#0"
+									},
+									{
+										"tpl": "Root/26#0"
+									}
+								]
+							},
+							{
+								"name": "sgs/option-picker",
+								"attributes": {
+									"showLabel": false
+								},
+								"draftRef": {
+									"tpl": "Root/27#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "2148a676",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 27
+								},
+								"innerBlocks": [],
+								"draftSlots": {
+									".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(1) > .sgs-option-picker__pill": {
+										"tpl": "Root/29#1"
+									},
+									".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill": {
+										"tpl": "Root/29#0"
+									}
+								},
+								"draftSlotStates": {
+									".sgs-option-picker__options > .sgs-option-picker__option:nth-of-type(2) > .sgs-option-picker__pill": "current"
+								}
+							}
+						]
+					}
+				]
+			},
+			{
+				"name": "sgs/container",
+				"attributes": {
+					"tagName": "section"
+				},
+				"draftRef": {
+					"tpl": "Root/30#0"
+				},
+				"draftFingerprint": {
+					"tag": "section",
+					"cls": "",
+					"styleHash": "2c11ce1",
+					"parentTags": [
+						"main"
+					],
+					"textHash": "1505",
+					"line": 33
+				},
+				"innerBlocks": [
+					{
+						"name": "sgs/container",
+						"attributes": {
+							"tagName": "div"
+						},
+						"draftRef": {
+							"tpl": "Root/31#0"
+						},
+						"draftFingerprint": {
+							"tag": "div",
+							"cls": "",
+							"styleHash": "42803cc5",
+							"parentTags": [
+								"main",
+								"section"
+							],
+							"textHash": "1505",
+							"line": 34
+						},
+						"innerBlocks": [
+							{
+								"name": "sgs/container",
+								"attributes": {
+									"tagName": "div",
+									"layout": "flex"
+								},
+								"draftRef": {
+									"tpl": "Root/32#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "ffc937e7",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 35
+								},
+								"innerBlocks": [
+									{
+										"name": "sgs/heading",
+										"attributes": {
+											"content": "Latest posts"
+										},
+										"draftRef": {
+											"tpl": "Root/33#0"
+										},
+										"draftFingerprint": {
+											"tag": "h2",
+											"cls": "",
+											"styleHash": "7875e66d",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "9b0ae035",
+											"line": 36
+										},
+										"innerBlocks": []
+									}
+								]
+							},
+							{
+								"name": "sgs/container",
+								"attributes": {
+									"tagName": "div",
+									"layout": "grid"
+								},
+								"draftRef": {
+									"tpl": "Root/35#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "c8c782f0",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 39
+								},
+								"innerBlocks": [
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "article"
+										},
+										"draftRef": {
+											"tpl": "Root/37#0"
+										},
+										"draftFingerprint": {
+											"tag": "article",
+											"cls": "",
+											"styleHash": "b1ad73d",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 41
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "grid",
+													"sgsBlockLink": "/blog-post/"
+												},
+												"draftRef": {
+													"tpl": "Root/39#0"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "scp2",
+													"styleHash": "e101fba6",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"article"
+													],
+													"textHash": "1505",
+													"line": 43
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/40#0"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "92dede4",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 44
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/media",
+																"attributes": {},
+																"draftRef": {
+																	"tpl": "Root/41#0"
+																},
+																"draftFingerprint": {
+																	"tag": "img",
+																	"cls": "",
+																	"styleHash": "9d1ba2c6",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 45
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-media-el": {
+																		"tpl": "Root/41#0"
+																	}
+																}
+															},
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "Ingredients"
+																},
+																"draftRef": {
+																	"tpl": "Root/42#0"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "3d588b1f",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "d650ed93",
+																	"line": 46
+																},
+																"innerBlocks": []
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div",
+															"layout": "stack"
+														},
+														"draftRef": {
+															"tpl": "Root/43#0"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "f5d42382",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 48
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "Newest post"
+																},
+																"draftRef": {
+																	"tpl": "Root/44#0"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "f472320c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "35a2083",
+																	"line": 49
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/heading",
+																"attributes": {
+																	"content": "What’s actually in a lactation cookie?"
+																},
+																"draftRef": {
+																	"tpl": "Root/45#0"
+																},
+																"draftFingerprint": {
+																	"tag": "h3",
+																	"cls": "",
+																	"styleHash": "be6764ba",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "c3ef7184",
+																	"line": 50
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/text",
+																"attributes": {
+																	"text": "Oats, flaxseed, fenugreek and plenty of chocolate. What each one is doing in your Zookie, and what it can’t promise."
+																},
+																"draftRef": {
+																	"tpl": "Root/46#0"
+																},
+																"draftFingerprint": {
+																	"tag": "p",
+																	"cls": "",
+																	"styleHash": "367ec4c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "88e537d7",
+																	"line": 51
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/container",
+																"attributes": {
+																	"tagName": "div",
+																	"layout": "flex"
+																},
+																"draftRef": {
+																	"tpl": "Root/47#0"
+																},
+																"draftFingerprint": {
+																	"tag": "div",
+																	"cls": "",
+																	"styleHash": "29bf0522",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 52
+																},
+																"innerBlocks": [
+																	{
+																		"name": "sgs/responsive-logo",
+																		"attributes": {
+																			"logoSource": {
+																				"desktop": {
+																					"kind": "image",
+																					"id": 92,
+																					"url": "https://lightsalmon-tarsier-683012.hostingersite.com/wp-content/uploads/2026/10/logo-round.png",
+																					"mime": "image/png"
+																				}
+																			}
+																		},
+																		"draftRef": {
+																			"tpl": "Root/48#0"
+																		},
+																		"draftFingerprint": {
+																			"tag": "img",
+																			"cls": "",
+																			"styleHash": "b31f3dc2",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "1505",
+																			"line": 53
+																		},
+																		"innerBlocks": [],
+																		"handover": [
+																			{
+																				"owner": "site-info",
+																				"kind": "presence",
+																				"detail": "the logo image: a logo block's image setting paints a measured size, so a skeleton cannot hold it; choose the site logo in the editor"
+																			}
+																		],
+																		"draftSlots": {
+																			".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el": {
+																				"tpl": "Root/48#0"
+																			}
+																		}
+																	},
+																	{
+																		"name": "sgs/text",
+																		"attributes": {
+																			"text": "By Zainab · 18 Nov 2026 · 6 min read"
+																		},
+																		"draftRef": {
+																			"tpl": "Root/49#0"
+																		},
+																		"draftFingerprint": {
+																			"tag": "span",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "25a3c86f",
+																			"line": 54
+																		},
+																		"innerBlocks": [],
+																		"handover": [
+																			{
+																				"owner": "content-page",
+																				"kind": "text",
+																				"detail": "the text \"By Zainab · 18 Nov 2026 · 6 min read\" holds words the draft's code fills ({{ p.date }}, · {{ p.mins }} min read): its rendered words are written"
+																			}
+																		]
+																	}
+																]
+															},
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "Read the post",
+																	"icon": "arrow-right",
+																	"visualOnly": true
+																},
+																"draftRef": {
+																	"tpl": "Root/51#0"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "1349a063",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "b368c916",
+																	"line": 56
+																},
+																"innerBlocks": []
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "article"
+										},
+										"draftRef": {
+											"tpl": "Root/37#1"
+										},
+										"draftFingerprint": {
+											"tag": "article",
+											"cls": "",
+											"styleHash": "268eec50",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 41
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack",
+													"sgsBlockLink": "/blog-post/"
+												},
+												"draftRef": {
+													"tpl": "Root/54#0"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "scp3",
+													"styleHash": "5d6e6116",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"article"
+													],
+													"textHash": "1505",
+													"line": 61
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/55#0"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "a2da501",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 62
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/media",
+																"attributes": {},
+																"draftRef": {
+																	"tpl": "Root/56#0"
+																},
+																"draftFingerprint": {
+																	"tag": "img",
+																	"cls": "",
+																	"styleHash": "eeda7f2c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 63
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-media-el": {
+																		"tpl": "Root/56#0"
+																	}
+																}
+															},
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "Gifting"
+																},
+																"draftRef": {
+																	"tpl": "Root/57#0"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "585c6f23",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "bd3d2999",
+																	"line": 64
+																},
+																"innerBlocks": []
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div",
+															"layout": "stack"
+														},
+														"draftRef": {
+															"tpl": "Root/58#0"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "56f9dce4",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 66
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/heading",
+																"attributes": {
+																	"content": "What to send a new mum instead of flowers"
+																},
+																"draftRef": {
+																	"tpl": "Root/59#0"
+																},
+																"draftFingerprint": {
+																	"tag": "h3",
+																	"cls": "",
+																	"styleHash": "52895ddb",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "9d963fbf",
+																	"line": 67
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/text",
+																"attributes": {
+																	"text": "Flowers need a vase and a free hand. Gifts she can actually use in week one."
+																},
+																"draftRef": {
+																	"tpl": "Root/60#0"
+																},
+																"draftFingerprint": {
+																	"tag": "p",
+																	"cls": "",
+																	"styleHash": "54f0fb7e",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "671a9dde",
+																	"line": 68
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/container",
+																"attributes": {
+																	"tagName": "div",
+																	"layout": "flex"
+																},
+																"draftRef": {
+																	"tpl": "Root/61#0"
+																},
+																"draftFingerprint": {
+																	"tag": "div",
+																	"cls": "",
+																	"styleHash": "b5ca987a",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 69
+																},
+																"innerBlocks": [
+																	{
+																		"name": "sgs/text",
+																		"attributes": {
+																			"text": "11 Nov 2026"
+																		},
+																		"draftRef": {
+																			"tpl": "Root/62#0"
+																		},
+																		"draftFingerprint": {
+																			"tag": "time",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "d6bb2654",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	},
+																	{
+																		"name": "sgs/button",
+																		"attributes": {
+																			"label": "5 min read",
+																			"visualOnly": true
+																		},
+																		"draftRef": {
+																			"tpl": "Root/63#0"
+																		},
+																		"draftFingerprint": {
+																			"tag": "span",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "50ddde68",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "article"
+										},
+										"draftRef": {
+											"tpl": "Root/37#2"
+										},
+										"draftFingerprint": {
+											"tag": "article",
+											"cls": "",
+											"styleHash": "268eec50",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 41
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack",
+													"sgsBlockLink": "/blog-post/"
+												},
+												"draftRef": {
+													"tpl": "Root/54#1"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "scp3",
+													"styleHash": "79477139",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"article"
+													],
+													"textHash": "1505",
+													"line": 61
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/55#1"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "a2da501",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 62
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/media",
+																"attributes": {},
+																"draftRef": {
+																	"tpl": "Root/56#1"
+																},
+																"draftFingerprint": {
+																	"tag": "img",
+																	"cls": "",
+																	"styleHash": "eeda7f2c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 63
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-media-el": {
+																		"tpl": "Root/56#1"
+																	}
+																}
+															},
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "The first 40 days"
+																},
+																"draftRef": {
+																	"tpl": "Root/57#1"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "88f43a1c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "664b080d",
+																	"line": 64
+																},
+																"innerBlocks": []
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div",
+															"layout": "stack"
+														},
+														"draftRef": {
+															"tpl": "Root/58#1"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "56f9dce4",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 66
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/heading",
+																"attributes": {
+																	"content": "The first 40 days: feeding yourself while you feed your baby"
+																},
+																"draftRef": {
+																	"tpl": "Root/59#1"
+																},
+																"draftFingerprint": {
+																	"tag": "h3",
+																	"cls": "",
+																	"styleHash": "52895ddb",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "104486cf",
+																	"line": 67
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/text",
+																"attributes": {
+																	"text": "Simple, one-handed food ideas for the postnatal weeks, and how to let people help."
+																},
+																"draftRef": {
+																	"tpl": "Root/60#1"
+																},
+																"draftFingerprint": {
+																	"tag": "p",
+																	"cls": "",
+																	"styleHash": "54f0fb7e",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "4acd263a",
+																	"line": 68
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/container",
+																"attributes": {
+																	"tagName": "div",
+																	"layout": "flex"
+																},
+																"draftRef": {
+																	"tpl": "Root/61#1"
+																},
+																"draftFingerprint": {
+																	"tag": "div",
+																	"cls": "",
+																	"styleHash": "b5ca987a",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 69
+																},
+																"innerBlocks": [
+																	{
+																		"name": "sgs/text",
+																		"attributes": {
+																			"text": "4 Nov 2026"
+																		},
+																		"draftRef": {
+																			"tpl": "Root/62#1"
+																		},
+																		"draftFingerprint": {
+																			"tag": "time",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "64f50f20",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	},
+																	{
+																		"name": "sgs/button",
+																		"attributes": {
+																			"label": "7 min read",
+																			"visualOnly": true
+																		},
+																		"draftRef": {
+																			"tpl": "Root/63#1"
+																		},
+																		"draftFingerprint": {
+																			"tag": "span",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "ccbccf2a",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "article"
+										},
+										"draftRef": {
+											"tpl": "Root/37#3"
+										},
+										"draftFingerprint": {
+											"tag": "article",
+											"cls": "",
+											"styleHash": "268eec50",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 41
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack",
+													"sgsBlockLink": "/blog-post/"
+												},
+												"draftRef": {
+													"tpl": "Root/54#2"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "scp3",
+													"styleHash": "7fd3116f",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"article"
+													],
+													"textHash": "1505",
+													"line": 61
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/55#2"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "a2da501",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 62
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/media",
+																"attributes": {},
+																"draftRef": {
+																	"tpl": "Root/56#2"
+																},
+																"draftFingerprint": {
+																	"tag": "img",
+																	"cls": "",
+																	"styleHash": "eeda7f2c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 63
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-media-el": {
+																		"tpl": "Root/56#2"
+																	}
+																}
+															},
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "Breastfeeding"
+																},
+																"draftRef": {
+																	"tpl": "Root/57#2"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "7ddc6bc4",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "626d9fb4",
+																	"line": 64
+																},
+																"innerBlocks": []
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div",
+															"layout": "stack"
+														},
+														"draftRef": {
+															"tpl": "Root/58#2"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "56f9dce4",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 66
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/heading",
+																"attributes": {
+																	"content": "Is fenugreek OK while breastfeeding?"
+																},
+																"draftRef": {
+																	"tpl": "Root/59#2"
+																},
+																"draftFingerprint": {
+																	"tag": "h3",
+																	"cls": "",
+																	"styleHash": "52895ddb",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1eb9cb4c",
+																	"line": 67
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/text",
+																"attributes": {
+																	"text": "What fenugreek is, who should skip it, and why we always say check with your midwife first."
+																},
+																"draftRef": {
+																	"tpl": "Root/60#2"
+																},
+																"draftFingerprint": {
+																	"tag": "p",
+																	"cls": "",
+																	"styleHash": "54f0fb7e",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "ad0cec2f",
+																	"line": 68
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/container",
+																"attributes": {
+																	"tagName": "div",
+																	"layout": "flex"
+																},
+																"draftRef": {
+																	"tpl": "Root/61#2"
+																},
+																"draftFingerprint": {
+																	"tag": "div",
+																	"cls": "",
+																	"styleHash": "b5ca987a",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 69
+																},
+																"innerBlocks": [
+																	{
+																		"name": "sgs/text",
+																		"attributes": {
+																			"text": "28 Oct 2026"
+																		},
+																		"draftRef": {
+																			"tpl": "Root/62#2"
+																		},
+																		"draftFingerprint": {
+																			"tag": "time",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "83f62991",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	},
+																	{
+																		"name": "sgs/button",
+																		"attributes": {
+																			"label": "5 min read",
+																			"visualOnly": true
+																		},
+																		"draftRef": {
+																			"tpl": "Root/63#2"
+																		},
+																		"draftFingerprint": {
+																			"tag": "span",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "50ddde68",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "article"
+										},
+										"draftRef": {
+											"tpl": "Root/37#4"
+										},
+										"draftFingerprint": {
+											"tag": "article",
+											"cls": "",
+											"styleHash": "268eec50",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 41
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack",
+													"sgsBlockLink": "/blog-post/"
+												},
+												"draftRef": {
+													"tpl": "Root/54#3"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "scp3",
+													"styleHash": "ccd48102",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"article"
+													],
+													"textHash": "1505",
+													"line": 61
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/55#3"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "a2da501",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 62
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/media",
+																"attributes": {},
+																"draftRef": {
+																	"tpl": "Root/56#3"
+																},
+																"draftFingerprint": {
+																	"tag": "img",
+																	"cls": "",
+																	"styleHash": "eeda7f2c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 63
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-media-el": {
+																		"tpl": "Root/56#3"
+																	}
+																}
+															},
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "The first 40 days"
+																},
+																"draftRef": {
+																	"tpl": "Root/57#3"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "88f43a1c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "664b080d",
+																	"line": 64
+																},
+																"innerBlocks": []
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div",
+															"layout": "stack"
+														},
+														"draftRef": {
+															"tpl": "Root/58#3"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "56f9dce4",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 66
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/heading",
+																"attributes": {
+																	"content": "Hospital bag snacks: what to pack for labour and after"
+																},
+																"draftRef": {
+																	"tpl": "Root/59#3"
+																},
+																"draftFingerprint": {
+																	"tag": "h3",
+																	"cls": "",
+																	"styleHash": "52895ddb",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "3f2575f3",
+																	"line": 67
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/text",
+																"attributes": {
+																	"text": "A checklist of snacks and drinks that are easy to eat in bed, and what to leave at home."
+																},
+																"draftRef": {
+																	"tpl": "Root/60#3"
+																},
+																"draftFingerprint": {
+																	"tag": "p",
+																	"cls": "",
+																	"styleHash": "54f0fb7e",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "e3cfbeab",
+																	"line": 68
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/container",
+																"attributes": {
+																	"tagName": "div",
+																	"layout": "flex"
+																},
+																"draftRef": {
+																	"tpl": "Root/61#3"
+																},
+																"draftFingerprint": {
+																	"tag": "div",
+																	"cls": "",
+																	"styleHash": "b5ca987a",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 69
+																},
+																"innerBlocks": [
+																	{
+																		"name": "sgs/text",
+																		"attributes": {
+																			"text": "21 Oct 2026"
+																		},
+																		"draftRef": {
+																			"tpl": "Root/62#3"
+																		},
+																		"draftFingerprint": {
+																			"tag": "time",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "1cc37df8",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	},
+																	{
+																		"name": "sgs/button",
+																		"attributes": {
+																			"label": "6 min read",
+																			"visualOnly": true
+																		},
+																		"draftRef": {
+																			"tpl": "Root/63#3"
+																		},
+																		"draftFingerprint": {
+																			"tag": "span",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "8be4280b",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "article"
+										},
+										"draftRef": {
+											"tpl": "Root/37#5"
+										},
+										"draftFingerprint": {
+											"tag": "article",
+											"cls": "",
+											"styleHash": "268eec50",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 41
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack",
+													"sgsBlockLink": "/blog-post/"
+												},
+												"draftRef": {
+													"tpl": "Root/54#4"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "scp3",
+													"styleHash": "129b4975",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"article"
+													],
+													"textHash": "1505",
+													"line": 61
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/55#4"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "72b43428",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 62
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/responsive-logo",
+																"attributes": {},
+																"draftRef": {
+																	"tpl": "Root/56#4"
+																},
+																"draftFingerprint": {
+																	"tag": "img",
+																	"cls": "",
+																	"styleHash": "4656e391",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 63
+																},
+																"innerBlocks": [],
+																"handover": [
+																	{
+																		"owner": "site-info",
+																		"kind": "presence",
+																		"detail": "the logo image: a logo block's image setting paints a measured size, so a skeleton cannot hold it; choose the site logo in the editor"
+																	}
+																],
+																"draftSlots": {
+																	".sgs-responsive-logo__link > .sgs-responsive-logo__picture > .sgs-media-el": {
+																		"tpl": "Root/56#4"
+																	}
+																}
+															},
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "Gifting"
+																},
+																"draftRef": {
+																	"tpl": "Root/57#4"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "585c6f23",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "bd3d2999",
+																	"line": 64
+																},
+																"innerBlocks": []
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div",
+															"layout": "stack"
+														},
+														"draftRef": {
+															"tpl": "Root/58#4"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "56f9dce4",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 66
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/heading",
+																"attributes": {
+																	"content": "Baby shower gifts she’ll use after the shower"
+																},
+																"draftRef": {
+																	"tpl": "Root/59#4"
+																},
+																"draftFingerprint": {
+																	"tag": "h3",
+																	"cls": "",
+																	"styleHash": "52895ddb",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1d0b9c0b",
+																	"line": 67
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/text",
+																"attributes": {
+																	"text": "Why a card she redeems once baby arrives beats another set of tiny socks."
+																},
+																"draftRef": {
+																	"tpl": "Root/60#4"
+																},
+																"draftFingerprint": {
+																	"tag": "p",
+																	"cls": "",
+																	"styleHash": "54f0fb7e",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "d098c730",
+																	"line": 68
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/container",
+																"attributes": {
+																	"tagName": "div",
+																	"layout": "flex"
+																},
+																"draftRef": {
+																	"tpl": "Root/61#4"
+																},
+																"draftFingerprint": {
+																	"tag": "div",
+																	"cls": "",
+																	"styleHash": "b5ca987a",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 69
+																},
+																"innerBlocks": [
+																	{
+																		"name": "sgs/text",
+																		"attributes": {
+																			"text": "14 Oct 2026"
+																		},
+																		"draftRef": {
+																			"tpl": "Root/62#4"
+																		},
+																		"draftFingerprint": {
+																			"tag": "time",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "20fb5f1e",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	},
+																	{
+																		"name": "sgs/button",
+																		"attributes": {
+																			"label": "4 min read",
+																			"visualOnly": true
+																		},
+																		"draftRef": {
+																			"tpl": "Root/63#4"
+																		},
+																		"draftFingerprint": {
+																			"tag": "span",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "10053749",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "article"
+										},
+										"draftRef": {
+											"tpl": "Root/37#6"
+										},
+										"draftFingerprint": {
+											"tag": "article",
+											"cls": "",
+											"styleHash": "268eec50",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 41
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack",
+													"sgsBlockLink": "/blog-post/"
+												},
+												"draftRef": {
+													"tpl": "Root/54#5"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "scp3",
+													"styleHash": "80bc94b5",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"article"
+													],
+													"textHash": "1505",
+													"line": 61
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/55#5"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "a2da501",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 62
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/media",
+																"attributes": {},
+																"draftRef": {
+																	"tpl": "Root/56#5"
+																},
+																"draftFingerprint": {
+																	"tag": "img",
+																	"cls": "",
+																	"styleHash": "eeda7f2c",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 63
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-media-el": {
+																		"tpl": "Root/56#5"
+																	}
+																}
+															},
+															{
+																"name": "sgs/label",
+																"attributes": {
+																	"text": "Behind the bake"
+																},
+																"draftRef": {
+																	"tpl": "Root/57#5"
+																},
+																"draftFingerprint": {
+																	"tag": "span",
+																	"cls": "",
+																	"styleHash": "622dd6ad",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "2cbae6bd",
+																	"line": 64
+																},
+																"innerBlocks": []
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div",
+															"layout": "stack"
+														},
+														"draftRef": {
+															"tpl": "Root/58#5"
+														},
+														"draftFingerprint": {
+															"tag": "div",
+															"cls": "",
+															"styleHash": "56f9dce4",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"article",
+																"a"
+															],
+															"textHash": "1505",
+															"line": 66
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/heading",
+																"attributes": {
+																	"content": "From your order to your letterbox: how Zainab bakes your box"
+																},
+																"draftRef": {
+																	"tpl": "Root/59#5"
+																},
+																"draftFingerprint": {
+																	"tag": "h3",
+																	"cls": "",
+																	"styleHash": "52895ddb",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "c0cd0342",
+																	"line": 67
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/text",
+																"attributes": {
+																	"text": "Why we bake to order, what happens on bake day, and how your box reaches you in 3–5 days."
+																},
+																"draftRef": {
+																	"tpl": "Root/60#5"
+																},
+																"draftFingerprint": {
+																	"tag": "p",
+																	"cls": "",
+																	"styleHash": "54f0fb7e",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "be94c806",
+																	"line": 68
+																},
+																"innerBlocks": []
+															},
+															{
+																"name": "sgs/container",
+																"attributes": {
+																	"tagName": "div",
+																	"layout": "flex"
+																},
+																"draftRef": {
+																	"tpl": "Root/61#5"
+																},
+																"draftFingerprint": {
+																	"tag": "div",
+																	"cls": "",
+																	"styleHash": "b5ca987a",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"article",
+																		"a",
+																		"div"
+																	],
+																	"textHash": "1505",
+																	"line": 69
+																},
+																"innerBlocks": [
+																	{
+																		"name": "sgs/text",
+																		"attributes": {
+																			"text": "7 Oct 2026"
+																		},
+																		"draftRef": {
+																			"tpl": "Root/62#5"
+																		},
+																		"draftFingerprint": {
+																			"tag": "time",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "f8c4f82c",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	},
+																	{
+																		"name": "sgs/button",
+																		"attributes": {
+																			"label": "4 min read",
+																			"visualOnly": true
+																		},
+																		"draftRef": {
+																			"tpl": "Root/63#5"
+																		},
+																		"draftFingerprint": {
+																			"tag": "span",
+																			"cls": "",
+																			"styleHash": "1505",
+																			"parentTags": [
+																				"main",
+																				"section",
+																				"div",
+																				"div",
+																				"article",
+																				"a",
+																				"div",
+																				"div"
+																			],
+																			"textHash": "10053749",
+																			"line": 69
+																		},
+																		"innerBlocks": []
+																	}
+																]
+															}
+														]
+													}
+												]
+											}
+										]
+									}
+								]
+							},
+							{
+								"name": "sgs/multi-button",
+								"attributes": {
+									"layout": "flex"
+								},
+								"draftRef": {
+									"tpl": "Root/68#0"
+								},
+								"draftFingerprint": {
+									"tag": "nav",
+									"cls": "",
+									"styleHash": "998a3e51",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 78
+								},
+								"innerBlocks": [
+									{
+										"name": "sgs/button",
+										"attributes": {
+											"label": "1",
+											"url": "/blog/"
+										},
+										"draftRef": {
+											"tpl": "Root/69#0"
+										},
+										"draftFingerprint": {
+											"tag": "a",
+											"cls": "",
+											"styleHash": "67b54c24",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"nav"
+											],
+											"textHash": "2b594",
+											"line": 79
+										},
+										"innerBlocks": []
+									},
+									{
+										"name": "sgs/button",
+										"attributes": {
+											"label": "2",
+											"url": "/blog/"
+										},
+										"draftRef": {
+											"tpl": "Root/70#0"
+										},
+										"draftFingerprint": {
+											"tag": "a",
+											"cls": "scp1",
+											"styleHash": "b50d921d",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"nav"
+											],
+											"textHash": "2b597",
+											"line": 80
+										},
+										"innerBlocks": [],
+										"handover": [
+											{
+												"owner": "behaviour",
+												"kind": "link",
+												"detail": "draft link \"Blog.dc.html?page=2\" opens /blog/; its draft query ?page=2 has no site address and is dropped"
+											}
+										]
+									},
+									{
+										"name": "sgs/button",
+										"attributes": {
+											"label": "3",
+											"url": "/blog/"
+										},
+										"draftRef": {
+											"tpl": "Root/71#0"
+										},
+										"draftFingerprint": {
+											"tag": "a",
+											"cls": "scp1",
+											"styleHash": "b50d921d",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"nav"
+											],
+											"textHash": "2b596",
+											"line": 81
+										},
+										"innerBlocks": [],
+										"handover": [
+											{
+												"owner": "behaviour",
+												"kind": "link",
+												"detail": "draft link \"Blog.dc.html?page=3\" opens /blog/; its draft query ?page=3 has no site address and is dropped"
+											}
+										]
+									},
+									{
+										"name": "sgs/button",
+										"attributes": {
+											"label": "Older posts",
+											"icon": "arrow-right",
+											"url": "/blog/"
+										},
+										"draftRef": {
+											"tpl": "Root/72#0"
+										},
+										"draftFingerprint": {
+											"tag": "a",
+											"cls": "scp1",
+											"styleHash": "efe859ca",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"nav"
+											],
+											"textHash": "d3482e7e",
+											"line": 82
+										},
+										"innerBlocks": [],
+										"handover": [
+											{
+												"owner": "behaviour",
+												"kind": "link",
+												"detail": "draft link \"Blog.dc.html?page=2\" opens /blog/; its draft query ?page=2 has no site address and is dropped"
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				]
+			},
+			{
+				"name": "sgs/container",
+				"attributes": {
+					"tagName": "section"
+				},
+				"draftRef": {
+					"tpl": "Root/75#0"
+				},
+				"draftFingerprint": {
+					"tag": "section",
+					"cls": "",
+					"styleHash": "474c9ac5",
+					"parentTags": [
+						"main"
+					],
+					"textHash": "1505",
+					"line": 88
+				},
+				"innerBlocks": [
+					{
+						"name": "sgs/container",
+						"attributes": {
+							"tagName": "div"
+						},
+						"draftRef": {
+							"tpl": "Root/76#0"
+						},
+						"draftFingerprint": {
+							"tag": "div",
+							"cls": "",
+							"styleHash": "42803cc5",
+							"parentTags": [
+								"main",
+								"section"
+							],
+							"textHash": "1505",
+							"line": 89
+						},
+						"innerBlocks": [
+							{
+								"name": "sgs/label",
+								"attributes": {
+									"text": "not sure where to begin?"
+								},
+								"draftRef": {
+									"tpl": "Root/77#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "6be57d4c",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "576b2bef",
+									"line": 90
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/heading",
+								"attributes": {
+									"content": "Start here"
+								},
+								"draftRef": {
+									"tpl": "Root/78#0"
+								},
+								"draftFingerprint": {
+									"tag": "h2",
+									"cls": "",
+									"styleHash": "7e0c3c9b",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "aa0f0f3f",
+									"line": 91
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/container",
+								"attributes": {
+									"tagName": "div",
+									"layout": "grid"
+								},
+								"draftRef": {
+									"tpl": "Root/79#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "c8c7a2f8",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 92
+								},
+								"innerBlocks": [
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "div",
+											"layout": "stack"
+										},
+										"draftRef": {
+											"tpl": "Root/81#0"
+										},
+										"draftFingerprint": {
+											"tag": "div",
+											"cls": "scp4",
+											"styleHash": "2da89247",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 94
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/icon",
+												"attributes": {
+													"iconSource": "emoji",
+													"emojiChar": "♥"
+												},
+												"draftRef": {
+													"tpl": "Root/82#0"
+												},
+												"draftFingerprint": {
+													"tag": "div",
+													"cls": "",
+													"styleHash": "2d846a79",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "293c0",
+													"line": 95
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/heading",
+												"attributes": {
+													"content": "New to breastfeeding?"
+												},
+												"draftRef": {
+													"tpl": "Root/83#0"
+												},
+												"draftFingerprint": {
+													"tag": "h3",
+													"cls": "",
+													"styleHash": "79000855",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "37a4594c",
+													"line": 96
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/text",
+												"attributes": {
+													"text": "What’s in a lactation cookie, the fenugreek question, and feeding yourself well."
+												},
+												"draftRef": {
+													"tpl": "Root/84#0"
+												},
+												"draftFingerprint": {
+													"tag": "p",
+													"cls": "",
+													"styleHash": "54f0fb7e",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "fdd07629",
+													"line": 97
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack"
+												},
+												"draftRef": {
+													"tpl": "Root/85#0"
+												},
+												"draftFingerprint": {
+													"tag": "ul",
+													"cls": "",
+													"styleHash": "1c7bcf2f",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "1505",
+													"line": 98
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#0"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "What’s actually in a lactation cookie?",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#0"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#0"
+																	}
+																}
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#1"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "Is fenugreek OK while breastfeeding?",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#1"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#1"
+																	}
+																}
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#2"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "The first 40 days: feeding yourself while you feed your baby",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#2"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#2"
+																	}
+																}
+															}
+														]
+													}
+												]
+											},
+											{
+												"name": "sgs/button",
+												"attributes": {
+													"label": "See all 1 posts",
+													"url": "#latest"
+												},
+												"draftRef": {
+													"tpl": "Root/91#0"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "",
+													"styleHash": "c98132f4",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "89c0f56d",
+													"line": 101
+												},
+												"innerBlocks": []
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "div",
+											"layout": "stack"
+										},
+										"draftRef": {
+											"tpl": "Root/81#1"
+										},
+										"draftFingerprint": {
+											"tag": "div",
+											"cls": "scp4",
+											"styleHash": "9f7b69a4",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 94
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/icon",
+												"attributes": {
+													"iconSource": "emoji",
+													"emojiChar": "✦"
+												},
+												"draftRef": {
+													"tpl": "Root/82#1"
+												},
+												"draftFingerprint": {
+													"tag": "div",
+													"cls": "",
+													"styleHash": "79350242",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "29283",
+													"line": 95
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/heading",
+												"attributes": {
+													"content": "Buying for a new mum?"
+												},
+												"draftRef": {
+													"tpl": "Root/83#1"
+												},
+												"draftFingerprint": {
+													"tag": "h3",
+													"cls": "",
+													"styleHash": "79000855",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "bd8fef87",
+													"line": 96
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/text",
+												"attributes": {
+													"text": "Gifts that help in the first weeks, from the baby shower to the 3am feed."
+												},
+												"draftRef": {
+													"tpl": "Root/84#1"
+												},
+												"draftFingerprint": {
+													"tag": "p",
+													"cls": "",
+													"styleHash": "54f0fb7e",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "d4d32de7",
+													"line": 97
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack"
+												},
+												"draftRef": {
+													"tpl": "Root/85#1"
+												},
+												"draftFingerprint": {
+													"tag": "ul",
+													"cls": "",
+													"styleHash": "1c7bcf2f",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "1505",
+													"line": 98
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#3"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "What to send a new mum instead of flowers",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#3"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#3"
+																	}
+																}
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#4"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "Baby shower gifts she’ll use after the shower",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#4"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#4"
+																	}
+																}
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#5"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "From your order to your letterbox: how Zainab bakes your box",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#5"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#5"
+																	}
+																}
+															}
+														]
+													}
+												]
+											},
+											{
+												"name": "sgs/button",
+												"attributes": {
+													"label": "See all 2 posts",
+													"url": "#latest"
+												},
+												"draftRef": {
+													"tpl": "Root/91#1"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "",
+													"styleHash": "c98132f4",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "a7122eae",
+													"line": 101
+												},
+												"innerBlocks": []
+											}
+										]
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "div",
+											"layout": "stack"
+										},
+										"draftRef": {
+											"tpl": "Root/81#2"
+										},
+										"draftFingerprint": {
+											"tag": "div",
+											"cls": "scp4",
+											"styleHash": "f115cfaa",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 94
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/icon",
+												"attributes": {
+													"iconSource": "emoji",
+													"emojiChar": "☾"
+												},
+												"draftRef": {
+													"tpl": "Root/82#2"
+												},
+												"draftFingerprint": {
+													"tag": "div",
+													"cls": "",
+													"styleHash": "66a3fe21",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "2939b",
+													"line": 95
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/heading",
+												"attributes": {
+													"content": "In the first 40 days?"
+												},
+												"draftRef": {
+													"tpl": "Root/83#2"
+												},
+												"draftFingerprint": {
+													"tag": "h3",
+													"cls": "",
+													"styleHash": "79000855",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "9a721dd5",
+													"line": 96
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/text",
+												"attributes": {
+													"text": "Rest, food and getting help, for the weeks straight after birth."
+												},
+												"draftRef": {
+													"tpl": "Root/84#2"
+												},
+												"draftFingerprint": {
+													"tag": "p",
+													"cls": "",
+													"styleHash": "54f0fb7e",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "5b50d86b",
+													"line": 97
+												},
+												"innerBlocks": []
+											},
+											{
+												"name": "sgs/container",
+												"attributes": {
+													"tagName": "div",
+													"layout": "stack"
+												},
+												"draftRef": {
+													"tpl": "Root/85#2"
+												},
+												"draftFingerprint": {
+													"tag": "ul",
+													"cls": "",
+													"styleHash": "1c7bcf2f",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "1505",
+													"line": 98
+												},
+												"innerBlocks": [
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#6"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "The first 40 days: feeding yourself while you feed your baby",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#6"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#6"
+																	}
+																}
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#7"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "Hospital bag snacks: what to pack for labour and after",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#7"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#7"
+																	}
+																}
+															}
+														]
+													},
+													{
+														"name": "sgs/container",
+														"attributes": {
+															"tagName": "div"
+														},
+														"draftRef": {
+															"tpl": "Root/87#8"
+														},
+														"draftFingerprint": {
+															"tag": "li",
+															"cls": "",
+															"styleHash": "1cff039f",
+															"parentTags": [
+																"main",
+																"section",
+																"div",
+																"div",
+																"div",
+																"ul"
+															],
+															"textHash": "1505",
+															"line": 99
+														},
+														"innerBlocks": [
+															{
+																"name": "sgs/button",
+																"attributes": {
+																	"label": "What’s actually in a lactation cookie?",
+																	"icon": "arrow-right",
+																	"url": "/blog-post/"
+																},
+																"draftRef": {
+																	"tpl": "Root/88#8"
+																},
+																"draftFingerprint": {
+																	"tag": "a",
+																	"cls": "scp5",
+																	"styleHash": "6981d95b",
+																	"parentTags": [
+																		"main",
+																		"section",
+																		"div",
+																		"div",
+																		"div",
+																		"ul",
+																		"li"
+																	],
+																	"textHash": "1505",
+																	"line": 99
+																},
+																"innerBlocks": [],
+																"draftSlots": {
+																	".sgs-button__label": {
+																		"tpl": "Root/89#8"
+																	}
+																}
+															}
+														]
+													}
+												]
+											},
+											{
+												"name": "sgs/button",
+												"attributes": {
+													"label": "See all 2 posts",
+													"url": "#latest"
+												},
+												"draftRef": {
+													"tpl": "Root/91#2"
+												},
+												"draftFingerprint": {
+													"tag": "a",
+													"cls": "",
+													"styleHash": "c98132f4",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "a7122eae",
+													"line": 101
+												},
+												"innerBlocks": []
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				]
+			},
+			{
+				"name": "sgs/container",
+				"attributes": {
+					"tagName": "section"
+				},
+				"draftRef": {
+					"tpl": "Root/92#0"
+				},
+				"draftFingerprint": {
+					"tag": "section",
+					"cls": "",
+					"styleHash": "6467a98",
+					"parentTags": [
+						"main"
+					],
+					"textHash": "1505",
+					"line": 109
+				},
+				"innerBlocks": [
+					{
+						"name": "sgs/container",
+						"attributes": {
+							"tagName": "div"
+						},
+						"draftRef": {
+							"tpl": "Root/93#0"
+						},
+						"draftFingerprint": {
+							"tag": "div",
+							"cls": "",
+							"styleHash": "9351df8b",
+							"parentTags": [
+								"main",
+								"section"
+							],
+							"textHash": "1505",
+							"line": 110
+						},
+						"innerBlocks": [
+							{
+								"name": "sgs/decorative-image",
+								"attributes": {},
+								"draftRef": {
+									"tpl": "Root/94#0"
+								},
+								"draftFingerprint": {
+									"tag": "span",
+									"cls": "",
+									"styleHash": "2f332869",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 111
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/label",
+								"attributes": {
+									"text": "pop your email in ✦"
+								},
+								"draftRef": {
+									"tpl": "Root/95#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "5cf89905",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "74913376",
+									"line": 112
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/heading",
+								"attributes": {
+									"content": "New posts and bake dates, once a month"
+								},
+								"draftRef": {
+									"tpl": "Root/96#0"
+								},
+								"draftFingerprint": {
+									"tag": "h2",
+									"cls": "",
+									"styleHash": "84a26e14",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "a84cc629",
+									"line": 113
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/text",
+								"attributes": {
+									"text": "One short email from Zainab. No spam, and you can leave any time."
+								},
+								"draftRef": {
+									"tpl": "Root/97#0"
+								},
+								"draftFingerprint": {
+									"tag": "p",
+									"cls": "",
+									"styleHash": "582e43b8",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "cdc4eb48",
+									"line": 114
+								},
+								"innerBlocks": []
+							},
+							{
+								"name": "sgs/container",
+								"attributes": {
+									"tagName": "div",
+									"layout": "grid"
+								},
+								"draftRef": {
+									"tpl": "Root/101#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "22de0b57",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 117
+								},
+								"innerBlocks": [
+									{
+										"name": "sgs/form-field-email",
+										"attributes": {
+											"label": "Your email"
+										},
+										"draftRef": {
+											"tpl": "Root/103#0"
+										},
+										"draftFingerprint": {
+											"tag": "input",
+											"cls": "",
+											"styleHash": "71d6ce19",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div",
+												"label"
+											],
+											"textHash": "1505",
+											"line": 119
+										},
+										"innerBlocks": [],
+										"draftSlots": {
+											".sgs-form-field__input": {
+												"tpl": "Root/103#0"
+											}
+										}
+									},
+									{
+										"name": "sgs/container",
+										"attributes": {
+											"tagName": "div"
+										},
+										"draftRef": {
+											"tpl": "Root/104#0"
+										},
+										"draftFingerprint": {
+											"tag": "div",
+											"cls": "sc-host",
+											"styleHash": "1505",
+											"parentTags": [
+												"main",
+												"section",
+												"div",
+												"div"
+											],
+											"textHash": "1505",
+											"line": 121
+										},
+										"innerBlocks": [
+											{
+												"name": "sgs/button",
+												"attributes": {
+													"label": "Sign me up"
+												},
+												"draftRef": {
+													"tpl": "Root>Button@104#0/10#0"
+												},
+												"draftFingerprint": {
+													"tag": "button",
+													"cls": "scpf scpg",
+													"styleHash": "2a14ad14",
+													"parentTags": [
+														"main",
+														"section",
+														"div",
+														"div",
+														"div"
+													],
+													"textHash": "ba93cdbb",
+													"line": 9
+												},
+												"innerBlocks": []
+											}
+										]
+									}
+								],
+								"draftBandWrappers": [
+									{
+										"tpl": "Root/102#0"
+									}
+								]
+							},
+							{
+								"name": "sgs/icon",
+								"attributes": {},
+								"draftRef": {
+									"tpl": "Root/105#0"
+								},
+								"draftFingerprint": {
+									"tag": "div",
+									"cls": "",
+									"styleHash": "d012898e",
+									"parentTags": [
+										"main",
+										"section",
+										"div"
+									],
+									"textHash": "1505",
+									"line": 123
+								},
+								"innerBlocks": []
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+]

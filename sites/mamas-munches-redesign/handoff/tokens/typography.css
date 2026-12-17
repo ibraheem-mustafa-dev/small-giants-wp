@@ -57,4 +57,14 @@
   --mm-text-eyebrow-size: var(--mm-size-28);
   --mm-text-label-size: var(--mm-size-14);
   --mm-text-body-size: var(--mm-size-16);
+
+  /* Added for the blog pages (Dec 2026) */
+  --mm-size-19: 19px;            /* accordion questions, ingredients table caption, contents toggle */
+  --mm-leading-title: 1.1;       /* newsletter heading, empty-state headings */
+  --mm-leading-subhead: 1.12;    /* article H2s */
+  --mm-leading-card: 1.15;       /* card titles, article H3s */
+  --mm-leading-list: 1.5;        /* lists, table cells, short-answer bullets */
+  --mm-leading-article: 1.7;     /* article body copy */
+  --mm-track-subhead: -0.01em;   /* article H2s, pull quote */
+  --mm-track-caps: .04em;        /* uppercase table headers */
 }

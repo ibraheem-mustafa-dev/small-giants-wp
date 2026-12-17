@@ -220,7 +220,7 @@ class Component extends DCLogic {
     const money = n => '£' + n.toFixed(2);
     const left = Math.max(0, 35 - sub);
     const act = k => (cur === k ? '#F9D5D3' : 'transparent');
-    const aria = k => (cur === k ? 'page' : undefined), dcol = k => (cur === k ? '#A8404F' : '#3A2A22');
+    const aria = k => (cur === k ? 'page' : null), dcol = k => (cur === k ? '#A8404F' : '#3A2A22');
     const signed = M ? M.account.signedIn() : false;
     const open = nav || basket;
     return {

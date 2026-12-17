@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Field</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="tokens/colors.css">
+<link rel="stylesheet" href="tokens/typography.css">
+<link rel="stylesheet" href="tokens/spacing.css">
+<style>:focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--focus-offset)}</style>
+</helmet>
+<label data-part="{{ dataPart }}" style="position:relative;display:block;width:100%;min-width:0">
+  <span style="position:absolute;left:var(--mm-space-20);top:50%;transform:translateY(-50%);display:flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:var(--mm-cocoa);stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></span>
+  <input type="search" name="{{ name }}" value="{{ value }}" onChange="{{ change }}" onKeyDown="{{ keyDown }}" placeholder="{{ placeholder }}" aria-label="{{ label }}" style="width:100%;height:var(--mm-control-lg);border:var(--mm-outline-width) solid var(--mm-cocoa);border-radius:var(--mm-radius-pill);padding:0 var(--mm-space-20) 0 52px;font-family:var(--mm-font-body);font-size:var(--mm-size-17);color:var(--mm-cocoa);background:var(--mm-paper);box-shadow:var(--mm-shadow-4)">
+</label>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"version":{"editor":"enum","options":["search"],"default":"search"},"label":{"editor":"text","default":"Search"},"placeholder":{"editor":"text","default":""},"nameAttr":{"editor":null},"value":{"editor":null},"onInput":{"editor":null},"onKey":{"editor":null},"dataPart":{"editor":null},"$preview":{"width":480,"height":90}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    return {
+      label: p.label ?? 'Search',
+      placeholder: p.placeholder || null,
+      name: p.nameAttr || null,
+      value: p.value ?? '',
+      change: p.onInput || null,
+      keyDown: p.onKey || null,
+      dataPart: p.dataPart || null
+    };
+  }
+}
+</script>
+</body>
+</html>
