@@ -93,3 +93,34 @@ test( 'a shell of two wrappers takes each level\'s own refs, and a surface with 
 	assert.equal( mixed[ 0 ].attributes.className, 'cr-ref-prescription-lenses-0 cr-ref-help-0' );
 	assert.equal( mixed[ 1 ].attributes.className, 'cr-ref-prescription-lenses-1', 'the shorter chain has no wrapper at that level' );
 } );
+
+// The single-post copy is Filled at its own row (`copy.from: 'fill'`) and every post builds below its shell (`shell: 'single'`,
+// lib/manifest-build.mjs): each post's root is that shared wrapper, so its ref must reach it as a page's reaches the page copy's.
+// Indus's six articles failed so on 17 December 2026 ("the live page has no element for the surface's root").
+const POSTS = {
+	'template-single': { target: { template: 'single' }, copy: { from: 'fill', row: 'post:first' } },
+	first: { target: { postId: 1 }, shell: 'single', contentOnly: true },
+	second: { target: { postId: 2 }, shell: 'single', contentOnly: true },
+	about: { target: { postId: 3 }, shell: 'page' },
+};
+
+test( 'MUST FAIL: the single copy\'s shared wrapper carries the root ref of every post built below it, and each post still builds below the shell', () => {
+	const filled = { 'template-single': page( 'template-single', [ 'Article' ] ), first: page( 'first', [ 'A' ] ), second: page( 'second', [ 'B' ] ), about: page( 'about', [ 'C' ] ) };
+	const { tree, shell } = copyTrees( { surfaces: POSTS, keys: [ 'template-single' ], filled, buildDir: buildDir() } ).single;
+	assert.equal( shell.chain[ 0 ].attributes.className, 'cr-ref-template-single-0 cr-ref-first-0 cr-ref-second-0' );
+	assert.ok( refsIn( tree ).includes( 'cr-ref-second-0' ), 'the template\'s wrapper carries the post\'s root ref' );
+	for ( const post of [ 'first', 'second' ] ) {
+		assert.doesNotThrow( () => contentUnder( filled[ post ], shell.chain ), `${ post } still builds below the shell` );
+	}
+	assert.deepEqual( Object.keys( shell.surfaces ), [ 'first', 'second' ], 'a surface under another template adds nothing' );
+} );
+
+test( 'a run of the single copy without its posts\' Fills takes each post\'s chain as the copy last recorded it', () => {
+	const dir = buildDir();
+	const filled = { 'template-single': page( 'template-single', [ 'Article' ] ), first: page( 'first', [ 'A' ] ), second: page( 'second', [ 'B' ] ) };
+	const before = copyTrees( { surfaces: POSTS, keys: [ 'template-single' ], filled, buildDir: dir } ).single;
+	fs.mkdirSync( path.join( dir, 'trees', 'template' ), { recursive: true } );
+	fs.writeFileSync( path.join( dir, 'trees', 'template', 'single.shell.json' ), JSON.stringify( before.shell ) );
+	const again = copyTrees( { surfaces: POSTS, keys: [ 'template-single' ], filled: { 'template-single': filled[ 'template-single' ] }, buildDir: dir } ).single;
+	assert.equal( again.shell.chain[ 0 ].attributes.className, 'cr-ref-template-single-0 cr-ref-first-0 cr-ref-second-0' );
+} );

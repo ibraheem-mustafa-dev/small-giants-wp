@@ -6,5 +6,9 @@
  {"file": "lib/template-copies.mjs", "find": "[ ...new Set( [ node, ", "replace": "[ ...( [ node, ", "why": "a ref already on the wrapper is written twice"},
  {"file": "lib/template-copies.mjs", "find": "const kept = tokensOf( node ).filter( ( t ) => ! REF_TOKEN.test( t ) );", "replace": "const kept = [];", "why": "the wrapper loses its own classes"},
  {"file": "lib/template-copies.mjs", "find": "return { ...node, attributes: className ? { ...rest, className } : rest };", "replace": "return { ...node, attributes: { ...rest, className } };", "why": "a wrapper with no refs gains an empty className"},
- {"file": "lib/template-copies.mjs", "find": "const REF_TOKEN = /^cr-ref-[\\w-]+$/;", "replace": "const REF_TOKEN = /^cr-ref-nothing$/;", "why": "no token is read as a ref"}
+ {"file": "lib/template-copies.mjs", "find": "const REF_TOKEN = /^cr-ref-[\\w-]+$/;", "replace": "const REF_TOKEN = /^cr-ref-nothing$/;", "why": "no token is read as a ref"},
+	{ "file": "site-run.mjs", "find": "const chain = shellWithRefs( own, [ own, ...Object.values( each ) ] );", "replace": "const chain = own;", "why": "the single copy's wrapper carries no post's ref" },
+	{ "file": "site-run.mjs", "find": "filter( ( k ) => slug === surfaces[ k ].shell )", "replace": "filter( ( k ) => surfaces[ k ].shell )", "why": "a surface under another template stamps this copy" },
+	{ "file": "site-run.mjs", "find": "slug === surfaces[ k ].shell ).map( ( k ) => [ k, filled[ k ] ? splitShell( filled[ k ] ).chain : had[ k ] ] )", "replace": "slug === surfaces[ k ].shell ).map( ( k ) => [ k, filled[ k ] ? splitShell( filled[ k ] ).chain : null ] )", "why": "a post this run did not Fill loses its recorded ref" },
+	{ "file": "site-run.mjs", "find": "shell: { chain, from: key, ...( Object.keys( each ).length ? { surfaces: each } : {} ) }", "replace": "shell: { chain, from: key }", "why": "the per-post chains are not recorded" }
 ]

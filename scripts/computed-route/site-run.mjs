@@ -285,8 +285,16 @@ export function copyTrees( { surfaces, keys, filled, buildDir } ) {
 		const slug = e.target.template;
 		const from = e.copy.from;
 		if ( 'whole' === from || 'fill' === from ) {
-			if ( filled[ key ] ) {
-				out[ slug ] = 'whole' === from || WHOLE_TREE.includes( slug ) ? { tree: copyTree( { slug, whole: filled[ key ] } ), shell: null } : ( ( chain ) => ( { tree: copyTree( { slug, chain } ), shell: { chain, from: key } } ) )( splitShell( filled[ key ] ).chain );
+			if ( filled[ key ] && ( 'whole' === from || WHOLE_TREE.includes( slug ) ) ) {
+				out[ slug ] = { tree: copyTree( { slug, whole: filled[ key ] } ), shell: null };
+			} else if ( filled[ key ] ) {
+				// The surfaces built below this copy's shell (the posts under the single copy) each have that shared wrapper as their
+				// root, so it carries each one's ref as a 'pages' copy's does; a post this run did not Fill keeps its recorded chain.
+				const had = readShell( buildDir, slug )?.surfaces || {};
+				const own = splitShell( filled[ key ] ).chain;
+				const each = Object.fromEntries( Object.keys( surfaces ).filter( ( k ) => slug === surfaces[ k ].shell ).map( ( k ) => [ k, filled[ k ] ? splitShell( filled[ k ] ).chain : had[ k ] ] ).filter( ( [ , c ] ) => c ) );
+				const chain = shellWithRefs( own, [ own, ...Object.values( each ) ] );
+				out[ slug ] = { tree: copyTree( { slug, chain } ), shell: { chain, from: key, ...( Object.keys( each ).length ? { surfaces: each } : {} ) } };
 			}
 		} else if ( 'pages' === from ) {
 			const had = readShell( buildDir, slug )?.surfaces || {};
