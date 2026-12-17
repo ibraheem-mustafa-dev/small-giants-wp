@@ -9,8 +9,15 @@ export function recordTree( [ rootSel, PROPS ] ) {
 	const clean = ( c ) => String( c || '' ).replace( GENERATED, '' ).replace( /\s+/g, ' ' ).trim();
 	const styles = [];
 	const index = new Map();
+	// A circle of no radius clips everything away wherever its centre is, and the cursor field publishes that centre from the
+	// box's height at the moment its script ran (before or after a web font reflowed the text: 198 px on one load of an
+	// unchanged page, 174 px on another, once and never refreshed), so the centre of an empty circle is not recorded.
+	const EMPTY_CIRCLE = /^circle\(0(?:px)? at [^)]*\)$/;
 	const vec = ( cs, pseudo ) => {
-		const v = PROPS.map( ( p ) => cs.getPropertyValue( p ) );
+		const v = PROPS.map( ( p ) => {
+			const value = cs.getPropertyValue( p );
+			return p === 'clip-path' && EMPTY_CIRCLE.test( value ) ? 'circle(0px)' : value;
+		} );
 		if ( pseudo ) {
 			v.push( cs.getPropertyValue( 'content' ), cs.getPropertyValue( 'width' ), cs.getPropertyValue( 'height' ) );
 		}

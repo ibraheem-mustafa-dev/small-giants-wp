@@ -123,3 +123,18 @@ test( 'recordTree reads an auto margin as the layout has it and leaves the page 
 		await browser.close();
 	}
 } );
+
+test( 'the centre of an empty clip circle is not recorded, the radius still is', async () => {
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage( { viewport: { width: 600, height: 400 } } );
+		await page.setContent( '<div id="a" style="clip-path:circle(0px at 168px 99px)">a</div><div id="b" style="clip-path:circle(0px at 168px 87px)">b</div><div id="c" style="clip-path:circle(30px at 168px 99px)">c</div>' );
+		const d = await page.evaluate( recordTree, [ null, [ 'clip-path' ] ] );
+		const v = d.els.filter( ( e ) => e[ 0 ] === 'div' ).map( ( e ) => d.styles[ e[ 5 ] ][ 0 ] );
+		assert.equal( v[ 0 ], v[ 1 ] );
+		assert.equal( v[ 0 ], 'circle(0px)' );
+		assert.notEqual( v[ 2 ], v[ 0 ] );
+	} finally {
+		await browser.close();
+	}
+} );
