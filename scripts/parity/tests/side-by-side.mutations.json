@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/report.mjs",
+		"find": "img.decode().catch( () => ( img.complete ? null : new Promise( ( done ) => {",
+		"replace": "img.decode().then( () => ( img.complete ? null : new Promise( ( done ) => {",
+		"why": "a refused decode stops the pair again, as on 17 December"
+	}
+]

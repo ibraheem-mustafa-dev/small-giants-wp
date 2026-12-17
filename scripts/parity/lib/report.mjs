@@ -50,8 +50,12 @@ export async function sideBySide( browser, draftPng, livePng, outPng, width ) {
 	const uri = ( f ) => 'data:image/png;base64,' + fs.readFileSync( f ).toString( 'base64' );
 	await page.setContent( `<body style="margin:0;display:flex;gap:24px;background:#c00;align-items:flex-start">
 		<img src="${ uri( draftPng ) }" style="width:${ width }px"><img src="${ uri( livePng ) }" style="width:${ width }px"></body>` );
-	// The screenshot waits for both images to decode, not for a fixed time.
-	await page.evaluate( () => Promise.all( [ ...document.images ].map( ( img ) => img.decode() ) ) );
+	// The screenshot waits for both images, not for a fixed time. decode() refuses an image too large to decode up front (a 375px
+	// page at three device pixels runs to about 30 megapixels) that the page still draws, so a refused decode waits for the load.
+	await page.evaluate( () => Promise.all( [ ...document.images ].map( ( img ) => img.decode().catch( () => ( img.complete ? null : new Promise( ( done ) => {
+		img.addEventListener( 'load', done, { once: true } );
+		img.addEventListener( 'error', done, { once: true } );
+	} ) ) ) ) ) );
 	await page.screenshot( { path: outPng, fullPage: true } );
 	await page.close();
 }
