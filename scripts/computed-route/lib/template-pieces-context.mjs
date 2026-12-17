@@ -66,8 +66,9 @@ export const FACT_KINDS = [ 'order', 'woo-layout', 'frame' ];
 // lib/template-piece-breadcrumbs.mjs::place and lib/template-piece-woo-content.mjs::place read ctx.draftLinks).
 export const LINK_KINDS = [ 'account', 'breadcrumbs', 'woo-content' ];
 // The kinds whose builder reads the client's catalogue (lib/template-piece-related.mjs::place reads ctx.catalogue: its id key, brand and facets;
-// lib/template-piece-buybox-picks.mjs::pickModeAttrs reads its products' pick groups).
-export const CATALOGUE_KINDS = [ 'related', 'buybox' ];
+// lib/template-piece-buybox-picks.mjs::pickModeAttrs reads its products' pick groups; lib/template-piece-woo-content.mjs::place reads its products' titles and page addresses
+// for the empty basket's buttons).
+export const CATALOGUE_KINDS = [ 'related', 'buybox', 'woo-content' ];
 
 // The fields of the draft's product records, by role: { name, price, rrp, brand, description, image } (each a list of field
 // names, over every record list the catalogue reader finds: lib/catalogue-records.mjs::recordLists, ::imageFields,

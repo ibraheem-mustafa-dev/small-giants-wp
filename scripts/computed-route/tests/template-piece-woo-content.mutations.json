@@ -10,5 +10,29 @@
 		"find": "attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ),",
 		"replace": "",
 		"why": "Fill's run would pass no setting types, so no companion is converted"
+	},
+	{
+		"file": "lib/template-pieces-context.mjs",
+		"find": "export const CATALOGUE_KINDS = [ 'related', 'buybox', 'woo-content' ];",
+		"replace": "export const CATALOGUE_KINDS = [ 'related', 'buybox' ];",
+		"why": "the woo-content piece is not given the client's catalogue, so the script-added button has no link"
+	},
+	{
+		"file": "lib/template-piece-woo-content.mjs",
+		"find": "products: ctx.products ?? catalogueProducts( ctx.catalogue ) }",
+		"replace": "products: ctx.products ?? null }",
+		"why": "the piece reads no products, so the script-added button has no link"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "path: productAddress( catalogue, p ) } ) ) : null;",
+		"replace": "path: null } ) ) : null;",
+		"why": "the catalogue's products carry no page address"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "found.link && null === found.id && gaps.push(",
+		"replace": "false && gaps.push(",
+		"why": "the note that the button links to the page, not an add-to-basket address, is dropped"
 	}
 ]

@@ -28,6 +28,7 @@ import { keyName } from './intake-ast.mjs';
 import { ancestors, below, switchWords } from './template-piece-gift.mjs';
 import { GIFT, applyPlanTree, safeLink } from './site-build-checkout-content.mjs';
 import { blocksOf, newBlock } from './checkout-content-markup.mjs';
+import { productAddress } from './catalogue-read.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 
@@ -156,6 +157,7 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 		if ( added && Array.isArray( list ) ) {
 			const found = productFor( list, added );
 			found.link || gaps.push( `the empty basket's button "${ label }" adds the product "${ added }" through the draft's script, and ${ found.why }, so it is placed without a link: point it in the editor` );
+			found.link && null === found.id && gaps.push( `the empty basket's button "${ label }" adds the product "${ added }" through the draft's script, so it links to the product's page (${ found.link })` );
 			return { label, url: found.link };
 		}
 		const url = href ? safeLink( link( href, null ) ) : null;
@@ -270,6 +272,14 @@ export function applyCartPlanTree( tree, plan, { replaceAny = false } = {} ) {
 		result.changes.push( `${ r.block } stock content replaced by ${ r.blocks.map( ( b ) => b.name ).join( ', ' ) } (${ r.why })` );
 	}
 	return result;
+}
+
+// The client's catalogue (the draft's own product records, `sites/<client>/build/catalogue.json`) as the product list `productFor` reads, for a run
+// with no site to read: { id: null, title, type, purchasable: false, path } where `path` is the address the clone gives the product's page. With
+// no id the button cannot name the product to add, so it links to the product's page. null with no catalogue or no product.
+export function catalogueProducts( catalogue ) {
+	const list = ( catalogue?.products || [] ).filter( ( p ) => p?.name && p.slug );
+	return list.length ? list.map( ( p ) => ( { id: null, title: p.name, type: p.type || 'simple', purchasable: false, path: productAddress( catalogue, p ) } ) ) : null;
 }
 
 // The site's published products as { id, title, type, purchasable, path }: `title` decoded plain text, `path` the product page's

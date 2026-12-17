@@ -72,6 +72,24 @@ test( 'MUST FAIL: Mama\'s basket: the Cart block holds the gift block and the dr
 	assert.deepEqual( sells.decided.margin, { desktop: { bottom: 'var:preset|spacing|30' } } );
 } );
 
+test( 'MUST FAIL: Mama\'s empty basket: the "Add a Taster Trio" button, which the draft answers with a script, links to the Taster Trio product\'s page from the client\'s catalogue (no site read)', () => {
+	const { got } = passOf( 'template-cart' );
+	const empty = nodes( got.tree ).find( ( n ) => 'woocommerce/empty-cart-block' === n.name );
+	const button = nodes( empty.innerBlocks ).find( ( n ) => 'sgs/button' === n.name && /Taster Trio/.test( n.attributes.text || n.attributes.label || '' ) );
+	assert.ok( button, 'the empty basket holds the Taster Trio button' );
+	assert.equal( button.attributes.url, '/product/taster-trio/' );
+	assert.ok( got.notes.some( ( n ) => /Taster Trio/.test( n ) && /links to the product's page/.test( n ) ), 'the note says it links to the page, not to an add-to-basket address' );
+} );
+
+test( 'negative control: a client with no catalogue leaves the script-added button without a link and says so', () => {
+	const tree = ( () => { const t = committed( 'template-cart' ); return t; } )();
+	const entry = json( path.join( REPO, 'sites', MAMAS, 'build', 'surfaces.json' ) )[ 'template-cart' ];
+	const got = piecesPass( { repo: REPO, client: 'no-such-client-catalogue', entry, tree: tree.tree, inventory: tree.inventory, facts: json( path.join( FIX, 'mamas-facts.json' ) ) } ).tree;
+	const empty = nodes( got ).find( ( n ) => 'woocommerce/empty-cart-block' === n.name );
+	const button = nodes( empty?.innerBlocks || [] ).find( ( n ) => 'sgs/button' === n.name && /Taster Trio/.test( n.attributes.text || n.attributes.label || '' ) );
+	assert.ok( ! button || ! button.attributes.url, 'no catalogue: no link' );
+} );
+
 test( 'a tree with no inventory, or whose region block is missing, is left as it is with a note saying why', () => {
 	const tree = [ { name: 'sgs/container', attributes: {}, innerBlocks: [] } ];
 	const ctx = { key: 'checkout', tree, commerce: { role: 'checkout' }, repo: REPO, client: MAMAS };
