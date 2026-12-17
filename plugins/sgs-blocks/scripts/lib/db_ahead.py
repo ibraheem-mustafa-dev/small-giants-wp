@@ -52,9 +52,13 @@ BLOCKS = PLUGIN + "src/blocks/"
 GLOBAL_PREFIXES = (
     "scripts/dbschema/", "scripts/sgs-update-v2.py", "scripts/behavioural-analyser/", "scripts/lib/",
     "scripts/db-consistency/", "scripts/wiring-fingerprint", "scripts/check-wiring-fingerprint.py",
-    "scripts/inspector-scan/", "scripts/setting-record/", "scripts/consistency/",
+    "scripts/inspector-scan/", "scripts/setting-record/",
     "src/blocks/extensions/", "src/components/", "src/shared/", "src/utils/",
 )
+# scripts/consistency/ holds generators (code, global) beside the files they and the gates write (attr-role-map.json,
+# roster.json: outputs of the DB, rewritten by a gate run on a stale branch, so never a reason to hold it to everything).
+CODE_ONLY_PREFIXES = ("scripts/consistency/",)
+_CODE_SUFFIXES = (".py", ".js", ".mjs", ".php")
 # Never a seeder input, whatever the folder.
 _INERT_PARTS = ("/tests/", "/fixtures/", "/__pycache__/")
 _INERT_SUFFIXES = (".md", ".pyc")
@@ -127,6 +131,8 @@ def _is_global(path: str) -> bool:
     rel = path[len(PLUGIN):]
     if any(part in "/" + rel for part in _INERT_PARTS) or rel.endswith(_INERT_SUFFIXES):
         return False
+    if any(rel.startswith(p) for p in CODE_ONLY_PREFIXES):
+        return rel.endswith(_CODE_SUFFIXES)
     return any(rel.startswith(p) for p in GLOBAL_PREFIXES)
 
 
@@ -239,11 +245,12 @@ def self_test() -> int:
         _write(root, BLOCKS + "delta/block.json", bj("sgs/delta"))
         _write(root, PLUGIN + "scripts/lib/readme.md", "doc\n")
         _write(root, PLUGIN + "scripts/lib/tests/t.py", "t\n")
+        _write(root, PLUGIN + "scripts/consistency/attr-role-map.json", "{}\n")
         scope = branch_scope(root)
         expect("a committed edit is the branch's", scope.covers("sgs/alpha") and scope.covers("sgs/alpha, sgs/gamma"))
         expect("a new untracked block is the branch's", scope.covers("sgs/delta"))
         expect("an untouched block stays set aside", not scope.covers("sgs/beta") and not scope.covers("sgs/gamma"))
-        expect("a doc or a test file is not a global input", not scope.global_paths)
+        expect("a doc, a test file or a generated output is not a global input", not scope.global_paths)
         # a deleted block is still the branch's, named from the merge-base
         (root / BLOCKS / "alpha" / "block.json").unlink()
         _run(["git", "add", "-A"], root)
@@ -253,6 +260,9 @@ def self_test() -> int:
         _write(root, PLUGIN + "scripts/lib/x.py", "2\n")
         scope = branch_scope(root)
         expect("a changed seeder input makes every block count", scope.global_paths and scope.covers("sgs/gamma"))
+        _run(["git", "checkout", "--", PLUGIN + "scripts/lib/x.py"], root)
+        _write(root, PLUGIN + "scripts/consistency/build-roster.py", "1\n")
+        expect("a changed generator makes every block count", branch_scope(root).covers("sgs/gamma"))
         # no origin/main ref: unknown, everything counts
         _run(["git", "update-ref", "-d", "refs/remotes/origin/main"], root)
         scope = branch_scope(root)
@@ -272,7 +282,7 @@ def self_test() -> int:
     if failures:
         print("[db-ahead] SELF-TEST FAILED: " + "; ".join(failures))
         return 1
-    print("[db-ahead] self-test OK: 16 checks")
+    print("[db-ahead] self-test OK: 17 checks")
     return 0
 
 
