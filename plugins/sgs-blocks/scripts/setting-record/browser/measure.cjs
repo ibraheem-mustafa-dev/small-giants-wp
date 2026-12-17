@@ -178,8 +178,9 @@ async function readProbe( page, cdp, kind, probe ) {
 	const selector = await partSelector( page, kind, probe.part, probe.within );
 	let nodeIds = [];
 	let ancestorIds = [];
-	// hover, active and focus are forced; any other state (a submenu `open`) is the one the page was put in (putNavOnScreen)
-	const forced = 'hover' === probe.state ? [ 'hover' ] : ( 'active' === probe.state ? [ 'active' ] : ( 'focus' === probe.state ? [ 'focus', 'focus-visible' ] : [] ) );
+	// hover, active and focus are forced; any other state (a submenu `open`) is the one the page was put in (putNavOnScreen). A focused
+	// element matches :focus-within itself, so a rule written as `:focus-within` on the part (sgs_border_gradient_css's hover pair) is read too.
+	const forced = 'hover' === probe.state ? [ 'hover' ] : ( 'active' === probe.state ? [ 'active' ] : ( 'focus' === probe.state ? [ 'focus', 'focus-visible', 'focus-within' ] : [] ) );
 	if ( forced.length ) {
 		const { root } = await cdp.send( 'DOM.getDocument', { depth: -1 } );
 		( { nodeIds } = await cdp.send( 'DOM.querySelectorAll', { nodeId: root.nodeId, selector } ) );
