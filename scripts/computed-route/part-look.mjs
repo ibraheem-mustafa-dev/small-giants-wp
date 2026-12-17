@@ -232,6 +232,13 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			notes.push( `${ surface }: the client's surfaces.json has no such surface; skipped` );
 			continue;
 		}
+		// A surface Fill writes into a template's tree (data/part-locators.json `fillTemplate`: the basket, the checkout and the gift switch) is
+		// written there by Fill's own run (lib/fill-part-look-modes.mjs::partLookModeWrites); a write or verify here would patch a page post
+		// the template does not print, so it is refused.
+		if ( loc.fillTemplate && ( write || verify ) ) {
+			refusals.push( `${ surface }: Fill writes this surface into the ${ loc.fillTemplate } template's tree, so part-look does not write or verify it (run the site run's fill stage)` );
+			continue;
+		}
 		// A surface that reads another's entry (the signed-in views) opens the way that surface does.
 		const given = config.surfaces?.[ surface ] || ( loc.entryOf ? config.surfaces?.[ loc.entryOf ] : null ) || {};
 		let cfg = derivedConfig( { derive, given, entry, draftRoute: draftRouteOf( entry ) } );

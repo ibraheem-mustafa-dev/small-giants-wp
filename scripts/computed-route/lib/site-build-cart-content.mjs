@@ -1,10 +1,8 @@
-// The basket page's own extra blocks (Spec 48 FR-48-55, the site build's basket content step). WooCommerce's Cart block keeps its
-// inner blocks in the basket PAGE's content, which the route never builds: the basket page ends after its inventory
-// (lib/site-build-plan.mjs::keepsWooContent, site-run.mjs::endWooPage), and the cart template's commerce region stands for the
-// whole Cart block as `core/post-content` (lib/skeleton-commerce-region.mjs). So a part the draft draws inside its basket that
-// WooCommerce's own Cart blocks do not draw had no block anywhere: Mama's basket lost its "This is a gift" box (MM-129). This
-// step reads the basket draft (the surfaces.json entry building the `cart` template: its skeleton inventory and draft file) and
-// writes such parts into the page's Cart block, as the hand-built shop has them:
+// The basket's own extra blocks (Spec 48 FR-48-55, FR-48-87). WooCommerce's Cart block keeps its inner blocks in the markup of the page
+// that prints it; the route prints it from the cart template, whose tree holds the Cart block as a node with its inner blocks as nodes
+// (lib/woo-content-tree.mjs). A part the basket draft draws that WooCommerce's own Cart blocks do not (Mama's "This is a gift" box,
+// MM-129) is read here from the basket draft (the surfaces.json entry building the `cart` template: its skeleton inventory and draft
+// file) and planned as nodes of that block, as the hand-built shop has them:
 //   - the gift switch: a shown tick box whose checked value is the test of a condition (`<sc-if value>`) that shows a note box (a
 //     textarea), the tick and the note inside one element that holds no loop (so a tick and a note far apart never pair). Exactly
 //     one such switch becomes one `sgs/gift-order` (Spec 27 FR-30-21's basket switch) in the Cart block's items column
@@ -17,13 +15,10 @@
 //     `woocommerce/empty-cart-block` (WooCommerce's "Your cart is empty" pattern, spacer and New in store row), so an empty basket
 //     shows the draft's heading, line and buttons. The heading is the box's `h1`-`h6`, else its one line of words in a larger
 //     font than the rest; the other lines are text, each link or button a button (a link is written only to a site address; a
-//     button the draft answers with a script has no address, so it is placed without one and noted). The block's content is
-//     replaced only while it is still WooCommerce's stock; a client's own content there is kept and noted. The box's picture
-//     and look are not carried here.
-// Found from the structure, never from the words. The look is part-look's (data/part-locators.json surface `cart-gift`). A block
-// the page already holds is not placed twice, and a page with no Cart block (a classic shortcode basket) gets nothing.
-// `site-build.mjs --cart-content [--apply]` runs it alone (`--content <file>` plans against a saved page instead of the site); a
-// whole build runs it after the checkout content. Pure apart from cartPlanFor and runCartContent.
+//     button the draft answers with a script has no address unless `products` names the site's product it adds, so it is placed
+//     without one and noted). The box's picture and look are not carried here.
+// Found from the structure, never from the words. The look is Fill's (data/part-locators.json surface `cart-gift`). Pure apart from
+// readProducts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,9 +26,8 @@ import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 import { keyName } from './intake-ast.mjs';
 import { ancestors, below, switchWords } from './template-piece-gift.mjs';
-import { GIFT, applyPlanTree, outlineContent, readWooArtefacts, readWooPage, safeLink, writeWooPage } from './site-build-checkout-content.mjs';
-import { blocksOf, newBlock, parseContent, serializeContent, settleDecided } from './checkout-content-markup.mjs';
-import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
+import { GIFT, applyPlanTree, safeLink } from './site-build-checkout-content.mjs';
+import { blocksOf, newBlock } from './checkout-content-markup.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 
@@ -44,8 +38,6 @@ export const CART = {
 	empty: 'woocommerce/empty-cart-block',
 };
 export const EMPTY_PARTS = { container: 'sgs/container', heading: 'sgs/heading', text: 'sgs/text', button: 'sgs/button' };
-// The basket page as the step reads and writes it: no marker (the step only adds blocks, and never adds one twice) and no option.
-export const CART_PAGE = { option: 'woocommerce_cart_page_id', marker: null, options: [] };
 
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
 const shownAnywhere = ( e ) => Object.values( e?.visible || {} ).some( Boolean );
@@ -280,14 +272,6 @@ export function applyCartPlanTree( tree, plan, { replaceAny = false } = {} ) {
 	return result;
 }
 
-// The plan applied to saved markup: { content, changes, notes, missing? } (applyCartPlanTree over the parsed text).
-export function applyCartPlan( text, plan ) {
-	const tree = parseContent( text );
-	const result = applyCartPlanTree( tree, plan );
-	settleDecided( tree );
-	return result.missing ? { content: text, changes: result.changes, notes: result.notes, missing: true } : { content: result.changes.length ? serializeContent( tree ) : text, changes: result.changes, notes: result.notes };
-}
-
 // The site's published products as { id, title, type, purchasable, path }: `title` decoded plain text, `path` the product page's
 // site-relative address.
 const PRODUCTS_PHP = `$out = array(); foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) { $w = function_exists( 'wc_get_product' ) ? wc_get_product( $p->ID ) : null; if ( ! $w ) { continue; } $out[] = array( 'id' => (int) $p->ID, 'title' => html_entity_decode( wp_strip_all_tags( $p->post_title ), ENT_QUOTES, 'UTF-8' ), 'type' => $w->get_type(), 'purchasable' => (bool) ( $w->is_purchasable() && $w->is_in_stock() ), 'path' => wp_make_link_relative( get_permalink( $p->ID ) ) ); } echo wp_json_encode( array( 'products' => $out ) );`;
@@ -302,74 +286,4 @@ export function readProducts( runPhp ) {
 	} catch {
 		return null;
 	}
-}
-
-// The draft read and the plan for a client: { draft, plan } or { why } when there is nothing to read.
-export function cartPlanFor( { repo, client, products = null } ) {
-	const a = readWooArtefacts( { repo, client, template: 'cart' } );
-	if ( ! a ) {
-		return { why: 'surfaces.json has no surface building the cart template' };
-	}
-	if ( ! a.source ) {
-		return { why: `the ${ a.key } surface names no draft file` };
-	}
-	if ( ! a.inventory ) {
-		return { why: `no inventory at sites/${ client }/build/skeleton/${ a.key }.inventory.json` };
-	}
-	const ctx = draftLinksFor( { repo, client } );
-	const link = ( href ) => {
-		const r = resolveDraftLink( href, ctx, { file: a.file } );
-		return 'address' === r.kind || 'external' === r.kind ? r.value : null;
-	};
-	const draft = cartDraft( { inventory: a.inventory, source: a.source, link, products } );
-	return { draft, plan: planCartContent( draft ) };
-}
-
-// Runs the step: prints the plan, and with `apply` writes the basket page and reads it back. `content` (a saved page's markup) plans
-// against it instead of the site and never writes. Returns the exit code (0 done or nothing to do, 1 the read-back disagrees).
-export function runCartContent( { repo, client, runPhp = null, apply = false, content = null, products = null, log = console.log, error = console.error } ) {
-	const got = cartPlanFor( { repo, client, products: products ?? ( null === content && runPhp ? () => readProducts( runPhp ) : null ) } );
-	if ( got.why ) {
-		log( `cart content: nothing to do (${ got.why })` );
-		return 0;
-	}
-	const { draft, plan } = got;
-	draft.gaps.forEach( ( g ) => log( `note: ${ g }` ) );
-	if ( ! plan.inserts.length && ! plan.replaces.length ) {
-		log( 'cart content: nothing to do (the basket draft draws no part WooCommerce\'s Cart blocks lack)' );
-		return 0;
-	}
-	const site = null === content ? readWooPage( runPhp, CART_PAGE, 'basket page' ) : { id: 0, content };
-	if ( null === site.content ) {
-		log( 'cart content: the site has no basket page (woocommerce_cart_page_id), so nothing is written' );
-		return 0;
-	}
-	const result = applyCartPlan( site.content, plan );
-	result.notes.forEach( ( n ) => log( `note: ${ n }` ) );
-	result.changes.forEach( ( c ) => log( `cart content: ${ c }` ) );
-	if ( null !== content ) {
-		log( 'cart content: the planned page tree' );
-		outlineContent( result.content ).forEach( ( l ) => log( `  ${ l }` ) );
-		return 0;
-	}
-	if ( ! result.changes.length ) {
-		log( 'cart content: nothing to do' );
-		return 0;
-	}
-	if ( ! apply ) {
-		log( `cart content: ${ result.changes.length } page change(s) on page ${ site.id } (dry run: re-run with --apply)` );
-		return 0;
-	}
-	const w = writeWooPage( runPhp, { id: site.id, content: result.content }, 'basket page' );
-	if ( ! w.ok ) {
-		error( `FAILED: the basket page ${ site.id } was not saved: ${ w.error }` );
-		return 1;
-	}
-	const back = readWooPage( runPhp, CART_PAGE, 'basket page' );
-	if ( back.content !== result.content ) {
-		error( `FAILED: after the write the basket page ${ site.id } holds other markup than was written` );
-		return 1;
-	}
-	log( `cart content: page ${ site.id } written and read back (${ result.changes.length } change(s))` );
-	return 0;
 }

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { openDb } from './db.mjs';
+import { blockRows, openDb } from './db.mjs';
 import { serveDraft } from './draft.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { openState } from './fill-open.mjs';
@@ -26,12 +26,7 @@ import { settleAfter } from '../../parity/lib/devtools.mjs';
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const REPO = path.resolve( HERE, '..', '..', '..' );
 
-// The block's settings from the framework database: every row (for companion names and the part rows), the block's own
-// settings an SGS extension paints included (source 'native': WooCommerce's chip colours). Read-only.
-export function blockRows( block, db = openDb() ) {
-	const rows = db.prepare( "SELECT attr_name, attr_type, role, css_property, css_element, css_state, css_tier, is_responsive, tier_shape, enum_values, default_value, source, inspector_control_type FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext', 'native' )" ).all( block ).map( ( r ) => ( { ...r } ) );
-	return { rows, names: new Set( rows.map( ( r ) => r.attr_name ) ) };
-}
+export { blockRows };
 
 // The helper a draft's own logic is reached through (the runtime keeps the live instance on the React component).
 const DC_LOGIC = ( name ) => {

@@ -3,7 +3,10 @@
 // add-to-basket words; data/part-look-modes.json) have no CSS property, so the look pairing never places them. Fill runs part-look's
 // draft read (part-look.mjs::runPartLook, offline: it serves the draft itself and touches no site) for the part-look surfaces whose
 // block this surface's tree holds, and writes their mode rules' values onto every node of that block, so a site build writes them.
-// - A part-look surface applies when its page template (data/part-locators.json `template`) is this surface's target template.
+// - A part-look surface applies when its page template (data/part-locators.json `template`) is this surface's target template. A
+//   surface Fill alone writes names its template as `fillTemplate` (the basket, the checkout and the basket's gift switch: their blocks
+//   are nodes of the cart and checkout templates' trees, lib/woo-content-tree.mjs, so no site run writes them again); part-look's own
+//   write refuses such a surface.
 // - A loop card (`loopCard`: a card standing for every item of a loop, `itemTemplate`, as the related
 //   products' cards on a product page, or one tile of a loop of product tiles placed each as its own card, `loopItem`, as a page's
 //   gift or best-seller row) takes its block's rules from any part-look surface of that block, read on this surface's own draft
@@ -39,6 +42,12 @@ export const loopCard = ( rec ) => !! ( rec.node?.itemTemplate || rec.node?.loop
 // default look never draws have no entry, so part-look is their only reader. cal: the block's calibration, or null.
 export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.companionOf ?? w.attr ];
 
+// Whether Fill's own pairing reads a setting of `block` from the draft: a WooCommerce host block (the Cart, the Checkout, the shop's
+// filter and sorting blocks) is never read by it, because the draft has no element of its own for the block or its parts (the skeleton
+// stands the block in for a region, `draftStandsFor`), so part-look's draft read is the only reader of its parts' looks and the setting
+// record's entry for a setting does not make Fill the reader. Every other block follows `fillReadsSetting`.
+export const pairedByFill = ( block, cal, w ) => ! /^woocommerce\//.test( block ) && fillReadsSetting( cal, w );
+
 // The settings the mode rules of a block decide (data/part-look-modes.json): only their gaps are this writer's rows.
 export const ruleSettingsOf = ( modes, block ) => new Set( ( modes?.blocks?.[ block ]?.rules || [] ).map( ( r ) => r.setting ) );
 
@@ -53,16 +62,17 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 		if ( ! of.length ) {
 			continue;
 		}
-		if ( ! loc.template ) {
+		const own = loc.template || loc.fillTemplate;
+		if ( ! own ) {
 			surfaceKey && ( loc.entryOf || surface ) === surfaceKey && out.push( { surface, block: loc.block, cross: false } );
 			continue;
 		}
-		if ( template && loc.template === template ) {
+		if ( template && own === template ) {
 			if ( loc.loopCards && ! of.some( loopCard ) ) {
 				continue;
 			}
 			out.push( { surface, block: loc.block, cross: !! loc.loopCards } );
-		} else if ( of.some( loopCard ) && ! out.some( ( s ) => s.block === loc.block ) && ! Object.values( locators.surfaces ).some( ( o ) => o.block === loc.block && o.template === template ) ) {
+		} else if ( of.some( loopCard ) && ! out.some( ( s ) => s.block === loc.block ) && ! Object.values( locators.surfaces ).some( ( o ) => o.block === loc.block && ( o.template || o.fillTemplate ) === template ) ) {
 			out.push( { surface, block: loc.block, cross: true } );
 		}
 	}

@@ -1,5 +1,6 @@
-// The shop-look stage of a site run (Spec 48 FR-48-87): part-look.mjs --write for each shop part the client has, after apply and before
-// the walk. The decisions are here, pure, so a test can prove each without a site; site-run.mjs::shopLookStage runs the command.
+// The shop-look stage of a site run (Spec 48 FR-48-87): part-look.mjs --write for each shop part the client has that Fill does not write
+// (the account, the header's basket drawer, the product, the shop and the order confirmation: the basket and the checkout are Fill's, a
+// part-locators `fillTemplate` surface), after apply and before the walk. The decisions are here, pure, so a test can prove each without a site; site-run.mjs::shopLookStage runs the command.
 //   shopLookPlan     which part-look surfaces the run takes, and for each: run it (verified or not, and why not) or record it skipped
 //   shopLookArgs     the part-look.mjs command line of one planned surface (after `node`)
 //   shopLookOutcome  a finished part-look process read into the stage's record: { ok, detail, written? }
@@ -34,7 +35,8 @@ export function shopLookPlan( { locators, surfaces, rows, keys, only = null, ask
 	if ( ! hasShop( rows ) ) {
 		return { none: { reason: 'the client has no basket, checkout, account, shop or product surface in its page map', na: true }, items: [] };
 	}
-	const all = Object.entries( locators.surfaces ).map( ( [ surface, loc ] ) => ( { surface, loc, owner: ownerOf( surface, loc ) } ) );
+	// A surface Fill writes into a template's tree (`fillTemplate`: the basket, the checkout, the gift switch) is no part of this stage.
+	const all = Object.entries( locators.surfaces ).filter( ( [ , loc ] ) => ! loc.fillTemplate ).map( ( [ surface, loc ] ) => ( { surface, loc, owner: ownerOf( surface, loc ) } ) );
 	const present = all.filter( ( c ) => Object.hasOwn( surfaces, c.owner ) );
 	if ( ! present.length ) {
 		return { none: { reason: `surfaces.json holds none of the surfaces the shop look belongs to (${ [ ...new Set( all.map( ( c ) => c.owner ) ) ].join( ', ' ) })`, na: true }, items: [] };

@@ -10,10 +10,7 @@
 //   node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]
 //   node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]
-//   node site-build.mjs <client> --site <site> --checkout-content [--apply] [--repo <root>]
-//   node site-build.mjs <client> --checkout-content --content <saved checkout page markup> [--repo <root>]
-//   node site-build.mjs <client> --site <site> --cart-content [--apply] [--repo <root>]
-//   node site-build.mjs <client> --cart-content --content <saved basket page markup> [--repo <root>]
+//   node site-build.mjs <client> --site <site> --checkout-options [--apply] [--repo <root>]
 // Without --apply it prints the plan and the before-and-after table of every option it would change, and writes
 // nothing. With --apply it runs the four phases in order (posts, menus, layout, site), reading the site again before
 // each, and writes each new post id into its page-map row as it is made. The site the ids were written for is recorded
@@ -40,14 +37,10 @@
 // it cannot decide is printed with the reason. A whole build runs the same step after its phases.
 // --addon-prices runs only the add-on price groups the client's choice flows name (lib/site-build-addon-prices.mjs): each flow's proposal
 // holds the prices its draft prints, written to the site's price list and read back with --apply. A whole build runs the same step.
-// --checkout-content runs only the checkout page's own words, steps and extra blocks (lib/site-build-checkout-content.mjs): what the
-// checkout draft draws (step titles and numbers, the place-order button's words, the summary's words, notes, the gift step, the
-// pay-later line, no order note) written onto the checkout page's WooCommerce block tree, and WooCommerce's account-at-checkout and
-// sign-in reminder options turned on where the draft draws them; written and read back with --apply. --content plans against a
-// saved page's markup instead of the site and prints the planned tree (no site is read or written). A whole build runs it after the shop options.
-// --cart-content runs only the basket page's own extra blocks (lib/site-build-cart-content.mjs): a part the basket draft draws that
-// WooCommerce's Cart blocks do not (the gift switch, as `sgs/gift-order` after the line items) written into the basket page's Cart
-// block, and read back with --apply. With --content it plans against a saved basket page instead. A whole build runs it last.
+// --checkout-options runs only the two WooCommerce options the checkout draft calls for (lib/site-build-checkout-content.mjs::runCheckoutOptions):
+// the account at checkout and the sign-in reminder, turned on where the draft draws them, at the step's first run on the page; written and
+// read back with --apply. A whole build runs it after the shop options. The checkout's and the basket's words, steps and extra blocks are
+// nodes of the cart and checkout templates' trees (lib/woo-content-tree.mjs), written by Fill and built with the templates.
 // A `product` row's menu entry becomes a custom link item (the draft's link text, the product's recorded permalink and the
 // draft href's own query) once --catalogue has built the products on the site (lib/site-build-menu-links.mjs); until then it
 // is a note naming that step, so the order is --catalogue --apply, then the whole build or --menus (the foundation command runs them in that order).
@@ -55,7 +48,6 @@
 // (sites/<client>/build/nav-current.json, written by `intake.mjs --nav-current`) turned into the identifier of the item the header menu holds
 // for it (menu-map.json) and written to the post's `sgs_nav_current_item` meta, read back with --apply. A whole build runs it after it records the menus.
 // Exit 0 done, 1 failure or a stopped run, 2 usage.
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
@@ -78,16 +70,14 @@ import { runMenus, supersededItems } from './lib/site-build-menus-step.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
 import { runAddonPrices } from './lib/site-build-addon-prices.mjs';
 import { runShopOptions, switchTermSlug } from './lib/site-build-shop-options.mjs';
-import { runCheckoutContent } from './lib/site-build-checkout-content.mjs';
-import { runCartContent } from './lib/site-build-cart-content.mjs';
+import { runCheckoutOptions } from './lib/site-build-checkout-content.mjs';
 
 const args = process.argv.slice( 2 );
 const opt = ( name ) => ( args.includes( name ) ? args[ args.indexOf( name ) + 1 ] : null );
 const client = args.find( ( a, i ) => ! a.startsWith( '--' ) && ! args[ i - 1 ]?.startsWith( '--' ) );
 const site = opt( '--site' );
 const promote = opt( '--promote-options' );
-const contentFile = opt( '--content' );
-if ( ! client || ( ! site && ! promote && ! contentFile ) ) {
+if ( ! client || ( ! site && ! promote ) ) {
 	console.error( 'usage: node site-build.mjs <client> --site <site> [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --flow-links [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --promote-options <Fill run folder or file> [--repo <root>]' );
@@ -98,10 +88,7 @@ if ( ! client || ( ! site && ! promote && ! contentFile ) ) {
 	console.error( '       node site-build.mjs <client> --site <site> --menus [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --shop-options [--apply] [--repo <root>]' );
 	console.error( '       node site-build.mjs <client> --site <site> --addon-prices [--apply] [--repo <root>]' );
-	console.error( '       node site-build.mjs <client> --site <site> --checkout-content [--apply] [--repo <root>]' );
-	console.error( '       node site-build.mjs <client> --checkout-content --content <saved checkout page markup> [--repo <root>]' );
-	console.error( '       node site-build.mjs <client> --site <site> --cart-content [--apply] [--repo <root>]' );
-	console.error( '       node site-build.mjs <client> --cart-content --content <saved basket page markup> [--repo <root>]' );
+	console.error( '       node site-build.mjs <client> --site <site> --checkout-options [--apply] [--repo <root>]' );
 	process.exit( 2 );
 }
 const repo = opt( '--repo' ) || path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../..' );
@@ -110,15 +97,6 @@ if ( promote ) {
 		const r = promoteSiteOptions( { repo, client, from: promote } );
 		console.log( `${ r.changed ? 'wrote' : 'unchanged' } ${ path.relative( repo, r.file ) }: ${ Object.entries( r.options ).map( ( [ n, o ] ) => `${ n } ${ JSON.stringify( o.value ) }` ).join( '; ' ) }` );
 		process.exit( 0 );
-	} catch ( e ) {
-		console.error( `FAILED: ${ e.message }` );
-		process.exit( 1 );
-	}
-}
-if ( contentFile ) {
-	try {
-		const content = fs.readFileSync( path.resolve( contentFile ), 'utf8' );
-		process.exit( args.includes( '--cart-content' ) ? runCartContent( { repo, client, content } ) : runCheckoutContent( { repo, client, content } ) );
 	} catch ( e ) {
 		console.error( `FAILED: ${ e.message }` );
 		process.exit( 1 );
@@ -189,17 +167,9 @@ if ( args.includes( '--addon-prices' ) ) {
 		process.exit( 1 );
 	}
 }
-if ( args.includes( '--cart-content' ) ) {
+if ( args.includes( '--checkout-options' ) ) {
 	try {
-		process.exit( runCartContent( { repo, client, runPhp: wpEvalRunner( target, site, repo, { readOnly: ! apply } ), apply } ) );
-	} catch ( e ) {
-		console.error( `FAILED: ${ e.message }` );
-		process.exit( 1 );
-	}
-}
-if ( args.includes( '--checkout-content' ) ) {
-	try {
-		process.exit( runCheckoutContent( { repo, client, runPhp: wpEvalRunner( target, site, repo, { readOnly: ! apply } ), apply } ) );
+		process.exit( runCheckoutOptions( { repo, client, runPhp: wpEvalRunner( target, site, repo, { readOnly: ! apply } ), apply } ) );
 	} catch ( e ) {
 		console.error( `FAILED: ${ e.message }` );
 		process.exit( 1 );
@@ -300,7 +270,7 @@ try {
 	const counts = tally( first.actions );
 	if ( ! apply ) {
 		console.log( `${ counts.creates } to create, ${ counts.changes } to change (${ first.actions.filter( ( a ) => 'template-remove' === a.type ).length } of them saved templates removed), ${ counts.adopts } to adopt (dry run: re-run with --apply)` );
-		process.exit( templatesOnly || onlyRows ? 0 : runFlowLinks( { rows, runPhp, apply: false, pending: true } ) || runOpenerLabels( { rows, controlsOf: openerControlsOf( { repo, client } ), runPhp, apply: false, pending: true } ) || runAccountRegistration( { rows, repo, client, runPhp, apply: false } ) || runShopOptions( { repo, client, runPhp, apply: false } ) || runCheckoutContent( { repo, client, runPhp, apply: false } ) || runCartContent( { repo, client, runPhp, apply: false } ) );
+		process.exit( templatesOnly || onlyRows ? 0 : runFlowLinks( { rows, runPhp, apply: false, pending: true } ) || runOpenerLabels( { rows, controlsOf: openerControlsOf( { repo, client } ), runPhp, apply: false, pending: true } ) || runAccountRegistration( { rows, repo, client, runPhp, apply: false } ) || runShopOptions( { repo, client, runPhp, apply: false } ) || runCheckoutOptions( { repo, client, runPhp, apply: false } ) );
 	}
 	const build = wpBuildPage( repo, site, targets );
 	// One logged-in browser for every page the run builds, as its own process because the builds below run synchronously
@@ -347,13 +317,9 @@ try {
 	if ( ! templatesOnly && ! onlyRows && 0 !== runShopOptions( { repo, client, runPhp, apply: true } ) ) {
 		throw new Error( 'the shop options did not complete' );
 	}
-	// The checkout page's own words, steps and extra blocks, once the posts phase has the checkout page (lib/site-build-checkout-content.mjs).
-	if ( ! templatesOnly && ! onlyRows && 0 !== runCheckoutContent( { repo, client, runPhp, apply: true } ) ) {
-		throw new Error( 'the checkout content did not complete' );
-	}
-	// The basket page's own extra blocks, once the posts phase has the basket page (lib/site-build-cart-content.mjs).
-	if ( ! templatesOnly && ! onlyRows && 0 !== runCartContent( { repo, client, runPhp, apply: true } ) ) {
-		throw new Error( 'the cart content did not complete' );
+	// The checkout's two WooCommerce options, once the posts phase has the checkout page (lib/site-build-checkout-content.mjs).
+	if ( ! templatesOnly && ! onlyRows && 0 !== runCheckoutOptions( { repo, client, runPhp, apply: true } ) ) {
+		throw new Error( 'the checkout options did not complete' );
 	}
 } catch ( e ) {
 	console.error( `FAILED: ${ e.message }` );

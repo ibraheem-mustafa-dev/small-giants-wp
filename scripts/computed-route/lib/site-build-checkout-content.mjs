@@ -1,9 +1,9 @@
-// The checkout page's own words, steps and extra blocks (Spec 48 FR-48-55, the site build's checkout content step; MERGED F-24).
-// WooCommerce's Checkout block keeps them in the checkout PAGE's content (the `woocommerce/checkout` block and its inner
-// blocks), not in the template the route builds, so neither the template pieces nor part-look reach them: a from-blank site
-// showed WooCommerce's own "Contact information", "Place Order" and "Order summary" whatever the draft drew. This step reads
-// what the checkout draft draws from its skeleton inventory (sites/<client>/build/skeleton/<surface>.inventory.json, the
-// surfaces.json entry building the `checkout` template) and the draft file, and writes it onto the page's block tree:
+// The checkout's own words, steps and extra blocks (Spec 48 FR-48-55, FR-48-87; MERGED F-24). WooCommerce's Checkout block keeps
+// them in the markup of the page that prints it (the `woocommerce/checkout` block and its inner blocks); the route prints the block
+// from the checkout template, whose tree holds it as a node with its inner blocks as nodes (lib/woo-content-tree.mjs), so a from-blank
+// site no longer shows WooCommerce's own "Contact information", "Place Order" and "Order summary" whatever the draft drew. This module
+// reads what the checkout draft draws from its skeleton inventory (sites/<client>/build/skeleton/<surface>.inventory.json, the
+// surfaces.json entry building the `checkout` template) and the draft file, plans it, and applies the plan to a block tree:
 //   - each step: a section, fieldset or article whose first child is a heading or legend and that holds a field or a choice,
 //     mapped onto WooCommerce's step blocks by what it holds, never by its words: the step with an email field is the contact
 //     step; a step whose template shows a note box (a textarea) once one of its two choices is picked is the gift step
@@ -31,9 +31,10 @@
 // as a note (Bean, 2026-12-13, R158 EC-214). The one case it stays is a terms line the draft draws whose words cannot be written
 // (a link to no page of the site): the site's consent line is not dropped for that. A setting the page already holds with another value
 // is kept and noted, as the account piece does; a block the page already holds (the gift step, a note with the same words) is
-// not placed twice. Only words, modes and blocks are written: the look is part-look's.
-// `site-build.mjs --checkout-content [--apply]` runs it alone (`--content <file>` plans against a saved page instead of the
-// site); a whole build runs it after the shop options. Pure apart from readCheckoutArtefacts and runCheckoutContent.
+// not placed twice. Only words, modes and blocks are planned: the look is Fill's (a note carries the draft line it was read from).
+// The two site options the plan names (the account at checkout, the sign-in reminder) are the one thing written to the site:
+// `site-build.mjs --checkout-options [--apply]` runs `runCheckoutOptions` alone; a whole build runs it after the shop options. Pure
+// apart from readCheckoutArtefacts and runCheckoutOptions.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,9 +46,9 @@ import { cutTo } from './template-piece-gift.mjs';
 import { labelOf } from './part-look-modes.mjs';
 import { noteLinkAttrs } from './site-build-note-look.mjs';
 import { loadSnapshot } from './normalise.mjs';
-import { blockRows } from './part-look-run.mjs';
+import { blockRows } from './db.mjs';
 import { draftLinksFor, resolveDraftLink } from './draft-link.mjs';
-import { blocksOf, findBlock, insertBlock, newBlock, parseContent, removeBlock, serializeContent, settleDecided, wrapBlocks } from './checkout-content-markup.mjs';
+import { blocksOf, findBlock, insertBlock, newBlock, removeBlock, wrapBlocks } from './checkout-content-markup.mjs';
 
 export const WC = {
 	checkout: 'woocommerce/checkout',
@@ -571,14 +572,6 @@ export function applyPlanTree( tree, plan, { firstRun = true, root = WC.checkout
 	return { changes, notes, root: checkout };
 }
 
-// The plan applied to saved markup: { content, changes, notes, missing? } (applyPlanTree over the parsed text).
-export function applyCheckoutPlan( text, plan, opts = {} ) {
-	const tree = parseContent( text );
-	const result = applyPlanTree( tree, plan, opts );
-	settleDecided( tree );
-	return result.missing ? { content: text, changes: result.changes, notes: result.notes, missing: true } : { content: result.changes.length ? serializeContent( tree ) : text, changes: result.changes, notes: result.notes };
-}
-
 // The order-summary rows WooCommerce's current format holds inside the summary's totals block, in the order it saves them.
 const SUMMARY_ROWS = [ 'subtotal', 'fee', 'discount', 'shipping', 'taxes' ].map( ( k ) => `woocommerce/checkout-order-summary-${ k }-block` );
 
@@ -594,22 +587,6 @@ function modernSummary( checkout ) {
 	}
 	const rows = SUMMARY_ROWS.map( ( name ) => summary.inner.find( ( x ) => 'string' !== typeof x && x.name === name ) ).filter( Boolean );
 	return wrapBlocks( summary, rows, WC.summaryTotals ) ? [ `${ WC.summaryTotals } wraps the summary's ${ rows.length } rows (the editor drops the flat format's other children)` ] : [];
-}
-
-// The page's block tree as indented lines of block names and the settings this step writes (for the dry run and the offline print).
-export function outlineContent( text ) {
-	const lines = [];
-	const shown = [ 'title', 'basketLabel', 'basketHelp', 'placeOrderButtonLabel', 'priceSeparator', 'className', 'text', 'linkLabel', 'linkUrl', 'showFormStepNumbers', 'sgsCheckoutStrings', 'sgsSummaryEditLinkLabel', 'sgsItemShowBrand', 'stepTitle', 'optionMeLabel', 'optionMeText', 'optionGiftLabel', 'optionGiftText', 'recipientLabel', 'messageLabel', 'messagePlaceholder', 'giftOnlyLine', 'recipientLimit', 'messageLimit' ];
-	const go = ( node, depth ) => node.inner.forEach( ( x ) => {
-		if ( 'string' === typeof x ) {
-			return;
-		}
-		const attrs = Object.fromEntries( Object.entries( x.attrs ).filter( ( [ k ] ) => shown.includes( k ) ) );
-		lines.push( `${ '  '.repeat( depth ) }${ x.name }${ Object.keys( attrs ).length ? ` ${ JSON.stringify( attrs ) }` : '' }` );
-		go( x, depth + 1 );
-	} );
-	go( parseContent( text ), 0 );
-	return lines;
 }
 
 // The draft read and the plan for a client: { draft, plan } or { why } when there is nothing to read.
@@ -652,14 +629,11 @@ export function checkoutPlanFor( { repo, client } ) {
 	return { draft, plan: planCheckoutContent( draft, { noteRows: noteRowsOf(), snapshot } ) };
 }
 
-// The checkout page's record that this step has written it (the SHA-256 of the markup it wrote), as the site build records
+// The checkout page's record that the options step has run (the SHA-256 of the options it wrote), as the site build records
 // `_sgs_site_build_content`. Its absence is the first run; scripts/local-wp/reset-shop-pages.php deletes it with the page's content.
 export const CHECKOUT_MARKER = '_sgs_checkout_content';
-// One of WooCommerce's own pages as a step reads and writes it: `option` names the page, `marker` the post meta recording the step's
-// write (null: none), `options` the site options read with it.
-export const CHECKOUT_PAGE = { option: 'woocommerce_checkout_page_id', marker: CHECKOUT_MARKER, options: [ SIGNUP_OPTION, REMINDER_OPTION ] };
-const readPhp = ( { option, marker, options = [] } ) => `$id = (int) get_option( '${ option }' ); $p = $id ? get_post( $id ) : null; echo wp_json_encode( array( 'id' => $id, 'content' => $p ? base64_encode( $p->post_content ) : null, 'marker' => ${ marker ? `$id ? (string) get_post_meta( $id, '${ marker }', true ) : ''` : "''" }, 'options' => array( ${ options.map( ( o ) => `'${ o }' => (string) get_option( '${ o }' )` ).join( ', ' ) } ) ) );`;
-const writePhp = ( id, content, options, write, marker ) => `kses_remove_filters(); $r = ${ write ? `wp_update_post( wp_slash( array( 'ID' => ${ Number( id ) }, 'post_content' => base64_decode( '${ Buffer.from( content, 'utf8' ).toString( 'base64' ) }' ) ) ), true )` : Number( id ) }; ${ marker ? `is_wp_error( $r ) || update_post_meta( ${ Number( id ) }, '${ marker }', '${ crypto.createHash( 'sha256' ).update( content ).digest( 'hex' ) }' ); ` : '' }${ options.map( ( o ) => `update_option( '${ o.name }', '${ o.value }' );` ).join( ' ' ) } echo wp_json_encode( array( 'ok' => ! is_wp_error( $r ), 'error' => is_wp_error( $r ) ? $r->get_error_message() : '' ) );`;
+const OPTIONS_READ = `$id = (int) get_option( 'woocommerce_checkout_page_id' ); echo wp_json_encode( array( 'id' => $id, 'marker' => $id ? (string) get_post_meta( $id, '${ CHECKOUT_MARKER }', true ) : '', 'options' => array( '${ SIGNUP_OPTION }' => (string) get_option( '${ SIGNUP_OPTION }' ), '${ REMINDER_OPTION }' => (string) get_option( '${ REMINDER_OPTION }' ) ) ) );`;
+const optionsWrite = ( id, options ) => `${ options.map( ( o ) => `update_option( '${ o.name }', '${ o.value }' );` ).join( ' ' ) } update_post_meta( ${ Number( id ) }, '${ CHECKOUT_MARKER }', '${ crypto.createHash( 'sha256' ).update( JSON.stringify( options ) ).digest( 'hex' ) }' ); echo wp_json_encode( array( 'ok' => true ) );`;
 const json = ( text, what ) => {
 	const s = String( text );
 	const start = s.indexOf( '{' );
@@ -669,77 +643,48 @@ const json = ( text, what ) => {
 	return JSON.parse( s.slice( start ) );
 };
 
-// A WooCommerce page (`page`: CHECKOUT_PAGE's shape) and its options as the site holds them: { id, content (null: no page),
-// marker (the page's marker meta, '' before the step's first run or when the page has none), options }.
-export function readWooPage( runPhp, page, what = 'checkout page' ) {
-	const r = json( runPhp( readPhp( page ) ), `${ what } read` );
-	return { id: r.id, content: null === r.content ? null : Buffer.from( r.content, 'base64' ).toString( 'utf8' ), marker: String( r.marker ?? '' ), options: r.options || {} };
-}
+// The checkout page's id, marker and the two WooCommerce options as the site holds them: { id, marker ('' before the step's first run), options }.
+export const readCheckoutOptions = ( runPhp ) => {
+	const r = json( runPhp( OPTIONS_READ ), 'checkout options read' );
+	return { id: r.id, marker: String( r.marker ?? '' ), options: r.options || {} };
+};
 
-// Saves `content` on page `id` (`write` false: the content is left as it is) with the page's `marker` (null: none) and the site
-// options [ { name, value } ]: { ok, error }.
-export function writeWooPage( runPhp, { id, content, options = [], write = true, marker = null }, what = 'checkout page' ) {
-	return json( runPhp( writePhp( id, content, options, write, marker ) ), `${ what } write` );
-}
-
-// The checkout page and options as the site holds them: { id, content (null: no page), marker (CHECKOUT_MARKER, '' before the
-// step's first run), options }.
-export const readCheckoutPage = ( runPhp ) => readWooPage( runPhp, CHECKOUT_PAGE );
-
-// Runs the step: prints the plan, and with `apply` writes the page, the options and the page's CHECKOUT_MARKER and reads them back.
-// The options are turned on at the step's first run on the page only: later a value the site holds that is not `yes` (the client
-// turned it off) is kept and noted. `content` (a saved page's
-// markup) plans against it instead of the site and never writes. Returns the exit code (0 done or nothing to do, 1 the read-back
-// disagrees).
-export function runCheckoutContent( { repo, client, runPhp = null, apply = false, content = null, log = console.log, error = console.error } ) {
+// Runs the step: prints the options the checkout draft calls for, and with `apply` writes them and the page's CHECKOUT_MARKER and reads
+// them back. The words, steps and blocks of the checkout are no part of it: they are nodes of the checkout template's tree
+// (lib/woo-content-tree.mjs). The options are turned on at the step's first run on the page only: later a value the site holds that is
+// not `yes` (the client turned it off) is kept and noted. Returns the exit code (0 done or nothing to do, 1 the read-back disagrees).
+export function runCheckoutOptions( { repo, client, runPhp, apply = false, log = console.log, error = console.error } ) {
 	const got = checkoutPlanFor( { repo, client } );
 	if ( got.why ) {
-		log( `checkout content: nothing to do (${ got.why })` );
+		log( `checkout options: nothing to do (${ got.why })` );
 		return 0;
 	}
-	const { draft, plan } = got;
-	draft.gaps.forEach( ( g ) => log( `note: ${ g }` ) );
-	const site = null === content ? readCheckoutPage( runPhp ) : { id: 0, content, marker: '', options: {} };
-	if ( null === site.content ) {
-		log( 'checkout content: the site has no checkout page (woocommerce_checkout_page_id), so nothing is written' );
+	const { plan } = got;
+	const site = readCheckoutOptions( runPhp );
+	if ( ! site.id ) {
+		log( 'checkout options: the site has no checkout page (woocommerce_checkout_page_id), so nothing is written' );
 		return 0;
 	}
 	const firstRun = ! site.marker;
-	const result = applyCheckoutPlan( site.content, plan, { firstRun } );
-	result.notes.forEach( ( n ) => log( `note: ${ n }` ) );
-	if ( result.missing ) {
-		log( 'checkout content: nothing written (no Checkout block on the page, so no option either)' );
-		return 0;
-	}
-	const unset = null === content ? plan.options.filter( ( o ) => site.options[ o.name ] !== o.value ) : plan.options;
+	const unset = plan.options.filter( ( o ) => site.options[ o.name ] !== o.value );
 	const options = firstRun ? unset : [];
 	firstRun || unset.forEach( ( o ) => log( `note: option ${ o.name } reads ${ JSON.stringify( site.options[ o.name ] ?? '' ) } after the step's first run (changed on the site), kept (${ o.why })` ) );
-	result.changes.forEach( ( c ) => log( `checkout content: ${ c }` ) );
-	options.forEach( ( o ) => log( `checkout content: option ${ o.name }: ${ JSON.stringify( site.options[ o.name ] ?? '' ) } -> ${ o.value } (${ o.why })` ) );
-	if ( null !== content ) {
-		log( 'checkout content: the planned page tree' );
-		outlineContent( result.content ).forEach( ( l ) => log( `  ${ l }` ) );
-		return 0;
-	}
-	if ( ! result.changes.length && ! options.length && ! firstRun ) {
-		log( 'checkout content: nothing to do' );
+	options.forEach( ( o ) => log( `checkout options: option ${ o.name }: ${ JSON.stringify( site.options[ o.name ] ?? '' ) } -> ${ o.value } (${ o.why })` ) );
+	if ( ! options.length && ! firstRun ) {
+		log( 'checkout options: nothing to do' );
 		return 0;
 	}
 	if ( ! apply ) {
-		log( `checkout content: ${ result.changes.length } page change(s) and ${ options.length } option(s) on page ${ site.id }${ firstRun ? ', its first run' : '' } (dry run: re-run with --apply)` );
+		log( `checkout options: ${ options.length } option(s) on page ${ site.id }${ firstRun ? ', its first run' : '' } (dry run: re-run with --apply)` );
 		return 0;
 	}
-	const w = writeWooPage( runPhp, { id: site.id, content: result.content, options, write: result.changes.length > 0, marker: CHECKOUT_MARKER } );
-	if ( ! w.ok ) {
-		error( `FAILED: the checkout page ${ site.id } was not saved: ${ w.error }` );
-		return 1;
-	}
-	const back = readCheckoutPage( runPhp );
+	json( runPhp( optionsWrite( site.id, options ) ), 'checkout options write' );
+	const back = readCheckoutOptions( runPhp );
 	const stuck = options.filter( ( o ) => back.options[ o.name ] !== o.value );
-	if ( back.content !== result.content || stuck.length || ! back.marker ) {
-		error( `FAILED: after the write ${ back.content !== result.content ? `the checkout page ${ site.id } holds other markup than was written` : '' }${ back.marker ? '' : ` the page carries no ${ CHECKOUT_MARKER }` }${ stuck.map( ( o ) => ` ${ o.name } reads ${ JSON.stringify( back.options[ o.name ] ) }` ).join( ',' ) }` );
+	if ( stuck.length || ! back.marker ) {
+		error( `FAILED: after the write ${ back.marker ? '' : `the page carries no ${ CHECKOUT_MARKER }` }${ stuck.map( ( o ) => ` ${ o.name } reads ${ JSON.stringify( back.options[ o.name ] ) }` ).join( ',' ) }` );
 		return 1;
 	}
-	log( `checkout content: page ${ site.id } written and read back (${ result.changes.length } change(s))${ options.length ? `; ${ options.map( ( o ) => `${ o.name } now reads "${ o.value }"` ).join( ', ' ) }` : '' }` );
+	log( `checkout options: page ${ site.id } marked${ options.length ? `; ${ options.map( ( o ) => `${ o.name } now reads "${ o.value }"` ).join( ', ' ) }` : '' }` );
 	return 0;
 }

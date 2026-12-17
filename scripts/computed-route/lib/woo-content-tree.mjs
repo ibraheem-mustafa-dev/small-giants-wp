@@ -24,10 +24,11 @@ import { attrRow, openDb } from './db.mjs';
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
 // The roles this module builds a block for, with the block each is and the theme part holding its default composition.
-export const WOO_ROLES = { cart: { block: CART.cart, part: 'sgs-cart-content.html' }, checkout: { block: WC.checkout, part: 'sgs-checkout-content.html' } };
+// (A function: the planning modules import each other, so their constants are read when it is called, not when this module loads.)
+export const wooRoles = () => ( { cart: { block: CART.cart, part: 'sgs-cart-content.html' }, checkout: { block: WC.checkout, part: 'sgs-checkout-content.html' } } );
 
 // The theme's content part of a role (WooCommerce's own default composition of that block), as markup.
-export const defaultContent = ( role, repo = REPO ) => fs.readFileSync( path.join( repo, 'theme', 'sgs-theme', 'parts', WOO_ROLES[ role ].part ), 'utf8' );
+export const defaultContent = ( role, repo = REPO ) => fs.readFileSync( path.join( repo, 'theme', 'sgs-theme', 'parts', wooRoles()[ role ].part ), 'utf8' );
 
 // A parsed block as a skeleton node: its settings as `attributes`, its inner blocks as `innerBlocks`, and, for a block the plan placed from a
 // draft element, that element as `draftRef` (so Fill reads its look) and the settings the builder decided as `decided`.
@@ -56,7 +57,7 @@ function toNode( block, m, notes, db ) {
 // the notes' link look (null: the link look is left out); `products` the site's products for the empty basket's buttons (null: a button
 // that adds a product by script is placed without a link and named in the notes); `content` the default composition (the theme's part).
 export function wooContentNode( { repo = REPO, role, inventory, source = null, link = () => null, snapshot = null, noteRows = null, products = null, content = null, db = null } ) {
-	const spec = WOO_ROLES[ role ];
+	const spec = wooRoles()[ role ];
 	if ( ! spec ) {
 		return { why: `no block holds the ${ role } content` };
 	}

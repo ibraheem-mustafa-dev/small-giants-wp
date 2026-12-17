@@ -4,20 +4,23 @@
 		"cart": {
 			"group": "wc",
 			"block": "woocommerce/cart",
-			"pageRole": "cart"
+			"pageRole": "cart",
+			"fillTemplate": "cart"
 		},
 		"checkout": {
 			"group": "wc",
 			"block": "woocommerce/checkout",
-			"pageRole": "checkout"
+			"pageRole": "checkout",
+			"fillTemplate": "checkout"
 		},
 		"cart-gift": {
-			"_comment": "The basket's gift switch (MM-129): the sgs/gift-order block the site build places in the basket page's Cart block where the basket draft draws a tick box that shows a note box (lib/site-build-cart-content.mjs), its look read from the draft's basket page. It is placed only where the draft draws the switch (`placedWhereDrawn`), so a basket page without the block is read but never written or verified.",
+			"_comment": "The basket's gift switch (MM-129): the sgs/gift-order block the skeleton places in the basket template's Cart block where the basket draft draws a tick box that shows a note box (lib/site-build-cart-content.mjs), its look read from the draft's basket page by Fill. It is placed only where the draft draws the switch (`placedWhereDrawn`), so a basket template without the block is read but never written.",
 			"group": "gift",
 			"block": "sgs/gift-order",
 			"pageRole": "cart",
 			"entryOf": "cart",
-			"placedWhereDrawn": "the site build's cart content step places it only where the basket draft draws a gift switch"
+			"fillTemplate": "cart",
+			"placedWhereDrawn": "the gift block is placed in the basket template's Cart block only where the basket draft draws a gift switch (lib/woo-content-tree.mjs)"
 		},
 		"my-account": {
 			"group": "account",
