@@ -145,8 +145,8 @@
 	},
 	{
 		"file": "lib/intake-run.mjs",
-		"find": "|| o.surfaces || o.widths !== WIDTHS || o.rerunDefects ) ) {",
-		"replace": "|| o.surfaces || o.widths !== WIDTHS ) ) {",
+		"find": "|| o.surfaces || o.widths !== WIDTHS || o.rerunDefects || o.allStages ) ) {",
+		"replace": "|| o.surfaces || o.widths !== WIDTHS || o.allStages ) ) {",
 		"why": "--rerun-defects is accepted with a mode that has no draft-defect stage"
 	}
 ]
