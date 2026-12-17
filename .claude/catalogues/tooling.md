@@ -320,7 +320,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-tier-object-cast.py` | manifest+npm+script-call | Tier-object-cast gate — never coerce a whole object-typed attribute to a string. |
 | `check-tier-storage-shape.py` | manifest+script-call | Find per-device attribute families that are HALF-MIGRATED between storage shapes. |
 | `check-trim.js` | manifest | Fails when a block's trim list names a control that does not exist. |
-| `check-typography-family-has-part.py` | — | Gate: every typography family and paint-table setting a block paints has a part (`css_element`). |
+| `check-typography-family-has-part.py` | manifest | Gate: every typography family and paint-table setting a block paints has a part (`css_element`). |
 | `check-typography-helper-owns-font.py` | manifest | Gate: every font setting a block offers is painted by the shared typography helper, so a weight is never settable where a family is not. |
 | `check-undeclared-attrs.py` | manifest+npm+script-call | Find block attributes destructured in edit.js that WordPress silently DISCARDS. |
 | `check-undefined-refs.js` | manifest+npm+script-call | THE GAP THIS CLOSES. On 2026-08-22 three blocks shipped broken editors: sgs/text, sgs/quote and sgs/testimonial referenced `borderColourHover` /… |
