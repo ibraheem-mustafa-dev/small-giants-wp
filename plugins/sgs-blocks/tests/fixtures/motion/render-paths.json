@@ -193,9 +193,29 @@
        }
       }
      }
+    },
+    "open-status": {
+     "why": "displayType open-status: the Open now / Closed pill (printed hidden until view.js works out the state) and the next-change line; it prints only when Site Info holds opening hours",
+     "attrs": {
+      "displayType": "open-status"
+     },
+     "options": {
+      "sgs_site_info": {
+       "phone": "0121 000 0000",
+       "opening_hours": {
+        "mon": "9:00-17:00",
+        "tue": "9:00-17:00",
+        "wed": "9:00-17:00",
+        "thu": "9:00-17:00",
+        "fri": "9:00-17:00",
+        "sat": "10:00-14:00",
+        "sun": "Closed"
+       }
+      }
+     }
     }
    },
-   "pathsWhy": "render.php switches on displayType (phone, email, address, hours, socials, copyright, attribution, description, map, open-status); phone, email and address print the icon, label, text and link classes, hours prints the hours-row classes, and every case bails out with no DOM on the frontend when its Site Info field is unset, so each path needs seeded Site Info (path key options, which the gate does not yet pass as SGS_QA_OPTIONS). email and address reuse phone's classes."
+   "pathsWhy": "render.php switches on displayType (phone, email, address, hours, socials, copyright, attribution, description, map, open-status); phone, email and address print the icon, label, text and link classes, hours prints the hours-row classes, open-status prints the pill, and every case bails out with no DOM on the frontend when its Site Info field is unset, so each path needs seeded Site Info (path key options, which the gate does not yet pass as SGS_QA_OPTIONS). email and address reuse phone's classes."
   },
   "button": {
    "base": {

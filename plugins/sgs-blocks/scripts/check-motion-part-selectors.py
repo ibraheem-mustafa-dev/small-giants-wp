@@ -106,7 +106,8 @@ LEGACY_ROOTS = {
     "product-card": ("product-card__",),
     "countdown-timer": ("sgs-countdown__",),
     "table-of-contents": ("sgs-toc__",),
-    "business-info": ("sgs-business-hours__",),
+    # The opening-hours table and the open-status pill print their own BEM roots inside the block.
+    "business-info": ("sgs-business-hours__", "sgs-open-status__"),
     # The accordion prints its items through the child block `sgs/accordion-item`, whose classes carry its own prefix.
     "accordion": ("sgs-accordion-item__",),
     # The form prints its fields (block `sgs/form-field-*`, class `sgs-form-field`) and the tiles field prints `sgs-form-tile`
