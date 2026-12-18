@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "'attribution' === node.attributes?.displayType && '' === target.slot",
+		"replace": "'' === target.slot",
+		"why": "a phone or email link of the block is given the credit sweep's colours"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "[ undefined, null, '' ].includes( node.attributes?.[ attr ] ) && write( attr, hoverText",
+		"replace": "write( attr, hoverText",
+		"why": "a sweep colour already on the node is overwritten"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "for ( const attr of [ sweep.underline, sweep.text ] ) {",
+		"replace": "for ( const attr of [ sweep.underline ] ) {",
+		"why": "the sweeping text keeps the block's own gold"
+	}
+]

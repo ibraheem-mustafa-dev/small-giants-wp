@@ -81,6 +81,16 @@ export function hoverLiftSwitches( db, block ) {
 		.map( ( r ) => ( { attr: r.attr_name } ) );
 }
 
+// The two settings a block's credit link keeps for its hover sweep, from the framework DB: the underline's colour (the one painting
+// background-image) and the sweeping text's colour (the one painting color). Both are unset-by-default colours on the link part of a
+// `displayType` attribution node, and the block's own sweep paints SGS's gold until they are set.
+export function attributionSweep( db, block ) {
+	const rows = db.prepare( "SELECT attr_name, css_property FROM block_attributes WHERE block_slug = ? AND attr_name LIKE 'attribution%HoverColour%' AND attr_type = 'string' AND css_element = 'link' AND ( css_state IS NULL OR '' = css_state ) AND css_property IN ( 'background-image', 'color' )" ).all( block );
+	const underline = rows.find( ( r ) => 'background-image' === r.css_property );
+	const text = rows.find( ( r ) => 'color' === r.css_property );
+	return underline && text ? { underline: underline.attr_name, text: text.attr_name } : null;
+}
+
 const SWITCHES = [
 	{ kind: 'still', re: /^(.*)HoverStill$/ },
 	{ kind: 'shadow', re: /^(.*?)[Ss]hadowLiftOnHover$/ },
@@ -158,6 +168,15 @@ export function hoverCover( { node, ref, rec, target, cal, db, reads, taken = ne
 	if ( siteLifts( rawSnapshot ) && ! [ 'transform', 'translate', 'scale' ].some( ( p ) => changed.has( p ) ) ) {
 		for ( const sw of hoverLiftSwitches( db, rec.name ).filter( ( x ) => placed( [ x.attr ] ) && [ undefined, null, '' ].includes( node.attributes?.[ x.attr ] ) ) ) {
 			write( sw.attr, 0, 'transform', `the site's buttons lift on hover and ${ rec.name } follows that lift while ${ sw.attr } is unset; the draft's hover keeps the element still` );
+		}
+	}
+	// A credit link's hover colour (the colour it turns, or the one the draft's hover keeps) takes both sweep settings, so the underline
+	// and the sweeping text follow the draft and not the block's own gold.
+	const sweep = 'attribution' === node.attributes?.displayType && '' === target.slot ? attributionSweep( db, rec.name ) : null;
+	const hoverText = node.attributes?.textColourHover;
+	if ( sweep && 'string' === typeof hoverText && '' !== hoverText ) {
+		for ( const attr of [ sweep.underline, sweep.text ] ) {
+			[ undefined, null, '' ].includes( node.attributes?.[ attr ] ) && write( attr, hoverText, 'color', `the draft's credit link shows ${ hoverText } on hover; ${ rec.name } paints its own sweep and underline until ${ attr } is set` );
 		}
 	}
 	return out;
