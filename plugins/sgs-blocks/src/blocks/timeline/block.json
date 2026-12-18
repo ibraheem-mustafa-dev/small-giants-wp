@@ -163,7 +163,9 @@
 						"css:background-color": "connectorColour",
 						"css:background-image": "connectorColourGradient",
 						"css:border-style": "connectorLineStyle",
-						"css:visibility": "connectorHidden"
+						"css:visibility": "connectorHidden",
+						"css:mask-image": "connectorDrawIn",
+						"css:mask-position": "connectorDrawAngle"
 					},
 					"states": {
 						"hover": {
