@@ -499,10 +499,14 @@
 	--sgs-os-pill-bg: var(--sgs-os-closed-bg, color-mix(in srgb, currentColor 12%, transparent));
 }
 
+/* The pill's gap default sits at zero specificity, so the block's own openStatusPillGap rule always replaces it. */
+:where(.sgs-open-status__pill) {
+	gap: 0.5em;
+}
+
 .sgs-open-status__pill {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5em;
 	margin: 0;
 	padding-top: var(--sgs-os-pill-pad-top, 0.25em);
 	padding-right: var(--sgs-os-pill-pad-right, 0.75em);

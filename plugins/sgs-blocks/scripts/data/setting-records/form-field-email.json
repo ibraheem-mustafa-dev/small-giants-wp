@@ -1645,17 +1645,17 @@
    "v": "removed"
   },
   {
-   "fp": "35421711af234e8f",
+   "fp": "2d2599d696d6d10a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "af025c031c05923c",
+   "fp": "d3ea02687549ce43",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "82f76ecb662195b0",
+   "fp": "e575fba9f13fed41",
    "v": "proved",
    "kind": "value"
   },
@@ -1705,17 +1705,17 @@
    "kind": "switched-on"
   },
   {
-   "fp": "95027e8ae51d56d0",
+   "fp": "26f025ae665370fc",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7c54536bdfa371b1",
+   "fp": "68f86ac93a925620",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3e0995bfeb2b4a69",
+   "fp": "2102759fe07256b9",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -1747,32 +1747,32 @@
    "kind": "switched-on"
   },
   {
-   "fp": "b6f9b21b8391318e",
+   "fp": "2f79dfb0d9b5abea",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "ac492a60c72a2782",
+   "fp": "28935c7041fdb381",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "49416973ca8876dc",
+   "fp": "2601f41f10ca2e6a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7735850357333ea2",
+   "fp": "02c9199db7a0fdf7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "81a850b99e03e87c",
+   "fp": "a8e5eeb640e97e4c",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a849060244274208",
+   "fp": "e645c865e68c669c",
    "v": "proved",
    "kind": "value"
   },
@@ -1807,32 +1807,32 @@
    "kind": "switched-on"
   },
   {
-   "fp": "ab29fa033e6717ab",
+   "fp": "1bb811fa84534c65",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "23993770ac5c1db4",
+   "fp": "56a904a1284b988a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8e51de17aea37f6b",
+   "fp": "6503b1b6eea1243c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "174d00a37321d08c",
+   "fp": "9e638afb6e419e73",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "cab7493b8c0e9471",
+   "fp": "93f75166c36d2ce5",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7c80aa3f3b0362dd",
+   "fp": "d670bc9c403d48b7",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -2082,13 +2082,13 @@
    "includes/media/cover-crop.php": "ece168a9489999db",
    "includes/media/emit-none.php": "1ba00d29ff0a8545",
    "includes/media/hidden-render.php": "f39dff5458298df6",
-   "includes/media/layout-width.php": "2e5f741e43f3e102",
+   "includes/media/layout-width.php": "c761e37bf66cc826",
    "includes/media/media-values.php": "9a198d74dbc1add6",
-   "includes/media/render-background.php": "093be1f920818d43",
+   "includes/media/render-background.php": "f17f66ce99d9f917",
    "includes/media/render-chrome.php": "c2c36b270e22ad6f",
-   "includes/media/render-picture.php": "31a9a0a48e9b5e16",
-   "includes/media/render-slot.php": "8df0354db2f1c795",
-   "includes/media/render-sources.php": "67ecf4d89213d771",
+   "includes/media/render-picture.php": "4a5580ab69b53107",
+   "includes/media/render-slot.php": "b5db106c85e298cd",
+   "includes/media/render-sources.php": "7021d9ed0a9f9691",
    "includes/media/tier-embed.php": "32d8be4a7f8057e4",
    "includes/media/tier-svg.php": "204453d78ccf89a4",
    "includes/motion/class-sgs-fold-scan.php": "02a255350e1e8eaf",
@@ -2133,7 +2133,7 @@
    "includes/motion/scroll-ownership.php": "100e01e7fa3971db",
    "includes/motion/support-registration.php": "80a096f7c80fbe48",
    "includes/price-trim-zeros.php": "f1d1e5c401c37059",
-   "includes/product-card-media.php": "368f6794f194e041",
+   "includes/product-card-media.php": "45986eb808520bc6",
    "includes/product-card-no-photo.php": "3316b296abc3b09d",
    "includes/product-collection-empty-detection.php": "f44b7ae2508d5f63",
    "includes/product-field-values.php": "ebd5a3deff129347",
@@ -2190,6 +2190,8 @@
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",
    "reach:assets/css/view-transitions.css": "931df1d47b6bd10e",
+   "reach:assets/css/wc-blocktheme-kept.css": "7719e3bc790ff1b3",
+   "reach:assets/css/wc-classic-kept.css": "60c44c96a2bb9aeb",
    "reach:src/shared/carousel/arrows-row.css": "6146ae8aa29fbb09",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
    "fixture-entry": "2efc608d230e538d",
