@@ -348,6 +348,12 @@ function frameScale( tree ) {
 	return 4 === box.length && box.every( Number.isFinite ) && box[ 2 ] > 0 && box[ 2 ] === box[ 3 ] ? { k: FRAME / box[ 2 ], x: box[ 0 ], y: box[ 1 ] } : { k: 1, x: 0, y: 0 };
 }
 
+// A stroke width in user units: a bare number or one in px; NaN for anything else (calc(), em, %, empty).
+export const strokeWidthOf = ( raw ) => {
+	const m = /^(\d+(?:\.\d+)?|\.\d+)(?:px)?$/.exec( String( raw ).trim() );
+	return m ? Number( m[ 1 ] ) : NaN;
+};
+
 // The ink an svg mark draws, in the units of its viewBox: { w, h, box: [ x, y, w, h ] }, or null where the markup is not one svg with a
 // viewBox and drawing elements, or draws through a transform, a use, an image or a nested viewport (whose geometry is then not the
 // root's). The extent is the sampled outline of every drawing element (lines, curves and arcs included: shapePoints) widened by one stroke
@@ -370,10 +376,34 @@ export function svgInkExtent( markup ) {
 		return null;
 	}
 	const stroked = ( e ) => 'none' !== String( e.attrs.stroke ?? tree.attrs.stroke ?? 'none' ).trim();
-	// A stroke width read from the page's computed style carries its unit ("2px"): the number in front of it is the width in user units' scale.
-	const line = Math.max( 0, ...shapes.filter( stroked ).map( ( e ) => Number.parseFloat( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 ) ) );
+	// A stroke width is a number of user units, bare or in px (a page read gives "2px"). Any other form (a calc(), em or % length, an empty
+	// value) is no width this reader can resolve, so the extent is not read and the box stands.
+	const widths = shapes.filter( stroked ).map( ( e ) => strokeWidthOf( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 ) );
+	if ( widths.some( ( v ) => ! Number.isFinite( v ) ) ) {
+		return null;
+	}
+	const line = Math.max( 0, ...widths );
 	const [ xs, ys ] = [ points.map( ( p ) => p[ 0 ] ), points.map( ( p ) => p[ 1 ] ) ];
 	return { w: Math.max( ...xs ) - Math.min( ...xs ) + line, h: Math.max( ...ys ) - Math.min( ...ys ) + line, box };
+}
+
+// Whether an svg mark draws its own ground: a filled shape that spans the whole viewBox (95% on both axes) with other shapes drawn on
+// it (a badge: a green disc with a white tick). Such a mark is the icon's tile as much as its glyph, so its ink is not its size.
+export function drawsOwnGround( markup ) {
+	const tree = parseTree( String( markup ?? '' ) );
+	const box = String( tree?.attrs?.viewBox ?? '' ).trim().split( /[\s,]+/ ).map( Number );
+	if ( ! tree || 'svg' !== tree.name || 4 !== box.length || box.some( ( v ) => ! Number.isFinite( v ) ) || ! ( box[ 2 ] > 0 ) || ! ( box[ 3 ] > 0 ) ) {
+		return false;
+	}
+	const shapes = shapesOf( tree );
+	return shapes.length > 1 && shapes.some( ( e ) => {
+		if ( 'none' === String( e.attrs.fill ?? tree.attrs.fill ?? 'currentColor' ).trim() ) {
+			return false;
+		}
+		const pts = shapePoints( e ).filter( ( p ) => p.every( Number.isFinite ) );
+		const span = ( k ) => ( pts.length ? Math.max( ...pts.map( ( p ) => p[ k ] ) ) - Math.min( ...pts.map( ( p ) => p[ k ] ) ) : 0 );
+		return span( 0 ) >= 0.95 * box[ 2 ] && span( 1 ) >= 0.95 * box[ 3 ];
+	} );
 }
 
 const outlineCache = new WeakMap();

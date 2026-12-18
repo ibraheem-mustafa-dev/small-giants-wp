@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import { brandBySlug } from './brand-registry.mjs';
 import { inkShare, lucideSvg } from './apply-chrome-closeicon.mjs';
-import { svgInkExtent } from './fill-icon.mjs';
+import { svgInkExtent, drawsOwnGround } from './fill-icon.mjs';
 
 const PARTS = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts;
 
@@ -24,13 +24,7 @@ const PARTS = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', 
 // (its last step names the part); `attributes` the node's saved settings; `glyph` whether the skeleton read the draft's own glyph at the
 // slot (the target's `glyph`).
 export function liveGlyphSvg( { block, slot, attributes = {}, glyph = false } ) {
-	// The part is the last class step; a trailing `svg` or `img` step is the drawing inside it (`.sgs-icon__glyph > svg`).
-	const steps = String( slot ?? '' ).split( /\s*>\s*|\s+/ ).filter( Boolean );
-	while ( steps.length > 1 && /^(?:svg|img)$/i.test( steps.at( -1 ) ) ) {
-		steps.pop();
-	}
-	const part = steps.pop()?.replace( /^\./, '' );
-	const entry = PARTS[ block ]?.[ part ];
+	const entry = partEntry( block, slot );
 	if ( ! entry || ( 'glyph' === entry.whenRead && ! glyph ) ) {
 		return null;
 	}
@@ -41,6 +35,16 @@ export function liveGlyphSvg( { block, slot, attributes = {}, glyph = false } ) 
 		return selectedGlyphSvg( entry.icon, attributes );
 	}
 	return entry.lucide ? lucideSvg( attributes[ entry.lucide.attr ] || entry.lucide.default ) : null;
+}
+
+// The data/glyph-parts.json entry of the part a calibrated slot names (its last class step; a trailing `svg` or `img` step is the drawing
+// inside the part, `.sgs-icon__glyph > svg`), or undefined.
+function partEntry( block, slot ) {
+	const steps = String( slot ?? '' ).split( /\s*>\s*|\s+/ ).filter( Boolean );
+	while ( steps.length > 1 && /^(?:svg|img)$/i.test( steps.at( -1 ) ) ) {
+		steps.pop();
+	}
+	return PARTS[ block ]?.[ steps.pop()?.replace( /^\./, '' ) ];
 }
 
 // The svg a block draws when one of its settings picks the glyph's source (data/glyph-parts.json `icon`: `source` names the setting that
@@ -70,6 +74,29 @@ export function draftInkShare( markup ) {
 
 const HALF = ( v ) => Math.round( v * 2 ) / 2;
 
+// The size that draws a draft glyph's ink, for one width: `read` the draft's glyphInk, `box` its box in px (or null), `live` the share the
+// block's own glyph fills of its box. Returns { size, ink, share } or { held } (why the box stands, as the note's reason) or null where there is no ink
+// to size by.
+function judge( read, box, live ) {
+	// An icon that draws its own tile (a visible background or border on the glyph element, or a mark whose own shapes include a filled
+	// disc across the whole viewBox) is sized by its box: the tile is part of what is seen, so its ink is not its size.
+	if ( read.boxed ) {
+		return { held: 'the draft glyph element paints a background or border of its own' };
+	}
+	if ( read.markup && drawsOwnGround( read.markup ) ) {
+		return { held: 'the draft svg draws its own filled ground across its whole viewBox' };
+	}
+	const share = read.markup ? draftInkShare( read.markup ) : null;
+	if ( read.markup && ! ( share > 0 ) ) {
+		return { held: 'the ink of the draft svg could not be read (a transform, a use, or a stroke width that is not a number or px)' };
+	}
+	if ( share > 1 ) {
+		return { held: `the draft svg draws ${ Math.round( share * 1000 ) / 10 }% of its viewBox, which is more than a glyph fills` };
+	}
+	const ink = read.text ? Math.max( read.text.w, read.text.h ) : share > 0 && box ? share * box : null;
+	return ink > 0 ? { size: HALF( ink / live ), ink, share } : null;
+}
+
 // The size per width that draws the live glyph's ink as large as the draft's. `draft`: width -> the value being written for `prop` (a px
 // length: the size the draft draws its glyph's box at); `snaps`: width -> the draft read (its `glyphInk`). Returns { draft, notes }: the
 // draft with the widths this sizes replaced, and one note naming each (the box value it replaced, the shares).
@@ -85,19 +112,101 @@ export function sizeByInk( { block, slot, attributes, glyph = false, prop, draft
 	}
 	const sized = { ...draft };
 	for ( const [ w, value ] of Object.entries( draft ) ) {
-		const px = /^(\d+(?:\.\d+)?)px$/.exec( String( value ).trim() )?.[ 1 ];
 		const read = snaps?.[ w ]?.glyphInk;
-		const share = read?.markup ? draftInkShare( read.markup ) : null;
-		const ink = read?.text ? Math.max( read.text.w, read.text.h ) : share > 0 && px ? share * Number( px ) : null;
-		if ( ! ( ink > 0 ) ) {
+		if ( ! read || ( ! read.markup && ! read.text ) ) {
 			continue;
 		}
-		const size = HALF( ink / live );
-		if ( `${ size }px` !== String( value ).trim() ) {
-			sized[ w ] = `${ size }px`;
-			out.notes.push( `at ${ w }: the draft glyph draws ${ Math.round( ink * 100 ) / 100 }px of ink${ read.text ? '' : ` (${ Math.round( share * 1000 ) / 10 }% of its ${ value } box)` }; the block's own glyph fills ${ Math.round( live * 1000 ) / 10 }% of its size, so ${ size }px` );
+		// The box in px: the declared px length, or, for rem, em, % and the like, the box the page rendered at this width.
+		const declared = /^(\d+(?:\.\d+)?)px$/.exec( String( value ).trim() )?.[ 1 ];
+		const rendered = snaps?.[ w ]?.rect?.[ 'height' === prop ? 'h' : 'w' ];
+		const box = declared ? Number( declared ) : Number.isFinite( rendered ) && rendered > 0 ? rendered : null;
+		const j = judge( read, box, live );
+		if ( j?.held ) {
+			out.notes.push( `at ${ w }: the box ${ value } stands: ${ j.held }` );
+			continue;
+		}
+		if ( ! j ) {
+			continue;
+		}
+		// A draft box the page rendered (not a px length) that the ink already fills keeps the length the draft declared.
+		if ( `${ j.size }px` !== String( value ).trim() && ! ( ! declared && box && Math.abs( j.size - box ) < 0.25 ) ) {
+			sized[ w ] = `${ j.size }px`;
+			out.notes.push( `at ${ w }: the draft glyph draws ${ Math.round( j.ink * 100 ) / 100 }px of ink${ read.text ? '' : ` (${ Math.round( j.share * 1000 ) / 10 }% of its ${ value } box${ declared ? '' : `, ${ box }px as drawn` }` }) so the block's glyph (${ Math.round( live * 1000 ) / 10 }% of its box) is ${ j.size }px` );
 		}
 	}
 	out.draft = sized;
+	return out;
+}
+
+// ---- The space the ink sizing takes from the box ----
+// The block's glyph is sized by ink, so it fills its box where the draft's box held ink and air: a 21px draft box of 17.5px ink becomes a 17.5px
+// glyph, and the button is 3.5px narrower. The draft centres its ink in its box, so the lost space is (box - size)/2 on each side of the glyph:
+// on the side of the button the glyph sits at (that side's padding), and on the side towards the label (the gap between them); an icon on its
+// own gets it on all four paddings. The same on the height where the glyph sets the button's height. A glyph part carries `inset` in
+// data/glyph-parts.json where its block holds the glyph between the padding and the gap of one element (`inset.slot`, the calibrated slot of that
+// element); the padding and gap props there take the lost space.
+
+// The glyph target and the element that holds it, for a node whose block lists an `inset`: { glyph, holder, live } or null.
+function insetTargets( { block, attributes, targets } ) {
+	for ( const t of targets ?? [] ) {
+		const entry = partEntry( block, t.slot );
+		const live = entry?.inset ? inkShare( liveGlyphSvg( { block, slot: t.slot, attributes, glyph: !! t.glyph } ) ?? '' ) : null;
+		const holder = entry?.inset ? targets.find( ( h ) => h.slot === entry.inset.slot ) : null;
+		if ( live > 0 && holder ) {
+			return { glyph: t, holder, live };
+		}
+	}
+	return null;
+}
+
+const SIDE = /^padding-(top|right|bottom|left)$/;
+const GAPS = [ 'gap', 'row-gap', 'column-gap' ];
+const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ).trim() ) ? parseFloat( v ) : NaN );
+const round2 = ( v ) => Math.round( v * 100 ) / 100;
+
+// The padding or gap value of the element that holds the glyph, with the space ink sizing took from the glyph's box added back. `reads`: the
+// draft read per width (`reads.widths[ w ][ target id ]`), `target` the element being resolved, `prop` the property, `draft` width -> value
+// (a px length). Returns { draft, notes } with the widths changed replaced; unchanged where the block lists no inset, the property is not one
+// the space lands on, the glyph was held by its box, or the draft's box was no larger than the glyph the block draws.
+export function insetByInk( { block, attributes, targets, target, prop, draft, reads } ) {
+	const out = { draft, notes: [] };
+	const side = SIDE.exec( prop )?.[ 1 ];
+	if ( ! side && ! GAPS.includes( prop ) ) {
+		return out;
+	}
+	const found = insetTargets( { block, attributes, targets } );
+	if ( ! found || found.holder.id !== target.id ) {
+		return out;
+	}
+	const next = { ...draft };
+	for ( const [ w, value ] of Object.entries( draft ) ) {
+		const root = reads.widths?.[ w ]?.[ target.id ];
+		const g = reads.widths?.[ w ]?.[ found.glyph.id ];
+		const read = g?.glyphInk;
+		const held = px( value );
+		if ( ! root || ! g || ! read || ! ( held >= 0 ) || ! ( root.rect?.w > 0 ) || ! ( g.rect?.w > 0 ) ) {
+			continue;
+		}
+		const j = judge( read, g.rect.w, found.live );
+		const lost = j?.size > 0 ? g.rect.w - j.size : 0;
+		if ( ! ( lost > 0.25 ) ) {
+			continue;
+		}
+		// What else the element holds: nothing (an icon on its own), or a label and a gap on one side of the glyph.
+		const pad = ( k ) => px( root.styles?.[ `padding-${ k }` ] ) || 0;
+		const wide = root.rect.w - pad( 'left' ) - pad( 'right' ) - g.rect.w;
+		const iconOnly = wide <= 1;
+		const outer = g.rect.x + g.rect.w / 2 < root.rect.x + root.rect.w / 2 ? 'left' : 'right';
+		const tall = root.rect.h - pad( 'top' ) - pad( 'bottom' ) - g.rect.h <= 1;
+		const lostH = g.rect.h - j.size;
+		const give = side
+			? ( 'top' === side || 'bottom' === side ? ( tall && lostH > 0.25 ? lostH / 2 : 0 ) : iconOnly || side === outer ? lost / 2 : 0 )
+			: iconOnly ? 0 : lost / 2;
+		if ( give > 0 ) {
+			next[ w ] = `${ round2( held + give ) }px`;
+			out.notes.push( `at ${ w }: ${ prop } ${ value } becomes ${ next[ w ] }: the ${ g.rect.w }px glyph box is drawn ${ j.size }px by ink, and the space goes to the ${ side ? 'padding' : 'gap' }` );
+		}
+	}
+	out.draft = next;
 	return out;
 }

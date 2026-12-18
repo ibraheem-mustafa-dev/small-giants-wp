@@ -513,6 +513,15 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				clearTimeout( cut );
 			}
 		}
+		// Whether the glyph element paints a ground or an edge of its own (a visible background colour or image, or a border): an icon that
+		// draws its own tile is sized by its box, not by the ink inside the tile (lib/fill-glyph-ink.mjs::sizeByInk).
+		if ( snap.glyphInk ) {
+			const gcs = getComputedStyle( el );
+			const alpha = ( /^rgba?\(([^)]*)\)$/.exec( gcs.backgroundColor ) || [] )[ 1 ]?.split( /[\s,/]+/ ).filter( Boolean )[ 3 ];
+			const grounded = ( gcs.backgroundColor && 'transparent' !== gcs.backgroundColor && ! /^rgba?\(.*(?:,|\/)\s*0(?:\.0+)?\s*\)$/.test( gcs.backgroundColor ) && '0' !== alpha ) || 'none' !== gcs.backgroundImage;
+			const edged = [ 'Top', 'Right', 'Bottom', 'Left' ].some( ( side ) => parseFloat( gcs[ `border${ side }Width` ] ) > 0 && 'none' !== gcs[ `border${ side }Style` ] && 'hidden' !== gcs[ `border${ side }Style` ] );
+			snap.glyphInk.boxed = Boolean( grounded || edged );
+		}
 		// The stroke of the one svg this element is or holds: its first stroked drawing element's computed stroke width (user units), the
 		// svg's drawn width and its viewBox's width, and whether the stroke is set not to scale (vector-effect: non-scaling-stroke). The
 		// width the line paints on screen is `strokeRendered` of these (lib/fill-caret-stroke.mjs). null when there is no one svg, no

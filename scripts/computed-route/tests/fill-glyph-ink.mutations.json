@@ -1,20 +1,20 @@
 [
 	{
 		"file": "lib/fill-glyph-ink.mjs",
-		"find": "const size = HALF( ink / live );",
-		"replace": "const size = HALF( ink );",
+		"find": "return ink > 0 ? { size: HALF( ink / live ), ink, share } : null;",
+		"replace": "return ink > 0 ? { size: HALF( ink ), ink, share } : null;",
 		"why": "the live glyph's share is ignored: the draft's ink is written as the size"
 	},
 	{
 		"file": "lib/fill-glyph-ink.mjs",
-		"find": "const size = HALF( ink / live );",
-		"replace": "const size = HALF( ink * live );",
+		"find": "return ink > 0 ? { size: HALF( ink / live ), ink, share } : null;",
+		"replace": "return ink > 0 ? { size: HALF( ink * live ), ink, share } : null;",
 		"why": "the share multiplies instead of dividing"
 	},
 	{
 		"file": "lib/fill-glyph-ink.mjs",
-		"find": "share > 0 && px ? share * Number( px ) : null;",
-		"replace": "share > 0 && px ? Number( px ) : null;",
+		"find": "share > 0 && box ? share * box : null;",
+		"replace": "share > 0 && box ? box : null;",
 		"why": "the draft asset's share of its viewBox is ignored: the box is its ink"
 	},
 	{
@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-glyph-ink.mjs",
-		"find": "const entry = PARTS[ block ]?.[ part ];",
-		"replace": "const entry = Object.values( PARTS ).map( ( p ) => p[ part ] ).find( Boolean ) ?? PARTS[ block ]?.[ part ];",
+		"find": "return PARTS[ block ]?.[ steps.pop()?.replace( /^\\./, '' ) ];",
+		"replace": "const part = steps.pop()?.replace( /^\\./, '' );\n\treturn Object.values( PARTS ).map( ( p ) => p[ part ] ).find( Boolean ) ?? PARTS[ block ]?.[ part ];",
 		"why": "a part of another block with the same class takes the entry"
 	},
 	{
@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/fill-icon.mjs",
-		"find": "const line = Math.max( 0, ...shapes.filter( stroked )",
-		"replace": "const line = Math.max( 0, ...shapes.filter( () => true )",
+		"find": "const widths = shapes.filter( stroked ).map(",
+		"replace": "const widths = shapes.filter( () => true ).map(",
 		"why": "a filled mark is widened by a stroke it does not draw"
 	},
 	{
@@ -52,18 +52,6 @@
 		"find": "|| 'transform' in e.attrs ) ) {",
 		"replace": ") ) {",
 		"why": "a drawing through a transform is read as if untransformed"
-	},
-	{
-		"file": "lib/fill-read-collect.mjs",
-		"find": "/<svg\\b/i.test( body ) && ( snap.glyphInk = { text: null, markup: body } );",
-		"replace": "snap.glyphInk = null;",
-		"why": "an svg file's source is never carried"
-	},
-	{
-		"file": "lib/fill-read-collect.mjs",
-		"find": "[ ...typed ].length <= 2",
-		"replace": "[ ...typed ].length <= 20",
-		"why": "a box of words is read as a typed glyph"
 	},
 	{
 		"file": "lib/fill-glyph-ink.mjs",
@@ -76,18 +64,6 @@
 		"find": "...( node.draftSlotGlyphs?.[ slot ] ? { glyph: true } : {} ), ...( reveal ? { reveal } : {} )",
 		"replace": "...( reveal ? { reveal } : {} )",
 		"why": "the glyph mark never reaches Fill's target"
-	},
-	{
-		"file": "lib/fill-read-collect.mjs",
-		"find": "{ signal: ctl.signal }",
-		"replace": "{}",
-		"why": "the asset request has no cut-off, so one asset that never answers hangs the read"
-	},
-	{
-		"file": "lib/fill-read-collect.mjs",
-		"find": "setTimeout( () => ctl.abort(), 3000 )",
-		"replace": "setTimeout( () => ctl.abort(), 3000000 )",
-		"why": "the cut-off is so long the read waits on a hung asset"
 	},
 	{
 		"file": "lib/fill-glyph-ink.mjs",
@@ -151,8 +127,146 @@
 	},
 	{
 		"file": "lib/fill-icon.mjs",
-		"find": "Number.parseFloat( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 )",
+		"find": "strokeWidthOf( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 )",
 		"replace": "Number( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 )",
 		"why": "a stroke width with a unit (\"2px\", as a page read gives it) is not a number, so a stroked outline has no ink read"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( read.boxed ) {",
+		"replace": "if ( false ) {",
+		"why": "a draft glyph element with its own background or border is sized by its ink"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( read.markup && drawsOwnGround( read.markup ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a badge that draws its own disc is sized by the badge (58px for a 40px box)"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( share > 1 ) {",
+		"replace": "if ( false ) {",
+		"why": "a draft whose ink is more than its viewBox is sized by that ink"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "Number.isFinite( rendered ) && rendered > 0 ? rendered : null",
+		"replace": "null",
+		"why": "a draft icon declared in rem, em or % is never ink-sized"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "! ( ! declared && box && Math.abs( j.size - box ) < 0.25 )",
+		"replace": "true",
+		"why": "a rem box the ink already fills is rewritten as a px length"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "if ( widths.some( ( v ) => ! Number.isFinite( v ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an unreadable stroke width (calc, em, %, empty) is read as a number"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "(?:px)?$/.exec( String( raw ).trim() )",
+		"replace": "$/.exec( String( raw ).trim() )",
+		"why": "a px stroke width is not read"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "(?:px)?$/.exec( String( raw ).trim() )",
+		"replace": "(?:px|em|%)?$/.exec( String( raw ).trim() )",
+		"why": "an em or % stroke width is read as user units"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "span( 0 ) >= 0.95 * box[ 2 ] && span( 1 ) >= 0.95 * box[ 3 ]",
+		"replace": "span( 0 ) >= 0.3 * box[ 2 ] && span( 1 ) >= 0.3 * box[ 3 ]",
+		"why": "a disc across a third of the viewBox counts as the mark's own ground"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "return [ ...placeRootBox( st, rec, ref, cal ), ...pinInkTile( st, rec, ref, cal ) ];",
+		"replace": "return placeRootBox( st, rec, ref, cal );",
+		"why": "a tile whose glyph is sized by ink is never pinned, so it shrinks with the glyph"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": " || ! st.inkSized?.has( rec.index ) ) {",
+		"replace": " ) {",
+		"why": "every node with a painted part is pinned, whether or not the ink changed its glyph"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": " && paintsTile( s ) ) ) {",
+		"replace": " ) ) {",
+		"why": "a part that paints no background or border is pinned as a tile"
+	},
+	{
+		"file": "lib/fill-shared-box.mjs",
+		"find": "Object.keys( node.attributes?.[ r.attr_name ] ?? {} ).length ) {",
+		"replace": "false ) {",
+		"why": "a size the node already holds is written over"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "&& ( st.inkSized ??= new Set() ).add( rec.index );",
+		"replace": "&& false;",
+		"why": "Fill never records that the ink changed a glyph, so no tile is pinned"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "iconOnly || side === outer ? lost / 2 : 0",
+		"replace": "iconOnly || side === outer ? lost : 0",
+		"why": "the outer padding gets the whole lost space instead of half"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "iconOnly || side === outer ? lost / 2 : 0",
+		"replace": "true ? lost / 2 : 0",
+		"why": "both side paddings get it whichever side the glyph is on"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "( tall && lostH > 0.25 ? lostH / 2 : 0 )",
+		"replace": "( lostH > 0.25 ? lostH / 2 : 0 )",
+		"why": "the vertical padding takes it where the label sets the height"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": ": iconOnly ? 0 : lost / 2;",
+		"replace": ": lost / 2;",
+		"why": "an icon-only button gives space to a gap it does not have"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": ": iconOnly ? 0 : lost / 2;",
+		"replace": ": 0;",
+		"why": "the gap never gets its half"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( ! found || found.holder.id !== target.id ) {",
+		"replace": "if ( ! found ) {",
+		"why": "the padding of every element of the node takes the space, not the holder's"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "targets.find( ( h ) => h.slot === entry.inset.slot )",
+		"replace": "targets.at( -1 )",
+		"why": "the element that holds the glyph is taken as the last target, not the slot the data names"
+	},
+	{
+		"file": "data/glyph-parts.json",
+		"find": "\"sgs-whatsapp-cta__icon\": { \"brand\": \"whatsapp\", \"renders\": \"sgs_whatsapp_glyph_svg( 'sgs-whatsapp-cta__icon'\", \"inset\"",
+		"replace": "\"sgs-whatsapp-cta__icon\": { \"brand\": \"whatsapp\", \"renders\": \"sgs_whatsapp_glyph_svg( 'sgs-whatsapp-cta__icon'\", \"insetx\"",
+		"why": "the WhatsApp button lists no inset"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "const inset = insetByInk( {",
+		"replace": "const inset = { draft, notes: [] } || insetByInk( {",
+		"why": "Fill never gives the space back"
 	}
 ]

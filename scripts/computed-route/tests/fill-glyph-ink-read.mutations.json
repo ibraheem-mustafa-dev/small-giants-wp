@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "/<svg\\b/i.test( body ) && ( snap.glyphInk = { text: null, markup: body } );",
+		"replace": "snap.glyphInk = null;",
+		"why": "an svg file's source is never carried"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "[ ...typed ].length <= 2",
+		"replace": "[ ...typed ].length <= 20",
+		"why": "a box of words is read as a typed glyph"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "{ signal: ctl.signal }",
+		"replace": "{}",
+		"why": "the asset request has no cut-off, so one asset that never answers hangs the read"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "setTimeout( () => ctl.abort(), 3000 )",
+		"replace": "setTimeout( () => ctl.abort(), 3000000 )",
+		"why": "the cut-off is so long the read waits on a hung asset"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "snap.glyphInk.boxed = Boolean( grounded || edged );",
+		"replace": "snap.glyphInk.boxed = false;",
+		"why": "the draft read never reports a boxed glyph"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "snap.glyphInk.boxed = Boolean( grounded || edged );",
+		"replace": "snap.glyphInk.boxed = Boolean( grounded );",
+		"why": "a border alone is no tile"
+	}
+]
