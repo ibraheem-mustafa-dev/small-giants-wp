@@ -43,8 +43,8 @@
  },
  {
   "file": "lib/run-framework-db.mjs",
-  "find": "\tprocess.on( 'exit', () => {",
-  "replace": "\tprocess.on( 'beforeExit-never', () => {",
+  "find": "\tprocess.on( 'exit', () => removeCopy( file ) );",
+  "replace": "\tprocess.on( 'beforeExit-never', () => removeCopy( file ) );",
   "why": "the copy stays after the run ends"
  },
  {
