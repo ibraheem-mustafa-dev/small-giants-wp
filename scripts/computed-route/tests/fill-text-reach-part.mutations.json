@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );",
+		"replace": "st.flat[ rec.index ].attributes );",
+		"why": "the read elements are never handed to the ordering, so the heading is asked first"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "const depth = ( slot ) => LOOSE( slot ).split( ' > ' ).length;",
+		"replace": "const depth = ( slot ) => 0;",
+		"why": "the parts that reach are kept in calibration order, so an inner part can come first"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "filter( ( p ) => ! reachesChildBlock( p, cal?.block ) && ! layoutHolder(",
+		"replace": "filter( ( p ) => ! reachesChildBlock( p ) && ! layoutHolder(",
+		"why": "the block's own root class opening a calibrated path is taken for a nested block, so the item parts are never asked"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "const reach = rest.filter( reaching )",
+		"replace": "const reach = rest.filter( () => false )",
+		"why": "no part is put first for reaching a read element"
+	}
+]

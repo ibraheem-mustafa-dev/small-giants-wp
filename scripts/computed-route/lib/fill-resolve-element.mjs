@@ -451,7 +451,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			}
 		}
 		const fluid = fluidSamples( st, target, layer, prop );
-		const alternates = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes );
+		const alternates = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );
 		// The draft's value of a property on another of the node's elements, read at its calibrated slot (a per-device mode is
 		// checked against all of them, lib/resolve.mjs::resolveDiscovered `drawnAt`); a painted layer is judged alone.
 		const drawnAt = layer ? null : ( at, p, w ) => {

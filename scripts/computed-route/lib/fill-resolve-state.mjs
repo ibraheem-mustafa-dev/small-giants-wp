@@ -75,7 +75,9 @@ export function valueText( draft, of = null ) {
 // Whether a calibrated slot path reaches an element of a block nested in this one: a step named by another block's root
 // class (`.sgs-button`, `.sgs-button:nth-of-type(1)`), where the block's own parts are BEM elements (`.sgs-container__inner`).
 // A setting at such a slot (a parent's `child*` setting) is read from the nested block's own element, never from the parent's.
-export const reachesChildBlock = ( slot ) => String( slot ?? '' ).split( /\s*>\s*|\s+/ ).some( ( step ) => /^\.sgs-[a-z0-9]+(?:-[a-z0-9]+)*(?::nth-of-type\(\d+\))?$/.test( step ) );
+// The block's own root class (`own`, the block's name as its class: `sgs/icon-list` is `.sgs-icon-list`) opening a calibrated path is
+// the block itself, not a nested one (`.sgs-icon-list > .sgs-icon-list__item`).
+export const reachesChildBlock = ( slot, own = null ) => String( slot ?? '' ).split( /\s*>\s*|\s+/ ).some( ( step, i ) => ! ( 0 === i && own && step === `.${ String( own ).replace( '/', '-' ) }` ) && /^\.sgs-[a-z0-9]+(?:-[a-z0-9]+)*(?::nth-of-type\(\d+\))?$/.test( step ) );
 
 // The box and paint properties a block's settings paint on a part of the element's own box: the border family, radius
 // corners, background, box-shadow, opacity and overflow.
@@ -134,19 +136,30 @@ export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) 
 	// A slot another target reads, or one inside such a target's element: that element's own business.
 	const others = [ ...taken ].filter( ( t ) => t !== String( own ?? '' ) );
 	const othersRead = ( p ) => others.some( ( t ) => String( p ?? '' ) === t || String( p ?? '' ).startsWith( `${ t } > ` ) );
-	return Object.values( cal?.settings || {} ).filter( ( s ) => paintedProps( s ).some( ( q ) => names.has( q ) ) && ! s.state && ( carried || ! ( s.slots || [ s.slot ] ).some( othersRead ) ) ).flatMap( ( s ) => [ ...( s.slots || [ s.slot ] ), ...( s.reaches || [] ) ] ).filter( ( p ) => ! reachesChildBlock( p ) && ! layoutHolder( p ) && ( carried || ( ! taken.has( String( p ?? '' ) ) && ! othersRead( p ) && ownBox( cal, own, String( p ?? '' ) ) ) ) );
+	return Object.values( cal?.settings || {} ).filter( ( s ) => paintedProps( s ).some( ( q ) => names.has( q ) ) && ! s.state && ( carried || ! ( s.slots || [ s.slot ] ).some( othersRead ) ) ).flatMap( ( s ) => [ ...( s.slots || [ s.slot ] ), ...( s.reaches || [] ) ] ).filter( ( p ) => ! reachesChildBlock( p, cal?.block ) && ! layoutHolder( p ) && ( carried || ( ! taken.has( String( p ?? '' ) ) && ! othersRead( p ) && ownBox( cal, own, String( p ?? '' ) ) ) ) );
 }
 
 // The slots an inherited property read on the node's root is asked of (alternateSlots), the part that holds the node's own words
 // first: the words the root holds are drawn by that part, so it inherits what the root reads, where the block's other words parts
 // (a card's title and subline, which only another way of drawing the block shows) do not exist on the node. A part counts when
 // the node's text setting for it holds words. Any other property, or a read on another element, keeps the order.
-export function textPartFirst( cal, prop, slots, own, attributes = {} ) {
+// The parts no node words hold come after the parts that reach an element the node reads (`readSlots`, the slots below the root the
+// node's targets name): a setting whose calibrated `reaches` list holds a read element paints the words the draft styles there, so a
+// block that draws a list heading and item descriptions it has no words for (an icon list of links) takes the root's size on its item
+// setting, which reaches the link, and never on the heading or description, which the node does not draw. Of the parts that reach, the
+// outermost comes first: its value inherits down to the inner parts (the item's size reaches the text, the link and the icon).
+export function textPartFirst( cal, prop, slots, own, attributes = {}, readSlots = [] ) {
 	if ( ! INHERITED.includes( prop ) || '' !== LOOSE( own ?? '' ) ) {
 		return slots;
 	}
 	const text = Object.entries( cal?.text || {} ).filter( ( [ name, x ] ) => x?.path && 'string' === typeof attributes?.[ name ] && '' !== attributes[ name ].trim() ).map( ( [ , x ] ) => LOOSE( x.path ) );
-	return [ ...slots.filter( ( s ) => text.includes( LOOSE( s ) ) ), ...slots.filter( ( s ) => ! text.includes( LOOSE( s ) ) ) ];
+	const read = readSlots.filter( ( r ) => '' !== LOOSE( r ?? '' ) ).map( LOOSE );
+	const reaching = ( slot ) => read.length > 0 && Object.values( cal?.settings || {} ).some( ( c ) => ( c.slots || [ c.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) ) && ( c.reaches || [] ).some( ( r ) => read.includes( LOOSE( r ) ) ) );
+	const depth = ( slot ) => LOOSE( slot ).split( ' > ' ).length;
+	const words = slots.filter( ( s ) => text.includes( LOOSE( s ) ) );
+	const rest = slots.filter( ( s ) => ! text.includes( LOOSE( s ) ) );
+	const reach = rest.filter( reaching ).map( ( s, i ) => ( { s, i } ) ).sort( ( a, b ) => depth( a.s ) - depth( b.s ) || a.i - b.i ).map( ( x ) => x.s );
+	return [ ...words, ...reach, ...rest.filter( ( s ) => ! reaching( s ) ) ];
 }
 
 export const RADIUS_CORNERS = [ 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius' ];
