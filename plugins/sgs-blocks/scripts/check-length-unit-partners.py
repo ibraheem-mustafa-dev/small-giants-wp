@@ -155,8 +155,10 @@ ALLOW_RUNTIME = {
         ("the route looks `<attr>Unit` up in the block's own schema and reads it only when the schema declares it",
          ('schema[ `${ attr }Unit` ]', 'schema[ `${ row.attr_name }Unit` ]')),
     'scripts/computed-route/lib/resolve.mjs':
-        ("the route looks `<attr>Unit` up in the block's own schema and reads it only when the schema declares it",
-         ('schema[ `${ attr }Unit` ]',)),
+        ("the route looks `<attr>Unit` up in the block's own schema and reads it only when the schema declares it; "
+         "for a line height it also asks the framework DB for the extension's `<attr>Unit` row, a typography unit "
+         "(TypographyControls) read only where the DB declares it",
+         ('schema[ `${ attr }Unit` ]', "all( block, `${ r.attr_name }Unit`, 'sgs-ext' )")),
     'scripts/computed-route/tests/resolve-size-keyword.test.mjs':
         ("the test asks the framework DB whether the block declares `<attr>Unit` before expecting a unit-bearing write",
          ('unit.get( r.block_slug, `${ r.attr_name }Unit` )',)),
