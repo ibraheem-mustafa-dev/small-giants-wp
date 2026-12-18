@@ -85,7 +85,7 @@ import { draftDefectsFile, writeDraftDefects } from './lib/draft-defects-file.mj
 import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
 import { mountVersions, versionDefaults } from './lib/fill-mount-version.mjs';
 import { formWrites, attrDef } from './lib/fill-form.mjs';
-import { formInsetWrites } from './lib/fill-form-inset.mjs';
+import { formInsetWrites, foldFormInset } from './lib/fill-form-inset.mjs';
 import { heldBandWrites } from './lib/fill-held-band.mjs';
 import { bandSetting } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
@@ -291,6 +291,8 @@ export async function fillSurface( o ) {
 		insetEdgeBorder( reads, nodes ).forEach( ( line ) => log( `edge border: ${ line }` ) );
 		// A dissolved wrapper's top margin is the space after the block before it, read as that block's bottom margin.
 		foldSpaceAfter( reads, nodes ).forEach( ( line ) => log( `space after: ${ line }` ) );
+		// A multi-step form's dissolved body wrapper is the padding its steps sit in: the form's inset (lib/fill-form-inset.mjs).
+		foldFormInset( reads, nodes ).forEach( ( line ) => log( `form inset: ${ line }` ) );
 		// A split hero's dissolved grid and media wrappers are the hero's own columns, gaps and media box: read as the hero's reads.
 		foldHostWrappers( reads, nodes ).forEach( ( line ) => log( `host wrappers: ${ line }` ) );
 		// The picture a card's cursor-field reveal draws is read off its element and held for the card's effect.

@@ -45,6 +45,9 @@ export const SPACE_AFTER_SLOT = '>space-after';
 // folded into the hero's own layout and media reads before anything is resolved (lib/fill-host-wrappers.mjs).
 export const HOST_GRID_SLOT = '>host-grid';
 export const HOST_MEDIA_SLOT = '>host-media';
+// The slot name of the padded body wrapper a multi-step form's steps came out of, when nothing of it stands any more (`draftFormInset`): read
+// as a target of its own, its padding folded into the form's inset before anything is resolved (lib/fill-form-inset.mjs::foldFormInset).
+export const FORM_INSET_SLOT = '>form-inset';
 // The slot name of the picture a card's cursor-field image reveal draws (lib/skeleton-peek-layer.mjs): read as a target of its own, its
 // picture handed to the card's cursor-field effect as its Image setting (lib/fill-reveal-image.mjs). No setting is calibrated at it.
 export const REVEAL_IMAGE_SLOT = '>reveal-image';
@@ -176,6 +179,8 @@ export function skeletonNodes( tree ) {
 			// (lib/fill-host-wrappers.mjs). Each tpl finder names its element page-wide and marks no scope.
 			node.draftHostWrappers?.grid && rec.targets.push( { id: `${ index }:${ HOST_GRID_SLOT }`, index, slot: HOST_GRID_SLOT, finder: node.draftHostWrappers.grid, scoped: true, state: null } );
 			node.draftHostWrappers?.media && rec.targets.push( { id: `${ index }:${ HOST_MEDIA_SLOT }`, index, slot: HOST_MEDIA_SLOT, finder: node.draftHostWrappers.media, scoped: true, state: null } );
+			// The form's dissolved body wrapper (`draftFormInset`): read only for the padding it gave the steps (lib/fill-form-inset.mjs).
+			node.draftFormInset && rec.targets.push( { id: `${ index }:${ FORM_INSET_SLOT }`, index, slot: FORM_INSET_SLOT, finder: node.draftFormInset, scoped: true, state: null } );
 		}
 		go( node.innerBlocks || [], index );
 	} );
@@ -319,6 +324,9 @@ export function skeletonProblems( tree ) {
 			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
 		}
 		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/part-derive.mjs), one finder.
+		if ( undefined !== node.draftFormInset && ( undefined === node.draftRef || finderProblem( node.draftFormInset ) ) ) {
+			problems.push( `${ label } draftFormInset must be one finder on a node with a draftRef` );
+		}
 		if ( undefined !== node.draftItemHolder && ( undefined === node.draftRef || finderProblem( node.draftItemHolder ) ) ) {
 			problems.push( `${ label } draftItemHolder must be one finder on a node with a draftRef` );
 		}
@@ -395,7 +403,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 

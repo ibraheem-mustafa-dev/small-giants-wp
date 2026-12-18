@@ -3,7 +3,7 @@
 // (lib/fill-form-inset.mjs::formInsetWrites), the setting the finished site pads its form with.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formInsetWrites, sideAt } from '../lib/fill-form-inset.mjs';
+import { formInsetWrites, foldFormInset, sideAt } from '../lib/fill-form-inset.mjs';
 import { formStepNodes } from '../lib/skeleton-form-steps.mjs';
 
 const P = ( desktop, mobile ) => ( { desktop, ...( mobile ? { mobile } : {} ) } );
@@ -78,4 +78,59 @@ test( 'MUST FAIL: the skeleton marks the body wrapper the step content came out 
 	const empty = { name: 'sgs/form', attributes: {}, innerBlocks: [ strip ] };
 	formStepNodes( [ empty ], { factRecord, surfaceKind: 'form' } );
 	assert.equal( strip.draftFormBody, undefined, 'NEGATIVE: a form whose children hold no step content has no body' );
+} );
+
+// A body wrapper that held only the steps' content stands no more (the Next / Back row is the form's own chrome): the skeleton names its
+// draft element on the form (`draftFormInset`), Fill reads the padding there (foldFormInset) and the form takes it.
+const SCHEMA2 = [ { key: 'a', label: 'One', fields: [ { name: 'name', label: 'Name' } ] }, { key: 'b', label: 'Two', fields: [ { name: 'city', label: 'City' } ] } ];
+const field2 = ( label ) => ( { name: 'sgs/form-field-text', attributes: { label }, innerBlocks: [] } );
+
+test( 'MUST FAIL: the skeleton names the dissolved body wrapper on the form, once the step content has left it empty', () => {
+	const header = { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'h' }, innerBlocks: [ { name: 'sgs/text', attributes: { text: 'Saves as you go' }, innerBlocks: [] } ] };
+	const body = { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'b' }, innerBlocks: [ field2( 'Name' ), field2( 'City' ) ] };
+	const form = { name: 'sgs/form', attributes: {}, draftRef: { tpl: 'f' }, innerBlocks: [ header, body ] };
+	const factRecord = { logic: { statics: { F: { entries: [ { name: 'schema', kind: 'array', value: SCHEMA2 } ] } } } };
+	formStepNodes( [ form ], { factRecord, surfaceKind: 'form' } );
+	assert.deepEqual( form.draftFormInset, { tpl: 'b' } );
+	assert.equal( body.draftFormBody, undefined, 'the wrapper no longer stands' );
+	const bare = { name: 'sgs/form', attributes: {}, draftRef: { tpl: 'f' }, innerBlocks: [ { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'h' }, innerBlocks: [ { name: 'sgs/text', attributes: { text: 'x' }, innerBlocks: [] } ] }, field2( 'Name' ) ] };
+	formStepNodes( [ bare ], { factRecord, surfaceKind: 'form' } );
+	assert.equal( bare.draftFormInset, undefined, 'NEGATIVE: a field standing in the form itself is no wrapper' );
+	const held = { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'b2' }, innerBlocks: [ field2( 'Name' ), { name: 'sgs/container', attributes: {}, innerBlocks: [ { name: 'sgs/text', attributes: { text: 'Takes 5 minutes' }, innerBlocks: [] } ] } ] };
+	const kept = { name: 'sgs/form', attributes: {}, draftRef: { tpl: 'f' }, innerBlocks: [ held ] };
+	formStepNodes( [ kept ], { factRecord, surfaceKind: 'form' } );
+	assert.equal( kept.draftFormInset, undefined, 'NEGATIVE: a wrapper still standing is the marked body (draftFormBody), not a dissolved one' );
+	assert.equal( held.draftFormBody, true );
+} );
+
+const read = ( top, right, bottom, left ) => ( { styles: { 'padding-top': top, 'padding-right': right, 'padding-bottom': bottom, 'padding-left': left } } );
+test( 'MUST FAIL: foldFormInset takes the dissolved wrapper\'s padding per width off the reads and removes its target', () => {
+	const rec = { index: 0, targets: [ { id: '0:', slot: '' }, { id: '0:>form-inset', slot: '>form-inset' } ] };
+	const reads = { widths: { 1440: { '0:>form-inset': read( '28px', '40px', '40px', '40px' ) }, 768: { '0:>form-inset': read( '28px', '40px', '40px', '40px' ) }, 375: { '0:>form-inset': read( '20px', '22px', '22px', '22px' ) } } };
+	const lines = foldFormInset( reads, [ rec ] );
+	assert.deepEqual( rec.formInset.mobile, { top: '20px', right: '22px', bottom: '22px', left: '22px' } );
+	assert.deepEqual( rec.formInset.desktop, { top: '28px', right: '40px', bottom: '40px', left: '40px' } );
+	assert.equal( rec.targets.length, 1, 'the wrapper is no target any more' );
+	assert.equal( reads.widths[ 1440 ][ '0:>form-inset' ], undefined );
+	assert.equal( 1, lines.length );
+	const none = { index: 1, targets: [ { id: '1:', slot: '' } ] };
+	assert.deepEqual( foldFormInset( { widths: {} }, [ none ] ), [], 'NEGATIVE: a form with no dissolved wrapper folds nothing' );
+	assert.equal( none.formInset, undefined );
+} );
+
+test( 'MUST FAIL: a form whose body wrapper stands no more takes that wrapper\'s padding as its own, the header strip and the steps giving up their share', () => {
+	const header = { name: 'sgs/container', attributes: { padding: P( { top: '40px', right: '40px', left: '40px' }, { top: '22px', right: '22px', left: '22px' } ) }, innerBlocks: [], ref: 'header' };
+	const step = { name: 'sgs/form-step', attributes: { label: 'One' }, innerBlocks: [], ref: 'step' };
+	const flat = [ { name: 'sgs/form', attributes: {}, innerBlocks: [ header, step ], ref: 'form' }, header, step ];
+	const nodes = flat.map( ( n, i ) => ( { index: i, name: n.name, node: n, parent: 0 === i ? null : 0 } ) );
+	nodes[ 0 ].formInset = { desktop: { top: '28px', right: '40px', bottom: '40px', left: '40px' }, mobile: { top: '28px', right: '22px', bottom: '22px', left: '22px' } };
+	const out = formInsetWrites( { nodes, flat, refOf: ( n ) => n.ref, has: () => true } );
+	assert.deepEqual( flat[ 0 ].attributes.padding, { desktop: { top: '40px', right: '40px', bottom: '40px', left: '40px' }, mobile: { top: '22px', right: '22px', bottom: '22px', left: '22px' } } );
+	assert.deepEqual( header.attributes.padding.desktop, { top: '0px', right: '0px', bottom: '0px', left: '0px' } );
+	assert.deepEqual( step.attributes.padding, { desktop: { top: '28px', right: '0px', bottom: '0px', left: '0px' } } );
+	assert.ok( out.writes.length >= 2 );
+	const flush = { ...nodes[ 0 ], formInset: undefined };
+	const bare = [ flush, ...nodes.slice( 1 ) ];
+	const none = formInsetWrites( { nodes: bare, flat: [ { name: 'sgs/form', attributes: {}, innerBlocks: [], ref: 'form2' }, header, step ], refOf: ( n ) => n.ref, has: () => true } );
+	assert.deepEqual( none.writes, [], 'NEGATIVE: no marked body and no read wrapper is no inset' );
 } );
