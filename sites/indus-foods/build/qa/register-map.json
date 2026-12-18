@@ -61,21 +61,7 @@
 			"notInLedger": "value-not-measured: the ledger holds no row with this value (the draft element is paired with another clone element, or the property is not a ledger key) (re-judged on the 2026-12-17 run: the item's measured draft and clone values are held by no row)"
 		},
 		"IN-004": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/728#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375
-					],
-					"note": "draft 54 -> clone 60"
-				}
-			],
-			"note": "icon-only WhatsApp button, 375: draft 54x52 (22px img icon) against clone 60 wide in the ledger (live read 17 December: 50.5x52 with an 18.5px svg). The home review-quote row this item carried on 10 December is the separate review-quote fault, now NEW-IN-review-quote.",
-			"confidence": "value-aligned (which icon Bean meant is inferred, not recorded)"
+			"notInLedger": "merged into ALL-001 (Bean, round 4); its WhatsApp button width row moved there (2026-12-18 check on the 2026-12-17 run)"
 		},
 		"IN-005": {
 			"notInLedger": "fixed-live: 2026-12-17, the item as written is fixed on the rebuilt clone; its old rows are stale (evidence: E:/sgs-tmp/manual-check-1217/in/results-gaps.json IN-005; E:/sgs-tmp/manual-check-1217/in/gaps/)"
@@ -530,21 +516,7 @@
 			"confidence": "value-aligned"
 		},
 		"IN-035": {
-			"rows": [
-				{
-					"surface": "footer",
-					"draftKey": "Root/720#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						768
-					],
-					"note": "draft 704 -> clone 459"
-				}
-			],
-			"note": "@768 copyright and attribution on one line in a 704 group; back to top below at x32 -> copyright and attribution on one line now (group 459x27); back to top sits beside it at x6",
-			"confidence": "value-aligned"
+			"notInLedger": "value-not-measured: the item is copyright and attribution on one line at 768, which Bean confirmed; the row it held is the wrapper group's width (draft 704, clone 459), not the line break; the missing separator is IN-038 (2026-12-18 check on the 2026-12-17 run)"
 		},
 		"IN-036": {
 			"rows": [
@@ -2442,6 +2414,23 @@
 		},
 		"IN-234": {
 			"notInLedger": "value-not-measured: recorded 17 December from a re-measure outside the 17 December ledger run (E:/sgs-tmp/manual-check-1217/close-verify.json); not yet paired with a ledger row"
+		},
+		"ALL-001": {
+			"rows": [
+				{
+					"surface": "footer",
+					"draftKey": "Root/728#0",
+					"part": "",
+					"property": "w",
+					"state": "rest",
+					"widths": [
+						375
+					],
+					"note": "draft 54 -> clone 60"
+				}
+			],
+			"note": "Indus floating WhatsApp button at 375: draft 54 wide (22px icon) against clone 50.5 to 60 (18.5px icon)",
+			"confidence": "value-aligned"
 		}
 	}
 }

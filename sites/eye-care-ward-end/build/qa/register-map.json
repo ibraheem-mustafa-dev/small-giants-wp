@@ -128,21 +128,7 @@
    "confidence": "value-aligned"
   },
   "EC-012": {
-   "rows": [
-    {
-     "surface": "footer",
-     "draftKey": "Root/1158#0",
-     "part": "",
-     "property": "w",
-     "state": "rest",
-     "widths": [
-      375
-     ],
-     "note": "draft 54 -> clone 51"
-    }
-   ],
-   "note": "floating WhatsApp 54x52, icon 22 -> 50.5x52, icon 18.5 at 375 (footer Root/1158#0 is the floating button, live .cr-ref-footer-25 51x52); the old font-size and help rows named other elements and are dropped",
-   "confidence": "value-aligned"
+   "notInLedger": "value-not-measured: the item is the button's shape (oval), which Bean confirmed fixed; the clone button is 50.5x52, near round like the draft's 54x52; its width row is the WhatsApp size and moved to ALL-001 (2026-12-18 check on the 2026-12-17 run)"
   },
   "EC-013": {
    "notInLedger": "motion: the drawer item entrance delay is an animation Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
@@ -583,98 +569,7 @@
    "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
   },
   "EC-069": {
-   "rows": [
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#0/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    },
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#1/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    },
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#2/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    },
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#3/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    },
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#4/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    },
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#5/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    },
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#6/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    },
-    {
-     "surface": "home",
-     "draftKey": "Root>Frame Card@137#7/0#0",
-     "part": "",
-     "property": "h",
-     "state": "rest",
-     "widths": [
-      1440
-     ],
-     "note": "draft 446 -> clone 413"
-    }
-   ],
-   "note": "card 446 high with rating, SAVE badge, old price -> 413 high: no rating, retail price label",
-   "confidence": "value-aligned"
+   "notInLedger": "value-not-measured: Bean confirmed the cards no longer taller; the clone cards read 413 against the draft's 446 at 1440 in every run from 13 to 17 December, the state Bean judged, so the row is the accepted state, not a regression (2026-12-18 check on the 2026-12-17 run)"
   },
   "EC-070": {
    "notInLedger": "value-not-measured: no ledger row holds this draft and clone value at the element the item names (the nearest rows are other elements with a coincidental value) Re-judged 2026-12-17 on states-1217-1734: the rows holding 16px and 17.5px (product Root/418#1 tabs line-height) are the tab labels, not the card brand name."
@@ -933,22 +828,7 @@
    "notInLedger": "page-not-readable: recheck2 found nothing to read for this item Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
   },
   "EC-138": {
-   "rows": [
-    {
-     "surface": "about",
-     "draftKey": "Root/609#0",
-     "part": "",
-     "property": "w",
-     "state": "rest",
-     "widths": [
-      375,
-      1440
-     ],
-     "note": "draft 155 -> clone 152"
-    }
-   ],
-   "note": "About button 155 wide, icon 19 -> 152.3 wide, icon 16",
-   "confidence": "value-aligned"
+   "notInLedger": "merged into ALL-001 (Bean, round 4); its button width row moved there (2026-12-18 check on the 2026-12-17 run)"
   },
   "EC-143": {
    "notInLedger": "value-not-measured: the click state is read now (declared states in qa/ledger-run.json) and no row holds this item's draft and clone value (earlier reason: the open accordion title and answer are read after a click) Re-judged 2026-12-17 on states-1217-1734: no row of any of the 20 surfaces holds this item's draft and clone value at a width it names."
@@ -1471,6 +1351,35 @@
   },
   "EC-LF-11": {
    "notInLedger": "value-not-measured: 2026-12-17 hand check on the clone: the Type it in grid now matches the draft (SPH, CYL and AXIS columns, inputs 247 wide, rows aligned) so that half is fixed; the upload panel still carries a 13px label above a 120px dropzone where the draft has its heading inside a 189px box with a Choose file button, and no ledger row holds those two values at that element (evidence E:/sgs-tmp/manual-check-1217/ec/out/r2lens5.json)"
+  },
+  "ALL-001": {
+   "rows": [
+    {
+     "surface": "footer",
+     "draftKey": "Root/1158#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375
+     ],
+     "note": "draft 54 -> clone 51"
+    },
+    {
+     "surface": "about",
+     "draftKey": "Root/609#0",
+     "part": "",
+     "property": "w",
+     "state": "rest",
+     "widths": [
+      375,
+      1440
+     ],
+     "note": "draft 155 -> clone 152"
+    }
+   ],
+   "note": "Eye Care WhatsApp: floating button 54 wide in the draft against 50.5 (icon 22 against 18.5) at 375; About 'Message me' button 155 against 152 (icon 19 against 16)",
+   "confidence": "value-aligned"
   }
  }
 }

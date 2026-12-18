@@ -219,36 +219,7 @@
 			"notInLedger": "value-not-measured: the footer link hover (thickness and offset of the underline, colour) has no row; the footer font-size rows the 10 December map named are the footer heading"
 		},
 		"MM-035": {
-			"rows": [
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-29",
-					"part": "",
-					"property": "icon-fill",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft none -> clone rgb(255, 255, 255)"
-				},
-				{
-					"surface": "footer",
-					"ref": "cr-ref-footer-29",
-					"part": ".sgs-icon__shape > .sgs-icon__svg",
-					"property": "icon-fill",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft none -> clone rgb(255, 255, 255)"
-				}
-			],
-			"note": "WhatsApp glyph fill none (stroked outline) -> glyph fill rgb(255,255,255) (filled); the two icon-fill rows hold the fill, the stroke and size are not matched",
-			"confidence": "value-aligned (the fill only)"
+			"notInLedger": "value-not-measured: the item is the link target, ruled not a fault (draft and clone both link to Contact); its icon-fill rows are the glyph's look and moved to ALL-001 (2026-12-18 check on the 2026-12-17 run)"
 		},
 		"MM-036": {
 			"notInLedger": "value-not-measured: no hover row holds the WhatsApp icon's border (rgb(58,42,34) against rgb(37,211,102))"
@@ -285,36 +256,7 @@
 			"notInLedger": "value-not-measured: no row holds the label offset inside the circle (53px against 15px)"
 		},
 		"MM-043": {
-			"rows": [
-				{
-					"surface": "home",
-					"draftKey": "Root/41#0",
-					"part": "",
-					"property": "w",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 167 -> clone 125"
-				},
-				{
-					"surface": "home",
-					"draftKey": "Root/41#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 67 -> clone 43"
-				}
-			],
-			"note": "ribbon 167x67, 2px border, pink background, padding 8/22/8/14 -> plain text 65x98 on 10 December; the clone box is 125x43 in the 17 December run, so the clone side of the measure has moved",
-			"confidence": "one side matches (the draft 167x67 is the item's; the clone value moved since the 10 December read)"
+			"notInLedger": "value-not-measured: the ledger pairs draft Root/41#0 (167x67) with another clone element (125x43); the ribbon itself (.cr-ref-home-28) reads 167.4x66.8 with padding 8/22/8/14 and a 2px border, the draft's own values, at 375 and 1920 (2026-12-18 check on the 2026-12-17 run)"
 		},
 		"MM-044": {
 			"rows": [
@@ -513,35 +455,7 @@
 						1440
 					],
 					"note": "draft absolute -> clone relative"
-				}
-			],
-			"note": "note absolutely placed at the picture's bottom right, tilted 4deg -> note tilted 4deg but in normal flow (position relative); the two position rows no longer differ in the 17 December run (the third row the 10 December map named, gifts Root/68#0, is the logo and belongs to MM-082)",
-			"confidence": "value-aligned"
-		},
-		"MM-080": {
-			"rows": [
-				{
-					"surface": "gifts",
-					"draftKey": "Root/37#0",
-					"part": "",
-					"property": "h",
-					"state": "rest",
-					"widths": [
-						375,
-						768,
-						1440
-					],
-					"note": "draft 505 -> clone 519; draft 664 -> clone 649; draft 986 -> clone 968"
-				}
-			],
-			"note": "four product cards 505px tall -> four 87px cards that each read only 'This product is currently unavailable.' on 10 December; the card grid's clone height is 519 in the 17 December run, so the clone side has moved",
-			"confidence": "one side matches (the draft 505 is the item's; the clone value moved since the 10 December read)"
-		},
-		"MM-081": {
-			"notInLedger": "value-not-measured: step number circle has no row"
-		},
-		"MM-082": {
-			"rows": [
+				},
 				{
 					"surface": "gifts",
 					"draftKey": "Root/68#0",
@@ -569,8 +483,33 @@
 					"note": "draft absolute -> clone static"
 				}
 			],
-			"note": "note tilted -2deg; logo absolute top right of the note (25px from right, 15px from top at 1440), tilted 10deg -> note tilted -2deg (fixed); logo tilted 10deg but in flow at the top left (436px from right at 1440, 222 at 768, 253 at 375) above \"Dear Aisha\"",
+			"note": "note absolutely placed at the picture's bottom right, tilted 4deg -> note tilted 4deg but in normal flow (position relative); the two position rows no longer differ in the 17 December run (the third row the 10 December map named, gifts Root/68#0, is the logo and belongs to MM-082); with MM-082 merged in: the logo is absolute top right of the note in the draft, in flow at the top left in the clone",
 			"confidence": "value-aligned"
+		},
+		"MM-080": {
+			"rows": [
+				{
+					"surface": "gifts",
+					"draftKey": "Root/37#0",
+					"part": "",
+					"property": "h",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft 505 -> clone 519; draft 664 -> clone 649; draft 986 -> clone 968"
+				}
+			],
+			"note": "four product cards 505px tall -> four 87px cards that each read only 'This product is currently unavailable.' on 10 December; the card grid's clone height is 519 in the 17 December run, so the clone side has moved",
+			"confidence": "one side matches (the draft 505 is the item's; the clone value moved since the 10 December read)"
+		},
+		"MM-081": {
+			"notInLedger": "value-not-measured: step number circle has no row"
+		},
+		"MM-082": {
+			"notInLedger": "merged into MM-078; its logo position rows moved there (2026-12-18 check on the 2026-12-17 run)"
 		},
 		"MM-083": {
 			"notInLedger": "value-not-measured: no row holds the form field root's second border (draft none, clone 2px)"
@@ -1355,6 +1294,38 @@
 		},
 		"MM-141": {
 			"notInLedger": "fixed-live: the clone's basket has one dashed 2px rule above the total and no rule under it or around Add coupons at 375, 768 and 1440 (live 17 December, res/r2p-*.json); MM-184 is the same"
+		},
+		"ALL-001": {
+			"rows": [
+				{
+					"surface": "footer",
+					"ref": "cr-ref-footer-29",
+					"part": "",
+					"property": "icon-fill",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft none -> clone rgb(255, 255, 255)"
+				},
+				{
+					"surface": "footer",
+					"ref": "cr-ref-footer-29",
+					"part": ".sgs-icon__shape > .sgs-icon__svg",
+					"property": "icon-fill",
+					"state": "rest",
+					"widths": [
+						375,
+						768,
+						1440
+					],
+					"note": "draft none -> clone rgb(255, 255, 255)"
+				}
+			],
+			"note": "Mama's footer WhatsApp glyph: draft outline (fill none) against the clone's filled white glyph, measured with ALL-001's WhatsApp icon work; its size is not a ledger row",
+			"confidence": "value-aligned (the fill only)"
 		}
 	}
 }
