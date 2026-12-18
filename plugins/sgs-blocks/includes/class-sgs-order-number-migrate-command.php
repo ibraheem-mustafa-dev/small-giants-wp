@@ -236,10 +236,6 @@ final class Sgs_Order_Number_Migrate_Command {
 		if ( ! Sgs_Motion_Migrate_Lock::available() ) {
 			\WP_CLI::error( 'wp_check_post_lock() is not available, so editor locks cannot be checked. Nothing was written.' );
 		}
-		if ( '' !== $prefix && Order_Number::prefix() !== $prefix ) {
-			update_option( Order_Number::OPTION, array( 'prefix' => $prefix ) );
-			\WP_CLI::log( sprintf( 'Site order number prefix set to "%s".', $prefix ) );
-		}
 		$locked = 0;
 		$split  = Sgs_Motion_Migrate_Lock::partition( $rows );
 		foreach ( $split['locked'] as $id => $user ) {
@@ -248,6 +244,8 @@ final class Sgs_Order_Number_Migrate_Command {
 		}
 		$todo = $split['free'];
 		if ( array() === $todo ) {
+			// No post changes, so there is nothing to back up: the prefix alone is set.
+			$this->set_site_prefix( $prefix );
 			$this->finish( 0, $locked, '' );
 			return;
 		}
@@ -273,6 +271,8 @@ final class Sgs_Order_Number_Migrate_Command {
 			\WP_CLI::error( 'The backup could not be written and verified. Nothing was written.' );
 		}
 		\WP_CLI::log( 'Backup: ' . $backup );
+		// The prefix is set only once the lock check passed and the backup is on disk: a refused run writes nothing.
+		$this->set_site_prefix( $prefix );
 		$before  = $this->published_counts();
 		$written = 0;
 		foreach ( $todo as $row ) {
@@ -290,6 +290,18 @@ final class Sgs_Order_Number_Migrate_Command {
 			\WP_CLI::error( sprintf( 'Published counts changed (before %s, after %s). Stopped. Roll back with: wp sgs order-number-migrate --rollback=%s', wp_json_encode( $before ), wp_json_encode( $after ), $backup ) );
 		}
 		$this->finish( $written, $locked, $backup );
+	}
+
+	/**
+	 * Set the site order number prefix when one is given and differs from the saved one.
+	 *
+	 * @param string $prefix The prefix the rows hold (or `--prefix`), '' when none.
+	 */
+	private function set_site_prefix( string $prefix ): void {
+		if ( '' !== $prefix && Order_Number::prefix() !== $prefix ) {
+			update_option( Order_Number::OPTION, array( 'prefix' => $prefix ) );
+			\WP_CLI::log( sprintf( 'Site order number prefix set to "%s".', $prefix ) );
+		}
 	}
 
 	/**

@@ -31,7 +31,7 @@
 			]
 		},
 		"sign-in": {
-			"_comment": "A client whose draft has a sign-in page of its own (a surface `sign-in` in surfaces.json, its draft the page-map row of that page): the same sign-in forms the account surface reads, read on that page and written to the account block the sign-in page holds (Mama's /sign-in/, D-11).",
+			"_comment": "A client whose draft has a sign-in page of its own (a surface `sign-in` in surfaces.json, its draft the page-map row of that page): the same sign-in forms the account surface reads, read on that page and written to the account block the sign-in page holds (a client's /sign-in/, D-11).",
 			"group": "account",
 			"block": "sgs/account",
 			"pageRole": "signin"
