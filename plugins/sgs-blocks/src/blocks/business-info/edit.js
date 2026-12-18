@@ -909,6 +909,37 @@ export default function Edit( { attributes, setAttributes } ) {
 				</InspectorControls>
 			) }
 
+			{ 'open-status' === displayType && (
+				<InspectorControls group="styles">
+					<PanelBody
+						title={ __( 'Status pill typography', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<TypographyControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							prefix="openStatusPill"
+							fontSizePresets
+							showLetterSpacing
+							showTransform
+						/>
+					</PanelBody>
+					<PanelBody
+						title={ __( 'Closing and opening line typography', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<TypographyControls
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							prefix="openStatusNext"
+							fontSizePresets
+							showLetterSpacing
+							showTransform
+						/>
+					</PanelBody>
+				</InspectorControls>
+			) }
+
 			<div { ...blockProps }>
 				<SsrPreviewGuard>
 					<ServerSideRender

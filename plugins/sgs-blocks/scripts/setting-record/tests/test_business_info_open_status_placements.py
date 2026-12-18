@@ -47,6 +47,21 @@ class OpenStatusPlacements(unittest.TestCase):
         for setting in ('openStatusOpenText', 'openStatusOpenBackground', 'openStatusOpenDot'):
             self.assertNotIn(setting, record['accounted'].get('testedNoPaint', []), setting)
 
+    def test_pill_and_line_typography_are_placed_on_their_own_parts(self):
+        # MUST FAIL before the pill and the line under it had typography groups of their own: a draft's 14px bold pill text had no setting to land on.
+        record = load()
+        for setting, part, prop in (
+            ('openStatusPillFontSize', 'sgs-open-status__pill', 'font-size'),
+            ('openStatusPillFontWeight', 'sgs-open-status__pill', 'font-weight'),
+            ('openStatusNextFontSize', 'sgs-open-status__line', 'font-size'),
+            ('openStatusNextFontWeight', 'sgs-open-status__line', 'font-weight'),
+        ):
+            found = rows(record, setting)
+            self.assertTrue(found, '%s has no entry' % setting)
+            self.assertEqual({e['part'] for e in found}, {part}, '%s: %s' % (setting, [e['part'] for e in found]))
+            self.assertTrue(any(prop in e['props'] for e in found), '%s does not paint %s' % (setting, prop))
+            self.assertFalse([e for e in found if e.get('unproved')], '%s is unproved' % setting)
+
     def test_attribution_hover_colour_is_proved_on_the_link_underline(self):
         found = rows(load(), 'attributionHoverColour')
         self.assertTrue(found, 'attributionHoverColour has no entry')

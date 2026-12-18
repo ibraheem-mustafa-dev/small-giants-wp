@@ -529,6 +529,96 @@
 			"type": "string",
 			"default": "em"
 		},
+		"openStatusPillFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the Open now / Closed pill text (displayType open-status). Empty inherits the block's own size."
+		},
+		"openStatusPillFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"openStatusPillFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the Open now / Closed pill text (displayType open-status). Empty inherits the block's own weight."
+		},
+		"openStatusPillFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"openStatusPillLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"openStatusPillLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"openStatusPillLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"openStatusPillLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"openStatusPillTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
+		"openStatusNextFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the line under the pill, such as Closes at 5pm today (displayType open-status). Empty inherits the block's own size."
+		},
+		"openStatusNextFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"openStatusNextFontWeight": {
+			"type": "string",
+			"default": "",
+			"description": "Weight of the line under the pill, such as Closes at 5pm today (displayType open-status). Empty inherits the block's own weight."
+		},
+		"openStatusNextFontStyle": {
+			"type": "string",
+			"default": ""
+		},
+		"openStatusNextLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"openStatusNextLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"openStatusNextLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"openStatusNextLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"openStatusNextTextTransform": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"uppercase",
+				"lowercase",
+				"capitalize"
+			],
+			"default": ""
+		},
 		"borderColour": {
 			"type": [
 				"string",

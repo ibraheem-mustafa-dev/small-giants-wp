@@ -890,6 +890,20 @@ if ( '' !== $typography_css ) {
 	$scoped_css[] = $typography_css;
 }
 
+// Open-status pill text and the line under it: each its own typography group (the draft sets the pill's size and weight apart from
+// the card's). Unset emits nothing, so both inherit the block's own typography above. The selectors sit inside the call so the
+// hardcoded-defaults gate reads them.
+if ( 'open-status' === $display_type ) {
+	$typography_css = sgs_typography_css_rule( $attributes, 'openStatusPill', $root_sel . ' .sgs-open-status__pill', '', false, false, sgs_object_attr_keys( $block ) );
+	if ( '' !== $typography_css ) {
+		$scoped_css[] = $typography_css;
+	}
+	$typography_css = sgs_typography_css_rule( $attributes, 'openStatusNext', $root_sel . ' .sgs-open-status__line', '', false, false, sgs_object_attr_keys( $block ) );
+	if ( '' !== $typography_css ) {
+		$scoped_css[] = $typography_css;
+	}
+}
+
 // --- Responsive padding/margin tiers — box objects, hand-built shorthand,
 // scoped @media on the same wrapper selector (contract §B2: tablet
 // max-width:1023.98px, mobile max-width:767.98px). ---

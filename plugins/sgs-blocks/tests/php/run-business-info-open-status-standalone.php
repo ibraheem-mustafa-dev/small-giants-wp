@@ -130,6 +130,25 @@ ok( str_contains( $custom['css'], '--sgs-os-open-dot:#00ff00' ) && str_contains(
 ok( str_contains( $custom['css'], '--sgs-os-open-bg:#112233' ) && str_contains( $custom['css'], '--sgs-os-closed-text:#445566' ), 'open-status: pill colours become custom properties' );
 ok( ! str_contains( $os['css'], '--sgs-os-' ), 'open-status: with no colour set no custom property is emitted' );
 
+// MUST FAIL on the render before the pill and line got typography groups: the pill's text and the line under it take their own look.
+$typo = render(
+	array(
+		'displayType'                 => 'open-status',
+		'openStatusPillFontSize'      => array( 'desktop' => 14 ),
+		'openStatusPillFontSizeUnit'  => 'px',
+		'openStatusPillFontWeight'    => '700',
+		'openStatusNextFontSize'      => array( 'desktop' => 15 ),
+		'openStatusNextFontSizeUnit'  => 'px',
+	),
+	$site
+);
+ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__pill\{font-size:14px;\}/', $typo['css'] ) && 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__pill\{font-weight:700;\}/', $typo['css'] ), 'open-status MUST FAIL: the pill text takes its own size and weight' );
+ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__line\{[^}]*font-size:15px/', $typo['css'] ), 'open-status MUST FAIL: the line under the pill takes its own size' );
+ok( ! str_contains( $os['css'], '.sgs-open-status__pill{' ) && ! str_contains( $os['css'], '.sgs-open-status__line{' ), 'open-status: with no pill or line typography set nothing is emitted (both inherit the block)' );
+ok( ! str_contains( $typo['html'], ' style="' ), 'open-status: typography adds no inline style' );
+$typo_phone = render( array( 'displayType' => 'phone', 'openStatusPillFontSize' => array( 'desktop' => 14 ) ), $site );
+ok( ! str_contains( $typo_phone['css'], 'sgs-open-status__pill' ), 'open-status: another display type never emits the pill rule' );
+
 $empty = render( array( 'displayType' => 'open-status' ), array_merge( $site, array( 'opening_hours' => array() ) ) );
 ok( '' === trim( $empty['html'] ), 'open-status: an empty hours setting renders nothing on the frontend' );
 
