@@ -1563,11 +1563,6 @@
 				"block": "sgs/heading",
 				"signature": "h3|Trade accounts",
 				"reason": "Bean marked block:sgs/heading in the intake review on 2026-10-19"
-			},
-			"Indus Foods Website v2/651#0": {
-				"remove": true,
-				"signature": "span|01",
-				"reason": "Bean marked remove in the intake review on 2026-10-19: the element is absorbed into its parent block"
 			}
 		},
 		"page-blog": {
