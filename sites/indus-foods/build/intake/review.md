@@ -123,7 +123,7 @@ Accept all: [ ]
 | `siteinfo:hours.friday` | hours.friday: 09:30–12:00, 14:30–17:00 | 09:30–12:00, 14:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49 | accept |
 | `siteinfo:hours.monday` | hours.monday: 09:30–17:00 | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49 | accept |
 | `siteinfo:hours.saturday` | hours.saturday: 10:00–15:00 | 10:00–15:00 | Indus Foods Website v2.dc.html:js:1110:49 | accept |
-| `siteinfo:hours.sunday` | hours.sunday: closed | closed | Indus Foods Website v2.dc.html:js:1110:49 | accept |
+| `siteinfo:hours.sunday` | hours.sunday: Closed | Closed | Indus Foods Website v2.dc.html:js:1110:49 | accept |
 | `siteinfo:hours.thursday` | hours.thursday: 09:30–17:00 | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49 | accept |
 | `siteinfo:hours.tuesday` | hours.tuesday: 09:30–17:00 | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49 | accept |
 | `siteinfo:hours.wednesday` | hours.wednesday: 09:30–17:00 | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49 | accept |

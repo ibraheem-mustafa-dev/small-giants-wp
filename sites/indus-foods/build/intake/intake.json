@@ -67298,8 +67298,8 @@
    {
     "rowId": "siteinfo:hours.sunday",
     "key": "hours.sunday",
-    "value": "closed",
-    "normalised": "closed",
+    "value": "Closed",
+    "normalised": "Closed",
     "sources": [
      {
       "source": "logic hours object get slots()",
