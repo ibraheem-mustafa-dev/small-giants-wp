@@ -622,7 +622,16 @@
 				"filterEnabled": true,
 				"filterSearch": true
 			}
-		}
+		},
+		"post": [
+			{
+				"select": "[data-sgs-accordion-filter]",
+				"remove": [
+					"hidden"
+				],
+				"why": "src/blocks/accordion/filter.js: bar.hidden = false when the script starts; the server prints the bar hidden"
+			}
+		]
 	},
 	"sgs/accordion-item": {
 		"attributes": {
@@ -1689,6 +1698,31 @@
 				"attributes": {
 					"text": "Second child."
 				}
+			}
+		],
+		"preconditions": {
+			"scrollArrows": {
+				"scrollSideways": {
+					"desktop": "on",
+					"tablet": "on",
+					"mobile": "on"
+				}
+			},
+			"scrollDots": {
+				"scrollSideways": {
+					"desktop": "on",
+					"tablet": "on",
+					"mobile": "on"
+				}
+			}
+		},
+		"post": [
+			{
+				"select": ".sgs-container__scroll-nav",
+				"addClass": [
+					"is-ready"
+				],
+				"why": "src/shared/scroll-row-controls/index.js: nav.classList.toggle( 'is-ready', scrolls ) once the row scrolls; the stylesheet shows the bar only then"
 			}
 		],
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."

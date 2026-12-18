@@ -266,3 +266,15 @@ def test_a_block_json_missing_when_read_stays_missing_if_made_before_exit(tmp_pa
         (made / 'block.json').unlink(missing_ok=True)
         if made.exists():
             made.rmdir()
+
+
+def test_must_fail_a_post_step_takes_an_attribute_away_and_adds_a_class():
+    """MUST FAIL with SGS_RENDER_MUTATE=post-remove (and =post-add-class): a block that prints a bar `hidden` until its script
+    reveals it (the accordion's filter bar) or without `is-ready` until its script marks it (the container's scroll bar) shows
+    nothing offline unless a post step does what the script does, so a switch that draws the bar has no presence reading."""
+    html = '<div class="a"><div data-bar hidden class="bar">x</div><i class="bar">y</i></div>'
+    out = RN.apply_post(html, [{'select': '[data-bar]', 'remove': ['hidden'], 'addClass': ['is-ready'], 'why': 'test'}])
+    assert 'hidden' not in out.split('data-bar')[1].split('>')[0], out
+    assert 'class="bar is-ready"' in out and '<i class="bar">' in out, out
+    again = RN.apply_post(out, [{'select': '[data-bar]', 'addClass': ['is-ready']}])
+    assert again.count('is-ready') == 1, 'a class already present is not added twice'

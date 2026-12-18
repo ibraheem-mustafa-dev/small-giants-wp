@@ -578,7 +578,9 @@ def last_json(text: str):
 
 def apply_post(html: str, steps: list) -> str:
     """A fixture's post-render steps: what a block's front-end script sets on load, applied offline (each step cites the
-    script it stands for). A step sets attributes on every element its selector matches."""
+    script it stands for). A step acts on every element its selector matches: `set` gives attributes a value, `remove`
+    takes attributes away (the `hidden` a bar prints until its script reveals it), `addClass` adds classes (the `is-ready`
+    a script marks a bar with once it has something to show)."""
     from bs4 import BeautifulSoup
     import soupsieve as sv
     soup = BeautifulSoup(html, 'html.parser')
@@ -586,6 +588,12 @@ def apply_post(html: str, steps: list) -> str:
         for el in sv.select(step['select'], soup):
             for k, v in (step.get('set') or {}).items():
                 el[k] = v
+            for k in [] if 'post-remove' in MUTATE else (step.get('remove') or []):
+                el.attrs.pop(k, None)
+            for c in [] if 'post-add-class' in MUTATE else (step.get('addClass') or []):
+                have = el.get('class') or []
+                if c not in have:
+                    el['class'] = [*have, c]
     return str(soup)
 
 

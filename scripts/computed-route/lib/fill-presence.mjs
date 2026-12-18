@@ -46,23 +46,29 @@ export const plainText = ( s ) => String( s ?? '' ).replace( /<[^>]*>/g, ' ' ).r
 // How well one presence entry matches the draft: +1 for each element it shows that the draft shows and each it hides that
 // the draft lacks, -1 for each the other way. evidence: { path: true | false } for the elements the skeleton named. A path
 // the evidence names exactly is read there (the third of a repeated part is not the first); any other is read at the first
-// evidence path of the same part at any position.
+// evidence path of the same part at any position. An element the draft lacks inside a part of the same list that no read
+// reached says nothing about that part (the responsive logo's draft draws its picture as an inline drawing, so the picture's
+// image is absent while the link around it exists): only an absence under a part the evidence names counts.
 function margin( entry, evidence ) {
 	const at = ( p ) => ( Object.prototype.hasOwnProperty.call( evidence, p ) ? evidence[ p ] : Object.entries( evidence ).find( ( [ k ] ) => same( k, p ) )?.[ 1 ] );
+	const inside = ( p, q ) => LOOSE( p ).startsWith( `${ LOOSE( q ) } > ` );
+	const wrapperUnread = ( p ) => [ ...( entry.shows || [] ), ...( entry.hides || [] ) ].some( ( q ) => inside( p, q ) && undefined === at( q ) );
 	let score = 0;
 	const phrases = [];
 	for ( const p of entry.shows || [] ) {
 		if ( true === at( p ) ) {
 			score++;
 			phrases.push( `shows ${ p }` );
-		} else if ( false === at( p ) ) {
+		} else if ( false === at( p ) && ! wrapperUnread( p ) ) {
 			score--;
 		}
 	}
 	for ( const p of entry.hides || [] ) {
 		if ( false === at( p ) ) {
-			score++;
-			phrases.push( `lacks ${ p }` );
+			if ( ! wrapperUnread( p ) ) {
+				score++;
+				phrases.push( `lacks ${ p }` );
+			}
 		} else if ( true === at( p ) ) {
 			score--;
 		}
