@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 import { openDb } from '../lib/db.mjs';
-import { formFieldWrites } from '../lib/fill-form.mjs';
+import { formFieldWrites, schemaControl } from '../lib/fill-form.mjs';
 
 const attr = ( block_slug, attr_name, attr_type, more = {} ) => ( { block_slug, attr_name, attr_type, ...more } );
 const dbFor = ( block ) => openDb( fixtureDb( {
@@ -53,4 +53,12 @@ test( 'negative control: a field alone on its row, a full row, a field the form 
 	assert.equal( writes( 'sgs/form-field-text', { tag: 'input', type: 'text', rowShare: 0.484, rowMates: 1 } ).width, undefined, 'a wrapper of its own places the field' );
 	assert.equal( writes( 'sgs/form-field-text', { tag: 'input', type: 'text', rowShare: 0.484, rowMates: 1 }, { width: 'half' }, grid ).width, undefined, 'already half' );
 	assert.equal( writes( 'sgs/form-field-text', { tag: 'input', type: 'text', rowShare: 0.7, rowMates: 1 }, {}, grid ).width, undefined, 'an uneven split is no half' );
+} );
+
+test( 'MUST FAIL: a field the draft\'s schema marks optional at rest, in a step the page never rendered, is written optionalTag true', () => {
+	const db = dbFor( 'sgs/form-field-text' );
+	const written = ( f ) => Object.fromEntries( formFieldWrites( { db, block: 'sgs/form-field-text', attributes: {}, el: schemaControl( db, 'sgs/form-field-text', f ) } ).writes.map( ( w ) => [ w.attr, w.value ] ) );
+	assert.equal( written( { name: 'ownerPostcode', opt: true } ).optionalTag, true );
+	assert.equal( written( { name: 'ownerPostcode', opt: false } ).optionalTag, undefined, 'a flag that is off at rest' );
+	assert.equal( written( { name: 'ownerPostcode' } ).optionalTag, undefined, 'no flag' );
 } );

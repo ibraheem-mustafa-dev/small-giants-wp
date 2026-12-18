@@ -243,6 +243,8 @@ export function formReadback( { writes, el, field = null, copy = {} } ) {
 export function schemaControl( db, block, f ) {
 	const el = { name: f.name };
 	set( f.ac ) && ( el.autocomplete = String( f.ac ) );
+	// A field the draft's schema marks optional at rest (its template prints the Optional tag from that flag) reads as one with the tag.
+	true === f.opt && ( el.optionalMark = true );
 	if ( Array.isArray( f.options ) && f.options.length ) {
 		const options = f.options.map( String );
 		attrDef( db, block, 'tiles' ) ? ( el.chips = options.map( ( label ) => ( { label } ) ) ) : ( el.options = options.map( ( o ) => ( { value: o, label: o } ) ) );

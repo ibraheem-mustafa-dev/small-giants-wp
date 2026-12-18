@@ -28,5 +28,11 @@
 		"find": "const width = share >= 0.4 && share <= 0.52 ? 'half'",
 		"replace": "const width = share >= 0.2 && share <= 0.9 ? 'half'",
 		"why": "an uneven split is called half"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "true === f.opt && ( el.optionalMark = true );",
+		"replace": "( el.optionalMark = true );",
+		"why": "every field built from the schema gets the Optional tag"
 	}
 ]
