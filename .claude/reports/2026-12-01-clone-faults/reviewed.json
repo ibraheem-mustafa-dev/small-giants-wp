@@ -20,7 +20,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G23",
-  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions"
+  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The burger button now sits exactly where the draft's does at tablet and phone width (48x48, same left edge), and the basket icon is in the right place. The basket button is still slightly smaller than the draft's: 44 pixels against 48 at tablet and phone, and the 1440 Basket pill is 44 tall against 48."
  },
  "MM-008": {
   "verdict": "fixed",
@@ -80,7 +81,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G9",
-  "groupTitle": "Drawers, modals and cart panels: chrome row (logo, icons, close), inner width and pinned bottom"
+  "groupTitle": "Drawers, modals and cart panels: chrome row (logo, icons, close), inner width and pinned bottom",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The round arrows are back on Shop all, Zookies, Gifts and Contact, drawn as round 32px circles with an arrow in the same place as the draft's. The Help & FAQs row still has no arrow, so the clone shows four where the draft shows five."
  },
  "MM-017": {
   "verdict": "still",
@@ -687,7 +689,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G3",
-  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written"
+  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): Most of this is fixed: the 'welcome back, mama' label is tilted again, the Sign in button is yellow with a text arrow, the tick marks are round circles and 'Go to the shop' is underlined at rest. Still wrong: the Create account button on the register view is pink with square-ish corners and no shadow (the draft's is a yellow pill with a hard shadow), and 'Go to the shop' still draws a second line sweeping in on hover where the draft does nothing."
  },
  "MM-128": {
   "verdict": "cant-tell",
@@ -796,7 +799,8 @@
    "mine": "cannot-check"
   },
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker D, re-read by Claude): the dashed rounded box, no background, 14px text and 21.7px line height now match at every width. Left: at 1440 the box is 760px wide against the draft's 643px (equal at 768 and 375), and the 'Full allergen info' link is pink 400 where the draft's is cocoa 700."
  },
  "MM-140": {
   "verdict": "cant-tell",
@@ -897,7 +901,8 @@
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
   "group": "G10",
-  "groupTitle": "Spacing: a margin, padding or gap the route writes does not paint, or is counted twice"
+  "groupTitle": "Spacing: a margin, padding or gap the route writes does not paint, or is counted twice",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The yellow strip above the footer is no longer taller than the draft's: it is now 2px shorter (1px at phone width), and its top and bottom gaps are equal, like the draft's. Bean's call whether 1 to 2px is acceptable. Separately, the clone's scrolling text shows through only a 360px-wide window with no pink star separators, where the draft's runs the full width."
  },
  "MM-032": {
   "verdict": "still",
@@ -2256,7 +2261,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G23",
-  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions"
+  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): At 1024 to 1059px the clone now shows the same two-line burger and the word MENU as the draft, and the switch to the full menu happens at 1060px on both. The one thing left is position: between 1024 and 1059px the clone's burger button sits 8px further right than the draft's. At 768px and below 1024px it is identical."
  },
  "EC-013": {
   "verdict": "still",
@@ -3801,7 +3807,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): In What's coming on the order-received page the 'Paid' label is now small bold type like the draft, but the product picture still has no dark rounded frame (clone picture 64x64 with no border or corners; draft 56x56 with a 2px dark border and 12px corners)."
  },
  "MM-149": {
   "verdict": "new",
@@ -3856,7 +3863,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G18",
-  "groupTitle": "Indus inner pages: banner photo, breadcrumb and closing card"
+  "groupTitle": "Indus inner pages: banner photo, breadcrumb and closing card",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The crumb now reads Home / Shop / Zookies like the draft, and Zookies is no longer a link. But the clone underlines the whole breadcrumb, so Zookies and the two slashes are underlined, where the draft underlines only Home and Shop."
  },
  "MM-152": {
   "verdict": "new",
@@ -3877,7 +3885,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G4",
-  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator"
+  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The photo's thick dark frame (28px corners, 2px border, hard offset shadow) and the yellow 'Build your own' label now match the draft at all three widths. The pink 'baked with love' tag is there but is not tilted and has a plain square end, where the draft's tag is tilted about 4 degrees with a notched end."
  },
  "MM-153": {
   "verdict": "new",
@@ -3919,7 +3928,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G4",
-  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator"
+  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The pack-size buttons now sit inside a pink panel with rounded corners, as in the draft. The buttons themselves are still small: the numbers 8, 20 and 40 are 15px sans-serif where the draft has 26px serif, and the clone shows no total price (the draft's £9.50, £21.50, £38.00) so each button is 56px tall instead of 87px."
  },
  "MM-155": {
   "verdict": "new",
@@ -3961,12 +3971,13 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G4",
-  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator"
+  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The Base and Chips button text is now 15px bold, the same as the draft. At tablet width the clone's buttons are still too narrow, so Classic oat, Vegan oat, White choc and similar labels wrap onto two lines; the draft keeps each on one line."
  },
  "MM-157": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "MM-157",
   "page": "Mama's: Product",
   "section": "",
@@ -3978,7 +3989,7 @@
   ],
   "clone": "http://localhost:8141/product/zookies/",
   "draft": "http://127.0.0.1:5390/Product.dc.html",
-  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test).",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker E measured draft and clone at the item's widths with screenshots; Claude re-read the numbers side by side).",
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G22",
@@ -5886,7 +5897,8 @@
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
   "group": "G10",
-  "groupTitle": "Spacing: a margin, padding or gap the route writes does not paint, or is counted twice"
+  "groupTitle": "Spacing: a margin, padding or gap the route writes does not paint, or is counted twice",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): Most of the doubled gaps now match the draft on the home page: heading to link (12 and 12), the Instagram header (12 and 12), the reviews header to its rating line (18 and 18) and the Trustpilot items at 1440 (20 and 20). What is left is the footer link rows, which still sit about 2px closer together than the draft's (32px between rows against 34px) with 20px-tall links where the draft's are 32px."
  },
  "MM-170": {
   "verdict": "new",
@@ -5988,7 +6000,7 @@
  "MM-174": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "MM-174",
   "page": "Mama's: basket drawer, Checkout button, hover",
   "section": "",
@@ -6006,7 +6018,8 @@
   "cluster": "hover",
   "clusterTitle": "Hover and selected states on the wrong element",
   "group": "G1",
-  "groupTitle": "The draft's hover end states (colour, lift, shadow, underline) are never read or written"
+  "groupTitle": "The draft's hover end states (colour, lift, shadow, underline) are never read or written",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker D measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side)."
  },
  "MM-175": {
   "verdict": "new",
@@ -6378,13 +6391,14 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): The summary card on the basket now says Summary instead of Cart totals at 1440, but it is shown in capitals (SUMMARY) where the draft is mixed case. At 768 and 375 the clone hides the heading completely, so the card starts with Add coupons."
  },
  "MM-183": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Bean, 12 December, measured by Claude.",
+  "outcome": "closed",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker D measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side).",
   "id": "MM-183",
   "page": "Mama's: Basket",
   "section": "",
@@ -6567,7 +6581,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker D): The basket item rows still differ from the draft at 1440: they are 164px tall against 136, the words sit 44px from the picture against 16, the price is in the middle not at the top, and the Remove link is still a small bin icon with a thin 13px quantity number and faint plus and minus. At 768 and 375 the same icon, number and plus/minus differences remain."
  },
  "MM-187": {
   "verdict": "new",
@@ -6605,7 +6620,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): The clone's summary card still has extra padding around the listed items and the pictures still sit lower under the heading than in the draft (24px below the heading at 1440 and 41px at 768, against 14px in the draft). At 768 the items also sit inside a thin extra bordered box rather than the draft's pink card."
  },
  "MM-188": {
   "verdict": "new",
@@ -6728,7 +6744,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): On the checkout the clone's panel is now titled 'Discount code' as in the draft, but on the basket page the summary still offers 'Add coupons'. At 375 the draft shows no discount box at all."
  },
  "MM-191": {
   "verdict": "new",
@@ -6851,7 +6868,8 @@
   "cluster": "forms",
   "clusterTitle": "Forms: fields, consent, required marks, errors and buttons",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker D): With It's a gift ticked, the clone's name and note boxes are still square grey boxes in the body font, 44px and 75px tall, with a '0 of 40 characters' and '0 of 200 characters' counter under each and a bold prices line with no tick. The draft's are rounded cocoa-outlined boxes 54px and 114px tall with a handwritten placeholder."
  },
  "MM-194": {
   "verdict": "new",
@@ -8217,8 +8235,8 @@
  "MM-196": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Bean, round 4 (15 December), raised on MM-016",
+  "outcome": "closed",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker E measured draft and clone at the item's widths with screenshots; Claude re-read the numbers side by side).",
   "id": "MM-196",
   "page": "Mama's: Nav drawer",
   "section": "top row",
@@ -8268,7 +8286,8 @@
    375
   ],
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker D): The empty basket drawer on the clone has no Taster Trio button at all now, only a small 'Browse the shop' link, so the draft's 220x56 pink 'Add a Taster Trio · £5' button has nothing to match (the draft also has a 39px 'Browse the shop' link under it)."
  },
  "MM-199": {
   "verdict": "new",
@@ -8296,7 +8315,8 @@
    375
   ],
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): At 1440 the 'Baked fresh for you' line now sits inside the summary card, centred, in the same 14px type as the draft. At 768 it has moved to the collapsed 'Your order' card at the top of the clone's page while the draft has it at the bottom of the card, and at 375 neither side shows it."
  },
  "MM-200": {
   "verdict": "new",
@@ -8324,7 +8344,8 @@
    375
   ],
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker D): At the pay button the clone still has a wide gap between 'Pay' and the total where the draft has one space, the 'terms' link is pink where the draft's is cocoa, and the terms line sits about 60px under the button where the draft's is 22px under."
  },
  "EC-268": {
   "verdict": "new",
@@ -9941,7 +9962,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #11 (R5-11)",
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): The clone now has the free-delivery card above the items with the same 'Add £8.50 more for free UK delivery' line, but its bar is yellow with a thin grey track where the draft's is pink in a chunky outlined track, and the card is a little shorter."
  },
  "MM-211": {
   "verdict": "new",
@@ -9975,7 +9997,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #12 (R5-12)",
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): The gap between the two item cards is now 16px like the draft, but the cards are still taller than the draft (164 against 136 at 1440, 156 against 132 at 768) and the first card now sits right against the free-delivery card with no gap."
  },
  "MM-212": {
   "verdict": "new",
@@ -10079,7 +10102,8 @@
   "sweepRef": "r5-mm #15 (R5-15)",
   "group": "G6",
   "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
-  "acceptedParts": "The Apple Pay and Google Pay buttons (Bean's G36 ruling, 17 and 18 December). Still open: 'Checkout securely', the 'Baked fresh' line and 'Keep shopping'. Recorded by Claude, 18 December."
+  "acceptedParts": "The Apple Pay and Google Pay buttons (Bean's G36 ruling, 17 and 18 December). Still open: 'Checkout securely', the 'Baked fresh' line and 'Keep shopping'. Recorded by Claude, 18 December.",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): Under the Checkout button the clone now has the arrow, the 'Baked fresh for you' line and a Keep shopping link, but the Apple Pay and Google Pay buttons are still missing (the payment-options slot is empty on this local copy, so they may only be missing here). Keep shopping is a small pink link where the draft's is a wide cocoa one."
  },
  "MM-215": {
   "verdict": "new",
@@ -10113,7 +10137,8 @@
   "cluster": "layout",
   "sweepRef": "r5-mm #16 (R5-16)",
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): The drawer rows are closer to the draft (Remove is now a 51x34 target against the draft's 51x37, and rows are 100px against 93) but they are still shorter than the draft's 124px rows and still have no thin line under each row."
  },
  "MM-216": {
   "verdict": "new",
@@ -10148,7 +10173,8 @@
   "cluster": "layout",
   "sweepRef": "r5-mm #17 (R5-17)",
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): The clone's Checkout securely button no longer shows a visible outline (its border is transparent), but the subtotal block is still about 12px taller than the draft's and 'View full basket' is still a small 145x44 link instead of the draft's full-width 400x43 target."
  },
  "MM-217": {
   "verdict": "new",
@@ -10182,7 +10208,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #18 (R5-18)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): The sign-in link on the clone is now underlined, but it is still plain weight, 'Checking out as a guest.' still sits at the right of the step heading instead of on its own line under it, and the second line 'You are currently checking out as a guest.' under Email is still there."
  },
  "MM-218": {
   "verdict": "new",
@@ -10216,7 +10243,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #19 (R5-19)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker D): Step 1 on the clone still has no Mobile field and no dashed 'Create an account (optional)' box with the 'See your bake dates...' line; its phone box is still 'Phone (optional)' down in the delivery step and the account option is a plain checkbox row."
  },
  "MM-219": {
   "verdict": "new",
@@ -10248,7 +10276,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #20 (R5-20)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker D): The who-is-it-for tiles on the clone are still transparent outlined boxes with plain bold labels and no yellow chosen tile; the draft's chosen tile is yellow with a hard shadow and handwritten label."
  },
  "MM-220": {
   "verdict": "new",
@@ -10387,7 +10416,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #24 (R5-24)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker D): At 768 the clone's option lines now stay on one line, so nothing runs into the next item, but the rows are about 95px apart against the draft's 70px. At 1440 the option line still wraps to three lines (two for the Taster Trio) and the rows are about 114px apart."
  },
  "MM-224": {
   "verdict": "new",
@@ -10455,7 +10485,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #26 (R5-26)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker D): With It's a gift chosen the clone still shows the two character counters, still shows the prices line as a 16px bold line with no yellow tick, and still keeps the step title '3 · Delivery' instead of changing to '3 · Her address & delivery'."
  },
  "MM-226": {
   "verdict": "new",
@@ -10524,7 +10555,8 @@
   "cluster": "layout",
   "sweepRef": "r5-mm #28 (R5-28)",
   "group": "G3",
-  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written"
+  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The Forgotten your password? link is now bold and underlined like the draft's, but it still sits straight after the Sign in button instead of at the right edge of the card (at phone width the draft puts it on its own line below the button; the clone squeezes it into three lines beside the button)."
  },
  "MM-228": {
   "verdict": "new",
@@ -10594,7 +10626,8 @@
   "sweepRef": "r5-mm #30 (R5-30)",
   "group": "G3",
   "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
-  "acceptedParts": "No Subscriptions tab (Bean's D-18 reply, 12 December). Still open: the pill sizes, badges, shadow, Sign out as a pill, and the Dashboard, Saved items and Payment methods entries. Recorded by Claude, 18 December."
+  "acceptedParts": "No Subscriptions tab (Bean's D-18 reply, 12 December). Still open: the pill sizes, badges, shadow, Sign out as a pill, and the Dashboard, Saved items and Payment methods entries. Recorded by Claude, 18 December.",
+  "measured_18dec": "partly on the 18 December rebuild (checker E): The signed-in side menu has moved closer (Dashboard is gone and small count badges now show) but it is still not the draft's menu: the clone has six 240-wide pills where the draft has four 260-wide ones plus a plain underlined Sign out link, no Subscriptions tab, the chosen pill has no hard shadow, Sign out is drawn as a pill and the badge numbers are cream on pale so they are hard to see."
  },
  "MM-230": {
   "verdict": "new",
@@ -11484,5 +11517,22 @@
   "clone": "http://localhost:8189/",
   "cluster": "commerce",
   "group": "N-Solve-overwrite"
+ },
+ "EC-307": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-307",
+  "page": "Eye Care: Every page (header)",
+  "section": "Trust bar labels",
+  "state": "rest",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "current": "Eye Care's top trust bar draws its labels near-black (rgb 20,20,20) on its near-black band, so they cannot be read; the draft's labels are cream (rgb 250,248,245). A regression of the 18 December rebuild, seen by checker E and measured at 1440.",
+  "evidence": "Measured 18 December at 1440 on localhost:8189: band rgb(20,20,20), .sgs-trust-bar__label rgb(20,20,20); draft .sgs-trust-ticker bg rgb(20,20,20), text rgb(250,248,245). The header Fill (qa/fill/header/2026-12-18T17-59-21/fill-report.json) wrote textColour paper on the root but left the label's cream unmapped: 'unpaired-part: iconColour paints the icon-badge part ... an element the draft does not pair to that part'. labelColour paints .sgs-trust-bar__badge-label and .sgs-trust-bar__label at rest (what-paints.py sgs/trust-bar --prop color) and was never weighed: a pairing gap. The same Solve round also wrote a mobile margin-right of -1065px on the trust bar (qa/solve/header/2026-12-18T18-12-39), to check with it.",
+  "by": "Claude, 18 December: found by checker E (round 5), measured by Claude"
  }
 }
