@@ -1651,7 +1651,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { validationDisplay: value } )
 						}
 						help={ __(
-							'Both: the browser’s own popup and the form’s inline messages. Inline only: the form’s own messages, with focus moved to the first wrong field (use it when the design draws its own errors). Browser popup only: the browser’s own popup and nothing drawn by the form (use it when the design shows no errors of its own).',
+							'Both: the browser’s own popup and the form’s inline messages. Inline only: the form’s own messages, with focus moved to the first wrong field (use it when the design draws its own errors). Browser popup only: the browser’s own popup and nothing drawn by the form (use it when the design shows no errors of its own). It removes the persistent error text and aria-invalid, so screen-reader users get less than with inline messages.',
 							'sgs-blocks'
 						) }
 						__nextHasNoMarginBottom

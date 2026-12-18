@@ -342,9 +342,11 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 	// read as a control (schemaControl).
 	const fieldOf = ( rec, node, schema ) => {
 		const target = rec.targets.find( ( t ) => '' === t.slot );
-		// A field whose root is a wrapper round the control (a file field's label and input in one block) is read at the control's own part.
+		// A file field's root is a wrapper round its label and its one input: the control is read at that input's own part. Only a
+		// file input stands for its wrapper: a radio or checkbox group has several controls, and one of them is not the group.
 		const own = ( t ) => reads.widths?.[ 1440 ]?.[ t.id ]?.form;
-		const inner = target && ! own( target ) ? rec.targets.find( ( t ) => t.slot && ! String( t.slot ).startsWith( '>' ) && [ 'input', 'select', 'textarea' ].includes( own( t )?.tag ) ) : null;
+		const controls = target && ! own( target ) ? rec.targets.filter( ( t ) => t.slot && ! String( t.slot ).startsWith( '>' ) && [ 'input', 'select', 'textarea' ].includes( own( t )?.tag ) ) : [];
+		const inner = 1 === controls.length && 'file' === own( controls[ 0 ] ).type ? controls[ 0 ] : null;
 		const el = target ? own( target ) || ( inner ? own( inner ) : null ) : null;
 		const built = isFormFieldBlock( rec.name ) && ! el ? schemaFieldByName( schema, node.attributes?.fieldName ) : null;
 		const control = el || ( built ? schemaControl( db, rec.name, built.field ) : null );

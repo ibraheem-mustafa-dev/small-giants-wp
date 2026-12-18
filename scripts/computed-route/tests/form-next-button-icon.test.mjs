@@ -76,3 +76,26 @@ test( 'negative control: a wrapper read with no control inside, or a part that i
 	assert.equal( fileRun( { '0:': { styles: {} } } ).zoneStyle, undefined );
 	assert.equal( fileRun( { '0:': { styles: {} }, '0:input': { form: { tag: 'input', type: 'file', nativeFile: false } } } ).zoneStyle, undefined );
 } );
+
+// A radio or checkbox group's root is a wrapper too, but one of its several inputs is not the group: nothing is read as its control.
+const GROUP_DEFS = { defaultChecked: false, defaultValue: '' };
+const groupDb = { prepare: () => ( { get: ( block, attr ) => ( 'sgs/form-field-radio' === block && attr in GROUP_DEFS ? { default_value: JSON.stringify( GROUP_DEFS[ attr ] ) } : undefined ) } ) };
+const groupRun = ( inputs ) => {
+	const node = { name: 'sgs/form-field-radio', attributes: {}, innerBlocks: [] };
+	const targets = [ { id: '0:', slot: '' }, ...inputs.map( ( _, i ) => ( { id: `0:${ i }`, slot: `.sgs-form-field__group > label:nth-of-type(${ i + 1 }) > input` } ) ) ];
+	const widths = { '0:': { styles: {} }, ...Object.fromEntries( inputs.map( ( form, i ) => [ `0:${ i }`, { form } ] ) ) };
+	formWrites( { nodes: [ { index: 0, name: node.name, targets, parent: null } ], flat: [ node ], refOf: () => 'n', reads: { widths: { 1440: widths } }, facts: {}, db: groupDb, component: null } );
+	return node.attributes;
+};
+
+test( 'MUST FAIL: a radio group read at its wrapper takes neither defaultChecked nor defaultValue from its first input', () => {
+	const attrs = groupRun( [ { tag: 'input', type: 'radio', checked: true, value: 'email' }, { tag: 'input', type: 'radio', checked: false, value: 'phone' } ] );
+	assert.equal( attrs.defaultChecked, undefined );
+	assert.equal( attrs.defaultValue, undefined );
+	assert.equal( groupRun( [ { tag: 'input', type: 'radio', checked: true, value: 'email' } ] ).defaultChecked, undefined, 'one option alone is not the group either' );
+} );
+
+test( 'negative control: a file field with one file input still takes it as its control, a checkbox read as a file part does not', () => {
+	assert.equal( fileRun( { '0:': { styles: {} }, '0:input': { form: { tag: 'input', type: 'file', nativeFile: true } } } ).zoneStyle, 'native' );
+	assert.equal( fileRun( { '0:': { styles: {} }, '0:input': { form: { tag: 'input', type: 'checkbox', nativeFile: true } } } ).zoneStyle, undefined );
+} );
