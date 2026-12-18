@@ -976,6 +976,18 @@ if ( ! function_exists( 'wp_style_is' ) ) {
 
 if ( ! function_exists( 'has_action' ) ) {
 	function has_action( string $tag, $function_to_check = false ) {
+		// With a hook table (--render-block-filters, --print-footer) it answers as WordPress does: the priority a callback
+		// is registered at, or false. A render that guards add_action() with it (the page FAQ collector) registers once.
+		if ( isset( $GLOBALS['sgs_qa_hook_table'] ) && ! in_array( $tag, array_filter( explode( ',', (string) getenv( 'SGS_QA_ECHO_ACTIONS' ) ) ), true ) ) {
+			foreach ( (array) ( $GLOBALS['sgs_qa_hook_table'][ $tag ] ?? array() ) as $priority => $callbacks ) {
+				foreach ( $callbacks as $callback ) {
+					if ( false === $function_to_check || $callback[0] === $function_to_check ) {
+						return false === $function_to_check ? true : (int) $priority;
+					}
+				}
+			}
+			return false;
+		}
 		// Matches do_action()'s "no listeners registered" convention (tags in SGS_QA_ECHO_ACTIONS have one).
 		return in_array( $tag, array_filter( explode( ',', (string) getenv( 'SGS_QA_ECHO_ACTIONS' ) ) ), true );
 	}

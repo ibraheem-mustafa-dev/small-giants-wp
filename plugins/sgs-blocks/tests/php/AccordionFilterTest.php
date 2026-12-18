@@ -1,10 +1,12 @@
 <?php
 /**
  * sgs/accordion filter (B4): the bar prints only with `filterEnabled`, and an accordion with the filter off renders
- * byte-identical HTML and FAQ JSON-LD to what it rendered before the filter existed.
+ * byte-identical HTML to what it rendered before the filter existed. Its FAQ questions no longer print inline: they go to
+ * the page's one FAQPage collector, so the golden carries no JSON-LD and the FAQPage is read from the footer.
  *
  * Fixtures are real accordions exported from a local mirror's pages (tests/fixtures/accordion-filter/); the goldens
- * are what the accordion and item render.php files printed for them before the filter existed. To regenerate the goldens
+ * are what the accordion and item render.php files printed for them before the filter existed, less the inline FAQ
+ * JSON-LD the accordion printed until it fed the page collector (the rest is byte-identical). To regenerate the goldens
  * from an older checkout: SGS_ACCORDION_GOLDEN_FROM=<that checkout's plugins/sgs-blocks> vendor/bin/phpunit --filter AccordionFilterTest.
  *
  * Run with: vendor/bin/phpunit --filter AccordionFilterTest
@@ -29,9 +31,10 @@ final class AccordionFilterTest extends TestCase {
 	 * @param array  $context Block context.
 	 * @param string $content Rendered inner blocks.
 	 * @param array  $rows    Inner block rows for $block->inner_blocks.
+	 * @param bool   $footer  Also fire wp_footer, as a page does after its blocks (the FAQPage prints there).
 	 * @return string Rendered HTML.
 	 */
-	private function render( string $root, string $slug, array $attrs, array $context = array(), string $content = '', array $rows = array() ): string {
+	private function render( string $root, string $slug, array $attrs, array $context = array(), string $content = '', array $rows = array(), bool $footer = false ): string {
 		$files = array();
 		foreach ( array(
 			'attrs'   => (object) $attrs,
@@ -47,7 +50,7 @@ final class AccordionFilterTest extends TestCase {
 			$cmd = escapeshellarg( PHP_BINARY )
 				. ' ' . escapeshellarg( $root . '/scripts/qa/lib/render-css-harness.php' )
 				. ' --slug ' . escapeshellarg( $slug )
-				. ' --motion-targets'
+				. ' --motion-targets' . ( $footer ? ' --print-footer' : '' )
 				. ' --attrs-file ' . escapeshellarg( $files['attrs'] )
 				. ' --context-file ' . escapeshellarg( $files['context'] )
 				. ' --inner-blocks-file ' . escapeshellarg( $files['inner'] )
@@ -89,9 +92,10 @@ final class AccordionFilterTest extends TestCase {
 	 * @param string $name    Fixture name.
 	 * @param array  $overlay Attributes layered over the fixture's (and over `faqSchema` true).
 	 * @param array  $item_overlay Attributes layered over every item's.
-	 * @return string Accordion HTML including its FAQ JSON-LD.
+	 * @param bool   $footer  Also fire wp_footer, so the page's FAQPage is part of the HTML.
+	 * @return string Accordion HTML (with the footer's FAQPage when $footer).
 	 */
-	private function render_fixture( string $root, string $name, array $overlay = array(), array $item_overlay = array() ): string {
+	private function render_fixture( string $root, string $name, array $overlay = array(), array $item_overlay = array(), bool $footer = false ): string {
 		$fixture = json_decode( (string) file_get_contents( __DIR__ . '/../fixtures/accordion-filter/' . $name . '.json' ), true );
 		$attrs   = array_merge( $fixture['attributes'], array( 'faqSchema' => true ), $overlay );
 		$context = $this->item_context( $root, $attrs );
@@ -109,7 +113,7 @@ final class AccordionFilterTest extends TestCase {
 			$content   .= $this->render( $root, 'sgs/accordion-item', $item_attrs, $context, $answers );
 			$rows[]     = array( 'name' => 'sgs/accordion-item', 'attributes' => $item_attrs, 'innerBlocks' => $answer_rows );
 		}
-		return $this->render( $root, 'sgs/accordion', $attrs, array(), $content, $rows );
+		return $this->render( $root, 'sgs/accordion', $attrs, array(), $content, $rows, $footer );
 	}
 
 	/**
@@ -147,7 +151,7 @@ final class AccordionFilterTest extends TestCase {
 			$this->markTestSkipped( 'golden written from ' . $from );
 		}
 		$golden = (string) file_get_contents( $this->golden_path( $name ) );
-		$this->assertStringContainsString( 'application/ld+json', $golden, 'the golden carries the FAQ JSON-LD' );
+		$this->assertStringNotContainsString( 'application/ld+json', $golden, 'the golden carries no inline FAQ JSON-LD' );
 		$want = self::mask_uid( $golden );
 		$this->assertSame( $want, self::mask_uid( $this->render_fixture( $root, $name ) ), 'filter unset' );
 		// WordPress passes every block.json default: the new filter attributes at their defaults change nothing.
@@ -165,18 +169,55 @@ final class AccordionFilterTest extends TestCase {
 	}
 
 	/**
+	 * The JSON-LD objects in a rendered page, in print order.
+	 *
+	 * @param string $html Rendered HTML including the footer.
+	 * @return array<int, array> Decoded objects.
+	 */
+	private static function json_ld( string $html ): array {
+		preg_match_all( '#<script type="application/ld\+json">(.*?)</script>#s', $html, $m );
+		return array_map( static fn ( string $json ): array => json_decode( $json, true, 512, JSON_THROW_ON_ERROR ), $m[1] );
+	}
+
+	/**
 	 * @dataProvider fixtures
 	 */
-	public function test_json_ld_is_identical_with_the_filter_on_and_off( string $name ): void {
+	public function test_the_faq_page_is_identical_with_the_filter_on_and_off( string $name ): void {
 		$root = dirname( __DIR__, 2 );
-		$pick = static function ( string $html ): string {
-			preg_match_all( '#<script type="application/ld\+json">.*?</script>#s', $html, $m );
-			return implode( '', $m[0] );
-		};
-		$off = $pick( $this->render_fixture( $root, $name ) );
-		$on  = $pick( $this->render_fixture( $root, $name, array( 'filterEnabled' => true ), array( 'category' => 'Topic', 'showCategoryEyebrow' => true ) ) );
-		$this->assertNotSame( '', $off );
+		$off  = self::json_ld( $this->render_fixture( $root, $name, array(), array(), true ) );
+		$on   = self::json_ld( $this->render_fixture( $root, $name, array( 'filterEnabled' => true ), array( 'category' => 'Topic', 'showCategoryEyebrow' => true ), true ) );
+		$this->assertCount( 1, $off );
 		$this->assertSame( $off, $on );
+	}
+
+	/**
+	 * The accordion prints no JSON-LD of its own: its questions (the item `title`, the answer as plain text) reach the one
+	 * FAQPage the footer prints, which `faqSchema` off leaves out.
+	 *
+	 * @dataProvider fixtures
+	 */
+	public function test_the_accordion_feeds_the_footer_faq_page_and_prints_no_json_ld_itself( string $name ): void {
+		$root    = dirname( __DIR__, 2 );
+		$fixture = json_decode( (string) file_get_contents( __DIR__ . '/../fixtures/accordion-filter/' . $name . '.json' ), true );
+		$this->assertStringNotContainsString( 'application/ld+json', $this->render_fixture( $root, $name ), 'no inline JSON-LD' );
+		$pages = self::json_ld( $this->render_fixture( $root, $name, array(), array(), true ) );
+		$this->assertCount( 1, $pages );
+		$this->assertSame( 'FAQPage', $pages[0]['@type'] );
+		$want = array();
+		foreach ( $fixture['innerBlocks'] as $item ) {
+			$question = trim( strip_tags( (string) ( $item['attributes']['title'] ?? '' ) ) );
+			$answer   = '';
+			foreach ( $item['innerBlocks'] ?? array() as $block ) {
+				$answer .= '<p>' . ( $block['attributes']['text'] ?? '' ) . '</p>';
+			}
+			if ( '' !== $question && '' !== trim( $answer ) ) {
+				$want[ md5( $question ) ] = array( $question, trim( strip_tags( $answer ) ) );
+			}
+		}
+		$got = array_map( static fn ( array $q ): array => array( $q['name'], $q['acceptedAnswer']['text'] ), $pages[0]['mainEntity'] );
+		$this->assertSame( array_values( $want ), $got );
+		$this->assertNotEmpty( $got );
+		$this->assertSame( array(), self::json_ld( $this->render_fixture( $root, $name, array( 'faqSchema' => false ), array(), true ) ), 'faqSchema off feeds nothing' );
 	}
 
 	public function test_filter_on_prints_the_bar_the_status_node_and_item_categories(): void {

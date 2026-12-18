@@ -108,11 +108,6 @@ $anchor = $attributes['anchor'] ?? '';
 // 3. Collect FAQ items for JSON-LD — UNCHANGED from pre-migration behaviour.
 // ---------------------------------------------------------------------------
 
-global $sgs_faq_jsonld_items;
-if ( ! is_array( $sgs_faq_jsonld_items ) ) {
-	$sgs_faq_jsonld_items = array();
-}
-
 foreach ( $block->inner_blocks as $inner_block ) {
 	if ( 'sgs/product-faq-item' !== $inner_block->name ) {
 		continue;
@@ -142,22 +137,8 @@ foreach ( $block->inner_blocks as $inner_block ) {
 		continue;
 	}
 
-	// Deduplicate by question (normalised). Later instances of the same
-	// question overwrite earlier ones so the last-authored answer wins.
-	$dedup_key                          = md5( $question );
-	$sgs_faq_jsonld_items[ $dedup_key ] = array(
-		'@type'          => 'Question',
-		'name'           => $question,
-		'acceptedAnswer' => array(
-			'@type' => 'Answer',
-			'text'  => $answer_text,
-		),
-	);
-}
-
-// Register the wp_footer hook exactly once per page load.
-if ( ! has_action( 'wp_footer', 'sgs_emit_faq_page_jsonld' ) ) {
-	add_action( 'wp_footer', 'sgs_emit_faq_page_jsonld', 90 );
+	// The page collector keeps one entry per question (later answer wins) and hooks the footer emitter once.
+	sgs_faq_collect_item( $question, $answer_text );
 }
 
 // ---------------------------------------------------------------------------

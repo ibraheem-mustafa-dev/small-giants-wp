@@ -86,7 +86,9 @@
  *                                 captured copy in F (host-render.php prints it; --host-root-class names the marker class that gives the
  *                                 check a root to name parts from), and the WooCommerce painters SGS_QA_RENDER_BLOCK_FILTER_SKIPPED leaves
  *                                 out of every other render (SGS_QA_RENDER_BLOCK_FILTER_HOST) run on it under --render-block-filters
- *   --interactivity-state         the JSON gains `interactivityState`: every namespace's state wp_interactivity_state()
+ *   --earlier-blocks-file F       blocks that render before the main one in this same process ({slug, attributes, innerBlocks, content}),
+ *                                 so a page-level collector (the one FAQPage) holds what they gave it; their markup is dropped
+ *   --interactivity-state        the JSON gains `interactivityState`: every namespace's state wp_interactivity_state()
  *                                 collected during the render (closures, which WordPress derives in the browser, left out)
  *
  * @package SGS\Blocks\QA
@@ -386,6 +388,20 @@ if ( $motion_targets ) {
 // --inner-blocks-file: JSON list of {name, attributes, html}; each becomes a $block->inner_blocks
 // entry whose render() returns html (what a composite parent such as sgs/tabs iterates) and a
 // $block->parsed_block['innerBlocks'] row {blockName, attrs} (the saved attributes a parent reads).
+// A row may carry `innerBlocks` (rows again): a composite parent that reads its children's children, such as an accordion's FAQ JSON-LD, finds them on `inner_blocks`, each with the `parsed_block` a `new WP_Block( ... )` renders from (its `html` as `innerHTML`).
+$sgs_qa_stub_row = static function ( array $row ) use ( &$sgs_qa_stub_row ): SGS_QA_Stub_Inner_Block {
+	$attrs = is_array( $row['attributes'] ?? null ) ? $row['attributes'] : array();
+	$stub  = new SGS_QA_Stub_Inner_Block( (string) ( $row['name'] ?? '' ), $attrs, (string) ( $row['html'] ?? '' ) );
+	$stub->parsed_block = array(
+		'blockName' => (string) ( $row['name'] ?? '' ),
+		'attrs'     => $attrs,
+		'innerHTML' => (string) ( $row['html'] ?? '' ),
+	);
+	foreach ( is_array( $row['innerBlocks'] ?? null ) ? $row['innerBlocks'] : array() as $child ) {
+		$stub->inner_blocks[] = $sgs_qa_stub_row( $child );
+	}
+	return $stub;
+};
 if ( isset( $args['inner-blocks-file'] ) ) {
 	if ( ! is_file( $args['inner-blocks-file'] ) ) {
 		harness_fail( 'inner-blocks-file not found: ' . $args['inner-blocks-file'] );
@@ -394,20 +410,6 @@ if ( isset( $args['inner-blocks-file'] ) ) {
 	if ( ! is_array( $inner_rows ) ) {
 		harness_fail( 'invalid JSON for inner-blocks-file: ' . json_last_error_msg() );
 	}
-	// A row may carry `innerBlocks` (rows again): a composite parent that reads its children's children, such as an accordion's FAQ JSON-LD, finds them on `inner_blocks`, each with the `parsed_block` a `new WP_Block( ... )` renders from (its `html` as `innerHTML`).
-	$sgs_qa_stub_row = static function ( array $row ) use ( &$sgs_qa_stub_row ): SGS_QA_Stub_Inner_Block {
-		$attrs = is_array( $row['attributes'] ?? null ) ? $row['attributes'] : array();
-		$stub  = new SGS_QA_Stub_Inner_Block( (string) ( $row['name'] ?? '' ), $attrs, (string) ( $row['html'] ?? '' ) );
-		$stub->parsed_block = array(
-			'blockName' => (string) ( $row['name'] ?? '' ),
-			'attrs'     => $attrs,
-			'innerHTML' => (string) ( $row['html'] ?? '' ),
-		);
-		foreach ( is_array( $row['innerBlocks'] ?? null ) ? $row['innerBlocks'] : array() as $child ) {
-			$stub->inner_blocks[] = $sgs_qa_stub_row( $child );
-		}
-		return $stub;
-	};
 	foreach ( $inner_rows as $row ) {
 		$block->parsed_block['innerBlocks'][] = array(
 			'blockName' => (string) ( $row['name'] ?? '' ),
@@ -955,6 +957,54 @@ function sgs_qa_fire_action( string $tag ): void {
 	do_action( $tag );
 	$GLOBALS['sgs_qa_hook_fire']   = array_values( array_diff( $GLOBALS['sgs_qa_hook_fire'], array( $tag ) ) );
 	$GLOBALS['sgs_qa_did_action'][ $tag ] = ( $GLOBALS['sgs_qa_did_action'][ $tag ] ?? 0 ) + 1;
+}
+
+// --earlier-blocks-file: JSON list of {slug, attributes, innerBlocks (rows as --inner-blocks-file), content} blocks that render
+// before the main block in this same process, as the blocks above it on a page do: their page-level collectors (the FAQPage
+// collector, includes/product-faq-schema.php) hold what they collected when the main block renders and the footer prints.
+// Their own markup is dropped (`html` carries the main block's alone); each renders from its real render.php.
+if ( isset( $args['earlier-blocks-file'] ) ) {
+	if ( ! is_file( $args['earlier-blocks-file'] ) ) {
+		harness_fail( 'earlier-blocks-file not found: ' . $args['earlier-blocks-file'] );
+	}
+	$earlier_rows = json_decode( (string) file_get_contents( $args['earlier-blocks-file'] ), true );
+	if ( ! is_array( $earlier_rows ) ) {
+		harness_fail( 'invalid JSON for earlier-blocks-file: ' . json_last_error_msg() );
+	}
+	foreach ( $earlier_rows as $earlier ) {
+		$earlier_slug = (string) ( $earlier['slug'] ?? '' );
+		$earlier_path = harness_resolve_render_path( $earlier_slug, $sgs_blocks_dir );
+		if ( ! is_file( $earlier_path ) ) {
+			harness_fail( 'earlier block has no render.php: ' . $earlier_slug );
+		}
+		$earlier_meta  = json_decode( (string) file_get_contents( dirname( $earlier_path ) . '/block.json' ), true );
+		$earlier_type  = (object) array( 'attributes' => is_array( $earlier_meta['attributes'] ?? null ) ? $earlier_meta['attributes'] : array() );
+		$earlier_attrs = is_array( $earlier['attributes'] ?? null ) ? $earlier['attributes'] : array();
+		if ( $motion_targets ) {
+			$earlier_attrs = sgs_qa_apply_attribute_defaults( $earlier_attrs, $earlier_type->attributes );
+			$earlier_block = new SGS_QA_Motion_Block( $earlier_slug, $earlier_attrs, array(), $earlier_type );
+		} else {
+			$earlier_block = new SGS_QA_Stub_Block( $earlier_attrs, array(), $earlier_type );
+		}
+		foreach ( is_array( $earlier['innerBlocks'] ?? null ) ? $earlier['innerBlocks'] : array() as $earlier_row ) {
+			$earlier_block->parsed_block['innerBlocks'][] = array(
+				'blockName' => (string) ( $earlier_row['name'] ?? '' ),
+				'attrs'     => is_array( $earlier_row['attributes'] ?? null ) ? $earlier_row['attributes'] : array(),
+			);
+			$earlier_block->inner_blocks[] = $sgs_qa_stub_row( $earlier_row );
+		}
+		$earlier_render = static function ( array $attributes, string $content, object $block, string $render_path ): void {
+			ob_start();
+			try {
+				require $render_path;
+			} catch ( \Throwable $e ) {
+				ob_end_clean();
+				harness_fail( $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine() );
+			}
+			ob_end_clean();
+		};
+		$earlier_render( $earlier_attrs, (string) ( $earlier['content'] ?? '' ), $earlier_block, $earlier_path );
+	}
 }
 
 $html  = '';

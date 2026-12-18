@@ -5,7 +5,7 @@
  * WS-4 composite wrapper: wraps accordion items via SGS_Container_Wrapper (layout kind).
  * data-allow-multiple + data-default-open are passed via extra_attrs so view.js selectors
  * continue to work without modification.
- * Optionally outputs FAQ Schema JSON-LD.
+ * Optionally feeds its questions to the page's one FAQPage JSON-LD (the footer emitter in includes/product-faq-schema.php).
  *
  * NO-INLINE: this block emits zero inline style property declarations.
  * Contract + mechanism: Spec 32. Enforced by scripts/audit-inline-styling.js
@@ -242,8 +242,10 @@ echo SGS_Container_Wrapper::render(
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 
 // ─── FAQ Schema JSON-LD ───────────────────────────────────────────────────────
+// Prints nothing here: each question goes to the page's one FAQ collector (includes/product-faq-schema.php), which
+// emits a single FAQPage in the footer for every FAQ accordion and sgs/product-faq block on the page.
 if ( $faq_schema && ! empty( $block->inner_blocks ) ) {
-	$faq_items = array();
+	require_once dirname( __DIR__, 3 ) . '/includes/product-faq-schema.php';
 
 	foreach ( $block->inner_blocks as $inner_block ) {
 		if ( 'sgs/accordion-item' !== $inner_block->name ) {
@@ -271,28 +273,7 @@ if ( $faq_schema && ! empty( $block->inner_blocks ) ) {
 			continue;
 		}
 
-		$faq_items[] = array(
-			'@type'          => 'Question',
-			'name'           => $question,
-			'acceptedAnswer' => array(
-				'@type' => 'Answer',
-				'text'  => wp_strip_all_tags( $answer_html ),
-			),
-		);
-	}
-
-	if ( ! empty( $faq_items ) ) {
-		$schema = array(
-			'@context'   => 'https://schema.org',
-			'@type'      => 'FAQPage',
-			'mainEntity' => $faq_items,
-		);
-
-		require_once dirname( __DIR__, 3 ) . '/includes/class-sgs-schema.php';
-		$faq_json = \SGS\Blocks\Sgs_Schema::encode_jsonld( $schema );
-		if ( false !== $faq_json ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-encoded ld+json (Sgs_Schema HEX flags), not HTML.
-			printf( '<script type="application/ld+json">%s</script>', $faq_json );
-		}
+		// The page collector keeps one entry per question and hooks the footer emitter once.
+		sgs_faq_collect_item( $question, wp_strip_all_tags( $answer_html ) );
 	}
 }

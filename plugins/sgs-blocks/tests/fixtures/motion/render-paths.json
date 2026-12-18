@@ -18,7 +18,7 @@
      }
     }
    },
-   "pathsWhy": "render.php has no attribute-driven branch that changes which parts print: it builds scoped CSS and calls SGS_Container_Wrapper::render over $content; faqSchema only appends a JSON-LD script after the wrapper. The turning icon belongs to the accordion-item child."
+   "pathsWhy": "render.php has no attribute-driven branch that changes which parts print: it builds scoped CSS and calls SGS_Container_Wrapper::render over $content; faqSchema prints nothing in the block: it only feeds the page's one FAQPage collector, which the footer prints. The turning icon belongs to the accordion-item child."
   },
   "account": {
    "base": {},
