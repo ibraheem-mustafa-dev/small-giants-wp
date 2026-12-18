@@ -177,18 +177,20 @@ export function parentStacksChildren( calFor, parentNode, w ) {
 	return 1 !== cols.length || null === cols[ 0 ] ? null : cols[ 0 ] && ! writesOther( parentNode, w, /^column/ );
 }
 
-// Whether the clone's parent block lays a child block out in block flow at a width: the parent node writes no layout of its own
-// and its look paints its root `display: block` or `flow-root` (a plain container), so a child that does not shrink fills the
-// parent's line. null where nothing says (no look, or the parent writes a layout).
+// Whether the clone's parent block lays a child block out in block flow at a width: the parent node writes no layout of its own and
+// the element holding its child blocks paints `display: block` or `flow-root` (a plain container's inner holder; with no child block
+// in its look, its own root), so a child that does not shrink fills the parent's line. null where nothing says (no look, no paint
+// of the holder, or the parent writes a layout).
 export function parentFlowsChildren( calFor, parentNode, w ) {
 	const cal = parentNode ? calFor( parentNode.name ) : null;
 	const layout = parentNode?.attributes?.layout;
 	const written = layout && 'object' === typeof layout ? ( layout[ TIER_OF[ w ] ] ?? layout.desktop ) : layout;
-	const display = cal ? defaultPaint( cal, '', w, 'display' ) : undefined;
-	if ( ! cal || written || undefined === display ) {
+	if ( ! cal || written ) {
 		return null;
 	}
-	return /^(?:block|flow-root)$/.test( String( display ).trim() ) && ! childBlocks( cal, parentNode.name ).length;
+	const holders = childHolders( calFor, parentNode, w );
+	const displays = holders ? holders.map( ( h ) => h?.display ) : [ defaultPaint( cal, '', w, 'display' ) ];
+	return displays.some( ( d ) => undefined === d ) ? null : displays.every( ( d ) => /^(?:block|flow-root)$/.test( String( d ).trim() ) );
 }
 
 // A block root the draft declares `width: 100%` (it spans its parent's content box) where the clone's parent block lays its

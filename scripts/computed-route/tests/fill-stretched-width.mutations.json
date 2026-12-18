@@ -73,14 +73,8 @@
 	},
 	{
 		"file": "lib/fill-parent-item.mjs",
-		"find": "return /^(?:block|flow-root)$/.test( String( display ).trim() ) && ! childBlocks( cal, parentNode.name ).length;",
-		"replace": "return true;",
-		"why": "a flex or grid parent is read as block flow"
-	},
-	{
-		"file": "lib/fill-parent-item.mjs",
-		"find": "if ( ! cal || written || undefined === display ) {",
-		"replace": "if ( ! cal || undefined === display ) {",
+		"find": "if ( ! cal || written ) {",
+		"replace": "if ( ! cal ) {",
 		"why": "a parent that writes its own layout is read as block flow"
 	},
 	{
@@ -88,5 +82,17 @@
 		"find": "return fills ? { name: st.nodes[ rec.parent ].name, attributes: parent.attributes } : null;",
 		"replace": "return { name: st.nodes[ rec.parent ].name, attributes: parent.attributes };",
 		"why": "a box narrower than its line is read as filling it"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "return displays.some( ( d ) => undefined === d ) ? null : displays.every( ( d ) => /^(?:block|flow-root)$/.test( String( d ).trim() ) );",
+		"replace": "return true;",
+		"why": "a flex or grid parent is read as block flow"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "const displays = holders ? holders.map( ( h ) => h?.display ) : [ defaultPaint( cal, '', w, 'display' ) ];",
+		"replace": "const displays = [ defaultPaint( cal, '', w, 'display' ) ];",
+		"why": "the element holding the child blocks is not asked, only the root"
 	}
 ]

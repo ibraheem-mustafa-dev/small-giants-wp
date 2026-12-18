@@ -18,7 +18,7 @@ const setting = ( property, extra = {} ) => ( { slot: '', slots: [ '' ], reaches
 const calOf = ( block, paint = {} ) => ( { block, elements: { '': tiers( { ...DEFAULT, ...paint } ) }, settings: { customWidth: setting( 'width' ), margin: setting( 'margin' ) } } );
 
 // A column holding one box. The draft's box is `boxW( w )` wide in a parent `w` wide with `pad` on each side.
-function run( { block = 'sgs/button', parentAttrs = { layout: 'stack' }, boxW = ( w ) => w - 48, pad = '24px', declared = {}, paint = {}, drop = [], written = null, parentOnly = false, parentPaint = { display: 'block', width: 'auto' } } = {} ) {
+function run( { block = 'sgs/button', parentAttrs = { layout: 'stack' }, boxW = ( w ) => w - 48, pad = '24px', declared = {}, paint = {}, drop = [], written = null, parentOnly = false, parentPaint = { display: 'block', width: 'auto' }, holder = null } = {} ) {
 	const skel = [ { name: 'sgs/container', draftRef: '.p', attributes: { ...parentAttrs }, innerBlocks: [ { name: block, draftRef: '.b', attributes: { ...( written || {} ) } } ] } ];
 	const snap = ( styles, rect ) => ( { rect, styles: { display: 'block', color: 'rgb(20, 20, 20)', 'font-size': '16px', 'max-width': 'none', 'margin-left': '0px', 'margin-right': '0px', 'margin-top': '0px', 'margin-bottom': '0px', ...styles }, layoutDisplay: styles.display ?? 'block', layoutChildren: 1 } );
 	const widths = Object.fromEntries( THREE.map( ( w ) => [ w, {
@@ -26,7 +26,7 @@ function run( { block = 'sgs/button', parentAttrs = { layout: 'stack' }, boxW = 
 		'1:': snap( { display: 'flex' }, { x: parseFloat( pad ), y: 0, w: 'function' === typeof boxW ? boxW( w ) : boxW, h: 53 } ),
 	} ] ) );
 	const decl = Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { ...( 'function' === typeof declared ? declared( w ) : declared ) } } ] ) );
-	const cal = { 'sgs/container': calOf( 'sgs/container', parentPaint ), [ block ]: calOf( block, paint ) };
+	const cal = { 'sgs/container': holder ? { ...calOf( 'sgs/container', parentPaint ), elements: { '': tiers( { ...DEFAULT, ...parentPaint } ), '.inner': tiers( { ...DEFAULT, ...holder } ), '.inner > p': tiers( { ...DEFAULT, display: 'block' } ) }, pathClasses: { '.inner > p': [ 'wp-block-sgs-text' ] } } : calOf( 'sgs/container', parentPaint ), [ block ]: calOf( block, paint ) };
 	drop.forEach( ( a ) => delete cal[ block ].settings[ a ] );
 	const tree = cleanTree( skel );
 	addRefs( tree, 'fx' );
@@ -98,4 +98,6 @@ test( 'MUST FAIL: IN-232, a button the draft stretches across a plain block-flow
 	assert.deepEqual( run( { parentAttrs: {}, parentPaint: { display: 'flow-root', width: 'auto' } } ).box.customWidth, { desktop: '100%' }, 'flow-root is block flow too' );
 	assert.equal( 'customWidth' in run( { parentAttrs: {}, boxW: () => 154 } ).box, false, 'a box narrower than its line stays content-sized' );
 	assert.equal( 'customWidth' in run( { parentAttrs: { layout: 'grid' } } ).box, false, 'a parent that writes a layout is not block flow' );
+	assert.deepEqual( run( { parentAttrs: {}, holder: { display: 'block' } } ).box.customWidth, { desktop: '100%' }, 'a container whose child blocks sit in a block-display inner holder (the real container look)' );
+	assert.equal( 'customWidth' in run( { parentAttrs: {}, holder: { display: 'flex', 'flex-direction': 'row' } } ).box, false, 'a holder that is a flex row is not block flow, whatever the root paints' );
 } );
