@@ -42,7 +42,9 @@ const edit = ( keys, fn ) => INV.elements.map( ( e ) => ( keys.includes( e.key )
 const FIELDS = [ 756, 757, 786, 787, 788, 789, 790, 810, 811, 812 ].map( KEY );
 
 test( 'MUST FAIL: Eye Care\'s checkout (no card-and-lines region) gets WooCommerce\'s Checkout block at its entry fields and order summary; the heading stays', () => {
-	const { skeleton, proposal, problems } = proposeSkeleton( { inventory: INV, facts: facts(), surface: 'test', commerce: CHECKOUT, db } );
+	// factRecord null: the fixture is a saved inventory, and the fact record a checkout holds locally (untracked, retaken with
+	// the draft) names other elements' templates, so the test reads none and passes the same in every checkout.
+	const { skeleton, proposal, problems } = proposeSkeleton( { inventory: INV, facts: facts(), surface: 'test', commerce: CHECKOUT, db, factRecord: null } );
 	assert.deepEqual( problems, [] );
 	assert.deepEqual( proposal.commerceRegion, { key: KEY( 741 ), role: 'checkout', block: 'woocommerce/checkout' }, 'the column holding the form sections and the order summary beside it' );
 	const pc = find( skeleton, 'woocommerce/checkout' );
