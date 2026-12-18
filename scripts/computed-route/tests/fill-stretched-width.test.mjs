@@ -18,7 +18,7 @@ const setting = ( property, extra = {} ) => ( { slot: '', slots: [ '' ], reaches
 const calOf = ( block, paint = {} ) => ( { block, elements: { '': tiers( { ...DEFAULT, ...paint } ) }, settings: { customWidth: setting( 'width' ), margin: setting( 'margin' ) } } );
 
 // A column holding one box. The draft's box is `boxW( w )` wide in a parent `w` wide with `pad` on each side.
-function run( { block = 'sgs/button', parentAttrs = { layout: 'stack' }, boxW = ( w ) => w - 48, pad = '24px', declared = {}, paint = {}, drop = [], written = null, parentOnly = false } = {} ) {
+function run( { block = 'sgs/button', parentAttrs = { layout: 'stack' }, boxW = ( w ) => w - 48, pad = '24px', declared = {}, paint = {}, drop = [], written = null, parentOnly = false, parentPaint = { display: 'block', width: 'auto' } } = {} ) {
 	const skel = [ { name: 'sgs/container', draftRef: '.p', attributes: { ...parentAttrs }, innerBlocks: [ { name: block, draftRef: '.b', attributes: { ...( written || {} ) } } ] } ];
 	const snap = ( styles, rect ) => ( { rect, styles: { display: 'block', color: 'rgb(20, 20, 20)', 'font-size': '16px', 'max-width': 'none', 'margin-left': '0px', 'margin-right': '0px', 'margin-top': '0px', 'margin-bottom': '0px', ...styles }, layoutDisplay: styles.display ?? 'block', layoutChildren: 1 } );
 	const widths = Object.fromEntries( THREE.map( ( w ) => [ w, {
@@ -26,7 +26,7 @@ function run( { block = 'sgs/button', parentAttrs = { layout: 'stack' }, boxW = 
 		'1:': snap( { display: 'flex' }, { x: parseFloat( pad ), y: 0, w: 'function' === typeof boxW ? boxW( w ) : boxW, h: 53 } ),
 	} ] ) );
 	const decl = Object.fromEntries( THREE.map( ( w ) => [ w, { '1:': { ...( 'function' === typeof declared ? declared( w ) : declared ) } } ] ) );
-	const cal = { 'sgs/container': calOf( 'sgs/container', { display: 'block', width: 'auto' } ), [ block ]: calOf( block, paint ) };
+	const cal = { 'sgs/container': calOf( 'sgs/container', parentPaint ), [ block ]: calOf( block, paint ) };
 	drop.forEach( ( a ) => delete cal[ block ].settings[ a ] );
 	const tree = cleanTree( skel );
 	addRefs( tree, 'fx' );
@@ -64,7 +64,8 @@ test( 'negative controls: a block that fills by itself, a width the draft declar
 	assert.equal( none( run( { declared: { width: '100%' } } ) ), false, 'a declared 100% is the full-width rule' );
 	assert.equal( none( run( { boxW: () => 154 } ) ), false, 'a box narrower than its line is content-sized in the draft too' );
 	assert.equal( none( run( { boxW: ( w ) => ( 1440 === w ? 300 : w - 48 ) } ) ), false, 'a width that does not fill at one device leaves the whole rule' );
-	assert.equal( none( run( { parentAttrs: {} } ) ), false, 'a parent with no column layout' );
+	assert.equal( none( run( { parentAttrs: {}, parentPaint: { display: 'flex', 'flex-direction': 'row' } } ) ), false, 'a parent whose own look is a flex row' );
+	assert.equal( none( run( { parentAttrs: {}, parentPaint: { display: 'grid' } } ) ), false, 'a parent whose own look is a grid' );
 	assert.equal( none( run( { parentAttrs: { layout: 'grid' } } ) ), false );
 	assert.equal( none( run( { parentAttrs: { layout: 'flex' } } ) ), false, 'a flex row' );
 	assert.equal( none( run( { parentAttrs: { layout: 'flex', flexDirection: 'row' } } ) ), false );
@@ -88,4 +89,13 @@ test( 'the keywords: content sizes and layout-left widths', () => {
 	for ( const v of [ '100%', '300px', 'fit-content' ] ) {
 		assert.equal( LEFT_TO_LAYOUT.test( v ), false, v );
 	}
+} );
+
+test( 'MUST FAIL: IN-232, a button the draft stretches across a plain block-flow container takes width 100% at every width', () => {
+	const r = run( { parentAttrs: {} } );
+	assert.deepEqual( r.box.customWidth, { desktop: '100%' } );
+	assert.equal( r.writes.find( ( w ) => 'customWidth' === w.attr ).how, 'stretched-fill' );
+	assert.deepEqual( run( { parentAttrs: {}, parentPaint: { display: 'flow-root', width: 'auto' } } ).box.customWidth, { desktop: '100%' }, 'flow-root is block flow too' );
+	assert.equal( 'customWidth' in run( { parentAttrs: {}, boxW: () => 154 } ).box, false, 'a box narrower than its line stays content-sized' );
+	assert.equal( 'customWidth' in run( { parentAttrs: { layout: 'grid' } } ).box, false, 'a parent that writes a layout is not block flow' );
 } );

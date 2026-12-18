@@ -21,7 +21,7 @@ import { centres } from './cap-centres.mjs';
 import { resolveProperty } from './fill-prop.mjs';
 import { elementContext } from './fill-held.mjs';
 import { apply, unmapped } from './fill-resolve-element.mjs';
-import { parentStacksChildren } from './fill-parent-item.mjs';
+import { parentStacksChildren, parentFlowsChildren } from './fill-parent-item.mjs';
 
 const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
 const SIDES = [ 'margin-left', 'margin-right' ];
@@ -62,20 +62,34 @@ export function placeSetting( db, block ) {
 
 const EDGES = [ 'padding-left', 'padding-right', 'border-left-width', 'border-right-width' ];
 
-// Whether the draft's box at a width is as wide as the lesser of its cap and its parent's line (a block child), and the parent
-// node lays its children out in a column in the clone.
-export function filledInColumn( st, rec, root, w ) {
+// The draft's box at a width and its parent node, when the box is as wide as the lesser of its cap and its parent's line
+// (a block child); null where the reads cannot say or the box is narrower.
+function fillsParentLine( st, rec, root, w ) {
 	const up = ( st.nodes[ rec.parent ]?.targets || [] ).find( ( t ) => '' === t.slot );
 	const own = st.reads.widths?.[ w ]?.[ root.id ];
 	const par = up ? st.reads.widths?.[ w ]?.[ up.id ] : null;
 	const parent = st.flat[ st.nodes[ rec.parent ]?.index ];
 	if ( ! own || own.missing || ! par || par.missing || ! parent || ! Number.isFinite( own.rect?.w ) || ! Number.isFinite( par.rect?.w ) ) {
-		return false;
+		return null;
 	}
 	const line = par.rect.w - EDGES.reduce( ( sum, p ) => sum + ( parseFloat( par.styles?.[ p ] ) || 0 ), 0 );
 	const cap = parseFloat( own.styles?.[ 'max-width' ] );
 	const fills = own.rect.w >= line - TOL || ( Number.isFinite( cap ) && Math.abs( own.rect.w - cap ) <= TOL );
-	return fills && true === parentStacksChildren( ( b ) => st.calFor( b ), { name: st.nodes[ rec.parent ].name, attributes: parent.attributes }, w );
+	return fills ? { name: st.nodes[ rec.parent ].name, attributes: parent.attributes } : null;
+}
+
+// Whether the draft's box at a width is as wide as the lesser of its cap and its parent's line (a block child), and the parent
+// node lays its children out in a column in the clone.
+export function filledInColumn( st, rec, root, w ) {
+	const parent = fillsParentLine( st, rec, root, w );
+	return !! parent && true === parentStacksChildren( ( b ) => st.calFor( b ), parent, w );
+}
+
+// The same fill where the clone's parent node lays its children out in block flow (a plain container), where a block whose own
+// root paints a content-sized width stays at its content: a drawer's full-width button 290px beside the draft's 335px.
+export function filledInFlow( st, rec, root, w ) {
+	const parent = fillsParentLine( st, rec, root, w );
+	return !! parent && true === parentFlowsChildren( ( b ) => st.calFor( b ), parent, w );
 }
 
 // Writes `width: 100%` for a centred capped box the clone's column parent would shrink. Returns the settings written.

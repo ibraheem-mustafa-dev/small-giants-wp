@@ -31,14 +31,14 @@
 	},
 	{
 		"file": "lib/fill-stretched-width.mjs",
-		"find": "! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) ) ) {",
+		"find": "! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) || filledInFlow( st, rec, root, w ) ) ) {",
 		"replace": "false ) {",
 		"why": "a box narrower than its line, or in a row, is stretched too"
 	},
 	{
 		"file": "lib/fill-stretched-width.mjs",
-		"find": "! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) ) ) {",
-		"replace": "! drawn.some( ( w ) => filledInColumn( st, rec, root, w ) ) ) {",
+		"find": "! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) || filledInFlow( st, rec, root, w ) ) ) {",
+		"replace": "! drawn.some( ( w ) => filledInColumn( st, rec, root, w ) || filledInFlow( st, rec, root, w ) ) ) {",
 		"why": "a box that fills at one device only writes a width that leaks to the others"
 	},
 	{
@@ -64,5 +64,29 @@
 		"find": "\tconst fills = own.rect.w >= line - TOL || ( Number.isFinite( cap ) && Math.abs( own.rect.w - cap ) <= TOL );",
 		"replace": "\tconst fills = true;",
 		"why": "every box counts as filling its line"
+	},
+	{
+		"file": "lib/fill-stretched-width.mjs",
+		"find": "|| filledInFlow( st, rec, root, w )",
+		"replace": "",
+		"why": "a box the draft stretches across a plain block-flow container is left at its content (IN-232)"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "return /^(?:block|flow-root)$/.test( String( display ).trim() ) && ! childBlocks( cal, parentNode.name ).length;",
+		"replace": "return true;",
+		"why": "a flex or grid parent is read as block flow"
+	},
+	{
+		"file": "lib/fill-parent-item.mjs",
+		"find": "if ( ! cal || written || undefined === display ) {",
+		"replace": "if ( ! cal || undefined === display ) {",
+		"why": "a parent that writes its own layout is read as block flow"
+	},
+	{
+		"file": "lib/fill-capped-place.mjs",
+		"find": "return fills ? { name: st.nodes[ rec.parent ].name, attributes: parent.attributes } : null;",
+		"replace": "return { name: st.nodes[ rec.parent ].name, attributes: parent.attributes };",
+		"why": "a box narrower than its line is read as filling it"
 	}
 ]

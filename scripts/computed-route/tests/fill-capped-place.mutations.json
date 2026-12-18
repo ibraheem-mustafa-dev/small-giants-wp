@@ -181,14 +181,14 @@
 	},
 	{
 		"file": "lib/fill-capped-place.mjs",
-		"find": "fills && true === parentStacksChildren(",
-		"replace": "fills && null !== parentStacksChildren(",
+		"find": "!! parent && true === parentStacksChildren(",
+		"replace": "!! parent && null !== parentStacksChildren(",
 		"why": "a parent whose layout is unknown, or a row, is taken for a column"
 	},
 	{
 		"file": "lib/fill-capped-place.mjs",
-		"find": "fills && true === parentStacksChildren( ( b ) => st.calFor( b ), { name: st.nodes[ rec.parent ].name, attributes: parent.attributes }, w );",
-		"replace": "fills;",
+		"find": "return !! parent && true === parentStacksChildren( ( b ) => st.calFor( b ), parent, w );",
+		"replace": "return !! parent;",
 		"why": "the width is written wherever the draft box fills, whatever the clone's parent does"
 	},
 	{

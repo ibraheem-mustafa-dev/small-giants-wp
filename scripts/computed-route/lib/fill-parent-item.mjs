@@ -177,6 +177,20 @@ export function parentStacksChildren( calFor, parentNode, w ) {
 	return 1 !== cols.length || null === cols[ 0 ] ? null : cols[ 0 ] && ! writesOther( parentNode, w, /^column/ );
 }
 
+// Whether the clone's parent block lays a child block out in block flow at a width: the parent node writes no layout of its own
+// and its look paints its root `display: block` or `flow-root` (a plain container), so a child that does not shrink fills the
+// parent's line. null where nothing says (no look, or the parent writes a layout).
+export function parentFlowsChildren( calFor, parentNode, w ) {
+	const cal = parentNode ? calFor( parentNode.name ) : null;
+	const layout = parentNode?.attributes?.layout;
+	const written = layout && 'object' === typeof layout ? ( layout[ TIER_OF[ w ] ] ?? layout.desktop ) : layout;
+	const display = cal ? defaultPaint( cal, '', w, 'display' ) : undefined;
+	if ( ! cal || written || undefined === display ) {
+		return null;
+	}
+	return /^(?:block|flow-root)$/.test( String( display ).trim() ) && ! childBlocks( cal, parentNode.name ).length;
+}
+
 // A block root the draft declares `width: 100%` (it spans its parent's content box) where the clone's parent block lays its
 // children out in a flex row: a flex item sizes to its content there, so the bar shrinks and centres. The child sizing
 // setting fills the row at those widths (FILL_SIZE). A width row Fill refused as the box's used size (`used-value`), on the

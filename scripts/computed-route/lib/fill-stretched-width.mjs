@@ -8,14 +8,15 @@
 // is drawn at:
 //   - the draft declares no width (nothing, `auto`, `normal` or `stretch`), so the layout sized it;
 //   - the draft's box is as wide as its parent's line and the clone's parent lays its children out in a column
-//     (lib/fill-capped-place.mjs::filledInColumn), where a block that does not shrink stretches by itself;
+//     (lib/fill-capped-place.mjs::filledInColumn) or in block flow (::filledInFlow, a plain container), where a block that does
+//     not shrink stretches by itself;
 //   - the block's own root paints a content-size keyword for its width (`fit-content`, `max-content`, `min-content`), the look
 //     the framework reads from the block alone.
 // A block that fills its line by itself (`auto`, a percentage, a length) is left alone, as is a node whose width is already
 // written. A block with no width setting is an unmapped row naming it, never a silent `equal`.
 import { resolveProperty, defaultPaint } from './fill-prop.mjs';
 import { apply, unmapped } from './fill-resolve-element.mjs';
-import { filledInColumn } from './fill-capped-place.mjs';
+import { filledInColumn, filledInFlow } from './fill-capped-place.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
 
@@ -99,7 +100,7 @@ function stretchWidth( st, rec, ref, cal ) {
 	}
 	const shrinks = drawn.every( ( w ) => CONTENT_WIDTH.test( String( defaultPaint( cal, '', w, 'width' ) ?? '' ).trim() ) );
 	const sizedByLayout = drawn.every( ( w ) => LEFT_TO_LAYOUT.test( String( st.reads.declared?.[ w ]?.[ root.id ]?.width ?? '' ).trim() ) );
-	if ( ! shrinks || ! sizedByLayout || ! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) ) ) {
+	if ( ! shrinks || ! sizedByLayout || ! drawn.every( ( w ) => filledInColumn( st, rec, root, w ) || filledInFlow( st, rec, root, w ) ) ) {
 		return [];
 	}
 	const draft = Object.fromEntries( drawn.map( ( w ) => [ w, '100%' ] ) );
