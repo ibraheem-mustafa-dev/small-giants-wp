@@ -33,7 +33,8 @@
         "my-account",
         "contact",
         "gifts",
-        "help"
+        "help",
+        "sign-in"
       ]
     },
     "states": {
@@ -556,6 +557,26 @@
     "walkerFull": "qa/parity/blog-search.fill.mjs",
     "draftDir": "sites/mamas-munches-redesign/handoff",
     "draftIndex": "BlogSearch.dc.html",
+    "states": {
+      "mobile": null,
+      "tablet": null,
+      "desktop": null
+    }
+  },
+  "sign-in": {
+    "tree": "trees/page/sign-in.json",
+    "intakeSurface": "page-signin-dc-html",
+    "envFile": ".claude/secrets/local-mamas.env",
+    "envKey": "LOCALMAMAS",
+    "site": "local-mamas",
+    "target": {
+      "postId": 628
+    },
+    "shell": "page",
+    "walker": "qa/parity/sign-in.fill-base.mjs",
+    "walkerFull": "qa/parity/sign-in.fill.mjs",
+    "draftDir": "sites/mamas-munches-redesign/handoff",
+    "draftIndex": "SignIn.dc.html",
     "states": {
       "mobile": null,
       "tablet": null,
