@@ -40,5 +40,11 @@
 		"find": "return drawn.length ? drawn : SIDES;",
 		"replace": "return SIDES;",
 		"why": "a side the element does not draw states no colour: the resolver is asked about the drawn sides alone"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "drawnBaseline( resolver.cal, slot, w, prop ) ),",
+		"replace": "defaultPaint( resolver.cal, slot, w, prop ) ),",
+		"why": "an undrawn border's colour (the text colour) is the baseline a draft border colour equals, so it is never written"
 	}
 ]

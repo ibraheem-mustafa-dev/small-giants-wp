@@ -87,3 +87,17 @@ test( 'MUST FAIL: a rule on one side alone (a header\'s bottom line) is that sid
 	const out = buildLook( { block: BLOCK, rows: rowsOf(), names: rowsOf().map( ( r ) => r.attr_name ), locators: LOC, reads: reads( rule ), snapshot: palette, resolver: partResolver( { block: BLOCK, cal: colourCal, db, snapshot: palette } ) } );
 	assert.deepEqual( write( out, 'addressCardBorderColour' )?.value, { desktop: 'mm-line' }, JSON.stringify( out.settings.addressCardBorderColour ) );
 } );
+
+// MM-148: the thumbnail's border colour is the draft's text colour, which the block's undrawn border also shows (currentcolor), so it was
+// judged "what the block draws by default" and never written, leaving the border the clone drew in another text colour.
+const undrawn = Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].flatMap( ( x ) => [ [ `border-${ x }-color`, COCOA ], [ `border-${ x }-style`, 'none' ], [ `border-${ x }-width`, '0px' ] ] ) );
+const drawnByDefault = Object.fromEntries( [ 'top', 'right', 'bottom', 'left' ].flatMap( ( x ) => [ [ `border-${ x }-color`, COCOA ], [ `border-${ x }-style`, 'solid' ], [ `border-${ x }-width`, '2px' ] ] ) );
+const defaultCal = ( paint ) => ( { elements: { '': Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { ...paint } ] ) ) }, settings: { addressCardBorderColour: setting( 'border-color', { forms: [ 'slug', 'hex' ] } ) } } );
+const borderRun = ( cal ) => buildLook( { block: BLOCK, rows: rowsOf(), names: rowsOf().map( ( r ) => r.attr_name ), locators: LOC, reads: reads( COLOURS ), snapshot: PALETTE, resolver: partResolver( { block: BLOCK, cal, db, snapshot: PALETTE } ) } );
+
+test( 'MUST FAIL: a draft border colour equal to the block\'s undrawn border colour (the text colour) is written, one equal to a border the block draws is not', () => {
+	assert.deepEqual( write( borderRun( defaultCal( undrawn ) ), 'addressCardBorderColour' )?.value, { desktop: 'mm-cocoa' }, 'the block draws no border by default: the colour is written' );
+	const held = borderRun( defaultCal( drawnByDefault ) );
+	assert.equal( write( held, 'addressCardBorderColour' ), undefined, 'the block draws this very border by default: nothing to write' );
+	assert.equal( held.settings.addressCardBorderColour.code, 'atDefault' );
+} );

@@ -167,6 +167,21 @@ function declaredFluidOf( prop, byWidth ) {
 	return form && decl.length === WIDTHS.filter( ( w ) => byWidth[ w ] ).length && decl.every( ( v ) => v === decl[ 0 ] ) ? Object.fromEntries( WIDTHS.filter( ( w ) => byWidth[ w ] ).map( ( w ) => [ w, decl[ 0 ] ] ) ) : null;
 }
 
+// The block's default paint of a property at a slot and width, as the baseline a draft value is compared against. The colour of a side the
+// block draws no border on is the element's text colour (currentcolor), not a look the block gives that border: a draft border of that
+// colour is not "what the block draws by default" once the border is drawn, so it has no baseline and is written.
+function drawnBaseline( cal, slot, w, prop ) {
+	const side = /^border-(top|right|bottom|left)-color$/.exec( prop )?.[ 1 ];
+	if ( side ) {
+		const style = defaultPaint( cal, slot, w, `border-${ side }-style` );
+		const width = parseFloat( defaultPaint( cal, slot, w, `border-${ side }-width` ) );
+		if ( 'none' === style || 'hidden' === style || width <= 0 ) {
+			return undefined;
+		}
+	}
+	return defaultPaint( cal, slot, w, prop );
+}
+
 // One setting's answer from the resolver: the longhands of its property, each asked at the setting's own slots. `plainAt` is the part's
 // reading of the row per width ({ width: plain value | null | undefined }), `stylesAt` the located element's computed styles per width
 // ({ width: styles }). Returns { status: 'written' | 'equal' | 'gap', writes, gap?, detail?, how? }.
@@ -205,7 +220,7 @@ export function resolveRow( { resolver, row, family, plainAt, stylesAt } ) {
 		const fluid = state ? null : declaredFluidOf( prop, stylesAt );
 		const res = resolver.resolve( {
 			node, calibration, prop, draft, slots: place.slots, state, siblings, fontPx, declaredFluid: fluid, declared: {},
-			baseline: ( slot, w ) => ( state ? undefined : defaultPaint( resolver.cal, slot, w, prop ) ),
+			baseline: ( slot, w ) => ( state ? undefined : drawnBaseline( resolver.cal, slot, w, prop ) ),
 		} );
 		answers.push( res );
 		for ( const w of 'written' === res.status ? res.writes || [] : [] ) {
