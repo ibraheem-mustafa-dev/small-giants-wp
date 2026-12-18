@@ -127,7 +127,7 @@
 	},
 	{
 		"file": "lib/fill-form.mjs",
-		"find": "rec.targets.find( ( t ) => t.slot === node.draftChrome.submitSlot )",
+		"find": "rec.targets.find( ( t ) => t.slot === iconSlot )",
 		"replace": "rec.targets.find( ( t ) => '' === t.slot )",
 		"why": "the icon is read at the form's own element"
 	},

@@ -1,0 +1,58 @@
+// Fix card R130 (Indus Apply Continue button, IN-166): a multi-step form's Next button is also its Submit on the last step, and the form
+// block prints one button icon (`navIcon`) on both. The draft's Next button holds the arrow, so the skeleton records the Next button's
+// slot (`draftChrome.nextSlot`, lib/skeleton-form-steps.mjs) and Fill reads the icon there when the draft has no separate Submit button
+// (lib/fill-form.mjs::formWrites). A separate Submit's own icon still wins.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { formWrites } from '../lib/fill-form.mjs';
+import { formStepNodes } from '../lib/skeleton-form-steps.mjs';
+import { loadFacts } from '../lib/skeleton-facts.mjs';
+import { openDb } from '../lib/db.mjs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
+const db = openDb();
+const FACTS = loadFacts( { db, client: 'fixture-client', repo: REPO } );
+const has = ( b, a ) => !! FACTS.attr( b, a );
+const RULES = FACTS.decisions.rules;
+const DEFS = { submitLabel: 'Submit', navIcon: '', navIconSvg: '', navIconSize: 18, navIconGap: '10px', navIconStrokeWidth: '', actionsNote: '' };
+const fakeDb = { prepare: () => ( { get: ( block, attr ) => ( 'sgs/form' === block && attr in DEFS ? { default_value: JSON.stringify( DEFS[ attr ] ) } : undefined ) } ) };
+const LUCIDE = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m12 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARROW = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const snap = ( svg ) => ( { svg: { markup: svg }, stroke: { width: 2, viewBox: [ 24, 24 ], size: [ 18, 18 ], nonScaling: false }, styles: { 'column-gap': '10px' } } );
+
+const run = ( chrome, reads ) => {
+	const form = { name: 'sgs/form', attributes: {}, innerBlocks: [], draftChrome: chrome };
+	const targets = Object.entries( chrome ).filter( ( [ k ] ) => /Slot$/.test( k ) ).map( ( [ k, slot ] ) => ( { id: `${ k }#1`, slot, finder: { tpl: 'E/1#0' } } ) );
+	formWrites( { nodes: [ { index: 0, name: 'sgs/form', targets } ], flat: [ form ], refOf: () => 'n', reads: { widths: { 1440: reads } }, facts: {}, db: fakeDb, component: null } );
+	return form.attributes;
+};
+
+test( 'MUST FAIL: a multi-step form with no separate Submit takes the button icon from the draft\'s Next button', () => {
+	assert.equal( run( { next: 'Continue', nextSlot: 'next-button' }, { 'nextSlot#1': snap( LUCIDE ) } ).navIcon, 'arrow-right' );
+} );
+
+test( 'a separate Submit button\'s icon wins over the Next button\'s', () => {
+	const a = run( { next: 'Continue', nextSlot: 'next-button', submit: 'Send', submitSlot: 'submit-button' }, { 'nextSlot#1': snap( LUCIDE ), 'submitSlot#1': snap( ARROW ) } );
+	assert.equal( a.navIcon, undefined, 'the Next button\'s Lucide arrow is not read' );
+	assert.ok( a.navIconSvg, 'the Submit button\'s own drawing is' );
+} );
+
+test( 'negative control: no Next slot and no Submit slot writes no icon', () => {
+	assert.equal( run( { next: 'Continue' }, {} ).navIcon, undefined );
+} );
+
+const nd = ( name, attributes = {}, innerBlocks = [], d = null, ref = null ) => ( { name, attributes, innerBlocks, ...( ref ? { draftRef: { tpl: ref } } : {} ), ...( d ? { d } : {} ) } );
+const SCHEMA = [ { key: 'a', label: 'Your business', title: 'About you', fields: [ { name: 'tradingName', label: 'Trading name', req: true } ] }, { key: 'review', label: 'Review', title: 'Check it', fields: [] } ];
+const RECORD = { logic: { statics: { Apply: { entries: [ { name: 'schema', source: 'getter', kind: 'array', length: SCHEMA.length, value: SCHEMA } ] } } } };
+
+test( 'MUST FAIL: the skeleton records the Next button\'s slot beside its words', () => {
+	const t = [ nd( 'sgs/form', {}, [ nd( 'sgs/container', {}, [
+		nd( 'sgs/form-field-text', { label: 'Trading name' }, [], null, 'Q/39#0' ),
+		nd( 'sgs/container', {}, [ nd( 'sgs/button', { label: 'Continue' }, [], { handlers: [ 'forward' ] }, 'Q/13#0' ) ] ),
+	] ) ] ) ];
+	const form = formStepNodes( t, { factRecord: RECORD, surfaceKind: 'form', rules: RULES, has, draftOf: ( n ) => n.d || null, absorb: () => {}, note: () => {} } )[ 0 ];
+	assert.equal( form.draftChrome?.next, 'Continue' );
+	assert.equal( form.draftChrome?.nextSlot, 'next-button' );
+} );

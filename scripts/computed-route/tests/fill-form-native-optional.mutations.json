@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "if ( 'file' === el.type && true === el.nativeFile ) {",
+		"replace": "if ( 'file' === el.type ) {",
+		"why": "a file input hidden behind the draft's own drop zone is written native too"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "if ( true === el.optionalMark && ! el.required ) {",
+		"replace": "if ( true === el.optionalMark ) {",
+		"why": "a required field gets an Optional tag"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "if ( inFormGrid && el.rowMates > 0 && Number.isFinite( el.rowShare ) ) {",
+		"replace": "if ( el.rowMates > 0 && Number.isFinite( el.rowShare ) ) {",
+		"why": "a field a wrapper places takes the form grid's width class"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "if ( inFormGrid && el.rowMates > 0 &&",
+		"replace": "if ( inFormGrid &&",
+		"why": "a field alone on its row is written half"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "const width = share >= 0.4 && share <= 0.52 ? 'half'",
+		"replace": "const width = share >= 0.2 && share <= 0.9 ? 'half'",
+		"why": "an uneven split is called half"
+	}
+]

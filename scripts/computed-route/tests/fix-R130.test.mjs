@@ -151,7 +151,7 @@ test( 'MUST FAIL: a second form with other words records the counter, saved text
 	assert.deepEqual( form.draftSlots[ 'actions-note' ], { tpl: 'Q/12#0' } );
 	assert.deepEqual( form.draftSlots[ 'next-button' ], { tpl: 'Q/13#0' } );
 	assert.deepEqual( form.draftSlots[ 'prev-button' ], { tpl: 'Q/14#0' } );
-	assert.deepEqual( form.draftChrome, { count: 'Page 1 of 3', saved: 'Your answers are kept', note: 'Reply within a day', next: 'Go on', back: 'Return' } );
+	assert.deepEqual( form.draftChrome, { count: 'Page 1 of 3', saved: 'Your answers are kept', note: 'Reply within a day', next: 'Go on', nextSlot: 'next-button', back: 'Return' } );
 } );
 
 test( 'NEGATIVE: a text outside the count and button rows, or bound to the draft\'s data, stays a text block', () => {

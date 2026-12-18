@@ -144,7 +144,7 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 		const role = roles.get( n );
 		all( n, R.reasons?.[ role ] ?? null, role );
 		const d = draftOf( n );
-		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf, parents.get( n ) === host ) : {} );
+		recordPart( host, n, role, R.parts, slotOf, note, d?.stateText ?? null, d?.dot ?? null, 'submit' === role ? submitWords( d, R.parts, slotOf, parents.get( n ) === host ) : 'next' === role ? nextWords( R.parts, slotOf ) : {} );
 	} );
 	// Fill never writes `isSubmit` on a button block, so a draft button that submits its form and stands in the skeleton still is a plain
 	// button that submits nothing: each is named as a skeleton problem (lib/fill-skeleton.mjs::skeletonProblems), never left silent.
@@ -163,6 +163,14 @@ function absorbChrome( host, steps, { rules, draftOf, absorb, note, slotOf } ) {
 function submitWords( d, parts, slotOf, direct = false ) {
 	const slot = parts?.submit ? slotOf( parts.submit ) : null;
 	return { ...( slot ? { submitSlot: slot } : {} ), ...( d?.sending?.sending ? { sending: d.sending.sending } : {} ), ...( direct && d?.place ? { submitPlace: d.place } : {} ) };
+}
+
+// What Fill needs of a recorded Next button beyond its words: the slot it is recorded at (`nextSlot`). A multi-step form's Next button is
+// also its Submit on the last step and the form block prints one button icon on both, so Fill reads the icon at this element when the
+// draft has no separate Submit button (lib/fill-form.mjs::formWrites).
+function nextWords( parts, slotOf ) {
+	const slot = parts?.next ? slotOf( parts.next ) : null;
+	return slot ? { nextSlot: slot } : {};
 }
 
 // A form with no steps of its own (a draft form that is one page): the form block draws its Submit button, so the draft's submit
@@ -250,6 +258,9 @@ export function formStepNodes( skeleton, { factRecord, surfaceKind, component = 
 	// A body wrapper still holding something (the Next / Back row) stands after the steps it framed: Fill moves its inset onto
 	// the form (lib/fill-form-inset.mjs), which the steps must sit in directly.
 	body && host.innerBlocks.includes( body ) && ( body.draftFormBody = true );
+	// A body wrapper that held nothing but the steps' content (the Next / Back row was the form's own chrome) stands no more: the form names
+	// its draft element (`draftFormInset`) so Fill reads the padding it gave the steps (lib/fill-form-inset.mjs::foldFormInset).
+	body && ! host.innerBlocks.includes( body ) && ! content( body ) && body.draftRef && ( host.draftFormInset = body.draftRef );
 	return form ? skeleton : [ host ];
 }
 

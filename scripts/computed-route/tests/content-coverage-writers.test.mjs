@@ -26,6 +26,8 @@ test( 'every FORM_FIELD_SETTINGS name is written by formFieldWrites for some dra
 	const copy = { required: 'Needed', tooLong: 'Too long' };
 	run( { el: { tag: 'input', type: 'number', name: 'team', placeholder: 'Your name', autocomplete: 'name', inputmode: 'numeric', min: '1', max: '9', step: '2', maxlength: '20', counterMax: '20', value: 'x', checked: true, accept: 'image/png, image/jpeg', labelInside: false }, field: { field: { name: 'team', rxMsg: 'Bad' } }, params: new Set( [ 'team' ] ), condition: { field: 'kind', op: 'eq', value: 'other' }, copy } );
 	run( { el: { tag: 'textarea', rows: '6', labelInside: true } } );
+	run( { el: { tag: 'input', type: 'file', nativeFile: true, optionalMark: true } } );
+	run( { inFormGrid: true, el: { tag: 'input', type: 'text', rowShare: 0.484, rowMates: 1 } } );
 	run( { el: { tag: 'select', options: [ { value: '', label: 'Pick one' }, { value: 'a', label: 'A', selected: true } ], value: 'a' } } );
 	run( { el: { tag: 'div', chips: [ { label: 'Rice', description: 'Long grain' } ] }, field: { field: { multi: true } } } );
 	assert.deepEqual( missing( FORM_FIELD_SETTINGS, written ), [], 'a claimed setting the field writer never writes' );

@@ -202,6 +202,30 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 				const shownLeaf = ( n ) => ! n.children.length && '*' === text( n ) && n.getClientRects().length > 0 && 'hidden' !== getComputedStyle( n ).visibility;
 				const star = field ? [ ...field.querySelectorAll( '*' ) ].find( shownLeaf ) : null;
 				f.mark = star ? 'element' : lab && /\*$/.test( ( lab.innerText || '' ).trim() ) ? 'words' : null;
+				// The "Optional" tag the draft prints beside a field's label: a shown leaf element of the label or its field group whose words
+				// are only "Optional"; null where it prints none (lib/fill-form.mjs: the field's `optionalTag`).
+				const optionalLeaf = ( n ) => ! n.children.length && /^optional$/i.test( text( n ) ) && n.getClientRects().length > 0 && 'hidden' !== getComputedStyle( n ).visibility;
+				f.optionalMark = !! ( field && [ ...field.querySelectorAll( '*' ) ].find( optionalLeaf ) );
+				// The share of its row the field takes, and whether another field stands on the row: the form's grid places `half` and `third` fields
+				// by these (lib/fill-form.mjs: the field's `width`). The cell is the field group holding the control alone, the row its parent.
+				const cell = holder || el.parentElement;
+				const row = cell && cell.parentElement;
+				if ( cell && row ) {
+					const cr = cell.getBoundingClientRect();
+					const rr = row.getBoundingClientRect();
+					const rs = getComputedStyle( row );
+					const inner = rr.width - ( parseFloat( rs.paddingLeft ) || 0 ) - ( parseFloat( rs.paddingRight ) || 0 );
+					if ( inner > 0 && cr.width > 0 ) {
+						f.rowShare = Math.round( cr.width / inner * 1000 ) / 1000;
+						f.rowMates = [ ...row.children ].filter( ( c ) => c !== cell && c.getClientRects().length && c.querySelector( 'input, select, textarea' ) && Math.abs( c.getBoundingClientRect().top - cr.top ) < 2 ).length;
+					}
+				}
+				// A file control the draft shows as the browser's own (its Choose File button): the input itself takes up room and is not hidden
+				// behind a drop zone of the draft's own (lib/fill-form.mjs: the file field's `zoneStyle` native).
+				if ( 'file' === f.type ) {
+					const fc = getComputedStyle( el );
+					f.nativeFile = box.width > 1 && box.height > 1 && 'none' !== fc.display && 'hidden' !== fc.visibility && Number( fc.opacity ) > 0;
+				}
 				if ( star ) {
 					// The gap the draft leaves before its star, margin and spacing alike: from the last glyph of what precedes it on its line
 					// to the star's own edge (null where nothing precedes it on that line), and the star's own type size.

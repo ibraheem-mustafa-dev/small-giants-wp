@@ -6,7 +6,8 @@
 //   placeholder, autocomplete, inputmode, rows, min, max, step, a text or textarea `maxLength` (the attribute, else the draft's
 //   "n / max" counter) with `showCounter`, the select's `options` (its prompt option, lib/fill-form-prompt.mjs::promptOf, is the `placeholder`),
 //   `defaultValue` (a select's only when it is one of its options), `defaultChecked` (an input's `checked`, or a
-//   `role="checkbox"` button's `aria-checked`), the file field's `allowedTypes` from `accept`, `tiles` (label, value and the
+//   `role="checkbox"` button's `aria-checked`), the file field's `allowedTypes` from `accept` and its `zoneStyle` native when the draft shows the
+//   browser's own file control, `optionalTag` from an "Optional" tag the draft prints in the label, `tiles` (label, value and the
 //   description line) and `multiSelect` from a group of choice chips, `floatingLabel` and its position from where the label
 //   sits, `msgInvalid` from the schema's validation copy, `msgRequired` and `msgTooLong` from the copy the draft's own validation
 //   shows for an empty or too-long field (lib/fill-form-schema.mjs::requiredCopyOf; a field the draft gives no copy writes nothing), `valueFromParam` where a link of the draft carries the control's name
@@ -66,7 +67,7 @@ export const COVERAGE_WRITES = [
 // (formFieldWrites), the form its button words and saved-progress flag, a step its label, the review its intro and edit
 // label, and a submit button its flag. lib/content-coverage.mjs asks formSettings which settings a re-clone writes.
 export const isFormFieldBlock = ( slug ) => /^sgs\/form-field-/.test( slug );
-export const FORM_FIELD_SETTINGS = [ 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue' ];
+export const FORM_FIELD_SETTINGS = [ 'placeholder', 'autocomplete', 'inputmode', 'rows', 'min', 'max', 'step', 'maxLength', 'showCounter', 'options', 'defaultValue', 'defaultChecked', 'allowedTypes', 'tiles', 'multiSelect', 'floatingLabel', 'floatingLabelPosition', 'msgInvalid', 'msgRequired', 'msgTooLong', 'valueFromParam', 'conditionalField', 'conditionalOperator', 'conditionalValue', 'zoneStyle', 'optionalTag', 'width' ];
 export const FORM_BLOCK_SETTINGS = { 'sgs/form': [ 'savedProgress', 'savedProgressLabel', 'savedProgressSavedLabel', 'stepCounter', 'stepCounterLabel', 'actionsNote', 'nextLabel', 'submitLabel', 'prevLabel', 'sendingLabel', 'navIcon', 'navIconSvg', 'navIconSize', 'navIconStrokeWidth', 'navIconGap', 'submitAlign' ], 'sgs/form-step': [ 'label' ], 'sgs/form-review': [ 'intro', 'editLabel' ] };
 export const formSettings = ( block ) => ( isFormFieldBlock( block ) ? FORM_FIELD_SETTINGS : FORM_BLOCK_SETTINGS[ block ] || [] );
 
@@ -97,7 +98,7 @@ const num = ( v ) => ( set( v ) && Number.isFinite( Number( v ) ) ? Number( v ) 
 // The writes, UNMAPPED rows and notes for one field block. block: its slug; attributes: what the node holds; el: the draft
 // control's `snap.form`; field: the schema field it is ({ field, step }) or null; param: the link parameter names of the
 // draft; condition: { field, op, value } | { reason } | null; copy: { required?, tooLong? } the draft's validation shows for it.
-export function formFieldWrites( { db, block, attributes = {}, el, field = null, params = new Set(), condition = null, copy = {} } ) {
+export function formFieldWrites( { db, block, attributes = {}, el, field = null, params = new Set(), condition = null, copy = {}, inFormGrid = false } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	if ( ! el ) {
 		return out;
@@ -165,6 +166,21 @@ export function formFieldWrites( { db, block, attributes = {}, el, field = null,
 	if ( el.checked || true === f.dflt ) {
 		const one = Array.isArray( attributes.options ) && 1 === attributes.options.length ? attributes.options[ 0 ] : null;
 		! attrDef( db, block, 'defaultChecked' ) && one && blockSchema( block )?.options?.items?.properties?.checked ? put( 'options', [ { ...one, checked: true } ], 'checked', 'a ticked start' ) : put( 'defaultChecked', true, 'checked', 'a ticked start' );
+	}
+	// A file control the draft shows as the browser's own (Choose File button, no drop zone of the draft's own) is the field's native look.
+	if ( 'file' === el.type && true === el.nativeFile ) {
+		optional( 'zoneStyle', 'native' );
+	}
+	// The "Optional" tag the draft prints beside the label of a field that is not required: the block prints it only when switched on.
+	if ( true === el.optionalMark && ! el.required ) {
+		optional( 'optionalTag', true );
+	}
+	// A field that shares its row with another takes half or a third of it in the form's six-track grid (only a field the grid places: a
+	// field inside a wrapper of its own is placed by that wrapper). A tolerance covers the gap between the fields.
+	if ( inFormGrid && el.rowMates > 0 && Number.isFinite( el.rowShare ) ) {
+		const share = el.rowShare;
+		const width = share >= 0.4 && share <= 0.52 ? 'half' : share >= 0.27 && share <= 0.37 ? 'third' : null;
+		width && optional( 'width', width );
 	}
 	if ( set( el.accept ) ) {
 		put( 'allowedTypes', String( el.accept ).split( ',' ).map( ( t ) => t.trim() ).filter( Boolean ), 'accept' );
@@ -363,7 +379,7 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			const watched = hit && Object.values( conditions ).some( ( c ) => c.field === hit.field.name );
 			watched && ! node.attributes?.fieldName && has( rec.name, 'fieldName' ) && apply( out, node, ref, rec, { attr: 'fieldName', value: hit.field.name, merge: 'replace' } );
 			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name ], hit?.field || null );
-			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy } );
+			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy } );
 			take( made );
 			take( requiredFromCopy( { block: rec.name, attributes: node.attributes || {}, copy, has } ) );
 			// Whether the draft draws the required star on a field written required: the form shows or hides the block's star as a whole.
@@ -381,7 +397,9 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			}
 			node.draftChrome && take( chromeWrites( { chrome: node.draftChrome, total: steps.length, attributes: node.attributes || {}, def: defOf } ) );
 			// The button icon the draft's Submit button holds, read at the element recorded at the form's submit-button part.
-			const submitTarget = node.draftChrome?.submitSlot ? rec.targets.find( ( t ) => t.slot === node.draftChrome.submitSlot ) : null;
+			// A multi-step form's Next button, which the form block also prints as its Submit, holds it when the draft has no separate Submit.
+			const iconSlot = node.draftChrome?.submitSlot ?? node.draftChrome?.nextSlot;
+			const submitTarget = iconSlot ? rec.targets.find( ( t ) => t.slot === iconSlot ) : null;
 			submitTarget && take( submitIconWrites( { snap: reads.widths?.[ 1440 ]?.[ submitTarget.id ], attributes: node.attributes || {}, def: defOf } ) );
 		} else if ( 'sgs/form-step' === rec.name && steps[ form.stepNo ] ) {
 			apply( out, node, ref, rec, { attr: 'label', value: steps[ form.stepNo++ ].label, merge: 'replace' } );

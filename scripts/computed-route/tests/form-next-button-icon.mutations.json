@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "const iconSlot = node.draftChrome?.submitSlot ?? node.draftChrome?.nextSlot;",
+		"replace": "const iconSlot = node.draftChrome?.submitSlot;",
+		"why": "the Next button's icon is never read"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "const iconSlot = node.draftChrome?.submitSlot ?? node.draftChrome?.nextSlot;",
+		"replace": "const iconSlot = node.draftChrome?.nextSlot ?? node.draftChrome?.submitSlot;",
+		"why": "the Next button's icon wins over the Submit button's"
+	}
+]
