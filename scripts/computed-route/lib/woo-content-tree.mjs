@@ -64,7 +64,7 @@ export function wooContentNode( { repo = REPO, role, inventory, source = null, l
 	const tree = parseContent( content ?? defaultContent( role, repo ) );
 	const checkout = 'checkout' === role;
 	const draft = checkout ? checkoutDraft( { inventory, source, link } ) : cartDraft( { inventory, source, link, products } );
-	const plan = checkout ? planCheckoutContent( draft, { noteRows, snapshot } ) : planCartContent( draft );
+	const plan = checkout ? planCheckoutContent( draft, { noteRows, snapshot } ) : planCartContent( draft, { noteRows, snapshot } );
 	const applied = checkout ? applyPlanTree( tree, plan, { root: spec.block } ) : applyCartPlanTree( tree, plan, { replaceAny: true } );
 	if ( applied.missing ) {
 		return { why: applied.notes.join( '; ' ) };

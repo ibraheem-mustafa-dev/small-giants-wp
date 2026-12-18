@@ -17,6 +17,9 @@
 //     font than the rest; the other lines are text, each link or button a button (a link is written only to a site address; a
 //     button the draft answers with a script has no address unless `products` names the site's product it adds, so it is placed
 //     without one and noted). The box's picture and look are not carried here.
+//   - the summary's words and the parts below the totals, and the free-delivery card above the lines (lib/site-build-cart-summary.mjs):
+//     the summary heading, the total line, the checkout button's words, the lines and links under that button as `sgs/commerce-note`s
+//     in the totals block, and one `sgs/free-delivery-bar` in the items column.
 // Found from the structure, never from the words. The look is Fill's (data/part-locators.json surface `cart-gift`). Pure apart from
 // readProducts.
 import fs from 'node:fs';
@@ -26,7 +29,9 @@ import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 import { keyName } from './intake-ast.mjs';
 import { ancestors, below, switchWords } from './template-piece-gift.mjs';
-import { GIFT, applyPlanTree, safeLink } from './site-build-checkout-content.mjs';
+import { GIFT, NOTE, applyPlanTree, safeLink } from './site-build-checkout-content.mjs';
+import { noteLinkAttrs } from './site-build-note-look.mjs';
+import { cartSummaryDraft } from './site-build-cart-summary.mjs';
 import { blocksOf, newBlock } from './checkout-content-markup.mjs';
 import { productAddress } from './catalogue-read.mjs';
 
@@ -37,7 +42,10 @@ export const CART = {
 	items: 'woocommerce/cart-items-block',
 	lines: 'woocommerce/cart-line-items-block',
 	empty: 'woocommerce/empty-cart-block',
+	totals: 'woocommerce/cart-totals-block',
+	proceed: 'woocommerce/proceed-to-checkout-block',
 };
+export const FREE_DELIVERY = 'sgs/free-delivery-bar';
 export const EMPTY_PARTS = { container: 'sgs/container', heading: 'sgs/heading', text: 'sgs/text', button: 'sgs/button' };
 
 const bare = ( v ) => String( v ?? '' ).replace( /^\{\{\s*|\s*\}\}$/g, '' ).trim();
@@ -176,8 +184,10 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 // cart surface's skeleton inventory (which elements are shown), `source` the draft file, `settings` giftSettings().
 export function cartDraft( { inventory, source = null, settings = giftSettings(), link = () => null, products = null } ) {
 	const gaps = [];
+	const summary = inventory ? cartSummaryDraft( { inventory, link } ) : null;
+	summary && gaps.push( ...summary.gaps );
 	if ( ! inventory || ! source ) {
-		return { gift: null, empty: null, gaps };
+		return { gift: null, empty: null, summary, gaps };
 	}
 	const template = parseTemplate( source );
 	const all = [ ...below( template ) ];
@@ -205,20 +215,31 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 		gaps.push( `${ switches.length } tick boxes each show a note box (${ switches.map( ( s ) => s.tick.key ).join( ', ' ) }), so none is placed as the gift switch` );
 	}
 	if ( 1 !== switches.length ) {
-		return { gift: null, empty, gaps };
+		return { gift: null, empty, summary, gaps };
 	}
 	const { tick, area, box } = switches[ 0 ];
 	const words = switchWords( { tick: tick.el, area, L: logicOf( source ), settings } );
 	words.notes.forEach( ( n ) => gaps.push( `the gift switch ${ tick.key }: ${ n }` ) );
 	const side = sideOfLines( box );
 	side || gaps.push( `the gift switch ${ tick.key } sits beside no loop of order lines, so it goes after WooCommerce's line items` );
-	return { gift: { key: tick.key, attrs: words.attributes, side: side || 'after' }, empty, gaps };
+	return { gift: { key: tick.key, attrs: words.attributes, side: side || 'after' }, empty, summary, gaps };
 }
 
 // The plan from what the basket draft draws, in the checkout step's shape (lib/site-build-checkout-content.mjs::applyCheckoutPlan).
-export function planCartContent( draft ) {
+export function planCartContent( draft, { noteRows = null, snapshot = null } = {} ) {
 	const inserts = [];
+	const sets = [];
+	const { strings = {}, checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
+	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading and total line' } );
+	checkoutLabel && sets.push( { block: CART.proceed, attrs: { buttonLabel: checkoutLabel }, why: 'the basket draft\'s checkout button' } );
+	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, why: `the free-delivery card ${ freeDelivery.key }` } );
 	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, why: `the gift switch ${ draft.gift.key }` } );
+	// A note's words and link are its attributes; its look is Fill's (the node carries the draft line it was read from), and the link's colour
+	// and height travel as `decided` values, as the checkout's notes do.
+	for ( const n of notes ) {
+		const decided = noteRows && n.linkLook ? noteLinkAttrs( { rows: noteRows.rows, link: n.linkLook, snapshot } ).attrs : {};
+		inserts.push( { block: NOTE, attrs: n.linkLabel ? { linkLabel: n.linkLabel, linkUrl: n.linkUrl } : { text: n.text }, decided, draftKey: n.key, parent: CART.totals, anchor: null, before: false, why: `the line ${ n.key } under the basket's totals` } );
+	}
 	const replaces = [];
 	if ( draft.empty ) {
 		const { heading, lines, buttons } = draft.empty;
@@ -232,7 +253,7 @@ export function planCartContent( draft ) {
 		];
 		replaces.push( { block: CART.empty, blocks: [ { name: EMPTY_PARTS.container, attrs: { layout: 'stack' }, children: parts } ], why: `the empty state ${ draft.empty.key }` } );
 	}
-	return { sets: [], removes: [], moves: [], inserts, options: [], replaces };
+	return { sets, removes: [], moves: [], inserts, options: [], replaces };
 }
 
 // What WooCommerce's default empty-cart block holds: its message and New in store patterns, its spacer and its New in store product row.

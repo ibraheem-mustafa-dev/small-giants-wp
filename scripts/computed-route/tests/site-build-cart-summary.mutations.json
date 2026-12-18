@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "\t\tout.strings.totalLabel = words( lastRow.children[ 0 ] );",
+		"replace": "\t\tout.strings.totalLabel = words( rows[ 0 ].children[ 0 ] );",
+		"why": "the total line is read from the first row (Subtotal), not the last"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "\t\ttitle && ( out.strings.cartTotalsTitle = words( title ) );",
+		"replace": "",
+		"why": "the summary heading is never read"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "\t\tcheckout && ( out.checkoutLabel = words( checkout ) );",
+		"replace": "",
+		"why": "the checkout button's words are never read"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "words( line ).replace( AMOUNT, '%s' )",
+		"replace": "words( line )",
+		"why": "the free-delivery card keeps the draft's amount instead of the block's %s"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "side: firstControl && rank.get( card ) > rank.get( firstControl ) ? 'after' : 'before'",
+		"replace": "side: 'after'",
+		"why": "the free-delivery card is always placed below the lines"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "&& n.children.some( isBar ) && n.children.filter( ( c ) => leaf( c ) && AMOUNT.test( words( c ) ) ).length === 1",
+		"replace": "&& n.children.filter( ( c ) => leaf( c ) && AMOUNT.test( words( c ) ) ).length === 1",
+		"why": "a box with an amount and no bar is a free-delivery card"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "checkoutLabel && sets.push(",
+		"replace": "false && sets.push(",
+		"why": "the checkout button's words are not planned"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "before: 'before' === freeDelivery.side, once: true,",
+		"replace": "before: 'before' === freeDelivery.side,",
+		"why": "a second run places a second free-delivery card"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "parent: CART.totals, anchor: null, before: false,",
+		"replace": "parent: CART.items, anchor: null, before: false,",
+		"why": "the notes go into the items column, not the totals block"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "ancestorsOf( n ).some( ( a ) => after.includes( a ) && isControl( a ) ) || ! leaf( n )",
+		"replace": "! leaf( n )",
+		"why": "the words inside the checkout link are read as notes of their own"
+	},
+	{
+		"file": "lib/site-build-cart-summary.mjs",
+		"find": "} else if ( ! isControl( n ) && ! live( n.text ) ) {",
+		"replace": "} else if ( ! live( n.text ) ) {",
+		"why": "the wallet buttons count as notes"
+	}
+]

@@ -59,7 +59,9 @@ test( 'MUST FAIL: Mama\'s basket gets its gift switch: one sgs/gift-order in the
 } );
 
 test( 'every block the step does not touch is written back byte for byte, and a second run places nothing more', () => {
-	const plan = { ...cartPlanFor( { repo: REPO, client: MM } ).plan, replaces: [] };
+	// The gift switch alone: the summary's words and notes and the free-delivery card are tested in site-build-cart-summary.test.mjs.
+	const planned = cartPlanFor( { repo: REPO, client: MM } ).plan;
+	const plan = { ...planned, sets: [], inserts: planned.inserts.filter( ( i ) => GIFT === i.block ), replaces: [] };
 	const r = applyCartPlan( DEFAULT, plan );
 	const tree = parseContent( r.content );
 	const hit = blocksOf( tree ).find( ( x ) => x.block.name === GIFT );

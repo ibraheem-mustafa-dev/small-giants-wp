@@ -1,0 +1,89 @@
+// What the basket draft draws in its summary column and above its order lines that WooCommerce's Cart block words or places itself
+// (Spec 48 FR-48-55, FR-48-87), read from the cart surface's skeleton inventory (the shown elements, never the draft's words):
+//   - the summary: the common parent of the draft's summary rows (a row is a label and an amount, both leaves, the label first). Its
+//     first words before the first row are the summary heading (`sgsCheckoutStrings.cartTotalsTitle`), the last row's label is the
+//     total line (`totalLabel`), the first link after the rows is the checkout button (its words are the Proceed block's `buttonLabel`),
+//     and the lines of words and links after that button (a button is no note) are notes placed under the totals.
+//   - the free-delivery card: a box holding one line of words with an amount and a progress bar (a wordless track holding a wordless
+//     fill), outside the summary and holding no control, drawn above or below the order lines (the first control of the basket is a
+//     line's). Its words, with the amount as `%s`, are the block's `freeDeliveryMessage`.
+// Pure. A draft with no such part returns null for it.
+import { below, inventoryTree } from './template-piece-account-read.mjs';
+import { shownRootElement } from './inventory-root.mjs';
+import { safeLink } from './site-build-checkout-content.mjs';
+
+const ws = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
+const AMOUNT = /[£$€]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?[£$€]/;
+const LETTER = /\p{L}/u;
+const live = ( s ) => /\{\{/.test( String( s ?? '' ) );
+const isControl = ( n ) => [ 'a', 'button' ].includes( n.tag ) || ( 'input' === n.tag && [ 'submit', 'button' ].includes( String( n.attrs?.type ?? '' ).toLowerCase() ) );
+const leaf = ( n ) => ! n.children.length;
+const ancestorsOf = ( n ) => {
+	const out = [];
+	for ( let p = n.parent; p; p = p.parent ) {
+		out.push( p );
+	}
+	return out;
+};
+
+// { strings, checkoutLabel, notes, freeDelivery, gaps } of the basket draft's inventory (see the file header); `link( href, el )` resolves a
+// draft link to a site address (null when it goes to none).
+export function cartSummaryDraft( { inventory, link = () => null } ) {
+	const out = { strings: {}, checkoutLabel: null, notes: [], freeDelivery: null, gaps: [] };
+	const rootEl = shownRootElement( inventory );
+	const tree = rootEl ? inventoryTree( inventory, rootEl.key ) : null;
+	if ( ! tree ) {
+		return out;
+	}
+	const byKey = new Map( ( inventory.elements || [] ).map( ( e ) => [ e.key, e ] ) );
+	const all = below( tree );
+	const rank = new Map( all.map( ( n, i ) => [ n, i ] ) );
+	const words = ( n ) => ws( n.text && ! live( n.text ) ? n.text : byKey.get( n.key )?.words );
+	const wordsAll = ( n ) => ws( byKey.get( n.key )?.allText ?? words( n ) );
+
+	// The summary rows, and the box that holds them.
+	const isRow = ( n ) => n.children.length >= 2 && n.children.every( leaf )
+		&& LETTER.test( words( n.children[ 0 ] ) ) && ! AMOUNT.test( words( n.children[ 0 ] ) ) && AMOUNT.test( words( n.children[ n.children.length - 1 ] ) );
+	const rows = all.filter( isRow );
+	const summary = rows.length >= 2 ? ancestorsOf( rows[ 0 ] ).find( ( a ) => rows.every( ( r ) => ancestorsOf( r ).includes( a ) ) ) ?? null : null;
+	if ( summary ) {
+		const lastRow = rows[ rows.length - 1 ];
+		const title = below( summary ).find( ( n ) => n !== summary && leaf( n ) && LETTER.test( words( n ) ) && rank.get( n ) < rank.get( rows[ 0 ] ) );
+		title && ( out.strings.cartTotalsTitle = words( title ) );
+		out.strings.totalLabel = words( lastRow.children[ 0 ] );
+		const after = below( summary ).filter( ( n ) => rank.get( n ) > rank.get( lastRow ) && ! ancestorsOf( n ).includes( lastRow ) );
+		const links = after.filter( ( n ) => 'a' === n.tag && LETTER.test( words( n ) ) );
+		const checkout = links[ 0 ] ?? null;
+		checkout && ( out.checkoutLabel = words( checkout ) );
+		for ( const n of after ) {
+			if ( n === checkout || ancestorsOf( n ).some( ( a ) => after.includes( a ) && isControl( a ) ) || ! leaf( n ) || ! LETTER.test( words( n ) ) ) {
+				continue;
+			}
+			if ( 'a' === n.tag ) {
+				const href = n.attrs?.href ?? '';
+				const url = safeLink( link( href, byKey.get( n.key ) ) );
+				null === url && out.gaps.push( `the basket's link "${ words( n ) }" goes to "${ href }", which goes to no page of the site, so it is not placed` );
+				url && out.notes.push( { key: n.key, linkLabel: words( n ), linkUrl: url, linkLook: { box: byKey.get( n.key )?.box, resolved: byKey.get( n.key )?.resolved, visible: byKey.get( n.key )?.visible } } );
+			} else if ( ! isControl( n ) && ! live( n.text ) ) {
+				const { resolved, visible, tag } = byKey.get( n.key ) ?? {};
+				out.notes.push( { key: n.key, text: words( n ), look: { key: n.key, tag, words: words( n ), resolved, visible } } );
+			}
+		}
+	}
+
+	// The free-delivery card: a box of one line of words with an amount beside a progress bar, outside the summary, holding no control.
+	const isBar = ( n ) => ! words( n ) && 1 === n.children.length && leaf( n.children[ 0 ] ) && ! words( n.children[ 0 ] );
+	const firstControl = all.find( ( n ) => 'button' === n.tag && ! ( summary && below( summary ).includes( n ) ) );
+	const cards = all.filter( ( n ) => ! ( summary && ( below( summary ).includes( n ) || ancestorsOf( n ).includes( summary ) ) )
+		&& n.children.some( isBar ) && n.children.filter( ( c ) => leaf( c ) && AMOUNT.test( words( c ) ) ).length === 1
+		&& ! below( n ).some( isControl ) );
+	if ( cards.length > 1 ) {
+		out.gaps.push( `${ cards.length } boxes of the basket draft hold an amount beside a progress bar, so none is placed as the free-delivery card` );
+	}
+	if ( 1 === cards.length ) {
+		const card = cards[ 0 ];
+		const line = card.children.find( ( c ) => leaf( c ) && AMOUNT.test( words( c ) ) );
+		out.freeDelivery = { key: card.key, message: words( line ).replace( AMOUNT, '%s' ), side: firstControl && rank.get( card ) > rank.get( firstControl ) ? 'after' : 'before' };
+	}
+	return out;
+}
