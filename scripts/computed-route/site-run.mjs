@@ -120,6 +120,7 @@ import { flowProductIdsFor } from './lib/site-build-flow-product.mjs';
 import { assertScratchRunPlace, assertUnprotected, readTargets, secretsPath, siteUrl, surfacesOnSite, targetOf } from './lib/site-targets.mjs';
 import { WHOLE_TREE, commonChain, contentUnder, copyFile, copyTree, readShell, shellWithRefs, splitShell, writeCopy } from './lib/template-copies.mjs';
 import { inventoryRootFor, partsOf, writePart } from './lib/template-frame.mjs';
+import { splitHalvesUnplaced } from './lib/skeleton-split-menu.mjs';
 import { applyTemplateRules } from './lib/site-run-template-apply.mjs';
 import { applySkip } from './lib/site-run-apply-skip.mjs';
 import { openRunLedger, runLedgerFileOfFill } from './lib/run-ledger.mjs';
@@ -783,6 +784,12 @@ async function siteRun( argv, openRecord ) {
 			}
 		} else {
 			tree = path.relative( REPO, path.join( ctx.out, 'filled.tree.json' ) );
+		}
+		// A split menu's half that names no item the split falls after would draw its whole menu: the build stops instead
+		// (a propose or Fill run that read no menu record for the site leaves it so).
+		const unplaced = tree ? splitHalvesUnplaced( readJson( path.join( REPO, tree ) ) ) : [];
+		if ( unplaced.length ) {
+			return note( key, 'build', false, 0, `${ unplaced.join( '; ' ) }: rerun propose and fill after the site's menus are made (site-build.mjs --menus), so menu-map.json records the item` );
 		}
 		const builder = builderArgs( entry, tree );
 		if ( ! await step( 'build', ( waits ) => exclusive( () => withBuildTurn( { site, label: `site-run-${ key }`, waits }, async () => {

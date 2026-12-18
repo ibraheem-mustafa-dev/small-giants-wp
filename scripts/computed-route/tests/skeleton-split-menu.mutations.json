@@ -24,5 +24,8 @@
 	{"file": "lib/skeleton-split-menu.mjs", "find": "if ( 'nav' === up.tag ) {\n\t\t\t\treturn false;", "replace": "if ( false ) {\n\t\t\t\treturn false;", "why": "a link inside the nav is a far-side link"},
 	{"file": "lib/skeleton-split-menu.mjs", "find": "export const sidesOf = ( split ) => ( 'links' === split.first ?", "replace": "export const sidesOf = ( split ) => ( false ?", "why": "the sides never swap"},
 	{"file": "lib/skeleton-split-menu.mjs", "find": "link && put( settings.item, link, 'items' );", "replace": "put( settings.item, link || at, 'items' );", "why": "the nav's half reads an item at itself"},
-	{"file": "lib/skeleton-split-menu.mjs", "find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] = finder( el ) )", "replace": "'string' === typeof slot ? ( out.slots[ slot ] = finder( el ) )", "why": "a setting with an empty slot is read at the root"}
+	{"file": "lib/skeleton-split-menu.mjs", "find": "'string' === typeof slot && '' !== slot && ! slot.includes( '::' ) ? ( out.slots[ slot ] = finder( el ) )", "replace": "'string' === typeof slot ? ( out.slots[ slot ] = finder( el ) )", "why": "a setting with an empty slot is read at the root"},
+	{"file": "lib/skeleton-split-menu.mjs", "find": "a.splitSide && ! a.splitAfterItemId && out.push(", "replace": "a.splitSide && undefined === a.splitAfterItemId && out.push(", "why": "a null or empty identifier passes"},
+	{"file": "lib/skeleton-split-menu.mjs", "find": "\t\twalk( n?.innerBlocks );\n", "replace": "", "why": "a half inside a row is never checked"},
+	{"file": "site-run.mjs", "find": "\t\tif ( unplaced.length ) {\n", "replace": "\t\tif ( false ) {\n", "why": "the build goes ahead on an unplaced half"}
 ]

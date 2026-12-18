@@ -63,3 +63,17 @@ export function splitSlots( { at, link = null, finder, settings = {}, calibrated
 
 // The side each half takes: the nav's half and the far side's half, as `splitSide` values.
 export const sidesOf = ( split ) => ( 'links' === split.first ? { nav: 'after', links: 'before' } : { nav: 'before', links: 'after' } );
+
+// The halves of a split menu in a tree about to be built that name no item the split falls after: one line per block that
+// carries `splitSide` and no `splitAfterItemId`. Such a half draws every item of the menu, so the header shows the menu twice;
+// the build stage (site-run.mjs::buildStage) stops on any. The tree is an array of { name, attributes, innerBlocks } nodes.
+export function splitHalvesUnplaced( tree ) {
+	const out = [];
+	const walk = ( nodes ) => ( Array.isArray( nodes ) ? nodes : [] ).forEach( ( n ) => {
+		const a = n?.attributes || {};
+		a.splitSide && ! a.splitAfterItemId && out.push( `${ n.name } (splitSide ${ a.splitSide }) names no splitAfterItemId, so it would draw every item of its menu` );
+		walk( n?.innerBlocks );
+	} );
+	walk( tree );
+	return out;
+}
