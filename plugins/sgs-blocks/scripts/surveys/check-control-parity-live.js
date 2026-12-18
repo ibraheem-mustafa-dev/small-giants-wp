@@ -133,7 +133,7 @@ async function main() {
 	await page.fill( '#user_pass', pwd );
 	await Promise.all( [
 		page.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
-		page.click( '#wp-submit' ),
+		page.click( '#wp-submit', { timeout: 90000 } ),
 	] );
 
 	await page.goto( url + '/wp-admin/post-new.php?post_type=page', {

@@ -123,7 +123,7 @@ async function makeRequestContext(site) {
     await page.fill('#user_pass', pw);
     await Promise.all([
         page.waitForURL(/wp-admin/, { timeout: 30000 }),
-        page.click('#wp-submit'),
+        page.click('#wp-submit', { timeout: 90000 }),
     ]);
     // Pull a fresh REST nonce from /wp-admin
     const nonce = await page.evaluate(async () => {

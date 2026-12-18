@@ -144,7 +144,7 @@ const loggedIn = await attempt( 'login', async () => {
 	}
 	await page.fill( '#user_login', site.user );
 	await page.fill( '#user_pass', site.pass );
-	await page.click( '#wp-submit' );
+	await page.click( '#wp-submit', { timeout: 90000 } );
 	await page.waitForLoadState( 'domcontentloaded' );
 	return true;
 } );

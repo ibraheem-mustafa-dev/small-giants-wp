@@ -34,7 +34,7 @@ export async function startSession( siteKey ) {
 	await page.locator( '#user_login' ).waitFor( { timeout: 20000 } );
 	await page.fill( '#user_login', site.user );
 	await page.fill( '#user_pass', site.pass );
-	await page.click( '#wp-submit' );
+	await page.click( '#wp-submit', { timeout: 90000 } );
 	await page.waitForLoadState( 'domcontentloaded' );
 	return { browser, context, page, site };
 }

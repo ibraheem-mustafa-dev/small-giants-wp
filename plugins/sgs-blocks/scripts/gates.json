@@ -3191,5 +3191,23 @@
     "added_commit": null,
     "budget_ms": 3000,
     "order": 326
+    },
+  {
+    "id": "check-login-click-timeout",
+    "cmd": "python ../../scripts/check-login-click-timeout.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 327
+  },
+  {
+    "id": "check-login-click-timeout-selftest",
+    "cmd": "python ../../scripts/check-login-click-timeout.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 1000,
+    "order": 328
   }
 ]

@@ -33,7 +33,7 @@ async function signIn( page, origin, user, pwd ) {
 	if ( await page.locator( '#user_login' ).count() ) {
 		await page.fill( '#user_login', user );
 		await page.fill( '#user_pass', pwd );
-		await page.click( '#wp-submit' );
+		await page.click( '#wp-submit', { timeout: 90000 } );
 		return awaitSignedIn( page );
 	}
 	// A site that hides wp-login.php: WooCommerce's own sign-in form on the account page.

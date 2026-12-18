@@ -37,7 +37,7 @@ page.on( 'dialog', ( d ) => d.accept() );
 await page.goto( `${ SITE }/wp-login.php`, { waitUntil: 'domcontentloaded' } );
 await page.fill( '#user_login', env.WP_USER_SANDYBROWN );
 await page.fill( '#user_pass', env.WP_PWD_SANDYBROWN );
-await page.click( '#wp-submit' );
+await page.click( '#wp-submit', { timeout: 90000 } );
 await page.waitForLoadState( 'domcontentloaded' );
 await page.goto( `${ SITE }/wp-admin/post.php?post=${ PAGE_ID }&action=edit`, { waitUntil: 'domcontentloaded' } );
 await page.waitForFunction( () => window.wp?.blocks?.getBlockType( 'sgs/info-box' ), null, { timeout: 60000 } );

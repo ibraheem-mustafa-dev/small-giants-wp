@@ -350,7 +350,7 @@ async function login( page, creds ) {
 	await page.fill( '#user_pass', creds.pwd );
 	await Promise.all( [
 		page.waitForNavigation( { waitUntil: 'domcontentloaded', timeout: 30000 } ),
-		page.click( '#wp-submit' ),
+		page.click( '#wp-submit', { timeout: 90000 } ),
 	] );
 }
 

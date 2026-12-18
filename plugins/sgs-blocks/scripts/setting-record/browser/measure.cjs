@@ -274,7 +274,7 @@ async function makeLogin( site, dir, user, pass ) {
 	await page.goto( `${ site }/wp-login.php`, { waitUntil: 'load' } );
 	await page.fill( '#user_login', user );
 	await page.fill( '#user_pass', pass );
-	await Promise.all( [ page.waitForNavigation( { waitUntil: 'load' } ), page.click( '#wp-submit' ) ] );
+	await Promise.all( [ page.waitForNavigation( { waitUntil: 'load' } ), page.click( '#wp-submit', { timeout: 90000 } ) ] );
 	await ctx.storageState( { path: `${ dir }/wishlist-member.json` } );
 	await browser.close();
 }

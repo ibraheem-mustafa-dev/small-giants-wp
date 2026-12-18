@@ -115,7 +115,7 @@ async function ensureLoggedIn( page, { url, user, pwd }, timeout = 60000 ) {
 	}
 	await page.fill( '#user_login', user );
 	await page.fill( '#user_pass', pwd );
-	await Promise.all( [ page.waitForURL( /wp-admin/, { timeout: Math.max( 90000, timeout ), waitUntil: 'commit' } ), page.click( '#wp-submit' ) ] );
+	await Promise.all( [ page.waitForURL( /wp-admin/, { timeout: Math.max( 90000, timeout ), waitUntil: 'commit' } ), page.click( '#wp-submit', { timeout: Math.max( 90000, timeout ) } ) ] );
 	return true;
 }
 

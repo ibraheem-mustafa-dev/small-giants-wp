@@ -425,7 +425,7 @@ export async function signInLive( page, base, { user, pass } ) {
 	await page.goto( `${ base }/wp-login.php`, { waitUntil: 'load', timeout: 60000 } );
 	await page.fill( '#user_login', user );
 	await page.fill( '#user_pass', pass );
-	await Promise.all( [ page.waitForNavigation( { timeout: 60000 } ).catch( () => {} ), page.click( '#wp-submit' ) ] );
+	await Promise.all( [ page.waitForNavigation( { timeout: 60000 } ).catch( () => {} ), page.click( '#wp-submit', { timeout: 60000 } ) ] );
 	const cookies = await page.context().cookies();
 	if ( ! cookies.some( ( c ) => c.name.startsWith( 'wordpress_logged_in' ) ) ) {
 		throw new Error( `${ base } did not sign ${ user } in` );

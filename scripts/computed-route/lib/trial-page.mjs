@@ -19,7 +19,7 @@ export async function adminSession( ctx, env, key ) {
 	await page.goto( `${ base }/wp-login.php`, { waitUntil: 'domcontentloaded', timeout: ADMIN_LOAD_MS } );
 	await page.fill( '#user_login', env[ `WP_USER_${ key }` ] );
 	await page.fill( '#user_pass', env[ `WP_PWD_${ key }` ] );
-	await Promise.all( [ page.waitForURL( /wp-admin/, { timeout: ADMIN_LOAD_MS } ), page.click( '#wp-submit' ) ] );
+	await Promise.all( [ page.waitForURL( /wp-admin/, { timeout: ADMIN_LOAD_MS } ), page.click( '#wp-submit', { timeout: ADMIN_LOAD_MS } ) ] );
 	await page.goto( `${ base }/wp-admin/profile.php`, { waitUntil: 'domcontentloaded', timeout: ADMIN_LOAD_MS } );
 	await page.waitForFunction( () => window.wpApiSettings?.nonce || window.wp?.apiFetch?.nonceMiddleware?.nonce, null, { timeout: ADMIN_LOAD_MS } );
 	const nonce = await page.evaluate( () => window.wpApiSettings?.nonce || window.wp.apiFetch.nonceMiddleware.nonce );
