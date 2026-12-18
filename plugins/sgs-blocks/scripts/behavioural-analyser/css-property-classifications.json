@@ -52583,7 +52583,7 @@
       "slug": "sgs/nav-drawer",
       "attr": "chromeRowBorder",
       "fields": {
-        "css_property": "border-color,border-style,border-width",
+        "css_property": "border-bottom-color,border-bottom-style,border-bottom-width",
         "css_element": "chrome"
       }
     },
