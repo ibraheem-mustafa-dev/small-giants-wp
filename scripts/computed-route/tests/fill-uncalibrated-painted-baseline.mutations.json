@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-resolve-state.mjs", "find": "if ( uncalibratedPainted( cal, slot, prop ) ) {", "replace": "if ( false ) {", "why": "an uncalibrated painted element is judged equal to its parent's colour again, and the label write goes to the icon's setting" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "! Object.keys( cal?.elements || {} ).some( ( k ) => LOOSE( k ) === LOOSE( slot ) ) && settingPaints( cal, slot, prop );", "replace": "settingPaints( cal, slot, prop );", "why": "an element calibration did record, which a setting paints, loses its parent-shown baseline" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "! Object.keys( cal?.elements || {} ).some( ( k ) => LOOSE( k ) === LOOSE( slot ) ) && settingPaints( cal, slot, prop );", "replace": "! Object.keys( cal?.elements || {} ).some( ( k ) => LOOSE( k ) === LOOSE( slot ) );", "why": "every uncalibrated element, painted by a setting or not, loses its parent-shown baseline" },
+	{ "file": "lib/fill-resolve-state.mjs", "find": "return { value: undefined, source: 'context-uncalibrated' };", "replace": "return { value: undefined, source: 'own-element' };", "why": "the unknown baseline is named as a value the node shows" }
+]

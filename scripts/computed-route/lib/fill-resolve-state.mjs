@@ -384,6 +384,10 @@ function aloneLook( st, block ) {
 	return st.aloneLooks.get( block );
 }
 
+// Whether `slot` is an element calibration recorded no paint for while a stateless setting of the block paints `prop` there
+// (lib/equal-context.mjs::settingPaints).
+const uncalibratedPainted = ( cal, slot, prop ) => ! Object.keys( cal?.elements || {} ).some( ( k ) => LOOSE( k ) === LOOSE( slot ) ) && settingPaints( cal, slot, prop );
+
 // baselineFn with the source of each answer: ( slot, width ) => { value, source }, `source` one of BASELINE_SOURCES, or null
 // where nothing gave a value.
 export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefined ) {
@@ -413,6 +417,12 @@ export function baselineSourceFn( st, rec, cal, prop, ownFontPx = () => undefine
 			}
 			if ( page.own( prop ) ) {
 				return { value: page.value( prop, w, fs ), source: 'theme' };
+			}
+			// An element calibration never measured that a setting of the block paints (a part drawn by one look and read under another
+			// class name) has no recorded own paint, and the block's stylesheet may colour it whatever its parent shows: what it shows is
+			// unknown, so the draft's value is asked of the setting that paints it rather than judged equal to the parent's.
+			if ( uncalibratedPainted( cal, slot, prop ) ) {
+				return { value: undefined, source: 'context-uncalibrated' };
 			}
 			return first( [
 				[ 'own-element', () => ( '' === slot ? undefined : shownAt( st, rec.index, prop, w, fs ) ) ],
