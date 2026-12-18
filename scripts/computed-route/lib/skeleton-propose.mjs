@@ -47,7 +47,7 @@ import { noRegionProblem } from './skeleton-commerce-refusal.mjs';
 import { doubleClaims } from './skeleton-double-claims.mjs';
 import { readingOrderProblems } from './skeleton-reading-order.mjs';
 import { DISSOLVED_LOOKS } from './skeleton-rules.mjs';
-import { conservationRows, nodesByRef, paintProblems, unreadList, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
+import { conservationRows, nodesByRef, slotsOnlyNodes, paintProblems, unreadList, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
 import { absorbedSlots } from './skeleton-conserve-slots.mjs';
 import { leadFinder } from './skeleton-drawn-lead.mjs';
 import { listUnclaimed } from './skeleton-widgets.mjs';
@@ -905,8 +905,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// The field each draft element prints, which tells a block's words parts apart (lib/skeleton-part-content.mjs).
 	const fieldOf = ( e ) => printedField( view.entry( e )?.template, e.key );
 	const pairProblems = [];
+	const slotsOnly = slotsOnlyNodes( skeleton );
 	for ( const hostKey of new Set( unread.map( ( x ) => x.host ) ) ) {
-		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey );
+		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey ) ?? slotsOnly.get( hostKey );
 		const host = m.byKey[ rowOf[ hostKey ]?.cardAt ?? hostKey ];
 		if ( ! node || ! host ) {
 			continue;

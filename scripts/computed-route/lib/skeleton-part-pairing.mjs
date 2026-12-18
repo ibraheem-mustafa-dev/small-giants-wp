@@ -863,6 +863,9 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 	// element's calibrated slots, at the repetition level of the target) or null.
 	const stepsOf = ( path ) => String( path ?? '' ).split( ' > ' ).map( ( x ) => x.replace( NTH, '' ) );
 	const lastStep = ( path ) => stepsOf( path ).pop();
+	// The calibrated slots of the part a switch's target selector names (the wrapper round the trailing icon: its size and colour), at
+	// the first copy of the repeated item: the settings of that wrapper (a state or a pseudo-element is no look of the element itself).
+	const ownSlotsOf = ( via ) => [ ...new Set( settings.filter( ( [ , x ] ) => ! x.state || 'current' === x.state ).flatMap( ( [ , x ] ) => [ x?.slot, ...( x?.slots || [] ) ] ).filter( ( sl ) => 'string' === typeof sl && ! sl.includes( '::' ) && lastStep( sl ) === via.switch.targetSelector ) ) ].sort();
 	const switchPaint = ( g, looks ) => {
 		for ( const sw of switches ) {
 			if ( ! g.members.some( ( t ) => stepsOf( t ).includes( sw.targetSelector ) ) ) {
@@ -919,7 +922,19 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 			// caret's own box): the element is that look element's, read at its calibrated slots for this item.
 			const via = null === looks ? null : switchPaint( g, looks );
 			const placedVia = via ? placeSlots( e, via.slots ) : [];
+			// The look element's calibrated slots may lie in another kind of item than the target's (the box round an arrow is calibrated
+			// in the row that opens a submenu, the arrow in a plain row): no slot lands at this element's position, so the element is
+			// read at the first look slot nothing holds, as the free slots of an ordinary part are (below).
+			const freeVia = via && ! placedVia.length ? via.slots.filter( ( sl ) => ! held.has( sl ) ) : [];
+			if ( freeVia.length ) {
+				out.slots[ freeVia[ 0 ] ] = finder( e );
+				held.add( freeVia[ 0 ] );
+				placedAt.set( freeVia[ 0 ], e );
+				placedVia.push( freeVia[ 0 ] );
+			}
 			if ( placedVia.length ) {
+				// The element is the target part's own too: the settings of the part the switch names (its size and colour) read it as well.
+				placeSlots( e, ownSlotsOf( via ) ).forEach( ( sl ) => placedVia.includes( sl ) || placedVia.push( sl ) );
 				out.paired.push( { key: e.key, part: g.head, slots: placedVia } );
 				out.switches.push( { key: e.key, part: g.head, switch: via.switch.switch, value: via.switch.value, slots: placedVia } );
 				continue;

@@ -22,5 +22,17 @@
 		"find": "k.split( ' > ' ).at( -1 ) === `.${ pillCfg.class }` )",
 		"replace": "k.includes( pillCfg.class ) )",
 		"why": "the pill's dot and label parts, which hold the pill's class in their paths, are taken for the pill part"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "?? slotsOnly.get( hostKey );",
+		"replace": ";",
+		"why": "a slots-only node (the open-status pill) is not found as the host of what the draft paints inside its element, so the dot's radius, width and colour have no part to be read at"
+	},
+	{
+		"file": "lib/skeleton-paint-conservation.mjs",
+		"find": "true === n.draftSlotsOnly && ! n.draftRef &&",
+		"replace": "false &&",
+		"why": "no slots-only node is indexed by the element its slots read"
 	}
 ]

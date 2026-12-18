@@ -672,7 +672,7 @@ test( 'MUST FAIL (a part switch): a disc round a trailing icon pairs to a part n
 	const run = ( list, switches, at = host ) => pairAbsorbed( { host: at, absorbed: list.map( ( element ) => ( { element, looks: [ 'background', 'border', 'width' ] } ) ), kids, calibration: MENU, finder, switches } );
 	const withSwitch = run( discs, SWITCH );
 	assert.deepEqual( withSwitch.switches.map( ( s ) => [ s.key, s.switch, s.value ] ), discs.map( ( d ) => [ d.key, 'circleOnTrailingIcon', true ] ), 'every disc names the switch' );
-	assert.deepEqual( withSwitch.slots, { [ `${ T( 1 ) } > .caret` ]: { tpl: 'Root/12#0' }, [ `${ T( 2 ) } > .caret` ]: { tpl: 'Root/22#0' } }, 'the first two discs are read at the circle slots of their own item' );
+	assert.deepEqual( withSwitch.slots, { [ `${ T( 1 ) } > .caret` ]: { tpl: 'Root/12#0' }, [ `${ T( 2 ) } > .caret` ]: { tpl: 'Root/22#0' }, [ `${ T( 1 ) } > .link > .trail` ]: { tpl: 'Root/12#0' } }, 'the first two discs are read at the circle slots of their own item, and the first at the icon wrapper\'s own slot' );
 	assert.deepEqual( withSwitch.siblings.map( ( s ) => [ s.key, s.slot, s.readBy ] ), [ [ 'Root/32#0', `${ T( 1 ) } > .caret`, 'Root/12#0' ] ], 'a disc painted like the first is read there, by the first' );
 	assert.deepEqual( [ withSwitch.unpainted, withSwitch.ambiguous ], [ [], [] ] );
 	// Negative controls: a block with no such switch keeps the disc listed as unpainted and sets nothing; a disc painted otherwise than the one read stays listed.
@@ -685,4 +685,41 @@ test( 'MUST FAIL (a part switch): a disc round a trailing icon pairs to a part n
 	// A trailing icon that paints only what its own part's settings paint (padding) is read at the icon part and no switch comes back.
 	const plainIcon = pairAbsorbed( { host, absorbed: [ { element: discs[ 0 ], looks: [ 'padding' ] } ], kids, calibration: MENU, finder, switches: SWITCH } );
 	assert.deepEqual( [ plainIcon.switches, plainIcon.paired.length ], [ [], 1 ], 'a trailing icon with no disc keeps the switch off' );
+} );
+
+test( 'MUST FAIL (a part switch, look element in another kind of item): a disc round a trailing icon is read at a look slot that lies in the row that opens a submenu, and at the icon wrapper\'s own slots', () => {
+	const T = ( k ) => `.bar > .item:nth-of-type(${ k })`;
+	const CARET = `${ T( 3 ) } > .acc > .sum > .caret`;
+	const row = ( k ) => ( {
+		[ T( k ) ]: flat( 'div', { width: '300px' } ), [ `${ T( k ) } > .link` ]: flat( 'a', { width: '200px' } ), [ `${ T( k ) } > .link > .trail` ]: flat( 'span', { width: '16px' } ), [ `${ T( k ) } > .link > .trail > svg` ]: flat( 'svg', { width: '16px' } ),
+	} );
+	const MENU = {
+		elements: {
+			'': flat( 'nav', { width: '300px' } ), '.bar': flat( 'div', { width: '300px' } ), ...row( 1 ), ...row( 2 ),
+			[ T( 3 ) ]: flat( 'div', { width: '300px' } ), [ `${ T( 3 ) } > .acc` ]: flat( 'details', { width: '300px' } ), [ `${ T( 3 ) } > .acc > .sum` ]: flat( 'summary', { width: '300px' } ), [ CARET ]: flat( 'span', { width: '40px', 'background-color': 'rgb(1, 2, 3)' } ),
+		},
+		settings: {
+			trailSize: { slot: `${ T( 1 ) } > .link > .trail`, slots: [ `${ T( 1 ) } > .link > .trail`, `${ T( 2 ) } > .link > .trail` ], property: 'font-size' },
+			circleBg: { slot: CARET, slots: [ CARET ], property: 'background-color' },
+			linkPadding: { slot: `${ T( 1 ) } > .link`, slots: [ `${ T( 1 ) } > .link` ], property: 'padding' },
+		},
+		text: {},
+	};
+	const SWITCH = [ { block: 'sgs/x', switch: 'circleOnTrailingIcon', value: true, lookElement: 'circle', lookSelector: '.caret', targetSelector: '.trail' } ];
+	const STYLE = 'width: 32px; height: 32px; border-radius: 999px; background: rgb(255, 250, 240)';
+	const disc = ( n ) => Object.assign( node( `Root/${ n }#0`, 'span', [], { words: '→', box: { x: 250, y: n * 20, w: 32, h: 32 } } ), { attrs: { style: STYLE } } );
+	const discs = [ disc( 12 ), disc( 22 ), disc( 32 ) ];
+	const item = ( n, d ) => node( `Root/${ n }#0`, 'a', [ node( `Root/${ n + 1 }#0`, 'span', [], { words: `Row ${ n }`, box: { x: 0, y: n * 20, w: 150, h: 20 } } ), d ], { box: { x: 0, y: n * 20, w: 300, h: 40 } } );
+	const host = node( 'Root/1#0', 'nav', [ item( 10, discs[ 0 ] ), item( 20, discs[ 1 ] ), item( 30, discs[ 2 ] ) ], { box: { x: 0, y: 0, w: 300, h: 200 } } );
+	const run = ( switches ) => pairAbsorbed( { host, absorbed: discs.map( ( element ) => ( { element, looks: [ 'background', 'border', 'width' ] } ) ), kids, calibration: MENU, finder, switches } );
+	const made = run( SWITCH );
+	assert.deepEqual( made.switches.map( ( s ) => [ s.key, s.switch, s.value ] ), discs.map( ( d ) => [ d.key, 'circleOnTrailingIcon', true ] ), 'every disc names the switch' );
+	assert.deepEqual( made.slots[ CARET ], { tpl: 'Root/12#0' }, 'the first disc is read at the circle slot, though that slot is calibrated in the row that opens a submenu' );
+	assert.deepEqual( made.slots[ `${ T( 1 ) } > .link > .trail` ], { tpl: 'Root/12#0' }, 'and at the icon wrapper\'s own slot (its size and colour)' );
+	assert.equal( `${ T( 1 ) } > .link` in made.slots, false, 'a slot of another part of the row is not the icon\'s own' );
+	assert.deepEqual( [ made.unpainted, made.ambiguous ], [ [], [] ] );
+	assert.deepEqual( made.siblings.map( ( s ) => [ s.key, s.readBy ] ), [ [ 'Root/22#0', 'Root/12#0' ], [ 'Root/32#0', 'Root/12#0' ] ], 'the discs painted like the first stand for one read' );
+	// Negative control: a block with no switch reads nothing at the circle slot.
+	const without = run( [] );
+	assert.deepEqual( [ without.switches, CARET in without.slots ], [ [], false ] );
 } );
