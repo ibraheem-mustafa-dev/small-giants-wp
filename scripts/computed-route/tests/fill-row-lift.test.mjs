@@ -12,7 +12,7 @@ import { openDb } from '../lib/db.mjs';
 const WIDTHS = [ 375, 768, 1024, 1440, 1920 ];
 // The row calibration's element paths (cache/social-icons.json, calibrated 2026-10-10 on local-eye-care).
 const SHAPE = '.sgs-icon:nth-of-type(1) > .sgs-icon__link > .sgs-icon__shape';
-const GLYPH = `${ SHAPE } > .sgs-icon__svg`;
+const GLYPH = `${ SHAPE } > .sgs-icon__glyph`;
 const REST = { display: 'flex', 'background-color': 'rgba(0, 0, 0, 0)', 'border-top-width': '0px', 'border-right-width': '0px', 'border-bottom-width': '0px', 'border-left-width': '0px', 'border-top-style': 'none', 'border-right-style': 'none', 'border-bottom-style': 'none', 'border-left-style': 'none', 'border-top-color': 'rgb(20, 20, 20)', 'border-right-color': 'rgb(20, 20, 20)', 'border-bottom-color': 'rgb(20, 20, 20)', 'border-left-color': 'rgb(20, 20, 20)', 'transition-duration': '0s', width: '32px', 'box-shadow': 'none' };
 const paint = ( styles ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, styles ] ) );
 const at = ( slot, property, forms = [] ) => ( { slot, slots: [ slot ], property, state: null, forms, transform: null, reachedAt: [ 375, 768, 1440 ], effects: [], variants: [ 0, 1 ] } );

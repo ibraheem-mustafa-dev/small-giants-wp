@@ -258,6 +258,11 @@ test( 'MUST FAIL BEFORE: the drawing inside a part (a trailing svg step) is size
 test( 'the sgs/social-icons entry of data/glyph-parts.json names the glyph its row size paints, drawn by its sgs/icon children', () => {
 	const all = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts;
 	assert.deepEqual( all[ 'sgs/social-icons' ][ 'sgs-icon__svg' ], all[ 'sgs/icon' ][ 'sgs-icon__svg' ], 'the row\'s glyph is the icon block\'s glyph' );
+	assert.deepEqual( all[ 'sgs/social-icons' ][ 'sgs-icon__glyph' ], all[ 'sgs/icon' ][ 'sgs-icon__glyph' ], 'the row\'s size is calibrated on the glyph box, which holds the same drawing' );
+	// The row's calibrated size slot (childIconSize) ends at the glyph box: the live drawing there is the copy's brand.
+	const rowSlot = '.sgs-icon:nth-of-type(1) > .sgs-icon__link > .sgs-icon__shape > .sgs-icon__glyph';
+	assert.ok( liveGlyphSvg( { block: 'sgs/social-icons', slot: rowSlot, attributes: { iconSource: 'brand', brandName: 'instagram' } } ).includes( 'viewBox' ), 'a row read at the glyph box finds the copy\'s brand drawing' );
+	assert.equal( liveGlyphSvg( { block: 'sgs/social-icons', slot: rowSlot, attributes: {} } ), lucideSvg( 'star' ), 'a copy with no brand is the block\'s default Lucide star' );
 	const attrs = JSON.parse( fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/blocks/social-icons/block.json', import.meta.url ), 'utf8' ) ).attributes;
 	assert.ok( attrs.childIconSize, 'the row has the size setting that paints that glyph' );
 	const render = fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/blocks/social-icons/render.php', import.meta.url ), 'utf8' );

@@ -16,5 +16,11 @@
 		"find": "glyphAttrs( st.flat[ c.index ]?.attributes ) ) : null ) );",
 		"replace": "{} ) : null ) );",
 		"why": "the row read gets no icon attributes at all"
+	},
+	{
+		"file": "data/glyph-parts.json",
+		"find": "\"sgs/social-icons\": {",
+		"replace": "\"sgs/social-icons-off\": {",
+		"why": "the row's glyph parts are not named, so every generated icon is sized at the draft box"
 	}
 ]
