@@ -10,5 +10,17 @@
 		"find": "const iconSlot = node.draftChrome?.submitSlot ?? node.draftChrome?.nextSlot;",
 		"replace": "const iconSlot = node.draftChrome?.nextSlot ?? node.draftChrome?.submitSlot;",
 		"why": "the Next button's icon wins over the Submit button's"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "[ 'input', 'select', 'textarea' ].includes( own( t )?.tag )",
+		"replace": "true",
+		"why": "a part that is no control is read as the field's control"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "const el = target ? own( target ) || ( inner ? own( inner ) : null ) : null;",
+		"replace": "const el = target ? own( target ) : null;",
+		"why": "a file field whose root is a wrapper is never read as a control"
 	}
 ]

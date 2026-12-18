@@ -56,3 +56,23 @@ test( 'MUST FAIL: the skeleton records the Next button\'s slot beside its words'
 	assert.equal( form.draftChrome?.next, 'Continue' );
 	assert.equal( form.draftChrome?.nextSlot, 'next-button' );
 } );
+
+// A file field's draft root is the wrapper round its label and input: the control is read at the input's own part (IN-158, the careers CV).
+const FILE_DEFS = { zoneStyle: 'dashed', optionalTag: false };
+const fileDb = { prepare: () => ( { get: ( block, attr ) => ( 'sgs/form-field-file' === block && attr in FILE_DEFS ? { default_value: JSON.stringify( FILE_DEFS[ attr ] ) } : undefined ) } ) };
+const fileRun = ( reads ) => {
+	const node = { name: 'sgs/form-field-file', attributes: {}, innerBlocks: [] };
+	const targets = [ { id: '0:', slot: '' }, { id: '0:input', slot: '.sgs-form-field__file-zone > input:nth-of-type(2)' } ];
+	formWrites( { nodes: [ { index: 0, name: node.name, targets, parent: null } ], flat: [ node ], refOf: () => 'n', reads: { widths: { 1440: reads } }, facts: {}, db: fileDb, component: null } );
+	return node.attributes;
+};
+
+test( 'MUST FAIL: a file field whose root is the wrapper takes zoneStyle native from the input read at its own part', () => {
+	assert.equal( fileRun( { '0:': { styles: {} }, '0:input': { form: { tag: 'input', type: 'file', nativeFile: true } } } ).zoneStyle, 'native' );
+} );
+
+test( 'negative control: a wrapper read with no control inside, or a part that is no control, writes nothing', () => {
+	assert.equal( fileRun( { '0:': { styles: {} }, '0:input': { form: { tag: 'button', type: 'file', nativeFile: true } } } ).zoneStyle, undefined );
+	assert.equal( fileRun( { '0:': { styles: {} } } ).zoneStyle, undefined );
+	assert.equal( fileRun( { '0:': { styles: {} }, '0:input': { form: { tag: 'input', type: 'file', nativeFile: false } } } ).zoneStyle, undefined );
+} );

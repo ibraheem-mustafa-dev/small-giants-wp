@@ -340,7 +340,10 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 	// read as a control (schemaControl).
 	const fieldOf = ( rec, node, schema ) => {
 		const target = rec.targets.find( ( t ) => '' === t.slot );
-		const el = target ? reads.widths?.[ 1440 ]?.[ target.id ]?.form : null;
+		// A field whose root is a wrapper round the control (a file field's label and input in one block) is read at the control's own part.
+		const own = ( t ) => reads.widths?.[ 1440 ]?.[ t.id ]?.form;
+		const inner = target && ! own( target ) ? rec.targets.find( ( t ) => t.slot && ! String( t.slot ).startsWith( '>' ) && [ 'input', 'select', 'textarea' ].includes( own( t )?.tag ) ) : null;
+		const el = target ? own( target ) || ( inner ? own( inner ) : null ) : null;
 		const built = isFormFieldBlock( rec.name ) && ! el ? schemaFieldByName( schema, node.attributes?.fieldName ) : null;
 		const control = el || ( built ? schemaControl( db, rec.name, built.field ) : null );
 		const hit = isFormFieldBlock( rec.name ) && control ? built || ( el.chips ? schemaChipsOf( schema, el.chips ) : schemaFieldOf( schema, el ) ) : null;
