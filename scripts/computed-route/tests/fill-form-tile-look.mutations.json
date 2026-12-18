@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-form-tile-look.mjs",
+		"find": "! tiles.every( ( r ) => same( flat[ r.index ].attributes?.[ attr ], value ) ) || ",
+		"replace": "",
+		"why": "a setting the tile fields differ on moves to the form with the first field's value"
+	},
+	{
+		"file": "lib/fill-form-tile-look.mjs",
+		"find": "! has( 'sgs/form', attr ) || ",
+		"replace": "",
+		"why": "a setting the form block does not offer is written on it"
+	},
+	{
+		"file": "lib/fill-form-tile-look.mjs",
+		"find": "( undefined !== node.attributes?.[ attr ] && ! same( node.attributes[ attr ], value ) )",
+		"replace": "false",
+		"why": "the form's own different value is overwritten"
+	},
+	{
+		"file": "lib/fill-form-tile-look.mjs",
+		"find": "\t\t\t\tdelete tile.attributes[ attr ];\n",
+		"replace": "",
+		"why": "the tile fields keep their copy beside the form's"
+	},
+	{
+		"file": "lib/fill-form-tile-look.mjs",
+		"find": "/^tileLabel/.test( a )",
+		"replace": "/^tile/.test( a )",
+		"why": "every tile setting, not only the label look, moves up"
+	}
+]
