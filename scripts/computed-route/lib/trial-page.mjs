@@ -9,17 +9,19 @@ import { assertSiteContact } from './site-contact.mjs';
 export const readEnv = ( file ) => Object.fromEntries( fs.readFileSync( file, 'utf8' ).split( /\r?\n/ ).filter( ( l ) => /^[A-Z0-9_]+=/.test( l ) ).map( ( l ) => [ l.slice( 0, l.indexOf( '=' ) ), l.slice( l.indexOf( '=' ) + 1 ).trim().replace( /^["']|["']$/g, '' ) ] ) );
 
 // Logs in on a new page of ctx and returns { api( path, init ) -> { status, body }, close }. env: readEnv's map; key:
-// the site key (WP_URL_<key>, WP_USER_<key>, WP_PWD_<key>).
+// the site key (WP_URL_<key>, WP_USER_<key>, WP_PWD_<key>). Each admin page may take ADMIN_LOAD_MS to load: under a full run's
+// load a local copy serves wp-login.php and profile.php in over 30 s (Playwright's default), as lib/wp-session.js allows for.
+export const ADMIN_LOAD_MS = 60000;
 export async function adminSession( ctx, env, key ) {
 	assertSiteContact( { readOnly: true } );
 	const base = env[ `WP_URL_${ key }` ].replace( /\/+$/, '' );
 	const page = await ctx.newPage();
-	await page.goto( `${ base }/wp-login.php`, { waitUntil: 'domcontentloaded' } );
+	await page.goto( `${ base }/wp-login.php`, { waitUntil: 'domcontentloaded', timeout: ADMIN_LOAD_MS } );
 	await page.fill( '#user_login', env[ `WP_USER_${ key }` ] );
 	await page.fill( '#user_pass', env[ `WP_PWD_${ key }` ] );
-	await Promise.all( [ page.waitForURL( /wp-admin/, { timeout: 60000 } ), page.click( '#wp-submit' ) ] );
-	await page.goto( `${ base }/wp-admin/profile.php`, { waitUntil: 'domcontentloaded' } );
-	await page.waitForFunction( () => window.wpApiSettings?.nonce || window.wp?.apiFetch?.nonceMiddleware?.nonce, null, { timeout: 60000 } );
+	await Promise.all( [ page.waitForURL( /wp-admin/, { timeout: ADMIN_LOAD_MS } ), page.click( '#wp-submit' ) ] );
+	await page.goto( `${ base }/wp-admin/profile.php`, { waitUntil: 'domcontentloaded', timeout: ADMIN_LOAD_MS } );
+	await page.waitForFunction( () => window.wpApiSettings?.nonce || window.wp?.apiFetch?.nonceMiddleware?.nonce, null, { timeout: ADMIN_LOAD_MS } );
 	const nonce = await page.evaluate( () => window.wpApiSettings?.nonce || window.wp.apiFetch.nonceMiddleware.nonce );
 	const api = ( p, init = {} ) => page.evaluate( async ( [ u, n, i ] ) => {
 		const r = await fetch( u, { ...i, headers: { 'X-WP-Nonce': n, 'Content-Type': 'application/json' } } );
