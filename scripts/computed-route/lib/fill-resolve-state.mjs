@@ -190,12 +190,21 @@ export function makeState( o ) {
 	};
 }
 
-// The element tag a node paints, for the theme's element styles: a heading's level, a block's tag, the block's own default level or tag
-// (a heading with its level unset renders the schema's `h2`, not the level its calibration fixture was measured at), else the root tag
-// calibration saw.
+// The element tag a node paints, for the theme's element styles: a heading's level, a block's tag, the draft element's own heading
+// tag (h1 to h6) for a block that takes a level (the apply stage writes that level after Fill: lib/apply-chrome-heading.mjs, so a
+// heading Fill sees with its level unset ends as the draft's tag), the block's own default level or tag (a heading with its level
+// unset renders the schema's `h2`, not the level its calibration fixture was measured at), else the root tag calibration saw.
+const HEADING_TAG = /^h[1-6]$/;
 const tagOf = ( st, rec, cal ) => {
 	const a = st.flat[ rec.index ].attributes || {};
 	const schema = blockSchema( rec.name ) || {};
+	if ( ! a.level && ! a.tagName && schema.level ) {
+		const key = rec.targets?.find( ( t ) => '' === t.slot )?.finder?.tpl;
+		const drawn = 'string' === typeof key ? String( ( st.inventoryTags ??= new Map( ( st.inventory?.elements || [] ).map( ( e ) => [ e.key, e.tag ] ) ) ).get( key ) ?? '' ).toLowerCase() : '';
+		if ( HEADING_TAG.test( drawn ) ) {
+			return drawn;
+		}
+	}
 	// The root's tag is recorded per width (`elements[''][1440]._tag`), the same at every width.
 	return a.level || a.tagName || schema.level?.default || schema.tagName?.default || Object.values( cal?.elements?.[ '' ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase();
 };

@@ -2,7 +2,8 @@
 // row at the foot of the nav drawer) reads a px margin that is the free space at that width (81px at 375, 169px at 1440), and Fill wrote those
 // px as fixed margins plus a step-ladder custom CSS, so the clone's box followed the links instead of sitting at the bottom. The block-axis
 // margins are held `auto` exactly as the side ones are (lib/fill-auto-centre.mjs, lib/fill-resolve-element.mjs), and only in a flex or grid
-// parent, which is the only place an auto block margin shares space. Same fixture as tests/fill-centre-auto-margin.test.mjs.
+// parent in the draft AND in the clone (a clone parent that lays out as block flow computes the auto margin to 0, so the box would jump
+// to the top). Same fixture as tests/fill-centre-auto-margin.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fillTree } from '../lib/fill-resolve.mjs';
@@ -16,14 +17,15 @@ const THREE = [ 375, 768, 1440 ];
 const DEFAULT = { display: 'block', color: 'rgb(20, 20, 20)', 'font-size': '16px', 'font-weight': '400', 'line-height': '24px', 'margin-top': '0px', 'margin-right': '0px', 'margin-bottom': '0px', 'margin-left': '0px', 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' };
 const tiers = ( paint ) => Object.fromEntries( THREE.map( ( w ) => [ w, { ...paint } ] ) );
 const setting = ( property ) => ( { slot: '', slots: [ '' ], reaches: [ '' ], property, state: null, forms: [], transform: null, reachedAt: THREE, effects: [], variants: [ 0 ] } );
-const CAL = {
+const calOf = ( cloneDisplay ) => ( {
 	'sgs/text': { block: 'sgs/text', elements: { '': tiers( DEFAULT ) }, settings: { margin: setting( 'margin' ) }, discovered: {} },
-	'sgs/container': { block: 'sgs/container', elements: { '': tiers( DEFAULT ) }, settings: { margin: setting( 'margin' ) }, discovered: {} },
-};
+	'sgs/container': { block: 'sgs/container', elements: { '': tiers( { ...DEFAULT, display: cloneDisplay } ) }, settings: { margin: setting( 'margin' ) }, discovered: {} },
+} );
 const snap = ( styles, rect ) => ( { styles: { ...DEFAULT, ...styles }, pseudo: {}, rect, inFlow: true, words: '', href: null } );
 
 // A parent with a first and a second child; the second child is the pinned one (margin-top `top` px, declared `declared`).
-function run( { parent, top, declared } ) {
+function run( { parent, top, declared, clone = 'flex' } ) {
+	const CAL = calOf( clone );
 	const sk = [ { name: 'sgs/container', draftRef: 'main', attributes: {}, innerBlocks: [ { name: 'sgs/text', draftRef: '.a', attributes: { text: 'A' } }, { name: 'sgs/text', draftRef: '.b', attributes: { text: 'B' } } ] } ];
 	const tree = cleanTree( sk );
 	addRefs( tree, 'fx' );
@@ -64,4 +66,17 @@ test( 'control: margin-top: auto in a block parent writes no margin even where t
 test( 'control: margin-top: auto that took no space in a flex parent (computes to 0) writes no margin', () => {
 	const r = run( { parent: { display: 'flex', 'flex-direction': 'column' }, top: 0, declared: { 'margin-top': 'auto' } } );
 	assert.equal( topAt( r.margin, 'desktop' ), undefined, JSON.stringify( r.margin ) );
+} );
+
+test( 'MUST FAIL before the fix: margin-top: auto where the draft parent is flex but the clone parent lays out as a block is not written auto', () => {
+	const r = run( { parent: { display: 'flex', 'flex-direction': 'column' }, top: 169, declared: { 'margin-top': 'auto' }, clone: 'block' } );
+	assert.equal( /auto/.test( JSON.stringify( r.margin ?? {} ) ), false, `no auto where the clone cannot share the space: ${ JSON.stringify( r.margin ) }` );
+	assert.equal( topAt( r.margin, 'desktop' ), undefined, JSON.stringify( r.margin ) );
+	const row = ( r.out.settled ?? [] ).find( ( x ) => 'margin-top' === x.property && 'used-size' === x.reason );
+	assert.ok( row, 'the used px is a recorded settled row' );
+} );
+
+test( 'the clone parent counts as flex or grid from its calibrated display, flex or grid alike', () => {
+	assert.equal( topAt( run( { parent: { display: 'grid' }, top: 60, declared: { 'margin-top': 'auto' }, clone: 'grid' } ).margin, 'desktop' ), 'auto' );
+	assert.equal( topAt( run( { parent: { display: 'grid' }, top: 60, declared: { 'margin-top': 'auto' }, clone: 'inline-block' } ).margin, 'desktop' ), undefined );
 } );

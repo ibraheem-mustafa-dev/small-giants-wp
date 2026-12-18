@@ -10,5 +10,23 @@
 		"find": "a.level || a.tagName || schema.level?.default",
 		"replace": "schema.level?.default || a.level || a.tagName",
 		"why": "the block's default level would outrank the level the node sets"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "if ( ! a.level && ! a.tagName && schema.level ) {",
+		"replace": "if ( false ) {",
+		"why": "a level-unset heading would be judged against the default h2 whatever tag the draft draws"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "if ( ! a.level && ! a.tagName && schema.level ) {",
+		"replace": "if ( schema.level ) {",
+		"why": "the drawn tag would outrank a level the node sets"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "if ( HEADING_TAG.test( drawn ) ) {",
+		"replace": "if ( drawn ) {",
+		"why": "a div or span the draft draws would be taken as the heading tag"
 	}
 ]

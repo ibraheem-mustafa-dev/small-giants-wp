@@ -8,7 +8,7 @@
 import { splitProperty, resolve, resolveViaAncestor } from './resolve.mjs';
 import { listedProperties, modifierOf } from './db.mjs';
 import { paintedProps } from './css-families.mjs';
-import { draftValues, plainLength, holdsAutoMargin, cssProp, settingState, effectiveState, openRows, writableGroups } from './solve-rows.mjs';
+import { draftValues, plainLength, dropAutoMarginWidths, cssProp, settingState, effectiveState, openRows, writableGroups } from './solve-rows.mjs';
 import { entranceStart, groupRects } from './entrance.mjs';
 import { referenceOf } from './references.mjs';
 import { valueNames } from './discovered-reads.mjs';
@@ -278,7 +278,7 @@ export function resolveIssue( issue, ctx ) {
 	const state = effectiveState( walk, { ref: r.ref, path: r.path, prop: r.key, state: mapped, pair: r.pair, pseudo: r.pseudo || null, walkerStates }, stateMap );
 	const g = { ref: r.ref, path: r.path, prop: r.key, state, pair: r.pair, pseudo: r.pseudo || null, rows: issue.rows, walkerStates };
 	const { perWidth, fontPx, declared } = draftValues( walk, r.pair, r.key, 'hover' === state, walkerStates, g.pseudo );
-	if ( '' === r.path && holdsAutoMargin( r.key, node.attributes?.margin ) ) {
+	if ( '' === r.path && dropAutoMarginWidths( r.key, node.attributes?.margin, perWidth ) ) {
 		return { gap: 'used-value', detail: `${ r.key } is held as auto by the setting Fill wrote from the draft's declared auto: the draft's computed pixels are the free space its box had, not a value to write` };
 	}
 	if ( USED_VALUES.includes( r.key ) ) {

@@ -689,3 +689,24 @@ test( 'aliases are added beside the measured paths, and a calibration without th
 	assert.equal( withInnerRootAliases( nested, 'sgs/container' ), nested );
 	assert.equal( withInnerRootAliases( null, 'sgs/container' ), null );
 } );
+
+// A margin the setting holds as auto at the row's width is no value to write (the draft's pixels are the free space its box
+// had); a width whose tier leaves the side unset is not held, so the resolver still answers there (lib/solve-rows.mjs::dropAutoMarginWidths).
+const autoRow = ( margin ) => {
+	const r = row( { key: 'margin-top', draft: '81px', live: '0px', path: '', width: 375 } );
+	const nodeFor = ( ref ) => ( 'cr-ref-s-1' === ref ? { name: 'sgs/box', attributes: { margin } } : null );
+	const resolver = ( input ) => ( { writes: [ { attr: 'margin', value: { mobile: { top: input.perWidth[ 375 ] } }, merge: 'deep' } ] } );
+	return run( { missing: [ r ] }, [ r ], ctxOf( { nodeFor, resolver } ), { field: { styles: { 'margin-top': '81px' } } } ).verdicts[ 0 ];
+};
+
+test( 'MUST FAIL: a margin-top the setting holds as auto at the row width is a used value, never a value to write', () => {
+	const v = autoRow( { mobile: { top: 'auto' } } );
+	assert.equal( v.class, 'W' );
+	assert.equal( v.decidedBy, 'resolver-used-value' );
+} );
+
+test( 'MUST FAIL before the narrowing: a margin-top held as auto only at desktop leaves the unset mobile width to the resolver', () => {
+	const v = autoRow( { desktop: { top: 'auto' } } );
+	assert.notEqual( v.decidedBy, 'resolver-used-value', JSON.stringify( v ) );
+	assert.equal( v.class, 'T' );
+} );

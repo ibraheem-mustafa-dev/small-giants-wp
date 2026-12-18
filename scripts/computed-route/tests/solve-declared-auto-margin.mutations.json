@@ -1,26 +1,32 @@
 [
 	{
 		"file": "lib/solve-rows.mjs",
-		"find": "return set.length > 0 && set.every( ( v ) => 'auto' === String( v ).trim() );",
-		"replace": "return set.length > 0 && set.some( ( v ) => 'auto' === String( v ).trim() );",
-		"why": "a side set to auto at one device and to a length at another would be left unwritten"
+		"find": "'auto' === String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() )",
+		"replace": "'auto' !== String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() )",
+		"why": "a side set to a length would be held, and an auto side written over"
 	},
 	{
 		"file": "lib/solve-rows.mjs",
-		"find": "return set.length > 0 && set.every( ( v ) => 'auto' === String( v ).trim() );",
-		"replace": "return set.every( ( v ) => 'auto' === String( v ).trim() );",
-		"why": "a side no device sets would count as auto"
+		"find": "'auto' === String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() )",
+		"replace": "Object.values( margin || {} ).some( ( t ) => 'auto' === String( t?.[ side ] ?? '' ).trim() ) )",
+		"why": "one tier's auto would hold every width, a centred block's other widths included"
 	},
 	{
 		"file": "lib/solve-rows.mjs",
-		"find": "const set = side ? Object.values( margin || {} ).map( ( tier ) => tier?.[ side ] )",
-		"replace": "const set = side ? Object.values( margin || {} ).flatMap( ( tier ) => Object.values( tier || {} ) )",
-		"why": "another side's auto would be read as this side's"
-	},
-	{
-		"file": "lib/solve-rows.mjs",
-		"find": "const side = MARGIN_SIDE[ prop ];",
-		"replace": "const side = MARGIN_SIDE[ prop ] ?? 'top';",
+		"find": "const side = MARGIN_SIDE[ prop ];\n\treturn side",
+		"replace": "const side = MARGIN_SIDE[ prop ] ?? 'top';\n\treturn side",
 		"why": "a property that is no margin would be judged as the top margin"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "return held.length > 0 && 0 === Object.keys( perWidth ).length;",
+		"replace": "return held.length > 0;",
+		"why": "a side held at one width would leave no width to write at the others"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "held.forEach( ( w ) => delete perWidth[ w ] );",
+		"replace": "",
+		"why": "the held widths would still be written over the auto"
 	}
 ]

@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-auto-centre.mjs",
-		"find": "SHARES_BLOCK_SPACE( free.parent ) && out[ prop ].add( Number( w ) )",
-		"replace": "out[ prop ].add( Number( w ) )",
+		"find": "SHARES_BLOCK_SPACE( free.parent ) && cloneParentShares( st, rec, w ) && out[ prop ].add( Number( w ) )",
+		"replace": "cloneParentShares( st, rec, w ) && out[ prop ].add( Number( w ) )",
 		"why": "an auto vertical margin in a block parent (always 0) would be written auto"
 	},
 	{
@@ -22,5 +22,11 @@
 		"find": "/^margin-(left|right|top|bottom)$/.test( prop ) ) {\n\t\t\tconst room",
 		"replace": "/^margin-(left|right)$/.test( prop ) ) {\n\t\t\tconst room",
 		"why": "the vertical auto margins would be settled as the used px instead of written auto"
+	},
+	{
+		"file": "lib/fill-auto-centre.mjs",
+		"find": "SHARES_BLOCK_SPACE( free.parent ) && cloneParentShares( st, rec, w ) && out[ prop ]",
+		"replace": "SHARES_BLOCK_SPACE( free.parent ) && out[ prop ]",
+		"why": "an auto vertical margin in a clone parent that lays out as a block would be written auto"
 	}
 ]

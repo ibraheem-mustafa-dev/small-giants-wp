@@ -7,6 +7,7 @@
 // were held, so no residual rule repeats it.
 import { parentTarget } from './fill-inline-box.mjs';
 import { capCentres } from './cap-centres.mjs';
+import { gapTarget } from './fill-resolve-state.mjs';
 
 // The free space (px) a margin must absorb before it is written: smaller offsets are sub-pixel layout.
 export const MIN_OFFSET = 2;
@@ -24,6 +25,19 @@ const SIDE = { 'margin-left': 'left', 'margin-right': 'right' };
 // value the draft sets.
 const VERTICAL = [ 'margin-top', 'margin-bottom' ];
 const SHARES_BLOCK_SPACE = ( parent ) => /(flex|grid)$/.test( String( parent?.[ 'display' ] ?? '' ).trim() );
+
+// Whether the CLONE's parent block lays its children out as flex or grid at a width: the display Fill recorded for the parent's layout
+// element (`st.cloneDisplay`: the draft's value where Fill wrote it, else the calibrated default paint that
+// lib/fill-prop.mjs::cloneAddsMargins reads too). In a block parent an auto block margin computes to 0, so the box would jump from the foot
+// of its parent to the top.
+function cloneParentShares( st, rec, w ) {
+	if ( null === rec.parent || undefined === rec.parent ) {
+		return false;
+	}
+	const parent = st.nodes[ rec.parent ];
+	const slot = gapTarget( st, parent )?.slot ?? '';
+	return SHARES_BLOCK_SPACE( { display: st.cloneDisplay?.get( `${ rec.parent }|${ slot }` )?.[ Number( w ) ] } );
+}
 
 // Where a self-alignment keyword puts the box: 'centre' (both sides take the space), 'end' (the start side takes it), or
 // null (start, stretch and the rest leave the box at the start edge, which is the block's own layout).
@@ -71,9 +85,9 @@ export function autoMargins( { st, rec, target, snaps, cal = null } ) {
 		}
 		const declared = st.reads.declared?.[ w ]?.[ target.id ] ?? {};
 		const styles = snaps[ w ]?.styles ?? {};
-		// A declared `auto` block-axis margin that took free space here (its used px is above the sub-pixel noise) in a flex or grid parent.
+		// A declared `auto` block-axis margin that took free space here (its used px is above the sub-pixel noise) in a flex or grid parent, in the draft and in the clone.
 		for ( const prop of VERTICAL ) {
-			'auto' === String( declared[ prop ] ?? '' ).trim() && px( styles[ prop ] ) > MIN_OFFSET && SHARES_BLOCK_SPACE( free.parent ) && out[ prop ].add( Number( w ) );
+			'auto' === String( declared[ prop ] ?? '' ).trim() && px( styles[ prop ] ) > MIN_OFFSET && SHARES_BLOCK_SPACE( free.parent ) && cloneParentShares( st, rec, w ) && out[ prop ].add( Number( w ) );
 		}
 		if ( capCentres( cal ) && ! [ '', 'none' ].includes( String( declared[ 'max-width' ] ?? '' ).trim() ) ) {
 			continue;

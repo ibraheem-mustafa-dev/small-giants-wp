@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-band.mjs",
-		"find": "const cap = round( content + ( sides ?? 0 ) );",
+		"find": "const cap = round( content + sides );",
 		"replace": "const cap = round( content );",
 		"why": "the band cap would leave out the side padding it carries"
 	},
@@ -28,5 +28,35 @@
 		"find": "if ( ! target || ! padAttr ||",
 		"replace": "if ( ! padAttr ||",
 		"why": "a node whose band no finder reads would be judged with no wrapper read"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "if ( null === left || null === right ) {",
+		"replace": "if ( false ) {",
+		"why": "a side padding that is no px length would be summed as 0, a partial sum"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "return 0 === v || '0' === v ? 0 : px( v );",
+		"replace": "return px( v ) ?? 0;",
+		"why": "a token, rem or var() padding would count as 0"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "return 0 === v || '0' === v ? 0 : px( v );",
+		"replace": "return px( v );",
+		"why": "a plain 0 padding would be read as unresolved"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "superseded.forEach( ( w ) => st.out.writes.splice( st.out.writes.indexOf( w ), 1 ) );",
+		"replace": "",
+		"why": "the generic path's narrower cap write would stay beside the border-box one"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "w.index === rec.index && w.attr === band.attr );",
+		"replace": "w.attr === band.attr );",
+		"why": "another node's write of the same attribute would be dropped"
 	}
 ]

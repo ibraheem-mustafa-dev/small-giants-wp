@@ -134,15 +134,25 @@ export function usedValueTarget( prop, { perWidth, declared, held = [] } ) {
 	return { perWidth: target, left };
 }
 
-// A margin side the node's own `margin` setting holds as `auto` at every device it sets (Fill writes `auto` where the draft
-// declares it). The draft's computed value for that side is the free space the draft's box had (getComputedStyle resolves an
-// auto margin to pixels), which the clone's content never shares; writing it would replace the `auto` with pixels that fit
-// the draft at the widths measured (a card pinned to the bottom of a panel stops following the bottom).
+// The widths at which the node's own `margin` setting holds a side as `auto` (Fill writes `auto` where the draft declares it and
+// the box leaves room). The draft's computed value for that side is the free space the draft's box had (getComputedStyle resolves
+// an auto margin to pixels), which the clone's content never shares; writing it would replace the `auto` with pixels that fit
+// the draft at the widths measured (a card pinned to the bottom of a panel stops following the bottom). Judged per width, side
+// by side: a tier that sets the side to a length, or leaves it unset, is not auto, so a side the setting holds as a length (or
+// the other side of a centred block) stays correctable by Solve.
 export const MARGIN_SIDE = { 'margin-top': 'top', 'margin-right': 'right', 'margin-bottom': 'bottom', 'margin-left': 'left' };
-export function holdsAutoMargin( prop, margin ) {
+const TIER_AT = { 375: 'mobile', 768: 'tablet', 1440: 'desktop' };
+export function autoMarginWidths( prop, margin, widths ) {
 	const side = MARGIN_SIDE[ prop ];
-	const set = side ? Object.values( margin || {} ).map( ( tier ) => tier?.[ side ] ).filter( ( v ) => undefined !== v && '' !== v ) : [];
-	return set.length > 0 && set.every( ( v ) => 'auto' === String( v ).trim() );
+	return side ? ( widths || [] ).map( String ).filter( ( w ) => 'auto' === String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() ) : [];
+}
+
+// Drops the widths a held `auto` margin covers from a group's measured `perWidth` (in place), and says whether none is left to
+// write: true when every measured width is held (the caller records a used-value gap), false when the rest can still be written.
+export function dropAutoMarginWidths( prop, margin, perWidth ) {
+	const held = autoMarginWidths( prop, margin, Object.keys( perWidth ) );
+	held.forEach( ( w ) => delete perWidth[ w ] );
+	return held.length > 0 && 0 === Object.keys( perWidth ).length;
 }
 
 // Makes a group's measured `perWidth` the used-value target `t` (usedValueTarget's answer): the target's values, and no entry for a

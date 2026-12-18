@@ -31,3 +31,21 @@ test( 'control: a block with no level or tag default still takes the tag its cal
 	const r = ask( 'sgs/text', {}, 'H2' );
 	assert.equal( r.value, '-0.48px', `baseline ${ JSON.stringify( r ) }` );
 } );
+
+// The apply stage writes the level a heading renders from the draft's own element (lib/apply-chrome-heading.mjs), so Fill judges a
+// level-unset heading against the draft's heading tag (h3 here), not the schema default: a draft h3 that already matches the theme's
+// h3 style needs no per-property override (Indus terms: seven sub-headings gained `fontSize 20` beside an h3 style that paints 20).
+const askDrawn = ( drawn, attributes = {} ) => {
+	const st = { page: ( t ) => pageBaseline( RAW, t ), flat: [ { attributes } ], nodes: [ { index: 0, parent: null, name: 'sgs/heading', targets: [ { slot: '', finder: { tpl: 'Root/1#0' } } ] } ], db, fixtures: null, inventory: { elements: [ { key: 'Root/1#0', tag: drawn } ] } };
+	return baselineSourceFn( st, st.nodes[ 0 ], { block: 'sgs/heading', elements: { '': paint( 'H2' ) }, settings: {}, discovered: {} }, 'font-size', () => 32 )( '', 1440 );
+};
+
+test( 'MUST FAIL before the fix: a level-unset heading drawn as an h4 in the draft is judged against the theme h4 style, not the default h2', () => {
+	assert.equal( askDrawn( 'h4' ).value, '20px' );
+} );
+
+test( 'control: a drawn tag that is no heading (div, span, p) falls back to the block default, and a set level outranks the drawn tag', () => {
+	assert.equal( askDrawn( 'div' ).value, '32px' );
+	assert.equal( askDrawn( 'span' ).value, '32px' );
+	assert.equal( askDrawn( 'h4', { level: 'h2' } ).value, '32px' );
+} );

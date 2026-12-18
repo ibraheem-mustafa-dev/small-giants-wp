@@ -298,18 +298,21 @@ export function fillBand( st, rec, ref, cal ) {
 // px cap that agrees with the wrapper's own box (its content width, or its border box), never a preset (`normal`, `wide`, `full`) or a cap
 // the wrapper does not show.
 const TIER_WIDTH = { desktop: 1440, tablet: 768, mobile: 375 };
+// One side's padding at a tier in px (the nearest wider tier carried down; 0 where no tier sets it), or null where a tier sets it as
+// anything but a px length (a token, rem, var()): the band cannot sum a padding it cannot resolve.
 const SIDE_OF = ( padding, tier, side ) => {
 	for ( const t of CASCADE[ tier ] ) {
 		const v = padding?.[ t ]?.[ side ];
-		if ( undefined !== v ) {
-			return px( v );
+		if ( undefined !== v && '' !== v ) {
+			return 0 === v || '0' === v ? 0 : px( v );
 		}
 	}
 	return 0;
 };
 
 // The border-box cap for a band at one tier, or null when it is not to change: wrapperRead is the band target's read at the tier's width,
-// written the cap written (px string), padding the node's padding setting value. Pure.
+// written the cap written (px string), padding the node's padding setting value. Null as well where either side's padding at the tier is
+// set but not a px length (the sum would be partial). Pure.
 export function borderBoxCap( { read, written, padding, tier } ) {
 	const v = px( written );
 	if ( null === v || ! read?.rect || read.missing ) {
@@ -320,8 +323,13 @@ export function borderBoxCap( { read, written, padding, tier } ) {
 	if ( Math.abs( v - content ) > TOL && Math.abs( v - read.rect.w ) > TOL ) {
 		return null;
 	}
-	const sides = SIDE_OF( padding, tier, 'left' ) + SIDE_OF( padding, tier, 'right' );
-	const cap = round( content + ( sides ?? 0 ) );
+	const left = SIDE_OF( padding, tier, 'left' );
+	const right = SIDE_OF( padding, tier, 'right' );
+	if ( null === left || null === right ) {
+		return null;
+	}
+	const sides = left + right;
+	const cap = round( content + sides );
 	return Math.abs( cap - v ) <= TOL / 2 || ! ( sides > 0 ) ? null : cap;
 }
 
@@ -348,7 +356,11 @@ export function fillBorderBoxBand( st, rec, ref, cal ) {
 	if ( ! notes.length ) {
 		return null;
 	}
-	const { before, after } = setAttr( node, { attr: band.attr, value, merge: 'replace' } );
+	const { before: wasSet, after } = setAttr( node, { attr: band.attr, value, merge: 'replace' } );
+	// The generic path's write of the narrower cap is superseded: the report keeps one write per attribute, from the value before it.
+	const superseded = st.out.writes.filter( ( w ) => w.index === rec.index && w.attr === band.attr );
+	superseded.forEach( ( w ) => st.out.writes.splice( st.out.writes.indexOf( w ), 1 ) );
+	const before = superseded.length ? superseded[ 0 ].before : wasSet;
 	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: band.slot, prop: 'max-width', attr: band.attr, before, after, widths: Object.values( TIER_WIDTH ), how: 'band-border-box', note: `the band cap is border-box and the node's ${ padAttr } paints the same band: the draft wrapper's content width plus its side padding (${ notes.join( '; ' ) })` } );
 	st.out.notes.push( `${ ref } ${ rec.name }: band ${ band.slot } ${ band.attr } counts the band's side padding: ${ notes.join( '; ' ) }` );
 	return band.attr;

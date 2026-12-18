@@ -21,7 +21,7 @@ import { assertPaints, treeBlocks, allowMissingPaintArg } from './lib/paint-gate
 import { loadSnapshot } from './lib/normalise.mjs';
 import { resolve, resolveViaAncestor } from './lib/resolve.mjs';
 import { readTree, writeTree, addRefs, nodeByRef, setAttr, assertWritable, assertQuiet } from './lib/tree.mjs';
-import { writableGroups, draftValues, usedValueTarget, holdsAutoMargin, adoptUsedValue, classify, openRows, rowDistance, intendedCount, regressedRows, groupKey, settingState, cssProp, knownPaths, resolveContent, handoverOf, HANDOVER_OWNERS } from './lib/solve-rows.mjs';
+import { writableGroups, draftValues, usedValueTarget, dropAutoMarginWidths, adoptUsedValue, classify, openRows, rowDistance, intendedCount, regressedRows, groupKey, settingState, cssProp, knownPaths, resolveContent, handoverOf, HANDOVER_OWNERS } from './lib/solve-rows.mjs';
 import { writeSolveReport } from './lib/solve-report.mjs';
 import { writeConfirmLive } from './lib/confirm-live.mjs';
 import { confirmLiveLine } from './lib/solve-summary.mjs';
@@ -307,8 +307,8 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 			gaps[ g.key ] = unpainted;
 			continue;
 		}
-		// A margin the skeleton wrote as auto (the draft's declared auto) is not rewritten with the draft's used pixels.
-		if ( '' === g.path && holdsAutoMargin( g.prop, node.attributes?.margin ) ) {
+		// A margin the skeleton wrote as auto (the draft's declared auto) is not rewritten with the draft's used pixels, at the widths it holds auto.
+		if ( '' === g.path && dropAutoMarginWidths( g.prop, node.attributes?.margin, perWidth ) ) {
 			gaps[ g.key ] = { gap: 'used-value', detail: `${ g.prop } is held as auto by the setting Fill wrote from the draft's declared auto: the draft's computed pixels are the free space its box had, not a value to write` };
 			continue;
 		}

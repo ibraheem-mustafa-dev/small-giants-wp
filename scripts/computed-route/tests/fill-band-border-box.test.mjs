@@ -37,6 +37,14 @@ test( 'controls: no padding, a value the wrapper does not show, a preset and an 
 	assert.equal( borderBoxCap( { read: { missing: true }, written: '1240px', padding: pad( 40 ), tier: 'desktop' } ), null, 'no read' );
 } );
 
+test( 'MUST FAIL before the fix: a side padding set as a token, rem or var() leaves the cap alone, never a partial sum', () => {
+	const read = wrapper( 1240 );
+	assert.equal( borderBoxCap( { read, written: '1240px', padding: { desktop: { left: 'var(--wp--preset--spacing--40)', right: '40px' } }, tier: 'desktop' } ), null, 'a token on the left' );
+	assert.equal( borderBoxCap( { read, written: '1240px', padding: { desktop: { left: '40px', right: '2.5rem' } }, tier: 'desktop' } ), null, 'rem on the right' );
+	assert.equal( borderBoxCap( { read, written: '335px', padding: { desktop: { left: '40px', right: '40px' }, mobile: { left: 'var(--x)' } }, tier: 'mobile' } ), null, 'a token at the tier itself' );
+	assert.equal( borderBoxCap( { read, written: '1240px', padding: { desktop: { left: '0', right: '40px' } }, tier: 'desktop' } ), 1280, 'a plain 0 is a px length' );
+} );
+
 // Through the real record of the block: the node's cap and padding setting, the band target's read.
 function node( attributes, read ) {
 	const cal = loadCalibration( FIXTURE_RECORDS, 'sgs/site-footer-row', 'eye-care-ward-end' );
@@ -68,4 +76,15 @@ test( 'control: a node with no band target, no cap or no padding writes nothing'
 	const c = node( { contentWidth: { desktop: '1240px' }, padding: pad( 40 ) }, wrapper( 1240 ) );
 	c.rec.targets = [ { slot: '', id: 'root' } ];
 	assert.equal( fillBorderBoxBand( c.st, c.rec, 'r0', c.cal ), null );
+} );
+
+test( 'MUST FAIL before the fix: the generic path\'s write of the narrower cap is dropped, leaving one write for the attribute', () => {
+	const { st, rec, cal } = node( { contentWidth: { desktop: '1240px' }, padding: pad( 40 ) }, wrapper( 1240 ) );
+	st.out.writes.push( { index: 0, attr: 'contentWidth', how: 'written', before: undefined, after: { desktop: '1240px' } }, { index: 0, attr: 'padding', how: 'written' }, { index: 1, attr: 'contentWidth', how: 'written' } );
+	fillBorderBoxBand( st, rec, 'r0', cal );
+	const caps = st.out.writes.filter( ( w ) => 0 === w.index && 'contentWidth' === w.attr );
+	assert.equal( caps.length, 1, JSON.stringify( caps ) );
+	assert.equal( caps[ 0 ].how, 'band-border-box' );
+	assert.deepEqual( caps[ 0 ].after, { desktop: '1320px' } );
+	assert.equal( st.out.writes.length, 3, 'another attribute and another node keep their writes' );
 } );
