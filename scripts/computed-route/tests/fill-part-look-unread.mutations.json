@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": " && ! unread.some( ( u ) => u.block === block && ( u.settings || [] ).includes( w.companionOf ?? w.attr ) );",
+		"replace": ";",
+		"why": "a calibrated setting Fill never read is still left to Fill's own pairing (the old code)"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "( u.settings || [] ).includes( w.companionOf ?? w.attr )",
+		"replace": "( u.settings || [] ).includes( w.attr )",
+		"why": "a companion of an unread setting is left to Fill's own pairing"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "u.block === block && ( u.settings",
+		"replace": "( u.settings",
+		"why": "another block's unread row frees this block's setting"
+	}
+]

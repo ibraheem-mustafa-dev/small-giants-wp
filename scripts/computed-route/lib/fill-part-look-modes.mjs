@@ -46,8 +46,10 @@ export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.com
 // Whether Fill's own pairing reads a setting of `block` from the draft: a WooCommerce host block (the Cart, the Checkout, the shop's
 // filter and sorting blocks) is never read by it, because the draft has no element of its own for the block or its parts (the skeleton
 // stands the block in for a region, `draftStandsFor`), so part-look's draft read is the only reader of its parts' looks and the setting
-// record's entry for a setting does not make Fill the reader. Every other block follows `fillReadsSetting`.
-export const pairedByFill = ( block, cal, w ) => ! /^woocommerce\//.test( block ) && fillReadsSetting( cal, w );
+// record's entry for a setting does not make Fill the reader. Every other block follows `fillReadsSetting`, unless Fill's own report
+// lists the setting as unread on a node of the block (`unread`: lib/fill-unread.mjs::unreadOf rows { block, settings }): its calibration
+// holds an entry, but no draftSlots finder reached the element it paints, so Fill never read it and part-look is its only reader.
+export const pairedByFill = ( block, cal, w, unread = [] ) => ! /^woocommerce\//.test( block ) && fillReadsSetting( cal, w ) && ! unread.some( ( u ) => u.block === block && ( u.settings || [] ).includes( w.companionOf ?? w.attr ) );
 
 // The settings the mode rules of a block decide (data/part-look-modes.json): only their gaps are this writer's rows.
 export const ruleSettingsOf = ( modes, block ) => new Set( ( modes?.blocks?.[ block ]?.rules || [] ).map( ( r ) => r.setting ) );
