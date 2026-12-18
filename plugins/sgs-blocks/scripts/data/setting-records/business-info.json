@@ -12689,7 +12689,7 @@
    "includes/time-text.php": "ccfd867fe8d95a9a",
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
-   "src/blocks/business-info/block.json": "4cec8c0a65cf6101",
+   "src/blocks/business-info/block.json": "996e3906705f7a7d",
    "src/blocks/business-info/editor.css": "ff00443135ad1f44",
    "src/blocks/business-info/options.php": "11a5d38590a8ba34",
    "src/blocks/business-info/render.php": "a931015d4e708ad6",
