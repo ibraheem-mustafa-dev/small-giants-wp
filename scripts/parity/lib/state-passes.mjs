@@ -74,7 +74,8 @@ export async function revealSweep( page, y ) {
 }
 
 // Hover end states of the `hover: true` pairs, under a real pointer aimed at the visible part of the element (collect.mjs::hoverPointOf). With a DevTools session (ref-traced walks) every
-// other pair's hover end state is read too, with :hover forced on it and its ancestors (devtools.mjs::forcedHover).
+// other pair's hover end state is read too, with :hover forced on it and its ancestors (devtools.mjs::forcedHover), from the
+// element the read is of when that sits inside an element the page's own CSS gives a hover look (devtools.mjs::pointerTarget).
 // A phone has no hover (Bean 2026-09-28), so phones skip it.
 export async function hoverPass( page, pairs, side, snap, { state, h, RESOLVE, full, phone, cdp = null, propsFor } ) {
 	// A phone marks every pair it measured as having no hover, so compare.mjs::timingIrrelevant can tell "no hover to read"
@@ -83,11 +84,12 @@ export async function hoverPass( page, pairs, side, snap, { state, h, RESOLVE, f
 		pairs.filter( ( q ) => ! snap[ q.name ].missing ).forEach( ( q ) => ( snap[ q.name ].noHover = true ) );
 	}
 	for ( const p of cdp && ! phone ? pairs.filter( ( q ) => ! q.hover && ! snap[ q.name ].missing ) : [] ) {
+		const opts = readOpts( pairs, p, side, propsFor );
 		snap[ p.name ].hover = await forcedHover( cdp, page, p[ side ], RESOLVE, async () => {
-			const styles = await page.evaluate( hoverStyles, [ p[ side ], p.hoverProps || HOVER_PROPS, RESOLVE, PAINT_SRC, { ...readOpts( pairs, p, side, propsFor ), icon: true } ] );
+			const styles = await page.evaluate( hoverStyles, [ p[ side ], p.hoverProps || HOVER_PROPS, RESOLVE, PAINT_SRC, { ...opts, icon: true } ] );
 			await declaredIn( cdp, snap[ p.name ], p[ side ], 'hover', RESOLVE, true );
 			return styles;
-		} );
+		}, { paintSrc: PAINT_SRC, others: opts.others, textOthers: opts.textOthers } );
 	}
 	for ( const p of pairs.filter( ( q ) => q.hover && ! phone ) ) {
 		if ( snap[ p.name ].missing ) {

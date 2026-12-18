@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/parts.mjs",
-		"find": "( ! differ( a, b ) && fits( a, b ) ?",
-		"replace": "( fits( a, b ) ?",
+		"find": "! differ( a, b ) && fits( a, b ) ?",
+		"replace": "fits( a, b ) ?",
 		"why": "control (c): differing destinations pair by place"
 	},
 	{
@@ -91,13 +91,13 @@
 	},
 	{
 		"file": "lib/parts.mjs",
-		"find": "if ( pa.name !== b.name ) {",
+		"find": "if ( pa.name !== b.name && ! pa.declared ) {",
 		"replace": "if ( false ) {",
 		"why": "no label row"
 	},
 	{
 		"file": "lib/parts.mjs",
-		"find": "if ( pa.name !== b.name ) {",
+		"find": "if ( pa.name !== b.name && ! pa.declared ) {",
 		"replace": "if ( a.name !== partLabel( b ) ) {",
 		"why": "a repeated-name suffix is a label"
 	},
@@ -157,7 +157,7 @@
 	},
 	{
 		"file": "lib/parts.mjs",
-		"find": "kind: link ? 'link' : 'button', href: link ? keyOf(",
+		"find": "kind: link ? 'link' : ( extra.has( p ) ? 'hover' : 'button' ), href: link ? keyOf(",
 		"replace": "kind: 'link', href: link ? keyOf(",
 		"why": "every part a link"
 	},

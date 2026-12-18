@@ -5,6 +5,7 @@
 
 import { resolveVars, resolvedOrRaw, hasVar } from './css-vars.mjs';
 import { fireScrollReveals } from '../../computed-route/lib/scroll-reveals.mjs';
+import { HOVER_SRC } from './hover-subjects.mjs';
 
 // The sizes whose computed value is a used size: their declared values are read from the matched rules.
 export const DECLARED_PROPS = [ 'width', 'max-width', 'min-width', 'height', 'min-height', 'max-height', 'left', 'top' ];
@@ -255,12 +256,33 @@ async function chainOf( cdp, finder, resolveSrc, ancestors, keepDocument ) {
 // visible centre of the finder's element that lies inside it (the element itself when nothing inside it is there), so
 // the forced chain runs from there up through the element and its ancestors. Visually hidden, pointer-transparent and
 // svg-internal elements are passed over the way a pointer passes over them.
-export function pointerTarget( finder, resolveSrc ) {
+// `aim` ({ paintSrc, others, textOthers }, the walker's read options, state-passes.mjs::readOpts) moves the pointer onto the
+// element the read is of: when the text carrier or the painting element hoverStyles reads sits inside an element the page's own
+// CSS gives a hover look (hover-subjects.mjs) that is not the pair's element itself, the pointer goes there, as
+// collect.mjs::hoverPointOf aims the real pointer. The pair's centre otherwise lands between a row of date circles, and the
+// circle's own hover rule never applies to the read.
+export function pointerTarget( finder, resolveSrc, aim = null ) {
 	return { js: `() => {
-		const el = (${ resolveSrc })(${ JSON.stringify( finder ) });
+		const resolve = (${ resolveSrc });
+		const el = resolve(${ JSON.stringify( finder ) });
 		if ( ! el ) {
 			return null;
 		}
+		${ aim ? `const ownedOf = ( list ) => new Set( ( list || [] ).map( ( f ) => resolve( f ) || ( 'string' === typeof f ? document.querySelector( f ) : null ) ).filter( ( o ) => o && o !== el ) );
+		const { textCarrier, paintElement } = new Function( ${ JSON.stringify( `${ aim.paintSrc }; return { textCarrier, paintElement };` ) } )();
+		const subjects = new Function( ${ JSON.stringify( `${ HOVER_SRC }; return hoverSubjectSelectors;` ) } )()().joined;
+		if ( subjects ) {
+			const owned = ownedOf( ${ JSON.stringify( aim.others || [] ) } );
+			const read = [ textCarrier( el, ${ aim.textOthers ? `ownedOf( ${ JSON.stringify( aim.textOthers ) } )` : 'owned' } ), paintElement( el, owned ) ];
+			for ( const start of read.filter( ( x ) => x && x !== el && el.contains( x ) ) ) {
+				for ( let a = start; a && a !== el; a = a.parentElement ) {
+					if ( a.matches( subjects ) ) {
+						const svg = start.closest ? start.closest( 'svg' ) : null;
+						return svg && el.contains( svg ) && svg !== el ? svg : start;
+					}
+				}
+			}
+		}` : '' }
 		const r = el.getBoundingClientRect();
 		const x = Math.min( Math.max( r.left + r.width / 2, 0 ), innerWidth - 1 );
 		const y = Math.min( Math.max( r.top + r.height / 2, 0 ), innerHeight - 1 );
@@ -278,9 +300,9 @@ const ANCESTOR_STATE = { hover: 'hover', active: 'active', focus: 'focus-within'
 // One pair's end state with `states` (any of hover, active, focus, focus-visible) forced on its element through the
 // DevTools protocol, and the matching state on every ancestor, with its transitions at their end; the force is cleared after.
 // read( ) reads the styles in the page (collect.mjs::hoverStyles). Returns its result, or null for a missing element.
-export async function forcedPseudo( cdp, page, finder, resolveSrc, states, read ) {
+export async function forcedPseudo( cdp, page, finder, resolveSrc, states, read, aim = null ) {
 	const pointer = states.some( ( s ) => 'hover' === s || 'active' === s );
-	const ids = await nodeChain( cdp, pointer ? pointerTarget( finder, resolveSrc ) : finder, resolveSrc, true );
+	const ids = await nodeChain( cdp, pointer ? pointerTarget( finder, resolveSrc, aim ) : finder, resolveSrc, true );
 	if ( ! ids ) {
 		return null;
 	}
@@ -297,7 +319,7 @@ export async function forcedPseudo( cdp, page, finder, resolveSrc, states, read 
 }
 
 // The hover end state of one pair: forcedPseudo with :hover (read( ) is collect.mjs::hoverStyles).
-export const forcedHover = ( cdp, page, finder, resolveSrc, read ) => forcedPseudo( cdp, page, finder, resolveSrc, [ 'hover' ], read );
+export const forcedHover = ( cdp, page, finder, resolveSrc, read, aim = null ) => forcedPseudo( cdp, page, finder, resolveSrc, [ 'hover' ], read, aim );
 
 // Node side: the declared value of `prop` from CSS.getMatchedStylesForNode's answer, as the cascade picks it: the
 // matched author rules in ascending precedence then the inline style, the last declaration winning, an !important
