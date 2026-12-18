@@ -44,7 +44,6 @@ export const CART = {
 	empty: 'woocommerce/empty-cart-block',
 	totals: 'woocommerce/cart-totals-block',
 	proceed: 'woocommerce/proceed-to-checkout-block',
-	heading: 'woocommerce/cart-order-summary-heading-block',
 };
 export const FREE_DELIVERY = 'sgs/free-delivery-bar';
 export const EMPTY_PARTS = { container: 'sgs/container', heading: 'sgs/heading', text: 'sgs/text', button: 'sgs/button' };
@@ -230,9 +229,8 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 export function planCartContent( draft, { noteRows = null, snapshot = null } = {} ) {
 	const inserts = [];
 	const sets = [];
-	const { strings = {}, title = null, checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
-	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s total line' } );
-	title && sets.push( { block: CART.heading, attrs: { content: title }, why: 'the basket draft\'s summary heading' } );
+	const { strings = {}, checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
+	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading and total line' } );
 	checkoutLabel && sets.push( { block: CART.proceed, attrs: { buttonLabel: checkoutLabel }, why: 'the basket draft\'s checkout button' } );
 	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, why: `the free-delivery card ${ freeDelivery.key }` } );
 	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, why: `the gift switch ${ draft.gift.key }` } );

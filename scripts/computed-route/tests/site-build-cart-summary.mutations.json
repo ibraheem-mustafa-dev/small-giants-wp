@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/site-build-cart-summary.mjs",
-		"find": "\t\ttitle && ( out.title = words( title ) );",
+		"find": "\t\ttitle && ( out.strings.cartTotalsTitle = words( title ) );",
 		"replace": "",
 		"why": "the summary heading is never read"
 	},

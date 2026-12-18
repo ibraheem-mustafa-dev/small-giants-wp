@@ -24,8 +24,7 @@ const treeOf = ( content ) => blocksOf( parseContent( content ) ).map( ( x ) => 
 
 test( 'MUST FAIL: Mama\'s basket summary is read: its heading, total line, checkout button words, the two lines under it and the free-delivery card', () => {
 	const d = cartSummaryDraft( { inventory: artefacts().inventory, link } );
-	assert.deepEqual( d.strings, { totalLabel: 'Total' } );
-	assert.equal( d.title, 'Summary' );
+	assert.deepEqual( d.strings, { cartTotalsTitle: 'Summary', totalLabel: 'Total' } );
 	assert.equal( d.checkoutLabel, 'Checkout securely →' );
 	assert.deepEqual( d.notes.map( ( n ) => ( { text: n.text, linkLabel: n.linkLabel, linkUrl: n.linkUrl } ) ), [ { text: 'Baked fresh for you · with you in 3–5 days', linkLabel: undefined, linkUrl: undefined }, { text: undefined, linkLabel: 'Keep shopping', linkUrl: '/shop/' } ], 'the wallet buttons are no note' );
 	assert.equal( d.freeDelivery.message, 'Add %s more for free UK delivery', 'the amount is the block\'s %s' );
@@ -38,8 +37,7 @@ test( 'MUST FAIL: the plan writes the words onto the Cart block, sets the checko
 	const plan = planCartContent( draft );
 	const once = applyCartPlan( DEFAULT, plan );
 	const tree = treeOf( once.content );
-	assert.deepEqual( tree.find( ( b ) => CART.cart === b.name ).attrs.sgsCheckoutStrings, { totalLabel: 'Total' } );
-	assert.equal( tree.find( ( b ) => CART.heading === b.name ).attrs.content, 'Summary', 'the heading block holds its own words' );
+	assert.deepEqual( tree.find( ( b ) => CART.cart === b.name ).attrs.sgsCheckoutStrings, { cartTotalsTitle: 'Summary', totalLabel: 'Total' } );
 	assert.equal( tree.find( ( b ) => CART.proceed === b.name ).attrs.buttonLabel, 'Checkout securely →' );
 	const items = tree.filter( ( b ) => CART.items === b.parent ).map( ( b ) => b.name );
 	assert.equal( items[ items.indexOf( CART.lines ) - 1 ], FREE_DELIVERY, 'the card is right above WooCommerce\'s line items' );
