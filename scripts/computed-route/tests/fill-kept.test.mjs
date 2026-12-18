@@ -44,7 +44,7 @@ test( 'MUST FAIL: the kept value is the one the node holds when Fill finishes, a
 	for ( const how of [ 'tiers', 'single', 'width-ladder', 'dimension', 'motion', 'decided' ] ) {
 		assert.deepEqual( keptByRef( [ write( how ) ], nodes() ), {}, `${ how } is an ordinary write: Solve may correct it` );
 	}
-	assert.deepEqual( [ ...KEPT_HOWS ].sort(), [ 'held-band', 'host-sole-child', 'part-margin' ] );
+	assert.deepEqual( [ ...KEPT_HOWS ].sort(), [ 'grid-cells', 'held-band', 'host-sole-child', 'part-margin' ] );
 	const gone = nodes();
 	delete gone[ 0 ].attributes.margin;
 	assert.deepEqual( keptByRef( [ write( 'part-margin' ) ], gone ), {}, 'a setting the node no longer holds keeps nothing' );

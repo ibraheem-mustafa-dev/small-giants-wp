@@ -6,10 +6,11 @@
 // the draft states on one element onto a setting that paints another:
 //   part-margin      a margin on a part, written as the block's own margin where the part is the block's only visible element;
 //   held-band        a width wrapper's band and padding, moved onto the held children's band settings;
-//   host-sole-child  a sole child's background, padding or size, written on the host block that paints the same box.
+//   host-sole-child  a sole child's background, padding or size, written on the host block that paints the same box;
+//   grid-cells       a draft grid of children that fill their cells, written as the host's flex row and each child's filling sizing.
 // Their writes go into the surface's origin map as `decided` settings (lib/fill-skeleton.mjs::originMap carries the skeleton's),
 // which Solve already refuses to change (solve.mjs::writeRound `owned`, lib/solve-loop-body.mjs::decidedByRef).
-export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child' ];
+export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child', 'grid-cells' ];
 
 // { ref: { setting: value } } of the settings those passes wrote, each with the value the node holds once Fill has finished
 // (a later pass may have extended it). `flat`: the tree's nodes by index; a setting the node no longer holds is left out.

@@ -20,13 +20,22 @@
 //               describes the child's own children, which the host does not hold, so the host's setting would change nothing
 //               (a timeline's columns written on the container round it, which has the timeline as its one child). Those rows
 //               stay `no-setting` rows for the child's own part settings and the width ladder (lib/fill-width-ladder.mjs).
-// Both run before the width ladder, so a value they answer never becomes a scoped rule.
+//   gridCells   the host lays its children out as one flex row and has no grid setting (`sgs/multi-button`), the draft's element is a
+//               grid whose every cell holds one child that fills it (no declared width: the grid stretches it), and the children
+//               are as many as the tracks, in one row, at every width the host is drawn. The look is a row of children that share
+//               the row: the host's direction is a row at every device (its own phone default is a column) and each child takes the
+//               block's filling child sizing (`sgsChildSizing` fill: `flex: 1 1 0%`). A child's full width (`widthType` full) would
+//               wrap the row onto one line each. The host's `display: grid` and `grid-template-columns` rows are answered by it.
+// All run before the width ladder, so a value they answer never becomes a scoped rule.
 import { childBlocks } from './fill-parent-item.mjs';
-import { rowTarget, rowValues, rectAt, reresolve, commit, perNode, regroup, answer } from './fill-regap.mjs';
+import { rowTarget, rowValues, rectAt, reresolve, commit, perNode, regroup, answer, WIDTHS } from './fill-regap.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { parseColour } from './normalise.mjs';
 import { initialOf, isInherited } from './css-families.mjs';
 import { PX_TOL, exactPaint } from './css-equivalence/tolerance.mjs';
+import { attrRow } from './db.mjs';
+import { LEFT_TO_LAYOUT } from './fill-stretched-width.mjs';
+import { FILL_SIZE } from './fill-parent-item.mjs';
 
 const SIZE = /^(min-|max-)?(width|height)$/;
 const PADDING = /^padding-(top|right|bottom|left)$/;
@@ -157,7 +166,62 @@ export function soleChild( { rows, nodes, flat, reads, ctx, out, resolver } ) {
 	return moved;
 }
 
-// The pass: every no-setting row on a child block's root, childRoot first, then soleChild over each node's remaining rows.
+const TIERS = { desktop: 1440, tablet: 768, mobile: 375 };
+const ROW = 'row';
+const GRID_ROWS = [ 'display', 'grid-template-columns' ];
+const tiered = ( value ) => Object.fromEntries( Object.keys( TIERS ).map( ( t ) => [ t, value ] ) );
+const empty = ( v ) => undefined === v || null === v || '' === v || ( 'object' === typeof v && ! Object.keys( v ).length );
+
+// Whether the draft's host at width `w` is a grid of one track for each of its `kids` (the child targets), each child filling its
+// own track in one row with no width declared: the cells hold one child each and the grid stretches it.
+function cellsAt( reads, hostTarget, kids, w ) {
+	const host = reads.widths?.[ w ]?.[ hostTarget.id ];
+	const tracks = String( host?.styles?.[ 'grid-template-columns' ] ?? '' ).trim().split( /\s+/ ).map( parseFloat );
+	if ( ! /grid$/.test( String( host?.styles?.display ?? '' ) ) || tracks.length !== kids.length || tracks.some( ( t ) => ! Number.isFinite( t ) ) ) {
+		return false;
+	}
+	const rects = kids.map( ( t ) => rectAt( reads, t, w ) );
+	if ( rects.some( ( r ) => ! r || ! ( r.w > 0 ) ) ) {
+		return false;
+	}
+	const placed = kids.map( ( t, i ) => ( { r: rects[ i ], t } ) ).sort( ( a, b ) => a.r.x - b.r.x );
+	return placed.every( ( p, i ) => Math.abs( p.r.w - tracks[ i ] ) <= PX_TOL * 2 && Math.abs( p.r.y - placed[ 0 ].r.y ) <= PX_TOL * 2 && LEFT_TO_LAYOUT.test( String( reads.declared?.[ w ]?.[ p.t.id ]?.width ?? '' ).trim() ) );
+}
+
+// gridCells for one host node's rows: the rows it answers, each with its result. `rows` are the node's no-setting root rows.
+export function gridCells( { rows, nodes, flat, reads, db, out } ) {
+	const answered = rows.filter( ( r ) => GRID_ROWS.includes( r.property ) );
+	const hit = answered.length ? rowTarget( { nodes, flat, refOf: out.refOf }, answered[ 0 ] ) : null;
+	if ( ! hit || ! db ) {
+		return [];
+	}
+	const { rec: host, target: hostTarget } = hit;
+	const kids = nodes.filter( ( n ) => n.parent === host.index );
+	const kidTargets = kids.map( rootOf );
+	const drawn = WIDTHS.filter( ( w ) => reads.widths?.[ w ]?.[ hostTarget.id ] && ! reads.widths[ w ][ hostTarget.id ].missing && rectAt( reads, hostTarget, w )?.w > 0 );
+	if ( kids.length < 2 || kidTargets.some( ( t ) => ! t ) || ! drawn.length || ! drawn.every( ( w ) => cellsAt( reads, hostTarget, kidTargets, w ) ) ) {
+		return [];
+	}
+	// The blocks must hold the look: the host a flex direction, each child the filling child sizing.
+	const sizing = kids.map( ( k ) => attrRow( db, k.name, 'sgsChildSizing' ) );
+	if ( ! attrRow( db, host.name, 'flexDirection' ) || sizing.some( ( r ) => ! r || ! String( r.enum_values ?? '' ).includes( `"${ FILL_SIZE }"` ) ) ) {
+		return [];
+	}
+	const node = flat[ host.index ];
+	const heldDirection = node.attributes?.flexDirection;
+	if ( ! empty( heldDirection ) && drawn.some( ( w ) => ROW !== heldDirection[ Object.keys( TIERS ).find( ( t ) => TIERS[ t ] === w ) ] ) || kids.some( ( k ) => ! empty( flat[ k.index ].attributes?.sgsChildSizing ) && JSON.stringify( flat[ k.index ].attributes.sgsChildSizing ) !== JSON.stringify( tiered( FILL_SIZE ) ) ) ) {
+		return [];
+	}
+	const included = Object.fromEntries( drawn.map( ( w ) => [ w, ROW ] ) );
+	const note = `the draft's ${ host.name } is a grid of ${ kids.length } cells, each holding one ${ kids[ 0 ].name } that fills it, where ${ host.name } lays its children out as a flex row: the row at every device, each child sharing it`;
+	commit( out, { rec: host, node, row: { ...answered[ 0 ], property: 'flex-direction' }, prop: 'flex-direction', res: { writes: [ { attr: 'flexDirection', value: tiered( ROW ) } ], included }, how: 'grid-cells', note } );
+	for ( const k of kids ) {
+		commit( out, { rec: k, node: flat[ k.index ], row: { ...answered[ 0 ], node: out.refOf( flat[ k.index ] ), property: 'width', slot: '' }, prop: 'width', res: { writes: [ { attr: 'sgsChildSizing', value: tiered( FILL_SIZE ) } ], included: Object.fromEntries( drawn.map( ( w ) => [ w, '100%' ] ) ) }, how: 'grid-cells', note } );
+	}
+	return answered.map( ( row ) => ( { row, result: { answered: drawn } } ) );
+}
+
+// The pass: every no-setting row on a child block's root, childRoot first, then gridCells and soleChild over each node's remaining rows.
 export function hostHoldsWrites( { nodes, flat, refOf, reads, db, unmapped, calFor = () => null, snapshot = null, resolver } ) {
 	const out = { writes: [], unmapped: [], answered: [], notes: [], refOf };
 	const ctx = { reads, db, calFor, snapshot };
@@ -170,7 +234,7 @@ export function hostHoldsWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 	left.filter( noSetting ).forEach( ( row ) => byNode.set( row.node, [ ...( byNode.get( row.node ) || [] ), row ] ) );
 	const done = new Set();
 	for ( const rows of byNode.values() ) {
-		for ( const m of soleChild( { rows, nodes, flat, reads, ctx, out, resolver } ) ) {
+		for ( const m of [ ...gridCells( { rows, nodes, flat, reads, db, out } ), ...soleChild( { rows, nodes, flat, reads, ctx, out, resolver } ) ] ) {
 			out.answered.push( answer( m.row, m.result.answered ) );
 			done.add( m.row );
 		}

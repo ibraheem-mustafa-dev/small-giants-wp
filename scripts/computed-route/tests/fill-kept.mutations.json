@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-kept.mjs",
-		"find": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child' ];",
-		"replace": "export const KEPT_HOWS = [ 'held-band', 'host-sole-child' ];",
+		"find": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child', 'grid-cells' ];",
+		"replace": "export const KEPT_HOWS = [ 'held-band', 'host-sole-child', 'grid-cells' ];",
 		"why": "the part-margin pass's write is not kept"
 	},
 	{
 		"file": "lib/fill-kept.mjs",
-		"find": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child' ];",
-		"replace": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child', 'tiers', 'single', 'width-ladder', 'dimension', 'motion', 'decided' ];",
+		"find": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child', 'grid-cells' ];",
+		"replace": "export const KEPT_HOWS = [ 'part-margin', 'held-band', 'host-sole-child', 'grid-cells', 'tiers', 'single', 'width-ladder', 'dimension', 'motion', 'decided' ];",
 		"why": "every ordinary write is kept, so Solve can correct nothing"
 	},
 	{

@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "...gridCells( { rows, nodes, flat, reads, db, out } ), ...soleChild(",
+		"replace": "...soleChild(",
+		"why": "the pass never runs"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "! drawn.every( ( w ) => cellsAt( reads, hostTarget, kidTargets, w ) ) ) {",
+		"replace": "! drawn.some( ( w ) => cellsAt( reads, hostTarget, kidTargets, w ) ) ) {",
+		"why": "one width that shows a grid is enough"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "Math.abs( p.r.w - tracks[ i ] ) <= PX_TOL * 2 && ",
+		"replace": "",
+		"why": "a button that does not fill its cell counts"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "&& LEFT_TO_LAYOUT.test( String( reads.declared?.[ w ]?.[ p.t.id ]?.width ?? '' ).trim() ) );",
+		"replace": " );",
+		"why": "a declared width counts as the layout's"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "if ( ! empty( heldDirection ) && drawn.some(",
+		"replace": "if ( false && ! empty( heldDirection ) && drawn.some(",
+		"why": "a direction the skeleton decided is written over"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "sizing.some( ( r ) => ! r || ! String( r.enum_values ?? '' ).includes( `\"${ FILL_SIZE }\"` ) ) ) {",
+		"replace": "false ) {",
+		"why": "a child block with no filling sizing is written to"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "writes: [ { attr: 'sgsChildSizing', value: tiered( FILL_SIZE ) } ]",
+		"replace": "writes: [ { attr: 'widthType', value: tiered( 'full' ) } ]",
+		"why": "the buttons take the full width, which wraps each onto its own line"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "return answered.map( ( row ) => ( { row, result: { answered: drawn } } ) );",
+		"replace": "return [];",
+		"why": "the grid rows stay no-setting rows after the write"
+	}
+]
