@@ -142,5 +142,11 @@
 		"find": "\"sgs/icon\": {",
 		"replace": "\"sgs/icon-x\": {",
 		"why": "the icon block's glyph parts are not named"
+	},
+	{
+		"file": "data/glyph-parts.json",
+		"find": "\"sgs/social-icons\": {",
+		"replace": "\"sgs/social-icons-off\": {",
+		"why": "the row's glyph part is not named, so a generated icon row is sized at the draft box"
 	}
 ]

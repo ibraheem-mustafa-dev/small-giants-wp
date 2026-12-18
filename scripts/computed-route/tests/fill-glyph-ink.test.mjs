@@ -255,6 +255,15 @@ test( 'MUST FAIL BEFORE: the drawing inside a part (a trailing svg step) is size
 	assert.equal( svgOf( 'sgs/icon', 'svg', { iconSource: 'brand', brandName: 'whatsapp' } ), null, 'a bare svg step names no part' );
 } );
 
+test( 'the sgs/social-icons entry of data/glyph-parts.json names the glyph its row size paints, drawn by its sgs/icon children', () => {
+	const all = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts;
+	assert.deepEqual( all[ 'sgs/social-icons' ][ 'sgs-icon__svg' ], all[ 'sgs/icon' ][ 'sgs-icon__svg' ], 'the row\'s glyph is the icon block\'s glyph' );
+	const attrs = JSON.parse( fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/blocks/social-icons/block.json', import.meta.url ), 'utf8' ) ).attributes;
+	assert.ok( attrs.childIconSize, 'the row has the size setting that paints that glyph' );
+	const render = fs.readFileSync( new URL( '../../../plugins/sgs-blocks/src/blocks/social-icons/render.php', import.meta.url ), 'utf8' );
+	assert.ok( render.includes( 'sgs/icon' ), 'the row renders sgs/icon children' );
+} );
+
 test( 'the sgs/button entry of data/glyph-parts.json is true of the button\'s render and settings', () => {
 	const entry = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts[ 'sgs/button' ][ 'sgs-button__icon' ];
 	const root = new URL( '../../../plugins/sgs-blocks/src/blocks/button/', import.meta.url );
