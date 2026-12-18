@@ -59,12 +59,17 @@ export async function runOpeningSteps( page, { route = null, init = null } ) {
 	}, { route, init, helper: DC_LOGIC.toString() } );
 }
 
-export async function openPage( browser, { url, width, config } ) {
+// A draft pulls its runtime and pictures from other hosts (unpkg, a photo library), and a request that hangs keeps the `load` event from
+// firing: the page is read once its document is ready and its runtime has mounted `#dc-root` (the next wait), and `load` is given `loadMs`
+// more to fire, never held against the read (Eye Care's checkout read of 17 December timed out on `load` and decided none of the surface's settings).
+export async function openPage( browser, { url, width, config, loadMs = 30000 } ) {
 	const ctx = await browser.newContext( { viewport: { width, height: 900 } } );
 	const page = await ctx.newPage();
-	await page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+	await page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000 } );
+	await page.waitForLoadState( 'load', { timeout: loadMs } ).catch( () => {} );
 	await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
-	await page.evaluate( () => document.fonts?.ready );
+	// `fonts.ready` waits for the document's own load too: a hanging request must not hold the read past `loadMs`.
+	await page.evaluate( ( ms ) => Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] ), loadMs );
 	await settleAfter( page, 900 );
 	if ( config?.route || config?.init ) {
 		const failure = await runOpeningSteps( page, { route: config.route || null, init: config.init || null } );

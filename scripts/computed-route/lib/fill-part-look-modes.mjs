@@ -197,6 +197,10 @@ export async function partLookModeWrites( o ) {
 	return { ...got, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
 }
 
+// The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on
+// its summary line, never only in its report.
+export const partLookRefusals = ( notes = [] ) => notes.filter( ( n ) => /^part-look refused /.test( n ) || /^part-look \(.*\): the draft read failed/.test( n ) );
+
 // The locator group and framework database rows of a surface's block, for the instance plan: the part each setting was read from and the
 // owner each part belongs to (data/part-locators.json `groups`).
 export function instanceOfLocators( { locators, db } ) {

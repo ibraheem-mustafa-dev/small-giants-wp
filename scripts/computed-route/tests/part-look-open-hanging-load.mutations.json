@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "waitUntil: 'domcontentloaded', timeout: 60000",
+		"replace": "waitUntil: 'load', timeout: 60000",
+		"why": "the read waits for the load event again: a hanging other-host request stalls it"
+	},
+	{
+		"file": "lib/part-look-run.mjs",
+		"find": "Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] )",
+		"replace": "document.fonts?.ready",
+		"why": "the font wait is unbounded: it holds the read while the document still loads"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "/^part-look refused /.test( n ) || ",
+		"replace": "",
+		"why": "a refused surface read is not named on the run's summary line"
+	}
+]
