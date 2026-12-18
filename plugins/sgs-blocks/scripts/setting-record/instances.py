@@ -98,7 +98,13 @@ KEYWORDS = {
 LENGTH = re.compile(r'width|height|thickness|gap|size|radius|indent|margin|padding|spacing|offset|inset|^top$|^left$|^right$|^bottom$|basis')
 COUNT = re.compile(r'^(column-count|grid-template-columns|grid-auto-columns|flex)$')
 TRANSFORM = re.compile(r'^(transform|rotate|scale|translate)$')
-BORDER_TRIO = ('border-color', 'border-style', 'border-width')
+BORDER_EDGES = ('border', 'border-top', 'border-right', 'border-bottom', 'border-left')
+
+
+def border_trio(props):
+    """True when `props` lists a border's colour, style and width for one edge set: all sides (`border-color` ...) or one side
+    (`border-bottom-color` ...), the shape of a per-device {width, style, colour} object."""
+    return any(all(f'{edge}-{kind}' in props for kind in ('color', 'style', 'width')) for edge in BORDER_EDGES)
 DURATION_NAME = re.compile(r'Duration$')
 EASING_NAME = re.compile(r'Easing(Custom)?$')
 ANGLE_NAME = re.compile(r'Angle$')
@@ -915,7 +921,7 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
         if TRANSFORM.search(prop) and leaves and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in leaves):
             ns = (1.1, 1.2, 1.3) if re.search('scale', name, re.I) or prop == 'scale' else (37, 23, 7) if re.search('rotat', name, re.I) or prop == 'rotate' else (7, 11, 13)
             return [{'label': 'tiers-transform', 'attrs': set_(dict(zip(TIERS, ns)))}]
-        if all(p in props for p in BORDER_TRIO):
+        if border_trio(props):
             return [{'label': 'tiers-border', 'attrs': set_({t: {'width': f'{(3, 5, 7)[i]}px', 'style': 'dashed', 'colour': MARKER_HEX} for i, t in enumerate(TIERS)})}]
         if (leaves and all(v in ('on', 'off', 'inherit') for v in leaves)) or re.search(r'\bon\s*/\s*off\b', desc):
             first = 'off' if (held if isinstance(held, dict) else {}).get('desktop') == 'on' else 'on'

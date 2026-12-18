@@ -406,7 +406,7 @@ function plainMarkers( row, schema, snapshot, current, ctx ) {
 		}
 		// A per-device border held whole, listed as all three border properties: each tier one { width, style, colour }
 		// (includes/helpers-tiered-border.php::sgs_tiered_border_specs), its width different per tier.
-		if ( t.includes( 'object' ) && BORDER_TRIO.every( ( p ) => listedAll.includes( p ) ) ) {
+		if ( t.includes( 'object' ) && BORDER_EDGES.some( ( edge ) => [ 'color', 'style', 'width' ].every( ( k ) => listedAll.includes( `${ edge }-${ k }` ) ) ) ) {
 			return [ { label: 'tiers-border', attrs: set( Object.fromEntries( TIERS.map( ( tier, i ) => [ tier, { width: `${ [ 3, 5, 7 ][ i ] }px`, style: 'dashed', colour: MARKER_HEX } ] ) ) ), expect: null } ];
 		}
 		// A per-device on/off switch (the framework's tri-state control, stored { desktop: 'on' | 'off', tablet and mobile
@@ -467,7 +467,7 @@ function plainMarkers( row, schema, snapshot, current, ctx ) {
 export const everyTier = ( v ) => Object.fromEntries( TIERS.map( ( tier ) => [ tier, v ] ) );
 
 const TRANSFORM = /^(transform|rotate|scale|translate)$/;
-const BORDER_TRIO = [ 'border-color', 'border-style', 'border-width' ];
+const BORDER_EDGES = [ 'border', 'border-top', 'border-right', 'border-bottom', 'border-left' ];
 const TRI_STATE = 'ResponsiveTriStateControl';
 const ANGLE_NAME = /Angle$/;
 

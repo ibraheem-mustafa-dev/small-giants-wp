@@ -34,6 +34,16 @@ test( 'MUST FAIL (drawer menu badgeBorder no marker): a per-device border held w
 	assert.equal( new Set( Object.values( tiers ).map( ( t ) => t.width ) ).size, 3, 'a different width per tier, so a dead tier shows' );
 } );
 
+test( 'MUST FAIL (testimonial reviewFooterBorder no marker): a per-device border of one side (border-top-*) is marked as a whole { width, style, colour } at each tier', () => {
+	const [ m ] = markers( 'sgs/testimonial', 'reviewFooterBorder' );
+	assert.ok( m, 'a marker is built' );
+	const tiers = m.attrs.reviewFooterBorder;
+	assert.deepEqual( Object.keys( tiers ), [ 'desktop', 'tablet', 'mobile' ] );
+	for ( const t of Object.values( tiers ) ) {
+		assert.deepEqual( Object.keys( t ).sort(), [ 'colour', 'style', 'width' ] );
+	}
+} );
+
 test( 'MUST FAIL (container scrollSideways no marker): a per-device on/off switch is switched on at every tier', () => {
 	const ctx = { controls: controlsOf( db, 'sgs/container' ) };
 	const [ m ] = markers( 'sgs/container', 'scrollSideways', ctx );
