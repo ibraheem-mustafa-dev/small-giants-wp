@@ -1,7 +1,7 @@
 // What the basket draft draws in its summary column and above its order lines that WooCommerce's Cart block words or places itself
 // (Spec 48 FR-48-55, FR-48-87), read from the cart surface's skeleton inventory (the shown elements, never the draft's words):
 //   - the summary: the common parent of the draft's summary rows (a row is a label and an amount, both leaves, the label first). Its
-//     first words before the first row are the summary heading (`sgsCheckoutStrings.cartTotalsTitle`), the last row's label is the
+//     first words before the first row are the summary heading (the heading block's own `content`, as the hand-finished shop sets it), the last row's label is the
 //     total line (`totalLabel`), the first link after the rows is the checkout button (its words are the Proceed block's `buttonLabel`),
 //     and the lines of words and links after that button (a button is no note) are notes placed under the totals.
 //   - the free-delivery card: a box holding one line of words with an amount and a progress bar (a wordless track holding a wordless
@@ -26,10 +26,10 @@ const ancestorsOf = ( n ) => {
 	return out;
 };
 
-// { strings, checkoutLabel, notes, freeDelivery, gaps } of the basket draft's inventory (see the file header); `link( href, el )` resolves a
+// { strings, title, checkoutLabel, notes, freeDelivery, gaps } of the basket draft's inventory (see the file header); `link( href, el )` resolves a
 // draft link to a site address (null when it goes to none).
 export function cartSummaryDraft( { inventory, link = () => null } ) {
-	const out = { strings: {}, checkoutLabel: null, notes: [], freeDelivery: null, gaps: [] };
+	const out = { strings: {}, title: null, checkoutLabel: null, notes: [], freeDelivery: null, gaps: [] };
 	const rootEl = shownRootElement( inventory );
 	const tree = rootEl ? inventoryTree( inventory, rootEl.key ) : null;
 	if ( ! tree ) {
@@ -49,7 +49,7 @@ export function cartSummaryDraft( { inventory, link = () => null } ) {
 	if ( summary ) {
 		const lastRow = rows[ rows.length - 1 ];
 		const title = below( summary ).find( ( n ) => n !== summary && leaf( n ) && LETTER.test( words( n ) ) && rank.get( n ) < rank.get( rows[ 0 ] ) );
-		title && ( out.strings.cartTotalsTitle = words( title ) );
+		title && ( out.title = words( title ) );
 		out.strings.totalLabel = words( lastRow.children[ 0 ] );
 		const after = below( summary ).filter( ( n ) => rank.get( n ) > rank.get( lastRow ) && ! ancestorsOf( n ).includes( lastRow ) );
 		const links = after.filter( ( n ) => 'a' === n.tag && LETTER.test( words( n ) ) );
