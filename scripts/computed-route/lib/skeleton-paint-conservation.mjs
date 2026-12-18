@@ -409,6 +409,25 @@ export function nodesByRef( tree ) {
 	return out;
 }
 
+// The nodes that read a draft element by their slots alone (`draftSlotsOnly`, no `draftRef`: a block drawn as the parts of an element the
+// draft wraps, such as an open-status pill) keyed by the element each slot's finder names, so an element the draft paints inside such an
+// element has a host node to be paired against. The first node to name a key holds it.
+export function slotsOnlyNodes( tree ) {
+	const out = new Map();
+	const walk = ( list ) => ( list || [] ).forEach( ( n ) => {
+		true === n.draftSlotsOnly && ! n.draftRef && Object.values( n.draftSlots || {} ).forEach( ( f ) => 'string' === typeof f?.tpl && ! out.has( f.tpl ) && out.set( f.tpl, n ) );
+		walk( n.innerBlocks );
+	} );
+	walk( Array.isArray( tree ) ? tree : [ tree ] );
+	return out;
+}
+
+// The node that hosts the elements painted inside the draft element `at`: the node that reads `at` through a `draftRef`; only an element
+// no such node holds falls to the node that reads it by its slots alone, so a slots-only node never takes the element of a real host.
+export function hostNodeOf( at, refNodes, slotsOnly ) {
+	return refNodes.get( at ) ?? slotsOnly.get( at );
+}
+
 // Why a host-band record cannot stand, or null: the width the host node already holds in a content-width setting (a max-width setting
 // that paints a part other than its root, or the record's own `setting`) is not the cap the record names (`width`, px). A node that holds
 // none is not judged here: its band is the one Fill writes (lib/fill-band.mjs), and a block whose record places no such setting has no

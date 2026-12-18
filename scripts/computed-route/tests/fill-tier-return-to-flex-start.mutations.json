@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "'justify-content' === p && 'normal' === s.styles?.[ p ] &&",
+		"replace": "false &&",
+		"why": "a flex container's normal alignment is never read as flex-start"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "/(^|-)flex$/.test( s.layoutDisplay || '' ) ? 'flex-start'",
+		"replace": "true ? 'flex-start'",
+		"why": "a non-flex box's normal alignment is read as flex-start too"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "? 'flex-start' : s.styles?.[ p ]",
+		"replace": "? 'start' : s.styles?.[ p ]",
+		"why": "the normal alignment is read as a keyword the setting does not hold"
+	}
+]

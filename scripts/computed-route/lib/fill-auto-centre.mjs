@@ -18,6 +18,12 @@ const SELF = {
 };
 export const SELF_PROPS = Object.keys( SELF );
 const SIDE = { 'margin-left': 'left', 'margin-right': 'right' };
+// The block-axis margins an `auto` takes the free space with, and the parent layouts that give them any: only a flex or grid container
+// shares its free block space through them (in block flow an auto vertical margin is 0). A box the draft pins to the far end of its
+// parent (`margin-top: auto`, the phone card at the foot of a drawer) reads a px offset that is the free space at that width, never a
+// value the draft sets.
+const VERTICAL = [ 'margin-top', 'margin-bottom' ];
+const SHARES_BLOCK_SPACE = ( parent ) => /(flex|grid)$/.test( String( parent?.[ 'display' ] ?? '' ).trim() );
 
 // Where a self-alignment keyword puts the box: 'centre' (both sides take the space), 'end' (the start side takes it), or
 // null (start, stretch and the rest leave the box at the start edge, which is the block's own layout).
@@ -54,7 +60,7 @@ function room( st, rec, target, w ) {
 // block's width cap centres it (`cal`) is left to that setting's own place (lib/fill-capped-place.mjs::placeCapped), which
 // answers centred, start and end from the same margins.
 export function autoMargins( { st, rec, target, snaps, cal = null } ) {
-	const out = { 'margin-left': new Set(), 'margin-right': new Set(), by: {} };
+	const out = { 'margin-left': new Set(), 'margin-right': new Set(), 'margin-top': new Set(), 'margin-bottom': new Set(), by: {} };
 	if ( '' !== target.slot ) {
 		return out;
 	}
@@ -65,6 +71,10 @@ export function autoMargins( { st, rec, target, snaps, cal = null } ) {
 		}
 		const declared = st.reads.declared?.[ w ]?.[ target.id ] ?? {};
 		const styles = snaps[ w ]?.styles ?? {};
+		// A declared `auto` block-axis margin that took free space here (its used px is above the sub-pixel noise) in a flex or grid parent.
+		for ( const prop of VERTICAL ) {
+			'auto' === String( declared[ prop ] ?? '' ).trim() && px( styles[ prop ] ) > MIN_OFFSET && SHARES_BLOCK_SPACE( free.parent ) && out[ prop ].add( Number( w ) );
+		}
 		if ( capCentres( cal ) && ! [ '', 'none' ].includes( String( declared[ 'max-width' ] ?? '' ).trim() ) ) {
 			continue;
 		}

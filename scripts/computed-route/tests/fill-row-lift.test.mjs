@@ -36,7 +36,7 @@ const ICON_CAL = { block: 'sgs/icon', elements: { '': paint( REST ), '.sgs-icon_
 const LINK = { ...REST, 'background-color': 'rgb(255, 255, 255)', 'border-top-width': '1px', 'border-right-width': '1px', 'border-bottom-width': '1px', 'border-left-width': '1px', 'border-top-style': 'solid', 'border-right-style': 'solid', 'border-bottom-style': 'solid', 'border-left-style': 'solid', 'border-top-color': 'rgb(230, 225, 218)', 'border-right-color': 'rgb(230, 225, 218)', 'border-bottom-color': 'rgb(230, 225, 218)', 'border-left-color': 'rgb(230, 225, 218)', 'transition-duration': '0.25s', width: '40px' };
 const snap = ( styles, w, h ) => ( { styles, pseudo: {}, rect: { x: 0, y: 0, w, h: h ?? w }, inFlow: true, words: '', href: null } );
 
-function run( { linkOf = () => LINK, glyphOf = () => '18px', iconCal = ICON_CAL, rowCal = ROW_CAL, heightOf = () => undefined } = {} ) {
+function run( { linkOf = () => LINK, glyphOf = () => '18px', iconCal = ICON_CAL, rowCal = ROW_CAL, heightOf = () => undefined, inkOf = () => undefined } = {} ) {
 	const skeleton = expandSiteInfoRows( [ { name: 'sgs/social-icons', attributes: {}, draftRef: '.row', siteInfoRow: [ 'instagram', 'google', 'whatsapp' ], childRefs: { instagram: 'a.ig', google: 'a.gg', whatsapp: 'a.wa' } } ] );
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
@@ -44,7 +44,7 @@ function run( { linkOf = () => LINK, glyphOf = () => '18px', iconCal = ICON_CAL,
 	const glyphTarget = ( i ) => nodes[ i ].targets.find( ( t ) => '' !== t.slot );
 	const byWidth = ( w ) => ( {
 		'0:': snap( { display: 'flex', gap: '10px' }, 300 ),
-		...Object.fromEntries( [ 1, 2, 3 ].flatMap( ( i ) => [ [ `${ i }:`, snap( linkOf( i, w ), 40, heightOf( i ) ) ], [ glyphTarget( i ).id, snap( { width: glyphOf( i, w ) }, 18 ) ] ] ) ),
+		...Object.fromEntries( [ 1, 2, 3 ].flatMap( ( i ) => [ [ `${ i }:`, snap( linkOf( i, w ), 40, heightOf( i ) ) ], [ glyphTarget( i ).id, { ...snap( { width: glyphOf( i, w ) }, 18 ), glyphInk: inkOf( i, w ) } ] ] ) ),
 	} );
 	const declared = Object.fromEntries( WIDTHS.map( ( w ) => [ w, Object.fromEntries( [ 1, 2, 3 ].flatMap( ( i ) => [ [ `${ i }:`, { width: linkOf( i, w ).width } ], [ glyphTarget( i ).id, { width: glyphOf( i, w ) } ] ] ) ) ] ) );
 	const reads = { widths: Object.fromEntries( WIDTHS.map( ( w ) => [ w, byWidth( w ) ] ) ), declared, sweep: {}, origin: 'http://127.0.0.1:1' };
@@ -178,4 +178,14 @@ test( 'MUST FAIL: an icon value the row\'s setting was not written from stays UN
 	assert.deepEqual( out.settled.filter( ( s ) => 'row-held' === s.reason && 'border-bottom-width' === s.property ), [] );
 	// Positive: a side the row's setting was written from is row-held.
 	assert.ok( out.settled.some( ( s ) => 'row-held' === s.reason && 'border-top-width' === s.property ) || ! out.unmapped.some( ( u ) => 'border-top-width' === u.property ), 'the top side is held by the row' );
+} );
+
+// One rule for every icon: the generated row's icons are sized by the ink the draft's glyph draws, like any other icon.
+test( 'MUST FAIL: a generated brand icon whose draft glyph draws 15px of ink in an 18px box takes the size that draws 15px, not the box', () => {
+	const { tree } = run( { inkOf: () => ( { text: { w: 15, h: 15 }, markup: null } ) } );
+	const icons = tree[ 0 ].innerBlocks;
+	const sizeOf = ( slug ) => icons.find( ( b ) => slug === b.attributes.brandName )?.attributes.iconSize;
+	assert.deepEqual( sizeOf( 'whatsapp' ), { desktop: '15px' }, 'whatsapp (a mark that fills its box) is drawn at the ink' );
+	assert.deepEqual( sizeOf( 'google' ), { desktop: '15px' } );
+	assert.equal( tree[ 0 ].attributes.childIconSize, undefined, 'the copies disagree (instagram draws 83% of its box), so no row value is written' );
 } );

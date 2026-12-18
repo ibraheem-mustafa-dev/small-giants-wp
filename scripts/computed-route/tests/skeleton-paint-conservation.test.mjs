@@ -4,7 +4,7 @@
 // a loop whose first copy a slot names, a form's field listed once under the form's own surface, a per-site removal.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { uaKeyOf, RECORD_KINDS, RECORDED_CLASSES, INHERITED_LOOKS, lookOfProperty, checkRecords, unreadList, recordsOf, nodesByRef, paintProblems, styleOf, declaredLooks, computedLooks, paintsBox, namedKeys, namedReads, BAND_LOOKS, loopOf, templateOf, identityOf, namedIdentities, heldIdentities, droppedBy, conservationRows, groupRows } from '../lib/skeleton-paint-conservation.mjs';
+import { uaKeyOf, RECORD_KINDS, RECORDED_CLASSES, INHERITED_LOOKS, lookOfProperty, checkRecords, unreadList, recordsOf, nodesByRef, slotsOnlyNodes, hostNodeOf, paintProblems, styleOf, declaredLooks, computedLooks, paintsBox, namedKeys, namedReads, BAND_LOOKS, loopOf, templateOf, identityOf, namedIdentities, heldIdentities, droppedBy, conservationRows, groupRows } from '../lib/skeleton-paint-conservation.mjs';
 import { listAll, loadClient, markdown, main, factRecordOf } from '../tools/paint-conservation.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -703,4 +703,20 @@ test( 'MUST FAIL: a host-band record delivers a width cap and auto margins when 
 	assert.deepEqual( checkRecords( rec, { looks: [ 'max-width', 'margin-auto' ], nodes: new Map() } ).bad, [ 'host-band Root/2#0  cannot be verified' ], 'no such node in the skeleton' );
 	assert.deepEqual( checkRecords( [ { kind: 'host-band', node: 'Root/2#0', looks: [ 'background' ] } ], { looks: [ 'background' ], nodes } ).bad, [ 'host-band Root/2#0  cannot be verified' ], 'a background is no band look' );
 	assert.deepEqual( checkRecords( [ { kind: 'host-band', looks: [ 'max-width' ] } ], { looks: [ 'max-width' ], nodes } ).bad, [ 'host-band names no node' ] );
+} );
+
+test( 'MUST FAIL (a slots-only node beside a real host): an element a draftRef node reads is hosted by that node, whatever slots-only node also names it; an element only a slots-only node names falls to it', () => {
+	const tree = [
+		{ name: 'sgs/a', draftRef: { tpl: 'Root/1#0' }, innerBlocks: [] },
+		{ name: 'sgs/pill', draftSlotsOnly: true, draftSlots: { '.p > .pill': { tpl: 'Root/1#0' }, '.p > .pill > .dot': { tpl: 'Root/5#0' } }, innerBlocks: [] },
+		{ name: 'sgs/pill2', draftSlotsOnly: true, draftSlots: { '.p > .pill': { tpl: 'Root/5#0' } }, innerBlocks: [] },
+	];
+	const refNodes = nodesByRef( tree );
+	const slotsOnly = slotsOnlyNodes( tree );
+	assert.equal( hostNodeOf( 'Root/1#0', refNodes, slotsOnly ).name, 'sgs/a', 'the real host keeps its own element' );
+	assert.equal( hostNodeOf( 'Root/5#0', refNodes, slotsOnly ).name, 'sgs/pill', 'an element only a slots-only node names is that node\'s, the first to name it' );
+	assert.equal( hostNodeOf( 'Root/9#0', refNodes, slotsOnly ), undefined, 'an element nothing names has no host' );
+	// A node with a draftRef is never indexed as a slots-only node, nor is a slots-only flag on a node that has one.
+	const both = slotsOnlyNodes( [ { name: 'sgs/c', draftSlotsOnly: true, draftRef: { tpl: 'Root/2#0' }, draftSlots: { '.x': { tpl: 'Root/2#0' } } } ] );
+	assert.equal( both.size, 0 );
 } );

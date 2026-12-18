@@ -99,12 +99,26 @@ final class Account_Redirect {
 	}
 
 	/**
+	 * Whether two addresses are the same page by path alone, whatever their queries (a return address that points back at
+	 * the sign-in page is dropped even when the block's sign-in address carries a query such as `?sgs-login=1`).
+	 *
+	 * @param string $a First address.
+	 * @param string $b Second address.
+	 * @return bool
+	 */
+	public static function same_path( string $a, string $b ): bool {
+		return (string) strtok( self::normalise( $a ), '?' ) === (string) strtok( self::normalise( $b ), '?' );
+	}
+
+	/**
 	 * The signed-out decision, as a pure function: the sign-in page address carrying `redirect_to`, or null.
 	 *
 	 * Keys of `$c`: logged_in, method, request_url, sign_in_url (the block's resolved sign-in page), is_rest, is_ajax,
 	 * is_cron, is_admin, is_preview, has_endpoint (a WooCommerce account endpoint is being shown), endpoint (its name, for example
 	 * `orders` or `lost-password`; only the names in SIGNED_OUT_REDIRECT_ENDPOINTS still redirect) and has_key (an
-	 * email-verification or reset key in the address, which always stops the redirect).
+	 * email-verification or reset key in the address, which always stops the redirect) and redirect_to (the `redirect_to`
+	 * the visitor arrived with, already through `wp_validate_redirect`; a same-site address wins over the request address,
+	 * so a link that already says where the visitor is heading, such as checkout's "sign in", keeps its target).
 	 *
 	 * @param array $c Request facts.
 	 * @return string|null
@@ -131,15 +145,55 @@ final class Account_Redirect {
 		if ( self::same_page( $request, $sign_in ) ) {
 			return null;
 		}
-		$back = $request;
-		if ( 0 === strpos( $request, '/' ) && 0 !== strpos( $request, '//' ) ) {
+		$back     = $request;
+		$incoming = self::same_site_target( (string) ( $c['redirect_to'] ?? '' ) );
+		if ( '' !== $incoming && ! self::same_path( $incoming, $sign_in ) ) {
+			$back = $incoming;
+		}
+		if ( 0 === strpos( $back, '/' ) && 0 !== strpos( $back, '//' ) ) {
 			// The request path starts at the host's root, so it already holds the folder of a site installed in a
 			// subdirectory: it joins the site's origin, where home_url() would repeat the folder.
 			$home   = (array) \wp_parse_url( \home_url() );
 			$origin = ( $home['scheme'] ?? 'https' ) . '://' . ( $home['host'] ?? '' ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
-			$back   = $origin . $request;
+			$back   = $origin . $back;
 		}
 		return $sign_in . ( false === strpos( $sign_in, '?' ) ? '?' : '&' ) . 'redirect_to=' . rawurlencode( $back );
+	}
+
+	/**
+	 * A return address that stays on this site, or '' (the shape check behind the incoming `redirect_to`, on top of
+	 * the caller's `wp_validate_redirect`): a root-relative path, or an http(s) address on the home host with no user
+	 * info, backslash or control character.
+	 *
+	 * @param string $candidate The address the visitor arrived with.
+	 * @return string
+	 */
+	public static function same_site_target( string $candidate ): string {
+		$candidate = trim( $candidate );
+		// A backslash or control character, written out or percent-encoded, never belongs in a return address.
+		if ( '' === $candidate || preg_match( '/[\\\\\x00-\x1f\x7f]|%(?:0[0-9a-f]|1[0-9a-f]|7f|5c)/i', $candidate ) ) {
+			return '';
+		}
+		if ( 0 === strpos( $candidate, '/' ) ) {
+			// A root-relative path; `//host` and an encoded slash straight after the first one can read as another host.
+			return 0 === strpos( $candidate, '//' ) || preg_match( '#^/%2f#i', $candidate ) ? '' : $candidate;
+		}
+		$parts  = (array) \wp_parse_url( $candidate );
+		$home   = (array) \wp_parse_url( \home_url() );
+		$host   = strtolower( (string) ( $parts['host'] ?? '' ) );
+		$scheme = strtolower( (string) ( $parts['scheme'] ?? '' ) );
+		$home_s = strtolower( (string) ( $home['scheme'] ?? 'https' ) );
+		if ( '' === $host || ! in_array( $scheme, array( 'http', 'https' ), true ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+			return '';
+		}
+		// The scheme is the site's own (an http address on an https site is another origin), and an explicit default port
+		// counts as no port.
+		$port      = static fn( array $u, string $s ): int => (int) ( $u['port'] ?? ( 'https' === $s ? 443 : 80 ) );
+		$same_port = $port( $parts, $scheme ) === $port( $home, $home_s );
+		if ( $scheme !== $home_s || $host !== strtolower( (string) ( $home['host'] ?? '' ) ) || ! $same_port ) {
+			return '';
+		}
+		return $candidate;
 	}
 
 	/**
@@ -309,6 +363,21 @@ final class Account_Redirect {
 	}
 
 	/**
+	 * The `redirect_to` the visitor arrived with, or '' when it is missing, not a plain string (an array in the query) or
+	 * off this site (`wp_validate_redirect`).
+	 *
+	 * @param mixed $raw The request's `redirect_to` value, as PHP read it.
+	 * @return string
+	 */
+	public static function incoming_redirect_to( $raw ): string {
+		if ( ! is_string( $raw ) ) {
+			return '';
+		}
+		$url = \esc_url_raw( \wp_unslash( $raw ) );
+		return '' === $url ? '' : (string) \wp_validate_redirect( $url, '' );
+	}
+
+	/**
 	 * Request facts shared by both decisions.
 	 *
 	 * @return array
@@ -318,6 +387,7 @@ final class Account_Redirect {
 		$endpoint = ( function_exists( 'is_wc_endpoint_url' ) && \is_wc_endpoint_url() ) || isset( $_GET['key'], $_GET['id'] ) || isset( $_GET['show-reset-form'] );
 		$has_key  = isset( $_GET['key'] ) || isset( $_GET['id'] ) || isset( $_GET['show-reset-form'] ) || isset( $_GET['verify'] ) || isset( $_GET['verify_email'] ) || isset( $_GET['token'] );
 		$preview  = \is_preview() || \is_customize_preview() || isset( $_GET['preview'] );
+		$back     = self::incoming_redirect_to( $_GET['redirect_to'] ?? null );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$current = function_exists( 'WC' ) && \WC()->query ? (string) \WC()->query->get_current_endpoint() : '';
 		return array(
@@ -331,6 +401,7 @@ final class Account_Redirect {
 			'is_preview'   => $preview,
 			'has_endpoint' => $endpoint,
 			'has_key'      => $has_key,
+			'redirect_to'  => $back,
 		);
 	}
 

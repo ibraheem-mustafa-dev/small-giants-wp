@@ -229,6 +229,15 @@ export function dimensionWrites( { nodes, flat, refOf, reads, db, unmapped, calF
 			out.answered.push( answer( row, result.answered ) );
 		}
 	}
+	// A part the draft sizes to its content that sits under the floor the block paints (the burger's 44px), where the draft declares
+	// no width at all: Fill settles its width as the box's used size, so no row reaches the rule above. The same release applies,
+	// part by part (a part of the block: the root's floor is the block's own stylesheet).
+	for ( const rec of nodes ) {
+		for ( const target of rec.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) ) ) {
+			contentSizedFloor( { row: { node: refOf( flat[ rec.index ] ), slot: target.slot, property: 'width', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );
+		}
+	}
+	out.notes = [ ...new Set( out.notes ) ];
 	out.unmapped = regroup( out.unmapped );
 	return out;
 }

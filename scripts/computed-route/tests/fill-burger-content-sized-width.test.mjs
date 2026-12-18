@@ -15,13 +15,13 @@ const BURGER = '.sgs-nav-bar-menu__toggle-wrap > .sgs-nav-bar-menu__burger';
 // The block's own calibration, as the route reads it for each client (the burger's min-width paint is the 44px floor).
 const calOf = ( client ) => loadCalibration( FIXTURE_RECORDS, 'sgs/nav-bar-menu', client );
 const WIDTHS = [ 375, 768, 1440 ];
-const run = ( { declared = {}, boxes, value, client = 'eye-care-ward-end', cal = calOf( client ) } ) => {
+const run = ( { declared = {}, boxes, value, client = 'eye-care-ward-end', cal = calOf( client ), noRow = false } ) => {
 	const flat = [ { name: 'sgs/nav-bar-menu', attributes: { className: 'cr-ref-h-0' } } ];
 	const nodes = [ { index: 0, name: 'sgs/nav-bar-menu', parent: null, targets: [ { id: '0:', slot: '', finder: { tpl: 'Root/1#0' } }, { id: `0:${ BURGER }`, slot: BURGER, finder: { tpl: 'Root/9#0' } } ] } ];
 	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: w, h: 80 }, styles: {} }, [ `0:${ BURGER }` ]: { rect: { x: 0, y: 0, w: boxes[ w ], h: 44 }, styles: { width: `${ boxes[ w ] }px` } } } ] ) );
 	const reads = { widths, declared: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { [ `0:${ BURGER }`]: declared[ w ] ?? {} } ] ) ) };
 	const row = { node: 'cr-ref-h-0', slot: BURGER, property: 'width', value: value ?? JSON.stringify( Object.fromEntries( WIDTHS.map( ( w ) => [ w, `${ boxes[ w ] }px` ] ) ) ), reason: 'used-value: width is the box\'s used size, not a declared value' };
-	const res = dimensionWrites( { nodes, flat, refOf: ( n ) => n.attributes.className, reads, db, unmapped: [ row ], calFor: () => cal, scope: 'header', date: '2026-12-12' } );
+	const res = dimensionWrites( { nodes, flat, refOf: ( n ) => n.attributes.className, reads, db, unmapped: noRow ? [] : [ row ], calFor: () => cal, scope: 'header', date: '2026-12-12' } );
 	return { attrs: flat[ 0 ].attributes, res };
 };
 // The draft's boxes in Eye Care's header (copied from the draft read): the content-sized burger is 38px at 375 and 83.5px
@@ -72,4 +72,17 @@ test( 'control: Indus\'s burger (44px box, no declared width) is at the floor, s
 test( 'control: a block with no calibrated minimum width on the element has no floor to release, so nothing is written', () => {
 	const { attrs } = run( { boxes: EYE, cal: { elements: {} } } );
 	assert.equal( attrs.burgerWidth, undefined );
+} );
+
+// Fill settles the used width of a box whose draft declares no width as a used size (lib/fill-resolve-element.mjs), so in a real run the
+// dimension pass is handed no row for the burger and the floor stayed (Eye Care's burger drew 44px against the draft's 38px).
+test( 'MUST FAIL: no row at all (the used width was settled by Fill): a content-sized burger below the floor still releases it', () => {
+	const { attrs } = run( { boxes: EYE, noRow: true } );
+	assert.deepEqual( attrs.burgerWidth, { mobile: 'auto' }, JSON.stringify( attrs.burgerWidth ) );
+	// negative controls: at the floor, a declared width, a declared minimum, and a part with no calibrated floor write nothing
+	assert.equal( run( { boxes: { 375: 44, 768: 44, 1440: 44 }, noRow: true } ).attrs.burgerWidth, undefined );
+	const declared = ( prop ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, { [ prop ]: '38px' } ] ) );
+	assert.equal( run( { boxes: { 375: 38, 768: 38, 1440: 38 }, declared: declared( 'width' ), noRow: true } ).attrs.burgerWidth, undefined );
+	assert.equal( run( { boxes: { 375: 38, 768: 38, 1440: 38 }, declared: declared( 'min-width' ), noRow: true } ).attrs.burgerWidth, undefined );
+	assert.equal( run( { boxes: EYE, cal: { elements: {} }, noRow: true } ).attrs.burgerWidth, undefined );
 } );

@@ -28,6 +28,18 @@ const valuesOf = ( after ) => ( after && 'object' === typeof after ? Object.valu
 // Whether every value a write holds (one value, or one per device) is a declared fluid expression.
 export const isFluidWrite = ( after ) => valuesOf( after ).length > 0 && valuesOf( after ).every( ( v ) => 'string' === typeof v && FLUID.test( v ) );
 
+// Whether every value a write holds is `auto` (a margin the draft leaves to the free space): the browser resolves it at every width
+// as the draft's own rule does, so the px the draft's sweep reads between the tier widths are that rule's result, not steps to cover
+// (a pinned box's `margin-top: auto` read 118px at 351px and 169px at 767px, and a px rule for them would undo the `auto`).
+const leaves = ( v ) => ( v && 'object' === typeof v ? Object.values( v ).flatMap( leaves ) : [ v ] );
+const held = ( v ) => '' !== v && null !== v && undefined !== v;
+export function holdsAuto( after, prop = '' ) {
+	// A margin setting holds every side in one object per device, so the write of one side (`margin-top`) is judged by that side's values.
+	const side = /^margin-(top|right|bottom|left)$/.exec( prop )?.[ 1 ];
+	const values = side && after && 'object' === typeof after ? Object.values( after ).map( ( tier ) => tier?.[ side ] ).filter( held ) : leaves( after ).filter( held );
+	return values.length > 0 && values.every( ( v ) => 'auto' === v );
+}
+
 const tierOf = ( w ) => Object.keys( TIER_RANGES ).find( ( t ) => TIER_RANGES[ t ][ 0 ] <= w && w < TIER_RANGES[ t ][ 1 ] );
 const px = ( v ) => ( /^-?[\d.]+px$/.test( String( v ) ) ? parseFloat( v ) : null );
 const sameValue = ( a, b ) => ( null !== px( a ) && null !== px( b ) ? Math.abs( px( a ) - px( b ) ) <= PX_TOL : String( a ) === String( b ) );
@@ -64,7 +76,7 @@ function written( writes ) {
 		const key = `${ w.node }|${ w.slot ?? '' }|${ w.prop }`;
 		const g = out.get( key ) || { node: w.node, slot: w.slot ?? '', prop: w.prop, attrs: [], fluid: true };
 		g.attrs.includes( w.attr ) || g.attrs.push( w.attr );
-		g.fluid = g.fluid && isFluidWrite( w.after );
+		g.fluid = g.fluid && ( isFluidWrite( w.after ) || holdsAuto( w.after, w.prop ) );
 		out.set( key, g );
 	}
 	return [ ...out.values() ];

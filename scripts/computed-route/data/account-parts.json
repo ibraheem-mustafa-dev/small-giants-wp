@@ -33,7 +33,8 @@
 		"tabs": { "setting": "authLayout", "value": "tabs" },
 		"signInTab": "authTabSignInLabel",
 		"registerTab": "authTabRegisterLabel",
-		"noGuestLine": { "setting": "showGuestLine", "value": false }
+		"noGuestLine": { "setting": "showGuestLine", "value": false },
+		"signedInRedirect": { "setting": "signedInRedirectUrlSource", "value": "account" }
 	},
 	"signedIn": {
 		"addressesHeading": "addressesTabHeading",

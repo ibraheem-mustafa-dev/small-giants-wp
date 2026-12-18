@@ -53,11 +53,18 @@ const writtenFrom = ( r, covers ) => {
 	return css.length ? css : String( r.css_property ).split( ',' ).map( ( p ) => p.trim() );
 };
 
+// The attributes of a generated icon that choose its glyph: the source, the brand, the Lucide name and the saved svg.
+const GLYPH_KEYS = [ 'iconSource', 'brandName', 'iconName', 'iconSvg' ];
+const glyphAttrs = ( attrs ) => Object.fromEntries( GLYPH_KEYS.filter( ( k ) => undefined !== attrs?.[ k ] ).map( ( k ) => [ k, attrs[ k ] ] ) );
+
 // One copy's reading of one element, written into a throwaway copy of the node: { values: { attr: final value },
 // props: { attr: prop }, covers: { attr: [every property written to it] }, widths: { attr: [read widths] }, unmapped: [rows],
 // settled: [rows] }.
-function readCopy( st, rec, ref, cal, target, path, snaps, fillElement ) {
+function readCopy( st, rec, ref, cal, target, path, snaps, fillElement, glyphOf ) {
 	const node = ownedCopy( st.flat[ rec.index ], structuredClone( st.flat[ rec.index ] ) );
+	// The icon this copy generates names the glyph the row's size paints (lib/fill-glyph-ink.mjs reads it from the attributes), so the
+	// row's value is read against that glyph's ink; the throwaway node alone carries it, and only written settings are collected.
+	node.attributes = { ...glyphOf, ...node.attributes };
 	const flat = st.flat.slice();
 	flat[ rec.index ] = node;
 	const sub = { ...st, flat, out: freshOut(), shown: new Map( st.shown ) };
@@ -88,13 +95,13 @@ const hostOf = ( slot ) => String( slot ?? '' ).replace( /::(?:before|after)$/, 
 // One copy's reading of one element across every element the block's settings of that element sit at: a value is taken
 // from the read at the element its setting is calibrated on; a row no setting at another element could hold is kept
 // (liftChildren raises each such row once).
-function readElement( st, rec, ref, cal, element, target, snaps, fillElement ) {
+function readElement( st, rec, ref, cal, element, target, snaps, fillElement, glyphOf ) {
 	const calibrated = ( elementSlots( st.db, rec.name, cal )[ element ] || [] ).map( hostOf ).filter( ( s, i, all ) => all.findIndex( ( x ) => LOOSE( x ) === LOOSE( s ) ) === i );
 	// An element none of the block's settings is calibrated on is still read where the draft element sits, so what it paints is raised.
 	const slots = calibrated.length ? calibrated : [ target.slot ];
 	const out = { values: {}, props: {}, covers: {}, widths: {}, unmapped: [], settled: [] };
 	for ( const slot of slots ) {
-		const r = readCopy( st, rec, ref, cal, target, slot, snaps, fillElement );
+		const r = readCopy( st, rec, ref, cal, target, slot, snaps, fillElement, glyphOf );
 		const elsewhere = new Set( attrsFor( st.db, rec.name ).filter( ( a ) => a.css_element === element && ! a.css_state && undefined !== cal.settings?.[ a.attr_name ]?.slot && LOOSE( hostOf( cal.settings[ a.attr_name ].slot ) ) !== LOOSE( slot ) ).flatMap( ( a ) => String( a.css_property ).split( ',' ) ) );
 		for ( const [ attr, value ] of Object.entries( r.values ) ) {
 			const home = cal.settings?.[ attr ]?.slot;
@@ -147,7 +154,7 @@ export function liftRow( st, rowRec, ref, cal, { fillElement, snapsOf } ) {
 	for ( const [ element, slotOf ] of ELEMENTS ) {
 		const targetOf = ( c ) => c.targets.find( ( t ) => t.slot === slotOf );
 		const snapsFor = ( c ) => ( targetOf( c ) ? snapsOf( st, targetOf( c ).id ) : {} );
-		const readings = copies.map( ( c ) => ( Object.keys( snapsFor( c ) ).length ? readElement( st, rowRec, ref, cal, element, targetOf( c ), snapsFor( c ), fillElement ) : null ) );
+		const readings = copies.map( ( c ) => ( Object.keys( snapsFor( c ) ).length ? readElement( st, rowRec, ref, cal, element, targetOf( c ), snapsFor( c ), fillElement, glyphAttrs( st.flat[ c.index ]?.attributes ) ) : null ) );
 		const all = readings.length === copies.length && readings.every( Boolean );
 		const lift = ( attr, value, prop, covers = [ prop ] ) => {
 			const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );

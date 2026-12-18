@@ -38,15 +38,20 @@ function slice( who, list ) {
 	};
 	const elements = list.map( ( [ n, p, tag, words, o = {} ] ) => ( { key: `${ key( n ) }#0`, parentKey: p ? `${ key( p ) }#0` : null, depth: chain( n ).length, tag, template: who.component, tpl: n, attrs: {}, words, allText: o.allText ?? words, membership: [], srcTag: tag, srcOwnText: words,
 		snippet: `<${ tag } data-dc-tpl="${ n }">${ words }</${ tag }>`, visible: { 375: true, 768: true, 1440: true }, box: box( n ), display: o.display || 'block', flexDirection: 'row', screenshots: {} } ) );
-	const record = Object.fromEntries( list.map( ( [ n, p, tag, words, o = {} ] ) => [ key( n ), { template: { key: key( n ), component: who.component, n: String( n ), tag, realTag: tag, attrs: {}, style: { static: o.display ? [ [ 'display', o.display ] ] : [], holes: [] }, pseudo: {},
+	const record = Object.fromEntries( list.map( ( [ n, p, tag, words, o = {} ] ) => [ key( n ), { template: { key: key( n ), component: who.component, n: String( n ), tag, realTag: tag, attrs: {}, style: { static: [ ...( o.display ? [ [ 'display', o.display ] ] : [] ), ...( o.style || [] ) ], holes: [] }, pseudo: {},
 		holes: o.hole ? [ { id: 'text#0', where: 'text', expr: o.hole, path: o.hole, whole: false } ] : [], parent: chain( n )[ 0 ] ?? null, realParent: chain( n )[ 0 ] ?? null, parentChain: chain( n ), membership: { scIf: [], scFor: [], dcImport: [] }, own: {}, inHelmet: false, inFor: false, ref: null, hooks: {}, events: [],
 		words: o.hole ? `{{ ${ o.hole } }}` : words, srcLine: n }, logic: { holes: {} }, surfaces: [] } ] ) );
 	return { inventory: { checks: {}, source: 'fixture', root: list[ 0 ][ 2 ], generated: 'fixture', elements }, record };
 }
-function propose( list, keys = KEYS.withPill ) {
+const DOT = `${ '.sgs-business-info > .sgs-open-status__pill' } > .sgs-open-status__dot`;
+// The dot part's settings as the setting record gives them (what Fill writes at the dot's slot).
+const DOT_SETTINGS = Object.fromEntries( [ [ 'dotColour', 'background-color' ], [ 'dotSize', 'width' ], [ 'dotRadius', 'border-radius' ] ].map( ( [ name, property ] ) => [ name, { slot: DOT, slots: [ DOT ], property } ] ) );
+const PILL = '.sgs-business-info > .sgs-open-status__pill';
+const DOT_ELEMENTS = { '': { 1440: { _tag: 'div', _position: 'static', width: '300px' } }, [ PILL ]: { 1440: { _tag: 'span', _position: 'static', width: '90px', 'background-color': 'rgba(46, 125, 50, 0.1)' } }, [ DOT ]: { 1440: { _tag: 'span', _position: 'static', width: '8px', height: '8px', 'border-top-left-radius': '50%', 'background-color': 'rgb(46, 125, 50)' } } };
+function propose( list, keys = KEYS.withPill, extra = {} ) {
 	const { inventory, record } = slice( INDUS, list );
 	const f = loadFacts( { db, client: 'indus-foods', repo: REPO } );
-	return proposeSkeleton( { inventory, facts: f, surface: 'fixture', surfaceKind: 'footer', surfaceName: 'Footer', db, calKeys: () => keys, factRecord: { schema: '1', client: INDUS.client, elements: record, surfaces: {}, sources: sourcesOf( INDUS ) } } );
+	return proposeSkeleton( { inventory, facts: f, surface: 'fixture', surfaceKind: 'footer', surfaceName: 'Footer', db, calKeys: () => keys, ...extra, factRecord: { schema: '1', client: INDUS.client, elements: record, surfaces: {}, sources: sourcesOf( INDUS ) } } );
 }
 const flat = ( nodes ) => nodes.flatMap( ( n ) => [ n, ...flat( n.innerBlocks || [] ) ] );
 const nodeOf = ( r, n ) => flat( r.skeleton ).find( ( x ) => x.name === 'sgs/business-info' && ( x.draftRef?.tpl ?? Object.values( x.draftSlots || {} )[ 0 ]?.tpl ) === `${ INDUS.component }/${ n }#0` );
@@ -58,7 +63,7 @@ const CARD = ( pill = 'Open now', line = 'Closes at 5pm today' ) => [
 	[ 671, 670, 'div', '', { display: 'flex', allText: `Opening hours ${ pill }` } ],
 	[ 672, 671, 'span', 'Opening hours' ],
 	[ 673, 671, 'span', pill, { display: 'inline-flex', hole: 'hoursNow.label' } ],
-	[ 674, 673, 'span', '' ],
+	[ 674, 673, 'span', '', { style: [ [ 'width', '8px' ], [ 'height', '8px' ], [ 'border-radius', '50%' ], [ 'background-color', '#2e7d32' ] ] } ],
 	[ 675, 670, 'div', '', { allText: 'Monday 9:30am' } ],
 	[ 676, 675, 'span', 'Monday' ],
 	[ 677, 675, 'span', '9:30am' ],
@@ -74,6 +79,13 @@ test( 'MUST FAIL: the pill span is read at the pill part\'s slot only; the block
 	assert.equal( node.draftSlotsOnly, true );
 	assert.deepEqual( rowOf( r, 673 ).attributes, { displayType: 'open-status', openStatusShowLine: false } );
 	assert.equal( rowOf( r, 674 ).action, 'absorbed', 'the dot is still the block\'s' );
+} );
+
+test( 'MUST FAIL: the dot the pill holds is read at the pill part\'s dot slot (the pill span is a slots-only node, and the dot is painted inside it)', () => {
+	const r = propose( CARD(), KEYS.withPill, { calSettings: ( b ) => ( 'sgs/business-info' === b ? DOT_SETTINGS : {} ), calParts: ( b ) => ( 'sgs/business-info' === b ? { elements: DOT_ELEMENTS, parts: {}, settings: DOT_SETTINGS, text: {} } : null ) } );
+	const node = nodeOf( r, 673 );
+	assert.deepEqual( node.draftSlots[ `${ PILL_SLOT } > .sgs-open-status__dot` ], { tpl: `${ INDUS.component }/674#0` }, 'the dot\'s radius, width and colour are written at the dot part' );
+	assert.ok( ! r.proposal.problems.some( ( p ) => p.includes( 'host-unread' ) ), 'no painted element is left unread by the open-status block' );
 } );
 
 test( 'MUST FAIL: the same holds when the pill and its line are one display (no table between them)', () => {
