@@ -930,7 +930,10 @@ function resolveUnowned( input, ctx ) {
 	let { tiers, confirm } = tiersOf( perWidth, prop );
 	// Extension settings (source sgs-ext) are not in block.json: their database rows give type, default and enum.
 	const rowDef = ( r ) => ( { type: r.attr_type, default: r.default_value ?? undefined, ...( r.enum_values ? { enum: JSON.parse( r.enum_values ) } : {} ) } );
-	const schema = { ...Object.fromEntries( tied.filter( ( r ) => 'sgs-ext' === r.source ).map( ( r ) => [ r.attr_name, rowDef( r ) ] ) ), ...( blockSchema( block ) || {} ) };
+	// A line height's unit companion (`<attr>Unit`, no css_property of its own) is an extension row too: without it the resolver has no unit
+	// setting beside the line height, takes the px count it measured for a plain number, and the block reads that number as a multiplier.
+	const unitRows = 'line-height' === short ? tied.filter( ( r ) => 'sgs-ext' === r.source ).flatMap( ( r ) => ctx.db.prepare( 'SELECT * FROM block_attributes WHERE block_slug = ? AND attr_name = ? AND source = ?' ).all( block, `${ r.attr_name }Unit`, 'sgs-ext' ) ) : [];
+	const schema = { ...Object.fromEntries( [ ...tied.filter( ( r ) => 'sgs-ext' === r.source ), ...unitRows ].map( ( r ) => [ r.attr_name, rowDef( r ) ] ) ), ...( blockSchema( block ) || {} ) };
 	const row = others[ 0 ] || flat[ 0 ];
 	const attr = others[ 0 ] ? row.attr_name : [ ...bases ][ 0 ];
 	// A pseudo-namespaced setting (anim:duration, anim:easing, fx:*) holds a KEYWORD slug, not a measured CSS value:
@@ -947,8 +950,9 @@ function resolveUnowned( input, ctx ) {
 		}
 	}
 	const unitAttr = schema[ `${ attr }Unit` ] ? `${ attr }Unit` : null;
-	// A unit setting left empty prints px, except beside a line height, where it is the plain multiplier.
-	const unitHeld = unitAttr ? ( current[ unitAttr ] ?? schema[ unitAttr ].default ?? 'px' ) : undefined;
+	// A unit setting left empty prints px, except beside a line height, where it is the plain multiplier (includes/helpers-typography.php
+	// reads an absent line-height unit as unitless), so a line height's unit with no stored default is the multiplier too.
+	const unitHeld = unitAttr ? ( current[ unitAttr ] ?? schema[ unitAttr ].default ?? ( 'line-height' === short ? '' : 'px' ) ) : undefined;
 	const unit = '' === unitHeld && 'line-height' !== short ? 'px' : unitHeld;
 	const forms = ctx.calibration.settings[ row.attr_name ]?.forms;
 	// A declared fluid value (input.declared: the draft code's value for prop, a string or { width: value }, read at
