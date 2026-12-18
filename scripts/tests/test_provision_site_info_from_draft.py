@@ -391,6 +391,15 @@ class SetInput(unittest.TestCase):
         self.assertEqual(entries[0]["key"], "maps_url")
         self.assertEqual(mod.plan(entries, {})[0]["action"], "WRITE")
 
+    def test_maps_link_by_query_is_writable(self):
+        # MUST FAIL before the place-link check: Eye Care's draft links maps.google.com/?q=<address>, which the
+        # social-profile rule refused as a bare host.
+        self.assertIsNone(mod.address_problem("maps_url", "https://maps.google.com/?q=644+Washwood+Heath+Rd"))
+        self.assertIsNone(mod.address_problem("maps_url", "https://www.google.com/maps/dir//Indus+Foods"))
+        self.assertIn("no place", mod.address_problem("maps_url", "https://maps.google.com/"))
+        self.assertIsNotNone(mod.address_problem("maps_url", "https://example.com/?q=x"))
+        self.assertIn("no profile path", mod.address_problem("socials.instagram", "https://instagram.com/?q=x"))
+
     def test_malformed_set_raises(self):
         for item in ("maps_url", "=x", "maps_url="):
             with self.subTest(item=item), self.assertRaises(ValueError):

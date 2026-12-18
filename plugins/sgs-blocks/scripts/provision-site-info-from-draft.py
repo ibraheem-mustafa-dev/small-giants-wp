@@ -213,6 +213,23 @@ def _social_problem(key: str, value: str) -> str | None:
     return None
 
 
+def _link_problem(value: str) -> str | None:
+    """A place link (maps_url): a web address on a real host that names a place by its path (maps.app.goo.gl/<id>,
+    google.com/maps/dir/...) or its query (maps.google.com/?q=<address>); a bare host names no place."""
+    if _scheme(value) not in ("http", "https"):
+        return f"scheme {_scheme(value) or 'missing'} is not a web address"
+    parts = urlsplit(value)
+    host = (parts.hostname or "").lower()
+    if not host:
+        return "no host"
+    for placeholder in PLACEHOLDER_HOSTS:
+        if host == placeholder or host.endswith("." + placeholder):
+            return f"placeholder host {placeholder}"
+    if not [s for s in parts.path.split("/") if s] and not parts.query:
+        return "no place (bare host, no path or query)"
+    return None
+
+
 def _phone_problem(value: str) -> str | None:
     scheme = _scheme(value)
     if scheme and scheme != "tel":
@@ -266,6 +283,8 @@ def address_problem(key: str, address: str) -> str | None:
         if scheme in DANGEROUS_SCHEMES:
             return f"scheme {scheme} is not {'a postal address' if key == 'address' else 'text'}"
         return None
+    if key in LINK_KEYS:
+        return _link_problem(value)
     return _social_problem(key, value)
 
 
