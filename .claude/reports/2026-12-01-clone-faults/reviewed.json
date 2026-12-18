@@ -1528,7 +1528,7 @@
   "note": "Blur effect works but full width is still not there. The brand slider doesn't move anymore. Also, regarding the specific issue of width and blur effects - The mobile version's width and blur is a match, but the tablet and desktop versions still have it not be full width and are anchored to the left, leaving a gap on the right side. I think it's all incorrect due to the rules in the animation layer that parent's the brand strip due the mask image rule and the overflow y rule, the lack of animation will also be caused by that strip too.",
   "words": "The brand slider is supposed to be full width and have a blur effect effect on each side.",
   "outcome": "open",
-  "current": "Indus brand slider: not full width at desktop and tablet (it stops short on the right), and the hover shadow is cut off at the bottom. It does slow down on hover. (The placeholder cards are not a fault.)",
+  "current": "Indus brand slider: not full width at desktop and tablet (it stops short on the right), and the hover shadow is cut off at the bottom. It does slow down on hover. (The placeholder cards are not a fault.) Rechecked live on 18 December: the brand strip is 1298px wide at 1440 (draft 1440) and 736px at 768 (draft 768), so it still stops short on the right. The hover shadow was not checked.",
   "cluster": "motion",
   "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax",
   "r4": {
@@ -1656,14 +1656,14 @@
   "verdict": "fixed",
   "note": "",
   "words": "The timeline progress line is hidden on tablet and mobile.",
-  "outcome": "open",
+  "outcome": "closed",
   "r4": {
    "verdict": "other",
    "note": "Yeah, issue is there and the 'Seen, not an item' points are legit and the height on mobile is caused there being a bigger vertical gap between items in the list.",
    "mine": "not-fixed"
   },
   "current": "Indus heritage timeline, 768 and 375: the clone draws a line the draft does not have at those widths. The spacing is IN-198.",
-  "by": "Bean, round 4 (15 December)",
+  "by": "Claude, 18 December: closed on a live check of the rebuilt Indus clone against the draft: no timeline line at 768 or 375, as in the draft.",
   "group": "G15",
   "groupTitle": "Indus About timeline: side layout, counter, draw-in line, pinning and card look"
  },
@@ -1794,7 +1794,7 @@
   "note": "It is mostly fixed. The progress bar is aligned left instead of middle and the rest of the timeline still has several issues.",
   "words": "Timeline is super broken. The progress bar text is tiny and so small it can't be read, squished in the middle of the screen. The…",
   "outcome": "open",
-  "current": "Indus About timeline: the photo is cropped, the next year is filled instead of outlined, the section is not pinned the same way (the Explore section overlaps it mid-scroll), and the first card's large soft shadow is missing (probably cut off by its container).",
+  "current": "Indus About timeline: the photo is cropped, the next year is filled instead of outlined, the section is not pinned the same way (the Explore section overlaps it mid-scroll), and the first card's large soft shadow is missing (probably cut off by its container). Rechecked live on 18 December: the photo is still cropped (190px tall at 1440), the card corners are square (draft 30px at 1440, 24px at 768 and 375: cardBorderRadius holds one radius for every width, so Fill writes none), the next year is filled instead of outlined, and the next card is cut off at the right. At 768 the year sits above the photo and the card has no inner spacing.",
   "cluster": "motion",
   "clusterTitle": "Movement: sliders, entrances, staggers, floats, parallax",
   "r4": {
@@ -1954,7 +1954,7 @@
   "note": "Everything now fixed aside from the contact form's placeholder text and normal text. Seems much heavier than the draft.",
   "words": "The heading font is way too small on the clone and the text looks like its bold and header sized.",
   "outcome": "open",
-  "current": "Indus contact form: each 'What can we help with?' description line is bold Montserrat instead of regular Source Sans (it wraps at 375, so the option is 106px tall against 85); Send message is 15px weight 600 against 16px 700; the two-column field pitch is 547px against 570. The counter's place is IN-149. Also carries IN-147: Contact form: the small line under each topic (for example Open an account with us) is bold on the clone and light in the draft.",
+  "current": "Indus contact form: each 'What can we help with?' description line is bold Montserrat instead of regular Source Sans (it wraps at 375, so the option is 106px tall against 85); Send message is 15px weight 600 against 16px 700; the two-column field pitch is 547px against 570. The counter's place is IN-149. Also carries IN-147: Contact form: the small line under each topic (for example Open an account with us) is bold on the clone and light in the draft. Rechecked live on 18 December: the description line and Send message now match. The two-column fields are still 547px wide against 570, starting 11px further in.",
   "by": "Bean, round 4 (15 December)",
   "r4": {
    "verdict": "other",
@@ -4866,7 +4866,7 @@
   "id": "IN-162",
   "page": "Indus: Forms (careers, catalogue, contact, apply)",
   "section": "",
-  "current": "Apply form: the draft shows STEP 1 OF 5, a full-width bar and pills in a row; the clone drops that line, has a short bar and shows Saves as you go twice.",
+  "current": "Apply form: the draft shows STEP 1 OF 5, a full-width bar and pills in a row; the clone drops that line, has a short bar and shows Saves as you go twice. Rechecked live on 18 December: the step line now matches. 'Saves as you go' still shows twice.",
   "widths": [
    1440,
    768,
@@ -4903,7 +4903,7 @@
  "IN-164": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "IN-164",
   "page": "Indus: Forms (careers, catalogue, contact, apply)",
   "section": "",
@@ -4915,7 +4915,7 @@
   ],
   "clone": "http://localhost:8179/apply/",
   "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/apply",
-  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test).",
+  "by": "Claude, 18 December: closed on a live check of the rebuilt Indus clone against the draft: the business-type chips are 16px weight 700 and 205 by 46px on both, at 1440 and 375 (768 by the ledger).",
   "cluster": "forms",
   "clusterTitle": "Forms: fields, consent, required marks, errors and buttons",
   "group": "G5",
@@ -4949,7 +4949,7 @@
   "id": "IN-166",
   "page": "Indus: Forms (careers, catalogue, contact, apply)",
   "section": "",
-  "current": "Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a small square Continue, no arrow or note.",
+  "current": "Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a small square Continue, no arrow or note. Rechecked live on 18 December: the button's size, arrow and note now match. At 1440 it sits at x515 (draft x783, the right edge); at 375 it is 333px wide (draft 289) and shows the note the draft hides there.",
   "widths": [
    1440,
    768,
@@ -5247,7 +5247,7 @@
  "IN-181": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "IN-181",
   "page": "Indus: Terms",
   "section": "",
@@ -5259,7 +5259,7 @@
   ],
   "clone": "http://localhost:8179/terms/",
   "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/terms",
-  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test).",
+  "by": "Claude, 18 December: closed on a live check of the rebuilt Indus clone against the draft: the section numbers are 14px weight 700 teal on both at 1440, the first included (768 and 375 size by the ledger).",
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
   "group": "G17",
@@ -5403,7 +5403,7 @@
   "id": "IN-183",
   "page": "Indus: Header",
   "section": "",
-  "current": "Header menu, every page, desktop: the menu links lose the draft's text weight and colour (all six are blue on the clone; the draft and the finished site show them navy, weight 600), and lose the draft's hover and current-page states with every style that comes with them (the draft shows only the current page blue).",
+  "current": "Header menu, every page, desktop: the menu links lose the draft's text weight and colour (all six are blue on the clone; the draft and the finished site show them navy, weight 600), and lose the draft's hover and current-page states with every style that comes with them (the draft shows only the current page blue). Rechecked live on 18 December: the resting colours, weight and the Home page's current colour now match. Still open: on Our Story the draft marks About as current (blue, gold underline) and the clone marks nothing, because the reader (lib/nav-current-item.mjs) only reads links with aria-current and this draft uses none; and hovering About gives a pale blue background in the draft and none on the clone.",
   "widths": [
    1440
   ],
@@ -5678,7 +5678,7 @@
  "IN-185": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "IN-185",
   "page": "Indus: Apply, 1440",
   "section": "",
@@ -5694,7 +5694,8 @@
   "cluster": "forms",
   "clusterTitle": "Forms: fields, consent, required marks, errors and buttons",
   "group": "G5",
-  "groupTitle": "Form fields and buttons: the form block's own parts have no locator, so field, tile, chip and button looks are not written"
+  "groupTitle": "Form fields and buttons: the form block's own parts have no locator, so field, tile, chip and button looks are not written",
+  "by": "Claude, 18 December: closed on a live check of the rebuilt Indus clone against the draft: the choice chips at 1440 are 16px weight 700 and 205 by 46px on both."
  },
  "IN-186": {
   "verdict": "new",
@@ -6219,8 +6220,8 @@
  "IN-195": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Found 12 December beside a wave 1 fix.",
+  "outcome": "closed",
+  "by": "Claude, 18 December: closed on a live check of the rebuilt Indus clone against the draft: the hours read '9:30am' on both, and the rows sit 39px apart on both, at 1440 (375 text also equal).",
   "id": "IN-195",
   "page": "Indus: Footer",
   "section": "Opening hours",
@@ -8105,7 +8106,7 @@
   "id": "IN-210",
   "page": "Indus: Contact",
   "section": "Reply by",
-  "current": "Indus contact form: the 'Reply by' text is missing.",
+  "current": "Indus contact form: the 'Reply by' text is missing. Rechecked live on 18 December: the 'Reply by' words are now there, but at 17px weight 600 grey against the draft's 16px weight 700 navy.",
   "cluster": "forms",
   "links": [
    {
@@ -11283,8 +11284,8 @@
  "IN-228": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude, 15 December, after Bean's follow-up",
+  "outcome": "closed",
+  "by": "Claude, 18 December: closed on a live check of the rebuilt Indus clone against the draft: at 768 the register button is at x431, 247px wide, and the burger at x688 on both.",
   "id": "IN-228",
   "page": "Indus: Header (every page)",
   "section": "main row",
