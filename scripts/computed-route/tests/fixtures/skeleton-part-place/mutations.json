@@ -1,5 +1,5 @@
 [
-	{"file": "lib/skeleton-propose.mjs", "find": "const place = placePart( { e: p.e, node, tree: skeleton, nodeOfKey, m } );", "replace": "const place = null;", "why": "a wrapper of the part alone would stay an empty node and the review would not say why the navigation stays"},
+	{"file": "lib/skeleton-propose.mjs", "find": "const place = placePart( { e: p.e, node, tree: skeleton, nodeOfKey, m, parts: partPending.filter( ( q ) => q.into === p.into ).map( ( q ) => q.e ) } );", "replace": "const place = null;", "why": "a wrapper of the part alone would stay an empty node and the review would not say why the navigation stays"},
 	{"file": "lib/skeleton-propose.mjs", "find": "place?.dropped && Object.assign( rowOf[ place.dropped ], { action: 'remove', reason: place.note } );", "replace": "", "why": "a dropped wrapper's row would still read as a block"},
 	{"file": "lib/skeleton-part-slots.mjs", "find": "const hiddenAt = m.shownAt( own ).filter( ( w ) => ! host.visible?.[ w ] );", "replace": "const hiddenAt = [];", "why": "the review would not name the widths the wrapper hides"},
 	{"file": "lib/skeleton-part-slots.mjs", "find": "if ( wrap.innerBlocks?.length || m.kids( host ).some( ( k ) => ! m.isPart( k ) && k !== e && ! mine.includes( k ) ) ) {", "replace": "if ( false ) {", "why": "a wrapper holding other content would be dropped"},

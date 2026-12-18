@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "if ( ! parts.length || ! parts.every( inside ) ) {",
+		"replace": "if ( false ) {",
+		"why": "parts the draft keeps in two wrappers (or none) still move the block into one of them"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "if ( both.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a wrapper the draft shows where the links render still takes the block"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "if ( ( parents.get( node )?.innerBlocks ?? tree ) !== ( parents.get( wrap )?.innerBlocks ?? tree ) ) {",
+		"replace": "if ( false ) {",
+		"why": "the block moves from a list that is not the wrapper's own"
+	},
+	{
+		"file": "lib/skeleton-part-slots.mjs",
+		"find": "const place = wrap.innerBlocks.findIndex( ( c ) => order.findIndex( ( k ) => k.key === c.draftRef?.tpl ) > cell );",
+		"replace": "const place = -1;",
+		"why": "the block is always last in the wrapper, whatever order the draft draws the burger in"
+	}
+]

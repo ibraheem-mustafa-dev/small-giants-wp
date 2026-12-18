@@ -128,11 +128,12 @@ export function partSlots( { db, block, cal, part, opener, m, finder, named = []
 }
 
 // Where an absorbed part's block stands (Spec 48 FR-48-6): the block that draws the part (the navigation that draws the
-// burger) stays where its own element stands. It never moves into the part's wrapper: that wrapper renders where the part
-// renders, and a block shown at a width never nests under one the draft hides at that width (the compact-only box holding
-// the burger and a tablet-only call to action is hidden where the desktop navigation shows). A wrapper whose only content
-// was the part is dropped when its node holds nothing, so it never paints an empty box; one with other content keeps it,
-// and the review says why the block stays beside it.
+// burger) stays where its own element stands, except in one case: the draft's wrapper round the part also holds other
+// content (the burger beside a tablet call to action), and the block's own element is a sibling of that wrapper. The block then
+// moves into the wrapper (`wrapperHoldsMenu`), so the clone lays the part out beside that content as the draft does, where it
+// stands as the wrapper's sibling and the row's gap sits between them. A wrapper whose only content was the part is dropped
+// when its node holds nothing, so it never paints an empty box; one with other content keeps the block beside it when the
+// move's conditions do not hold, and the review says why.
 const above = ( m, x ) => {
 	const out = [];
 	for ( let p = m.byKey[ x.parentKey ]; p; p = m.byKey[ p.parentKey ] ) {
@@ -148,10 +149,37 @@ const parentsOf = ( list, out = new Map(), parent = null ) => {
 	return out;
 };
 
+// Whether the block that draws a part moves into the draft's wrapper round that part (Bean, 2026-12-18; the menu block is placed
+// inside a draft wrapper only where the draft has that wrapper, by the draft's element keys, never invented). It holds BOTH the
+// desktop links (its own element) and the burger (the part), so it moves only when:
+//   1. every part element the block absorbs sits inside that one wrapper (a part in another wrapper at another width is a
+//      per-width layout: the block stays where it is);
+//   2. the block and the wrapper are siblings in the skeleton (the move changes the block's place by one level and nothing else);
+//   3. at no width where the block's own element (the links) renders does the wrapper render too, because there the links would
+//      sit outside a wrapper the draft shows. A wrapper the draft hides where the links show (the compact-only box) is no
+//      conflict: the width gate shows the wrapper wherever the block placed in it is shown and gives its other content the
+//      wrapper's own gate (lib/fill-width-gate.mjs::placedChildWidening).
+// parts: every part element absorbed into the block. Returns { ok: true } or { ok: false, why }.
+export function wrapperHoldsMenu( { host, own, parts, node, wrap, parents, tree, m } ) {
+	const inside = ( p ) => p === host || above( m, p ).includes( host );
+	if ( ! parts.length || ! parts.every( inside ) ) {
+		return { ok: false, why: `its parts are not all inside ${ host.key }, so the draft lays them out per width` };
+	}
+	if ( ( parents.get( node )?.innerBlocks ?? tree ) !== ( parents.get( wrap )?.innerBlocks ?? tree ) ) {
+		return { ok: false, why: `it and ${ host.key } are not siblings in the skeleton` };
+	}
+	const both = m.shownAt( own ).filter( ( w ) => host.visible?.[ w ] );
+	if ( both.length ) {
+		return { ok: false, why: `${ host.key } renders at ${ both.join( ', ' ) }, where its own element renders outside it` };
+	}
+	return { ok: true };
+}
+
 // e: the absorbed part element; node: the absorbing block's node; tree: the skeleton's top-level list; nodeOfKey: element key
-// to its block node. Returns { dropped: <wrapper key>, note }, or { note } when the block stays beside the part's wrapper
-// (null when the part already sits beside the block, inside it, or in the node the block stands in).
-export function placePart( { e, node, tree, nodeOfKey, m } ) {
+// to its block node; parts: every part element absorbed into the node (default: e). Returns { dropped: <wrapper key>, note },
+// { moved: <wrapper key>, note } when the block moves into the wrapper, or { note } when the block stays beside the part's
+// wrapper (null when the part already sits beside the block, inside it, or in the node the block stands in).
+export function placePart( { e, node, tree, nodeOfKey, m, parts = [ e ] } ) {
 	const own = m.byKey[ node.draftRef?.tpl ];
 	if ( ! own ) {
 		return null;
@@ -170,7 +198,18 @@ export function placePart( { e, node, tree, nodeOfKey, m } ) {
 	const hiddenAt = m.shownAt( own ).filter( ( w ) => ! host.visible?.[ w ] );
 	const why = hiddenAt.length ? `${ host.key } is hidden at ${ hiddenAt.join( ', ' ) }, where ${ own.key } renders, and a block shown at a width never stands in one the draft hides there` : `${ host.key } renders at ${ own.key }'s widths, so the part's place is not ${ node.name }'s`;
 	if ( wrap.innerBlocks?.length || m.kids( host ).some( ( k ) => ! m.isPart( k ) && k !== e && ! mine.includes( k ) ) ) {
-		return { note: `${ node.name } stays beside ${ host.key }: ${ why }` };
+		const move = wrapperHoldsMenu( { host, own, parts, node, wrap, parents, tree, m } );
+		if ( ! move.ok ) {
+			return { note: `${ node.name } stays beside ${ host.key }: ${ move.why }; ${ why }` };
+		}
+		const list = parents.get( wrap )?.innerBlocks ?? tree;
+		list.splice( list.indexOf( node ), 1 );
+		// In the wrapper's own order: after every block whose draft element comes before the part's cell, before the rest.
+		const order = m.kids( host );
+		const cell = order.findIndex( ( k ) => k === e || above( m, e ).includes( k ) );
+		const place = wrap.innerBlocks.findIndex( ( c ) => order.findIndex( ( k ) => k.key === c.draftRef?.tpl ) > cell );
+		wrap.innerBlocks.splice( -1 === place ? wrap.innerBlocks.length : place, 0, node );
+		return { moved: host.key, note: `${ node.name } stands inside ${ host.key }: the draft puts its ${ parts.map( ( p ) => p.key ).join( ', ' ) } part in that wrapper beside other content, and ${ own.key } renders only where ${ host.key } is hidden (${ m.shownAt( own ).join( ', ' ) }), so the links never sit outside a wrapper the draft shows` };
 	}
 	const list = parents.get( wrap )?.innerBlocks ?? tree;
 	list.splice( list.indexOf( wrap ), 1 );

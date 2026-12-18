@@ -1,7 +1,7 @@
 // Where an absorbed part's block stands (lib/skeleton-part-slots.mjs::placePart): the burger the navigation block draws
 // was grouped in the draft with a tablet-only call to action in a compact-only wrapper, which the draft hides where the
-// desktop navigation shows, so the navigation stays beside that wrapper, never inside it; a wrapper whose only content was
-// the part leaves no empty node.
+// desktop navigation shows; the navigation moves into that wrapper (wrapperHoldsMenu) so the clone lays the burger and the
+// button out beside each other; a wrapper whose only content was the part leaves no empty node.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'path';
@@ -31,6 +31,9 @@ const inv = ( elements ) => ( { checks: {}, source: 'fixture', root: 'header', g
 const DRAWER = { elements: {}, surfaces: { 'S-09': { id: 'S-09', kind: 'drawer', name: 'Mobile menu', parent: null } } };
 const run = ( elements ) => proposeSkeleton( { inventory: inv( elements ), facts, surface: 'header', surfaceKind: 'header', surfaceName: 'Header', db, factRecord: DRAWER, openers: { 'S-09': 'Burger button (toggleMobile) on tablet and mobile' } } );
 
+// IN-228 (Bean, 2026-12-18): the navigation moves into the burger's wrapper when the draft puts the burger beside other content there and
+// the navigation's own element renders only where the wrapper is hidden; a wrapper shown where the navigation renders, a part in two
+// wrappers and a wrapper of the part alone keep the earlier behaviour.
 // A header row (40, its inner box 41): a logo link, a compact-only wrapper (56) holding a tablet-only button (58) and the burger (59), the
 // desktop navigation (45) and a desktop-only button (54). `navAt` is the navigation's widths, `order` the row's children.
 const BURGER = '<button data-dc-tpl="59" sc-camel-on-click="{{ toggleMobile }}"></button>';
@@ -56,23 +59,37 @@ const ROW = ( { navAt = [ 1440 ], withButton = true, order = [ 42, 56, 45, 54 ] 
 		...order.flatMap( ( id ) => kids[ id ] ) ];
 };
 
-test( 'MUST FAIL (never under a wrapper hidden where it shows): the desktop navigation stays beside the compact-only wrapper of the burger and a tablet button', () => {
+test( 'MUST FAIL (IN-228, the burger and a tablet button in a compact-only wrapper): the navigation moves into the wrapper, after the button, so the clone lays them out beside each other', () => {
 	const r = run( ROW() );
 	assert.equal( rowAt( r, 'Root/59#0' ).rule, 'drawerOpener', 'the burger is the navigation\'s part' );
 	const wrap = nodeAt( r, 'Root/56#0' );
-	assert.deepEqual( kidIds( wrap ), [ 'Root/58#0' ], 'the wrapper keeps its button only' );
+	assert.deepEqual( kidIds( wrap ), [ 'Root/58#0', 'Root/45#0' ], 'the wrapper holds its button, then the navigation (the burger\'s place in the draft)' );
+	const holder = nodes( r.skeleton ).find( ( n ) => kidIds( n ).includes( 'Root/56#0' ) );
+	assert.deepEqual( kidIds( holder ), [ 'Root/42#0', 'Root/56#0', 'Root/54#0' ], 'the navigation is no longer the wrapper\'s sibling' );
+	assert.ok( rowAt( r, 'Root/45#0' ).slotNotes.some( ( n ) => /stands inside Root\/56#0/.test( n ) ), 'the review says why' );
+} );
+
+test( 'control (the wrapper\'s order): a burger drawn before the button puts the navigation before the button', () => {
+	const flipped = ROW().map( ( e ) => ( 58 === e.tpl ? { ...e, box: at( 640, 0 ) } : e ) );
+	const order = [ ...flipped.filter( ( e ) => 59 !== e.tpl && 58 !== e.tpl ), flipped.find( ( e ) => 59 === e.tpl ), flipped.find( ( e ) => 58 === e.tpl ) ];
+	const r = run( order );
+	assert.deepEqual( kidIds( nodeAt( r, 'Root/56#0' ) ), [ 'Root/45#0', 'Root/58#0' ] );
+} );
+
+test( 'MUST FAIL (parts differing per width): a burger the draft keeps in another wrapper at another width leaves the navigation where it is', () => {
+	// At 375 the burger is in a second wrapper (60 with a link 62, 61 the burger); at 768 it is in the first (56 with button 58, burger 59).
+	const base = ROW();
+	const rows = base.map( ( e ) => ( 59 === e.tpl ? el( 59, 56, 'button', '', { depth: 4, widths: [ 768 ], box: at( 610, 0, 48 ), snippet: BURGER } ) : 56 === e.tpl ? el( 56, 41, 'div', '', { depth: 3, widths: [ 768 ], box: at( 500, 0, 160 ), display: 'flex' } ) : e ) );
+	const second = [
+		el( 60, 41, 'div', '', { depth: 3, widths: [ 375 ], box: at( 500, 0, 160 ), display: 'flex' } ),
+		el( 62, 60, 'a', 'Call us', { depth: 4, widths: [ 375 ], box: at( 500, 0 ), attrs: { href: '/call' } } ),
+		el( 61, 60, 'button', '', { depth: 4, widths: [ 375 ], box: at( 610, 0, 48 ), snippet: BURGER.replace( '59', '61' ) } ),
+	];
+	const at56 = rows.findIndex( ( e ) => 56 === e.tpl );
+	const r = run( [ ...rows.slice( 0, at56 ), ...second, ...rows.slice( at56 ) ] );
 	const holder = nodes( r.skeleton ).find( ( n ) => kidIds( n ).includes( 'Root/45#0' ) );
-	assert.ok( kidIds( holder ).includes( 'Root/56#0' ), 'the navigation is the wrapper\'s sibling' );
-	assert.ok( rowAt( r, 'Root/45#0' ).slotNotes.some( ( n ) => /stays beside Root\/56#0: Root\/56#0 is hidden at 1440, where Root\/45#0 renders/.test( n ) ), 'the review says why' );
-	// No block anywhere stands under a node whose element the draft hides at a width the block's element shows.
-	const parents = new Map();
-	const walk = ( list, p ) => list.forEach( ( n ) => ( parents.set( n, p ), walk( n.innerBlocks || [], n ) ) );
-	walk( r.skeleton, null );
-	const elOf = ( n ) => ROW().find( ( x ) => x.key === idOf( n ) );
-	for ( const [ n, p ] of parents ) {
-		const shown = elOf( n ) && [ 375, 768, 1440 ].filter( ( w ) => elOf( n ).visible[ w ] );
-		p && elOf( p ) && shown && assert.ok( shown.every( ( w ) => elOf( p ).visible[ w ] ), `${ idOf( n ) } under ${ idOf( p ) }` );
-	}
+	assert.equal( idOf( holder ), 'Root/41#0', 'the navigation stays in the row: its parts are in two wrappers' );
+	assert.ok( ! kidIds( nodeAt( r, 'Root/56#0' ) ).includes( 'Root/45#0' ) );
 } );
 
 test( 'MUST FAIL (a wrapper of the part alone): it is dropped, never left as an empty node, and the navigation stays where it is', () => {
@@ -80,6 +97,7 @@ test( 'MUST FAIL (a wrapper of the part alone): it is dropped, never left as an 
 		const r = run( ROW( { withButton: false, navAt } ) );
 		assert.equal( nodeAt( r, 'Root/56#0' ), undefined, 'no node for the wrapper' );
 		assert.equal( rowAt( r, 'Root/56#0' ).action, 'remove' );
+		assert.match( rowAt( r, 'Root/56#0' ).reason, /Root\/56#0 is hidden at 1440, where Root\/45#0 renders/, 'the review names the widths the wrapper hides' );
 		assert.ok( nodeAt( r, 'Root/45#0' ), 'the navigation is in the tree' );
 		assert.equal( nodes( r.skeleton ).filter( ( n ) => 'sgs/container' === n.name && ! n.innerBlocks.length ).length, 0, 'no empty container anywhere' );
 	}

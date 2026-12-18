@@ -841,7 +841,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		if ( ! node ) {
 			return;
 		}
-		const place = placePart( { e: p.e, node, tree: skeleton, nodeOfKey, m } );
+		const place = placePart( { e: p.e, node, tree: skeleton, nodeOfKey, m, parts: partPending.filter( ( q ) => q.into === p.into ).map( ( q ) => q.e ) } );
 		place?.dropped && Object.assign( rowOf[ place.dropped ], { action: 'remove', reason: place.note } );
 		place?.note && ( rowOf[ p.into ].slotNotes = [ ...( rowOf[ p.into ].slotNotes || [] ), place.note ] );
 		// The wrapper that held only the part (the burger's cell) is the block's own element at the widths the part is drawn: the root's
