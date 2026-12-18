@@ -28,11 +28,25 @@ if ( ! function_exists( 'sgs_media_file_key' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_media_file_size' ) ) {
+	/**
+	 * The registered image size an attachment-backed file prints at: the file's own `size` when the caller named one
+	 * (a cropped copy such as `woocommerce_thumbnail`, whose srcset then lists only copies of that shape), else `full`.
+	 *
+	 * @param array $file The file ( `id`, `url`, `width`, `height`, optional `size` ).
+	 * @return string
+	 */
+	function sgs_media_file_size( array $file ): string {
+		$size = (string) ( $file['size'] ?? '' );
+		return '' !== $size ? $size : 'full';
+	}
+}
+
 if ( ! function_exists( 'sgs_media_img_tag' ) ) {
 	/**
 	 * One `<img>`: attachment-backed through `wp_get_attachment_image`, otherwise built by hand.
 	 *
-	 * @param array|null $file    The file ( `id`, `url`, `width`, `height` ), or null for the blank GIF.
+	 * @param array|null $file    The file ( `id`, `url`, `width`, `height`, optional `size`: see sgs_media_file_size ), or null for the blank GIF.
 	 * @param array      $attrs   Attributes ( `class`, `alt`, `loading`, `fetchpriority`, `sizes`, `cover_crop`: mark the
 	 *                            image `data-sgs-cover-crop` so core's later `auto` is taken out of its sizes ).
 	 * @return string
@@ -55,7 +69,7 @@ if ( ! function_exists( 'sgs_media_img_tag' ) ) {
 			$base['data-sgs-cover-crop'] = '';
 		}
 		if ( null !== $file && $file['id'] > 0 ) {
-			$tag = wp_get_attachment_image( $file['id'], 'full', false, $base );
+			$tag = wp_get_attachment_image( $file['id'], sgs_media_file_size( $file ), false, $base );
 			if ( '' !== $tag ) {
 				return $tag;
 			}
@@ -89,7 +103,7 @@ if ( ! function_exists( 'sgs_media_source_tag' ) ) {
 		}
 		$srcset = '';
 		if ( $file['id'] > 0 && function_exists( 'wp_get_attachment_image_srcset' ) ) {
-			$srcset = (string) wp_get_attachment_image_srcset( $file['id'], 'full' );
+			$srcset = (string) wp_get_attachment_image_srcset( $file['id'], sgs_media_file_size( $file ) );
 		}
 		$out = '<source media="' . esc_attr( $query ) . '" srcset="' . esc_attr( '' !== $srcset ? $srcset : $file['url'] ) . '"';
 		if ( '' !== $sizes ) {

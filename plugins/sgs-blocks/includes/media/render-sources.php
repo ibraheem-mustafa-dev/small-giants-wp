@@ -131,6 +131,10 @@ if ( ! function_exists( 'sgs_media_normalise_source' ) ) {
 			'poster'   => $poster,
 			'captions' => is_array( $raw['captions'] ?? null ) ? $raw['captions'] : array(),
 			'markup'   => $markup,
+			// The registered image size the caller's file is (a buy box thumbnail is `woocommerce_thumbnail`): an
+			// attachment is printed at that size with that size's srcset, so a cropped copy keeps its shape. Not
+			// part of a stored Source (media-slot.schema.json); a renderer caller sets it. '' prints the full size.
+			'size'     => $id > 0 ? sanitize_key( (string) ( $raw['size'] ?? '' ) ) : '',
 		);
 		if ( in_array( $kind, array( 'image', 'video' ), true ) && $id > 0 && ( $source['width'] <= 0 || $source['height'] <= 0 ) ) {
 			list( $source['width'], $source['height'] ) = sgs_media_attachment_size( $id );
@@ -227,23 +231,33 @@ if ( ! function_exists( 'sgs_media_width_model' ) ) {
 	 * The width model of a slot's own box on one device: the box it sits in (`$avail`), divided by an item set's column
 	 * count, then held to the slot's own Width (a `vw` Width replaces it, a `%` Width takes that share) and px caps.
 	 *
-	 * An item set whose items have a fixed px width on this device (a swipe row's `scrollItemWidth`) passes it as
-	 * `$item_width`: the item is held to that width and the column division is skipped, because a fixed track does not
-	 * shrink with the column count (dividing would print a figure below the drawn box).
+	 * An item set whose items have their own width on this device (a swipe row's `scrollItemWidth`) passes it as
+	 * `$item_width`, and the column division is skipped, because such a track does not shrink with the column count
+	 * (dividing would print a figure below the drawn box). The width is read as a share of the box the items sit in
+	 * (`Sgs_Layout_Width::row_share()`: px, rem, em, `%` and `calc()` of them, so `147px`, `44%` and
+	 * `calc((100% - 14px) / 2)` all size the item); a `vw` width is that share of the viewport, held to the box's cap.
+	 * Any other value (a token, `min()`) falls back to the column division.
 	 *
 	 * @param mixed                          $width      The device's Width value (trimmed string or ''.).
 	 * @param int                            $columns    Column count of an item-set parent; 0 or 1 when not applicable.
 	 * @param mixed                          $max_width  The device's Max width value.
 	 * @param array{vw:float,off:float,cap:?float} $avail The device's layout model from `Sgs_Layout_Width::own()`.
-	 * @param mixed                          $item_width The item-set item's own px width on this device; null or '' for none.
+	 * @param mixed                          $item_width The item-set item's own width on this device (px, rem, em, % or vw); null or '' for none.
 	 * @return array{vw:float,off:float,cap:?float}
 	 */
 	function sgs_media_width_model( $width, int $columns, $max_width, array $avail, $item_width = null ): array {
-		$width = is_string( $width ) || is_numeric( $width ) ? trim( (string) $width ) : '';
-		$model = $avail;
-		$fixed = is_string( $item_width ) || is_numeric( $item_width ) ? sgs_media_sizes_px( trim( (string) $item_width ) ) : null;
-		if ( null !== $fixed ) {
-			$model = Sgs_Layout_Width::capped( $model, $fixed );
+		$width      = is_string( $width ) || is_numeric( $width ) ? trim( (string) $width ) : '';
+		$model      = $avail;
+		$item_width = is_string( $item_width ) || is_numeric( $item_width ) ? trim( (string) $item_width ) : '';
+		$share      = '' !== $item_width ? Sgs_Layout_Width::row_share( $item_width ) : null;
+		if ( null !== $share && ( $share[0] > 0.0 || $share[1] > 0.0 ) ) {
+			$model = Sgs_Layout_Width::share_of( $model, $share[0], $share[1] );
+		} elseif ( preg_match( '/^(\d+(?:\.\d+)?)vw$/i', $item_width, $m ) && (float) $m[1] > 0 ) {
+			$model = array(
+				'vw'  => min( 1.0, (float) $m[1] / 100 ),
+				'off' => 0.0,
+				'cap' => $avail['cap'] ?? null,
+			);
 		} elseif ( $columns > 1 ) {
 			$model = Sgs_Layout_Width::divided( $model, $columns );
 		}

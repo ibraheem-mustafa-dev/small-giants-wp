@@ -130,6 +130,11 @@ ALLOWLIST: Tuple[Tuple[str, str], ...] = (
         "the file is the live first-paint gate's per-site fixture list and baseline, not framework logic",
     ),
     (
+        "scripts/data/image-sizes.json",
+        "its sites are keyed by deploy target and local mirror, its pages and baseline keys are that site's own URLs and image files; "
+        "the file is the live image-size gate's per-site fixture list and baseline, not framework logic",
+    ),
+    (
         "scripts/computed-route/data/skeleton-decisions.json",
         "each ratchet rule's taughtBy and clients records name the client whose export taught the rule and the "
         "clients it was checked on (Spec 48 FR-48-7); the record is data, not framework logic",

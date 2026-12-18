@@ -289,6 +289,37 @@ def step_page_weight(dry_run: bool, target_key: str) -> int:
     return run(cmd, dry_run=False, cwd=REPO_ROOT)
 
 
+def step_image_sizes(dry_run: bool, target_key: str) -> int:
+    """Post-deploy LIVE image-sizes gate (`scripts/check-image-sizes.mjs`): does every photo the framework draws ask for a
+    file the right width (its `sizes` against its drawn width and crop, at 375, 768 and 1440px)?
+
+    It runs beside the page-weight gate (same trigger) and after the upload for the same reason: a pre-deploy tier would
+    measure the OLD live code. A target with no entry in `scripts/data/image-sizes.json`, or no baseline yet (start one
+    with `--seed`), is skipped with a log line; a dry run only prints the command.
+    """
+    import json
+    data_file = REPO_ROOT / "scripts" / "data" / "image-sizes.json"
+    try:
+        data = json.loads(data_file.read_text(encoding="utf-8"))
+        sites, baseline = data["sites"], data.get("baseline", {})
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        err(f"[image-sizes] FAILED: cannot read the site list in {data_file}: {exc}")
+        return 2
+    if target_key not in sites:
+        log(f"[image-sizes] SKIPPED: no entry for {target_key} in scripts/data/image-sizes.json")
+        return 0
+    if target_key not in baseline:
+        log(f"[image-sizes] SKIPPED: {target_key} has no baseline yet; start one with "
+            f"node scripts/check-image-sizes.mjs --site {target_key} --seed")
+        return 0
+    node = "node.exe" if os.name == "nt" else "node"
+    cmd = [node, str(REPO_ROOT / "scripts" / "check-image-sizes.mjs"), "--site", target_key, "--check"]
+    if dry_run:
+        log(f"[image-sizes] SKIPPED (--dry-run); would run: {' '.join(cmd)}")
+        return 0
+    return run(cmd, dry_run=False, cwd=REPO_ROOT)
+
+
 def step_motion_qa(dry_run: bool, tier: str = "full", parallel: int = 1, uncommitted: list[str] | None = None,
                    skip_verify: bool = False) -> int:
     """Post-deploy LIVE motion regression check.

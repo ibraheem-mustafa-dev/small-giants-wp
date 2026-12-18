@@ -568,6 +568,8 @@ $sgs_rl_attrs  = array(
 	'logoDecorative' => $logo_decorative,
 	'logoLoading'    => is_string( $attributes['logoLoading'] ?? null ) ? $attributes['logoLoading'] : '',
 );
+// The logo's box per device (its width, max width and max height times its shape), so its `sizes` names the logo.
+$sgs_rl_avail  = sgs_logo_avail( $attributes, $sgs_logo_switch['source'], class_exists( 'Sgs_Layout_Width' ) ? Sgs_Layout_Width::own() : null );
 $sgs_rl_main   = array(
 	'html' => '',
 	'css'  => '',
@@ -587,6 +589,7 @@ if ( $has_svg_animation ) {
 		array(
 			'extra_class'    => 'sgs-responsive-logo__image sgs-responsive-logo__image--desktop',
 			'device_queries' => $sgs_logo_switch['queries'],
+			'avail'          => $sgs_rl_avail,
 		)
 	);
 } elseif ( '' !== $inline_logo_html ) {
@@ -599,6 +602,7 @@ if ( $has_svg_animation ) {
 			'sgs/responsive-logo',
 			array(
 				'extra_class' => 'sgs-responsive-logo__image sgs-responsive-logo__image--desktop',
+				'avail'       => $sgs_rl_avail,
 			)
 		);
 	}
@@ -611,6 +615,7 @@ if ( $has_svg_animation ) {
 		array(
 			'extra_class'    => 'sgs-responsive-logo__image sgs-responsive-logo__image--desktop',
 			'device_queries' => $sgs_logo_switch['queries'],
+			'avail'          => $sgs_rl_avail,
 		)
 	);
 	if ( '' === $sgs_rl_main['html'] ) {

@@ -193,13 +193,16 @@ if ( ! class_exists( 'Sgs_Layout_Width' ) ) {
 					'row'  => $own,
 					'cell' => $own,
 				);
-				// A layer block (`sgs/decorative-image`) with a px `layerWidth` is that wide at most, so is everything inside it.
+				// A layer block (`sgs/decorative-image`) is its `layerWidth` wide at most, and so is everything inside it: a px,
+				// rem or em width caps the box, and a `%` or `calc()` width is that share of the box the layer is placed in
+				// (`row_share()`; a positioned layer's percentage resolves against it). Any other value (`max-content`, a
+				// token) leaves the box as wide as its parent's.
 				$layer = sgs_media_device_values( $attrs['layerWidth'] ?? null );
 				foreach ( sgs_media_devices() as $device ) {
-					$px = sgs_media_sizes_px( $layer[ $device ] );
-					if ( null !== $px ) {
-						$frame['row'][ $device ]  = self::capped( $frame['row'][ $device ], $px );
-						$frame['cell'][ $device ] = self::capped( $frame['cell'][ $device ], $px );
+					$share = is_string( $layer[ $device ] ?? null ) ? self::row_share( $layer[ $device ] ) : null;
+					if ( null !== $share && ( $share[0] > 0.0 || $share[1] > 0.0 ) ) {
+						$frame['row'][ $device ]  = self::share_of( $frame['row'][ $device ], $share[0], $share[1] );
+						$frame['cell'][ $device ] = self::share_of( $frame['cell'][ $device ], $share[0], $share[1] );
 					}
 				}
 				if ( 'woocommerce/product-template' === $name ) {

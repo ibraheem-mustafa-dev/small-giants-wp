@@ -46,9 +46,11 @@ if ( ! function_exists( 'sgs_pcm_source' ) ) {
 	 * @param int    $width  Pixel width, 0 when unknown.
 	 * @param int    $height Pixel height, 0 when unknown.
 	 * @param int    $id     Attachment id, 0 when none.
-	 * @return array|null `{desktop:{kind,id,url,width,height}}`, or null when there is no file.
+	 * @param string $size   The registered image size `$url` is (with an id: the attachment prints at that size and its
+	 *                       srcset, so a cropped copy keeps its shape); '' prints the full size.
+	 * @return array|null `{desktop:{kind,id,url,width,height[,size]}}`, or null when there is no file.
 	 */
-	function sgs_pcm_source( string $url, int $width = 0, int $height = 0, int $id = 0 ): ?array {
+	function sgs_pcm_source( string $url, int $width = 0, int $height = 0, int $id = 0, string $size = '' ): ?array {
 		$url = trim( $url );
 		if ( '' === $url && $id <= 0 ) {
 			return null;
@@ -60,15 +62,17 @@ if ( ! function_exists( 'sgs_pcm_source' ) ) {
 			}
 			list( $width, $height ) = $size;
 		}
-		return array(
-			'desktop' => array(
-				'kind'   => 'image',
-				'id'     => max( 0, $id ),
-				'url'    => $url,
-				'width'  => max( 0, $width ),
-				'height' => max( 0, $height ),
-			),
+		$file = array(
+			'kind'   => 'image',
+			'id'     => max( 0, $id ),
+			'url'    => $url,
+			'width'  => max( 0, $width ),
+			'height' => max( 0, $height ),
 		);
+		if ( $id > 0 && '' !== $size ) {
+			$file['size'] = $size;
+		}
+		return array( 'desktop' => $file );
 	}
 }
 
@@ -374,29 +378,34 @@ if ( ! function_exists( 'sgs_pcm_main_image' ) ) {
 
 if ( ! function_exists( 'sgs_pcm_thumb' ) ) {
 	/**
-	 * One thumbnail of the strip: the manifest's `{url, w, h, alt}` through the `thumb` slot.
+	 * One thumbnail of the strip: the manifest's `{id, url, w, h, alt}` through the `thumb` slot.
 	 *
 	 * Every thumbnail is the same slot, so the slot's rules print once, after the first one. A thumbnail sits in a hidden
-	 * or scrolling strip and never claims the page's eager loading.
+	 * or scrolling strip and never claims the page's eager loading. With the manifest's attachment `id` the thumbnail
+	 * prints at the `woocommerce_thumbnail` size the manifest's file is, with that size's srcset (its smaller square
+	 * copies), so a strip of small thumbnails fetches a small file.
 	 *
-	 * @param string $prefix Slot prefix (`thumb`).
-	 * @param array  $attrs  Block attributes.
-	 * @param string $uid    Scope class, without the dot.
-	 * @param array  $thumb  `{url, w, h, alt}`.
-	 * @param string $block  Block name.
-	 * @param bool   $first  Whether this is the strip's first thumbnail (it prints the rules).
+	 * @param string     $prefix Slot prefix (`thumb`).
+	 * @param array      $attrs  Block attributes.
+	 * @param string     $uid    Scope class, without the dot.
+	 * @param array      $thumb  `{id, url, w, h, alt}` (`id` optional).
+	 * @param string     $block  Block name.
+	 * @param bool       $first  Whether this is the strip's first thumbnail (it prints the rules).
+	 * @param array|null $avail  Per-device width models of one thumbnail (`Sgs_Layout_Width`), for its `sizes`; null keeps
+	 *                           the block's box.
 	 * @return string Markup, with the rules in a `<style>` for the first.
 	 */
-	function sgs_pcm_thumb( string $prefix, array $attrs, string $uid, array $thumb, string $block, bool $first ): string {
+	function sgs_pcm_thumb( string $prefix, array $attrs, string $uid, array $thumb, string $block, bool $first, ?array $avail = null ): string {
 		$out = sgs_pcm_render(
 			$prefix,
 			$attrs,
 			$uid,
 			array(
-				'source' => sgs_pcm_source( (string) ( $thumb['url'] ?? '' ), (int) ( $thumb['w'] ?? 0 ), (int) ( $thumb['h'] ?? 0 ) ),
+				'source' => sgs_pcm_source( (string) ( $thumb['url'] ?? '' ), (int) ( $thumb['w'] ?? 0 ), (int) ( $thumb['h'] ?? 0 ), (int) ( $thumb['id'] ?? 0 ), 'woocommerce_thumbnail' ),
 				'alt'    => (string) ( $thumb['alt'] ?? '' ),
 				'block'  => $block,
 				'hidden' => true,
+				'avail'  => $avail,
 			)
 		);
 		return $out['html'] . ( $first ? sgs_pcm_style( $out['css'] ) : '' );

@@ -45,6 +45,8 @@ if ( ! isset( $buybox_img_src ) ) {
 // (render.php), so the renderer gets the slot without them.
 $buybox_frame_class = 'product-card__media sgs-buybox__main-photo-frame ' . $uid . '-frame' . ( sgs_pcm_sized( $attributes, 'main' ) ? ' sgs-buybox__main-photo-frame--sized' : '' );
 $buybox_thumb_attrs = sgs_pcm_picture_attrs( $attributes, 'thumb' );
+// One thumbnail's width per device (gallery-width.php), so its `sizes` names the thumbnail, not the whole row.
+$buybox_thumb_avail = sgs_buybox_thumb_avail( $attributes, sgs_buybox_gallery_avail( $attributes, class_exists( 'Sgs_Layout_Width' ) ? Sgs_Layout_Width::own() : null ) );
 ?>
 <?php // ── Main image (mirrors product-card L684-717 exactly, minus the optional permalink wrap). ?>
 <div
@@ -81,7 +83,7 @@ $buybox_thumb_attrs = sgs_pcm_picture_attrs( $attributes, 'thumb' );
 		aria-current="<?php echo 0 === $buybox_thumb_idx ? 'true' : 'false'; ?>"
 		aria-label="<?php echo $buybox_thumb_aria_label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr applied above. ?>"
 	>
-		<?php echo sgs_pcm_thumb( 'thumb', $buybox_thumb_attrs, $uid . '-thumb', $buybox_thumb, 'sgs/buybox', 0 === $buybox_thumb_idx ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the renderer escapes. ?>
+		<?php echo sgs_pcm_thumb( 'thumb', $buybox_thumb_attrs, $uid . '-thumb', $buybox_thumb, 'sgs/buybox', 0 === $buybox_thumb_idx, $buybox_thumb_avail ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the renderer escapes. ?>
 	</button>
 	<?php endforeach; ?>
 </div>

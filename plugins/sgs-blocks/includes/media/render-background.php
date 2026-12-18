@@ -314,7 +314,7 @@ if ( ! function_exists( 'sgs_bg_media_html' ) ) {
 			$first = reset( $image_files );
 			$html .= sgs_media_picture(
 				array_map(
-					static fn( $s ) => $s ? array_intersect_key( $s, array_flip( array( 'id', 'url', 'width', 'height' ) ) ) : null,
+					static fn( $s ) => $s ? array_intersect_key( $s, array_flip( array( 'id', 'url', 'width', 'height', 'size' ) ) ) : null,
 					$images
 				),
 				array(

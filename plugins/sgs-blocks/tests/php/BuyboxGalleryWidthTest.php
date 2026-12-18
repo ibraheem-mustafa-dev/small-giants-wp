@@ -85,4 +85,34 @@ class BuyboxGalleryWidthTest extends TestCase {
 		// (1000 - 24) x 1.15 / 2.15 = 522.05.
 		$this->assertSame( 'min(522.05px, calc(53.49vw - 12.84px))', $this->sizes( array(), 'desktop' ) );
 	}
+
+	/** The `sizes` of one thumbnail at one device (gallery-width.php::sgs_buybox_thumb_avail). */
+	private function thumb_sizes( array $attrs, string $device ): string {
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/helpers-responsive.php';
+		$avail = sgs_buybox_thumb_avail( $attrs, sgs_buybox_gallery_avail( $attrs, Sgs_Layout_Width::own() ) );
+		return Sgs_Layout_Width::to_sizes( $avail[ $device ] );
+	}
+
+	public function test_a_rail_thumbnail_is_its_own_size_not_the_row(): void {
+		// The stylesheet's 64px, lifted 5% when selected: 67.2px, never the whole row.
+		$this->assertSame( '(max-width: 67.2px) 100vw, 67.2px', $this->thumb_sizes( array(), 'mobile' ) );
+		$this->assertStringContainsString( '67.2px', $this->thumb_sizes( array(), 'desktop' ) );
+	}
+
+	public function test_a_thumb_size_setting_cascades_to_the_narrower_devices(): void {
+		$attrs = array(
+			'galleryThumbSize'   => array( 'desktop' => '88px', 'mobile' => '60px' ),
+			'thumbSelectedScale' => 100,
+		);
+		$this->assertStringContainsString( '88px', $this->thumb_sizes( $attrs, 'desktop' ) );
+		$this->assertStringContainsString( '88px', $this->thumb_sizes( $attrs, 'tablet' ), 'tablet takes the desktop size' );
+		$this->assertSame( '(max-width: 60px) 100vw, 60px', $this->thumb_sizes( $attrs, 'mobile' ) );
+		$this->assertStringContainsString( '48px', $this->thumb_sizes( array( 'galleryThumbSize' => array( 'desktop' => '30px' ), 'thumbSelectedScale' => 100 ), 'desktop' ), 'never below the 48px floor' );
+	}
+
+	public function test_a_thumbs_per_row_grid_divides_the_gallery_column(): void {
+		// Four per row on a phone: a quarter of the stacked row.
+		$this->assertSame( '25vw', $this->thumb_sizes( array( 'thumbsPerRow' => array( 'mobile' => 4 ), 'thumbSelectedScale' => 100 ), 'mobile' ) );
+		$this->assertNull( sgs_buybox_thumb_avail( array(), null ), 'an unknown gallery column gives no model' );
+	}
 }

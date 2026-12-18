@@ -1,0 +1,46 @@
+{
+  "_note": "Data for scripts/check-image-sizes.mjs: the widths each page is loaded at, the ratio limits (asked width over needed width) and, per site, its pages and the findings left to fix (baseline: only fixes remove an entry; a new finding is fixed in the width model, never added here).",
+  "overMax": 2,
+  "underMin": 0.85,
+  "widths": [
+    375,
+    768,
+    1440
+  ],
+  "sites": {
+    "local-mamas": {
+      "url": "http://localhost:8084",
+      "pages": [
+        "/",
+        "/shop/",
+        "/product/lactation-cookies/",
+        "/help/"
+      ]
+    },
+    "mamas-test": {
+      "url": "https://mamasmunches.com",
+      "pages": [
+        "/",
+        "/shop/",
+        "/product/lactation-cookies/",
+        "/help/"
+      ]
+    },
+    "sandybrown": {
+      "url": "https://sandybrown-nightingale-600381.hostingersite.com",
+      "pages": [
+        "/",
+        "/shop/",
+        "/product/classic-lactation-cookies/"
+      ]
+    }
+  },
+  "baseline": {
+    "local-mamas": {
+      "/product/lactation-cookies/|375|sgs-buybox|WhatsApp-Image-2026-11-25-at-02.18.02-2.jpeg": 0.76,
+      "/product/lactation-cookies/|768|sgs-buybox|WhatsApp-Image-2026-11-25-at-02.18.02-2.jpeg": 0.76,
+      "/|1440|sgs-media|gift-box-heart-light.jpg": 0.79,
+      "/product/lactation-cookies/|1440|sgs-buybox|WhatsApp-Image-2026-11-25-at-02.18.02-2.jpeg": 0.75
+    }
+  }
+}

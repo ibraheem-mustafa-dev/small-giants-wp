@@ -122,6 +122,74 @@ if ( ! function_exists( 'sgs_logo_switched_source' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_logo_avail' ) ) {
+	/**
+	 * The width model of a logo's box per device, for its `sizes`: the box it sits in (`Sgs_Layout_Width::own()`) held to
+	 * the logo's own px width (`width`, `widthTablet`, `widthMobile`, set only when the author set them), its `maxWidth`,
+	 * and its `maxHeight` times the logo's shape (a header logo is usually sized by height alone). A device without its own
+	 * value takes the wider device's, as the scoped rules cascade. The shape is the widest of the files the Source names,
+	 * so the figure is never below the drawn box.
+	 *
+	 * @param array      $attributes Block attributes (`width`, `widthTablet`, `widthMobile`, `maxWidth`, `maxHeight`).
+	 * @param mixed      $source     The logo's Source object `{desktop,tablet,mobile}`.
+	 * @param array|null $own        The block's own box per device; null when the layout is unknown.
+	 * @return array|null Device => `{vw, off, cap}`; null when the layout is unknown.
+	 */
+	function sgs_logo_avail( array $attributes, $source, ?array $own ): ?array {
+		if ( null === $own || ! class_exists( 'Sgs_Layout_Width' ) || ! function_exists( 'sgs_media_sizes_px' ) ) {
+			return null;
+		}
+		$shape = 0.0;
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
+			$entry = sgs_logo_device_entry( $source, $device );
+			if ( null === $entry ) {
+				continue;
+			}
+			$w = absint( $entry['width'] ?? 0 );
+			$h = absint( $entry['height'] ?? 0 );
+			if ( ( $w <= 0 || $h <= 0 ) && absint( $entry['id'] ?? 0 ) > 0 && function_exists( 'sgs_media_attachment_size' ) ) {
+				list( $w, $h ) = sgs_media_attachment_size( absint( $entry['id'] ) );
+			}
+			if ( $w > 0 && $h > 0 ) {
+				$shape = max( $shape, $w / $h );
+			}
+		}
+		$px        = static function ( $value ): ?float {
+			if ( is_numeric( $value ) ) {
+				return (float) $value > 0 ? (float) $value : null;
+			}
+			return is_string( $value ) ? sgs_media_sizes_px( trim( $value ) ) : null;
+		};
+		$widths    = array(
+			'desktop' => isset( $attributes['width'] ) ? $px( $attributes['width'] ) : null,
+			'tablet'  => isset( $attributes['widthTablet'] ) ? $px( $attributes['widthTablet'] ) : null,
+			'mobile'  => isset( $attributes['widthMobile'] ) ? $px( $attributes['widthMobile'] ) : null,
+		);
+		$max_w     = function_exists( 'sgs_responsive_normalise_object' ) ? sgs_responsive_normalise_object( $attributes['maxWidth'] ?? null ) : array();
+		$max_h     = function_exists( 'sgs_responsive_normalise_object' ) ? sgs_responsive_normalise_object( $attributes['maxHeight'] ?? null ) : array();
+		$held      = array(
+			'width'  => null,
+			'max_w'  => null,
+			'max_h'  => null,
+		);
+		$out       = array();
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
+			if ( ! isset( $own[ $device ] ) ) {
+				return null;
+			}
+			$held['width'] = $widths[ $device ] ?? $held['width'];
+			$held['max_w'] = $px( $max_w[ $device ] ?? null ) ?? $held['max_w'];
+			$held['max_h'] = $px( $max_h[ $device ] ?? null ) ?? $held['max_h'];
+			$model         = $own[ $device ];
+			$model         = Sgs_Layout_Width::capped( $model, $held['width'] );
+			$model         = Sgs_Layout_Width::capped( $model, $held['max_w'] );
+			$model         = Sgs_Layout_Width::capped( $model, $shape > 0 && null !== $held['max_h'] ? $held['max_h'] * $shape : null );
+			$out[ $device ] = $model;
+		}
+		return $out;
+	}
+}
+
 if ( ! function_exists( 'sgs_logo_render' ) ) {
 	/**
 	 * Print one logo slot through the shared media renderer.

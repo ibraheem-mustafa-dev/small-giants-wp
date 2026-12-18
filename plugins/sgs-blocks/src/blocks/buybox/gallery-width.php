@@ -72,3 +72,50 @@ if ( ! function_exists( 'sgs_buybox_gallery_avail' ) ) {
 		return $out;
 	}
 }
+
+if ( ! function_exists( 'sgs_buybox_thumb_avail' ) ) {
+	/**
+	 * The width model of one gallery thumbnail per device, for the thumbnails' `sizes`.
+	 *
+	 * At a device whose `thumbsPerRow` is 1 to 8 (an unset tablet or mobile takes the next larger device's, as
+	 * extras.php prints it) the strip is a grid of that many equal columns filling the gallery column, so a thumbnail is
+	 * the column over that count (the gaps left in, an upper bound). Otherwise the strip is the fixed-size rail: a
+	 * thumbnail is `galleryThumbSize` at that device (px, rem or em; a device without its own value takes the wider
+	 * device's, as the scoped custom property cascades) or the stylesheet's 64px, never below the 48px floor, and never
+	 * wider than the gallery column. The selected thumbnail is drawn `thumbSelectedScale` larger, so every figure is
+	 * scaled up by it.
+	 *
+	 * @param array      $attributes Buy box attributes.
+	 * @param array|null $gallery    The gallery column per device (`sgs_buybox_gallery_avail()`); null when unknown.
+	 * @return array|null Device => `{vw, off, cap}`; null when the gallery column is unknown.
+	 */
+	function sgs_buybox_thumb_avail( array $attributes, ?array $gallery ): ?array {
+		if ( null === $gallery || ! function_exists( 'sgs_responsive_normalise_object' ) || ! function_exists( 'sgs_media_sizes_px' ) ) {
+			return null;
+		}
+		$per_row  = sgs_responsive_normalise_object( $attributes['thumbsPerRow'] ?? array() );
+		$sizes    = sgs_responsive_normalise_object( is_array( $attributes['galleryThumbSize'] ?? null ) ? $attributes['galleryThumbSize'] : array() );
+		$scale    = max( 1.0, (float) ( $attributes['thumbSelectedScale'] ?? 105 ) / 100 );
+		$count    = 0;
+		$size_px  = 64.0;
+		$out      = array();
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
+			if ( ! isset( $gallery[ $device ] ) ) {
+				return null;
+			}
+			if ( is_numeric( $per_row[ $device ] ?? null ) ) {
+				$count = max( 0, min( 8, (int) $per_row[ $device ] ) );
+			}
+			$value = $sizes[ $device ] ?? null;
+			if ( is_numeric( $value ) && (float) $value > 0 ) {
+				$size_px = (float) $value;
+			} elseif ( is_string( $value ) && null !== sgs_media_sizes_px( trim( $value ) ) ) {
+				$size_px = (float) sgs_media_sizes_px( trim( $value ) );
+			}
+			$out[ $device ] = $count > 0
+				? Sgs_Layout_Width::scaled( Sgs_Layout_Width::divided( $gallery[ $device ], $count ), $scale )
+				: Sgs_Layout_Width::capped( $gallery[ $device ], max( 48.0, $size_px ) * $scale );
+		}
+		return $out;
+	}
+}

@@ -761,6 +761,60 @@ def self_test_page_weight() -> list[str]:
     return failures
 
 
+def self_test_image_sizes() -> list[str]:
+    """Self-test: the live image-sizes gate builds its command for a site with a baseline, skips a site with no data
+    entry or no baseline yet, and only logs on a dry run (no deploy, no network). Each check is proven red on a planted
+    fault."""
+    failures: list[str] = []
+
+    def captured(step, *args) -> tuple[list[list[str]], str]:
+        seen: list[list[str]] = []
+        original = deploy_verify.run
+        deploy_verify.run = lambda cmd, **kw: seen.append([Path(c).name if i < 2 else c for i, c in enumerate(cmd)]) or 0
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                step(*args)
+        finally:
+            deploy_verify.run = original
+        return seen, buf.getvalue()
+
+    node = "node.exe" if os.name == "nt" else "node"
+    want = [[node, "check-image-sizes.mjs", "--site", "local-mamas", "--check"]]
+
+    def check_cmd(step) -> list[str]:
+        got, _ = captured(step, False, "local-mamas")
+        return [] if got == want else [f"command is {got}, not {want}"]
+
+    def check_skips(step) -> list[str]:
+        problems = []
+        for target, why in (("no-such-target", "no entry"), ("sandybrown", "no baseline")):
+            got, text = captured(step, False, target)
+            if got or "SKIPPED" not in text:
+                problems.append(f"{why}: ran {got} / logged {text!r}")
+        return problems
+
+    def check_dry(step) -> list[str]:
+        got, text = captured(step, True, "local-mamas")
+        return [] if not got and "check-image-sizes.mjs --site local-mamas --check" in text else [f"dry run ran {got} / logged {text!r}"]
+
+    real = deploy_verify.step_image_sizes
+    cases = [
+        ("the command names the site and --check", check_cmd(real),
+         check_cmd(lambda d, t: deploy_verify.run(["node", "check-image-sizes.mjs", "--site", t], dry_run=False))),
+        ("a site with no entry or no baseline is skipped", check_skips(real),
+         check_skips(lambda d, t: deploy_verify.run(["node", "check-image-sizes.mjs", "--site", t, "--check"], dry_run=False))),
+        ("a dry run logs the command and runs nothing", check_dry(real), check_dry(lambda d, t: deploy_verify.step_image_sizes(False, t))),
+    ]
+    for label, real_problems, planted_problems in cases:
+        print(f"  [image-sizes case] {label}: real={'GREEN' if not real_problems else 'RED'}; "
+              f"planted fault={'RED' if planted_problems else 'GREEN (check is vacuous)'}")
+        failures.extend(f"image-sizes: {label}: {p}" for p in real_problems)
+        if not planted_problems:
+            failures.append(f"image-sizes NEGATIVE CONTROL: {label}: the planted fault was not detected, so the check cannot fail")
+    return failures
+
+
 def self_test_upload_resume() -> list[str]:
     """Self-test case 21: the tarball upload resumes after a dropped connection (no network).
 
@@ -1232,6 +1286,7 @@ def self_test() -> int:
     failures.extend(self_test_timing())
     failures.extend(self_test_motion_qa_args())
     failures.extend(self_test_page_weight())
+    failures.extend(self_test_image_sizes())
     failures.extend(self_test_litespeed_probe())
     failures.extend(self_test_purge_legs())
     failures.extend(self_test_oldshape_fetch())

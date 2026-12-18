@@ -334,7 +334,18 @@ class MediaLayoutSizesTest extends TestCase {
 		// Six columns would divide the row to ~16.7vw, below a 300px card: the fixed width is the figure.
 		$this->assertSame( '(max-width: 300px) 100vw, 300px', sgs_media_sizes_for_width( null, false, 6, null, $own['mobile'], '300px' ) );
 		$this->assertSame( '16.67vw', sgs_media_sizes_for_width( null, false, 6, null, $own['mobile'], null ) );
-		$this->assertSame( '16.67vw', sgs_media_sizes_for_width( null, false, 6, null, $own['mobile'], '50%' ), 'a non-px card width is ignored' );
+		$this->assertSame( '16.67vw', sgs_media_sizes_for_width( null, false, 6, null, $own['mobile'], 'var(--card)' ), 'an unreadable card width keeps the column division' );
+	}
+
+	public function test_a_share_or_vw_item_width_sizes_the_card_not_the_columns(): void {
+		$this->open( $this->container( array( 'contentWidth' => array( 'desktop' => 'full' ) ) ), $this->leaf() );
+		$own = Sgs_Layout_Width::own();
+		// The footer gallery of a shop: a swipe row of 44% cards, one column. The card, not the row, is the figure.
+		$this->assertSame( '44vw', sgs_media_sizes_for_width( null, false, 1, null, $own['mobile'], '44%' ) );
+		$this->assertSame( '50vw', sgs_media_sizes_for_width( null, false, 6, null, $own['mobile'], '50%' ), 'a share replaces the column division' );
+		$this->assertSame( 'calc(50vw - 7px)', sgs_media_sizes_for_width( null, false, 1, null, $own['mobile'], 'calc((100% - 14px) / 2)' ) );
+		$this->assertSame( '60vw', sgs_media_sizes_for_width( null, false, 1, null, $own['mobile'], '60vw' ) );
+		$this->assertSame( '100vw', sgs_media_sizes_for_width( null, false, 1, null, $own['mobile'], '150vw' ), 'a vw card is never wider than the viewport' );
 	}
 
 	public function test_a_layer_with_a_px_width_holds_everything_inside_it(): void {
@@ -345,7 +356,18 @@ class MediaLayoutSizesTest extends TestCase {
 		);
 		$this->assertSame( '(max-width: 303px) 100vw, 303px', $this->sizes( 'desktop' ) );
 		$this->assertSame( '(max-width: 188px) 100vw, 188px', $this->sizes( 'tablet' ) );
-		$this->assertSame( '100vw', $this->sizes( 'mobile' ), 'a width that is not px leaves the box at the row' );
+		$this->assertSame( '100vw', $this->sizes( 'mobile' ), 'a width that is no length (max-content) leaves the box at the row' );
+	}
+
+	public function test_a_layer_with_a_share_width_takes_that_share_of_its_box(): void {
+		// The layered hero cards of a shop: 46% and calc() of the hero they are placed in, not the whole row.
+		$this->open(
+			$this->container( array( 'contentWidth' => array( 'desktop' => 'full' ) ) ),
+			$this->leaf( array( 'layerWidth' => array( 'desktop' => '46%', 'mobile' => 'calc(50% - 10px)' ) ), 'sgs/decorative-image' ),
+			$this->leaf()
+		);
+		$this->assertSame( '46vw', $this->sizes( 'desktop' ) );
+		$this->assertSame( 'calc(50vw - 10px)', $this->sizes( 'mobile' ) );
 	}
 
 	private function grid( array $over = array() ): array {

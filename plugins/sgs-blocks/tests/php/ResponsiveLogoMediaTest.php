@@ -226,6 +226,34 @@ final class ResponsiveLogoMediaTest extends TestCase {
 		$this->assertStringNotContainsString( 'filter:brightness', $auto['css'] );
 	}
 
+	public function test_the_logo_asks_for_its_own_width_not_the_row(): void {
+		$this->logo( array( 'logoSource' => array( 'desktop' => self::DESKTOP ) ) );
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/media/layout-width.php';
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/helpers-logo-media.php';
+		Sgs_Layout_Width::reset();
+		Sgs_Layout_Width::open_frame(
+			array(
+				'blockName' => 'sgs/responsive-logo',
+				'attrs'     => array(),
+			)
+		);
+		$own    = Sgs_Layout_Width::own();
+		$source = array(
+			'desktop' => self::DESKTOP,
+			'mobile'  => self::COMPACT,
+		);
+		// A header logo sized by height alone: 48px tall x the widest file's shape (400 / 100) = 192px; 40px on a phone.
+		$avail = sgs_logo_avail( array( 'maxHeight' => array( 'desktop' => '48px', 'mobile' => '40px' ) ), $source, $own );
+		$this->assertSame( '(max-width: 192px) 100vw, 192px', Sgs_Layout_Width::to_sizes( $avail['desktop'] ) );
+		$this->assertSame( '(max-width: 192px) 100vw, 192px', Sgs_Layout_Width::to_sizes( $avail['tablet'] ), 'tablet takes the desktop height' );
+		$this->assertSame( '(max-width: 160px) 100vw, 160px', Sgs_Layout_Width::to_sizes( $avail['mobile'] ) );
+		// A px width and a max width cap it too; the smaller figure wins.
+		$avail = sgs_logo_avail( array( 'width' => 150, 'maxWidth' => array( 'desktop' => '120px' ) ), $source, $own );
+		$this->assertSame( '(max-width: 120px) 100vw, 120px', Sgs_Layout_Width::to_sizes( $avail['desktop'] ) );
+		$this->assertSame( '100vw', Sgs_Layout_Width::to_sizes( sgs_logo_avail( array(), $source, $own )['desktop'] ), 'nothing set: the logo fills its column' );
+		$this->assertNull( sgs_logo_avail( array(), $source, null ) );
+	}
+
 	public function test_a_max_height_caps_every_media_element_and_frees_the_width(): void {
 		$css = $this->logo_css( array( 'logoSource' => array( 'desktop' => self::DESKTOP ), 'maxHeight' => array( 'desktop' => '48px' ) ) );
 		$this->assertStringContainsString( ' .sgs-media-el', $css );

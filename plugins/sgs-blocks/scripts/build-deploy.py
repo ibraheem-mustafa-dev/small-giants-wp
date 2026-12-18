@@ -63,7 +63,7 @@ from deploy_timing import finish as finish_timings, record as record_stage, stag
 from deploy_ship import SHIP_APPLY_FAILED, SHIP_STAGE_FAILED, SHIP_TREE_DIFFERS, SHIP_UPLOAD_FAILED, run_isolated, step_build, step_collect, step_local_cleanup, step_ship
 from deploy_qa_tier import motion_qa_action, shipped_uncommitted
 from deploy_litespeed_probe import step_litespeed_probe
-from deploy_verify import page_weight_wanted, step_first_paint, step_motion_qa, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_verify, step_verify_payload, step_verify_theme_json
+from deploy_verify import page_weight_wanted, step_first_paint, step_image_sizes, step_motion_qa, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_verify, step_verify_payload, step_verify_theme_json
 
 
 # The pre-build checks that read the target run side by side, at most this many SSH connections at once.
@@ -249,8 +249,10 @@ def parse_args() -> argparse.Namespace:
                         "the target needs an entry in scripts/data/first-paint.json")
     p.add_argument("--page-weight", action="store_true",
                    help="after the upload, run the live page-weight gate (transferred CSS < 100 KB and JS < 50 KB per page, "
-                        "with a baseline that only shrinks) against this target; always on with --motion-qa-tier full. "
-                        "The target needs an entry in scripts/data/page-weight.json")
+                        "with a baseline that only shrinks) against this target, then the live image-sizes gate (every "
+                        "photo asks for a file within 2x of its drawn width, scripts/check-image-sizes.mjs); always on with "
+                        "--motion-qa-tier full. The target needs an entry in scripts/data/page-weight.json (and, for the "
+                        "image check, a seeded baseline in scripts/data/image-sizes.json)")
     p.add_argument("--full-upload", action="store_true",
                    help="Send the whole payload instead of only the files the site lacks (deploy_delta.py). The "
                         "deploy falls back to this by itself when the live tree cannot be listed or a delta fails "
@@ -650,6 +652,12 @@ def main() -> int:
         if rc != 0:
             print("[DEPLOYED-BUT-PAGE-WEIGHT-FAILED] the deploy completed and the payload matches, but a page's transferred CSS "
                   "or JS rose above its baseline (or above the budget it was under). Read the table above.", flush=True)
+            return 1
+        rc = timed("image-sizes", step_image_sizes, args.dry_run, target_key)
+        if rc != 0:
+            print("[DEPLOYED-BUT-IMAGE-SIZES-FAILED] the deploy completed and the payload matches, but a photo now asks the "
+                  "browser for a file far wider or narrower than it is drawn (NEW or WORSE lines above). Fix the width model "
+                  "in plugins/sgs-blocks/includes/media/.", flush=True)
             return 1
 
     # Post-deploy structural gate: live scoped-selector match audit.
