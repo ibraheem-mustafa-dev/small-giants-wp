@@ -7,3 +7,7 @@
 - Task 4: complete, merged on main in 32608d2a5 (parts A to E on fix/border-4, reports E:/sgs-tmp/border-sdd/task-4b..4e-report.md; build with every fast gate passes; browser read at 375/768/1440 and editor read on local-sandybrown; review: one /code-review of all settings merges in plan `plans/archive/2026-12-05-settings-tracks-finish.md` Task 2)
 - Task 5: complete (5 December: render-scope, render-check on local-mamas with 29 states differing and none visibly, editor check of local-mamas clean, docs a0246fd93, branches deleted; plan archived)
 - Shop plan Task 2: complete (first part 1880fb6af; the rest merged 132ff3692, gates, build, PHP suite and browser read clean)
+
+# SDD progress: Front H first wave (plan .claude/reports/2026-12-17-register/groups-by-cause.md "First wave ... (settled 18 December)")
+
+Briefs and shared instructions: E:/sgs-tmp/wave1/ (COMMON.md, builder-<N>-brief.md); reports E:/sgs-tmp/wave1/b<N>-report.md; run-copy locks E:/sgs-tmp/full-runs/locks/. Dispatched 18 December: builders 1 to 5.
