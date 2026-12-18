@@ -95,6 +95,11 @@ function measurePage() {
     const cs = getComputedStyle(img);
     let w = img.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     let h = img.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    // A box with no client size (display: contents) has no layout box of its own: its outline is all there is.
+    if (img.clientWidth === 0 || img.clientHeight === 0) {
+      const r = img.getBoundingClientRect();
+      return { width: r.width, height: r.height };
+    }
     for (let el = img; el && el !== document.documentElement; el = el.parentElement) {
       const s = getComputedStyle(el);
       if (s.transform && s.transform !== 'none') {
