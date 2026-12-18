@@ -42,6 +42,13 @@ function foldGrid( reads, w, rootId, id ) {
 		declared?.[ rootId ] && delete declared[ rootId ][ p ];
 		undefined !== declared?.[ id ]?.[ p ] && declared[ rootId ] && ( declared[ rootId ][ p ] = declared[ id ][ p ] );
 	}
+	// The hero's own element now lays out the wrapper's items, so a gap or a track list on it is judged by the wrapper's layout (its
+	// display and the children it lays out), not by the hero's own box as a block with nothing to separate (lib/fill-prop.mjs::gapPaintsNothing).
+	if ( moved.includes( 'display' ) ) {
+		own.layoutDisplay = wrapper.layoutDisplay ?? wrapper.styles.display;
+		undefined !== wrapper.layoutChildren ? ( own.layoutChildren = wrapper.layoutChildren ) : delete own.layoutChildren;
+		undefined !== wrapper.layoutLines ? ( own.layoutLines = wrapper.layoutLines ) : delete own.layoutLines;
+	}
 	return moved;
 }
 

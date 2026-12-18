@@ -121,20 +121,20 @@ const snap = ( styles ) => ( { styles, pseudo: {}, rect: { x: 0, y: 0, w: 300, h
 const GRID_READ = { 1440: { cols: '613.188px 554.797px', declared: 'minmax(0px, 1.05fr) minmax(0px, 0.95fr)', gap: '72px' }, 768: { cols: '704px', declared: '1fr', gap: '44px' }, 375: { cols: '335px', declared: '1fr', gap: '36px' } };
 const skeleton = ( wrappers = { grid: { tpl: 'Root/329#0' }, media: { tpl: 'Root/340#0' }, mediaSlot: MEDIA } ) => [ { name: 'sgs/hero', attributes: { variant: 'split' }, draftRef: { tpl: 'Root/316#0' }, draftSlots: { [ CONTENT ]: { tpl: 'Root/330#0' }, [ MEDIA ]: { tpl: 'Root/341#0' } }, draftHostWrappers: wrappers, innerBlocks: [] } ];
 
-function readsFor( nodes, { grid = ( w ) => ( { display: 'grid', 'grid-template-columns': GRID_READ[ w ].cols, 'row-gap': GRID_READ[ w ].gap, 'column-gap': GRID_READ[ w ].gap, 'align-items': 'center' } ), gridDeclared = ( w ) => ( { 'grid-template-columns': GRID_READ[ w ].declared, gap: GRID_READ[ w ].gap, 'align-items': 'center' } ), media = () => ( { 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' } ), mediaDeclared = () => ( {} ), part = () => ( {} ), partDeclared = () => ( {} ), drawn = () => true } = {} ) {
+function readsFor( nodes, { grid = ( w ) => ( { display: 'grid', 'grid-template-columns': GRID_READ[ w ].cols, 'row-gap': GRID_READ[ w ].gap, 'column-gap': GRID_READ[ w ].gap, 'align-items': 'center' } ), gridDeclared = ( w ) => ( { 'grid-template-columns': GRID_READ[ w ].declared, gap: GRID_READ[ w ].gap, 'align-items': 'center' } ), media = () => ( { 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' } ), mediaDeclared = () => ( {} ), part = () => ( {} ), partDeclared = () => ( {} ), drawn = () => true, layout = false } = {} ) {
 	const id = ( slot ) => nodes[ 0 ].targets.find( ( t ) => t.slot === slot )?.id;
 	const widths = {};
 	const declared = {};
 	for ( const w of W ) {
 		widths[ w ] = {
-			[ id( '' ) ]: snap( { display: 'block', 'grid-template-columns': 'none', 'row-gap': 'normal', 'column-gap': 'normal', 'align-items': 'normal', 'padding-top': '64px' } ),
+			[ id( '' ) ]: { ...snap( { display: 'block', 'grid-template-columns': 'none', 'row-gap': 'normal', 'column-gap': 'normal', 'align-items': 'normal', 'padding-top': '64px' } ), ...( layout ? { layoutDisplay: 'block', layoutChildren: 3 } : {} ) },
 			[ id( CONTENT ) ]: snap( { 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' } ),
 			[ id( MEDIA ) ]: snap( { 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px', ...part( w ) } ),
 		};
 		declared[ w ] = { [ id( '' ) ]: {}, [ id( CONTENT ) ]: {}, [ id( MEDIA ) ]: partDeclared( w ) };
 		if ( id( HOST_GRID_SLOT ) ) {
 			// A width the wrapper is not drawn at reads as missing, whatever styles the browser still reports.
-			widths[ w ][ id( HOST_GRID_SLOT ) ] = { ...snap( grid( w ) ), ...( drawn( w ) ? {} : { missing: true } ) };
+			widths[ w ][ id( HOST_GRID_SLOT ) ] = { ...snap( grid( w ) ), ...( layout ? { layoutDisplay: grid( w ).display, layoutChildren: 2 } : {} ), ...( drawn( w ) ? {} : { missing: true } ) };
 			declared[ w ][ id( HOST_GRID_SLOT ) ] = gridDeclared( w );
 		}
 		if ( id( HOST_MEDIA_SLOT ) ) {
@@ -145,14 +145,14 @@ function readsFor( nodes, { grid = ( w ) => ( { display: 'grid', 'grid-template-
 	return { widths, declared, sweep: { [ id( '' ) ]: { 'column-gap': [ { width: 1440, value: 'normal' } ] }, [ id( HOST_GRID_SLOT ) ]: { gap: [ { width: 1440, value: '72px' } ] } }, origin: 'http://127.0.0.1:1' };
 }
 
-function fill( { wrappers, ...o } = {}, fold = true ) {
+function fill( { wrappers, cal = heroRecord, ...o } = {}, fold = true ) {
 	const sk = skeleton( wrappers );
 	const nodes = skeletonNodes( sk );
 	const tree = cleanTree( sk );
 	addRefs( tree, 'page' );
 	const reads = readsFor( nodes, o );
 	const lines = fold ? foldHostWrappers( reads, nodes ) : [];
-	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => heroRecord, fixtures: null, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => cal, fixtures: null, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
 	return { out, node: tree[ 0 ], lines, reads, nodes };
 }
 
@@ -222,4 +222,42 @@ test( 'the key is a draft key: stripped from the block tree, checked, paired wit
 	const named = namedReads( sk );
 	assert.equal( named.has( 'Root/329#0' ) || named.has( 'Root/340#0' ), false, 'paint conservation counts the wrappers as unread paint' );
 	assert.equal( named.get( 'Root/330#0' ), 'full', 'the content column is read in full (control)' );
+} );
+
+// ---- The folded grid keeps its layout for the gap judge, and a centring grid still writes alignItems (IN-170, IN-197, MM-091) ----
+
+test( 'MUST FAIL: the wrapper\'s gap is judged by the wrapper\'s grid layout once it is the hero\'s, not by the hero\'s own block box (IN-170)', () => {
+	const { node, reads } = fill( { layout: true } );
+	assert.equal( reads.widths[ 1440 ][ '0:' ].layoutDisplay, 'grid', 'the hero\'s read now carries the wrapper\'s layout' );
+	assert.equal( reads.widths[ 1440 ][ '0:' ].layoutChildren, 2 );
+	assert.deepEqual( node.attributes.gap, { mobile: '36px', tablet: '44px', desktop: '72px' }, 'the gap a grid of two items paints is written' );
+} );
+
+test( 'negative control: a flex wrapper keeps the hero\'s own block layout, so the hero\'s display is not made a grid', () => {
+	const flex = fill( { layout: true, grid: ( w ) => ( { display: 'flex', 'grid-template-columns': 'none', 'row-gap': GRID_READ[ w ].gap, 'column-gap': GRID_READ[ w ].gap, 'align-items': 'center' } ) } );
+	assert.equal( flex.reads.widths[ 1440 ][ '0:' ].layoutDisplay, 'block' );
+} );
+
+// A hero whose own default paint already centres its items (the site look measured `align-items: center` on the root): the draft's
+// centring grid is equal to it, yet the block fills its media into the row unless alignItems is set.
+const centring = () => {
+	const cal = JSON.parse( JSON.stringify( heroRecord ) );
+	for ( const w of Object.keys( cal.elements[ '' ] ) ) {
+		cal.elements[ '' ][ w ][ 'align-items' ] = 'center';
+	}
+	return cal;
+};
+
+test( 'MUST FAIL: a draft grid that centres its items is written alignItems although the block\'s own paint already centres (IN-197, MM-091)', () => {
+	const { node, out } = fill( { cal: centring(), layout: true } );
+	assert.equal( node.attributes.alignItems?.desktop, 'center', JSON.stringify( node.attributes.alignItems ) );
+	assert.ok( out.notes.some( ( n ) => /lib\/fill-split-align\.mjs/.test( n ) ), 'the pass says it wrote it' );
+	assert.ok( ! ( out.settled || [] ).some( ( r ) => 'align-items' === r.property && '' === r.slot && 'equal' === r.reason ), 'no equal row is left for it' );
+} );
+
+test( 'negative controls: a draft grid that stretches its items, a hero with no dissolved wrapper and a hero that already holds alignItems get no write from the pass', () => {
+	const stretch = fill( { cal: centring(), layout: true, grid: ( w ) => ( { display: 'grid', 'grid-template-columns': GRID_READ[ w ].cols, 'row-gap': GRID_READ[ w ].gap, 'column-gap': GRID_READ[ w ].gap, 'align-items': 'normal' } ), gridDeclared: ( w ) => ( { gap: GRID_READ[ w ].gap } ) } );
+	assert.equal( stretch.out.notes.some( ( n ) => /lib\/fill-split-align\.mjs/.test( n ) ), false );
+	const none = fill( { cal: centring(), layout: true }, false );
+	assert.equal( none.out.notes.some( ( n ) => /lib\/fill-split-align\.mjs/.test( n ) ), false );
 } );

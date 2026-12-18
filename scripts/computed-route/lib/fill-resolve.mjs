@@ -28,6 +28,7 @@ import { placeStretched } from './fill-stretched-width.mjs';
 import { placeSharedBox } from './fill-shared-box.mjs';
 import { soleAxis } from './fill-sole-axis.mjs';
 import { crossStart, crossStretch } from './fill-cross-start.mjs';
+import { splitMediaAlign } from './fill-split-align.mjs';
 import { lookValues } from './fill-look-values.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
@@ -436,6 +437,8 @@ export function fillTree( opts ) {
 	crossStart( st, readable );
 	// A flex column the draft starts, whose children fill the line by a declared 100% the block has no setting for, stretches (lib/fill-cross-start.mjs::crossStretch).
 	crossStretch( st, readable );
+	// A split block whose draft grid centres its items, where the block fills its media into the row unless align-items is set (lib/fill-split-align.mjs).
+	splitMediaAlign( st, readable );
 	// A property family the skeleton leaves to a part of the same draft element is the part's alone (lib/fill-child-held.mjs::rootApartWrites).
 	rootApartWrites( st );
 	listLostSpacing( st );
