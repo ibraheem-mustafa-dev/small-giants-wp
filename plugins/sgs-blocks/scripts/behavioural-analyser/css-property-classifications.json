@@ -7747,15 +7747,6 @@
     },
     {
       "slug": "sgs/buybox",
-      "attr": "pickTileColumns",
-      "fields": {
-        "css_property": "grid-template-columns",
-        "css_layer": "GRID",
-        "css_element": "pick-tile-columns"
-      }
-    },
-    {
-      "slug": "sgs/buybox",
       "attr": "pickTileGap",
       "fields": {
         "css_property": "gap",
@@ -43342,6 +43333,15 @@
         "css_property": "color",
         "role": "color",
         "css_element": "pick-option"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "pickTileColumns",
+      "fields": {
+        "css_property": "grid-template-columns",
+        "css_layer": "GRID",
+        "css_element": "pick-tile-columns"
       }
     },
     {
