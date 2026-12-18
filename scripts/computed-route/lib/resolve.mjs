@@ -876,7 +876,12 @@ function resolveUnowned( input, ctx ) {
 	// its record places in a state (a tile's selected ground, painted while it is checked) is no candidate for another state,
 	// even where its block_attributes row names none. `input.paintState` names that state where the caller reads a part
 	// that stands for it at rest (form-field-tiles' tile-selected: the tile while checked).
+	// A button preset choice (role `button-preset`) lists every property its presets paint, but it holds a preset's name:
+	// lib/fill-preset.mjs picks the preset, and no property's value is ever written into it, alone or in a tie.
 	const tiedBy = ( paths, layer = false ) => rows.filter( ( r ) => {
+		if ( 'button-preset' === r.role ) {
+			return false;
+		}
 		const c = ctx.calibration.settings?.[ r.attr_name ];
 		return c && variantHeld( c, input.variants ) && paths( c ).some( ( p ) => ( loose( p ) === slot || ( layer && coversSlot( c, p, slot, short ) ) ) && sameKind( p ) ) && ( ! c.property || paintedProps( c ).some( ( q ) => q === short || reachedBy( prop ).includes( q ) ) ) && otherSizeAgrees( c, prop, perWidth, input.siblings ) && ( c.state ?? null ) === ( input.paintState ?? state ?? null ) && canGive( r, c ) && holdsDisplay( r ) && inForce( c );
 	} );
@@ -912,12 +917,6 @@ function resolveUnowned( input, ctx ) {
 	if ( tied.length > 1 ) {
 		const holding = tied.filter( ( r ) => holdsValue( r, blockSchema( block )?.[ r.attr_name ], ctx.calibration.settings?.[ r.attr_name ], prop, perWidth ) );
 		tied = holding.length ? holding : tied;
-	}
-	// A button preset choice (role `button-preset`) lists every property its presets paint; lib/fill-preset.mjs picks the preset,
-	// and no property's value is ever written into it. In a tie with a setting that holds the value it is no candidate.
-	if ( tied.length > 1 ) {
-		const values = tied.filter( ( r ) => 'button-preset' !== r.role );
-		tied = values.length ? values : tied;
 	}
 	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
 	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current, widths: Object.keys( perWidth ) } ) : tied;
