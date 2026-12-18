@@ -67276,7 +67276,7 @@
     "reason": null
    },
    {
-    "rowId": "siteinfo:address#1",
+    "rowId": "siteinfo:address",
     "key": "address",
     "value": "55-58 Stratford St N, Birmingham B11 1BU, United Kingdom",
     "normalised": "55-58 Stratford St N, Birmingham B11 1BU, United Kingdom",
@@ -67290,10 +67290,18 @@
       "source": "template text with a UK postcode",
       "draftId": "Indus Foods Website v2:714",
       "location": "Indus Foods Website v2.dc.html:994:15"
+     },
+     {
+      "source": "logic data object { label: 'Visit' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:2256:9",
+      "location": "Indus Foods Website v2.dc.html:js:2256:9"
      }
     ],
     "valid": true,
-    "reason": null
+    "reason": null,
+    "variants": [
+     "55–58 Stratford Street North, Sparkbrook, Birmingham B11 1BU"
+    ]
    },
    {
     "rowId": "siteinfo:hours.sunday",
@@ -67305,6 +67313,11 @@
       "source": "logic hours object get slots()",
       "draftId": "Indus Foods Website v2.dc.html:js:1110:49",
       "location": "Indus Foods Website v2.dc.html:js:1110:49"
+     },
+     {
+      "source": "logic hours row { 'Sunday': 'Closed' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:1125:226",
+      "location": "Indus Foods Website v2.dc.html:js:1125:226"
      }
     ],
     "valid": true,
@@ -67313,13 +67326,18 @@
    {
     "rowId": "siteinfo:hours.monday",
     "key": "hours.monday",
-    "value": "09:30–17:00",
+    "value": "9:30am – 5pm",
     "normalised": "09:30–17:00",
     "sources": [
      {
       "source": "logic hours object get slots()",
       "draftId": "Indus Foods Website v2.dc.html:js:1110:49",
       "location": "Indus Foods Website v2.dc.html:js:1110:49"
+     },
+     {
+      "source": "logic hours row { 'Monday – Thursday': '9:30am – 5pm' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:1125:13",
+      "location": "Indus Foods Website v2.dc.html:js:1125:13"
      }
     ],
     "valid": true,
@@ -67328,13 +67346,18 @@
    {
     "rowId": "siteinfo:hours.tuesday",
     "key": "hours.tuesday",
-    "value": "09:30–17:00",
+    "value": "9:30am – 5pm",
     "normalised": "09:30–17:00",
     "sources": [
      {
       "source": "logic hours object get slots()",
       "draftId": "Indus Foods Website v2.dc.html:js:1110:49",
       "location": "Indus Foods Website v2.dc.html:js:1110:49"
+     },
+     {
+      "source": "logic hours row { 'Monday – Thursday': '9:30am – 5pm' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:1125:13",
+      "location": "Indus Foods Website v2.dc.html:js:1125:13"
      }
     ],
     "valid": true,
@@ -67343,13 +67366,18 @@
    {
     "rowId": "siteinfo:hours.wednesday",
     "key": "hours.wednesday",
-    "value": "09:30–17:00",
+    "value": "9:30am – 5pm",
     "normalised": "09:30–17:00",
     "sources": [
      {
       "source": "logic hours object get slots()",
       "draftId": "Indus Foods Website v2.dc.html:js:1110:49",
       "location": "Indus Foods Website v2.dc.html:js:1110:49"
+     },
+     {
+      "source": "logic hours row { 'Monday – Thursday': '9:30am – 5pm' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:1125:13",
+      "location": "Indus Foods Website v2.dc.html:js:1125:13"
      }
     ],
     "valid": true,
@@ -67358,13 +67386,18 @@
    {
     "rowId": "siteinfo:hours.thursday",
     "key": "hours.thursday",
-    "value": "09:30–17:00",
+    "value": "9:30am – 5pm",
     "normalised": "09:30–17:00",
     "sources": [
      {
       "source": "logic hours object get slots()",
       "draftId": "Indus Foods Website v2.dc.html:js:1110:49",
       "location": "Indus Foods Website v2.dc.html:js:1110:49"
+     },
+     {
+      "source": "logic hours row { 'Monday – Thursday': '9:30am – 5pm' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:1125:13",
+      "location": "Indus Foods Website v2.dc.html:js:1125:13"
      }
     ],
     "valid": true,
@@ -67373,13 +67406,18 @@
    {
     "rowId": "siteinfo:hours.friday",
     "key": "hours.friday",
-    "value": "09:30–12:00, 14:30–17:00",
+    "value": "9:30am – 12pm, 2:30 – 5pm",
     "normalised": "09:30–12:00, 14:30–17:00",
     "sources": [
      {
       "source": "logic hours object get slots()",
       "draftId": "Indus Foods Website v2.dc.html:js:1110:49",
       "location": "Indus Foods Website v2.dc.html:js:1110:49"
+     },
+     {
+      "source": "logic hours row { 'Friday': '9:30am – 12pm, 2:30 – 5pm' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:1125:96",
+      "location": "Indus Foods Website v2.dc.html:js:1125:96"
      }
     ],
     "valid": true,
@@ -67388,28 +67426,18 @@
    {
     "rowId": "siteinfo:hours.saturday",
     "key": "hours.saturday",
-    "value": "10:00–15:00",
+    "value": "10am – 3pm",
     "normalised": "10:00–15:00",
     "sources": [
      {
       "source": "logic hours object get slots()",
       "draftId": "Indus Foods Website v2.dc.html:js:1110:49",
       "location": "Indus Foods Website v2.dc.html:js:1110:49"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:address#2",
-    "key": "address",
-    "value": "55–58 Stratford Street North, Sparkbrook, Birmingham B11 1BU",
-    "normalised": "55-58 Stratford Street North, Sparkbrook, Birmingham B11 1BU",
-    "sources": [
+     },
      {
-      "source": "logic data object { label: 'Visit' }",
-      "draftId": "Indus Foods Website v2.dc.html:js:2256:9",
-      "location": "Indus Foods Website v2.dc.html:js:2256:9"
+      "source": "logic hours row { 'Saturday': '10am – 3pm' }",
+      "draftId": "Indus Foods Website v2.dc.html:js:1125:170",
+      "location": "Indus Foods Website v2.dc.html:js:1125:170"
      }
     ],
     "valid": true,
@@ -139182,76 +139210,83 @@
    "carriedFrom": "2026-10-19T02:13:36.160Z"
   },
   {
-   "rowId": "siteinfo:address#1",
+   "rowId": "siteinfo:address",
    "rowType": "site-info",
    "contentHash": "f5d91affbfe677caaecd2fa6abffd28dd0629c3fe561325dca55ea1931f5b954",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.sunday",
    "rowType": "site-info",
-   "contentHash": "b2ca18d789457d29a9c1e84e8e5e93c28298d67e5c9aca6e7c30cd2065a241fc",
+   "contentHash": "9897f5eaf5f8cb1a960a9d75a6bbc9cc6ac590f41192721590367d3e17444803",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.monday",
    "rowType": "site-info",
-   "contentHash": "d55210eac79a549f2208e798ec8ad078191f88966092e24a5b1a94bfd41de066",
+   "contentHash": "bcb22b98abac86b461e3b6f7da7bc2a262e4f06dc3bdd26abc5a94138d949a4e",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.tuesday",
    "rowType": "site-info",
-   "contentHash": "75abd288599595669ab332e6c0341b9c76f102b373fa1c7c6e61a122351755ad",
+   "contentHash": "268b80960f030a0ffc12eb6d752435d5bca2b399b87e6d48809edf78bb08c6fe",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.wednesday",
    "rowType": "site-info",
-   "contentHash": "125dc43230d51871f65f09ae11f47475cde27b0132568278ac29764bcad4c792",
+   "contentHash": "33e3283b1febde81f220ea15bb1cb11754e971674dc8b94da39d6f8fd0c3986c",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.thursday",
    "rowType": "site-info",
-   "contentHash": "f7fb5c122ef94fcf82f35ce15be919308a98e2677c5050dd98a21343862c12fd",
+   "contentHash": "cb5285e793925ca514ce119e8b18514694011508b6cf5be0e7a6ecc4fefdc7e1",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.friday",
    "rowType": "site-info",
-   "contentHash": "8088ada4097f79393bf57e3af42cd841d84b903b56b84b975813263a2912b94a",
+   "contentHash": "8b30f3a0909332e03d210de76843e72cd7eafcdfb6321a4095fc33133b5a54e4",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.saturday",
    "rowType": "site-info",
-   "contentHash": "0eaa5d689b8ee646ea06c4e99a7a5201f0d469ee28ef0ba9f9807c8df5821187",
+   "contentHash": "223e3a29446cbbc70c0ef31c2ecfa865feaa7ce5a46e8f14099e3c0085d159b5",
    "mark": "accept",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
-  },
-  {
-   "rowId": "siteinfo:address#2",
-   "rowType": "site-info",
-   "contentHash": "b9092f18c34f69576e82569fb876f5efc642bd8018300e5db8180454080a15af",
-   "mark": "drop",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:copyright",

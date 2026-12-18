@@ -1,12 +1,12 @@
 # Intake review: eye-care-ward-end
 
-Taken by default: 532 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
+Taken by default: 539 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
 
 Taken on 2026-11-19T07:39:14.866Z; manifest 1.0, files hash bf9020a144d89e0d.
 
 How to mark: put x in a section's `Accept all: [ ]` box to give every row the section's first mark; to mark one row differently, write its mark in that row's Mark cell (a row's own mark always beats Accept all). Flag rows left blank are accepted as flagged and not-a-defect rows left blank stay not defects; every other row needs Accept all or its own mark. Rows marked **changed** differ from the last export, lost their old mark and come first. Then run `node scripts/computed-route/intake.mjs --apply-review eye-care-ward-end`.
 
-Rows: 1565; 821 need reading, 744 are confident proposals that Accept all covers (skeleton block choices 707, missing features 37).
+Rows: 1558; 814 need reading, 744 are confident proposals that Accept all covers (skeleton block choices 707, missing features 37).
 
 Not defects counted, not listed: breakpoint 46, prop-variant 91, reached-when-forced 242, render-wins 1270.
 
@@ -122,22 +122,15 @@ Accept all: [ ]
 
 | Row | Shows | Proposed | Confidence or reason | Mark |
 |---|---|---|---|---|
-| `siteinfo:address#1` | address: 644 Washwood Heath Rd, Birmingham B8 2HQ | 644 Washwood Heath Rd, Birmingham B8 2HQ | Eye Care Birmingham:675, Eye Care Birmingham:1150, Eye Care Birmingham.dc.html:js:3193:7, Eye Care Birmingham.dc.html | accept |
-| `siteinfo:address#2` | address: 644 Washwood Heath Rd, B8 2HQ | 644 Washwood Heath Rd, B8 2HQ | Eye Care Birmingham:728 | accept |
+| `siteinfo:hours.friday` | **changed** hours.friday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.monday` | **changed** hours.monday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.saturday` | **changed** hours.saturday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.thursday` | **changed** hours.thursday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.tuesday` | **changed** hours.tuesday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.wednesday` | **changed** hours.wednesday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:address` | address: 644 Washwood Heath Rd, Birmingham B8 2HQ | 644 Washwood Heath Rd, Birmingham B8 2HQ | Eye Care Birmingham:675, Eye Care Birmingham:1150, Eye Care Birmingham.dc.html:js:3193:7, Eye Care Birmingham.dc.html, Eye Care Birmingham:728 |  |
 | `siteinfo:copyright` | copyright: © 2026 Eye Care Birmingham · GOC-registered · All brand names are trademarks of their owners | © 2026 Eye Care Birmingham · GOC-registered · All brand names are trademarks of their owners | Eye Care Birmingham.dc.html | accept |
 | `siteinfo:email` | email: hello@eyecarebirmingham.co.uk | hello@eyecarebirmingham.co.uk | Eye Care Birmingham:673, Eye Care Birmingham.dc.html | accept |
-| `siteinfo:hours.fri` | hours.fri: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham.dc.html | accept |
-| `siteinfo:hours.friday` | hours.friday: 09:30–17:30 | 09:30–17:30 | Eye Care Birmingham:678 | accept |
-| `siteinfo:hours.mon` | hours.mon: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham.dc.html | accept |
-| `siteinfo:hours.monday` | hours.monday: 09:30–17:30 | 09:30–17:30 | Eye Care Birmingham:678 | accept |
-| `siteinfo:hours.sat` | hours.sat: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham.dc.html | accept |
-| `siteinfo:hours.saturday` | hours.saturday: 09:30–17:30 | 09:30–17:30 | Eye Care Birmingham:678 | accept |
-| `siteinfo:hours.thu` | hours.thu: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham.dc.html | accept |
-| `siteinfo:hours.thursday` | hours.thursday: 09:30–17:30 | 09:30–17:30 | Eye Care Birmingham:678 | accept |
-| `siteinfo:hours.tue` | hours.tue: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham.dc.html | accept |
-| `siteinfo:hours.tuesday` | hours.tuesday: 09:30–17:30 | 09:30–17:30 | Eye Care Birmingham:678 | accept |
-| `siteinfo:hours.wed` | hours.wed: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham.dc.html | accept |
-| `siteinfo:hours.wednesday` | hours.wednesday: 09:30–17:30 | 09:30–17:30 | Eye Care Birmingham:678 | accept |
 | `siteinfo:phone` | phone: 0121 729 8233 | 01217298233 | Eye Care Birmingham.dc.html:js:3192:7, Eye Care Birmingham.dc.html:js:3192:40, Eye Care Birmingham.dc.html | accept |
 | `siteinfo:socials.google` | socials.google: https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ | https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ | Eye Care Birmingham.dc.html:js:3195:15 | accept |
 | `siteinfo:socials.instagram` | socials.instagram: https://www.instagram.com/eyecare.birmingham/ | https://www.instagram.com/eyecare.birmingham/ | Eye Care Birmingham.dc.html:js:3194:14, Eye Care Birmingham.dc.html | accept |

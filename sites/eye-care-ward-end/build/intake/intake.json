@@ -63146,7 +63146,7 @@
     "reason": null
    },
    {
-    "rowId": "siteinfo:address#1",
+    "rowId": "siteinfo:address",
     "key": "address",
     "value": "644 Washwood Heath Rd, Birmingham B8 2HQ",
     "normalised": "644 Washwood Heath Rd, Birmingham B8 2HQ",
@@ -63170,21 +63170,34 @@
       "source": "sync-business-info.py --draft (print only)",
       "draftId": "Eye Care Birmingham.dc.html",
       "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
+     },
+     {
+      "source": "template text with a UK postcode",
+      "draftId": "Eye Care Birmingham:728",
+      "location": "Eye Care Birmingham.dc.html:1515:11"
      }
     ],
     "valid": true,
-    "reason": null
+    "reason": null,
+    "variants": [
+     "644 Washwood Heath Rd, B8 2HQ"
+    ]
    },
    {
     "rowId": "siteinfo:hours.monday",
     "key": "hours.monday",
-    "value": "09:30–17:30",
+    "value": "9.30–17.30",
     "normalised": "09:30–17:30",
     "sources": [
      {
       "source": "template label \"Hours\"",
       "draftId": "Eye Care Birmingham:678",
       "location": "Eye Care Birmingham.dc.html:1458:14"
+     },
+     {
+      "source": "sync-business-info.py --draft (print only)",
+      "draftId": "Eye Care Birmingham.dc.html",
+      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
      }
     ],
     "valid": true,
@@ -63193,13 +63206,18 @@
    {
     "rowId": "siteinfo:hours.tuesday",
     "key": "hours.tuesday",
-    "value": "09:30–17:30",
+    "value": "9.30–17.30",
     "normalised": "09:30–17:30",
     "sources": [
      {
       "source": "template label \"Hours\"",
       "draftId": "Eye Care Birmingham:678",
       "location": "Eye Care Birmingham.dc.html:1458:14"
+     },
+     {
+      "source": "sync-business-info.py --draft (print only)",
+      "draftId": "Eye Care Birmingham.dc.html",
+      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
      }
     ],
     "valid": true,
@@ -63208,13 +63226,18 @@
    {
     "rowId": "siteinfo:hours.wednesday",
     "key": "hours.wednesday",
-    "value": "09:30–17:30",
+    "value": "9.30–17.30",
     "normalised": "09:30–17:30",
     "sources": [
      {
       "source": "template label \"Hours\"",
       "draftId": "Eye Care Birmingham:678",
       "location": "Eye Care Birmingham.dc.html:1458:14"
+     },
+     {
+      "source": "sync-business-info.py --draft (print only)",
+      "draftId": "Eye Care Birmingham.dc.html",
+      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
      }
     ],
     "valid": true,
@@ -63223,13 +63246,18 @@
    {
     "rowId": "siteinfo:hours.thursday",
     "key": "hours.thursday",
-    "value": "09:30–17:30",
+    "value": "9.30–17.30",
     "normalised": "09:30–17:30",
     "sources": [
      {
       "source": "template label \"Hours\"",
       "draftId": "Eye Care Birmingham:678",
       "location": "Eye Care Birmingham.dc.html:1458:14"
+     },
+     {
+      "source": "sync-business-info.py --draft (print only)",
+      "draftId": "Eye Care Birmingham.dc.html",
+      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
      }
     ],
     "valid": true,
@@ -63238,13 +63266,18 @@
    {
     "rowId": "siteinfo:hours.friday",
     "key": "hours.friday",
-    "value": "09:30–17:30",
+    "value": "9.30–17.30",
     "normalised": "09:30–17:30",
     "sources": [
      {
       "source": "template label \"Hours\"",
       "draftId": "Eye Care Birmingham:678",
       "location": "Eye Care Birmingham.dc.html:1458:14"
+     },
+     {
+      "source": "sync-business-info.py --draft (print only)",
+      "draftId": "Eye Care Birmingham.dc.html",
+      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
      }
     ],
     "valid": true,
@@ -63253,28 +63286,18 @@
    {
     "rowId": "siteinfo:hours.saturday",
     "key": "hours.saturday",
-    "value": "09:30–17:30",
+    "value": "9.30–17.30",
     "normalised": "09:30–17:30",
     "sources": [
      {
       "source": "template label \"Hours\"",
       "draftId": "Eye Care Birmingham:678",
       "location": "Eye Care Birmingham.dc.html:1458:14"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:address#2",
-    "key": "address",
-    "value": "644 Washwood Heath Rd, B8 2HQ",
-    "normalised": "644 Washwood Heath Rd, B8 2HQ",
-    "sources": [
+     },
      {
-      "source": "template text with a UK postcode",
-      "draftId": "Eye Care Birmingham:728",
-      "location": "Eye Care Birmingham.dc.html:1515:11"
+      "source": "sync-business-info.py --draft (print only)",
+      "draftId": "Eye Care Birmingham.dc.html",
+      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
      }
     ],
     "valid": true,
@@ -63345,96 +63368,6 @@
     "key": "copyright",
     "value": "© 2026 Eye Care Birmingham · GOC-registered · All brand names are trademarks of their owners",
     "normalised": "© 2026 Eye Care Birmingham · GOC-registered · All brand names are trademarks of their owners",
-    "sources": [
-     {
-      "source": "sync-business-info.py --draft (print only)",
-      "draftId": "Eye Care Birmingham.dc.html",
-      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:hours.mon",
-    "key": "hours.mon",
-    "value": "9.30–17.30",
-    "normalised": "09:30–17:30",
-    "sources": [
-     {
-      "source": "sync-business-info.py --draft (print only)",
-      "draftId": "Eye Care Birmingham.dc.html",
-      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:hours.tue",
-    "key": "hours.tue",
-    "value": "9.30–17.30",
-    "normalised": "09:30–17:30",
-    "sources": [
-     {
-      "source": "sync-business-info.py --draft (print only)",
-      "draftId": "Eye Care Birmingham.dc.html",
-      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:hours.wed",
-    "key": "hours.wed",
-    "value": "9.30–17.30",
-    "normalised": "09:30–17:30",
-    "sources": [
-     {
-      "source": "sync-business-info.py --draft (print only)",
-      "draftId": "Eye Care Birmingham.dc.html",
-      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:hours.thu",
-    "key": "hours.thu",
-    "value": "9.30–17.30",
-    "normalised": "09:30–17:30",
-    "sources": [
-     {
-      "source": "sync-business-info.py --draft (print only)",
-      "draftId": "Eye Care Birmingham.dc.html",
-      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:hours.fri",
-    "key": "hours.fri",
-    "value": "9.30–17.30",
-    "normalised": "09:30–17:30",
-    "sources": [
-     {
-      "source": "sync-business-info.py --draft (print only)",
-      "draftId": "Eye Care Birmingham.dc.html",
-      "location": "sync-business-info.py --draft Eye Care Birmingham.dc.html"
-     }
-    ],
-    "valid": true,
-    "reason": null
-   },
-   {
-    "rowId": "siteinfo:hours.sat",
-    "key": "hours.sat",
-    "value": "9.30–17.30",
-    "normalised": "09:30–17:30",
     "sources": [
      {
       "source": "sync-business-info.py --draft (print only)",
@@ -144015,68 +143948,73 @@
    "carriedFrom": "2026-10-26T21:15:22.158Z"
   },
   {
-   "rowId": "siteinfo:address#1",
+   "rowId": "siteinfo:address",
    "rowType": "site-info",
    "contentHash": "691d01a8dacf9d20b8159e7e630f281e286d6c4c1d0949ce33d729c3b5298ed9",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.monday",
    "rowType": "site-info",
-   "contentHash": "2a2982a3c76330365f7db1a6d4e69c542535b24b0e930db93a74b00bb091004d",
+   "contentHash": "82ed1415ea1c9f0ad004225c7d5b8fd353af02392a69737f2c6d7ea8f422367d",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.tuesday",
    "rowType": "site-info",
-   "contentHash": "ae930b46eac74748d2a74d612757e400cf6809365b1aa9bd78d4454a73625fe2",
+   "contentHash": "03b986fc2fd3cda30dcc7205162c614410e4b17aef736e4bbab8f4c91e894502",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.wednesday",
    "rowType": "site-info",
-   "contentHash": "f9303e9233d8bcb4cbda1eb8ec13b271cbc45ee4d8bcd14daf0f08b89bae7abe",
+   "contentHash": "28388888b29f88a005d11a71cc8a4b20fb37ca7fe7dcb9e9af09d369a466fa57",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.thursday",
    "rowType": "site-info",
-   "contentHash": "5d8b891a7f347739b5b8e1f135bda0e29ec48aa5e91b3786274d23e0d0f47a09",
+   "contentHash": "e2e5abd2c85c69b0c8786d30155ab3f496cc9b113b5c65a3e74964eaeb2f351a",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.friday",
    "rowType": "site-info",
-   "contentHash": "f95f891b1de03614990980ce51c9306332080c00d5cee0ac22967643cb94e9d4",
+   "contentHash": "77f96067118a0c9bee4d7f1c8d3e8d2d7b0a62ad5928a377519bf3f825bfb7fe",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:hours.saturday",
    "rowType": "site-info",
-   "contentHash": "ee5dc8314fd6287fea71eea4a1b9ce501897177c8a3c93c01173de4e6e84a511",
+   "contentHash": "e5152548b96450255b187e12b16a60ebb97fbe2e1e78b4389d2126923c1bbecf",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
-  },
-  {
-   "rowId": "siteinfo:address#2",
-   "rowType": "site-info",
-   "contentHash": "ba87bb62e9454e103295307c3534cad69cc1c6bc5a0a524471047d9811fd7537",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through",
+   "changed": true
   },
   {
    "rowId": "siteinfo:phone",
@@ -144106,54 +144044,6 @@
    "rowId": "siteinfo:copyright",
    "rowType": "site-info",
    "contentHash": "464d123afe820d4e253865404cb807a97db8fe423604a5b94ca5d69e9cc5554c",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
-  },
-  {
-   "rowId": "siteinfo:hours.mon",
-   "rowType": "site-info",
-   "contentHash": "b23d3bf96e351c6afba359bd02ce057576cad4b596f8af691784db23400b2882",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
-  },
-  {
-   "rowId": "siteinfo:hours.tue",
-   "rowType": "site-info",
-   "contentHash": "7afb2b5617523ef48fc8cb25d032062cb51da8b21e5e2c238f1b5b76f6509ff5",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
-  },
-  {
-   "rowId": "siteinfo:hours.wed",
-   "rowType": "site-info",
-   "contentHash": "5839cf4bdf5b847ce8919990dc737e2bd6da41426b027a9fc0f67c90ee1f4eaa",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
-  },
-  {
-   "rowId": "siteinfo:hours.thu",
-   "rowType": "site-info",
-   "contentHash": "becb0c0e97bb466b1da1d5c21ecb57219809cc09fcd393038791bb1b20f28cd8",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
-  },
-  {
-   "rowId": "siteinfo:hours.fri",
-   "rowType": "site-info",
-   "contentHash": "cc88ebbb16fa418ce2a45bbfcc72730bf6b529471a6e2e9a06bf54db426d0e9a",
-   "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
-  },
-  {
-   "rowId": "siteinfo:hours.sat",
-   "rowType": "site-info",
-   "contentHash": "eefe7f37dc09500484c447efe3358f762966d5478a55e586b820a7fb1b1acf66",
    "mark": "accept",
    "markedOn": "2026-10-26",
    "carriedFrom": "2026-10-26T21:15:22.158Z"
