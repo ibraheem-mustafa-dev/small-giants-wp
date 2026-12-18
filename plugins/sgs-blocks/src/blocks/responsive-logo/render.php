@@ -479,6 +479,34 @@ if ( $mobile_decls ) {
 	$scoped_css[] = sgs_emit_tier_decls( $sel, array( 'mobile' => $mobile_decls ) );
 }
 
+// --- Automatic side margins need a block box. The logo is inline-block (style.scss), and an `auto` margin does nothing to an inline-block
+// box, so a logo whose margin holds `auto` on both sides would stay at the start edge. A device that sets both sides to `auto` draws the
+// logo as a block (its width custom property still sizes it); a device that sets either side to a length draws it inline-block again;
+// a device that sets neither keeps the one above it. ---
+$sgs_rl_display_tiers = array();
+$sgs_rl_is_block      = false;
+foreach ( array(
+	'desktop' => $sgs_tor_margin_desktop,
+	'tablet'  => $margin_tablet_obj,
+	'mobile'  => $margin_mobile_obj,
+) as $sgs_rl_tier => $sgs_rl_margin_box ) {
+	$sgs_rl_left   = strtolower( trim( (string) ( $sgs_rl_margin_box['left'] ?? '' ) ) );
+	$sgs_rl_right  = strtolower( trim( (string) ( $sgs_rl_margin_box['right'] ?? '' ) ) );
+	$sgs_rl_wants  = $sgs_rl_is_block;
+	if ( 'auto' === $sgs_rl_left && 'auto' === $sgs_rl_right ) {
+		$sgs_rl_wants = true;
+	} elseif ( '' !== $sgs_rl_left || '' !== $sgs_rl_right ) {
+		$sgs_rl_wants = false;
+	}
+	if ( $sgs_rl_wants !== $sgs_rl_is_block ) {
+		$sgs_rl_display_tiers[ $sgs_rl_tier ] = array( $sgs_rl_wants ? 'display:block' : 'display:inline-block' );
+		$sgs_rl_is_block                      = $sgs_rl_wants;
+	}
+}
+if ( $sgs_rl_display_tiers ) {
+	$scoped_css[] = sgs_emit_tier_decls( $sel, $sgs_rl_display_tiers );
+}
+
 // ── Wrapper attributes via get_block_wrapper_attributes() ────────────────────
 // No `style` key (inline `--var` custom properties are forbidden, no
 // exception). `--logo-width` lives in the scoped uid-class rule above.
