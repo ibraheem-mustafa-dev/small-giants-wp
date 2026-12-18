@@ -1,0 +1,128 @@
+[
+	{
+		"file": "lib/devtools.mjs",
+		"find": "if ( subjects ) {",
+		"replace": "if ( false ) {",
+		"why": "the forced hover never aims at the element the read is of"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "if ( null === targets && hoverSrc ) {",
+		"replace": "if ( false ) {",
+		"why": "the draft side lists no declared part"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "} else if ( targets?.length ) {",
+		"replace": "} else if ( false ) {",
+		"why": "the live side lists no twin"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "const j = a.declared ? l.findIndex(",
+		"replace": "const j = a.declared && false ? l.findIndex(",
+		"why": "a twin is not its draft part's mate"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "rows.push( ...draftOnly.filter( ( a ) => ! a.declared ).map(",
+		"replace": "rows.push( ...draftOnly.map(",
+		"why": "a declared draft part with no mate is a presence row"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "if ( pa.name !== b.name && ! pa.declared ) {",
+		"replace": "if ( pa.name !== b.name ) {",
+		"why": "a declared pair named differently gets a label row"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "export const DECLARED_REPEAT = 2;",
+		"replace": "export const DECLARED_REPEAT = 99;",
+		"why": "a repeated look is read at every copy"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "export const DECLARED_CAP = 12;",
+		"replace": "export const DECLARED_CAP = 99;",
+		"why": "no cap on declared parts"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "const free = ( p ) => shown( p ) && ! owned.some( ( o ) => o.contains( p ) );",
+		"replace": "const free = ( p ) => shown( p );",
+		"why": "parts inside another pair's element are listed"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "if ( part.declared ) {\n\t\t\tawait page.mouse.move( 1, 1 );",
+		"replace": "if ( false ) {\n\t\t\tawait page.mouse.move( 1, 1 );",
+		"why": "a declared part is pressed"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "!! a.declared === !! b.declared && ! differ( a, b )",
+		"replace": "! differ( a, b )",
+		"why": "a declared part pairs with a link by name"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "const rank = ( t.worded ? wordsOf( c.e ) === t.name : ! wordsOf( c.e ) ) ? 0 : 1;",
+		"replace": "const rank = 0;",
+		"why": "the twin ignores the name"
+	},
+	{
+		"file": "lib/parts.mjs",
+		"find": "kind: link ? 'link' : ( extra.has( p ) ? 'hover' : 'button' )",
+		"replace": "kind: link ? 'link' : 'button'",
+		"why": "a declared part is a button"
+	},
+	{
+		"file": "lib/hover-subjects.mjs",
+		"find": "if ( sel.includes( '&' ) ) {\n\t\t\tcontinue;\n\t\t}",
+		"replace": "",
+		"why": "a nested-rule selector is read"
+	},
+	{
+		"file": "lib/hover-subjects.mjs",
+		"find": "if ( /(^|[\\s>+~])$/.test( before ) && ! rest ) {\n\t\t\t\t\tcontinue;\n\t\t\t\t}",
+		"replace": "",
+		"why": "a bare :hover names every element"
+	},
+	{
+		"file": "lib/hover-subjects.mjs",
+		"find": "if ( ( r.media && ! window.matchMedia( r.media.mediaText ).matches ) ||",
+		"replace": "if ( ( false ) ||",
+		"why": "a rule in a media block that does not apply names a subject"
+	},
+	{
+		"file": "lib/hover-subjects.mjs",
+		"find": "} else if ( 0 === d && sel.startsWith( ':hover', i ) && ! /[\\w-]/.test( sel[ i + 6 ] || '' ) ) {",
+		"replace": "} else if ( 0 === d && sel.startsWith( ':hover', i ) ) {",
+		"why": ":hovering is a hover"
+	},
+	{
+		"file": "lib/hover-subjects.mjs",
+		"find": "} else if ( ',' === c && 0 === depth ) {",
+		"replace": "} else if ( ',' === c ) {",
+		"why": "a comma inside :is() splits the selector"
+	},
+	{
+		"file": "lib/state-passes.mjs",
+		"find": "}, { paintSrc: PAINT_SRC, others: opts.others, textOthers: opts.textOthers } );",
+		"replace": "} );",
+		"why": "the pair pass gives the forced hover no aim"
+	},
+	{
+		"file": "draft-live-walk.mjs",
+		"find": "'live' === side ? draftStates?.[ state.name ]?.snap : null );",
+		"replace": "null );",
+		"why": "the live walk is not given the draft's declared parts"
+	},
+	{
+		"file": "lib/draft-cache.mjs",
+		"find": "export const SNAPSHOT_VERSION = 4;",
+		"replace": "export const SNAPSHOT_VERSION = 3;",
+		"why": "a draft cached before declared parts is read"
+	}
+]

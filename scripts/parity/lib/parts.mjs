@@ -6,7 +6,14 @@
 // state under a real pointer, plus the layers that appear or animate while it is hovered and while it is pressed. Parts
 // pair across the two sides by name, else by destination, else by kind, place and size (pairParts). Read on a desktop
 // width of a ref-traced walk.
+// The parts also include the elements a page's own CSS gives a hover look (hover-subjects.mjs: a date circle, a card, a tile,
+// a badge, a photo: any element that is the subject of a `:hover` rule), which are no links or buttons: the draft side lists
+// each as a `declared` part (a repeated look at its first DECLARED_REPEAT, at most DECLARED_CAP to a pair), and the live side
+// lists the element it pairs with (its `twin`, found by name, place and size in the pair, never by the live CSS, which may
+// give the look to another element: a card's own rule against the block's wrapper). Both are hovered on their own with a
+// real pointer, so the look a rule gives them shows. A declared part has no press read, and one with no mate is no presence row.
 import { HOVER_PROPS, hoverPointOf, hoverStyles } from './collect.mjs';
+import { HOVER_SRC } from './hover-subjects.mjs';
 import { PAINT_SRC } from './paint.mjs';
 import { sameValue } from './compare.mjs';
 import { TRANSFORM_PARTS, sameTransform, effectiveText } from './transform.mjs';
@@ -32,14 +39,24 @@ export function hrefKey( raw, url, origin ) {
 	}
 }
 
+// A repeated hover look (one tag and class list) is read at its first DECLARED_REPEAT elements, and a pair lists at most
+// DECLARED_CAP declared parts: the walk hovers each part once at each width.
+export const DECLARED_REPEAT = 2;
+export const DECLARED_CAP = 12;
+
 // The interactive parts of a pair element: itself when interactive, and every shown interactive descendant that is not
-// inside an element another pair measures (`others`, that pair reads it). Stored on window.__crParts for the reads that
-// follow. Named by their words, else aria-label or title, lower-case (`worded` when the name is painted words); `dup` is a
-// repeated name's copy index (0 for the first, 1, 2 for the next), kept apart from the name so a real "#1" in a name stays
-// part of it. Each carries `pos`, its centre as fractions of the pair element's box, `box`, its size, `kind` (`link` for
-// a[href], else `button`), `href`, its destination as hrefKey names it, and `site`, a same-site link's path and query
-// (lower-case, no trailing slash; never a bare `#` or a fragment of the page itself). in: [ finder, resolveSrc, others, hrefKeySrc ].
-export function listParts( [ finder, resolveSrc, others, hrefKeySrc ] ) {
+// inside an element another pair measures (`others`, that pair reads it), then its declared hover parts (the module header).
+// Stored on window.__crParts for the reads that follow. Named by their words, else aria-label or title, lower-case (`worded`
+// when the name is painted words); `dup` is a repeated name's copy index (0 for the first, 1, 2 for the next), kept apart
+// from the name so a real "#1" in a name stays part of it. Each carries `i` (its place in this list), `pos`, its centre as
+// fractions of the pair element's box, `box`, its size, `kind` (`link` for a[href], `hover` for a declared part that is no
+// link, else `button`), `href`, its destination as hrefKey names it, and `site`, a same-site link's path and query
+// (lower-case, no trailing slash; never a bare `#` or a fragment of the page itself), `declared` (a part found by its hover
+// rule) and `twin` (the draft part's `i` this live part pairs with, or null).
+// in: [ finder, resolveSrc, others, hrefKeySrc, hoverSrc, targets, { place, size } ]. targets null: the draft side, which
+// lists every hover subject (hoverSrc is hover-subjects.mjs::HOVER_SRC); an array: the live side, which lists the twin of each
+// target ({ id, name, worded, pos, box }, a draft declared part) and no other subject.
+export function listParts( [ finder, resolveSrc, others, hrefKeySrc, hoverSrc, targets, fit ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	// eslint-disable-next-line no-new-func
@@ -56,7 +73,55 @@ export function listParts( [ finder, resolveSrc, others, hrefKeySrc ] ) {
 		const cs = getComputedStyle( e );
 		return r.width > 2 && r.height > 2 && 'hidden' !== cs.visibility && 'none' !== cs.display && parseFloat( cs.opacity ) > 0.05;
 	};
-	const parts = [ ...( el.matches( SEL ) ? [ el ] : [] ), ...el.querySelectorAll( SEL ) ].filter( ( p ) => shown( p ) && ! owned.some( ( o ) => o.contains( p ) ) );
+	const free = ( p ) => shown( p ) && ! owned.some( ( o ) => o.contains( p ) );
+	const own = [ ...( el.matches( SEL ) ? [ el ] : [] ), ...el.querySelectorAll( SEL ) ].filter( free );
+	const wordsOf = ( p ) => ( p.innerText || '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
+	const extra = new Set();
+	const twinOf = new Map();
+	const root0 = el.getBoundingClientRect();
+	const centre = ( r ) => ( { x: root0.width ? ( r.left + r.width / 2 - root0.left ) / root0.width : 0.5, y: root0.height ? ( r.top + r.height / 2 - root0.top ) / root0.height : 0.5 } );
+	if ( null === targets && hoverSrc ) {
+		// eslint-disable-next-line no-new-func
+		const { joined } = new Function( `${ hoverSrc }; return hoverSubjectSelectors;` )()();
+		const repeats = new Map();
+		for ( const e of joined ? el.querySelectorAll( joined ) : [] ) {
+			if ( extra.size >= fit.cap ) {
+				break;
+			}
+			const sig = `${ e.tagName }.${ e.getAttribute( 'class' ) || '' }`;
+			if ( e === el || own.includes( e ) || ( repeats.get( sig ) || 0 ) >= fit.repeat || ! free( e ) ) {
+				continue;
+			}
+			repeats.set( sig, ( repeats.get( sig ) || 0 ) + 1 );
+			extra.add( e );
+		}
+	} else if ( targets?.length ) {
+		const pool = [ ...el.querySelectorAll( '*' ) ].filter( ( e ) => ! e.closest( 'svg' ) || 'svg' === e.tagName.toLowerCase() ).map( ( e ) => ( { e, r: e.getBoundingClientRect() } ) ).filter( ( c ) => c.r.width > 2 && c.r.height > 2 && free( c.e ) );
+		const near = ( x, y ) => Math.min( x, y ) >= fit.size * Math.max( x, y );
+		const taken = new Set();
+		for ( const t of targets ) {
+			let best = null;
+			for ( const c of pool ) {
+				const at = centre( c.r );
+				const dist = Math.hypot( at.x - t.pos.x, at.y - t.pos.y );
+				if ( taken.has( c.e ) || dist > fit.place || ! near( c.r.width, t.box.w ) || ! near( c.r.height, t.box.h ) ) {
+					continue;
+				}
+				const rank = ( t.worded ? wordsOf( c.e ) === t.name : ! wordsOf( c.e ) ) ? 0 : 1;
+				if ( ! best || rank < best.rank || ( rank === best.rank && dist < best.dist ) ) {
+					best = { e: c.e, rank, dist };
+				}
+			}
+			if ( best ) {
+				taken.add( best.e );
+				twinOf.set( best.e, t.id );
+				if ( ! own.includes( best.e ) ) {
+					extra.add( best.e );
+				}
+			}
+		}
+	}
+	const parts = [ ...own, ...extra ];
 	window.__crParts = parts;
 	// The elements present now: one a script adds later is an effect layer (effectArm), never a painted layer.
 	window.__crKnown = new WeakSet( parts.flatMap( ( p ) => [ ...p.querySelectorAll( '*' ) ] ) );
@@ -65,8 +130,8 @@ export function listParts( [ finder, resolveSrc, others, hrefKeySrc ] ) {
 	return parts.map( ( p, i ) => {
 		const r = p.getBoundingClientRect();
 		const pos = { x: root.width ? ( r.left + r.width / 2 - root.left ) / root.width : 0.5, y: root.height ? ( r.top + r.height / 2 - root.top ) / root.height : 0.5 };
-		const words = ( p.innerText || '' ).replace( /\s+/g, ' ' ).trim().toLowerCase();
-		const base = words || ( p.getAttribute( 'aria-label' ) || p.getAttribute( 'title' ) || '' ).replace( /\s+/g, ' ' ).trim().toLowerCase() || `(unnamed ${ p.tagName.toLowerCase() })`;
+		const words = wordsOf( p );
+		const base = words || ( p.getAttribute( 'aria-label' ) || p.getAttribute( 'title' ) || '' ).replace( /\s+/g, ' ' ).trim().toLowerCase() || `(unnamed ${ extra.has( p ) ? 'element' : p.tagName.toLowerCase() })`;
 		const k = seen.get( base ) || 0;
 		seen.set( base, k + 1 );
 		const link = p.matches( 'a[href]' );
@@ -80,7 +145,7 @@ export function listParts( [ finder, resolveSrc, others, hrefKeySrc ] ) {
 				site = null;
 			}
 		}
-		return { i, name: base, dup: k, worded: !! words, root: p === el, kind: link ? 'link' : 'button', href: link ? keyOf( raw, p.href, location.origin ) : null, site, pos, box: { w: Math.round( r.width ), h: Math.round( r.height ) } };
+		return { i, name: base, dup: k, worded: !! words, root: p === el, kind: link ? 'link' : ( extra.has( p ) ? 'hover' : 'button' ), href: link ? keyOf( raw, p.href, location.origin ) : null, site, declared: extra.has( p ), twin: twinOf.has( p ) ? twinOf.get( p ) : null, pos, box: { w: Math.round( r.width ), h: Math.round( r.height ) } };
 	} );
 }
 
@@ -209,12 +274,13 @@ export function partsRestore() {
 // The hover properties and the point a part's pose turns about.
 const PART_PROPS = [ ...HOVER_PROPS, 'transform-origin' ];
 
-// One pair's parts on one side: [{ name, root, pos, box, rest, hover, layers: { rest, hover }, effects: { hover, press } }]. Each part
-// is hovered with a real pointer (collect.mjs::hoverPointOf), held `wait` ms, read, then pressed (mouse down, read, the
-// pointer moved off before release so nothing is clicked).
-export async function readParts( page, finder, others, RESOLVE, wait = 800 ) {
+// One pair's parts on one side: [{ i, name, root, declared, twin, pos, box, rest, hover, layers: { rest, hover }, effects: { hover, press } }].
+// Each part is hovered with a real pointer (collect.mjs::hoverPointOf), held `wait` ms, read, then pressed (mouse down, read,
+// the pointer moved off before release so nothing is clicked); a declared part is hovered only. `targets` (declaredTargets of
+// the draft side's parts) makes this the live side (listParts); null is the draft side.
+export async function readParts( page, finder, others, RESOLVE, wait = 800, targets = null ) {
 	await page.evaluate( partsSave, [ finder, RESOLVE ] ).catch( () => 0 );
-	const list = await page.evaluate( listParts, [ finder, RESOLVE, others, hrefKey.toString() ] ).catch( () => [] );
+	const list = await page.evaluate( listParts, [ finder, RESOLVE, others, hrefKey.toString(), HOVER_SRC, targets, { place: PLACE, size: SIZE, cap: DECLARED_CAP, repeat: DECLARED_REPEAT } ] ).catch( () => [] );
 	const out = [];
 	for ( const part of list ) {
 		const pf = { js: `() => window.__crParts[${ part.i }]` };
@@ -223,20 +289,25 @@ export async function readParts( page, finder, others, RESOLVE, wait = 800 ) {
 		if ( ! at || at.unreached ) {
 			continue;
 		}
-		const rec = { name: part.name, dup: part.dup, worded: part.worded, root: part.root, kind: part.kind, href: part.href, site: part.site, pos: part.pos, box: part.box, rest: await styles(), layers: { rest: await page.evaluate( partLayers, [ part.i ] ) }, effects: {} };
+		const rec = { i: part.i, name: part.name, dup: part.dup, worded: part.worded, root: part.root, kind: part.kind, href: part.href, site: part.site, declared: part.declared, twin: part.twin, pos: part.pos, box: part.box, rest: await styles(), layers: { rest: await page.evaluate( partLayers, [ part.i ] ) }, effects: {} };
 		await page.evaluate( effectArm, [ part.i ] );
 		await page.mouse.move( at.x, at.y );
 		await settleAfter( page, wait );
 		rec.effects.hover = await page.evaluate( effectRead );
 		rec.hover = await styles();
 		rec.layers.hover = await page.evaluate( partLayers, [ part.i ] );
-		await page.evaluate( effectArm, [ part.i ] );
-		await page.mouse.down();
-		await settleAfter( page, 400 );
-		rec.effects.press = await page.evaluate( effectRead );
-		await page.mouse.move( 1, 1 );
-		await page.mouse.up();
-		await settleAfter( page, 400 );
+		if ( part.declared ) {
+			await page.mouse.move( 1, 1 );
+			await settleAfter( page, 300 );
+		} else {
+			await page.evaluate( effectArm, [ part.i ] );
+			await page.mouse.down();
+			await settleAfter( page, 400 );
+			rec.effects.press = await page.evaluate( effectRead );
+			await page.mouse.move( 1, 1 );
+			await page.mouse.up();
+			await settleAfter( page, 400 );
+		}
 		out.push( rec );
 	}
 	await page.evaluate( partsRestore ).catch( () => 0 );
@@ -246,14 +317,19 @@ export async function readParts( page, finder, others, RESOLVE, wait = 800 ) {
 	return out;
 }
 
-// Every pair's parts in a state, onto snap[name].parts. A phone has no pointer to hover with and is skipped.
-export async function partsPass( page, pairs, side, snap, RESOLVE, phone ) {
+// What the live side needs of a pair's draft parts: its declared ones, each as { id, name, worded, pos, box } (listParts's targets).
+export const declaredTargets = ( parts ) => ( parts || [] ).filter( ( x ) => x.declared ).map( ( x ) => ( { id: x.i, name: x.name, worded: x.worded, pos: x.pos, box: x.box } ) );
+
+// Every pair's parts in a state, onto snap[name].parts. A phone has no pointer to hover with and is skipped. `draftSnap` (the
+// draft side's snapshot of this state, given on the live side) names the declared parts the live side lists the twins of;
+// without it (the draft side itself) every declared part is listed.
+export async function partsPass( page, pairs, side, snap, RESOLVE, phone, draftSnap = null ) {
 	if ( phone ) {
 		return;
 	}
 	for ( const p of pairs.filter( ( q ) => ! snap[ q.name ].missing && ! q[ side ]?.textRun && ! q[ side ]?.group ) ) {
 		const others = pairs.filter( ( q ) => q !== p ).map( ( q ) => q[ side ] ).filter( Boolean );
-		snap[ p.name ].parts = await readParts( page, p[ side ], others, RESOLVE );
+		snap[ p.name ].parts = await readParts( page, p[ side ], others, RESOLVE, 800, 'live' === side ? declaredTargets( draftSnap?.[ p.name ]?.parts ) : null );
 	}
 }
 
@@ -289,7 +365,8 @@ export function pairParts( d, l ) {
 	const mate = new Map();
 	const taken = new Set();
 	const round = ( fits ) => {
-		const cand = d.flatMap( ( a, i ) => l.flatMap( ( b, j ) => ( ! differ( a, b ) && fits( a, b ) ? [ [ dist( a, b ), i, j ] ] : [] ) ) );
+		// A declared part pairs only with a declared one (round 0 below pairs a draft one with its live twin).
+		const cand = d.flatMap( ( a, i ) => l.flatMap( ( b, j ) => ( !! a.declared === !! b.declared && ! differ( a, b ) && fits( a, b ) ? [ [ dist( a, b ), i, j ] ] : [] ) ) );
 		cand.sort( ( x, y ) => x[ 0 ] - y[ 0 ] || x[ 1 ] - y[ 1 ] || x[ 2 ] - y[ 2 ] );
 		for ( const [ , i, j ] of cand ) {
 			if ( ! mate.has( i ) && ! taken.has( j ) ) {
@@ -302,6 +379,14 @@ export function pairParts( d, l ) {
 	const near = ( x, y ) => Math.min( x, y ) >= SIZE * Math.max( x, y );
 	const placed = ( a, b ) => !! ( a.pos && b.pos && a.box && b.box ) && Math.hypot( a.pos.x - b.pos.x, a.pos.y - b.pos.y ) <= PLACE && near( a.box.w, b.box.w ) && near( a.box.h, b.box.h );
 	const unnamed = ( x ) => /^\(unnamed /.test( x.name );
+	// A live part found as the twin of a draft declared part (listParts) is that part's mate, whatever either is named.
+	d.forEach( ( a, i ) => {
+		const j = a.declared ? l.findIndex( ( b, k ) => ! taken.has( k ) && null != b.twin && b.twin === a.i ) : -1;
+		if ( j >= 0 ) {
+			mate.set( i, j );
+			taken.add( j );
+		}
+	} );
 	round( ( a, b ) => unnamed( a ) && unnamed( b ) && !! destOf( a ) && destOf( a ) === destOf( b ) );
 	round( ( a, b ) => base( a ) === base( b ) );
 	round( ( a, b ) => !! destOf( a ) && destOf( a ) === destOf( b ) );
@@ -325,7 +410,8 @@ export function partEffects( parts ) {
 const POSE_KEYS = [ ...TRANSFORM_PARTS, 'transform-origin' ];
 
 // Rows for the parts paired across the two sides (pairParts). `part` rows: `<name> presence` for a part on one side only,
-// `<name> label` for a pair named differently on the two sides (its draft and live names),
+// `<name> label` for a pair named differently on the two sides (its draft and live names; not a declared part, which is
+// found by place and size, so its words may differ),
 // `<name> rest:<prop>` where the resting looks differ, `<name> hover:<prop>` where hovering moves the property on either
 // side and the end states differ (the part's own element; the pair's root is the hover pass's, so its looks are not
 // compared here), `<name> rest:transform` / `<name> hover:transform` for the composed pose (lib/transform.mjs, about each
@@ -383,13 +469,13 @@ export function compareParts( d, l, tol ) {
 				rows.push( { kind: 'effect', key: `${ a.name } ${ st }`, part: a.name, draft: da.join( ', ' ) || 'none', live: lb.join( ', ' ) || 'none' } );
 			}
 		}
-		if ( pa.name !== b.name ) {
+		if ( pa.name !== b.name && ! pa.declared ) {
 			rows.push( { kind: 'part', key: `${ a.name } label`, part: a.name, draft: pa.name, live: b.name } );
 		}
 	}
 	// Wordless parts (icon links) paired across the sides keep their reading order: one at another place in the order than
 	// its mate (two social icons swapped) is an `order` row, its place among the paired wordless parts on each side.
-	const icons = pairs.filter( ( [ a, b ] ) => wordless( a ) && wordless( b ) && a.pos && b.pos );
+	const icons = pairs.filter( ( [ a, b ] ) => ! a.declared && wordless( a ) && wordless( b ) && a.pos && b.pos );
 	const before = ( p, q ) => ( Math.abs( p.y - q.y ) > 0.25 ? p.y - q.y : p.x - q.x );
 	const draftOrder = icons.map( ( [ a ] ) => a ).sort( ( p, q ) => before( p.pos, q.pos ) );
 	const liveOrder = icons.map( ( [ , b ] ) => b ).sort( ( p, q ) => before( p.pos, q.pos ) );
@@ -399,7 +485,8 @@ export function compareParts( d, l, tol ) {
 			rows.push( { kind: 'part', key: `${ partLabel( a ) } order`, part: partLabel( a ), draft: `${ i + 1 } of ${ icons.length }`, live: `${ j + 1 } of ${ icons.length }` } );
 		}
 	}
-	rows.push( ...draftOnly.map( ( a ) => ( { kind: 'part', key: `${ partLabel( a ) } presence`, part: partLabel( a ), draft: 'present', live: 'missing' } ) ) );
-	rows.push( ...liveOnly.map( ( b ) => ( { kind: 'part', key: `${ partLabel( b ) } presence`, part: partLabel( b ), draft: 'missing', live: 'present' } ) ) );
+	// A declared part (an element only a hover rule names) with no mate is no presence row: it says nothing a link or button does.
+	rows.push( ...draftOnly.filter( ( a ) => ! a.declared ).map( ( a ) => ( { kind: 'part', key: `${ partLabel( a ) } presence`, part: partLabel( a ), draft: 'present', live: 'missing' } ) ) );
+	rows.push( ...liveOnly.filter( ( b ) => ! b.declared ).map( ( b ) => ( { kind: 'part', key: `${ partLabel( b ) } presence`, part: partLabel( b ), draft: 'missing', live: 'present' } ) ) );
 	return rows;
 }

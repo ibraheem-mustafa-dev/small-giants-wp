@@ -2093,6 +2093,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `parity/lib/focus.mjs` | manifest+script-call+test-import | The keyboard focus pass for draft-live-walk.mjs (GAP-CHECKLIST.md section 13). A scripted el.focus() after mouse clicks never matches :focus-visible… |
 | `parity/lib/glyph-contrast.mjs` | manifest+script-call | The glyph contrast check (GAP-CHECKLIST.md section 46): an icon glyph the live page paints in a colour that does not stand out from what is behind it… |
 | `parity/lib/helpers.mjs` | manifest+script-call+skill+test-import | The helpers handed to a config's open() and state actions, and the anchor-offset check, for draft-live-walk.mjs. |
+| `parity/lib/hover-subjects.mjs` | manifest+script-call | The elements a page's own stylesheets give a hover look: the subject of every `:hover` rule. A visitor's pointer on such an element (or on anything… |
 | `parity/lib/links.mjs` | manifest+script-call+skill | The links check for draft-live-walk.mjs (GAP-CHECKLIST.md section 14). A design draft is often a one-page prototype whose links are "#" and whose… |
 | `parity/lib/lint.mjs` | manifest+script-call+skill | Config lint for draft-live-walk.mjs: runs before any browser opens and fails the run on a config that cannot prove what it claims (GAP-CHECKLIST.md… |
 | `parity/lib/neutralise.mjs` | manifest+script-call | "Does it paint?" (Spec 48 route-accuracy R5, GAP-CHECKLIST 8): a layout difference is proven inert in the open live page instead of judged by a rule.… |
