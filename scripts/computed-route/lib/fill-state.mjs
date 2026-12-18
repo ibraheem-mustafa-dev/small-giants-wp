@@ -302,6 +302,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	// whose named setting was never written is held the same way by a written setting that reaches the part (the button's text colour, which
 	// the icon's svg inherits, when the icon colour setting is left unset).
 	const heldByOwner = ( row ) => {
+		// Only a row the main pass refused for where the setting sits (reach-only, unpaired-part) can be held by the setting that owns the value; any other open row is a value nothing wrote.
+		if ( ! /^(?:reach-only|unpaired-part):/.test( String( row.reason ?? '' ) ) ) {
+			return false;
+		}
 		const part = ( rec.targets || [] ).find( ( t ) => LOOSE( t.slot ) === LOOSE( row.slot ) );
 		const ownedBy = ( attr ) => ( ( o ) => ( o?.direct && o.prop === row.property ? o : null ) )( ownerOf( node, attr ) );
 		// The settings the row names when all of them were written from their own element; when none was, the written settings that reach the part.

@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-current-item.mjs",
+		"find": "px( b.width ) < 12 ||",
+		"replace": "",
+		"why": "a dot or short dash is read as the underline"
+	},
+	{
+		"file": "lib/fill-current-item.mjs",
+		"find": "'absolute' !== b.position || ",
+		"replace": "",
+		"why": "an in-flow element is read as the underline"
+	},
+	{
+		"file": "lib/fill-current-item.mjs",
+		"find": "'none' === b.backgroundImage && ",
+		"replace": "",
+		"why": "a gradient bar is read as the underline"
+	}
+]

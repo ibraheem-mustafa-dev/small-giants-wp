@@ -3,7 +3,7 @@
 	{"file":"lib/fill-state-reach.mjs","find":"if ( ! [ 'hover', 'active' ].includes( state ) || ","replace":"if ( ","why":"a focused child would follow its ancestor's focus look"},
 	{"file":"lib/fill-state-reach.mjs","find":"|| ! INHERITED.includes( prop ) ||","replace":"||","why":"a property that never inherits would follow an ancestor"},
 	{"file":"lib/fill-state-reach.mjs","find":"|| READ_WIDTHS.some( ( w ) => undefined !== reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ) ) {\n\t\treturn null;","replace":") {\n\t\treturn null;","why":"an element declaring its own colour would follow its ancestor"},
-	{"file":"lib/fill-state-reach.mjs","find":"return nearest && states( nearest ) ? nearest : null;","replace":"return nearest || null;","why":"an ancestor whose hover leaves the colour alone would be followed"},
+	{"file":"lib/fill-state-reach.mjs","find":"if ( nearest && states( nearest ) ) {","replace":"if ( nearest ) {","why":"an ancestor whose hover leaves the colour alone would be followed"},
 	{"file":"lib/fill-state-reach.mjs","find":"d.state === state && ! d.pseudo && d.prop === prop );","replace":"d.state === state && ! d.pseudo );","why":"any ancestor hover property would count as a colour change"},
 	{"file":"lib/fill-state.mjs","find":"\t\t\tif ( from ) {\n\t\t\t\tout.held.push(","replace":"\t\t\tif ( false ) {\n\t\t\t\tout.held.push(","why":"the bars' hover colour would be held at their resting colour"},
 	{"file":"lib/fill-state.mjs","find":"|| ( 'color' !== prop && rest[ prop ] && READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || rest[ prop ][ w ] === rest.color?.[ w ] ) && ( ( from ) =>","replace":"|| ( false && ( ( from ) =>","why":"a currentColor background would not follow the colour that follows the button"},

@@ -20,13 +20,13 @@ const cal = ( { withWidth = true } = {} ) => ( { elements: { '': {}, '.sgs-nav-b
 	itemBorderColourCurrent: setting( 'border-color', { state: 'current' } ),
 } } );
 const bar = ( extra = {} ) => ( { height: 2, colour: 'rgb(216, 202, 80)', left: 16, right: 16, padLeft: 16, padRight: 16, ...extra } );
-export const run = ( { indicator = bar(), withWidth = true } = {} ) => {
-	const tree = [ { name: 'sgs/nav-bar-menu', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
+export const run = ( { indicator = bar(), withWidth = true, restingBorder = '0px', block = 'sgs/nav-bar-menu' } = {} ) => {
+	const tree = [ { name: block, attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
 	const reads = {
-		widths: Object.fromEntries( W.map( ( w ) => [ w, { link: { tag: 'a', styles: { 'border-bottom-width': '0px', 'border-bottom-color': 'rgb(30, 42, 60)' } } } ] ) ),
+		widths: Object.fromEntries( W.map( ( w ) => [ w, { link: { tag: 'a', styles: { 'border-bottom-width': restingBorder, 'border-bottom-color': 'rgb(30, 42, 60)' } } } ] ) ),
 		states: Object.fromEntries( W.map( ( w ) => [ w, { looks: {}, indicators: indicator ? { link: indicator } : {} } ] ) ),
 	};
-	const out = fillStates( { tree, nodes: [ { index: 0, name: 'sgs/nav-bar-menu', targets: [ { id: 'link', slot: LINK } ] } ], reads, calFor: () => cal( { withWidth } ), db, snapshot } );
+	const out = fillStates( { tree, nodes: [ { index: 0, name: block, targets: [ { id: 'link', slot: LINK } ] } ], reads, calFor: () => cal( { withWidth } ), db, snapshot } );
 	return { ...out, attrs: tree[ 0 ].attributes };
 };
 
@@ -74,8 +74,38 @@ test( 'a bar spanning an item that has no padding is the whole item, not its lab
 	assert.equal( r.attrs.itemBorderScope, undefined );
 } );
 
-test( 'a bar inset by neither the padding nor nothing is flagged and the scope is left alone', () => {
-	const r = run( { indicator: bar( { left: 6, right: 6 } ) } );
+const nothingWritten = ( r ) => {
+	assert.equal( r.writes.filter( ( w ) => 'fill-current-indicator' === w.how ).length, 0, 'no border setting is written' );
+	assert.equal( r.attrs.itemBorderWidth, undefined );
+	assert.equal( r.attrs.itemBorderColour, undefined );
+	assert.equal( r.attrs.itemBorderColourCurrent, undefined );
 	assert.equal( r.attrs.itemBorderScope, undefined );
+};
+
+test( 'MUST FAIL: a bar inset by neither the padding nor nothing (a centred dot or short dash) is a gap and writes no border at all', () => {
+	const r = run( { indicator: bar( { left: 6, right: 6 } ) } );
+	nothingWritten( r );
 	assert.ok( r.unmapped.some( ( u ) => /neither the item's whole width nor its label's/.test( u.reason ) ) );
+} );
+
+test( 'MUST FAIL: a short dash against the item\'s left edge (right inset large) writes no border', () => {
+	nothingWritten( run( { indicator: bar( { left: 0, right: 70 } ) } ) );
+} );
+
+test( 'MUST FAIL: an item that rests with its own 1px bottom border (a divider) keeps it: nothing is written and the gap says so', () => {
+	const r = run( { restingBorder: '1px' } );
+	nothingWritten( r );
+	assert.ok( r.unmapped.some( ( u ) => /rests with a bottom border of its own/.test( u.reason ) ) );
+} );
+
+test( 'negative control: an item that rests with a 0px bottom border takes the bar', () => {
+	const r = run( { restingBorder: '0px' } );
+	assert.equal( r.attrs.itemBorderColourCurrent, 'accent' );
+} );
+
+test( 'MUST FAIL: a bar as wide as the label is a gap, written as nothing, on a block with no setting that scopes a border to the label', () => {
+	assert.equal( borderScope( db, 'sgs/button' ), null );
+	const r = run( { block: 'sgs/button' } );
+	nothingWritten( r );
+	assert.ok( r.unmapped.some( ( u ) => /has no setting that scopes a border to the label/.test( u.reason ) ) );
 } );

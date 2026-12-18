@@ -95,7 +95,7 @@ test( 'MUST FAIL: an unpaired-part row (the root read, a setting painting the it
 test( 'MUST FAIL: a row naming an icon colour nothing wrote is held by the written text colour that reaches the svg, when the svg reads the root\'s colour', () => {
 	const r = run( { owned: false, rootOwned: true } );
 	assert.deepEqual( restOpenRows( r ).map( ( u ) => u.reason.slice( 0, 90 ) ), [] );
-	assert.equal( r.attrs.colourTextHover !== undefined || r.attrs.iconColourHover !== undefined, true );
+	assert.equal( r.attrs.iconColourHover, '#1E2A3C', 'the icon holds the root\'s resting ink on hover' );
 } );
 
 test( 'negative control: the written text colour does not hold the row when the svg reads another colour than the root', () => {
@@ -120,4 +120,11 @@ test( 'negative control: a written text colour that does not reach the svg does 
 test( 'MUST FAIL: the svg is compared with the icon wrapper that wrote the icon colour, not with the root', () => {
 	const r = run( { rootColour: 'rgb(255, 255, 255)' } );
 	assert.deepEqual( restOpenRows( r ).map( ( u ) => u.reason.slice( 0, 90 ) ), [] );
+} );
+
+test( 'MUST FAIL: negative control: an open resting row that is not a reach-only or unpaired-part refusal is never held by a written setting that reaches its slot', () => {
+	const row = { ...reach( null ), reason: 'no-setting: nothing paints the svg colour' };
+	const r = run( { open: [ row ], owned: false, rootOwned: true } );
+	assert.ok( restOpenRows( r ).length > 0, 'the row stays open: no setting refused it for where it sits' );
+	assert.equal( r.attrs.iconColourHover, undefined );
 } );

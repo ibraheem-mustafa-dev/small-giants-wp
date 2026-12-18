@@ -67,7 +67,9 @@ export function ancestorLook( reads, rec, target, state, prop ) {
 	// then follows that ancestor, as it does on the instance that changes (the hand-built site leaves the icon's hover colour unset).
 	const norm = ( p ) => p.replace( /:nth-of-type\(\d+\)/g, ':nth-of-type(n)' );
 	const sibling = ( rec.targets || [] ).filter( ( a ) => '' !== a.slot && ! above( a ) && a !== target && norm( target.slot ).startsWith( `${ norm( a.slot ) } ` ) && states( a ) ).sort( ( a, b ) => b.slot.length - a.slot.length )[ 0 ];
-	return sibling ?? null;
+	// The same part of another instance that paints a colour of its own (a declared value or its own state look) does not inherit from its ancestor, so the setting does not follow it.
+	const matching = ( rec.targets || [] ).filter( ( m ) => m !== target && norm( m.slot ) === norm( target.slot ) );
+	return sibling && ! matching.some( declares ) ? sibling : null;
 }
 
 // Whether the ancestor's written state look holds the block's own `state` change of the element's `prop` (holdDefaults'

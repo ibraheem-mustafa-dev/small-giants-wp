@@ -60,3 +60,21 @@ test( 'negative control: an element that declares its own colour never follows a
 	W.forEach( ( w ) => ( rd.declared[ w ].i1.color = INK ) );
 	assert.equal( ancestorLook( rd, rec, icon, 'hover', 'color' ), null );
 } );
+
+const ICON2 = `${ H2 } > .sgs-accordion-item__icons > .sgs-accordion-item__icon-open`;
+const withMatching = ( declaredColour ) => {
+	const { rec, reads: rd } = run();
+	rec.targets.push( { id: 'i2', slot: ICON2 } );
+	W.forEach( ( w ) => ( rd.declared[ w ].i2 = declaredColour ? { color: BLUE } : {} ) );
+	return { rec, rd, icon: rec.targets.find( ( t ) => 'i1' === t.id ) };
+};
+
+test( 'MUST FAIL: the same part of the other instance that paints a colour of its own does not inherit its ancestor, so the setting does not follow that ancestor', () => {
+	const { rec, rd, icon } = withMatching( true );
+	assert.equal( ancestorLook( rd, rec, icon, 'hover', 'color' ), null );
+} );
+
+test( 'negative control: the same part of the other instance that declares no colour inherits, so the setting follows the ancestor', () => {
+	const { rec, rd, icon } = withMatching( false );
+	assert.equal( ancestorLook( rd, rec, icon, 'hover', 'color' )?.id, 'h2' );
+} );

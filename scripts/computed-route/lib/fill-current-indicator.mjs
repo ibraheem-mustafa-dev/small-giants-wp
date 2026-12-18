@@ -38,6 +38,19 @@ export function currentIndicatorWrites( { node, ref, rec, target, cal, db, snaps
 	}
 	const gap = ( property, state, reason ) => out.unmapped.push( { node: ref, block: rec.name, slot: target.slot, property, state, value: JSON.stringify( ind ), reason: `current-indicator: ${ reason }` } );
 	const perWidth = ( v ) => Object.fromEntries( READ_WIDTHS.map( ( w ) => [ w, v ] ) );
+	// The bar's span decides first, before anything is written: a border paints the item's whole width, or its label's where the block has a scope setting.
+	const scope = borderScope( db, rec.name );
+	const whole = near( ind.left, 0 ) && near( ind.right, 0 );
+	const label = ! whole && undefined !== ind.padLeft && near( ind.left, ind.padLeft ) && near( ind.right, ind.padRight ) && ( ind.padLeft > 0 || ind.padRight > 0 );
+	if ( ! whole && ! ( label && scope ) ) {
+		gap( 'border-bottom-color', 'current', `the draft's bar sits ${ ind.left }px and ${ ind.right }px in from the item's edges (padding ${ ind.padLeft }px and ${ ind.padRight }px), which is ${ label ? `its label's width, and ${ rec.name } has no setting that scopes a border to the label` : "neither the item's whole width nor its label's" }, so a border would paint a different line and nothing is written` );
+		return { writes: [], unmapped: out.unmapped };
+	}
+	// An item that rests with a bottom border of its own (a divider) is not the item the bar's border settings are for: the resting width and colour would replace its line.
+	if ( READ_WIDTHS.some( ( w ) => parseFloat( reads.widths?.[ w ]?.[ target.id ]?.styles?.[ 'border-bottom-width' ] ) > 0 ) ) {
+		gap( 'border-bottom-width', null, 'the item rests with a bottom border of its own, which the bar\'s resting border width and transparent colour would replace, so nothing is written' );
+		return { writes: [], unmapped: out.unmapped };
+	}
 	const rows = [
 		[ 'border-bottom-width', null, `${ ind.height }px` ],
 		[ 'border-bottom-style', null, 'solid' ],
@@ -67,16 +80,9 @@ export function currentIndicatorWrites( { node, ref, rec, target, cal, db, snaps
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop, state: state ?? undefined, attr: w.attr, before, after, widths: Object.keys( res.included || {} ).map( Number ), how: 'fill-current-indicator' } );
 		}
 	}
-	const scope = borderScope( db, rec.name );
-	if ( scope && undefined !== ind.padLeft ) {
-		const label = near( ind.left, ind.padLeft ) && near( ind.right, ind.padRight ) && ( ind.padLeft > 0 || ind.padRight > 0 );
-		const whole = near( ind.left, 0 ) && near( ind.right, 0 );
-		if ( label && ! taken.has( scope ) ) {
-			const { before, after } = setAttr( node, { attr: scope, value: 'label' } );
-			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop: 'border-bottom-color', state: undefined, attr: scope, before, after, widths: [], how: 'fill-current-indicator' } );
-		} else if ( ! label && ! whole ) {
-			gap( 'border-bottom-color', 'current', `the draft's bar sits ${ ind.left }px and ${ ind.right }px in from the item's edges (padding ${ ind.padLeft }px and ${ ind.padRight }px), which is neither the item's whole width nor its label's, so ${ scope } is left at its default` );
-		}
+	if ( label && ! taken.has( scope ) ) {
+		const { before, after } = setAttr( node, { attr: scope, value: 'label' } );
+		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop: 'border-bottom-color', state: undefined, attr: scope, before, after, widths: [], how: 'fill-current-indicator' } );
 	}
 	return out;
 }

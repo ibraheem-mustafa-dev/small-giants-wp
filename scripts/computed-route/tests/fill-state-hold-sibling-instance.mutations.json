@@ -13,8 +13,14 @@
 	},
 	{
 		"file": "lib/fill-state-reach.mjs",
-		"find": "return sibling ?? null;",
+		"find": "return sibling && ! matching.some( declares ) ? sibling : null;",
 		"replace": "return null;",
 		"why": "the sibling item's ancestor is never followed"
+	},
+	{
+		"file": "lib/fill-state-reach.mjs",
+		"find": "return sibling && ! matching.some( declares ) ? sibling : null;",
+		"replace": "return sibling ?? null;",
+		"why": "the setting follows another item's ancestor although the same part of that item paints its own colour"
 	}
 ]

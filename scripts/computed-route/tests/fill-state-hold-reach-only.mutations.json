@@ -40,5 +40,11 @@
 		"find": "o?.direct && o.prop === row.property ? o : null",
 		"replace": "o",
 		"why": "a setting carried from another element or another property counts as written by its element"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "if ( ! /^(?:reach-only|unpaired-part):/.test( String( row.reason ?? '' ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "any open resting row is closed by a written setting that reaches its slot"
 	}
 ]
