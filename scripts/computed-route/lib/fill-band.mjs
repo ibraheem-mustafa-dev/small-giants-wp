@@ -325,10 +325,10 @@ export function borderBoxCap( { read, written, padding, tier } ) {
 	return Math.abs( cap - v ) <= TOL / 2 || ! ( sides > 0 ) ? null : cap;
 }
 
-// Fill's pass for one node: rewrites a px band cap the generic path wrote from a draft wrapper (not the band pass's own, whose value
+// Fill's pass for one node, run after the width ladder has written the node's padding (fill.mjs): rewrites a px band cap the generic path wrote from a draft wrapper (not the band pass's own, whose value
 // already carries the padding) to the border-box cap. Returns the attribute rewritten or null.
 export function fillBorderBoxBand( st, rec, ref, cal ) {
-	const band = bandSetting( st.db, rec.name, cal );
+	const band = cal ? bandSetting( st.db, rec.name, cal ) : null;
 	const node = st.flat[ rec.index ];
 	const target = band && rec.targets.find( ( t ) => LOOSE( t.slot ) === LOOSE( band.slot ) );
 	const padAttr = band && paddingSetting( cal, band.slot );

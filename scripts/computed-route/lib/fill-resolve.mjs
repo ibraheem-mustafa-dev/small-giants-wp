@@ -20,7 +20,7 @@ import { listMarkerDecisions } from './fill-list-marker.mjs';
 import { itemLineDecisions, LINES } from './fill-item-lines.mjs';
 import { handoverEntry } from './fill-handover.mjs';
 import { unreadOf } from './fill-unread.mjs';
-import { fillBand, fillBorderBoxBand } from './fill-band.mjs';
+import { fillBand } from './fill-band.mjs';
 import { fillVisibleCount } from './fill-visible-count.mjs';
 import { scrollRow } from './fill-scroll-row.mjs';
 import { placeCapped } from './fill-capped-place.mjs';
@@ -428,8 +428,6 @@ export function fillTree( opts ) {
 		placed.push( ...soleAxis( st, rec, ref, cal ) );
 		// The content band no finder reads: its width from the draft's render (lib/fill-band.mjs).
 		const band = fillBand( st, rec, ref, cal );
-		// A cap the generic path wrote from a draft wrapper counts the band's side padding too (lib/fill-band.mjs::fillBorderBoxBand).
-		fillBorderBoxBand( st, rec, ref, cal );
 		// What this node's calibration knows and nothing read or judged, so no setting is skipped silently.
 		const read = rec.targets.filter( ( t ) => Object.keys( snapsOf( st, t.id ) ).length ).map( ( t ) => t.slot );
 		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr ] : [] ), ...scrolled, ...placed ] );
