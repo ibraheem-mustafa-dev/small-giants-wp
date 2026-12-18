@@ -5752,6 +5752,90 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "openStatusNextFontSize",
+      "fields": {
+        "css_property": "font-size"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusNextFontStyle",
+      "fields": {
+        "css_property": "font-style"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusNextFontWeight",
+      "fields": {
+        "css_property": "font-weight"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusNextLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusNextLineHeight",
+      "fields": {
+        "css_property": "line-height"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusNextTextTransform",
+      "fields": {
+        "css_property": "text-transform"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillFontSize",
+      "fields": {
+        "css_property": "font-size"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillFontStyle",
+      "fields": {
+        "css_property": "font-style"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillFontWeight",
+      "fields": {
+        "css_property": "font-weight"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillLineHeight",
+      "fields": {
+        "css_property": "line-height"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillTextTransform",
+      "fields": {
+        "css_property": "text-transform"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "padding",
       "fields": {
         "css_property": "padding",
