@@ -102,6 +102,7 @@ const SUBMIT_ALIGN_OPTIONS = [
 const VALIDATION_DISPLAY_OPTIONS = [
 	{ label: __( 'Browser popup and inline messages', 'sgs-blocks' ), value: 'both' },
 	{ label: __( 'Inline messages only', 'sgs-blocks' ), value: 'inline' },
+	{ label: __( 'Browser popup only', 'sgs-blocks' ), value: 'browser' },
 ];
 
 const FIELD_COLUMNS_FROM_OPTIONS = [
@@ -1650,7 +1651,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { validationDisplay: value } )
 						}
 						help={ __(
-							'Both: the browser’s own popup and the form’s inline messages. Inline only: the form’s own messages, with focus moved to the first wrong field (use it when the design draws its own errors).',
+							'Both: the browser’s own popup and the form’s inline messages. Inline only: the form’s own messages, with focus moved to the first wrong field (use it when the design draws its own errors). Browser popup only: the browser’s own popup and nothing drawn by the form (use it when the design shows no errors of its own).',
 							'sgs-blocks'
 						) }
 						__nextHasNoMarginBottom

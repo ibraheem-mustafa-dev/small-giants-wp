@@ -23,15 +23,30 @@ import {
 import { validateField } from './custom-messages.js';
 
 /**
+ * Whether the form shows only the browser's own popup for a failed submit or Continue. The form's Validation display setting
+ * "browser" (render.php adds the sgs-form--validation-browser class, and the inline class that leaves the :user-invalid look off):
+ * the popup is the whole display, so nothing is marked (no aria-invalid, no error line text).
+ *
+ * @param {Element} formRoot The form block's root element.
+ * @return {boolean} True when the form shows the browser's popup alone.
+ */
+function showsBrowserOnly( formRoot ) {
+	return formRoot.classList.contains( 'sgs-form--validation-browser' );
+}
+
+/**
  * Whether a failed submit or Continue also asks the browser for its own popup. The form's Validation display setting
  * "inline" (render.php adds the sgs-form--validation-inline class to the form) keeps only the inline errors: aria-invalid, the
- * error line and the field messages. Any other value is the default, both.
+ * error line and the field messages. "browser" asks for the popup alone. Any other value is the default, both.
  *
  * @param {Element} formRoot The form block's root element.
  * @return {boolean} True unless the form shows its errors inline only.
  */
 function showsBrowserPopup( formRoot ) {
-	return ! formRoot.classList.contains( 'sgs-form--validation-inline' );
+	return (
+		showsBrowserOnly( formRoot ) ||
+		! formRoot.classList.contains( 'sgs-form--validation-inline' )
+	);
 }
 
 /**
@@ -200,9 +215,11 @@ const { state } = store( 'sgs/form', {
 			currentStepEl
 				.querySelectorAll( 'input, select, textarea' )
 				.forEach( ( field ) => {
-					if ( ! validateField( field ) ) {
-						// The browser's own popup is the form's choice (validationDisplay).
-						showsBrowserPopup( formRoot ) && field.reportValidity();
+					if ( ! validateField( field, ! showsBrowserOnly( formRoot ) ) ) {
+						// The browser's own popup is the form's choice (validationDisplay); when it is the whole display, one popup
+						// names the first wrong field.
+						( showsBrowserPopup( formRoot ) && ( ! showsBrowserOnly( formRoot ) || ! firstWrong ) ) &&
+							field.reportValidity();
 						firstWrong = firstWrong ?? field;
 						isValid = false;
 					}
@@ -310,7 +327,7 @@ const { state } = store( 'sgs/form', {
 			formEl
 				.querySelectorAll( 'input, select, textarea' )
 				.forEach( ( field ) => {
-					if ( ! validateField( field ) ) {
+					if ( ! validateField( field, ! showsBrowserOnly( formRoot ) ) ) {
 						firstWrong = firstWrong ?? field;
 						formValid = false;
 					}

@@ -1,6 +1,6 @@
 <?php
 /**
- * A form chooses how its errors show (validationDisplay: both or inline) and the colour they wear (errorColour, errorFieldBackground) (R094).
+ * A form chooses how its errors show (validationDisplay: both, inline or browser) and the colour they wear (errorColour, errorFieldBackground) (R094).
  * - validationDisplay 'inline' marks the form root so view.js skips the browser popup (the Jest test fix-R094 drives that);
  * - errorColour / errorFieldBackground print --sgs-error-border / --sgs-error-bg on the form's scope (empty prints nothing);
  * - a required tiles group carries its own msgRequired copy (data-sgs-msg-required) like the other fields.
@@ -94,12 +94,22 @@ final class FormValidationDisplayTest extends TestCase {
 
 	public function test_only_inline_changes_the_validation_markup(): void {
 		// Control: the default word, an empty value and a value the form does not offer behave as today's form (no marker).
-		foreach ( array( 'both', '', 'browser', 'nonsense' ) as $value ) {
+		foreach ( array( 'both', '', 'nonsense' ) as $value ) {
 			$out = $this->form( array( 'validationDisplay' => $value ) );
 			$this->assertDoesNotMatchRegularExpression( '/sgs-form--validation-inline/', $out['html'], "validationDisplay '{$value}' must not mark the form inline" );
 		}
 		$inline = $this->form( array( 'validationDisplay' => 'inline' ) );
 		$this->assertMatchesRegularExpression( '/class="[^"]*\bsgs-form--validation-inline\b/', $inline['html'] );
+	}
+
+	public function test_browser_mode_marks_the_form_for_the_popup_alone(): void {
+		// Browser only: the inline class keeps the :user-invalid look off, and its own class tells view.js to mark nothing.
+		$out = $this->form( array( 'validationDisplay' => 'browser' ) );
+		$this->assertMatchesRegularExpression( '/class="[^"]*\bsgs-form--validation-browser\b/', $out['html'], 'validationDisplay browser leaves no browser class for view.js' );
+		$this->assertMatchesRegularExpression( '/class="[^"]*\bsgs-form--validation-inline\b/', $out['html'], 'validationDisplay browser must keep the :user-invalid look off through the inline class' );
+		// Control: inline marks the inline class and never the browser class.
+		$inline = $this->form( array( 'validationDisplay' => 'inline' ) );
+		$this->assertDoesNotMatchRegularExpression( '/sgs-form--validation-browser/', $inline['html'] );
 	}
 
 	public function test_tiles_message_sits_on_the_first_tile_input_the_form_script_reads(): void {

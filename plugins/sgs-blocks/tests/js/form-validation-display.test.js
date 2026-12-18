@@ -150,6 +150,56 @@ describe( 'form validationDisplay on Continue', () => {
 	} );
 } );
 
+describe( 'form validationDisplay browser: the browser\'s popup alone', () => {
+	function browserForm() {
+		document.body.innerHTML = `
+			<div class="wp-block-sgs-form sgs-form--validation-inline sgs-form--validation-browser" data-wp-interactive="sgs/form">
+				<form class="sgs-form__inner">
+					<div class="sgs-form-step">
+						<input id="a" name="a" type="text" required><span id="a-error"></span>
+						<input id="b" name="b" type="text" required><span id="b-error"></span>
+					</div>
+					<div class="sgs-form-step"><input id="c" name="c" type="text"></div>
+				</form>
+			</div>`;
+		const el = document.querySelector( '[data-wp-interactive="sgs/form"]' );
+		el.scrollIntoView = jest.fn();
+		return el;
+	}
+
+	it( 'MUST FAIL: a failed Continue asks for one popup, marks no field and prints no error line', () => {
+		const root = browserForm();
+		const def = load();
+		mockRef = root.querySelector( 'form' );
+		mockCtx = { currentStep: 0, totalSteps: 2 };
+		const popup = jest.spyOn( HTMLInputElement.prototype, 'reportValidity' );
+		def.actions.nextStep();
+		expect( popup ).toHaveBeenCalledTimes( 1 );
+		expect( document.getElementById( 'a' ).hasAttribute( 'aria-invalid' ) ).toBe( false );
+		expect( document.getElementById( 'b' ).hasAttribute( 'aria-invalid' ) ).toBe( false );
+		expect( document.getElementById( 'a-error' ).textContent ).toBe( '' );
+		expect( document.getElementById( 'b-error' ).textContent ).toBe( '' );
+		expect( mockCtx.currentStep ).toBe( 0 );
+		popup.mockRestore();
+	} );
+
+	it( 'MUST FAIL: a failed submit asks the browser for its popup, marks no field and prints no error line', () => {
+		document.body.innerHTML = `
+			<div class="wp-block-sgs-form sgs-form--validation-inline sgs-form--validation-browser" data-wp-interactive="sgs/form">
+				<form class="sgs-form__inner"><input id="name" name="name" type="text" required><span id="name-error"></span></form>
+			</div>`;
+		const def = load();
+		const form = document.querySelector( 'form' );
+		mockRef = form;
+		mockCtx = { currentStep: 0, totalSteps: 1 };
+		const popup = jest.spyOn( form, 'reportValidity' );
+		def.actions.submitForm( { preventDefault: jest.fn() } ).next();
+		expect( popup ).toHaveBeenCalled();
+		expect( document.getElementById( 'name' ).hasAttribute( 'aria-invalid' ) ).toBe( false );
+		expect( document.getElementById( 'name-error' ).textContent ).toBe( '' );
+	} );
+} );
+
 describe( 'field-sheet/style.css: the default-mode cascade is unchanged', () => {
 	const css = require( 'fs' ).readFileSync( path.join( __dirname, '../../src/blocks/form/field-sheet/style.css' ), 'utf8' );
 

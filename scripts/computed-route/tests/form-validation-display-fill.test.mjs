@@ -1,7 +1,7 @@
 // R094: the pipeline half of the form's `validationDisplay` setting. A draft that turns the browser's own checking off
 // (`noValidate` on its <form>) or draws its own errors from state (its script writes `errs`) gets `validationDisplay: inline`
-// written on the form; a draft that does neither gets nothing written (the form keeps its inline messages with the popup:
-// Bean, 2026-12-12, no browser-only mode). A draft's "choose at least one" copy, set by a flag line (`errs.topic = true` shown by a
+// written on the form; a draft that does neither shows only the browser's popup, and gets `validationDisplay: browser` (the form block's
+// browser-only mode: no inline messages, outlines or marks; IN-160, IN-161, 18 December 2026). A draft's "choose at least one" copy, set by a flag line (`errs.topic = true` shown by a
 // template message), reaches the field as its required copy. Fixtures: tests/fixtures/form-behaviour (Indus enquiry form: noValidate
 // and a flag error; Mama's contact form: the browser's popup only), plus excerpts of Indus's trade form (a shared `errs[f.name]`
 // line, no noValidate) and Eye Care's form (neither).
@@ -58,20 +58,20 @@ validate() {
 const EYE_CARE = `<form onSubmit="{{ book }}" className="eyecare-form"><input type="text" name="name"/><button type="submit">Book</button></form>
 book = (e) => { e.preventDefault(); this.setState({ booked: true }); };`;
 
-test( 'validationDisplayOf: noValidate or a script that writes errs is inline; neither is both', () => {
+test( 'validationDisplayOf: noValidate or a script that writes errs is inline; neither is browser', () => {
 	assert.equal( validationDisplayOf( { formAttrs: { noValidate: '{{ true }}' }, script: '' } ).mode, 'inline' );
 	assert.equal( validationDisplayOf( { formAttrs: { novalidate: '' }, script: '' } ).mode, 'inline', 'a bare attribute' );
 	assert.equal( validationDisplayOf( { formAttrs: {}, script: INDUS_TRADE } ).mode, 'inline', 'the shared errs[f.name] line' );
 	assert.equal( validationDisplayOf( { formAttrs: {}, script: "if (!v.name) errs.name = 'Please enter your name';" } ).mode, 'inline' );
 	assert.equal( validationDisplayOf( { formAttrs: {}, script: 'errs.topic = true' } ).mode, 'inline', 'a flag' );
-	assert.equal( validationDisplayOf( { formAttrs: { className: 'eyecare-form' }, script: EYE_CARE } ).mode, 'both', 'Eye Care\'s form: the browser popup only' );
-	assert.equal( validationDisplayOf( { formAttrs: {}, script: '' } ).mode, 'both' );
+	assert.equal( validationDisplayOf( { formAttrs: { className: 'eyecare-form' }, script: EYE_CARE } ).mode, 'browser', 'Eye Care\'s form: the browser popup only' );
+	assert.equal( validationDisplayOf( { formAttrs: {}, script: '' } ).mode, 'browser' );
 	// Controls: a noValidate switched off, and a script that only reads errs, are not inline.
 	for ( const off of [ '{{ false }}', '{{ null }}', '{{undefined}}' ] ) {
-		assert.equal( validationDisplayOf( { formAttrs: { noValidate: off }, script: '' } ).mode, 'both', off );
+		assert.equal( validationDisplayOf( { formAttrs: { noValidate: off }, script: '' } ).mode, 'browser', off );
 	}
-	assert.equal( validationDisplayOf( { formAttrs: {}, script: 'if (errs.name == "x") {} const e = errs.name === 1;' } ).mode, 'both', 'a comparison is no write' );
-	assert.equal( validationDisplayOf( { formAttrs: {}, script: 'errsList.name = 1; myerrs.x = 2' } ).mode, 'both', 'only the errs state' );
+	assert.equal( validationDisplayOf( { formAttrs: {}, script: 'if (errs.name == "x") {} const e = errs.name === 1;' } ).mode, 'browser', 'a comparison is no write' );
+	assert.equal( validationDisplayOf( { formAttrs: {}, script: 'errsList.name = 1; myerrs.x = 2' } ).mode, 'browser', 'only the errs state' );
 } );
 
 test( 'MUST FAIL: Indus\'s enquiry form (noValidate and its own errors) is written validationDisplay inline', () => {
@@ -83,13 +83,13 @@ test( 'MUST FAIL: Indus\'s enquiry form (noValidate and its own errors) is writt
 	assert.deepEqual( out.unmapped.filter( ( u ) => 'validation display' === u.property ), [] );
 } );
 
-test( 'Mama\'s contact form (the browser\'s popup only) writes nothing, and says why in a note', () => {
+test( 'MUST FAIL: Mama\'s contact form (the browser\'s popup only) is written validationDisplay browser, and says why in a note', () => {
 	const facts = read( 'mamas', 'facts.json' );
 	const tree = read( 'mamas', 'form-send.skeleton.json' );
 	const out = run( { facts, tree, component: 'Contact', folder: path.join( FIX, 'mamas' ) } );
-	assert.deepEqual( displayOf( out ), [] );
-	assert.equal( tree[ 0 ].attributes.validationDisplay, undefined );
-	assert.ok( out.notes.some( ( n ) => /validationDisplay both/.test( n ) ), out.notes.join( '|' ) );
+	assert.deepEqual( displayOf( out ), [ [ 'sgs/form', 'browser' ] ] );
+	assert.equal( tree[ 0 ].attributes.validationDisplay, 'browser' );
+	assert.ok( out.notes.some( ( n ) => /validationDisplay browser/.test( n ) ), out.notes.join( '|' ) );
 } );
 
 test( 'the same Mama\'s form with noValidate added, or with a script that writes errs, becomes inline (the control for the one above)', () => {

@@ -114,9 +114,12 @@ function errorLineFor( field ) {
  * validity so the browser bubble shows the same words.
  *
  * @param {HTMLElement} field Control.
+ * @param {boolean}     mark  Whether to mark the control (aria-invalid) and fill its error line. False for a form that shows
+ *                            the browser's popup alone (validationDisplay "browser"): the verdict and the custom validity
+ *                            are the same, nothing is drawn.
  * @return {boolean} True when valid.
  */
-export function validateField( field ) {
+export function validateField( field, mark = true ) {
 	field.setCustomValidity( '' );
 	const group = field.closest( GROUP_SELECTOR );
 	if ( group ) {
@@ -140,6 +143,9 @@ export function validateField( field ) {
 	}
 	if ( message ) {
 		field.setCustomValidity( message );
+	}
+	if ( ! mark ) {
+		return false;
 	}
 	field.setAttribute( 'aria-invalid', 'true' );
 	if ( errorEl ) {

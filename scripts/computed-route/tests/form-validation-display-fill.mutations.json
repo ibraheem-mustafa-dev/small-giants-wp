@@ -19,9 +19,9 @@
 	},
 	{
 		"file": "lib/fill-form-behaviour.mjs",
-		"find": "if ( 'inline' !== read.mode ) {",
-		"replace": "if ( false ) {",
-		"why": "a form the draft shows with the browser's popup alone is written inline"
+		"find": "read.mode !== node.attributes?.validationDisplay && out.writes.push(",
+		"replace": "false && out.writes.push(",
+		"why": "a form the draft shows with the browser's popup alone, or with its own errors, is written no validation display"
 	},
 	{
 		"file": "lib/fill-form-behaviour.mjs",

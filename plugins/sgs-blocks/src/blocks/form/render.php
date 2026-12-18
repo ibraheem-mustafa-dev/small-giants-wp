@@ -263,11 +263,17 @@ if ( 'inline' === (string) ( $attributes['stepLayout'] ?? 'stacked' ) ) {
 }
 
 // validationDisplay "inline" keeps only the form's own inline errors: view.js skips the browser's popup, moves focus to the first
-// wrong field, and style.css / the field sheet leave the browser's :user-invalid look off (aria-invalid paints). "both" (the default)
-// adds nothing, so an untouched form is unchanged. errorColour and errorFieldBackground add a class each so the label and the field
-// tint wear them; their values travel as --sgs-error-border / --sgs-error-bg below.
-if ( 'inline' === (string) ( $attributes['validationDisplay'] ?? 'both' ) ) {
+// wrong field, and style.css / the field sheet leave the browser's :user-invalid look off (aria-invalid paints). "browser" keeps only
+// the browser's popup: it takes the same :user-invalid-off look through the inline class, and its own class tells view.js to ask for
+// the popup and to mark nothing (no aria-invalid, no error line text). "both" (the default) adds nothing, so an untouched form is
+// unchanged. errorColour and errorFieldBackground add a class each so the label and the field tint wear them; their values travel as
+// --sgs-error-border / --sgs-error-bg below.
+$sgs_validation_display = (string) ( $attributes['validationDisplay'] ?? 'both' );
+if ( 'inline' === $sgs_validation_display ) {
 	$sgs_form_supports_classes[] = 'sgs-form--validation-inline';
+} elseif ( 'browser' === $sgs_validation_display ) {
+	$sgs_form_supports_classes[] = 'sgs-form--validation-inline';
+	$sgs_form_supports_classes[] = 'sgs-form--validation-browser';
 }
 $sgs_error_colour = sgs_colour_value( (string) ( $attributes['errorColour'] ?? '' ) );
 $sgs_error_tint   = sgs_colour_value( (string) ( $attributes['errorFieldBackground'] ?? '' ) );
