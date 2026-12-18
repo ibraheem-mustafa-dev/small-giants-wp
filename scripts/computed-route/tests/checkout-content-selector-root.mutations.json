@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/inventory-root.mjs",
+		"find": "\tconst named = els.find( ( e ) => e.key === inventory?.checks?.rootKey );",
+		"replace": "\tconst named = null;",
+		"why": "a selector root never resolves to the element checks.rootKey names"
+	},
+	{
+		"file": "lib/inventory-root.mjs",
+		"find": "\treturn els.find( ( e ) => ! e.parentKey && shown( e ) ) || null;",
+		"replace": "\treturn null;",
+		"why": "a selector root with no rootKey finds no element"
+	},
+	{
+		"file": "lib/inventory-root.mjs",
+		"find": "\t\treturn els.find( ( e ) => e.tag === root && shown( e ) ) || null;",
+		"replace": "\t\treturn els[ 0 ];",
+		"why": "a bare tag root resolves to the first element whatever its tag"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "\tconst rootEl = shownRootElement( inventory );",
+		"replace": "\tconst rootEl = els.find( ( e ) => e.tag === inventory?.root && Object.values( e.visible || {} ).some( Boolean ) );",
+		"why": "the page root is matched by tag alone: a selector root matches nothing (the old code)"
+	}
+]

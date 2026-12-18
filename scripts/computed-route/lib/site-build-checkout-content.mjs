@@ -39,6 +39,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { below, inventoryTree, tagAttrs } from './template-piece-account-read.mjs';
+import { shownRootElement } from './inventory-root.mjs';
 import { openTag } from './template-piece-draft.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf } from './shop-parts-logic.mjs';
@@ -143,7 +144,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 	const gaps = [];
 	const els = inventory?.elements || [];
 	const byKey = new Map( els.map( ( e ) => [ e.key, e ] ) );
-	const rootEl = els.find( ( e ) => e.tag === inventory?.root && Object.values( e.visible || {} ).some( Boolean ) );
+	const rootEl = shownRootElement( inventory );
 	const tree = rootEl ? inventoryTree( inventory, rootEl.key ) : null;
 	const empty = { steps: [], numbered: false, pay: null, notesBefore: [], notesAfter: [], terms: null, termsUnwritten: true, summary: null, strings: {}, editLabel: null, brand: false, payLater: false, summaryNotes: [], orderNote: true, signup: false, reminder: false, gift: null, gaps };
 	if ( ! tree ) {
