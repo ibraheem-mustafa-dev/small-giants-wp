@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );\n\t// An element's own colour",
-		"replace": "true );\n\t// An element's own colour",
+		"find": "slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) && ! heldByOwner( r ) );",
+		"replace": "true );",
 		"why": "a row of any element holds the hold back"
 	},
 	{

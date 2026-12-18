@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-state.mjs", "find": "&& slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) && ! heldByOwner( r ) );", "replace": "&& slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );", "why": "a reach-only row stays open even where the setting it names is written from the element that holds it, so the hover hold is a rest-open gap again" },
+	{ "file": "lib/fill-state.mjs", "find": "return compared.length > 0 && compared.every( Boolean );", "replace": "return compared.length > 0 && compared.some( Boolean );", "why": "one held setting closes a row that names several: a setting nothing holds would be called held" },
+	{ "file": "lib/fill-state.mjs", "find": "return widths.length > 0 && widths.every( ( w ) => reads.widths[ w ][ part.id ].styles[ row.property ] === reads.widths[ w ][ home.id ].styles[ row.property ] );", "replace": "return widths.length > 0;", "why": "the part's own value is no longer compared with the element that wrote the setting, so a part that differs from it is called held" },
+	{ "file": "lib/fill-state.mjs", "find": "const home = owner?.direct && owner.prop === row.property ?", "replace": "const home = owner ?", "why": "a setting written from another element or carried from another property counts as held" }
+]

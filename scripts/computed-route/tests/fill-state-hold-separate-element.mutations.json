@@ -1,0 +1,3 @@
+[
+	{ "file": "lib/fill-state.mjs", "find": ".filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) )", "replace": "", "why": "an alternate slot another target reads on a separate element is no longer left to that target, so the step counter's colour reaches the Next button's hover setting" }
+]

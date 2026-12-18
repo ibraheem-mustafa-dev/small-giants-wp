@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/fill-hover-cover.mjs", "find": "if ( siteLifts( rawSnapshot ) && ! [ 'transform', 'translate', 'scale' ].some( ( p ) => changed.has( p ) ) ) {", "replace": "if ( ! [ 'transform', 'translate', 'scale' ].some( ( p ) => changed.has( p ) ) ) {", "why": "the lift is held still on a site whose preset does not lift" },
+	{ "file": "lib/fill-hover-cover.mjs", "find": "if ( siteLifts( rawSnapshot ) && ! [ 'transform', 'translate', 'scale' ].some( ( p ) => changed.has( p ) ) ) {", "replace": "if ( siteLifts( rawSnapshot ) ) {", "why": "the lift is held still even where the draft's hover moves the element" },
+	{ "file": "lib/fill-hover-cover.mjs", "find": " && [ undefined, null, '' ].includes( node.attributes?.[ x.attr ] ) ) ) {", "replace": " ) ) {", "why": "a lift distance another writer set is overwritten with 0" },
+	{ "file": "lib/fill-hover-cover.mjs", "find": ".filter( ( x ) => placed( [ x.attr ] )", "replace": ".filter( ( x ) => true", "why": "the lift is written on any target, placed by the setting or not" },
+	{ "file": "lib/fill-hover-cover.mjs", "find": ".filter( ( r ) => null === r.default_value || undefined === r.default_value || '' === r.default_value )", "replace": ".filter( ( r ) => true )", "why": "a lift with a default of its own is taken for one that follows the site" }
+]

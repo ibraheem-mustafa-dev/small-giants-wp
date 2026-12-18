@@ -497,7 +497,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			// A setting of a part is written only from the element paired to that part (lib/fill-part-pairing.mjs).
 			const unpaired = target.paired ? [] : res.writes.map( ( w ) => ( { w, why: unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null } ) } ) ).filter( ( x ) => x.why );
 			if ( unpaired.length ) {
-				unpaired.forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why } ) );
+				unpaired.forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why, refusedAttrs: [ x.w.attr ] } ) );
 				res.writes = res.writes.filter( ( w ) => ! unpaired.some( ( x ) => x.w === w ) );
 			}
 			// An inherited value read on one of the block's parts (a draftSlots element) is never written on a setting calibration
@@ -512,7 +512,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			const words = new Set( reached.filter( ( w ) => wordsReach( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], widths: READ_WIDTHS } ) ).map( ( w ) => w.attr ) );
 			const reachOnly = reached.filter( ( w ) => ! words.has( w.attr ) );
 			if ( reachOnly.length ) {
-				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `reach-only: ${ reachOnly.map( ( w ) => w.attr ).join( ', ' ) } is calibrated on another element of ${ rec.name } and only reaches "${ target.slot }"; a part's inherited value is never written on the whole block` } );
+				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `reach-only: ${ reachOnly.map( ( w ) => w.attr ).join( ', ' ) } is calibrated on another element of ${ rec.name } and only reaches "${ target.slot }"; a part's inherited value is never written on the whole block`, refusedAttrs: reachOnly.map( ( w ) => w.attr ) } );
 				res.writes = [];
 			}
 			if ( ! res.writes.length ) {

@@ -11,7 +11,10 @@
 //     prefix (`hoverSwitches`): `<prefix>HoverStill` (a colour the draft keeps still on hover, with the draft's hover shift written
 //     as `<prefix>HoverOffsetX/Y`) and `<prefix>ShadowLiftOnHover` (the automatic lift of a resting shadow the draft's hover leaves);
 //   - the preset's lift (`builtInHoverLift`), written by lib/fill-preset.mjs::presetWrites for a draft that lifts differently or
-//     keeps the button still.
+//     keeps the button still;
+//   - a block's own lift distance that follows the site's button lift while it is unset (`hoverLiftSwitches`: a number setting
+//     named `...HoverLift` on a hover transform with no default, such as the reviews block's `buttonHoverLift`): written 0 where the
+//     draft's hover keeps the element still and the site's `default` preset lifts.
 // A look the draft's script sets counts as a change (lib/fill-state-script.mjs puts it among the state drafts), so a hover that
 // changes by script is never written still. A switch is written only where the block's own hover settings place its part on the
 // target (the calibrated slot of any hover setting with the switch's prefix), and only where the draft's hover was read.
@@ -21,7 +24,7 @@ import { LOOSE } from './resolve.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { stateDrafts } from './fill-state-reach.mjs';
-import { transformMatrix } from './css-matrix.mjs';
+import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 import { presetVariants, plain, equal, presetDefault } from './fill-preset.mjs';
 
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -59,6 +62,23 @@ export function presetHoverLook( { db, block, node, target, rawSnapshot, snapsho
 		differs && painted.forEach( ( p ) => props.add( p ) );
 	}
 	return props.size ? { '': props } : {};
+}
+
+// Whether the site's `default` button preset lifts on hover: its `hover-transform` is a transform that is not the identity
+// (the stylesheet falls back to it for every button a block draws that sets no lift of its own).
+export function siteLifts( rawSnapshot ) {
+	const value = rawSnapshot?.settings?.custom?.buttonPresets?.default?.[ 'hover-transform' ];
+	const m = 'string' === typeof value ? transformMatrix( value ) : null;
+	return !! m && ! sameMatrix( m, transformMatrix( 'none' ), { tolPx: 0.01 } );
+}
+
+// The lift distances a block holds that follow the site's lift while they are unset, from the framework DB: [ { attr } ], a number
+// setting named `...HoverLift` that paints a hover transform and has no default value (an unset one follows the site's lift,
+// 0 holds the element still). A lift with a default of its own is the block's look, not the site's.
+export function hoverLiftSwitches( db, block ) {
+	return db.prepare( "SELECT attr_name, default_value FROM block_attributes WHERE block_slug = ? AND attr_type = 'number' AND css_state = 'hover' AND css_property IN ( 'transform', 'translate' ) AND attr_name LIKE '%HoverLift'" ).all( block )
+		.filter( ( r ) => null === r.default_value || undefined === r.default_value || '' === r.default_value )
+		.map( ( r ) => ( { attr: r.attr_name } ) );
 }
 
 const SWITCHES = [
@@ -100,7 +120,7 @@ const px = ( n ) => `${ Math.round( n * 100 ) / 100 }px`;
 
 // Writes the hover switches of one target. Returns { writes, unmapped }. taken: the node's state settings written so far (a switch
 // another writer set is never overwritten).
-export function hoverCover( { node, ref, rec, target, cal, db, reads, taken = new Map() } ) {
+export function hoverCover( { node, ref, rec, target, cal, db, reads, taken = new Map(), rawSnapshot = null } ) {
 	const out = { writes: [], unmapped: [] };
 	if ( ! hoverRead( reads, target.id ) ) {
 		return out;
@@ -132,6 +152,12 @@ export function hoverCover( { node, ref, rec, target, cal, db, reads, taken = ne
 				shift.x && write( ax, px( shift.x ), 'translate', `the draft's hover moves the element ${ px( shift.x ) } across` );
 				shift.y && write( ay, px( shift.y ), 'translate', `the draft's hover moves the element ${ px( shift.y ) } down` );
 			}
+		}
+	}
+	// An unset lift distance follows the site's lift: where the site lifts and the draft's hover keeps this element still, 0 holds it still.
+	if ( siteLifts( rawSnapshot ) && ! [ 'transform', 'translate', 'scale' ].some( ( p ) => changed.has( p ) ) ) {
+		for ( const sw of hoverLiftSwitches( db, rec.name ).filter( ( x ) => placed( [ x.attr ] ) && [ undefined, null, '' ].includes( node.attributes?.[ x.attr ] ) ) ) {
+			write( sw.attr, 0, 'transform', `the site's buttons lift on hover and ${ rec.name } follows that lift while ${ sw.attr } is unset; the draft's hover keeps the element still` );
 		}
 	}
 	return out;

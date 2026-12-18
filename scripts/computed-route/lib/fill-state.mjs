@@ -236,12 +236,19 @@ export function stateContext( reads, id ) {
 // The elements a held property is resolved on: the target's slot, the slots its resting writer reaches for a carried
 // property (lib/fill-resolve-state.mjs::alternateSlots), and the slots of each resting setting of that property the node
 // carries (an icon's ground colour sits on its shape).
-// A carried slot another target of the node reads on its own element is that element's to hold, from its own resting value:
-// the root's hold of its opacity never reaches the caret's hover setting through the caret's resting setting (`apart`: the
-// slots of the node's other targets).
+// A carried slot another target of the node reads on its own element is that element's to hold, from its own resting value: the
+// root's hold of its opacity never reaches the caret's hover setting through the caret's resting setting (`apart`: the slots of
+// the node's other targets). An alternate slot another target reads on a separate element (neither holds the other: a form's step
+// counter and its Next button) is that element's too, so the counter's colour never reaches the Next button's hover setting; one
+// that holds the element or sits inside it shares the setting with it.
+// Whether one slot path holds the other (the root holds every element, an element holds what sits under it).
+const nested = ( a, b ) => {
+	const [ x, y ] = [ LOOSE( String( a ?? '' ) ), LOOSE( String( b ?? '' ) ) ];
+	return '' === x || '' === y || x === y || x.startsWith( `${ y } > ` ) || y.startsWith( `${ x } > ` );
+};
 function holdSlots( cal, node, slot, prop, rest, apart = new Set() ) {
 	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
-	return [ ...new Set( [ slot, ...alternateSlots( cal, prop, rest ), ...carried ] ) ];
+	return [ ...new Set( [ slot, ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ] ) ];
 }
 
 // Whether the resolver's only answer for a property is a setting the node's content writer decided (lib/fill-prop.mjs::OWNED):
@@ -287,7 +294,20 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	const apart = new Set( ( rec.targets || [] ).filter( ( t ) => t !== target ).map( ( t ) => LOOSE( t.slot ) ) );
 	const pair = [ 'color', ground ];
 	// An open resting row of `prop` on one of the slots a hold of it is written for.
-	const restOpen = ( prop, slots ) => open.find( ( r ) => r.node === ref && ! r.state && ( r.property === prop || longhands( r.property ).includes( prop ) ) && slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );
+	const restOpen = ( prop, slots ) => open.find( ( r ) => r.node === ref && ! r.state && ( r.property === prop || longhands( r.property ).includes( prop ) ) && slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) && ! heldByOwner( r ) );
+	// A reach-only row (lib/fill-resolve-element.mjs: an inherited value read on a part, refused because the setting that would hold it sits on
+	// another element) is open only while no element holds it: where every setting the row names was written from the element it sits on,
+	// and the part reads that element's own value at each width, the part inherits the written value and its resting value is held.
+	const heldByOwner = ( row ) => {
+		const part = ( rec.targets || [] ).find( ( t ) => LOOSE( t.slot ) === LOOSE( row.slot ) );
+		const compared = ( row.refusedAttrs || [] ).map( ( attr ) => {
+			const owner = ownerOf( node, attr );
+			const home = owner?.direct && owner.prop === row.property ? ( rec.targets || [] ).find( ( t ) => LOOSE( t.slot ) === LOOSE( owner.from ) ) : null;
+			const widths = home && part ? READ_WIDTHS.filter( ( w ) => reads.widths?.[ w ]?.[ part.id ]?.styles?.[ row.property ] && reads.widths?.[ w ]?.[ home.id ]?.styles?.[ row.property ] ) : [];
+			return widths.length > 0 && widths.every( ( w ) => reads.widths[ w ][ part.id ].styles[ row.property ] === reads.widths[ w ][ home.id ].styles[ row.property ] );
+		} );
+		return compared.length > 0 && compared.every( Boolean );
+	};
 	// An element's own colour apart from its nested carrier's is held on its own: the open resting row was read from the carrier, another
 	// element's colour (the element's own is the one it inherits and hands down).
 	const ownHeld = ownColourApart( reads, target.id );
@@ -556,7 +576,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );
-				const cover = hoverCover( { node, ref, rec, target, cal, db, reads, taken } );
+				const cover = hoverCover( { node, ref, rec, target, cal, db, reads, taken, rawSnapshot } );
 				out.writes.push( ...cover.writes );
 				out.unmapped.push( ...cover.unmapped );
 			}
