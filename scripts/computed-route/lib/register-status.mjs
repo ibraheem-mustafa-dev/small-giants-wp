@@ -42,8 +42,16 @@ function unmappedOf( map, register ) {
 	return Object.entries( register ?? {} ).filter( ( [ id, r ] ) => ! settled( register, id ) && ! map.items?.[ id ] && prefixes.has( id.split( '-' )[ 0 ] ) ).map( ( [ id ] ) => id ).sort();
 }
 
+// The items the register closed as fixed that no ledger row watches: the map gives them no rows, or the map lacks them and they
+// are this map's client's. A regression of one shows only on a live re-check or Bean's eye, never on a measure, so they are listed.
+// Merged, moved and not-a-fault items are not fixes and are left out.
+function closedUnguardedOf( map, register ) {
+	const prefixes = new Set( Object.keys( map.items ?? {} ).map( ( id ) => id.match( /^([A-Z]+)-\d/ )?.[ 1 ] ).filter( Boolean ) );
+	return Object.entries( register ?? {} ).filter( ( [ id, r ] ) => 'closed' === r?.outcome && ( map.items?.[ id ] ? ! map.items[ id ].rows?.length : prefixes.has( id.split( '-' )[ 0 ] ) ) ).map( ( [ id ] ) => id ).sort();
+}
+
 // Status of every item: ledgers is { surface: ledger }. Returns { items: { id: { status, rows, present, gone, why?, measured? } },
-// counts, unmapped }.
+// counts, unmapped, closedStill, closedUnguarded }.
 export function statusOf( map, ledgers, opts = {} ) {
 	const entries = Object.fromEntries( Object.entries( ledgers ).map( ( [ s, l ] ) => [ s, entriesOf( s, l, opts ) ] ) );
 	const items = {};
@@ -85,7 +93,7 @@ export function statusOf( map, ledgers, opts = {} ) {
 	}
 	const counts = Object.fromEntries( STATUSES.map( ( s ) => [ s, Object.values( items ).filter( ( i ) => i.status === s ).length ] ) );
 	const closedStill = Object.keys( items ).filter( ( id ) => 'closed' === items[ id ].status && 'still' === items[ id ].measured );
-	return { items, counts, unmapped: unmappedOf( map, opts.register ), closedStill };
+	return { items, counts, unmapped: unmappedOf( map, opts.register ), closedStill, closedUnguarded: closedUnguardedOf( map, opts.register ) };
 }
 
 // The change per item between two status results (before is the older run): newly fixed, regression (fixed or not-in-ledger
@@ -152,7 +160,8 @@ export function statusMarkdown( result, change = null ) {
 	const c = result.counts;
 	const unmapped = result.unmapped ?? [];
 	const closedStill = result.closedStill ?? [];
-	const out = [ '# Register status', '', `fixed ${ c.fixed }, fixed live ${ c[ 'fixed-live' ] }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }; closed in the register ${ c.closed ?? 0 }.`, '', ...( unmapped.length ? [ `Open in the register and not in the map (${ unmapped.length }): ${ unmapped.join( ', ' ) }. Add each to the map.`, '' ] : [] ), ...( closedStill.length ? [ `Closed in the register but still measured (${ closedStill.length }): ${ closedStill.join( ', ' ) }. A regression, or a row that is another element's: check each.`, '' ] : [] ), ...( result.staleness ? staleLines( result.staleness ) : [] ) ];
+	const closedUnguarded = result.closedUnguarded ?? [];
+	const out = [ '# Register status', '', `fixed ${ c.fixed }, fixed live ${ c[ 'fixed-live' ] }, still ${ c.still }, noisy ${ c.noisy }, not-in-ledger ${ c[ 'not-in-ledger' ] }, unreadable ${ c.unreadable }; closed in the register ${ c.closed ?? 0 }.`, '', ...( unmapped.length ? [ `Open in the register and not in the map (${ unmapped.length }): ${ unmapped.join( ', ' ) }. Add each to the map.`, '' ] : [] ), ...( closedStill.length ? [ `Closed in the register but still measured (${ closedStill.length }): ${ closedStill.join( ', ' ) }. A regression, or a row that is another element's: check each.`, '' ] : [] ), ...( closedUnguarded.length ? [ `Closed in the register with no ledger row to watch it (${ closedUnguarded.length }): ${ closedUnguarded.join( ', ' ) }. A regression of these shows on no measure: give each a row (tools/register-candidates.mjs) or re-check it live.`, '' ] : [] ), ...( result.staleness ? staleLines( result.staleness ) : [] ) ];
 	if ( change ) {
 		out.push( `Since the baseline: newly fixed ${ change.newlyFixed.length } (${ change.newlyFixed.join( ', ' ) || '-' }); regression ${ change.regression.length } (${ change.regression.join( ', ' ) || '-' }); still ${ change.stillStill.length }; unreadable ${ change.unreadable.length }.`, '' );
 	}

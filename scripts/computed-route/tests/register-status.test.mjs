@@ -216,3 +216,18 @@ test( 'control: a map run recorded with a time compares with the run by its date
 	assert.equal( s.stale, false );
 	assert.equal( staleness( { ledger: { run: '2026-12-16T23:00' }, items: {} }, { s: { ...ledger( [] ), fillRun: 'runs/2026-12-17T10' } } ).stale, true );
 } );
+
+test( 'MUST FAIL: an item the register closed as fixed that no ledger row watches is listed as unguarded, so its regression cannot pass unseen', () => {
+	const m = map( { A: { rows: [ mr() ] }, B: { notInLedger: 'a hover the ledger does not read' }, C: { rows: [] }, D: { notInLedger: 'x' } } );
+	const register = { A: { outcome: 'closed' }, B: { outcome: 'closed' }, C: { outcome: 'closed' }, D: { outcome: 'merged' }, E: { outcome: 'closed' }, F: { outcome: 'open' }, 'XX-1': { outcome: 'closed' } };
+	const mm = map( { ...m.items, 'MM-1': { rows: [ mr() ] } } );
+	const r = statusOf( mm, { s: ledger( [] ) }, { register: { ...register, 'MM-2': { outcome: 'closed' } } } );
+	assert.deepEqual( r.closedUnguarded, [ 'B', 'C', 'MM-2' ] );
+	assert.match( statusMarkdown( r ), /Closed in the register with no ledger row to watch it \(3\): B, C, MM-2/ );
+} );
+
+test( 'control: with every closed item watched by a row, no unguarded line is printed', () => {
+	const r = statusOf( map( { A: { rows: [ mr() ] } } ), { s: ledger( [] ) }, { register: { A: { outcome: 'closed' } } } );
+	assert.deepEqual( r.closedUnguarded, [] );
+	assert.doesNotMatch( statusMarkdown( r ), /no ledger row to watch/ );
+} );

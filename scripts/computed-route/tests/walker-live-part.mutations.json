@@ -3,7 +3,7 @@
 	{ "file": "../parity/lib/collect.mjs", "find": "props.includes( p ) && ! [ ...TEXT_PROPS", "replace": "! [ ...TEXT_PROPS", "why": "a property the pair does not read gets a part" },
 	{ "file": "../parity/lib/collect.mjs", "find": "! [ ...TEXT_PROPS, ...LAYOUT, ...PAINT ].includes( p )", "replace": "true", "why": "a ground read where it paints names another part" },
 	{ "file": "../parity/lib/collect.mjs", "find": "decoratedElement( carrier || el ), paintEl, parts );", "replace": "decoratedElement( carrier || el ), paintEl );", "why": "the row names the wrapper, not the part" },
-	{ "file": "../parity/lib/paint.mjs", "find": ".find( ( e ) => ! nested( e ) ) || null;", "replace": "[ 0 ] || null;", "why": "a nested container's band is read" },
+	{ "file": "../parity/lib/paint.mjs", "find": ".find( ( e ) => ! nested( e ) && drawn( e ) ) || null;", "replace": ".find( ( e ) => drawn( e ) ) || null;", "why": "a nested container's band is read" },
 	{ "file": "../parity/lib/state-passes.mjs", "find": "'live' === side && p.liveAt", "replace": "p.liveAt", "why": "the draft read takes liveAt too" },
 	{ "file": "../parity/lib/state-passes.mjs", "find": "...( 'live' === side && p.liveAt ? { liveAt: p.liveAt } : {} )", "replace": "", "why": "liveAt never reaches the read" },
 	{ "file": "../parity/lib/ref-trace.mjs", "find": "{ tag: partOf( d, o )?.tag ?? o.tags[ pathKey( d, o ) ] }", "replace": "{}", "why": "an owner's row loses its tag" },

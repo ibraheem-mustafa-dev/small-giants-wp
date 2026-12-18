@@ -33,5 +33,10 @@
 	{"file": "lib/register-status.mjs", "find": "const SETTLED = [ 'closed', 'merged', 'closed-not-a-fault', 'moved' ];", "replace": "const SETTLED = [ 'closed', 'merged', 'closed-not-a-fault' ];", "why": "an item moved into another is settled"},
 	{"file": "lib/register-status.mjs", "find": "! settled( register, id ) && ! map.items?.[ id ]", "replace": "'open' === r?.outcome && ! map.items?.[ id ]", "why": "an item waiting on a check that the map lacks is unmapped"},
 	{"file": "lib/register-status.mjs", "find": "filter( ( id ) => 'closed' === items[ id ].status && 'still' === items[ id ].measured );", "replace": "filter( ( id ) => 'closed' === items[ id ].status );", "why": "only a settled item the run still measures is listed as closed but still"},
-	{"file": "lib/register-status.mjs", "find": "...( closedStill.length ? [", "replace": "...( false ? [", "why": "the settled items still measured are named in the status page"}
+	{"file": "lib/register-status.mjs", "find": "...( closedStill.length ? [", "replace": "...( false ? [", "why": "the settled items still measured are named in the status page"},
+	{"file": "lib/register-status.mjs", "find": "'closed' === r?.outcome && ( map.items?.[ id ]", "replace": "!! r?.outcome && ( map.items?.[ id ]", "why": "only an item closed as fixed is unguarded; merged and not-a-fault are not fixes"},
+	{"file": "lib/register-status.mjs", "find": "? ! map.items[ id ].rows?.length : prefixes.has( id.split( '-' )[ 0 ] )", "replace": "? ! map.items[ id ].rows?.length : true", "why": "another client's closed items are not this map's"},
+	{"file": "lib/register-status.mjs", "find": "? ! map.items[ id ].rows?.length : prefixes.has( id.split( '-' )[ 0 ] )", "replace": "? true : prefixes.has( id.split( '-' )[ 0 ] )", "why": "a closed item a row watches is guarded"},
+	{"file": "lib/register-status.mjs", "find": "? ! map.items[ id ].rows?.length : prefixes.has( id.split( '-' )[ 0 ] )", "replace": "? ! map.items[ id ].rows?.length : false", "why": "a closed item the map lacks is unguarded"},
+	{"file": "lib/register-status.mjs", "find": "...( closedUnguarded.length ? [", "replace": "...( false ? [", "why": "the unguarded items are printed"}
 ]
