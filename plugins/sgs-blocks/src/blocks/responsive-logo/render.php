@@ -480,24 +480,25 @@ if ( $mobile_decls ) {
 }
 
 // --- Automatic side margins need a block box. The logo is inline-block (style.scss), and an `auto` margin does nothing to an inline-block
-// box, so a logo whose margin holds `auto` on both sides would stay at the start edge. A device that sets both sides to `auto` draws the
-// logo as a block (its width custom property still sizes it); a device that sets either side to a length draws it inline-block again;
-// a device that sets neither keeps the one above it. ---
+// box, so a logo whose margin holds `auto` on both sides would stay at the start edge. A device's margin is a set of longhands, and one it
+// leaves out is the value of the device above it (the cascade), so each device is judged on the left and right margins in force there:
+// both `auto` draws the logo as a block (its width custom property still sizes it); anything else draws it inline-block. Only a change
+// from the device above is printed. ---
 $sgs_rl_display_tiers = array();
 $sgs_rl_is_block      = false;
+$sgs_rl_in_force      = array( 'left' => '', 'right' => '' );
 foreach ( array(
 	'desktop' => $sgs_tor_margin_desktop,
 	'tablet'  => $margin_tablet_obj,
 	'mobile'  => $margin_mobile_obj,
 ) as $sgs_rl_tier => $sgs_rl_margin_box ) {
-	$sgs_rl_left   = strtolower( trim( (string) ( $sgs_rl_margin_box['left'] ?? '' ) ) );
-	$sgs_rl_right  = strtolower( trim( (string) ( $sgs_rl_margin_box['right'] ?? '' ) ) );
-	$sgs_rl_wants  = $sgs_rl_is_block;
-	if ( 'auto' === $sgs_rl_left && 'auto' === $sgs_rl_right ) {
-		$sgs_rl_wants = true;
-	} elseif ( '' !== $sgs_rl_left || '' !== $sgs_rl_right ) {
-		$sgs_rl_wants = false;
+	foreach ( array( 'left', 'right' ) as $sgs_rl_side ) {
+		$sgs_rl_set = strtolower( trim( (string) ( $sgs_rl_margin_box[ $sgs_rl_side ] ?? '' ) ) );
+		if ( '' !== $sgs_rl_set ) {
+			$sgs_rl_in_force[ $sgs_rl_side ] = $sgs_rl_set;
+		}
 	}
+	$sgs_rl_wants = 'auto' === $sgs_rl_in_force['left'] && 'auto' === $sgs_rl_in_force['right'];
 	if ( $sgs_rl_wants !== $sgs_rl_is_block ) {
 		$sgs_rl_display_tiers[ $sgs_rl_tier ] = array( $sgs_rl_wants ? 'display:block' : 'display:inline-block' );
 		$sgs_rl_is_block                      = $sgs_rl_wants;
