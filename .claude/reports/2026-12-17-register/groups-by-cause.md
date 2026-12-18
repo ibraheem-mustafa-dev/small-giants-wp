@@ -232,87 +232,82 @@ By layer (groups / items):
 
 Total weight if every group were built: 458 units (S = 1, M = 4, L = 10), against 679 units if each item were fixed on its own at its group's size, so merging cuts the counted work by about 33 per cent.
 
-## First wave: five builders on different files
+## First wave: five builders on different files (settled 18 December)
 
-Each builder owns groups that touch different files from every other builder, so all five can run at once. The groups inside one builder share files and run in the order listed. Group ids point to the table above.
+Each builder owns groups that touch different files from every other builder, so all five can run at once. The groups inside one builder share files and run in the order listed. Group ids point to the table above. Every group below has a proven cause: two read-only checks on 18 December (code and live readings on the 17 December run copies; scratch `E:/sgs-tmp/settle-1217/a/` and `b/`) proved the part-proven and unproven ones, and changed or removed those whose stated cause did not hold.
+
+Bean's decisions (17 and 18 December) that shape the wave: build our own missing checkout parts and accept what the payment provider draws (G36: wallet buttons appear when a client's payment account turns them on, the card form is the provider's own, no postcode lookup); one site-wide order-number prefix, off by default (EC-282); Mama's blog canvases stay out of the runs until Spec 48 FR-48-118 is built (they hold no register items).
 
 ### Builder 1: commerce reader (part-look reader, cart and checkout content plans)
 
-Items cleared: 33 in 9 groups, weight 15. Files: lib/site-build-checkout-content.mjs, lib/site-build-cart-content.mjs, lib/fill-part-look.mjs, lib/fill-shop-parts.mjs, data/shop-part-vocab.json, data/part-look-modes.json.
+Items: 34 in 9 groups plus G36's own parts. Files: lib/site-build-checkout-content.mjs, lib/site-build-cart-content.mjs, lib/fill-part-look.mjs, lib/fill-shop-parts.mjs, data/shop-part-vocab.json, data/part-look-modes.json.
 
-- G09 (S, extend, 8 items): Mama's checkout reader matches the page root by tag, so no checkout words, steps, gift step or notes are written [MM-193, MM-199, MM-200, MM-217, MM-218, MM-219, MM-225, MM-139]
-- G10 (S, correct, 6 items): Buy-box part looks the part-look reader plans are dropped when the fill report names the slot as read [MM-152, MM-153, MM-154, MM-155, MM-156, MM-157]
-- G11 (S, correct, 2 items): A ratio line height is written as px with no unit companion (basket item name lines 433px tall) [MM-186, MM-211]
-- G12 (S, correct, 2 items): The checkout order summary's stacked paddings are never written, so the item name wraps to 5 lines [MM-187, MM-223]
-- G13 (S, extend, 3 items): The basket's own words (totals title, total line, coupon title) are never written [MM-182, MM-183, MM-190]
-- G43 (M, extend, 2 items): The basket page adds no free-delivery card or empty-state card [MM-185, MM-210]
-- G08 (M, extend, 7 items): The header build never reads the basket drawer's parts (checkout button, empty state, rows, note) [MM-174, MM-197, MM-215, MM-216, EC-238, EC-241, EC-245]
-- G45 (S, extend, 2 items): Coupon and gift-card Apply button and input widths are not written per device [MM-142, MM-188]
-- G59 (S, extend, 1 item): Mama's checkout: the step number and heading should be cut out of the box's top border. [MM-140]
+- G09 (S, extend, 8 items): `lib/site-build-checkout-content.mjs::checkoutDraft` finds the page root by `e.tag === inventory.root`, but Mama's inventory root is a selector (`[data-dc-tpl="6"]:has(...)`), so nothing matches and no checkout words, steps, gift step or notes are written; with the root found the reader takes 4 steps, the gift step and 7 strings, and MM-139's allergen note lands in `notesBefore` [MM-193, MM-199, MM-200, MM-217, MM-218, MM-219, MM-225, MM-139]
+- G10 (S, correct, 6 items): buy-box part looks the part-look reader plans are dropped when the fill report names the slot as read [MM-152 to MM-157]
+- G11 (S, correct, 2 items): a ratio line height is written as px with no unit companion [MM-186, MM-211]
+- G12 (S, correct, 2 items): the checkout order summary's stacked paddings are never written [MM-187, MM-223]
+- G13 (S, extend, 3 items): the basket's own words are never written [MM-182, MM-183, MM-190]
+- G43 (M, extend, 2 items): the basket page adds no free-delivery card or empty-state card [MM-185, MM-210]
+- G08 (M, extend, 7 items): the header build never reads the basket drawer's parts [MM-174, MM-197, MM-215, MM-216, EC-238, EC-241, EC-245]
+- G59 (S, extend, 1 item): the checkout step number and heading cut out of the box's top border [MM-140]
+- MM-148 (from G29): the product thumbnails are located and written; only `thumbBorderColour` is skipped as `atDefault`.
+- G36, our parts: the basket's "Checkout securely →" label, "Baked fresh for you" line and "Keep shopping" link need nodes in `planCartContent` (MM-214; the hand-finished live shop has all three); the delivery options' arrival line and the price at the right edge with its £ sign (MM-220); Eye Care's labels overlapping typed text once a delivery option is picked (EC-202: cause unproven, WooCommerce floats the label by design and no `woocommerce/checkout` field setting is written; prove it on the run copy with a basket first). EC-202's order needs no build: WooCommerce allows the post-or-collect choice above the address and the copy's template already has that order.
 
-### Builder 2: hover and state holds (Fill state pass and the preset lift)
+### Builder 2: hover and state holds (Fill state pass, the preset lift, the breadcrumb's current part)
 
-Items cleared: 20 in 13 groups, weight 13. Files: lib/fill-state.mjs, lib/fill-resolve-element.mjs, lib/fill-hover-cover.mjs, lib/fill-preset.mjs, setting record fixtures.json.
+Items: 18 in 13 groups. Files: lib/fill-state.mjs, lib/fill-resolve-element.mjs, lib/fill-hover-cover.mjs, lib/fill-preset.mjs, setting record fixtures.json, plugins/sgs-blocks/src/blocks/breadcrumbs/block.json.
 
-- G03 (S, extend, 2 items): A hover colour is not held because the resting icon colour is refused as reach-only [IN-218, MM-202]
-- G04 (S, extend, 2 items): A hover colour is not held because the resting colour is unpaired to the part the setting paints (nav items, sign-in button) [MM-195, MM-209]
-- G19 (S, extend, 3 items): The breadcrumb's current crumb is not written as its own state (colour never set, others' underline copied) [IN-111, IN-122, MM-151]
-- G38 (S, extend, 2 items): A preset or block default hover lift stays where the draft keeps the element still [EC-278, ALL-003]
-- G05 (S, extend, 3 items): Buy-box hover lift and pill hover switches have no presence reading in the setting record [MM-160, MM-205, EC-298]
-- G158 (S, correct, 1 item): Indus Apply page, Continue button on hover: the label turns the same blue as the fill (rgb 10,126,168 on 10,126,168), so the bu... [IN-217]
-- G159 (S, correct, 1 item): On hover the clone flips these buttons to a navy fill (gold 'Open a trade account' and blue 'View our brands' both become rgb 4... [IN-219]
-- G161 (S, correct, 1 item): Hovering a question turns the question text blue in both, but the draft also turns the plus icon blue (rgb 10,126,168); the clo... [IN-222]
-- G150 (S, extend, 1 item): The draft basket pill (145x48) turns yellow (#F9CF6E), lifts 2px up and left and its hard shadow grows from 3px to 5px; the clo... [MM-203]
-- G152 (S, extend, 1 item): The draft underlines the credit link on hover; the clone link (227x44) does not underline. [MM-207]
-- G147 (S, correct, 1 item): The draft's breadcrumb links ('Home', 'Sunglasses') turn from grey (107,101,94) to brown (111,97,82) on hover; the clone's do n... [EC-297]
-- G148 (S, extend, 1 item): On hover the draft turns the product name on the card brown (111,97,82) and the card rises 4px with a soft shadow; the clone ri... [EC-300]
-- G183 (S, extend, 1 item): Indus footer credit link: the clone draws a sweeping underline on hover where the draft only turns gold [IN-234]
+- G03 (S, extend, 2 items) [IN-218, MM-202]
+- G04 (S, extend, 1 item): the nav items' hover colour [MM-195]. MM-209 moved to Builder 4 (the sign-in page it was judged on is not a clone surface).
+- G19 (M, extend, 2 items): the breadcrumb's `current` part maps no resting colour (`breadcrumbs/block.json` attrMap holds `css:color` only under its hover state; the DB's `currentColour` row is on `item`), so Fill cannot write the current crumb's colour: add `css:color` and `css:color-gradient` to the part, reseed (announce in `E:/sgs-tmp/full-runs/events.log`, never during a measurement), then Fill writes it [IN-111, IN-122]. MM-151 does not reproduce (Home/Shop/Zookies, current crumb not a link): re-measure.
+- G38 (S, extend, 2 items): Eye Care's `buttonPresets` hover lift (`translate(0,-3px)`) reaches google-reviews' write-review link; write `buttonHoverLift` 0 where the draft stays still [EC-278, ALL-003]
+- G05 (S, extend, 3 items): `pickerPillHoverStill`, `addToCartHoverLift` and `pickerDotTickInside` have no presence reading in `setting-record/fixtures.json` [MM-160, MM-205, EC-298]
+- G158, G159, G161, G150, G152, G147, G148 (S, 1 item each) [IN-217, IN-219, IN-222, MM-203, MM-207, EC-297, EC-300]
+- G183 (S, extend, 1 item), cause changed: both draft and clone sweep a 1px underline on hover; the clone's colour is the block default `#d4a73c` against the draft's `#D8CA50` because Fill never writes `business-info` `attributionHoverColour` (it exists and paints). Write it; do not hold off the sweep [IN-234]
 
-### Builder 3: skeleton readers (selected-copy reads, header alternates, sliders, drawer slot, removed elements)
+### Builder 3: skeleton readers (selected-copy reads, sliders, drawer slot, removed elements)
 
-Items cleared: 17 in 9 groups, weight 39. Files: lib/skeleton-state-copies.mjs, lib/skeleton-rules.mjs, lib/fill-current-item.mjs, lib/fill-read-alternates.mjs, lib/skeleton-current-slide.mjs, lib/skeleton-propose.mjs, lib/skeleton-widgets.mjs.
+Items: 15 in 8 groups. Files: lib/skeleton-state-copies.mjs, lib/skeleton-rules.mjs, lib/fill-current-item.mjs, lib/skeleton-current-slide.mjs, lib/skeleton-propose.mjs, lib/skeleton-widgets.mjs.
 
-- G02 (M, extend, 4 items): The draft marks the selected or current copy by its own logic, not ARIA, so the route reads it as every sibling's resting look [IN-183, IN-118, IN-210, IN-206]
-- G01 (S, extend, 2 items): Tablet and phone burger values land on the header row, not on the menu part inside a merged header [MM-007, EC-010]
-- G15 (M, new-fix, 3 items): Testimonial slide card: no finder reads the slider's slide card, so the review-card look is never chosen [MM-061, MM-161, MM-178]
-- G40 (L, new-fix, 2 items): The nav drawer's top row (icons, logo, label look, pill, blur) is never handed to the drawer slot [IN-009, IN-014]
-- G42 (M, extend, 2 items): A removed draft element has no consumer: the block setting that draws it is never written (quote mark, post-grid filter chips) [IN-126, IN-135]
-- G67 (M, correct, 1 item): Indus slider dots: the dot button box is read at the active dot (28px) and written for every dot [IN-079]
-- G131 (M, extend, 1 item): Indus header nav: the gold underline under the current page's menu item is missing. [IN-207]
-- G165 (M, extend, 1 item): Indus header, 768: the draft puts the 'Register For A Trade Account' button right beside the burger, both at the right edge; th... [IN-228]
-- G95 (M, extend, 1 item): FAQs and Delivery: clicking a question opens its answer in the draft; on the clone nothing opens and the answer text is not on ... [IN-174]
+- G02 (M, extend, 4 items): proven for IN-206 too (draft nav navy at rest, current item blue, hover blue with a pale pill; the clone paints every item blue at rest) [IN-183, IN-118, IN-210, IN-206]
+- G15 (M, new-fix, 3 items) [MM-061, MM-161, MM-178]
+- G40 (L, new-fix, 2 items) [IN-009, IN-014]
+- G42 (M, extend, 2 items) [IN-126, IN-135]
+- G67, G131, G165, G95 (M, 1 item each) [IN-079, IN-207, IN-228, IN-174]
 
-### Builder 4: account block and part locators
+### Builder 4: account block, the sign-in surface and the order number
 
-Items cleared: 17 in 7 groups, weight 19. Files: data/part-locators.json, lib/part-derive.mjs, lib/template-piece-account.mjs, lib/part-look-signed-in.mjs, plugins/sgs-blocks/src/blocks/account.
+Items: 16. Files: data/part-locators.json, lib/part-derive.mjs, lib/template-piece-account.mjs, lib/part-look-signed-in.mjs, the intake page-map to surfaces step, plugins/sgs-blocks/src/blocks/account, plugins/sgs-blocks/includes/account, plugins/sgs-blocks/includes/class-order-binding.php.
 
-- G29 (M, new-fix, 6 items): Shop and account parts have no finder in part-locators.json [MM-143, MM-148, MM-227, MM-228, EC-274, EC-185]
-- G23 (M, new-fix, 5 items): sgs/account settings that exist (hiddenEndpoints, accountFormMaxWidth) are never written from the draft [EC-233, EC-288, EC-289, MM-229, MM-230]
-- G24 (M, new-fix, 2 items): sgs/account has no border or padding setting for the card or address frame [EC-235, EC-256]
-- G101 (S, extend, 1 item): Eye Care account page, signed in: the clone still prints the signed-out heading 'YOUR ACCOUNT / Sign in or create an account / ... [EC-230]
-- G58 (M, extend, 1 item): Mama's sign-in: the label above the title has lost its tilt; the Sign in and Create account buttons' styles are wrong (draft ye... [MM-123]
-- G79 (S, new-fix, 1 item): The privacy line on the create-account form is still not the size of the form labels [EC-190]
-- G144 (S, new-fix, 1 item): Eye Care sign-in, create account: typing a password shows a green 'Strong' bar (30px) under the box that the draft does not hav... [EC-285]
+- New group, first: Mama's sign-in draft (`SignIn.dc.html`) is in the page map as its own page (`sign-in`, static, its three forms owned by WooCommerce) but never becomes a surface in `build/surfaces.json`, so the clone's `/sign-in/` is a hand-made page from 18 November (page 628) that no run builds. Prove why the page-map row has no surface (and whether Eye Care's and Indus's sign-in routes are affected the same way), then build it [MM-209, MM-227, MM-228; check whether MM-123 (G58) sits on the same page]
+- G23 (M, new-fix, 5 items) [EC-233, EC-288, EC-289, MM-229, MM-230]
+- G24 (M, new-fix, 2 items) [EC-235, EC-256]
+- G101, G58, G79, G144 (1 item each) [EC-230, MM-123, EC-190, EC-285]
+- EC-185 (from G29): the create-account heading has 4px margin where the draft's form `gap:14px` gives 18px; part-look does not add the draft's gap to a heading WooCommerce puts outside the form.
+- EC-282: one site-wide order-number prefix, off by default, applied to WooCommerce's own order number so the thank-you page, account, emails and admin agree; the account block's `ordersNumberPrefix` reads it; the route writes the draft's prefix there. Check what the live shop saves in `ordersNumberPrefix` first, so no prefix prints twice.
 
 ### Builder 5: forms, tiles and the hero grid fold
 
-Items cleared: 15 in 11 groups, weight 14. Files: lib/fill-form.mjs, lib/fill-form-buttons.mjs, lib/fill-form-inset.mjs, lib/fill-text-home.mjs, lib/fill-host-wrappers.mjs, plugins/sgs-blocks/src/blocks/form.
+Items: 13 in 10 groups. Files: lib/fill-form.mjs, lib/fill-form-buttons.mjs, lib/fill-form-inset.mjs, lib/fill-text-home.mjs, lib/fill-host-wrappers.mjs, plugins/sgs-blocks/src/blocks/form.
 
-- G14 (S, extend, 3 items): A tile or chip whose words sit directly in it gets its text look on the root, not on the label part [IN-164, IN-185, MM-096]
-- G16 (M, new-fix, 2 items): The form block has no browser-only validation mode (native popup only) [IN-160, IN-161]
-- G17 (S, new-fix, 2 items): A split hero's media is stretched to the row where the draft centres it [IN-197, IN-132]
-- G90 (S, new-fix, 1 item): Careers form, CV field, all widths: the draft shows the browser's own Choose File button; the clone shows a large dashed drag-a... [IN-158]
-- G104 (S, new-fix, 1 item): Indus Apply, Contact step, 'Home postcode': the draft prints a small grey 'Optional' beside the label (14px, medium weight, #87... [IN-184]
-- G93 (S, extend, 1 item): Apply form: the draft Continue is a large rounded button with arrow, beside the note Takes about 5 minutes; the clone has a sma... [IN-166]
-- G92 (S, extend, 1 item): Apply form, tablet and desktop: the draft pairs fields side by side (Trading name, Registered name; Business structure, VAT) wi... [IN-165]
-- G129 (S, extend, 1 item): Indus contact form: the draft's options are toggle buttons where several can be chosen ('Choose all that apply'); the clone's a... [IN-201]
-- G94 (S, extend, 1 item): Inner pages with a banner photo: at 1440 the clone banner is 16 to 100px taller with a bigger photo and its text starts about 1... [IN-170]
-- G56 (S, new-fix, 1 item): The Contact hero now has the draft's two columns (952px text and 240px logo at 1440, 472px and 200px at tablet) and its heading... [MM-091]
-- G180 (S, extend, 1 item): Indus contact pills at 375: the WhatsApp pill wraps and the pills are 44px tall against 41 [IN-231]
+- G14 (S, extend, 3 items) with G180: `lib/fill-text-home.mjs::textHome` returns null when the chip's words sit directly in its root or the attribute is unset, so the look lands as custom CSS on `.sgs-form-tile` that the label's own rule beats (live: label 13px/500 against the draft's 16px/700 on Indus Apply, 13 against 15px on Mama's). The fix must write the label's font size and line height: with 15px/21px Indus's contact pills at 375 match the draft exactly (41px, one row), which clears G180 [IN-164, IN-185, MM-096, IN-231]. MM-096's "sits at the top of the pill" does not reproduce.
+- G16 (M, new-fix, 2 items) [IN-160, IN-161]
+- G17 (S, new-fix, 1 item): the home hero's media is stretched (549x399 against 549x366); the hero tree writes no `alignItems` [IN-197]
+- G90, G104, G93, G92, G94, G56 (1 item each) [IN-158, IN-184, IN-166, IN-165, IN-170, MM-091]
 
-The five builders together clear 102 of 256 items. Alongside them, no builder is needed for the data groups G33, G34, G35, G97, G102 (9 items: MM-016, EC-015, IN-195, IN-226, EC-111, EC-225, EC-262, IN-181, EC-231): the main session reruns the menu build, the Site Info step and the clone clean-up.
+### The main session, alongside the builders
 
-Not in the first wave on purpose: the WooCommerce checkout decision (G36) and EC-282 because Bean must choose first, and the groups marked unproven whose check should run before anyone builds.
+- Data groups (no code): G33, G34, G35, G97, G102 [MM-016, EC-015, IN-195, IN-226, EC-111, EC-225, EC-262, IN-181, EC-231]: rerun the menu build, the Site Info step and the clone clean-up, after the builders' rebuild turns allow.
+- MM-221: the broken "Credit Cards" icon and the "Popular payment methods" option are payment-plugin settings the copy carries from the live shop (the icon points at an upload that returns 404; the option is the plugin's `stripe_upm` method). The live shop's fixes are with the checkout session (18 December); the run copy follows them.
+- Re-measure only: MM-143 (the option marks are written), MM-096, MM-151, EC-274 (the 17 December Eye Care checkout part-look stopped on a 60-second page load, so nothing was decided).
+
+### Moved out of the first wave
+
+- G45 (MM-142, MM-188): the coupon input and Apply button widths have no block setting (`selectors.json` gives `coupon_input` no columns); a new setting, not an extension.
+- G129 (IN-201): `fill-form.mjs`'s multi-choice path cannot fire (the enquiry form's topics are component state, not a schema field) and the plan holds no `multiSelect`; the cause is open until `multiRead` is logged on an apply run.
+- G01 (MM-007, EC-010): Mama's header skeleton already carries `widthAlternatives` on the menu node, so the stated mechanism is wrong and MM-007's cause is unproven; EC-010's wording no longer reproduces, and what differs at 375 is the burger 38 against 44 wide and the cart 44 against 48 (Eye Care's header has no `widthAlternatives` at all).
+- IN-132 (from G17): the clone's media is not stretched; the differences are structural (the breadcrumb inside the content column, top padding 44 against 107, columns 651/589 against 613/555).
+- G36's provider parts: wallet buttons, the card form and the postcode lookup are accepted as different (Bean, 17 and 18 December).
 
 ## Multi-item groups in full
 
