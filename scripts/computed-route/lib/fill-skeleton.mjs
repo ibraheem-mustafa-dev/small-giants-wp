@@ -323,10 +323,11 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {
 			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
 		}
-		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/part-derive.mjs), one finder.
+		// `draftFormInset`: the dissolved body wrapper a form's steps came out of (lib/fill-form-inset.mjs), one finder.
 		if ( undefined !== node.draftFormInset && ( undefined === node.draftRef || finderProblem( node.draftFormInset ) ) ) {
 			problems.push( `${ label } draftFormInset must be one finder on a node with a draftRef` );
 		}
+		// `draftItemHolder`: the draft element holding the items of a block that keeps them in a setting (lib/part-derive.mjs), one finder.
 		if ( undefined !== node.draftItemHolder && ( undefined === node.draftRef || finderProblem( node.draftItemHolder ) ) ) {
 			problems.push( `${ label } draftItemHolder must be one finder on a node with a draftRef` );
 		}

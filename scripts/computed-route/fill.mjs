@@ -86,6 +86,7 @@ import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
 import { mountVersions, versionDefaults } from './lib/fill-mount-version.mjs';
 import { formWrites, attrDef } from './lib/fill-form.mjs';
 import { formInsetWrites, foldFormInset } from './lib/fill-form-inset.mjs';
+import { formTileLookWrites } from './lib/fill-form-tile-look.mjs';
 import { heldBandWrites } from './lib/fill-held-band.mjs';
 import { bandSetting } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
@@ -433,6 +434,10 @@ export async function fillSurface( o ) {
 		const inset = formInsetWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
 		result.writes.push( ...inset.writes );
 		result.notes.push( ...inset.notes );
+		// The label look every tile field of a form shares is the form's own setting (lib/fill-form-tile-look.mjs).
+		const tileLook = formTileLookWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
+		result.writes.push( ...tileLook.writes );
+		result.notes.push( ...tileLook.notes );
 		// A width wrapper holding only some of a block's children gives its band and side padding to those children (lib/fill-held-band.mjs).
 		const heldBand = heldBandWrites( { nodes, flat, refOf, inventory, bandOf: ( rec ) => bandSetting( db, rec.name, calFor( rec.name ) ), calOf: ( rec ) => calFor( rec.name ), defaultOf: ( b, a ) => blockSchema( b )?.[ a ]?.default } );
 		result.writes.push( ...heldBand.writes );

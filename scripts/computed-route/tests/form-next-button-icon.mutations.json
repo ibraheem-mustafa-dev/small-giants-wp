@@ -22,5 +22,23 @@
 		"find": "const el = target ? own( target ) || ( inner ? own( inner ) : null ) : null;",
 		"replace": "const el = target ? own( target ) : null;",
 		"why": "a file field whose root is a wrapper is never read as a control"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "1 === controls.length && 'file' === own( controls[ 0 ] ).type ? controls[ 0 ] : null;",
+		"replace": "controls[ 0 ] ?? null;",
+		"why": "the first control stands for the field whatever its type or how many there are"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "1 === controls.length && 'file' === own( controls[ 0 ] ).type",
+		"replace": "'file' === own( controls[ 0 ] )?.type",
+		"why": "the first of several file inputs stands for the field"
+	},
+	{
+		"file": "lib/fill-form.mjs",
+		"find": "1 === controls.length && 'file' === own( controls[ 0 ] ).type",
+		"replace": "1 === controls.length",
+		"why": "any single control, not only a file input, stands for its wrapper"
 	}
 ]
