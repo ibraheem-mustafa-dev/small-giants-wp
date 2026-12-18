@@ -201,9 +201,10 @@ const railDraw = ( ctx ) => {
 function timelineRail( ctx ) {
 	const { saved, draft, aux, target } = ctx;
 	const lines = Object.values( aux )[ 0 ];
-	const top = TIER_WIDTHS[ 0 ];
-	const line = lines?.[ top ];
-	const drawn = shown( line ) && draft[ top ]?.box;
+	// The widest width the rail is drawn at gives its look: a rail drawn only at the narrower widths is still the draft's rail.
+	const at = TIER_WIDTHS.find( ( w ) => shown( lines?.[ w ] ) && draft[ w ]?.box );
+	const line = lines?.[ at ];
+	const drawn = undefined !== at;
 	const out = [];
 	const style = drawn ? lineStyleWrites( line, saved ) : [];
 	style.length && out.push( settle( { prop: 'connectorLineStyle', why: `${ target.tpl } draws a ${ lineStyleOf( line ) || 'solid' } rail`, saved, writes: style } ) );
@@ -220,7 +221,12 @@ function timelineRail( ctx ) {
 	if ( draw ) {
 		const { record: r, axis } = draw;
 		const vertical = 'vertical' === ( saved.orientation ?? 'vertical' );
-		const angle = 'X' === axis && vertical ? 90 : 'Y' === axis && ! vertical ? 180 : null;
+		// The line grows away from its transform origin: from the left or top (the block's own sweep), or from the right or bottom.
+		const rest = lines[ at ];
+		const [ ox, oy ] = String( rest.styles[ 'transform-origin' ] ?? '' ).split( /\s+/ ).map( parseFloat );
+		const reverse = 'X' === axis ? ox >= ( rest.box.w ?? 0 ) / 2 && ox > 0 : oy >= ( rest.box.h ?? 0 ) / 2 && oy > 0;
+		const grows = 'X' === axis ? ( reverse ? 270 : 90 ) : reverse ? 0 : 180;
+		const angle = grows === ( vertical ? 180 : 90 ) ? null : grows;
 		const writes = [ { attr: 'connectorDrawIn', value: true }, ...( r.duration_ms > 0 ? [ { attr: 'connectorDrawMs', value: r.duration_ms } ] : [] ), ...( r.delay_ms > 0 ? [ { attr: 'connectorDrawDelayMs', value: r.delay_ms } ] : [] ), ...( null === angle ? [] : [ { attr: 'connectorDrawAngle', value: angle } ] ) ];
 		out.push( settle( { prop: 'connectorDrawIn', why: `${ target.tpl } draws its rail in over ${ r.duration_ms }ms after ${ r.delay_ms ?? 0 }ms when it scrolls into view (${ r.id })`, saved, writes, record: r.id } ) );
 		/^(?:ease|ease-out|linear)?$/.test( r.easing ?? '' ) || out.push( { status: 'no-setting', prop: 'connectorDrawIn', why: `${ r.id } eases the draw-in with ${ r.easing }; the block draws it with the site's entrance easing` } );

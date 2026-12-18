@@ -26,7 +26,7 @@ const stage = ( kids = [] ) => N( 'div', { recordStyle: [ [ 'position', 'sticky'
 	...kids,
 ] );
 const page = ( o = {} ) => N( 'section', { recordStyle: [ [ 'position', 'relative' ] ] }, [
-	...( o.wrapped ? [ N( 'div', { style: 'height:390vh' }, [ stage() ] ) ] : [ stage() ] ),
+	...( o.wrapped ? [ N( 'div', { style: 'height:390vh', ...( o.wrapper || {} ) }, [ stage() ] ) ] : [ stage() ] ),
 	...( o.sibling ? [ N( 'div', { words: 'Next to the stage' } ) ] : [] ),
 ] );
 const SLOTS = { row: '.sgs-timeline__panel-row', counter: '.sgs-timeline__counter', track: '.sgs-timeline__panel-track', fill: '.sgs-timeline__panel-fill' };
@@ -39,6 +39,7 @@ const containers = ( r ) => find( r.skeleton, ( x ) => 'sgs/container' === x.nam
 test( 'MUST FAIL: the sticky stage and the tall wrapper of a pinned timeline are unwrapped, and the timeline is built in their place', () => {
 	const r = propose( { wrapped: true } );
 	assert.deepEqual( [ 'Root/2#0', 'Root/3#0' ].map( ( k ) => [ row( r, k )?.action, row( r, k )?.rule ] ), [ [ 'unwrap', 'pinnedPanelRow' ], [ 'unwrap', 'pinnedPanelRow' ] ] );
+	assert.match( row( r, 'Root/3#0' )?.reason, /heading.*no longer stays in view/, 'the stage reason says a heading beside the track stops being sticky' );
 	assert.ok( timelineOf( r ), 'the timeline is still built' );
 	assert.deepEqual( containers( r ).filter( ( k ) => /^Root\/[23]#/.test( k || '' ) ), [], 'neither is built as a container' );
 } );
@@ -63,4 +64,16 @@ test( 'negative controls: a client decision on the stage, no scroll writer, a tr
 	const off = propose( { wrapped: true, off: [ 'pinnedPanelRow.unwrapStage' ] } );
 	assert.notEqual( row( off, 'Root/3#0' )?.rule, 'pinnedPanelRow', 'MUST FAIL without the rule' );
 	assert.notEqual( row( off, 'Root/2#0' )?.rule, 'pinnedPanelRow' );
+} );
+
+test( 'MUST FAIL: a wrapper that paints is a section band and stays; one that paints and is several screens tall is still the scroll distance', () => {
+	for ( const [ what, wrapper ] of [ [ 'a background', [ [ 'background-color', '#eef' ] ] ], [ 'a border', [ [ 'border', '1px solid #ccc' ] ] ], [ 'padding', [ [ 'padding', '40px 0' ] ] ] ] ) {
+		const r = propose( { wrapped: true, wrapper: { recordStyle: wrapper } } );
+		assert.notEqual( row( r, 'Root/2#0' )?.rule, 'pinnedPanelRow', `${ what } on the wrapper keeps it a container` );
+		assert.equal( row( r, 'Root/3#0' )?.action, 'unwrap', 'the stage is still the block\'s own' );
+	}
+	const tall = propose( { wrapped: true, wrapper: { recordStyle: [ [ 'background-color', '#eef' ] ], box: [ 1440, 3510 ] } } );
+	assert.equal( row( tall, 'Root/2#0' )?.action, 'unwrap', 'a painted wrapper of 3510px (390vh) is the pin distance' );
+	const unpainted = propose( { wrapped: true } );
+	assert.equal( row( unpainted, 'Root/2#0' )?.action, 'unwrap', 'an unpainted wrapper still goes' );
 } );

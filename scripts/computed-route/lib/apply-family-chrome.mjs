@@ -16,7 +16,7 @@ import { drawerRowAux, drawerRowInset } from './apply-chrome-drawer-row.mjs';
 export const chrome = {
 	name: 'chrome',
 	slots: true,
-	props: [ 'display', 'position', 'height', 'width', 'column-gap', 'background-color', 'background-image', 'right', 'bottom', 'border-top-width', 'border-top-style', 'border-top-color', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ],
+	props: [ 'display', 'position', 'height', 'width', 'column-gap', 'background-color', 'background-image', 'right', 'bottom', 'border-top-width', 'border-top-style', 'border-top-color', 'border-bottom-width', 'border-bottom-style', 'border-bottom-color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'transform-origin' ],
 	// Whether a surface needs the closed-clock read: it holds an open-status badge.
 	closedClock( { saved } ) {
 		return Object.values( saved ).some( ( b ) => 'sgs/business-info' === b.block && 'open-status' === b.attrs?.displayType );

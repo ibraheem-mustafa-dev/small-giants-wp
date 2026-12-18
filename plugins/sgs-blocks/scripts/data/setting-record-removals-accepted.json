@@ -92,5 +92,64 @@
       "state": null,
       "why": "R258 (Bean 2026-12-16): the gradient pair was left on the picture (sgs-media-box), which has no width to ring, so it painted a ring width on nothing; product-card-media.php::sgs_pcm_chrome_bases now hands it to the frame (sgs-buybox__main-photo-frame) and the thumbnail button (product-card__thumb), where the record places its ::before ring, mask and gradient fill (BuyboxBorderHoverGradientTest)."
     }
+  ],
+  "sgs/timeline": [
+    {
+      "setting": "connectorDrawIn",
+      "part": "ROOT",
+      "props": [
+        "mask-position"
+      ],
+      "state": null,
+      "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
+    },
+    {
+      "setting": "connectorDrawIn",
+      "part": "ROOT::before",
+      "props": [
+        "transition-delay",
+        "transition-duration",
+        "transition-property",
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
+    },
+    {
+      "setting": "connectorDrawIn",
+      "part": "ROOT::before",
+      "props": [
+        "transition-delay"
+      ],
+      "state": null,
+      "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
+    },
+    {
+      "setting": "connectorDrawIn",
+      "part": "ROOT::before",
+      "props": [
+        "transition-duration"
+      ],
+      "state": null,
+      "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
+    },
+    {
+      "setting": "connectorDrawIn",
+      "part": "ROOT::before",
+      "props": [
+        "transition-property"
+      ],
+      "state": null,
+      "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
+    },
+    {
+      "setting": "connectorDrawIn",
+      "part": "ROOT::before",
+      "props": [
+        "transition-timing-function"
+      ],
+      "state": null,
+      "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
+    }
   ]
 }

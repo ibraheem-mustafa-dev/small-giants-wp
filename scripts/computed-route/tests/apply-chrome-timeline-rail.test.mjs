@@ -69,3 +69,18 @@ test( 'settings already saved at the same values give no op', () => {
 	const items = run( { saved } ).filter( ( i ) => [ 'connectorColourGradient', 'connectorHidden', 'connectorDrawIn' ].includes( i.prop ) && 'no-setting' !== i.status );
 	assert.ok( items.length >= 3 && items.every( ( i ) => 'equal' === i.status ) );
 } );
+
+test( 'MUST FAIL on old code: a line that grows from its right (or bottom) edge names the reverse angle, one that grows from its left or top names none', () => {
+	const from = ( origin, scale = 'scaleX' ) => attrs( run( { line: { 'transform-origin': origin }, records: [ draw( { properties: [ { property: 'transform', from: `${ scale }(0)`, to: `${ scale }(1)` } ] } ) ] } ), 'connectorDrawIn' );
+	assert.equal( from( '690px 1px' ).connectorDrawAngle, 270, 'the right edge, a horizontal row' );
+	assert.ok( ! ( 'connectorDrawAngle' in from( '0px 1px' ) ), 'the left edge is the block\'s own sweep' );
+	assert.equal( run( { saved: {}, line: { 'transform-origin': '1px 0px' }, records: [ draw( { properties: [ { property: 'transform', from: 'scaleY(0)', to: 'scaleY(1)' } ] } ) ] } ).find( ( i ) => 'connectorDrawIn' === i.prop && 'no-setting' !== i.status ).writes.find( ( w ) => 'connectorDrawAngle' === w.attr ), undefined, 'the top edge of a vertical line is the default' );
+	assert.equal( from( '1px 690px', 'scaleY' ).connectorDrawAngle, 0, 'the bottom edge of a line the horizontal block draws downward' );
+} );
+
+test( 'MUST FAIL on old code: a rail drawn only at the narrower widths still writes the width it is not drawn at, with the look it has there', () => {
+	const items = run( { widths: [ 768, 375 ] } );
+	assert.deepEqual( attrs( items, 'connectorHidden' ).connectorHidden, { desktop: true } );
+	assert.equal( attrs( items, 'connectorColourGradient' ).connectorColourGradient, 'linear-gradient(90deg, #D8CA50, #2EADE2)' );
+	assert.equal( item( run( { widths: [] } ), 'connectorHidden' ), undefined, 'a rail drawn at no width is not the draft\'s rail (nothing located)' );
+} );

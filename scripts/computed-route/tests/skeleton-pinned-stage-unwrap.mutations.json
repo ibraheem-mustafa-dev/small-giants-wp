@@ -34,5 +34,17 @@
 		"find": "return buildChildren( e, parentBlock );\n\t\t}\n\t\t// The prompt",
 		"replace": "return null;\n\t\t}\n\t\t// The prompt",
 		"why": "the timeline inside would be dropped"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "( ! band.length || tall )",
+		"replace": "true",
+		"why": "a painted section band around the stage would be unwrapped"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "( ! band.length || tall )",
+		"replace": "( ! band.length )",
+		"why": "a painted wrapper that is several screens tall (the pin distance) would stay a container"
 	}
 ]

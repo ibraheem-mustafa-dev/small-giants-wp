@@ -37419,14 +37419,16 @@
       "slug": "sgs/timeline",
       "attr": "connectorDrawDelayMs",
       "fields": {
-        "css_property": "transition-delay"
+        "css_property": "animation-delay",
+        "css_element": "connector"
       }
     },
     {
       "slug": "sgs/timeline",
       "attr": "connectorDrawMs",
       "fields": {
-        "css_property": "transition-duration"
+        "css_property": "animation-duration",
+        "css_element": "connector"
       }
     },
     {

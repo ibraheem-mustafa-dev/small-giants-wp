@@ -43,8 +43,8 @@
 	},
 	{
 		"file": "lib/apply-chrome-state.mjs",
-		"find": "'X' === axis && vertical ? 90 : 'Y' === axis && ! vertical ? 180 : null",
-		"replace": "null",
+		"find": "const angle = grows === ( vertical ? 180 : 90 ) ? null : grows;",
+		"replace": "const angle = null;",
 		"why": "a sideways draw on a vertical rail would keep the default downward sweep"
 	},
 	{
@@ -64,5 +64,17 @@
 		"find": "saved.connectorColourGradient ? [ { attr: 'connectorColourGradient', unset: true } ] : [];",
 		"replace": "[];",
 		"why": "a stale gradient would stay when the rail is now flat"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "const reverse = 'X' === axis ? ox >= ( rest.box.w ?? 0 ) / 2 && ox > 0 : oy >= ( rest.box.h ?? 0 ) / 2 && oy > 0;",
+		"replace": "const reverse = false;",
+		"why": "a line that grows from its right or bottom edge would sweep from the left or top"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "const at = TIER_WIDTHS.find( ( w ) => shown( lines?.[ w ] ) && draft[ w ]?.box );",
+		"replace": "const at = shown( lines?.[ TIER_WIDTHS[ 0 ] ] ) && draft[ TIER_WIDTHS[ 0 ] ]?.box ? TIER_WIDTHS[ 0 ] : undefined;",
+		"why": "a rail drawn only at the narrower widths would write nothing"
 	}
 ]

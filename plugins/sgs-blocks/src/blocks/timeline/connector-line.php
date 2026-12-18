@@ -13,7 +13,9 @@
  * (includes/sweep-css.php): the same two-stop band and the same two `background-position` endpoints a hover sweep uses, here
  * as a mask on the line so a gradient or a dashed line draws in as it paints. The trigger is the shared scroll reveal
  * (assets/js/motion-reveal.js sets `data-sgs-in` on an element marked `data-sgs-me="scroll"`); style.scss holds the line
- * hidden only under `.sgs-motion-ready`, which the reveal removes for reduced motion and never adds without JavaScript.
+ * paused at its first frame only under `.sgs-motion-ready` and only while the root is marked `scroll` and has no `data-sgs-in`
+ * (`.sgs-motion-ready` is removed for reduced motion and never added without JavaScript). A root entrance of another trigger
+ * replaces the `scroll` mark below (the renderer joins only `data-sgs-mc` and `data-sgs-fx`), and then the draw plays at once.
  *
  * @package SGS\Blocks
  */
@@ -60,7 +62,8 @@ if ( ! empty( $attributes['connectorDrawIn'] ) ) {
 	}
 	$scoped_css[]           = $root_sel . '{' . implode( ';', $cl_decls ) . ';}';
 	$wrapper_args['class'] .= ' sgs-timeline--line-draw' . ( $cl_angle_set ? ' sgs-timeline--draw-angled' : '' );
-	// A root entrance already on the block carries `scroll` itself; the renderer joins the tokens.
+	// Without a root entrance this is the only trigger. A root entrance sets its own `data-sgs-me` over this one: `scroll` is the
+	// same trigger, any other plays the draw at once (style.scss).
 	$wrapper_args['data-sgs-me'] = 'scroll';
 	if ( function_exists( 'wp_enqueue_script' ) && class_exists( '\\SGS\\Blocks\\Motion\\Sgs_Motion_Renderer', false ) && class_exists( '\\SGS\\Blocks\\Motion\\Sgs_Motion_Assets', false ) ) {
 		\SGS\Blocks\Motion\Sgs_Motion_Renderer::note_used( array( 'data-sgs-me' => 'scroll' ) );

@@ -46,8 +46,8 @@ import { siteLinkResolver } from './draft-link.mjs';
 import { noRegionProblem } from './skeleton-commerce-refusal.mjs';
 import { doubleClaims } from './skeleton-double-claims.mjs';
 import { readingOrderProblems } from './skeleton-reading-order.mjs';
-import { DISSOLVED_LOOKS } from './skeleton-rules.mjs';
-import { conservationRows, nodesByRef, slotsOnlyNodes, hostNodeOf, paintProblems, unreadList, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
+import { DISSOLVED_LOOKS, declared as styleAttr } from './skeleton-rules.mjs';
+import { conservationRows, nodesByRef, slotsOnlyNodes, hostNodeOf, paintProblems, unreadList, paintsBox, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
 import { absorbedSlots } from './skeleton-conserve-slots.mjs';
 import { leadFinder } from './skeleton-drawn-lead.mjs';
 import { listUnclaimed } from './skeleton-widgets.mjs';
@@ -237,7 +237,11 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		}
 		pinStages.set( stage.key, { why: R.pinnedPanelRow.unwrapStage.stage, track: track.key } );
 		const wrapper = m.byKey[ stage.parentKey ];
-		wrapper && 1 === m.blockKids( wrapper ).length && ! m.words( wrapper ) && 'client decision' !== overrides( wrapper, '' )?.source && pinStages.set( wrapper.key, { why: R.pinnedPanelRow.unwrapStage.wrapper, track: track.key } );
+		// A wrapper is only the scroll distance when it paints nothing (no background, border, shadow, radius or padding) or is
+		// several screens tall; a painted band of ordinary height that holds the stage is a section of its own and stays.
+		const band = wrapper ? Object.keys( paintsBox( wrapper, { declared: { ...( view?.declared?.( wrapper ) ?? {} ), ...styleAttr( wrapper ) }, parent: m.byKey[ wrapper.parentKey ] ?? null, children: m.kids( wrapper ).length, uaPadding: m.uaPadding } ) ).filter( ( look ) => R.pinnedPanelRow.unwrapStage.paintLooks.includes( look ) ) : [];
+		const tall = wrapper && ( m.box( wrapper )?.h ?? 0 ) >= R.pinnedPanelRow.unwrapStage.tallScreens * R.pinnedPanelRow.unwrapStage.screenPx;
+		wrapper && 1 === m.blockKids( wrapper ).length && ! m.words( wrapper ) && ( ! band.length || tall ) && 'client decision' !== overrides( wrapper, '' )?.source && pinStages.set( wrapper.key, { why: R.pinnedPanelRow.unwrapStage.wrapper, track: track.key } );
 	} );
 	// The layer and ring of a pointer-tracked image reveal, by template key (lib/skeleton-peek-layer.mjs, `rules.cursorRevealLayer`): the card's cursor-field effect draws them.
 	const reveals = R.cursorRevealLayer ? peekReveals( { records: animations?.records || [], factRecord } ) : new Map();

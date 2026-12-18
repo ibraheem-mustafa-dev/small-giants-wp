@@ -93,4 +93,31 @@ final class TimelineConnectorTest extends TestCase {
 		$this->assertStringNotContainsString( '--sgs-tl-draw', $off['css'] );
 		$this->assertStringNotContainsString( 'data-sgs-me', $off['html'] );
 	}
+
+	/** The declarations style.scss gives a selector that contains the given text, joined. */
+	private function scss_rules( string $needle ): string {
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/timeline/style.scss' );
+		preg_match_all( '/([^{}\/;]+)\{([^{}]*)\}/', $css, $all, PREG_SET_ORDER );
+		$out = '';
+		foreach ( $all as $m ) {
+			if ( false !== strpos( $m[1], $needle ) ) {
+				$out .= $m[2];
+			}
+		}
+		return $out;
+	}
+
+	public function test_MUST_FAIL_on_old_code_the_draw_plays_for_any_trigger_a_root_entrance_may_set(): void {
+		// The renderer replaces the block's `data-sgs-me="scroll"` with a root entrance's own trigger (it joins only
+		// `data-sgs-mc` and `data-sgs-fx`). With `load` the reveal never sets `data-sgs-in`, so the line must not wait for it.
+		$run = $this->scss_rules( ".sgs-motion-ready .sgs-timeline--line-draw::before" );
+		$this->assertStringContainsString( 'animation-name: sgs-tl-draw', $run, 'the draw is a keyframe animation on the line, not a transition waiting for data-sgs-in' );
+		$held = $this->scss_rules( "data-sgs-me~='scroll']:not([data-sgs-in])::before" );
+		$this->assertStringContainsString( 'animation-play-state: paused', $held, 'only a scroll-marked root with no data-sgs-in holds the first frame' );
+		$this->assertStringNotContainsString( 'mask-position', $held, 'a load-trigger root must never be left at the hidden position' );
+	}
+
+	public function test_MUST_FAIL_on_old_code_the_draw_leaves_the_lines_own_transition_alone(): void {
+		$this->assertStringNotContainsString( 'transition', $this->scss_rules( '.sgs-timeline--line-draw' ) );
+	}
 }

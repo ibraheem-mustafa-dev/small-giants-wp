@@ -71,10 +71,25 @@
 	visibility: hidden;
 }
 
-// `connectorDrawIn`: the line draws in once when the timeline scrolls into view, as the Sweep band (includes/sweep-css.php)
-// used as a mask, so a gradient or a dashed line draws in as it paints. connector-line.php prints the band and the two mask
-// positions; the shared scroll reveal (assets/js/motion-reveal.js) sets `data-sgs-in` on the root. The line is held at its
-// start position only under `.sgs-motion-ready`, which reduced motion and a page without JavaScript never have.
+// `connectorDrawIn`: the line draws in once when the timeline enters, as the Sweep band (includes/sweep-css.php) used as a
+// mask, so a gradient or a dashed line draws in as it paints. connector-line.php prints the band and the two mask positions
+// on the root. The draw is a keyframe animation on the line's own `::before`, so it sets no `transition` (the line keeps any
+// it has) and it plays whichever trigger the root's entrance has. It is held at its first frame only while the shared scroll
+// reveal (assets/js/motion-reveal.js) has not yet set `data-sgs-in` on a root marked `scroll`: with a `load` trigger (a root
+// entrance, or the `sgs_motion_entrance_trigger` filter) it plays at once. The keyframes run only under `.sgs-motion-ready`,
+// which reduced motion and a page without JavaScript never have, so there the line is simply drawn.
+@keyframes sgs-tl-draw {
+	from {
+		-webkit-mask-position: var(--sgs-tl-draw-rest, 100% 0%);
+		mask-position: var(--sgs-tl-draw-rest, 100% 0%);
+	}
+
+	to {
+		-webkit-mask-position: var(--sgs-tl-draw-end, 0% 0%);
+		mask-position: var(--sgs-tl-draw-end, 0% 0%);
+	}
+}
+
 .sgs-timeline--line-draw::before {
 	-webkit-mask-image: var(--sgs-tl-draw-grad);
 	mask-image: var(--sgs-tl-draw-grad);
@@ -84,22 +99,19 @@
 	mask-repeat: no-repeat;
 	-webkit-mask-position: var(--sgs-tl-draw-end, 0% 0%);
 	mask-position: var(--sgs-tl-draw-end, 0% 0%);
-	transition-property: mask-position, -webkit-mask-position;
-	transition-duration: var(--sgs-tl-draw-dur, var(--wp--custom--entrance--duration, 750ms));
-	transition-timing-function: var(--wp--custom--entrance--easing, ease-out);
-	transition-delay: var(--sgs-tl-draw-delay, 0ms);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.sgs-motion-ready .sgs-timeline--line-draw[data-sgs-me~='scroll']:not([data-sgs-in])::before {
-		-webkit-mask-position: var(--sgs-tl-draw-rest, 100% 0%);
-		mask-position: var(--sgs-tl-draw-rest, 100% 0%);
+	.sgs-motion-ready .sgs-timeline--line-draw::before {
+		animation-name: sgs-tl-draw;
+		animation-duration: var(--sgs-tl-draw-dur, var(--wp--custom--entrance--duration, 750ms));
+		animation-timing-function: var(--wp--custom--entrance--easing, ease-out);
+		animation-delay: var(--sgs-tl-draw-delay, 0ms);
+		animation-fill-mode: both;
 	}
-}
 
-@media (prefers-reduced-motion: reduce) {
-	.sgs-timeline--line-draw::before {
-		transition: none;
+	.sgs-motion-ready .sgs-timeline--line-draw[data-sgs-me~='scroll']:not([data-sgs-in])::before {
+		animation-play-state: paused;
 	}
 }
 

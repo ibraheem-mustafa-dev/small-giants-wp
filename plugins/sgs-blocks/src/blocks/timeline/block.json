@@ -165,7 +165,9 @@
 						"css:border-style": "connectorLineStyle",
 						"css:visibility": "connectorHidden",
 						"css:mask-image": "connectorDrawIn",
-						"css:mask-position": "connectorDrawAngle"
+						"css:mask-position": "connectorDrawAngle",
+						"css:animation-duration": "connectorDrawMs",
+						"css:animation-delay": "connectorDrawDelayMs"
 					},
 					"states": {
 						"hover": {
