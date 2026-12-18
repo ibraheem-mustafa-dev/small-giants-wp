@@ -1,5 +1,7 @@
 # Clone-fault register: where each open item stands, 17 December
 
+**Current grouping (18 December):** the open items are regrouped by the cause known after the first wave of 16 builders in [regroup-18-december.md](regroup-18-december.md): use it, not the grouping below, to pick what a builder takes next. This report is the 17 December state.
+
 For the builders who take the register's open items next, and for Bean's decision on which groups go first. The 256 open items grouped by root cause, with each group's kind of work, size and proof and a proposed first wave, are in [groups-by-cause.md](groups-by-cause.md) (data: `E:/sgs-tmp/manual-check-1217/regroup.json`). Each item's class, cause and proposed fix from the first round is in [appendix-items-by-group.md](appendix-items-by-group.md), grouped by page area; the evidence for each is in `E:/sgs-tmp/manual-check-1217/<mm|in|ec>/` (`results.json` and `results-older.json` for the live checks, `results-gaps.json` for the cause, `work-tags.json` for each open item's mechanism, kind of work and size).
 
 ## Why the measurement did not move after the shop work
