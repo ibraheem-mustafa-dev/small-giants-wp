@@ -177,7 +177,19 @@ export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot, words = 
 // One element's properties at one slot, every one that differs. layer: '::before' | '::after' for a painted pseudo layer.
 export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	// A part drawn only below the block's own breakpoint takes its read at every tier up to the one holding that breakpoint.
+	const drawn = snaps;
 	snaps = belowBreakpointReads( { db: st.db, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, snaps, readWidths: READ_WIDTHS } );
+	// A width the read is carried to also carries what the draft's code declares there (a declared height is the draft's value, a
+	// used size is none): the declared read of the width the snap was copied from.
+	const carried = Object.keys( snaps ).filter( ( w ) => ! ( w in drawn ) );
+	if ( carried.length ) {
+		const declared = { ...st.reads.declared };
+		for ( const w of carried ) {
+			const from = Object.keys( drawn ).find( ( k ) => drawn[ k ] === snaps[ w ] );
+			declared[ w ] = { ...declared[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };
+		}
+		st = Object.assign( Object.create( st ), { reads: { ...st.reads, declared } } );
+	}
 	const slot = `${ target.slot }${ layer || '' }`;
 	// Fill's list without the context reads (direction, column-count, column-width: read so canon() and the equivalence
 	// rules can judge a value) and the tie reads (TIE_PROPS: read so the resolver can break a tie), never written from the

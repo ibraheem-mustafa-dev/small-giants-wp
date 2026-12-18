@@ -90,3 +90,37 @@ test( 'a burger read differently on a phone and a tablet keeps both, and the des
 	assert.deepEqual( shown( padding, 768 ), { top: '8px', right: '8px', bottom: '8px', left: '8px' }, JSON.stringify( padding ) );
 	assert.deepEqual( shown( padding, 1040 ), { top: '8px', right: '8px', bottom: '8px', left: '8px' }, JSON.stringify( padding ) );
 } );
+
+// The declared read goes with the carried snap: a height the draft's code declares on a bar part (Eye Care's burger bars, 1.5px at 375
+// and 768, the burger not drawn at 1440) is a value the setting holds, where a width with no declaration is a used size. The thickness
+// was written for the tablet tier only, so the collapsed header between 1024 and 1059 drew the block's 2px bars.
+const BAR = '.sgs-nav-bar-menu__toggle-wrap > .sgs-nav-bar-menu__burger > .sgs-nav-bar-menu__burger-icon > .sgs-nav-bar-menu__burger-bar:nth-of-type(1)';
+const BAR_DEFAULT = { display: 'block', height: '2px', 'background-color': 'rgb(0, 0, 0)' };
+const barCal = { block: 'sgs/nav-bar-menu', elements: { '': Object.fromEntries( THREE.map( ( w ) => [ w, { ...DEFAULT } ] ) ), [ BAR ]: Object.fromEntries( THREE.map( ( w ) => [ w, { ...BAR_DEFAULT } ] ) ) }, settings: { burgerBarThickness: setting( BAR, 'height' ) }, discovered: {} };
+function runBar( { collapsePoint = 1060, declared = true, noPoint = false } ) {
+	const sk = [ { name: 'sgs/nav-bar-menu', draftRef: '.nav', draftSlots: { [ BAR ]: '.bar' }, attributes: noPoint ? {} : { collapsePoint } } ];
+	const tree = cleanTree( sk );
+	addRefs( tree, 'fx' );
+	const id = `0:${ BAR }`;
+	const bar = ( w ) => w <= 768 ? { styles: { ...BAR_DEFAULT, height: '1.5px' }, pseudo: {}, rect: { x: 0, y: 0, w: 22, h: 8 }, inFlow: true, words: '', href: null } : { missing: true };
+	const widths = Object.fromEntries( FIVE.map( ( w ) => [ w, { '0:': read( {}, { x: 0, y: 0, w: 900, h: 60 } ), [ id ]: bar( w ) } ] ) );
+	const decl = Object.fromEntries( FIVE.map( ( w ) => [ w, { [ id ]: declared && w <= 768 ? { height: '1.5px' } : {} } ] ) );
+	fillTree( { tree, nodes: skeletonNodes( sk ), reads: { widths, declared: decl, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => ( 'sgs/nav-bar-menu' === b ? barCal : null ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	return tree[ 0 ].attributes.burgerBarThickness;
+}
+
+test( 'MUST FAIL: a bar thickness the draft declares at the widths the burger is drawn at is also the desktop tier\'s up to the collapse point', () => {
+	const thickness = runBar( {} );
+	assert.ok( thickness, 'burgerBarThickness is written' );
+	for ( const w of [ 375, 768, 1040, 1059 ] ) {
+		assert.equal( shown( thickness, w ), '1.5px', `${ w }px: ${ JSON.stringify( thickness ) }` );
+	}
+} );
+
+test( 'control: a bar thickness of a menu that collapses at the tablet edge, or has no breakpoint, gets no desktop value', () => {
+	for ( const over of [ { collapsePoint: 1024 }, { noPoint: true } ] ) {
+		const thickness = runBar( over );
+		assert.ok( thickness, 'burgerBarThickness is written' );
+		assert.equal( thickness.desktop, undefined, JSON.stringify( [ over, thickness ] ) );
+	}
+} );
