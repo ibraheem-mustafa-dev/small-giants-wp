@@ -261,7 +261,7 @@ const stepsOf = ( slot ) => LOOSE( slot ).split( ' > ' ).map( ( s ) => s.replace
 //     declare `position` and an inset on it: a border ring, a mask), and an element whose default paint is absolutely positioned (a
 //     background image or SVG ground); and an inherited property (a font weight, a colour) read at the root is the
 //     value the words part inherits whatever sits beside it, unless another part of the block that paints the same property has its own
-//     draft element.
+//     draft element, or a setting that paints it reaches that element (an icon list's item size reaches the link the draft styles).
 export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home, targets = [] } ) {
 	const gradient = 'background-image' === prop && /gradient\(/.test( String( value ?? '' ) );
 	if ( '' !== LOOSE( readSlot ) || ! home || ( ! gradient && /%/.test( String( value ?? '' ) ) ) || targets.some( ( t ) => LOOSE( t.slot ?? '' ) === home ) ) {
@@ -280,7 +280,7 @@ export function rootIsPart( { db, block, cal, attr, readSlot, prop, value, home,
 	}
 	// The words part inherits what the root reads, whatever else the block draws beside it: no other part of the block that paints
 	// the property has an element of its own in the draft to hold another value.
-	if ( INHERITED.includes( prop ) && null !== slotOf( attr ) && ! targets.some( ( t ) => '' !== LOOSE( t.slot ?? '' ) && paintsProp( cal, rows, LOOSE( t.slot ), prop ) ) ) {
+	if ( INHERITED.includes( prop ) && null !== slotOf( attr ) && ! targets.some( ( t ) => '' !== LOOSE( t.slot ?? '' ) && paintsProp( cal, rows, LOOSE( t.slot ), prop ) ) && ! onlyOthersReach( cal, rows, targets, prop, attr ) ) {
 		return true;
 	}
 	const lifted = CHILD_LAYOUT.includes( prop );
@@ -340,6 +340,20 @@ function layerOverRoot( cal, slot ) {
 // property the calibration recorded, or by the framework row's css_property where the record names none.
 const paintsProp = ( cal, rows, slot, prop ) => Object.entries( cal?.settings || {} ).some( ( [ name, c ] ) => ( c.slots || [ c.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === slot )
 	&& ( paintedProps( c ).includes( prop ) || rows.some( ( r ) => r.attr_name === name && rowPaints( r, prop ) ) ) );
+
+// Whether a setting that paints `prop` reaches an element the draft styles below the root and `attr` is neither that setting nor a part
+// above it: an icon list's item size reaches the link the draft styles (and the item sits above the text element that does for the
+// line height), so the link row's size is the item's, never the list heading's or an item description's, which sit beside it (EC-283).
+function onlyOthersReach( cal, rows, targets, prop, attr ) {
+	const read = targets.map( ( t ) => LOOSE( t.slot ?? '' ) ).filter( ( s ) => '' !== s );
+	const slotsOf = ( c ) => ( c.slots || [ c.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE );
+	const paintsAt = ( name, c ) => paintedProps( c ).includes( prop ) || rows.some( ( r ) => r.attr_name === name && rowPaints( r, prop ) );
+	const painting = Object.entries( cal?.settings || {} ).filter( ( [ name, c ] ) => paintsAt( name, c ) );
+	const reaching = painting.filter( ( [ , c ] ) => ( c.reaches || [] ).some( ( p ) => 'string' === typeof p && read.includes( LOOSE( p ) ) ) );
+	const mine = painting.find( ( [ name ] ) => name === attr )?.[ 1 ];
+	const above = ( upper, lower ) => upper === lower || lower.startsWith( `${ upper } > ` );
+	return read.length > 0 && reaching.length > 0 && ! reaching.some( ( [ name, c ] ) => name === attr || ( mine && slotsOf( mine ).some( ( u ) => slotsOf( c ).some( ( l ) => above( u, l ) ) ) ) );
+}
 
 // The record's resting placements of a block's settings (`setting_placements`: the setting, and the properties it paints on a part in
 // no state), read once per database and block.

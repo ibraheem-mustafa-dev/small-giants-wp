@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-part-pairing.mjs",
-		"find": "&& paintsProp( cal, rows, LOOSE( t.slot ), prop ) ) ) {",
-		"replace": "&& false ) ) {",
+		"find": "&& paintsProp( cal, rows, LOOSE( t.slot ), prop ) ) &&",
+		"replace": "&& false ) &&",
 		"why": "another words part with its own draft element would not stop the root's value being paired"
 	},
 	{

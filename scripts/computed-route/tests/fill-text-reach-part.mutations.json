@@ -22,5 +22,29 @@
 		"find": "const reach = rest.filter( reaching )",
 		"replace": "const reach = rest.filter( () => false )",
 		"why": "no part is put first for reaching a read element"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": " && ! onlyOthersReach( cal, rows, targets, prop, attr ) ) {",
+		"replace": " ) {",
+		"why": "a setting that reaches the read link does not stop the heading being taken for the root's part"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "! reaching.some( ( [ name, c ] ) => name === attr || ( mine &&",
+		"replace": "! reaching.some( ( [ name, c ] ) => name === attr && ( mine &&",
+		"why": "the setting that itself reaches the link is refused the root's read"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const above = ( upper, lower ) => upper === lower || lower.startsWith( `${ upper } > ` );",
+		"replace": "const above = () => false;",
+		"why": "the item above the text element that reaches the link is refused the root's line height"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return read.length > 0 && reaching.length > 0 && ",
+		"replace": "return ",
+		"why": "a root read with no element below it loses its words part"
 	}
 ]
