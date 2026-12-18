@@ -82,5 +82,9 @@
 		"find": "if ( ! c || ( c.slots",
 		"replace": "if ( ( c.slots",
 		"why": "an uncalibrated setting throws"
-	}
+	},
+	{"file": "lib/fill-text-home.mjs", "find": "if ( state || ! slot || String( slot ).startsWith( '>' ) ||", "replace": "if ( ! slot || String( slot ).startsWith( '>' ) ||", "why": "a hover row is written to the part's resting setting"},
+	{"file": "lib/fill-text-home.mjs", "find": "if ( painted.some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) ) {", "replace": "if ( false ) {", "why": "a setting that paints the element itself is passed over for the part inside"},
+	{"file": "lib/fill-text-home.mjs", "find": "|| rec.targets.some( ( t ) => t !== target && t.slot && nests( slot, t.slot ) && own( t ) ) ) {", "replace": ") {", "why": "a part the draft reads an element of is claimed by the element around it"},
+	{"file": "lib/fill-text-home.mjs", "find": "return 1 === named.length ? named[ 0 ] : slot;", "replace": "return inside[ 0 ];", "why": "the first part inside is taken whether or not it prints the items' first text field"}
 ]

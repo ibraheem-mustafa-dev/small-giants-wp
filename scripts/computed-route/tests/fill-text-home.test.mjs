@@ -3,7 +3,7 @@
 // elsewhere (lib/fill-text-home.mjs). The framework database is the real one: sgs/nav-bar-menu's item settings.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { textHome, wordsReach } from '../lib/fill-text-home.mjs';
+import { textHome, textPartHome, wordsReach } from '../lib/fill-text-home.mjs';
 import { openDb } from '../lib/db.mjs';
 
 const db = openDb();
@@ -55,4 +55,36 @@ test( 'negative controls: wordsReach refuses a wordless or unread part, one the 
 	assert.equal( reach( { reads: { ...shown, text2: { styles: { 'font-size': '20px' }, textLines: 1 } } } ), false, 'the second label is styled otherwise' );
 	assert.equal( reach( { reads: { ...shown, text2: { styles: { 'font-size': '20px' } } } } ), true, 'a second label element with no words of its own is no text' );
 	assert.equal( reach( { reads: { ...shown, num: { styles: { 'font-size': '14px' }, textLines: 1 }, text2: { missing: true } } } ), true, 'an unread label agrees' );
+} );
+
+// textPartHome: a chip whose words sit directly in it (a <button> with the label's text inside) is the tile's label part's look. The
+// block prints the words in `.sgs-form-tile__label`, which the draft has no element for, so the chip's text look is that part's setting.
+const TILE = '.f__group > .c > .t:nth-of-type(1)';
+const LABEL = `${ TILE } > .t__label`;
+const DESC = `${ TILE } > .t__description`;
+const tilesRec = { name: 'sgs/form-field-tiles', targets: [ { id: 'r', slot: '' }, { id: 't', slot: TILE } ] };
+const tilesCal = { settings: { tileLabelFontSize: { slot: LABEL, slots: [ LABEL ] }, tileDescriptionFontSize: { slot: DESC, slots: [ DESC ] }, tileLabelLineHeight: { slot: LABEL, slots: [ LABEL ] } } };
+const tilesSchema = { tiles: { type: 'array', items: { type: 'object', properties: { label: { role: 'text-content' }, value: { role: 'technical' }, description: { role: 'text-content' } } } } };
+const chip = ( words = 'Restaurant or takeaway' ) => ( { widths: { 1440: { t: { words } }, 375: { t: { words } } } } );
+const home = ( extra = {} ) => textPartHome( { db, rec: tilesRec, schema: tilesSchema, target: tilesRec.targets[ 1 ], reads: chip(), cal: tilesCal, prop: 'font-size', slot: TILE, ...extra } );
+
+test( 'MUST FAIL: a chip holding its words directly is the label part\'s look, the part the items\' first text field prints in', () => {
+	assert.equal( home(), LABEL );
+	assert.equal( home( { prop: 'line-height' } ), LABEL );
+} );
+
+test( 'negative controls: textPartHome keeps the slot for a state, a property that does not inherit, a part a setting paints, words of no field, a part the draft reads, and several parts', () => {
+	assert.equal( home( { state: 'hover' } ), TILE );
+	assert.equal( home( { prop: 'padding-top' } ), TILE );
+	assert.equal( home( { prop: 'font-weight' } ), TILE, 'no setting of the block paints a weight on a part inside' );
+	assert.equal( home( { cal: { settings: { ...tilesCal.settings, tileDescriptionFontSize: { slot: TILE, slots: [ TILE ] } } } } ), TILE, 'a setting of the block paints the tile itself' );
+	assert.equal( home( { schema: { tiles: { type: 'array', items: { properties: { value: { role: 'technical' } } } } } } ), TILE, 'items with no text field name no part' );
+	assert.equal( home( { schema: undefined } ), TILE, 'no schema, no part' );
+	assert.equal( home( { reads: { widths: { 1440: { t: { words: '' } } } } } ), TILE, 'no words directly inside, no part' );
+	assert.equal( home( { reads: { widths: { 1440: { t: { missing: true } } } } } ), TILE, 'nothing read' );
+	assert.equal( home( { target: tilesRec.targets[ 0 ] } ), TILE, 'the row is not the target\'s own' );
+	assert.equal( home( { slot: '' } ), '' );
+	const read = { ...tilesRec, targets: [ ...tilesRec.targets, { id: 'l', slot: LABEL } ] };
+	assert.equal( home( { rec: read, reads: { widths: { 1440: { t: { words: 'Restaurant or takeaway' }, l: { words: 'Restaurant or takeaway' } } } } } ), TILE, 'a part the draft reads an element of is settled by its own row' );
+	assert.equal( home( { cal: { settings: { tileDescriptionFontSize: { slot: DESC, slots: [ DESC ] } } } } ), TILE, 'the description is not the items\' primary text' );
 } );

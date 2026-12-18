@@ -21,7 +21,7 @@
 // Which blocks and settings take part comes from the framework DB and the block's calibration, never from a list.
 // A row naming several nodes (`nodes`) is judged and written on each. Returns { writes, unmapped (the rows left), answered
 // (lib/fill-regap.mjs::answer: each row written or settled, with the read widths it answers), notes, ledger }.
-import { textHome } from './fill-text-home.mjs';
+import { textHome, textPartHome } from './fill-text-home.mjs';
 import { ONE_VALUE_EVERY_WIDTH, LOOSE, isBoxRow, ownElementSetting, blockSchema } from './resolve.mjs';
 import { pinEdges } from './resolve-enum.mjs';
 import { siblings, candidates, attrsFor } from './db.mjs';
@@ -281,8 +281,9 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	const state = row.state ?? null;
 	const cal = ctx.calFor( rec.name, rec );
 	// The element a setting of the block paints for this property: the row's own element, or the block's content band when
-	// calibration measured it as the same box (the draft's one element is both).
-	const slot = layoutHome( { db, block: rec.name, cal, prop, state, slot: row.slot ?? '' } );
+	// calibration measured it as the same box (the draft's one element is both), or, for a text property of an element whose words sit
+	// directly in it, the part that prints them (lib/fill-text-home.mjs::textPartHome).
+	const slot = textPartHome( { db, rec, schema: blockSchema( rec.name ), target, reads, cal, prop, state, slot: layoutHome( { db, block: rec.name, cal, prop, state, slot: row.slot ?? '' } ) } );
 	const home = writtenTarget( rec, target, slot, out.notes );
 	const raw = valuesAt( row, reads, target, home );
 	const widths = WIDTHS.filter( ( w ) => undefined !== raw[ w ] );

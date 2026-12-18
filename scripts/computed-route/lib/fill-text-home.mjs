@@ -19,6 +19,7 @@ import { candidates } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
 import { paintedProps, isInherited } from './css-families.mjs';
 import { INHERITED } from './calibrate-props.mjs';
+import { nests } from './fill-inherit-pin.mjs';
 
 const isSet = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
 
@@ -38,6 +39,41 @@ export function textHome( { db, rec, node, reads, target, cal, prop, state = nul
 		return c && isSet( node.attributes?.[ r.attr_name ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => p && parts.has( LOOSE( p ) ) );
 	} );
 	return home?.attr_name ?? null;
+}
+
+// textPartHome( { db, rec, node, target, reads, cal, prop, state, slot } )   the slot of the part inside the draft element that
+//   prints its words, when a setting of the block paints a text property there and nothing paints it on the element itself, or `slot`.
+//   A draft chip holds its words directly (a <button> with the label's text inside), where the block prints them in a label part
+//   inside its tile: the draft has no element for that part, so the chip's look is the part's setting, never a Custom CSS rule on
+//   the tile that the part's own rule would beat. The part is the one the block prints the words of its list items' first text field in
+//   (a tile's `label` item field is the part `__label`: the draft's words are an item's primary text), never a part the draft reads
+//   an element of, and only when the words sit directly in the element at every width it is read. `schema`: the block's attribute
+//   definitions (the framework DB, lib/fill-width-ladder.mjs::blockSchema).
+//   The property is an inherited text property at rest, `slot` is a part (not a pseudo-element or a special slot), no setting paints
+//   `slot` itself, and the settings that paint a part inside it are named by field in the node's list attribute.
+export function textPartHome( { db, rec, schema, target, reads, cal, prop, state = null, slot } ) {
+	if ( state || ! slot || String( slot ).startsWith( '>' ) || /::/.test( slot ) || ! INHERITED.includes( prop ) || target?.slot !== slot ) {
+		return slot;
+	}
+	const rows = candidates( db, rec.name, prop, null ).map( ( r ) => r.attr_name.replace( /(Tablet|Mobile)$/, '' ) );
+	const painted = [ ...new Set( rows.flatMap( ( a ) => ( cal?.settings?.[ a ]?.slots ?? [ cal?.settings?.[ a ]?.slot ] ).filter( Boolean ) ) ) ];
+	if ( painted.some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) ) {
+		return slot;
+	}
+	const inside = painted.filter( ( p ) => String( p ).startsWith( `${ slot } > ` ) && ! /\s>\s.*\s>\s/.test( String( p ).slice( slot.length ) ) );
+	if ( ! inside.length ) {
+		return slot;
+	}
+	const read = Object.values( reads.widths || {} ).map( ( w ) => w?.[ target.id ] ).filter( ( s ) => s && ! s.missing );
+	const words = ( s ) => String( s?.words ?? '' ).replace( /\s+/g, ' ' ).trim();
+	const own = ( t ) => Object.values( reads.widths || {} ).some( ( w ) => w?.[ t.id ] && ! w[ t.id ].missing && w[ t.id ].words );
+	if ( ! read.length || ! read.every( ( s ) => words( s ) ) || rec.targets.some( ( t ) => t !== target && t.slot && nests( slot, t.slot ) && own( t ) ) ) {
+		return slot;
+	}
+	// The first text field of a list attribute's items names the part that prints the draft's words: `label` is `__label`.
+	const primary = new Set( Object.values( schema ?? {} ).filter( ( a ) => 'array' === a?.type && a.items?.properties ).map( ( a ) => Object.entries( a.items.properties ).find( ( [ , f ] ) => 'text-content' === f?.role )?.[ 0 ] ).filter( Boolean ) );
+	const named = inside.filter( ( p ) => primary.has( /__([a-z0-9-]+)$/i.exec( p )?.[ 1 ] ) );
+	return 1 === named.length ? named[ 0 ] : slot;
 }
 
 // textLeak( { rec, reads, target, cal, prop, state } )   the part a Custom CSS rule for an inherited text property on the root would
