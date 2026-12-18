@@ -6,7 +6,10 @@
 //     (an img of an svg file, or an inline svg: `glyphInk.markup`) share of its viewBox from lib/fill-icon.mjs::svgInkExtent times the
 //     size the draft draws that box at (the value being written);
 //   - the live glyph's share of its box (lib/apply-chrome-closeicon.mjs::inkShare), for the drawing the block paints in that part:
-//     data/glyph-parts.json names it (a registry brand, or the Lucide icon one of the block's own settings names).
+//     data/glyph-parts.json names it (a registry brand, the Lucide icon one of the block's own settings names, or, for a block whose
+//     glyph source is a setting (sgs/icon), the drawing that source setting selects: a registry brand, a Lucide icon or a saved svg).
+// One rule for every icon the clone draws: the visible icon is what has to match, so each glyph part is sized by ink, whatever the
+// drawing (a brand mark, a Lucide icon, a typed character, an outline the draft's own asset draws).
 // The ink is taken as the larger side of the drawing and the glyph as square, so width and height of one size setting get one value
 // (a conflict row between them is never made). A part the data does not name, a draft read with no ink, or a share that cannot be read
 // leaves the box value as it was.
@@ -21,7 +24,12 @@ const PARTS = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', 
 // (its last step names the part); `attributes` the node's saved settings; `glyph` whether the skeleton read the draft's own glyph at the
 // slot (the target's `glyph`).
 export function liveGlyphSvg( { block, slot, attributes = {}, glyph = false } ) {
-	const part = String( slot ?? '' ).split( /\s*>\s*|\s+/ ).filter( Boolean ).pop()?.replace( /^\./, '' );
+	// The part is the last class step; a trailing `svg` or `img` step is the drawing inside it (`.sgs-icon__glyph > svg`).
+	const steps = String( slot ?? '' ).split( /\s*>\s*|\s+/ ).filter( Boolean );
+	while ( steps.length > 1 && /^(?:svg|img)$/i.test( steps.at( -1 ) ) ) {
+		steps.pop();
+	}
+	const part = steps.pop()?.replace( /^\./, '' );
 	const entry = PARTS[ block ]?.[ part ];
 	if ( ! entry || ( 'glyph' === entry.whenRead && ! glyph ) ) {
 		return null;
@@ -29,7 +37,29 @@ export function liveGlyphSvg( { block, slot, attributes = {}, glyph = false } ) 
 	if ( entry.brand ) {
 		return brandBySlug( entry.brand )?.glyph?.svg ?? null;
 	}
+	if ( entry.icon ) {
+		return selectedGlyphSvg( entry.icon, attributes );
+	}
 	return entry.lucide ? lucideSvg( attributes[ entry.lucide.attr ] || entry.lucide.default ) : null;
+}
+
+// The svg a block draws when one of its settings picks the glyph's source (data/glyph-parts.json `icon`: `source` names the setting that
+// holds the source, `sourceDefault` the one it takes when unset, and `brand`, `lucide` and `custom` the settings that hold each source's
+// glyph; a block with no `source` setting (sgs/button) draws the saved svg where it has one, else its Lucide icon). A source that draws
+// no svg (an emoji, a dashicon font glyph), or a glyph the plugin does not ship, is null: the box stands.
+function selectedGlyphSvg( icon, attributes ) {
+	const savedSvg = icon.custom && /<svg\b/i.test( String( attributes[ icon.custom ] ?? '' ) );
+	const source = icon.source ? attributes[ icon.source ] || icon.sourceDefault : savedSvg ? 'custom' : 'lucide';
+	if ( 'brand' === source && icon.brand ) {
+		// The block draws the registry's own mark, else the Lucide icon the registry names for the brand, else its own Lucide icon.
+		const glyph = brandBySlug( String( attributes[ icon.brand ] ?? '' ).toLowerCase().replace( /[^a-z0-9-]/g, '' ) )?.glyph;
+		return String( glyph?.svg ?? '' ).startsWith( '<svg ' ) ? glyph.svg : lucideSvg( glyph?.lucide || attributes[ icon.lucide ] || icon.lucideDefault );
+	}
+	if ( 'lucide' === source && icon.lucide ) {
+		return lucideSvg( attributes[ icon.lucide ] || icon.lucideDefault || '' );
+	}
+	const saved = 'custom' === source && icon.custom ? String( attributes[ icon.custom ] ?? '' ) : '';
+	return /<svg\b/i.test( saved ) ? saved : null;
 }
 
 // The share of its viewBox a draft svg's ink fills (the larger side of its drawing over the larger side of the viewBox), or null.

@@ -166,3 +166,108 @@ test( 'the skeleton carries the glyph mark to Fill: draftSlotGlyphs sets target.
 	assert.match( skeletonProblems( node( { draftSlotGlyphs: { '.elsewhere': true } } ) ).join( ' ' ), /draftSlotGlyphs ".elsewhere" must name a draftSlots path/ );
 	assert.deepEqual( skeletonProblems( node( { draftSlotGlyphs: { '.c > .icons': true } } ) ), [] );
 } );
+
+// ---- sgs/icon: every icon is sized by the ink it draws, whatever the drawing (ALL-001: Eye Care's footer WhatsApp 18 against 15, Mama's 20 against 13.5) ----
+
+const SHAPE = '.sgs-icon__shape > .sgs-icon__svg';
+const ICON_CAL = {
+	block: 'sgs/icon',
+	elements: { '': paint( {} ), [ SHAPE ]: paint( { width: '24px', height: '24px' } ) },
+	settings: { iconSize: { slot: SHAPE, slots: [ SHAPE ], property: 'width', state: null, forms: [], transform: null, reachedAt: THREE, effects: [], tiers: [ [] ], variants: [ 0 ] } },
+	discovered: {},
+};
+
+function runIcon( attributes, glyphInk, box = 18 ) {
+	const skeleton = [ { name: 'sgs/icon', draftRef: '.i', draftSlots: { [ SHAPE ]: 'glyph' }, attributes, innerBlocks: [] } ];
+	const nodes = skeletonNodes( skeleton );
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'gi' );
+	const px = `${ box }px`;
+	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, {
+		'0:': snap( {} ),
+		[ `0:${ SHAPE }` ]: snap( { width: px, height: px }, { glyphInk } ),
+	} ] ) );
+	const declared = Object.fromEntries( Object.keys( widths ).map( ( w ) => [ w, { [ `0:${ SHAPE }` ]: { width: px, height: px } } ] ) );
+	const reads = { widths, declared, sweep: {}, origin: 'http://127.0.0.1:1' };
+	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => ICON_CAL, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	const size = tree[ 0 ].attributes.iconSize;
+	return { size: String( size?.desktop ?? size ), out };
+}
+
+// Mama's footer draws its WhatsApp glyph as an outline bubble stroked 2 units wide in a 20px box: it paints 13.4px of ink.
+const OUTLINE = '<svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round"><path d="M4 20l1.3-4A8 8 0 1 1 8.5 19Z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-2-2l.8-1-1-2Z" style="fill:currentColor;stroke:none"></path></svg>';
+
+test( 'MUST FAIL BEFORE: a brand icon (sgs/icon, WhatsApp) is sized by the draft\'s ink: an 18px img of a mark spanning 20 of 24 units draws 15px, not 18px', () => {
+	const { size, out } = runIcon( { iconSource: 'brand', brandName: 'whatsapp' }, { text: null, markup: ASSET } );
+	assert.equal( size, '15px', `notes: ${ JSON.stringify( out.notes?.filter( ( n ) => /ink/.test( n ) ) ) }` );
+} );
+
+test( 'MUST FAIL BEFORE: an outline glyph in a 20px box (13.4px of ink) takes the size whose filled brand glyph draws 13.4px', () => {
+	assert.equal( runIcon( { iconSource: 'brand', brandName: 'whatsapp' }, { text: null, markup: OUTLINE }, 20 ).size, '13.5px' );
+} );
+
+test( 'a Lucide icon is sized by the share its own drawing fills: a typed plus of 13px ink is a 19.5px plus icon, the default star is its own share', () => {
+	assert.equal( runIcon( { iconSource: 'lucide', iconName: 'plus' }, { text: { w: 13, h: 13 }, markup: null }, 22 ).size, '19.5px' );
+	const star = inkShare( lucideSvg( 'star' ) );
+	assert.ok( star > 0.5 && star < 1 );
+	assert.equal( runIcon( {}, { text: { w: 13, h: 13 }, markup: null }, 22 ).size, `${ Math.round( ( 13 / star ) * 2 ) / 2 }px`, 'no source set: the block draws its default Lucide star' );
+} );
+
+test( 'a saved custom svg is sized by its own share; an emoji, a dashicon and a source with no glyph keep the box', () => {
+	const custom = '<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>';
+	const share = inkShare( custom );
+	assert.ok( share > 0.7 && share < 1, 'the saved square has a share of its own (its strokes plus one stroke width over the viewBox)' );
+	assert.equal( runIcon( { iconSource: 'custom', iconSvg: custom }, { text: { w: 12, h: 12 }, markup: null }, 22 ).size, `${ Math.round( ( 12 / share ) * 2 ) / 2 }px` );
+	for ( const source of [ 'emoji', 'dashicon', 'wp-icon' ] ) {
+		assert.equal( runIcon( { iconSource: source }, { text: { w: 12, h: 12 }, markup: null }, 22 ).size, '22px', source );
+	}
+	assert.equal( runIcon( { iconSource: 'custom', iconSvg: '' }, { text: { w: 12, h: 12 }, markup: null }, 22 ).size, '22px', 'a custom source with no svg saved' );
+} );
+
+test( 'negative control: a draft icon with no ink read keeps the box size', () => {
+	assert.equal( runIcon( { iconSource: 'brand', brandName: 'whatsapp' }, null ).size, '18px' );
+} );
+
+test( 'the sgs/icon entries of data/glyph-parts.json are true of the block\'s render and settings', () => {
+	const parts = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts[ 'sgs/icon' ];
+	const root = new URL( '../../../plugins/sgs-blocks/src/blocks/icon/', import.meta.url );
+	const render = fs.readFileSync( new URL( 'render.php', root ), 'utf8' );
+	const attrs = JSON.parse( fs.readFileSync( new URL( 'block.json', root ), 'utf8' ) ).attributes;
+	for ( const [ part, entry ] of Object.entries( parts ) ) {
+		assert.ok( render.includes( entry.renders ), `${ part }: the render prints "${ entry.renders }"` );
+		const i = entry.icon;
+		for ( const key of [ 'source', 'brand', 'lucide', 'custom' ] ) {
+			assert.ok( attrs[ i[ key ] ], `${ part }: the block has the setting ${ i[ key ] } (${ key })` );
+		}
+		assert.equal( attrs[ i.source ].default, i.sourceDefault );
+		assert.equal( attrs[ i.lucide ].default, i.lucideDefault );
+		assert.ok( lucideSvg( i.lucideDefault ), 'the default icon is one the plugin ships' );
+	}
+} );
+
+test( 'MUST FAIL BEFORE: the drawing inside a part (a trailing svg step) is sized like the part; sgs/button\'s icon is its Lucide icon, or the saved svg where one is saved', () => {
+	const svgOf = ( block, slot, attributes ) => liveGlyphSvg( { block, slot, attributes } );
+	assert.ok( Math.abs( inkShare( svgOf( 'sgs/icon', '.sgs-icon__shape > .sgs-icon__glyph > svg', { iconSource: 'brand', brandName: 'whatsapp' } ) ) - 1 ) < 0.01 );
+	assert.equal( svgOf( 'sgs/button', '.sgs-button__icon > svg', { icon: 'plus' } ), lucideSvg( 'plus' ) );
+	assert.equal( svgOf( 'sgs/button', '.sgs-button__icon > svg', { icon: 'plus', iconSvg: '<svg viewBox="0 0 24 24"><path d="M3 3h18"/></svg>' } ), '<svg viewBox="0 0 24 24"><path d="M3 3h18"/></svg>' );
+	assert.equal( svgOf( 'sgs/button', '.sgs-button__icon > svg', {} ), null, 'a button with no icon draws none' );
+	assert.equal( svgOf( 'sgs/button', '.sgs-button__label', { icon: 'plus' } ), null, 'another part of the button' );
+	assert.equal( svgOf( 'sgs/icon', 'svg', { iconSource: 'brand', brandName: 'whatsapp' } ), null, 'a bare svg step names no part' );
+} );
+
+test( 'the sgs/button entry of data/glyph-parts.json is true of the button\'s render and settings', () => {
+	const entry = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts[ 'sgs/button' ][ 'sgs-button__icon' ];
+	const root = new URL( '../../../plugins/sgs-blocks/src/blocks/button/', import.meta.url );
+	const render = fs.readFileSync( new URL( 'render.php', root ), 'utf8' );
+	const attrs = JSON.parse( fs.readFileSync( new URL( 'block.json', root ), 'utf8' ) ).attributes;
+	assert.ok( render.includes( entry.renders ) && render.includes( 'sgs-button__icon' ) );
+	assert.equal( attrs[ entry.icon.lucide ].default, entry.icon.lucideDefault );
+	assert.ok( attrs[ entry.icon.custom ] );
+} );
+
+test( 'each brand is sized by its own registry mark: Facebook\'s mark fills 70% of its box, so 12px of ink is a 17px size; WhatsApp\'s fills all of it', () => {
+	const ink = { text: { w: 12, h: 12 }, markup: null };
+	assert.equal( runIcon( { iconSource: 'brand', brandName: 'facebook' }, ink, 20 ).size, '17px' );
+	assert.equal( runIcon( { iconSource: 'brand', brandName: 'whatsapp' }, ink, 20 ).size, '12px' );
+	assert.equal( runIcon( { iconSource: 'brand', brandName: 'no-such-brand' }, ink, 20 ).size, runIcon( { iconSource: 'lucide' }, ink, 20 ).size, 'a brand the registry lacks draws the block\'s own Lucide icon' );
+} );
