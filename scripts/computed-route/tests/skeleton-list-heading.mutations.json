@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "! host && Object.keys( linkSlots ).length && apart.length && ( node.draftRootApart = apart );",
+		"replace": "",
+		"why": "a list with no wrapper element reads the first link as its root and the padding is written on the root as well as on the item"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "! host && Object.keys( linkSlots ).length && apart.length",
+		"replace": "Object.keys( linkSlots ).length && apart.length",
+		"why": "a list the wrapper element is holds its padding apart as well"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "! host && Object.keys( linkSlots ).length && apart.length",
+		"replace": "! host && apart.length",
+		"why": "the padding is held apart where no part reads it (the node has no slot)"
+	}
+]

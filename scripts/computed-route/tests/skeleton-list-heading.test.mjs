@@ -127,3 +127,25 @@ test( 'negative control: the rule still folds when a surface kind is listed in r
 	assert.equal( all( run( page() ).skeleton, 'sgs/icon-list' )[ 0 ]?.attributes.heading, 'Shop' );
 	assert.equal( standing().decisions.rules.listHeading.surfaces.length, 0 );
 } );
+
+test( 'MUST FAIL: a run of links beside a heading that stays its own block has no wrapper, so the first link is the list root and its padding is left to the item part', () => {
+	const SLOT = '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(1) > .sgs-icon-list__text > .sgs-icon-list__item-link';
+	const cal = { calSettings: ( slug ) => ( 'sgs/icon-list' === slug ? { itemPaddingBlock: { slot: SLOT, slots: [ SLOT ], property: 'padding-top', state: null, reachedAt: [ 375, 768, 1440 ], reaches: [ SLOT ] } } : {} ) };
+	const padded = ( list ) => list.map( ( x ) => ( 'a' === x.tag ? { ...x, resolved: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'padding-top': '6px', 'padding-bottom': '6px' } ] ) ) } : x ) );
+	const r = proposeSkeleton( { inventory: inv( padded( page() ) ), facts: standing(), surface: 'test', surfaceKind: 'footer', db, ...cal } );
+	const lists = all( r.skeleton, 'sgs/icon-list' );
+	assert.equal( lists.length, 1 );
+	assert.equal( lists[ 0 ].draftRef.tpl, 'Root/5#0', 'with no wrapper the first link is the list' );
+	assert.deepEqual( lists[ 0 ].draftSlots[ SLOT ], { tpl: 'Root/5#0' }, 'the padding setting is read at the same link' );
+	assert.deepEqual( lists[ 0 ].draftRootApart, [ 'padding' ] );
+	// Negative controls: the column the heading folds into is the list's own element (rule listWrapper), so nothing is held apart; and links
+	// whose padding differs leave the padding setting unread, so the root keeps its read.
+	const hosted = all( run( padded( page() ), 'footer', cal ).skeleton, 'sgs/icon-list' )[ 0 ];
+	assert.equal( hosted.draftRef.tpl, 'Root/3#0' );
+	assert.equal( hosted.draftRootApart, undefined );
+	const mixed = padded( page() ).map( ( x ) => ( 'Root/6#0' === x.key ? { ...x, resolved: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'padding-top': '2px', 'padding-bottom': '2px' } ] ) ) } : x ) );
+	const odd = all( proposeSkeleton( { inventory: inv( mixed ), facts: standing(), surface: 'test', surfaceKind: 'footer', db, ...cal } ).skeleton, 'sgs/icon-list' )[ 0 ];
+	assert.equal( odd.draftRootApart, undefined );
+	const unread = all( proposeSkeleton( { inventory: inv( padded( page() ) ), facts: standing(), surface: 'test', surfaceKind: 'footer', db, calSettings: () => ( {} ) } ).skeleton, 'sgs/icon-list' )[ 0 ];
+	assert.equal( unread.draftRootApart, undefined, 'a calibration with no padding slot reads no link, so nothing is held apart' );
+} );
