@@ -147,6 +147,40 @@ def four(v):
     return dict(zip(SIDES, t[:4]))
 
 
+CORNERS = ('border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius')
+CSS_WIDE = {'inherit', 'initial', 'unset', 'revert', 'revert-layer'}
+
+
+def shorthand_corners(v: str) -> dict:
+    """The four corner values a border-radius shorthand sets ({corner longhand: 'h' or 'h v'}); None for each corner when the
+    value is a CSS-wide keyword other than initial and unset (an inherited radius the corners cannot be read from here)."""
+    if v in ('initial', 'unset'):
+        return dict(zip(CORNERS, ['0'] * 4))
+    if v in CSS_WIDE:
+        return dict(zip(CORNERS, [None] * 4))
+    halves = split_top(v, '/')
+    h, w = (halves + [''])[:2] if halves else ('0', '')
+    hs, ws = list(four(h).values()), list(four(w).values()) if w.strip() else None
+    return {c: hs[i] if ws is None or ws[i] == hs[i] else f'{hs[i]} {ws[i]}' for i, c in enumerate(CORNERS)}
+
+
+def corners_value(corners: dict) -> str:
+    """border-radius as the browser computes it from its four corners: the shortest of the four-value forms (as margin
+    shortens), and the vertical radii after a slash when any corner is elliptical (`8px 4px 4px / 2px 4px 4px`)."""
+    def shortest(t):
+        if t[3] == t[1]:
+            t = t[:3]
+            if t[2] == t[0]:
+                t = t[:2]
+                if t[1] == t[0]:
+                    t = t[:1]
+        return ' '.join(t)
+    pairs = [split_top(corners[c]) or ['0'] for c in CORNERS]
+    hs = [p[0] for p in pairs]
+    vs = [p[1] if len(p) > 1 else p[0] for p in pairs]
+    return shortest(hs) if vs == hs else f'{shortest(hs)} / {shortest(vs)}'
+
+
 BORDER_STYLES = {'none', 'hidden', 'dotted', 'dashed', 'solid', 'double', 'groove', 'ridge', 'inset', 'outset'}
 
 
@@ -583,6 +617,8 @@ class Page:
             if prop.startswith('--'):
                 custom[prop] = parent_custom.get(prop) if value.strip() == 'inherit' else value
         raw = {}
+        # The four corners in cascade order, for border-radius: a winning corner longhand changes its corner only.
+        corners, by_longhand = dict(zip(CORNERS, ['0'] * 4)), False
         for _, prop, value, _ in decls:
             if prop.startswith('--'):
                 continue
@@ -592,6 +628,12 @@ class Page:
             v = re.sub(r'\s*!important\s*$', '', v)
             for k, x in expand(prop, v).items():
                 raw[k] = x.strip()
+            if prop == 'border-radius':
+                corners, by_longhand = shorthand_corners(v.strip()), False
+            elif prop in CORNERS:
+                corners[prop], by_longhand = v.strip(), True
+        if by_longhand and None not in corners.values():
+            raw['border-radius'] = corners_value(corners)
         self.raw_memo[key] = (raw, custom)
         return self.raw_memo[key]
 
