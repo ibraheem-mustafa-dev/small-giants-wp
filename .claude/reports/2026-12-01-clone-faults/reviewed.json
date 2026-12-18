@@ -103,12 +103,13 @@
   "verdict": "still",
   "note": "It's almost completely fixed, the only bit that's inconsistent now is the sign in and create account buttons are wrapped around the text even though every row is supposed to fill the width of the drawer.",
   "words": "Everything below the menu is horrible, the sign in/create account buttons completely wrap the words with no padding as buttons. A…",
-  "outcome": "open",
+  "outcome": "closed",
   "current": "Nav drawer: the Sign in and Create account buttons wrap tightly around their text; every row should fill the drawer's width.",
   "cluster": "chrome",
   "clusterTitle": "Header and drawer: rows, widths, breakpoints",
   "group": "G9",
-  "groupTitle": "Drawers, modals and cart panels: chrome row (logo, icons, close), inner width and pinned bottom"
+  "groupTitle": "Drawers, modals and cart panels: chrome row (logo, icons, close), inner width and pinned bottom",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker A measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side)."
  },
  "MM-023": {
   "verdict": "still",
@@ -401,7 +402,8 @@
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
   "group": "G19",
-  "groupTitle": "Sliders and review cards: arrows, dots, empty slides, card content"
+  "groupTitle": "Sliders and review cards: arrows, dots, empty slides, card content",
+  "measured_18dec": "partly on the 18 December rebuild (checker A): The empty entries are gone: every review in the clone's slider now has its text (6 reviews plus 6 loop copies, none blank). The red quote mark at the top of each card is still missing, as are the headline and date."
  },
  "MM-062": {
   "verdict": "still",
@@ -497,7 +499,8 @@
   "by": "Bean, round 4 (15 December)",
   "group": "G7",
   "groupTitle": "Framework hover defaults paint a lift, grow or colour change the draft does not have",
-  "acceptedParts": "The thin arrow replaced by a normal one (Bean's own note on this item). Still open: the arrow background filling the width, the single hover area and the 88px page height. Recorded by Claude, 18 December."
+  "acceptedParts": "The thin arrow replaced by a normal one (Bean's own note on this item). Still open: the arrow background filling the width, the single hover area and the 88px page height. Recorded by Claude, 18 December.",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker A): On the Shop page's 'Build your own box' card the clone still shows 'Start building' as a full-width dark bar with the label invisible (dark text on a dark fill) and a thin arrow, where the draft has a visible label and a round dark arrow circle. The page is also still taller than the draft."
  },
  "MM-077": {
   "verdict": "fixed",
@@ -639,12 +642,13 @@
   "verdict": "still",
   "note": "",
   "words": "Options have the text be much smaller than draft and sit aligned to the top of the pill instead of centred vertically.",
-  "outcome": "open",
+  "outcome": "closed",
   "current": "Options have the text be much smaller than draft and sit aligned to the top of the pill instead of centred vertically.",
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
   "group": "G17",
-  "groupTitle": "Text look on the wrong part: weight, size, letter-spacing, case and colour"
+  "groupTitle": "Text look on the wrong part: weight, size, letter-spacing, case and colour",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker A measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side)."
  },
  "MM-097": {
   "verdict": "fixed",
@@ -826,7 +830,8 @@
    "mine": "cannot-check"
   },
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker A): The clone's checkout now opens with a basket (Add to basket works) and the discount code box and Apply button can be read. They do not yet match the draft: at 1440 the clone's input is 177px wide against 345px and its Apply button is 91px against 71px with a hard shadow, and the clone's field is white where the draft's is cream."
  },
  "MM-143": {
   "verdict": "cant-tell",
@@ -838,7 +843,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G13",
-  "groupTitle": "Shop filter, chips and cards: filter controls and choice controls keep the block's own look"
+  "groupTitle": "Shop filter, chips and cards: filter controls and choice controls keep the block's own look",
+  "measured_18dec": "partly on the 18 December rebuild (checker A): The Royal Mail select dot now looks the same as the draft (22px, solid dark when chosen, empty ring when not). It sits 4px higher in its row on the clone, because the clone's delivery rows have no 'Arrives 2-3 days after the bake' line under the name. Adding a product to the basket works on the clone now, so the stock fault is gone."
  },
  "MM-001": {
   "verdict": "fixed",
@@ -2018,7 +2024,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G23",
-  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions"
+  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions",
+  "measured_18dec": "partly on the 18 December rebuild (checker C): The header now lines up with the draft at desktop and tablet, and the phone menu button is the same size and position with the lines centred in its tap area. Two small things remain on a phone: the Bag pill is 4px wider than the draft's, and the two burger lines still draw with their thicker pixel row on the opposite line (the clone's top line, the draft's bottom line)."
  },
  "EC-009": {
   "verdict": "fixed",
@@ -2356,12 +2363,13 @@
   "verdict": "fixed",
   "note": "May still look like that because the account and basket icons are aligned to the left next to the logo instead of to the right on the edge of the row like the draft.",
   "words": "The gutters on mobile seem larger on clone.",
-  "outcome": "open",
+  "outcome": "closed",
   "current": "Header (mobile): the account and basket icons sit next to the logo instead of at the right edge of the row.",
   "cluster": "chrome",
   "clusterTitle": "Header and drawer: rows, widths, breakpoints",
   "group": "G23",
-  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions"
+  "groupTitle": "Header row at tablet and phone: burger, account and basket buttons, phone number and register button positions",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker C measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side)."
  },
  "EC-012": {
   "verdict": "fixed",
@@ -2447,7 +2455,8 @@
   },
   "current": "Eye Care product page fonts: 8 small text items still differ from the draft (see the round 4 evidence). Size letters are EC-117, spacing EC-114, WhatsApp card EC-120, swatches EC-111. Also carries EC-120: Eye Care product WhatsApp call-out: the message line is 16px grey-brown against the draft's 13px dark green (47,92,63), and the 'Need advice?' heading 13px against 14.5px. | EC-121: Eye Care product selling points: the text is 12px against 14.5px (the separators are fixed). | EC-242: Eye Care product page: the trust list under the buy button is 12px text on the clone against 14.5px in the draft. | EC-117: Eye Care product size options: the letters are weight 500 against the draft's 400. (Spacing is EC-114.)",
   "group": "G4",
-  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator"
+  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker C): Every font family on the Eye Care product page now matches the draft, and the 'Need advice?' heading is now 14.5px like the draft. Still different at all three widths: the WhatsApp message line is the wrong grey-brown, the selling points and trust list are 12px against 14.5px, and the size letters S, M and L are weight 500 against 400, with a few other small items off."
  },
  "EC-163": {
   "verdict": "fixed",
@@ -2470,7 +2479,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G3",
-  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written"
+  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
+  "measured_18dec": "partly on the 18 December rebuild (checker C): The space under the 'Sign in' and 'New here?' headings is now 18px like the draft, which was the main fault. The character-limit line is now 4px from the password box against the draft's 6px, and the tick box and 'Forgotten your password?' link are still about 1.5px out of line vertically, where the draft has them level."
  },
  "EC-199": {
   "verdict": "cant-tell",
@@ -3242,7 +3252,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker B): The Eye Care checkout is still visibly different from the draft in many styles (this entry also covers EC-195 text, EC-200 alignment and EC-214 spacing). The biggest ones: every small heading is spread out with huge letter gaps, the Apple Pay/PayPal row and mobile field are missing, the pay bar and fields do not line up, and the Contact section sits 36px under its heading instead of 16px. What now matches: the input boxes (48px high, 15px, 1px border), the delivery options sitting above the address, and the tick box."
  },
  "EC-195": {
   "verdict": "still",
@@ -3309,13 +3320,14 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker B): The delivery options now sit above the address boxes, as in the draft. Still wrong: choosing Collect in Birmingham does not hide the address boxes, and the typed text in a filled field sits on top of its small label."
  },
  "EC-204": {
   "verdict": "still",
   "note": "",
   "words": "Even tick boxes don't have consistent styles with the draft.",
-  "outcome": "check",
+  "outcome": "closed",
   "current": "Eye Care checkout tick boxes differ from the draft's. Claude compares them with a product in the bag.",
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
@@ -3324,7 +3336,7 @@
    "note": "",
    "mine": "cannot-check"
   },
-  "by": "Bean, round 4 (15 December)",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker B measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side).",
   "group": "G13",
   "groupTitle": "Shop filter, chips and cards: filter controls and choice controls keep the block's own look"
  },
@@ -4012,7 +4024,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G19",
-  "groupTitle": "Sliders and review cards: arrows, dots, empty slides, card content"
+  "groupTitle": "Sliders and review cards: arrows, dots, empty slides, card content",
+  "measured_18dec": "partly on the 18 December rebuild (checker A): On the product page's 'What people are saying' cards the stars are back and three cards now show at 1440. Each card still lacks the bold headline and the date after the name, and its quote text is set larger (20px with 32px lines against 16px with 25.6px in the draft), which is what reads as wide-spaced."
  },
  "MM-162": {
   "verdict": "new",
@@ -5265,7 +5278,7 @@
  "EC-220": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "EC-220",
   "page": "Eye Care: Contact",
   "section": "",
@@ -5277,7 +5290,7 @@
   ],
   "clone": "http://localhost:8189/contact/",
   "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html#@state/page=contact",
-  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test).",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker C measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side).",
   "cluster": "forms",
   "clusterTitle": "Forms: fields, consent, required marks, errors and buttons",
   "group": "G5",
@@ -5830,7 +5843,7 @@
  "MM-168": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "MM-168",
   "page": "Mama's: footer, 1440",
   "section": "",
@@ -5851,7 +5864,8 @@
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
   "group": "G10",
-  "groupTitle": "Spacing: a margin, padding or gap the route writes does not paint, or is counted twice"
+  "groupTitle": "Spacing: a margin, padding or gap the route writes does not paint, or is counted twice",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker A measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side)."
  },
  "MM-169": {
   "verdict": "new",
@@ -5907,7 +5921,7 @@
  "MM-171": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "MM-171",
   "page": "Mama's: phone menu, 375",
   "section": "",
@@ -5923,7 +5937,8 @@
   "cluster": "chrome",
   "clusterTitle": "Header and drawer: rows, widths, breakpoints",
   "group": "G9",
-  "groupTitle": "Drawers, modals and cart panels: chrome row (logo, icons, close), inner width and pinned bottom"
+  "groupTitle": "Drawers, modals and cart panels: chrome row (logo, icons, close), inner width and pinned bottom",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker A measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side)."
  },
  "MM-172": {
   "verdict": "new",
@@ -6054,7 +6069,8 @@
   "cluster": "layout",
   "clusterTitle": "Layout, alignment and spacing",
   "group": "G17",
-  "groupTitle": "Text look on the wrong part: weight, size, letter-spacing, case and colour"
+  "groupTitle": "Text look on the wrong part: weight, size, letter-spacing, case and colour",
+  "measured_18dec": "partly on the 18 December rebuild (checker A): The sub-headings (for example 'Send a message', 'How gifting works', 'Delivery', 'You might also like', '@mamasmunches') now have normal letter spacing like the draft. The big headings are still a quarter of a pixel off on two of them: the Contact page title and the footer's 'Hungry? Of course you are.' on every page."
  },
  "MM-178": {
   "verdict": "new",
@@ -6077,7 +6093,8 @@
   "cluster": "structure",
   "clusterTitle": "Whole sections or templates built wrong (blog page, article header, FAQ answers, brand banner)",
   "group": "G19",
-  "groupTitle": "Sliders and review cards: arrows, dots, empty slides, card content"
+  "groupTitle": "Sliders and review cards: arrows, dots, empty slides, card content",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker A): The clone's review slider still shows no headline ('Works like magic', 'Healthy and filling', 'Sweet, soft, addictive') and no date ('June 2026') on any review, at all three widths."
  },
  "IN-192": {
   "verdict": "new",
@@ -6890,8 +6907,8 @@
  "EC-238": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Found 13 December beside a wave 1 fix.",
+  "outcome": "closed",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker B measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side).",
   "id": "EC-238",
   "page": "Eye Care: Cart drawer",
   "section": "Item row",
@@ -6948,8 +6965,8 @@
  "EC-241": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Found 13 December beside a wave 1 fix.",
+  "outcome": "closed",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker B measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side).",
   "id": "EC-241",
   "page": "Eye Care: Cart drawer",
   "section": "Checkout button",
@@ -8173,8 +8190,8 @@
  "MM-195": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Bean, round 4 (15 December), raised on MM-007",
+  "outcome": "closed",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (probe at 1440: hover pill on ::before rgb(249,213,211), 71x43, radius 999px, padding 12px 16px; text rgb(58,42,34) on draft and clone; the ledger row reads the link's own background, which neither paints).",
   "id": "MM-195",
   "page": "Mama's: Header",
   "section": "nav hover",
@@ -8445,7 +8462,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-ec #4",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker B): The delivery choice still looks different: the draft has two cards side by side at 1440 and 768, while the clone shows two full-width rows, the chosen one in a heavy black outline, with FREE in capitals and no Collect description."
  },
  "EC-272": {
   "verdict": "new",
@@ -8509,7 +8527,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-ec #6",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker B): The picture no longer sits on top of the 'YOUR BAG' heading. Still different: the card is 16px narrower and 24px lower than the draft's, the picture is smaller, there is a count badge, and the clone still has the 'Add coupons' row."
  },
  "EC-274": {
   "verdict": "new",
@@ -8541,7 +8560,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-ec #7",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker B): The 'Edit' link in the order summary still differs: on the clone it is larger, near-black and underlined, and turns brown when hovered. The draft's is smaller warm grey and does not change."
  },
  "EC-275": {
   "verdict": "new",
@@ -8611,7 +8631,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-ec #9",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker B): The Pay now bar still has its label and price bunched together in the centre with wide letter gaps, where the draft pins PAY NOW to the left and the price to the right. At 1440 the bar is also narrower than the draft's; at 768 the widths now match."
  },
  "EC-277": {
   "verdict": "new",
@@ -8646,7 +8667,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-ec #10",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "partly on the 18 December rebuild (checker C): The 'Secure payment. Prescription details...' line now looks right at every width: small grey 12.5px, centred. It is still in the wrong place under the pay bar: 36px below it at desktop (draft 12px), and on tablet and phone about 480px below it, because the clone's order summary sits between the bar and the line."
  },
  "EC-278": {
   "verdict": "new",
@@ -8744,7 +8766,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-ec #13",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "measured_18dec": "not-fixed on the 18 December rebuild (checker B): On tablet and phone the clone still has the empty white bar between the 'Checkout' heading and Contact, and its order summary still has no frame or padding (the draft's is a bordered white card with 24px padding)."
  },
  "EC-281": {
   "verdict": "new",
@@ -9301,8 +9324,8 @@
  "EC-297": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker C measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side).",
   "id": "EC-297",
   "page": "Eye Care: Product page",
   "section": "Breadcrumb links",
@@ -9792,8 +9815,8 @@
  "MM-207": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "Claude, 18 December: found fixed live on the 18 December consolidated rebuild (checker A measured draft and clone at 375, 768 and 1440 with screenshots; Claude re-read the numbers side by side).",
   "id": "MM-207",
   "page": "Mama's: Every page (footer)",
   "section": "Credit line \"Website by Small Giants Studio\"",
@@ -11440,5 +11463,26 @@
   ],
   "cluster": "hover",
   "sweepRef": "residual of IN-041"
+ },
+ "EC-306": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-306",
+  "page": "Eye Care: header bag drawer",
+  "section": "Panel width",
+  "state": "open",
+  "widths": [
+   1440,
+   768,
+   375
+  ],
+  "current": "Eye Care's bag drawer opens full screen (1440x900 at 1440, no dimmed backdrop visible) where the draft opens a 460px panel on the right. A regression of the 18 December rebuild.",
+  "evidence": "Proven 18 December: the header Fill wrote panelMaxWidth {desktop: 460px} (qa/fill/header/2026-12-18T17-59-21/filled.tree.json); Solve round 1 then wrote panelMaxWidth none at every tier (qa/solve/header/2026-12-18T18-12-39/solve-report.json writes[4]: draft max-width none, live 460px), because the draft sizes its panel with width, not max-width; the trial measured only the closed bag trigger (verdict no-box-change), so the write stayed. Saved header post 1055 on local-mediatest-ec-base holds panelMaxWidth none; the live panel measures 1440x900. Mama's drawer is unaffected (440px).",
+  "by": "Claude, 18 December: found on the consolidated rebuild (checker B noticed it; Claude measured and traced it)",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html",
+  "clone": "http://localhost:8189/",
+  "cluster": "commerce",
+  "group": "N-Solve-overwrite"
  }
 }
