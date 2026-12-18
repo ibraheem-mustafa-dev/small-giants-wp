@@ -181,37 +181,37 @@
  ],
  "proofCache": [
   {
-   "fp": "c5b6420601a863f9",
+   "fp": "610a6b074398168e",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4c450a0b9ee01061",
+   "fp": "e1362e3d829f3490",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "70f07b59be64d719",
+   "fp": "a82894abd60a0b29",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "2ee420e63fcefafc",
+   "fp": "552f195217c57f17",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "b2eb8bc094a1a3fb",
+   "fp": "4cbd6f8f1133a559",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "bb60188c53f3e01b",
+   "fp": "f5d9f0c10cefdd72",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b7fb9a87c5fb887c",
+   "fp": "095da4bfc164ea53",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -302,6 +302,7 @@
    "includes/class-product-field-variations.php": "97b175d93c3c85c5",
    "includes/class-product-manifest.php": "99e771eac60671c1",
    "includes/class-sgs-breakpoints.php": "b3c1a56b8613ef5a",
+   "includes/class-sgs-first-paint-fonts.php": "2659186dbb327930",
    "includes/class-sgs-focus-rests.php": "edabbe21b821491c",
    "includes/class-sgs-media-element.php": "ddb8a2a0235a729d",
    "includes/class-sgs-mega-menu-cpt.php": "d20b6d6d72af830f",
@@ -446,12 +447,12 @@
    "includes/media/cover-crop.php": "ece168a9489999db",
    "includes/media/emit-none.php": "1ba00d29ff0a8545",
    "includes/media/hidden-render.php": "f39dff5458298df6",
-   "includes/media/layout-width.php": "2e5f741e43f3e102",
+   "includes/media/layout-width.php": "c761e37bf66cc826",
    "includes/media/media-values.php": "9a198d74dbc1add6",
    "includes/media/render-chrome.php": "c2c36b270e22ad6f",
-   "includes/media/render-picture.php": "31a9a0a48e9b5e16",
-   "includes/media/render-slot.php": "8df0354db2f1c795",
-   "includes/media/render-sources.php": "67ecf4d89213d771",
+   "includes/media/render-picture.php": "4a5580ab69b53107",
+   "includes/media/render-slot.php": "b5db106c85e298cd",
+   "includes/media/render-sources.php": "7021d9ed0a9f9691",
    "includes/media/tier-embed.php": "32d8be4a7f8057e4",
    "includes/media/tier-svg.php": "204453d78ccf89a4",
    "includes/motion/class-sgs-fold-scan.php": "02a255350e1e8eaf",
@@ -496,7 +497,7 @@
    "includes/motion/scroll-ownership.php": "100e01e7fa3971db",
    "includes/motion/support-registration.php": "80a096f7c80fbe48",
    "includes/price-trim-zeros.php": "f1d1e5c401c37059",
-   "includes/product-card-media.php": "368f6794f194e041",
+   "includes/product-card-media.php": "45986eb808520bc6",
    "includes/product-card-no-photo.php": "3316b296abc3b09d",
    "includes/product-collection-card-min.php": "31b4b6fff573378e",
    "includes/product-collection-empty-detection.php": "f44b7ae2508d5f63",
@@ -560,6 +561,8 @@
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",
    "reach:assets/css/view-transitions.css": "931df1d47b6bd10e",
+   "reach:assets/css/wc-blocktheme-kept.css": "6146ae8aa29fbb09",
+   "reach:assets/css/wc-classic-kept.css": "14ba09a44479dff2",
    "reach:src/shared/carousel/arrows-row.css": "6d8156940869aad9",
    "reach:src/shared/info-toggle.css": "f9e21125c1bcfc32",
    "fixture:wc-product-results-count.html": "5f86c134c14418d1",
