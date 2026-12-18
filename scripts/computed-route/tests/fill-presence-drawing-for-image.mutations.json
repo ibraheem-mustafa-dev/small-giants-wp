@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-resolve.mjs", "find": "const IMAGE_PART = /(?:^| > )\\.sgs-media-el$/;", "replace": "const IMAGE_PART = /./;", "why": "any missing part under a drawing root loses its evidence, not only the image part" },
+	{ "file": "lib/fill-resolve.mjs", "find": "return !! s && ! s.missing && Number.isInteger( s.glyphs ) && s.glyphs > 0;", "replace": "return !! s && ! s.missing;", "why": "a root that holds no drawing still discards the image's absence" },
+	{ "file": "lib/fill-resolve.mjs", "find": "CONTENT_WIDTHS.every( ( w ) => ! readAt( t, w ) || readAt( t, w ).missing )", "replace": "CONTENT_WIDTHS.some( ( w ) => ! readAt( t, w ) || readAt( t, w ).missing )", "why": "an image drawn at one width still loses its evidence" },
+	{ "file": "lib/fill-resolve.mjs", "find": "\t\tdelete drawn[ slot ];\n\t}\n", "replace": "\t}\n", "why": "the image's absence still reads as the link's absence and linkToHome is written false" }
+]

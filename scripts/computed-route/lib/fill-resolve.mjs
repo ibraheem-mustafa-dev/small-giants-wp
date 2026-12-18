@@ -87,6 +87,23 @@ export function glyphEvidence( { cal, targets = [], readAt = () => null, others 
 	return Object.fromEntries( paths.filter( ( p ) => glyph( p ) && ! named.has( LOOSE( p ) ) && ! ( starsDrawn && STAR_PART.test( p ) ) ).map( ( p ) => [ p, false ] ) );
 }
 
+// The image parts the block prints that the draft draws as an inline drawing: the part is missing at every width where the node's own
+// element holds an inline svg (a logo that is a custom element whose script writes the svg into it, where the block prints an
+// image). The drawing is that image, so its absence says nothing of the link or picture around it; the part's evidence is dropped
+// (neither drawn nor lacking). Returns the slots. targets, readAt: as glyphEvidence.
+const IMAGE_PART = /(?:^| > )\.sgs-media-el$/;
+export function drawingForImage( { targets = [], readAt = () => null } ) {
+	const root = targets.find( ( t ) => '' === ( t.slot ?? '' ) );
+	const drawing = root && CONTENT_WIDTHS.some( ( w ) => {
+		const s = readAt( root, w );
+		return !! s && ! s.missing && Number.isInteger( s.glyphs ) && s.glyphs > 0;
+	} );
+	if ( ! drawing ) {
+		return [];
+	}
+	return targets.filter( ( t ) => IMAGE_PART.test( LOOSE( t.slot ?? '' ) ) && CONTENT_WIDTHS.every( ( w ) => ! readAt( t, w ) || readAt( t, w ).missing ) ).map( ( t ) => t.slot );
+}
+
 // How many glyphs the draft's own element holds at its most (null when no read counts them): a row of stars is the count of its glyphs.
 export function glyphsHeld( { targets = [], readAt = () => null, others = [] } ) {
 	const counts = ownGlyphReads( { targets, readAt, others } ).map( ( s ) => s.glyphs + ( s.stars ?? 0 ) );
@@ -179,6 +196,10 @@ function fillContent( st, rec, ref, cal ) {
 		return !! s && ! s.missing;
 	} ) ] ) );
 	Object.assign( drawn, glyphEvidence( { cal, targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => r !== rec ).map( ( r ) => r.targets.find( ( t ) => '' === t.slot ) ).filter( Boolean ) } ) );
+	// A part the block prints as an image that the draft draws as an inline drawing is not absent (the link or picture around it stays).
+	for ( const slot of drawingForImage( { targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ] } ) ) {
+		delete drawn[ slot ];
+	}
 	// The draft lacking a part the block already omits (the rating its showRating switch leaves off) says nothing for a setting that
 	// would hide it: no variant is chosen for hiding what is not drawn.
 	const evidence = st.db ? withoutOmittedAbsences( drawn, absentByDefault( st, rec.name, cal, blockSchema( rec.name ) || {}, node.attributes || {} ) ) : drawn;

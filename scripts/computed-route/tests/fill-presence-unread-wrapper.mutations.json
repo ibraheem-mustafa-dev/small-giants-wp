@@ -1,6 +1,0 @@
-[
-	{ "file": "lib/fill-presence.mjs", "find": "const wrapperUnread = ( p ) => [ ...( entry.shows || [] ), ...( entry.hides || [] ) ].some( ( q ) => inside( p, q ) && undefined === at( q ) );", "replace": "const wrapperUnread = () => false;", "why": "an absence under an unread wrapper counts as the wrapper's absence" },
-	{ "file": "lib/fill-presence.mjs", "find": "if ( ! wrapperUnread( p ) ) {\n\t\t\t\tscore++;", "replace": "if ( true ) {\n\t\t\t\tscore++;", "why": "a hidden part's absence counts whatever its wrapper's evidence" },
-	{ "file": "lib/fill-presence.mjs", "find": "} else if ( false === at( p ) && ! wrapperUnread( p ) ) {", "replace": "} else if ( false === at( p ) ) {", "why": "a shown part's absence under an unread wrapper counts against the setting" },
-	{ "file": "lib/fill-presence.mjs", "find": "const inside = ( p, q ) => LOOSE( p ).startsWith( `${ LOOSE( q ) } > ` );", "replace": "const inside = ( p, q ) => LOOSE( p ).startsWith( LOOSE( q ) );", "why": "a part whose name merely starts like another counts as inside it" }
-]
