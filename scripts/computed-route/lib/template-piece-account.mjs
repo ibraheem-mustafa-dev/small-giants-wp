@@ -14,6 +14,8 @@
 //     A link to another page writes that page's address (the register button's with the block's register query); an
 //     unresolved one writes nothing and is a note. The forms' words are read from the sign-in draft files themselves
 //     (commerceOf's `signIn`), with the sign-in tabs where the draft draws them;
+//     On a sign-in page of its own the block also writes `signedInRedirectUrlSource: account` (data/account-parts.json form.signedInRedirect), so a
+//     signed-in visitor there is sent to My account (class-account-redirect.php::Account_Redirect::destination_for_post);
 //   - the signed-in view's panel headings and sign-out words are read from the account draft's source.
 //   - the page band's greeting: a band text the draft's logic changes once signed in binds to the customer's own field, or gets a
 //     signed-in twin behind the Show-to setting (lib/template-piece-account-greeting.mjs).
@@ -29,6 +31,7 @@ import { regionRule } from './template-piece-woo-layout.mjs';
 import { treeNodes } from './template-piece-draft.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { resolveDraftLink, linkWrite } from './draft-link.mjs';
+import { hasPost, isAccountRow } from './site-build-map.mjs';
 import { openDb } from './db.mjs';
 import { loadDraft } from './intake-ast.mjs';
 import { applySignedOutBand } from './template-piece-account-band.mjs';
@@ -166,6 +169,11 @@ export function place( ctx, piece ) {
 			ctx.draftFile && ctx.handoffDir && readSignInFile( ctx.draftFile ) || gaps.push( 'tabs: the region draws sign-in tabs, which are read only from a sign-in draft file' );
 		}
 		0 === looseLines( scope ).length && found.push( { group: 'form', part: 'noGuestLine', value: true, at: region } );
+		// A sign-in page of its own (the page map holds an account page besides it): a signed-in visitor who lands here goes to My account,
+		// as a returning shopper expects; the account page itself keeps showing the account view.
+		const rows = ctx.draftLinks?.rows || [];
+		const own = null != ctx.pageRowId ? rows.find( ( r ) => r.id === ctx.pageRowId ) : null;
+		own && ! isAccountRow( own ) && rows.some( ( r ) => r !== own && hasPost( r ) && isAccountRow( r ) ) && found.push( { group: 'form', part: 'signedInRedirect', value: 'account', at: `the sign-in page ${ own.slug }` } );
 	} else {
 		const files = ctx.commerce?.signIn || [];
 		const p = promptParts( scope, ( href ) => files.some( ( f ) => leadsTo( pagePath( href ), f ) ) );

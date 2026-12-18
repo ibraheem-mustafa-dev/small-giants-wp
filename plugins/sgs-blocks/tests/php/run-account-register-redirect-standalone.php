@@ -241,6 +241,36 @@ ok( null === RD::decide_signed_out( array( 'has_endpoint' => true, 'endpoint' =>
 ok( null === RD::decide_signed_out( array( 'has_endpoint' => true, 'endpoint' => 'orders', 'logged_in' => true, 'request_url' => '/my-account/orders/' ) + $so ), '12 signed in on orders: no redirect' );
 ok( null === RD::decide_signed_out( array( 'has_endpoint' => true, 'request_url' => '/my-account/lost-password/' ) + $so ), '12 an endpoint with no name given (old callers): no redirect' );
 
+// 14) A same-site `redirect_to` the visitor arrived with wins over the request address (checkout's "sign in" link, Baymard's return-to-where-you-were-heading rule); anything off-site is dropped.
+$chk = 'https://example.test/checkout/';
+$in  = array( 'request_url' => '/my-account/?redirect_to=' . rawurlencode( $chk ), 'redirect_to' => $chk );
+ok( 'https://example.test/sign-in/?redirect_to=' . rawurlencode( $chk ) === RD::decide_signed_out( $in + $so ), '14 a same-site redirect_to (the checkout) is carried to the sign-in page, not replaced by the account page' );
+ok( 'https://example.test/sign-in/?redirect_to=' . rawurlencode( 'https://example.test/cart/' ) === RD::decide_signed_out( array( 'redirect_to' => '/cart/' ) + $so ), '14 a root-relative redirect_to is carried as given' );
+ok( 'https://example.test/sign-in/?redirect_to=' . rawurlencode( 'https://example.test/my-account/' ) === RD::decide_signed_out( array( 'redirect_to' => '' ) + $so ), '14 no redirect_to: the request address, as before' );
+foreach ( array(
+	'an off-site address'          => 'https://evil.example/x',
+	'a scheme-relative address'    => '//evil.example/x',
+	'a look-alike host'            => 'https://example.test.evil.example/x',
+	'user info before the host'    => 'https://example.test@evil.example/x',
+	'a backslash'                  => '/\\evil.example/x',
+	'a javascript address'         => 'javascript:alert(1)',
+	'a control character'          => "https://example.test/x\r\nSet-Cookie: a=b",
+	'another port on the same host' => 'https://example.test:8443/x',
+) as $why => $bad ) {
+	ok( 'https://example.test/sign-in/?redirect_to=' . rawurlencode( 'https://example.test/my-account/' ) === RD::decide_signed_out( array( 'redirect_to' => $bad ) + $so ), "14 open-redirect negative, {$why}: dropped, the request address is used" );
+	ok( '' === RD::same_site_target( $bad ), "14 same_site_target rejects {$why}" );
+}
+ok( 'https://example.test/sign-in/?redirect_to=' . rawurlencode( 'https://example.test/my-account/' ) === RD::decide_signed_out( array( 'redirect_to' => 'https://example.test/sign-in/' ) + $so ), '14 a redirect_to that is the sign-in page itself is dropped (no loop)' );
+ok( null === RD::decide_signed_out( array( 'has_key' => true ) + $in + $so ), '14 a reset or verification key still stops the redirect, redirect_to or not' );
+ok( null === RD::decide_signed_out( array( 'logged_in' => true ) + $in + $so ), '14 signed in: no redirect' );
+$GLOBALS['sgs_test_home'] = 'https://example.test/shop';
+ok( 'https://example.test/shop/cart/' === RD::same_site_target( 'https://example.test/shop/cart/' ), '14 a site in a subdirectory: its own address is accepted' );
+unset( $GLOBALS['sgs_test_home'] );
+// The order after sign-in: an explicit same-site redirect (WooCommerce's hidden field) first, then the page's setting, then WooCommerce's own.
+ok( $chk === RD::after_auth_target( $chk, 'https://example.test/sign-in/?redirect_to=' . rawurlencode( $chk ), $acct ), '14 order: redirect_to first, over the page setting' );
+ok( $acct === RD::after_auth_target( 'https://example.test/sign-in/?redirect_to=x', 'https://example.test/sign-in/?redirect_to=x', $acct ), '14 order: no redirect_to, the page setting' );
+ok( 'https://example.test/sign-in/' === RD::after_auth_target( 'https://example.test/sign-in/', 'https://example.test/sign-in/', '' ), '14 order: neither, WooCommerce default' );
+
 // 13) Side tab counts: Addresses count and Account details tick, each behind a setting.
 function get_userdata( $id ) { return $GLOBALS['sgs_user'][ $id ] ?? false; }
 $GLOBALS['sgs_user'] = array( 3 => (object) array( 'first_name' => 'Aisha', 'last_name' => 'Khan', 'user_email' => 'a@example.test' ) );

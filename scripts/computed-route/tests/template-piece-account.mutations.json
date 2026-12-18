@@ -47,5 +47,8 @@
 		"find": "ctx.draftFile && ctx.handoffDir && readSignInFile( ctx.draftFile ) ||",
 		"replace": "false ||",
 		"why": "a sign-in page of its own draws tabs in its card, and its tabs and other form are never read from its draft file"
-	}
+	},
+	{"file": "lib/template-piece-account.mjs", "find": "own && ! isAccountRow( own ) && rows.some(", "replace": "own && rows.some(", "why": "the account page itself is told to redirect a signed-in visitor, so it would send them off its own account view"},
+	{"file": "lib/template-piece-account.mjs", "find": "rows.some( ( r ) => r !== own && hasPost( r ) && isAccountRow( r ) ) && found.push(", "replace": "true && found.push(", "why": "a sign-in page on a site with no account page is told to send a signed-in visitor to a My account that is not in the map"},
+	{"file": "lib/template-piece-account.mjs", "find": "const own = null != ctx.pageRowId ? rows.find( ( r ) => r.id === ctx.pageRowId ) : null;", "replace": "const own = rows.find( ( r ) => ! isAccountRow( r ) );", "why": "the sign-in page is guessed from any non-account row instead of the page the block is on"}
 ]

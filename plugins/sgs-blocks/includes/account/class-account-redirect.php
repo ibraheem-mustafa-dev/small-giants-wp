@@ -104,7 +104,9 @@ final class Account_Redirect {
 	 * Keys of `$c`: logged_in, method, request_url, sign_in_url (the block's resolved sign-in page), is_rest, is_ajax,
 	 * is_cron, is_admin, is_preview, has_endpoint (a WooCommerce account endpoint is being shown), endpoint (its name, for example
 	 * `orders` or `lost-password`; only the names in SIGNED_OUT_REDIRECT_ENDPOINTS still redirect) and has_key (an
-	 * email-verification or reset key in the address, which always stops the redirect).
+	 * email-verification or reset key in the address, which always stops the redirect) and redirect_to (the `redirect_to`
+	 * the visitor arrived with, already through `wp_validate_redirect`; a same-site address wins over the request address,
+	 * so a link that already says where the visitor is heading, such as checkout's "sign in", keeps its target).
 	 *
 	 * @param array $c Request facts.
 	 * @return string|null
@@ -131,15 +133,47 @@ final class Account_Redirect {
 		if ( self::same_page( $request, $sign_in ) ) {
 			return null;
 		}
-		$back = $request;
-		if ( 0 === strpos( $request, '/' ) && 0 !== strpos( $request, '//' ) ) {
+		$back     = $request;
+		$incoming = self::same_site_target( (string) ( $c['redirect_to'] ?? '' ) );
+		if ( '' !== $incoming && ! self::same_page( $incoming, $sign_in ) ) {
+			$back = $incoming;
+		}
+		if ( 0 === strpos( $back, '/' ) && 0 !== strpos( $back, '//' ) ) {
 			// The request path starts at the host's root, so it already holds the folder of a site installed in a
 			// subdirectory: it joins the site's origin, where home_url() would repeat the folder.
 			$home   = (array) \wp_parse_url( \home_url() );
 			$origin = ( $home['scheme'] ?? 'https' ) . '://' . ( $home['host'] ?? '' ) . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
-			$back   = $origin . $request;
+			$back   = $origin . $back;
 		}
 		return $sign_in . ( false === strpos( $sign_in, '?' ) ? '?' : '&' ) . 'redirect_to=' . rawurlencode( $back );
+	}
+
+	/**
+	 * A return address that stays on this site, or '' (the shape check behind the incoming `redirect_to`, on top of
+	 * the caller's `wp_validate_redirect`): a root-relative path, or an http(s) address on the home host with no user
+	 * info, backslash or control character.
+	 *
+	 * @param string $candidate The address the visitor arrived with.
+	 * @return string
+	 */
+	public static function same_site_target( string $candidate ): string {
+		$candidate = trim( $candidate );
+		if ( '' === $candidate || preg_match( '/[\\\\\x00-\x1f\x7f]/', $candidate ) ) {
+			return '';
+		}
+		if ( 0 === strpos( $candidate, '/' ) ) {
+			return 0 === strpos( $candidate, '//' ) ? '' : $candidate;
+		}
+		$parts = (array) \wp_parse_url( $candidate );
+		$home  = (array) \wp_parse_url( \home_url() );
+		$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
+		if ( '' === $host || ! in_array( strtolower( (string) ( $parts['scheme'] ?? '' ) ), array( 'http', 'https' ), true ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+			return '';
+		}
+		if ( $host !== strtolower( (string) ( $home['host'] ?? '' ) ) || ( $parts['port'] ?? null ) !== ( $home['port'] ?? null ) ) {
+			return '';
+		}
+		return $candidate;
 	}
 
 	/**
@@ -318,7 +352,9 @@ final class Account_Redirect {
 		$endpoint = ( function_exists( 'is_wc_endpoint_url' ) && \is_wc_endpoint_url() ) || isset( $_GET['key'], $_GET['id'] ) || isset( $_GET['show-reset-form'] );
 		$has_key  = isset( $_GET['key'] ) || isset( $_GET['id'] ) || isset( $_GET['show-reset-form'] ) || isset( $_GET['verify'] ) || isset( $_GET['verify_email'] ) || isset( $_GET['token'] );
 		$preview  = \is_preview() || \is_customize_preview() || isset( $_GET['preview'] );
+		$raw_back = isset( $_GET['redirect_to'] ) && is_string( $_GET['redirect_to'] ) ? \esc_url_raw( \wp_unslash( $_GET['redirect_to'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		$back    = '' === $raw_back ? '' : (string) \wp_validate_redirect( $raw_back, '' );
 		$current = function_exists( 'WC' ) && \WC()->query ? (string) \WC()->query->get_current_endpoint() : '';
 		return array(
 			'endpoint'     => $current,
@@ -331,6 +367,7 @@ final class Account_Redirect {
 			'is_preview'   => $preview,
 			'has_endpoint' => $endpoint,
 			'has_key'      => $has_key,
+			'redirect_to'  => $back,
 		);
 	}
 

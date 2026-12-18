@@ -158,6 +158,32 @@ test( 'MUST FAIL: a sign-in form drawn on the account page keeps the form view a
 	assert.deepEqual( placedLint( before, got.tree, db ), [] );
 } );
 
+test( 'MUST FAIL: a sign-in page of its own sends a signed-in visitor to My account; the account page, a site with no account page and a held value are left alone', () => {
+	const own = ( over = {} ) => place( ctx( { inventory: FORM_INVENTORY, commerce: { role: 'account', checkout: null }, draftLinks: OWN_PAGE, pageRowId: 9, ...over } ), PIECE );
+	const got = own();
+	assert.equal( accountOf( got.tree ).attributes.signedInRedirectUrlSource, 'account' );
+	assert.ok( got.placed[ 0 ].settings.includes( 'signedInRedirectUrlSource' ) );
+	assert.equal( accountOf( got.tree ).attributes.signedInRedirectUrl, undefined, 'only the source is written: the address stays empty' );
+	assert.deepEqual( placedLint( TREE(), got.tree, db ), [] );
+	// Negative: the account page itself (its own sign-in form) keeps showing the account view.
+	assert.equal( accountOf( own( { draftLinks: OWN_PAGE, pageRowId: 7 } ).tree ).attributes.signedInRedirectUrlSource, undefined );
+	// Negative: two account-named pages in the map, and the block is on one of them.
+	const two = linkContext( { rows: [ ACCOUNT_ROW, { id: 10, route: 'Account2.dc.html', slug: 'account', postType: 'page', template: 'page', parent: null } ] } );
+	assert.equal( accountOf( own( { draftLinks: two, pageRowId: 10 } ).tree ).attributes.signedInRedirectUrlSource, undefined );
+	// Negative: the page map holds no account page besides this one, so there is no My account to send the visitor to.
+	const alone = linkContext( { rows: [ SHOP_ROW, { id: 9, route: 'SignIn.dc.html', slug: 'sign-in', postType: 'page', template: 'page', parent: null } ] } );
+	assert.equal( accountOf( own( { draftLinks: alone } ).tree ).attributes.signedInRedirectUrlSource, undefined );
+	// Negative: no page map, or a page the map does not know.
+	assert.equal( accountOf( own( { draftLinks: null } ).tree ).attributes.signedInRedirectUrlSource, undefined );
+	assert.equal( accountOf( own( { pageRowId: 99 } ).tree ).attributes.signedInRedirectUrlSource, undefined );
+	// Negative: a source already set by hand is kept and named.
+	const held = TREE();
+	accountOf( held ).attributes.signedInRedirectUrlSource = 'custom';
+	const kept = own( { tree: held } );
+	assert.equal( accountOf( kept.tree ).attributes.signedInRedirectUrlSource, 'custom' );
+	assert.ok( kept.notes.some( ( n ) => /signedInRedirectUrlSource already holds "custom"/.test( n ) ) );
+} );
+
 test( 'MUST FAIL: the signed-in view gives the details and addresses tab headings and the sign-out words; the other panels are gap notes', () => {
 	const got = place( ctx( { draftSource: fs.readFileSync( path.join( FIX, 'Account.dc.html' ), 'utf8' ) } ), PIECE );
 	const a = accountOf( got.tree ).attributes;
