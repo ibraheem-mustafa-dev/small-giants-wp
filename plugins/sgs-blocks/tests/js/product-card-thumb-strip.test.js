@@ -63,6 +63,8 @@ describe( 'product-card renderThumbStrip keeps the motion stamp', () => {
 			expect( btn.hasAttribute( 'data-sgs-in' ) ).toBe( false );
 			expect( btn.dataset.index ).toBe( String( i ) );
 			expect( btn.getAttribute( 'aria-current' ) ).toBe( i === 1 ? 'true' : 'false' );
+			// A thumbnail stays a button to assistive technology: no list role over it (axe aria-allowed-role).
+			expect( btn.hasAttribute( 'role' ) ).toBe( false );
 			const layers = btn.querySelectorAll( ':scope > span.sgs-motion-layer[data-sgs-layer="sheen"][aria-hidden="true"]' );
 			expect( layers ).toHaveLength( 1 );
 			expect( btn.querySelector( 'img' ).getAttribute( 'src' ) ).toBe( GALLERY[ i ].url );

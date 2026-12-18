@@ -106,7 +106,6 @@ export function renderThumbStrip( card, gallery, selectedIdx ) {
 		}
 		const btn = card.ownerDocument.createElement( 'button' );
 		btn.type = 'button';
-		btn.setAttribute( 'role', 'listitem' );
 		btn.dataset.index = String( i );
 		btn.setAttribute(
 			'aria-current',

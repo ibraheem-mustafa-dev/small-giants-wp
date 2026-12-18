@@ -1555,7 +1555,7 @@ if ( 'wc-product' === $source_mode && ! empty( $data['is_variable'] ) ) {
 			<?php if ( ! empty( $attributes['showGalleryThumbs'] ) && count( $def['gallery'] ) >= 2 ) : ?>
 			<div
 				class="product-card__thumbs"
-				role="list"
+				role="group"
 				aria-label="<?php esc_attr_e( 'Product images', 'sgs-blocks' ); ?>"
 			>
 				<?php foreach ( $def['gallery'] as $thumb_idx => $thumb ) : ?>
@@ -1566,7 +1566,6 @@ if ( 'wc-product' === $source_mode && ! empty( $data['is_variable'] ) ) {
 				<button
 					type="button"
 					class="product-card__thumb"
-					role="listitem"
 					data-index="<?php echo esc_attr( (string) $thumb_idx ); ?>"
 					aria-current="<?php echo 0 === $thumb_idx ? 'true' : 'false'; ?>"
 					aria-label="<?php echo $thumb_aria_label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_attr applied above. ?>"
