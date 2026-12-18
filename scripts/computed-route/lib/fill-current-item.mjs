@@ -5,7 +5,8 @@
 // the copy that renders the sc-if's first child. The current look is the item's declared values in that copy against a copy where
 // the condition is false, in lib/fill-state-read.mjs::readStates' shape with `states: ['current']`, so lib/fill-state.mjs::fillStates
 // writes it into the setting that holds the `current` state (block_attributes.css_state). The child the condition reveals (the
-// underline) is listed as a gap: no setting paints an indicator inside the item.
+// underline) is read as the item's indicator (readIndicator) when it is a plain bar at the item's bottom edge, and written by
+// lib/fill-current-indicator.mjs; any other revealed element is listed as a gap.
 
 import { declaredValues } from '../../parity/lib/devtools.mjs';
 import { renderedOf } from './fill-state-apply.mjs';
@@ -55,11 +56,31 @@ export function currentSelectors( g ) {
 	return { current: `${ base }:has([data-dc-tpl="${ g.markN }"])`, other: `${ base }:not(:has([data-dc-tpl="${ g.markN }"]))` };
 }
 
+// The bar a current item reveals, in the shape lib/fill-current-indicator.mjs reads: an absolutely positioned childless element at the
+// item's bottom edge (within 8px of it: a border cannot hold the gap, the block draws it at the label's foot), a few px high, in a plain
+// colour. Returns null for any other element. selector: the current copy of the item;
+// mark: the revealed element's template key.
+export const indicatorOfBar = ( [ itemSel, markN ] ) => {
+	const item = document.querySelector( itemSel );
+	const bar = item?.querySelector( `[data-dc-tpl="${ markN }"]` );
+	if ( ! item || ! bar ) {
+		return null;
+	}
+	const [ b, i ] = [ getComputedStyle( bar ), getComputedStyle( item ) ];
+	const px = ( v ) => parseFloat( v );
+	const colour = b.backgroundColor;
+	const plain = 'none' === b.backgroundImage && ! /^rgba\(.*, 0\)$/.test( colour ) && 'transparent' !== colour;
+	if ( 'absolute' !== b.position || bar.children.length || ! plain || px( b.height ) < 1 || px( b.height ) > 8 || px( b.bottom ) < 0 || px( b.bottom ) > 8 ) {
+		return null;
+	}
+	return { height: px( b.height ), colour, left: px( b.left ), right: px( b.right ), padLeft: px( i.paddingLeft ), padRight: px( i.paddingRight ) };
+};
+
 // Reads the current-item looks at the page's current width: { looks: { [jobId]: [look] }, gaps: [{ ids, reason }] }. groups:
 // currentItemGroups(facts); jobs: lib/fill-read.mjs::jobsFor. The comparison copy is read here, so the look is the current copy
 // against a non-current copy of the same item, never against a target that may itself be the current copy.
 export async function readCurrentItems( { page, cdp, jobs, groups, resolveSrc } ) {
-	const out = { looks: {}, gaps: [] };
+	const out = { looks: {}, gaps: [], indicators: {} };
 	for ( const job of jobs ) {
 		const g = groupOfJob( groups, job );
 		if ( ! g ) {
@@ -81,7 +102,12 @@ export async function readCurrentItems( { page, cdp, jobs, groups, resolveSrc } 
 			const rendered = await page.evaluate( renderedOf, [ sel.current, resolveSrc, Object.keys( changed ) ] );
 			( out.looks[ job.id ] ??= [] ).push( { states: [ 'current' ], family: 'logic', selector: `${ g.path } (sc-if ${ g.ifKey })`, tokens: [], declared: changed, rendered, read: 'entered', logic: { id: g.ifKey, ids: [ g.ifKey ], keys: { [ g.path ]: true } } } );
 		}
-		out.gaps.push( { ids: [ job.id ], reason: `current-indicator: the draft reveals an element inside the current item (${ g.markKey }, the underline); no setting of the item paints an indicator, so it is not written` } );
+		const bar = await page.evaluate( indicatorOfBar, [ sel.current, g.markN ] ).catch( () => null );
+		if ( bar ) {
+			out.indicators[ job.id ] = bar;
+		} else {
+			out.gaps.push( { ids: [ job.id ], reason: `current-indicator: the draft reveals an element inside the current item (${ g.markKey }) that is not a plain bar at its bottom edge, so no setting paints it and it is not written` } );
+		}
 	}
 	return out;
 }

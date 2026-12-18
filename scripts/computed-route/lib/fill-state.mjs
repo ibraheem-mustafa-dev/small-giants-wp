@@ -44,6 +44,7 @@ import { paintOnlyLayer } from './fill-motion-element.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover } from './fill-hover-cover.mjs';
+import { currentIndicatorWrites } from './fill-current-indicator.mjs';
 
 export { stateDrafts, ancestorLook, motionHolds };
 import { MOTION_STATE_PROPS, stateHover } from './fill-state-motion.mjs';
@@ -502,6 +503,10 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			const timing = timingWrites( { node, ref, rec, target, cal, db, snapshot, reads, held, paintOnly } );
 			out.writes.push( ...timing.writes );
 			out.unmapped.push( ...timing.unmapped );
+			// The underline the draft shows under the current item of a list (lib/fill-current-indicator.mjs).
+			const indicator = currentIndicatorWrites( { node, ref, rec, target, cal, db, snapshot, reads, taken } );
+			out.writes.push( ...indicator.writes );
+			out.unmapped.push( ...indicator.unmapped );
 			const drafts = stateDrafts( reads, target.id );
 			const ctx = stateContext( reads, target.id );
 			const hidden = SURFACE_BLOCKS.includes( rec.name ) && hiddenAtRest( reads, target.id );

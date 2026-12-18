@@ -1,0 +1,81 @@
+// The underline a draft reveals under the current item is written as the block's own border settings (Spec 48 FR-48-81, G131, IN-207).
+// The draft shows a 2px gold bar at the bottom of the current nav item, spanning its text. `sgs/nav-bar-menu` paints the same mark
+// with a resting transparent bottom border (itemBorderWidth, itemBorderColour) and a current colour (itemBorderColourCurrent), scoped
+// to the label (itemBorderScope). Against the real framework DB and a planted calibration of the block's border settings.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openDb } from '../lib/db.mjs';
+import { fillStates } from '../lib/fill-state.mjs';
+import { borderScope, indicatorOf } from '../lib/fill-current-indicator.mjs';
+
+const db = openDb();
+const W = [ 375, 768, 1440 ];
+const LINK = '.sgs-nav-bar-menu__bar > .sgs-nav-bar-menu__item:nth-of-type(1) > .sgs-nav-bar-menu__link';
+const snapshot = { palette: [ { slug: 'accent', colour: { r: 216, g: 202, b: 80, a: 1 } }, { slug: 'transparent', colour: { r: 0, g: 0, b: 0, a: 0 } } ], spacing: [], fontSizes: [] };
+const setting = ( property, extra = {} ) => ( { slot: LINK, slots: [ LINK ], property, state: null, forms: [ 'hex', 'slug' ], transform: null, reachedAt: W, effects: [], variants: [ 0 ], ...extra } );
+const cal = ( { withWidth = true } = {} ) => ( { elements: { '': {}, '.sgs-nav-bar-menu__bar': {}, [ LINK.replace( ' > .sgs-nav-bar-menu__link', '' ) ]: {}, [ LINK ]: {} }, settings: {
+	...( withWidth ? { itemBorderWidth: setting( 'border-width', { forms: [] } ) } : {} ),
+	itemBorderStyle: setting( 'border-style', { forms: [] } ),
+	itemBorderColour: setting( 'border-color' ),
+	itemBorderColourCurrent: setting( 'border-color', { state: 'current' } ),
+} } );
+const bar = ( extra = {} ) => ( { height: 2, colour: 'rgb(216, 202, 80)', left: 16, right: 16, padLeft: 16, padRight: 16, ...extra } );
+export const run = ( { indicator = bar(), withWidth = true } = {} ) => {
+	const tree = [ { name: 'sgs/nav-bar-menu', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
+	const reads = {
+		widths: Object.fromEntries( W.map( ( w ) => [ w, { link: { tag: 'a', styles: { 'border-bottom-width': '0px', 'border-bottom-color': 'rgb(30, 42, 60)' } } } ] ) ),
+		states: Object.fromEntries( W.map( ( w ) => [ w, { looks: {}, indicators: indicator ? { link: indicator } : {} } ] ) ),
+	};
+	const out = fillStates( { tree, nodes: [ { index: 0, name: 'sgs/nav-bar-menu', targets: [ { id: 'link', slot: LINK } ] } ], reads, calFor: () => cal( { withWidth } ), db, snapshot } );
+	return { ...out, attrs: tree[ 0 ].attributes };
+};
+
+test( 'the framework DB names the block\'s border scope setting by its two values', () => {
+	assert.equal( borderScope( db, 'sgs/nav-bar-menu' ), 'itemBorderScope' );
+	assert.equal( borderScope( db, 'sgs/button' ), null );
+} );
+
+test( 'indicatorOf reads the first width that read an indicator', () => {
+	assert.equal( indicatorOf( { states: { 375: { indicators: {} }, 768: { indicators: { a: bar() } } } }, 'a' ).height, 2 );
+	assert.equal( indicatorOf( { states: {} }, 'a' ), null );
+} );
+
+test( 'MUST FAIL: a 2px bar under the current item\'s text is written as a resting transparent bottom border, a current colour and the label scope', () => {
+	const r = run();
+	const writes = r.writes.filter( ( w ) => 'fill-current-indicator' === w.how );
+	assert.ok( writes.some( ( w ) => 'itemBorderWidth' === w.attr ), 'resting width' );
+	assert.equal( r.attrs.itemBorderWidth?.bottom ?? r.attrs.itemBorderWidth?.desktop?.bottom, '2px' );
+	assert.equal( r.attrs.itemBorderColour?.desktop ?? r.attrs.itemBorderColour, 'transparent', 'the item rests with a transparent border' );
+	assert.ok( r.attrs.itemBorderStyle, 'a solid style' );
+	assert.equal( r.attrs.itemBorderColourCurrent, 'accent' );
+	assert.equal( r.attrs.itemBorderScope, 'label' );
+} );
+
+test( 'negative control: a block with no resting border width setting leaves the bar unmapped and writes nothing of it', () => {
+	const r = run( { withWidth: false } );
+	assert.equal( r.writes.filter( ( w ) => 'fill-current-indicator' === w.how ).length, 0 );
+	assert.ok( r.unmapped.some( ( u ) => /^current-indicator:/.test( u.reason ) ) );
+} );
+
+test( 'negative control: no indicator read writes nothing', () => {
+	const r = run( { indicator: null } );
+	assert.equal( r.writes.filter( ( w ) => 'fill-current-indicator' === w.how ).length, 0 );
+} );
+
+test( 'a bar spanning the whole item keeps the default scope', () => {
+	const r = run( { indicator: bar( { left: 0, right: 0 } ) } );
+	assert.equal( r.attrs.itemBorderScope, undefined );
+	assert.equal( r.attrs.itemBorderColourCurrent, 'accent' );
+	assert.equal( r.unmapped.filter( ( u ) => /^current-indicator:/.test( u.reason ) ).length, 0, 'a whole-width bar is no gap' );
+} );
+
+test( 'a bar spanning an item that has no padding is the whole item, not its label', () => {
+	const r = run( { indicator: bar( { left: 0, right: 0, padLeft: 0, padRight: 0 } ) } );
+	assert.equal( r.attrs.itemBorderScope, undefined );
+} );
+
+test( 'a bar inset by neither the padding nor nothing is flagged and the scope is left alone', () => {
+	const r = run( { indicator: bar( { left: 6, right: 6 } ) } );
+	assert.equal( r.attrs.itemBorderScope, undefined );
+	assert.ok( r.unmapped.some( ( u ) => /neither the item's whole width nor its label's/.test( u.reason ) ) );
+} );

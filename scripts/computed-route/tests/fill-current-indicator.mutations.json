@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "[ 'border-bottom-color', null, TRANSPARENT ],",
+		"replace": "",
+		"why": "the item rests with the block's own border colour, so the underline shows at rest"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "[ 'border-bottom-color', 'current', ind.colour ],",
+		"replace": "",
+		"why": "the current item never takes the bar's colour"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "if ( 'border-bottom-width' === prop || 'current' === state ) {",
+		"replace": "if ( false ) {",
+		"why": "a block that cannot hold the bar is half written"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "const label = near( ind.left, ind.padLeft ) && near( ind.right, ind.padRight ) && ( ind.padLeft > 0 || ind.padRight > 0 );",
+		"replace": "const label = false;",
+		"why": "the label scope is never written"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "} else if ( ! label && ! whole ) {",
+		"replace": "} else if ( ! label ) {",
+		"why": "a bar spanning the whole item is flagged as an odd inset"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "const label = near( ind.left, ind.padLeft ) && near( ind.right, ind.padRight ) && ( ind.padLeft > 0 || ind.padRight > 0 );",
+		"replace": "const label = near( ind.left, ind.padLeft ) && near( ind.right, ind.padRight );",
+		"why": "a bar spanning an item with no padding is read as the label's"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "out.writes.push( ...indicator.writes );",
+		"replace": "",
+		"why": "the indicator's writes are dropped"
+	}
+]

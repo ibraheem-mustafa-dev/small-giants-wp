@@ -386,6 +386,7 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 							( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
 						}
 						result.states[ width ].logicGaps = [ ...( result.states[ width ].logicGaps || [] ), ...current.gaps ];
+						result.states[ width ].indicators = { ...( result.states[ width ].indicators || {} ), ...current.indicators };
 					}
 					// A list item whose current value the draft binds as an attribute (lib/fill-current-attr.mjs), read on the draft's other pages.
 					const attrJobs = currentAttr.keys.length ? currentAttrJobs( currentAttr.keys, jobs.filter( ( j ) => ! result.widths[ width ][ j.id ]?.missing ), currentAttr.rootComponent ) : [];
