@@ -1,6 +1,6 @@
 # Intake review: eye-care-ward-end
 
-Taken by default: 539 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
+Taken by default: 540 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
 
 Taken on 2026-11-19T07:39:14.866Z; manifest 1.0, files hash bf9020a144d89e0d.
 
@@ -122,17 +122,17 @@ Accept all: [ ]
 
 | Row | Shows | Proposed | Confidence or reason | Mark |
 |---|---|---|---|---|
-| `siteinfo:hours.friday` | **changed** hours.friday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
-| `siteinfo:hours.monday` | **changed** hours.monday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
-| `siteinfo:hours.saturday` | **changed** hours.saturday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
-| `siteinfo:hours.thursday` | **changed** hours.thursday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
-| `siteinfo:hours.tuesday` | **changed** hours.tuesday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
-| `siteinfo:hours.wednesday` | **changed** hours.wednesday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
 | `siteinfo:address` | address: 644 Washwood Heath Rd, Birmingham B8 2HQ | 644 Washwood Heath Rd, Birmingham B8 2HQ | Eye Care Birmingham:675, Eye Care Birmingham:1150, Eye Care Birmingham.dc.html:js:3193:7, Eye Care Birmingham.dc.html, Eye Care Birmingham:728 |  |
 | `siteinfo:copyright` | copyright: © 2026 Eye Care Birmingham · GOC-registered · All brand names are trademarks of their owners | © 2026 Eye Care Birmingham · GOC-registered · All brand names are trademarks of their owners | Eye Care Birmingham.dc.html | accept |
 | `siteinfo:email` | email: hello@eyecarebirmingham.co.uk | hello@eyecarebirmingham.co.uk | Eye Care Birmingham:673, Eye Care Birmingham.dc.html | accept |
+| `siteinfo:hours.friday` | hours.friday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.monday` | hours.monday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.saturday` | hours.saturday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.thursday` | hours.thursday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.tuesday` | hours.tuesday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:hours.wednesday` | hours.wednesday: 9.30–17.30 | 09:30–17:30 | Eye Care Birmingham:678, Eye Care Birmingham.dc.html |  |
+| `siteinfo:maps_url` | maps_url: https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ | https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ | Eye Care Birmingham.dc.html:js:3195:15 |  |
 | `siteinfo:phone` | phone: 0121 729 8233 | 01217298233 | Eye Care Birmingham.dc.html:js:3192:7, Eye Care Birmingham.dc.html:js:3192:40, Eye Care Birmingham.dc.html | accept |
-| `siteinfo:socials.google` | socials.google: https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ | https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ | Eye Care Birmingham.dc.html:js:3195:15 | accept |
 | `siteinfo:socials.instagram` | socials.instagram: https://www.instagram.com/eyecare.birmingham/ | https://www.instagram.com/eyecare.birmingham/ | Eye Care Birmingham.dc.html:js:3194:14, Eye Care Birmingham.dc.html | accept |
 | `siteinfo:socials.whatsapp` | socials.whatsapp: https://wa.me/4479605978 | https://wa.me/4479605978 | Eye Care Birmingham:109, Eye Care Birmingham:242, Eye Care Birmingham:404, Eye Care Birmingham:609, Eye Care Birmingham:666, Eye Care Birmingham:997, Eye Care Birmingham:1132, Eye Care Birmingham:1158, Eye Care Birmingham:1190, Eye Care Birmingham:1269, Eye Care Birmingham:1312, Eye Care Birmingham:1429, Eye Care Birmingham.dc.html | accept |
 

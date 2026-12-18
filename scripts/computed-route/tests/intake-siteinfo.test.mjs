@@ -251,3 +251,16 @@ test( 'MUST FAIL: a record that holds one day twice (hours.monday and hours.mon,
 	assert.equal( hoursValue( { normalised: '09:30–17:30' }, rec( 'hours.monday', '09:30–17:30' ), [ rec( 'hours.monday', '09:30–17:30' ), rec( 'hours.tuesday', '9.30–17.30' ) ] ), '09:30–17:30', 'another day\'s spelling is not borrowed' );
 	assert.equal( handoverFor( [ { ...rec( 'hours.monday', '9.30–17.30' ), mark: 'edit:9am-5.30pm' } ] ).entries[ 0 ].address, '9am-5.30pm' );
 } );
+
+test( 'MUST FAIL: a Google Maps link (directions, a place, a search, the short forms) is maps_url, which provision writes to Site Info, never the Google profile', () => {
+	for ( const href of [ 'https://www.google.com/maps/dir/?api=1&destination=55-58+Stratford+Street+North', 'https://maps.google.com/?q=644+Washwood+Heath+Rd', 'https://www.google.co.uk/maps/place/Indus', 'https://maps.app.goo.gl/abc', 'https://goo.gl/maps/xyz' ] ) {
+		assert.deepEqual( linkCandidate( href ), { key: 'maps_url', raw: href }, href );
+	}
+	assert.deepEqual( handoverTargets( 'maps_url' ), [ { owner: 'site-info', key: 'maps_url' } ] );
+} );
+
+test( 'negative control: the Google profile link, a Google search and a lookalike host are no map', () => {
+	assert.notEqual( linkCandidate( 'https://share.google/9YZzTiRj2gvW1Xrpr' )?.key, 'maps_url' );
+	assert.notEqual( linkCandidate( 'https://www.google.com/search?q=maps' )?.key, 'maps_url' );
+	assert.equal( linkCandidate( 'https://www.googlemaps.example.com/maps/' ), null );
+} );

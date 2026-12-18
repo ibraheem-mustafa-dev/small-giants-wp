@@ -1,6 +1,6 @@
 # Intake review: indus-foods
 
-Taken by default: 65 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
+Taken by default: 66 rows had no mark from Bean and took their proposal (intake.mjs --apply-review --go-through; the Mark cell of such a row stays blank, and a mark Bean writes there overrides the default); rows with no proposal to take are listed in go-through-open.json.
 
 Taken on 2026-11-19T06:19:28.565Z; manifest 1.0, files hash f2d909d8605ef2cb.
 
@@ -116,18 +116,18 @@ Accept all: [ ]
 
 | Row | Shows | Proposed | Confidence or reason | Mark |
 |---|---|---|---|---|
-| `siteinfo:hours.friday` | **changed** hours.friday: 9:30am – 12pm, 2:30 – 5pm | 09:30–12:00, 14:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:96 |  |
-| `siteinfo:hours.monday` | **changed** hours.monday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
-| `siteinfo:hours.saturday` | **changed** hours.saturday: 10am – 3pm | 10:00–15:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:170 |  |
-| `siteinfo:hours.sunday` | **changed** hours.sunday: Closed | Closed | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:226 |  |
-| `siteinfo:hours.thursday` | **changed** hours.thursday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
-| `siteinfo:hours.tuesday` | **changed** hours.tuesday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
-| `siteinfo:hours.wednesday` | **changed** hours.wednesday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
 | `siteinfo:address` | address: 55-58 Stratford St N, Birmingham B11 1BU, United Kingdom | 55-58 Stratford St N, Birmingham B11 1BU, United Kingdom | Indus Foods Website v2:710, Indus Foods Website v2:714, Indus Foods Website v2.dc.html:js:2256:9 |  |
 | `siteinfo:copyright` | copyright: © 2026 Indus Foods Ltd | © 2026 Indus Foods Ltd | Indus Foods Website v2.dc.html | accept |
 | `siteinfo:email` | email: amir@indusfoodsltd.com | amir@indusfoodsltd.com | Indus Foods Website v2:20, Indus Foods Website v2:117, Indus Foods Website v2:584, Indus Foods Website v2:664, Indus Foods Website v2:667, Indus Foods Website v2.dc.html:js:2258:9, Indus Foods Website v2.dc.html:js:2258:123, Indus Foods Website v2.dc.html | accept |
+| `siteinfo:hours.friday` | hours.friday: 9:30am – 12pm, 2:30 – 5pm | 09:30–12:00, 14:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:96 |  |
+| `siteinfo:hours.monday` | hours.monday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
+| `siteinfo:hours.saturday` | hours.saturday: 10am – 3pm | 10:00–15:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:170 |  |
+| `siteinfo:hours.sunday` | hours.sunday: Closed | Closed | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:226 |  |
+| `siteinfo:hours.thursday` | hours.thursday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
+| `siteinfo:hours.tuesday` | hours.tuesday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
+| `siteinfo:hours.wednesday` | hours.wednesday: 9:30am – 5pm | 09:30–17:00 | Indus Foods Website v2.dc.html:js:1110:49, Indus Foods Website v2.dc.html:js:1125:13 |  |
+| `siteinfo:maps_url` | maps_url: https://www.google.com/maps/dir/?api=1&destination=55-58+Stratford+Street+North+Birmingham+B11+1BU | https://www.google.com/maps/dir/?api=1&destination=55-58+Stratford+Street+North+Birmingham+B11+1BU | Indus Foods Website v2:539, Indus Foods Website v2:717 |  |
 | `siteinfo:phone` | phone: 0121 771 4330 | 01217714330 | Indus Foods Website v2:14, Indus Foods Website v2:116, Indus Foods Website v2:583, Indus Foods Website v2:658, Indus Foods Website v2:661, Indus Foods Website v2.dc.html:js:2257:9, Indus Foods Website v2.dc.html:js:1543:325, Indus Foods Website v2.dc.html:js:2257:92, Indus Foods Website v2.dc.html, TradeApplication:101, TradeApplication:105, TradeApplication.dc.html | accept |
-| `siteinfo:socials.google` | socials.google: https://www.google.com/maps/dir/?api=1&destination=55-58+Stratford+Street+North+Birmingham+B11+1BU | https://www.google.com/maps/dir/?api=1&destination=55-58+Stratford+Street+North+Birmingham+B11+1BU | Indus Foods Website v2:539, Indus Foods Website v2:717 | edit:https://share.google/llQBqDGp0tMA9EtAS |
 | `siteinfo:socials.whatsapp` | socials.whatsapp: https://wa.me/441217714330 | https://wa.me/441217714330 | Indus Foods Website v2:728, Indus Foods Website v2.dc.html | accept |
 
 ## Flags (flag)

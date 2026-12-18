@@ -67236,8 +67236,8 @@
     "reason": null
    },
    {
-    "rowId": "siteinfo:socials.google",
-    "key": "socials.google",
+    "rowId": "siteinfo:maps_url",
+    "key": "maps_url",
     "value": "https://www.google.com/maps/dir/?api=1&destination=55-58+Stratford+Street+North+Birmingham+B11+1BU",
     "normalised": "https://www.google.com/maps/dir/?api=1&destination=55-58+Stratford+Street+North+Birmingham+B11+1BU",
     "sources": [
@@ -139194,12 +139194,13 @@
    "carriedFrom": "2026-10-19T02:13:36.160Z"
   },
   {
-   "rowId": "siteinfo:socials.google",
+   "rowId": "siteinfo:maps_url",
    "rowType": "site-info",
-   "contentHash": "4ec812b40d9f178a2334cd7a760212b173f28bbf4e14ab501e2f37a386f15645",
-   "mark": "edit:https://share.google/llQBqDGp0tMA9EtAS",
-   "markedOn": "2026-10-19",
-   "carriedFrom": "2026-10-19T02:13:36.160Z"
+   "contentHash": "e8e2e8975d521dd275216e8a09b5ca73ae59c31b6f17d598e6aa2cc649fed5e2",
+   "mark": "accept",
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:socials.whatsapp",
@@ -139215,7 +139216,7 @@
    "contentHash": "f5d91affbfe677caaecd2fa6abffd28dd0629c3fe561325dca55ea1931f5b954",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
    "by": "go-through"
   },
   {
@@ -139224,9 +139225,8 @@
    "contentHash": "9897f5eaf5f8cb1a960a9d75a6bbc9cc6ac590f41192721590367d3e17444803",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.monday",
@@ -139234,9 +139234,8 @@
    "contentHash": "bcb22b98abac86b461e3b6f7da7bc2a262e4f06dc3bdd26abc5a94138d949a4e",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.tuesday",
@@ -139244,9 +139243,8 @@
    "contentHash": "268b80960f030a0ffc12eb6d752435d5bca2b399b87e6d48809edf78bb08c6fe",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.wednesday",
@@ -139254,9 +139252,8 @@
    "contentHash": "33e3283b1febde81f220ea15bb1cb11754e971674dc8b94da39d6f8fd0c3986c",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.thursday",
@@ -139264,9 +139261,8 @@
    "contentHash": "cb5285e793925ca514ce119e8b18514694011508b6cf5be0e7a6ecc4fefdc7e1",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.friday",
@@ -139274,9 +139270,8 @@
    "contentHash": "8b30f3a0909332e03d210de76843e72cd7eafcdfb6321a4095fc33133b5a54e4",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.saturday",
@@ -139284,9 +139279,8 @@
    "contentHash": "223e3a29446cbbc70c0ef31c2ecfa865feaa7ce5a46e8f14099e3c0085d159b5",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T06:19:28.565Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:copyright",

@@ -34,9 +34,16 @@ const DATA_KEYS = { phone: 'phone', telephone: 'phone', tel: 'phone', email: 'em
 const labelKey = ( table, text ) => table.find( ( [ re ] ) => re.test( String( text ).trim() ) )?.[ 1 ] ?? null;
 const gap = ( construct, draftId, error ) => ( { construct, draftId, error } );
 
+// A Google Maps link (a place, a search or directions; the short maps.app.goo.gl and goo.gl/maps forms too): the link the
+// draft's "Get directions" buttons and map links open, which Site Info holds as maps_url.
+const MAPS_LINK = /^https?:\/\/(?:(?:www\.)?google\.[a-z.]+\/maps(?:[/?]|$)|maps\.google\.[a-z.]+\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)/i;
+
 // The Site Info key and raw value of a link, or null when it is no business detail.
 export function linkCandidate( href, label = '' ) {
 	const v = String( href ?? '' ).trim();
+	if ( MAPS_LINK.test( v ) ) {
+		return { key: 'maps_url', raw: v };
+	}
 	if ( /^tel:/i.test( v ) ) {
 		return { key: 'phone', raw: decodeURIComponent( v.slice( 4 ) ) };
 	}
@@ -334,8 +341,8 @@ export function group( found ) {
 export const provisionKeys = () => brandRegistry().map( ( b ) => b.siteInfoKey ).filter( Boolean );
 
 // Where provision-site-info-from-draft.py writes an intake key: [{ owner, key }], or null when it writes none. The
-// registry keys go to Site Info as they are; `hours.<day>` to Site Info's `opening_hours.<mon..sun>`; `site_title` to
-// WordPress's site title (`blogname`); `tagline` to Site Info's tagline and WordPress's tagline (`blogdescription`).
+// registry keys go to Site Info as they are; `hours.<day>` to Site Info's `opening_hours.<mon..sun>`; `maps_url` to Site Info's
+// maps_url (the link sgs/button's `linkSource: directions` opens first); `site_title` to WordPress's site title (`blogname`); `tagline` to Site Info's tagline and WordPress's tagline (`blogdescription`).
 export function handoverTargets( key ) {
 	if ( key.startsWith( 'hours.' ) ) {
 		const day = key.slice( 6 );
@@ -346,6 +353,9 @@ export function handoverTargets( key ) {
 	}
 	if ( 'tagline' === key ) {
 		return [ { owner: 'site-info', key: 'tagline' }, { owner: 'wp-option', key: 'blogdescription' } ];
+	}
+	if ( 'maps_url' === key ) {
+		return [ { owner: 'site-info', key: 'maps_url' } ];
 	}
 	return provisionKeys().includes( key ) ? [ { owner: 'site-info', key } ] : null;
 }

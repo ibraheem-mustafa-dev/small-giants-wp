@@ -63329,8 +63329,8 @@
     "reason": null
    },
    {
-    "rowId": "siteinfo:socials.google",
-    "key": "socials.google",
+    "rowId": "siteinfo:maps_url",
+    "key": "maps_url",
     "value": "https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ",
     "normalised": "https://maps.google.com/?q=644+Washwood+Heath+Rd+Birmingham+B8+2HQ",
     "sources": [
@@ -143953,7 +143953,7 @@
    "contentHash": "691d01a8dacf9d20b8159e7e630f281e286d6c4c1d0949ce33d729c3b5298ed9",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
+   "carriedFrom": "2026-11-19T07:39:14.866Z",
    "by": "go-through"
   },
   {
@@ -143962,9 +143962,8 @@
    "contentHash": "82ed1415ea1c9f0ad004225c7d5b8fd353af02392a69737f2c6d7ea8f422367d",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T07:39:14.866Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.tuesday",
@@ -143972,9 +143971,8 @@
    "contentHash": "03b986fc2fd3cda30dcc7205162c614410e4b17aef736e4bbab8f4c91e894502",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T07:39:14.866Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.wednesday",
@@ -143982,9 +143980,8 @@
    "contentHash": "28388888b29f88a005d11a71cc8a4b20fb37ca7fe7dcb9e9af09d369a466fa57",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T07:39:14.866Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.thursday",
@@ -143992,9 +143989,8 @@
    "contentHash": "e2e5abd2c85c69b0c8786d30155ab3f496cc9b113b5c65a3e74964eaeb2f351a",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T07:39:14.866Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.friday",
@@ -144002,9 +143998,8 @@
    "contentHash": "77f96067118a0c9bee4d7f1c8d3e8d2d7b0a62ad5928a377519bf3f825bfb7fe",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T07:39:14.866Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:hours.saturday",
@@ -144012,9 +144007,8 @@
    "contentHash": "e5152548b96450255b187e12b16a60ebb97fbe2e1e78b4389d2126923c1bbecf",
    "mark": "accept",
    "markedOn": "2026-12-18",
-   "carriedFrom": null,
-   "by": "go-through",
-   "changed": true
+   "carriedFrom": "2026-11-19T07:39:14.866Z",
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:phone",
@@ -144025,12 +144019,13 @@
    "carriedFrom": "2026-10-26T21:15:22.158Z"
   },
   {
-   "rowId": "siteinfo:socials.google",
+   "rowId": "siteinfo:maps_url",
    "rowType": "site-info",
-   "contentHash": "a624b32f11889322ce0220a74ccef157440bcde7fec8e9b5eaa5a4dbe8378221",
+   "contentHash": "acf268cb9558cadd35728ea9a8902f7aa08be3fd4a8eec27745a0d2e01201f4a",
    "mark": "accept",
-   "markedOn": "2026-10-26",
-   "carriedFrom": "2026-10-26T21:15:22.158Z"
+   "markedOn": "2026-12-18",
+   "carriedFrom": null,
+   "by": "go-through"
   },
   {
    "rowId": "siteinfo:socials.instagram",
