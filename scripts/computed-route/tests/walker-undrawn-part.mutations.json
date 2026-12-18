@@ -1,0 +1,10 @@
+[
+	{ "file": "../parity/lib/paint.mjs", "find": "! nested( e ) && drawn( e ) ) || null;", "replace": "! nested( e ) ) || null;", "why": "a part the page does not draw is read again: the draft's button against the shut panel (the state before the fix)" },
+	{ "file": "../parity/lib/paint.mjs", "find": "return !! a && a.getClientRects().length > 0;", "replace": "return true;", "why": "every part counts as drawn: a shut panel is read" },
+	{ "file": "../parity/lib/paint.mjs", "find": "return !! a && a.getClientRects().length > 0;", "replace": "return false;", "why": "no part counts as drawn: a drawn panel is no longer read where its setting paints" },
+	{ "file": "../parity/lib/paint.mjs", "find": "while ( a && 'contents' === getComputedStyle( a ).display ) {", "replace": "while ( false ) {", "why": "a display:contents part is judged by its own (absent) box, so a drawn one is skipped" },
+	{ "file": "../parity/lib/paint.mjs", "find": "a = a.parentElement;\n\t\t}\n\t\treturn !! a", "replace": "a = null;\n\t\t}\n\t\treturn !! a || true", "why": "a display:contents part inside a hidden ancestor counts as drawn" },
+	{ "file": "../parity/lib/paint.mjs", "find": "return !! a && a.getClientRects().length > 0;", "replace": "return !! a && 'none' !== getComputedStyle( a ).display;", "why": "only the part's own display is looked at: a part inside a hidden ancestor counts as drawn" },
+	{ "file": "../parity/lib/collect.mjs", "find": ".map( ( [ p, slot ] ) => [ p, partElement( el, slot, refPrefix ) ] ).filter( ( [ , e ] ) => e ) );", "replace": ".map( ( [ p, slot ] ) => [ p, partElement( el, slot, refPrefix ) || el.querySelector( `:scope ${ slot }` ) ] ).filter( ( [ , e ] ) => e ) );", "why": "the walker falls back to any matching element, drawn or not" },
+	{ "file": "../parity/lib/neutralise.mjs", "find": "( liveAt?.[ prop ] && partElement( el, liveAt[ prop ], prefix ) ) || el );", "replace": "( liveAt?.[ prop ] && el.querySelector( `:scope ${ liveAt[ prop ] }` ) ) || el );", "why": "the inert check sets its value on a shut panel it cannot move" }
+]

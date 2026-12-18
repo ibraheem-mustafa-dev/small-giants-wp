@@ -353,8 +353,11 @@ export function iconShape( el ) {
 }
 
 // Self-contained. The element of a block (`el`, its root) a setting paints on: the first match of `slot` (a selector inside
-// the block, computed-route's recorded slot) that no nested block holds. `prefix` starts every block's ref class, so a
-// container's inner band is never the band of a container inside it. Null when the block prints no such element.
+// the block, computed-route's recorded slot) that no nested block holds and the page draws. `prefix` starts every block's ref
+// class, so a container's inner band is never the band of a container inside it. Null when the block prints no such element,
+// or prints only undrawn ones (no box: display none on it or above it, as a drawer's panel is while shut): the draft has no
+// counterpart of a part the page does not draw, so a read of it would set the clone's declared value beside another draft
+// element's, and the caller keeps the root's read. A display:contents element is drawn where its nearest boxed ancestor is.
 export function partElement( el, slot, prefix ) {
 	const nested = ( e ) => {
 		for ( let a = e; a && a !== el; a = a.parentElement ) {
@@ -364,7 +367,14 @@ export function partElement( el, slot, prefix ) {
 		}
 		return false;
 	};
-	return [ ...el.querySelectorAll( `:scope ${ slot }` ) ].find( ( e ) => ! nested( e ) ) || null;
+	const drawn = ( e ) => {
+		let a = e;
+		while ( a && 'contents' === getComputedStyle( a ).display ) {
+			a = a.parentElement;
+		}
+		return !! a && a.getClientRects().length > 0;
+	};
+	return [ ...el.querySelectorAll( `:scope ${ slot }` ) ].find( ( e ) => ! nested( e ) && drawn( e ) ) || null;
 }
 
 // The source collectPair and hoverStyles rebuild their paint helpers from.
