@@ -496,7 +496,8 @@
   },
   "by": "Bean, round 4 (15 December)",
   "group": "G7",
-  "groupTitle": "Framework hover defaults paint a lift, grow or colour change the draft does not have"
+  "groupTitle": "Framework hover defaults paint a lift, grow or colour change the draft does not have",
+  "acceptedParts": "The thin arrow replaced by a normal one (Bean's own note on this item). Still open: the arrow background filling the width, the single hover area and the 88px page height. Recorded by Claude, 18 December."
  },
  "MM-077": {
   "verdict": "fixed",
@@ -3469,7 +3470,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G5",
-  "groupTitle": "Form fields and buttons: the form block's own parts have no locator, so field, tile, chip and button looks are not written"
+  "groupTitle": "Form fields and buttons: the form block's own parts have no locator, so field, tile, chip and button looks are not written",
+  "acceptedParts": "The upload box's WordPress look (Bean's own note on this item, confirmed 18 December). Still open: the small heading above the box and the type-in grid. Recorded by Claude, 18 December."
  },
  "EC-LF-12": {
   "verdict": "fixed",
@@ -4031,7 +4033,8 @@
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G4",
-  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator"
+  "groupTitle": "Product page: buy box, pack tiles, swatches, thumbnails and related cards have parts with no locator",
+  "acceptedParts": "The button words 'Pick flavours' (Bean's D-14, 12 December). Still open: the corner labels. Recorded by Claude, 18 December."
  },
  "MM-163": {
   "verdict": "new",
@@ -4797,7 +4800,7 @@
  "IN-160": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "IN-160",
   "page": "Indus: Forms (careers, catalogue, contact, apply)",
   "section": "",
@@ -4807,7 +4810,7 @@
   ],
   "clone": "http://localhost:8179/careers/",
   "draft": "http://127.0.0.1:5392/Indus%20Foods%20Website%20v2.dc.html#/careers",
-  "by": "Found by the checker; Claude checked it item by item on 11 December against the copy at localhost (side-by-side shot or a live hover, click or submit test).",
+  "by": "Bean's ruling D-03 (12 December): always keep inline form messages, a small visible difference from a draft that shows only the browser popup; closed on Bean's word 18 December, recorded by Claude, 18 December.",
   "cluster": "forms",
   "clusterTitle": "Forms: fields, consent, required marks, errors and buttons",
   "group": "G11",
@@ -5411,7 +5414,7 @@
  "EC-225": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "EC-225",
   "page": "Eye Care: clone only, not a framework fault",
   "section": "",
@@ -5427,7 +5430,8 @@
   "cluster": "data",
   "clusterTitle": "Site data and catalogue",
   "group": "G8",
-  "groupTitle": "Content, link targets and test data carried wrongly"
+  "groupTitle": "Content, link targets and test data carried wrongly",
+  "by": "Bean, 18 December: accepted as an exception (the pipeline's test brands and products on the clone copy only, not a framework fault); recorded by Claude, 18 December."
  },
  "EC-226": {
   "verdict": "new",
@@ -7343,7 +7347,8 @@
    375
   ],
   "group": "G17",
-  "groupTitle": "Text look on the wrong part: weight, size, letter-spacing, case and colour"
+  "groupTitle": "Text look on the wrong part: weight, size, letter-spacing, case and colour",
+  "acceptedParts": "The map area: the draft's own caption says 'Sketch map - swap for an embedded Google map on the live site', so it is a draft placeholder (Bean, 18 December). Still open: the directions link in capitals and the section background. Recorded by Claude, 18 December."
  },
  "EC-255": {
   "verdict": "new",
@@ -8307,8 +8312,8 @@
  "EC-268": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
-  "by": "Claude's missed-checks sweep, 15 December (helpers, verifier re-measured a sample)",
+  "outcome": "closed",
+  "by": "Bean's G36 ruling (17 and 18 December): the wallet pay buttons are drawn by the payment provider and accepted as different; closed on Bean's word 18 December, recorded by Claude, 18 December.",
   "id": "EC-268",
   "page": "Eye Care: Checkout",
   "section": "Express pay row",
@@ -8571,7 +8576,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-ec #8",
   "group": "G8",
-  "groupTitle": "Content, link targets and test data carried wrongly"
+  "groupTitle": "Content, link targets and test data carried wrongly",
+  "acceptedParts": "The chosen colour missing from the draft's line: the draft's basket line never reads the chosen colour, a recorded draft defect (Bean, 18 December). Still open: the 'Frame only - Size M' wording, which the framework's order-line summary setting (option sgs_cart_line_summary: leadWithoutAddons, labelSeparator, attributeLabels) draws on the hand-built site and the clone never writes. Recorded by Claude, 18 December."
  },
  "EC-276": {
   "verdict": "new",
@@ -9050,7 +9056,8 @@
   "cluster": "account",
   "sweepRef": "r5-ec #22",
   "group": "G3",
-  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written"
+  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
+  "acceptedParts": "No Subscriptions tab (Bean's D-18 reply, 12 December). Still open: the added Dashboard entry, the current item drawn as a white block, and the 768 and 375 menu. Recorded by Claude, 18 December."
  },
  "EC-290": {
   "verdict": "new",
@@ -10048,7 +10055,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #15 (R5-15)",
   "group": "G6",
-  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays"
+  "groupTitle": "Basket page, basket drawer and cart drawer: parts without locators and Woo wording that stays",
+  "acceptedParts": "The Apple Pay and Google Pay buttons (Bean's G36 ruling, 17 and 18 December). Still open: 'Checkout securely', the 'Baked fresh' line and 'Keep shopping'. Recorded by Claude, 18 December."
  },
  "MM-215": {
   "verdict": "new",
@@ -10252,7 +10260,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #21 (R5-21)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "acceptedParts": "The 'Find address' postcode lookup (Bean's G36 ruling). Still open: the arrival line and the price at the right edge. Recorded by Claude, 18 December."
  },
  "MM-221": {
   "verdict": "new",
@@ -10286,7 +10295,8 @@
   "cluster": "checkout",
   "sweepRef": "r5-mm #22 (R5-22)",
   "group": "G2",
-  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator"
+  "groupTitle": "Checkout page: WooCommerce's own checkout block prints structure and words the draft does not, and some of its parts have no locator",
+  "acceptedParts": "The card form drawn by the payment provider (Bean's G36 ruling). Still open: the broken 'Credit Cards' icon and the extra 'Popular payment methods' option (payment-plugin settings, fixed on the live shop 18 December). Recorded by Claude, 18 December."
  },
  "MM-222": {
   "verdict": "new",
@@ -10560,7 +10570,8 @@
   "cluster": "account",
   "sweepRef": "r5-mm #30 (R5-30)",
   "group": "G3",
-  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written"
+  "groupTitle": "Sign-in and account pages: most of the account block's parts have no locator, so the draft's design is never written",
+  "acceptedParts": "No Subscriptions tab (Bean's D-18 reply, 12 December). Still open: the pill sizes, badges, shadow, Sign out as a pill, and the Dashboard, Saved items and Payment methods entries. Recorded by Claude, 18 December."
  },
  "MM-230": {
   "verdict": "new",
