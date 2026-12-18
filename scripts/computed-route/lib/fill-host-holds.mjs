@@ -202,19 +202,20 @@ export function gridCells( { rows, nodes, flat, reads, db, out } ) {
 	if ( kids.length < 2 || kidTargets.some( ( t ) => ! t ) || ! drawn.length || ! drawn.every( ( w ) => cellsAt( reads, hostTarget, kidTargets, w ) ) ) {
 		return [];
 	}
-	// The blocks must hold the look: the host a flex direction, each child the filling child sizing.
+	// The blocks must hold the look: the host a flex direction (one plain value on most blocks, a per-device object on a multi-button), each child the filling child sizing.
 	const sizing = kids.map( ( k ) => attrRow( db, k.name, 'sgsChildSizing' ) );
-	if ( ! attrRow( db, host.name, 'flexDirection' ) || sizing.some( ( r ) => ! r || ! String( r.enum_values ?? '' ).includes( `"${ FILL_SIZE }"` ) ) ) {
+	const dirRow = attrRow( db, host.name, 'flexDirection' );
+	if ( ! dirRow || sizing.some( ( r ) => ! r || ! String( r.enum_values ?? '' ).includes( `"${ FILL_SIZE }"` ) ) ) {
 		return [];
 	}
 	const node = flat[ host.index ];
 	const heldDirection = node.attributes?.flexDirection;
-	if ( ! empty( heldDirection ) && drawn.some( ( w ) => ROW !== heldDirection[ Object.keys( TIERS ).find( ( t ) => TIERS[ t ] === w ) ] ) || kids.some( ( k ) => ! empty( flat[ k.index ].attributes?.sgsChildSizing ) && JSON.stringify( flat[ k.index ].attributes.sgsChildSizing ) !== JSON.stringify( tiered( FILL_SIZE ) ) ) ) {
+	if ( ! empty( heldDirection ) && ( 'string' === typeof heldDirection ? ROW !== heldDirection : drawn.some( ( w ) => ROW !== heldDirection[ Object.keys( TIERS ).find( ( t ) => TIERS[ t ] === w ) ] ) ) || kids.some( ( k ) => ! empty( flat[ k.index ].attributes?.sgsChildSizing ) && JSON.stringify( flat[ k.index ].attributes.sgsChildSizing ) !== JSON.stringify( tiered( FILL_SIZE ) ) ) ) {
 		return [];
 	}
 	const included = Object.fromEntries( drawn.map( ( w ) => [ w, ROW ] ) );
 	const note = `the draft's ${ host.name } is a grid of ${ kids.length } cells, each holding one ${ kids[ 0 ].name } that fills it, where ${ host.name } lays its children out as a flex row: the row at every device, each child sharing it`;
-	commit( out, { rec: host, node, row: { ...answered[ 0 ], property: 'flex-direction' }, prop: 'flex-direction', res: { writes: [ { attr: 'flexDirection', value: tiered( ROW ) } ], included }, how: 'grid-cells', note } );
+	commit( out, { rec: host, node, row: { ...answered[ 0 ], property: 'flex-direction' }, prop: 'flex-direction', res: { writes: [ { attr: 'flexDirection', value: 'object' === dirRow.attr_type ? tiered( ROW ) : ROW } ], included }, how: 'grid-cells', note } );
 	for ( const k of kids ) {
 		commit( out, { rec: k, node: flat[ k.index ], row: { ...answered[ 0 ], node: out.refOf( flat[ k.index ] ), property: 'width', slot: '' }, prop: 'width', res: { writes: [ { attr: 'sgsChildSizing', value: tiered( FILL_SIZE ) } ], included: Object.fromEntries( drawn.map( ( w ) => [ w, '100%' ] ) ) }, how: 'grid-cells', note } );
 	}

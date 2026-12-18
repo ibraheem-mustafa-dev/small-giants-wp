@@ -15,8 +15,8 @@ const calFor = () => ( { elements: { '': {} }, pathClasses: {}, settings: {} } )
 const CELLS = { 375: [ 140, 140 ], 768: [ 175, 175 ], 1440: [ 175, 175 ] };
 
 // A host (multi-button) holding two buttons; the host's grid tracks and each button's box at every width.
-function surface( { cells = CELLS, display = 'grid', declared = {}, kids = [ 'sgs/button', 'sgs/button' ], hostAttrs = {}, hug = null } = {} ) {
-	const nodes = [ { index: 0, name: 'sgs/multi-button', parent: null, targets: [ { id: 't0', slot: '' } ] }, ...kids.map( ( name, i ) => ( { index: i + 1, name, parent: 0, targets: [ { id: `t${ i + 1 }`, slot: '' } ] } ) ) ];
+function surface( { cells = CELLS, display = 'grid', declared = {}, kids = [ 'sgs/button', 'sgs/button' ], hostAttrs = {}, hug = null, host = 'sgs/multi-button' } = {} ) {
+	const nodes = [ { index: 0, name: host, parent: null, targets: [ { id: 't0', slot: '' } ] }, ...kids.map( ( name, i ) => ( { index: i + 1, name, parent: 0, targets: [ { id: `t${ i + 1 }`, slot: '' } ] } ) ) ];
 	const flat = nodes.map( ( n ) => ( { ref: `n${ n.index }`, attributes: n.index ? {} : { ...hostAttrs } } ) );
 	const widths = Object.fromEntries( WIDTHS.map( ( w ) => {
 		const cols = cells[ w ];
@@ -41,7 +41,7 @@ const ROW = { desktop: 'row', tablet: 'row', mobile: 'row' };
 test( 'MUST FAIL: two buttons filling a two-cell grid take the filling child sizing and the host a row at every device', () => {
 	const s = surface();
 	const out = run( s );
-	assert.deepEqual( s.flat[ 0 ].attributes.flexDirection, ROW, 'the phone default is a column: the row is written at every device' );
+	assert.deepEqual( s.flat[ 0 ].attributes.flexDirection, ROW, 'a multi-button takes a per-device direction: the row is written at every device' );
 	assert.deepEqual( s.flat[ 1 ].attributes.sgsChildSizing, FILL );
 	assert.deepEqual( s.flat[ 2 ].attributes.sgsChildSizing, FILL );
 	assert.equal( s.flat[ 1 ].attributes.widthType, undefined, 'never the full width: it would wrap each button onto its own line' );
@@ -62,4 +62,19 @@ test( 'controls: no write when a width shows no grid, a button declares its widt
 	assert.deepEqual( none( surface( { kids: [ 'sgs/button', 'sgs/button', 'sgs/button' ] } ) ), [ undefined, undefined ], 'three children in two tracks' );
 	assert.deepEqual( none( surface( { hostAttrs: { flexDirection: { desktop: 'column' } } } ) ), [ { desktop: 'column' }, undefined ], 'a direction the skeleton decided is never written over' );
 	assert.deepEqual( none( surface( { kids: [ 'sgs/tab', 'sgs/tab' ] } ) ), [ undefined, undefined ], 'children whose block has no filling sizing' );
+} );
+
+test( 'MUST FAIL: the direction written fits the host block\'s own attribute: a container takes one plain string for every device, a multi-button a per-device object', () => {
+	const type = ( block ) => db.prepare( "SELECT attr_type FROM block_attributes WHERE block_slug = ? AND attr_name = 'flexDirection'" ).get( block ).attr_type;
+	assert.equal( type( 'sgs/container' ), 'string', 'the container block holds one direction' );
+	assert.equal( type( 'sgs/multi-button' ), 'object', 'the multi-button holds a direction per device' );
+	const onContainer = surface( { host: 'sgs/container' } );
+	run( onContainer, rows.map( ( r ) => ( { ...r, block: 'sgs/container' } ) ) );
+	assert.equal( onContainer.flat[ 0 ].attributes.flexDirection, 'row', 'a string, as the container accepts: an object is rejected by the build' );
+	const onMulti = surface();
+	run( onMulti );
+	assert.deepEqual( onMulti.flat[ 0 ].attributes.flexDirection, ROW );
+	const held = surface( { host: 'sgs/container', hostAttrs: { flexDirection: 'column' } } );
+	run( held, rows.map( ( r ) => ( { ...r, block: 'sgs/container' } ) ) );
+	assert.equal( held.flat[ 0 ].attributes.flexDirection, 'column', 'a plain direction the skeleton decided is never written over' );
 } );

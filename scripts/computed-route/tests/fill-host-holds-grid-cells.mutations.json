@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-host-holds.mjs",
-		"find": "if ( ! empty( heldDirection ) && drawn.some(",
-		"replace": "if ( false && ! empty( heldDirection ) && drawn.some(",
+		"find": "if ( ! empty( heldDirection ) && ( 'string' === typeof heldDirection",
+		"replace": "if ( false && ! empty( heldDirection ) && ( 'string' === typeof heldDirection",
 		"why": "a direction the skeleton decided is written over"
 	},
 	{
@@ -46,5 +46,11 @@
 		"find": "return answered.map( ( row ) => ( { row, result: { answered: drawn } } ) );",
 		"replace": "return [];",
 		"why": "the grid rows stay no-setting rows after the write"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "'object' === dirRow.attr_type ? tiered( ROW ) : ROW",
+		"replace": "tiered( ROW )",
+		"why": "a per-device object is written to a block whose direction is one plain string, which the build rejects"
 	}
 ]
