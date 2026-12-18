@@ -138,11 +138,33 @@ export function place( ctx, piece ) {
 	const found = [];
 	const gaps = [];
 	const mode = hasPassword( scope ) ? 'form' : 'prompt';
+	// A sign-in draft file read as written: both forms' words, the tabs and the views (the state-driven page draws one form at a time, so
+	// its inventory holds one of them).
+	const readSignInFile = ( file ) => {
+		const at = path.join( ctx.handoffDir || '', file );
+		if ( ! fs.existsSync( at ) ) {
+			gaps.push( `sign-in forms: ${ file } is not in the handoff folder` );
+			return false;
+		}
+		const text = fs.readFileSync( at, 'utf8' );
+		const root = templateTree( parseTemplate( text ) );
+		const f = formWords( root, parts.tokens );
+		const t = tabWords( root, f.forms );
+		const view = viewWords( root, logicOf( text ), parts.tokens );
+		t.found.push( ...view.found );
+		t.gaps.push( ...view.gaps );
+		found.push( ...[ ...f.found, ...t.found ].map( ( x ) => ( { ...x, group: 'form', at: `${ file } ${ x.at }` } ) ) );
+		gaps.push( ...[ ...f.gaps, ...t.gaps ].map( ( g ) => `${ file }: ${ g }` ) );
+		return true;
+	};
 	if ( 'form' === mode ) {
 		const f = formWords( scope, parts.tokens );
 		found.push( ...f.found.map( ( x ) => ( { ...x, group: 'form' } ) ) );
 		gaps.push( ...f.gaps );
-		below( scope ).some( ( n ) => 'tab' === n.attrs.role ) && gaps.push( 'tabs: the region draws sign-in tabs, which are read only from a sign-in draft file' );
+		if ( below( scope ).some( ( n ) => 'tab' === n.attrs.role ) ) {
+			// The tabs and the form the page draws in another state are read from the page's own draft file.
+			ctx.draftFile && ctx.handoffDir && readSignInFile( ctx.draftFile ) || gaps.push( 'tabs: the region draws sign-in tabs, which are read only from a sign-in draft file' );
+		}
 		0 === looseLines( scope ).length && found.push( { group: 'form', part: 'noGuestLine', value: true, at: region } );
 	} else {
 		const files = ctx.commerce?.signIn || [];
@@ -164,19 +186,7 @@ export function place( ctx, piece ) {
 		}
 		// The forms the buttons lead to: each sign-in draft file, read as written.
 		for ( const file of files ) {
-			const at = path.join( ctx.handoffDir || '', file );
-			if ( ! fs.existsSync( at ) ) {
-				gaps.push( `sign-in forms: ${ file } is not in the handoff folder` );
-				continue;
-			}
-			const root = templateTree( parseTemplate( fs.readFileSync( at, 'utf8' ) ) );
-			const f = formWords( root, parts.tokens );
-			const t = tabWords( root, f.forms );
-			const view = viewWords( root, logicOf( fs.readFileSync( at, 'utf8' ) ), parts.tokens );
-			t.found.push( ...view.found );
-			t.gaps.push( ...view.gaps );
-			found.push( ...[ ...f.found, ...t.found ].map( ( x ) => ( { ...x, group: 'form', at: `${ file } ${ x.at }` } ) ) );
-			gaps.push( ...[ ...f.gaps, ...t.gaps ].map( ( g ) => `${ file }: ${ g }` ) );
+			readSignInFile( file );
 		}
 	}
 	if ( ctx.draftSource ) {

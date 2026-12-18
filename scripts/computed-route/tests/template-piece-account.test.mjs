@@ -118,6 +118,24 @@ test( 'MUST FAIL: the sign-in draft page gives the forms\' words, the tabs and t
 	assert.match( notes, /SignIn\.dc\.html: the sign-in password field's label \("Secret"/ );
 } );
 
+// A sign-in page of its own: its card draws the tab list and one form (the state read); the draft file holds both forms and the tabs.
+const TABBED_INVENTORY = { elements: [
+	el( 1, 0, 'main' ), el( 2, 1, 'div' ), el( 3, 2, 'div', '', { role: 'tablist' } ), el( 4, 3, 'button', 'Sign in', { role: 'tab' } ), el( 5, 3, 'button', 'Create account', { role: 'tab' } ),
+	el( 6, 2, 'form' ), el( 7, 6, 'label', 'Email' ), el( 8, 7, 'input', '', { type: 'email' } ), el( 9, 6, 'label', 'Password' ), el( 10, 9, 'input', '', { type: 'password' } ),
+] };
+
+test( 'MUST FAIL: a sign-in page of its own whose card draws tabs reads the tabs and the other form from its own draft file', () => {
+	const got = place( ctx( { inventory: TABBED_INVENTORY, commerce: { role: 'account', checkout: null }, draftFile: 'SignIn.dc.html' } ), PIECE );
+	const a = accountOf( got.tree ).attributes;
+	assert.deepEqual( pick( a, [ 'authLayout', 'authTabSignInLabel', 'authTabRegisterLabel' ] ), { authLayout: 'tabs', authTabSignInLabel: 'Log on', authTabRegisterLabel: 'Join us' } );
+	assert.equal( a.strings.register, 'Make my account' );
+	assert.ok( ! got.notes.some( ( n ) => /the region draws sign-in tabs, which are read only/.test( n ) ) );
+	// Negative: with no draft file to read, the tabs stay the block's and the gap is said.
+	const none = place( ctx( { inventory: TABBED_INVENTORY, commerce: { role: 'account', checkout: null }, draftFile: null, handoffDir: null } ), PIECE );
+	assert.equal( accountOf( none.tree ).attributes.authLayout, undefined );
+	assert.ok( none.notes.some( ( n ) => /the region draws sign-in tabs, which are read only/.test( n ) ) );
+} );
+
 test( 'negative: tabs whose selection reads no form\'s condition leave the layout and tab words to the block', () => {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'acct-tabs-' ) );
 	fs.writeFileSync( path.join( dir, 'SignIn.dc.html' ), fs.readFileSync( path.join( FIX, 'SignIn.dc.html' ), 'utf8' ).replace( 'aria-selected="{{ isSignin }}"', 'aria-selected="{{ tabA }}"' ) );

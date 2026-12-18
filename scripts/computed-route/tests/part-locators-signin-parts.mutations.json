@@ -28,5 +28,11 @@
 		"find": "\"fromPart\": \"authForm\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"role\": [\n\t\t\t\t\t\t\t\"heading\"",
 		"replace": "\"from\": \"page\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"role\": [\n\t\t\t\t\t\t\t\"heading\"",
 		"why": "the heading is the one inside a password form"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"part\": \"auth-tabs\",",
+		"replace": "\"part\": \"auth-tabs-none\",",
+		"why": "the card holding the tab list and the sign-in form is not the signed-out card, so its fill, border and corner are never read"
 	}
 ]

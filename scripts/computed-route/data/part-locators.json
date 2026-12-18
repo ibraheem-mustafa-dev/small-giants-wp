@@ -1634,7 +1634,19 @@
 					"rel": "label"
 				},
 				"signedOutCard": {
-					"sameAs": "signedOutCard"
+					"_comment": "The card the block draws round a signed-out view: the prompt card, or, where the draft draws a tab list above its sign-in form (the tabs layout), the element holding the tab list and the form (the block's auth card carries its fill, border, corner, shadow and padding as signedOutCard*).",
+					"any": [
+						{
+							"sameAs": "signedOutCard"
+						},
+						{
+							"holderOf": {
+								"part": "auth-tabs",
+								"of": "all",
+								"holds": 1
+							}
+						}
+					]
 				},
 				"signed-out-heading": {
 					"from": "signedOutCard",

@@ -41,5 +41,11 @@
 	{"file": "data/account-parts.json", "find": "\"registerQuery\": \"mode=register\"", "replace": "\"registerQuery\": \"mode=join\"", "why": "the register button carries a query the block does not read"},
 	{"file": "lib/template-piece-account.mjs", "find": "looseLines( scope ).length <= 1 && found.push(", "replace": "found.push(", "why": "a card with a guest line beside its text turns the guest line off"},
 	{"file": "lib/template-piece-account.mjs", "find": "0 === looseLines( scope ).length && found.push(", "replace": "found.push(", "why": "forms with a guest line beside them turn the guest line off"},
-	{"file": "lib/template-piece-account-read.mjs", "find": "|| 'form' === a.tag ) && 'form' !== n.tag );", "replace": ") && 'form' !== n.tag );", "why": "a form's own words are counted as a line beside the forms, so the guest line is never turned off"}
+	{"file": "lib/template-piece-account-read.mjs", "find": "|| 'form' === a.tag ) && 'form' !== n.tag );", "replace": ") && 'form' !== n.tag );", "why": "a form's own words are counted as a line beside the forms, so the guest line is never turned off"},
+	{
+		"file": "lib/template-piece-account.mjs",
+		"find": "ctx.draftFile && ctx.handoffDir && readSignInFile( ctx.draftFile ) ||",
+		"replace": "false ||",
+		"why": "a sign-in page of its own draws tabs in its card, and its tabs and other form are never read from its draft file"
+	}
 ]

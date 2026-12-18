@@ -173,7 +173,23 @@ export function commerceRegion( { m, commerce, rule } ) {
 			entry && found.push( entry );
 		}
 	} else if ( 'account' === commerce.role && passwords.length ) {
-		found.push( { region: common( passwords ), evidence: [ `${ passwords.length } password field(s)` ] } );
+		// A password field inside a form is that form's: the whole form (its identity field, its submit, its lost-password link) is
+		// WooCommerce's, not the field alone. A tab list the card draws beside the form is the same card's (the block draws its own tabs),
+		// when it is the only other thing the form's parent holds.
+		let region = common( passwords );
+		const evidence = [ `${ passwords.length } password field(s)` ];
+		const form = region ? ancestors( region ).find( ( a ) => 'form' === a.tag && a !== m.root ) : null;
+		if ( form ) {
+			region = form;
+			evidence.push( 'the form holding them' );
+			const parent = m.byKey[ region.parentKey ];
+			const rest = parent && parent !== m.root ? els.filter( ( e ) => e.parentKey === parent.key && e !== region ) : [];
+			if ( rest.length && rest.every( ( e ) => 'tablist' === attr( e, 'role' ).toLowerCase() ) ) {
+				region = parent;
+				evidence.push( 'the tab list beside it' );
+			}
+		}
+		found.push( { region, evidence } );
 	} else if ( 'account' === commerce.role ) {
 		// The signed-out view: each condition (sc-if / sc-else, per component) holding a shown link to a sign-in page; its
 		// branch is the topmost shown element under that condition.

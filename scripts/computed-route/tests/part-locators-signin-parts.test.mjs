@@ -55,6 +55,19 @@ test( 'MUST FAIL: the privacy line (the draft draws none) is read as the form la
 	assert.ok( r.authHeading.every( ( i ) => '14px' === i.styles[ 'stack:gap-below' ] ), 'the form\'s column gap under each heading' );
 } );
 
+const TABBED = '<main><div id="card" style="background:#f9d5d3;border:2px solid #3a2a22;border-radius:32px;padding:40px"><div role="tablist"><button role="tab">Sign in</button><button role="tab">Create account</button></div><form><label>Email<input type="email"></label><label>Password<input type="password"></label><button type="submit">Sign in</button></form></div></main>';
+const readCard = ( html ) => page.setContent( html ).then( () => page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: [ 'signedOutCard' ], props: READ_PROPS, pages: {} } ) );
+
+test( 'MUST FAIL: where the draft draws a tab list above its sign-in form the card holding both is the signed-out card, read for its fill, border, corner and padding', async () => {
+	const r = await readCard( TABBED );
+	assert.equal( r.signedOutCard.length, 1 );
+	assert.equal( r.signedOutCard[ 0 ].styles[ 'border-radius' ], '32px' );
+	assert.equal( r.signedOutCard[ 0 ].styles[ 'padding-top' ], '40px' );
+	// Negative: no tab list, no card; two sign-in cards side by side (the Eye Care shape) have none either.
+	assert.deepEqual( ( await readCard( TABBED.replace( /<div role="tablist">.*?<\/div>/, '' ) ) ).signedOutCard || [], [] );
+	assert.deepEqual( ( await readCard( HTML ) ).signedOutCard || [], [] );
+} );
+
 test( 'control: a field label, the submit button, a sign-in form with no tick and a heading outside a password form are none of these parts', async () => {
 	const r = await read( '<main><h2>About</h2><form><h2>Sign in</h2><label>Password<input type="password"></label><button type="submit">Sign in</button><button type="button">Forgotten your password?</button></form></main>' );
 	assert.deepEqual( r[ 'password-helper' ] || [], [], 'the label\'s own word is no helper line' );

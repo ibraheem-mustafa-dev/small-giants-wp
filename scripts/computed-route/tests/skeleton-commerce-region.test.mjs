@@ -188,6 +188,32 @@ test( 'MUST FAIL: the sign-in page of its own (D-1) is an account surface: its f
 	assert.deepEqual( commerceOf( { target: { postId: 13 } }, [ account, signInRow ] ), { role: 'account', checkout: null, signIn: [ 'SignIn.dc.html' ] } );
 } );
 
+// A state-driven sign-in page: its card holds a tab list and, in the state read, one form (the other form is another state).
+const CARD = ( tabs = true, withNote = false ) => [
+	el( 'Root/1#0', null, 'main', '', { depth: 0 } ),
+	el( 'Root/2#0', 'Root/1#0', 'h1', 'Sign in' ),
+	el( 'Root/3#0', 'Root/1#0', 'div', '', { depth: 1 } ),
+	...( tabs ? [ el( 'Root/4#0', 'Root/3#0', 'div', '', { depth: 2, attrs: { role: 'tablist' }, keep: true } ), el( 'Root/5#0', 'Root/4#0', 'button', 'Sign in', { depth: 3, attrs: { role: 'tab' }, keep: true } ), el( 'Root/6#0', 'Root/4#0', 'button', 'Create account', { depth: 3, attrs: { role: 'tab' }, keep: true } ) ] : [] ),
+	...( withNote ? [ el( 'Root/12#0', 'Root/3#0', 'p', 'You can also check out as a guest.', { depth: 2 } ) ] : [] ),
+	el( 'Root/7#0', 'Root/3#0', 'form', '', { depth: 2 } ),
+	el( 'Root/8#0', 'Root/7#0', 'label', 'Email', { depth: 3 } ),
+	el( 'Root/9#0', 'Root/8#0', 'input', '', { depth: 4, attrs: { type: 'email' }, keep: true } ),
+	el( 'Root/10#0', 'Root/7#0', 'label', 'Password', { depth: 3 } ),
+	el( 'Root/11#0', 'Root/10#0', 'input', '', { depth: 4, attrs: { type: 'password' }, keep: true } ),
+];
+
+test( 'MUST FAIL: a lone password field in a form makes the whole form the account block\'s, with the tab list the card draws beside it', () => {
+	const of = ( els ) => commerceRegion( { m: inventoryModel( inv( els ) ), commerce: { role: 'account', checkout: null }, rule: RULE() } );
+	const withTabs = of( CARD() );
+	assert.equal( withTabs.key, 'Root/3#0', 'the card holding the tab list and the form, not the password field' );
+	assert.match( withTabs.reason, /the form holding them; the tab list beside it/ );
+	assert.equal( of( CARD( false ) ).key, 'Root/7#0', 'negative: with no tab list the region is the form, not the card around it' );
+	assert.equal( of( CARD( true, true ) ).key, 'Root/7#0', 'negative: a card that also holds another block is not taken whole; the form alone is the region' );
+	const { skeleton } = run( CARD(), { role: 'account', checkout: null } );
+	assert.ok( find( skeleton, 'sgs/account' ) );
+	assert.equal( names( skeleton ).includes( 'sgs/form' ), false, 'no SGS form is left beside the account block (its email field and submit are WooCommerce\'s)' );
+} );
+
 test( 'no account region without a sign-in page to link to, without a condition, or with two signed-out views', () => {
 	const m = ( els ) => inventoryModel( inv( els ) );
 	const of = ( els, commerce ) => commerceRegion( { m: m( els ), commerce, rule: RULE() } );
@@ -202,7 +228,7 @@ test( 'no account region without a sign-in page to link to, without a condition,
 	const second = [ ...SIGNED_OUT, cond( el( 'Root/40#0', 'Root/8#0', 'div', '', { depth: 1 } ), 39 ), cond( el( 'Root/41#0', 'Root/40#0', 'a', 'Sign in', { depth: 2, attrs: { href: 'SignIn.dc.html' }, keep: true } ), 39 ) ];
 	assert.match( of( second, { role: 'account', checkout: null, signIn: [ 'SignIn.dc.html' ] } ).note, /2 elements read as the account region/ );
 	const fields = [ ...SIGNED_OUT, el( 'Root/50#0', 'Root/8#0', 'form', '', { depth: 1 } ), el( 'Root/51#0', 'Root/50#0', 'input', '', { depth: 2, attrs: { type: 'password' }, keep: true } ) ];
-	assert.equal( of( fields, { role: 'account', checkout: null, signIn: [ 'SignIn.dc.html' ] } ).key, 'Root/51#0', 'a shown password field decides first' );
+	assert.equal( of( fields, { role: 'account', checkout: null, signIn: [ 'SignIn.dc.html' ] } ).key, 'Root/50#0', 'a shown password field decides first, and the form holding it is the region' );
 } );
 
 // A shop: a heading and the grid of mounted product cards, four to a row.

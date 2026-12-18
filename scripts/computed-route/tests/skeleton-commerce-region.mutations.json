@@ -10,5 +10,23 @@
 		"find": " && isMountedCard( d, item, m.els.filter( ( e ) => e.parentKey === d.parentKey ) )",
 		"replace": "",
 		"why": "a star rating mounted before the card is read as the card"
+	},
+	{
+		"file": "lib/skeleton-commerce-region.mjs",
+		"find": "\t\t\tregion = form;",
+		"replace": "\t\t\tregion = region;",
+		"why": "a password field inside a form is the account region on its own: the identity field, the submit and the lost-password link stay as SGS blocks beside the account block"
+	},
+	{
+		"file": "lib/skeleton-commerce-region.mjs",
+		"find": "\t\t\t\tregion = parent;",
+		"replace": "\t\t\t\tregion = region;",
+		"why": "the tab list the card draws beside the form is left outside the region, so the draft draws two sets of tabs"
+	},
+	{
+		"file": "lib/skeleton-commerce-region.mjs",
+		"find": "rest.every( ( e ) => 'tablist' === attr( e, 'role' ).toLowerCase() )",
+		"replace": "true",
+		"why": "a card holding any other block beside the form is taken whole and the block is swallowed"
 	}
 ]
