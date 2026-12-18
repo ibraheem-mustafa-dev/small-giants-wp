@@ -209,17 +209,25 @@ function tileHeight( { target, draft, live, saved, block, widths } ) {
 	return [ { status: 'op', prop: 'tile-height', why: `${ target.tpl } tiles are ${ Object.values( want ).join( '/' ) } tall`, writes: [ { attr: 'tileMinHeight', value: tiered( saved, 'tileMinHeight', want ) } ], checks: apart.map( ( w ) => ( { width: Number( w ), items: 'h', want: want[ w ] } ) ) } ];
 }
 
+// The timeline's card width. The block reads one number per device as a share of two different things: of the swipe row's width
+// while the timeline is in its narrow form (a width under collapsePoint, 768 when unset) with mobileLayout carousel, and of the
+// viewport's width in the wide horizontal form (render.php, --sgs-timeline-card-width and --sgs-timeline-card-width-vw). The draft
+// card's share (to a tenth of a percent) is taken of that same base, so the live card lands on the draft's pixels: the live row for the swipe form (not the
+// draft's own row, which can be narrower or wider), the viewport for the wide form. A stacked narrow form and a vertical timeline
+// read no card width.
 function cardWidth( { target, draft, live, saved, block, widths } ) {
-	if ( 'sgs/timeline' !== block ) {
+	if ( 'sgs/timeline' !== block || 'horizontal' !== saved.orientation ) {
 		return [];
 	}
-	const share = ( f ) => ( size( f ) && size( f ).parentW ? Math.round( ( size( f ).w / size( f ).parentW ) * 100 ) : null );
-	const apart = widths.filter( ( w ) => null !== share( draft[ w ] ) && null !== share( live[ w ] ) && share( draft[ w ] ) < 100 && Math.abs( size( draft[ w ] ).w - size( live[ w ] ).w ) > 1 );
+	const narrowBelow = Number.isFinite( Number( saved.collapsePoint ) ) && saved.collapsePoint > 0 ? Number( saved.collapsePoint ) : 768;
+	const base = ( w ) => ( Number( w ) < narrowBelow ? ( 'carousel' === saved.mobileLayout ? size( live[ w ] )?.parentW : null ) : Number( w ) );
+	const share = ( w ) => ( size( draft[ w ] ) && base( w ) ? Math.round( ( size( draft[ w ] ).w / base( w ) ) * 1000 ) / 10 : null );
+	const apart = widths.filter( ( w ) => null !== share( w ) && size( live[ w ] ) && share( w ) < 100 && Math.abs( size( draft[ w ] ).w - size( live[ w ] ).w ) > 1 );
 	if ( ! apart.length ) {
 		return [];
 	}
-	const want = Object.fromEntries( apart.map( ( w ) => [ w, share( draft[ w ] ) ] ) );
-	return [ { status: 'op', prop: 'card-width', why: `${ target.tpl } cards are ${ Object.values( want ).join('/') }% of the row`, writes: [ { attr: 'cardWidth', value: tiered( saved, 'cardWidth', want ) } ], checks: apart.map( ( w ) => ( { width: Number( w ), items: 'w', want: `${ size( draft[ w ] ).w }px` } ) ) } ];
+	const want = Object.fromEntries( apart.map( ( w ) => [ w, share( w ) ] ) );
+	return [ { status: 'op', prop: 'card-width', why: `${ target.tpl } cards are ${ Object.values( want ).join( '/' ) }% of the ${ apart.every( ( w ) => Number( w ) < narrowBelow ) ? 'swipe row' : 'viewport (the swipe row below the switch)' }`, writes: [ { attr: 'cardWidth', value: tiered( saved, 'cardWidth', want ) } ], checks: apart.map( ( w ) => ( { width: Number( w ), items: 'w', want: `${ size( draft[ w ] ).w }px` } ) ) } ];
 }
 
 // The pinned row of a timeline: its cap and side space are the timeline's own panel settings.

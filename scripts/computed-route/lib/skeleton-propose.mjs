@@ -216,6 +216,29 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const pin = pins.find( ( p ) => p.track === tplOf( panel.track ) );
 		pin && stripHints( { panel, strips: stripElements( { pin, m, tplOf } ), own: m.shownAt( panel.track ), m } ).forEach( ( x ) => stripPrompts.set( x.key, panel ) );
 	} );
+	// The held stage a pinned timeline slides its track in, and the tall wrapper that is the draft's scroll distance: the block holds
+	// its own stage and sets its own pin length (panelPinLength, panelPinTail), so both are unwrapped and the timeline is built where
+	// they stood. A stage that holds the track, a wrapper that holds only that stage, and neither decided by the client
+	// (`rules.pinnedPanelRow.unwrapStage`). Keyed by element key.
+	const pinStages = new Map();
+	R.pinnedPanelRow?.unwrapStage && pins.forEach( ( p ) => {
+		const track = m.els.find( ( x ) => tplOf( x ) === p.track && cls.classify( x, null ).candidates[ 0 ]?.block === R.pinnedPanelRow.block );
+		const stage = track ? m.els.find( ( x ) => tplOf( x ) === p.section ) : null;
+		const inside = ( a, b ) => {
+			for ( let up = m.byKey[ b.parentKey ]; up; up = m.byKey[ up.parentKey ] ) {
+				if ( up === a ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		if ( ! stage || ! inside( stage, track ) || 'client decision' === overrides( stage, m.words( stage ) )?.source ) {
+			return;
+		}
+		pinStages.set( stage.key, { why: R.pinnedPanelRow.unwrapStage.stage, track: track.key } );
+		const wrapper = m.byKey[ stage.parentKey ];
+		wrapper && 1 === m.blockKids( wrapper ).length && ! m.words( wrapper ) && 'client decision' !== overrides( wrapper, '' )?.source && pinStages.set( wrapper.key, { why: R.pinnedPanelRow.unwrapStage.wrapper, track: track.key } );
+	} );
 	// The layer and ring of a pointer-tracked image reveal, by template key (lib/skeleton-peek-layer.mjs, `rules.cursorRevealLayer`): the card's cursor-field effect draws them.
 	const reveals = R.cursorRevealLayer ? peekReveals( { records: animations?.records || [], factRecord } ) : new Map();
 	// The layers absorbed into a card, each with the card and the layer's image: { layer, card, image: { key, id } | null }.
@@ -240,6 +263,13 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			record( e, { action: 'absorbed', reason: `drawn by ${ R.pinnedPanelRow.block }: ${ why }`, source: 'rule pinnedPanelRow', rule: 'pinnedPanelRow', confidence: 1, candidates: [], into: panel.track.key } );
 			absorbSubtree( e, { block: R.pinnedPanelRow.block, key: panel.track.key }, why, 'pinnedPanelRow' );
 			return null;
+		}
+		// The held stage and the tall pin wrapper of a pinned timeline are the block's own pin (rules.pinnedPanelRow.unwrapStage).
+		const pinStage = pinStages.get( e.key );
+		if ( pinStage ) {
+			// The block holds its own stage: the stage's centring, its viewport-wide width and its overflow are the pinned timeline's own layout.
+			record( e, { action: 'unwrap', rule: 'pinnedPanelRow', source: 'rule pinnedPanelRow', reason: pinStage.why, confidence: 1, candidates: [], conserve: [ { kind: 'host-layout', node: pinStage.track, looks: [ 'layout' ] }, { kind: 'host-band', node: pinStage.track, looks: [ 'width' ] } ] } );
+			return buildChildren( e, parentBlock );
 		}
 		// The prompt beside the track's touch strip is the track's hint for the widths the strip is drawn at (rules.pinnedPanelRow).
 		const prompt = 'client decision' !== overrides( e, m.words( e ) )?.source ? stripPrompts.get( e.key ) : null;

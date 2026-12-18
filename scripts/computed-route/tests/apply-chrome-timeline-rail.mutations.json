@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "const gradient = gradientOf( line );",
+		"replace": "const gradient = null;",
+		"why": "the gradient the draft paints the rail with would never be written"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "shown( draft[ w ] ) && ! shown( lines[ w ] ) )",
+		"replace": "shown( draft[ w ] ) && shown( lines[ w ] ) )",
+		"why": "a width where the rail shows would be listed as hidden"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "[ TIER[ w ], true ] ) );\n\tconst hide",
+		"replace": "[ TIER[ w ], false ] ) );\n\tconst hide",
+		"why": "a hidden width would be written as shown"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "'scroll-into-view' === r.trigger?.type &&",
+		"replace": "",
+		"why": "a draw record that is not a scroll-into-view would still draw the rail in"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "includes( id ) )",
+		"replace": "includes( id + 1 ) )",
+		"why": "a draw record of another element would draw the rail in"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "{ attr: 'connectorDrawMs', value: r.duration_ms }",
+		"replace": "{ attr: 'connectorDrawMs', value: r.delay_ms }",
+		"why": "the draw-in would take the delay as its time"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "{ attr: 'connectorDrawDelayMs', value: r.delay_ms }",
+		"replace": "{ attr: 'connectorDrawDelayMs', value: r.duration_ms }",
+		"why": "the draw-in would take the time as its delay"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "'X' === axis && vertical ? 90 : 'Y' === axis && ! vertical ? 180 : null",
+		"replace": "null",
+		"why": "a sideways draw on a vertical rail would keep the default downward sweep"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "/^(?:ease|ease-out|linear)?$/.test( r.easing ?? '' ) ||",
+		"replace": "",
+		"why": "a custom easing would pass without its named gap"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "saved.connectorHidden ? [ { attr: 'connectorHidden', unset: true } ] : [];",
+		"replace": "[];",
+		"why": "a stale hidden setting would stay when the rail now shows everywhere"
+	},
+	{
+		"file": "lib/apply-chrome-state.mjs",
+		"find": "saved.connectorColourGradient ? [ { attr: 'connectorColourGradient', unset: true } ] : [];",
+		"replace": "[];",
+		"why": "a stale gradient would stay when the rail is now flat"
+	}
+]

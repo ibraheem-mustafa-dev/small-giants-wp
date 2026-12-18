@@ -28,5 +28,41 @@
 		"find": "const apart = stated.filter( ( w ) => ! innerHeld( w ) );",
 		"replace": "const apart = stated.filter( ( w ) => ! innerHeld( w ) || true );",
 		"why": "the held widths would be written again"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "'horizontal' !== saved.orientation",
+		"replace": "false",
+		"why": "a vertical timeline would be given a card width it never reads"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "'carousel' === saved.mobileLayout ? size( live[ w ] )?.parentW : null",
+		"replace": "size( draft[ w ] )?.parentW",
+		"why": "the swipe share would be taken of the draft's own row"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": ": Number( w ) );\n\tconst share",
+		"replace": ": size( live[ w ] )?.parentW );\n\tconst share",
+		"why": "the wide share would be taken of the row, not the viewport"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "Number( w ) < narrowBelow ? (",
+		"replace": "Number( w ) < 768 ? (",
+		"why": "a saved collapsePoint would not move the switch between the row and the viewport"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "* 1000 ) / 10 : null",
+		"replace": "* 100 ) / 100 : null",
+		"why": "the share would not be given to a tenth of a percent"
+	},
+	{
+		"file": "lib/apply-family-width.mjs",
+		"find": "share( w ) < 100 &&",
+		"replace": "",
+		"why": "a card as wide as its row would still be written"
 	}
 ]

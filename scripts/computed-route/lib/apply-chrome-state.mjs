@@ -180,11 +180,52 @@ export const connectorLine = ( { target, recordsIndex } ) => {
 
 const LINE_RULE = /[^{}@]*::?(?:before|after)\s*\{[^{}]*\}\s*/g;
 
-// The timeline's rail: its dashed or dotted style from the draft's drawn line.
-function timelineRail( { saved, draft, aux, target } ) {
-	const line = Object.values( aux )[ 0 ]?.[ TIER_WIDTHS[ 0 ] ];
-	const writes = shown( line ) && draft[ TIER_WIDTHS[ 0 ] ]?.box ? lineStyleWrites( line, saved ) : [];
-	return writes.length ? [ settle( { prop: 'connectorLineStyle', why: `${ target.tpl } draws a ${ lineStyleOf( line ) || 'solid' } rail`, saved, writes } ) ] : [];
+// The record that draws the rail in when it scrolls into view (a scaleX or scaleY from 0), with the axis it grows along: the one
+// whose element is the aux line (the aux key is its template key, Root/<id>#0).
+const railDraw = ( ctx ) => {
+	const id = Number( /^Root\/(\d+)#/.exec( Object.keys( ctx.aux )[ 0 ] ?? '' )?.[ 1 ] );
+	for ( const r of recordsOf( ctx, 'reach' ) ) {
+		const axis = ( r.properties || [] ).map( ( p ) => 'transform' === p.property ? /scale([XY])\(0\)/.exec( p.from ?? '' )?.[ 1 ] : null ).find( Boolean );
+		if ( axis && 'scroll-into-view' === r.trigger?.type && [].concat( r.element?.template_tpl_id ?? [] ).map( Number ).includes( id ) ) {
+			return { record: r, axis };
+		}
+	}
+	return null;
+};
+
+// The timeline's rail, from the draft's drawn line (the aux element connectorLine finds): its dashed or dotted style, its gradient,
+// the widths it is not drawn at (connectorHidden, as the process steps keep it) and its draw-in when the page scrolls to it
+// (connectorDrawIn with the record's time and delay; the angle only where the axis it grows along is not the one the block's
+// orientation sweeps along by default). The block draws the draw-in with the site's entrance easing: a draft easing that
+// differs is a named gap.
+function timelineRail( ctx ) {
+	const { saved, draft, aux, target } = ctx;
+	const lines = Object.values( aux )[ 0 ];
+	const top = TIER_WIDTHS[ 0 ];
+	const line = lines?.[ top ];
+	const drawn = shown( line ) && draft[ top ]?.box;
+	const out = [];
+	const style = drawn ? lineStyleWrites( line, saved ) : [];
+	style.length && out.push( settle( { prop: 'connectorLineStyle', why: `${ target.tpl } draws a ${ lineStyleOf( line ) || 'solid' } rail`, saved, writes: style } ) );
+	if ( ! lines || ! drawn ) {
+		return out;
+	}
+	const gradient = gradientOf( line );
+	const paint = gradient ? [ { attr: 'connectorColourGradient', value: gradient } ] : saved.connectorColourGradient ? [ { attr: 'connectorColourGradient', unset: true } ] : [];
+	paint.length && out.push( settle( { prop: 'connectorColourGradient', why: `${ target.tpl } paints its rail ${ gradient ?? 'flat' }`, saved, writes: paint } ) );
+	const gone = Object.fromEntries( TIER_WIDTHS.filter( ( w ) => shown( draft[ w ] ) && ! shown( lines[ w ] ) ).map( ( w ) => [ TIER[ w ], true ] ) );
+	const hide = Object.keys( gone ).length ? [ { attr: 'connectorHidden', value: gone } ] : saved.connectorHidden ? [ { attr: 'connectorHidden', unset: true } ] : [];
+	hide.length && out.push( settle( { prop: 'connectorHidden', why: `${ target.tpl } draws no rail at ${ Object.keys( gone ).join( ', ' ) || 'no width' }`, saved, writes: hide } ) );
+	const draw = railDraw( ctx );
+	if ( draw ) {
+		const { record: r, axis } = draw;
+		const vertical = 'vertical' === ( saved.orientation ?? 'vertical' );
+		const angle = 'X' === axis && vertical ? 90 : 'Y' === axis && ! vertical ? 180 : null;
+		const writes = [ { attr: 'connectorDrawIn', value: true }, ...( r.duration_ms > 0 ? [ { attr: 'connectorDrawMs', value: r.duration_ms } ] : [] ), ...( r.delay_ms > 0 ? [ { attr: 'connectorDrawDelayMs', value: r.delay_ms } ] : [] ), ...( null === angle ? [] : [ { attr: 'connectorDrawAngle', value: angle } ] ) ];
+		out.push( settle( { prop: 'connectorDrawIn', why: `${ target.tpl } draws its rail in over ${ r.duration_ms }ms after ${ r.delay_ms ?? 0 }ms when it scrolls into view (${ r.id })`, saved, writes, record: r.id } ) );
+		/^(?:ease|ease-out|linear)?$/.test( r.easing ?? '' ) || out.push( { status: 'no-setting', prop: 'connectorDrawIn', why: `${ r.id } eases the draw-in with ${ r.easing }; the block draws it with the site's entrance easing` } );
+	}
+	return out;
 }
 
 // The timeline's date circle on hover. A draft whose hover sits on the circle itself (a style-hover record on an element of the

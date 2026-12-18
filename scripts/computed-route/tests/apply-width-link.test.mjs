@@ -131,12 +131,45 @@ test( 'width: a gallery whose tiles are shorter than the draft takes tileMinHeig
 	assert.deepEqual( width.decide( { target, draft, live: draft, saved: {}, block: 'sgs/gallery', db } ), [] );
 } );
 
-test( 'width: a swipeable timeline card narrower than the track takes its share as cardWidth', () => {
+const sideways = { orientation: 'horizontal', mobileLayout: 'carousel', collapsePoint: 1024 };
+
+test( 'width: a swipeable timeline card narrower than the track takes its share of the live swipe row as cardWidth', () => {
 	const draft = { 1440: f(), 768: f( { items: { n: 5, w: 349, h: 200, parentW: 688 } } ), 375: f( { items: { n: 5, w: 281, h: 200, parentW: 335 } } ) };
 	const live = { 1440: f(), 768: f( { items: { n: 5, w: 320, h: 200, parentW: 688 } } ), 375: f( { items: { n: 5, w: 285, h: 200, parentW: 335 } } ) };
-	const [ item ] = width.decide( { target, draft, live, saved: {}, block: 'sgs/timeline', db } );
-	assert.deepEqual( item.writes[ 0 ].value, { tablet: 51, mobile: 84 } );
-	assert.equal( width.decide( { target, draft, live: draft, saved: {}, block: 'sgs/timeline', db } ).length, 0 );
+	const [ item ] = width.decide( { target, draft, live, saved: sideways, block: 'sgs/timeline', db } );
+	assert.deepEqual( item.writes[ 0 ].value, { tablet: 50.7, mobile: 83.9 } );
+	assert.equal( width.decide( { target, draft, live: draft, saved: sideways, block: 'sgs/timeline', db } ).length, 0 );
+} );
+
+test( 'width: MUST FAIL on a share of the draft\'s own row, the tablet card is a share of the live row (draft 394 of 704, live row 748)', () => {
+	const draft = { 1440: f(), 768: f( { items: { n: 5, w: 394, h: 200, parentW: 704 } } ), 375: f() };
+	const live = { 1440: f(), 768: f( { items: { n: 5, w: 419, h: 200, parentW: 748 } } ), 375: f() };
+	const [ item ] = width.decide( { target, draft, live, saved: sideways, block: 'sgs/timeline', db } );
+	assert.deepEqual( item.writes[ 0 ].value, { tablet: 52.7 } );
+	assert.equal( item.checks[ 0 ].want, '394px' );
+} );
+
+test( 'width: MUST FAIL on a share of the row at the wide width, the wide horizontal card is a share of the viewport', () => {
+	const draft = { 1440: f( { items: { n: 5, w: 900, h: 500, parentW: 4500 } } ), 768: f(), 375: f() };
+	const live = { 1440: f( { items: { n: 5, w: 1037, h: 500, parentW: 5200 } } ), 768: f(), 375: f() };
+	const [ item ] = width.decide( { target, draft, live, saved: sideways, block: 'sgs/timeline', db } );
+	assert.deepEqual( item.writes[ 0 ].value, { desktop: 62.5 } );
+} );
+
+test( 'width: negative control, a card as wide as the swipe row takes no share', () => {
+	const draft = { 1440: f(), 768: f( { items: { n: 5, w: 688, h: 200, parentW: 688 } } ), 375: f() };
+	const live = { 1440: f(), 768: f( { items: { n: 5, w: 600, h: 200, parentW: 688 } } ), 375: f() };
+	assert.equal( width.decide( { target, draft, live, saved: sideways, block: 'sgs/timeline', db } ).length, 0 );
+} );
+
+test( 'width: negative control, a vertical timeline, a stacked narrow form and the default switch at 768 take no swipe-row share', () => {
+	const draft = { 1440: f(), 768: f( { items: { n: 5, w: 349, h: 200, parentW: 688 } } ), 375: f( { items: { n: 5, w: 281, h: 200, parentW: 335 } } ) };
+	const live = { 1440: f(), 768: f( { items: { n: 5, w: 320, h: 200, parentW: 688 } } ), 375: f( { items: { n: 5, w: 285, h: 200, parentW: 335 } } ) };
+	assert.equal( width.decide( { target, draft, live, saved: {}, block: 'sgs/timeline', db } ).length, 0 );
+	assert.equal( width.decide( { target, draft, live, saved: { orientation: 'horizontal', collapsePoint: 1024 }, block: 'sgs/timeline', db } ).filter( ( i ) => 'card-width' === i.prop && i.writes[ 0 ].value.mobile ).length, 0 );
+	const [ item ] = width.decide( { target, draft, live, saved: { orientation: 'horizontal', mobileLayout: 'carousel' }, block: 'sgs/timeline', db } );
+	assert.deepEqual( Object.keys( item.writes[ 0 ].value ), [ 'tablet', 'mobile' ] );
+	assert.equal( item.writes[ 0 ].value.tablet, 45.4, 'at 768 with the default switch the timeline is in its wide form: a share of the viewport' );
 } );
 
 test( 'width: a fill op checks the live track count against the draft', () => {
