@@ -626,6 +626,25 @@ export function radiusCorners( raw ) {
 // it in the row's own shape, flat or per device (`sides`, lib/setting-record.mjs::sidesOf).
 export const isBoxRow = ( row, entry ) => !! row.box_family || 'box_only' === row.tier_shape || !! entry?.sides?.includes( 'tier_object' === row.tier_shape ? 'device' : 'flat' );
 
+// A per-device setting whose device value is a border object `{ width, style, colour }` (one setting paints the border's width,
+// style and colour: the framework row lists the three border properties of one edge set, or a border shorthand, and holds no
+// box family): each of the draft's border properties is one member of every device's object, never the device's whole value.
+// The row says so by itself, so no block or setting is named.
+const BORDER_PROPERTY = /^border(?:-(?:top|right|bottom|left))?(?:-(width|style|color))?$/;
+const MEMBER_OF = { width: 'width', style: 'style', color: 'colour' };
+export function isBorderObject( row ) {
+	if ( 'tier_object' !== row?.tier_shape || row.box_family ) {
+		return false;
+	}
+	const listed = listedProperties( row.css_property );
+	const parts = listed.map( ( p ) => BORDER_PROPERTY.exec( p ) );
+	return listed.length > 0 && parts.every( Boolean ) && ( parts.some( ( m ) => ! m[ 1 ] ) || new Set( parts.map( ( m ) => m[ 1 ] ) ).size > 1 );
+}
+
+// The member of a border object a draft property is (`border-bottom-style` is `style`), or null where the setting holds no border
+// object or the property is none of its members.
+export const borderMember = ( row, prop ) => ( isBorderObject( row ) ? MEMBER_OF[ BORDER_PROPERTY.exec( prop )?.[ 1 ] ] ?? null : null );
+
 // A longhand that reached its setting through the shorthand family (a corner reaching `border-radius`, a side reaching a
 // single-colour `border-color`, an `overflow-x` reaching `overflow`) is one part of the shape the setting holds, so its value
 // is folded with the element's other parts (`siblings`: { longhand: { width: value } }, a part the draft did not state coming
@@ -1020,10 +1039,12 @@ function resolveUnowned( input, ctx ) {
 		const f = fmt( t, resolveWeightKeyword( short, d ), def );
 		return f.error ? fmt( t, raw, def ) : f;
 	};
+	// A border object holds each of its members as a string: the draft's width, style or colour is formatted as one.
+	const member = borderMember( row, prop );
 	const out = {};
 	for ( const [ t, raw ] of Object.entries( tiers ) ) {
 		// A setting the record painted only with a bare number per device holds the px count (lib/setting-record.mjs::numberLeavesOf).
-		const def = 'flat_sibling' === row.tier_shape ? schema[ attr + ( 'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : 'number' === ctx.calibration.settings?.[ row.attr_name ]?.leaves ? { type: 'number' } : tierEnumDef( schema[ attr ], row );
+		const def = 'flat_sibling' === row.tier_shape ? schema[ attr + ( 'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : member ? { type: 'string' } : 'number' === ctx.calibration.settings?.[ row.attr_name ]?.leaves ? { type: 'number' } : tierEnumDef( schema[ attr ], row );
 		const f = fmtTier( t, raw, def );
 		if ( f.error ) {
 			return { gap: 'shape', detail: f.error };
@@ -1075,7 +1096,7 @@ function resolveUnowned( input, ctx ) {
 		// A size box keys each tier by the dimension: a setting printed as width and height (sgs/icon shapeSize) or as
 		// min-width and min-height (sgs/cart triggerSize, a floor) holds the property's dimension under `width` or `height`.
 		const dimension = isSizeBox( schema[ attr ] ) ? /^(?:min-)?(width|height)$/.exec( short )?.[ 1 ] : null;
-		writes.push( { attr, value: Object.fromEntries( Object.entries( out ).map( ( [ t, v ] ) => [ t, dimension ? { [ dimension ]: v } : boxed( v, t ) ] ) ), merge: 'deep' } );
+		writes.push( { attr, value: Object.fromEntries( Object.entries( out ).map( ( [ t, v ] ) => [ t, dimension ? { [ dimension ]: v } : member ? { [ member ]: v } : boxed( v, t ) ] ) ), merge: 'deep' } );
 	} else {
 		const vals = [ ...new Set( Object.values( out ).map( ( v ) => JSON.stringify( v ) ) ) ];
 		if ( 1 !== vals.length || undefined === vals[ 0 ] ) {

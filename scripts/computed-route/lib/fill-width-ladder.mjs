@@ -8,8 +8,9 @@
 //      it is written through the generic resolver, which formats it and checks it against the setting.
 //   2. A tier-shaped sibling: another setting of the block for the same property that paints the same element and holds a
 //      value per device (a tier object, or Tablet / Mobile siblings): the value of each device, written where it changes; a box
-//      setting (padding, margin) takes it through the resolver as one side of each device's box, never as a bare value; any
-//      other setting takes it only where it can hold it (holdsValue: a setting whose default holds a number takes numbers).
+//      setting (padding, margin) takes it through the resolver as one side of each device's box, and a border object (width,
+//      style and colour of each device) as one member of it, never as a bare value; any other setting takes it only where it
+//      can hold it (holdsValue: a setting whose default holds a number takes numbers, a border object takes objects).
 //   3. The block's own breakpoint setting: a block that draws its own narrow alternative under a width (the navigation's
 //      collapse point) takes the wide value; the narrow one is that alternative.
 //   4. A scoped `sgsCustomCss` @media rule on the instance (lib/fill-width-gate.mjs::scopedCssPuts), one rule per width
@@ -22,7 +23,7 @@
 // A row naming several nodes (`nodes`) is judged and written on each. Returns { writes, unmapped (the rows left), answered
 // (lib/fill-regap.mjs::answer: each row written or settled, with the read widths it answers), notes, ledger }.
 import { textHome, textPartHome } from './fill-text-home.mjs';
-import { ONE_VALUE_EVERY_WIDTH, LOOSE, isBoxRow, ownElementSetting, blockSchema } from './resolve.mjs';
+import { ONE_VALUE_EVERY_WIDTH, LOOSE, isBoxRow, isBorderObject, borderMember, ownElementSetting, blockSchema } from './resolve.mjs';
 import { pinEdges } from './resolve-enum.mjs';
 import { siblings, candidates, attrsFor } from './db.mjs';
 import { setAttr } from './tree.mjs';
@@ -112,6 +113,10 @@ export function holdsValue( db, block, attr, value ) {
 	const numeric = 'number' === typeof def || ( def && 'object' === typeof def && Object.values( def ).some( ( v ) => 'number' === typeof v ) );
 	// A device the value leaves unset (undefined or null) holds nothing to refuse.
 	const values = value && 'object' === typeof value ? Object.values( value ).filter( ( v ) => null != v ) : [ value ];
+	// A border object holds an object at every device: a bare width, style or colour would replace it whole.
+	if ( isBorderObject( row ) ) {
+		return values.every( ( v ) => v && 'object' === typeof v );
+	}
 	return ! numeric || values.every( ( v ) => '' !== String( v ).trim() && Number.isFinite( Number( v ) ) );
 }
 
@@ -358,12 +363,15 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 		}
 		// A box setting (padding, margin: one object of sides per device) is written through the resolver, which puts the
 		// side's value into each device's box; a bare value per device would replace the box, so it is never written here.
-		const box = isBoxRow( r, cal.settings?.[ r.attr_name ] );
+		// A border object (one object of width, style and colour per device) is the same: the resolver puts the value into its
+		// member of each device's object.
+		const box = isBoxRow( r, cal.settings?.[ r.attr_name ] ) || !! borderMember( r, prop );
 		if ( box ) {
 			const draft = Object.fromEntries( widths.filter( ( w ) => undefined !== tiers[ TIER_OF[ w ] ] ).map( ( w ) => [ w, values[ w ] ] ) );
 			const res = ask( draft );
 			if ( 'written' === res.status ) {
-				return took( res, 'width-ladder', `${ r.attr_name } holds a box per device, so the draft's ${ widths.map( ( w ) => `${ values[ w ] } at ${ w }` ).join( ', ' ) } is written into each device's box` );
+				const held = borderMember( r, prop ) ? "a border object per device, so the draft's" : "a box per device, so the draft's";
+				return took( res, 'width-ladder', `${ r.attr_name } holds ${ held } ${ widths.map( ( w ) => `${ values[ w ] } at ${ w }` ).join( ', ' ) } is written into each device's ${ borderMember( r, prop ) ? 'object' : 'box' }` );
 			}
 		}
 		const writes = 'flat_sibling' === r.tier_shape
