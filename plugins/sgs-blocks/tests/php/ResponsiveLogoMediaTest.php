@@ -243,4 +243,25 @@ final class ResponsiveLogoMediaTest extends TestCase {
 	public function test_without_a_draw_layer_there_is_no_animation_modifier(): void {
 		$this->assertStringNotContainsString( 'sgs-responsive-logo--animate', $this->logo( array( 'logoSource' => array( 'desktop' => self::DESKTOP ) ) ) );
 	}
+
+	/**
+	 * An automatic side margin does nothing to an inline-block box, so a logo whose margin holds `auto` on both sides is drawn as a block
+	 * (the footer logo the draft centres with `margin: 0 auto`, IN-033); a device that sets either side to a length draws it inline-block again.
+	 */
+	public function test_a_logo_with_auto_side_margins_is_drawn_as_a_block_and_a_length_takes_it_back(): void {
+		$source = array( 'desktop' => self::DESKTOP );
+		$plain  = $this->logo_css( array( 'logoSource' => $source ) );
+		$this->assertStringNotContainsString( 'display:', $plain, 'no auto margin: the logo stays inline-block (style.scss)' );
+		$one = $this->logo_css( array( 'logoSource' => $source, 'margin' => array( 'desktop' => array( 'left' => 'auto' ) ) ) );
+		$this->assertStringNotContainsString( 'display:block', $one, 'one auto side is not a centre' );
+		$auto = $this->logo_css( array( 'logoSource' => $source, 'margin' => array( 'desktop' => array( 'left' => 'auto', 'right' => 'auto' ) ) ) );
+		$this->assertMatchesRegularExpression( '/\.wp-block-sgs-responsive-logo\{display:block;\}/', $auto );
+		$back = $this->logo_css( array( 'logoSource' => $source, 'margin' => array( 'desktop' => array( 'left' => 'auto', 'right' => 'auto' ), 'mobile' => array( 'left' => '8px', 'right' => '8px' ) ) ) );
+		$this->assertMatchesRegularExpression( '/\.wp-block-sgs-responsive-logo\{display:block;\}/', $back );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^{}]*\.wp-block-sgs-responsive-logo\{display:inline-block;\}\}/', $back, 'the mobile tier states lengths, so it is inline-block again' );
+		$tablet = $this->logo_css( array( 'logoSource' => $source, 'margin' => array( 'tablet' => array( 'left' => 'auto', 'right' => 'auto' ) ) ) );
+		$this->assertDoesNotMatchRegularExpression( '/^[^@]*\.wp-block-sgs-responsive-logo\{display:block;\}/', $tablet, 'a tablet-only auto margin leaves the desktop base rule alone' );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^{}]*\.wp-block-sgs-responsive-logo\{display:block;\}\}/', $tablet );
+	}
 }
+

@@ -70,7 +70,7 @@ import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
 import { currentAttrKeys } from './lib/fill-current-attr.mjs';
 import { scrimWrites, drawerScrimBlocks } from './lib/fill-scrim.mjs';
-import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts } from './lib/fill-width-gate.mjs';
+import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts, belowBreakpointReads } from './lib/fill-width-gate.mjs';
 import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
 import { sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
@@ -88,7 +88,7 @@ import { formWrites, attrDef } from './lib/fill-form.mjs';
 import { formInsetWrites, foldFormInset } from './lib/fill-form-inset.mjs';
 import { formTileLookWrites } from './lib/fill-form-tile-look.mjs';
 import { heldBandWrites } from './lib/fill-held-band.mjs';
-import { bandSetting } from './lib/fill-band.mjs';
+import { bandSetting, fillBorderBoxBand } from './lib/fill-band.mjs';
 import { formDraftFolder } from './lib/fill-form-behaviour.mjs';
 import { listContentWrites, logicReader, applyChildren, markItemChildren } from './lib/fill-list-content.mjs';
 import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
@@ -396,6 +396,8 @@ export async function fillSurface( o ) {
 		result.settled.push( ...passSettled( result.unmapped, ladder.unmapped, 'width-ladder', ladder.answered ), ...passSettled( ladder.unmapped, dims.unmapped, 'dimension', dims.answered ), ...passSettled( dims.unmapped, partMargins.unmapped, 'part-margin', partMargins.answered ) );
 		result.unmapped = partMargins.unmapped;
 		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes );
+		// A px band cap the generic path wrote from a draft wrapper counts the band's side padding too, which is written by now (lib/fill-band.mjs::fillBorderBoxBand).
+		nodes.forEach( ( rec ) => fillBorderBoxBand( { db, flat, reads, out: result }, rec, refOf( flat[ rec.index ] ), nodeCal( rec.name, rec ) ) );
 		// A step between the read widths that a written per-device setting cannot hold, as a scoped @media rule at the draft's threshold (lib/fill-step-rungs.mjs).
 		const stepRungs = stepRungWrites( { nodes, flat, refOf, reads, writes: result.writes, scope: o.surface, entries: loadLedger( ledgerFile ) } );
 		addEntries( ledgerFile, stepRungs.ledger );
@@ -515,7 +517,7 @@ export async function fillSurface( o ) {
 		result.writes.push( ...megaAlign.writes );
 		result.notes.push( ...megaAlign.notes );
 		// A header menu's button face (icon, word or both) per width, and its word, from what the draft's button draws (lib/fill-burger-trigger.mjs).
-		const triggerFace = burgerTriggerWrites( { nodes, flat, refOf, reads, paintedWidthOf: ( rec, part, w ) => {
+		const triggerFace = burgerTriggerWrites( { nodes, flat, refOf, reads, widen: ( rec, snaps ) => belowBreakpointReads( { db, block: rec.name, attributes: flat[ rec.index ]?.attributes, snaps } ), paintedWidthOf: ( rec, part, w ) => {
 			const n = parseFloat( defaultPaint( nodeCal( rec.name, rec ), part.slot, 'width', ( x, y ) => LOOSE( x ) === LOOSE( y ) )[ w ] );
 			return Number.isFinite( n ) ? n : undefined;
 		}, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => {

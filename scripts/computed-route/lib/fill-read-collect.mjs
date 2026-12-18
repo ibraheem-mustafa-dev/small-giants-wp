@@ -35,11 +35,15 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 	for ( const j of roots ) {
 		const el = resolve( j.finder );
 		el?.setAttribute( 'data-fill-owner', String( j.owner ) );
+		// A width alternative stands for its node's root: its element keeps its own layout (parity/lib/collect.mjs::collectPair).
+		el && j.layoutSelf && el.setAttribute( 'data-fill-layout-self', '1' );
 		el && rooted.add( el );
 	}
 	for ( const j of jobs.filter( ( x ) => ! roots.has( x ) ) ) {
 		const el = resolve( j.finder );
 		el && ! rooted.has( el ) && el.setAttribute( 'data-fill-owner', String( j.owner ) );
+		// A part of a node (a slot target) is marked, so a width alternative's own layout never descends into it (parity/lib/collect.mjs).
+		el && ! rooted.has( el ) && ! j.stampOnly && el.setAttribute( 'data-fill-part', '1' );
 	}
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );

@@ -1,6 +1,38 @@
 [
-	{"file": "lib/fill-width-gate.mjs", "find": "starts( w ) < point );", "replace": "starts( w ) <= point );", "why": "a breakpoint on the tablet/desktop edge also writes the desktop tier"},
-	{"file": "lib/fill-width-gate.mjs", "find": "readWidths.filter( ( w ) => w > widest &&", "replace": "readWidths.filter( ( w ) => w !== widest &&", "why": "a narrower read is overwritten by the widest one"},
-	{"file": "lib/fill-resolve-element.mjs", "find": "snaps = belowBreakpointReads( { db: st.db, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, snaps, readWidths: READ_WIDTHS } );", "replace": "", "why": "the reads are never widened to the tier holding the breakpoint"},
-	{"file": "lib/fill-width-gate.mjs", "find": "const point = own ? attributes?.[ own ] : null;", "replace": "const point = 1060;", "why": "a block with no breakpoint of its own is widened too"}
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "starts( w ) < point );",
+		"replace": "starts( w ) <= point );",
+		"why": "a breakpoint on the tablet/desktop edge also writes the desktop tier"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "readWidths.filter( ( w ) => w > widest &&",
+		"replace": "readWidths.filter( ( w ) => w !== widest &&",
+		"why": "a narrower read is overwritten by the widest one"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "snaps = belowBreakpointReads( { db: st.db, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, snaps, readWidths: READ_WIDTHS } );",
+		"replace": "",
+		"why": "the reads are never widened to the tier holding the breakpoint"
+	},
+	{
+		"file": "lib/fill-width-gate.mjs",
+		"find": "const point = own ? attributes?.[ own ] : null;",
+		"replace": "const point = 1060;",
+		"why": "a block with no breakpoint of its own is widened too"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "declared[ w ] = { ...declared[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };",
+		"replace": "declared[ w ] = { ...declared[ w ] };",
+		"why": "a width the read is carried to has no declared read, so a declared height there is a used size"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "const carried = Object.keys( snaps ).filter( ( w ) => ! ( w in drawn ) );",
+		"replace": "const carried = [];",
+		"why": "the declared reads are never carried with the snaps"
+	}
 ]

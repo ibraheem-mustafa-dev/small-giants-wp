@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/fill-read-alternates.mjs",
+		"find": "layoutSelf: true,",
+		"replace": "layoutSelf: false,",
+		"why": "the width alternative's root read descends into the menu's button again"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "el && ! rooted.has( el ) && ! j.stampOnly && el.setAttribute( 'data-fill-part', '1' );",
+		"replace": "",
+		"why": "a part of the node is never marked, so the layout read cannot tell it from the node's own layout"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "el && j.layoutSelf && el.setAttribute( 'data-fill-layout-self', '1' );",
+		"replace": "",
+		"why": "the collector is never told to keep an alternative's layout on its own element"
+	},
+	{
+		"file": "../parity/lib/collect.mjs",
+		"find": "if ( up.hasAttribute?.( 'data-fill-part' ) ) {",
+		"replace": "if ( true ) {",
+		"why": "any inner element, not only a part, pulls the layout back to the root"
+	}
+]

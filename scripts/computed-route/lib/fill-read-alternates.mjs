@@ -25,6 +25,7 @@ export function alternateJobs( nodes ) {
 			mark: null,
 			owner: n.index,
 			root: true,
+			layoutSelf: true,
 			own: n.children.length > 0 || !! n.itemChildren,
 			alt: { of: root.id, key: a.key },
 		} ) ) : [];

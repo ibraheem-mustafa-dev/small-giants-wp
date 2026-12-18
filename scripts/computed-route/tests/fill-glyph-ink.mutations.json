@@ -88,5 +88,65 @@
 		"find": "setTimeout( () => ctl.abort(), 3000 )",
 		"replace": "setTimeout( () => ctl.abort(), 3000000 )",
 		"why": "the cut-off is so long the read waits on a hung asset"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "while ( steps.length > 1 && /^(?:svg|img)$/i.test( steps.at( -1 ) ) ) {",
+		"replace": "while ( false ) {",
+		"why": "a drawing inside the part (`.sgs-icon__glyph > svg`) names no part, so it is sized by its box"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "const source = icon.source ? attributes[ icon.source ] || icon.sourceDefault : savedSvg ? 'custom' : 'lucide';",
+		"replace": "const source = icon.source ? attributes[ icon.source ] : savedSvg ? 'custom' : 'lucide';",
+		"why": "a block whose source setting is unset is read as drawing nothing instead of its default source"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "const source = icon.source ? attributes[ icon.source ] || icon.sourceDefault : savedSvg ? 'custom' : 'lucide';",
+		"replace": "const source = icon.source ? attributes[ icon.source ] || icon.sourceDefault : 'lucide';",
+		"why": "a button's saved svg is ignored: its Lucide name is taken over the svg the block draws"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( 'brand' === source && icon.brand ) {",
+		"replace": "if ( false ) {",
+		"why": "a brand icon (sgs/icon, WhatsApp) is sized by its box"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( 'lucide' === source && icon.lucide ) {",
+		"replace": "if ( false ) {",
+		"why": "a Lucide icon (sgs/icon, sgs/button) is sized by its box"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "return /<svg\\b/i.test( saved ) ? saved : null;",
+		"replace": "return null;",
+		"why": "a saved custom svg is sized by its box"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "const glyph = brandBySlug( String( attributes[ icon.brand ] ?? '' ).toLowerCase().replace( /[^a-z0-9-]/g, '' ) )?.glyph;",
+		"replace": "const glyph = brandBySlug( 'whatsapp' )?.glyph;",
+		"why": "every brand icon is read as the WhatsApp mark"
+	},
+	{
+		"file": "data/glyph-parts.json",
+		"find": "\"sgs/button\": {",
+		"replace": "\"sgs/button-x\": {",
+		"why": "the button's icon part is not named"
+	},
+	{
+		"file": "data/glyph-parts.json",
+		"find": "\"sgs/icon\": {",
+		"replace": "\"sgs/icon-x\": {",
+		"why": "the icon block's glyph parts are not named"
+	},
+	{
+		"file": "data/glyph-parts.json",
+		"find": "\"sgs/social-icons\": {",
+		"replace": "\"sgs/social-icons-off\": {",
+		"why": "the row's glyph part is not named, so a generated icon row is sized at the draft box"
 	}
 ]

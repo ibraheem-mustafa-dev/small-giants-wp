@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "Object.keys( draft ).filter( ( w ) => ! cloneLays( w ) ).flatMap",
+		"replace": "Object.keys( draft ).flatMap",
+		"why": "a width where the clone paints a gap would be judged inapplicable by the draft box and settled equal, leaving the block's default gap"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "GAP_PROPS.includes( prop ) && cloneGapPaints( calibration, slots[ 0 ] ?? '', Number( w ), prop )",
+		"replace": "false",
+		"why": "cloneLaysAt would never say the clone paints a gap"
+	},
+	{
+		"file": "lib/fill-prop.mjs",
+		"find": "GAP_PROPS.includes( prop ) && cloneGapPaints( calibration, slots[ 0 ] ?? '', Number( w ), prop )",
+		"replace": "cloneGapPaints( calibration, slots[ 0 ] ?? '', Number( w ), prop ) || true",
+		"why": "every property would count as painted by the clone and no inapplicable width would ever be listed"
+	}
+]

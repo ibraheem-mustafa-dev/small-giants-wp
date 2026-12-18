@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "return a.level || a.tagName || schema.level?.default || schema.tagName?.default ||",
+		"replace": "return a.level || a.tagName ||",
+		"why": "a heading with its level unset would take the tag its calibration fixture was measured at"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "a.level || a.tagName || schema.level?.default",
+		"replace": "schema.level?.default || a.level || a.tagName",
+		"why": "the block's default level would outrank the level the node sets"
+	}
+]

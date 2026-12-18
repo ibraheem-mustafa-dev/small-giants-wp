@@ -387,6 +387,11 @@ export function makeUnits( ctx ) {
 		} ).map( ( [ setting ] ) => setting );
 		const linkSlots = 'a' === first?.tag && node.draftRef && ctx.calSettings ? itemSlots( { finder: finder( first ), settings: [ ...( LL?.itemSlots || [] ), ...uniform ], calibrated: ctx.calSettings( slug ) } ).slots : {};
 		Object.keys( linkSlots ).length && ( node.draftSlots = { ...node.draftSlots, ...linkSlots } );
+		// With no host the first link is the list's root as well as its first item, so a setting read at the link by its own values
+		// (itemPaddingBlock) is also what the root's read of the link would write: the root leaves that family to the item part, or the
+		// padding would pad the whole list again (lib/fill-child-held.mjs::rootApartWrites).
+		const apart = [ ...new Set( uniform.flatMap( ( s ) => LL.itemSlotsUniform[ s ].map( ( p ) => p.split( '-' )[ 0 ] ) ) ) ];
+		! host && Object.keys( linkSlots ).length && apart.length && ( node.draftRootApart = apart );
 		// Each item's own marker is read at the draft element that draws it, at that copy's marker part (lib/fill-list-marker.mjs).
 		const markers = markerSlotsOf( slug, els.filter( ( l ) => ! removedBy( l ) ), host ?? first );
 		Object.keys( markers ).length && node.draftRef && ( node.draftSlots = { ...node.draftSlots, ...markers } );

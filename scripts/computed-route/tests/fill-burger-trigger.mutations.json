@@ -118,5 +118,23 @@
 		"find": "undefined === node.attributes?.[ ICON_WIDTH ] ) {",
 		"replace": "true ) {",
 		"why": "a width an earlier pass wrote is overwritten"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "const extra = Object.keys( widen( rec, buttonAt ) ).map( Number ).filter( ( w ) => ! ( w in buttonAt ) );",
+		"replace": "const extra = [];",
+		"why": "a menu's own breakpoint never widens the button's reads, so the desktop tier keeps the block default"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "const from = Math.max( ...Object.keys( buttonAt ).map( Number ) );",
+		"replace": "const from = Math.min( ...Object.keys( buttonAt ).map( Number ) );",
+		"why": "the added widths copy the narrowest read, not the widest drawn one"
+	},
+	{
+		"file": "lib/fill-burger-trigger.mjs",
+		"find": "reads.widths[ from ]?.[ t.id ] ?? { missing: true }",
+		"replace": "reads.widths[ from ]?.[ parts.button.id ] ?? { missing: true }",
+		"why": "every part takes the button's read as its own"
 	}
 ]

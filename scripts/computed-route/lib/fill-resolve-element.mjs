@@ -177,7 +177,19 @@ export function ownerKeeps( st, rec, ref, target, prop, w, settingSlot, words = 
 // One element's properties at one slot, every one that differs. layer: '::before' | '::after' for a painted pseudo layer.
 export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	// A part drawn only below the block's own breakpoint takes its read at every tier up to the one holding that breakpoint.
+	const drawn = snaps;
 	snaps = belowBreakpointReads( { db: st.db, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, snaps, readWidths: READ_WIDTHS } );
+	// A width the read is carried to also carries what the draft's code declares there (a declared height is the draft's value, a
+	// used size is none): the declared read of the width the snap was copied from.
+	const carried = Object.keys( snaps ).filter( ( w ) => ! ( w in drawn ) );
+	if ( carried.length ) {
+		const declared = { ...st.reads.declared };
+		for ( const w of carried ) {
+			const from = Object.keys( drawn ).find( ( k ) => drawn[ k ] === snaps[ w ] );
+			declared[ w ] = { ...declared[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };
+		}
+		st = Object.assign( Object.create( st ), { reads: { ...st.reads, declared } } );
+	}
 	const slot = `${ target.slot }${ layer || '' }`;
 	// Fill's list without the context reads (direction, column-count, column-width: read so canon() and the equivalence
 	// rules can judge a value) and the tie reads (TIE_PROPS: read so the resolver can break a tie), never written from the
@@ -189,7 +201,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	// The element's context per width for canon() (lib/fill-held.mjs::elementContext); a painted layer is judged without one.
 	const contextAt = ( w ) => ( layer ? {} : elementContext( st, rec, target, w ) );
 	// A block's layout setting describes the element laying out its children: a draft wrapper around a grid reads as the grid.
-	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? s.layoutDisplay : s.styles?.[ p ] ) );
+	// A flex container's `justify-content: normal` lays its items out from the main-start edge (CSS Box Alignment 3 §5.1): it is the
+	// `flex-start` a block setting holds, so it is read as that (the block's settings hold no `normal`, and a narrower tier that returns
+	// to the start edge after a centred desktop tier would otherwise write nothing and keep the centring).
+	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? s.layoutDisplay : ( 'justify-content' === p && 'normal' === s.styles?.[ p ] && /(^|-)flex$/.test( s.layoutDisplay || '' ) ? 'flex-start' : s.styles?.[ p ] ) ) );
 	const fontPx = Object.fromEntries( Object.entries( snaps ).map( ( [ w, s ] ) => [ w, parseFloat( s.styles?.[ 'font-size' ] ) ] ).filter( ( [ , v ] ) => v ) );
 	// A value that paints nothing at a width (lib/fill-prop.mjs::notPainted: a gap on a box laying out no flex or grid items,
 	// an outline or border side with no width, a decoration with no line, a 0s transition) is left out there and recorded
@@ -221,7 +236,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	const gapProp = {};
 	// The side margins the draft's box leaves room for (lib/fill-auto-centre.mjs): written as `auto` on the root, never settled as the used size.
 	const autoM = layer ? null : autoMargins( { st, rec, target, snaps, cal } );
-	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set() } ) );
+	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set(), 'margin-top': new Set(), 'margin-bottom': new Set() } ) );
 	// Four equal corner radii are read as the one `border-radius` they make, unless the ledger decides one of the corners.
 	const radius = layer ? null : mergedRadius( allDrafts );
 	const merged = radius && ! RADIUS_CORNERS.some( ( c ) => {
@@ -350,7 +365,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// An auto side margin computes to the px that centres the box: the used size, not a margin the draft sets, except where the
 		// box leaves room beside it on that side (or a self-alignment centres or ends it): there the margin is written as `auto`.
 		let autoWritten = [];
-		if ( ! layer && /^margin-(left|right)$/.test( prop ) ) {
+		if ( ! layer && /^margin-(left|right|top|bottom)$/.test( prop ) ) {
 			const room = autoM?.[ prop ] ?? new Set();
 			const declaredAuto = Object.keys( draft ).filter( ( w ) => 'auto' === st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] );
 			autoWritten = Object.keys( draft ).filter( ( w ) => room.has( Number( w ) ) );

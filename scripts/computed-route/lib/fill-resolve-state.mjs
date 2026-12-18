@@ -190,12 +190,14 @@ export function makeState( o ) {
 	};
 }
 
-// The element tag a node paints, for the theme's element styles: a heading's level, a block's tag, else the root tag
+// The element tag a node paints, for the theme's element styles: a heading's level, a block's tag, the block's own default level or tag
+// (a heading with its level unset renders the schema's `h2`, not the level its calibration fixture was measured at), else the root tag
 // calibration saw.
 const tagOf = ( st, rec, cal ) => {
 	const a = st.flat[ rec.index ].attributes || {};
+	const schema = blockSchema( rec.name ) || {};
 	// The root's tag is recorded per width (`elements[''][1440]._tag`), the same at every width.
-	return a.level || a.tagName || Object.values( cal?.elements?.[ '' ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase();
+	return a.level || a.tagName || schema.level?.default || schema.tagName?.default || Object.values( cal?.elements?.[ '' ] || {} ).find( ( v ) => v?._tag )?._tag?.toLowerCase();
 };
 
 // The value an ancestor's element shows for an inherited property at a width, nearest first. A line height is inherited
