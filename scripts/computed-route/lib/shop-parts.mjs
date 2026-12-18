@@ -196,7 +196,7 @@ export function matchSurface( kind, units, vocab ) {
 		return {
 			id: p.id,
 			label: p.label,
-			home: 'setting' === h.type ? { type: h.type, block: h.block, settings: h.resolved } : Object.fromEntries( Object.entries( h ).filter( ( [ k ] ) => 'resolved' !== k ) ),
+			home: 'setting' === h.type ? { type: h.type, block: h.block, settings: h.resolved, ...( h.part ? { part: h.part } : {} ) } : Object.fromEntries( Object.entries( h ).filter( ( [ k ] ) => 'resolved' !== k ) ),
 			write: value ? { ...( h.also || {} ), [ h.resolved[ 0 ] ]: value } : null,
 			by: [ ...p.by ].sort(),
 			units: p.units.length,

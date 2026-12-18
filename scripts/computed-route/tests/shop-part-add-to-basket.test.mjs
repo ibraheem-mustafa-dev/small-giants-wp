@@ -75,7 +75,7 @@ test( 'Eye Care\'s record gets the same part for its add-to-basket button, and t
 } );
 
 test( 'control: a shop part no locator names, and a part the locators name that the block has no settings for, are still unmeasured with the reason', () => {
-	assert.match( partElement( db, ecPart( 'drawer-count' ) ).why, /none of its settings paints a part/ );
+	assert.match( partElement( db, { ...ecPart( 'drawer-count' ), home: { ...ecPart( 'drawer-count' ).home, part: undefined } } ).why, /none of its settings paints a part/ );
 	const bare = { surfaces: { product: { group: 'buybox', block: 'sgs/buybox' } }, groups: { buybox: { parts: { 'not-a-part': { from: 'page', match: { shopPart: 'buybox-add-to-basket' } } } } } };
 	assert.match( partElement( db, part( 'buybox-add-to-basket' ), bare ).why, /none of its settings paints a part/, 'the located part is no part of the block' );
 	const two = { surfaces: bare.surfaces, groups: { buybox: { parts: { 'add-to-cart': { match: { shopPart: 'buybox-add-to-basket' } }, 'sticky-bar': { match: { shopPart: 'buybox-add-to-basket' } } } } } };

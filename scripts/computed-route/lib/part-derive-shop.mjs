@@ -28,6 +28,12 @@ export function partElement( db, part, locators = readLocators() ) {
 	if ( 1 === elements.length ) {
 		return { element: elements[ 0 ] };
 	}
+	// A part whose settings paint no part of their own (its words, a switch) names the block part it is, `home.part` (data/shop-part-vocab.json),
+	// where the block's database has settings for that part.
+	if ( ! elements.length && part.home?.part ) {
+		const named = 'wrapper' !== part.home.part && blockRows.some( ( r ) => part.home.part === r.css_element && ! r.css_state );
+		return named ? { element: part.home.part } : { why: `its home part ${ part.home.part } is not a part ${ part.home.block } paints` };
+	}
 	if ( ! elements.length ) {
 		const groups = new Set( Object.values( locators?.surfaces || {} ).filter( ( surface ) => surface.block === part.home?.block ).map( ( surface ) => surface.group ) );
 		const painted = new Set( blockRows.filter( ( r ) => r.css_element && 'wrapper' !== r.css_element && ! r.css_state ).map( ( r ) => r.css_element ) );

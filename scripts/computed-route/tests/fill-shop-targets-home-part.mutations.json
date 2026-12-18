@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/part-derive-shop.mjs",
+		"find": "\tif ( ! elements.length && part.home?.part ) {",
+		"replace": "\tif ( false && part.home?.part ) {",
+		"why": "a part whose settings paint no part ignores the part its vocabulary entry names (the old code)"
+	}
+]

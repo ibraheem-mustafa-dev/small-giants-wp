@@ -881,7 +881,8 @@
 						"block": "sgs/cart",
 						"settings": [
 							"panelShowCount"
-						]
+						],
+						"part": "panel-count"
 					},
 					"write": null,
 					"by": [
@@ -923,7 +924,8 @@
 						"block": "sgs/cart",
 						"settings": [
 							"emptyCartMessage"
-						]
+						],
+						"part": "panel-empty-message"
 					},
 					"write": {
 						"emptyCartMessage": "Nothing in here yet."
@@ -947,7 +949,8 @@
 						"block": "sgs/cart",
 						"settings": [
 							"emptyCartCtaLabel"
-						]
+						],
+						"part": "panel-empty-cta"
 					},
 					"write": {
 						"emptyCartCtaLabel": "Shop sunglasses"

@@ -59,7 +59,9 @@ test( 'MUST FAIL: the located element\'s background is written to the part\'s se
 } );
 
 test( 'a part whose settings paint no part, or several, or have no instance in the fact record, is a note and no target', () => {
-	assert.match( partElement( db, part( 'drawer-empty-message' ) ).why, /none of its settings paints a part/ );
+	// A part whose settings paint no part of their own and whose vocabulary entry names none has no element.
+	assert.match( partElement( db, { ...part( 'drawer-empty-message' ), home: { ...part( 'drawer-empty-message' ).home, part: undefined } } ).why, /none of its settings paints a part/ );
+	assert.match( partElement( db, { ...part( 'drawer-empty-message' ), home: { ...part( 'drawer-empty-message' ).home, part: 'not-a-part' } } ).why, /its home part not-a-part is not a part sgs\/cart paints/ );
 	assert.deepEqual( partElement( db, part( 'drawer-line-image' ) ), { element: 'itemThumb' } );
 	assert.deepEqual( partElement( db, { home: { block: 'sgs/cart', settings: [ 'itemThumbBg', 'iconColour' ] } } ).why, 'its settings paint several parts (icon, itemThumb)' );
 	const { nodes } = surface();
@@ -148,4 +150,11 @@ test( 'a part whose home is a built-in or a template block is not measured', () 
 	const built = { ...base, home: { ...base.home, type: 'built-in' } };
 	const out = shopPartTargets( { record: { surfaces: [ { kind: 'drawer', parts: [ built ] } ] }, nodes, facts, rootComponent: ROOT, db, calFor } );
 	assert.deepEqual( out.added, [] );
+} );
+
+test( 'MUST FAIL: the basket drawer\'s checkout button, view link, empty message and button, count and quantity buttons name the sgs/cart parts they are', () => {
+	const expected = { 'drawer-checkout': 'panel-checkout', 'drawer-view-basket': 'panel-view', 'drawer-empty-message': 'panel-empty-message', 'drawer-empty-cta': 'panel-empty-cta', 'drawer-count': 'panel-count', 'drawer-quantity': 'item-stepper' };
+	for ( const [ id, element ] of Object.entries( expected ) ) {
+		assert.deepEqual( partElement( db, part( id ) ), { element }, id );
+	}
 } );
