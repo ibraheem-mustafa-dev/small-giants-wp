@@ -91,27 +91,27 @@
  ],
  "proofCache": [
   {
-   "fp": "e017f3409907fc31",
+   "fp": "d72128aaa8e0209d",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "054e8c565cf83e51",
+   "fp": "eb65e7cb8e114341",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "df2f09ee4c5837f4",
+   "fp": "05fbb5d97d69e810",
    "v": "removed"
   },
   {
-   "fp": "494daa27df4264b2",
+   "fp": "5dc8bfde86cc1df5",
    "v": "removed"
   },
   {
-   "fp": "f116848ad5d507d2",
+   "fp": "2fb823e6d8b2fe72",
    "v": "removed"
   }
  ],
@@ -150,7 +150,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "c9111bee229b19f7",
+  "check": "55c96bb496c43b5d",
   "inputs": {
    "includes/account/helpers-account-render-css.php": "703bbb983585294d",
    "includes/account/helpers-account-signed-out.php": "3f3ef7c0ec818f80",
@@ -163,6 +163,7 @@
    "includes/class-product-manifest.php": "99e771eac60671c1",
    "includes/class-sgs-breakpoints.php": "b3c1a56b8613ef5a",
    "includes/class-sgs-container-wrapper.php": "a3f4bb0e3916c970",
+   "includes/class-sgs-first-paint-fonts.php": "2659186dbb327930",
    "includes/class-sgs-focus-rests.php": "edabbe21b821491c",
    "includes/class-sgs-media-element.php": "ddb8a2a0235a729d",
    "includes/class-sgs-mega-menu-cpt.php": "d20b6d6d72af830f",
@@ -383,7 +384,7 @@
    "includes/wishlist/class-wishlist-cards-rest.php": "798a1e92e1c2dc2a",
    "src/blocks/form-field-hidden/block.json": "535ff6a4bb70faab",
    "src/blocks/form-field-hidden/render.php": "2b90826ab8a8af13",
-   "src/blocks/form/render.php": "9a4909bfaae10818",
+   "src/blocks/form/render.php": "9434f5c83252b902",
    "shipped:src/blocks/form/field-features/style.css": "55455a3193dfba29",
    "shipped:src/blocks/form/field-sheet/style.css": "c2b4eddbb027814a",
    "shipped:src/blocks/form/file-sheet/style.css": "807a31916c8a071f",

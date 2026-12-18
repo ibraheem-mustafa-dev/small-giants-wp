@@ -4191,7 +4191,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "c9111bee229b19f7",
+  "check": "55c96bb496c43b5d",
   "inputs": {
    "includes/account/helpers-account-render-css.php": "703bbb983585294d",
    "includes/account/helpers-account-signed-out.php": "3f3ef7c0ec818f80",
