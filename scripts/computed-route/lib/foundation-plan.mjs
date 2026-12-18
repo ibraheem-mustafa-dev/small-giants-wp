@@ -25,7 +25,7 @@
 //                    menu links read; for any client whose catalogue lists a product, on any site; held when the catalogue, the media map and the
 //                    site's recorded ids are as it last left them.
 //   site-build       site-build.mjs --apply: every page-map row's post, menus and layout; held when every row has its id on this site.
-//   manifest         manifest.mjs --apply: surfaces.json; held when every layout row has a surface.
+//   manifest         manifest.mjs --apply: surfaces.json; held when every layout row and every row with a post id has a surface.
 //   fixtures         shop-fixtures.mjs --apply: the route's own test products made if missing and hidden from the shop, for a client whose page map
 //                    has a shop or product row, on a fixture site only (lib/shop-fixture-sites.mjs).
 //   looks            plugins/sgs-blocks/scripts/site-look/site_look.py --all: every block's site look for the client from its committed snapshot,
@@ -40,7 +40,7 @@ import crypto from 'crypto';
 import { applyPicksFile, cloneSurfaces } from './clone-surface.mjs';
 import { distroOf, runPreflight } from './foundation-preflight.mjs';
 import { heldByState } from './foundation-run.mjs';
-import { intakeCurrent, layoutSurfaces, pageMapBuilt, snapshotDiff, tokenOutput, wslPath } from './foundation-parts.mjs';
+import { intakeCurrent, layoutSurfaces, pageMapBuilt, rowsWithoutSurface, snapshotDiff, tokenOutput, wslPath } from './foundation-parts.mjs';
 import { runsShop, lookJobs } from './setting-record.mjs';
 import { FIXTURE_SITES } from './shop-fixture-sites.mjs';
 import { fixtureDefs } from './shop-fixtures.mjs';
@@ -328,7 +328,7 @@ export function buildSteps( ctx ) {
 		{
 			id: 'manifest', deps: [ 'site-build' ], title: 'manifest.mjs --apply: surfaces.json',
 			fingerprint: () => joinFp( fileSha( p.pageMap ), fileSha( p.surfaces ) ),
-			holds: () => ( fs.existsSync( p.surfaces ) && layout().found.length > 0 && 0 === layout().missing.length ? 'every layout row has a surface in surfaces.json' : null ),
+			holds: () => ( fs.existsSync( p.surfaces ) && layout().found.length > 0 && 0 === layout().missing.length && 0 === rowsWithoutSurface( { rows: readJson( p.pageMap ) ?? [], surfaces: readJson( p.surfaces ) ?? {} } ).length ? 'every layout row and every page-map row with a post id has a surface in surfaces.json' : null ),
 			run: () => cmd( 'manifest', commands.manifest( { client, site } ), 'it lists each row it could not settle' ),
 		},
 		{

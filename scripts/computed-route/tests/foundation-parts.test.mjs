@@ -4,7 +4,7 @@
 // (a client's committed snapshot is never replaced by default, and never from the main checkout), the snapshot comparison and the WSL path.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { intakeCurrent, layoutSurfaces, pageMapBuilt, paintGapsOf, snapshotDiff, tokenOutput, wslPath } from '../lib/foundation-parts.mjs';
+import { intakeCurrent, layoutSurfaces, rowsWithoutSurface, pageMapBuilt, paintGapsOf, snapshotDiff, tokenOutput, wslPath } from '../lib/foundation-parts.mjs';
 import { paintGapMessage } from '../lib/paint-gate.mjs';
 
 test( 'MUST FAIL: the blocks a paint-gate message names are read back from the message the gate builds, one or many, each once', () => {
@@ -34,6 +34,16 @@ test( 'MUST FAIL: the layout surfaces come in header, footer, drawer order and a
 	assert.deepEqual( layoutSurfaces( { rows: [ { slug: 'h', postType: 'sgs_header', id: null } ], surfaces } ).missing, [ { slug: 'h', area: 'header', id: null } ], 'a row with no id has no surface' );
 	assert.deepEqual( layoutSurfaces( { rows: [ rows[ 0 ] ], surfaces } ), { found: [], missing: [] }, 'negative control: a page is not a layout row' );
 	assert.deepEqual( layoutSurfaces( {} ), { found: [], missing: [] } );
+} );
+
+test( 'MUST FAIL: a page-map row with a post id and no surfaces.json entry under its key is listed; a row with no id and a template copy are not', () => {
+	assert.deepEqual( rowsWithoutSurface( { rows, surfaces } ), [ { slug: 'drawer-basket', postType: 'sgs_drawer', key: 'drawer-basket' } ] );
+	const signIn = { slug: 'sign-in', postType: 'page', id: 628 };
+	assert.deepEqual( rowsWithoutSurface( { rows: [ signIn ], surfaces } ), [ { slug: 'sign-in', postType: 'page', key: 'sign-in' } ], 'the page added after surfaces.json was written' );
+	assert.deepEqual( rowsWithoutSurface( { rows: [ signIn ], surfaces: { ...surfaces, 'sign-in': {} } } ), [], 'negative control: it has its surface' );
+	assert.deepEqual( rowsWithoutSurface( { rows: [ { slug: 'order-confirmation', postType: 'template', id: null } ], surfaces } ), [], 'a template row with no id builds no post' );
+	assert.deepEqual( rowsWithoutSurface( { rows: [ { slug: 'shop', postType: 'shop', id: 100, template: 'archive-product' } ], surfaces } ), [ { slug: 'shop', postType: 'shop', key: 'shop' } ], 'a shop row builds a template' );
+	assert.deepEqual( rowsWithoutSurface( {} ), [] );
 } );
 
 const manifest = { files: [ { path: 'Home.dc.html', sha256: 'aa' }, { path: 'Shop.dc.html', sha256: 'bb' } ] };

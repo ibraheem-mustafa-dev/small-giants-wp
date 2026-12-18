@@ -3,6 +3,8 @@
 //     builds (a propose stage's detail, or a Fill log's tail), so the foundation calibrates exactly those blocks.
 //   - layoutSurfaces: the surfaces whose built post is a page-map layout row (header, footer, nav drawer), in that order, and the layout rows
 //     the manifest has no surface for. The basket drawer is not a row of its own: it is `sgs/cart`'s panel, set by the header's Fill.
+//   - rowsWithoutSurface: the page-map rows that have a post id (or build a template) and no surfaces.json entry under their key, so the manifest step
+//     runs again when a row was added to the page map after surfaces.json was written (Mama's sign-in page).
 //   - intakeCurrent: whether intake.json was taken from the handoff folder as it now stands (its recorded file hashes equal MANIFEST.json's).
 //   - pageMapBuilt: whether every page-map row already has its WordPress id on the site (page-map.site names the site the ids belong to).
 //   - tokenOutput: where the token extraction is written. A client with no theme-snapshot.json gets the extraction as its snapshot; a client
@@ -10,7 +12,8 @@
 //     a worktree, never the main checkout.
 //   - snapshotDiff: the leaves two theme snapshots hold equal, differently, and only on one side (a list of named entries is keyed by slug).
 //   - wslPath: a Windows drive path as WSL sees it.
-import { LAYOUT_TYPES } from './site-build-map.mjs';
+import { LAYOUT_TYPES, builtTemplate } from './site-build-map.mjs';
+import { surfaceKey } from './manifest-build.mjs';
 import { sharesIds } from './site-targets.mjs';
 
 // Every block name a text lists as having no default look (the message of lib/paint-gate.mjs::paintGapMessage; an older
@@ -40,6 +43,27 @@ export function layoutSurfaces( { rows, surfaces } ) {
 	}
 	found.sort( ( a, b ) => AREA_ORDER.indexOf( a.area ) - AREA_ORDER.indexOf( b.area ) );
 	return { found, missing };
+}
+
+// The page-map rows that lib/manifest-build.mjs::buildManifest gives an entry (a post id, or a template the row builds) whose key
+// (`surfaceKey`) surfaces.json does not hold: [ { slug, postType, key } ]. A row with no usable slug is left to the manifest run, which
+// names it.
+export function rowsWithoutSurface( { rows, surfaces } ) {
+	const have = new Set( Object.keys( surfaces ?? {} ) );
+	const out = [];
+	for ( const row of rows ?? [] ) {
+		if ( ! Number.isInteger( row.id ) && ! builtTemplate( row ) ) {
+			continue;
+		}
+		let key;
+		try {
+			key = surfaceKey( row );
+		} catch {
+			key = null;
+		}
+		( null === key || ! have.has( key ) ) && out.push( { slug: row.slug, postType: row.postType, key } );
+	}
+	return out;
 }
 
 // Whether intake.json was taken from the handoff as it stands: the file hashes it recorded (`manifest.files`, name to sha256) equal the

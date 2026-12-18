@@ -63,7 +63,7 @@ function world( { hosted = false, committed = false, source = null, failExec = {
 					c.sites = { ...c.sites, [ site ]: { builtAt: String( execs.length ), products: Object.fromEntries( c.products.map( ( x, i ) => [ x.draftId, { id: 70 + i } ] ) ) } };
 					write( f, JSON.stringify( c ) );
 				},
-				manifest: () => write( path.join( build, 'surfaces.json' ), JSON.stringify( { header: { intakeSurface: 'hdr', target: { postId: 10 } }, footer: { intakeSurface: 'ftr', target: { postId: 12 } }, ...( dropDrawer ? {} : { 'drawer-menu': { intakeSurface: 'drw', target: { postId: 13 } } } ) } ) ),
+				manifest: () => write( path.join( build, 'surfaces.json' ), JSON.stringify( { ...Object.fromEntries( JSON.parse( fs.readFileSync( path.join( build, 'page-map.json' ), 'utf8' ) ).filter( ( r ) => 'page' === r.postType ).map( ( r ) => [ r.slug, { target: { postId: r.id } } ] ) ), header: { intakeSurface: 'hdr', target: { postId: 10 } }, footer: { intakeSurface: 'ftr', target: { postId: 12 } }, ...( dropDrawer ? {} : { 'drawer-menu': { intakeSurface: 'drw', target: { postId: 13 } } } ) } ) ),
 			};
 			'plugin-build' === id && ( built.plugin = true );
 			'sync' === id && ( built.synced = true );
@@ -382,6 +382,21 @@ test( 'MUST FAIL: when the intake is current and only the looks were built, the 
 	assert.equal( statusOf( r2 ).looks, 'skip' );
 	assert.equal( statusOf( r2 ).skeletons, 'skip' );
 	assert.ok( ! ids( looking.execs ).includes( 'skeletons' ) );
+} );
+
+test( 'MUST FAIL: a page-map row added after surfaces.json was written (a page with its id but no surface) runs the manifest step again; a row with a surface leaves it held', async () => {
+	const w = world();
+	assert.equal( ( await w.go() ).ok, true );
+	w.execs.length = 0;
+	const mapFile = path.join( w.build, 'page-map.json' );
+	const rows = JSON.parse( fs.readFileSync( mapFile, 'utf8' ) );
+	write( mapFile, JSON.stringify( [ ...rows, { slug: 'sign-in', postType: 'page', id: 14 } ] ) );
+	const again = await w.go();
+	assert.ok( ids( w.execs ).includes( 'manifest' ), `the manifest step ran again: ${ again.lines.join( ' | ' ) }` );
+	w.execs.length = 0;
+	write( mapFile, JSON.stringify( rows ) );
+	await w.go();
+	assert.ok( ! ids( w.execs ).includes( 'manifest' ), 'negative control: every row has a surface, so the step holds' );
 } );
 
 test( 'MUST FAIL: a layout row the manifest gave no surface stops the surfaces step naming it, and clones nothing', async () => {
