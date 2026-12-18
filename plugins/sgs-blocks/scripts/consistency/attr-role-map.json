@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15482,
+    "row_count": 15487,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -12749,10 +12749,15 @@
     "sgs/timeline::connectorColourGradient": "colour-gradient",
     "sgs/timeline::connectorColourHover": "color",
     "sgs/timeline::connectorColourHoverGradient": "colour-gradient",
+    "sgs/timeline::connectorDrawAngle": "styling",
+    "sgs/timeline::connectorDrawDelayMs": "styling",
+    "sgs/timeline::connectorDrawIn": "boolean-visibility",
+    "sgs/timeline::connectorDrawMs": "styling",
     "sgs/timeline::connectorFillColour": "color",
     "sgs/timeline::connectorFillColourGradient": "colour-gradient",
     "sgs/timeline::connectorFillColourHover": "color",
     "sgs/timeline::connectorFillColourHoverGradient": "colour-gradient",
+    "sgs/timeline::connectorHidden": "styling",
     "sgs/timeline::connectorLineStyle": "behaviour",
     "sgs/timeline::connectorProgressFill": "boolean-visibility",
     "sgs/timeline::contentLayout": "enum-mode",

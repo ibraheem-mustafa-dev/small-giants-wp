@@ -5,8 +5,8 @@
   "L5": 21,
   "C1": 5,
   "L2": 4,
-  "L3-tier": 1,
-  "L7": 1
+  "L7": 2,
+  "L3-tier": 1
  },
  "gaps": [
   "ext/shop-settings/attributes.generated.js::sgsShopActivePlacement::L3",
@@ -308,6 +308,7 @@
   "sgs/testimonial-slider::dotSize::L3",
   "sgs/testimonial::ratingSize::L5",
   "sgs/timeline::cardWidth::L3",
+  "sgs/timeline::connectorDrawAngle::L7",
   "sgs/timeline::counterColour::L3",
   "sgs/timeline::counterFontFamily::L3",
   "sgs/timeline::counterFontSize::L3",

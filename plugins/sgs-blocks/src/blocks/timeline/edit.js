@@ -64,6 +64,9 @@ import {
 	timelineStripPreviewStyle,
 } from './card-preview';
 import { RICH_TEXT_BODY } from '../../utils/rich-text-formats';
+import ConnectorLineControls, {
+	connectorHiddenAt,
+} from './connector-line-controls';
 import HorizontalPanelControls, {
 	CardWidthControl,
 	pinnedColourRows,
@@ -587,6 +590,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			: '',
 		`sgs-timeline--line-${ connectorLineStyleOf( connectorLineStyle ) }`,
 		connectorProgressFill ? 'sgs-timeline--connector-progress' : '',
+		connectorHiddenAt( attributes.connectorHidden, previewTier )
+			? 'sgs-timeline--connector-off'
+			: '',
 		'sgs-timeline--media-under',
 		rowStripes ? 'sgs-timeline--row-stripes' : '',
 		'carousel' === mobileLayout ? 'sgs-timeline--mobile-carousel' : '',
@@ -1593,6 +1599,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { connectorProgressFill: !! val } )
 						}
 						__nextHasNoMarginBottom
+					/>
+					<ConnectorLineControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
 				</PanelBody>
 

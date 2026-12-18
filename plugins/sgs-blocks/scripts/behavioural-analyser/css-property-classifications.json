@@ -37313,6 +37313,35 @@
     },
     {
       "slug": "sgs/timeline",
+      "attr": "connectorDrawAngle",
+      "fields": {
+        "css_property": "-webkit-mask-image,-webkit-mask-position,mask-image,mask-position"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "connectorDrawDelayMs",
+      "fields": {
+        "css_property": "transition-delay"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "connectorDrawMs",
+      "fields": {
+        "css_property": "transition-duration"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "connectorHidden",
+      "fields": {
+        "css_property": "visibility",
+        "css_element": "connector"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
       "attr": "connectorLineStyle",
       "fields": {
         "css_property": "border-style",

@@ -103,7 +103,7 @@ export function pinnedColourRows( attributes, setAttributes ) {
  * @param {Function} props.onChange Receives the number.
  * @return {JSX.Element} The control.
  */
-function WholeNumberControl( { label, help, value, min, max, onChange } ) {
+export function WholeNumberControl( { label, help, value, min, max, onChange } ) {
 	return (
 		<NumberControl
 			label={ label }

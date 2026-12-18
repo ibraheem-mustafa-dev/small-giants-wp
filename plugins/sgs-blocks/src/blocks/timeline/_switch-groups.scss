@@ -169,6 +169,14 @@ $static-max: 767.98px;
 				height: auto;
 			}
 
+			// The line has turned vertical, so a draw-in that has no angle of its own runs top to bottom (the 180deg band
+			// connector-line.php prints for a vertical timeline). A set angle (`sgs-timeline--draw-angled`) holds.
+			&.sgs-timeline--line-draw:not(.sgs-timeline--draw-angled) {
+				--sgs-tl-draw-grad: linear-gradient(180deg, #000 50%, transparent 50%);
+				--sgs-tl-draw-rest: 0% 100%;
+				--sgs-tl-draw-end: 0% 0%;
+			}
+
 			// FR-38-35 — the progress connector follows the same re-layout: the
 			// horizontal path is swapped for the vertical one and the SVG box is
 			// re-anchored to match the ::before above.

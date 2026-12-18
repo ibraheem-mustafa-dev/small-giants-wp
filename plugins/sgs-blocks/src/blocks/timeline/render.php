@@ -937,6 +937,7 @@ foreach ( $entries as $sgs_tl_index => $sgs_tl_entry ) {
 
 require __DIR__ . '/card-device.php';
 require __DIR__ . '/date-ring.php';
+require __DIR__ . '/connector-line.php';
 require __DIR__ . '/horizontal-panel.php';
 $wrapper_args = array_merge( $wrapper_args, $hp_wrapper_args );
 

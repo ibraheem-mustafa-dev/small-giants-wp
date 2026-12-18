@@ -162,7 +162,8 @@
 					"attrMap": {
 						"css:background-color": "connectorColour",
 						"css:background-image": "connectorColourGradient",
-						"css:border-style": "connectorLineStyle"
+						"css:border-style": "connectorLineStyle",
+						"css:visibility": "connectorHidden"
 					},
 					"states": {
 						"hover": {
@@ -798,6 +799,52 @@
 			"type": "string",
 			"default": "solid",
 			"description": "Line style of the connector: solid, dashed or dotted (the border style picker). Solid paints the connector colour or gradient as a background; dashed and dotted draw a zero-height line with a border of the connector thickness and colour, so a gradient is ignored (the style wins)."
+		},
+		"connectorHidden": {
+			"type": "object",
+			"default": {},
+			"description": "Hides the connector line, the dots on it and the scroll fill, per device: {desktop,tablet,mobile}, each true (hidden) or false (shown). A blank device follows the one above it. The layout does not move. Empty shows the line everywhere."
+		},
+		"connectorDrawIn": {
+			"type": "boolean",
+			"default": false,
+			"description": "Draws the connector line in once when the timeline scrolls into view, as the Sweep band (includes/sweep-css.php) used as a mask, so a gradient or a dashed line draws in as it paints. Reduced motion, and a page without JavaScript, show the line at once. Off keeps the line where it is."
+		},
+		"connectorDrawAngle": {
+			"type": "number",
+			"description": "Direction of the draw-in, in CSS gradient degrees (0 is bottom to top, 90 left to right, 180 top to bottom, 270 right to left). Unset runs left to right on a horizontal row and top to bottom on a vertical timeline or at the swipe width."
+		},
+		"connectorDrawMs": {
+			"type": "integer",
+			"default": 0,
+			"description": "How long the draw-in takes, in milliseconds. 0 keeps the site's entrance duration.",
+			"sgs": {
+				"meaning": {
+					"what": "Sets how long the connector line takes to draw in.",
+					"trigger": "the timeline scrolling into view",
+					"parameters": {
+						"value": {
+							"unit": "milliseconds (0 keeps the site's entrance duration)"
+						}
+					}
+				}
+			}
+		},
+		"connectorDrawDelayMs": {
+			"type": "integer",
+			"default": 0,
+			"description": "Wait before the draw-in starts, in milliseconds.",
+			"sgs": {
+				"meaning": {
+					"what": "Sets how long the connector line waits before it draws in.",
+					"trigger": "the timeline scrolling into view",
+					"parameters": {
+						"value": {
+							"unit": "milliseconds"
+						}
+					}
+				}
+			}
 		},
 		"connectorColour": {
 			"type": "string",

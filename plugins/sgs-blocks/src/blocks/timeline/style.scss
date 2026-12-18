@@ -61,6 +61,48 @@
 	display: none;
 }
 
+// ── Connector line per device and its draw-in (connector-line.php) ───────────────
+//
+// `connectorHidden` is printed as a scoped `visibility` rule on the line, its dots and the scroll fill. The editor has no
+// scoped rule for the previewed device, so it carries this class instead; the layout is the same either way.
+.sgs-timeline--connector-off::before,
+.sgs-timeline--connector-off .sgs-timeline__node,
+.sgs-timeline--connector-off .sgs-timeline__progress {
+	visibility: hidden;
+}
+
+// `connectorDrawIn`: the line draws in once when the timeline scrolls into view, as the Sweep band (includes/sweep-css.php)
+// used as a mask, so a gradient or a dashed line draws in as it paints. connector-line.php prints the band and the two mask
+// positions; the shared scroll reveal (assets/js/motion-reveal.js) sets `data-sgs-in` on the root. The line is held at its
+// start position only under `.sgs-motion-ready`, which reduced motion and a page without JavaScript never have.
+.sgs-timeline--line-draw::before {
+	-webkit-mask-image: var(--sgs-tl-draw-grad);
+	mask-image: var(--sgs-tl-draw-grad);
+	-webkit-mask-size: 200% 200%;
+	mask-size: 200% 200%;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: var(--sgs-tl-draw-end, 0% 0%);
+	mask-position: var(--sgs-tl-draw-end, 0% 0%);
+	transition-property: mask-position, -webkit-mask-position;
+	transition-duration: var(--sgs-tl-draw-dur, var(--wp--custom--entrance--duration, 750ms));
+	transition-timing-function: var(--wp--custom--entrance--easing, ease-out);
+	transition-delay: var(--sgs-tl-draw-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.sgs-motion-ready .sgs-timeline--line-draw[data-sgs-me~='scroll']:not([data-sgs-in])::before {
+		-webkit-mask-position: var(--sgs-tl-draw-rest, 100% 0%);
+		mask-position: var(--sgs-tl-draw-rest, 100% 0%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sgs-timeline--line-draw::before {
+		transition: none;
+	}
+}
+
 .sgs-timeline__progress {
 	// Positioning container ONLY — deliberately unmasked. The mask lives on the
 	// child layers because a mask applies to an element's pseudo-elements and
