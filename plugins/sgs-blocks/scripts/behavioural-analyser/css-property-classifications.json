@@ -5752,6 +5752,13 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "openStatusNextFontFamily",
+      "fields": {
+        "css_property": "font-family"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "openStatusNextFontSize",
       "fields": {
         "css_property": "font-size"
@@ -5794,44 +5801,58 @@
     },
     {
       "slug": "sgs/business-info",
+      "attr": "openStatusPillFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "pill"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
       "attr": "openStatusPillFontSize",
       "fields": {
-        "css_property": "font-size"
+        "css_property": "font-size",
+        "css_element": "pill"
       }
     },
     {
       "slug": "sgs/business-info",
       "attr": "openStatusPillFontStyle",
       "fields": {
-        "css_property": "font-style"
+        "css_property": "font-style",
+        "css_element": "pill"
       }
     },
     {
       "slug": "sgs/business-info",
       "attr": "openStatusPillFontWeight",
       "fields": {
-        "css_property": "font-weight"
+        "css_property": "font-weight",
+        "css_element": "pill"
       }
     },
     {
       "slug": "sgs/business-info",
       "attr": "openStatusPillLetterSpacing",
       "fields": {
-        "css_property": "letter-spacing"
+        "css_property": "letter-spacing",
+        "css_element": "pill"
       }
     },
     {
       "slug": "sgs/business-info",
       "attr": "openStatusPillLineHeight",
       "fields": {
-        "css_property": "line-height"
+        "css_property": "line-height",
+        "css_element": "pill"
       }
     },
     {
       "slug": "sgs/business-info",
       "attr": "openStatusPillTextTransform",
       "fields": {
-        "css_property": "text-transform"
+        "css_property": "text-transform",
+        "css_element": "pill"
       }
     },
     {
@@ -42638,6 +42659,23 @@
         "css_property": "min-height",
         "css_layer": "OUTER",
         "css_element": "wrapper"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillGap",
+      "fields": {
+        "css_property": "gap",
+        "css_layer": "GRID",
+        "css_element": "pill"
+      }
+    },
+    {
+      "slug": "sgs/business-info",
+      "attr": "openStatusPillPadding",
+      "fields": {
+        "css_property": "padding",
+        "css_element": "pill"
       }
     },
     {
