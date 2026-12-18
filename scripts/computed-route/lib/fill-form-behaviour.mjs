@@ -114,16 +114,15 @@ export function successWrites( { node, block, factRecord, component, folder, has
 	return out;
 }
 
-// How a draft form shows a wrong field: { mode: 'inline' | 'browser', why }. formAttrs: the attributes of its <form> element in the
+// How a draft form shows a wrong field: { mode: 'inline' | 'both', why }. formAttrs: the attributes of its <form> element in the
 // template; script: the draft component's source. `inline` when the form carries `noValidate` or the script writes the error
-// state `errs` (`errs.name = '…'`, `errs[f.name] = …`, `errs.topic = true`), else `browser`: the draft shows only the browser's own
-// popup and draws no errors of its own, so the form block's `browser` mode (no inline messages or marks) is what matches it.
+// state `errs` (`errs.name = '…'`, `errs[f.name] = …`, `errs.topic = true`), else `both`.
 export function validationDisplayOf( { formAttrs = {}, script = '' } ) {
 	const off = Object.entries( formAttrs ).some( ( [ name, v ] ) => 'novalidate' === name.toLowerCase() && ! /^\s*\{\{\s*(?:false|null|undefined)\s*\}\}\s*$/.test( String( v ) ) );
 	if ( off ) {
 		return { mode: 'inline', why: 'the draft turns the browser\'s own checking off (noValidate)' };
 	}
-	return /\berrs(?:\.\w+|\[[^\]]+\])\s*=(?!=)/.test( String( script ) ) ? { mode: 'inline', why: 'the draft draws its own errors from state (errs)' } : { mode: 'browser', why: 'the draft shows only the browser\'s popup and draws no errors of its own' };
+	return /\berrs(?:\.\w+|\[[^\]]+\])\s*=(?!=)/.test( String( script ) ) ? { mode: 'inline', why: 'the draft draws its own errors from state (errs)' } : { mode: 'both', why: 'the draft shows only the browser\'s popup and draws no errors of its own' };
 }
 
 // The validationDisplay write for a skeleton's form node: { writes: [{ attr, value, merge }], unmapped: [], notes }. Arguments as
@@ -141,12 +140,16 @@ export function validationDisplayWrites( { node, block, factRecord, component, f
 	const file = path.join( folder || '', `${ record.dc }.dc.html` );
 	const script = folder && fs.existsSync( file ) ? fs.readFileSync( file, 'utf8' ) : '';
 	const read = validationDisplayOf( { formAttrs: form?.attrs || {}, script } );
-	if ( ! has( block, 'validationDisplay' ) ) {
-		out.unmapped.push( { property: 'validation display', value: JSON.stringify( read.mode ), slot: '', reason: `${ block } holds no setting for how a form shows its errors, and ${ read.why }` } );
+	if ( 'inline' !== read.mode ) {
+		out.notes.push( `${ read.why }: the form keeps its inline messages with the popup (validationDisplay both)` );
 		return out;
 	}
-	read.mode !== node.attributes?.validationDisplay && out.writes.push( { attr: 'validationDisplay', value: read.mode, merge: 'replace' } );
-	out.notes.push( `validationDisplay ${ read.mode }: ${ read.why }` );
+	if ( ! has( block, 'validationDisplay' ) ) {
+		out.unmapped.push( { property: 'validation display', value: '"inline"', slot: '', reason: `${ block } holds no setting for how a form shows its errors, and ${ read.why }` } );
+		return out;
+	}
+	'inline' !== node.attributes?.validationDisplay && out.writes.push( { attr: 'validationDisplay', value: 'inline', merge: 'replace' } );
+	out.notes.push( `validationDisplay inline: ${ read.why }` );
 	return out;
 }
 
