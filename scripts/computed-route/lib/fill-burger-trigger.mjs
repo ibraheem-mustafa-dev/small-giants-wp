@@ -52,11 +52,30 @@ export function tiersOf( byWidth, base = 'icon' ) {
 	return Object.keys( out ).length ? out : null;
 }
 
+// The reads of a menu's button parts with the widths the menu's own breakpoint also covers added. The button decides which widths those
+// are (`widen` over the widths it is drawn at); each part then takes its read at the button's widest drawn width there, a part not
+// drawn at that width included (the word beside the bars at a width, not at another, stays as the draft draws it at the source width).
+function widenedReads( rec, parts, reads, widen ) {
+	const buttonAt = Object.fromEntries( TIERS.map( ( [ , w ] ) => [ w, reads.widths?.[ w ]?.[ parts.button.id ] ] ).filter( ( [ , s ] ) => drawn( s ) ) );
+	const extra = Object.keys( widen( rec, buttonAt ) ).map( Number ).filter( ( w ) => ! ( w in buttonAt ) );
+	const from = Math.max( ...Object.keys( buttonAt ).map( Number ) );
+	if ( ! extra.length || ! Number.isFinite( from ) ) {
+		return reads;
+	}
+	const widths = { ...reads.widths };
+	for ( const w of extra ) {
+		widths[ w ] = { ...widths[ w ], ...Object.fromEntries( Object.values( parts ).filter( Boolean ).map( ( t ) => [ t.id, reads.widths[ from ]?.[ t.id ] ?? { missing: true } ] ) ) };
+	}
+	return { ...reads, widths };
+}
+
 // nodes: Fill's records ({ index, name, targets }); flat: the tree's nodes by index; refOf( node ): its ref; reads: Fill's draft reads;
 // declares( block, attr ): whether the block has that setting; defaultOf( block, attr ): the setting's default (parsed) or undefined;
-// paintedWidthOf( rec, target, width ): the width in px the block paints that part at, or undefined when its calibration has none.
+// paintedWidthOf( rec, target, width ): the width in px the block paints that part at, or undefined when its calibration has none;
+// widen( rec, snaps ): a part's reads by width ({ width: snap }, drawn widths only) with the widths its block's own breakpoint also
+// covers added (the default leaves them as read).
 // Returns { writes, notes }.
-export function burgerTriggerWrites( { nodes, flat, refOf, reads, declares, defaultOf, paintedWidthOf = () => undefined } ) {
+export function burgerTriggerWrites( { nodes, flat, refOf, reads: draftReads, declares, defaultOf, paintedWidthOf = () => undefined, widen = ( rec, snaps ) => snaps } ) {
 	const out = { writes: [], notes: [] };
 	for ( const rec of nodes ) {
 		if ( ! declares( rec.name, TRIGGER_MODE ) ) {
@@ -67,6 +86,7 @@ export function burgerTriggerWrites( { nodes, flat, refOf, reads, declares, defa
 		if ( ! parts.button || ! parts.icon ) {
 			continue;
 		}
+		const reads = widenedReads( rec, parts, draftReads, widen );
 		const byWidth = modesByWidth( { reads, parts } );
 		if ( ! Object.keys( byWidth ).length ) {
 			continue;

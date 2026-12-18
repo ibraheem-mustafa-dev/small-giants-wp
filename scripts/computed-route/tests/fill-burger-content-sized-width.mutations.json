@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "for ( const target of rec.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) ) ) {",
+		"replace": "for ( const target of [] ) {",
+		"why": "the release is tried only on a row Fill left, never on a part whose used width it settled"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "property: 'width', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );\n\t\t}\n\t}\n\tout.notes",
+		"replace": "property: 'height', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );\n\t\t}\n\t}\n\tout.notes",
+		"why": "the scan names the wrong property"
+	}
+]

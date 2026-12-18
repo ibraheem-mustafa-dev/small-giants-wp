@@ -70,7 +70,7 @@ import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
 import { currentAttrKeys } from './lib/fill-current-attr.mjs';
 import { scrimWrites, drawerScrimBlocks } from './lib/fill-scrim.mjs';
-import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts } from './lib/fill-width-gate.mjs';
+import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts, belowBreakpointReads } from './lib/fill-width-gate.mjs';
 import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
 import { sumAbsorbedPadding } from './lib/fill-absorbed.mjs';
@@ -517,7 +517,7 @@ export async function fillSurface( o ) {
 		result.writes.push( ...megaAlign.writes );
 		result.notes.push( ...megaAlign.notes );
 		// A header menu's button face (icon, word or both) per width, and its word, from what the draft's button draws (lib/fill-burger-trigger.mjs).
-		const triggerFace = burgerTriggerWrites( { nodes, flat, refOf, reads, paintedWidthOf: ( rec, part, w ) => {
+		const triggerFace = burgerTriggerWrites( { nodes, flat, refOf, reads, widen: ( rec, snaps ) => belowBreakpointReads( { db, block: rec.name, attributes: flat[ rec.index ]?.attributes, snaps } ), paintedWidthOf: ( rec, part, w ) => {
 			const n = parseFloat( defaultPaint( nodeCal( rec.name, rec ), part.slot, 'width', ( x, y ) => LOOSE( x ) === LOOSE( y ) )[ w ] );
 			return Number.isFinite( n ) ? n : undefined;
 		}, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => {

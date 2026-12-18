@@ -156,7 +156,17 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	// or grid gap of `normal`, and any gap of an element not laying out with flex or grid (block flow ignores it), reads
 	// as the 0 it paints.
 	const LAYOUT = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'grid-template-rows', 'justify-content', 'align-items' ];
-	const layoutEl = layoutElement( el );
+	let layoutEl = layoutElement( el );
+	// A width alternative stands for its node's root (Fill, lib/fill-read-alternates.mjs): the layout it reads is its own element's,
+	// never a part of the node (the menu's button) the single-child chain below it leads to (a part carries `data-fill-part`).
+	if ( el.hasAttribute?.( 'data-fill-layout-self' ) && layoutEl !== el ) {
+		for ( let up = layoutEl; up && up !== el; up = up.parentElement ) {
+			if ( up.hasAttribute?.( 'data-fill-part' ) ) {
+				layoutEl = el;
+				break;
+			}
+		}
+	}
 	const lcs = getComputedStyle( layoutEl );
 	let layoutKey = null;
 	try {

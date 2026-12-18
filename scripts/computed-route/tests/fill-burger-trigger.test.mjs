@@ -5,7 +5,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { burgerTriggerWrites, modesByWidth, tiersOf } from '../lib/fill-burger-trigger.mjs';
+import { belowBreakpointReads } from '../lib/fill-width-gate.mjs';
+import { openDb } from '../lib/db.mjs';
 
+const db = openDb();
 const BASE = '.sgs-nav-bar-menu__toggle-wrap > .sgs-nav-bar-menu__burger';
 const target = ( id, slot ) => ( { id, slot } );
 const targets = () => [ target( 'btn', BASE ), target( 'icon', `${ BASE } > .sgs-nav-bar-menu__burger-icon` ), target( 'text', `${ BASE } > .sgs-nav-bar-menu__burger-text` ) ];
@@ -23,6 +26,7 @@ const run = ( over = {} ) => {
 		nodes: [ { index: 0, name: over.name || 'sgs/nav-bar-menu', targets: over.targets || targets() } ], flat: [ node ], refOf: () => 'cr-ref-h-4', reads: over.reads || eyeCare(),
 		declares: ( b, a ) => 'sgs/nav-bar-menu' === b && [ 'triggerMode', 'triggerLabel', 'triggerIconPosition', 'burgerIconWidth' ].includes( a ),
 		paintedWidthOf: over.paintedWidthOf || ( () => 24 ),
+		...( over.collapsePoint ? { widen: ( rec, snaps ) => belowBreakpointReads( { db, block: rec.name, attributes: node.attributes, snaps } ) } : {} ),
 		defaultOf: ( b, a ) => ( { triggerMode: { desktop: 'icon' }, triggerLabel: 'Menu', triggerIconPosition: 'after' } )[ a ],
 	} );
 	return { ...out, node };
@@ -77,4 +81,21 @@ test( 'MUST FAIL: the bars drawn ahead of the word are before it, and a bars box
 	assert.equal( run( { paintedWidthOf: () => undefined } ).node.attributes.burgerIconWidth, undefined, 'a paint the calibration does not hold writes nothing' );
 	assert.equal( run( { attributes: { triggerIconPosition: 'after', burgerIconWidth: { desktop: '30px' } } } ).node.attributes.triggerIconPosition, 'after' );
 	assert.deepEqual( run( { attributes: { burgerIconWidth: { desktop: '30px' } } } ).node.attributes.burgerIconWidth, { desktop: '30px' } );
+} );
+
+// Eye Care's menu collapses at 1060, so between 1024 and 1059 the collapsed header shows the button at the desktop tier: the face the
+// draft draws at 768 (the word beside the bars, a 22px bars box) is the desktop tier's, and the phone returns to the bars alone.
+test( 'MUST FAIL: a menu that collapses above the tablet edge writes the button face at the desktop tier too', () => {
+	const { node } = run( { attributes: { collapsePoint: 1060 }, collapsePoint: 1060 } );
+	assert.deepEqual( node.attributes.triggerMode, { desktop: 'icon-and-text', mobile: 'icon' }, JSON.stringify( node.attributes.triggerMode ) );
+	assert.deepEqual( node.attributes.burgerIconWidth, { desktop: '22px', tablet: '22px', mobile: '22px' }, JSON.stringify( node.attributes.burgerIconWidth ) );
+	// negative controls: a collapse at the tablet edge (1024), none of its own, and a button the draft also draws at 1440 keep their reads
+	for ( const attributes of [ { collapsePoint: 1024 }, { collapsePoint: 768 }, {} ] ) {
+		const held = run( { attributes, collapsePoint: 1 } ).node.attributes;
+		assert.deepEqual( held.triggerMode, { desktop: 'icon', tablet: 'icon-and-text', mobile: 'icon' }, JSON.stringify( attributes ) );
+		assert.equal( held.burgerIconWidth.desktop, undefined, JSON.stringify( attributes ) );
+	}
+	const wide = eyeCare();
+	wide.widths[ 1440 ] = { btn: box( 60 ), icon: box( 24 ), text: { ...gone } };
+	assert.deepEqual( run( { attributes: { collapsePoint: 1060 }, collapsePoint: 1060, reads: wide } ).node.attributes.triggerMode, { desktop: 'icon', tablet: 'icon-and-text', mobile: 'icon' }, 'its own desktop read stays' );
 } );

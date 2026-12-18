@@ -189,7 +189,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	// The element's context per width for canon() (lib/fill-held.mjs::elementContext); a painted layer is judged without one.
 	const contextAt = ( w ) => ( layer ? {} : elementContext( st, rec, target, w ) );
 	// A block's layout setting describes the element laying out its children: a draft wrapper around a grid reads as the grid.
-	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? s.layoutDisplay : s.styles?.[ p ] ) );
+	// A flex container's `justify-content: normal` lays its items out from the main-start edge (CSS Box Alignment 3 §5.1): it is the
+	// `flex-start` a block setting holds, so it is read as that (the block's settings hold no `normal`, and a narrower tier that returns
+	// to the start edge after a centred desktop tier would otherwise write nothing and keep the centring).
+	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? s.layoutDisplay : ( 'justify-content' === p && 'normal' === s.styles?.[ p ] && /(^|-)flex$/.test( s.layoutDisplay || '' ) ? 'flex-start' : s.styles?.[ p ] ) ) );
 	const fontPx = Object.fromEntries( Object.entries( snaps ).map( ( [ w, s ] ) => [ w, parseFloat( s.styles?.[ 'font-size' ] ) ] ).filter( ( [ , v ] ) => v ) );
 	// A value that paints nothing at a width (lib/fill-prop.mjs::notPainted: a gap on a box laying out no flex or grid items,
 	// an outline or border side with no width, a decoration with no line, a 0s transition) is left out there and recorded
