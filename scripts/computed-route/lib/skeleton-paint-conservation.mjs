@@ -411,7 +411,7 @@ export function nodesByRef( tree ) {
 
 // The nodes that read a draft element by their slots alone (`draftSlotsOnly`, no `draftRef`: a block drawn as the parts of an element the
 // draft wraps, such as an open-status pill) keyed by the element each slot's finder names, so an element the draft paints inside such an
-// element has a host node to be paired against. A key a node with a `draftRef` already holds is left to that node.
+// element has a host node to be paired against. The first node to name a key holds it.
 export function slotsOnlyNodes( tree ) {
 	const out = new Map();
 	const walk = ( list ) => ( list || [] ).forEach( ( n ) => {
@@ -420,6 +420,12 @@ export function slotsOnlyNodes( tree ) {
 	} );
 	walk( Array.isArray( tree ) ? tree : [ tree ] );
 	return out;
+}
+
+// The node that hosts the elements painted inside the draft element `at`: the node that reads `at` through a `draftRef`; only an element
+// no such node holds falls to the node that reads it by its slots alone, so a slots-only node never takes the element of a real host.
+export function hostNodeOf( at, refNodes, slotsOnly ) {
+	return refNodes.get( at ) ?? slotsOnly.get( at );
 }
 
 // Why a host-band record cannot stand, or null: the width the host node already holds in a content-width setting (a max-width setting

@@ -772,5 +772,17 @@
 		"find": "const values = [ held && 'object' === typeof held ? held.desktop : held ];",
 		"replace": "const values = held && 'object' === typeof held ? Object.values( held ) : [ held ];",
 		"why": "a narrower tier of the held width is compared with the desktop cap"
+	},
+	{
+		"file": "lib/skeleton-paint-conservation.mjs",
+		"find": "return refNodes.get( at ) ?? slotsOnly.get( at );",
+		"replace": "return slotsOnly.get( at ) ?? refNodes.get( at );",
+		"why": "a slots-only node that also names the element of a real host takes it"
+	},
+	{
+		"file": "lib/skeleton-paint-conservation.mjs",
+		"find": "true === n.draftSlotsOnly && ! n.draftRef && Object.values",
+		"replace": "true === n.draftSlotsOnly && Object.values",
+		"why": "a node with a draftRef is indexed as a slots-only node"
 	}
 ]

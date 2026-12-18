@@ -149,3 +149,27 @@ test( 'MUST FAIL: a run of links beside a heading that stays its own block has n
 	const unread = all( proposeSkeleton( { inventory: inv( padded( page() ) ), facts: standing(), surface: 'test', surfaceKind: 'footer', db, calSettings: () => ( {} ) } ).skeleton, 'sgs/icon-list' )[ 0 ];
 	assert.equal( unread.draftRootApart, undefined, 'a calibration with no padding slot reads no link, so nothing is held apart' );
 } );
+
+// What the root leaves to the item part is the family of a setting this node reads at the link, and it is the family the value is held
+// under: a setting calibrated at the list root (slot '') is no item part's, and `row-gap` is the `gap` family, not `row`.
+test( 'MUST FAIL: only a setting read at the link holds its family apart, and by the family its property is held under', () => {
+	const SLOT = '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(1) > .sgs-icon-list__text > .sgs-icon-list__item-link';
+	const setting = ( slot, property ) => ( { slot, slots: [ slot ], property, state: null, reachedAt: [ 375, 768, 1440 ], reaches: [ slot ] } );
+	const resolved = ( list ) => list.map( ( x ) => ( 'a' === x.tag ? { ...x, resolved: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'padding-top': '6px', 'padding-bottom': '6px', 'row-gap': '4px' } ] ) ) } : x ) );
+	const propose = ( uniformSettings, settings ) => {
+		const facts = standing();
+		facts.decisions.structural.linkList = { ...facts.decisions.structural.linkList, itemSlotsUniform: uniformSettings };
+		const r = proposeSkeleton( { inventory: inv( resolved( page() ) ), facts, surface: 'test', surfaceKind: 'footer', db, calSettings: ( slug ) => ( 'sgs/icon-list' === slug ? settings : {} ) } );
+		return all( r.skeleton, 'sgs/icon-list' )[ 0 ];
+	};
+	// A setting whose slot is the list root (another setting reads the link): no family is held apart for it.
+	const rootSlot = propose( { itemPaddingBlock: [ 'padding-top', 'padding-bottom' ] }, { linkUnderline: setting( SLOT, 'text-decoration' ), itemPaddingBlock: setting( '', 'padding-top' ) } );
+	assert.ok( Object.keys( rootSlot.draftSlots ).includes( SLOT ), 'the underline is still read at the link' );
+	assert.equal( rootSlot.draftRootApart, undefined, 'a setting read at the root holds nothing apart' );
+	// The family is the one the value is held under.
+	const gap = propose( { itemRowGap: [ 'row-gap' ] }, { itemRowGap: setting( SLOT, 'row-gap' ) } );
+	assert.deepEqual( gap.draftRootApart, [ 'gap' ] );
+	// Negative control: a padding setting read at the link holds the padding family apart.
+	const padding = propose( { itemPaddingBlock: [ 'padding-top', 'padding-bottom' ] }, { itemPaddingBlock: setting( SLOT, 'padding-top' ) } );
+	assert.deepEqual( padding.draftRootApart, [ 'padding' ] );
+} );

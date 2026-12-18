@@ -723,3 +723,42 @@ test( 'MUST FAIL (a part switch, look element in another kind of item): a disc r
 	const without = run( [] );
 	assert.deepEqual( [ without.switches, CARET in without.slots ], [ [], false ] );
 } );
+
+test( 'MUST FAIL (a part switch, a held look slot): a disc that lies at a look slot another finder holds is left unpaired, not read at an unrelated free look slot', () => {
+	const T = ( k ) => `.bar > .item:nth-of-type(${ k })`;
+	const MENU = {
+		elements: {
+			'': flat( 'nav', { width: '300px' } ), '.bar': flat( 'div', { width: '300px' } ),
+			[ T( 1 ) ]: flat( 'div', { width: '300px' } ), [ `${ T( 1 ) } > .link` ]: flat( 'a', { width: '200px' } ), [ `${ T( 1 ) } > .link > .trail` ]: flat( 'span', { width: '16px' } ), [ `${ T( 1 ) } > .link > .trail > svg` ]: flat( 'svg', { width: '16px' } ),
+			[ T( 2 ) ]: flat( 'div', { width: '300px' } ), [ `${ T( 2 ) } > .link` ]: flat( 'a', { width: '200px' } ), [ `${ T( 2 ) } > .link > .trail` ]: flat( 'span', { width: '16px' } ), [ `${ T( 2 ) } > .link > .trail > svg` ]: flat( 'svg', { width: '16px' } ),
+			[ `${ T( 1 ) } > .caret` ]: flat( 'span', { width: '40px', 'background-color': 'rgb(1, 2, 3)' } ), [ `${ T( 2 ) } > .caret` ]: flat( 'span', { width: '40px', 'background-color': 'rgb(1, 2, 3)' } ),
+		},
+		settings: {
+			trailPadding: { slot: `${ T( 1 ) } > .link > .trail`, slots: [ `${ T( 1 ) } > .link > .trail` ], property: 'padding' },
+			circleBg: { slot: `${ T( 1 ) } > .caret`, slots: [ `${ T( 1 ) } > .caret`, `${ T( 2 ) } > .caret` ], property: 'background-color' },
+			circleSize: { slot: `${ T( 1 ) } > .caret`, slots: [ `${ T( 1 ) } > .caret`, `${ T( 2 ) } > .caret` ], property: 'width' },
+		},
+		text: {},
+	};
+	const SWITCH = [ { block: 'sgs/x', switch: 'circleOnTrailingIcon', value: true, lookElement: 'circle', lookSelector: '.caret', targetSelector: '.trail' } ];
+	const STYLE = 'width: 32px; height: 32px; border-radius: 999px; background: rgb(255, 250, 240)';
+	const disc = ( n ) => Object.assign( node( `Root/${ n }#0`, 'span', [], { words: '→', box: { x: 250, y: n * 20, w: 32, h: 32 } } ), { attrs: { style: STYLE } } );
+	const item = ( n, d ) => node( `Root/${ n }#0`, 'a', [ node( `Root/${ n + 1 }#0`, 'span', [], { words: `Row ${ n }`, box: { x: 0, y: n * 20, w: 150, h: 20 } } ), d ], { box: { x: 0, y: n * 20, w: 300, h: 40 } } );
+	const discs = [ disc( 12 ), disc( 22 ), disc( 32 ) ];
+	const host = node( 'Root/1#0', 'nav', [ item( 10, discs[ 0 ] ), item( 20, discs[ 1 ] ), item( 30, discs[ 2 ] ) ], { box: { x: 0, y: 0, w: 300, h: 200 } } );
+	const run = ( taken ) => pairAbsorbed( { host, absorbed: discs.map( ( element ) => ( { element, looks: [ 'background', 'border', 'width' ] } ) ), kids, calibration: MENU, finder, switches: SWITCH, taken } );
+	// Another finder holds the first row's circle slot, where the first disc lies: the disc is not read at the second row's.
+	const held = run( { [ `${ T( 1 ) } > .caret` ]: { tpl: 'Root/99#0' } } );
+	assert.deepEqual( held.slots[ `${ T( 2 ) } > .caret` ], { tpl: 'Root/22#0' }, 'the second disc is still read at its own row\'s circle slot' );
+	assert.ok( ! Object.values( held.slots ).some( ( f ) => 'Root/12#0' === f.tpl && held.slots[ `${ T( 2 ) } > .caret` ] === f ), 'the first disc is not read at the second row\'s slot' );
+	assert.equal( `${ T( 1 ) } > .caret` in held.slots, false, 'the held slot stays the other finder\'s' );
+	assert.deepEqual( held.siblings.filter( ( s ) => 'Root/12#0' === s.key ).map( ( s ) => s.readBy ), [ 'Root/22#0' ], 'the first disc, painted like the second, is covered by the second\'s read' );
+	// Only the first row has a disc (no disc of the second row for the second row's circle slot to read): it is left unpaired, not read there.
+	const bare = ( n ) => node( `Root/${ n }#0`, 'a', [ node( `Root/${ n + 1 }#0`, 'span', [], { words: `Row ${ n }`, box: { x: 0, y: n * 20, w: 150, h: 20 } } ) ], { box: { x: 0, y: n * 20, w: 300, h: 40 } } );
+	const loneHost = node( 'Root/1#0', 'nav', [ item( 10, discs[ 0 ] ), bare( 20 ), bare( 30 ) ], { box: { x: 0, y: 0, w: 300, h: 200 } } );
+	const lone = pairAbsorbed( { host: loneHost, absorbed: [ { element: discs[ 0 ], looks: [ 'background', 'border', 'width' ] } ], kids, calibration: MENU, finder, switches: SWITCH, taken: { [ `${ T( 1 ) } > .caret` ]: { tpl: 'Root/99#0' } } } );
+	assert.equal( `${ T( 2 ) } > .caret` in lone.slots, false, 'the first disc is not read at the second row\'s circle slot' );
+	assert.deepEqual( [ lone.switches.length, lone.unpainted.map( ( u ) => u.key ) ], [ 0, [ 'Root/12#0' ] ], 'it stays listed as unpainted' );
+	// Negative control: with nothing held, the first disc is read at its own row's circle slot.
+	assert.deepEqual( run( {} ).slots[ `${ T( 1 ) } > .caret` ], { tpl: 'Root/12#0' } );
+} );

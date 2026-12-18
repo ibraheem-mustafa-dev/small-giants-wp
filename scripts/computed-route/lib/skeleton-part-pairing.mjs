@@ -925,7 +925,10 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 			// The look element's calibrated slots may lie in another kind of item than the target's (the box round an arrow is calibrated
 			// in the row that opens a submenu, the arrow in a plain row): no slot lands at this element's position, so the element is
 			// read at the first look slot nothing holds, as the free slots of an ordinary part are (below).
-			const freeVia = via && ! placedVia.length ? via.slots.filter( ( sl ) => ! held.has( sl ) ) : [];
+			// A look slot that does lie at this element's position and that another finder holds is no such case: the element stays
+			// unpaired, as an ordinary part's does (below).
+			const landsVia = !! via && via.slots.some( ( sl ) => instanceOf( e, countsOf( e, sl ), { chain: chain.get( e ), parent, kids, host, repGroup } ) === e );
+			const freeVia = via && ! placedVia.length && ! landsVia ? via.slots.filter( ( sl ) => ! held.has( sl ) ) : [];
 			if ( freeVia.length ) {
 				out.slots[ freeVia[ 0 ] ] = finder( e );
 				held.add( freeVia[ 0 ] );

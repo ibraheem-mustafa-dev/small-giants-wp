@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "?? slotsOnly.get( hostKey );",
-		"replace": ";",
+		"find": "const node = hostNodeOf( at, refNodes, slotsOnly );",
+		"replace": "const node = refNodes.get( at );",
 		"why": "a slots-only node (the open-status pill) is not found as the host of what the draft paints inside its element, so the dot's radius, width and colour have no part to be read at"
 	},
 	{

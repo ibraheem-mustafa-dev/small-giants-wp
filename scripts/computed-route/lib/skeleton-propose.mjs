@@ -47,7 +47,7 @@ import { noRegionProblem } from './skeleton-commerce-refusal.mjs';
 import { doubleClaims } from './skeleton-double-claims.mjs';
 import { readingOrderProblems } from './skeleton-reading-order.mjs';
 import { DISSOLVED_LOOKS } from './skeleton-rules.mjs';
-import { conservationRows, nodesByRef, slotsOnlyNodes, paintProblems, unreadList, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
+import { conservationRows, nodesByRef, slotsOnlyNodes, hostNodeOf, paintProblems, unreadList, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
 import { absorbedSlots } from './skeleton-conserve-slots.mjs';
 import { leadFinder } from './skeleton-drawn-lead.mjs';
 import { listUnclaimed } from './skeleton-widgets.mjs';
@@ -907,8 +907,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const pairProblems = [];
 	const slotsOnly = slotsOnlyNodes( skeleton );
 	for ( const hostKey of new Set( unread.map( ( x ) => x.host ) ) ) {
-		const node = refNodes.get( rowOf[ hostKey ]?.cardAt ?? hostKey ) ?? slotsOnly.get( hostKey );
-		const host = m.byKey[ rowOf[ hostKey ]?.cardAt ?? hostKey ];
+		const at = rowOf[ hostKey ]?.cardAt ?? hostKey;
+		const node = hostNodeOf( at, refNodes, slotsOnly );
+		const host = m.byKey[ at ];
 		if ( ! node || ! host ) {
 			continue;
 		}
