@@ -148,7 +148,9 @@
 						"css:font-family": "currentFontFamily",
 						"css:text-transform": "currentTextTransform",
 						"css:text-decoration": "currentTextDecoration",
-						"css:letter-spacing": "currentLetterSpacing"
+						"css:letter-spacing": "currentLetterSpacing",
+						"css:color": "currentColour",
+						"css:color-gradient": "currentColourGradient"
 					},
 					"selector": ".sgs-breadcrumbs__item--current",
 					"label": "Current page",
@@ -165,7 +167,7 @@
 							}
 						}
 					},
-					"_note": "NOT renamed (2026-08-15 audit) — its base class is ALSO `.sgs-breadcrumbs__item` (render.php:342, modified `--current`), so `currentColour`'s markup-fallback derivation ALSO resolves to css_element='item', identically to the 'item' element above. Two manifest elements cannot share one JSON key, and 'item' is already claimed by the link element (the more common case). Same single-valued-css_element schema limitation the task brief carves out for sgs/hero and sgs/trust-bar: a real DB orphan against 'current' will persist after reseed, but renaming here would either collide with 'item' or silently merge two distinct semantic controls (crumb link vs. terminal unlinked crumb) under one key. Left as-is deliberately — needs a schema decision (multi-valued css_element or a modifier axis), not a manifest edit."
+					"_note": "The terminal unlinked crumb. Its base class is also `.sgs-breadcrumbs__item` (render.php), modified `--current`, so the element key stays `current` beside the link element `item`. The part maps its resting colour (`currentColour`, `currentColourGradient`) and its hover colour, so a clone can write the current crumb's own colour apart from the links' (`linkColour` paints the crumb links, the item part)."
 				}
 			}
 		}
