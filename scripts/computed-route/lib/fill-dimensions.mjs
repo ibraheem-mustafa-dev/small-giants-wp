@@ -50,6 +50,7 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { nextId } from './ledger.mjs';
 import { itemGrowth, fullWidthItem } from './fill-parent-item.mjs';
 import { pinnedPanel } from './fill-drawer-geometry.mjs';
+import { isAbsent } from './fill-read-alternates.mjs';
 
 const LOGICAL = { 'block-size': 'height', 'inline-size': 'width', 'min-block-size': 'min-height', 'min-inline-size': 'min-width', 'max-block-size': 'max-height', 'max-inline-size': 'max-width' };
 // The size family: physical name -> { kind: exact | min | max, axis: h | w }.
@@ -61,6 +62,8 @@ export const SIZE_FAMILY = {
 export const physical = ( prop ) => LOGICAL[ prop ] ?? prop;
 export const sizeOf = ( prop ) => SIZE_FAMILY[ physical( prop ) ] ?? null;
 export const MIN_TARGET = 24;
+// The properties that size a box besides its content: any of them declared at a width keeps the block's minimum width there.
+const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];
 const NO_SIZE = new Set( [ 'auto', 'none', 'normal', '0', '0px', 'initial', 'unset', 'revert' ] );
 const INTERACTIVE_TAGS = new Set( [ 'a', 'button', 'input', 'select', 'textarea', 'summary' ] );
 const REPLACED_TAGS = new Set( [ 'img', 'picture', 'video', 'canvas' ] );
@@ -267,10 +270,14 @@ export function contentSizedFloor( { row, nodes, flat, refOf, ctx, out, resolver
 	const cal = ctx.calFor( rec.name, rec );
 	const slot = row.slot ?? '';
 	const floor = blockPaint( { block: rec.name, slot, prop: 'min-width', cal } );
-	const open = ( w, prop ) => NO_SIZE.has( String( reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ?? 'auto' ).trim() );
+	// Every property through which the draft's code could size the box (a flex basis, an inline size, an aspect ratio beside the
+	// width and the minimum) is left open at the width: a declared size is the draft's own, never released.
+	const open = ( w ) => SIZE_PROPS.every( ( prop ) => NO_SIZE.has( String( reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ?? 'auto' ).trim() ) );
+	// A part the draft does not draw at a width (display none, a box with no size: lib/fill-read-alternates.mjs::isAbsent) is no
+	// content-sized box there: its zero width is no size to release the floor for.
 	const small = WIDTHS.filter( ( w ) => {
 		const box = rectAt( reads, target, w );
-		return box && undefined !== floor[ w ] && box.w < floor[ w ] - PX_TOL && open( w, 'width' ) && open( w, 'min-width' );
+		return box && ! isAbsent( reads.widths?.[ w ]?.[ target.id ] ) && undefined !== floor[ w ] && box.w < floor[ w ] - PX_TOL && open( w );
 	} );
 	if ( ! small.length ) {
 		return null;

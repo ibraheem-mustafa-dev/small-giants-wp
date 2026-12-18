@@ -18,7 +18,7 @@ const WIDTHS = [ 375, 768, 1440 ];
 const run = ( { declared = {}, boxes, value, client = 'eye-care-ward-end', cal = calOf( client ), noRow = false } ) => {
 	const flat = [ { name: 'sgs/nav-bar-menu', attributes: { className: 'cr-ref-h-0' } } ];
 	const nodes = [ { index: 0, name: 'sgs/nav-bar-menu', parent: null, targets: [ { id: '0:', slot: '', finder: { tpl: 'Root/1#0' } }, { id: `0:${ BURGER }`, slot: BURGER, finder: { tpl: 'Root/9#0' } } ] } ];
-	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: w, h: 80 }, styles: {} }, [ `0:${ BURGER }` ]: { rect: { x: 0, y: 0, w: boxes[ w ], h: 44 }, styles: { width: `${ boxes[ w ] }px` } } } ] ) );
+	const widths = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { '0:': { rect: { x: 0, y: 0, w: w, h: 80 }, styles: {} }, [ `0:${ BURGER }` ]: boxes[ w ] ? { rect: { x: 0, y: 0, w: boxes[ w ], h: 44 }, styles: { width: `${ boxes[ w ] }px` } } : { rect: { x: 0, y: 0, w: 0, h: 0 }, styles: { display: 'none', width: 'auto' }, box: { x: 0, y: 0, w: 0, h: 0 } } } ] ) );
 	const reads = { widths, declared: Object.fromEntries( WIDTHS.map( ( w ) => [ w, { [ `0:${ BURGER }`]: declared[ w ] ?? {} } ] ) ) };
 	const row = { node: 'cr-ref-h-0', slot: BURGER, property: 'width', value: value ?? JSON.stringify( Object.fromEntries( WIDTHS.map( ( w ) => [ w, `${ boxes[ w ] }px` ] ) ) ), reason: 'used-value: width is the box\'s used size, not a declared value' };
 	const res = dimensionWrites( { nodes, flat, refOf: ( n ) => n.attributes.className, reads, db, unmapped: noRow ? [] : [ row ], calFor: () => cal, scope: 'header', date: '2026-12-12' } );
@@ -85,4 +85,23 @@ test( 'MUST FAIL: no row at all (the used width was settled by Fill): a content-
 	assert.equal( run( { boxes: { 375: 38, 768: 38, 1440: 38 }, declared: declared( 'width' ), noRow: true } ).attrs.burgerWidth, undefined );
 	assert.equal( run( { boxes: { 375: 38, 768: 38, 1440: 38 }, declared: declared( 'min-width' ), noRow: true } ).attrs.burgerWidth, undefined );
 	assert.equal( run( { boxes: EYE, cal: { elements: {} }, noRow: true } ).attrs.burgerWidth, undefined );
+} );
+
+// A part the draft does not draw at a width (display none, a 0x0 box) is no content-sized box there: its zero width is no size to release the floor for.
+test( 'MUST FAIL: a burger hidden at a width (display none, 0x0) is not released there: only the widths where it is drawn small write auto', () => {
+	const { attrs } = run( { boxes: { 375: 38, 768: 83.5, 1440: 0 }, noRow: true } );
+	assert.deepEqual( attrs.burgerWidth, { mobile: 'auto' }, JSON.stringify( attrs.burgerWidth ) );
+	assert.equal( run( { boxes: { 375: 0, 768: 0, 1440: 0 }, noRow: true } ).attrs.burgerWidth, undefined, 'hidden at every width: nothing to release' );
+} );
+
+// The draft's own size declarations keep the floor: any declared size of the box, not only width and min-width, is a size the release must not override.
+test( 'MUST FAIL: a declared flex-basis, flex, inline-size, min-inline-size or aspect-ratio keeps the floor (nothing released)', () => {
+	const small = { 375: 38, 768: 38, 1440: 38 };
+	const declaring = ( prop, value ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, { [ prop ]: value } ] ) );
+	for ( const [ prop, value ] of [ [ 'flex-basis', '38px' ], [ 'flex', '0 0 38px' ], [ 'inline-size', '38px' ], [ 'min-inline-size', '38px' ], [ 'aspect-ratio', '1 / 1' ] ] ) {
+		assert.equal( run( { boxes: small, declared: declaring( prop, value ), noRow: true } ).attrs.burgerWidth, undefined, `${ prop }: ${ value } is the draft's size` );
+	}
+	// the controls: the same properties left open (auto) release the floor as before
+	const open = Object.fromEntries( WIDTHS.map( ( w ) => [ w, { 'flex-basis': 'auto', flex: 'none', 'inline-size': 'auto', 'min-inline-size': 'auto', 'aspect-ratio': 'auto' } ] ) );
+	assert.deepEqual( run( { boxes: small, declared: open, noRow: true } ).attrs.burgerWidth, { desktop: 'auto', mobile: 'auto' } );
 } );

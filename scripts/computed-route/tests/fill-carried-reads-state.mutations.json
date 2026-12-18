@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "\tconst declaredAll = { ...st.reads.declared };",
+		"replace": "\tst = Object.assign( Object.create( st ), { reads: st.reads } );\n\tconst declaredAll = { ...st.reads.declared };",
+		"why": "fillElement works on a derived copy of the run state, so what it records on it for the later passes is lost"
+	}
+]

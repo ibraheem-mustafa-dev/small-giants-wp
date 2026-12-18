@@ -97,14 +97,14 @@ test( 'a burger read differently on a phone and a tablet keeps both, and the des
 const BAR = '.sgs-nav-bar-menu__toggle-wrap > .sgs-nav-bar-menu__burger > .sgs-nav-bar-menu__burger-icon > .sgs-nav-bar-menu__burger-bar:nth-of-type(1)';
 const BAR_DEFAULT = { display: 'block', height: '2px', 'background-color': 'rgb(0, 0, 0)' };
 const barCal = { block: 'sgs/nav-bar-menu', elements: { '': Object.fromEntries( THREE.map( ( w ) => [ w, { ...DEFAULT } ] ) ), [ BAR ]: Object.fromEntries( THREE.map( ( w ) => [ w, { ...BAR_DEFAULT } ] ) ) }, settings: { burgerBarThickness: setting( BAR, 'height' ) }, discovered: {} };
-function runBar( { collapsePoint = 1060, declared = true, noPoint = false } ) {
+function runBar( { collapsePoint = 1060, declared = true, noPoint = false, declaredAt = [ 375, 768 ] } ) {
 	const sk = [ { name: 'sgs/nav-bar-menu', draftRef: '.nav', draftSlots: { [ BAR ]: '.bar' }, attributes: noPoint ? {} : { collapsePoint } } ];
 	const tree = cleanTree( sk );
 	addRefs( tree, 'fx' );
 	const id = `0:${ BAR }`;
 	const bar = ( w ) => w <= 768 ? { styles: { ...BAR_DEFAULT, height: '1.5px' }, pseudo: {}, rect: { x: 0, y: 0, w: 22, h: 8 }, inFlow: true, words: '', href: null } : { missing: true };
 	const widths = Object.fromEntries( FIVE.map( ( w ) => [ w, { '0:': read( {}, { x: 0, y: 0, w: 900, h: 60 } ), [ id ]: bar( w ) } ] ) );
-	const decl = Object.fromEntries( FIVE.map( ( w ) => [ w, { [ id ]: declared && w <= 768 ? { height: '1.5px' } : {} } ] ) );
+	const decl = Object.fromEntries( FIVE.map( ( w ) => [ w, { [ id ]: declared && declaredAt.includes( w ) ? { height: '1.5px' } : {} } ] ) );
 	fillTree( { tree, nodes: skeletonNodes( sk ), reads: { widths, declared: decl, sweep: {}, origin: 'http://127.0.0.1:1' }, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, calFor: ( b ) => ( 'sgs/nav-bar-menu' === b ? barCal : null ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
 	return tree[ 0 ].attributes.burgerBarThickness;
 }
@@ -122,5 +122,16 @@ test( 'control: a bar thickness of a menu that collapses at the tablet edge, or 
 		const thickness = runBar( over );
 		assert.ok( thickness, 'burgerBarThickness is written' );
 		assert.equal( thickness.desktop, undefined, JSON.stringify( [ over, thickness ] ) );
+	}
+} );
+
+// The declared read a carried width takes is the one of the width its snap was copied from (the widest drawn read), never another drawn
+// width's: the bar declares its 1.5px at the tablet width only (the phone shows it as a used size), and the collapsed header up to the
+// breakpoint takes the tablet's declaration with the tablet's read.
+test( 'MUST FAIL: a carried width takes the declared read of the width its snap came from, not of another drawn width', () => {
+	const thickness = runBar( { declaredAt: [ 768 ] } );
+	assert.ok( thickness, 'burgerBarThickness is written' );
+	for ( const w of [ 768, 1040, 1059 ] ) {
+		assert.equal( shown( thickness, w ), '1.5px', `${ w }px: ${ JSON.stringify( thickness ) }` );
 	}
 } );

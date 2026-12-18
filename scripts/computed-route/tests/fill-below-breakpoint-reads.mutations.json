@@ -25,14 +25,20 @@
 	},
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "declared[ w ] = { ...declared[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };",
-		"replace": "declared[ w ] = { ...declared[ w ] };",
+		"find": "declaredAll[ w ] = { ...declaredAll[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };",
+		"replace": "declaredAll[ w ] = { ...declaredAll[ w ] };",
 		"why": "a width the read is carried to has no declared read, so a declared height there is a used size"
 	},
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "const carried = Object.keys( snaps ).filter( ( w ) => ! ( w in drawn ) );",
-		"replace": "const carried = [];",
+		"find": "for ( const w of Object.keys( snaps ).filter( ( k ) => ! ( k in drawn ) ) ) {",
+		"replace": "for ( const w of [] ) {",
 		"why": "the declared reads are never carried with the snaps"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "const from = Object.keys( drawn ).find( ( k ) => drawn[ k ] === snaps[ w ] );",
+		"replace": "const from = Object.keys( drawn )[ 0 ];",
+		"why": "a carried width takes the declared read of the first drawn width, not of the width its snap was copied from"
 	}
 ]

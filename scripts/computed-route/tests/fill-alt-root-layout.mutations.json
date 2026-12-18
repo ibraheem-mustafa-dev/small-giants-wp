@@ -22,5 +22,11 @@
 		"find": "if ( up.hasAttribute?.( 'data-fill-part' ) ) {",
 		"replace": "if ( true ) {",
 		"why": "any inner element, not only a part, pulls the layout back to the root"
+	},
+	{
+		"file": "../parity/lib/collect.mjs",
+		"find": "layoutEl = outer.parentElement;",
+		"replace": "layoutEl = el;",
+		"why": "the layout resets to the alternative's root even where a plain wrapper between the root and the part lays the part out"
 	}
 ]

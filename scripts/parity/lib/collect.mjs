@@ -172,13 +172,18 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	}
 	let layoutEl = layoutElement( el );
 	// A width alternative stands for its node's root (Fill, lib/fill-read-alternates.mjs): the layout it reads is its own element's,
-	// never a part of the node (the menu's button) the single-child chain below it leads to (a part carries `data-fill-part`).
+	// never a part of the node's (the menu's button) the single-child chain below it leads to (a part carries `data-fill-part`). The
+	// layout is the nearest element above the outermost part on that chain that is no part itself: a plain wrapper between the
+	// root and the part lays the part out, so its justify-content and gap are the root's.
 	if ( el.hasAttribute?.( 'data-fill-layout-self' ) && layoutEl !== el ) {
+		let outer = null;
 		for ( let up = layoutEl; up && up !== el; up = up.parentElement ) {
 			if ( up.hasAttribute?.( 'data-fill-part' ) ) {
-				layoutEl = el;
-				break;
+				outer = up;
 			}
+		}
+		if ( outer ) {
+			layoutEl = outer.parentElement;
 		}
 	}
 	const lcs = getComputedStyle( layoutEl );

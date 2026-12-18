@@ -6,6 +6,7 @@ import { setAttr } from './tree.mjs';
 import { usedValueTarget } from './solve-rows.mjs';
 import { PROPS, READ_WIDTHS, TIE_PROPS } from './fill-read.mjs';
 import { belowBreakpointReads } from './fill-width-gate.mjs';
+import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
@@ -180,15 +181,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	const drawn = snaps;
 	snaps = belowBreakpointReads( { db: st.db, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, snaps, readWidths: READ_WIDTHS } );
 	// A width the read is carried to also carries what the draft's code declares there (a declared height is the draft's value, a
-	// used size is none): the declared read of the width the snap was copied from.
-	const carried = Object.keys( snaps ).filter( ( w ) => ! ( w in drawn ) );
-	if ( carried.length ) {
-		const declared = { ...st.reads.declared };
-		for ( const w of carried ) {
-			const from = Object.keys( drawn ).find( ( k ) => drawn[ k ] === snaps[ w ] );
-			declared[ w ] = { ...declared[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };
-		}
-		st = Object.assign( Object.create( st ), { reads: { ...st.reads, declared } } );
+	// used size is none): the declared read of the width the snap was copied from. A local value: `st` stays the run's one state
+	// object, so what is recorded on it here (st.shownColour, st.hopRows, st.sweeps, st.autoMargins) reaches the passes after.
+	const declaredAll = { ...st.reads.declared };
+	for ( const w of Object.keys( snaps ).filter( ( k ) => ! ( k in drawn ) ) ) {
+		const from = Object.keys( drawn ).find( ( k ) => drawn[ k ] === snaps[ w ] );
+		declaredAll[ w ] = { ...declaredAll[ w ], [ target.id ]: st.reads.declared?.[ from ]?.[ target.id ] };
 	}
 	const slot = `${ target.slot }${ layer || '' }`;
 	// Fill's list without the context reads (direction, column-count, column-width: read so canon() and the equivalence
@@ -196,15 +194,23 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	// computed read, so they stay only in the element's other properties the resolver judges with, `allDrafts`); beyond
 	// it, every property the code declares on the element at a read width (FR-48-8), a declared column-count among them.
 	const own = PROPS.filter( ( p ) => ! CONTEXT_PROPS.has( p ) && ! TIE_PROPS.includes( p ) );
-	const extra = layer ? [] : [ ...new Set( READ_WIDTHS.flatMap( ( w ) => Object.keys( extraProps( st.reads.declared?.[ w ]?.[ target.id ], own ) ) ) ) ].sort();
+	const extra = layer ? [] : [ ...new Set( READ_WIDTHS.flatMap( ( w ) => Object.keys( extraProps( declaredAll?.[ w ]?.[ target.id ], own ) ) ) ) ].sort();
 	const ids = layer ? PSEUDO_PROPS.filter( ( p ) => 'content' !== p ) : [ ...own, ...extra ];
 	// The element's context per width for canon() (lib/fill-held.mjs::elementContext); a painted layer is judged without one.
 	const contextAt = ( w ) => ( layer ? {} : elementContext( st, rec, target, w ) );
 	// A block's layout setting describes the element laying out its children: a draft wrapper around a grid reads as the grid.
-	// A flex container's `justify-content: normal` lays its items out from the main-start edge (CSS Box Alignment 3 §5.1): it is the
-	// `flex-start` a block setting holds, so it is read as that (the block's settings hold no `normal`, and a narrower tier that returns
-	// to the start edge after a centred desktop tier would otherwise write nothing and keep the centring).
-	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? s.layoutDisplay : ( 'justify-content' === p && 'normal' === s.styles?.[ p ] && /(^|-)flex$/.test( s.layoutDisplay || '' ) ? 'flex-start' : s.styles?.[ p ] ) ) );
+	// A flex container's `justify-content: normal` lays its items out from the main-start edge (CSS Box Alignment 3 §5.1, the
+	// equivalence css-equivalence/keywords.mjs::alignmentCanon holds): the `flex-start` a block setting holds (its settings hold no `normal`,
+	// and a narrower tier returning to the start edge after a centred desktop tier would otherwise write nothing and keep the centring).
+	// Where the block's own default already paints that edge, the read is the default's own text, so the draft equals the default and
+	// writes nothing.
+	const widthOf = ( s ) => Object.keys( snaps ).find( ( k ) => snaps[ k ] === s );
+	const startEdge = ( s, p, v ) => {
+		const dflt = defaultPaint( cal, target.slot, Number( widthOf( s ) ), p );
+		const ctx = { display: s.layoutDisplay, 'flex-direction': s.styles?.[ 'flex-direction' ], 'flex-wrap': s.styles?.[ 'flex-wrap' ] };
+		return undefined !== dflt && sameAlignment( p, v, dflt, ctx ) ? dflt : 'flex-start';
+	};
+	const valueAt = ( s, p ) => ( layer ? s.pseudo?.[ layer ]?.[ p ] : ( 'display' === p && '' === target.slot && /(flex|grid)$/.test( s.layoutDisplay || '' ) ? s.layoutDisplay : ( 'justify-content' === p && 'normal' === s.styles?.[ p ] && /(^|-)flex$/.test( s.layoutDisplay || '' ) ? startEdge( s, p, 'normal' ) : s.styles?.[ p ] ) ) );
 	const fontPx = Object.fromEntries( Object.entries( snaps ).map( ( [ w, s ] ) => [ w, parseFloat( s.styles?.[ 'font-size' ] ) ] ).filter( ( [ , v ] ) => v ) );
 	// A value that paints nothing at a width (lib/fill-prop.mjs::notPainted: a gap on a box laying out no flex or grid items,
 	// an outline or border side with no width, a decoration with no line, a 0s transition) is left out there and recorded
@@ -218,7 +224,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		}
 		// A root's flex-item value is judged against what its parent block paints on every child (lib/fill-parent-item.mjs).
 		const item = '' === target.slot ? nodeItemPaint( st.nodes, st.calFor, rec, p, Number( w ) ) : undefined;
-		if ( undeclaredInitial( p, valueAt( snaps[ w ], p ), st.reads.declared?.[ w ]?.[ target.id ] ?? null, item ?? defaultPaint( cal, target.slot, Number( w ), p ) ) ) {
+		if ( undeclaredInitial( p, valueAt( snaps[ w ], p ), declaredAll?.[ w ]?.[ target.id ] ?? null, item ?? defaultPaint( cal, target.slot, Number( w ), p ) ) ) {
 			settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ p } is its initial value, nothing in the draft's code declares it and the block's own default look paints the same, so the block's own layout stands` } );
 			( initials[ p ] ??= {} )[ w ] = valueAt( snaps[ w ], p );
 			return false;
@@ -263,7 +269,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	const defers = layer ? null : rootDefersTo( cal, rec, target );
 	// A link drawn with no line whose underline grows on hover is the block's `sweep` underline (lib/fill-underline-sweep.mjs): the
 	// one write answers its text-decoration-line, and the gradient it grows from is the setting's own, so it is left out below.
-	const found = layer ? null : sweepResult( { db: st.db, cal, block: rec.name, slot, snaps, reads: st.reads, id: target.id } );
+	const found = layer ? null : sweepResult( { db: st.db, cal, block: rec.name, slot, snaps, reads: { ...st.reads, declared: declaredAll }, id: target.id } );
 	// The write goes through the same owner check as every other write: a setting another element of the block already wrote
 	// with another value is a conflict row, not replaced. Only a sweep whose write is kept holds the looks below: a setting never
 	// written holds nothing.
@@ -321,7 +327,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		if ( ! layer && 'transition-duration' === prop ) {
 			draft = { ...draft };
 			for ( const w of Object.keys( draft ) ) {
-				const declaredHere = st.reads.declared?.[ w ]?.[ target.id ] ?? null;
+				const declaredHere = declaredAll?.[ w ]?.[ target.id ] ?? null;
 				if ( notPainted( prop, snaps[ w ].styles || {}, snaps[ w ], declaredHere, defaultPaint( cal, slot, Number( w ), prop ) ) ) {
 					settled( st, rec, ref, { slot, property: prop, value: String( draft[ w ] ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy( prop, snaps[ w ].styles || {}, snaps[ w ], declaredHere ) }` } );
 					delete draft[ w ];
@@ -370,7 +376,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		let autoWritten = [];
 		if ( ! layer && /^margin-(left|right|top|bottom)$/.test( prop ) ) {
 			const room = autoM?.[ prop ] ?? new Set();
-			const declaredAuto = Object.keys( draft ).filter( ( w ) => 'auto' === st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] );
+			const declaredAuto = Object.keys( draft ).filter( ( w ) => 'auto' === declaredAll?.[ w ]?.[ target.id ]?.[ prop ] );
 			autoWritten = Object.keys( draft ).filter( ( w ) => room.has( Number( w ) ) );
 			const used = declaredAuto.filter( ( w ) => ! autoWritten.includes( w ) );
 			if ( used.length ) {
@@ -384,11 +390,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		}
 		if ( 'width' === prop ) {
 			// A computed width is the used size: only a width the draft declares as a plain length or percentage is written.
-			const declared = Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, st.reads.declared?.[ w ]?.[ target.id ]?.width ] ).filter( ( [ , v ] ) => v ) );
+			const declared = Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, declaredAll?.[ w ]?.[ target.id ]?.width ] ).filter( ( [ , v ] ) => v ) );
 			const t = usedValueTarget( 'width', { perWidth: draft, declared, held: led.held.map( ( h ) => String( h.width ) ) } );
 			if ( t.gap ) {
 				// A declared width the setting cannot take at every width is a row; a width the code never declares is the used size.
-				const u = usedValueDrafts( draft, ( w ) => st.reads.declared?.[ w ]?.[ target.id ]?.width );
+				const u = usedValueDrafts( draft, ( w ) => declaredAll?.[ w ]?.[ target.id ]?.width );
 				const row = { slot, property: prop, value: rowText( draft ), widths: Object.keys( draft ).map( Number ) };
 				u.notPlain.length || Object.keys( u.draft ).length ? unmapped( st, rec, ref, { ...row, reason: `${ t.gap }: ${ t.detail }` } ) : settled( st, rec, ref, { ...row, reason: 'used-size', detail: t.detail } );
 				continue;
@@ -399,7 +405,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			draft = t.perWidth;
 		} else if ( ! layer && USED_VALUE.includes( prop ) ) {
 			// A used-value property: the declared value, never the laid-out pixels; another declared form is named.
-			const u = usedValueDrafts( draft, ( w ) => st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] );
+			const u = usedValueDrafts( draft, ( w ) => declaredAll?.[ w ]?.[ target.id ]?.[ prop ] );
 			rendered = { ...draft };
 			notPlain = u.notPlain.map( ( n ) => ( { slot, property: prop, value: n.declared, reason: `not-plain: the code declares ${ n.declared } at ${ n.width }px, which no setting holds as a length (the rendered pixels are a layout result)` } ) );
 			notPlainDeclared = Object.fromEntries( u.notPlain.map( ( n ) => [ String( n.width ), String( n.declared ).trim() ] ) );
@@ -426,7 +432,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// A column template the code declares `none` leaves the columns to grid-auto-columns: the computed list at that width is
 		// the implicit tracks the items made (a swipe row's six cards), a layout result and no template to write.
 		if ( ! layer && 'grid-template-columns' === prop ) {
-			const implicit = Object.keys( draft ).filter( ( w ) => 'none' === String( st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ?? '' ).trim() );
+			const implicit = Object.keys( draft ).filter( ( w ) => 'none' === String( declaredAll?.[ w ]?.[ target.id ]?.[ prop ] ?? '' ).trim() );
 			if ( implicit.length ) {
 				settled( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( implicit.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: implicit.map( Number ), reason: 'used-size', detail: `the code declares grid-template-columns: none at ${ implicit.join( ', ' ) }px: the tracks are the implicit ones grid-auto-columns sizes` } );
 				draft = Object.fromEntries( Object.entries( draft ).filter( ( [ w ] ) => ! implicit.includes( w ) ) );
@@ -461,7 +467,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		};
 		// A root read that is a part of the block at once is compared with that part's default (lib/fill-part-pairing.mjs::rootPartFor).
 		const rootPart = ! layer && '' === target.slot ? ( home ) => rootPartFor( { db: st.db, block: rec.name, cal, prop, value: valueText( draft ), home, targets: rec.targets } ) : null;
-		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx ), ...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
+		const input = { node: st.flat[ rec.index ], block: rec.name, prop, draft, baseline: cloneGapBaseline( cal, prop, draft, layer || '' !== target.slot ? baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ) : sectionPadBaseline( st, rec, prop, draft, allDrafts, gutterBaseline( st, rec, prop, draft, allDrafts, baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] ), cal ), cal ) ), slots: [ slot, ...alternates.filter( ( s ) => s !== slot ) ], calibration: cal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx, siblings: only ? Object.fromEntries( Object.entries( allDrafts ).filter( ( [ q ] ) => only.has( q ) ) ) : allDrafts, initials, fluid, declaredFluid: layer ? null : declaredFluid( st, target, prop, draft, declaredAll ), declared: layer ? {} : { ...agreedDeclared( st, target, prop, draft, fontPx, declaredAll ), ...normalDeclared }, contextAt, drawnAt, ...( rootPart ? { rootPart } : {} ) };
 		// A path the block's fixture renders in a state at rest (target.state: the open unit's, lib/skeleton-child-slots.mjs::
 		// unitSlots) is resolved in that state first, so a setting of the state painting that path itself takes the read (an
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open
@@ -629,15 +635,15 @@ export function notPaintedWhy( prop, styles, snap = null, declared = null ) {
 // writes it in place of the rendered value. A run-time value (var(), calc(), a percentage) and a disagreement are left out.
 // A column track list agrees where it lays out the rendered tracks (lib/normalise.mjs::declaredTracks): its `fr` and
 // `auto` tracks never equal the rendered px, which is what the browser resolves them to.
-export function agreedDeclared( st, target, prop, draft, fontPx ) {
-	return Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ] )
+export function agreedDeclared( st, target, prop, draft, fontPx, declared = st.reads.declared ) {
+	return Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, declared?.[ w ]?.[ target.id ]?.[ prop ] ] )
 		.filter( ( [ w, d ] ) => null != d && ( 'agree' === compareDR( prop, d, draft[ w ], fontPx[ w ] || 16 ).dr || ( 'grid-template-columns' === prop && !! declaredTracks( d, draft[ w ] ) ) ) ) );
 }
 
 // The fluid value the code declares for a property when it declares the same clamp(), min() or max() at every read width
 // ({ width: value }), else null: a value that changes with the width is a per-tier one.
-export function declaredFluid( st, target, prop, draft ) {
-	const by = Object.keys( draft ).map( ( w ) => String( st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ?? '' ).trim() );
+export function declaredFluid( st, target, prop, draft, declared = st.reads.declared ) {
+	const by = Object.keys( draft ).map( ( w ) => String( declared?.[ w ]?.[ target.id ]?.[ prop ] ?? '' ).trim() );
 	const form = fluidForm( by[ 0 ] );
 	return form && by.every( ( v ) => v === by[ 0 ] ) ? Object.fromEntries( Object.keys( draft ).map( ( w ) => [ w, by[ 0 ] ] ) ) : null;
 }

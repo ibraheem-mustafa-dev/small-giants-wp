@@ -84,7 +84,25 @@ test( "negative control: normal on a grid, a block box or an unread context, and
 	assert.equal( askBody( 'normal', { ...column, display: every( 'grid' ) } ).gap, 'shape' );
 	assert.equal( askBody( 'normal', { ...column, display: every( 'block' ) } ).gap, 'shape' );
 	assert.equal( askBody( 'normal', {} ).gap, 'shape' );
-	assert.equal( alignmentCanon( 'justify-content', 'normal', { display: 'flex' } ), 'normal' );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', { display: 'grid' } ), 'normal' );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', { display: 'block' } ), 'normal' );
 	assert.equal( alignmentCanon( 'align-content', 'normal', { display: 'flex' } ), 'normal' );
 	assert.equal( alignmentCanon( 'align-items', 'center', { display: 'flex' } ), 'center' );
+} );
+
+// A flex container's `justify-content: normal` lays its items out from the main-start edge, exactly as `flex-start` (and `start` on
+// a main axis that is not reversed) does (CSS Box Alignment 3 §5.1); a grid's, and every non-flex box's, stays itself.
+test( 'alignmentCanon: justify-content normal in a flex container is the start edge, as align-items normal is stretch', () => {
+	const flex = ( over ) => ( { display: 'flex', 'flex-direction': 'row', 'flex-wrap': 'nowrap', ...over } );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', flex() ), 'start' );
+	assert.ok( sameAlignment( 'justify-content', 'normal', 'flex-start', flex() ) );
+	assert.ok( sameAlignment( 'justify-content', 'normal', 'start', flex( { display: 'inline-flex' } ) ) );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', flex( { 'flex-direction': 'row-reverse' } ) ), 'flex-start', 'a reversed main axis keeps the flex keyword' );
+	assert.ok( sameAlignment( 'justify-content', 'normal', 'flex-start', flex( { 'flex-direction': 'column-reverse' } ) ) );
+	assert.ok( ! sameAlignment( 'justify-content', 'normal', 'center', flex() ) );
+	assert.ok( ! sameAlignment( 'justify-content', 'normal', 'flex-end', flex() ) );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', { display: 'grid' } ), 'normal', 'a grid keeps normal' );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', { display: 'block' } ), 'normal' );
+	assert.equal( alignmentCanon( 'justify-content', 'normal', {} ), 'normal', 'no context read, no equivalence' );
+	assert.equal( alignmentCanon( 'align-content', 'normal', flex() ), 'normal', 'only justify-content' );
 } );

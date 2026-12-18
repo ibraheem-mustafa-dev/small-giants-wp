@@ -27,16 +27,23 @@ body { margin: 0 }
 .compb { display: none; flex-direction: row; justify-content: normal }
 .inner { display: flex; justify-content: space-between; width: 280px }
 @media (max-width: 1023px) { .deskb { display: none } .compb { display: flex } }
+.deskc { display: flex; justify-content: center; width: 600px }
+.compc { display: none; width: 280px }
+.wrapc { display: flex; justify-content: space-around; gap: 12px }
+@media (max-width: 1023px) { .deskc { display: none } .compc { display: block } }
 </style></head><body><div class="sc-host" data-sc-name="Root">
 <header>
 <nav class="desk" data-dc-tpl="2"><a>One</a><a>Two</a></nav>
 <div class="comp" data-dc-tpl="3"><button class="btn" data-dc-tpl="4"><i></i><i></i><i></i></button></div>
 <nav class="deskb" data-dc-tpl="6"><a>One</a><a>Two</a></nav>
 <div class="compb" data-dc-tpl="7"><div class="inner" data-dc-tpl="8"><span>A</span><span>B</span></div></div>
+<nav class="deskc" data-dc-tpl="9"><a>One</a><a>Two</a></nav>
+<div class="compc" data-dc-tpl="10"><div class="wrapc" data-dc-tpl="11"><button class="btn" data-dc-tpl="12"><i></i><i></i><i></i></button></div></div>
 </header></div></body></html>`;
 const TREE = [
 	{ name: 'sgs/nav-bar-menu', draftRef: { tpl: 'Root/2#0' }, draftSlots: { [ BURGER ]: { tpl: 'Root/4#0' } }, widthAlternatives: [ { key: 'Root/3#0', shown: [ 375, 768 ] } ], attributes: {}, innerBlocks: [] },
 	{ name: 'sgs/nav-bar-menu', draftRef: { tpl: 'Root/6#0' }, widthAlternatives: [ { key: 'Root/7#0', shown: [ 375, 768 ] } ], attributes: {}, innerBlocks: [] },
+	{ name: 'sgs/nav-bar-menu', draftRef: { tpl: 'Root/9#0' }, draftSlots: { [ BURGER ]: { tpl: 'Root/12#0' } }, widthAlternatives: [ { key: 'Root/10#0', shown: [ 375, 768 ] } ], attributes: {}, innerBlocks: [] },
 ];
 let served;
 let nodes;
@@ -69,5 +76,16 @@ test( 'MUST FAIL: a compact bar holding one burger button reads its own justify-
 test( 'negative control: a compact bar whose single child is no part of the node still reads the inner band\'s layout', () => {
 	for ( const w of [ 375, 768 ] ) {
 		assert.equal( read.widths[ w ][ rootId( 1 ) ].styles[ 'justify-content' ], 'space-between', `${ w }: the inner band lays the items out` );
+	}
+} );
+
+// A compact bar that is a plain block holding a flex wrapper (no part of the node) that holds the button: the wrapper lays the items out
+// (its justify-content and gap are the root's layout), so the layout stops at the wrapper, the nearest element above the part that is no part itself.
+test( 'MUST FAIL: a non-part flex wrapper between the alternative\'s root and the burger button supplies the layout (justify-content and gap)', () => {
+	for ( const w of [ 375, 768 ] ) {
+		const s = read.widths[ w ][ rootId( 2 ) ];
+		assert.equal( s.styles[ 'justify-content' ], 'space-around', `${ w }: ${ s.styles[ 'justify-content' ] }` );
+		assert.equal( s.styles[ 'column-gap' ], '12px', `${ w }: the wrapper's gap, not the block root's` );
+		assert.equal( s.layoutDisplay, 'flex', `${ w }: the wrapper lays out` );
 	}
 } );

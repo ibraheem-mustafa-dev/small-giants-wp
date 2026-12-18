@@ -3,18 +3,24 @@
 		"file": "lib/fill-resolve-element.mjs",
 		"find": "'justify-content' === p && 'normal' === s.styles?.[ p ] &&",
 		"replace": "false &&",
-		"why": "a flex container's normal alignment is never read as flex-start"
+		"why": "a flex container's normal alignment is never read as the start edge"
 	},
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "/(^|-)flex$/.test( s.layoutDisplay || '' ) ? 'flex-start'",
-		"replace": "true ? 'flex-start'",
-		"why": "a non-flex box's normal alignment is read as flex-start too"
+		"find": "/(^|-)flex$/.test( s.layoutDisplay || '' ) ? startEdge( s, p, 'normal' )",
+		"replace": "true ? startEdge( s, p, 'normal' )",
+		"why": "a non-flex box's normal alignment is read as the start edge too"
 	},
 	{
 		"file": "lib/fill-resolve-element.mjs",
-		"find": "? 'flex-start' : s.styles?.[ p ]",
-		"replace": "? 'start' : s.styles?.[ p ]",
+		"find": "return undefined !== dflt && sameAlignment( p, v, dflt, ctx ) ? dflt : 'flex-start';",
+		"replace": "return 'flex-start';",
+		"why": "a draft normal where the block's default already paints the start edge is still written"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "sameAlignment( p, v, dflt, ctx ) ? dflt : 'flex-start';",
+		"replace": "sameAlignment( p, v, dflt, ctx ) ? dflt : 'start';",
 		"why": "the normal alignment is read as a keyword the setting does not hold"
 	}
 ]

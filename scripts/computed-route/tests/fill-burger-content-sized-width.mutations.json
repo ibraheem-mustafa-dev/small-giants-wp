@@ -10,5 +10,41 @@
 		"find": "property: 'width', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );\n\t\t}\n\t}\n\tout.notes",
 		"replace": "property: 'height', reason: 'used-value' }, nodes, flat, refOf, ctx, out, resolver } );\n\t\t}\n\t}\n\tout.notes",
 		"why": "the scan names the wrong property"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];",
+		"replace": "const SIZE_PROPS = [ 'width', 'min-width', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];",
+		"why": "a declared flex-basis is not looked at, so the floor is released under the draft's own size"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];",
+		"replace": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'inline-size', 'min-inline-size', 'aspect-ratio' ];",
+		"why": "a declared flex is not looked at, so the floor is released under the draft's own size"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];",
+		"replace": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'min-inline-size', 'aspect-ratio' ];",
+		"why": "a declared inline-size is not looked at, so the floor is released under the draft's own size"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];",
+		"replace": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'aspect-ratio' ];",
+		"why": "a declared min-inline-size is not looked at, so the floor is released under the draft's own size"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size', 'aspect-ratio' ];",
+		"replace": "const SIZE_PROPS = [ 'width', 'min-width', 'flex-basis', 'flex', 'inline-size', 'min-inline-size' ];",
+		"why": "a declared aspect-ratio is not looked at, so the floor is released under the draft's own size"
+	},
+	{
+		"file": "lib/fill-dimensions.mjs",
+		"find": "return box && ! isAbsent( reads.widths?.[ w ]?.[ target.id ] ) && undefined !== floor[ w ]",
+		"replace": "return box && undefined !== floor[ w ]",
+		"why": "a part hidden at a width (display none, 0x0) counts as a content-sized box there"
 	}
 ]

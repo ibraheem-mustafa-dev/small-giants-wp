@@ -5,7 +5,8 @@
 // main-axis value (justify-content) only under a `*-reverse` flex-direction, which swaps main-start and main-end; where the
 // context that decides it is unread, the two stay different. `text-align` start and end are the line's start and end edge
 // in the element's inline direction (CSS Text 3 §6.1): left and right where `direction` is ltr, the reverse where it is
-// rtl, and themselves where the direction is unread. A flex container's `align-items: normal` is `stretch`. ctx: { display, 'flex-wrap', 'flex-direction', direction } of the
+// rtl, and themselves where the direction is unread. A flex container's `align-items: normal` is `stretch`, and its `justify-content: normal`
+// is `flex-start` (CSS Box Alignment 3 §5.1, so `start` too where the main axis is not reversed). ctx: { display, 'flex-wrap', 'flex-direction', direction } of the
 // element the value is declared on, each a computed value.
 const CROSS = [ 'align-items', 'align-content' ];
 const MAIN = [ 'justify-content' ];
@@ -21,27 +22,30 @@ export function alignmentCanon( prop, value, ctx = {} ) {
 		return edges?.[ v ] ?? v;
 	}
 	const display = String( ctx.display ?? '' ).trim();
+	const flex = /(?:^|-)flex$/.test( display );
 	// A flex container's `align-items: normal` lays its items out as `stretch` (CSS Box Alignment 3 §6.3); a grid's `normal`
 	// stays itself, as its replaced items and items with an aspect ratio start instead.
-	if ( 'align-items' === prop && 'normal' === v && /(?:^|-)flex$/.test( display ) ) {
+	if ( 'align-items' === prop && 'normal' === v && flex ) {
 		return 'stretch';
 	}
-	const side = FLEX_SIDE[ v ];
+	// A flex container's `justify-content: normal` lays its items out from the main-start edge, as `flex-start` does (§5.1).
+	const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;
+	const side = FLEX_SIDE[ keyword ];
 	if ( ! side || ! [ ...CROSS, ...MAIN ].includes( prop ) ) {
-		return v;
+		return keyword;
 	}
 	if ( /(?:^|-)grid$/.test( display ) ) {
 		return side;
 	}
-	if ( ! /(?:^|-)flex$/.test( display ) ) {
-		return v;
+	if ( ! flex ) {
+		return keyword;
 	}
 	const axis = CROSS.includes( prop ) ? ctx[ 'flex-wrap' ] : ctx[ 'flex-direction' ];
 	if ( undefined === axis || null === axis || '' === String( axis ).trim() ) {
-		return v;
+		return keyword;
 	}
 	const reversed = CROSS.includes( prop ) ? 'wrap-reverse' === String( axis ).trim() : /-reverse$/.test( String( axis ).trim() );
-	return reversed ? v : side;
+	return reversed ? keyword : side;
 }
 
 // Whether two alignment values of `prop` align to the same edge in the context ctx.
