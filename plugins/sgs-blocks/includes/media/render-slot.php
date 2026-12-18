@@ -61,8 +61,10 @@ function sgs_media_item_atom_ids(): array {
  * @param array $slot    `{prefix, kinds, context}`.
  * @param array $attrs   Block attributes.
  * @param array $context `{uid, block, area, section_index, item_set:{index,columns,block_rules}, in_editor, extra_class, anchor, avail,
- *                       device_queries}` (device_queries: device => the media condition that shows that device's image, for a
- *                       block with its own switch width) plus `effects`, `entrance` and `hover` for §7.3.
+ *                       device_queries, frame_ratio}` (device_queries: device => the media condition that shows that device's
+ *                       image, for a block with its own switch width; frame_ratio: the `w / h` shape of the frame the host
+ *                       block's stylesheet draws the slot in, which the cover-crop plan reads for a device whose slot sets no
+ *                       Ratio and no Height) plus `effects`, `entrance` and `hover` for §7.3.
  * @return array{html:string,css:string,needs_helper:bool,lead_candidate:bool}
  */
 function sgs_media_render_slot( array $slot, array $attrs, array $context = array() ): array {
@@ -233,7 +235,22 @@ function sgs_media_render_slot( array $slot, array $attrs, array $context = arra
 				$boxes[ $device ] = sgs_media_width_model( $widths[ $device ], (int) $columns[ $device ], $max_widths[ $device ], $avail[ $device ], $item_widths[ $device ] ?? null );
 			}
 		}
-		$plan = sgs_media_cover_crop_plan( $attrs, $slot, $crop_id, $boxes, class_exists( 'Sgs_Layout_Width' ) ? Sgs_Layout_Width::box() : null );
+		// A host block whose stylesheet draws the slot in a frame of fixed shape (the buy box's square photo frame) names
+		// that shape as `frame_ratio`: a device whose slot sets no Ratio and no Height is planned as that shape. Only the
+		// plan reads it; the slot prints no Ratio rule of its own.
+		$plan_attrs  = $attrs;
+		$frame_ratio = is_string( $context['frame_ratio'] ?? null ) ? trim( $context['frame_ratio'] ) : '';
+		if ( '' !== $frame_ratio ) {
+			$own_ratios = sgs_media_device_values( $attr( 'Ratio' ) );
+			$planned    = array();
+			foreach ( sgs_media_devices() as $device ) {
+				$no_ratio           = null === $own_ratios[ $device ] || '' === $own_ratios[ $device ];
+				$no_height          = null === $heights[ $device ] || '' === $heights[ $device ];
+				$planned[ $device ] = $no_ratio && $no_height ? $frame_ratio : $own_ratios[ $device ];
+			}
+			$plan_attrs[ sgs_media_key( $slot, 'Ratio' ) ] = $planned;
+		}
+		$plan = sgs_media_cover_crop_plan( $plan_attrs, $slot, $crop_id, $boxes, class_exists( 'Sgs_Layout_Width' ) ? Sgs_Layout_Width::box() : null );
 		if ( ! empty( $plan['widens'] ) ) {
 			// The crop draws the file wider than its box, so `auto` (the box width) would pick a file too small: the marker
 			// lets sgs_media_drop_auto_sizes take out the `auto` core adds to lazy images later in the_content.

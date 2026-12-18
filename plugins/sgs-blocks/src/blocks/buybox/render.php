@@ -431,11 +431,14 @@ if ( '' !== (string) $buybox_img_src ) {
 		),
 		false,
 		array(
-			'block' => 'sgs/buybox',
-			'class' => 'product-card-img sgs-buybox__main-photo',
-			'bind'  => true,
+			'block'       => 'sgs/buybox',
+			'class'       => 'product-card-img sgs-buybox__main-photo',
+			'bind'        => true,
 			// The photo is as wide as its gallery column, not the whole row (gallery-width.php).
-			'avail' => sgs_buybox_gallery_avail( $attributes, class_exists( 'Sgs_Layout_Width' ) ? Sgs_Layout_Width::own() : null ),
+			'avail'       => sgs_buybox_gallery_avail( $attributes, class_exists( 'Sgs_Layout_Width' ) ? Sgs_Layout_Width::own() : null ),
+			// Unless the `main` slot sizes the photo itself, style.css draws it in a square frame (`.product-card__media`
+			// aspect-ratio 1 / 1), so a landscape photo is cropped at the sides and needs a file wider than the column.
+			'frame_ratio' => sgs_pcm_sized( $attributes, 'main' ) ? '' : '1 / 1',
 		)
 	);
 	if ( '' !== $buybox_main['src'] ) {

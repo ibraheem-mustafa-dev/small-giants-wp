@@ -263,7 +263,7 @@ if ( ! function_exists( 'sgs_pcm_render' ) ) {
 	 *
 	 * `$opts`: `source` (a Source laid over the block's own `{prefix}Source`; null keeps the block's), `alt`,
 	 * `decorative`, `class` (on the outermost printed element), `block` (`sgs/product-card` or `sgs/buybox`), `hidden`
-	 * (inside a hidden surface: lazy, claims nothing), `role`, `bind` (carry the colour swap's bindings), `desktop_only`, `avail` (per-device width models of the column the picture sits in, when narrower than the block's box).
+	 * (inside a hidden surface: lazy, claims nothing), `role`, `bind` (carry the colour swap's bindings), `desktop_only`, `avail` (per-device width models of the column the picture sits in, when narrower than the block's box), `frame_ratio` (the `w / h` shape of the frame the block's stylesheet draws the picture in, so a cover crop asks for a file wide enough; see sgs_media_render_slot).
 	 *
 	 * @param string $prefix Slot prefix.
 	 * @param array  $attrs  Block attributes.
@@ -310,6 +310,7 @@ if ( ! function_exists( 'sgs_pcm_render' ) ) {
 				'hidden'      => ! empty( $opts['hidden'] ),
 				'role'        => (string) ( $opts['role'] ?? '' ),
 				'avail'       => $opts['avail'] ?? null,
+				'frame_ratio' => (string) ( $opts['frame_ratio'] ?? '' ),
 			)
 		);
 		$html = (string) $out['html'];
@@ -344,7 +345,7 @@ if ( ! function_exists( 'sgs_pcm_main_image' ) ) {
 	 * @param string $uid      Scope class, without the dot.
 	 * @param array  $live     The live picture: `url`, `width`, `height`, `id`, `alt`.
 	 * @param bool   $override Whether the block's own Source replaces the live file.
-	 * @param array  $opts     `block`, `bind`, `class`.
+	 * @param array  $opts     `block`, `bind`, `class`, `avail`, `frame_ratio` (passed to sgs_pcm_render).
 	 * @return array{html:string,css:string,src:string,srcset:string}
 	 */
 	function sgs_pcm_main_image( string $prefix, array $attrs, string $uid, array $live, bool $override, array $opts = array() ): array {

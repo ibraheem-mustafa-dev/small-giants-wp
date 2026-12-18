@@ -6,7 +6,8 @@
 // For every `img.sgs-media-el` drawn on the page at each width in the data file (375, 768 and 1440), it compares the
 // width the `sizes` attribute names (the first entry whose media condition matches, evaluated by the browser; a leading
 // `auto` is skipped, because Safari and Firefox ignore it and choose from the list) with the width the photo needs: its
-// drawn width, times the crop factor when `object-fit: cover` crops a photo wider than its box (the shape is read from
+// drawn width (its own content box times any scale on it or an ancestor, so a tilted card is judged by its photo, not
+// by its rotated outline), times the crop factor when `object-fit: cover` crops a photo wider than its box (the shape is read from
 // the file, else the `width` and `height` attributes, so a lazy photo not yet loaded is judged too). The ratio said / need
 // is a finding above `overMax` (the browser fetches a file far wider than drawn: wasted bytes) or below `underMin` (a
 // file narrower than drawn: a soft photo).
@@ -81,15 +82,37 @@ function measurePage() {
       probe.style.cssText = 'position:absolute;visibility:hidden;height:0';
       probe.style.width = m ? m[2] : e;
       document.body.appendChild(probe);
-      const w = probe.getBoundingClientRect().width;
+      // The layout width: a transform on an ancestor (a page entrance) would stretch the bounding rectangle.
+      const w = parseFloat(getComputedStyle(probe).width);
       probe.remove();
       return w;
     }
     return null;
   };
+  // The drawn box: the image's own content box times the scale every transform on it and its ancestors applies. The
+  // bounding rectangle would read a rotated card's outline (a 9deg tilt reads 278px for a 220px photo, and a false crop).
+  const drawnBox = (img) => {
+    const cs = getComputedStyle(img);
+    let w = img.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let h = img.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    for (let el = img; el && el !== document.documentElement; el = el.parentElement) {
+      const s = getComputedStyle(el);
+      if (s.transform && s.transform !== 'none') {
+        const m = new DOMMatrixReadOnly(s.transform);
+        w *= Math.hypot(m.a, m.b);
+        h *= Math.hypot(m.c, m.d);
+      }
+      if (s.scale && s.scale !== 'none') {
+        const [sx, sy = sx] = s.scale.split(/\s+/).map(parseFloat);
+        w *= sx;
+        h *= sy;
+      }
+    }
+    return { width: w, height: h };
+  };
   const rows = [];
   for (const img of document.querySelectorAll('img.sgs-media-el[sizes]')) {
-    const r = img.getBoundingClientRect();
+    const r = drawnBox(img);
     if (r.width < 2 || r.height < 2) continue;
     const nw = img.naturalWidth || +img.getAttribute('width') || 0;
     const nh = img.naturalHeight || +img.getAttribute('height') || 0;

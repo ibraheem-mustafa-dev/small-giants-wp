@@ -500,6 +500,31 @@ class MediaRendererHardeningTest extends TestCase {
 		$this->assertStringNotContainsString( 'sizes=', $out['html'] );
 	}
 
+	// R17.
+	public function test_r17_a_hosts_frame_ratio_widens_sizes_only_where_the_slot_sets_no_shape_of_its_own(): void {
+		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/media/cover-crop.php';
+		$all  = static fn( $v ): array => array( 'desktop' => $v, 'tablet' => $v, 'mobile' => $v );
+		$base = array(
+			'source' => array( 'desktop' => array( 'kind' => 'image', 'id' => 77 ) ),
+			'width'  => $all( '300px' ),
+		);
+		// No frame: 2000x1000 at 300px keeps its own shape, so nothing is cropped and core's `auto` stays.
+		$out = $this->render( '', $base );
+		$this->assertStringNotContainsString( 'data-sgs-cover-crop', $out['html'] );
+		// The host draws it in a square frame (the buy box): the crop draws the file 600px wide.
+		$out = $this->render( '', $base, array( 'frame_ratio' => '1 / 1' ) );
+		$this->assertStringContainsString( 'sizes="(max-width: 767.98px) 600px, (max-width: 1023.98px) 600px, 600px"', $out['html'] );
+		$this->assertStringContainsString( 'data-sgs-cover-crop', $out['html'] );
+		// The frame is only planned: the slot prints no Ratio rule of its own.
+		$this->assertStringNotContainsString( 'aspect-ratio', $out['css'] );
+		// The slot's own Ratio wins over the frame (2/1 matches the file: no crop).
+		$out = $this->render( '', $base + array( 'ratio' => $all( '2/1' ) ), array( 'frame_ratio' => '1 / 1' ) );
+		$this->assertStringNotContainsString( 'data-sgs-cover-crop', $out['html'] );
+		// A Height of the slot's own also sets its shape, so the frame does not apply (a 150px high box of 300px: 2/1, no crop).
+		$out = $this->render( '', $base + array( 'height' => $all( '150px' ) ), array( 'frame_ratio' => '1 / 1' ) );
+		$this->assertStringNotContainsString( 'data-sgs-cover-crop', $out['html'] );
+	}
+
 	// R12.
 	public function test_r12_each_item_has_its_own_scope_and_the_block_rules_print_once(): void {
 		require_once SGS_BLOCKS_PLUGIN_DIR . '/includes/media/media-values.php';
