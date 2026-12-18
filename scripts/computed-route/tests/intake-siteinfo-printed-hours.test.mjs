@@ -27,7 +27,7 @@ test( 'MUST FAIL: each day takes the times as the draft prints them, one row per
 		assert.equal( r.sources.length, 2, `${ day }: the printed row and the minute pairs are one row` );
 	}
 	assert.equal( row( 'siteinfo:hours.friday' ).normalised, '09:30–12:00, 14:30–17:00', 'the split day reads as two ranges, the second afternoon' );
-	assert.equal( row( 'siteinfo:hours.sunday' ).normalised, 'closed' );
+	assert.equal( row( 'siteinfo:hours.sunday' ).normalised, 'Closed' );
 } );
 
 test( 'MUST FAIL: the confirmed rows reach Site Info in the printed wording, never the 24-hour form', () => {

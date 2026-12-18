@@ -146,7 +146,9 @@ export function samePlace( a, b ) {
 
 const hm = ( m ) => `${ String( Math.floor( m / 60 ) ).padStart( 2, '0' ) }:${ String( m % 60 ).padStart( 2, '0' ) }`;
 
-// One day's opening ranges ([[start, end]] in minutes from midnight; [] is closed) as its per-day value.
+// One day's opening ranges ([[start, end]] in minutes from midnight; [] is closed) as its per-day value. A closed day is the word
+// "Closed" as a visitor reads it: Site Info holds free text and the hours block prints a stored day as it is (a day stored empty
+// is left out of the list), so the word is capitalised here; the open-status view reads it without regard to case.
 export function hoursShape( ranges ) {
 	if ( ! Array.isArray( ranges ) || ranges.some( ( r ) => ! Array.isArray( r ) || 2 !== r.length || ! r.every( Number.isInteger ) ) ) {
 		return bad( 'hours are not [start, end] minute pairs' );
@@ -154,7 +156,7 @@ export function hoursShape( ranges ) {
 	if ( ranges.some( ( [ a, b ] ) => a < 0 || b > 1440 || a >= b ) ) {
 		return bad( 'an hours range does not run forwards within one day' );
 	}
-	return good( ranges.length ? ranges.map( ( [ a, b ] ) => `${ hm( a ) }–${ hm( b ) }` ).join( ', ' ) : 'closed' );
+	return good( ranges.length ? ranges.map( ( [ a, b ] ) => `${ hm( a ) }–${ hm( b ) }` ).join( ', ' ) : 'Closed' );
 }
 
 const TIME = String.raw`(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?`;

@@ -38,7 +38,7 @@ test( 'the fixture proposes its phone, email, address, socials and hours, each w
 test( 'MUST FAIL: the hours getter expands its weekday minute ranges to per-day keys', () => {
 	const hours = Object.fromEntries( fixture.rows.filter( ( r ) => r.key.startsWith( 'hours.' ) ).map( ( r ) => [ r.key, r.normalised ] ) );
 	assert.deepEqual( hours, {
-		'hours.sunday': 'closed', 'hours.monday': '09:00–17:30', 'hours.tuesday': '09:00–17:30', 'hours.wednesday': '09:00–17:30',
+		'hours.sunday': 'Closed', 'hours.monday': '09:00–17:30', 'hours.tuesday': '09:00–17:30', 'hours.wednesday': '09:00–17:30',
 		'hours.thursday': '09:00–17:30', 'hours.friday': '09:00–12:00, 14:00–17:30', 'hours.saturday': '10:00–15:00',
 	} );
 	assert.equal( row( 'siteinfo:hours.monday' ).sources.length, 2, 'the sync print 9.00-17.30 for opening_hours.monday joins the getter row' );
@@ -170,7 +170,7 @@ test( 'MUST FAIL: the confirmed set reaches the provisioning table through a dry
 	}
 } );
 
-test( 'Indus (read-only): phone, email and WhatsApp are proposed; the #/ social icons are refused with the reason', { skip: ! fs.existsSync( INDUS ) && 'no Indus export' }, () => {
+test( 'MUST FAIL: Indus (read-only): a closed day reads "Closed", phone, email and WhatsApp are proposed; the #/ social icons are refused with the reason', { skip: ! fs.existsSync( INDUS ) && 'no Indus export' }, () => {
 	const r = proposeSiteInfo( { folder: INDUS } );
 	assert.deepEqual( r.gaps, [] );
 	assert.equal( row( 'siteinfo:phone', r ).normalised, '01217714330' );
@@ -182,7 +182,7 @@ test( 'Indus (read-only): phone, email and WhatsApp are proposed; the #/ social 
 		assert.equal( refused.sources.length, 3, `${ key }: top bar, drawer and footer` );
 	}
 	assert.equal( row( 'siteinfo:hours.friday', r ).normalised, '09:30–12:00, 14:30–17:00' );
-	assert.equal( row( 'siteinfo:hours.sunday', r ).normalised, 'closed' );
+	assert.equal( row( 'siteinfo:hours.sunday', r ).normalised, 'Closed' );
 	assert.ok( r.rows.some( ( x ) => 'address' === x.key && /B11 1BU/.test( x.normalised ) ) );
 } );
 
