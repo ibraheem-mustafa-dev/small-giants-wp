@@ -37411,7 +37411,8 @@
       "slug": "sgs/timeline",
       "attr": "connectorDrawAngle",
       "fields": {
-        "css_property": "-webkit-mask-image,-webkit-mask-position,mask-image,mask-position"
+        "css_property": "mask-position",
+        "css_element": "connector"
       }
     },
     {
@@ -58640,6 +58641,13 @@
         "css_property": "background-image",
         "css_element": "connector",
         "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/timeline",
+      "attr": "connectorDrawIn",
+      "fields": {
+        "css_element": "connector"
       }
     },
     {
