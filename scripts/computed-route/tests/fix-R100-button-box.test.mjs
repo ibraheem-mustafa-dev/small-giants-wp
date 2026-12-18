@@ -36,7 +36,9 @@ test( 'R100 button box: the setting\'s slot is read at the draft dot, so Fill re
 	const out = read( real.settings );
 	const box = real.settings.dotButtonSize;
 	assert.ok( out.slots[ box.slot ]?.js, `the setting's slot ${ box.slot } has a draft dot finder, got ${ Object.keys( out.slots ).join( ' | ' ) }` );
-	assert.deepEqual( out.slots[ box.slot ], out.slots[ `${ box.slot }::before` ], 'the same draft dot as its painted layer' );
+	const painted = Object.keys( out.slots ).filter( ( k ) => k !== box.slot && /::before$/.test( k ) );
+	assert.ok( painted.some( ( k ) => JSON.stringify( out.slots[ k ] ) === JSON.stringify( out.slots[ box.slot ] ) ), 'the same draft dot as its resting painted layer (IN-079: not the wider current dot)' );
+	assert.ok( ! out.states[ box.slot ], 'read at the resting dot, in no state' );
 } );
 
 test( 'R100 button box negative control: without the setting the button slot is not one a setting places, and the painted dot is read as before', () => {

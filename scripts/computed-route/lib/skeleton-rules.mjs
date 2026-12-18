@@ -715,11 +715,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		const drawn = ( t ) => /^\*$/.test( t ) || /^\d+\s*\/\s*\d+$/.test( t );
 		const plain = ! scope || ownsText( scope );
 		const texts = [];
+		// The words that lead a group of chips (a "Reply by" span before the chips) are that group's label, whatever else its wrapper holds.
+		const lead = chipSet( e )?.label ?? null;
 		const visit = ( k ) => {
 			if ( skip.has( k ) ) {
 				return;
 			}
-			if ( ( k !== scope || 'label' === k.tag || k === e ) && m.words( k ) && ! controlBlock( k ) && ( plain || labelsField( k, scope ) ) ) {
+			if ( ( k !== scope || 'label' === k.tag || k === e ) && m.words( k ) && ! controlBlock( k ) && ( plain || labelsField( k, scope ) || k === lead ) ) {
 				texts.push( { el: k, raw: m.words( k ).trim(), text: m.words( k ).replace( /\s*\*$/, '' ).trim() } );
 			}
 			m.blockKids( k ).forEach( visit );

@@ -4,7 +4,7 @@
 // (MM-077, MM-085, 2026-12-09). The last test reads the states vocabulary from the framework DB.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ariaStates, stateOf, stateCopySlots } from '../lib/skeleton-state-copies.mjs';
+import { ariaStates, stateOf, stateCopySlots, currentCopies, oddCopies } from '../lib/skeleton-state-copies.mjs';
 import { inventoryModel } from '../lib/skeleton-model.mjs';
 import { openDb, statesVocabulary } from '../lib/db.mjs';
 
@@ -121,4 +121,65 @@ test( 'MUST FAIL (framework DB): the states vocabulary makes aria-pressed, aria-
 	const node = { name: 'sgs/option-picker', draftSlots: { [ P1 ]: { tpl: 'Root/3#0' } } };
 	stateCopySlots( { nodes: [ { key: 'Root/2#0', node } ], m: model( [ true, false, false ] ), finder, settings: () => SETTINGS, matchers: ms } );
 	assert.deepEqual( node.draftSlotStates, { [ P2 ]: 'current' } );
+} );
+
+// ---- a draft that marks the picked or current copy by its own logic, not ARIA (IN-183, IN-118, IN-210, IN-206) ----
+// A chip row whose template binds its style (`style="background:{{ p.bg }}"`) and whose code picked one chip: the rendered styles differ.
+const SNIP = '<button type="button" sc-camel-on-click="{{ p.onClick }}" style="background:{{ p.bg }};color:{{ p.fg }}" data-dc-tpl="3">{{ p.label }}</button>';
+const PICKED = 'background: rgb(44, 62, 80); color: rgb(255, 255, 255);';
+const PLAIN = 'background: rgb(255, 255, 255); color: rgb(44, 62, 80);';
+function logicModel( styles, extra = () => ( {} ) ) {
+	return inventoryModel( { elements: [
+		el( 'Root/1#0', null, 0, { tag: 'div' } ),
+		el( 'Root/2#0', 'Root/1#0', 1, { tag: 'div' } ),
+		...styles.map( ( st, i ) => el( `Root/3#${ i }`, 'Root/2#0', 2, { attrs: { style: st }, snippet: SNIP, ...extra( i ) } ) ),
+		...styles.map( ( st, i ) => el( `Root/4#${ i }`, `Root/3#${ i }`, 3, { tag: 'span' } ) ),
+	] } );
+}
+
+test( 'MUST FAIL: the chip the draft\'s code picked (one copy alone in a bound style) is the current state, and the resting read is a copy in no state', () => {
+	const m = logicModel( [ PICKED, PLAIN, PLAIN ] );
+	assert.deepEqual( [ ...oddCopies( m ) ], [ 'Root/3#0' ] );
+	const node = { name: 'x/picker', draftSlots: { [ P1 ]: { tpl: 'Root/3#0' } } };
+	run( m, node );
+	assert.deepEqual( node.draftSlots, { [ P1 ]: { tpl: 'Root/3#1' }, [ P2 ]: { tpl: 'Root/3#0' } } );
+	assert.deepEqual( node.draftSlotStates, { [ P2 ]: 'current' } );
+} );
+
+test( 'MUST FAIL: the picked chip later in the row is found too, and a part inside it takes its chip\'s state', () => {
+	const m = logicModel( [ PLAIN, PLAIN, PICKED, PLAIN ] );
+	assert.deepEqual( [ ...oddCopies( m ) ], [ 'Root/3#2' ] );
+	const L1 = `${ P1 } > .x__label`;
+	const L2 = `${ P2 } > .x__label`;
+	const node = { name: 'x/picker', draftSlots: { [ L1 ]: { tpl: 'Root/4#2' } } };
+	run( m, node, { labelSelected: { slot: L1, slots: [ L1, L2 ], state: 'current' } } );
+	assert.deepEqual( node.draftSlots, { [ L1 ]: { tpl: 'Root/4#0' }, [ L2 ]: { tpl: 'Root/4#2' } } );
+} );
+
+test( 'negative controls: two copies, a spread of looks, a template that binds no style, unpressable copies and a vocabulary with no current state pick nothing', () => {
+	assert.equal( oddCopies( logicModel( [ PICKED, PLAIN ] ) ).size, 0, 'two copies tell no copy from another' );
+	assert.equal( oddCopies( logicModel( [ PICKED, PLAIN, 'background: red;' ] ) ).size, 0, 'three looks' );
+	assert.equal( oddCopies( logicModel( [ PICKED, PICKED, PLAIN, PLAIN ] ) ).size, 0, 'two and two' );
+	assert.equal( oddCopies( logicModel( [ PICKED, PLAIN, PLAIN ], () => ( { snippet: '<button style="background:#fff" data-dc-tpl="3">x</button>' } ) ) ).size, 0, 'the style is the template\'s own' );
+	assert.equal( oddCopies( logicModel( [ PICKED, PLAIN, PLAIN ], () => ( { tag: 'div', snippet: '<div style="background:{{ p.bg }}" data-dc-tpl="3"></div>' } ) ) ).size, 0, 'a card is not pressed' );
+	const node = { name: 'x/picker', draftSlots: { [ P1 ]: { tpl: 'Root/3#0' } } };
+	assert.deepEqual( run( logicModel( [ PICKED, PLAIN, PLAIN ] ), node, SETTINGS, [ VOCAB[ 2 ] ] ).changed, [], 'a vocabulary naming only the open state' );
+	assert.deepEqual( node.draftSlots, { [ P1 ]: { tpl: 'Root/3#0' } } );
+} );
+
+test( 'MUST FAIL: a nav item the draft marks current by an item.current sc-if (the revealed underline sits in that copy only) is the current copy', () => {
+	// The item template Root/3 reveals Root/5 (the underline) in the current item's copy only.
+	const m = inventoryModel( { elements: [
+		el( 'Root/1#0', null, 0, { tag: 'div' } ), el( 'Root/2#0', 'Root/1#0', 1, { tag: 'nav' } ),
+		...[ 0, 1, 2 ].map( ( i ) => el( `Root/3#${ i }`, 'Root/2#0', 2 ) ),
+		el( 'Root/5#0', 'Root/3#0', 3, { tag: 'span' } ),
+	] } );
+	const tpl = { 'Root/3#0': 'Home/3', 'Root/3#1': 'Home/3', 'Root/3#2': 'Home/3', 'Root/5#0': 'Home/5' };
+	const keys = currentCopies( { m, groups: [ { itemKey: 'Home/3', markKey: 'Home/5' } ], templateOf: ( x ) => tpl[ x.key ] ?? null } );
+	assert.deepEqual( [ ...keys ], [ 'Root/3#0' ] );
+	const node = { name: 'x/picker', draftSlots: { [ P1 ]: { tpl: 'Root/3#0' } } };
+	stateCopySlots( { nodes: [ { key: 'Root/2#0', node } ], m, finder, settings: () => SETTINGS, matchers: ariaStates( VOCAB ), currentKeys: keys } );
+	assert.deepEqual( node.draftSlots, { [ P1 ]: { tpl: 'Root/3#1' }, [ P2 ]: { tpl: 'Root/3#0' } } );
+	assert.deepEqual( node.draftSlotStates, { [ P2 ]: 'current' } );
+	assert.equal( currentCopies( { m, groups: [ { itemKey: 'Home/3', markKey: null } ], templateOf: ( x ) => ( 'Root/5#0' === x.key ? null : tpl[ x.key ] ?? null ) } ).size, 0, 'a condition revealing no element marks no copy' );
 } );

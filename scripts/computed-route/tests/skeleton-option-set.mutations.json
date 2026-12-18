@@ -1,0 +1,3 @@
+[
+	{"file": "lib/skeleton-rules.mjs", "find": "( plain || labelsField( k, scope ) || k === lead ) ) {", "replace": "( plain || labelsField( k, scope ) ) ) {", "why": "the words leading a group of chips are never its label"}
+]

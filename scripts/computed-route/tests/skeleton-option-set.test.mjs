@@ -186,3 +186,20 @@ test( 'optionSet: a group outside any form that narrows nothing is the option pi
 	assert.deepEqual( [ group( r ).block, group( r ).rule, group( r ).handover ], [ 'sgs/option-picker', 'optionSet', undefined ] );
 	assert.equal( group( run( N( 'section', {}, [ chips() ] ), { off: [ 'optionSet' ] } ) ).rule === 'optionSet', false, 'MUST FAIL without the entry' );
 } );
+
+test( 'MUST FAIL: the words that lead a group of chips (a "Reply by" span before the chips) are the tiles field\'s label and the span goes into it (IN-210)', () => {
+	const led = N( 'div', {}, [ N( 'span', { words: 'Reply by' } ), ...chipLoop().kids ] );
+	// A second field in the form: the chips' own wrapper is then the group's element, which holds buttons, so it owns no text by itself.
+	const twoFields = ( inner ) => N( 'section', {}, [ N( 'form', {}, [ N( 'input', { attrs: { type: 'text', name: 'q' } } ), inner ] ) ] );
+	const r = run( twoFields( led ) );
+	const g = rows( r ).find( ( x ) => 'sgs/form-field-tiles' === x.block );
+	assert.ok( g, 'a tiles field' );
+	const tiles = ( out ) => out.skeleton.flatMap( function walk( n ) {
+		return [ n, ...( n.innerBlocks || [] ).flatMap( walk ) ];
+	} ).find( ( n ) => 'sgs/form-field-tiles' === n.name );
+	const field = JSON.stringify( tiles( r ).attributes );
+	assert.match( field, /"label":"Reply by"/ );
+	assert.equal( rows( r ).find( ( x ) => 'span' === x.tag ).action, 'absorbed', 'the lead span is absorbed into the field' );
+	const plain = run( twoFields( chipLoop() ) );
+	assert.equal( tiles( plain ).attributes.label, undefined, 'NEGATIVE: chips with no leading words get no label' );
+} );

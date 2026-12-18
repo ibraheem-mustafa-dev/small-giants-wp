@@ -8,5 +8,12 @@
 	{"file": "lib/skeleton-state-copies.mjs", "find": "\t\t\tnode.draftSlots[ slot ] = finder( rest );\n", "replace": "\n", "why": "the picked copy stays the resting read"},
 	{"file": "lib/skeleton-state-copies.mjs", "find": "filter( ( s ) => s?.state === state &&", "replace": "filter( ( s ) => s?.state &&", "why": "a hover setting's slot takes the picked read"},
 	{"file": "lib/skeleton-state-copies.mjs", "find": "node.draftSlotStates = { ...node.draftSlotStates, [ at ]: state };", "replace": "", "why": "the picked read is not marked with its state"},
-	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! node?.draftSlots || ( node.draftSlotStates && Object.keys( node.draftSlotStates ).length ) ) {", "replace": "if ( ! node?.draftSlots ) {", "why": "a node another rule gave state slots is rewritten"}
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! node?.draftSlots || ( node.draftSlotStates && Object.keys( node.draftSlotStates ).length ) ) {", "replace": "if ( ! node?.draftSlots ) {", "why": "a node another rule gave state slots is rewritten"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! copies.every( bindsStyle ) || ! copies.every( pressable ) ) {", "replace": "if ( ! copies.every( pressable ) ) {", "why": "a template that binds no style has its copies read as picked"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! copies.every( bindsStyle ) || ! copies.every( pressable ) ) {", "replace": "if ( ! copies.every( bindsStyle ) ) {", "why": "copies of a card nobody presses are read as picked"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( 2 === looks.size && 1 === alone.length ) {", "replace": "if ( alone.length >= 1 ) {", "why": "a spread of looks names a picked copy"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( 2 === looks.size && 1 === alone.length ) {", "replace": "if ( 2 === looks.size ) {", "why": "two copies that differ name a picked one"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "const marked = named ? new Set( [ ...currentKeys, ...oddCopies( m ) ] ) : new Set();", "replace": "const marked = new Set( [ ...currentKeys, ...oddCopies( m ) ] );", "why": "a vocabulary with no current state still marks copies"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "const s = stateOf( x, matchers ) ?? ( marked.has( x.key ) ? 'current' : null );", "replace": "const s = stateOf( x, matchers );", "why": "a copy marked without ARIA is never in a state"},
+	{"file": "lib/skeleton-state-copies.mjs", "find": "if ( ! g.markKey ) {", "replace": "if ( false ) {", "why": "a condition revealing no element marks every copy"}
 ]

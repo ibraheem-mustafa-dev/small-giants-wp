@@ -11,6 +11,7 @@ import { parseLogic, resolveName } from '../lib/intake-ast.mjs';
 import { propRefs, elementsOf, oneString } from '../lib/intake-ast-eval.mjs';
 import { rootData } from '../lib/fill-list-items.mjs';
 import { facts, N, run, row, find, REPO } from './fixtures/skeleton-widgets/build.mjs';
+import { innermostLoop, revealedText } from '../lib/skeleton-widgets.mjs';
 
 // ---- accordion fixtures ----
 const FAQ_LOGIC = ( o = {} ) => `class Component {
@@ -212,6 +213,16 @@ test( 'slider: a ref\'d track of loop copies that controls scroll is sgs/testimo
 	assert.equal( run( sliderPage(), SLIDER_LOGIC( { timer: '' } ) ).proposal.rows.find( ( x ) => 'Root/7#0' === x.key ).attributes.autoplay, false, 'no timer, no autoplay' );
 } );
 
+test( 'G15 slider: the first slide card is read at the slot the slider\'s card setting is calibrated at (MUST FAIL when the multi-slide path reads no card)', () => {
+	const SLOT = '.s__track > .s__slide:nth-of-type(1) > .sgs-testimonial';
+	const r = run( sliderPage(), SLIDER_LOGIC(), { calSettings: ( slug ) => ( 'sgs/testimonial-slider' === slug ? { cardStyle: { slot: SLOT } } : {} ) } );
+	const slider = find( r.skeleton, ( x ) => 'sgs/testimonial-slider' === x.name )[ 0 ];
+	assert.equal( slider.draftSlots?.[ SLOT ]?.tpl, 'Root/8#0', 'the first slide\'s card' );
+	assert.equal( row( r, 'Root/7#0' ).slots?.[ SLOT ]?.tpl, 'Root/8#0', 'the slider\'s row holds it too' );
+	const none = find( run( sliderPage(), SLIDER_LOGIC() ).skeleton, ( x ) => 'sgs/testimonial-slider' === x.name )[ 0 ];
+	assert.equal( none.draftSlots?.[ SLOT ], undefined, 'control: no calibrated card slot, none read' );
+} );
+
 test( 'slider: slides no listed block takes keep their proposal; the track\'s row is a missing-features row and a proposal problem', () => {
 	const r = run( sliderPage( { slides: N( 'a', { loop: { list: 'tiles', as: 't', copies: 3 }, attrs: { href: '#' } }, [ N( 'span', { words: ( c ) => `Tile ${ c }`, text: 't.line' } ), N( 'span', { words: '£20', text: 't.price' } ) ] ) } ), SLIDER_LOGIC() );
 	const track = row( r, 'Root/7#0' );
@@ -334,4 +345,28 @@ test( 'listUnclaimed: an accordion-kind record whose roots lie inside rows absor
 	// outside a navigation host: not absorbed (a), absorbed into a block with no summary part (z), no element at all, or one root
 	// of two outside the host
 	assert.deepEqual( listUnclaimed( { unclaimed: [ u( 'S-3', [ 'a' ] ), u( 'S-4', [ 'z' ] ), u( 'S-5', [] ), u( 'S-6', [ 'c', 'a' ] ) ], rows, byKey, drawsDisclosure } ), [ 'record S-3', 'record S-4', 'record S-5', 'record S-6' ] );
+} );
+
+// ---- a question list inside a group list (IN-174): the loop is the item loop, the answer the draft printed when every panel was open ----
+test( 'MUST FAIL: a question inside a group list is a copy of the item loop (the innermost), in whichever order the record lists the loops', () => {
+	const items = { key: 'D/593', list: '{{ g.items }}', as: 'q' };
+	const groups = { key: 'D/587', list: '{{ b.groups }}', as: 'g' };
+	const blocks = { key: 'D/343', list: '{{ blocks }}', as: 'b' };
+	const chain = [ 'D/594', 'D/593', 'D/592', 'D/588', 'D/587', 'D/586', 'D/344', 'D/343' ];
+	assert.equal( innermostLoop( { membership: { scFor: [ items, groups, blocks ] }, parentChain: chain } ), items, 'as the fact record lists them (innermost first)' );
+	assert.equal( innermostLoop( { membership: { scFor: [ blocks, groups, items ] }, parentChain: chain } ), items, 'and outermost first, as the fixtures list them' );
+	assert.equal( innermostLoop( { membership: { scFor: [ blocks ] }, parentChain: chain } ), blocks, 'a single loop is that loop' );
+	assert.equal( innermostLoop( { membership: { scFor: [] }, parentChain: chain } ), null, 'NEGATIVE: an element in no loop has none' );
+	assert.equal( innermostLoop( null ), null );
+} );
+
+test( 'MUST FAIL: a closed question\'s answer is the words the draft printed in the panel copy with its own copy number', () => {
+	const revealed = [ 'one', 'two', 'three' ].map( ( words, c ) => ( { key: `Root/598#${ c }`, words } ) );
+	const templateOf = ( r ) => ( r.key.startsWith( 'Root/598#' ) ? 'D/598' : null );
+	assert.equal( revealedText( { revealed, templateOf, panel: 'D/598', control: 'Root/595#1' } ), 'two' );
+	assert.equal( revealedText( { revealed, templateOf, panel: 'D/598', control: 'Root/595#2' } ), 'three' );
+	assert.equal( revealedText( { revealed, templateOf, panel: 'D/600', control: 'Root/595#1' } ), null, 'NEGATIVE: another template\'s panel is no answer' );
+	assert.equal( revealedText( { revealed, templateOf, panel: 'D/598', control: 'Root/595#7' } ), null, 'NEGATIVE: a copy the draft never opened has no answer to invent' );
+	assert.equal( revealedText( { revealed, templateOf, panel: 'D/598', control: 'not a key' } ), null );
+	assert.equal( revealedText( { revealed: [ { key: 'Root/598#0', words: '  ', allText: '' } ], templateOf, panel: 'D/598', control: 'Root/595#0' } ), null, 'NEGATIVE: an empty panel is no answer' );
 } );

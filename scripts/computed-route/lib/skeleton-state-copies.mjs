@@ -14,6 +14,12 @@
 // that already holds state slots (a slider's current dot, an accordion's open unit) is another rule's and is left alone.
 // The copies' ARIA states are the inventory's `aria` (lib/skeleton-inventory.mjs); an inventory read before it recorded them
 // holds none, and nothing changes.
+//
+// A draft that marks its picked or current copy by its own logic, not ARIA, is read the same way (Bean's IN-183, IN-118, IN-206):
+// the nav item whose route is current (an `item.current` sc-if revealing its underline: `currentCopies`, from lib/fill-current-item.mjs
+// ::currentItemGroups), and the chip the code picked (a bound style value that makes one clickable copy unlike every other:
+// `oddCopies`). Both put the copy in the state `current`, so the resting read is a copy that is in no state and the current look is
+// read at the state's own setting, as an ARIA-marked copy is.
 import { copylessKey } from './fact-key.mjs';
 import { restingCopyIndex } from './resting-copy.mjs';
 
@@ -32,15 +38,75 @@ export function stateOf( e, matchers ) {
 	return hit?.state ?? null;
 }
 
+// The keys of the copies the draft shows as current by its own logic: for each current-item group (lib/fill-current-item.mjs::
+// currentItemGroups: an sc-if on a current-like path inside a loop, revealing an element in the copies where it holds), the copy of
+// the item that holds the revealed element. groups: the groups; templateOf( element ): the element's template key in the fact
+// record's key space (lib/skeleton-record.mjs::recordView's entry( element ).template.key), or null.
+export function currentCopies( { m, groups, templateOf } ) {
+	const keys = new Set();
+	for ( const g of groups || [] ) {
+		if ( ! g.markKey ) {
+			continue;
+		}
+		for ( const mark of m.els.filter( ( x ) => templateOf( x ) === g.markKey ) ) {
+			for ( let x = m.byKey[ mark.parentKey ]; x; x = x.parentKey ? m.byKey[ x.parentKey ] : null ) {
+				if ( templateOf( x ) === g.itemKey ) {
+					keys.add( x.key );
+					break;
+				}
+			}
+		}
+	}
+	return keys;
+}
+
+// The rendered style declarations of an element, in order, as one string ('' when it has none).
+const styleText = ( e ) => String( e?.attrs?.style ?? '' ).replace( /\s+/g, ' ' ).trim();
+// Whether the element's own template binds a value into its style (`style="background:{{ p.bg }}"`): its copies can differ by their data.
+const bindsStyle = ( e ) => /\sstyle="[^"]*\{\{/.test( String( e?.snippet ?? '' ) );
+// Whether the element is something a visitor presses (a button, a link, a label, a summary, or any element with a click handler).
+const pressable = ( e ) => [ 'button', 'a', 'label', 'summary' ].includes( e?.tag ) || /sc-camel-on-click|onClick/.test( String( e?.snippet ?? '' ) );
+
+// The keys of the copies one loop's code picked by a bound style value: pressable copies of one element whose
+// templates bind their style, split into exactly two looks by what they render, one copy alone against two or more others (the chip the code
+// chose among the others; a nav item's current colour). Two copies, or a spread of looks, tell no copy from another.
+export function oddCopies( m ) {
+	const loops = new Map();
+	for ( const e of m.els ) {
+		const k = `${ copylessKey( e.key ) }|${ e.parentKey }`;
+		loops.has( k ) ? loops.get( k ).push( e ) : loops.set( k, [ e ] );
+	}
+	const keys = new Set();
+	for ( const copies of loops.values() ) {
+		if ( ! copies.every( bindsStyle ) || ! copies.every( pressable ) ) {
+			continue;
+		}
+		const looks = new Map();
+		for ( const c of copies ) {
+			looks.set( styleText( c ), [ ...( looks.get( styleText( c ) ) || [] ), c ] );
+		}
+		const alone = [ ...looks.values() ].filter( ( l ) => 1 === l.length );
+		if ( 2 === looks.size && 1 === alone.length ) {
+			keys.add( alone[ 0 ][ 0 ].key );
+		}
+	}
+	return keys;
+}
+
 // Rewrites node.draftSlots and node.draftSlotStates in place for every node of `nodes` ([ { key, node } ], key: the node's
 // draft element). m: the inventory model;
 // finder: element -> draft finder; settings: block -> its record settings ({ attr: { slot, slots, state } }); matchers:
-// ariaStates( vocabulary rows ). Returns { changed: [ { key, block, slot, rest, state, at, copy } ], notes: [ { key, note } ] }.
-export function stateCopySlots( { nodes, m, finder, settings, matchers } ) {
+// ariaStates( vocabulary rows ); currentKeys: the keys of the copies the draft's logic marks current (currentCopies), none by default.
+// A copy that is the odd one of its loop by a bound style value (oddCopies) is in the state `current` too, when the vocabulary
+// names that state. Returns { changed: [ { key, block, slot, rest, state, at, copy } ], notes: [ { key, note } ] }.
+export function stateCopySlots( { nodes, m, finder, settings, matchers, currentKeys = new Set() } ) {
 	const out = { changed: [], notes: [] };
 	if ( ! matchers.length ) {
 		return out;
 	}
+	// A copy marked without ARIA is in the state `current`, which the vocabulary's ARIA tokens name.
+	const named = matchers.some( ( x ) => 'current' === x.state );
+	const marked = named ? new Set( [ ...currentKeys, ...oddCopies( m ) ] ) : new Set();
 	const copiesOf = new Map();
 	for ( const e of m.els ) {
 		copiesOf.get( copylessKey( e.key ) )?.push( e ) ?? copiesOf.set( copylessKey( e.key ), [ e ] );
@@ -59,7 +125,7 @@ export function stateCopySlots( { nodes, m, finder, settings, matchers } ) {
 			// A part inside the control (its label) is in the state its copy of the control is in.
 			const stateFor = ( c ) => {
 				for ( let x = c; x; x = x.parentKey ? m.byKey[ x.parentKey ] : null ) {
-					const s = stateOf( x, matchers );
+					const s = stateOf( x, matchers ) ?? ( marked.has( x.key ) ? 'current' : null );
 					if ( s ) {
 						return s;
 					}

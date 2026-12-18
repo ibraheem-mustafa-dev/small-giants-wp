@@ -27,12 +27,31 @@ import { matchFields, keyRoles, fieldRoles, contentKeysSql } from './fill-list-c
 import { mountBinding } from './mount-handler.mjs';
 import { isRing } from './skeleton-child-slots.mjs';
 import { stable } from './reveal-merge.mjs';
+import { parseInstanceKey } from './fact-key.mjs';
 
 const MAX_DEPTH = 4;
 const SCROLL_CALLS = new Set( [ 'scrollTo', 'scrollBy', 'scrollIntoView' ] );
 const SCROLL_PROPS = new Set( [ 'scrollLeft', 'scrollTop' ] );
 const bound = ( v ) => /^\{\{\s*([\w$.]+)\s*\}\}$/.exec( String( v ?? '' ).trim() )?.[ 1 ] ?? null;
 const literal = ( n ) => ( [ 'StringLiteral', 'NumericLiteral', 'BooleanLiteral' ].includes( n?.type ) ? n.value : undefined );
+
+// The loop a template element is a copy of: the innermost of the loops it sits in (the one nearest in its parent chain), whatever
+// order the record lists them in. A question inside a group's list (`g.items` inside `b.groups`) is a copy of the item loop, not of
+// the page's group loop. t: the record's template entry ({ membership: { scFor: [ { key, list, as } ] }, parentChain }).
+export function innermostLoop( t ) {
+	const rank = ( f ) => ( ( t?.parentChain || [] ).indexOf( f.key ) + 1 ) || Infinity;
+	return [ ...( t?.membership?.scFor || [] ) ].sort( ( a, b ) => rank( a ) - rank( b ) )[ 0 ] ?? null;
+}
+
+// The text a panel element printed in the copy of its template that belongs to a unit, when the draft was read with every panel open
+// (the inventory's `revealed`): the unit's control and its panel are stamped by the same loop, so they carry the same copy number.
+// revealed: the inventory's revealed elements; templateOf( element ): an element's template key; panel: the panel template's key;
+// control: the unit's control element key. Null when no revealed element is that panel's copy.
+export function revealedText( { revealed, templateOf, panel, control } ) {
+	const copy = parseInstanceKey( control )?.copy;
+	const hit = null == copy ? null : revealed.find( ( r ) => templateOf( r ) === panel && parseInstanceKey( r.key )?.copy === copy );
+	return hit ? String( hit.words || hit.allText || '' ).trim() || null : null;
+}
 
 // The logic readings of one component's draft: `d` as lib/skeleton-narrowing.mjs::draftLogicOf returns it.
 export function logicReadings( d ) {
@@ -302,7 +321,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 	};
 	const clickOf = ( e ) => ( tplOf( e )?.events || [] ).find( ( ev ) => /^onClick$/i.test( ev.name ) )?.expr ?? null;
 	const isControl = ( e ) => !! clickOf( e );
-	const loopOf = ( e ) => tplOf( e )?.membership?.scFor?.at( -1 ) ?? null;
+	const loopOf = ( e ) => innermostLoop( tplOf( e ) );
 	// The mount host a control sits in (the element the runtime stamps for a dc-import), or null.
 	const mountOf = ( e ) => {
 		for ( let x = m.byKey[ e.parentKey ]; x; x = m.byKey[ x.parentKey ] ) {
@@ -673,6 +692,7 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 	// The content an accordion item's panel holds when the draft shows it closed at rest: each panel element printing one
 	// field of the loop item, its value read from the logic's data for that item, in the block the shown item's same panel
 	// element proposes (reading that element's look). { inner: [node], handover: [entry] }.
+	const revealedAnswer = ( t, u ) => revealedText( { revealed: m.revealed, templateOf: tkOf, panel: t.key, control: u.control.key } );
 	const closedPanel = ( model, index, finder ) => {
 		const u = model.units[ index ];
 		const L = logic( tplOf( u.el ).component );
@@ -687,7 +707,9 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 			if ( 1 !== texts.length ) {
 				continue;
 			}
-			const value = item ? L.itemField( item, texts[ 0 ].name ) : null;
+			// The answer the draft's data holds for this item, else the answer the draft itself printed when every panel was opened (the
+			// inventory's `revealed`: a list inside another list, a group's questions, has no static list to read the item from).
+			const value = ( item ? L.itemField( item, texts[ 0 ].name ) : null ) ?? revealedAnswer( t, u );
 			const shownEl = shownUnit?.rendered.find( ( r ) => tkOf( r ) === t.key ) ?? null;
 			const block = ( shownEl && topBlock( shownEl ) ) || textBlock;
 			const attr = textAttr( block );

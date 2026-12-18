@@ -1,15 +1,15 @@
 [
  {
   "file": "lib/skeleton-current-slide.mjs",
-  "find": "out.slots[ own ] = dotFinder( d.key, cur );",
+  "find": "out.slots[ own ] = dotFinder( rd.key, resting ? false : cur );",
   "replace": "void own;",
   "why": "the dot button's own slot is no longer read at the draft dot"
  },
  {
   "file": "lib/skeleton-current-slide.mjs",
-  "find": "state && ( out.states[ own ] = state );",
-  "replace": "void state;",
-  "why": "the button is read in a different state from its painted layer"
+  "find": "! resting && state && ( out.states[ own ] = state );",
+  "replace": "state && ( out.states[ own ] = state );",
+  "why": "the button box is read in the current state although it is read at a resting dot"
  },
  {
   "file": "lib/skeleton-current-slide.mjs",
@@ -22,5 +22,11 @@
   "find": "const own = p.replace( PSEUDO_END, '' );",
   "replace": "const own = p;",
   "why": "the slot's pseudo-element is left on, so no button slot is written"
+ },
+ {
+  "file": "lib/skeleton-current-slide.mjs",
+  "find": "out.slots[ own ] = dotFinder( rd.key, resting ? false : cur );",
+  "replace": "out.slots[ own ] = dotFinder( rd.key, cur );",
+  "why": "the button box is read at the current dot (the wider one), so every dot's button is written as wide as it (IN-079)"
  }
 ]
