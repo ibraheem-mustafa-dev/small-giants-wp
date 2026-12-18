@@ -83,6 +83,28 @@ test( 'negative control: a tick label, a label beside its field and a label that
 	assert.deepEqual( out.writes.find( ( w ) => 'labelGap' === w.attr ).value, { desktop: '9px' } );
 } );
 
+test( 'MUST FAIL: a heading the form\'s column puts a gap under adds it to its own bottom margin (EC-185: 4px margin and the 14px gap are the draft\'s 18px)', async () => {
+	await page.setContent( FORM().replace( '<h2 style="margin:0 0 4px">', '<h2 style="margin:0 0 4px">' ) );
+	const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { heading: { from: 'page', match: { tag: [ 'h2' ] }, stackGapBelow: true } } }, names: [ 'heading' ], props: READ_PROPS, pages: {} } );
+	assert.equal( found.heading[ 0 ].styles[ 'stack:gap-below' ], '14px' );
+	const out = look( [ ROW( 'authPanelHeadingMargin', 'margin-bottom', 'heading' ) ], { heading: atAll( found.heading ) } );
+	assert.deepEqual( out.writes.find( ( w ) => 'authPanelHeadingMargin' === w.attr )?.value, { desktop: '18px' } );
+	const asBox = look( [ { ...ROW( 'headingBox', 'margin', 'heading' ), attr_type: 'object', tier_shape: 'tier_object' } ], { heading: atAll( found.heading ) } ).writes.find( ( w ) => 'headingBox' === w.attr )?.value;
+	assert.equal( JSON.stringify( asBox ).includes( '18px' ), true, `a margin written as four sides holds the 18px under the heading: ${ JSON.stringify( asBox ) }` );
+	// Negative controls: a part the locator does not flag reads no gap; a heading with nothing after it, or in a form that draws no gap, adds none.
+	const plain = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { heading: { from: 'page', match: { tag: [ 'h2' ] } } } }, names: [ 'heading' ], props: READ_PROPS, pages: {} } );
+	assert.equal( plain.heading[ 0 ].styles[ 'stack:gap-below' ], '' );
+	assert.deepEqual( look( [ ROW( 'authPanelHeadingMargin', 'margin-bottom', 'heading' ) ], { heading: atAll( plain.heading ) } ).writes.find( ( w ) => 'authPanelHeadingMargin' === w.attr )?.value, { desktop: '4px' } );
+	await page.setContent( '<!doctype html><body><form style="display:flex;flex-direction:column;gap:14px"><input><h2 style="margin:0 0 4px">Last</h2></form></body>' );
+	const last = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { heading: { from: 'page', match: { tag: [ 'h2' ] }, stackGapBelow: true } } }, names: [ 'heading' ], props: READ_PROPS, pages: {} } );
+	assert.equal( last.heading[ 0 ].styles[ 'stack:gap-below' ], '' );
+	const block = await read( FORM( undefined, 'display:block' ) );
+	await page.setContent( FORM( undefined, 'display:block' ) );
+	const flat = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { heading: { from: 'page', match: { tag: [ 'h2' ] }, stackGapBelow: true } } }, names: [ 'heading' ], props: READ_PROPS, pages: {} } );
+	assert.equal( flat.heading[ 0 ].styles[ 'stack:gap-below' ], '' );
+	assert.ok( block.form.length > 0 );
+} );
+
 test( 'MUST FAIL: the form\'s row gap is a look the route reads and writes', async () => {
 	const r = await read( FORM() );
 	const out = look( [ ROW( 'loginFormRowGap', 'row-gap', 'loginRow' ) ], { loginRow: atAll( r.form ) } );
@@ -102,3 +124,31 @@ test( 'MUST FAIL: the account\'s labels go above their fields where every label 
 	assert.deepEqual( label( at( [ 'true', 'false' ] ) ), [] );
 	assert.deepEqual( label( {} ), [] );
 } );
+
+const wideOnly = ( list ) => ( { 1440: list } );
+const evalRule = ( setting, reads ) => evaluateModes( { block: 'sgs/account', rules: MODES.blocks[ 'sgs/account' ].rules.filter( ( r ) => setting === r.setting ), rows: [ { attr_name: setting } ], reads } );
+const box = { w: 400, h: 300, x: 0, y: 0 };
+
+test( 'MUST FAIL: a draft whose forms draw no password strength bar hides WooCommerce\'s (EC-285); one that draws a bar keeps it', () => {
+	const forms = { authForm: wideOnly( [ { box, styles: {} }, { box, styles: {} } ] ) };
+	assert.deepEqual( evalRule( 'registerHidePasswordStrength', forms ).writes.map( ( w ) => [ w.attr, w.value ] ), [ [ 'registerHidePasswordStrength', true ] ] );
+	assert.deepEqual( evalRule( 'registerHidePasswordStrength', { ...forms, passwordStrength: wideOnly( [ { box, styles: {} } ] ) } ).writes, [], 'a draft that draws a bar keeps the default' );
+	assert.deepEqual( evalRule( 'registerHidePasswordStrength', {} ).writes, [], 'forms the read did not find are no evidence of an absence' );
+} );
+
+test( 'MUST FAIL: the cap the draft\'s code states for its details form is the block\'s form width (EC-233, EC-235)', () => {
+	const form = ( decl ) => ( { detailsFormBox: wideOnly( [ { box, styles: { 'decl:max-width': decl } } ] ) } );
+	assert.deepEqual( evalRule( 'accountFormMaxWidth', form( '640px' ) ).writes.map( ( w ) => w.value ), [ { desktop: '640px' } ] );
+	// Negative controls: no stated cap, a cap against the viewport, or no form read, writes nothing.
+	assert.deepEqual( evalRule( 'accountFormMaxWidth', form( '' ) ).writes, [] );
+	assert.deepEqual( evalRule( 'accountFormMaxWidth', form( '100%' ) ).writes, [] );
+	assert.deepEqual( evalRule( 'accountFormMaxWidth', {} ).writes, [] );
+} );
+
+test( 'MUST FAIL: the cap on each sign-in panel is the width the draft draws it at, per device (EC-233, EC-256)', () => {
+	const cell = ( w ) => ( { box: { w, h: 400, x: 0, y: 0 }, styles: {} } );
+	const reads = { authPairCell: { 1440: [ cell( 496.5 ), cell( 496.5 ) ], 768: [ cell( 662 ) ], 375: [ cell( 333 ) ] } };
+	assert.deepEqual( evalRule( 'authPairCellMaxWidth', reads ).writes.map( ( w ) => w.value ), [ { desktop: '496.5px', tablet: '662px', mobile: '333px' } ] );
+	assert.deepEqual( evalRule( 'authPairCellMaxWidth', {} ).writes, [], 'negative: panels the read did not find write nothing' );
+} );
+

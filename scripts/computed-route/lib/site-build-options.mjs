@@ -81,18 +81,24 @@ export function promoteSiteOptions( { repo, client, from } ) {
 	if ( ! fillRun( client ).test( where ) ) {
 		throw new Error( `${ where } is not a Fill run of ${ client }: promote a run folder under sites/${ client }/build/qa/fill/` );
 	}
-	const run = JSON.parse( fs.readFileSync( source, 'utf8' ) );
-	const incoming = checked( run.option, { records: run.records, value: run.value } );
+	const parsed = JSON.parse( fs.readFileSync( source, 'utf8' ) );
+	// A Fill run that sets one option writes it as the object; one that sets several (the route fade and the order number prefix) writes a list.
+	const runs = Array.isArray( parsed ) ? parsed : [ parsed ];
 	const held = readSiteOptions( repo, client );
-	const was = held[ run.option ] || { records: [], value: {}, sources: [] };
-	const next = {
-		records: [ ...new Set( [ ...was.records, ...incoming.records ] ) ].sort(),
-		value: { ...was.value, ...incoming.value },
-		sources: [ ...new Set( [ ...was.sources, where ] ) ].sort(),
-	};
-	const options = { ...held, [ run.option ]: next };
+	let options = held;
+	let changed = false;
+	for ( const run of runs ) {
+		const incoming = checked( run.option, { records: run.records, value: run.value } );
+		const was = options[ run.option ] || { records: [], value: {}, sources: [] };
+		const next = {
+			records: [ ...new Set( [ ...was.records, ...incoming.records ] ) ].sort(),
+			value: { ...was.value, ...incoming.value },
+			sources: [ ...new Set( [ ...was.sources, where ] ) ].sort(),
+		};
+		changed = changed || ! same( was, next );
+		options = { ...options, [ run.option ]: next };
+	}
 	const file = siteOptionsFile( repo, client );
-	const changed = ! same( was, next );
 	if ( changed ) {
 		fs.mkdirSync( path.dirname( file ), { recursive: true } );
 		fs.writeFileSync( file, `${ JSON.stringify( options, null, '\t' ) }\n` );

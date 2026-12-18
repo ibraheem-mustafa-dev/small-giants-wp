@@ -102,17 +102,22 @@ export function gapRows( { surface, block, build, ref } ) {
 // so a setting read from a part only some of several nodes of the block draw goes to those nodes (lib/part-look-instances.mjs::instancePlan).
 // Writes into the tree; returns { writes, unmapped, notes }.
 export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, pairedByFill = () => true, instanceOf = () => null, modes = readData( 'part-look-modes.json' ) } ) {
-	const out = { writes: [], unmapped: [], notes: [] };
+	const out = { writes: [], unmapped: [], notes: [], siteOptions: [] };
 	for ( const { surface, block, cross } of wanted ) {
 		const r = results?.[ surface ];
 		if ( ! r?.build ) {
 			continue;
 		}
 		const recs = nodes.filter( ( n ) => n.name === block && ( ! cross || loopCard( n ) ) );
+		// A mode rule that names a `siteOption` sets one key of a site-wide option, not a setting of the block (the order number
+		// prefix is one for the whole site): it goes to the site options Fill writes (siteOptionsOf), once, and to no node.
+		for ( const w of ( r.build.writes || [] ).filter( ( x ) => x.mode && x.siteOption ) ) {
+			recs.length && out.siteOptions.push( { option: w.siteOption.option, key: w.siteOption.key, value: w.value, record: `part-look ${ surface }: ${ w.evidence || w.attr }` } );
+		}
 		// The rules' values, and the look values of a setting Fill's own pairing never reads (a block with no calibration, or a setting
 		// its calibration holds no entry for); a calibrated setting's look is Fill's own pairing's, and a built-in button preset is
 		// lib/fill-preset.mjs's.
-		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || ! pairedByFill( block, w ) ) );
+		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption && ( w.mode || ! pairedByFill( block, w ) ) );
 		const group = recs.length > 1 ? instanceOf( surface, block ) : null;
 		const plan = group ? instancePlan( { blocks: recs.map( ( rec ) => flat[ rec.index ].attributes || {} ), spec: group.spec, owners: group.owners, writes: decided, rows: group.rows } ) : null;
 		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: r.build, ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
@@ -159,6 +164,19 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 	return out;
 }
 
+// The site options the mode writes set, as the records Fill's site-options.json holds: [ { option, records, value: { <key>: <value> } } ], one per
+// option. siteOptions: modeWrites' `siteOptions`.
+export function siteOptionsOf( siteOptions ) {
+	const byOption = new Map();
+	for ( const s of siteOptions || [] ) {
+		const held = byOption.get( s.option ) || { option: s.option, records: [], value: {} };
+		held.records.includes( s.record ) || held.records.push( s.record );
+		held.value[ s.key ] = s.value;
+		byOption.set( s.option, held );
+	}
+	return [ ...byOption.values() ];
+}
+
 // A device companion of a size (`sgsTermsFontSizeTablet`) is a number beside its unit setting, while part-look's resolver gives it as a
 // pixel length (`13px`): the build refuses a text length in a number setting, so a `<n>px` text is the number n there.
 const PX_TEXT = /^(-?\d+(?:\.\d+)?)px$/;
@@ -177,7 +195,7 @@ export const settingDeclared = ( db ) => ( block, attr ) => !! db.prepare( 'SELE
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -194,7 +212,7 @@ export async function partLookModeWrites( o ) {
 	// A refused surface's read is not evidence: its rules are not written.
 	const ok = wanted.filter( ( w ) => ! refused.some( ( f ) => f.startsWith( `${ w.surface }:` ) ) );
 	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), pairedByFill: o.pairedByFill, instanceOf: o.instanceOf ?? instanceOfLocators( { locators, db: o.db } ) } );
-	return { ...got, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

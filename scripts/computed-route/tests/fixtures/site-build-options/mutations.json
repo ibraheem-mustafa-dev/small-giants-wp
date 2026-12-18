@@ -4,7 +4,7 @@
 	{ "file": "lib/site-build-options.mjs", "find": "if ( ! KEY.test( k ) || ( null !== v && ! [ 'string', 'number', 'boolean' ].includes( typeof v ) ) ) {", "replace": "if ( false ) {", "why": "a bad key or nested value is promoted" },
 	{ "file": "lib/site-build-options.mjs", "find": "value: { ...was.value, ...incoming.value },", "replace": "value: { ...incoming.value },", "why": "a later Fill run drops the keys an earlier one promoted" },
 	{ "file": "lib/site-build-options.mjs", "find": "records: [ ...new Set( [ ...was.records, ...incoming.records ] ) ].sort(),", "replace": "records: incoming.records,", "why": "the records of earlier runs are lost" },
-	{ "file": "lib/site-build-options.mjs", "find": "const changed = ! same( was, next );\n\tif ( changed ) {", "replace": "const changed = true;\n\tif ( changed ) {", "why": "a repeat promotion reports a change" },
+	{ "file": "lib/site-build-options.mjs", "find": "changed = changed || ! same( was, next );", "replace": "changed = true;", "why": "a repeat promotion reports a change" },
 	{ "file": "lib/site-build-options.mjs", "find": "const base = isObject( held ) ? held : {};", "replace": "const base = {};", "why": "the keys the site holds that the draft does not set are overwritten" },
 	{ "file": "lib/site-build-options.mjs", "find": "! same( base[ k ], v ) );", "replace": "true );", "why": "a key the site already holds is planned again, so a second run is never empty" },
 	{ "file": "lib/site-build-options.mjs", "find": "before: shown( base[ k ] ), after: shown( v ) } ) );", "replace": "before: shown( v ), after: shown( v ) } ) );", "why": "the table shows the wanted value as the before" },

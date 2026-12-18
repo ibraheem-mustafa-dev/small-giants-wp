@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "if ( ! known.has( rule.setting ) ) {",
+		"find": "if ( ! rule.siteOption && ! known.has( rule.setting ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a setting the framework database does not hold is written"
 	},

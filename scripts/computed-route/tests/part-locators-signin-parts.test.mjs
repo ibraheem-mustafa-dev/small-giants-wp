@@ -1,7 +1,7 @@
 // R135: the sign-in parts the framework database names get draft locators in data/part-locators.json group `account`: the register form's
 // password helper line (password-helper, accountPasswordHelperText), the sign-in form's lost-password row (lostPasswordRow) and each form's
 // heading (authHeading). The page is a scripts-stripped snapshot of Eye Care's draft in its sign-in state
-// (tests/fixtures/fix-R135-eyecare-signin.html). The draft draws no privacy line, so privacyText has no draft element and no locator.
+// (tests/fixtures/fix-R135-eyecare-signin.html). The draft draws no privacy line, so privacyText takes the form labels' type (EC-190).
 // Clone side (the written look on the site) unverified.
 // Run: node tools/run-tests.mjs tests/part-locators-signin-parts.test.mjs
 import assert from 'node:assert/strict';
@@ -22,7 +22,7 @@ before( async () => {
 after( async () => {
 	await browser?.close();
 } );
-const read = ( html ) => page.setContent( html ).then( () => page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: [ 'password-helper', 'accountPasswordHelperText', 'lostPasswordRow', 'authHeading' ], props: READ_PROPS, pages: {} } ) );
+const read = ( html ) => page.setContent( html ).then( () => page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: [ 'password-helper', 'accountPasswordHelperText', 'lostPasswordRow', 'authHeading', 'privacyText', 'fieldLabel' ], props: READ_PROPS, pages: {} } ) );
 const words = ( r, part ) => ( r[ part ] || [] ).map( ( i ) => i.text );
 
 test( 'the password helper line is the words after the password field, at the draft\'s 12.5px, under both of its names', async () => {
@@ -45,6 +45,14 @@ test( 'each form\'s heading (Sign in, New here?) is found at 28px', async () => 
 	const r = await read( HTML );
 	assert.deepEqual( words( r, 'authHeading' ), [ 'Sign in', 'New here?' ] );
 	assert.ok( r.authHeading.every( ( i ) => '28px' === i.styles[ 'font-size' ] ) );
+} );
+
+test( 'MUST FAIL: the privacy line (the draft draws none) is read as the form labels, 13px, and each form\'s heading adds the form\'s 14px gap below it (EC-190, EC-185)', async () => {
+	const r = await read( HTML );
+	assert.ok( r.privacyText.length > 0, 'the privacy line has draft elements to read its type from' );
+	assert.ok( r.privacyText.every( ( i ) => '13px' === i.styles[ 'font-size' ] ), 'at the labels\' 13px' );
+	assert.deepEqual( words( r, 'privacyText' ), words( r, 'fieldLabel' ), 'the same elements as the labels' );
+	assert.ok( r.authHeading.every( ( i ) => '14px' === i.styles[ 'stack:gap-below' ] ), 'the form\'s column gap under each heading' );
 } );
 
 test( 'control: a field label, the submit button, a sign-in form with no tick and a heading outside a password form are none of these parts', async () => {

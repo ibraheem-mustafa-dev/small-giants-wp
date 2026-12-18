@@ -25,6 +25,9 @@
 //                           amount kept as they are
 //   whenSettingWritten      a setting (or several, any one) this rule table wrote earlier in the same run: the setting only has a meaning beside it
 //                           (a button's label where the product it adds is known)
+//   from.declared          { part, property }: the length the draft's own code states for the property on the part (`max-width:640px` on a
+//                           form), as the desktop tier, plus a tier at a width only where the draft states another; a part that states
+//                           none (or a viewport cap) at the widest width writes nothing
 //   from.hoverScale         { part }: every copy of the part has a draft hover that scales it (`hovers`: hoverScalesOf( intake records )),
 //                           all by the same factor: the factor as a percent (1.25 is 125); a copy with no such hover writes nothing
 //   from.text               the part's own words (all instances must agree), from.look the part's computed value of a property
@@ -52,6 +55,8 @@
 //   from.words              { part, tokens }: the part's first words, each token part's words found in them put back as {token}
 //                           ("Order MM-1031" with { order: "order-number" } is "Order {order}"); words still holding a number or an
 //                           amount are a gap
+//   siteOption              { option, key }: the value is the key of a site-wide option (the order number prefix), written to the site
+//                           options Fill's run holds (lib/fill-part-look-modes.mjs::siteOptionsOf), never to a setting of the block
 //   from.sameRow            parts that share a row (their tops within 2px) at the widest width: `value`, else nothing
 //   from.line               a part marked by a line on one edge (an inset box-shadow offset on one axis): `value`, else nothing
 //   from.ownMargins         { part }: the part the draft draws as a plain block (neither flex nor grid) at every width: its lines are spaced by
@@ -195,7 +200,8 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
 		const gap = ( what, evidence ) => out.gaps.push( { block, setting: rule.setting, what, evidence } );
-		if ( ! known.has( rule.setting ) ) {
+		// A rule with a `siteOption` sets one key of a site-wide option, so it needs no setting of the block.
+		if ( ! rule.siteOption && ! known.has( rule.setting ) ) {
 			gap( 'the framework database holds no such setting for this block', rule.note || null );
 			continue;
 		}
@@ -368,6 +374,26 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				}
 			}
 			evidence = `the draft's ${ part } is drawn ${ px.map( ( [ tier, w ] ) => `${ null === w ? 'not at' : `${ Math.round( w * 100 ) / 100 }px at` } ${ tier }` ).join( ', ' ) }`;
+		} else if ( rule.from?.declared ) {
+			const { part, property } = rule.from.declared;
+			const stated = ( w ) => {
+				const v = ( reads[ part ]?.[ w ] || [] ).find( drawn )?.styles?.[ `decl:${ property }` ] ?? '';
+				return /^[\d.]+px$/.test( String( v ).trim() ) ? String( v ).trim() : null;
+			};
+			if ( null === stated( 1440 ) ) {
+				out.settings[ rule.setting ] = { code: 'notDrawn' };
+				continue;
+			}
+			value = {};
+			let above = null;
+			for ( const [ tier, w ] of [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ] ) {
+				const v = stated( w );
+				if ( null !== v && v !== above ) {
+					value[ tier ] = v;
+					above = v;
+				}
+			}
+			evidence = `the draft's ${ part } states ${ property } ${ JSON.stringify( value ) }`;
 		} else if ( rule.from?.hoverScale ) {
 			// How far the part grows when pointed at: every copy's draft hover scales it by the same factor, written as a percent.
 			const scales = instances( reads, rule.from.hoverScale.part ).map( ( i ) => hovers?.get( `${ i.host }|${ i.tpl }` ) ?? null );
@@ -686,7 +712,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			value = texts.some( ( t ) => PREFIXED.test( t ) );
 			evidence = value ? `the draft's ${ rule.from.pricePrefix } reads ${ JSON.stringify( texts.find( ( t ) => PREFIXED.test( t ) ) ) }` : `no copy of the draft's ${ rule.from.pricePrefix } puts a word before its amount`;
 		}
-		out.writes.push( { attr: rule.setting, value, part: rule.part || null, property: '(content)', mode: true, evidence, draft: { 1440: value } } );
+		out.writes.push( { attr: rule.setting, value, part: rule.part || null, property: '(content)', mode: true, evidence, draft: { 1440: value }, ...( rule.siteOption ? { siteOption: rule.siteOption } : {} ) } );
 		out.settings[ rule.setting ] = { code: 'written' };
 	}
 	return out;

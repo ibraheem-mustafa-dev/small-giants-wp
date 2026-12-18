@@ -4,7 +4,7 @@
 // on that page. Tests marked MUST FAIL fail without the code they name. A stand-in for part-look's read; no browser, no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared } from '../lib/fill-part-look-modes.mjs';
+import { fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared, siteOptionsOf } from '../lib/fill-part-look-modes.mjs';
 import { openDb } from '../lib/db.mjs';
 import { cleanTree } from '../lib/fill-skeleton.mjs';
 
@@ -210,4 +210,32 @@ test( 'MUST FAIL: a setting a calibrated block\'s calibration holds no entry for
 	assert.equal( flat[ 0 ].attributes.titleFontSizeUnit, undefined, 'and so does its companion' );
 	// fillReadsSetting: no calibration (Fill reads nothing), a setting with an entry, a companion of one, and one without.
 	assert.deepEqual( [ fillReadsSetting( null, { attr: 'x' } ), fillReadsSetting( cal, { attr: 'titleFontSize' } ), fillReadsSetting( cal, { attr: 'titleFontSizeUnit', companionOf: 'titleFontSize' } ), fillReadsSetting( cal, { attr: 'brandFontSize' } ), fillReadsSetting( cal, { attr: 'brandFontSizeUnit', companionOf: 'brandFontSize' } ) ], [ false, true, true, false, false ] );
+} );
+
+test( 'MUST FAIL: a mode rule that names a site option sets the option, never a setting of the block, and a block that is not on the page sets nothing', () => {
+	const nodes = [ rec( 0, 'sgs/account' ) ];
+	const flat = flatOf( nodes );
+	const prefix = mode( 'ordersNumberPrefix', 'EC-', { siteOption: { option: 'sgs_order_numbering', key: 'prefix' } } );
+	const results = { 'my-account-in': { block: 'sgs/account', build: { writes: [ prefix, mode( 'hideUnofferedTabs', true ) ], gaps: [] } } };
+	const w = [ { surface: 'my-account-in', block: 'sgs/account', cross: false } ];
+	// attrExists is false for every setting: the old path would have raised a "no such setting" row for the prefix.
+	const out = modeWrites( { results, wanted: w, nodes, flat, refOf: refOf( flat ), attrExists: ( b, a ) => 'hideUnofferedTabs' === a } );
+	assert.deepEqual( out.siteOptions, [ { option: 'sgs_order_numbering', key: 'prefix', value: 'EC-', record: 'part-look my-account-in: the draft draws ordersNumberPrefix' } ] );
+	assert.deepEqual( out.writes.map( ( x ) => x.attr ), [ 'hideUnofferedTabs' ], 'the block keeps no ordersNumberPrefix' );
+	assert.equal( out.unmapped.some( ( r ) => /ordersNumberPrefix/.test( r.reason ) ), false, 'and no "block has no such setting" row is raised for it' );
+	assert.equal( flat[ 0 ].attributes.ordersNumberPrefix, undefined );
+	// Negative controls: no account block on the page, or a rule with no site option.
+	assert.deepEqual( modeWrites( { results, wanted: w, nodes: [], flat: [], refOf: refOf( [] ), attrExists: () => true } ).siteOptions, [] );
+	const plain = modeWrites( { results: { 'my-account-in': { block: 'sgs/account', build: { writes: [ mode( 'ordersNumberPrefix', 'EC-' ) ], gaps: [] } } }, wanted: w, nodes, flat: flatOf( nodes ), refOf: refOf( flat ), attrExists: () => true } );
+	assert.deepEqual( plain.siteOptions, [] );
+	assert.equal( plain.writes.length, 1, 'without a site option the rule still writes the setting' );
+} );
+
+test( 'MUST FAIL: the site options the mode writes become one record per option, with each rule\'s evidence', () => {
+	assert.deepEqual( siteOptionsOf( [ { option: 'a', key: 'x', value: 1, record: 'r1' }, { option: 'a', key: 'y', value: 'b', record: 'r2' }, { option: 'c', key: 'z', value: true, record: 'r1' } ] ), [
+		{ option: 'a', records: [ 'r1', 'r2' ], value: { x: 1, y: 'b' } },
+		{ option: 'c', records: [ 'r1' ], value: { z: true } },
+	] );
+	assert.deepEqual( siteOptionsOf( [] ), [] );
+	assert.deepEqual( siteOptionsOf( undefined ), [] );
 } );

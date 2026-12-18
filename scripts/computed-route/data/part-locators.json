@@ -30,6 +30,12 @@
 				"signin"
 			]
 		},
+		"sign-in": {
+			"_comment": "A client whose draft has a sign-in page of its own (a surface `sign-in` in surfaces.json, its draft the page-map row of that page): the same sign-in forms the account surface reads, read on that page and written to the account block the sign-in page holds (Mama's /sign-in/, D-11).",
+			"group": "account",
+			"block": "sgs/account",
+			"pageRole": "signin"
+		},
 		"my-account-in": {
 			"_comment": "The account's signed-in views (lib/part-look-signed-in.mjs): the draft is signed in on its sign-in page and read view by view; the client's my-account surface names the draft and the post.",
 			"group": "accountIn",
@@ -1860,8 +1866,44 @@
 					},
 					"smallest": true
 				},
+				"authPairCell": {
+					"_comment": "Each of the two sign-in cards (Sign in, New here?): the form that holds a password field is the card the draft draws, so its padding, border and corner are the block's cell settings (authPairCell*, painted on WooCommerce's two column wrappers, EC-256).",
+					"sameAs": "authForm"
+				},
+				"authPair": {
+					"_comment": "The frame the two sign-in cards sit in: the smallest element holding both forms, so the 1px gap between the cards and the border round them are the block's authPair settings (EC-256).",
+					"holderOf": {
+						"part": "authForm",
+						"of": "all",
+						"holds": 2
+					}
+				},
+				"passwordStrength": {
+					"_comment": "A password strength bar or word the draft draws in a form that holds a password field: a meter, a progress bar or a progressbar role. Found, the block keeps WooCommerce's own bar; absent beside the forms, it hides it (EC-285).",
+					"fromPart": "authForm",
+					"match": {
+						"anyOf": [
+							{
+								"tag": [
+									"meter",
+									"progress"
+								]
+							},
+							{
+								"role": [
+									"progressbar",
+									"meter"
+								]
+							}
+						]
+					}
+				},
+				"privacyText": {
+					"_comment": "The privacy line under the create-account form (WooCommerce's own: a short sentence with a link). The draft draws none, so its type is the form labels': Bean's ruling is that the line matches the label size (EC-190). Its typography settings read the field labels' look.",
+					"sameAs": "fieldLabel"
+				},
 				"authHeading": {
-					"_comment": "The heading each sign-in and register form opens with (Sign in, New here?): the first heading inside the form that holds a password field (EC-185).",
+					"_comment": "The heading each sign-in and register form opens with (Sign in, New here?): the first heading inside the form that holds a password field (EC-185). The form's column gap under it (14px) adds to its own margin (4px), as the heading sits outside the form on the live page.",
 					"fromPart": "authForm",
 					"match": {
 						"role": [
@@ -1869,7 +1911,8 @@
 						]
 					},
 					"perRoot": true,
-					"pick": "first"
+					"pick": "first",
+					"stackGapBelow": true
 				}
 			}
 		},
@@ -3940,7 +3983,32 @@
 					"perRoot": true
 				},
 				"addressCard": {
-					"sameAs": "addressCards"
+					"_comment": "The box each saved address is drawn in. The anchor's smallest element can be the card itself (a card of words alone) or a row inside it (a title beside an Edit button, in a card that also holds the address lines): the first branch takes the anchor's elements that are boxed (a fill or a drawn border) themselves, the second the nearest boxed ancestor of those that are not, so the card's border and padding are read, never the row's (EC-235).",
+					"any": [
+						{
+							"from": "addressCards",
+							"self": true,
+							"match": {
+								"boxed": true
+							}
+						},
+						{
+							"from": "addressCards",
+							"self": true,
+							"match": {
+								"boxed": false
+							},
+							"rel": {
+								"ancestor": {
+									"boxed": true
+								}
+							}
+						}
+					]
+				},
+				"detailsFormBox": {
+					"_comment": "The details form itself (the element the block's accountFormMaxWidth caps), read for what the draft's code states for its width.",
+					"sameAs": "detailsForm"
 				},
 				"accountForm": {
 					"from": "detailsForm",

@@ -70,5 +70,29 @@
 		"find": "const last = rects[ rects.length - 1 ] || range.getBoundingClientRect();",
 		"replace": "const last = rects[ 0 ] || range.getBoundingClientRect();",
 		"why": "the first line of a wrapped label is measured instead of its last"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "v += px( s( 'stack:gap-below' ) );",
+		"replace": "v += 0;",
+		"why": "the form's gap under a heading is not added to its margin (4px, not 18px)"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "box.bottom += px( s( 'stack:gap-below' ) );",
+		"replace": "box.bottom += 0;",
+		"why": "the form's gap under a heading is not added to its box margin"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '',",
+		"replace": "'stack:gap-below': gapBelow( el ),",
+		"why": "every part reads a gap below it, not only those flagged"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "return /^[\\d.]+px$/.test( String( v ).trim() ) ? String( v ).trim() : null;",
+		"replace": "return String( v ).trim() || null;",
+		"why": "a cap against the viewport (100%) is written as the form's width"
 	}
 ]

@@ -76,6 +76,20 @@ test( 'MUST FAIL: while a tab\'s view is not told, the menu hides nothing: a Dow
 	assert.ok( accountMenuModes( { tabs: EYE, menu: MENU, rows: ROWS, stringKeys: KEYS } ).gaps.some( ( g ) => /already opens/.test( g.what ) && /Subscriptions/.test( g.evidence ) ), 'a second view marking orders opens nothing and is a gap' );
 } );
 
+test( 'MUST FAIL: the dashboard is hidden on landing evidence: the draft\'s menu opens on a told non-dashboard first tab, whichever later tab is not told; the other views stay', () => {
+	const landing = ( list ) => ( { 1440: list.map( ( t, i ) => ( { ...t, current: 0 === i } ) ) } );
+	const r = accountMenuModes( { tabs: landing( MAMA[ 1440 ] ), menu: MENU, rows: ROWS, stringKeys: KEYS } );
+	const set = Object.fromEntries( r.writes.map( ( w ) => [ w.attr, w.value ] ) );
+	assert.deepEqual( set.hiddenEndpoints, [ 'dashboard' ], 'only the dashboard: the plans tab may be any endpoint left' );
+	assert.equal( set.showQuickCards, false );
+	assert.equal( set.showLatestOrder, false );
+	assert.match( r.gaps.find( ( g ) => 'hiddenEndpoints' === g.setting ).what, /only dashboard is hidden: .*downloads/ );
+	// Negative controls: the menu marks no tab current (the old read), or the current tab is not the first, or the first tab is not told.
+	assert.equal( menuOf( MAMA ).hiddenEndpoints, undefined );
+	assert.equal( accountMenuModes( { tabs: { 1440: MAMA[ 1440 ].map( ( t, i ) => ( { ...t, current: 1 === i } ) ) }, menu: MENU, rows: ROWS, stringKeys: KEYS } ).writes.some( ( w ) => 'hiddenEndpoints' === w.attr ), false );
+	assert.equal( accountMenuModes( { tabs: landing( [ tab( 'Overview', { parts: [] } ), ...MAMA[ 1440 ].slice( 2 ) ] ), menu: MENU, rows: ROWS, stringKeys: KEYS } ).writes.some( ( w ) => 'hiddenEndpoints' === w.attr ), false );
+} );
+
 test( 'negative controls: a tab that did not open writes no menu; a tab opening no view is a gap; icons keep the default; a key the wording class lacks is a gap', () => {
 	const shut = { 1440: MAMA[ 1440 ].map( ( t, i ) => ( 1 === i ? { ...t, opened: false } : t ) ) };
 	const r = accountMenuModes( { tabs: shut, menu: MENU, rows: ROWS, stringKeys: KEYS } );
@@ -123,6 +137,13 @@ test( 'MUST FAIL: the current tab marked by a line on one edge is the line indic
 	const fields = { fieldInput: at( [ el( { box: { w: 409, h: 48, y: 0 } } ), el( { box: { w: 409, h: 48, y: 60 } } ) ] ) };
 	assert.deepEqual( one( modes( 'loginButtonWidthType', { ...fields, loginButton: at( [ el( { box: { w: 409, h: 50, y: 200 } } ) ] ) } ) ), { loginButtonWidthType: 'full' } );
 	assert.deepEqual( one( modes( 'loginButtonWidthType', { ...fields, loginButton: at( [ el( { box: { w: 119, h: 50, y: 200 } } ) ] ) } ) ), {}, 'negative: a button narrower than its fields fits its words' );
+} );
+
+test( 'MUST FAIL: the order numbers\' prefix is a site-wide option key, not a setting of the block (EC-282): the write names the option, and a block without the setting still reads it', () => {
+	const numbers = { 'order-number': at( [ el( { text: 'EC-1700' } ), el( { text: 'EC-1699' } ) ] ) };
+	const r = modes( 'ordersNumberPrefix', numbers );
+	assert.deepEqual( r.writes.map( ( w ) => [ w.attr, w.value, w.siteOption ] ), [ [ 'ordersNumberPrefix', 'EC-', { option: 'sgs_order_numbering', key: 'prefix' } ] ] );
+	assert.equal( r.gaps.length, 0, 'the framework database holds no such block setting, and that is no gap' );
 } );
 
 test( 'MUST FAIL: the order words: the order page title with its number put back as {order}, the back control, the view button without its arrow, and the numbers\' prefix (D-7)', () => {
@@ -173,6 +194,7 @@ test( 'MUST FAIL: each menu tab is described by structure: its label without its
 	const d = await page.evaluate( menuInPage, { action: 'describe' } );
 	assert.deepEqual( d.map( ( t ) => [ t.label, t.count, t.glyph, t.icon ] ), [ [ 'Orders', '2', null, false ], [ 'Account details', null, '✓', false ], [ 'Saved', '0', null, true ] ] );
 	assert.ok( d[ 1 ].top > d[ 0 ].top, 'tabs down the side have their own tops' );
+	assert.deepEqual( d.map( ( t ) => t.current ), [ true, false, false ], 'only the tab marked aria-current is the current one' );
 	assert.deepEqual( tabRecord( { heading: [ { text: 'Orders' } ], addressCard: [] }, true ), { opened: true, parts: [ 'heading' ], texts: { heading: 'Orders' }, list: true } );
 } );
 

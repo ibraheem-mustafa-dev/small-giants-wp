@@ -113,7 +113,8 @@ export function menuInPage( { action, index = 0 } ) {
 			const glyph = leaves.find( ( el ) => /^[^\p{L}\p{N}\s]{1,2}$/u.test( norm( el.textContent ) ) );
 			const label = [ ...c.childNodes ].map( ( n ) => ( [ count, glyph ].some( ( x ) => x && ( n === x || n.contains?.( x ) ) && norm( n.textContent ) === norm( x.textContent ) ) ? '' : n.textContent ) ).join( ' ' );
 			const r = c.getBoundingClientRect();
-			return { label: norm( label ), count: count ? norm( count.textContent ) : null, glyph: glyph ? norm( glyph.textContent ) : null, icon: !! c.querySelector( 'svg, img' ), top: Math.round( r.top ), left: Math.round( r.left ) };
+			const mark = ( el ) => [ 'aria-current', 'aria-selected' ].some( ( a ) => ! [ null, '', 'false' ].includes( el.getAttribute( a ) ) );
+			return { label: norm( label ), count: count ? norm( count.textContent ) : null, glyph: glyph ? norm( glyph.textContent ) : null, icon: !! c.querySelector( 'svg, img' ), current: mark( c ) || !! c.querySelector( '[aria-current]:not([aria-current=false]), [aria-selected=true]' ), top: Math.round( r.top ), left: Math.round( r.left ) };
 		} );
 	}
 	if ( ! controls[ index ] ) {

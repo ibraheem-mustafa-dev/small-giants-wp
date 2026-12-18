@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/part-look-account-views.mjs",
-		"find": "const hidden = unread.length ? [] : ( menu.served || [] ).filter( ( e ) => ! taken.has( e ) );",
-		"replace": "const hidden = unread.length ? [] : ( menu.served || [] ).filter( ( e ) => 'saved-items' !== e && ! taken.has( e ) );",
+		"find": "const hidden = unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left;",
+		"replace": "const hidden = ( unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left ).filter( ( e ) => 'saved-items' !== e );",
 		"why": "a saved-items view no tab opens stays in the menu"
 	},
 	{
@@ -175,8 +175,8 @@
 	},
 	{
 		"file": "lib/part-look-account-views.mjs",
-		"find": "const hidden = unread.length ? [] : ( menu.served || [] ).filter( ( e ) => ! taken.has( e ) );",
-		"replace": "const hidden = ( menu.served || [] ).filter( ( e ) => ! taken.has( e ) );",
+		"find": "const hidden = unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left;",
+		"replace": "const hidden = left;",
 		"why": "the dashboard parts are switched off while a tab is not told"
 	},
 	{
@@ -232,5 +232,35 @@
 		"find": ", orderStatusModes( { block, idx, reads, rows } ) ];",
 		"replace": " ];",
 		"why": "part-look never writes the status words"
+	},
+	{
+		"file": "lib/part-look-account-views.mjs",
+		"find": "const landing = wide[ 0 ].current && open[ 0 ]?.t === wide[ 0 ] && 'dashboard' !== open[ 0 ].e.endpoint && left.includes( 'dashboard' );",
+		"replace": "const landing = wide[ 0 ].current && 'dashboard' !== open[ 0 ].e.endpoint && left.includes( 'dashboard' );",
+		"why": "a told tab that is not the first is taken for the landing view"
+	},
+	{
+		"file": "lib/part-look-account-views.mjs",
+		"find": "const landing = wide[ 0 ].current && open[ 0 ]?.t === wide[ 0 ]",
+		"replace": "const landing = open[ 0 ]?.t === wide[ 0 ]",
+		"why": "the dashboard is hidden although the draft's menu marks no tab current"
+	},
+	{
+		"file": "lib/part-look-account-views.mjs",
+		"find": "const hidden = unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left;",
+		"replace": "const hidden = unread.length ? ( landing ? left : [] ) : left;",
+		"why": "landing evidence hides every other view too, which an untold tab may open"
+	},
+	{
+		"file": "lib/part-look-signed-in.mjs",
+		"find": "current: mark( c ) ||",
+		"replace": "current: false ||",
+		"why": "the read never marks the landing tab"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "...( rule.siteOption ? { siteOption: rule.siteOption } : {} )",
+		"replace": "",
+		"why": "the order number prefix is written to a block setting that no longer exists, not to the site option"
 	}
 ]

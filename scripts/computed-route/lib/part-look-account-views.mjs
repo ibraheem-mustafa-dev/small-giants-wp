@@ -9,6 +9,9 @@
 // marks a taken endpoint, and a tab whose view marks none (a subscriptions list the site has no view for), opens no endpoint and is a
 // gap row with its words. `served` lists the endpoints the block's menu can show; when every tab's view is told, each one no tab opens is hidden (the
 // sign-out link is never hidden), and while any tab's view is not told none is (that tab may be any endpoint left), with a gap row.
+// The dashboard alone is also hidden on landing evidence: when the draft's menu opens on its first tab (the tab the read marks current before any is
+// opened) and that tab's view is told and is not the dashboard, the draft lands on a view of its own and draws no dashboard to land on, whichever
+// later tab is not told; the other endpoints stay in the menu with their gap row.
 // With the dashboard hidden, its quick cards and latest order are switched off too. Pure: tab records in, writes and gaps out.
 
 const WIDTH_TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
@@ -58,10 +61,13 @@ export function accountMenuModes( { block = 'sgs/account', tabs = {}, menu = {},
 	write( menu.order, open.map( ( x ) => x.e.endpoint ), `the draft's tabs open ${ open.map( ( x ) => `${ JSON.stringify( x.t.label ) } (${ x.e.endpoint })` ).join( ', ' ) }` );
 	// An endpoint is hidden only on positive evidence: every tab of the draft is told. A tab whose view is not told may be the view
 	// of any endpoint left (a downloads list the locators do not mark), so with one the menu hides nothing and says so.
-	const hidden = unread.length ? [] : ( menu.served || [] ).filter( ( e ) => ! taken.has( e ) );
+	const left = ( menu.served || [] ).filter( ( e ) => ! taken.has( e ) );
+	const landing = wide[ 0 ].current && open[ 0 ]?.t === wide[ 0 ] && 'dashboard' !== open[ 0 ].e.endpoint && left.includes( 'dashboard' );
+	const hidden = unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left;
 	if ( unread.length ) {
-		const left = ( menu.served || [] ).filter( ( e ) => ! taken.has( e ) );
-		out.gaps.push( { block, setting: menu.hidden, what: `the draft's tabs ${ JSON.stringify( unread ) } open no view the reader tells, and one may be any endpoint no tab opens, so none is hidden: ${ left.join( ', ' ) } stay in the menu`, evidence: `the draft's tabs ${ JSON.stringify( wide.map( ( t ) => t.label ) ) }` } );
+		const stay = left.filter( ( e ) => ! hidden.includes( e ) );
+		out.gaps.push( { block, setting: menu.hidden, what: `the draft's tabs ${ JSON.stringify( unread ) } open no view the reader tells, and one may be any endpoint no tab opens, so ${ hidden.length ? `only ${ hidden.join( ', ' ) } is` : 'none is' } hidden: ${ stay.join( ', ' ) } stay in the menu`, evidence: `the draft's tabs ${ JSON.stringify( wide.map( ( t ) => t.label ) ) }` } );
+		landing && write( menu.hidden, hidden, `the draft's menu opens on its ${ JSON.stringify( wide[ 0 ].label ) } tab (${ open[ 0 ].e.endpoint }), so it draws no dashboard to land on` );
 	} else {
 		write( menu.hidden, hidden, `no tab of the draft opens ${ hidden.join( ', ' ) || 'any other view' }` );
 	}

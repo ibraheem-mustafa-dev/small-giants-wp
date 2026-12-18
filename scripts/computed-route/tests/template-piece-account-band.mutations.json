@@ -1,0 +1,7 @@
+[
+	{ "file":"lib/template-piece-account-band.mjs", "find":"const own = ( pw?.membership || [] ).filter( ( m ) => 'sc-if' === m.kind );", "replace":"const own = ( pw?.membership || [] ).filter( ( m ) => 'sc-if' === m.kind ).slice( 0, 1 );", "why":"the outermost sc-if (the whole page's) is taken for the forms' own branch, so every node of the page is hidden from signed-in visitors" },
+	{ "file":"lib/template-piece-account-band.mjs", "find":"const holdsAccount = ( node ) => block === node.name || ( node.innerBlocks || [] ).some( holdsAccount );", "replace":"const holdsAccount = ( node ) => false;", "why":"the account block, or a wrapper holding it, is hidden from the signed-in visitor it draws the account for" },
+	{ "file":"lib/template-piece-account-band.mjs", "find":"node.innerBlocks.every( only )", "replace":"node.innerBlocks.some( only )", "why":"a wrapper holding a node drawn for everyone is hidden with its gated child" },
+	{ "file":"lib/template-piece-account-band.mjs", "find":"[ attr ]: 'logged-out'", "replace":"[ attr ]: 'logged-in'", "why":"the hero shows to the signed-in visitor only" },
+	{ "file":"lib/template-piece-account.mjs", "find":"const band = 'form' === mode ? applySignedOutBand(", "replace":"const band = false ? applySignedOutBand(", "why":"the account piece never hides the sign-in band from signed-in visitors" }
+]

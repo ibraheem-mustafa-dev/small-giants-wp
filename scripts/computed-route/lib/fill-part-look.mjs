@@ -245,6 +245,11 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {
 				v = px( s( 'label:gap' ) );
 			}
+			// A heading the draft's column puts a gap under (stackGapBelow) adds it to its own bottom margin: the live heading sits outside
+			// the form, so the form's gap does not reach it.
+			if ( 'margin-bottom' === property && null !== v && px( s( 'stack:gap-below' ) ) ) {
+				v += px( s( 'stack:gap-below' ) );
+			}
 			// A part whose live holder draws the space below it (heldSpace) has none of its own.
 			if ( 'margin-bottom' === property && null !== v && 'true' === s( 'space:held' ) ) {
 				v = 0;
@@ -264,6 +269,10 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			// A label holding its field below its words: the space between them is the label's bottom margin (see 'length').
 			if ( 'margin' === property && isZero( box.bottom ) && px( s( 'label:gap' ) ) ) {
 				box.bottom = px( s( 'label:gap' ) );
+			}
+			// A heading the draft's column puts a gap under (stackGapBelow): the gap is added to its own bottom margin (see 'length').
+			if ( 'margin' === property && px( s( 'stack:gap-below' ) ) ) {
+				box.bottom += px( s( 'stack:gap-below' ) );
 			}
 			// The space a column draws above a box under an earlier sibling (the gift box 16px under the basket's lines) is its top margin.
 			if ( 'margin' === property && isZero( box.top ) && px( s( 'stack:gap-before' ) ) ) {

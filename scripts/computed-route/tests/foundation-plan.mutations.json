@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/foundation-plan.mjs",
-		"find": "\t\t\tholds: () => ( fs.existsSync( p.surfaces ) && layout().found.length > 0 && 0 === layout().missing.length ?",
-		"replace": "\t\t\tholds: () => ( true ?",
+		"find": "holds: () => ( fs.existsSync( p.surfaces ) && layout().found.length > 0 && 0 === layout().missing.length && 0 === rowsWithoutSurface(",
+		"replace": "holds: () => ( true || 0 === rowsWithoutSurface(",
 		"why": "the manifest is never rebuilt"
 	},
 	{

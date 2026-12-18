@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ( w.mode || ! pairedByFill( block, w ) ) );",
-		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => w.mode );",
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption && ( w.mode || ! pairedByFill( block, w ) ) );",
+		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption && w.mode );",
 		"why": "a look of a block Fill's pairing never reads is not written"
 	},
 	{

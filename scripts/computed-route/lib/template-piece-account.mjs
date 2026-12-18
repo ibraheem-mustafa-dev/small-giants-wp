@@ -31,6 +31,7 @@ import { parseTemplate } from './shop-parts-read.mjs';
 import { resolveDraftLink, linkWrite } from './draft-link.mjs';
 import { openDb } from './db.mjs';
 import { loadDraft } from './intake-ast.mjs';
+import { applySignedOutBand } from './template-piece-account-band.mjs';
 import { applyGreeting, customerSourceOf, fieldProperties, greetingPlan } from './template-piece-account-greeting.mjs';
 import { SUPPORT_FILE, supportedAttributesOf } from './template-piece-order-plugin.mjs';
 import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree, viewWords } from './template-piece-account-read.mjs';
@@ -216,5 +217,8 @@ export function place( ctx, piece ) {
 		greeting.push( ...applied.placed.map( ( p ) => ( { id: piece.id, ...p } ) ) );
 		gaps.push( ...plan.notes, ...applied.notes );
 	}
-	return { tree, placed: [ { id: piece.id, block: parts.block, at: `the account region ${ region } (${ 'form' === mode ? 'the sign-in form on the page' : 'the signed-out prompt' })`, settings: written }, ...greeting ], notes: gaps.map( ( g ) => `${ key }: piece "${ piece.id }": gap: ${ g }` ) };
+	// The band the draft draws only with the sign-in forms is signed-out only (lib/template-piece-account-band.mjs).
+	const band = 'form' === mode ? applySignedOutBand( { tree, elements: ctx.inventory?.elements || [], block: parts.block, db: ctx.db || openDb() } ) : { placed: [], notes: [] };
+	gaps.push( ...band.notes );
+	return { tree, placed: [ { id: piece.id, block: parts.block, at: `the account region ${ region } (${ 'form' === mode ? 'the sign-in form on the page' : 'the signed-out prompt' })`, settings: written }, ...greeting, ...band.placed.map( ( p ) => ( { id: piece.id, ...p } ) ) ], notes: gaps.map( ( g ) => `${ key }: piece "${ piece.id }": gap: ${ g }` ) };
 }

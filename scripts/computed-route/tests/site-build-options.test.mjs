@@ -46,6 +46,16 @@ function fakeSite( options = {} ) {
 
 const empty = () => ( { actions: [], options: [], notes: [], problems: [] } );
 
+test( 'MUST FAIL: a Fill run holding several options (a list) promotes each one, merged by option name (EC-282)', () => {
+	const { repo, run } = fixture();
+	fs.writeFileSync( path.join( run, 'site-options.json' ), JSON.stringify( [ FADE, { option: 'sgs_order_numbering', records: [ 'part-look my-account: prefix' ], value: { prefix: 'EC-' } } ] ) );
+	const p = promoteSiteOptions( { repo, client: 'acme', from: run } );
+	assert.equal( p.changed, true );
+	assert.deepEqual( Object.keys( readSiteOptions( repo, 'acme' ) ).sort(), [ 'sgs_motion_settings', 'sgs_order_numbering' ] );
+	assert.deepEqual( readSiteOptions( repo, 'acme' ).sgs_order_numbering.value, { prefix: 'EC-' } );
+	assert.equal( promoteSiteOptions( { repo, client: 'acme', from: run } ).changed, false, 'a repeat changes nothing' );
+} );
+
 test( 'MUST FAIL: promoting a Fill run writes the client file, merges later runs over it, and a repeat changes nothing', () => {
 	const { repo, run } = fixture();
 	const first = promoteSiteOptions( { repo, client: 'acme', from: run } );

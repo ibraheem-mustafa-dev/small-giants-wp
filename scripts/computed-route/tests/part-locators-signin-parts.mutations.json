@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "},\n\t\t\t\t\t\"smallest\": true\n\t\t\t\t},\n\t\t\t\t\"authHeading\"",
-		"replace": "}\n\t\t\t\t},\n\t\t\t\t\"authHeading\"",
+		"find": "},\n\t\t\t\t\t\"smallest\": true\n\t\t\t\t},\n\t\t\t\t\"authPairCell\"",
+		"replace": "}\n\t\t\t\t},\n\t\t\t\t\"authPairCell\"",
 		"why": "the lost-password row is the smallest element holding both"
 	},
 	{

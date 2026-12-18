@@ -700,12 +700,46 @@
 					"whenFound": "accountSave"
 				},
 				{
+					"setting": "authPairCellMaxWidth",
+					"from": {
+						"width": {
+							"part": "authPairCell"
+						}
+					},
+					"whenFound": "authPairCell",
+					"note": "EC-233, EC-256: WooCommerce's sign-in and create-account panels stop at 480px; the draft's panels fill their column (496.5px at 1440, the whole width at 768), so the cap is the width the draft draws each at"
+				},
+				{
+					"setting": "registerHidePasswordStrength",
+					"value": true,
+					"whenAbsent": "passwordStrength",
+					"neighbours": [
+						"authForm"
+					],
+					"note": "EC-285: WooCommerce draws a strength bar under the create-account password; a draft whose register form draws no meter, progress bar or text of its own about the password's strength has none, so the block hides it (a draft that draws one keeps the default)"
+				},
+				{
+					"setting": "accountFormMaxWidth",
+					"from": {
+						"declared": {
+							"part": "detailsFormBox",
+							"property": "max-width"
+						}
+					},
+					"whenFound": "detailsFormBox",
+					"note": "EC-233, EC-235: the draft caps its details form at the width its code states (640px); the block's form takes the same cap. The form itself is read (detailsFormBox), not the field grid inside it (accountForm), which carries the gap and columns."
+				},
+				{
 					"setting": "ordersNumberPrefix",
 					"from": {
 						"prefix": "order-number"
 					},
 					"whenFound": "order-number",
-					"note": "Bean's D-7: the draft's order numbers are the client's own"
+					"siteOption": {
+						"option": "sgs_order_numbering",
+						"key": "prefix"
+					},
+					"note": "Bean's D-7: the draft's order numbers are the client's own; the prefix is one setting of the whole site (includes/class-order-number.php), so it is written to that site option, never to the block"
 				},
 				{
 					"setting": "orderDetailTitle",

@@ -94,7 +94,7 @@ import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
-import { pairedByFill, partLookModeWrites, partLookRefusals } from './lib/fill-part-look-modes.mjs';
+import { pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
@@ -574,7 +574,9 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...lists.unmapped );
 		result.notes.push( ...motion.notes.map( ( x ) => `${ x.node } ${ x.block }${ x.slot ? ` (${ x.slot })` : '' }: ${ x.text }` ) );
 		// The site-wide options the draft's behaviours set (the route fade): `sgs_motion_settings` keys, merged over what the site holds when site-build applies them.
-		const siteOptions = motion.site.length ? { option: 'sgs_motion_settings', records: motion.site.map( ( s ) => s.record ), value: Object.assign( {}, ...motion.site.map( ( s ) => s.settings ) ) } : null;
+		// The part-look mode rules that set a site-wide option (the order number prefix) join them: one option is written as the object, several as a list.
+		const siteOptionList = [ ...( motion.site.length ? [ { option: 'sgs_motion_settings', records: motion.site.map( ( s ) => s.record ), value: Object.assign( {}, ...motion.site.map( ( s ) => s.settings ) ) } ] : [] ), ...siteOptionsOf( partModes.siteOptions ) ];
+		const siteOptions = siteOptionList.length ? ( 1 === siteOptionList.length ? siteOptionList[ 0 ] : siteOptionList ) : null;
 		// FR-48-41: the written settings that one {{ }} style binding feeds on two or more elements, grouped (binding-groups.json);
 		// the bindings are read from the fact record's holes; none when intake has not run.
 		const bound = groupBindings( { facts, nodes, writes: result.writes, rootComponent: intakeParts.rootComponent } );
