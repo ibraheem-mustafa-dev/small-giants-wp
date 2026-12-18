@@ -777,6 +777,15 @@ export function RegisterFormPanel( { attributes, setAttributes } ) {
 			/>
 			<Toggle
 				{ ...p }
+				name="registerHidePasswordStrength"
+				label={ __( 'Hide the password strength bar', 'sgs-blocks' ) }
+				help={ __(
+					'Hides WooCommerce’s coloured strength bar and its hint under the password field, so the form does not grow as someone types.',
+					'sgs-blocks'
+				) }
+			/>
+			<Toggle
+				{ ...p }
 				name="registerShowMarketingOptIn"
 				label={ __( 'Offer an “email me” tick', 'sgs-blocks' ) }
 				help={ __(

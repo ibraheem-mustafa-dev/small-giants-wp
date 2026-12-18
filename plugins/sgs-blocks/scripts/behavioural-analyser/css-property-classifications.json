@@ -40382,6 +40382,14 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "authPairCellMaxWidth",
+      "fields": {
+        "css_property": "max-width",
+        "css_element": "authPairCell"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "authPairCellPadding",
       "fields": {
         "css_property": "padding",
@@ -41450,6 +41458,13 @@
         "css_property": "color",
         "role": "color",
         "css_element": "registerButtonIcon"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "registerHidePasswordStrength",
+      "fields": {
+        "css_element": "passwordStrength"
       }
     },
     {

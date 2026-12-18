@@ -788,6 +788,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-band-padding-migrate-command.php';
 	\WP_CLI::add_command( 'sgs band-padding-migrate', Sgs_Band_Padding_Migrate_Command::class );
 
+	// A saved `sgs/account` `ordersNumberPrefix` moved into the site-wide order number prefix; runs with the plugin update on any site that saved one.
+	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-order-number-migrate-command.php';
+	\WP_CLI::add_command( 'sgs order-number-migrate', Sgs_Order_Number_Migrate_Command::class );
+
 	// A saved timeline `panelHint` string moved onto per-device words; runs with the plugin update on any site that saved one.
 	require_once SGS_BLOCKS_PATH . 'includes/class-sgs-panel-hint-migrate-command.php';
 	\WP_CLI::add_command( 'sgs panel-hint-migrate', Sgs_Panel_Hint_Migrate_Command::class );

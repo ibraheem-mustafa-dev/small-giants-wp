@@ -184,6 +184,10 @@ if ( ! empty( $attributes['accountDetailsCards'] ) ) {
 	$wrapper_classes[] = 'sgs-account--details-cards';
 }
 
+if ( ! empty( $attributes['registerHidePasswordStrength'] ) ) {
+	$wrapper_classes[] = 'sgs-account--no-password-strength';
+}
+
 if ( ! empty( $attributes['orderDetailOrderAgain'] ) ) {
 	$wrapper_classes[] = 'sgs-account--order-again';
 }

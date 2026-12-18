@@ -3,6 +3,7 @@
  */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
+import { useEntityProp } from '@wordpress/core-data';
 import {
 	FlexWrapControl,
 	IconPicker,
@@ -22,6 +23,36 @@ const ORDER_STATUSES = [
 	[ 'refunded', __( 'Refunded', 'sgs-blocks' ) ],
 	[ 'failed', __( 'Failed', 'sgs-blocks' ) ],
 ];
+
+/**
+ * The site-wide order number prefix: one setting of the site (`sgs_order_numbering`), not of this block, so the thank-you page, the
+ * account, the emails and the admin all print the same number (includes/class-order-number.php).
+ *
+ * @return {JSX.Element} The prefix field.
+ */
+function OrderNumberPrefixField() {
+	const [ numbering, setNumbering ] = useEntityProp(
+		'root',
+		'site',
+		'sgs_order_numbering'
+	);
+	return (
+		<TextControl
+			__next40pxDefaultSize
+			__nextHasNoMarginBottom
+			label={ __( 'Order number prefix (whole site)', 'sgs-blocks' ) }
+			help={ __(
+				'Printed before every order number on the whole site: the thank-you page, this account, the emails and the admin. A short code such as EC-. Empty = the plain WooCommerce number. Saved with the page.',
+				'sgs-blocks'
+			) }
+			value={ numbering?.prefix ?? '' }
+			maxLength={ 12 }
+			onChange={ ( prefix ) =>
+				setNumbering( { ...( numbering || {} ), prefix } )
+			}
+		/>
+	);
+}
 
 /**
  * @param {Object}   props               Panel props.
@@ -89,15 +120,7 @@ export default function OrderPagePanels( { attributes, setAttributes } ) {
 						'sgs-blocks'
 					) }
 				/>
-				<TextField
-					{ ...p }
-					name="ordersNumberPrefix"
-					label={ __( 'Order number prefix', 'sgs-blocks' ) }
-					help={ __(
-						'Printed before the order number in the list and on the order page.',
-						'sgs-blocks'
-					) }
-				/>
+				<OrderNumberPrefixField />
 				<TextField
 					{ ...p }
 					name="ordersDateFormat"

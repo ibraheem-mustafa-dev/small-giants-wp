@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15481,
+    "row_count": 15482,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -887,6 +887,7 @@
     "sgs/account::authLayout": "layout",
     "sgs/account::authPairBorderWidth": "visual",
     "sgs/account::authPairCellBorderWidth": "visual",
+    "sgs/account::authPairCellMaxWidth": "layout",
     "sgs/account::authPairCellPadding": "layout",
     "sgs/account::authPairCellRadius": "visual",
     "sgs/account::authPairGap": "layout",
@@ -1466,7 +1467,6 @@
     "sgs/account::ordersNumberLetterSpacingUnit": "typography",
     "sgs/account::ordersNumberLineHeight": "typography",
     "sgs/account::ordersNumberLineHeightUnit": "typography",
-    "sgs/account::ordersNumberPrefix": "text-content",
     "sgs/account::ordersNumberTextDecoration": "typography",
     "sgs/account::ordersNumberTextTransform": "typography",
     "sgs/account::ordersPillBackground": "color",
@@ -1608,6 +1608,7 @@
     "sgs/account::registerButtonTextTransform": "typography",
     "sgs/account::registerButtonWidthType": "select-from-enum",
     "sgs/account::registerFirstNameLabel": null,
+    "sgs/account::registerHidePasswordStrength": "boolean-visibility",
     "sgs/account::registerHintMarginTop": "layout",
     "sgs/account::registerLastNameLabel": null,
     "sgs/account::registerMarketingOptInLabel": null,

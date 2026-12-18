@@ -53,6 +53,7 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'mobileHintMargin', 'box', '@r .sgs-account__mobile-hint', array( 'margin' ), '' ),
 		// Sign-in and register: spacing and size.
 		array( 'authPairGap', 'len', '@r .sgs-account__wc > #customer_login.u-columns.col2-set', array( 'gap' ), '' ),
+		array( 'authPairCellMaxWidth', 'len', '@r .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'max-width' ), '' ),
 		array( 'authPairCellPadding', 'box', '@r .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'padding' ), '' ),
 		array( 'authPanelHeadingMargin', 'box', '@r #customer_login h2', array( 'margin' ), '' ),
 		array( 'authFormRowGap', 'len', '@r #customer_login form', array( 'row-gap' ), '' ),

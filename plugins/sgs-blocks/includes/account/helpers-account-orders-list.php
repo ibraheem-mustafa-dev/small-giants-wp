@@ -54,14 +54,15 @@ if ( ! function_exists( 'sgs_account_order_pill_name' ) ) {
 
 if ( ! function_exists( 'sgs_account_order_number' ) ) {
 	/**
-	 * The order's number as the block prints it: the block's prefix, then WooCommerce's order number.
+	 * The order's number as the block prints it: WooCommerce's own order number, which carries the site's order number prefix
+	 * (includes/class-order-number.php) when one is set.
 	 *
 	 * @param \WC_Order $order      The order.
 	 * @param array     $attributes Block attributes.
 	 * @return string Plain text.
 	 */
 	function sgs_account_order_number( $order, array $attributes ): string {
-		return trim( (string) ( $attributes['ordersNumberPrefix'] ?? '' ) ) . (string) $order->get_order_number();
+		return (string) $order->get_order_number();
 	}
 }
 

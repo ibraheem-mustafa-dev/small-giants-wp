@@ -333,6 +333,12 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	text-underline-offset: 0.15em;
 }
 
+/* -- Create-account form: WooCommerce's password strength bar and its hint, hidden when the design has neither (registerHidePasswordStrength) ------- */
+.sgs-account--no-password-strength .woocommerce-password-strength,
+.sgs-account--no-password-strength .woocommerce-password-hint {
+	display: none;
+}
+
 /* -- Account details, two-cards option (accountDetailsCards): one form, two cards (details, then password change), each ending in its own Save button ------- */
 /* Zero specificity on the form's own layout, so the form gap and column settings (scoped rules) win. */
 :where(.sgs-account--details-cards .woocommerce-EditAccountForm) {

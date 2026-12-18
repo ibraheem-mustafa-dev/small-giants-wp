@@ -119,6 +119,11 @@ const ROWS_AUTH = [
 		__( 'Frame width around the two panels', 'sgs-blocks' ),
 		{},
 	],
+	[
+		'authPairCellMaxWidth',
+		'len',
+		__( 'Panel maximum width', 'sgs-blocks' ),
+	],
 	[ 'authPairCellPadding', 'box', __( 'Panel padding', 'sgs-blocks' ) ],
 	[
 		'authPairCellBorderWidth',

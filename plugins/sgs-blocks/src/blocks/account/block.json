@@ -1225,6 +1225,18 @@
 							"css:display": "hideRememberMe"
 						}
 					},
+					"passwordStrength": {
+						"selector": ".woocommerce-password-strength",
+						"motion": false,
+						"label": "Password strength bar",
+						"order": 151,
+						"clusters": [
+							"layout"
+						],
+						"attrMap": {
+							"css:display": "registerHidePasswordStrength"
+						}
+					},
 					"requiredMark": {
 						"selector": "form .required",
 						"motion": false,
@@ -1486,9 +1498,10 @@
 						"attrMap": {
 							"css:padding": "authPairCellPadding",
 							"css:border-width": "authPairCellBorderWidth",
-							"css:border-radius": "authPairCellRadius"
+							"css:border-radius": "authPairCellRadius",
+							"css:max-width": "authPairCellMaxWidth"
 						},
-						"_note": "Each panel of the sign-in and create-account pair: padding, border width and radius."
+						"_note": "Each panel of the sign-in and create-account pair: padding, border width, radius and maximum width."
 					},
 					"authForm": {
 						"selector": "#customer_login form",
@@ -3599,6 +3612,10 @@
 				"type": "object",
 				"description": "Mobile hint margin per device: {desktop,tablet,mobile}. Unset keeps the stylesheet."
 			},
+			"authPairCellMaxWidth": {
+				"type": "object",
+				"description": "Maximum width of each sign-in and register panel per device: {desktop,tablet,mobile}. Unset keeps the stylesheet's 480px."
+			},
 			"authPairGap": {
 				"type": "object",
 				"description": "Gap between the sign-in and register panels per device: {desktop,tablet,mobile}. Unset keeps the stylesheet."
@@ -4805,10 +4822,6 @@
 			"ordersTrimZeros": {
 				"type": "boolean"
 			},
-			"ordersNumberPrefix": {
-				"type": "string",
-				"role": "content"
-			},
 			"ordersDateFormat": {
 				"type": "string",
 				"role": "content"
@@ -5322,6 +5335,11 @@
 			"registerShowMarketingOptIn": {
 				"type": "boolean",
 				"description": "Add an optional, unticked email-me tick to the create-account form. A ticked box stores sgs_marketing_opt_in and sgs_marketing_opt_in_at on the new user; nothing is sent. Off by default."
+			},
+			"registerHidePasswordStrength": {
+				"type": "boolean",
+				"default": false,
+				"description": "Hide WooCommerce's password strength bar and its hint under the create-account password field, so the form keeps the height the design gives it. Off by default: the bar shows."
 			},
 			"registerMarketingOptInLabel": {
 				"type": "string",

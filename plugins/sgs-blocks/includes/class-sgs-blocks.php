@@ -222,6 +222,8 @@ final class SGS_Blocks {
 		Product_Bindings::register();
 		require_once SGS_BLOCKS_PATH . 'includes/class-order-binding.php';
 		Order_Binding::register();
+		require_once SGS_BLOCKS_PATH . 'includes/class-order-number.php';
+		Order_Number::register();
 		require_once SGS_BLOCKS_PATH . 'includes/class-order-account-created.php';
 		Order_Account_Created::register();
 		require_once SGS_BLOCKS_PATH . 'includes/class-customer-binding.php';

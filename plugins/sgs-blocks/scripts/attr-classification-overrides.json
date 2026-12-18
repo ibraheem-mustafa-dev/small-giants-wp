@@ -30,14 +30,6 @@
 		},
 		{
 			"slug": "sgs/account",
-			"attr": "ordersNumberPrefix",
-			"fields": {
-				"role": "text-content"
-			},
-			"_reason": "2026-11-10: text printed before an order number in the orders list and order detail (for example EC-); words, not a CSS value."
-		},
-		{
-			"slug": "sgs/account",
 			"attr": "ordersDateFormat",
 			"fields": {
 				"role": "text-content"
