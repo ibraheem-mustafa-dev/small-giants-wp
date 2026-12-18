@@ -913,6 +913,12 @@ function resolveUnowned( input, ctx ) {
 		const holding = tied.filter( ( r ) => holdsValue( r, blockSchema( block )?.[ r.attr_name ], ctx.calibration.settings?.[ r.attr_name ], prop, perWidth ) );
 		tied = holding.length ? holding : tied;
 	}
+	// A button preset choice (role `button-preset`) lists every property its presets paint; lib/fill-preset.mjs picks the preset,
+	// and no property's value is ever written into it. In a tie with a setting that holds the value it is no candidate.
+	if ( tied.length > 1 ) {
+		const values = tied.filter( ( r ) => 'button-preset' !== r.role );
+		tied = values.length ? values : tied;
+	}
 	// A tied setting of a way of drawing the node does not use paints nothing on it (lib/resolve-mode-part.mjs).
 	tied = tied.length > 1 ? inMode( tied, { db: ctx.db, block, current: input.current, widths: Object.keys( perWidth ) } ) : tied;
 	// A tied setting of a mode the node's switch has not turned on paints nothing on it (lib/resolve-switch-gate.mjs).
