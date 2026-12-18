@@ -291,5 +291,21 @@ final class ResponsiveLogoMediaTest extends TestCase {
 		$this->assertDoesNotMatchRegularExpression( '/^[^@]*\.wp-block-sgs-responsive-logo\{display:block;\}/', $tablet, 'a tablet-only auto margin leaves the desktop base rule alone' );
 		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^{}]*\.wp-block-sgs-responsive-logo\{display:block;\}\}/', $tablet );
 	}
-}
 
+	/**
+	 * A device's margin is a set of longhands and a side it leaves out is the value of the device above (the cascade), so display is judged
+	 * on the left and right margins in force at each device, not on the device's own keys.
+	 */
+	public function test_a_partial_device_margin_is_judged_with_the_sides_it_inherits(): void {
+		$source = array( 'desktop' => self::DESKTOP );
+		$kept   = $this->logo_css( array( 'logoSource' => $source, 'margin' => array( 'desktop' => array( 'left' => 'auto', 'right' => 'auto' ), 'tablet' => array( 'left' => 'auto' ) ) ) );
+		$this->assertMatchesRegularExpression( '/\.wp-block-sgs-responsive-logo\{display:block;\}/', $kept );
+		$this->assertStringNotContainsString( 'display:inline-block', $kept, 'the tablet margin names one side and inherits auto on the other, so it is still a block' );
+		$joined = $this->logo_css( array( 'logoSource' => $source, 'margin' => array( 'desktop' => array( 'left' => '10px', 'right' => 'auto' ), 'tablet' => array( 'left' => 'auto' ) ) ) );
+		$this->assertDoesNotMatchRegularExpression( '/^[^@]*\.wp-block-sgs-responsive-logo\{display:block;\}/', $joined, 'desktop has a length on the left: inline-block' );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^{}]*\.wp-block-sgs-responsive-logo\{display:block;\}\}/', $joined, 'tablet makes the left auto too, so both sides are auto there' );
+		$mobile = $this->logo_css( array( 'logoSource' => $source, 'margin' => array( 'desktop' => array( 'left' => 'auto', 'right' => '0px' ), 'mobile' => array( 'left' => 'auto', 'right' => 'auto' ) ) ) );
+		$this->assertDoesNotMatchRegularExpression( '/^[^@]*\.wp-block-sgs-responsive-logo\{display:block;\}/', $mobile, 'desktop holds a 0px right margin: inline-block' );
+		$this->assertMatchesRegularExpression( '/@media[^{]*\{[^{}]*\.wp-block-sgs-responsive-logo\{display:block;\}\}/', $mobile );
+	}
+}
