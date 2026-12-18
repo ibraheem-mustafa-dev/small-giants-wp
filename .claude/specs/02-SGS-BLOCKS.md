@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 2
-spec_version: "1.56"
+spec_version: "1.57"
 project: small-giants-wp
 title: SGS Blocks — Custom Gutenberg Block Library
 status: active
 last_verified: 2026-11-21
 authors: Bean + Claude
 status_history:
+  - 2026-12-18: v1.57, `sgs/timeline` takes a per-device Show line (`connectorHidden`) and a one-time line draw-in on scroll (`connectorDrawIn`, `connectorDrawMs`, `connectorDrawDelayMs`, `connectorDrawAngle`), both off by default; `sgs/business-info`'s open-status pill text (`openStatusPill*`) and the line under it (`openStatusNext*`) each take their own typography group, unset inheriting (FR-2-8).
   - 2026-12-18: v1.56, FR-2-62 (parked): shoppers sign in from a panel over the page they are on, opened from the account icon, to build after the Front H pipeline fixes.
   - 2026-12-15: v1.51, the `sgs/post` binding source (the post a block shows: title, dates, author, category, reading time, reviewer, links and share links, with token formats) and the author, search and count keys of `sgs/archive`; `sgs/button` and the Block Link panel offer `current-post`, and the button `share-whatsapp` and `share-email`; `sgs/media` `imageFromPost` and `sgs/whatsapp-cta` `shareCurrentPost`, both off by default.
   - 2026-12-13: v1.50, the new attributes of v1.49 (`dialogPadding`, `totalValue*`, the filter-search input text settings, the empty-state pair) declare no block.json default, so a saved block's scope class hash does not change (an unset unit prints px); a default filter-search prints no empty style element; the empty-state tile is a span with the label exposed to assistive tech; `sgs/icon-list` keys its hover colour, gradient and link underline on the row only where a hover shift is set.

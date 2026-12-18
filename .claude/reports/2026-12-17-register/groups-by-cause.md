@@ -1,5 +1,7 @@
 # Register regrouped by root cause (17 December 2026)
 
+**Superseded for open work (18 December):** [regroup-18-december.md](regroup-18-december.md) holds the current grouping (38 done, 33 fixed awaiting measure, 39 for Bean's page, 145 open in groups N1 to N53). The G-numbers below stay as the builders' reference; the settling checks recorded here are still the proof for them.
+
 179 groups cover all 256 open items, each item in exactly one group. 41 groups hold two or more items (together 118 items); 138 are single-cause items. Size weights for the ranking: S = 1, M = 4, L = 10 (an hour, half a day, more); the ranking column is items cleared divided by that weight, so it is a rough guide, not an estimate. 31 items had no helper trace; they are marked not traced in the data and tagged from their wording, board cards and the code.
 
 Reading the table: work is extend (an existing fix is right but does not reach these cases), correct (an existing fix is wrong), new-fix (a new reader, setting, locator or mechanism), data (no code) or decision (Bean chooses). Proof is proven, part proven (some items proven, others flagged with the check that settles them) or unproven (the group record names the check). Full cause, shared piece and check for every group are in regroup.json; the multi-item groups are written out in the section after the table.
