@@ -226,8 +226,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		if ( ! notPainted( p, snaps[ w ].styles || {}, snaps[ w ] ) ) {
 			return true;
 		}
-		// A gap the draft's box paints nothing on is still the 0 the clone block must be told where its own layout paints a gap.
-		if ( cloneGapPaints( cal, target.slot, Number( w ), p ) ) {
+		// A gap the draft's box paints nothing on is still the 0 the clone block must be told where its own layout paints a gap, but only
+		// where the draft's box lays out two or more children that sit with no gap between them: a box with fewer says nothing about
+		// the spacing of the clone's children (a breadcrumb's link, read as the item, holds one child where the clone's item holds the
+		// link and its separator, spaced by the very gap the draft's own row paints).
+		if ( cloneGapPaints( cal, target.slot, Number( w ), p ) && ! ( Number.isInteger( snaps[ w ].layoutChildren ) && snaps[ w ].layoutChildren < 2 ) ) {
 			return true;
 		}
 		settled( st, rec, ref, { slot, property: p, value: String( valueAt( snaps[ w ], p ) ), widths: [ Number( w ) ], reason: 'not-painted', detail: `at ${ w }: ${ notPaintedWhy( p, snaps[ w ].styles || {}, snaps[ w ] ) }` } );

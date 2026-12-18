@@ -16,5 +16,17 @@
 		"find": "GAP_PROPS.includes( prop ) && cloneGapPaints( calibration, slots[ 0 ] ?? '', Number( w ), prop )",
 		"replace": "cloneGapPaints( calibration, slots[ 0 ] ?? '', Number( w ), prop ) || true",
 		"why": "every property would count as painted by the clone and no inapplicable width would ever be listed"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": " && ! ( Number.isInteger( snaps[ w ].layoutChildren ) && snaps[ w ].layoutChildren < 2 ) ) {",
+		"replace": " ) {",
+		"why": "a draft box with fewer than two children would tell the clone a 0 gap that breaks its own item spacing"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "snaps[ w ].layoutChildren < 2 ) ) {",
+		"replace": "snaps[ w ].layoutChildren < 1 ) ) {",
+		"why": "a draft box with exactly one child would still tell the clone a 0 gap"
 	}
 ]

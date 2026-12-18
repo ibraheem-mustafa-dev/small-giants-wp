@@ -28,14 +28,14 @@ const synthetic = ( display, gap, extra = {} ) => ( {
 const blockSnap = ( rect, extra = {} ) => ( { styles: { display: 'block', position: 'static', 'column-count': 'auto', 'column-width': 'auto', 'row-gap': 'normal', 'column-gap': 'normal', 'margin-top': '0px', 'margin-bottom': '24px' }, pseudo: {}, rect, inFlow: true, words: '', href: null, layoutDisplay: 'block', layoutChildren: KIDS, ...extra } );
 
 // parent (block flow) > row (the node judged, block flow) > three text children, each carrying its own margin-bottom 24px.
-function run( { block = 'sgs/container', cal } ) {
+function run( { block = 'sgs/container', cal, rowKids = KIDS } ) {
 	const skeleton = [ { name: 'sgs/container', draftRef: 'parent', attributes: {}, innerBlocks: [ { name: block, draftRef: 'row', attributes: {}, innerBlocks: Array.from( { length: KIDS }, ( _, i ) => ( { name: 'sgs/text', draftRef: `k${ i }`, attributes: {}, innerBlocks: [] } ) ) } ] } ];
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'gp' );
 	const widths = Object.fromEntries( ALL.map( ( w ) => [ w, {
 		'0:': blockSnap( { x: 0, y: 0, w: 300, h: 400 } ),
-		'1:': blockSnap( { x: 0, y: 0, w: 300, h: 300 } ),
+		'1:': blockSnap( { x: 0, y: 0, w: 300, h: 300 }, { layoutChildren: rowKids } ),
 		...Object.fromEntries( Array.from( { length: KIDS }, ( _, i ) => [ `${ i + 2 }:`, { ...blockSnap( { x: 0, y: i * 64, w: 300, h: 40 } ), layoutChildren: 0, words: 'x' } ] ) ),
 	} ] ) );
 	const reads = { widths, declared: Object.fromEntries( ALL.map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
@@ -57,6 +57,12 @@ test( 'MUST FAIL before the fix: a block-flow row inside a block-flow parent wri
 test( 'MUST FAIL before the fix: Mama\'s real sgs/site-footer-row (its band a grid with a 48px gap) inside a block parent writes gap 0px', () => {
 	const r = run( { block: 'sgs/site-footer-row', cal: loadCalibration( FIXTURE_RECORDS, 'sgs/site-footer-row', 'eye-care-ward-end' ) } );
 	assert.ok( zeroEverywhere( r.gap ), `gap written 0px: got ${ JSON.stringify( r.gap ) }` );
+} );
+
+test( 'MUST FAIL before the fix: a draft box laying out fewer than two children says nothing about the clone\'s children, so no 0 is written (a breadcrumb link read as the item)', () => {
+	assert.equal( run( { cal: synthetic( 'grid', '8px' ), rowKids: 1 } ).gap, undefined );
+	assert.equal( run( { cal: synthetic( 'grid', '8px' ), rowKids: 0 } ).gap, undefined );
+	assert.ok( zeroEverywhere( run( { cal: synthetic( 'grid', '8px' ), rowKids: 2 } ).gap ), 'two children are two items the draft spaces with no gap' );
 } );
 
 test( 'control: where the clone block paints a block box, a block-flow row in a block-flow parent writes no gap', () => {
