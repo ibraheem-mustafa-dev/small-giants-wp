@@ -47,6 +47,7 @@ test( 'MUST FAIL: the three members\' writes merge into one object per device, e
 	assert.deepEqual( node.attributes.badgeBorder, tiers( { width: '2px', style: 'solid', colour: '#EADBC0' } ) );
 } );
 
+const BOX_PROPS = 'border-color,border-style,border-width';
 test( 'isBorderObject reads the framework row: a setting listing a border\'s width, style and colour (or a border shorthand) is one, a single border property or a box is not', () => {
 	const row = ( css_property, extra = {} ) => ( { tier_shape: 'tier_object', css_property, ...extra } );
 	assert.equal( isBorderObject( row( 'border-color,border-style,border-width' ) ), true );
@@ -58,6 +59,7 @@ test( 'isBorderObject reads the framework row: a setting listing a border\'s wid
 	assert.equal( isBorderObject( row( 'border-radius' ) ), false );
 	assert.equal( isBorderObject( row( 'border-color,border-radius' ) ), false );
 	assert.equal( isBorderObject( row( 'border-width', { box_family: 'borderWidth' } ) ), false );
+	assert.equal( isBorderObject( row( BOX_PROPS, { box_family: 'border' } ) ), false, 'a box of sides listing the three properties is a box, not a border object' );
 	assert.equal( isBorderObject( { tier_shape: 'flat_sibling', css_property: 'border-color,border-style,border-width' } ), false );
 	assert.equal( borderMember( row( 'border-color,border-style,border-width' ), 'border-bottom-color' ), 'colour' );
 	assert.equal( borderMember( row( 'border-color,border-style,border-width' ), 'border-left-width' ), 'width' );

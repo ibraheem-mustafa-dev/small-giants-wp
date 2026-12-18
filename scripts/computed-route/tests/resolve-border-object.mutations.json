@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/resolve.mjs",
+		"find": "member ? { [ member ]: v } : boxed( v, t )",
+		"replace": "boxed( v, t )",
+		"why": "a border property is written as the bare value of each device, replacing the object"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : member ? { type: 'string' } :",
+		"replace": "'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] :",
+		"why": "the member is formatted against the object's own definition and a keyword cannot be held"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return listed.length > 0 && parts.every( Boolean ) && ( parts.some( ( m ) => ! m[ 1 ] ) || new Set( parts.map( ( m ) => m[ 1 ] ) ).size > 1 );",
+		"replace": "return listed.length > 0 && parts.every( Boolean );",
+		"why": "a one-property border tier (border-style alone) counts as a border object and loses its bare value"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "if ( 'tier_object' !== row?.tier_shape || row.box_family ) {",
+		"replace": "if ( 'tier_object' !== row?.tier_shape ) {",
+		"why": "a border box of sides counts as a border object"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "MEMBER_OF[ BORDER_PROPERTY.exec( prop )?.[ 1 ] ] ?? null : null );",
+		"replace": "MEMBER_OF[ BORDER_PROPERTY.exec( prop )?.[ 1 ] ] ?? 'width' : null );",
+		"why": "a property that is no member (a corner radius) is written as the width"
+	}
+]

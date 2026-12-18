@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-width-ladder.mjs",
+		"find": "const box = isBoxRow( r, cal.settings?.[ r.attr_name ] ) || !! borderMember( r, prop );",
+		"replace": "const box = isBoxRow( r, cal.settings?.[ r.attr_name ] );",
+		"why": "a border object is written as the bare value per device again"
+	},
+	{
+		"file": "lib/fill-width-ladder.mjs",
+		"find": "\tif ( isBorderObject( row ) ) {\n\t\treturn values.every( ( v ) => v && 'object' === typeof v );\n\t}\n",
+		"replace": "",
+		"why": "holdsValue accepts a bare value for a border object"
+	},
+	{
+		"file": "lib/fill-width-ladder.mjs",
+		"find": "return values.every( ( v ) => v && 'object' === typeof v );",
+		"replace": "return true;",
+		"why": "holdsValue accepts any value for a border object"
+	}
+]
