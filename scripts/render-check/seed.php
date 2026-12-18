@@ -186,7 +186,11 @@ update_user_meta(
 	)
 );
 
-// One order of fixed date and key.
+// One order of fixed date and key. An order an earlier seeding left (a copy seeded twice) is deleted first: deleting its
+// customer above left it a guest order with the same key, so the copy would hold two orders of that key and only one shopper.
+foreach ( wc_get_orders( array( 'limit' => -1, 'created_via' => 'render-check' ) ) as $rc_old ) {
+	'wc_order_rendercheck01' === $rc_old->get_order_key() && $rc_old->delete( true );
+}
 $rc_order = wc_create_order(
 	array(
 		'customer_id' => $rc_uid,
