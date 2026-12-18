@@ -11,3 +11,4 @@
 # SDD progress: Front H first wave (plan .claude/reports/2026-12-17-register/groups-by-cause.md "First wave ... (settled 18 December)")
 
 Briefs and shared instructions: E:/sgs-tmp/wave1/ (COMMON.md, builder-<N>-brief.md); reports E:/sgs-tmp/wave1/b<N>-report.md; run-copy locks E:/sgs-tmp/full-runs/locks/. Dispatched 18 December: builders 1 to 5.
+- Builder 3 (skeleton readers): code complete (commits 727a938ab..e1c435f14, review clean: approved, 5 minor notes, the watch item is skeleton-state-copies.mjs::oddCopies firing on a loop with no selected state). Live check pending for 9 items (IN-183, IN-206, IN-118, IN-210, IN-079, IN-174, MM-061, MM-161, MM-178); partly done IN-126, IN-135, IN-009, IN-014; IN-207 handed to Builder 2; IN-228 needs Bean's call (moving the nav's own toggle into the draft's wrapper).
