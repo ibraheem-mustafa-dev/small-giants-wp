@@ -25,6 +25,7 @@
 import { resolve, blockSchema, LOOSE } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 import { BAND_WRAPPER_SLOT } from './fill-skeleton.mjs';
+import { paddingSetting } from './fill-held-band.mjs';
 
 const TOL = 1;
 const TIERS = [ [ 'desktop', [ 1440 ] ], [ 'tablet', [ 768 ] ], [ 'mobile', [ 375 ] ] ];
@@ -283,4 +284,72 @@ export function fillBand( st, rec, ref, cal ) {
 	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: band.slot, prop: 'max-width', attr: band.attr, before, after, widths: Object.keys( needs ).filter( ( w ) => needs[ w ] ).map( Number ), how: 'band', note: evidence } );
 	st.out.notes.push( `${ ref } ${ rec.name }: band ${ band.slot } ${ band.attr } ${ JSON.stringify( out.value ) } (${ evidence })` );
 	return { attr: band.attr };
+}
+
+// ---- A cap written from a draft wrapper counts the padding the band carries (MM-168).
+//
+// The band setting is border-box: the band's cap includes its own side padding (the wrapper's rule above, and `bandNeed`'s `+ pad`).
+// A band a finder reads (a draft wrapper that is the band's element, lib/skeleton-rules.mjs `widthWrapper`) is written by the generic path
+// from the wrapper's own `max-width`, which is the wrapper's CONTENT width, while the side padding the draft puts round it (its root's
+// padding, or its own) is written on the band's padding setting. The clone then draws the band's content `padding` narrower than the
+// draft's wrapper by both sides (Mama's footer row: the draft's 1240px wrapper inside 40px of root padding was written `1240px` beside
+// padding 40, drawing 1160px of content from x=140 where the draft starts at x=100). The cap is the wrapper's content width at the width
+// the cap binds at, plus the side padding the node's padding setting paints on that band at the same tier. Judged only for a written
+// px cap that agrees with the wrapper's own box (its content width, or its border box), never a preset (`normal`, `wide`, `full`) or a cap
+// the wrapper does not show.
+const TIER_WIDTH = { desktop: 1440, tablet: 768, mobile: 375 };
+const SIDE_OF = ( padding, tier, side ) => {
+	for ( const t of CASCADE[ tier ] ) {
+		const v = padding?.[ t ]?.[ side ];
+		if ( undefined !== v ) {
+			return px( v );
+		}
+	}
+	return 0;
+};
+
+// The border-box cap for a band at one tier, or null when it is not to change: wrapperRead is the band target's read at the tier's width,
+// written the cap written (px string), padding the node's padding setting value. Pure.
+export function borderBoxCap( { read, written, padding, tier } ) {
+	const v = px( written );
+	if ( null === v || ! read?.rect || read.missing ) {
+		return null;
+	}
+	const s = read.styles || {};
+	const content = read.rect.w - sum( s, [ 'border-left-width', 'border-right-width', 'padding-left', 'padding-right' ] );
+	if ( Math.abs( v - content ) > TOL && Math.abs( v - read.rect.w ) > TOL ) {
+		return null;
+	}
+	const sides = SIDE_OF( padding, tier, 'left' ) + SIDE_OF( padding, tier, 'right' );
+	const cap = round( content + ( sides ?? 0 ) );
+	return Math.abs( cap - v ) <= TOL / 2 || ! ( sides > 0 ) ? null : cap;
+}
+
+// Fill's pass for one node: rewrites a px band cap the generic path wrote from a draft wrapper (not the band pass's own, whose value
+// already carries the padding) to the border-box cap. Returns the attribute rewritten or null.
+export function fillBorderBoxBand( st, rec, ref, cal ) {
+	const band = bandSetting( st.db, rec.name, cal );
+	const node = st.flat[ rec.index ];
+	const target = band && rec.targets.find( ( t ) => LOOSE( t.slot ) === LOOSE( band.slot ) );
+	const padAttr = band && paddingSetting( cal, band.slot );
+	const held = band ? node.attributes?.[ band.attr ] : null;
+	if ( ! target || ! padAttr || ! held || 'object' !== typeof held || st.out.writes.some( ( w ) => w.index === rec.index && w.attr === band.attr && [ 'band', 'decided' ].includes( w.how ) ) ) {
+		return null;
+	}
+	const value = { ...held };
+	const notes = [];
+	for ( const [ tier, w ] of Object.entries( TIER_WIDTH ) ) {
+		const cap = borderBoxCap( { read: st.reads.widths[ w ]?.[ target.id ], written: held[ tier ], padding: node.attributes?.[ padAttr ], tier } );
+		if ( null !== cap ) {
+			notes.push( `${ tier }: ${ held[ tier ] } -> ${ cap }px` );
+			value[ tier ] = `${ cap }px`;
+		}
+	}
+	if ( ! notes.length ) {
+		return null;
+	}
+	const { before, after } = setAttr( node, { attr: band.attr, value, merge: 'replace' } );
+	st.out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: band.slot, prop: 'max-width', attr: band.attr, before, after, widths: Object.values( TIER_WIDTH ), how: 'band-border-box', note: `the band cap is border-box and the node's ${ padAttr } paints the same band: the draft wrapper's content width plus its side padding (${ notes.join( '; ' ) })` } );
+	st.out.notes.push( `${ ref } ${ rec.name }: band ${ band.slot } ${ band.attr } counts the band's side padding: ${ notes.join( '; ' ) }` );
+	return band.attr;
 }

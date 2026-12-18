@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-step-rungs.mjs",
+		"find": "( isFluidWrite( w.after ) || holdsAuto( w.after, w.prop ) )",
+		"replace": "isFluidWrite( w.after )",
+		"why": "an auto margin would get px media rules that undo it"
+	},
+	{
+		"file": "lib/fill-step-rungs.mjs",
+		"find": "tier?.[ side ] ).filter( held ) : leaves( after ).filter( held );",
+		"replace": "tier?.[ side ] ).filter( held ) : [];",
+		"why": "a side margin write would never be judged by leaves beyond its own tier object"
+	},
+	{
+		"file": "lib/fill-step-rungs.mjs",
+		"find": "return values.length > 0 && values.every( ( v ) => 'auto' === v );",
+		"replace": "return values.length > 0 && values.some( ( v ) => 'auto' === v );",
+		"why": "a margin auto at one device and a length at another would count as auto"
+	}
+]

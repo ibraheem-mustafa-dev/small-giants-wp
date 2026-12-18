@@ -523,7 +523,7 @@ const clampOk = ( cal, writes ) => writes.length > 0 && writes.every( ( w ) => a
 // 'equal': the draft matches what the node shows at every tier, nothing to write.
 export function resolveProperty( ctx ) {
 	const r = resolveOne( ctx );
-	const gone = inapplicableAt( ctx );
+	const gone = inapplicableAt( { ...ctx, cloneLays: cloneLaysAt( ctx ) } );
 	return gone.length && ! r.inapplicable ? { ...r, inapplicable: gone } : r;
 }
 
@@ -531,11 +531,17 @@ export function resolveProperty( ctx ) {
 // child), each with why: [ { width, detail } ] (lib/css-equivalence/inert.mjs::appliesIn decides it from the element's own display
 // and position and its parent's display; an undecided case is not listed). A state's value and a painted layer are judged where
 // they are read, not by the resting element, and a node with no sibling reads has no context to judge by.
-export function inapplicableAt( { prop, draft, siblings = {}, state = null, paintState = null, contextAt = () => ( {} ) } ) {
+// A gap is judged by the CLONE block's own layout too: where the clone block paints a gap on the element (cloneGapPaint), the draft's
+// box laying out no items does not make the draft's value inert, because the clone still draws the block's default gap and the setting
+// must say 0 (a block-flow draft row inside a block-flow parent: Mama's footer row, a 48px grid gap of the clone's own). `cloneLays( w )`
+// says whether the clone paints that gap at the width; a width it paints is never listed here.
+export const cloneLaysAt = ( { prop, calibration, slots = [ '' ] } ) => ( w ) => GAP_PROPS.includes( prop ) && cloneGapPaints( calibration, slots[ 0 ] ?? '', Number( w ), prop );
+
+export function inapplicableAt( { prop, draft, siblings = {}, state = null, paintState = null, contextAt = () => ( {} ), cloneLays = () => false } ) {
 	if ( state || paintState || ! Object.keys( siblings ).length ) {
 		return [];
 	}
-	return Object.keys( draft ).flatMap( ( w ) => {
+	return Object.keys( draft ).filter( ( w ) => ! cloneLays( w ) ).flatMap( ( w ) => {
 		const c = { ...inertContextAt( siblings, null, w ), parentDisplay: contextAt( w ).parentDisplay };
 		const { applies, code } = appliesIn( prop, c );
 		return false === applies ? [ { width: Number( w ), detail: `at ${ w }: ${ prop } applies to ${ code } and the element is display ${ c.display ?? 'unknown' }${ c.position ? `, position ${ c.position }` : '' } with parent display ${ c.parentDisplay ?? 'unknown' }, so it paints nothing there` } ] : [];
@@ -554,7 +560,7 @@ function resolveOne( ctx ) {
 	// position and its parent's display, and an undecided case stays written. A state's value and a painted layer are judged
 	// where they are read, not by the resting element.
 	let draft = stated;
-	const gone = inapplicableAt( { prop, draft: stated, siblings, state, paintState, contextAt } );
+	const gone = inapplicableAt( { prop, draft: stated, siblings, state, paintState, contextAt, cloneLays: cloneLaysAt( { prop, calibration, slots } ) } );
 	if ( gone.length ) {
 		if ( gone.length === Object.keys( draft ).length ) {
 			return { status: 'equal', slot: slots[ 0 ], inapplicable: gone };

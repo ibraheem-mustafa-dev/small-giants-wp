@@ -134,6 +134,17 @@ export function usedValueTarget( prop, { perWidth, declared, held = [] } ) {
 	return { perWidth: target, left };
 }
 
+// A margin side the node's own `margin` setting holds as `auto` at every device it sets (Fill writes `auto` where the draft
+// declares it). The draft's computed value for that side is the free space the draft's box had (getComputedStyle resolves an
+// auto margin to pixels), which the clone's content never shares; writing it would replace the `auto` with pixels that fit
+// the draft at the widths measured (a card pinned to the bottom of a panel stops following the bottom).
+export const MARGIN_SIDE = { 'margin-top': 'top', 'margin-right': 'right', 'margin-bottom': 'bottom', 'margin-left': 'left' };
+export function holdsAutoMargin( prop, margin ) {
+	const side = MARGIN_SIDE[ prop ];
+	const set = side ? Object.values( margin || {} ).map( ( tier ) => tier?.[ side ] ).filter( ( v ) => undefined !== v && '' !== v ) : [];
+	return set.length > 0 && set.every( ( v ) => 'auto' === String( v ).trim() );
+}
+
 // Makes a group's measured `perWidth` the used-value target `t` (usedValueTarget's answer): the target's values, and no entry for a
 // width the target leaves to the block (`left`), whose measured pixels are the box's used size and would freeze a fluid width if
 // written. Changes `perWidth` in place.

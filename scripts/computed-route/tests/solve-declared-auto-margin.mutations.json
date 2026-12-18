@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "return set.length > 0 && set.every( ( v ) => 'auto' === String( v ).trim() );",
+		"replace": "return set.length > 0 && set.some( ( v ) => 'auto' === String( v ).trim() );",
+		"why": "a side set to auto at one device and to a length at another would be left unwritten"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "return set.length > 0 && set.every( ( v ) => 'auto' === String( v ).trim() );",
+		"replace": "return set.every( ( v ) => 'auto' === String( v ).trim() );",
+		"why": "a side no device sets would count as auto"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "const set = side ? Object.values( margin || {} ).map( ( tier ) => tier?.[ side ] )",
+		"replace": "const set = side ? Object.values( margin || {} ).flatMap( ( tier ) => Object.values( tier || {} ) )",
+		"why": "another side's auto would be read as this side's"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "const side = MARGIN_SIDE[ prop ];",
+		"replace": "const side = MARGIN_SIDE[ prop ] ?? 'top';",
+		"why": "a property that is no margin would be judged as the top margin"
+	}
+]

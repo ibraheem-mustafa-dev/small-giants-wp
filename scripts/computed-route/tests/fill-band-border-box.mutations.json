@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "const cap = round( content + ( sides ?? 0 ) );",
+		"replace": "const cap = round( content );",
+		"why": "the band cap would leave out the side padding it carries"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "if ( Math.abs( v - content ) > TOL && Math.abs( v - read.rect.w ) > TOL ) {",
+		"replace": "if ( false ) {",
+		"why": "a cap the wrapper does not show would be rewritten too"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "return Math.abs( cap - v ) <= TOL / 2 || ! ( sides > 0 ) ? null : cap;",
+		"replace": "return cap;",
+		"why": "a band with no padding would be rewritten to its own value"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "[ 'band', 'decided' ].includes( w.how )",
+		"replace": "[ 'decided' ].includes( w.how )",
+		"why": "a cap the band pass wrote with the padding already counted would be counted twice"
+	},
+	{
+		"file": "lib/fill-band.mjs",
+		"find": "if ( ! target || ! padAttr ||",
+		"replace": "if ( ! padAttr ||",
+		"why": "a node whose band no finder reads would be judged with no wrapper read"
+	}
+]

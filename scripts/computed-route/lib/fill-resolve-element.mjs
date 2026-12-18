@@ -221,7 +221,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 	const gapProp = {};
 	// The side margins the draft's box leaves room for (lib/fill-auto-centre.mjs): written as `auto` on the root, never settled as the used size.
 	const autoM = layer ? null : autoMargins( { st, rec, target, snaps, cal } );
-	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set() } ) );
+	autoM && '' === target.slot && ( ( st.autoMargins ??= new Map() ).set( target.id, autoM ), ( st.autoHeld ??= new Map() ).set( target.id, { 'margin-left': new Set(), 'margin-right': new Set(), 'margin-top': new Set(), 'margin-bottom': new Set() } ) );
 	// Four equal corner radii are read as the one `border-radius` they make, unless the ledger decides one of the corners.
 	const radius = layer ? null : mergedRadius( allDrafts );
 	const merged = radius && ! RADIUS_CORNERS.some( ( c ) => {
@@ -350,7 +350,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// An auto side margin computes to the px that centres the box: the used size, not a margin the draft sets, except where the
 		// box leaves room beside it on that side (or a self-alignment centres or ends it): there the margin is written as `auto`.
 		let autoWritten = [];
-		if ( ! layer && /^margin-(left|right)$/.test( prop ) ) {
+		if ( ! layer && /^margin-(left|right|top|bottom)$/.test( prop ) ) {
 			const room = autoM?.[ prop ] ?? new Set();
 			const declaredAuto = Object.keys( draft ).filter( ( w ) => 'auto' === st.reads.declared?.[ w ]?.[ target.id ]?.[ prop ] );
 			autoWritten = Object.keys( draft ).filter( ( w ) => room.has( Number( w ) ) );
