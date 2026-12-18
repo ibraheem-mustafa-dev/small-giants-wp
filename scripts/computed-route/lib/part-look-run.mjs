@@ -61,7 +61,7 @@ export async function runOpeningSteps( page, { route = null, init = null } ) {
 
 // A draft pulls its runtime and pictures from other hosts (unpkg, a photo library), and a request that hangs keeps the `load` event from
 // firing: the page is read once its document is ready and its runtime has mounted `#dc-root` (the next wait), and `load` is given `loadMs`
-// more to fire, never held against the read (Eye Care's checkout read of 17 December timed out on `load` and decided none of the surface's settings).
+// more to fire, never held against the read (a client draft's checkout read of 17 December timed out on `load` and decided none of the surface's settings).
 export async function openPage( browser, { url, width, config, loadMs = 30000 } ) {
 	const ctx = await browser.newContext( { viewport: { width, height: 900 } } );
 	const page = await ctx.newPage();
