@@ -17,15 +17,16 @@ const THREE = [ 375, 768, 1440 ];
 const DEFAULT = { display: 'block', color: 'rgb(20, 20, 20)', 'font-size': '16px', 'font-weight': '400', 'line-height': '24px', 'margin-top': '0px', 'margin-right': '0px', 'margin-bottom': '0px', 'margin-left': '0px', 'padding-top': '0px', 'padding-right': '0px', 'padding-bottom': '0px', 'padding-left': '0px' };
 const tiers = ( paint ) => Object.fromEntries( THREE.map( ( w ) => [ w, { ...paint } ] ) );
 const setting = ( property ) => ( { slot: '', slots: [ '' ], reaches: [ '' ], property, state: null, forms: [], transform: null, reachedAt: THREE, effects: [], variants: [ 0 ] } );
-const calOf = ( cloneDisplay ) => ( {
+// hostDisplay: the display of the element the parent's children render in (`.sgs-container__body`), when the block has one.
+const calOf = ( cloneDisplay, hostDisplay = null ) => ( {
 	'sgs/text': { block: 'sgs/text', elements: { '': tiers( DEFAULT ) }, settings: { margin: setting( 'margin' ) }, discovered: {} },
-	'sgs/container': { block: 'sgs/container', elements: { '': tiers( { ...DEFAULT, display: cloneDisplay } ) }, settings: { margin: setting( 'margin' ) }, discovered: {} },
+	'sgs/container': { block: 'sgs/container', elements: { '': tiers( { ...DEFAULT, display: cloneDisplay } ), ...( hostDisplay ? { '.sgs-container__body': tiers( { ...DEFAULT, display: hostDisplay, 'flex-direction': 'column' } ), '.sgs-container__body > .sgs-text:nth-of-type(1)': tiers( DEFAULT ) } : {} ) }, settings: { margin: setting( 'margin' ) }, discovered: {} },
 } );
 const snap = ( styles, rect ) => ( { styles: { ...DEFAULT, ...styles }, pseudo: {}, rect, inFlow: true, words: '', href: null } );
 
 // A parent with a first and a second child; the second child is the pinned one (margin-top `top` px, declared `declared`).
-function run( { parent, top, declared, clone = 'flex' } ) {
-	const CAL = calOf( clone );
+function run( { parent, top, declared, clone = 'flex', host = null } ) {
+	const CAL = calOf( clone, host );
 	const sk = [ { name: 'sgs/container', draftRef: 'main', attributes: {}, innerBlocks: [ { name: 'sgs/text', draftRef: '.a', attributes: { text: 'A' } }, { name: 'sgs/text', draftRef: '.b', attributes: { text: 'B' } } ] } ];
 	const tree = cleanTree( sk );
 	addRefs( tree, 'fx' );
@@ -79,4 +80,10 @@ test( 'MUST FAIL before the fix: margin-top: auto where the draft parent is flex
 test( 'the clone parent counts as flex or grid from its calibrated display, flex or grid alike', () => {
 	assert.equal( topAt( run( { parent: { display: 'grid' }, top: 60, declared: { 'margin-top': 'auto' }, clone: 'grid' } ).margin, 'desktop' ), 'auto' );
 	assert.equal( topAt( run( { parent: { display: 'grid' }, top: 60, declared: { 'margin-top': 'auto' }, clone: 'inline-block' } ).margin, 'desktop' ), undefined );
+} );
+
+test( 'MUST FAIL before the fix: the clone parent is judged by the element its children render in (a drawer whose root is a block and whose body is a flex column keeps the auto)', () => {
+	const asked = { parent: { display: 'flex', 'flex-direction': 'column' }, top: 169, declared: { 'margin-top': 'auto' }, clone: 'block' };
+	assert.equal( topAt( run( { ...asked, host: 'flex' } ).margin, 'desktop' ), 'auto', 'body is flex' );
+	assert.equal( topAt( run( { ...asked, host: 'block' } ).margin, 'desktop' ), undefined, 'body is block' );
 } );

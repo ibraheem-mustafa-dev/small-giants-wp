@@ -8,6 +8,8 @@
 import { parentTarget } from './fill-inline-box.mjs';
 import { capCentres } from './cap-centres.mjs';
 import { gapTarget } from './fill-resolve-state.mjs';
+import { defaultPaint } from './fill-prop.mjs';
+import { childHost } from './part-derive.mjs';
 
 // The free space (px) a margin must absorb before it is written: smaller offsets are sub-pixel layout.
 export const MIN_OFFSET = 2;
@@ -26,17 +28,20 @@ const SIDE = { 'margin-left': 'left', 'margin-right': 'right' };
 const VERTICAL = [ 'margin-top', 'margin-bottom' ];
 const SHARES_BLOCK_SPACE = ( parent ) => /(flex|grid)$/.test( String( parent?.[ 'display' ] ?? '' ).trim() );
 
-// Whether the CLONE's parent block lays its children out as flex or grid at a width: the display Fill recorded for the parent's layout
-// element (`st.cloneDisplay`: the draft's value where Fill wrote it, else the calibrated default paint that
-// lib/fill-prop.mjs::cloneAddsMargins reads too). In a block parent an auto block margin computes to 0, so the box would jump from the foot
-// of its parent to the top.
+// Whether the CLONE's parent block lays its children out as flex or grid at a width. The element the children render in is the block's
+// own child host (a nav drawer's `.sgs-nav-drawer__body`: lib/part-derive.mjs::childHost), else the element its gap setting paints, else
+// the root; its display is what Fill recorded for it (`st.cloneDisplay`: the draft's value where Fill wrote it), else its calibrated
+// default paint. In a block parent an auto block margin computes to 0, so the box would jump from the foot of its parent to the top.
 function cloneParentShares( st, rec, w ) {
 	if ( null === rec.parent || undefined === rec.parent ) {
 		return false;
 	}
 	const parent = st.nodes[ rec.parent ];
-	const slot = gapTarget( st, parent )?.slot ?? '';
-	return SHARES_BLOCK_SPACE( { display: st.cloneDisplay?.get( `${ rec.parent }|${ slot }` )?.[ Number( w ) ] } );
+	const cal = st.calFor( parent.name, parent );
+	const known = st.db?.prepare( 'SELECT 1 AS found FROM blocks WHERE slug = ?' );
+	const slot = childHost( cal, parent.name, ( slug ) => !! known?.get( slug ) ) ?? gapTarget( st, parent )?.slot ?? '';
+	const shown = st.cloneDisplay?.get( `${ rec.parent }|${ slot }` )?.[ Number( w ) ] ?? defaultPaint( cal, slot, Number( w ), 'display' );
+	return SHARES_BLOCK_SPACE( { display: shown } );
 }
 
 // Where a self-alignment keyword puts the box: 'centre' (both sides take the space), 'end' (the start side takes it), or

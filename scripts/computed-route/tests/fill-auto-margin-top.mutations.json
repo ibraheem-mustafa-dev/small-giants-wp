@@ -28,5 +28,17 @@
 		"find": "SHARES_BLOCK_SPACE( free.parent ) && cloneParentShares( st, rec, w ) && out[ prop ]",
 		"replace": "SHARES_BLOCK_SPACE( free.parent ) && out[ prop ]",
 		"why": "an auto vertical margin in a clone parent that lays out as a block would be written auto"
+	},
+	{
+		"file": "lib/fill-auto-centre.mjs",
+		"find": "const slot = childHost( cal, parent.name, ( slug ) => !! known?.get( slug ) ) ?? gapTarget( st, parent )?.slot ?? '';",
+		"replace": "const slot = gapTarget( st, parent )?.slot ?? '';",
+		"why": "a parent whose children render in a flex body under a block root would lose the auto"
+	},
+	{
+		"file": "lib/fill-auto-centre.mjs",
+		"find": "?? defaultPaint( cal, slot, Number( w ), 'display' );",
+		"replace": ";",
+		"why": "a host element Fill recorded no display for would not be judged by its calibrated paint"
 	}
 ]
