@@ -271,6 +271,77 @@ ok( $chk === RD::after_auth_target( $chk, 'https://example.test/sign-in/?redirec
 ok( $acct === RD::after_auth_target( 'https://example.test/sign-in/?redirect_to=x', 'https://example.test/sign-in/?redirect_to=x', $acct ), '14 order: no redirect_to, the page setting' );
 ok( 'https://example.test/sign-in/' === RD::after_auth_target( 'https://example.test/sign-in/', 'https://example.test/sign-in/', '' ), '14 order: neither, WooCommerce default' );
 
+// 15) Security review follow-ups: the scheme is the site's own, a self-reference is told by path, more address shapes, the raw request value and registration.
+$dropped = 'https://example.test/sign-in/?redirect_to=' . rawurlencode( 'https://example.test/my-account/' );
+foreach ( array(
+	'an encoded double slash (%2F%2Fevil.com)'  => '%2F%2Fevil.com',
+	'an encoded backslash after the slash'      => '/%5Cevil.com',
+	'an encoded slash after the slash'          => '/%2Fevil.com',
+	'a scheme with no slashes (https:evil.com)' => 'https:evil.com',
+	'a UNC path (\\\\evil.com)'                 => '\\\\evil.com',
+	'a data address'                            => 'data:text/html,<script>1</script>',
+	'a bare host and path (evil.com/x)'         => 'evil.com/x',
+	'an encoded CRLF'                           => '/ok%0d%0aSet-Cookie:a=b',
+	'http on an https site'                     => 'http://example.test/checkout/',
+	'an off-site address with the site as its path' => 'https://evil.example/https://example.test/',
+) as $why => $bad ) {
+	ok( '' === RD::same_site_target( $bad ), "15 same_site_target rejects {$why}" );
+	ok( $dropped === RD::decide_signed_out( array( 'redirect_to' => $bad ) + $so ), "15 {$why}: dropped by the signed-out decision" );
+}
+ok( 'HTTPS://EXAMPLE.test/checkout/' === RD::same_site_target( 'HTTPS://EXAMPLE.test/checkout/' ), '15 an upper-case scheme and host on the site are accepted' );
+ok( 'https://example.test:443/checkout/' === RD::same_site_target( 'https://example.test:443/checkout/' ), '15 an explicit :443 on an https site is accepted' );
+ok( '' === RD::same_site_target( 'https://example.test:444/checkout/' ), '15 another port is rejected' );
+ok( '' === RD::same_site_target( 'http://example.test:443/checkout/' ), '15 http carrying the https port on an https site is another origin: rejected' );
+ok( 'https://example.test/sign-in/?redirect_to=' . rawurlencode( 'https://example.test:443/checkout/' ) === RD::decide_signed_out( array( 'redirect_to' => 'https://example.test:443/checkout/' ) + $so ), '15 an explicit :443 reaches the sign-in address' );
+$GLOBALS['sgs_test_home'] = 'http://example.test';
+ok( 'http://example.test/checkout/' === RD::same_site_target( 'http://example.test/checkout/' ), '15 http on an http site is accepted' );
+ok( '' === RD::same_site_target( 'https://example.test/checkout/' ), '15 https on an http site is another origin: rejected' );
+ok( '' === RD::same_site_target( 'https://example.test:80/checkout/' ), '15 https carrying the http port on an http site is another origin: rejected' );
+ok( 'http://example.test:80/x' === RD::same_site_target( 'http://example.test:80/x' ), '15 an explicit :80 on an http site is accepted' );
+unset( $GLOBALS['sgs_test_home'] );
+// The sign-in address carries a query: a return address that is the sign-in page, with or without its query, is dropped.
+$sq = array( 'sign_in_url' => 'https://example.test/sign-in/?sgs-login=1' ) + $so;
+$ra = 'https://example.test/sign-in/?sgs-login=1&redirect_to=' . rawurlencode( 'https://example.test/my-account/' );
+foreach ( array( '/sign-in/', 'https://example.test/sign-in/', 'https://example.test/sign-in/?other=1', '/sign-in/?sgs-login=1' ) as $self ) {
+	ok( $ra === RD::decide_signed_out( array( 'redirect_to' => $self ) + $sq ), "15 sign-in address with a query: redirect_to {$self} is the sign-in page, dropped" );
+}
+ok( true === RD::same_path( '/sign-in/', 'https://example.test/sign-in/?sgs-login=1' ) && false === RD::same_path( '/sign-in-two/', '/sign-in/?a=1' ), '15 same_path compares paths only' );
+ok( 'https://example.test/sign-in/?sgs-login=1&redirect_to=' . rawurlencode( 'https://example.test/checkout/' ) === RD::decide_signed_out( array( 'redirect_to' => '/checkout/' ) + $sq ), '15 sign-in address with a query: another page is carried' );
+// The raw request value: only a plain, same-site string survives (esc_url_raw, then wp_validate_redirect).
+ok( '' === RD::incoming_redirect_to( null ), '15 incoming_redirect_to: missing' );
+ok( '' === RD::incoming_redirect_to( array( 'https://example.test/x' ) ), '15 incoming_redirect_to: an array in the query (redirect_to[]=) is ignored' );
+ok( '' === RD::incoming_redirect_to( array( 'a' => array( 'b' ) ) ), '15 incoming_redirect_to: a nested array is ignored' );
+$warned = 0;
+set_error_handler( static function () use ( &$warned ) { ++$warned; return true; } );
+RD::incoming_redirect_to( array( 'https://example.test/x' ) );
+restore_error_handler();
+ok( 0 === $warned, '15 incoming_redirect_to: an array never reaches esc_url_raw (no array-to-string conversion)' );
+ok( '' === RD::incoming_redirect_to( 'evil.com/x' ), '15 incoming_redirect_to: a bare evil.com/x' );
+ok( '' === RD::incoming_redirect_to( 'https://evil.example/x' ), '15 incoming_redirect_to: off-site' );
+ok( '' === RD::incoming_redirect_to( 'javascript:alert(1)' ), '15 incoming_redirect_to: a javascript address' );
+ok( '/checkout/' === RD::incoming_redirect_to( '/checkout/' ), '15 incoming_redirect_to: a root-relative path passes' );
+ok( 'https://example.test/checkout/' === RD::incoming_redirect_to( 'https://example.test/checkout/' ), '15 incoming_redirect_to: a same-site address passes' );
+// Registration and login share one filter: a redirect WooCommerce took from the hidden `redirect` field is kept; the page's setting applies only when WooCommerce would return the shopper to the page they came from.
+foreach ( array( 'woocommerce_registration_redirect', 'woocommerce_login_redirect' ) as $hook ) {
+	ok( in_array( array( array( 'SGS\Blocks\Account_Redirect', 'after_auth' ), 20 ), $GLOBALS['hooks'][ $hook ] ?? array(), true ), "15 {$hook} runs after_auth at priority 20" );
+}
+if ( ! function_exists( 'wp_get_referer' ) ) {
+	function wp_get_referer() { return $GLOBALS['t_referer'] ?? false; }
+}
+if ( ! function_exists( 'url_to_postid' ) ) {
+	function url_to_postid( $url ) { return 5; }
+}
+$GLOBALS['sgs_qa_post'] = (object) array( 'post_content' => '<!-- wp:sgs/account {"signedInRedirectUrl":"/welcome/"} /-->' );
+$GLOBALS['t_referer']   = 'https://example.test/sign-in/?redirect_to=' . rawurlencode( $chk );
+ok( $chk === RD::after_auth( $chk ), '15 registration or login with a return address: the shopper goes there, not to the page setting' );
+$GLOBALS['t_referer'] = 'https://example.test/sign-in/';
+ok( 'https://example.test/welcome/' === RD::after_auth( 'https://example.test/sign-in/' ), '15 no return address: WooCommerce would reload the sign-in page, so the page setting applies' );
+ok( 'https://example.test/my-account/' === RD::after_auth( 'https://example.test/my-account/' ), '15 WooCommerce already goes elsewhere: left alone' );
+ok( array( 'x' ) === RD::after_auth( array( 'x' ) ), '15 a non-string redirect passes through' );
+$GLOBALS['t_referer'] = '';
+ok( 'https://example.test/sign-in/' === RD::after_auth( 'https://example.test/sign-in/' ), '15 no referer: unchanged' );
+unset( $GLOBALS['sgs_qa_post'], $GLOBALS['t_referer'] );
+
 // 13) Side tab counts: Addresses count and Account details tick, each behind a setting.
 function get_userdata( $id ) { return $GLOBALS['sgs_user'][ $id ] ?? false; }
 $GLOBALS['sgs_user'] = array( 3 => (object) array( 'first_name' => 'Aisha', 'last_name' => 'Khan', 'user_email' => 'a@example.test' ) );

@@ -99,6 +99,18 @@ final class Account_Redirect {
 	}
 
 	/**
+	 * Whether two addresses are the same page by path alone, whatever their queries (a return address that points back at
+	 * the sign-in page is dropped even when the block's sign-in address carries a query such as `?sgs-login=1`).
+	 *
+	 * @param string $a First address.
+	 * @param string $b Second address.
+	 * @return bool
+	 */
+	public static function same_path( string $a, string $b ): bool {
+		return (string) strtok( self::normalise( $a ), '?' ) === (string) strtok( self::normalise( $b ), '?' );
+	}
+
+	/**
 	 * The signed-out decision, as a pure function: the sign-in page address carrying `redirect_to`, or null.
 	 *
 	 * Keys of `$c`: logged_in, method, request_url, sign_in_url (the block's resolved sign-in page), is_rest, is_ajax,
@@ -135,7 +147,7 @@ final class Account_Redirect {
 		}
 		$back     = $request;
 		$incoming = self::same_site_target( (string) ( $c['redirect_to'] ?? '' ) );
-		if ( '' !== $incoming && ! self::same_page( $incoming, $sign_in ) ) {
+		if ( '' !== $incoming && ! self::same_path( $incoming, $sign_in ) ) {
 			$back = $incoming;
 		}
 		if ( 0 === strpos( $back, '/' ) && 0 !== strpos( $back, '//' ) ) {
@@ -158,19 +170,27 @@ final class Account_Redirect {
 	 */
 	public static function same_site_target( string $candidate ): string {
 		$candidate = trim( $candidate );
-		if ( '' === $candidate || preg_match( '/[\\\\\x00-\x1f\x7f]/', $candidate ) ) {
+		// A backslash or control character, written out or percent-encoded, never belongs in a return address.
+		if ( '' === $candidate || preg_match( '/[\\\\\x00-\x1f\x7f]|%(?:0[0-9a-f]|1[0-9a-f]|7f|5c)/i', $candidate ) ) {
 			return '';
 		}
 		if ( 0 === strpos( $candidate, '/' ) ) {
-			return 0 === strpos( $candidate, '//' ) ? '' : $candidate;
+			// A root-relative path; `//host` and an encoded slash straight after the first one can read as another host.
+			return 0 === strpos( $candidate, '//' ) || preg_match( '#^/%2f#i', $candidate ) ? '' : $candidate;
 		}
-		$parts = (array) \wp_parse_url( $candidate );
-		$home  = (array) \wp_parse_url( \home_url() );
-		$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
-		if ( '' === $host || ! in_array( strtolower( (string) ( $parts['scheme'] ?? '' ) ), array( 'http', 'https' ), true ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
+		$parts  = (array) \wp_parse_url( $candidate );
+		$home   = (array) \wp_parse_url( \home_url() );
+		$host   = strtolower( (string) ( $parts['host'] ?? '' ) );
+		$scheme = strtolower( (string) ( $parts['scheme'] ?? '' ) );
+		$home_s = strtolower( (string) ( $home['scheme'] ?? 'https' ) );
+		if ( '' === $host || ! in_array( $scheme, array( 'http', 'https' ), true ) || isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
 			return '';
 		}
-		if ( $host !== strtolower( (string) ( $home['host'] ?? '' ) ) || ( $parts['port'] ?? null ) !== ( $home['port'] ?? null ) ) {
+		// The scheme is the site's own (an http address on an https site is another origin), and an explicit default port
+		// counts as no port.
+		$port      = static fn( array $u, string $s ): int => (int) ( $u['port'] ?? ( 'https' === $s ? 443 : 80 ) );
+		$same_port = $port( $parts, $scheme ) === $port( $home, $home_s );
+		if ( $scheme !== $home_s || $host !== strtolower( (string) ( $home['host'] ?? '' ) ) || ! $same_port ) {
 			return '';
 		}
 		return $candidate;
@@ -343,6 +363,21 @@ final class Account_Redirect {
 	}
 
 	/**
+	 * The `redirect_to` the visitor arrived with, or '' when it is missing, not a plain string (an array in the query) or
+	 * off this site (`wp_validate_redirect`).
+	 *
+	 * @param mixed $raw The request's `redirect_to` value, as PHP read it.
+	 * @return string
+	 */
+	public static function incoming_redirect_to( $raw ): string {
+		if ( ! is_string( $raw ) ) {
+			return '';
+		}
+		$url = \esc_url_raw( \wp_unslash( $raw ) );
+		return '' === $url ? '' : (string) \wp_validate_redirect( $url, '' );
+	}
+
+	/**
 	 * Request facts shared by both decisions.
 	 *
 	 * @return array
@@ -352,9 +387,8 @@ final class Account_Redirect {
 		$endpoint = ( function_exists( 'is_wc_endpoint_url' ) && \is_wc_endpoint_url() ) || isset( $_GET['key'], $_GET['id'] ) || isset( $_GET['show-reset-form'] );
 		$has_key  = isset( $_GET['key'] ) || isset( $_GET['id'] ) || isset( $_GET['show-reset-form'] ) || isset( $_GET['verify'] ) || isset( $_GET['verify_email'] ) || isset( $_GET['token'] );
 		$preview  = \is_preview() || \is_customize_preview() || isset( $_GET['preview'] );
-		$raw_back = isset( $_GET['redirect_to'] ) && is_string( $_GET['redirect_to'] ) ? \esc_url_raw( \wp_unslash( $_GET['redirect_to'] ) ) : '';
+		$back     = self::incoming_redirect_to( $_GET['redirect_to'] ?? null );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
-		$back    = '' === $raw_back ? '' : (string) \wp_validate_redirect( $raw_back, '' );
 		$current = function_exists( 'WC' ) && \WC()->query ? (string) \WC()->query->get_current_endpoint() : '';
 		return array(
 			'endpoint'     => $current,
