@@ -46,5 +46,17 @@
 		"find": "return read.length > 0 && reaching.length > 0 && ",
 		"replace": "return ",
 		"why": "a root read with no element below it loses its words part"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "const open = slots.filter( ( s ) => ! drawn( s ) );",
+		"replace": "const open = slots;",
+		"why": "a part the draft draws as an element of its own is offered the root's read"
+	},
+	{
+		"file": "lib/fill-resolve-state.mjs",
+		"find": "( reach.length > 0 ? [ ...reach, ...words ] : words )",
+		"replace": "[ ...words, ...reach ]",
+		"why": "a words part the draft read no element for is asked before the part that reaches the link"
 	}
 ]

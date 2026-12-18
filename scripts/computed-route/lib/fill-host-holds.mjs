@@ -180,6 +180,10 @@ function cellsAt( reads, hostTarget, kids, w ) {
 	if ( ! /grid$/.test( String( host?.styles?.display ?? '' ) ) || tracks.length !== kids.length || tracks.some( ( t ) => ! Number.isFinite( t ) ) ) {
 		return false;
 	}
+	// Equal tracks only: a filling child shares its row equally, so `auto 1fr auto` or a 60/220 split would not be reproduced.
+	if ( ! tracks.every( ( t ) => Math.abs( t - tracks[ 0 ] ) <= PX_TOL * 2 ) ) {
+		return false;
+	}
 	const rects = kids.map( ( t ) => rectAt( reads, t, w ) );
 	if ( rects.some( ( r ) => ! r || ! ( r.w > 0 ) ) ) {
 		return false;

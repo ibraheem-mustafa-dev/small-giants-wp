@@ -148,6 +148,7 @@ export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) 
 // block that draws a list heading and item descriptions it has no words for (an icon list of links) takes the root's size on its item
 // setting, which reaches the link, and never on the heading or description, which the node does not draw. Of the parts that reach, the
 // outermost comes first: its value inherits down to the inner parts (the item's size reaches the text, the link and the icon).
+// A part the draft draws as an element of its own is asked last, its own read decides it.
 export function textPartFirst( cal, prop, slots, own, attributes = {}, readSlots = [] ) {
 	if ( ! INHERITED.includes( prop ) || '' !== LOOSE( own ?? '' ) ) {
 		return slots;
@@ -156,10 +157,16 @@ export function textPartFirst( cal, prop, slots, own, attributes = {}, readSlots
 	const read = readSlots.filter( ( r ) => '' !== LOOSE( r ?? '' ) ).map( LOOSE );
 	const reaching = ( slot ) => read.length > 0 && Object.values( cal?.settings || {} ).some( ( c ) => ( c.slots || [ c.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) ) && ( c.reaches || [] ).some( ( r ) => read.includes( LOOSE( r ) ) ) );
 	const depth = ( slot ) => LOOSE( slot ).split( ' > ' ).length;
-	const words = slots.filter( ( s ) => text.includes( LOOSE( s ) ) );
-	const rest = slots.filter( ( s ) => ! text.includes( LOOSE( s ) ) );
+	// A part the draft draws as an element of its own (a read element sits at the part's own slot) takes its value from that read, never
+	// from the root's: it goes last.
+	const drawn = ( s ) => read.includes( LOOSE( s ) );
+	const open = slots.filter( ( s ) => ! drawn( s ) );
+	const words = open.filter( ( s ) => text.includes( LOOSE( s ) ) );
+	const rest = open.filter( ( s ) => ! text.includes( LOOSE( s ) ) );
 	const reach = rest.filter( reaching ).map( ( s, i ) => ( { s, i } ) ).sort( ( a, b ) => depth( a.s ) - depth( b.s ) || a.i - b.i ).map( ( x ) => x.s );
-	return [ ...words, ...reach, ...rest.filter( ( s ) => ! reaching( s ) ) ];
+	// A words part comes before the parts that reach a read element only when none of them does: a list heading the node has words for,
+	// while the draft read the link rows, does not hold the root's read, the part that reaches the link does.
+	return [ ...( reach.length > 0 ? [ ...reach, ...words ] : words ), ...rest.filter( ( s ) => ! reaching( s ) ), ...slots.filter( drawn ) ];
 }
 
 export const RADIUS_CORNERS = [ 'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius' ];

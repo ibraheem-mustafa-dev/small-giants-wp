@@ -52,5 +52,11 @@
 		"find": "'object' === dirRow.attr_type ? tiered( ROW ) : ROW",
 		"replace": "tiered( ROW )",
 		"why": "a per-device object is written to a block whose direction is one plain string, which the build rejects"
+	},
+	{
+		"file": "lib/fill-host-holds.mjs",
+		"find": "if ( ! tracks.every( ( t ) => Math.abs( t - tracks[ 0 ] ) <= PX_TOL * 2 ) ) {",
+		"replace": "if ( false ) {",
+		"why": "unequal tracks (60/220, auto 1fr auto) become equal shares"
 	}
 ]

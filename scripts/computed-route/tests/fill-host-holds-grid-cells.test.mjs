@@ -78,3 +78,16 @@ test( 'MUST FAIL: the direction written fits the host block\'s own attribute: a 
 	run( held, rows.map( ( r ) => ( { ...r, block: 'sgs/container' } ) ) );
 	assert.equal( held.flat[ 0 ].attributes.flexDirection, 'column', 'a plain direction the skeleton decided is never written over' );
 } );
+
+test( 'MUST FAIL: tracks of unequal size are not reproduced as equal shares (a 60/220 split, a logo, nav and actions row of `auto 1fr auto`)', () => {
+	const none = ( s ) => {
+		run( s );
+		return [ s.flat[ 0 ].attributes.flexDirection, s.flat[ 1 ].attributes.sgsChildSizing ];
+	};
+	const split = { 375: [ 60, 220 ], 768: [ 60, 220 ], 1440: [ 60, 220 ] };
+	assert.deepEqual( none( surface( { cells: split } ) ), [ undefined, undefined ], 'each button fills its own cell, but the cells are not equal' );
+	const three = { 375: [ 80, 180, 80 ], 768: [ 80, 180, 80 ], 1440: [ 80, 180, 80 ] };
+	assert.deepEqual( none( surface( { cells: three, kids: [ 'sgs/button', 'sgs/button', 'sgs/button' ] } ) ), [ undefined, undefined ], 'auto 1fr auto' );
+	const even = { 375: [ 100, 101 ], 768: [ 100, 101 ], 1440: [ 100, 101 ] };
+	assert.equal( 'row', ( () => { const s = surface( { cells: even } ); run( s, rows ); return s.flat[ 0 ].attributes.flexDirection?.desktop; } )(), 'a pixel of rounding is still equal' );
+} );

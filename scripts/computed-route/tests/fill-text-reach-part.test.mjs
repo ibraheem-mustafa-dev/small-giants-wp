@@ -61,7 +61,9 @@ test( 'textPartFirst: the parts that reach a read element come first, the outerm
 
 test( 'textPartFirst controls: no read element, a part holding the node\'s words, a property that is not inherited, another element read', () => {
 	assert.deepEqual( textPartFirst( c, 'font-size', slots, '', {}, [ '' ] ), slots, 'the root alone: nothing to reach' );
-	assert.deepEqual( textPartFirst( c, 'font-size', slots, '', { head: 'Title' }, [ '.a > .item > .text > .link' ] ), [ '.a > .head', '.a > .item', '.a > .item > .text', '.a > .item > .text > .desc' ], 'the words part is still first' );
+	assert.deepEqual( textPartFirst( c, 'font-size', slots, '', { head: 'Title' }, [ '' ] ), [ '.a > .head', ...slots.filter( ( x ) => '.a > .head' !== x ) ], 'the words part is first when no element below the root is read' );
+	assert.deepEqual( textPartFirst( c, 'font-size', slots, '', { head: 'Title' }, [ '.a > .head' ] ), [ '.a > .item > .text > .desc', '.a > .item > .text', '.a > .item', '.a > .head' ], 'a part the draft draws as its own element (read at its own slot) goes last: its own read decides it' );
+	assert.deepEqual( textPartFirst( c, 'font-size', slots, '', { head: 'Title' }, [ '.a > .item > .text > .link' ] ), [ '.a > .item', '.a > .item > .text', '.a > .head', '.a > .item > .text > .desc' ], 'a words part that reaches no read element comes after the part that does' );
 	assert.deepEqual( textPartFirst( c, 'padding-top', slots, '', {}, [ '.a > .item > .text > .link' ] ), slots );
 	assert.deepEqual( textPartFirst( c, 'font-size', slots, '.x', {}, [ '.a > .item > .text > .link' ] ), slots );
 } );
@@ -95,4 +97,31 @@ test( 'rootIsPart: the heading is the root\'s part for an inherited property unl
 	assert.equal( rootIsPart( { ...input, targets: [ { slot: '' } ] } ), true, 'only the root is read' );
 	assert.equal( rootIsPart( { ...input, targets: [ { slot: '' }, { slot: LINK } ] } ), false, 'the item setting reaches the link read' );
 	assert.equal( rootIsPart( { ...input, attr: 'descriptionLineHeight', prop: 'line-height', value: '21px', home: LINK.replace( 'item-link', 'description' ), targets: [ { slot: '' }, { slot: LINK } ] } ), false, 'and the item line height reaches it too' );
+} );
+
+// An icon list that has words for its heading: the heading is a part the node draws. The link row's 14px still goes to the item.
+const HEAD = '.sgs-icon-list__heading';
+function runWithHeading( { drawn } ) {
+	const skeleton = [ { name: 'sgs/icon-list', draftRef: 'list', draftSlots: { [ LINK ]: 'list', ...( drawn ? { [ HEAD ]: 'list' } : {} ) }, attributes: { heading: 'Shop', markerType: 'none', items: [ { text: 'Sunglasses', url: '/shop/' } ] }, innerBlocks: [] } ];
+	const nodes = skeletonNodes( skeleton );
+	const tree = cleanTree( skeleton );
+	addRefs( tree, 'gc' );
+	const head = { display: 'block', 'font-size': '33px', 'line-height': '40px' };
+	const widths = Object.fromEntries( ALL.map( ( w ) => [ w, { '0:': snap( STYLES ), [ `0:${ LINK }` ]: snap( STYLES ), ...( drawn ? { [ `0:${ HEAD }` ]: { ...snap( head ), words: 'Shop', el: '0.1' } } : {} ) } ] ) );
+	const reads = { widths, declared: Object.fromEntries( ALL.map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
+	fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => cal, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
+	return tree[ 0 ].attributes;
+}
+
+test( 'MUST FAIL: a heading the draft really draws (its own read element) keeps its own size, apart from the link row\'s item size', () => {
+	const a = runWithHeading( { drawn: true } );
+	assert.deepEqual( a.headingFontSize, { desktop: 33 }, 'the heading element read at 33px: the heading setting holds it' );
+	assert.equal( a.descriptionFontSize, undefined, 'the heading\'s read is not offered to the description' );
+	assert.equal( a.descriptionLineHeight, undefined );
+} );
+
+test( 'a heading the node has words for but the draft read no element for: the list heading takes no value from the link row', () => {
+	const a = runWithHeading( { drawn: false } );
+	assert.equal( a.headingFontSize, undefined, 'a link row\'s 14px is not the heading\'s size' );
+	assert.deepEqual( a.itemFontSize, { desktop: 14 } );
 } );
