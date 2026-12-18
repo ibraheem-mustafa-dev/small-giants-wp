@@ -38,7 +38,7 @@ import { loadReasons, refusalsFor } from './lib/state-map-io.mjs';
 import { walkerLintFault } from './lib/walker-lint.mjs';
 import { hopCanvasSettable } from './lib/cite-emission.mjs';
 import { solveLoopBody, decidedByRef, draftKeysByRef } from './lib/solve-loop-body.mjs';
-import { otherCarrierWidths } from './lib/solve-carrier.mjs';
+import { otherCarrierWidths, outerTextWidths } from './lib/solve-carrier.mjs';
 import { solveLoop } from './lib/solve-loop.mjs';
 import { nothingCompared, uncomparedWidths } from './lib/solve-compared.mjs';
 import { withBuildTurn } from './lib/build-turn.mjs';
@@ -293,7 +293,9 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 		const { perWidth, fontPx, declared, held } = draftValues( report, g.pair, g.prop, 'hover' === g.state, g.walkerStates, g.pseudo );
 		// A layout row whose draft element is not the one the origin map names for the live part says nothing about that part's
 		// setting (lib/solve-carrier.mjs): those widths leave the draft's values, and a group left with none is no answer.
-		const otherWidths = otherCarrierWidths( report, g, draftKeys );
+		// A text row read from an outer draft element's text (a field wrapper's legend) against an inner live part (a pill's label) is
+		// no answer for that part either: Fill wrote its look from the element the origin map names (outerTextWidths).
+		const otherWidths = [ ...new Set( [ ...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ) ] ) ].sort( ( a, b ) => a - b );
 		otherWidths.forEach( ( w ) => {
 			delete perWidth[ w ];
 			delete declared[ w ];

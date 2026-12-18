@@ -1,0 +1,38 @@
+[
+	{
+		"file": "../parity/lib/collect.mjs",
+		"find": "...( textKeys.length ? { textKeys } : {} ),",
+		"replace": "",
+		"why": "the snapshot never names the text carrier"
+	},
+	{
+		"file": "../parity/lib/collect.mjs",
+		"find": "a.dataset?.dcTpl && a.closest( '.sc-host' ) && textKeys.push( tplKeyOf( a ) );",
+		"replace": "a.dataset?.dcTpl && a.closest( '.sc-host' ) && ! textKeys.length && textKeys.push( tplKeyOf( a ) );",
+		"why": "only the carrier is named, so an element above it that the origin map names is not found"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "! d.textKeys?.length || d.textKeys.includes( expected ) ) {",
+		"replace": "! d.textKeys?.length ) {",
+		"why": "a width whose carrier is the part's own element is dropped too"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "'' === ( g.path ?? '' ) || ! TEXT_PROPS.includes( g.prop ) || g.pseudo ) {",
+		"replace": "'' === ( g.path ?? '' ) || g.pseudo ) {",
+		"why": "a paint property is filtered as a text row"
+	},
+	{
+		"file": "lib/solve-carrier.mjs",
+		"find": "( g.path === s || g.path.startsWith( `${ s } > ` ) )",
+		"replace": "( g.path === s )",
+		"why": "a part inside a named element finds no home"
+	},
+	{
+		"file": "solve.mjs",
+		"find": "...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ) ]",
+		"replace": "...otherCarrierWidths( report, g, draftKeys ) ]",
+		"why": "Solve never asks which text carrier a row was read from"
+	}
+]

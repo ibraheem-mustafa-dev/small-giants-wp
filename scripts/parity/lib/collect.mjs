@@ -156,6 +156,20 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 	// or grid gap of `normal`, and any gap of an element not laying out with flex or grid (block flow ignores it), reads
 	// as the 0 it paints.
 	const LAYOUT = [ 'gap', 'row-gap', 'column-gap', 'flex-wrap', 'flex-direction', 'grid-template-columns', 'grid-template-rows', 'justify-content', 'align-items' ];
+	// The draft runtime's keys of the text carrier and each stamped element between it and the pair's own (tplKeyOf), innermost first:
+	// Solve reads a text row only against the element the origin map names for the live part, so an outer element's look is
+	// never taken for an inner part's (computed-route/lib/solve-carrier.mjs::outerTextWidths).
+	const textKeys = [];
+	try {
+		for ( let a = carrier; a && el.contains( a ); a = a.parentElement ) {
+			a.dataset?.dcTpl && a.closest( '.sc-host' ) && textKeys.push( tplKeyOf( a ) );
+			if ( a === el ) {
+				break;
+			}
+		}
+	} catch ( e ) {
+		textKeys.length = 0;
+	}
 	let layoutEl = layoutElement( el );
 	// A width alternative stands for its node's root (Fill, lib/fill-read-alternates.mjs): the layout it reads is its own element's,
 	// never a part of the node (the menu's button) the single-child chain below it leads to (a part carries `data-fill-part`).
@@ -634,6 +648,7 @@ export function collectPair( [ finder, props, resolveSrc, refPrefix, traceSrc, p
 		// The draft runtime's key of the element that lays the children out (tplKeyOf), when it is a stamped draft element: Solve
 		// compares a layout row's draft with the live part only where this is the element the origin map names for that part.
 		...( layoutKey ? { layoutKey } : {} ),
+		...( textKeys.length ? { textKeys } : {} ),
 		...( run ? {} : { passThrough } ),
 		...( bare ? { bare } : {} ),
 		// Where the text properties were read (paint.mjs::textCarrier): `own` text the pair holds or lays out itself,

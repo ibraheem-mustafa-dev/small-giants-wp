@@ -25,20 +25,20 @@
 	},
 	{
 		"file": "lib/solve-carrier.mjs",
-		"find": "( g.walkerStates && ! g.walkerStates.includes( run.state ) ) || ",
-		"replace": "",
+		"find": "( g.walkerStates && ! g.walkerStates.includes( run.state ) ) || ! d || d.missing || ! d.layoutKey",
+		"replace": "! d || d.missing || ! d.layoutKey",
 		"why": "a run in a state the group does not map is read"
 	},
 	{
 		"file": "lib/solve-carrier.mjs",
-		"find": "if ( ! expected ) {",
-		"replace": "if ( false ) {",
+		"find": "g.pseudo ? null : keys?.[ g.ref ]?.[ g.path ];\n\tif ( ! expected ) {",
+		"replace": "g.pseudo ? null : keys?.[ g.ref ]?.[ g.path ];\n\tif ( false ) {",
 		"why": "a part the origin map does not name is filtered against nothing"
 	},
 	{
 		"file": "solve.mjs",
-		"find": "const otherWidths = otherCarrierWidths( report, g, draftKeys );",
-		"replace": "const otherWidths = [];",
+		"find": "const otherWidths = [ ...new Set( [ ...otherCarrierWidths( report, g, draftKeys ), ...outerTextWidths( report, g, draftKeys ) ] ) ].sort( ( a, b ) => a - b );",
+		"replace": "const otherWidths = [ ...outerTextWidths( report, g, draftKeys ) ];",
 		"why": "Solve never drops the widths that read another element"
 	},
 	{
