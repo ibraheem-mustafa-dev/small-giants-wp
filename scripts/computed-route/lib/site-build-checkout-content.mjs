@@ -358,6 +358,11 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		city && fieldName( city ) && ( strings.cityLabel = fieldName( city ) );
 	}
 
+	// The discount box in the summary (an entry no step holds): the words that name its field are the coupon panel's title.
+	const couponField = summary ? below( summary ).find( ( f ) => isEntry( f ) && 'text' === ( typeOf( f ) || 'text' ) && ! tokenOf( f ) ) : null;
+	const couponTitle = couponField ? ws( ancestors( couponField ).find( ( a ) => 'label' === a.tag )?.text ) || ws( srcAttrs( couponField ).placeholder ) : '';
+	couponTitle && ( strings.couponTitle = couponTitle );
+
 	// A note field outside the gift step keeps WooCommerce's order note.
 	const orderNote = below( column ).some( ( n ) => 'textarea' === n.tag && ! giftSteps.some( ( g ) => inside( n, ( a ) => a === g ) ) );
 
@@ -558,7 +563,7 @@ export function applyPlanTree( tree, plan, { firstRun = true, root = WC.checkout
 			}
 			continue;
 		}
-		if ( PAY_LATER === ins.block && existing.length ) {
+		if ( ( PAY_LATER === ins.block || ins.once ) && existing.length ) {
 			continue;
 		}
 		const parent = blockOf( ins.parent );

@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "\tcouponTitle && ( strings.couponTitle = couponTitle );",
+		"replace": "",
+		"why": "the discount box's words are never the coupon panel's title"
+	},
+	{
+		"file": "lib/site-build-checkout-content.mjs",
+		"find": "const couponField = summary ? below( summary ).find(",
+		"replace": "const couponField = below( tree ).find(",
+		"why": "a field outside the summary (the contact step's first text field) is read as the discount box"
+	}
+]
