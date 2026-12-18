@@ -33,6 +33,18 @@ namespace {
 	function get_theme_file_uri( $f ) {
 		return 'https://example.test/wp-content/themes/sgs-theme/' . $f;
 	}
+	function wp_get_global_styles() {
+		return $GLOBALS['t_styles'] ?? array();
+	}
+	function wp_get_global_settings() {
+		return $GLOBALS['t_families'] ?? array();
+	}
+	function apply_filters( $hook, $value ) {
+		return 'sgs_first_paint_font_slugs' === $hook && isset( $GLOBALS['t_extra'] ) ? array_merge( $value, $GLOBALS['t_extra'] ) : $value;
+	}
+	function esc_url( $u ) {
+		return $u;
+	}
 }
 
 namespace SGS\Theme {
@@ -98,6 +110,40 @@ namespace SGS\Theme {
 	$check( '' === font_fallback_preset_overrides( array( 'theme' => array( $alias( 'body', 'Test, sans-serif' ) ) ) ), 'no face with metrics anywhere gives no rule' );
 	$css = font_fallback_preset_overrides( array( 'theme' => array( $face, $alias( 'bodyFont', 'Test, sans-serif' ), $alias( 'heading2', 'Test, sans-serif' ) ) ) );
 	$check( false !== strpos( $css, '--wp--preset--font-family--body-font:' ) && false !== strpos( $css, '--wp--preset--font-family--heading-2:' ), 'camelCase and numbered slugs get the variable name WordPress prints (body-font, heading-2)' );
+
+	// First-paint preload: the h1 and body fonts, then the first screen's fonts from the filter, role presets followed to
+	// the file their first font names, at most FIRST_PAINT_FONT_LIMIT files.
+	$named = static fn( string $slug, string $name, string $file ): array => array(
+		'slug'       => $slug,
+		'fontFamily' => $name . ', sans-serif',
+		'fontFace'   => array( array( 'src' => array( 'file:./assets/fonts/' . $file ) ) ),
+	);
+	$GLOBALS['t_families'] = array(
+		'theme' => array(
+			$named( 'serif-face', 'Serif', 's/s.woff2' ),
+			$named( 'sans-face', 'Sans', 'n/n.woff2' ),
+			$named( 'hand', 'Hand', 'h/h.woff2' ),
+			$named( 'mono', 'Mono', 'm/m.woff2' ),
+			$named( 'extra', 'Extra', 'e/e.woff2' ),
+			$alias( 'display', 'Hand, cursive' ),
+		),
+	);
+	$GLOBALS['t_styles'] = array(
+		'elements'   => array( 'h1' => array( 'typography' => array( 'fontFamily' => 'var:preset|font-family|serif-face' ) ) ),
+		'typography' => array( 'fontFamily' => 'var(--wp--preset--font-family--sans-face)' ),
+	);
+	$preloads = static function (): array {
+		ob_start();
+		preload_first_paint_fonts();
+		preg_match_all( '#fonts/([a-z]/[a-z]\.woff2)#', (string) ob_get_clean(), $m );
+		return $m[1];
+	};
+	$GLOBALS['t_extra'] = array();
+	$check( array( 's/s.woff2', 'n/n.woff2' ) === $preloads(), 'with no first-screen fonts the h1 and body fonts preload, in that order' );
+	$GLOBALS['t_extra'] = array( 'display' );
+	$check( array( 's/s.woff2', 'n/n.woff2', 'h/h.woff2' ) === $preloads(), 'a role preset the first screen names preloads the file of the font it names' );
+	$GLOBALS['t_extra'] = array( 'hand', 'display', 'mono', 'extra', 'nothing-here' );
+	$check( array( 's/s.woff2', 'n/n.woff2', 'h/h.woff2', 'm/m.woff2' ) === $preloads(), 'a file is preloaded once and never more than four files' );
 
 	echo "{$pass} passed, {$fail} failed\n";
 	exit( $fail > 0 ? 1 : 0 );

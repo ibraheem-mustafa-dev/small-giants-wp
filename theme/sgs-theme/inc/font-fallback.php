@@ -394,14 +394,26 @@ function preload_first_paint_fonts(): void {
 	 */
 	$slugs   = (array) apply_filters( 'sgs_first_paint_font_slugs', $slugs );
 	$by_slug = array();
+	$by_name = array();
 	foreach ( font_fallback_families() as $family ) {
 		if ( isset( $family['slug'] ) ) {
 			$by_slug[ $family['slug'] ] = $family;
 		}
+		// A family that lists a woff2 file answers for its own name, so a role preset that only names it (`display`
+		// naming "Fraunces") preloads that file too.
+		list( $primary ) = font_fallback_split_stack( (string) ( $family['fontFamily'] ?? '' ) );
+		if ( '' !== $primary && ! isset( $by_name[ strtolower( $primary ) ] ) && '' !== font_fallback_preload_url( $family ) ) {
+			$by_name[ strtolower( $primary ) ] = $family;
+		}
 	}
 	$done = array();
 	foreach ( $slugs as $slug ) {
-		$url = '' !== $slug && isset( $by_slug[ $slug ] ) ? font_fallback_preload_url( $by_slug[ $slug ] ) : '';
+		$family = '' !== $slug && isset( $by_slug[ $slug ] ) ? $by_slug[ $slug ] : null;
+		$url    = null !== $family ? font_fallback_preload_url( $family ) : '';
+		if ( '' === $url && null !== $family ) {
+			list( $primary ) = font_fallback_split_stack( (string) ( $family['fontFamily'] ?? '' ) );
+			$url             = isset( $by_name[ strtolower( $primary ) ] ) ? font_fallback_preload_url( $by_name[ strtolower( $primary ) ] ) : '';
+		}
 		if ( '' === $url || isset( $done[ $url ] ) ) {
 			continue;
 		}
