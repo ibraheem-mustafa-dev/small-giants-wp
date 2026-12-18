@@ -148,5 +148,11 @@
 		"find": "\"sgs/social-icons\": {",
 		"replace": "\"sgs/social-icons-off\": {",
 		"why": "the row's glyph part is not named, so a generated icon row is sized at the draft box"
+	},
+	{
+		"file": "lib/fill-icon.mjs",
+		"find": "Number.parseFloat( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 )",
+		"replace": "Number( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 )",
+		"why": "a stroke width with a unit (\"2px\", as a page read gives it) is not a number, so a stroked outline has no ink read"
 	}
 ]

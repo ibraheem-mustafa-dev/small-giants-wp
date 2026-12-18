@@ -255,6 +255,15 @@ test( 'MUST FAIL BEFORE: the drawing inside a part (a trailing svg step) is size
 	assert.equal( svgOf( 'sgs/icon', 'svg', { iconSource: 'brand', brandName: 'whatsapp' } ), null, 'a bare svg step names no part' );
 } );
 
+// A page read copies the draft svg with the paint its CSS gave each drawing element, and a computed stroke width carries its unit.
+test( 'MUST FAIL: an outline glyph whose read stroke width is "2px" counts its stroke, the same as a bare 2', () => {
+	const mark = ( w ) => `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="${ w }" stroke-linejoin="round" d="M4 20l1.3-4A8 8 0 1 1 8.5 19Z"></path></svg>`;
+	assert.ok( Math.abs( draftInkShare( mark( '2px' ) ) - draftInkShare( mark( '2' ) ) ) < 1e-9, 'a unit on the stroke width changes nothing' );
+	assert.ok( draftInkShare( mark( '2px' ) ) > 0.7, 'the share is a number' );
+	const sized = sizeByInk( { block: 'sgs/icon', slot: '.sgs-icon__shape > .sgs-icon__glyph', attributes: { iconSource: 'brand', brandName: 'whatsapp' }, prop: 'width', draft: { 1440: '20px' }, snaps: { 1440: { glyphInk: { text: null, markup: mark( '2px' ) } } } } );
+	assert.equal( sized.draft[ 1440 ], `${ Math.round( draftInkShare( mark( '2' ) ) * 20 * 2 ) / 2 }px`, 'the glyph is drawn at the ink the stroked outline draws, not at the box' );
+} );
+
 test( 'the sgs/social-icons entry of data/glyph-parts.json names the glyph its row size paints, drawn by its sgs/icon children', () => {
 	const all = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts;
 	assert.deepEqual( all[ 'sgs/social-icons' ][ 'sgs-icon__svg' ], all[ 'sgs/icon' ][ 'sgs-icon__svg' ], 'the row\'s glyph is the icon block\'s glyph' );

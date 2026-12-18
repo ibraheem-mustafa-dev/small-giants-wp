@@ -370,7 +370,8 @@ export function svgInkExtent( markup ) {
 		return null;
 	}
 	const stroked = ( e ) => 'none' !== String( e.attrs.stroke ?? tree.attrs.stroke ?? 'none' ).trim();
-	const line = Math.max( 0, ...shapes.filter( stroked ).map( ( e ) => Number( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 ) ) );
+	// A stroke width read from the page's computed style carries its unit ("2px"): the number in front of it is the width in user units' scale.
+	const line = Math.max( 0, ...shapes.filter( stroked ).map( ( e ) => Number.parseFloat( e.attrs[ 'stroke-width' ] ?? tree.attrs[ 'stroke-width' ] ?? 1 ) ) );
 	const [ xs, ys ] = [ points.map( ( p ) => p[ 0 ] ), points.map( ( p ) => p[ 1 ] ) ];
 	return { w: Math.max( ...xs ) - Math.min( ...xs ) + line, h: Math.max( ...ys ) - Math.min( ...ys ) + line, box };
 }
