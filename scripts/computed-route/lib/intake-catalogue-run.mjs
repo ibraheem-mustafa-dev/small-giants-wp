@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAjv, schemaProblems } from './handoff.mjs';
 import { catalogueFile, productAddress, readCatalogue } from './catalogue-read.mjs';
-import { carryOver, renderReview, factTemplate } from './intake-review.mjs';
+import { carrySection, renderReview, factTemplate } from './intake-review.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const CATALOGUE_SCHEMA = path.join( HERE, '..', 'data', 'catalogue.schema.json' );
@@ -74,7 +74,7 @@ export function runCatalogue( o, { log = ( l ) => process.stderr.write( `${ l }\
 	if ( intake ) {
 		const next = { ...intake, catalogue: r.summary };
 		const template = factTemplate( path.join( build, 'intake', 'facts.json' ) );
-		next.review = carryOver( intake, next, { template } ).review;
+		next.review = carrySection( intake, next, 'catalogue', { template } );
 		const problems = schemaProblems( loadAjv(), INTAKE_SCHEMA, next );
 		if ( problems.length ) {
 			say( `intake.json with the catalogue does not validate, left as it is:\n${ problems.map( ( p ) => `  - ${ p }` ).join( '\n' ) }` );

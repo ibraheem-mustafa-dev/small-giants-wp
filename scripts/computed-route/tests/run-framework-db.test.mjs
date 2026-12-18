@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { useRunCopy, removeOrphanCopies, copyFrameworkDb, isRunCommand } from '../lib/run-framework-db.mjs';
+import { useRunCopy, removeOrphanCopies, copyFrameworkDb, isRunCommand, removeCopy } from '../lib/run-framework-db.mjs';
 
 const ROUTE = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..' );
 const tmp = () => fs.mkdtempSync( path.join( os.tmpdir(), 'run-fw-test-' ) );
@@ -121,4 +121,18 @@ test( 'end to end: a run command resolves lib/db.mjs::DB_PATH to its copy, and t
 	assert.equal( path.dirname( out.DB_PATH ), temp );
 	assert.equal( out.n, 3 );
 	assert.equal( fs.existsSync( out.DB_PATH ), false, 'the copy is removed at exit' );
+} );
+
+test( 'MUST FAIL: a copy the run still holds at exit (EPERM on Windows) is kept and reported, never thrown, and the other files go', () => {
+	const tried = [];
+	const rm = ( f ) => {
+		tried.push( path.basename( f ) );
+		if ( f.endsWith( '.db' ) ) {
+			throw Object.assign( new Error( `EPERM, Permission denied: '${ f }'` ), { code: 'EPERM' } );
+		}
+	};
+	const file = path.join( os.tmpdir(), 'sgs-run-fw-1.db' );
+	assert.deepEqual( removeCopy( file, rm ), [ file ] );
+	assert.deepEqual( tried, [ 'sgs-run-fw-1.db', 'sgs-run-fw-1.db-wal', 'sgs-run-fw-1.db-shm', 'sgs-run-fw-1.db-journal' ] );
+	assert.deepEqual( removeCopy( file, () => {} ), [], 'negative control: a free copy is removed with nothing kept' );
 } );

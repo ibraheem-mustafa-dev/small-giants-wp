@@ -182,3 +182,22 @@ export function writeConfirmedPageMap( files, text, today = isoDay() ) {
 	fs.writeFileSync( files.pageMap, text );
 	fs.writeFileSync( files.confirmed, `${ JSON.stringify( { confirmedOn: today }, null, 2 ) }\n` );
 }
+
+// The review rows after one section of the record changed: carryOver's rows of that row type (a changed row loses its mark,
+// a new one is unmarked, a gone one is dropped) in place of the old ones, and every row of another type exactly as it was.
+// A one-section rerun (intake.mjs --siteinfo, --catalogue) uses it so it never moves a mark it did not read again: carryOver
+// over the whole record also rebuilds rows whose inputs live outside intake.json (the effect rows' template), which
+// such a rerun does not refresh.
+export function carrySection( previousIntake, intake, rowType, { template = null } = {} ) {
+	const fresh = new Map( carryOver( previousIntake, intake, { template } ).review.filter( ( r ) => rowType === r.rowType ).map( ( r ) => [ r.rowId, r ] ) );
+	const review = [];
+	for ( const r of previousIntake?.review || [] ) {
+		if ( rowType !== r.rowType ) {
+			review.push( r );
+		} else if ( fresh.has( r.rowId ) ) {
+			review.push( fresh.get( r.rowId ) );
+			fresh.delete( r.rowId );
+		}
+	}
+	return [ ...review, ...fresh.values() ];
+}

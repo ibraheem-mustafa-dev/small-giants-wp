@@ -63,12 +63,23 @@ export function useRunCopy( { env = process.env, argv = process.argv, dir = os.t
 	removeOrphanCopies( dir );
 	const file = copyFrameworkDb( shared, dir );
 	env.SGS_FRAMEWORK_DB = file;
-	process.on( 'exit', () => {
-		for ( const end of [ '', '-wal', '-shm', '-journal' ] ) {
-			fs.rmSync( file + end, { force: true } );
-		}
-	} );
+	process.on( 'exit', () => removeCopy( file ) );
 	return file;
+}
+
+// Removes a run's copy and its WAL, shared-memory and journal files. Returns the files it could not remove. On Windows the
+// run's own open database connection holds the copy at exit (EPERM, EBUSY), and a throw there would end a finished run with
+// exit 1; a copy left behind is removed by the next run's removeOrphanCopies once this process is gone.
+export function removeCopy( file, rm = fs.rmSync ) {
+	const kept = [];
+	for ( const end of [ '', '-wal', '-shm', '-journal' ] ) {
+		try {
+			rm( file + end, { force: true } );
+		} catch {
+			kept.push( file + end );
+		}
+	}
+	return kept;
 }
 
 useRunCopy();

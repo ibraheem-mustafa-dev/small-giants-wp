@@ -616,4 +616,4 @@ export function applyReview( intake, markdown, { today = isoDay(), sections = nu
 }
 
 // Carrying marks across a re-run lives in lib/intake-review-carry.mjs (by row ID and content, then by the element's content).
-export { carryOver } from './intake-review-carry.mjs';
+export { carryOver, carrySection } from './intake-review-carry.mjs';
