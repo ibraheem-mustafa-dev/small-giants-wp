@@ -153,12 +153,17 @@ export function controlSlots( { cfg, e, card, m, finder, settings = {}, controls
 		const pairs = [ [ at[ 0 ], current, cfg.dotLayer, true ], [ at[ 1 ], rest, null, false ] ].filter( ( [ p, d ] ) => p && d && PSEUDO_END.test( p ) );
 		pairs.forEach( ( [ p, d, state, cur ] ) => ( out.slots[ p ] = dotFinder( d.key, cur ), out.layers[ p ] = dots.map( ( x ) => finder( x ) ), state && ( out.states[ p ] = state ) ) );
 		// The dot button's own box (the slot with the pseudo-element left off) is the draft's dot too: the draft draws the button itself
-		// where the block draws a button round the painted dot, so its box (size, spacing) is read at the draft dot as well. Where both
-		// slots read one draft element, Fill's residual pass writes each property once, on the part a setting paints.
+		// where the block draws a button round the painted dot, so its box (size, spacing) is read at a draft dot as well. The box is
+		// one size for every dot, so it is read at a resting dot: the current dot is the one drawn wider (the 28px pill among 8px dots),
+		// and its width written as the button size spread the dots apart (IN-079). Only where the draft names no resting dot is it read at
+		// the current one, in its state. Where both slots read one draft element, Fill's residual pass writes each property once, on the
+		// part a setting paints.
+		const resting = pairs.find( ( [ , , , cur ] ) => ! cur );
 		pairs.slice( 0, 1 ).forEach( ( [ p, d, state, cur ] ) => {
 			const own = p.replace( PSEUDO_END, '' );
-			out.slots[ own ] = dotFinder( d.key, cur );
-			state && ( out.states[ own ] = state );
+			const [ , rd ] = resting ?? [ p, d ];
+			out.slots[ own ] = dotFinder( rd.key, resting ? false : cur );
+			! resting && state && ( out.states[ own ] = state );
 		} );
 		! current && out.notes.push( 'no dot is drawn unlike the others, so the current dot is not read' );
 	} else if ( cfg.dot && dots.length ) {
@@ -201,6 +206,23 @@ export function cardMark( { cfg, card, m, finder, settings = {}, fieldKeys = [],
 	}
 	out.slots[ slot ] = finder( mark );
 	out.attributes[ cfg.text ] = String( m.words( mark ) ).trim();
+	return out;
+}
+
+// The slide card the slider's own card setting is calibrated at (rules.slider.cardSlot: { setting }): the slider's card style is read at the
+// slide block's box inside the slide wrapper, so the draft's slide card (every slide is drawn alike: the first is read) is the finder at that
+// slot. A setting with no element slot is a note. Returns { slots, notes }.
+export function cardSlot( { cfg, card, finder, settings = {} } ) {
+	const out = { slots: {}, notes: [] };
+	if ( ! cfg?.setting || ! card ) {
+		return out;
+	}
+	const slot = settings[ cfg.setting ]?.slot;
+	if ( 'string' !== typeof slot || '' === slot || slot.includes( '::' ) ) {
+		out.notes.push( `the calibration has no element slot for ${ cfg.setting }, so the slide card ${ card.key } is not read` );
+		return out;
+	}
+	out.slots[ slot ] = finder( card );
 	return out;
 }
 

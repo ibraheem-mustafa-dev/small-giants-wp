@@ -72,6 +72,15 @@ test( 'the icon links survive: one social icons group is the first block of the 
 	assert.deepEqual( r.problems, [] );
 } );
 
+test( 'G40 (IN-009): the run of icon links in the top row is the drawer\'s icons slot, placed beside the close (MUST FAIL when the top row\'s own icon group is not counted)', () => {
+	const r = propose();
+	assert.deepEqual( r.skeleton[ 0 ].attributes, { chromeSlotType: 'icons', chromeSlotPlacement: 'end' }, 'the slot and where the draft\'s icons sit' );
+	const none = propose( 'indus', ( inv ) => {
+		inv.elements = inv.elements.filter( ( e ) => ! [ 'Root/116#0', 'Root/117#0' ].includes( e.key ) );
+	} );
+	assert.equal( none.skeleton[ 0 ].attributes?.chromeSlotType, undefined, 'control: no icon links, no slot' );
+} );
+
 test( 'control: a top row holding something else beside the close (a heading) is not the block\'s top row', () => {
 	const r = propose( 'indus', ( inv ) => {
 		const run = inv.elements.find( ( e ) => 'Root/115#0' === e.key );

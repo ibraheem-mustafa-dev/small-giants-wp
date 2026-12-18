@@ -18,7 +18,7 @@ import { collapsePoint, childSlots, unitSlots, trailSlots } from './skeleton-chi
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
-import { currentSlide, absorbDecidedRemovals, controlSlots, slideParts, avatarBadge } from './skeleton-current-slide.mjs';
+import { currentSlide, absorbDecidedRemovals, controlSlots, slideParts, avatarBadge, cardSlot } from './skeleton-current-slide.mjs';
 import { attrsFor, paintsCss } from './db.mjs';
 import { hoursParts } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
@@ -57,7 +57,9 @@ import { partCensus, surfacePairing } from './skeleton-part-census.mjs';
 import { switchesFor, switchAttributes } from './skeleton-part-switch.mjs';
 import { hostParts } from './skeleton-part-reads.mjs';
 import { copylessKey } from './fact-key.mjs';
-import { ariaStates, stateCopySlots } from './skeleton-state-copies.mjs';
+import { ariaStates, stateCopySlots, currentCopies } from './skeleton-state-copies.mjs';
+import { removedConsumers } from './skeleton-removed-consumers.mjs';
+import { currentItemGroups } from './fill-current-item.mjs';
 import { modeSettingsOf, statesVocabulary } from './db.mjs';
 import { escText, wordChildren } from './skeleton-inline-flow.mjs';
 
@@ -186,6 +188,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		widthAlternatives: [], variantsOf: new Map(), railIds: null, carryProblems: [], slotProblems: [], wordProblems: [], nodeOfKey: {}, partPending: [], framePending: [], hosts: [], stripRoots: [],
 	};
 	const { widthAlternatives, carryProblems, slotProblems, wordProblems, nodeOfKey, partPending, framePending, hosts } = ctx;
+	// The icon group nodes a drawer's top row builds as units (lib/skeleton-write-units.mjs::buildIcons), by the key of their first link.
+	const iconNodes = new Map();
+	const iconNode = ( u, node ) => ( node && iconNodes.set( u.els[ 0 ].key, node ), node );
 	Object.assign( w, makeRecorder( ctx ) );
 	Object.assign( w, makeUnits( ctx ) );
 	Object.assign( w, makeContent( ctx ) );
@@ -583,6 +588,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 				return slide;
 			} ) );
 			slideNotes.size && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...slideNotes ] );
+			// The slider's card setting is calibrated at the slide card: the draft's first slide card is read there.
+			const cardRead = slideBlock ? cardSlot( { cfg: R.slider?.cardSlot, card: r.slides[ 0 ], finder, settings: calSettings( block ) } ) : null;
+			cardRead && Object.keys( cardRead.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...cardRead.slots }, row.slots = { ...row.slots, ...cardRead.slots } );
+			cardRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...cardRead.notes ] );
 			// The slider's arrows and dots are the draft's buttons that call the slider's step handlers (lib/skeleton-widgets.mjs), found
 			// by that identity wherever they sit (a header row beside the title, outside the track), and read at the slider's calibrated
 			// control slots (rules.slider.controlSlots); an arrow's slots are those of every setting of the arrow part.
@@ -700,6 +709,9 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			Object.keys( ctl.layers ).length && ( node.draftLayers = { ...node.draftLayers, ...ctl.layers } );
 			Object.keys( ctl.states ).length && ( node.draftSlotStates = { ...node.draftSlotStates, ...ctl.states } );
 			ctl.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...ctl.notes ] );
+			const cardRead = cardSlot( { cfg: R.slider?.cardSlot, card, finder, settings: calSettings( block ) } );
+			Object.keys( cardRead.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...cardRead.slots }, row.slots = { ...row.slots, ...cardRead.slots } );
+			cardRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...cardRead.notes ] );
 		}
 		hosts.pop();
 		// An accordion item the draft shows closed at rest holds the panel content read from the draft's data (rule accordion).
@@ -711,7 +723,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// sibling it follows in the document, so Fill's width gate can hide each branch on the other's widths.
 	function buildChildren( e, parentBlock, list = undefined, withWide = ! list ) {
 		const units = unitsOf( e, list );
-		const build = ( u ) => ( 'accordion' === u.type ? w.buildAccordion( u.els ) : 'brand' === u.type ? buildBrand( u.els ) : 'icons' === u.type ? buildIcons( u.els, u.parent ) : 'list' === u.type ? buildList( u.els, null, u.rows, u.heading ) : buildNode( u.els[ 0 ], parentBlock ) );
+		const build = ( u ) => ( 'accordion' === u.type ? w.buildAccordion( u.els ) : 'brand' === u.type ? buildBrand( u.els ) : 'icons' === u.type ? iconNode( u, buildIcons( u.els, u.parent ) ) : 'list' === u.type ? buildList( u.els, null, u.rows, u.heading ) : buildNode( u.els[ 0 ], parentBlock ) );
 		const wide = withWide ? m.widthKids( e ) : [];
 		if ( ! wide.length ) {
 			return units.flatMap( build ).filter( Boolean );
@@ -774,7 +786,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	}
 	const skeleton = flowNode ? [ ...flowSides.before, ...[].concat( rootNode || [] ), ...flowSides.after ] : formStepNodes( formHostNodes( [].concat( rootNode || [] ), { factRecord } ), { factRecord, surfaceKind, component: 'form' === surfaceKind ? view.recordOf( scope?.id )?.dc ?? null : null, ...formStepContext( { m, view, nodeOfKey, rowOf, rows, rules: R, attr: facts.attr, slotOf: ( part ) => formPartSlot( db, calSettings( 'sgs/form' ), part ), idxFor: logicReader( handoffOf( facts ) ) } ) } );
 	// The drawer's top-row icon slot: a group of icon-only Site Info links in the top row (lib/skeleton-drawer-slot.mjs).
-	const iconGroups = rootNode && R.drawerIconRun && rootNode.name === R.drawerIconRun.slot.block ? Object.entries( nodeOfKey ).filter( ( [ k, n ] ) => R.drawerIconRun.block === n.name && n.siteInfoRow?.length && cls.inTopRow( m.byKey[ k ] ) ).map( ( [ k ] ) => k ) : [];
+	const iconGroups = rootNode && R.drawerIconRun && rootNode.name === R.drawerIconRun.slot.block ? [ ...Object.entries( nodeOfKey ), ...iconNodes ].filter( ( [ k, n ] ) => R.drawerIconRun.block === n.name && n.siteInfoRow?.length && cls.inTopRow( m.byKey[ k ] ) ).map( ( [ k ] ) => k ) : [];
 	const iconSlot = drawerSlot( { D: R.drawerIconRun, groups: iconGroups, rows, root: m.root, m } );
 	iconSlot && Object.assign( rootNode.attributes ||= {}, { [ iconSlot.attribute ]: iconSlot.value, chromeSlotPlacement: iconSlot.placement } );
 	// A form's fields shown only while another field holds one value wait on it, and those the page never rendered are built
@@ -874,8 +886,12 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	const calibration = ( block ) => calSettings( block ) ?? null;
 	// A product tile's node reads at the card the tile mounts (its row's `cardAt`): the tile's absorbed elements are paired with that
 	// node, the card as their host.
-	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( ( x ) => 'host-unread' === x.class && x.host );
 	const refNodes = nodesByRef( skeleton );
+	// A removed element a block draws as a setting of its own (a quote's mark glyph, a post grid's filter buttons) reaches that setting
+	// and is read as the block's part (lib/skeleton-removed-consumers.mjs).
+	const removedRead = removedConsumers( { cfg: R.removedConsumers, nodes: refNodes, m, rowOf, has: ( block, setting ) => !! facts.attr( block, setting ) } );
+	removedRead.notes.forEach( ( n ) => rowOf[ n.key ] && ( rowOf[ n.key ].slotNotes = [ ...( rowOf[ n.key ].slotNotes || [] ), n.note ] ) );
+	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( ( x ) => 'host-unread' === x.class && x.host );
 	// The picture a card's reveal layer draws is read from the draft element (the card's REVEAL_IMAGE_SLOT), so Fill writes its attachment to the cursor field's Image setting.
 	for ( const { layer, card, image } of revealLayers ) {
 		const node = refNodes.get( card.key );
@@ -958,7 +974,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	}
 	// A loop's copies the draft shows in a state at rest (a picked pill): the resting slot reads a copy in no state and the
 	// state's own slot the copy in it (lib/skeleton-state-copies.mjs).
-	const stateCopies = db ? stateCopySlots( { nodes: [ ...refNodes ].map( ( [ key, node ] ) => ( { key, node } ) ), m, finder, settings: calSettings, matchers: ariaStates( statesVocabulary( db ).rows ) } ) : { changed: [], notes: [] };
+	const stateCopies = db ? stateCopySlots( { nodes: [ ...refNodes ].map( ( [ key, node ] ) => ( { key, node } ) ), m, finder, settings: calSettings, matchers: ariaStates( statesVocabulary( db ).rows ), currentKeys: currentCopies( { m, groups: factRecord ? currentItemGroups( factRecord, rootComponent ) : [], templateOf: ( x ) => view.entry( x )?.template?.key ?? null } ) } ) : { changed: [], notes: [] };
 	stateCopies.changed.forEach( ( c ) => rowOf[ c.key ] && ( rowOf[ c.key ].slots = { ...rowOf[ c.key ].slots, ...refNodes.get( c.key ).draftSlots } ) );
 	stateCopies.notes.forEach( ( n ) => rowOf[ n.key ] && ( rowOf[ n.key ].slotNotes = [ ...( rowOf[ n.key ].slotNotes || [] ), n.note ] ) );
 	const unclaimedLines = listUnclaimed( { unclaimed: widgets?.unclaimed ?? [], rows, byKey: m.byKey, drawsDisclosure: ( key ) => { const node = refNodes.get( key ); return !! node && drawsSummaryPart( calParts( node.name ) ); } } );

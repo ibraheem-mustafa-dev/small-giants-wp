@@ -124,6 +124,9 @@ export function decisionsProblems( facts ) {
 	r.optionSet?.leadingLabel && ! facts.attr( r.optionSet.block, r.optionSet.leadingLabel.setting ) && problems.push( `rules.optionSet.leadingLabel names ${ r.optionSet.leadingLabel.setting }, which ${ r.optionSet.block } does not have` );
 	r.optionSet?.chipSlots && ! r.optionSet.chipSlots.part && problems.push( 'rules.optionSet.chipSlots must name the chip part' );
 	( r.slider?.blocks || [] ).forEach( ( b, i ) => widget( `rules.slider.blocks[${ i }]`, b.block, r.slider.settings ) );
+	// The removed elements a block draws as a setting of its own (lib/skeleton-removed-consumers.mjs): each block is known and has each setting it is written.
+	( r.removedConsumers?.marks || [] ).forEach( ( x, i ) => { known( x.block, `rules.removedConsumers.marks[${ i }]` ); x.block && ! facts.attr( x.block, x.text ) && problems.push( `rules.removedConsumers.marks[${ i }] names ${ x.text }, which ${ x.block } does not have` ); } );
+	( r.removedConsumers?.chips || [] ).forEach( ( x, i ) => { known( x.block, `rules.removedConsumers.chips[${ i }]` ); Object.keys( x.settings || {} ).filter( ( a ) => x.block && ! facts.attr( x.block, a ) ).forEach( ( a ) => problems.push( `rules.removedConsumers.chips[${ i }] names ${ a }, which ${ x.block } does not have` ) ); } );
 	// An unwrapped panel row's column widths: the group's sizing settings, the panel's aside width and its layout choice.
 	const tr = r.megaPanelRow?.tracks;
 	const panelBlock = tr && r.megaGroup?.block ? facts.composition[ r.megaGroup.block ] && Object.keys( facts.composition ).find( ( b ) => facts.composition[ b ]?.accepts?.includes( r.megaGroup.block ) ) : null;

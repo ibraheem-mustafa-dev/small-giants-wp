@@ -1,0 +1,14 @@
+[
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "write( key, node, { [ mark.text ]: String( m.words( glyph ) ).trim() } );", "replace": "void 0;", "why": "the removed glyph never reaches the block's mark text"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "decided( rowOf[ x.key ] ) && ! m.kids( x ).length && glyphy", "replace": "! m.kids( x ).length && glyphy", "why": "a glyph the review kept is taken as the mark too"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "! m.kids( x ).length && glyphy( m.words( x ) )", "replace": "glyphy( m.words( x ) )", "why": "a glyph holding an element is taken as the mark"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": " && ! /[\\p{L}\\p{N}]/u.test( String( m.words( x ) ) )", "replace": "", "why": "a one-letter word is taken as the mark"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "if ( ! has( mark.block, mark.text ) ) {", "replace": "if ( false ) {", "why": "a setting the block lacks is written anyway"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "Object.assign( r, { action: 'absorbed', into, reason: why( x ) } );", "replace": "Object.assign( r, { action: 'absorbed', reason: why( x ) } );", "why": "an absorbed element has no host, so the pairing never finds it"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "siblings.slice( 0, Math.max( 0, siblings.indexOf( host ) ) )", "replace": "siblings", "why": "a row after the grid is its filter bar too"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "buttons.length >= 2 && buttons.every", "replace": "buttons.length >= 1 && buttons.every", "why": "a single button is a filter bar"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "'button' === b.tag && ! m.kids( b ).length", "replace": "! m.kids( b ).length", "why": "a row of links is a filter bar"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "return decided( rowOf[ s.key ] ) && buttons.length", "replace": "return buttons.length", "why": "a row the review kept is the filter bar"},
+	{"file": "lib/skeleton-removed-consumers.mjs", "find": "write( key, node, chip.settings );", "replace": "void 0;", "why": "the filter bar is never turned on"},
+	{"file": "lib/skeleton-facts.mjs", "find": "x.block && ! facts.attr( x.block, x.text ) && problems.push(", "replace": "false && problems.push(", "why": "a mark text setting the block lacks passes the decisions check"}
+]

@@ -94,3 +94,20 @@ test( 'negative control: a value equal to the setting\'s default is not written'
 	assert.equal( undefined, flat[ 0 ].attributes.scrimOpacity );
 	assert.equal( flat[ 0 ].attributes.scrimFadeDuration, 250 );
 } );
+
+// IN-014: a draft that draws its backdrop as a surface of its own (kind backdrop, the one the drawer and the menus share) rather than a
+// part of the drawer's surface: the same element's colour, strength and blur are the drawer's scrim.
+test( 'MUST FAIL: a surface of kind backdrop gives the scrim as a backdrop part does', () => {
+	const f = JSON.parse( JSON.stringify( facts ) );
+	const surface = Object.values( f.surfaces ).find( ( x ) => ( x.parts || [] ).some( ( p ) => 'backdrop' === p.kind ) );
+	const root = surface.parts.find( ( p ) => 'backdrop' === p.kind ).roots[ 0 ];
+	f.elements[ root ].template.style.static.push( [ 'backdrop-filter', 'blur(2px)' ] );
+	const part = backdropLook( f );
+	surface.parts = surface.parts.filter( ( p ) => 'backdrop' !== p.kind );
+	assert.equal( backdropLook( f ), null, 'control: with no backdrop part and no backdrop surface the draft draws none' );
+	f.surfaces[ 'S-backdrop' ] = { id: 'S-backdrop', kind: 'backdrop', roots: [ root ], parts: [] };
+	assert.deepEqual( backdropLook( f ), part );
+	assert.equal( backdropLook( f ).blur, '2px' );
+	const r = run( f );
+	assert.ok( r.writes.some( ( w ) => 'scrimBlur' === w.attr ), 'the blur reaches the drawer' );
+} );

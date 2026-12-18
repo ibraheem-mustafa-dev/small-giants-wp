@@ -28,5 +28,11 @@
 		"find": "AND b.category = 'sgs-interactive'",
 		"replace": "",
 		"why": "a gallery lightbox, a dropdown's scrim and the product search take the drawer backdrop"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "?? ( 'backdrop' === surface.kind ? surface : null );",
+		"replace": "?? null;",
+		"why": "a backdrop drawn as a surface of its own gives the drawer no scrim"
 	}
 ]

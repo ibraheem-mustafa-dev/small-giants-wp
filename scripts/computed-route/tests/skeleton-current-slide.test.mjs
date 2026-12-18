@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { N, run, find, row } from './fixtures/skeleton-widgets/build.mjs';
 import { currentFieldElements } from '../lib/fill-list-items.mjs';
 import { applyChildren, expandTemplate, listDecisions } from '../lib/fill-list-content.mjs';
-import { currentSlide, absorbDecidedRemovals, cardMark, dotFinder, controlSlots } from '../lib/skeleton-current-slide.mjs';
+import { currentSlide, absorbDecidedRemovals, cardMark, dotFinder, controlSlots, cardSlot } from '../lib/skeleton-current-slide.mjs';
 import { cleanTree, dropRefusedLayers, skeletonProblems } from '../lib/fill-skeleton.mjs';
 
 const LOGIC = `class Component { state = { i: 0 }; renderVals() { return { reviews: [ { text: 'a', name: 'Ann' }, { text: 'b', name: 'Bo' } ] }; } }`;
@@ -151,10 +151,10 @@ const goControls = () => go( page( { dots: true } ), { clientDecisions: decideDo
 test( 'MUST FAIL BEFORE: a current-item slider reads its arrows, their row, its first dot and the dots row at its calibrated slots', () => {
 	const s = slider( goControls() );
 	const at = Object.fromEntries( Object.entries( s.draftSlots || {} ).map( ( [ p, f ] ) => [ p, f.tpl ?? f.js ] ) );
-	assert.deepEqual( at, { '.st > .arrow:nth-of-type(1)': 'Root/4#0', '.st > .arrow:nth-of-type(2)': 'Root/9#0', '.st': 'Root/3#0', '.dots > .dot:nth-of-type(1)::before': dotFinder( 'Root/11#1', true ).js, '.dots > .dot:nth-of-type(1)': dotFinder( 'Root/11#1', true ).js, '.dots > .dot:nth-of-type(2)::before': dotFinder( 'Root/11#0', false ).js, '.dots': 'Root/10#0' }, 'the current dot at the first dot, a resting dot at the second, each found where it is read' );
+	assert.deepEqual( at, { '.st > .arrow:nth-of-type(1)': 'Root/4#0', '.st > .arrow:nth-of-type(2)': 'Root/9#0', '.st': 'Root/3#0', '.dots > .dot:nth-of-type(1)::before': dotFinder( 'Root/11#1', true ).js, '.dots > .dot:nth-of-type(1)': dotFinder( 'Root/11#0', false ).js, '.dots > .dot:nth-of-type(2)::before': dotFinder( 'Root/11#0', false ).js, '.dots': 'Root/10#0' }, 'the current dot at the first dot layer, a resting dot at the second and at the button box (one size for every dot), each found where it is read' );
 	const copies = [ { tpl: 'Root/11#0' }, { tpl: 'Root/11#1' }, { tpl: 'Root/11#2' } ];
 	assert.deepEqual( s.draftLayers, { '.dots > .dot:nth-of-type(1)::before': copies, '.dots > .dot:nth-of-type(2)::before': copies }, 'the draft’s dots are read as the block’s dot layer, at any of their copies' );
-	assert.deepEqual( s.draftSlotStates, { '.dots > .dot:nth-of-type(1)::before': 'current', '.dots > .dot:nth-of-type(1)': 'current' } );
+	assert.deepEqual( s.draftSlotStates, { '.dots > .dot:nth-of-type(1)::before': 'current' }, 'the button box is read at a resting dot, in no state' );
 } );
 
 // A stand-in for the draft page: the top import host `Root` holding dots stamped from template 11, one drawn unlike the others,
@@ -223,4 +223,30 @@ test( 'MUST FAIL BEFORE: with no dot layer, the first dot is read at the dot set
 	const out = controlSlots( { cfg: { dot: 'dotColour', dotRow: 'dotGap' }, e: { key: 'e' }, card: { key: 'card' }, m, finder: ( x ) => ( { tpl: x.key } ), settings: { dotColour: { slot: '.dots > .dot:nth-of-type(1)::before' }, dotGap: { slot: '.dots' } } } );
 	assert.deepEqual( out.slots, { '.dots > .dot:nth-of-type(1)': { tpl: 'd0' }, '.dots': { tpl: 'row' } } );
 	assert.deepEqual( [ out.layers, out.states ], [ {}, {} ], 'no layer is named without dotLayer' );
+} );
+
+// G15 (MM-061, MM-161, MM-178): the slider's card setting is calibrated at the slide block's box inside the slide wrapper, so the
+// draft's slide card is the finder at that slot.
+const CARD_SLOT = '.s__stage > .s__track > .s__slide:nth-of-type(1) > .sgs-testimonial';
+test( 'G15 cardSlot: the slide card is read at the slot the slider\'s card setting is calibrated at (MUST FAIL when no finder names it)', () => {
+	const out = cardSlot( { cfg: { setting: 'cardStyle' }, card: { key: 'Root/224#0' }, finder: ( x ) => ( { tpl: x.key } ), settings: { cardStyle: { slot: CARD_SLOT } } } );
+	assert.deepEqual( out.slots, { [ CARD_SLOT ]: { tpl: 'Root/224#0' } } );
+	assert.deepEqual( out.notes, [] );
+} );
+
+test( 'G15 cardSlot: a setting with no element slot, a pseudo-element slot or no rule reads nothing (MUST FAIL when a pseudo slot is read)', () => {
+	const read = ( cfg, settings ) => cardSlot( { cfg, card: { key: 'c' }, finder: ( x ) => ( { tpl: x.key } ), settings } );
+	assert.deepEqual( read( { setting: 'cardStyle' }, {} ).slots, {} );
+	assert.match( read( { setting: 'cardStyle' }, {} ).notes[ 0 ], /no element slot for cardStyle/ );
+	assert.deepEqual( read( { setting: 'cardStyle' }, { cardStyle: { slot: '.x::before' } } ).slots, {} );
+	assert.deepEqual( read( { setting: 'cardStyle' }, { cardStyle: { slot: '' } } ).slots, {} );
+	assert.deepEqual( read( undefined, { cardStyle: { slot: CARD_SLOT } } ), { slots: {}, notes: [] }, 'no rule, no read' );
+} );
+
+test( 'G15: the one visible card is read at the slider\'s card setting slot, so the setting\'s draft element is read (MUST FAIL when the wiring is removed)', () => {
+	const r = go( page(), { calSettings: ( slug ) => ( 'sgs/testimonial' === slug ? CAL : 'sgs/testimonial-slider' === slug ? { cardStyle: { slot: CARD_SLOT } } : {} ) } );
+	const s = slider( r );
+	assert.equal( s.draftSlots?.[ CARD_SLOT ]?.tpl, 'Root/5#0', 'the card, the slide\'s wrapper' );
+	assert.equal( row( r, 'Root/2#0' ).slots?.[ CARD_SLOT ]?.tpl, 'Root/5#0', 'the slider\'s row holds it too' );
+	assert.equal( slider( go( page() ) ).draftSlots?.[ CARD_SLOT ], undefined, 'control: a calibration with no card slot reads none' );
 } );

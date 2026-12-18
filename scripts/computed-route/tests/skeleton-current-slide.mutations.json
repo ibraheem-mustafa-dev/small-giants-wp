@@ -121,5 +121,8 @@
 	{"file": "lib/skeleton-current-slide.mjs", "find": "( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] )", "replace": "( cur ? ds.find( ( d ) => d !== cur ) : ds[ 0 ] )", "why": "the resting dot read is the one the current just left"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ]", "replace": "ds[ ds.indexOf( cur ) + 1 ]", "why": "after the last dot nothing is read"},
 	{"file": "lib/skeleton-current-slide.mjs", "find": "ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ]", "replace": "ds[ ( ds.indexOf( cur ) + ds.length - 1 ) % ds.length ]", "why": "the dot before the current is read"},
-	{"file": "lib/skeleton-current-slide.mjs", "find": ": ds[ 0 ] ) || null;", "replace": ": ds[ 1 ] ) || null;", "why": "with no current dot the second is read"}
+	{"file": "lib/skeleton-current-slide.mjs", "find": ": ds[ 0 ] ) || null;", "replace": ": ds[ 1 ] ) || null;", "why": "with no current dot the second is read"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "out.slots[ slot ] = finder( card );", "replace": "void 0;", "why": "the slide card is never read at the card setting's slot"},
+	{"file": "lib/skeleton-current-slide.mjs", "find": "if ( ! cfg?.setting || ! card ) {", "replace": "if ( ! card ) {", "why": "a slider with no card rule reads the setting"},
+	{"file": "lib/skeleton-propose.mjs", "find": "const cardRead = cardSlot( { cfg: R.slider?.cardSlot, card, finder, settings: calSettings( block ) } );", "replace": "const cardRead = { slots: {}, notes: [] };", "why": "the current-item slider's card is never read at the card setting"}
 ]

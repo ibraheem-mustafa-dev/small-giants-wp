@@ -41,12 +41,14 @@ export const drawerScrimBlocks = ( db ) => new Set( db.prepare(
 	"SELECT DISTINCT a.block_slug FROM block_attributes a JOIN block_attributes f ON f.block_slug = a.block_slug AND f.attr_name = 'scrimFadeDuration' AND f.css_element = 'scrim' JOIN blocks b ON b.slug = a.block_slug WHERE a.css_element = 'scrim' AND a.attr_name = 'scrimColour' AND b.category = 'sgs-interactive'"
 ).all().map( ( r ) => r.block_slug ) );
 
-// The draft's backdrop look: { colour, opacity, blur, fade } from the first `backdrop` part of the fact record's surfaces, or
+// The draft's backdrop look: { colour, opacity, blur, fade } from the first `backdrop` part of the fact record's surfaces (or the first surface of kind
+// `backdrop`), or
 // null when the draft draws none. `colour` is null when the declared background is not a plain colour (a gradient, a var()).
 export function backdropLook( facts ) {
 	const els = facts?.elements || {};
 	for ( const surface of Object.values( facts?.surfaces || {} ) ) {
-		const part = ( surface.parts || [] ).find( ( p ) => 'backdrop' === p.kind );
+		// The backdrop is a part of the drawer's surface, or a surface of its own (kind backdrop) the drawer and the menus share.
+		const part = ( surface.parts || [] ).find( ( p ) => 'backdrop' === p.kind ) ?? ( 'backdrop' === surface.kind ? surface : null );
 		const css = part ? declaredOf( els[ part.roots?.[ 0 ] ]?.template ) : null;
 		if ( ! css ) {
 			continue;

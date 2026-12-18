@@ -34,5 +34,11 @@
 		"find": "if ( ! close || logos.length > 1 || runs.length > 1 || direct.length + logos.length + runs.length !== kids.length ) {",
 		"replace": "if ( ! close || logos.length > 1 || runs.length > 1 ) {",
 		"why": "a row with an extra child (a heading) is matched anyway"
+	},
+	{
+		"file": "lib/skeleton-propose.mjs",
+		"find": "'icons' === u.type ? iconNode( u, buildIcons( u.els, u.parent ) ) :",
+		"replace": "'icons' === u.type ? buildIcons( u.els, u.parent ) :",
+		"why": "the top row's own icon group is never counted, so the drawer's icons slot is not set"
 	}
 ]

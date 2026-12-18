@@ -1,0 +1,85 @@
+// G42 (IN-126, IN-135): an element the intake review removed as "absorbed into its parent block" that the block draws as a setting of
+// its own reaches that setting: the pull quote's mark glyph becomes the quote block's mark text, and a row of words-only buttons just
+// before a post grid turns the grid's filter bar on. Each such element is re-recorded as absorbed (into the block's node), so paint
+// conservation and the part pairing read it as the block's part.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { removedConsumers } from '../lib/skeleton-removed-consumers.mjs';
+import { decisionsProblems } from '../lib/skeleton-facts.mjs';
+
+const CFG = { marks: [ { block: 'sgs/quote', text: 'quoteMarkGlyph' } ], chips: [ { block: 'sgs/post-grid', settings: { showFilters: true } } ] };
+const el = ( key, tag, parentKey, words = '' ) => ( { key, tag, parentKey, words } );
+const model = ( els ) => ( { byKey: Object.fromEntries( els.map( ( e ) => [ e.key, e ] ) ), kids: ( x ) => els.filter( ( e ) => e.parentKey === x.key ), isPart: () => false, words: ( x ) => x.words } );
+const decidedRow = ( key ) => ( { key, action: 'remove', source: 'client decision', reason: 'Bean marked remove in the intake review: the element is absorbed into its parent block' } );
+
+const quoteEls = [ el( 'q', 'blockquote', 'root' ), el( 'q-mark', 'span', 'q', '\u201C' ), el( 'q-text', 'span', 'q', 'The aim is simple.' ) ];
+test( 'G42 mark: the removed glyph inside a quote block becomes its mark text and the element is absorbed into the block (MUST FAIL when the glyph is not written)', () => {
+	const m = model( quoteEls );
+	const node = { name: 'sgs/quote', attributes: {} };
+	const rowOf = { q: { key: 'q', action: null }, 'q-mark': decidedRow( 'q-mark' ), 'q-text': { key: 'q-text', block: 'sgs/text' } };
+	const out = removedConsumers( { cfg: CFG, nodes: new Map( [ [ 'q', node ] ] ), m, rowOf } );
+	assert.equal( node.attributes.quoteMarkGlyph, '\u201C' );
+	assert.equal( rowOf.q.attributes.quoteMarkGlyph, '\u201C', 'the block row carries it too' );
+	assert.equal( rowOf[ 'q-mark' ].action, 'absorbed' );
+	assert.equal( rowOf[ 'q-mark' ].into, 'q', 'the pairing finds its host through `into`' );
+	assert.deepEqual( out.absorbed, [ 'q-mark' ] );
+	assert.equal( rowOf[ 'q-text' ].action, undefined, 'control: the quote words are untouched' );
+} );
+
+test( 'G42 mark: only a decided removal that is a childless glyph is the mark (MUST FAIL when any removed child is taken)', () => {
+	const m = model( [ el( 'q', 'blockquote', 'root' ), el( 'w', 'span', 'q', 'Removed words' ), el( 'one', 'span', 'q', 'A' ), el( 'k', 'span', 'q', '\u201C' ), el( 'kk', 'i', 'k', 'x' ) ] );
+	const node = { name: 'sgs/quote', attributes: {} };
+	const rowOf = { w: decidedRow( 'w' ), one: decidedRow( 'one' ), k: decidedRow( 'k' ) };
+	removedConsumers( { cfg: CFG, nodes: new Map( [ [ 'q', node ] ] ), m, rowOf } );
+	assert.deepEqual( node.attributes, {}, 'words and a single letter are not a mark, and a glyph that holds an element is not childless' );
+	assert.equal( rowOf.w.action, 'remove' );
+	const m2 = model( quoteEls );
+	const node2 = { name: 'sgs/quote', attributes: {} };
+	removedConsumers( { cfg: CFG, nodes: new Map( [ [ 'q', node2 ] ] ), m: m2, rowOf: { 'q-mark': { key: 'q-mark', action: 'remove', source: null, reason: 'inside a removed element (x)' } } } );
+	assert.deepEqual( node2.attributes, {}, 'a removal that is not the client decision is not read' );
+} );
+
+test( 'G42 mark: a block without the text setting is a note and nothing is written (MUST FAIL when the setting is not checked)', () => {
+	const m = model( quoteEls );
+	const node = { name: 'sgs/quote', attributes: {} };
+	const rowOf = { 'q-mark': decidedRow( 'q-mark' ) };
+	const out = removedConsumers( { cfg: CFG, nodes: new Map( [ [ 'q', node ] ] ), m, rowOf, has: () => false } );
+	assert.deepEqual( node.attributes, {} );
+	assert.equal( rowOf[ 'q-mark' ].action, 'remove' );
+	assert.match( out.notes[ 0 ].note, /no quoteMarkGlyph setting/ );
+} );
+
+const blogEls = [ el( 'wrap', 'div', 'root' ), el( 'bar', 'div', 'wrap' ), el( 'b0', 'button', 'bar', 'All' ), el( 'b1', 'button', 'bar', 'Products' ), el( 'grid', 'div', 'wrap' ) ];
+const blogRows = () => ( { bar: decidedRow( 'bar' ), b0: { key: 'b0', action: 'remove', reason: 'inside a removed element (bar)' }, b1: { key: 'b1', action: 'remove', reason: 'inside a removed element (bar)' }, grid: { key: 'grid', block: 'sgs/post-grid' } } );
+test( 'G42 chips: a removed row of words-only buttons before a post grid turns its filter bar on and the row is absorbed (MUST FAIL when showFilters is not written)', () => {
+	const node = { name: 'sgs/post-grid', attributes: { layout: 'grid' } };
+	const rowOf = blogRows();
+	const out = removedConsumers( { cfg: CFG, nodes: new Map( [ [ 'grid', node ] ] ), m: model( blogEls ), rowOf } );
+	assert.deepEqual( node.attributes, { layout: 'grid', showFilters: true }, 'the setting joins the grid\'s own' );
+	assert.deepEqual( [ rowOf.bar.action, rowOf.b0.action, rowOf.b1.action ], [ 'absorbed', 'absorbed', 'absorbed' ] );
+	assert.equal( rowOf.b0.into, 'grid' );
+	assert.deepEqual( out.absorbed, [ 'bar', 'b0', 'b1' ] );
+} );
+
+test( 'G42 chips: a row after the grid, a single button, a link or a row that is not a decided removal is not the filter bar (MUST FAIL when any is taken)', () => {
+	const run = ( els, rows ) => {
+		const node = { name: 'sgs/post-grid', attributes: {} };
+		removedConsumers( { cfg: CFG, nodes: new Map( [ [ 'grid', node ] ] ), m: model( els ), rowOf: rows } );
+		return node.attributes;
+	};
+	assert.deepEqual( run( [ blogEls[ 0 ], blogEls[ 4 ], blogEls[ 1 ], blogEls[ 2 ], blogEls[ 3 ] ], blogRows() ), {}, 'after the grid' );
+	assert.deepEqual( run( blogEls.filter( ( e ) => 'b1' !== e.key ), blogRows() ), {}, 'one button' );
+	assert.deepEqual( run( blogEls.map( ( e ) => ( 'b1' === e.key ? { ...e, tag: 'a' } : e ) ), blogRows() ), {}, 'a link' );
+	const kept = blogRows();
+	kept.bar = { key: 'bar', block: 'sgs/container' };
+	assert.deepEqual( run( blogEls, kept ), {}, 'a row the review kept' );
+} );
+
+test( 'G42: a rule naming a block or setting the framework lacks is a decisions problem (MUST FAIL when the rule is not checked)', () => {
+	const facts = { decisions: { rules: { removedConsumers: CFG } }, composition: { 'sgs/quote': {}, 'sgs/post-grid': {} }, q: () => [ 1 ], attr: ( b, a ) => 'showFilters' === a };
+	const bad = decisionsProblems( facts );
+	assert.ok( bad.some( ( p ) => /rules\.removedConsumers\.marks\[0\] names quoteMarkGlyph, which sgs\/quote does not have/.test( p ) ), bad.join( '\n' ) );
+	assert.ok( ! bad.some( ( p ) => /chips/.test( p ) ), 'control: the chips setting exists' );
+	const bad2 = decisionsProblems( { ...facts, attr: () => true, decisions: { rules: { removedConsumers: { chips: [ { block: 'sgs/post-grid', settings: { noSuch: 1 } } ] } } } } );
+	assert.deepEqual( bad2.filter( ( p ) => /removedConsumers/.test( p ) ), [] , 'every setting known is no problem' );
+} );
