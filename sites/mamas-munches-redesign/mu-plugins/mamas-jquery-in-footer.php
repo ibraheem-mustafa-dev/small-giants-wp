@@ -2,6 +2,8 @@
 /**
  * Plugin Name: Mama's jQuery in footer
  * Description: Prints jQuery and jQuery Migrate in the footer on Home, Shop and other pages that only need them for the Tag Manager plugin's ecommerce tracker (gtm4wp-woocommerce, a footer script), so they stop blocking the first paint. Product, basket, checkout and account pages are left alone because payment and WooCommerce scripts print in the head there.
+ *
+ * @package MamasMunches
  */
 
 defined( 'ABSPATH' ) || exit;
