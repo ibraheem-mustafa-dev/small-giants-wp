@@ -297,12 +297,19 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 	const restOpen = ( prop, slots ) => open.find( ( r ) => r.node === ref && ! r.state && ( r.property === prop || longhands( r.property ).includes( prop ) ) && slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) && ! heldByOwner( r ) );
 	// A reach-only row (lib/fill-resolve-element.mjs: an inherited value read on a part, refused because the setting that would hold it sits on
 	// another element) is open only while no element holds it: where every setting the row names was written from the element it sits on,
-	// and the part reads that element's own value at each width, the part inherits the written value and its resting value is held.
+	// and the part reads that element's own value at each width, the part inherits the written value and its resting value is held. A row
+	// whose named setting was never written is held the same way by a written setting that reaches the part (the button's text colour, which
+	// the icon's svg inherits, when the icon colour setting is left unset).
 	const heldByOwner = ( row ) => {
 		const part = ( rec.targets || [] ).find( ( t ) => LOOSE( t.slot ) === LOOSE( row.slot ) );
-		const compared = ( row.refusedAttrs || [] ).map( ( attr ) => {
-			const owner = ownerOf( node, attr );
-			const home = owner?.direct && owner.prop === row.property ? ( rec.targets || [] ).find( ( t ) => LOOSE( t.slot ) === LOOSE( owner.from ) ) : null;
+		const ownedBy = ( attr ) => ( ( o ) => ( o?.direct && o.prop === row.property ? o : null ) )( ownerOf( node, attr ) );
+		// The settings the row names when all of them were written from their own element; when none was, the written settings that reach the part.
+		const names = row.refusedAttrs || [];
+		const named = names.filter( ownedBy );
+		const attrs = named.length === names.length && names.length ? named : named.length ? [] : Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ( s.reaches || [] ).some( ( p ) => LOOSE( p ) === LOOSE( row.slot ) ) && ownedBy( attr ) ).map( ( [ attr ] ) => attr );
+		const compared = attrs.map( ( attr ) => {
+			const owner = ownedBy( attr );
+			const home = ( rec.targets || [] ).find( ( t ) => LOOSE( t.slot ) === LOOSE( owner.from ) );
 			const widths = home && part ? READ_WIDTHS.filter( ( w ) => reads.widths?.[ w ]?.[ part.id ]?.styles?.[ row.property ] && reads.widths?.[ w ]?.[ home.id ]?.styles?.[ row.property ] ) : [];
 			return widths.length > 0 && widths.every( ( w ) => reads.widths[ w ][ part.id ].styles[ row.property ] === reads.widths[ w ][ home.id ].styles[ row.property ] );
 		} );

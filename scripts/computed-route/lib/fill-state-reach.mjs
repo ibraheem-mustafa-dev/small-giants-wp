@@ -59,7 +59,15 @@ export function ancestorLook( reads, rec, target, state, prop ) {
 	const states = ( a ) => [ ...stateDrafts( reads, a.id ).values() ].some( ( d ) => d.state === state && ! d.pseudo && d.prop === prop );
 	const declares = ( a ) => states( a ) || READ_WIDTHS.some( ( w ) => undefined !== reads.declared?.[ w ]?.[ a.id ]?.[ prop ] );
 	const nearest = ( rec.targets || [] ).filter( ( a ) => above( a ) && declares( a ) ).sort( ( a, b ) => b.slot.length - a.slot.length )[ 0 ];
-	return nearest && states( nearest ) ? nearest : null;
+	if ( nearest && states( nearest ) ) {
+		return nearest;
+	}
+	// A setting is one value for every instance of a repeated part (the icon of each accordion item). The instance read here sits under an
+	// ancestor whose look does not change, while the same part of another instance sits under an ancestor whose look does: the setting
+	// then follows that ancestor, as it does on the instance that changes (the hand-built site leaves the icon's hover colour unset).
+	const norm = ( p ) => p.replace( /:nth-of-type\(\d+\)/g, ':nth-of-type(n)' );
+	const sibling = ( rec.targets || [] ).filter( ( a ) => '' !== a.slot && ! above( a ) && a !== target && norm( target.slot ).startsWith( `${ norm( a.slot ) } ` ) && states( a ) ).sort( ( a, b ) => b.slot.length - a.slot.length )[ 0 ];
+	return sibling ?? null;
 }
 
 // Whether the ancestor's written state look holds the block's own `state` change of the element's `prop` (holdDefaults'

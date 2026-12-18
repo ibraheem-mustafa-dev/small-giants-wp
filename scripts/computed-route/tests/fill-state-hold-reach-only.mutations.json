@@ -1,6 +1,44 @@
 [
-	{ "file": "lib/fill-state.mjs", "find": "&& slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) && ! heldByOwner( r ) );", "replace": "&& slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );", "why": "a reach-only row stays open even where the setting it names is written from the element that holds it, so the hover hold is a rest-open gap again" },
-	{ "file": "lib/fill-state.mjs", "find": "return compared.length > 0 && compared.every( Boolean );", "replace": "return compared.length > 0 && compared.some( Boolean );", "why": "one held setting closes a row that names several: a setting nothing holds would be called held" },
-	{ "file": "lib/fill-state.mjs", "find": "return widths.length > 0 && widths.every( ( w ) => reads.widths[ w ][ part.id ].styles[ row.property ] === reads.widths[ w ][ home.id ].styles[ row.property ] );", "replace": "return widths.length > 0;", "why": "the part's own value is no longer compared with the element that wrote the setting, so a part that differs from it is called held" },
-	{ "file": "lib/fill-state.mjs", "find": "const home = owner?.direct && owner.prop === row.property ?", "replace": "const home = owner ?", "why": "a setting written from another element or carried from another property counts as held" }
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "&& slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) && ! heldByOwner( r ) );",
+		"replace": "&& slots.some( ( p ) => LOOSE( p ) === LOOSE( r.slot ) ) );",
+		"why": "a reach-only row stays open even where the setting it names is written from the element that holds it, so the hover hold is a rest-open gap again"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "return compared.length > 0 && compared.every( Boolean );",
+		"replace": "return compared.length > 0 && compared.some( Boolean );",
+		"why": "one held setting closes a row that names several: a setting nothing holds would be called held"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "return widths.length > 0 && widths.every( ( w ) => reads.widths[ w ][ part.id ].styles[ row.property ] === reads.widths[ w ][ home.id ].styles[ row.property ] );",
+		"replace": "return widths.length > 0;",
+		"why": "the part's own value is no longer compared with the element that wrote the setting, so a part that differs from it is called held"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "LOOSE( t.slot ) === LOOSE( owner.from ) )",
+		"replace": "true )",
+		"why": "the part is compared with the first element of the node, not the one that wrote the setting"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "( s.reaches || [] ).some( ( p ) => LOOSE( p ) === LOOSE( row.slot ) ) && ownedBy( attr ) )",
+		"replace": "true && ownedBy( attr ) )",
+		"why": "any written setting of the node holds the row, whether or not it reaches the part"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "named.length === names.length && names.length ? named : named.length ? [] :",
+		"replace": "named.length ? named :",
+		"why": "a row naming two settings is held by the one that was written"
+	},
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "o?.direct && o.prop === row.property ? o : null",
+		"replace": "o",
+		"why": "a setting carried from another element or another property counts as written by its element"
+	}
 ]

@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-state-reach.mjs",
+		"find": "! above( a ) && a !== target && norm( target.slot ).startsWith( `${ norm( a.slot ) } ` ) && states( a ) )",
+		"replace": "! above( a ) && a !== target && states( a ) )",
+		"why": "any element of the node whose look changes is taken for the part's ancestor"
+	},
+	{
+		"file": "lib/fill-state-reach.mjs",
+		"find": "const norm = ( p ) => p.replace( /:nth-of-type\\(\\d+\\)/g, ':nth-of-type(n)' );",
+		"replace": "const norm = ( p ) => p;",
+		"why": "the item index is not ignored, so the other item's header is never the ancestor"
+	},
+	{
+		"file": "lib/fill-state-reach.mjs",
+		"find": "return sibling ?? null;",
+		"replace": "return null;",
+		"why": "the sibling item's ancestor is never followed"
+	}
+]
