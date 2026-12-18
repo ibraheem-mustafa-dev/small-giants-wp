@@ -118,6 +118,7 @@ require_once SGS_BLOCKS_PATH . 'includes/media/class-sgs-media-formats.php';
 
 // Conditional visibility — server-side block suppression by rules (login, date, etc).
 require_once SGS_BLOCKS_PATH . 'includes/conditional-visibility.php';
+require_once SGS_BLOCKS_PATH . 'includes/class-sgs-first-paint-fonts.php';
 
 // Shared helper — scoped-<style> per-instance CSS var injection (Spec 32
 // no-inline contract). Required before block-link.php, which depends on it.

@@ -6,7 +6,10 @@
 	display: none;
 }
 
-.sgs-accordion__filter:not([hidden]) {
+/* The bar prints `hidden` for a visitor without JavaScript. With JavaScript on (`.sgs-js`, set in the head before the
+   body is parsed) it shows from the first paint, so revealing it after filter.js loads moves nothing below it. */
+.sgs-accordion__filter:not([hidden]),
+.sgs-js .sgs-accordion__filter {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
@@ -106,7 +109,10 @@
 }
 
 /* With a band, the count is its own row after the bar and spans the accordion's content width. */
-.sgs-accordion__count--below:not([hidden]) {
+/* Shown from the first paint with JavaScript on, like the bar (an author `display` outranks the browser's `[hidden]`). */
+.sgs-accordion__count--below:not([hidden]),
+.sgs-js .sgs-accordion__count--below {
+	display: block;
 	grid-column: 1 / -1;
 	margin-block-end: 1rem;
 }

@@ -369,7 +369,16 @@ function font_fallback_preload_url( array $family ): string {
 }
 
 /**
- * Preload the heading and body font files the page paints with.
+ * How many font files the first-paint preload may name: each preloaded file competes with the lead image for the
+ * connection, so only the first screen's fonts are preloaded and never more than this.
+ */
+const FIRST_PAINT_FONT_LIMIT = 4;
+
+/**
+ * Preload the font files the page's first screen paints with: the h1 font and the body font, then every other font
+ * preset a block above the fold names (the `sgs_first_paint_font_slugs` filter; sgs-blocks fills it from
+ * `includes/class-sgs-first-paint-fonts.php::Sgs_First_Paint_Fonts`), at most `FIRST_PAINT_FONT_LIMIT` files so the
+ * fonts never crowd out the lead image.
  */
 function preload_first_paint_fonts(): void {
 	$styles  = wp_get_global_styles();
@@ -377,6 +386,13 @@ function preload_first_paint_fonts(): void {
 		font_fallback_slug( $styles['elements']['h1']['typography']['fontFamily'] ?? ( $styles['elements']['heading']['typography']['fontFamily'] ?? '' ) ),
 		font_fallback_slug( $styles['typography']['fontFamily'] ?? '' ),
 	);
+	/**
+	 * Filters the font preset slugs the first screen paints with. The h1 and body slugs come first; a plugin appends
+	 * the presets its blocks above the fold name.
+	 *
+	 * @param array<int,string> $slugs Font preset slugs, most important first.
+	 */
+	$slugs   = (array) apply_filters( 'sgs_first_paint_font_slugs', $slugs );
 	$by_slug = array();
 	foreach ( font_fallback_families() as $family ) {
 		if ( isset( $family['slug'] ) ) {
@@ -388,6 +404,9 @@ function preload_first_paint_fonts(): void {
 		$url = '' !== $slug && isset( $by_slug[ $slug ] ) ? font_fallback_preload_url( $by_slug[ $slug ] ) : '';
 		if ( '' === $url || isset( $done[ $url ] ) ) {
 			continue;
+		}
+		if ( count( $done ) >= FIRST_PAINT_FONT_LIMIT ) {
+			break;
 		}
 		$done[ $url ] = true;
 		printf(

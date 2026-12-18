@@ -3,8 +3,9 @@
  * Accordion filter: the search box, topic chips, live count and empty message above an sgs/accordion's items.
  *
  * Printed only when the accordion's `filterEnabled` is on; with it off nothing here runs and the accordion's HTML
- * is unchanged. The bar prints `hidden` and the frontend module (src/blocks/accordion/filter.js) reveals it, so with
- * no JavaScript every item shows and no dead control appears.
+ * is unchanged. The bar (and a count printed below it) prints `hidden`, so with no JavaScript every item shows and no
+ * dead control appears; with JavaScript on, assets/css/accordion-filter.css shows it from the first paint through the
+ * head's `.sgs-js` flag, so the frontend module (src/blocks/accordion/filter.js) wires it without moving the items.
  *
  * @package SGS\Blocks
  */
