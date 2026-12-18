@@ -999,7 +999,8 @@
 					"match": {
 						"parentOfAnchor": "lines"
 					},
-					"smallest": true
+					"smallest": true,
+					"insideOf": "summary"
 				},
 				"line-item-image": {
 					"from": "lines",
