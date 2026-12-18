@@ -55,11 +55,23 @@ class OpenStatusPlacements(unittest.TestCase):
             ('openStatusPillFontWeight', 'sgs-open-status__pill', 'font-weight'),
             ('openStatusNextFontSize', 'sgs-open-status__line', 'font-size'),
             ('openStatusNextFontWeight', 'sgs-open-status__line', 'font-weight'),
+            ('openStatusPillFontFamily', 'sgs-open-status__pill', 'font-family'),
+            ('openStatusNextFontFamily', 'sgs-open-status__line', 'font-family'),
         ):
             found = rows(record, setting)
             self.assertTrue(found, '%s has no entry' % setting)
             self.assertEqual({e['part'] for e in found}, {part}, '%s: %s' % (setting, [e['part'] for e in found]))
             self.assertTrue(any(prop in e['props'] for e in found), '%s does not paint %s' % (setting, prop))
+            self.assertFalse([e for e in found if e.get('unproved')], '%s is unproved' % setting)
+
+    def test_pill_padding_and_gap_are_placed_on_the_pill_part(self):
+        # MUST FAIL before the pill had padding and gap settings: a draft's 5px 12px pill had no setting to land on, so its height followed the pill's text size.
+        record = load()
+        for setting, prop in (('openStatusPillPadding', 'padding'), ('openStatusPillGap', 'gap')):
+            found = rows(record, setting)
+            self.assertTrue(found, '%s has no entry' % setting)
+            self.assertEqual({e['part'] for e in found}, {'sgs-open-status__pill'}, '%s: %s' % (setting, [e['part'] for e in found]))
+            self.assertTrue(any(prop in e['props'] or ('padding-top' in e['props'] and 'padding' == prop) for e in found), '%s does not paint %s: %s' % (setting, prop, [e['props'] for e in found]))
             self.assertFalse([e for e in found if e.get('unproved')], '%s is unproved' % setting)
 
     def test_attribution_hover_colour_is_proved_on_the_link_underline(self):

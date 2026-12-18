@@ -920,9 +920,70 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes={ setAttributes }
 							prefix="openStatusPill"
 							fontSizePresets
+							showFontFamily
 							showLetterSpacing
 							showTransform
 						/>
+					</PanelBody>
+					<PanelBody
+						title={ __( 'Status pill spacing', 'sgs-blocks' ) }
+						initialOpen={ false }
+					>
+						<ResponsiveOverride
+							label={ __( 'Pill padding', 'sgs-blocks' ) }
+							value={ attributes.openStatusPillPadding }
+							onChange={ ( obj ) =>
+								setAttributes( { openStatusPillPadding: obj } )
+							}
+						>
+							{ ( { ownValue, setOwnValue } ) => (
+								<SgsBoxControl
+									label={ __( 'Pill padding', 'sgs-blocks' ) }
+									values={
+										ownValue && typeof ownValue === 'object'
+											? ownValue
+											: {}
+									}
+									units={ BOX_UNITS }
+									presets
+									onChange={ ( next ) =>
+										setOwnValue(
+											normaliseResponsiveBox( next )
+										)
+									}
+								/>
+							) }
+						</ResponsiveOverride>
+						<ResponsiveOverride
+							label={ __( 'Space between dot and words', 'sgs-blocks' ) }
+							value={ attributes.openStatusPillGap }
+							onChange={ ( obj ) =>
+								setAttributes( { openStatusPillGap: obj } )
+							}
+						>
+							{ ( {
+								ownValue,
+								effectiveValue,
+								inherited,
+								setOwnValue,
+							} ) => (
+								<SgsLengthControl
+									presets={ false }
+									label={ __(
+										'Space between dot and words',
+										'sgs-blocks'
+									) }
+									hideLabelFromVision
+									value={ ownValue || '' }
+									placeholder={
+										inherited ? effectiveValue : '0.5em'
+									}
+									onChange={ ( val ) =>
+										setOwnValue( val || '' )
+									}
+								/>
+							) }
+						</ResponsiveOverride>
 					</PanelBody>
 					<PanelBody
 						title={ __( 'Closing and opening line typography', 'sgs-blocks' ) }
@@ -933,6 +994,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes={ setAttributes }
 							prefix="openStatusNext"
 							fontSizePresets
+							showFontFamily
 							showLetterSpacing
 							showTransform
 						/>

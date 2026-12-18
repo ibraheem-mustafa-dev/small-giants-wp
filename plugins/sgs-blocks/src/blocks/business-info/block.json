@@ -377,6 +377,16 @@
 			"default": {},
 			"description": "Only read by displayType 'hours'. Padding of each opening-hours row as a per-device box {desktop,tablet,mobile}, each a {top,right,bottom,left} box. Empty = the stylesheet's 0.35em top and bottom, 0 sides. Not applied to the one-line condensed layout, whose rows carry no padding."
 		},
+		"openStatusPillPadding": {
+			"type": "object",
+			"default": {},
+			"description": "Only read by displayType 'open-status'. Padding of the Open now / Closed pill as a per-device box {desktop,tablet,mobile}, each a {top,right,bottom,left} box. Empty keeps the stylesheet's 0.25em top and bottom, 0.75em sides."
+		},
+		"openStatusPillGap": {
+			"type": "object",
+			"default": {},
+			"description": "Only read by displayType 'open-status'. Per-device gap between the pill's dot and its words (CSS length). Tier object; empty keeps 0.5em."
+		},
 		"hoursCondensedInline": {
 			"type": "boolean",
 			"default": false,
@@ -543,6 +553,11 @@
 			"default": "",
 			"description": "Weight of the Open now / Closed pill text (displayType open-status). Empty inherits the block's own weight."
 		},
+		"openStatusPillFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Font family of the Open now / Closed pill text (displayType open-status). Empty inherits the block's own family."
+		},
 		"openStatusPillFontStyle": {
 			"type": "string",
 			"default": ""
@@ -587,6 +602,11 @@
 			"type": "string",
 			"default": "",
 			"description": "Weight of the line under the pill, such as Closes at 5pm today (displayType open-status). Empty inherits the block's own weight."
+		},
+		"openStatusNextFontFamily": {
+			"type": "string",
+			"default": "",
+			"description": "Font family of the line under the pill (displayType open-status). Empty inherits the block's own family."
 		},
 		"openStatusNextFontStyle": {
 			"type": "string",
@@ -1143,6 +1163,30 @@
 					"_note_hover": "iconColourHover/iconColourHoverGradient mirror sgs/button's icon element exactly (same Lucide stroke-based icon painted via ancestor `color:`, same helpers-svg-gradient.php stroke-gradient mechanism) — see block.json's button icon element for the identical states.hover shape.",
 					"absentIn": [ "hours" ],
 					"absentWhy": "The hours display prints the opening-hours table, not the single labelled value, icon and link of the other display types."
+				},
+				"pill": {
+					"selector": ".sgs-open-status__pill",
+					"label": "Status pill",
+					"order": 7,
+					"clusters": [
+						"text",
+						"layout"
+					],
+					"prefix": "openStatusPill",
+					"attrMap": {
+						"css:padding": "openStatusPillPadding",
+						"css:gap": "openStatusPillGap",
+						"css:font-size": "openStatusPillFontSize",
+						"css:font-family": "openStatusPillFontFamily",
+						"css:font-weight": "openStatusPillFontWeight",
+						"css:font-style": "openStatusPillFontStyle",
+						"css:line-height": "openStatusPillLineHeight",
+						"css:letter-spacing": "openStatusPillLetterSpacing",
+						"css:text-transform": "openStatusPillTextTransform"
+					},
+					"_note": "The `<p class=\"sgs-open-status__pill\">` Open now / Closed pill of displayType 'open-status'. openStatusPillPadding reaches it as --sgs-os-pill-pad-{top|right|bottom|left} on the block root, which style.css reads with the original 0.25em / 0.75em fallback; openStatusPillGap is the pill's own gap property. The pill's text look is its own typography group (prefix openStatusPill), apart from the block root's.",
+					"absentIn": [ "phone" ],
+					"absentWhy": "The pill prints only for the open-status display type."
 				},
 				"hours-row": {
 					"selector": ".sgs-business-hours__row",

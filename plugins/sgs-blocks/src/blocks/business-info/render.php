@@ -614,6 +614,29 @@ if ( 'hours' === $display_type ) {
 	}
 }
 
+// Open-status pill padding: per-device custom properties on the block root, one per side and printed only
+// for a side the tier sets (the hours-row padding's shape). style.css reads each with the original
+// 0.25em / 0.75em fallback, so an empty setting renders as before.
+if ( 'open-status' === $display_type ) {
+	$sgs_bi_opp_tiers = sgs_responsive_normalise_object( $attributes['openStatusPillPadding'] ?? null, true );
+	$sgs_bi_opp_media = array(
+		'desktop' => '',
+		'tablet'  => SGS_Breakpoints::media( 'tablet' ),
+		'mobile'  => SGS_Breakpoints::media( 'mobile' ),
+	);
+	foreach ( $sgs_bi_opp_media as $sgs_bi_opp_tier => $sgs_bi_opp_query ) {
+		if ( ! is_array( $sgs_bi_opp_tiers[ $sgs_bi_opp_tier ] ?? null ) ) {
+			continue;
+		}
+		$sgs_bi_opp_decls = sgs_box_object_property_list( $sgs_bi_opp_tiers[ $sgs_bi_opp_tier ], '--sgs-os-pill-pad-' );
+		if ( ! $sgs_bi_opp_decls ) {
+			continue;
+		}
+		$sgs_bi_opp_rule = "{$root_sel}{" . implode( ';', $sgs_bi_opp_decls ) . ';}';
+		$scoped_css[]    = '' === $sgs_bi_opp_query ? $sgs_bi_opp_rule : $sgs_bi_opp_query . '{' . $sgs_bi_opp_rule . '}';
+	}
+}
+
 // Icon size, icon-to-text gap and the link's height floor, per device (the
 // same tier-object shape as sgs/button's iconSize/iconGap). Each unset value
 // keeps style.css's default: 1em icon, 0.5em gap, 44px touch-target link.
@@ -621,6 +644,7 @@ $sgs_bi_tier_specs = array(
 	array( "{$root_sel} .sgs-business-info__icon svg", $attributes['iconSize'] ?? null, array( 'width', 'height' ) ),
 	array( "{$root_sel} .sgs-business-info__link,{$root_sel} .sgs-business-phone,{$root_sel} .sgs-business-email", $attributes['iconGap'] ?? null, array( 'gap' ) ),
 	array( "{$root_sel} .sgs-business-info__link", $attributes['linkMinHeight'] ?? null, array( 'min-height', '--sgs-bi-link-min-h' ) ),
+	array( "{$root_sel} .sgs-open-status__pill", $attributes['openStatusPillGap'] ?? null, array( 'gap' ) ),
 );
 foreach ( $sgs_bi_tier_specs as $sgs_bi_spec ) {
 	if ( ! is_array( $sgs_bi_spec[1] ) || array() === $sgs_bi_spec[1] ) {

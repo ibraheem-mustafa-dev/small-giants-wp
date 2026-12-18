@@ -504,7 +504,10 @@
 	align-items: center;
 	gap: 0.5em;
 	margin: 0;
-	padding: 0.25em 0.75em;
+	padding-top: var(--sgs-os-pill-pad-top, 0.25em);
+	padding-right: var(--sgs-os-pill-pad-right, 0.75em);
+	padding-bottom: var(--sgs-os-pill-pad-bottom, 0.25em);
+	padding-left: var(--sgs-os-pill-pad-left, 0.75em);
 	border-radius: 999px;
 	background: var(--sgs-os-pill-bg);
 	color: var(--sgs-os-pill-text);

@@ -146,6 +146,25 @@ ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__pill\{font-size:1
 ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__line\{[^}]*font-size:15px/', $typo['css'] ), 'open-status MUST FAIL: the line under the pill takes its own size' );
 ok( ! str_contains( $os['css'], '.sgs-open-status__pill{' ) && ! str_contains( $os['css'], '.sgs-open-status__line{' ), 'open-status: with no pill or line typography set nothing is emitted (both inherit the block)' );
 ok( ! str_contains( $typo['html'], ' style="' ), 'open-status: typography adds no inline style' );
+// MUST FAIL on the render before the pill had padding and gap settings: the pill's padding is a per-side custom property the stylesheet reads, its gap a rule on the pill.
+$pill_box = render(
+	array(
+		'displayType'            => 'open-status',
+		'openStatusPillPadding'  => array(
+			'desktop' => array( 'top' => '5px', 'right' => '12px', 'bottom' => '5px', 'left' => '12px' ),
+			'mobile'  => array( 'top' => '3px' ),
+		),
+		'openStatusPillGap'      => array( 'desktop' => '8px' ),
+	),
+	$site
+);
+ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+\{--sgs-os-pill-pad-top:5px;--sgs-os-pill-pad-right:12px;--sgs-os-pill-pad-bottom:5px;--sgs-os-pill-pad-left:12px;\}/', $pill_box['css'] ), 'open-status MUST FAIL: the pill padding becomes per-side custom properties' );
+ok( 1 === preg_match( '/@media[^{]*\{[^{]*\.sgs-biz-[0-9a-f]+\{--sgs-os-pill-pad-top:3px;\}\}/', $pill_box['css'] ), 'open-status MUST FAIL: a narrower tier overrides only the side it sets' );
+ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__pill\{gap:8px;\}/', $pill_box['css'] ), 'open-status MUST FAIL: the pill gap is a rule on the pill' );
+ok( ! str_contains( $os['css'], '--sgs-os-pill-pad' ) && ! str_contains( $os['css'], 'gap:' ), 'open-status: with no pill padding or gap set nothing is emitted' );
+$typo_family = render( array( 'displayType' => 'open-status', 'openStatusPillFontFamily' => 'Montserrat, sans-serif', 'openStatusNextFontFamily' => 'Georgia, serif' ), $site );
+ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__pill\{font-family:[^}]*Montserrat/', $typo_family['css'] ), 'open-status MUST FAIL: the pill text takes its own font family' );
+ok( 1 === preg_match( '/\.sgs-biz-[0-9a-f]+ \.sgs-open-status__line\{font-family:[^}]*Georgia/', $typo_family['css'] ), 'open-status MUST FAIL: the line under the pill takes its own font family' );
 $typo_phone = render( array( 'displayType' => 'phone', 'openStatusPillFontSize' => array( 'desktop' => 14 ) ), $site );
 ok( ! str_contains( $typo_phone['css'], 'sgs-open-status__pill' ), 'open-status: another display type never emits the pill rule' );
 
