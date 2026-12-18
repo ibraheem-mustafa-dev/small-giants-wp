@@ -1,0 +1,37 @@
+/*
+ * The rules of WooCommerce's classic stylesheets (woocommerce.css and woocommerce-layout.css) that still match
+ * anything on a shop archive or product page built from blocks. includes/wc-classic-styles-trim.php points the
+ * `woocommerce-general` handle at this file on those pages and drops `woocommerce-layout`, so these rules print where
+ * the two files printed (side by side) and keep their place in the cascade.
+ *
+ * Found with CSS coverage on the live shop's shop and product pages at 375 and 1440 px, scrolled through (2026-12-18):
+ * everything else in the two files (about 113 KB) matched nothing. Copied as WooCommerce 11.3.2 writes them.
+ */
+
+.screen-reader-text {
+	clip: rect(1px, 1px, 1px, 1px);
+	height: 1px;
+	overflow: hidden;
+	position: absolute !important;
+	width: 1px;
+	word-wrap: normal !important;
+}
+
+.woocommerce .woocommerce-ordering,
+.woocommerce-page .woocommerce-ordering {
+	float: right;
+}
+
+.woocommerce .woocommerce-ordering {
+	margin: 0 0 1em;
+}
+
+.woocommerce .woocommerce-ordering select {
+	vertical-align: top;
+}
+
+.woocommerce img,
+.woocommerce-page img {
+	height: auto;
+	max-width: 100%;
+}

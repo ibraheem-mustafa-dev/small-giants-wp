@@ -1,0 +1,18 @@
+/*
+ * The rules of WooCommerce's woocommerce-blocktheme.css that still match anything on a shop archive or product page
+ * built from blocks. includes/wc-classic-styles-trim.php points the `woocommerce-blocktheme` handle at this file on
+ * those pages, so they print where that file printed (before the theme's sheets) and keep their place in the cascade.
+ *
+ * Found with CSS coverage on the live shop's shop and product pages at 375 and 1440 px (2026-12-18); copied as
+ * WooCommerce 11.3.2 writes them.
+ */
+
+.woocommerce-page label {
+	margin-bottom: 0.7em;
+}
+
+.woocommerce-page .input-text,
+.woocommerce-page .select2-container,
+.woocommerce-page select {
+	font-size: var(--wp--preset--font-size--small);
+}

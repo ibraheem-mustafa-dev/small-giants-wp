@@ -153,6 +153,8 @@ require_once SGS_BLOCKS_PATH . 'includes/cart-item-extensions.php';
 // Configurator — dequeue the redundant WooCommerce jQuery frontend stack on
 // pages with a bound (wc-product) sgs/product-card (FR-27-H1 JS budget).
 require_once SGS_BLOCKS_PATH . 'includes/configurator-asset-optimiser.php';
+// WooCommerce's classic stylesheets trimmed to the rules a block-built shop or product page uses.
+require_once SGS_BLOCKS_PATH . 'includes/wc-classic-styles-trim.php';
 
 // Configurator — single registration point for all Spec 27 presentation meta
 // (swatch/variesBy term_meta + gallery/per-unit/discount-label variation postmeta).
