@@ -33,3 +33,13 @@ test( 'negative control: a per-device radius no media atom reads keeps its plain
 		{ db, snapshot, calibration: cal( { burgerBorderRadius: { slot: '.sgs-nav-bar-menu__burger', slots: [ '.sgs-nav-bar-menu__burger' ], property: 'border-radius', forms: [] } } ) } );
 	assert.deepEqual( r.writes?.[ 0 ]?.value, { desktop: '12px' }, JSON.stringify( r ) );
 } );
+
+// The timeline's cardBorderRadius defaults to an empty object but is one corner object per device (card-panel-controls.js writes
+// { desktop, tablet, mobile }), and the framework DB records it as a tier object: Fill writes each width's radius to its own tier.
+test( 'MUST FAIL: a tier-object radius with an empty default takes the draft\'s radius per device (the timeline card: 24px at 375 and 768, 30px at 1440)', () => {
+	assert.deepEqual( blockSchema( 'sgs/timeline' ).cardBorderRadius.default, {}, 'the block names no tier in its default' );
+	const slot = '.sgs-timeline__card';
+	const r = resolve( { block: 'sgs/timeline', slot, prop: 'border-radius', perWidth: { 375: '24px', 768: '24px', 1440: '30px' } },
+		{ db, snapshot, calibration: cal( { cardBorderRadius: { slot, slots: [ slot ], property: 'border-radius', forms: [] } } ) } );
+	assert.deepEqual( r.writes, [ { attr: 'cardBorderRadius', value: { mobile: CORNERS( '24px' ), tablet: CORNERS( '24px' ), desktop: CORNERS( '30px' ) }, merge: 'deep' } ], JSON.stringify( r ) );
+} );

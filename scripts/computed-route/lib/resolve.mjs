@@ -718,13 +718,16 @@ export function drawnStyle( short, parts, widths = {} ) {
 // length per device prints no rule. Its block.json entry has no default to say so.
 export const MEDIA_ATOM_RADIUS = ( def ) => 'media-atoms' === def?._generated;
 
-function radiusWrite( attr, tiers, def ) {
+// A radius setting holds corners per device when its block.json default names a tier or the framework DB records it as a tier
+// object (`block_attributes.tier_shape`: every media-atoms radius is one, and so is the timeline's cardBorderRadius, whose
+// default is an empty object). Any other box radius holds one set of corners for every width.
+function radiusWrite( attr, tiers, def, row ) {
 	const perTier = Object.fromEntries( Object.entries( tiers ).map( ( [ t, raw ] ) => [ t, radiusCorners( raw ) ] ) );
 	const bad = Object.entries( perTier ).find( ( [ , c ] ) => ! c );
 	if ( bad ) {
 		return { gap: 'shape', detail: `${ attr } cannot hold the radius ${ tiers[ bad[ 0 ] ] }` };
 	}
-	if ( ( def?.default && 'object' === typeof def.default && 'desktop' in def.default ) || MEDIA_ATOM_RADIUS( def ) ) {
+	if ( ( def?.default && 'object' === typeof def.default && 'desktop' in def.default ) || 'tier_object' === row?.tier_shape ) {
 		return { writes: [ { attr, value: perTier, merge: 'deep' } ] };
 	}
 	const vals = [ ...new Set( Object.values( perTier ).map( ( c ) => JSON.stringify( c ) ) ) ];
@@ -1020,7 +1023,7 @@ function resolveUnowned( input, ctx ) {
 	}
 	tiers = listed.tiers;
 	if ( 'border-radius' === short && ( row.box_family || 'box_only' === row.tier_shape || MEDIA_ATOM_RADIUS( schema[ attr ] ) ) ) {
-		return done( radiusWrite( attr, tiers, schema[ attr ] ) );
+		return done( radiusWrite( attr, tiers, schema[ attr ], row ) );
 	}
 	const isBox = isBoxRow( row, ctx.calibration.settings?.[ row.attr_name ] );
 	// FR-48-36: a tier whose declared and rendered values agree (input.declaredForm) is written with the declared value
