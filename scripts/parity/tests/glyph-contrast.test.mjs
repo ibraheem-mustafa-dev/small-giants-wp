@@ -5,7 +5,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { collectGlyphs, glyphContrastRows, bestContrast } from '../lib/glyph-contrast.mjs';
+import { collectDraftGlyphs, collectGlyphs, glyphContrastRows, bestContrast } from '../lib/glyph-contrast.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 let browser;
@@ -56,4 +56,48 @@ test( 'a ground with alpha is laid over the page; a large picture-sized svg is n
 test( 'bestContrast takes the colour that stands out most, and judges nothing without a ground', () => {
 	assert.equal( bestContrast( { colours: [ 'rgb(251, 188, 5)', 'rgb(66, 133, 244)' ], ground: 'rgb(255, 255, 255)' } ).colour, 'rgb(66, 133, 244)' );
 	assert.equal( bestContrast( { colours: [ 'rgb(255, 255, 255)' ], ground: null } ), null );
+} );
+
+// The draft's own colours: a page drawn as `draft` against one drawn as `live`.
+const against = async ( draft, live, css ) => {
+	const [ d, l ] = [ await page( draft, css ), await page( live, css ) ];
+	const out = glyphContrastRows( await collectGlyphs( l ), await collectDraftGlyphs( d ) );
+	await Promise.all( [ d.close(), l.close() ] );
+	return out;
+};
+const picture = ( fill ) => `<img width="18" height="18" src="data:image/svg+xml,${ encodeURIComponent( `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"><path d="M0 0h18v18H0z" fill="${ fill }"/></svg>` ) }">`;
+const loaded = async ( html ) => {
+	const p = await page( html );
+	await p.waitForFunction( () => [ ...document.images ].every( ( i ) => i.complete ) );
+	const d = await collectDraftGlyphs( p );
+	await p.close();
+	return d;
+};
+
+test( 'a brand colour the draft draws too is no fault, whether the draft draws it as a drawing, a picture or a character', async () => {
+	const green = `<a href="#" style="background:#fff">${ GLYPH( '#25D366' ) }</a>`;
+	assert.equal( ( await rows( green ) ).length, 2, 'with no draft to say so it is reported' );
+	assert.deepEqual( await against( green, green ), [] );
+	const p = await page( green );
+	const live = await collectGlyphs( p );
+	await p.close();
+	assert.deepEqual( glyphContrastRows( live, await loaded( `<a href="#" style="background:#fff">${ picture( '#25D366' ) }</a>` ) ), [] );
+	assert.deepEqual( glyphContrastRows( live, await loaded( '<span style="background:#fff;color:#25D366">★★★</span>' ) ), [] );
+} );
+
+test( 'MUST FAIL: other colours, the same colour on another ground, and a glyph lost in its ground are faults whatever the draft shows', async () => {
+	const on = ( fill, ground ) => `<a href="#" style="background:${ ground }">${ GLYPH( fill ) }</a>`;
+	assert.equal( ( await against( on( '#25D366', '#fff' ), on( '#FFE08A', '#fff' ) ) ).length, 2 );
+	assert.equal( ( await against( on( '#25D366', '#141414' ), on( '#25D366', '#fff' ) ) ).length, 2 );
+	assert.equal( ( await against( on( '#fff', '#fff' ), on( '#fff', '#fff' ) ) ).length, 2 );
+} );
+
+test( 'a fill a button draws as its own ::after is the ground of its icon, and one that is not drawn or not filling it is not', async () => {
+	const css = ( fill ) => `.f{position:relative;isolation:isolate;color:#fff}.f::after{content:"";position:absolute;z-index:-1;background:#141414;${ fill }}`;
+	const button = `<a href="#" class="f">${ GLYPH( 'currentColor' ) }</a>`;
+	assert.deepEqual( await rows( button, css( 'inset:0' ) ), [] );
+	assert.equal( ( await rows( button, css( 'inset:0;transform:scaleX(0)' ) ) ).length, 2, 'grown from nothing: nothing drawn yet' );
+	assert.equal( ( await rows( button, css( 'inset:0;opacity:0' ) ) ).length, 2 );
+	assert.equal( ( await rows( button, css( 'inset:0;opacity:0;background:linear-gradient(#141414,#141414)' ) ) ).length, 2, 'a faded-out gradient hides nothing' );
+	assert.equal( ( await rows( button, css( 'left:0;bottom:0;width:100%;height:2px' ) ) ).length, 2, 'an underline is no ground' );
 } );

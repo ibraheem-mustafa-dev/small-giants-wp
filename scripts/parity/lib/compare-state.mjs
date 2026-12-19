@@ -7,6 +7,7 @@ import { compareChrome } from './chrome-walk.mjs';
 import { autoPair } from './auto-walk.mjs';
 import { compareEntrances } from './entrances.mjs';
 import { compareLinks } from './links.mjs';
+import { boxFaultRows } from './box-faults.mjs';
 import { glyphContrastRows } from './glyph-contrast.mjs';
 import { stampRefs, dropUnmatched, markMispaired } from './ref-trace.mjs';
 import { judgeDivergence } from './divergences.mjs';
@@ -146,8 +147,12 @@ export function compareState( run, d, l, { state, width, cfg, accept, divergence
 		allLiveLinks.push( ...l.links );
 		run.pairs[ '(links)' ] = { diffs: judge( '(links)', compareLinks( d.links, l.links, cfg, origins, linksSeen ) ) };
 	}
-	// An icon glyph the live page paints under 3:1 against its ground is an open fault whatever the draft shows (GAP-CHECKLIST.md section 46).
+	// A box whose contents sit off its middle, against its side or past its edge, unless the draft draws it so (GAP-CHECKLIST.md section 48).
+	if ( l.boxes ) {
+		run.pairs[ '(box contents)' ] = { diffs: judge( '(box contents)', boxFaultRows( d.boxes, l.boxes ) ) };
+	}
+	// An icon glyph the live page paints under 3:1 against its ground is an open fault, unless the draft draws one in those colours (GAP-CHECKLIST.md section 46).
 	if ( l.glyphs ) {
-		run.pairs[ '(glyph contrast)' ] = { diffs: judge( '(glyph contrast)', glyphContrastRows( l.glyphs ) ), ...( l.glyphs.capped ? { capped: l.glyphs.capped } : {} ) };
+		run.pairs[ '(glyph contrast)' ] = { diffs: judge( '(glyph contrast)', glyphContrastRows( l.glyphs, d.glyphs ) ), ...( l.glyphs.capped ? { capped: l.glyphs.capped } : {} ) };
 	}
 }

@@ -34,18 +34,18 @@ if ( ! function_exists( 'sgs_account_field_css' ) ) {
 		$tiered = sgs_object_attr_keys( 'sgs/account' );
 		$css    = '';
 		$scope  = $root_sel . ' .sgs-account__wc form ';
-		// Plain selectors, each fully scoped: a list of the controls, and the same without the selected-country box.
+		// Plain selectors, each fully scoped: every control, the box WooCommerce's searchable country list is drawn in among them.
 		$list   = static function ( array $parts ) use ( $scope ): string {
 			return $scope . implode( ',' . $scope, $parts );
 		};
-		$native = $list( array( 'input.input-text', 'select', 'textarea' ) );
+		$native = $list( array( 'input.input-text', 'select', 'textarea', '.select2-container .select2-selection--single' ) );
 
 		// The shared writer: fill, border width/style/colour, corner radius and shadow on every control, the
 		// selected-country box included.
 		$css .= \SGS\Blocks\Forms\field_own_style_css(
 			$attributes,
 			ltrim( $root_sel, '.' ),
-			$list( array( 'input.input-text', 'select', 'textarea', '.select2-container .select2-selection--single' ) )
+			$native
 		);
 
 		// Text colour typed into a field.
@@ -90,7 +90,7 @@ if ( ! function_exists( 'sgs_account_field_css' ) ) {
 		}
 
 		// Field and label type, each selector built inline so the typography governance gate can read the element.
-		$css .= sgs_typography_css_rule( $attributes, 'field', $root_sel . ' .sgs-account__wc form input.input-text,' . $root_sel . ' .sgs-account__wc form select,' . $root_sel . ' .sgs-account__wc form textarea', '', false, false, $tiered );
+		$css .= sgs_typography_css_rule( $attributes, 'field', $root_sel . ' .sgs-account__wc form input.input-text,' . $root_sel . ' .sgs-account__wc form select,' . $root_sel . ' .sgs-account__wc form textarea,' . $root_sel . ' .sgs-account__wc form .select2-container .select2-selection--single', '', false, false, $tiered );
 		$css .= sgs_typography_css_rule( $attributes, 'label', $root_sel . ' .sgs-account__wc form label', '', false, false, $tiered );
 
 		// Label colour.

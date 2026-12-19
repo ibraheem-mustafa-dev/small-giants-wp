@@ -70,6 +70,18 @@ test( 'boxes the draft draws in one card share its line, corners and ground', ()
 	assert.equal( joinedIn( { layout, parts: boxesAt( { layout, reads: apart, w: 1440 } ).parts } ), null );
 } );
 
+test( 'MUST FAIL: a card whose last box the block prints only in some states is closed by the box before it where that one is absent', () => {
+	const layout = { id: 'page', root: '.sgs-x__page', parts: { items: '.i', total: '.t', again: '.a' }, joins: [ 'items', 'total', 'again' ], own: { 1440: [ 'col', 'items', 'total', 'again' ] } };
+	const r = { items: everyWidth( [ inst( 'card', 0, 0, 400, 300, PAINT ) ] ), total: everyWidth( [ inst( 'card>t', 20, 150, 360, 30 ) ] ), again: everyWidth( [ inst( 'card>a', 20, 200, 360, 50 ) ] ) };
+	const beside = { ...r, place: everyWidth( [ inst( 'place', 420, 0, 400, 100 ) ] ) };
+	const of = ( over ) => partLayouts( { layouts: [ { ...layout, ...over, parts: { ...layout.parts, place: '.p' }, own: { 1440: [ 'col', 'items', 'total', 'again', 'place' ] } } ], reads: beside } );
+	const got = of( { sometimes: [ 'again' ] } );
+	const closing = ruleOf( got, '.sgs-x__page:not(:has(.a)) .t' )[ 1440 ];
+	assert.deepEqual( closing, { 'border-bottom': '2px solid #000000', 'border-radius': '0 0 24px 24px', padding: '12px 20px 20px 20px' } );
+	assert.equal( ruleOf( got, '.t' )[ 1440 ][ 'border-bottom' ], '0', 'the button closes it where it is there' );
+	assert.ok( ! of( {} ).rules.some( ( x ) => x.sel.startsWith( '.sgs-x__page ' ) ), 'a card whose boxes are always there needs no such rule' );
+} );
+
 test( 'a card with no ground is clear, and the middle box has no line of its own', () => {
 	const mid = cardEdges( { card: inst( 'c', 0, 0, 1, 1, { ...PAINT, 'background-color': 'rgba(0, 0, 0, 0)' } ), count: 3 } )[ 1 ];
 	assert.equal( mid[ 'background-color' ], 'transparent' );
@@ -122,7 +134,7 @@ test( 'a property outside the layout list, an unsafe value and a full page write
 test( 'every stated layout names its parts once and holds only parts it states', () => {
 	const { blocks } = JSON.parse( fs.readFileSync( new URL( '../data/part-layouts.json', import.meta.url ) ) );
 	const { groups } = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ) ) );
-	const known = new Set( Object.values( groups ).flatMap( ( g ) => Object.keys( g.parts ) ) );
+	const known = new Set( Object.values( groups ).flatMap( ( g ) => [ ...Object.keys( g.parts ), ...Object.keys( g.viewParts || {} ) ] ) );
 	const flat = ( t ) => ( Array.isArray( t ) ? t.slice( 1 ).flatMap( flat ) : [ t ] );
 	for ( const layout of Object.values( blocks ).flat() ) {
 		const names = Object.keys( layout.parts || {} );
@@ -133,7 +145,7 @@ test( 'every stated layout names its parts once and holds only parts it states',
 		[ kind && 'repeat' !== kind ? layout[ kind ] : [], layout.beside ?? [] ].flat().forEach( ( name ) => assert.ok( known.has( name ), `${ layout.id }: ${ name } has a locator` ) );
 		if ( ! kind ) {
 			Object.values( layout.own ).forEach( ( t ) => assert.deepEqual( flat( t ).sort(), [ ...names ].sort(), `${ layout.id }: each width places every part once` ) );
-			[ ...( layout.holders || [] ).flatMap( ( h ) => h.parts ), ...( layout.joins || [] ), ...Object.keys( layout.sized || {} ) ].forEach( ( p ) => assert.ok( names.includes( p ), `${ layout.id }: ${ p }` ) );
+			[ ...( layout.holders || [] ).flatMap( ( h ) => h.parts ), ...( layout.joins || [] ), ...( layout.sometimes || [] ), ...Object.keys( layout.sized || {} ) ].forEach( ( p ) => assert.ok( names.includes( p ), `${ layout.id }: ${ p }` ) );
 		}
 	}
 } );
@@ -162,4 +174,30 @@ test( 'words kept for screen readers are shown where the draft draws them as a l
 	const r = ( tag ) => ( { field: everyWidth( [ { ...inst( 'f', 0, 0, 100, 20 ), tag } ] ) } );
 	assert.equal( ruleOf( partLayouts( { layouts: [ SHOWN ], reads: r( 'label' ) } ), '.l' )[ 1440 ].position, 'static' );
 	assert.deepEqual( partLayouts( { layouts: [ SHOWN ], reads: r( 'input' ) } ).rules, [] );
+} );
+
+const spaced = ( layout, r ) => partLayouts( { layouts: [ { id: 'space', root: '.r', own: 0, ...layout } ], reads: r } ).rules[ 0 ]?.css?.[ 1440 ] ?? null;
+test( 'MUST FAIL: the space under a part is written as its margin, less the gap its holder already draws', () => {
+	const r = { title: everyWidth( [ inst( 't', 0, 0, 200, 30 ) ] ), line: everyWidth( [ inst( 'l', 0, 42, 200, 20 ) ] ) };
+	assert.deepEqual( spaced( { stack: [ 'title', 'line' ], as: 'margin-bottom' }, r ), { 'margin-bottom': '12px' } );
+	assert.deepEqual( spaced( { stack: [ 'title', 'line' ], as: 'margin-bottom', base: 1 }, r ), { 'margin-bottom': '11px' } );
+	assert.equal( spaced( { stack: [ 'title', 'line' ], as: 'margin-bottom', own: 12 }, r ), null, 'the block keeps that space already' );
+	assert.equal( spaced( { stack: [ 'title', 'line' ], as: 'margin-bottom' }, { ...r, line: everyWidth( [ inst( 'l', 210, 0, 200, 20 ) ] ) } ), null, 'side by side' );
+} );
+
+test( 'MUST FAIL: a line nearer its field than the form spaces its rows is pulled up, by what the draft spaces two rows with', () => {
+	const r = { field: everyWidth( [ inst( 'f', 0, 0, 200, 50 ) ] ), error: everyWidth( [ inst( 'e', 0, 58, 200, 16 ) ] ), row: everyWidth( [ inst( 'w', 0, 0, 200, 70 ) ] ), button: everyWidth( [ inst( 'b', 0, 86, 100, 50 ) ] ) };
+	const layout = { stack: [ 'field', 'error' ], base: [ 'row', 'button' ], as: 'margin-top' };
+	assert.deepEqual( spaced( layout, r ), { 'margin-top': '-8px' } );
+	assert.equal( spaced( layout, { ...r, button: {} } ), null, 'no rows read: nothing to take the space from' );
+} );
+
+test( 'MUST FAIL: the gap above a total is read from the row just over it, without the margins that have settings of their own', () => {
+	const rows = [ inst( 'a', 0, 0, 300, 20 ), inst( 'b', 0, 32, 300, 20 ) ];
+	assert.deepEqual( spaced( { stack: [ 'fee', 'total' ], own: 6 }, { fee: everyWidth( rows ), total: everyWidth( [ inst( 'c', 0, 66, 300, 30, { 'margin-top': '2px' } ) ] ) } ), { gap: '12px' } );
+} );
+
+test( 'MUST FAIL: a card that holds its own words and a button spaces them by the gap of its column', () => {
+	const r = { card: everyWidth( [ inst( 'c', 0, 0, 400, 110, { 'row-gap': '10px' } ) ] ), button: everyWidth( [ inst( 'c>b', 100, 60, 200, 20 ) ] ) };
+	assert.deepEqual( spaced( { stack: [ 'card', 'button' ], as: 'margin-bottom', own: 20 }, r ), { 'margin-bottom': '10px' } );
 } );

@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "span && Math.abs( off( span ) ) > allowed && put( 'middle', off( span ) );",
+		"replace": "",
+		"why": "words off the middle pass"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "drawn.forEach( ( q ) => Math.abs( off( q ) ) > allowed && put( 'drawing', off( q ) ) );",
+		"replace": "",
+		"why": "an arrow off the middle passes"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "Math.min( before, after ) < limits.side && r.width > 40",
+		"replace": "false",
+		"why": "words touching the side pass"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "parseFloat( s.paddingLeft ) < limits.side",
+		"replace": "false",
+		"why": "a field with no room at its side passes"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "Math.abs( before - after ) > 2 * limits.offMiddle",
+		"replace": "false",
+		"why": "a count to one side of its circle passes"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "span.bottom - span.top > tall * 1.6",
+		"replace": "false",
+		"why": "a card of several lines is read as one"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "r.width >= innerWidth - 2 ||",
+		"replace": "",
+		"why": "a band is read as a box"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "Math.abs( d.by - f.by ) <= 2",
+		"replace": "true",
+		"why": "a worse fault than the draft's is left out"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "|| badge( n.parentElement )",
+		"replace": "",
+		"why": "a badge on the corner is a fault"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "r.right <= 0 || r.bottom + scrollY <= 0 || ",
+		"replace": "",
+		"why": "a field hidden off the page is a fault"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "!! a.box && !! b.box && size( a, b )",
+		"replace": "false",
+		"why": "an icon button the draft draws the same way is a fault"
+	},
+	{
+		"file": "lib/box-faults.mjs",
+		"find": "grouped( notInDraft( live ?? [], draft ?? [] ) )",
+		"replace": "grouped( live ?? [] )",
+		"why": "the draft's own off-centre words are reported"
+	}
+]

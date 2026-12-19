@@ -54,6 +54,10 @@ function sizesOf( { sized, instances } ) {
 			return [ w, clean( i.styles?.[ `decl:${ side }` ] ) || clean( i.styles?.[ `decl:min-${ side }` ] ) ? ( 'width' === side ? i.box.w : i.box.h ) : null ];
 		} ) );
 		const drawn = Object.values( draft ).some( ( v ) => null !== v && 'none' !== v );
+		// A control the draft gives no least height has none: the live one wears the theme's.
+		if ( 'min-height' === property && first && ! drawn ) {
+			return { property, draft: { [ WIDEST ]: 0 } };
+		}
 		return drawn ? { property: 'width' === property && floor ? 'min-width' : property, draft } : null;
 	} ).filter( Boolean ) ];
 }

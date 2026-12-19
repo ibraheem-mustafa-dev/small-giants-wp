@@ -73,6 +73,18 @@ export function cardEdges( { card, count } ) {
 	} );
 }
 
+// The last boxes of a joined card may be ones the block prints only in some states (`sometimes`): where they are absent, the box before closes the card.
+function closedWithout( { layout, joined } ) {
+	const there = joined.members.filter( ( m ) => ! ( layout.sometimes || [] ).includes( m ) );
+	const gone = joined.members.filter( ( m ) => ! there.includes( m ) );
+	const last = there.at( -1 );
+	if ( ! gone.length || joined.members.at( -1 ) === last || ! last ) {
+		return [];
+	}
+	const edge = cardEdges( { card: joined.inst, count: there.length } ).at( -1 );
+	return [ { sel: `${ layout.root }${ gone.map( ( m ) => `:not(:has(${ layout.parts[ m ] }))` ).join( '' ) } ${ layout.parts[ last ] }`, decl: { 'border-bottom': edge[ 'border-bottom' ], 'border-radius': edge[ 'border-radius' ], padding: edge.padding } } ];
+}
+
 // One arrangement at every width: { changed, css: Map( selector -> { width: declarations } ), why } (`why` where the draft's cannot be stated).
 function oneLayout( { layout, reads } ) {
 	const css = new Map();
@@ -156,6 +168,7 @@ function place( { layout, parts, tree, frame, joined, w, put } ) {
 	} );
 	Object.entries( grid.kids ).forEach( ( [ name, d ] ) => put( selOf( name ), w, d ) );
 	joined && cardEdges( { card: joined.inst, count: joined.members.length } ).forEach( ( d, i ) => put( selOf( joined.members[ i ] ), w, { ...d, 'align-self': 'stretch' } ) );
+	joined && closedWithout( { layout, joined } ).forEach( ( { sel, decl } ) => put( sel, w, decl ) );
 }
 
 // Equal boxes in rows: how many stand side by side and the space between.
@@ -175,14 +188,30 @@ function rowsOfEqual( { layout, reads } ) {
 	return { changed, css, why: null };
 }
 
-// The space between two parts that stand one under the other (a form's rows), where the block keeps another.
+// The space the draft keeps between the last copy of one part and the first copy of another under it. A part that holds the other (a card whose own words
+// stand over its button) keeps the gap of its column there. null where they stand side by side or one is not drawn.
+function spaceBetween( { pair, reads, w } ) {
+	const b = at( reads, pair[ 1 ], w )[ 0 ];
+	const all = b?.box ? at( reads, pair[ 0 ], w ).filter( ( i ) => i.box ) : [];
+	const holder = all.find( ( i ) => i.key !== b.key && inside( i, b ) );
+	if ( holder ) {
+		return { space: num( holder.styles?.[ 'row-gap' ] ), margins: 0 };
+	}
+	const a = all.filter( ( i ) => b.box.y - i.box.y - i.box.h >= -TOL ).sort( ( x, y ) => y.box.y + y.box.h - x.box.y - x.box.h )[ 0 ];
+	return a ? { space: b.box.y - a.box.y - a.box.h, margins: num( a.styles?.[ 'margin-bottom' ] ) + num( b.styles?.[ 'margin-top' ] ) } : null;
+}
+
+// The space between two parts that stand one under the other (a form's rows), where the block keeps another: the gap of their holder (less the margins,
+// which have settings of their own), or the margin of one of them (`as`), less the holder's gap (`base`: a number, or a pair of parts the draft spaces by it).
 function stackOf( { layout, reads } ) {
 	const css = new Map();
+	const as = layout.as ?? 'gap';
 	for ( const w of WIDE ) {
-		const [ a, b ] = layout.stack.map( ( p ) => at( reads, p, w )[ 0 ]?.box );
-		const space = a && b ? b.y - a.y - a.h : null;
-		if ( null !== space && space >= 0 && Math.abs( space - layout.own ) > TOL ) {
-			css.set( layout.root, { ...( css.get( layout.root ) || {} ), [ w ]: { gap: px( Math.round( space ) ) } } );
+		const got = spaceBetween( { pair: layout.stack, reads, w } );
+		const base = Array.isArray( layout.base ) ? spaceBetween( { pair: layout.base, reads, w } )?.space ?? null : layout.base ?? 0;
+		const space = ! got || null === base ? null : Math.round( got.space - ( 'gap' === as ? got.margins : base ) );
+		if ( null !== space && ( 'gap' !== as || space >= 0 ) && Math.abs( space - layout.own ) > TOL ) {
+			css.set( layout.root, { ...( css.get( layout.root ) || {} ), [ w ]: { [ as ]: px( space ) } } );
 		}
 	}
 	return { changed: css.size > 0, css, why: null };

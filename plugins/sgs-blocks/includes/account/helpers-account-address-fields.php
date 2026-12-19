@@ -116,7 +116,7 @@ if ( ! function_exists( 'sgs_account_address_field_html' ) ) {
 	/**
 	 * One field's row: a visually hidden label and the control, whose placeholder reads as the label. A field the
 	 * `addressHideFields` setting names, a required one included, prints as a hidden input that keeps its saved value
-	 * (the account email for the billing email), so saving neither clears it nor fails WooCommerce's required check. A single-country site's country prints the same way.
+	 * (the account email for the billing email, the shop's country where none is saved), so saving neither clears it nor fails WooCommerce's required check. A single-country site's country prints the same way.
 	 *
 	 * @param string $type       Address type.
 	 * @param string $key        Field key (for example shipping_city).
@@ -140,7 +140,10 @@ if ( ! function_exists( 'sgs_account_address_field_html' ) ) {
 		$hold     = isset( $wording[ $suffix ] ) ? trim( (string) ( $attributes[ $wording[ $suffix ] ] ?? '' ) ) : '';
 		$hold     = '' !== $hold ? $hold : $label;
 		$id       = esc_attr( $key );
-		$hidden   = '<input type="hidden" name="' . $id . '" id="' . $id . '" value="' . esc_attr( $value ) . '" />';
+		// WooCommerce's country script swaps a hidden `#shipping_state` for a text box, so a hidden state carries no id. A hidden country
+		// with nothing saved is the shop's own, because WooCommerce refuses an address without one.
+		$kept   = 'country' === $kind && '' === $value ? (string) WC()->countries->get_base_country() : $value;
+		$hidden = '<input type="hidden" name="' . $id . '"' . ( 'state' === $kind ? '' : ' id="' . $id . '"' ) . ' value="' . esc_attr( $kept ) . '" />';
 
 		if ( in_array( $suffix, sgs_account_address_list_attr( $attributes, 'addressHideFields' ), true ) ) {
 			return $hidden;

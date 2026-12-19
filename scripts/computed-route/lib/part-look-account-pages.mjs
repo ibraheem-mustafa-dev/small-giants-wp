@@ -374,7 +374,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 	}
 
 	// The address form, read with a card's form open: the words of its fields and buttons, the fields that share a row, and the fields
-	// WooCommerce offers that the draft does not draw (the country is never one: the block prints it only where a site sells to several).
+	// WooCommerce offers that the draft does not draw (the country is never one: the block prints it wherever the shop sells to several countries, and a customer there needs it).
 	function addressForm() {
 		if ( ! first( 'addressPostcodeField' ) ) {
 			return;

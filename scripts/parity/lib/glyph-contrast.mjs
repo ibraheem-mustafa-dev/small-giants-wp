@@ -1,5 +1,5 @@
 // The glyph contrast check (GAP-CHECKLIST.md section 46): an icon glyph the live page paints in a colour that does not stand
-// out from what is behind it is invisible, whatever the draft says, so it is an open fault on every page of every client. An
+// out from what is behind it is an open fault, unless the draft draws an icon in that same colour on that same ground (a brand's own colours). An
 // icon glyph is an inline svg no larger than ICON_MAX px a side with drawing elements; its painted colours are the computed
 // fills and strokes of those elements (a gradient paint is not judged); the colour behind it is the first opaque ground of
 // the svg's ancestors (backgrounds with alpha are laid over the ones beneath, the page is white), and a glyph above a
@@ -17,8 +17,9 @@ export const HOVER_CAP = 60;
 const MARK = 'data-glyph-contrast';
 
 // In the page: every visible icon glyph, marked with MARK = its index, with { i, path, colours, ground, host } where host is
-// the index of its link or button (marked `${MARK}-host`) or null. `iconMax` bounds a glyph's box.
-export function readGlyphs( [ mark, iconMax ] ) {
+// the index of its link or button (marked `${MARK}-host`) or null. `iconMax` bounds a glyph's box. `only`: that marked glyph read again, alone, as
+// { colours, ground }, or null when it is gone. `drawn`: icons drawn as a picture file or a character (a star) are read too, for the draft's looks.
+export function readGlyphs( [ mark, iconMax, only = null, drawn = false ] ) {
 	const visible = ( el ) => {
 		const r = el.getBoundingClientRect();
 		const c = getComputedStyle( el );
@@ -43,10 +44,31 @@ export function readGlyphs( [ mark, iconMax ] ) {
 		}
 		return parts.join( ' > ' );
 	};
-	// The colour behind an element: the ancestors' grounds laid over each other, nearest on top; null above an image or gradient.
-	const ground = ( el ) => {
+	// A ground an element draws as its own ::before or ::after filling it (a button's hover fill): its computed style, or null.
+	const fillOf = ( e, pseudo ) => {
+		const c = getComputedStyle( e, pseudo );
+		if ( /^(none|normal)$/.test( c.content ) || 'none' === c.display || 'absolute' !== c.position || 0 === Number( c.opacity ) || /^(circle|ellipse)\(0(px|%)? /.test( c.clipPath ) ) {
+			return null;
+		}
+		const [ , a = 1, d = 1 ] = /^matrix\(([^,]+),[^,]+,[^,]+,([^,]+),/.exec( c.transform ) || [];
+		const covers = ( size, scale, whole ) => parseFloat( size ) * Math.abs( Number( scale ) ) >= whole * 0.9;
+		return covers( c.width, a, e.clientWidth ) && covers( c.height, d, e.clientHeight ) ? c : null;
+	};
+	// The colour behind an element: the grounds of its ancestors (`from` and up) and the fills they draw, laid over each other, nearest on top; null
+	// above an image or gradient.
+	const ground = ( from ) => {
 		const layers = [];
-		for ( let e = el.parentElement; e; e = e.parentElement ) {
+		for ( let e = from; e; e = e.parentElement ) {
+			for ( const f of [ fillOf( e, '::after' ), fillOf( e, '::before' ) ].filter( Boolean ) ) {
+				const paint = parse( f.backgroundColor );
+				if ( 'none' !== f.backgroundImage ) {
+					return null;
+				}
+				paint && paint.a > 0 && layers.push( { ...paint, a: paint.a * Number( f.opacity ) } );
+			}
+			if ( ( layers.at( -1 )?.a ?? 0 ) >= 1 ) {
+				break;
+			}
 			const c = getComputedStyle( e );
 			if ( 'none' !== c.backgroundImage ) {
 				return null;
@@ -61,6 +83,30 @@ export function readGlyphs( [ mark, iconMax ] ) {
 		}
 		return rgb( layers.reverse().reduce( ( under, top ) => over( top, under ), { r: 255, g: 255, b: 255, a: 1 } ) );
 	};
+	// The colours an svg's drawing elements paint, or null for a gradient.
+	const coloursOf = ( svg ) => {
+		const colours = new Set();
+		for ( const s of svg.querySelectorAll( SHAPES ) ) {
+			const c = getComputedStyle( s );
+			for ( const p of [ 'fill', 'stroke' ] ) {
+				const v = c.getPropertyValue( p ).trim();
+				if ( /^url\(/.test( v ) ) {
+					return null;
+				}
+				const col = parse( v );
+				const opacity = Number( c.getPropertyValue( `${ p }-opacity` ) || 1 ) * Number( c.opacity || 1 );
+				if ( col && col.a * opacity > 0 && ( 'stroke' !== p || parseFloat( c.strokeWidth ) > 0 ) ) {
+					colours.add( rgb( col ) );
+				}
+			}
+		}
+		return [ ...colours ];
+	};
+	const SHAPES = 'path, circle, ellipse, rect, line, polyline, polygon, text';
+	if ( null !== only ) {
+		const svg = document.querySelector( `[${ mark }="${ only }"]` );
+		return svg ? { colours: coloursOf( svg ) ?? [], ground: ground( svg.parentElement ) } : null;
+	}
 	document.querySelectorAll( `[${ mark }]` ).forEach( ( e ) => e.removeAttribute( mark ) );
 	document.querySelectorAll( `[${ mark }-host]` ).forEach( ( e ) => e.removeAttribute( `${ mark }-host` ) );
 	const hosts = [];
@@ -70,27 +116,8 @@ export function readGlyphs( [ mark, iconMax ] ) {
 			continue;
 		}
 		const r = svg.getBoundingClientRect();
-		const shapes = [ ...svg.querySelectorAll( 'path, circle, ellipse, rect, line, polyline, polygon, text' ) ];
-		if ( r.width > iconMax || r.height > iconMax || ! shapes.length ) {
-			continue;
-		}
-		const colours = new Set();
-		let gradient = false;
-		for ( const s of shapes ) {
-			const c = getComputedStyle( s );
-			for ( const p of [ 'fill', 'stroke' ] ) {
-				const v = c.getPropertyValue( p ).trim();
-				if ( /^url\(/.test( v ) ) {
-					gradient = true;
-				}
-				const col = parse( v );
-				const opacity = Number( c.getPropertyValue( `${ p }-opacity` ) || 1 ) * Number( c.opacity || 1 );
-				if ( col && col.a * opacity > 0 && ( 'stroke' !== p || parseFloat( c.strokeWidth ) > 0 ) ) {
-					colours.add( rgb( col ) );
-				}
-			}
-		}
-		if ( gradient || ! colours.size ) {
+		const colours = r.width > iconMax || r.height > iconMax || ! svg.querySelector( SHAPES ) ? null : coloursOf( svg );
+		if ( ! colours?.length ) {
 			continue;
 		}
 		const host = svg.closest( 'a, button, [role="button"]' );
@@ -103,45 +130,45 @@ export function readGlyphs( [ mark, iconMax ] ) {
 			}
 		}
 		svg.setAttribute( mark, String( out.length ) );
-		out.push( { i: out.length, path: name( svg ), colours: [ ...colours ], ground: ground( svg ), host: h } );
+		out.push( { i: out.length, path: name( svg ), colours, ground: ground( svg.parentElement ), host: h } );
 	}
-	return out;
-}
-
-// In the page: the glyph marked `i` read again, or null when it is gone.
-export function rereadGlyph( [ mark, i ] ) {
-	const svg = document.querySelector( `[${ mark }="${ i }"]` );
-	if ( ! svg ) {
-		return null;
-	}
-	const parse = ( v ) => /rgba?\(/.test( v ) ? v.replace( /rgba?\(([^,]+),\s*([^,]+),\s*([^,)]+)(?:,\s*([^)]+))?\)/, ( _, r, g, b, a ) => ( undefined !== a && 0 === Number( a ) ? '' : `rgb(${ Math.round( r ) }, ${ Math.round( g ) }, ${ Math.round( b ) })` ) ) : '';
-	const colours = new Set();
-	for ( const s of svg.querySelectorAll( 'path, circle, ellipse, rect, line, polyline, polygon, text' ) ) {
-		const c = getComputedStyle( s );
-		[ 'fill', 'stroke' ].forEach( ( p ) => {
-			const v = parse( c.getPropertyValue( p ).trim() );
-			v && ( 'stroke' !== p || parseFloat( c.strokeWidth ) > 0 ) && colours.add( v );
-		} );
-	}
-	const layers = [];
-	let image = false;
-	for ( let e = svg.parentElement; e; e = e.parentElement ) {
-		const c = getComputedStyle( e );
-		if ( 'none' !== c.backgroundImage ) {
-			image = true;
-			break;
+	if ( drawn ) {
+		// A picture's main colours, off its pixels (a picture from another host cannot be read and is left out).
+		for ( const img of document.querySelectorAll( 'img' ) ) {
+			const r = img.getBoundingClientRect();
+			if ( r.width > iconMax || r.height > iconMax || ! visible( img ) || ! img.complete || ! img.naturalWidth ) {
+				continue;
+			}
+			const size = 32;
+			const ctx = Object.assign( document.createElement( 'canvas' ), { width: size, height: size } ).getContext( '2d' );
+			ctx.drawImage( img, 0, 0, size, size );
+			let data = [];
+			try {
+				data = ctx.getImageData( 0, 0, size, size ).data;
+			} catch {
+				continue;
+			}
+			const count = new Map();
+			let solid = 0;
+			for ( let k = 0; k < data.length; k += 4 ) {
+				if ( data[ k + 3 ] > 250 ) {
+					const c = `rgb(${ data[ k ] }, ${ data[ k + 1 ] }, ${ data[ k + 2 ] })`;
+					count.set( c, ( count.get( c ) ?? 0 ) + 1 );
+					solid++;
+				}
+			}
+			const colours = [ ...count ].filter( ( [ , n ] ) => n >= solid * 0.1 ).map( ( [ c ] ) => c );
+			colours.length && out.push( { i: out.length, path: name( img ), colours, ground: ground( img.parentElement ), host: null } );
 		}
-		const m = /rgba?\(([^)]+)\)/.exec( c.backgroundColor );
-		const p = m ? m[ 1 ].split( /[\s,/]+/ ).filter( Boolean ).map( Number ) : null;
-		if ( p && ( p[ 3 ] ?? 1 ) > 0 ) {
-			layers.push( { r: p[ 0 ], g: p[ 1 ], b: p[ 2 ], a: p[ 3 ] ?? 1 } );
-			if ( ( p[ 3 ] ?? 1 ) >= 1 ) {
-				break;
+		const walk = document.createTreeWalker( document.body, NodeFilter.SHOW_TEXT );
+		for ( let n = walk.nextNode(); n; n = walk.nextNode() ) {
+			const el = n.parentElement;
+			if ( /^\s*[^\p{L}\p{N}\s]{1,8}\s*$/u.test( n.textContent ) && ! el.closest( 'script, style' ) && visible( el ) ) {
+				out.push( { i: out.length, path: name( el ), colours: [ rgb( parse( getComputedStyle( el ).color ) ) ], ground: ground( el ), host: null } );
 			}
 		}
 	}
-	const g = layers.reverse().reduce( ( u, t ) => ( { r: t.r * t.a + u.r * ( 1 - t.a ), g: t.g * t.a + u.g * ( 1 - t.a ), b: t.b * t.a + u.b * ( 1 - t.a ) } ), { r: 255, g: 255, b: 255 } );
-	return { colours: [ ...colours ], ground: image ? null : `rgb(${ Math.round( g.r ) }, ${ Math.round( g.g ) }, ${ Math.round( g.b ) })` };
+	return out;
 }
 
 // Reads every glyph at rest, then each host's glyphs with the pointer on the host (transitions off, so the end state is read).
@@ -159,13 +186,16 @@ export async function collectGlyphs( page ) {
 		}
 		await settleAfter( page, 60 );
 		for ( const g of rest.filter( ( x ) => x.host === h ) ) {
-			hover.set( g.i, await page.evaluate( rereadGlyph, [ MARK, g.i ] ) );
+			hover.set( g.i, await page.evaluate( readGlyphs, [ MARK, ICON_MAX, g.i ] ) );
 		}
 	}
 	await page.mouse.move( 0, 0 ).catch( () => {} );
 	await style?.evaluate( ( n ) => n.remove() ).catch( () => {} );
 	return { glyphs: rest.map( ( g ) => ( { path: g.path, rest: { colours: g.colours, ground: g.ground }, hover: hover.get( g.i ) ?? null } ) ), capped: Math.max( 0, hostIds.length - HOVER_CAP ) };
 }
+
+// What the draft draws its icons in, at rest, however each is drawn: [ { colours, ground } ].
+export const collectDraftGlyphs = ( page ) => page.evaluate( readGlyphs, [ MARK, ICON_MAX, null, true ] ).then( ( all ) => all.map( ( { colours, ground } ) => ( { colours, ground } ) ) );
 
 // The glyph's best contrast against its ground: { ratio, colour } (the colour that stands out most), or null when not judged.
 export function bestContrast( { colours = [], ground = null } = {} ) {
@@ -184,15 +214,23 @@ export function bestContrast( { colours = [], ground = null } = {} ) {
 	return best;
 }
 
-// The walker's rows for one state's live read: one `contrast` row per glyph and state (rest, hover) whose best colour is
-// under MIN_RATIO against its ground. A glyph the page paints the same as the draft is still reported: an invisible glyph
-// is a fault however it arose.
-export function glyphContrastRows( read, min = MIN_RATIO ) {
+// Under this ratio a glyph cannot be seen at all, so no draft excuses it.
+export const LOST = 1.2;
+const near = ( a, b ) => {
+	const [ p, q ] = [ parseColour( a ), parseColour( b ) ];
+	return !! p && !! q && [ 'r', 'g', 'b' ].every( ( k ) => Math.abs( p[ k ] - q[ k ] ) <= 6 );
+};
+
+// The walker's rows for one state's live read: one `contrast` row per glyph and state (rest, hover) whose best colour is under MIN_RATIO against its
+// ground. One the draft draws in the same colour on the same ground (`draft`: collectDraftGlyphs) is the design's own colours and no fault, unless it
+// is lost in its ground (LOST).
+export function glyphContrastRows( read, draft = [], min = MIN_RATIO ) {
+	const own = ( best, look ) => best.ratio >= LOST && ( draft ?? [] ).some( ( d ) => d.ground && near( d.ground, look.ground ) && d.colours.some( ( c ) => near( c, best.colour ) ) );
 	const rows = [];
 	for ( const g of read?.glyphs || [] ) {
 		for ( const [ state, look ] of [ [ 'rest', g.rest ], [ 'hover', g.hover ] ] ) {
 			const best = look ? bestContrast( look ) : null;
-			if ( best && best.ratio < min ) {
+			if ( best && best.ratio < min && ! own( best, look ) ) {
 				rows.push( { kind: 'contrast', key: `${ state } glyph ${ g.path }`, draft: `${ min }:1 or more`, live: `${ best.ratio }:1 (${ best.colour } on ${ look.ground })`, state } );
 			}
 		}

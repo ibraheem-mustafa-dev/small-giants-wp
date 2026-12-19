@@ -68,22 +68,24 @@ test( 'MUST FAIL: the page read carries the locator\'s keepInitial list on each 
 	assert.equal( primitive( 'border-style', found.listed[ 0 ].styles ), 'solid', 'the real computed styles of the ruled button' );
 } );
 
-test( 'a listed line-height reads the draft\'s `normal` as the ratio of one line box of its font, and an unlisted one stays unwritten', () => {
+test( 'a draft\'s `normal` line height is the ratio of one line box of its font where the reader read one, and stays unwritten where it read none', () => {
 	const normal = { 'line-height': 'normal', 'font-size': '22px', 'normal:ratio': '1.273' };
 	assert.equal( primitive( 'line-height', styles( { ...normal, 'keep:initial': 'line-height' } ) ), 1.273, 'the block\'s own 1.2 is replaced by the draft\'s normal' );
-	assert.equal( primitive( 'line-height', styles( normal ) ), null, 'no listing: the block keeps its own' );
-	assert.equal( primitive( 'line-height', styles( { ...normal, 'keep:initial': 'letter-spacing' } ) ), null, 'another property\'s listing does not reach line-height' );
+	assert.equal( primitive( 'line-height', styles( normal ) ), 1.273, 'words in another font than the page\'s: their own taller line' );
+	assert.equal( primitive( 'line-height', styles( { ...normal, 'normal:ratio': '', 'keep:initial': 'letter-spacing' } ) ), null, 'no ratio read and not listed: the block keeps its own' );
 	assert.equal( primitive( 'line-height', styles( { ...normal, 'line-height': '30px', 'keep:initial': 'line-height' } ) ), 1.364, 'a stated line height is read as before' );
 	assert.equal( primitive( 'line-height', styles( { ...normal, 'normal:ratio': '', 'keep:initial': 'line-height' } ) ), 'normal', 'no ratio read: the keyword as before' );
 } );
 
-test( 'the buy box lists line-height on its sticker, and the page reader reads normal:ratio only there', async () => {
+test( 'the buy box lists line-height on its sticker, and the page reader reads normal:ratio there and on words in another font than the page\'s', async () => {
 	const BUY = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.buybox;
 	assert.deepEqual( BUY.parts[ 'gallery-sticker' ].keepInitial, [ 'line-height' ] );
-	await page.setContent( '<p id="a" style="font:22px/normal serif">Hello</p><p id="b" style="font:22px/normal serif">World</p>' );
-	const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { listed: { from: 'page', match: { tag: [ 'p' ] }, pick: 'first', keepInitial: [ 'line-height' ] }, plain: { from: 'page', match: { tag: [ 'p' ] }, pick: 'last' } } }, names: [ 'listed', 'plain' ], props: READ_PROPS, pages: {} } );
+	await page.setContent( '<style>body{font-family:serif}</style><p id="a" style="font:22px/normal serif">Hello</p><p id="b" style="font:22px/normal serif">World</p><h3 style="font:22px/normal monospace">Other</h3><h4 style="font:22px/normal monospace"><b style="font-family:serif">Same</b></h4>' );
+	const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { listed: { from: 'page', match: { tag: [ 'p' ] }, pick: 'first', keepInitial: [ 'line-height' ] }, other: { from: 'page', match: { tag: [ 'h3' ] }, pick: 'first' }, holder: { from: 'page', match: { tag: [ 'h4' ] }, pick: 'first' }, plain: { from: 'page', match: { tag: [ 'p' ] }, pick: 'last' } } }, names: [ 'listed', 'other', 'holder', 'plain' ], props: READ_PROPS, pages: {} } );
 	const ratio = Number( found.listed[ 0 ].styles[ 'normal:ratio' ] );
 	assert.ok( ratio > 1 && ratio < 1.6, `one line box of a 22px serif over 22 is ${ ratio }` );
-	assert.equal( found.plain[ 0 ].styles[ 'normal:ratio' ], '' );
+	assert.equal( found.plain[ 0 ].styles[ 'normal:ratio' ], '', 'the page\'s own font: the live element inherits its line' );
+	assert.ok( Number( found.other[ 0 ].styles[ 'normal:ratio' ] ) > 0, 'another font has a line of its own' );
+	assert.equal( found.holder[ 0 ].styles[ 'normal:ratio' ], '', 'an element with no words of its own draws no line' );
 	assert.equal( primitive( 'line-height', found.listed[ 0 ].styles ), Math.round( ratio * 1000 ) / 1000 );
 } );

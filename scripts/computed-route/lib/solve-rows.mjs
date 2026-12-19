@@ -1,6 +1,6 @@
 // Solve's reading of a walker report (FR-47-3): which open rows it may write, the draft value at every width for each
 // (node, element, property), and the classification of the rows that survive the last round.
-import { isContentRow, HANDOVER_OWNERS } from './issue-classes.mjs';
+import { isContentRow, HANDOVER_OWNERS, LIVE_FAULT_KINDS } from './issue-classes.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The property kinds Solve writes through the property-to-setting resolver (box rows are split off and never written).
@@ -313,8 +313,9 @@ export const TEXT_READ_CAP = 400;
 // but never shows, WooCommerce or core text, and behaviour the walker cannot drive.
 export { HANDOVER_OWNERS } from './issue-classes.mjs';
 
-// Which content kind a row is, or null: text, presence, or link (kind `auto` with a link-missing or link-extra key).
-export const contentTypeOf = ( r ) => ( isContentRow( r ) ? ( 'text' === r.kind ? 'text' : ( 'presence' === r.kind ? 'presence' : 'link' ) ) : null );
+// Which content kind a row is, or null: text, presence, or link (kind `auto` with a link-missing or link-extra key). A fault of the live page itself
+// has no draft value to write, so it is none of them.
+export const contentTypeOf = ( r ) => ( isContentRow( r ) && ! LIVE_FAULT_KINDS.includes( r.kind ) ? ( 'text' === r.kind ? 'text' : ( 'presence' === r.kind ? 'presence' : 'link' ) ) : null );
 
 // The live element's trace for a row's pair in the row's own run: { ref, path, textPath, ... } or null (the element is
 // absent on the live page, so nothing names a block).

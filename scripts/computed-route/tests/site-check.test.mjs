@@ -8,7 +8,7 @@ import { loadChromium } from '../lib/fill-read.mjs';
 import { MARK, menuItems, megaItems, drawerItem, markDrawerInPage, readHeaderLinksInPage } from '../lib/site-check-nav.mjs';
 import { readPartsInPage, modalItem, flowItem, formItem, wooItem } from '../lib/site-check-parts.mjs';
 import { verdictOf, parseOnly, checkRecord, renderMarkdown, exitCodeOf } from '../lib/site-check-report.mjs';
-import { pageTargets, flowsClient, rowsFor } from '../lib/site-check-site.mjs';
+import { pageTargets, flowsClient, rowsFor, findBySlug } from '../lib/site-check-site.mjs';
 
 const BASE = 'https://site.test';
 const shoot = async () => null;
@@ -389,4 +389,11 @@ test( 'MUST FAIL: page targets and the flows owner', () => {
 	assert.equal( rowsFor( rows, 'local-test', { site: 'test-site' }, pairs )[ 0 ].id, 5, 'a test site keeps the ids its mirror wrote (pushed with push-to-remote.sh)' );
 	assert.equal( rowsFor( rows, 'local-other', { site: 'test-site' }, pairs )[ 0 ].id, null, 'another mirror\'s ids are dropped' );
 	assert.equal( flowsClient( '/repo/sites/some-client/build/qa/flows' ), 'some-client' );
+} );
+
+test( 'MUST FAIL: a page the page map holds no id of here is found by its slug, and one the site does not have stays skipped', async () => {
+	const t = pageTargets( [ { postType: 'page', slug: 'about', id: null, route: 'about' }, { postType: 'page', slug: 'gone', id: null }, { postType: 'sgs_form', slug: 'contact', id: 9 } ], BASE );
+	await findBySlug( t, async ( type, slug ) => ( 'pages' === type && 'about' === slug ? { id: 12, link: `${ BASE }/about/` } : null ) );
+	assert.deepEqual( t.pages.map( ( p ) => [ p.url, p.row.id, p.row.route ] ), [ [ `${ BASE }/about/`, 12, 'about' ] ] );
+	assert.deepEqual( t.skipped.map( ( s ) => s.key ), [ 'page:gone', 'sgs_form:contact' ] );
 } );

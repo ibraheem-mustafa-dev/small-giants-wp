@@ -16,6 +16,7 @@
 // status badge, which the badge settings do not paint) or whose element has no setting at all; part-look.mjs reads every look of those.
 import fs from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
@@ -23,6 +24,7 @@ import { COVERS, ICON_MARK } from './fill-part-look.mjs';
 import { GLYPH, glyphRules } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
+import { markupOf, tagOf } from './part-own-paint.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 
@@ -33,14 +35,15 @@ const SIZED = new Set( [ 'width', 'min-width', 'height', 'min-height', 'transfor
 const HOVERED = new Set( [ 'background-color', 'color', 'border-color', 'box-shadow', 'text-decoration', 'transform', 'opacity' ] );
 const mayWrite = ( look ) => ( 'hover' === look.state ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
-export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
+export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
 export const BOX_LOOK = /^(border(-|$)|background(-|$)|padding$|box-shadow$)/;
 const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform' ] );
 export const WRITES = [ 'color', 'background-color', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'padding', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-decoration' ];
-const BLOCKS_DIR = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'plugins', 'sgs-blocks', 'src', 'blocks' );
+const REPO = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..' );
+const BLOCKS_DIR = path.join( REPO, 'plugins', 'sgs-blocks', 'src', 'blocks' );
 
 const n2 = ( n ) => Math.round( n * 1000 ) / 1000;
 const len = ( v ) => ( 'number' === typeof v ? ( 0 === v ? '0' : `${ n2( v ) }px` ) : String( v ) );
@@ -254,6 +257,9 @@ export function hoverText( hovers ) {
 	return [ ...( plain.length ? [ `@media (hover: hover) { ${ plain.join( ' ' ) } }` ] : [] ), ...rules.filter( ( r ) => r.includes( '@media' ) ) ].join( ' ' );
 }
 
+// The size of a text as the server sends it.
+export const sentBytes = ( text ) => gzipSync( text ).length;
+
 // The same rules without the spaces a browser does not need, for a page whose rules would otherwise pass its cap. Quoted text is left as it is.
 export const tight = ( css ) => css.split( /("[^"]*")/ ).map( ( t, i ) => ( i % 2 ? t : t.replace( /([;{},]) +/g, '$1' ).replace( /([a-z]): +/g, '$1:' ).replace( / +([{}])/g, '$1' ).replace( /;}/g, '}' ).replace( /((?:padding|margin|border-width):)(\S+) (\S+) \2 \3(?=[;}])/g, '$1$2 $3' ).replace( /(?<![\w.])0\.(?=\d)/g, '.' ) ) ).join( '' );
 
@@ -268,7 +274,7 @@ export function layoutProps( { sel, css } ) {
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
 // lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
-export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf } ) {
+export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
@@ -338,6 +344,11 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			const key = look.still ? `${ sel } still` : sel;
 			const at = into.get( key ) ?? { sel, props: [], still: !! look.still };
 			at.props.push( { property: look.property, values: written } );
+			// A plain text link's room above and below its words (a tap area) takes space on the page only where the link is a box: a button, which has a
+			// ground of its own, is one already.
+			if ( 'padding' === look.property && 'hover' !== look.state && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! stated( sheet( block ), cls ?? ' ' ).display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
+				at.props.push( { property: 'display', values: { [ WIDTHS.at( -1 ) ]: 'inline-block' } } );
+			}
 			into.set( key, at );
 			rows.push( { look, sel } );
 		}
@@ -367,7 +378,9 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 		}
 		const whole = css.join( ' ' );
 		const all = out.bytes + Buffer.byteLength( whole ) > cap ? tight( whole ) : whole;
-		const bytes = Buffer.byteLength( all );
+		// The page's limit is a share of the bytes it may send, and rules that repeat each other are sent compressed: the looks of the parts of one block
+		// are a few words said many times.
+		const bytes = sentBytes( all );
 		if ( out.bytes + bytes > cap ) {
 			out.notes.push( `${ refOf( node ) } ${ block }: ${ bytes } bytes of part looks no setting holds would pass the page's Custom CSS cap, so none is written` );
 			out.gaps = out.gaps.filter( ( g ) => g.block !== block );

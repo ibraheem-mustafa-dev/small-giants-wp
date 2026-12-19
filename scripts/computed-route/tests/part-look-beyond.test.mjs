@@ -131,3 +131,9 @@ test( 'a small mark of a stated height keeps its words where the draft centres t
 	assert.deepEqual( got( mark( { 'align-items': 'normal' } ) ).map( ( l ) => l[ 0 ] ), [ 'min-width', 'height' ], 'words the draft does not centre' );
 	assert.deepEqual( got( mark( {}, { text: '' } ) ).map( ( l ) => l[ 0 ] ), [ 'min-width', 'height' ], 'a picture\'s frame has no words' );
 } );
+
+test( 'MUST FAIL: a control the draft gives no least height takes the theme\'s off', () => {
+	const at = ( styles ) => beyondLooks( { part: 'link', entry: { selector: '.link', sized: [ 'min-height' ] }, reads: { link: { 1440: [ { text: 'Shop', box: { w: 90, h: 20 }, styles } ] } }, read: () => [] } ).find( ( l ) => 'min-height' === l.property )?.draft;
+	assert.deepEqual( at( {} ), { 1440: 0 } );
+	assert.equal( at( { 'decl:min-height': '44px' } )[ 1440 ], 20, 'a stated one is the box it draws' );
+} );

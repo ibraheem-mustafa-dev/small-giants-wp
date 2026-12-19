@@ -2246,6 +2246,7 @@
 							]
 						}
 					},
+					"holdsField": true,
 					"keepInitial": [
 						"margin",
 						"padding"
@@ -2255,6 +2256,7 @@
 					"view": "lost-error",
 					"sameAs": "viewError"
 				},
+				"resetErrorField": { "_comment": "The field the error line stands under, for the space between them (data/part-layouts.json).", "view": "lost-error", "from": "page", "match": { "tag": [ "input" ], "precedesAnchor": "viewError" }, "pick": "last" },
 				"resetErrorLine": {
 					"view": "lost-error",
 					"from": "viewError",
@@ -5919,6 +5921,7 @@
 					"pick": "first",
 					"view": "address-edit"
 				},
+				"addressSelect": { "_comment": "The searchable dropdown WooCommerce draws for a country or a county: it takes the look of the form's other boxes.", "sameAs": "addressInput", "view": "address-edit" },
 				"addressPostcodeInput": {
 					"from": "addressForm",
 					"match": { "tag": [ "input" ], "autocomplete": [ "postal-code" ] },

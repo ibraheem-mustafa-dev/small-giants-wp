@@ -36,7 +36,7 @@ const run = ( looks, over = {} ) => {
 	const flat = [ { name: 'sgs/container', attributes: {} }, { name: 'sgs/account', attributes: {} } ];
 	const nodes = [ { index: 0, name: 'sgs/container', parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: 'sgs/account', parent: 0, targets: [] }, ...( over.more || [] ) ];
 	const unmapped = over.unmapped ?? looks.map( ( l ) => ( { block: l.block, slot: l.part, property: l.property, reason: `part-look ${ l.surface }: a look the draft element carries and no setting of its part holds` } ) );
-	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) }, db: over.db ?? dbOf(), unmapped, cap: over.cap, sheet: () => over.sheet ?? SHEET } );
+	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) }, db: over.db ?? dbOf(), ...( over.markup ? { markup: over.markup } : {} ), unmapped, cap: over.cap, sheet: () => over.sheet ?? SHEET } );
 	return { ...r, css: r.gaps.map( ( g ) => g.css ).join( ' ' ), account: flat[ 1 ] };
 };
 const look = ( part, property, value, over = {} ) => ( { surface: 'in', block: 'sgs/account', part, selector: `.sgs-account__${ part }`, property, draft: 'object' === typeof value && 1440 in value ? value : at( value ), ...over } );
@@ -297,4 +297,14 @@ test( 'MUST FAIL: a field named by the end of its name is written, and a look th
 	assert.match( run( [ named ] ).css, /input\[name\$="_postcode"\] \{ text-transform: uppercase; \}/ );
 	const r = run( [ { ...named, selector: '.a{} input' } ] );
 	assert.ok( r.notes.some( ( n ) => n.includes( 'the text-transform of postcode' ) ) );
+} );
+
+test( 'MUST FAIL: a plain link keeps the room above and below its words, and a button, a paragraph or a link with no such room is left as it is', () => {
+	const markup = () => '<a class="sgs-account__back" href="#"></a><p class="sgs-account__note"></p>';
+	const of = ( part, pad, more = [] ) => run( [ look( part, 'padding', pad ), ...more ], { markup } ).css;
+	const room = { top: 6, right: 0, bottom: 6, left: 0 };
+	assert.match( of( 'back', room ), /sgs-account__back \{ padding: 6px 0[^;]*; display: inline-block; \}/ );
+	assert.doesNotMatch( of( 'note', room ), /display/, 'not a link' );
+	assert.doesNotMatch( of( 'back', { top: 0, right: 8, bottom: 0, left: 8 } ), /display/, 'no room above or below' );
+	assert.doesNotMatch( of( 'back', room, [ look( 'back', 'background-color', '#ffffff' ) ] ), /display/, 'a button is a box already' );
 } );

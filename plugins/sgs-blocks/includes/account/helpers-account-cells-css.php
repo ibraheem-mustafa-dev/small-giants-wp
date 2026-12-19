@@ -70,7 +70,8 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		// Reset view: spacing and size.
 		array( 'resetFormMaxWidth', 'len', '@root.sgs-account--lost,@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'max-width' ), '' ),
 		array( 'resetFormPadding', 'box', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'padding' ), '' ),
-		array( 'resetFormGap', 'len', '@r .sgs-account__wc > form.lost_reset_password', array( 'gap' ), '' ),
+		// WooCommerce's form is a plain block, which takes no gap: the setting lays it out as a column.
+		array( 'resetFormGap', 'col', '@r .sgs-account__wc > form.lost_reset_password', array( 'gap' ), '' ),
 		array( 'resetHideIntro', 'tog', '@r form.lost_reset_password > p:not(.form-row):not(.sgs-account__reset-error)', array( 'display:none' ), '' ),
 		array( 'resetRowMargin', 'box', '@r form.lost_reset_password .form-row', array( 'margin' ), '' ),
 		array( 'resetRowPadding', 'box', '@r form.lost_reset_password .form-row', array( 'padding' ), '' ),
@@ -195,6 +196,20 @@ if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 				'css'       => $prop,
 				'transform' => $transform,
 			);
+		}
+		if ( 'col' === $kind ) {
+			foreach ( array(
+				'display'        => 'flex',
+				'flex-direction' => 'column',
+			) as $layout => $word ) {
+				$specs[] = array(
+					'value'     => $value,
+					'css'       => $layout,
+					'transform' => static function () use ( $word ): string {
+						return $word;
+					},
+				);
+			}
 		}
 		if ( 'rule' === $kind ) {
 			// A link that draws its own bottom rule drops the underline.

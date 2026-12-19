@@ -3575,3 +3575,46 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 .sgs-delivery-step--folded {
 	display: none;
 }
+
+/* -- WooCommerce's searchable dropdown (country, county) --------------------- */
+/* WooCommerce replaces these selects with a widget whose words sit on a fixed 28px line and whose arrow is pinned to the top
+   26px, so both leave the middle of a box of any other height. The box lays them out itself: its words and arrow stay in the
+   middle at every height. The selectors repeat WooCommerce's longest one (`.woocommerce-page form .form-row ...`, 0,5,1). */
+.select2-container .select2-selection--single,
+.woocommerce-page form .form-row .select2-container .select2-selection--single {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: auto;
+	min-height: 2.75rem;
+	margin: 0;
+	padding-inline: 0.875rem;
+	font: inherit;
+}
+
+.select2-container .select2-selection--single .select2-selection__rendered,
+.woocommerce-page form .form-row .select2-container .select2-selection--single .select2-selection__rendered {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0;
+	color: inherit;
+	line-height: normal;
+}
+
+.select2-container .select2-selection--single .select2-selection__arrow,
+.woocommerce-page form .form-row .select2-container .select2-selection--single .select2-selection__arrow {
+	position: static;
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: auto;
+	height: auto;
+	margin-inline-start: 0.75rem;
+}
+
+.woocommerce-page form .form-row .select2-container .select2-selection--single .select2-selection__arrow b {
+	position: static;
+	margin: 0;
+	border-top-color: currentColor;
+	border-bottom-color: currentColor;
+}

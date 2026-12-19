@@ -20,7 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { CHECKS, parseOnly, checkRecord, skippedRecord, exitCodeOf, renderMarkdown } from './lib/site-check-report.mjs';
-import { targetOf, siteBase, candidateRoots, pageTargets, readRows, flowsClient, assertCheckContact } from './lib/site-check-site.mjs';
+import { targetOf, siteBase, candidateRoots, pageTargets, findBySlug, readRows, flowsClient, assertCheckContact } from './lib/site-check-site.mjs';
 import { MARK, readHeaderLinksInPage, readDraftLinksInPage, menuItems, headerRowsOf, megaItems, markMegaInPage, drawerItem, pathKey } from './lib/site-check-nav.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
 import { readPartsInPage, modalItem, flowItem, formItem, wooItem, addOneLine, missingFlowRows } from './lib/site-check-parts.mjs';
@@ -107,7 +107,6 @@ async function main() {
 	const want = ( id ) => only.ids.includes( id );
 	const notes = [];
 	const targetsOf = pageTargets( rows, base );
-	targetsOf.skipped.forEach( ( s ) => notes.push( `page map ${ s.key } not loaded: ${ s.reason }` ) );
 	! idsSite && notes.push( 'the page map names no site for its ids (page-map.site); its ids were used as they are' );
 
 	const { chromium } = await loadChromium();
@@ -162,6 +161,11 @@ async function main() {
 			await sweep.context.close();
 			return finish();
 		}
+		await findBySlug( targetsOf, async ( type, slug ) => {
+			const res = await sweep.page.request.get( `${ base }/wp-json/wp/v2/${ type }?slug=${ encodeURIComponent( slug ) }&_fields=id,link` ).catch( () => null );
+			return res?.ok() ? ( await res.json() )[ 0 ] ?? null : null;
+		} );
+		targetsOf.skipped.forEach( ( s ) => notes.push( `page map ${ s.key } not loaded: ${ s.reason }` ) );
 		for ( const ex of targetsOf.examples ) {
 			const res = await sweep.page.request.get( ex.url ).catch( () => null );
 			const first = res?.ok() ? ( await res.json() )[ 0 ] : null;

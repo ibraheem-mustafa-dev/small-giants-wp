@@ -37,8 +37,10 @@ export function openIssueRows( report ) {
 	for ( const run of report?.runs || [] ) {
 		for ( const [ pair, p ] of Object.entries( run.pairs || {} ) ) {
 			const box = p.live?.box || p.draft?.box;
-			const area = box?.w && box?.h ? box.w * box.h : 0;
 			for ( const d of p.diffs || [] ) {
+				// A fault of the live page itself carries its own box.
+				const at = d.box ?? box;
+				const area = at?.w && at?.h ? at.w * at.h : 0;
 				if ( ! d.accepted && isIssue( d ) ) {
 					out.push( { ...d, pair, state: run.state, width: run.width, area } );
 				}

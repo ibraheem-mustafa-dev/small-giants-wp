@@ -13,16 +13,20 @@ export const CONTENT_KINDS = [ 'text', 'presence' ];
 // never counted here (motion, structure, inventory, scroll, drive and L2's tag, active, lines and entrance rows).
 export const VISUAL = [ 'style', 'hover', 'box', ...CONTENT_KINDS ];
 
+// Faults read from the live page itself, on no draft pair: a box whose contents sit wrong (`align`) and a glyph lost in its ground (`contrast`). They
+// are open issues no Solve class holds, so they are listed with the content rows (CONTENT).
+export const LIVE_FAULT_KINDS = [ 'align', 'contrast' ];
+
 // Link coverage is not a kind of its own: the walker emits kind `auto` with a key beginning link-missing or link-extra.
 // Kind `auto` also carries ordinary word rows and the focus: / active: rows, which are not issues.
 export const LINK_COVERAGE_PREFIXES = [ 'link-missing', 'link-extra' ];
 const isLinkCoverage = ( x ) => 'auto' === x.kind && LINK_COVERAGE_PREFIXES.some( ( p ) => String( x.key ?? '' ).startsWith( p ) );
 
-// Whether a row is page content (text, presence or link coverage) rather than a visual difference.
-export const isContentRow = ( x ) => CONTENT_KINDS.includes( x.kind ) || isLinkCoverage( x );
+// Whether a row is page content (text, presence or link coverage) or a fault of the live page itself, rather than a visual difference.
+export const isContentRow = ( x ) => CONTENT_KINDS.includes( x.kind ) || LIVE_FAULT_KINDS.includes( x.kind ) || isLinkCoverage( x );
 
 // Whether a row is a distinct open issue at all: the one test every reader applies to a surviving row.
-export const isIssue = ( x ) => VISUAL.includes( x.kind ) || isLinkCoverage( x );
+export const isIssue = ( x ) => VISUAL.includes( x.kind ) || LIVE_FAULT_KINDS.includes( x.kind ) || isLinkCoverage( x );
 
 // Solve's classes for a surviving row (lib/solve-rows.mjs::classify), in the order both readers walk them: the first
 // class to hold an issue key keeps it.

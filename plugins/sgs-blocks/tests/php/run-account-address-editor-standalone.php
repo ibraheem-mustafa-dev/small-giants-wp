@@ -152,6 +152,12 @@ $GLOBALS['countries'] = array( 'GB' => 'United Kingdom', 'US' => 'United States'
 $multi = sgs_account_addresses_html( $attrs );
 ok( false !== strpos( $multi, 'class="country_to_state country_select"' ) && in_array( 'wc-country-select', $GLOBALS['enqueued'] ?? array(), true ), 'with several countries the country select and WooCommerce country script print' );
 
+// a hidden country is the saved one, else the shop's own; a hidden state has no id, or WooCommerce's country script turns it into a text box
+$GLOBALS['meta'] = array( 'billing_country' => 'US' );
+$kept = sgs_account_addresses_html( array( 'addressEditor' => true, 'addressHideFields' => 'country,state' ) );
+ok( false === strpos( $kept, 'country_select' ) && false !== strpos( $kept, 'name="billing_country" id="billing_country" value="US"' ) && false !== strpos( $kept, 'name="shipping_country" id="shipping_country" value="GB"' ), 'a hidden country keeps its saved value, else the shop country' );
+ok( false === strpos( $kept, 'id="shipping_state"' ), 'a hidden state carries no id' );
+
 // hidden fields keep their saved value, a required one included (printed as a hidden input, never dropped)
 $GLOBALS['meta'] = array( 'billing_city' => 'Leeds' );
 $hide = sgs_account_addresses_html( array( 'addressEditor' => true, 'addressHideFields' => 'company,city,email' ) );

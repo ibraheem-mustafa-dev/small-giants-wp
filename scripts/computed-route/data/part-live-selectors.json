@@ -161,10 +161,12 @@
 					"min-height"
 				]
 			},
+			"addressSelect": ".sgs-account__addr-form .select2-container .select2-selection--single",
 			"addressPostcodeInput": {
 				"selector": ".sgs-account__addr-form input[name$=\"_postcode\"]",
 				"like": "addressInput"
 			},
+			"empty-state": { "selector": ".sgs-account__orders-empty-actions .sgs-button", "like": "empty-state", "sized": [ "min-height" ] },
 			"detailsGiven": {
 				"selector": "form.woocommerce-EditAccountForm .input-text",
 				"like": "addressInput"

@@ -5314,7 +5314,7 @@
 			"addressHideFields": {
 				"type": "string",
 				"role": "content",
-				"description": "Comma-separated optional field names (company, state) left out of the inline form; their saved value is kept. A required field is kept as a hidden value, and the billing email falls back to the account email."
+				"description": "Comma-separated field names (company, state, country) left out of the inline form; their saved value is kept, and a hidden country with nothing saved is the shop's own. A required field is kept as a hidden value, and the billing email falls back to the account email."
 			},
 			"addressEmptyText": {
 				"type": "string",

@@ -57,7 +57,8 @@ import { widthLanes } from './lib/width-lanes.mjs';
 import { openDevtools, settleAnimations, settleReveals, declaredValues, DECLARED_PROPS } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
-import { collectGlyphs } from './lib/glyph-contrast.mjs';
+import { LIMITS, boxFaultsInPage } from './lib/box-faults.mjs';
+import { collectDraftGlyphs, collectGlyphs } from './lib/glyph-contrast.mjs';
 import { playwrightIndex } from './lib/playwright-path.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -337,9 +338,12 @@ async function walkSide( browser, side, width, draftStates = null ) {
 			await focusPasses( page, pairs, side, snap, RESOLVE, !! phone.isMobile );
 			await activePass( page, pairs, side, snap, RESOLVE, pressCdp, { all: !! cdp, propsFor } );
 		}
-		// Every icon glyph the live page shows, at rest and with the pointer on its link, for the contrast check (lib/glyph-contrast.mjs).
-		const glyphs = 'live' === side && header && ! lean && false !== cfg.glyphContrast ? await collectGlyphs( page ) : null;
-		states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( glyphs ? { glyphs } : {} ) };
+		// The buttons, pills, counts and fields whose contents do not sit right in them, on both sides (lib/box-faults.mjs): read before the glyphs' own hovers.
+		const boxes = header && ! lean ? await page.evaluate( boxFaultsInPage, { limits: LIMITS } ) : null;
+		// Every icon glyph the live page shows, at rest and with the pointer on its link, for the contrast check, and the colours the draft
+		// draws its own icons in (lib/glyph-contrast.mjs).
+		const glyphs = header && ! lean && false !== cfg.glyphContrast ? await ( 'live' === side ? collectGlyphs : collectDraftGlyphs )( page ) : null;
+		states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, links, mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
 		if ( state.autoScrolled ) {
 			await page.evaluate( ( attr ) => {
 				document.querySelectorAll( `[${ attr }]` ).forEach( ( el ) => el.remove() );

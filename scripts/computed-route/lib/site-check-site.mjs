@@ -75,7 +75,7 @@ export function pageTargets( rows, base ) {
 		const key = rowKey( r );
 		if ( PAGE_TYPES[ r.postType ] ) {
 			if ( null == r.id ) {
-				out.skipped.push( { key, reason: 'no id in the page map (not built on this site)' } );
+				out.skipped.push( { key, reason: 'no id in the page map (not built on this site)', row: r } );
 			} else {
 				out.pages.push( { key, slug: r.slug, title: r.title, url: `${ base }/?${ PAGE_TYPES[ r.postType ] }=${ r.id }`, menus: r.menus || [], template: r.template, row: r } );
 			}
@@ -86,6 +86,17 @@ export function pageTargets( rows, base ) {
 		}
 	}
 	return out;
+}
+
+// The rows the page map holds no id of on this site (a scratch clone whose ids another site owns), found by their slug: `find( type, slug )` answers
+// the site's own { id, link } or null. A row found becomes a page to load; one the site does not have stays skipped.
+export async function findBySlug( targets, find ) {
+	const skipped = [];
+	for ( const s of targets.skipped ) {
+		const got = s.row?.slug ? await find( 'post' === s.row.postType ? 'posts' : 'pages', s.row.slug ) : null;
+		got ? targets.pages.push( { key: s.key, slug: s.row.slug, title: s.row.title, url: got.link, permalink: got.link, menus: s.row.menus || [], template: s.row.template, row: { ...s.row, id: got.id } } ) : skipped.push( s );
+	}
+	targets.skipped = skipped;
 }
 
 // The page map and its ids for `target`: { rows, idsSite }. `targets` is calibration-targets.json, for the mirror pairs.

@@ -11,8 +11,13 @@
 	{"file": "lib/fill-part-layout.mjs", "find": "( 'all' === own.columns ? list.length : own.columns ) !== got.columns ||", "replace": "", "why": "steps in other columns are left as they are"},
 	{"file": "lib/fill-part-css.mjs", "find": "LAYOUT_WRITES.has( d.property ) &&", "replace": "", "why": "a layout rule writes any property"},
 	{"file": "lib/fill-part-css.mjs", "find": "layouts.forEach( ( l ) => byBlock.has( l.block ) || byBlock.set( l.block, [] ) );", "replace": "", "why": "a block with a layout and no loose look gets nothing"},
-	{"file": "lib/fill-part-layout.mjs", "find": "space >= 0 &&", "replace": "", "why": "fields side by side give a space between rows"},
+	{"file": "lib/fill-part-layout.mjs", "find": "i.box.y - i.box.h >= -TOL", "replace": "i.box.y - i.box.h > -999", "why": "fields side by side give a space between rows"},
 	{"file": "lib/fill-part-layout.mjs", "find": "box.w >= room.w - TOL", "replace": "true", "why": "a card in its own column takes the whole row"},
 	{"file": "lib/fill-part-layout.mjs", "find": "drawnAnywhere( reads, layout.beside ) ||", "replace": "", "why": "a card the draft draws beside the open one is hidden"},
-	{"file": "lib/fill-part-layout.mjs", "find": "( i ) => layout.tag === i.tag", "replace": "() => true", "why": "a label is shown where the draft says it inside the field"}
+	{"file": "lib/fill-part-layout.mjs", "find": "( i ) => layout.tag === i.tag", "replace": "() => true", "why": "a label is shown where the draft says it inside the field"},
+	{"file": "lib/fill-part-layout.mjs", "find": "joined && closedWithout(", "replace": "false && closedWithout(", "why": "a card whose last box is absent is left open"},
+	{"file": "lib/fill-part-layout.mjs", "find": "if ( ! gone.length || joined.members.at( -1 ) === last || ! last ) {", "replace": "if ( ! last ) {", "why": "a card whose boxes are always there gets the rule"},
+	{"file": "lib/fill-part-layout.mjs", "find": "( 'gap' === as ? got.margins : base )", "replace": "0", "why": "the gap of the holder or a margin with a setting is counted twice"},
+	{"file": "lib/fill-part-layout.mjs", "find": "const holder = all.find( ( i ) =>", "replace": "const holder = all.find( ( i ) => false &&", "why": "a card round its own words gives no space"},
+	{"file": "lib/fill-part-layout.mjs", "find": "( 'gap' !== as || space >= 0 ) &&", "replace": "space >= 0 &&", "why": "a line nearer than the rows stays away"}
 ]

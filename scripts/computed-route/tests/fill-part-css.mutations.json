@@ -280,5 +280,7 @@
 		"find": "SAFE_SLOT = /^[\\w\\s.$^#>",
 		"replace": "SAFE_SLOT = /^[\\w\\s.#>",
 		"why": "a field named by the end of its name is dropped"
-	}
+	},
+	{"file": "lib/fill-part-css.mjs", "find": "&& 'a' === tagOf( sel, markup( block ) )", "replace": "", "why": "a paragraph is made an inline box"},
+	{"file": "lib/fill-part-css.mjs", "find": "! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) &&", "replace": "", "why": "a button is made an inline box"}
 ]

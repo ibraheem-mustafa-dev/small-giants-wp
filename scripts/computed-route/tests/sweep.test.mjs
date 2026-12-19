@@ -86,6 +86,18 @@ test( 'MUST FAIL: a visual row from an unmapped walker state is an issue (class 
 	assert.equal( aggregate( [ { surface: 'a', reportPath: 'r.json', report: rep } ] ).byClass[ 'unmapped-state' ], 1 );
 } );
 
+// A fault read from the live page itself (a box whose contents sit wrong, a glyph lost in its ground) is counted and ranked by its own box, and
+// Solve files it under `other`: there is no draft value to write.
+test( 'MUST FAIL: an alignment or contrast row is an open issue, ranked by its own box, and never taken for a link to write', async () => {
+	const [ { openIssueRows }, { classify } ] = await Promise.all( [ import( '../lib/site-run-rank.mjs' ), import( '../lib/solve-rows.mjs' ) ] );
+	const align = { kind: 'align', key: 'words off the middle: a.pill', draft: '0px', live: '5px', box: { w: 60, h: 30 } };
+	const walkReport = { runs: [ { state: 'default', width: 375, pairs: { '(box contents)': { diffs: [ align, { ...align, accepted: true } ] }, '(glyph contrast)': { diffs: [ { kind: 'contrast', key: 'rest glyph svg', draft: '3:1 or more', live: '1:1' } ] } } } ] };
+	assert.deepEqual( openIssueRows( walkReport ).map( ( r ) => [ r.kind, r.area ] ), [ [ 'align', 1800 ], [ 'contrast', 0 ] ] );
+	const filed = classify( walkReport, { writes: [], gaps: {}, elements: {}, stateMap: { default: null } } );
+	assert.deepEqual( Object.entries( filed ).filter( ( [ , v ] ) => v.length ).map( ( [ k, v ] ) => [ k, v.length ] ), [ [ 'other', 2 ] ] );
+	assert.ok( filed.other.every( ( r ) => ! r.contentClass ) );
+} );
+
 // Content rows (Spec 48 §3.3): text and presence rows are open issues on the page, filed under their own class because
 // "the surface maps no setting state" is false for them. Link coverage is kind auto, key prefix link-missing/link-extra.
 test( 'MUST FAIL: text and presence rows are issues of class content; a Solve class holding the key keeps it', async () => {
