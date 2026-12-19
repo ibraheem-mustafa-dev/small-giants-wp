@@ -1,0 +1,20 @@
+[
+	{"file": "lib/part-look-hover.mjs", "find": "j.whole || [ 'own', 'control' ].includes( j.reach )", "replace": "j.whole", "why": "only the parts with a hover setting are read under the pointer"},
+	{"file": "lib/part-look-hover.mjs", "find": "if ( 'round' !== job.reach ) {", "replace": "if ( true ) {", "why": "a card's hover is written on the words inside it"},
+	{"file": "lib/part-look-hover.mjs", "find": "hits.some( ( r ) => last( r ).includes( ':hover' ) ) ? 'own' : hits.length ? 'round'", "replace": "hits.length ? 'own'", "why": "a card's hover is taken as its words' own"},
+	{"file": "lib/part-look-hover.mjs", "find": "r.cssRules && walk( r.cssRules );", "replace": "", "why": "a hover rule inside a query is missed"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "( entryOf( part ).like === other || within( at( part ), at( other ) ) )", "replace": "within( at( part ), at( other ) )", "why": "the current tab moves with the tabs beside it"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "&& /^([.:[]|$)/.test( a.slice( b.length ) )", "replace": "", "why": "a class that starts alike is taken for the part"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "( 'border-color' !== p || lined( i ) )", "replace": "true", "why": "the colour of a line nobody sees is written"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "...( cls ? sheetHovers( sheet, cls ) : [] )", "replace": "", "why": "the block's own hover shows on a part the draft leaves still"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "HOVER_LOOKS.filter( ( p ) => ! taken.has( p ) &&", "replace": "HOVER_LOOKS.filter( ( p ) =>", "why": "a look a setting holds is written over it"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "( buttons.some( ( b ) => b.part === part && b.preset ) ? PRESET_HOVERS : [] )", "replace": "[]", "why": "a preset's hover is written over it"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "v && ! worn( part, property, v )", "replace": "v", "why": "a button that takes another's settings gets Custom CSS no later edit of them can reach"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "look?.draft?.[ w ] ?? STILL[ property ] ?? null", "replace": "look?.draft?.[ w ] ?? null", "why": "an underline the hover takes off stays"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "outer( part, other ) || drawnBy", "replace": "drawnBy", "why": "a basket row and each of its cells lift on top of one another"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "[ part, ...shares ].flatMap(", "replace": "[ part ].flatMap(", "why": "a button's wrapper and words repeat the hover its settings hold"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "MOVES[ p.trim() ] ?? p.trim()", "replace": "p.trim()", "why": "a pill moved by its setting moves twice"},
+	{"file": "lib/part-look-hover-css.mjs", "find": " || drawnBy( part, other )", "replace": "", "why": "a button's wrapper and words light up instead of the button"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "named( other ) && lastOf( at( part ) ) !== lastOf( at( other ) )", "replace": "true", "why": "the hover is left to a part no rule can name"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "from.every( ( e ) => sharing( other ).at.includes( e ) )", "replace": "true", "why": "shop cards stop lifting because one card's words share its element"}
+]

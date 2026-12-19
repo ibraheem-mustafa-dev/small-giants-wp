@@ -807,14 +807,15 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `a state setting (${ stored.css_state }) the draft shows no chosen element for, so it is not read from the resting look`, { code: 'state' } );
 				continue;
 			}
-			const { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, !! force?.has( row.attr_name ), policy );
+			const asked = !! force?.has( row.attr_name ) || !! resolver?.paintsOwn?.( row, primitive, inst );
+			const { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, asked, policy );
 			// A chosen look on a property the part's locator lists (`keepChosen`) is written even when it equals the resting one: the live
 			// block paints its chosen element its own way there (the selected thumbnail's border takes the primary colour), so the
 			// resting value on the chosen element is a look to set, not nothing.
 			const ownChosen = isChosenRow( stored, locators ) && ( loc.keepChosen || [] ).includes( row.css_property );
 			if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! ownChosen && ! conflicts.length ) {
 				// Written only where the state changes the look: a hovered or chosen value equal to the resting one is nothing to set.
-				const rest = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy ).perWidth;
+				const rest = readPart( row.css_property, instances, row, asked, policy ).perWidth;
 				if ( WIDTHS.every( ( w ) => samePrimitive( rest[ w ], perWidth[ w ] ) ) ) {
 					mark( row, 'not-written', `the draft shows the same look ${ 'hover' === stored.css_state ? 'hovered' : 'chosen' } as at rest`, { code: 'noDifference' } );
 					continue;
@@ -828,7 +829,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			}
 			// (a property whose instances differ reads undefined at that width, so it differs from the first's value there)
 			const split = together.slice( 1 ).some( ( p ) => {
-				const other = readPart( p, inst, { ...stored, css_property: p }, !! force?.has( row.attr_name ), policy ).perWidth;
+				const other = readPart( p, inst, { ...stored, css_property: p }, asked, policy ).perWidth;
 				return WIDTHS.some( ( w ) => ! samePrimitive( other[ w ], perWidth[ w ] ) );
 			} );
 			if ( split ) {
@@ -938,12 +939,17 @@ export const LOOKS = [
 export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ] };
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );
 
+// For a surface's located parts ({ part: { width: [ instance ] } }), a lookup of `at`, the draft elements a part was read from, and `shares`, the other parts read from any of them.
+export function sharedParts( reads ) {
+	const ats = new Map( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, new Set( Object.values( byWidth ).flat().map( ( i ) => i.named ).filter( Boolean ) ) ] ) );
+	return ( part ) => ( { at: [ ...( ats.get( part ) || [] ) ], shares: [ ...ats ].filter( ( [ other, l ] ) => other !== part && [ ...l ].some( ( a ) => ats.get( part )?.has( a ) ) ).map( ( [ other ] ) => other ) } );
+}
+
 // The looks of a surface no setting of its block holds, for lib/fill-part-css.mjs: the build's own rows with the part's live selector, then
 // every look of the parts data/part-live-selectors.json `beyondSettings` names, whose settings do not reach that place (lib/part-look-beyond.mjs); a part written whole there has no second rule from its own rows.
 // `at` is the draft elements the part was read from and `shares` the other parts read from any of them, whose settings may hold the look.
 export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} } ) {
-	const ats = new Map( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, new Set( Object.values( byWidth ).flat().map( ( i ) => i.named ).filter( Boolean ) ) ] ) );
-	const where = ( part ) => ( { at: [ ...( ats.get( part ) || [] ) ], shares: [ ...ats ].filter( ( [ other, l ] ) => other !== part && [ ...l ].some( ( a ) => ats.get( part )?.has( a ) ) ).map( ( [ other ] ) => other ) } );
+	const where = sharedParts( reads );
 	return [
 		...Object.entries( beyond ).flatMap( ( [ part, entry ] ) => beyondLooks( { part, entry, reads, read: ( name, instances ) => noSettingFor( { block, part: name, partRows: [], instances, selector: null } ) } ).map( ( n ) => ( { block, ...n, ...where( part ) } ) ) ),
 		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ! beyond[ n.part ]?.whole ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
@@ -981,11 +987,13 @@ export function noSettingFor( { block, part, partRows, instances, selector } ) {
 			continue;
 		}
 		const { perWidth, conflicts } = readPart( property, instances, { css_property: property } );
-		const shown = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] && null !== perWidth[ w ] && ! ZERO_BOX( perWidth[ w ] ) );
+		// Where the live block pads or rounds the part itself (`keep:initial`), a draft that does neither is a look.
+		const own = WIDTHS.some( ( w ) => ( instances[ w ] || [] ).some( ( i ) => clean( i.styles[ 'keep:initial' ] ).split( ' ' ).includes( property ) ) );
+		const shown = WIDTHS.filter( ( w ) => undefined !== perWidth[ w ] && null !== perWidth[ w ] && ( own || ! ZERO_BOX( perWidth[ w ] ) ) );
 		if ( ! shown.length && ! conflicts.length ) {
 			continue;
 		}
-		if ( 'border-radius' === property && shown.every( ( w ) => Object.values( perWidth[ w ] ).every( isZero ) ) && ! conflicts.length ) {
+		if ( ! own && 'border-radius' === property && shown.every( ( w ) => Object.values( perWidth[ w ] ).every( isZero ) ) && ! conflicts.length ) {
 			continue;
 		}
 		if ( 'border-width' === property && ( instances[ 1440 ] || [] ).every( ( i ) => /^(none|hidden)$/.test( clean( i.styles[ 'border-top-style' ] ) ) ) ) {

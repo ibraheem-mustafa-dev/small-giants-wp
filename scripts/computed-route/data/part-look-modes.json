@@ -887,6 +887,27 @@
 					"value": "all-forms",
 					"from": {
 						"sameLook": {
+							"part": "resetSubmit",
+							"other": {
+								"part": "loginButton"
+							},
+							"props": [
+								"background-color",
+								"color",
+								"border-top-left-radius",
+								"text-transform",
+								"border-top-width"
+							]
+						}
+					},
+					"whenFound": "resetSubmit",
+					"note": "the forgotten-password form's submit button: a sign-in page whose account pages are another page draws no Save button to compare"
+				},
+				{
+					"setting": "loginButtonScope",
+					"value": "all-forms",
+					"from": {
+						"sameLook": {
 							"part": "accountSave",
 							"other": {
 								"surface": "my-account",

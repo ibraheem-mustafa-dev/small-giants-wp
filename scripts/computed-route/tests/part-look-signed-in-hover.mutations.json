@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/part-look-signed-in.mjs",
-		"find": "hover.length && await readHover(",
+		"find": "states.length && await readHover(",
 		"replace": "false && await readHover(",
 		"why": "the signed-in views are never hovered"
 	},

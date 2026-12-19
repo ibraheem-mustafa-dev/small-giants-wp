@@ -23,12 +23,12 @@ const NAMES = [
 	'orderStepPlaced', 'orderStepPlacedNote', 'orderStepProcessing', 'orderStepProcessingNote', 'orderStepDispatched', 'orderStepDispatchedNote', 'orderStepDelivered', 'orderStepDeliveredNote',
 	'orderDetailItems', 'orderDetailItemsHeading', 'orderDetailItemQtyFirst', 'orderDetailBoxes', 'orderDetailAddressTitle', 'orderDetailPaymentTitle', 'orderDetailTotalTitle',
 	'orderDetailTotalLabel', 'orderDetailShippingLabel', 'orderDetailShippingFreeText', 'orderDetailSubtotalLabel', 'orderDetailOrderAgain', 'orderDetailOrderAgainLabel', 'orderDetailHelpLabel',
-	'orderDetailHelpText', 'orderDetailWhatsApp', 'orderDetailWhatsAppNumber', 'orderDetailWhatsAppTitle', 'orderDetailWhatsAppText', 'addressEditLabel', 'addressAddLabel', 'addressSameText',
+	'orderDetailHelpText', 'orderDetailHelpUrl', 'orderDetailWhatsApp', 'orderDetailWhatsAppNumber', 'orderDetailWhatsAppTitle', 'orderDetailWhatsAppText', 'addressEditLabel', 'addressAddLabel', 'addressSameText',
 	'addressHelperText', 'accountMobileLabel', 'accountMobileHint', 'accountMarketingOptInLabel', 'accountPasswordHelper', 'accountFieldsetBorderWidth', 'accountFieldsetPadding',
 	'accountFieldsetMargin', 'accountFieldsetGap', 'accountLegendPadding', 'accountLegendMargin', 'accountLegendRuleWidth', 'accountSectionRuleColour',
 	'gap', 'addressPairs', 'addressHideFields', 'addressLine1Label', 'addressLine2Label', 'addressCityLabel', 'addressSaveLabel', 'addressCancelLabel', 'accountPasswordPairs', 'accountPasswordHelperPlacement',
 ];
-const KEYS = [ 'signOut', 'shippingAddress', 'billingAddress', 'passwordChange', 'currentPasswordLabel', 'newPasswordLabel', 'confirmPasswordLabel', 'updatePassword' ];
+const KEYS = [ 'signOut', 'shippingAddress', 'billingAddress', 'passwordChange', 'currentPasswordLabel', 'newPasswordLabel', 'confirmPasswordLabel', 'updatePassword', 'newPasswordPlaceholder' ];
 const run = ( parts, over = {} ) => accountPageModes( { reads: wide( parts ), rows: rowsOf( NAMES ), stringKeys: KEYS, ...over } );
 const values = ( r ) => Object.fromEntries( r.writes.map( ( w ) => [ w.attr, w.value ] ) );
 const gaps = ( r ) => r.gaps.map( ( g ) => g.setting );
@@ -52,6 +52,12 @@ test( 'MUST FAIL: the header\'s words carry the customer\'s own details as token
 	assert.equal( v.headerAccountRule, true );
 	assert.equal( values( run( { 'header-title': el( 'My account' ) } ) ).headerAccountTitle, 'My account', 'words holding none of them stay as they are' );
 	assert.equal( values( run( { headerRule: el( '', { styles: { 'border-bottom-width': '0px' } } ) } ) ).headerAccountRule, undefined );
+} );
+
+test( 'MUST FAIL: the help link goes where the draft\'s goes, and one that reaches no page is named (the live page prints no link without an address)', () => {
+	const link = { orderHelpLink: el( 'Message us', { href: 'Contact.dc.html' } ) };
+	assert.equal( values( run( link, { linkOf: ( h ) => ( 'Contact.dc.html' === h ? '/contact/' : null ) } ) ).orderDetailHelpUrl, '/contact/' );
+	assert.deepEqual( gaps( run( link, { linkOf: () => null } ) ), [ 'orderDetailHelpUrl' ] );
 } );
 
 test( 'the menu: its width and lines where it runs down the side, its lines and the space under it where it is a row, the current tab\'s line, the words after the last tab', () => {
@@ -151,7 +157,7 @@ test( 'the order page: the placed line with its date and delivery method, fee ro
 	assert.deepEqual( v.orderDetailTitleMarginBottom, { desktop: '6px' } );
 	assert.deepEqual( [ v.orderDetailSubtotalLabel, v.orderDetailShippingLabel, v.orderDetailShippingFreeText ], [ 'Subtotal', 'Delivery', 'Free' ] );
 	assert.deepEqual( [ v.orderDetailOrderAgain, v.orderDetailOrderAgainLabel ], [ true, 'Order this again' ] );
-	assert.deepEqual( [ v.orderDetailHelpText, v.orderDetailHelpLabel ], [ 'Something not right?', 'Message us' ] );
+	assert.deepEqual( [ v.orderDetailHelpText, v.orderDetailHelpLabel ], [ undefined, 'Something not right? Message us' ], 'a question inside the link is the link\'s own words' );
 	assert.deepEqual( [ v.orderDetailWhatsAppNumber, v.orderDetailWhatsAppTitle, v.orderDetailWhatsAppText ], [ '441234567', 'Questions?', 'Message me with {order} now.' ] );
 	assert.equal( v.orderDetailItemQtyFirst, true );
 	assert.equal( values( run( { 'order-date': [ el( '5 Dec 2026' ) ], 'od-placed': el( 'Placed 5 Dec 2026' ) } ) ).orderDetailPlacedText, 'Placed {date}', 'a list whose dates carry no lead leaves it in the line' );
@@ -174,6 +180,8 @@ test( 'the address cards\' words and the details form\'s: a title only where it 
 	const named = values( run( { addressCard: el( '', { key: 'c0' } ), addressTitle: el( 'Aisha Khan', { key: 'c0>t' } ), addressEditLink: el( 'Edit', { key: 'c0>b' } ) } ) );
 	assert.equal( named[ 'strings.shippingAddress' ], undefined, 'negative control: a card headed by the customer\'s name states no title' );
 	assert.equal( named.addressAddLabel, undefined );
+	const started = { addressCard: el( '', { key: 'c0' } ), addressEditLink: el( 'Edit', { key: 'c0>b' } ), addressAdd: el( '+ Add an address' ) };
+	assert.equal( values( run( started ) ).addressAddLabel, 'Add an address', 'the words of the card that starts a new address, without its plus' );
 } );
 
 test( 'the password group: its line and spaces go to the legend, the space round it less the form\'s own row gap to the fieldset', () => {
@@ -409,6 +417,12 @@ test( 'the address form: its words, the fields that share a row, the fields the 
 	assert.equal( all.addressPairs, undefined );
 	assert.equal( all.addressHideFields, undefined );
 	assert.equal( values( run( { addressCard: el( 'Delivery' ) } ) ).addressHideFields, undefined, 'a form the read never opened hides nothing' );
+} );
+
+test( 'the words inside the empty new password box', () => {
+	const at = ( more ) => values( run( { detailsCurrentLabel: { ...field( 'Current', 0, 0 ), hint: 'Old one' }, detailsNewLabel: { ...field( 'New', 0, 80 ), ...more } } ) )[ 'strings.newPasswordPlaceholder' ];
+	assert.equal( at( { hint: 'Ten or more' } ), 'Ten or more' );
+	assert.equal( at( {} ), undefined, 'a box with no words of its own writes none' );
 } );
 
 test( 'the password boxes: which two share a row, and the side the helper line is on', () => {

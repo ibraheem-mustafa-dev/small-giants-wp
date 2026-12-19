@@ -122,9 +122,11 @@
 	order: 1;
 }
 
-/* wc-blocks.css sets the colour of a notice's .wc-forward link with !important, so the text colour needs it here too. */
+/* wc-blocks.css sets the colour of a notice's .wc-forward link with !important, so the text colour needs it here too,
+   and fades the link to 70% until it is hovered, which turns that colour grey. */
 .wc-block-components-notice-banner > .wc-block-components-notice-banner__content .wc-forward {
 	color: var(--wp--preset--color--text, currentColor) !important;
+	opacity: 1;
 }
 
 /* The action link reads as a text link like the site's other text links: the text colour, underlined, in the

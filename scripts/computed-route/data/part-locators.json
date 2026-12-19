@@ -2218,6 +2218,20 @@
 						"background-color"
 					]
 				},
+				"resetSubmit": {
+					"_comment": "The submit button of the forgotten-password form, read only to compare its look with the sign-in button's (data/part-look-modes.json, loginButtonScope).",
+					"view": "lost",
+					"from": "viewForm",
+					"match": {
+						"tag": [
+							"button"
+						],
+						"type": [
+							"submit"
+						]
+					},
+					"pick": "first"
+				},
 				"resetRow": {
 					"_comment": "Each field of the form: WooCommerce gives its rows a margin and a padding of their own, so a draft row with neither is written as none (the form's gap spaces them).",
 					"view": "lost",
@@ -5898,6 +5912,19 @@
 					"pick": "last",
 					"view": "address-edit"
 				},
+				"addressInput": {
+					"_comment": "A plain field of the address form: what the form's and the details view's odd fields are compared with.",
+					"from": "addressForm",
+					"match": { "tag": [ "input" ], "autocomplete": [ "address-line1", "street-address" ] },
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressPostcodeInput": {
+					"from": "addressForm",
+					"match": { "tag": [ "input" ], "autocomplete": [ "postal-code" ] },
+					"pick": "first",
+					"view": "address-edit"
+				},
 				"addressFormBox": {
 					"_comment": "The card the open form is drawn in: the form itself where it is boxed, else the nearest boxed element round it.",
 					"any": [
@@ -5905,6 +5932,12 @@
 						{ "from": "addressForm", "self": true, "rel": { "ancestor": { "boxed": true } } }
 					],
 					"view": "address-edit"
+				},
+				"addressAdd": {
+					"_comment": "The boxed control that stands among the address cards and starts a new one (a dashed card with a plus): the live page draws it as the card of an address nobody has saved yet.",
+					"from": "plainContent",
+					"sameViewAs": "addressCard",
+					"match": {"control": true, "boxed": true, "text": "words", "besideAnchor": "addressCards"}
 				},
 				"addressCardBeside": {
 					"_comment": "Any other address card still drawn while one is edited.",

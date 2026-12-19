@@ -147,7 +147,7 @@ function place( { layout, parts, tree, frame, joined, w, put } ) {
 	const selOf = ( name ) => layout.parts[ name ] ?? name;
 	put( layout.root, w, grid.own );
 	// What the draft draws no part for takes the rows after it, across.
-	put( `${ layout.root } > *`, w, { 'grid-column': '1 / -1' } );
+	put( `:where(${ layout.root }) > *`, w, { 'grid-column': '1 / -1' } );
 	( layout.holders || [] ).forEach( ( h ) => put( h.selector, w, { display: 'contents' } ) );
 	kept.forEach( ( { holder, node }, sel ) => {
 		const line = lineCss( node, holder.parts, 'stretch' === grid.kids[ sel ]?.[ 'justify-self' ] );

@@ -307,7 +307,7 @@ export async function readSignedOutViews( { draftDir, mainFile, signinFile = nul
 							return;
 						}
 						const found = await page.evaluate( findPartsInPage, { spec: { ...spec, parts: { ...spec.parts, ...parts }, pins }, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
-						hover.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
+						states.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
 						for ( const [ part, list ] of Object.entries( found ) ) {
 							if ( list.length && ! reads[ part ]?.[ width ] ) {
 								( reads[ part ] ??= {} )[ width ] = list;

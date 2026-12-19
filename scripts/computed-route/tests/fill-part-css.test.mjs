@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { cssValue, iconRule, lineDrawn, needed, partCssWrites, partSelector, stated, textRound } from '../lib/fill-part-css.mjs';
+import { cssValue, iconRule, lineDrawn, needed, partCssWrites, partSelector, stated, textRound, tight } from '../lib/fill-part-css.mjs';
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { ICON_MARK, cssLooksOf, iconMarkOf } from '../lib/fill-part-look.mjs';
@@ -41,9 +41,9 @@ const run = ( looks, over = {} ) => {
 };
 const look = ( part, property, value, over = {} ) => ( { surface: 'in', block: 'sgs/account', part, selector: `.sgs-account__${ part }`, property, draft: 'object' === typeof value && 1440 in value ? value : at( value ), ...over } );
 
-test( 'a colour no setting holds is written on the part\'s own class, doubled, and its row is answered', () => {
+test( 'a colour no setting holds is written on the part\'s own class, and its row is answered', () => {
 	const r = run( [ look( 'pill', 'color', '#6F6152' ) ] );
-	assert.match( r.css, /^& \.sgs-account__pill\.sgs-account__pill \{ color: #6F6152; \}$/i );
+	assert.match( r.css, /^& \.sgs-account__pill \{ color: #6F6152; \}$/i );
 	assert.equal( r.unmapped.length, 0 );
 	assert.equal( r.answered.length, 1 );
 	assert.ok( r.writes.some( ( w ) => 'sgsCustomCss' === w.attr ) );
@@ -52,7 +52,7 @@ test( 'a colour no setting holds is written on the part\'s own class, doubled, a
 
 test( 'a phone value that differs is written in the phone range only', () => {
 	const r = run( [ look( 'pill', 'padding', { 1440: { top: 5, right: 9, bottom: 5, left: 9 }, 768: { top: 5, right: 9, bottom: 5, left: 9 }, 375: { top: 2, right: 2, bottom: 2, left: 2 } } ) ] );
-	assert.match( r.css, /padding: 5px 9px 5px 9px; \} @media \(max-width: 767px\) \{ & \.sgs-account__pill\.sgs-account__pill \{ padding: 2px; \} \}$/ );
+	assert.match( r.css, /padding: 5px 9px 5px 9px; \} @media \(max-width: 767px\) \{ & \.sgs-account__pill \{ padding: 2px; \} \}$/ );
 	assert.equal( r.css.match( /@media/g ).length, 1 );
 } );
 
@@ -61,7 +61,7 @@ test( 'MUST FAIL: the box of an element two parts are read from is written on th
 	const width = ( l ) => ( { ...l, property: 'border-width', draft: at( { top: 2, right: 2, bottom: 2, left: 2 } ) } );
 	const card = look( 'box', 'border-style', 'dashed', { at: [ 'E1' ], shares: [ 'a' ] } );
 	const r = run( [ line, width( line ), card, width( card ) ] );
-	assert.match( r.css, /sgs-account__box\.sgs-account__box \{ border-style: dashed; border-width: 2px; \}/ );
+	assert.match( r.css, /sgs-account__box \{ border-style: dashed; border-width: 2px; \}/ );
 	assert.doesNotMatch( r.css, /sgs-account__a\b/ );
 	assert.equal( run( [ look( 'pill', 'color', '#6F6152', { at: [ 'E2' ], shares: [ 'two' ] } ) ] ).writes.length, 0, 'a setting of the other part on the element holds its colour' );
 	assert.match( run( [ { ...line, shares: [] }, width( { ...line, shares: [] } ) ] ).css, /sgs-account__a/, 'a part alone on its element keeps its box' );
@@ -168,12 +168,13 @@ const LIVE = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.
 
 test( 'MUST FAIL: the order page\'s totals box is written on its own selector, above the rule the boxes of plain words share', () => {
 	const r = run( [ look( 'orderDetailBox', 'font-size', 16, { beyond: true, selector: LIVE.orderDetailBox } ), look( 'orderDetailTotalBox', 'font-size', 14, { beyond: true, selector: LIVE.orderDetailTotalBox } ), look( 'orderDetailTotalBox', 'color', '#5E584F', { beyond: true, selector: LIVE.orderDetailTotalBox } ) ], { sheet: [ { selectors: [ '.sgs-account__od-box' ], body: 'font-size: 14px' } ] } );
-	assert.match( r.css, /& \.sgs-account__od-box\.sgs-account__od-box \{ font-size: 16px; \}/ );
-	assert.match( r.css, /& \.sgs-account__od-box\.sgs-account__od-box:not\(\.sgs-account__od-box--text\) \{ font-size: 14px; color: #5E584F; \}/i );
+	assert.match( r.css, /& \.sgs-account__od-box \{ font-size: 16px; \}/ );
+	assert.match( r.css, /& \.sgs-account__od-box:not\(\.sgs-account__od-box--text\) \{ font-size: 14px; color: #5E584F; \}/i );
 } );
 
-test( 'MUST FAIL: a rule on a state named by an attribute beats the rule on the part at rest', () => {
-	assert.match( run( [ look( 'pill', 'color', '#6F6152', { beyond: true, selector: '.sgs-account__tab[aria-current="page"]' } ) ] ).css, /\.sgs-account__tab\.sgs-account__tab\[aria-current="page"\] \{/ );
+test( 'MUST FAIL: a part beyond the settings is written after the parts the settings reach, and no class is named twice', () => {
+	const r = run( [ look( 'pill', 'color', '#111111', { beyond: true, selector: '.x.is-on.is-on > a' } ), look( 'line', 'color', '#222222', { selector: '.x.is-link > a' } ) ] );
+	assert.equal( r.account.attributes.sgsCustomCss, '& .x.is-link > a { color: #222222; } & .x.is-on > a { color: #111111; }' );
 } );
 
 test( 'MUST FAIL: rules sharing one query paint as a query per rule does, on an element several of them match', async () => {
@@ -223,7 +224,7 @@ const MARK = { side: 'before', w: 13, h: 13, svg: '<svg xmlns="http://www.w3.org
 
 test( 'MUST FAIL: a drawing the draft carries beside a part\'s words is drawn before them as a masked box in the text colour', () => {
 	const r = run( [ look( 'pill', ICON_MARK, MARK ) ] );
-	assert.match( r.css, /^& \.sgs-account__pill\.sgs-account__pill::before \{ content: ""; display: inline-block; flex: none; width: 13px; height: 13px; background-color: currentColor; -webkit-mask: url\("data:image\/svg\+xml,%3Csvg%20xmlns%3D/ );
+	assert.match( r.css, /^& \.sgs-account__pill::before \{ content: ""; display: inline-block; flex: none; width: 13px; height: 13px; background-color: currentColor; -webkit-mask: url\("data:image\/svg\+xml,%3Csvg%20xmlns%3D/ );
 	assert.match( r.css, /M15%205l-7%207%207%207/ );
 	assert.doesNotMatch( r.css, /[<>']/ );
 	assert.equal( r.gaps.length, 1 );
@@ -249,4 +250,51 @@ test( 'the drawing a part\'s instances all carry is read at 1440, and none when 
 	const [ l ] = cssLooksOf( { block: 'sgs/account', build: { noSetting: [] }, live: { back: '.sgs-account__od-back' }, reads: { back: { 1440: [ m( json ) ] }, plain: { 1440: [ m( '' ) ] } } } );
 	assert.deepEqual( [ l.property, l.selector, l.draft[ 375 ].side ], [ ICON_MARK, '.sgs-account__od-back', 'before' ] );
 	assert.equal( cssLooksOf( { block: 'sgs/account', build: { noSetting: [] }, live: {}, reads: { back: { 1440: [ m( json ) ] } } } ).length, 0, 'a part with no live selector is not drawn' );
+} );
+
+const hover = ( part, property, value, over = {} ) => look( part, property, value, { state: 'hover', beyond: true, direct: true, ...over } );
+
+test( 'MUST FAIL: hover looks share a rule where they are the same, for a pointer that can hover, and the parts that keep still come last', () => {
+	const r = run( [
+		hover( 'save', 'transform', 'translate(-3px, -3px)' ), hover( 'save', 'background-color', '#ffffff' ),
+		hover( 'again', 'background-color', '#ffffff' ), hover( 'again', 'transform', 'translate(-3px, -3px)' ),
+		hover( 'tab', 'transform', 'none', { still: true } ), hover( 'link', 'transform', 'none' ),
+	] );
+	assert.equal( r.account.attributes.sgsCustomCss, '@media (hover: hover) { & .sgs-account__save:hover, & .sgs-account__again:hover { transform: translate(-3px, -3px); background-color: #ffffff; } & .sgs-account__link:hover { transform: none; } & .sgs-account__tab:hover { transform: none; } }' );
+	assert.equal( r.gaps.find( ( g ) => 'hover' === g.state ).control[ 0 ], 'a hover transform setting on sgs/account .sgs-account__save' );
+} );
+
+test( 'a hover that differs by width has its own rule with the widths, and a look a hover cannot state is left out', () => {
+	const r = run( [ hover( 'card', 'box-shadow', { 1440: 'none', 768: 'none', 375: '0 0 1px 0 red' } ), hover( 'card', 'padding', 4 ) ] );
+	assert.match( r.account.attributes.sgsCustomCss, /^& \.sgs-account__card:hover \{ box-shadow: none; \} @media \(max-width: 767px\) \{ & \.sgs-account__card:hover \{ box-shadow: 0 0 1px 0 red; \} \}$/ );
+} );
+
+test( 'a part\'s resting look and its hover of the same property are both written, with the resting transition', () => {
+	const r = run( [ look( 'pill', 'color', '#111111', { beyond: true } ), hover( 'pill', 'color', '#222222' ), look( 'pill', 'transition', { 1440: 'color 0.2s' }, { beyond: true, direct: true } ) ] );
+	assert.match( r.account.attributes.sgsCustomCss, /color: #111111/ );
+	assert.match( r.account.attributes.sgsCustomCss, /transition: color 0\.2s/ );
+	assert.match( r.account.attributes.sgsCustomCss, /:hover \{ color: #222222; \}/ );
+} );
+
+test( 'MUST FAIL: rules past the cap are written without the spaces a browser does not need, and paint the same', () => {
+	const looks = [ look( 'card', 'padding', { top: 5, right: 9, bottom: 5, left: 9 } ), look( 'card', 'letter-spacing', 0.5 ), hover( 'card', 'transform', 'translate(-2px, -2px)' ) ];
+	const spaced = run( looks ).account.attributes.sgsCustomCss;
+	const r = run( looks, { cap: spaced.length - 1 } ).account.attributes.sgsCustomCss;
+	assert.equal( r, '& .sgs-account__card{padding:5px 9px;letter-spacing:.5px}@media (hover:hover){& .sgs-account__card:hover{transform:translate(-2px,-2px)}}' );
+	assert.equal( tight( '& .a::before { content: "x; y 0.5 {"; width: calc(1px + 10.5px); grid-area: 1 / 2; grid-template-columns: 1fr auto 1fr auto; }' ), '& .a::before{content:"x; y 0.5 {";width:calc(1px + 10.5px);grid-area:1 / 2;grid-template-columns:1fr auto 1fr auto}' );
+} );
+
+test( 'MUST FAIL: the box of a shared element is written on the other part where the part with the box has no one look to write', () => {
+	const ground = look( 'a', 'background-color', '#FFFAF0', { at: [ 'E1' ], shares: [ 'box' ] } );
+	const none = look( 'box', 'background-color', at( null ), { at: [ 'E1' ], shares: [ 'a' ] } );
+	assert.match( run( [ ground, none ] ).css, /sgs-account__a \{ background-color/ );
+	assert.match( run( [ ground ] ).css, /sgs-account__a \{ background-color/, 'nor where it was not read' );
+	assert.doesNotMatch( run( [ ground, look( 'box', 'background-color', '#FFFAF0', { at: [ 'E1' ], shares: [ 'a' ] } ) ] ).css, /sgs-account__a\b/ );
+} );
+
+test( 'MUST FAIL: a field named by the end of its name is written, and a look that cannot be safe CSS says so', () => {
+	const named = look( 'postcode', 'text-transform', 'uppercase', { selector: '.sgs-account__addr-form input[name$="_postcode"]', beyond: true, direct: true } );
+	assert.match( run( [ named ] ).css, /input\[name\$="_postcode"\] \{ text-transform: uppercase; \}/ );
+	const r = run( [ { ...named, selector: '.a{} input' } ] );
+	assert.ok( r.notes.some( ( n ) => n.includes( 'the text-transform of postcode' ) ) );
 } );

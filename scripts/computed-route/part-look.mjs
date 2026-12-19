@@ -34,7 +34,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
-import { buildLook, cssLooksOf, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
+import { markupOf, withOwnPaint } from './lib/part-own-paint.mjs';
+import { buildLook, cssLooksOf, lookRowsOf, noSettingFor, tableSelector } from './lib/fill-part-look.mjs';
+import { BOX_LOOK, sheetOf } from './lib/fill-part-css.mjs';
 import { partLayouts } from './lib/fill-part-layout.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
@@ -45,12 +47,13 @@ import { instancePlan } from './lib/part-look-instances.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
 import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-derive.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
-import { draftLinksFor } from './lib/draft-link.mjs';
+import { draftLinksFor, linkWrite, resolveDraftLink } from './lib/draft-link.mjs';
 import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
 import { reportMarkdown, totalsOf } from './lib/part-look-report.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { applyBuiltinButtons, declaredButtons, joinModesAndButtons } from './lib/fill-builtin-button.mjs';
 import { hoverPartsOf } from './lib/part-look-hover.mjs';
+import { heldHover, hoverLooks } from './lib/part-look-hover-css.mjs';
 import { GIFT_STEP_PART, INSTALMENTS_PART, OPENER_PART, flowControls, giftStepControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
 import { READ_PROPS } from './lib/fill-part-look.mjs';
@@ -202,10 +205,13 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 	const routeHandlers = routeHandlersOf( { roleRoutes, goRoutes: links?.goRoutes } );
 	let snapshot = null;
 	let snapshotNote = null;
+	let siteElements = [];
 	let buttonPresets = {};
 	try {
 		snapshot = loadSnapshot( path.join( repo, 'sites', client, 'theme-snapshot.json' ) );
-		buttonPresets = readJson( path.join( repo, 'sites', client, 'theme-snapshot.json' ) ).settings?.custom?.buttonPresets || {};
+		const clientTheme = readJson( path.join( repo, 'sites', client, 'theme-snapshot.json' ) );
+		buttonPresets = clientTheme.settings?.custom?.buttonPresets || {};
+		siteElements = [ readJson( path.join( REPO, 'theme', 'sgs-theme', 'theme.json' ) ), clientTheme ].map( ( t ) => t.styles?.elements || {} );
 	} catch ( e ) {
 		snapshotNote = `no theme snapshot read (${ e.message.split( '\n' )[ 0 ] }): colours and font families are written as literals`;
 	}
@@ -287,6 +293,11 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const { rows: blockRowsOf, names } = blockRows( loc.block, db );
 		const blockKey = [ 'woocommerce/cart', 'woocommerce/checkout' ].includes( loc.block ) ? loc.block.split( '/' )[ 1 ] : null;
 		const tableParts = blockKey ? Object.entries( table.rows ).filter( ( [ , r ] ) => r[ blockKey ] && ( r.columns || [] ).length ).map( ( [ id ] ) => id.replace( /_/g, '-' ) ) : [];
+		const short = loc.block.split( '/' )[ 1 ];
+		const liveOf = ( names ) => liveSelectorsFor( { parts: names, blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
+		// A draft value that paints nothing is a look wherever the block paints one of its own.
+		const ownPaint = ( parts ) => withOwnPaint( { parts, block: loc.block, selectors: liveOf( Object.keys( parts ) ).selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], rows: blockRowsOf, site: siteElements, markup: markupOf( REPO, short ) } );
+		spec = { ...spec, parts: ownPaint( spec.parts ) };
 		const noDraft = entry.noDraft ? String( entry.noDraft ) : null;
 		log( `${ surface }: ${ noDraft ? `no draft page (${ noDraft })` : `reading ${ mainFile }${ also.length ? ` and ${ also.join( ', ' ) }` : '' }` }` );
 		let reads = {};
@@ -299,8 +310,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		// A page only a real order opens is not.
 		let derivedParts = null;
 		if ( site && ! noDraft && false !== loc.verify && ( ! loc.signedIn || ( login && seed ) ) ) {
-			const short = loc.block.split( '/' )[ 1 ];
-			const { selectors } = liveSelectorsFor( { parts: lookRowsOf( blockRowsOf, spec ).map( ( r ) => r.css_element ), blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
+			const { selectors } = liveOf( lookRowsOf( blockRowsOf, spec ).map( ( r ) => r.css_element ) );
 			const { seeds, targets } = deriveInputs( { handParts: group.parts, partNames: lookRowsOf( blockRowsOf, spec ).map( ( r ) => r.css_element ), selectors } );
 			const postId = loc.template ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null );
 			const pagePath = livePathOf( { surface, loc, rows, postId, productPath: () => liveProductPath( { site, productSlugs: draftProductSlugs( [ draftRouteOf( entry ) ] ), flowLinked: opensFlow } ) } );
@@ -374,7 +384,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 			// A part every other part of the group is read from (the basket drawer's panel) that the draft read did not locate makes the
 			// surface's whole read empty: a refusal, never a quiet report of unpaired parts.
 			// The account's lost-password views, which a visitor reaches only from the sign-in form: each of the group's `viewParts` is read in its view.
-			const viewParts = viewPartsOf( group );
+			const viewParts = ownPaint( viewPartsOf( group ) );
 			const signinRoute = pages.signin ? null : logicRouteOf( cfg.route );
 			if ( Object.keys( viewParts ).length && ( pages.signin || signinRoute ) && showsSignedOutViews( { loc, surfaces: Object.keys( manifest ), known: locators.surfaces } ) ) {
 				const out = await guarded( () => readSignedOutViews( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: viewParts, pages, tokens: readJson( path.join( HERE, 'data', 'account-parts.json' ) ).tokens, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } ) );
@@ -389,8 +399,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 			refusals.push( ...unlocatedParts( group, reads ).map( ( part ) => `${ surface }: the draft's ${ part } was not located at any width, so no part read from it is paired and none of its settings is decided` ) );
 		}
 		// Where each part is on the live page: which part is a grid's column (lib/fill-part-look.mjs::holdsColumn).
-		const short = loc.block.split( '/' )[ 1 ];
-		const live = liveSelectorsFor( { parts: Object.keys( group.parts ), blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
+		const live = liveOf( Object.keys( group.parts ) );
 		// The setting record places a block's settings: a value for a placed setting is the main road's resolver's (lib/part-look-resolve.mjs);
 		// a block with no record (WooCommerce's own) keeps the pairing by `css_element`.
 		const resolver = partResolver( { block: loc.block, cal: withEveryPart( loadCalibration( null, loc.block, client ) ), db, snapshot } );
@@ -406,7 +415,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {
 			// The menu from each tab's own view, and the order status words from the draft's own status table (Bean's D-7).
-			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads, rows: blockRowsOf, stringKeys: accountStringKeys(), snapshot, icons: readJson( path.join( HERE, 'data', 'skeleton-decisions.json' ) ).rules?.trailingGlyph?.glyphs ?? {} } );
+			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads, rows: blockRowsOf, stringKeys: accountStringKeys(), snapshot, icons: readJson( path.join( HERE, 'data', 'skeleton-decisions.json' ) ).rules?.trailingGlyph?.glyphs ?? {}, linkOf: ( href ) => linkWrite( resolveDraftLink( href, links, { file: mainFile } ), href ).value } );
 			modes.writes.push( ...account.writes );
 			modes.gaps.push( ...account.gaps );
 			Object.assign( modes.settings, account.settings );
@@ -427,6 +436,14 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 			build.writes.push( order );
 			build.settings[ order.attr ] ??= { status: 'written', code: 'written', part: null };
 		}
+		// The hover looks of the surface's parts that none of those writes hold.
+		const hovers = hoverLooks( {
+			block: loc.block, reads, selectors: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], sheet: sheetOf( loc.block ),
+			boxed: ( part ) => blockRowsOf.some( ( r ) => part === r.css_element && ! r.css_state && BOX_LOOK.test( r.css_property ?? '' ) ),
+			held: ( part ) => heldHover( { part, rows: blockRowsOf, writes: build.writes, buttons: builtinResult.buttons } ),
+			read: ( part, instances ) => noSettingFor( { block: loc.block, part, partRows: [], instances, selector: null } ),
+		} );
+		notes.push( ...hovers.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 		const withPart = blockRowsOf.filter( ( r ) => r.css_element );
 		const settingsStats = {
 			total: blockRowsOf.length, withPart: withPart.length, withoutPart: blockRowsOf.length - withPart.length,
@@ -439,7 +456,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, cssLooks: cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), partLayout: partLayouts( { layouts: readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ], reads } ), ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, cssLooks: [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], partLayout: partLayouts( { layouts: readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ], reads } ), ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).
@@ -488,7 +505,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 			await shootLiveSurface( { base: base0, pagePath: pagePathOf(), product: false === loc.basket || ! seed ? null : seedOf( fs.readFileSync( seed, 'utf8' ) ), file: result.shots.before } );
 		}
 		if ( verifies ) {
-			const verifyLive = liveSelectorsFor( { parts: partNames, blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
+			const verifyLive = liveOf( partNames );
 			const base = siteUrl( targetOf( site, readTargets() ), REPO );
 			const product = seed && false !== loc.basket && ! loc.signedIn ? seedOf( fs.readFileSync( seed, 'utf8' ) ) : null;
 			result.verify = await verifySurface( {

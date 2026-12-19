@@ -136,7 +136,10 @@ if ( $use_tabs ) {
 	$use_tabs  = false !== strpos( $wc_output, 'role="tablist"' );
 }
 sgs_account_view_module( $block, $use_tabs || ( ! empty( $attributes['addressEditor'] ) && is_user_logged_in() ) );
-if ( $show_card || $use_tabs ) {
+// On the sign-in page's layout a lost-password view takes the place of the forms, so it sits in their card.
+$sgs_view = sgs_account_current_view();
+$in_card  = ! $show_card && \SGS\Blocks\Account_Lost_Password::in_card( $sgs_view, $auth_layout );
+if ( $show_card || $use_tabs || $in_card ) {
 	$scoped_css[] = sgs_account_auth_card_css( $attributes, $root_sel );
 }
 if ( $use_tabs ) {
@@ -164,11 +167,8 @@ if ( 'tabs' === $menu_layout['mobile'] ) {
 $logged_out = ! is_user_logged_in();
 
 // Optional page header for the view being shown (nothing prints while its settings are empty).
-$sgs_view    = sgs_account_current_view();
 $header_html = $show_card ? '' : sgs_account_lost_back_html( $attributes, $sgs_view, 'above-title' ) . sgs_account_header_html( $attributes, $sgs_view );
 $back_html   = $show_card ? '' : sgs_account_lost_back_html( $attributes, $sgs_view );
-// On the sign-in page's layout a lost-password view takes the place of the forms, so it sits in their card.
-$in_card = ! $show_card && \SGS\Blocks\Account_Lost_Password::in_card( $sgs_view, $auth_layout );
 
 $wrapper_classes = array(
 	'sgs-account',

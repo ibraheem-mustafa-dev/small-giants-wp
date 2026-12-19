@@ -48,8 +48,9 @@ export const literal = ( words ) => String( words ).replace( /[A-Za-z\\]/g, ( c 
 
 // `reads` are the signed-in reads, `rows` the block's database rows, `tabs` the menu tabs per width, `stringKeys` the wording keys the block
 // supports, `snapshot` the site's design tokens, `statusTable` the draft's own status table in its progress order ([ { label, colour } ],
-// lib/part-look-account-views.mjs::statusTableOf), `icons` a map of glyph to icon name.
-export function accountPageModes( { block = 'sgs/account', reads = {}, rows = [], tabs = {}, stringKeys = [], snapshot = null, statusTable = [], icons = {} } ) {
+// lib/part-look-account-views.mjs::statusTableOf), `icons` a map of glyph to icon name, `linkOf` what a draft link's address is on the site, or null
+// (lib/draft-link.mjs).
+export function accountPageModes( { block = 'sgs/account', reads = {}, rows = [], tabs = {}, stringKeys = [], snapshot = null, statusTable = [], icons = {}, linkOf = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	const at = ( part, w = 1440 ) => reads[ part ]?.[ w ] || [];
@@ -275,10 +276,11 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		}
 		const help = text( first( 'orderHelpLink' ) );
 		if ( help ) {
-			// A question before the link's own words is the lead-in line.
-			const [ , lead = '', label ] = /^(.+\?\s+)?(.+)$/.exec( help );
-			write( 'orderDetailHelpLabel', label, `the draft's orderHelpLink says ${ JSON.stringify( help ) }` );
-			lead && write( 'orderDetailHelpText', lead.trim(), `the draft's orderHelpLink says ${ JSON.stringify( help ) }` );
+			// Every word is the link's own, a question it opens with included: the lead-in setting is for words the draft draws outside the link.
+			write( 'orderDetailHelpLabel', help, `the draft's orderHelpLink says ${ JSON.stringify( help ) }` );
+			const href = first( 'orderHelpLink' ).href ?? '';
+			const to = linkOf?.( href ) ?? null;
+			to ? write( 'orderDetailHelpUrl', to, `the draft's orderHelpLink opens ${ href }` ) : gap( 'orderDetailHelpUrl', 'the help link goes to no page of the site, so the live page does not print it', href || null );
 		}
 		chat();
 	}
@@ -355,6 +357,9 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		const links = cards.map( ( c ) => text( held( 'addressEditLink', c )[ 0 ] ) );
 		links[ 0 ] && write( 'addressEditLabel', links[ 0 ], `the draft's first address card says ${ JSON.stringify( links[ 0 ] ) }` );
 		const other = links.findIndex( ( l ) => l && l !== links[ 0 ] );
+		// A draft that starts a new address with a control of its own (a card with a plus) says there what the card of an unsaved address does.
+		const add = text( at( 'addressAdd' )[ 0 ] )?.replace( /^[^\p{L}\p{N}]+/u, '' );
+		other < 0 && add && write( 'addressAddLabel', add, `the draft's control that starts a new address says ${ JSON.stringify( add ) }` );
 		if ( other > 0 ) {
 			const same = held( 'addressText', cards[ other ] ).map( text );
 			write( 'addressAddLabel', links[ other ], `the draft's address card with no address of its own says ${ JSON.stringify( links[ other ] ) }` );
@@ -398,6 +403,8 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		say( 'strings.passwordChange', 'accountSection' );
 		say( 'strings.currentPasswordLabel', 'detailsCurrentLabel' );
 		say( 'strings.newPasswordLabel', 'detailsNewLabel' );
+		const inside = first( 'detailsNewLabel' )?.hint;
+		inside && write( 'strings.newPasswordPlaceholder', inside, `the draft's new password box says ${ JSON.stringify( inside ) } while it is empty` );
 		say( 'strings.confirmPasswordLabel', 'detailsConfirmLabel' );
 		say( 'strings.updatePassword', 'detailsPasswordSave' );
 		passwordGroup();

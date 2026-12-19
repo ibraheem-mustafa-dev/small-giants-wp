@@ -56,6 +56,8 @@ export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], 
 		write( 'headerLostResetIntro', reset.intro, from( 'new-password', 'says under its heading', reset.intro ) );
 		// WooCommerce's own words for the first field; the block words only the second.
 		reset.labels[ 0 ] && 'New password' !== reset.labels[ 0 ] && gap( 'strings', 'the new-password view\'s first field has a label the block cannot word', reset.labels[ 0 ] );
+		const hint = reset.fields?.[ 0 ]?.placeholder;
+		write( 'strings.newPasswordPlaceholder', hint, from( 'new-password', 'says inside its empty first field', hint ) );
 		write( 'strings.resetConfirmLabel', reset.labels[ 1 ], from( 'new-password', 'labels its second field', reset.labels[ 1 ] ) );
 		write( 'strings.savePassword', reset.submit, from( 'new-password', 'submits with', reset.submit ) );
 	}

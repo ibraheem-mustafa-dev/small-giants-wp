@@ -52,6 +52,8 @@ ok( '' === sgs_account_lost_back_html( $back, 'lost' ) && false !== strpos( sgs_
 ok( ! L::in_card( 'lost', 'tabs' ), 'a lost-password view at its usual place is in no card' );
 L::$on_sign_in_page = true;
 ok( L::in_card( 'lost', 'tabs' ) && L::in_card( 'lost-sent', 'tabs' ) && ! L::in_card( 'lost', 'side-by-side' ) && ! L::in_card( 'signin', 'tabs' ), 'on the sign-in page\'s layout it sits in the tabs card, and only there' );
+$render = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/account/render.php' );
+ok( (bool) preg_match( '/if \( [^)]*\$in_card[^)]*\) \{\s*\$scoped_css\[\] = sgs_account_auth_card_css\(/', $render ), 'and the card there prints the card\'s own look, as it does round the forms' );
 
 $css = sgs_account_cells_css( array( 'resetFormMaxWidth' => array( 'desktop' => '480px' ), 'resetFormBackground' => 'transparent' ), '.u' );
 ok( false !== strpos( $css, '.u.sgs-account--lost' ) && false !== strpos( $css, 'form.lost_reset_password.woocommerce-ResetPassword{max-width:480px' ), 'the width caps the whole view and the form in it' );

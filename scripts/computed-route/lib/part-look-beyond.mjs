@@ -3,11 +3,17 @@
 //   selector   where the part is on the live page
 //   like       the part whose settings also paint this one (a current menu tab beside the menu links): only what the draft draws differently is
 //              written, and what it takes off is written as nothing
+//   leave      the looks `like` does not compare: the live element holds words the draft's does not, and keeps that part's room for them
 //   whole      the live element wears another part's or the theme's look (a button that is a link): every look is written, and one the draft does
 //              not draw is written as nothing
 //   sized      the sizes the draft states for it that its content does not give it: width, height, min-height, transform
 //   split      { property: selector }: a look that belongs to one state of the part's copies (a reached step's ground)
+//   first      the selector of the first copy: a look it alone draws (the default address card's shadow) is written there. An entry with only
+//              `first` or `hover` leaves the part's other looks to its settings
+//   hover      where the part's hover is written when its resting look is its settings' (lib/part-look-hover-css.mjs)
 //   odd        the selector of the one copy the draft draws apart from the others (the current step's shadow)
+//   reached    { of, selector }: the state the part's first copy is always in (an order's first step is reached). A look every copy of `of` shares is
+//              the part's; one they do not is written for that state from the first copy, and for the part from the copies that differ
 //   fills      the part whose width it shares when it fills its box: it is then drawn right across, its words in the middle
 //   glyphs     { of, selector }: the sign each copy of `of` holds (a tick in each step's disc), drawn on the copy in the same place
 // Pure: the located instances in, rows in lib/fill-part-look.mjs::cssLooksOf's shape out (`direct`: written whatever the block's stylesheet states).
@@ -17,7 +23,7 @@ const TOL = 2;
 // The widest width the route reads: a value given there alone holds at every width.
 const WIDEST = 1440;
 // What takes a look off.
-const NOTHING = { 'background-color': 'transparent', 'border-width': 0, 'border-radius': 0, 'box-shadow': 'none', padding: 0, 'text-decoration': 'none', 'text-transform': 'none', 'letter-spacing': 0, 'font-style': 'normal' };
+export const NOTHING = { 'background-color': 'transparent', 'border-width': 0, 'border-radius': 0, 'box-shadow': 'none', padding: 0, 'text-decoration': 'none', 'text-transform': 'none', 'letter-spacing': 0, 'font-style': 'normal' };
 const clean = ( v ) => String( v ?? '' ).trim();
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
@@ -28,9 +34,14 @@ export function oddOne( values ) {
 	return keys.length > 2 && 1 === alone.length && 2 === new Set( keys ).size ? alone[ 0 ] : -1;
 }
 
-// The stated sizes of a part per width, as CSS text.
+// The stated sizes of a part per width, as CSS text. A width the draft states as a minimum is written as one, so the part still grows with its words.
+// A part of a stated width and height that holds words keeps them where the draft's layout centres them.
 function sizesOf( { sized, instances } ) {
-	return sized.map( ( property ) => {
+	const first = ( instances[ WIDEST ] || [] )[ 0 ];
+	const floor = first && ! clean( first.styles?.[ 'decl:width' ] ) && clean( first.styles?.[ 'decl:min-width' ] );
+	const centred = first?.text && [ 'width', 'height' ].every( ( p ) => sized.includes( p ) ) && /flex|grid/.test( clean( first.styles?.display ) ) && 'center' === clean( first.styles?.[ 'align-items' ] ) && 'center' === clean( first.styles?.[ 'justify-content' ] );
+	const layout = centred ? [ [ 'display', 'flex' ], [ 'align-items', 'center' ], [ 'justify-content', 'center' ] ].map( ( [ property, value ] ) => ( { property, draft: { [ WIDEST ]: value } } ) ) : [];
+	return [ ...layout, ...sized.map( ( property ) => {
 		const draft = Object.fromEntries( WIDTHS.map( ( w ) => {
 			const i = ( instances[ w ] || [] )[ 0 ];
 			if ( ! i ) {
@@ -43,13 +54,13 @@ function sizesOf( { sized, instances } ) {
 			return [ w, clean( i.styles?.[ `decl:${ side }` ] ) || clean( i.styles?.[ `decl:min-${ side }` ] ) ? ( 'width' === side ? i.box.w : i.box.h ) : null ];
 		} ) );
 		const drawn = Object.values( draft ).some( ( v ) => null !== v && 'none' !== v );
-		return drawn ? { property, draft } : null;
-	} ).filter( Boolean );
+		return drawn ? { property: 'width' === property && floor ? 'min-width' : property, draft } : null;
+	} ).filter( Boolean ) ];
 }
 
 // `read( part, instances )` gives a part's looks ({ property, draft: { width: value }, conflicts }) as no setting held any of them.
 export function beyondLooks( { part, entry, reads, read } ) {
-	const { selector, like = null, whole = false, sized = [], split = {}, odd = null, fills = null, glyphs = null } = 'string' === typeof entry ? { selector: entry } : entry;
+	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, fills = null, glyphs = null, reached = null } = 'string' === typeof entry ? { selector: entry } : entry;
 	const instances = reads[ part ] || {};
 	const out = [];
 	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...more } );
@@ -62,8 +73,18 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	if ( ! Object.values( instances ).some( ( l ) => l.length ) ) {
 		return out;
 	}
-	// The copy drawn apart, told at the widest width: its own looks go to its own selector and the others' to the part's.
 	const copies = instances[ WIDEST ] || [];
+	if ( first && copies.length > 1 ) {
+		const drawn = copies.map( ( c ) => new Map( read( part, { [ WIDEST ]: [ c ] } ).map( ( l ) => [ l.property, l.draft[ WIDEST ] ?? null ] ) ) );
+		for ( const property of new Set( drawn.flatMap( ( m ) => [ ...m.keys() ] ) ) ) {
+			const [ own, ...others ] = drawn.map( ( m ) => m.get( property ) ?? NOTHING[ property ] ?? null );
+			null !== own && ! same( own, others[ 0 ] ) && others.every( ( v ) => same( v, others[ 0 ] ) ) && put( { property, draft: { [ WIDEST ]: own } }, { selector: first, direct: true } );
+		}
+	}
+	if ( ! selector ) {
+		return out;
+	}
+	// The copy drawn apart, told at the widest width: its own looks go to its own selector and the others' to the part's.
 	const oddAt = odd ? copies.map( ( c ) => read( part, { [ WIDEST ]: [ c ] } ) ) : [];
 	const odds = new Map();
 	for ( const property of new Set( oddAt.flat().map( ( l ) => l.property ) ) ) {
@@ -82,12 +103,23 @@ export function beyondLooks( { part, entry, reads, read } ) {
 		undefined !== its.draft[ WIDEST ] && put( its, { selector: odd, direct: true } );
 	} );
 	const base = like ? read( like, reads[ like ] || {} ) : null;
-	for ( const look of looks ) {
+	// The copies of a part in a state of its own and not: what they share is the part's, what they do not is the state's and the others'.
+	const states = reached ? reads[ reached.of ] || {} : {};
+	const shownBy = ( property, l ) => read( part, l ).find( ( x ) => property === x.property );
+	const valueOf = ( property, copy ) => shownBy( property, { [ WIDEST ]: [ copy ] } )?.draft?.[ WIDEST ] ?? null;
+	const apart = ( property ) => ( states[ WIDEST ] || [] ).flatMap( ( c, n, all ) => ( same( valueOf( property, c ), valueOf( property, all[ 0 ] ) ) ? [] : [ n ] ) );
+	for ( const look of looks.filter( ( l ) => ! leave.includes( l.property ) ) ) {
+		const others = reached ? apart( look.property ) : [];
+		if ( others.length ) {
+			put( look, { selector: reached.selector } );
+			put( shownBy( look.property, Object.fromEntries( Object.entries( states ).map( ( [ w, l ] ) => [ w, l.filter( ( c, n ) => others.includes( n ) ) ] ) ) ) ?? { property: look.property, draft: { [ WIDEST ]: NOTHING[ look.property ] ?? null } } );
+			continue;
+		}
 		if ( ! like || ! same( look.draft, base.find( ( b ) => b.property === look.property )?.draft ) ) {
 			put( look, { ...( split[ look.property ] ? { selector: split[ look.property ] } : {} ), ...( like || whole ? { direct: true } : {} ) } );
 		}
 	}
-	Object.entries( NOTHING ).filter( ( [ property ] ) => ( whole || base?.some( ( b ) => b.property === property ) ) && ! looks.some( ( l ) => l.property === property ) ).forEach( ( [ property, value ] ) => put( { property, draft: { [ WIDEST ]: value } }, { direct: true } ) );
+	Object.entries( NOTHING ).filter( ( [ property ] ) => ! leave.includes( property ) && ( whole || base?.some( ( b ) => b.property === property ) ) && ! looks.some( ( l ) => l.property === property ) ).forEach( ( [ property, value ] ) => put( { property, draft: { [ WIDEST ]: value } }, { direct: true } ) );
 	sizesOf( { sized, instances } ).forEach( ( look ) => put( look, { direct: true, sized: true } ) );
 	if ( fills ) {
 		const draft = Object.fromEntries( WIDTHS.map( ( w ) => {
@@ -103,5 +135,5 @@ export function beyondLooks( { part, entry, reads, read } ) {
 // The look name of a sign a copy of a part holds.
 export const GLYPH = '(glyph)';
 
-// The rule that draws a sign in the middle of an element the live block prints empty, or null where its selector is not safe CSS.
-export const glyphRule = ( selector, sign ) => `& ${ selector }::before { content: "${ [ ...sign ].map( ( c ) => `\\${ c.codePointAt( 0 ).toString( 16 ) } ` ).join( '' ).trimEnd() }"; } & ${ selector } { display: inline-flex; align-items: center; justify-content: center; }`;
+// The rules that draw a sign in the middle of an element the live block prints empty: the sign on its own copy, then the centring every copy shares.
+export const glyphRules = ( selector, sign ) => [ `& ${ selector }::before { content: "${ [ ...sign ].map( ( c ) => `\\${ c.codePointAt( 0 ).toString( 16 ) } ` ).join( '' ).trimEnd() }"; }`, `& ${ selector.replace( /:nth-child\(\d+\)/, '' ) } { display: inline-flex; align-items: center; justify-content: center; }` ];

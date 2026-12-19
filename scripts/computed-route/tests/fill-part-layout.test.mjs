@@ -109,7 +109,7 @@ const db = { prepare: ( sql ) => ( { get: () => 1, all: () => [], run: () => {},
 const write = ( rules, cap ) => partCssWrites( { looks: [], layouts: [ { surface: 's', block: 'sgs/x', rules } ], nodes: [ { name: 'sgs/x', index: 0, parent: null, targets: [] } ], flat: [ { name: 'sgs/x', attributes: {} } ], refOf: () => 'n1', reads: { widths: {} }, db, unmapped: [], cap, sheet: () => [] } );
 test( 'a layout is written as scoped Custom CSS, above the block\'s own rule for the class', () => {
 	const got = write( [ { sel: '.sgs-x__card', css: { 1440: { display: 'grid', gap: '0' }, 375: { display: 'grid', gap: '4px' } } } ] );
-	assert.match( got.rules[ 0 ].css, /^& \.sgs-x__card\.sgs-x__card \{ display: grid; gap: 0; \} @media [^{]+\{ ?& \.sgs-x__card\.sgs-x__card \{ gap: 4px; \} ?\}$/ );
+	assert.match( got.rules[ 0 ].css, /^& \.sgs-x__card \{ display: grid; gap: 0; \} @media [^{]+\{ ?& \.sgs-x__card \{ gap: 4px; \} ?\}$/ );
 	assert.equal( got.gaps[ 0 ].control[ 0 ], 'its place and arrangement on sgs/x .sgs-x__card' );
 	assert.ok( got.writes.length );
 } );

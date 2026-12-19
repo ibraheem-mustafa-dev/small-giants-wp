@@ -1,39 +1,284 @@
 [
-	{"file": "lib/fill-part-css.mjs", "find": "if ( 1 !== recs.length ||", "replace": "if ( ! recs.length ||", "why": "two blocks of the kind are written"},
-	{"file": "lib/fill-part-css.mjs", "find": " && ! look.conflicts?.length ?", "replace": " ?", "why": "a look the draft draws two ways is written"},
-	{"file": "lib/fill-part-css.mjs", "find": "( WRITES.includes( look.property ) ||", "replace": "( true ||", "why": "a layout, margin or timing is written"},
-	{"file": "lib/fill-part-css.mjs", "find": "keys.some( ( k ) => taken.has( k ) )", "replace": "false", "why": "one draft element's look is written twice"},
-	{"file": "lib/fill-part-css.mjs", "find": "look.beyond ? new Set() :", "replace": "", "why": "a part beyond its settings is taken as held"},
-	{"file": "lib/fill-part-css.mjs", "find": "[ look.part, ...( look.shares || [] ) ]", "replace": "[ look.part ]", "why": "a setting of another part on the same element is missed"},
-	{"file": "lib/fill-part-css.mjs", "find": "props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''", "replace": "props FROM setting_placements WHERE block_slug = ? AND part = ?", "why": "a hover setting holds the resting look"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( of( 'border-width' ) ) {", "replace": "if ( false ) {", "why": "a drawn line loses its style"},
-	{"file": "lib/fill-part-css.mjs", "find": "'border-color' === property && widthHeld;", "replace": "true;", "why": "a style with no width draws a medium line"},
-	{"file": "lib/fill-part-css.mjs", "find": "&& 'border-radius' !== p ) :", "replace": ") :", "why": "a corner setting counts as a line"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( 'background-color' === property && all.some(", "replace": "if ( false && all.some(", "why": "a clear ground is not written"},
-	{"file": "lib/fill-part-css.mjs", "find": "return said.length > 0 || ! all.every( ( [ w, v ] )", "replace": "return ! all.every( ( [ w, v ] )", "why": "a stylesheet's own text colour keeps"},
-	{"file": "lib/fill-part-css.mjs", "find": "return said.length > 0 || ! all.every( ( [ , v ] )", "replace": "return true || ! all.every( ( [ , v ] )", "why": "a look that paints nothing is written"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( 1 === said.length && said[ 0 ] === property && all", "replace": "if ( false && all", "why": "a value the stylesheet already states is written"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {", "replace": "if ( false ) {", "why": "an unsafe value is written"},
-	{"file": "lib/fill-part-css.mjs", "find": "sel: doubled( sel ), props", "replace": "sel, props", "why": "the rule stands no higher than the block's own"},
-	{"file": "lib/fill-part-css.mjs", "find": "d.values[ w ] !== d.values[ 1440 ]", "replace": "true", "why": "a device value equal to desktop's is repeated"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( out.bytes + bytes > cap ) {", "replace": "if ( false ) {", "why": "the page's Custom CSS cap is passed"},
-	{"file": "lib/fill-part-css.mjs", "find": "1 === at.length && ", "replace": "at.length && ", "why": "a part with two places takes the first"},
-	{"file": "lib/fill-part-css.mjs", "find": "for ( let at = rec; at; at = nodes.find( ( n ) => n.index === at.parent ) ) {", "replace": "for ( let at = rec; at; at = null ) {", "why": "a block with no read of its own has nothing to compare with"},
-	{"file": "lib/fill-part-css.mjs", "find": "out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );", "replace": "", "why": "an answered look stays in the list"},
-	{"file": "lib/fill-part-look.mjs", "find": "other !== part && [ ...l ].some(", "replace": "[ ...l ].some(", "why": "a part shares its element with itself"},
-	{"file": "lib/fill-part-look.mjs", "find": "build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ", "replace": "build.noSetting.filter( ( n ) => ", "why": "a hover look is written at rest"},
-	{"file": "lib/fill-part-css.mjs", "find": "return `& ${ strong }::${ 'after' === mark.side ? 'after' : 'before' } {", "replace": "return `& ${ strong }::before {", "why": "a drawing after the words is drawn before them"},
-	{"file": "lib/fill-part-css.mjs", "find": "background-color: currentColor; -webkit-mask: ${ mask }; mask: ${ mask }; }`;", "replace": "background-color: currentColor; }`;", "why": "the box is painted solid instead of through the drawing"},
-	{"file": "lib/fill-part-css.mjs", "find": "const own = cls && sheet( block ).some(", "replace": "const own = false && sheet( block ).some(", "why": "a class the block already draws a mark on gets a second one"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( ! decls.size && ! icons.length && ! placing.length ) {", "replace": "if ( ! decls.size && ! placing.length ) {", "why": "a part with a drawing and no other look is skipped"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( ! SAFE_SLOT.test( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {", "replace": "if ( ! ( mark?.w > 0 ) ) {", "why": "an unsafe selector or a flat box is written"},
-	{"file": "data/part-live-selectors.json", "find": ".sgs-account__od-box.sgs-account__od-box:not(.sgs-account__od-box--text)", "replace": ".sgs-account__od-box:not(.sgs-account__od-box--text)", "why": "the totals box rule ties with the rule the plain boxes share, so the later one wins by order"},
-	{"file": "lib/fill-part-look.mjs", "find": "&& ! beyond[ n.part ]?.whole", "replace": "", "why": "a part written whole gets a second rule from its own rows"},
-	{"file": "lib/fill-part-css.mjs", "find": "'.$1.$1$2' )", "replace": "'.$1$2' )", "why": "a rule on a state named by an attribute ties with the rule on the part at rest"},
-	{"file": "lib/fill-part-css.mjs", "find": "own.includes( d ) || ( undefined !== at( d, w ) && before.has( familyKey( d.property ) ) )", "replace": "own.includes( d )", "why": "a later rule loses to an earlier rule's narrower value inside the shared query"},
-	{"file": "lib/fill-part-css.mjs", "find": "|| ( restated.has( d ) && at( d, 375 ) !== at( d, 768 ) )", "replace": "", "why": "a value restated for tablets stands on phones too"},
-	{"file": "lib/fill-part-css.mjs", "find": "if ( ! best[ i + 1 ] || length < best[ i + 1 ].length ) {", "replace": "if ( ! best[ i + 1 ] ) {", "why": "neighbours never share a query"},
-	{"file": "lib/fill-part-css.mjs", "find": "changed( d, 768 ) && d.values[ 768 ] === d.values[ 375 ]", "replace": "false", "why": "equal tablet and phone values take a query each"},
-	{"file": "lib/fill-part-css.mjs", "find": "down === across ? down : `${ down } ${ across }`", "replace": "across", "why": "a part placed one way down and another across loses one"},
-	{"file": "lib/fill-part-css.mjs", "find": "look.shares?.length && boxed( look.shares ) && ! boxed( [ look.part ] )", "replace": "false", "why": "a card's border is written on the words inside it"}
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( 1 !== recs.length ||",
+		"replace": "if ( ! recs.length ||",
+		"why": "two blocks of the kind are written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": " && ! look.conflicts?.length ?",
+		"replace": " ?",
+		"why": "a look the draft draws two ways is written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": ": WRITES.includes( look.property ) ||",
+		"replace": ": true ||",
+		"why": "a layout, margin or timing is written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "keys.some( ( k ) => taken.has( k ) )",
+		"replace": "false",
+		"why": "one draft element's look is written twice"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "look.beyond ? new Set() :",
+		"replace": "",
+		"why": "a part beyond its settings is taken as held"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "[ look.part, ...( look.shares || [] ) ]",
+		"replace": "[ look.part ]",
+		"why": "a setting of another part on the same element is missed"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "props FROM setting_placements WHERE block_slug = ? AND part = ? AND state = ''",
+		"replace": "props FROM setting_placements WHERE block_slug = ? AND part = ?",
+		"why": "a hover setting holds the resting look"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( of( 'border-width' ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a drawn line loses its style"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "'border-color' === property && widthHeld;",
+		"replace": "true;",
+		"why": "a style with no width draws a medium line"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "&& 'border-radius' !== p ) :",
+		"replace": ") :",
+		"why": "a corner setting counts as a line"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( 'background-color' === property && all.some(",
+		"replace": "if ( false && all.some(",
+		"why": "a clear ground is not written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "return said.length > 0 || ! all.every( ( [ w, v ] )",
+		"replace": "return ! all.every( ( [ w, v ] )",
+		"why": "a stylesheet's own text colour keeps"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "return said.length > 0 || ! all.every( ( [ , v ] )",
+		"replace": "return true || ! all.every( ( [ , v ] )",
+		"why": "a look that paints nothing is written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( 1 === said.length && said[ 0 ] === property && all",
+		"replace": "if ( false && all",
+		"why": "a value the stylesheet already states is written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "an unsafe value is written"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "ordered.push( { sel: single( sel ), props } )",
+		"replace": "ordered.push( { sel, props } )",
+		"why": "a class is named twice, eating the page's Custom CSS cap"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "d.values[ w ] !== d.values[ 1440 ]",
+		"replace": "true",
+		"why": "a device value equal to desktop's is repeated"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( out.bytes + bytes > cap ) {",
+		"replace": "if ( false ) {",
+		"why": "the page's Custom CSS cap is passed"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "1 === at.length && ",
+		"replace": "at.length && ",
+		"why": "a part with two places takes the first"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "for ( let at = rec; at; at = nodes.find( ( n ) => n.index === at.parent ) ) {",
+		"replace": "for ( let at = rec; at; at = null ) {",
+		"why": "a block with no read of its own has nothing to compare with"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );",
+		"replace": "",
+		"why": "an answered look stays in the list"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "other !== part && [ ...l ].some(",
+		"replace": "[ ...l ].some(",
+		"why": "a part shares its element with itself"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ",
+		"replace": "build.noSetting.filter( ( n ) => ",
+		"why": "a hover look is written at rest"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "return `& ${ single( sel ) }::${ 'after' === mark.side ? 'after' : 'before' } {",
+		"replace": "return `& ${ single( sel ) }::before {",
+		"why": "a drawing after the words is drawn before them"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "background-color: currentColor; -webkit-mask: ${ mask }; mask: ${ mask }; }`;",
+		"replace": "background-color: currentColor; }`;",
+		"why": "the box is painted solid instead of through the drawing"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "const own = cls && sheet( block ).some(",
+		"replace": "const own = false && sheet( block ).some(",
+		"why": "a class the block already draws a mark on gets a second one"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( ! decls.size && ! narrower.size && ! hovers.size && ! icons.length && ! placing.length ) {",
+		"replace": "if ( ! decls.size && ! narrower.size && ! hovers.size && ! placing.length ) {",
+		"why": "a part with a drawing and no other look is skipped"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( ! SAFE_SLOT.test( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {",
+		"replace": "if ( ! ( mark?.w > 0 ) ) {",
+		"why": "an unsafe selector or a flat box is written"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "&& ! beyond[ n.part ]?.whole",
+		"replace": "",
+		"why": "a part written whole gets a second rule from its own rows"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "own.includes( d ) || ( undefined !== at( d, w ) && before.has( familyKey( d.property ) ) )",
+		"replace": "own.includes( d )",
+		"why": "a later rule loses to an earlier rule's narrower value inside the shared query"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "|| ( restated.has( d ) && at( d, 375 ) !== at( d, 768 ) )",
+		"replace": "",
+		"why": "a value restated for tablets stands on phones too"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "if ( ! best[ i + 1 ] || length < best[ i + 1 ].length ) {",
+		"replace": "if ( ! best[ i + 1 ] ) {",
+		"why": "neighbours never share a query"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "changed( d, 768 ) && d.values[ 768 ] === d.values[ 375 ]",
+		"replace": "false",
+		"why": "equal tablet and phone values take a query each"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "down === across ? down : `${ down } ${ across }`",
+		"replace": "across",
+		"why": "a part placed one way down and another across loses one"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "look.shares?.length && ! boxed( [ look.part ] ) &&",
+		"replace": "false &&",
+		"why": "a card's border is written on the words inside it"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "'hover' === look.state ? hovers : look.beyond ? narrower : decls",
+		"replace": "'hover' === look.state ? hovers : decls",
+		"why": "a narrower part is written before the part the settings reach, which then wins"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "JSON.stringify( [ still, values ] )",
+		"replace": "JSON.stringify( values )",
+		"why": "a part that keeps still joins the rule of one that moves, before the wider rule that moves it"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": ".sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) )",
+		"replace": "",
+		"why": "the same hover in another order takes a rule of its own"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "HOVERED.has( look.property ) :",
+		"replace": "true :",
+		"why": "a padding is written under the pointer"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "${ 'hover' === look.state ? 'hover' : '' }",
+		"replace": "",
+		"why": "a resting look stands in for the hover of the same property"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": ".filter( ( r ) => ! r.includes( '@media' ) )",
+		"replace": "",
+		"why": "a rule with widths is written twice"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "> cap ? tight( whole ) : whole",
+		"replace": "> cap ? whole : whole",
+		"why": "rules a little past the cap are all dropped"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": ".sort( ( a, b ) => a.still - b.still )",
+		"replace": "",
+		"why": "a still part of one surface comes before a moving part of the next"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "(?:padding|margin|border-width):",
+		"replace": "[a-z]:",
+		"why": "repeated grid tracks lose half of them"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "i % 2 ? t :",
+		"replace": "false ? t :",
+		"why": "quoted text loses its spaces"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "&& Object.values( l.draft || {} ).some( ( v ) => null !== v ) ) ) {",
+		"replace": ") ) {",
+		"why": "a look the boxed part has no value for is written by neither"
+	},
+	{
+		"file": "lib/fill-width-ladder.mjs",
+		"find": "SAFE_SLOT = /^[\\w\\s.$^#>",
+		"replace": "SAFE_SLOT = /^[\\w\\s.#>",
+		"why": "a field named by the end of its name is dropped"
+	}
 ]

@@ -14,12 +14,11 @@ import { breakpointSteps } from './fill-values.mjs';
 import { mediaRule, scopedCssPuts, snapThreshold, snapEntry, TIER_RANGES } from './fill-width-gate.mjs';
 import { rowTarget } from './fill-regap.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
+import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
 
 // The writes whose value a read width stands for: a per-device or single value written from the tier reads.
 const READ_HOW = [ 'tiers', 'single' ];
 const TIER_READ = { mobile: 375, tablet: 768, desktop: 1440 };
-const SAFE_VALUE = /^[\w\s#%.,()+/"'-]*$/;
-const SAFE_SLOT = /^[\w\s.#>:()+~[\]="'*-]*$/;
 
 // A value that is the draft's own fluid expression: repeat(auto-fill | auto-fit, ...), clamp(), min(), max(), calc() or a vw length.
 // The browser works it out at every width, so it reproduces the draft's sweep where per-tier values cannot.

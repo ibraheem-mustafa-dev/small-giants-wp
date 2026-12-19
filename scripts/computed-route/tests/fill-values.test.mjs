@@ -141,3 +141,8 @@ test( 'a missing reading (the element not rendered at a width) is skipped, not l
 	const s = series( ( w ) => ( w < 700 ? undefined : '20px' ) );
 	assert.deepEqual( breakpointSteps( 'font-size', s ), [] );
 } );
+
+test( 'MUST FAIL with half a pixel allowed on every range: a letter spacing that steps with its font is no fluid value', () => {
+	assert.equal( fitFluid( at( ( w ) => ( w < 768 ? -1.15 : w < 1024 ? -1.4 : -1.8 ) ) ), null );
+	assert.ok( fitFluid( at( ( w ) => -0.5 - w * 0.0006 ) ), 'one that does slide still is' );
+} );

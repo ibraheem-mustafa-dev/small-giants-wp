@@ -88,6 +88,14 @@ const WORDING = [
 		'New password (leave blank to leave unchanged)',
 	],
 	[
+		'newPasswordPlaceholder',
+		__(
+			'New password field placeholder (account details and reset form)',
+			'sgs-blocks'
+		),
+		'',
+	],
+	[
 		'confirmPasswordLabel',
 		__( 'Confirm new password field label', 'sgs-blocks' ),
 		'Confirm new password',

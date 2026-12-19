@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { GLYPH, beyondLooks, glyphRule, oddOne } from '../lib/part-look-beyond.mjs';
+import { GLYPH, beyondLooks, glyphRules, oddOne } from '../lib/part-look-beyond.mjs';
 import { partsOfView, readOpenedViews } from '../lib/part-look-signed-in.mjs';
 
 const W = [ 1440, 768, 375 ];
@@ -29,6 +29,8 @@ test( 'a part beside another: only what differs is written, and what it takes of
 	assert.equal( find( got, 'box-shadow' ).draft[ 1440 ], 'none' );
 	assert.ok( got.every( ( l ) => l.direct && l.like ) );
 	assert.equal( find( got, 'text-transform' ), undefined, 'a look neither draws is left alone' );
+	const kept = looks( { selector: '.on', like: 'link', leave: [ 'color', 'box-shadow' ] }, { p: every( [ inst( { color: '#222' } ) ] ), link: every( [ inst( { color: '#111', 'box-shadow': '0 0 1px red' } ) ] ) } );
+	assert.deepEqual( kept, [], 'a look it leaves to that part is neither written nor taken off' );
 } );
 
 test( 'a part wearing a look of the theme\'s is written whole', () => {
@@ -59,6 +61,15 @@ test( 'the one copy drawn apart keeps its look, and the others theirs', () => {
 	assert.equal( looks( { selector: '.step', split: { color: '.done' } }, { p: every( [ inst( { color: '#111' } ) ] ) } )[ 0 ].selector, '.done' );
 } );
 
+test( 'MUST FAIL: what every copy of a part shares is the part\'s; what only the reached ones wear is that state\'s, and the others\' is the part\'s', () => {
+	const entry = { selector: '.bar', reached: { of: 'mark', selector: '.done .bar' } };
+	const same = looks( entry, { p: every( [ inst( { 'background-color': '#fff' } ) ] ), mark: every( [ inst( { 'background-color': '#fff' } ), inst( { 'background-color': '#fff' } ) ] ) } );
+	assert.deepEqual( same.map( ( l ) => l.selector ), [ '.bar' ], 'an undone step\'s disc is drawn as a done one\'s' );
+	const apart = looks( entry, { p: every( [ inst( { 'background-color': '#111' } ) ] ), mark: every( [ inst( { 'background-color': '#111' } ), inst( { 'background-color': '#ddd' } ) ] ) } );
+	assert.equal( find( apart, 'background-color', '.done .bar' ).draft[ 1440 ], '#111' );
+	assert.equal( find( apart, 'background-color', '.bar' ).draft[ 1440 ], '#ddd' );
+} );
+
 test( 'a part as wide as the part it fills is drawn right across at that width', () => {
 	const at = ( w ) => [ inst( {}, { box: { x: 0, y: 0, w, h: 40 } } ) ];
 	const got = looks( { selector: '.again', fills: 'room' }, { p: { 1440: at( 400 ), 768: at( 180 ), 375: at( 180 ) }, room: every( at( 400 ) ) } );
@@ -70,7 +81,8 @@ test( 'the sign each copy holds is drawn in the same place; words and numbers ar
 	const marks = [ '✓', '3', 'ok', '●' ].map( ( text ) => inst( {}, { text } ) );
 	const got = looks( { selector: '.bar', glyphs: { of: 'mark', selector: '.step:nth-child({n}) .bar' } }, { mark: every( marks ) } );
 	assert.deepEqual( got.map( ( l ) => [ l.property, l.selector, l.draft[ 1440 ] ] ), [ [ GLYPH, '.step:nth-child(1) .bar', '✓' ], [ GLYPH, '.step:nth-child(4) .bar', '●' ] ] );
-	assert.match( glyphRule( '.bar', '✓' ), /\.bar::before \{ content: "\\2713"; \}/ );
+	assert.equal( glyphRules( '.bar', '✓' )[ 0 ], '& .bar::before { content: "\\2713"; }' );
+	assert.equal( glyphRules( '.step:nth-child(1) .bar', '✓' )[ 1 ], glyphRules( '.step:nth-child(2) .bar', '✦' )[ 1 ], 'the centring is one rule for every copy' );
 } );
 
 test( 'a view opened in place is read after the tab that holds its opener, and each part is read in its own view', async () => {
@@ -93,11 +105,29 @@ test( 'every entry beyond the settings names parts that have a locator, and ever
 	const known = new Set( Object.values( groups ).flatMap( ( g ) => [ ...Object.keys( g.parts ), ...Object.keys( g.viewParts || {} ) ] ) );
 	for ( const entries of Object.values( json( 'part-live-selectors.json' ).beyondSettings ) ) {
 		for ( const [ part, e ] of Object.entries( entries ) ) {
-			[ part, e.like, e.fills, e.glyphs?.of ].filter( Boolean ).forEach( ( p ) => assert.ok( known.has( p ), `${ p } has a locator` ) );
+			[ part, e.like, e.fills, e.glyphs?.of, e.reached?.of ].filter( Boolean ).forEach( ( p ) => assert.ok( known.has( p ), `${ p } has a locator` ) );
 		}
 	}
 	for ( const g of Object.values( groups ) ) {
 		const views = new Set( Object.values( g.parts ).map( ( p ) => p.view ?? 'tab' ) );
 		Object.entries( g.opens || {} ).forEach( ( [ view, part ] ) => assert.ok( views.has( view ) && g.parts[ part ], `${ view } is opened by ${ part }` ) );
 	}
+} );
+
+test( 'MUST FAIL: a look the first copy alone draws goes to the first copy, and an entry with no selector writes nothing else', () => {
+	const s = ( v ) => inst( { color: '#111', ...( v ? { 'box-shadow': v } : {} ) } );
+	const entry = { first: '.card:first-child' };
+	assert.deepEqual( looks( entry, { p: every( [ s( '6px 6px red' ), s() ] ) } ).map( ( l ) => [ l.selector, l.property, l.draft[ 1440 ], l.direct ] ), [ [ '.card:first-child', 'box-shadow', '6px 6px red', true ] ] );
+	assert.deepEqual( looks( entry, { p: every( [ s(), s( '6px 6px red' ) ] ) } ).map( ( l ) => l.draft[ 1440 ] ), [ 'none' ] );
+	assert.deepEqual( looks( entry, { p: every( [ s( 'a' ), s( 'b' ), s( 'c' ) ] ) } ), [], 'others that differ between them say nothing of the first' );
+	assert.deepEqual( looks( entry, { p: every( [ s( 'a' ) ] ) } ), [], 'one copy is no first of several' );
+} );
+
+test( 'a small mark of a stated height keeps its words where the draft centres them, and a least width stays one', () => {
+	const mark = ( styles, over = {} ) => every( [ inst( {}, { text: '2', styles: { 'decl:min-width': '24px', 'decl:height': '24px', display: 'flex', 'align-items': 'center', 'justify-content': 'center', ...styles }, box: { x: 0, y: 0, w: 24, h: 24 }, ...over } ) ] );
+	const got = ( p ) => looks( { selector: '.count', sized: [ 'width', 'height' ] }, { p } ).map( ( l ) => [ l.property, l.draft[ 1440 ] ] );
+	assert.deepEqual( got( mark( {} ) ), [ [ 'display', 'flex' ], [ 'align-items', 'center' ], [ 'justify-content', 'center' ], [ 'min-width', 24 ], [ 'height', 24 ] ] );
+	assert.deepEqual( got( mark( { 'decl:width': '24px' } ) ).at( -2 ), [ 'width', 24 ], 'a stated width is one' );
+	assert.deepEqual( got( mark( { 'align-items': 'normal' } ) ).map( ( l ) => l[ 0 ] ), [ 'min-width', 'height' ], 'words the draft does not centre' );
+	assert.deepEqual( got( mark( {}, { text: '' } ) ).map( ( l ) => l[ 0 ] ), [ 'min-width', 'height' ], 'a picture\'s frame has no words' );
 } );

@@ -12,6 +12,10 @@ namespace SGS\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
+// The save-time hooks run before any block renders, so the helpers they call load with this class.
+require_once __DIR__ . '/helpers-account-address-fields.php';
+require_once __DIR__ . '/helpers-account-gift-note.php';
+
 /** Extra hooks for sgs/account. */
 final class Account_Extras {
 

@@ -68,6 +68,7 @@ describe( 'woocommerce notices', () => {
 			const body = rule( '.wc-block-components-notice-banner > .wc-block-components-notice-banner__content .wc-forward' );
 			expect( body ).toContain( 'color: var(--wp--preset--color--text' );
 			expect( body ).toContain( '!important' ); // wc-blocks.css sets that colour with !important.
+			expect( body ).toMatch( /opacity:\s*1;/ ); // and fades the link to 70%, which reads as grey.
 		} );
 
 		test( 'the info icon is painted in the text colour for every variant, never the pale edge colour', () => {

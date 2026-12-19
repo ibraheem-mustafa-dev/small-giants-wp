@@ -5,6 +5,9 @@
 // the part shows hovered: the rendered value of what a hover rule changes, the resting value of the rest) and its resting
 // `styles.transform` (a preset's hover lift is compared with it). An element the page does not hold keeps no `hover`, which the
 // preset matcher treats as unread. No pointer is put anywhere.
+// Every located instance also gains `hovered`, { changed, styles, transition }: the HOVER_LOOKS its own hover changes, its styles with those values
+// over them and its resting transition, so a hover look no setting holds is written too (lib/part-look-hover-css.mjs). An instance whose look
+// changes only through an element round it gains none: that hover is not the part's own.
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { declaredValues, openDevtools } from '../../parity/lib/devtools.mjs';
 import { HOVER_PROPS } from './fill-builtin-button.mjs';
@@ -16,6 +19,49 @@ export function selectorOfKey( key ) {
 	const steps = String( key ).split( '>' ).map( ( s ) => /^([a-z][a-z0-9-]*):(\d+)$/.exec( s ) );
 	return steps.length && steps.every( Boolean ) ? `body > ${ steps.map( ( [ , tag, i ] ) => `${ tag }:nth-child(${ Number( i ) + 1 })` ).join( ' > ' ) }` : null;
 }
+
+// The computed properties a hover changes, by the look each belongs to.
+const CHANGES = { 'background-color': 'background-color', color: 'color', 'border-top-color': 'border-color', 'box-shadow': 'box-shadow', 'text-decoration-line': 'text-decoration', opacity: 'opacity', transform: 'transform' };
+export const HOVER_LOOKS = Object.values( CHANGES );
+
+// In page: how each element can be hovered. 'own': a hover rule of the page names it as the element under the pointer; 'round': a hover rule
+// paints it through an element round it; 'control': no rule, but a control, which the draft's script may paint; 'none': nothing hovers it.
+export const hoverReach = ( selectors ) => {
+	const rules = [];
+	const split = ( text ) => {
+		const out = [ '' ];
+		let depth = 0;
+		for ( const c of text ) {
+			depth += '(['.includes( c ) ? 1 : ')]'.includes( c ) ? -1 : 0;
+			',' === c && 0 === depth ? out.push( '' ) : ( out[ out.length - 1 ] += c );
+		}
+		return out.map( ( s ) => s.trim() );
+	};
+	const walk = ( list ) => [ ...list ].forEach( ( r ) => {
+		r.selectorText?.includes( ':hover' ) && rules.push( ...split( r.selectorText ).filter( ( s ) => s.includes( ':hover' ) ) );
+		r.cssRules && walk( r.cssRules );
+	} );
+	[ ...document.styleSheets ].forEach( ( sheet ) => {
+		try {
+			walk( sheet.cssRules );
+		} catch {
+			// a stylesheet of another site shows no rules
+		}
+	} );
+	const matches = ( el, sel ) => {
+		try {
+			return el.matches( sel.replace( /:hover/g, ':is(*)' ) );
+		} catch {
+			return false;
+		}
+	};
+	const last = ( sel ) => sel.replace( /\([^()]*\)/g, ( m ) => m.replace( /[\s>+~]/g, '_' ) ).split( /[\s>+~]+/ ).pop();
+	return selectors.map( ( selector ) => {
+		const el = document.querySelector( selector );
+		const hits = el ? rules.filter( ( r ) => matches( el, r ) ) : [];
+		return hits.some( ( r ) => last( r ).includes( ':hover' ) ) ? 'own' : hits.length ? 'round' : el?.matches( 'a, button, input, select, textarea, summary, label, [role="button"], [tabindex]' ) ? 'control' : 'none';
+	} );
+};
 
 const restOf = ( [ selector, props ] ) => {
 	const el = document.querySelector( selector );
@@ -29,17 +75,26 @@ const restOf = ( [ selector, props ] ) => {
 // A look the state reader read under the hover state alone, on the element itself (a pseudo-element's or a combined state's is not an instance's hover).
 const isHover = ( look ) => ! look.pseudo && 1 === look.states.length && 'hover' === look.states[ 0 ];
 
-// Gives every located instance of `parts` in `found` ({ part: [ instance ] }, changed in place) its hovered look, read by the main state
-// reader on `page` against `rows` (the state vocabulary: lib/db.mjs::statesVocabulary(db).rows).
-export async function readHover( { page, found, parts, rows, log = () => {} } ) {
-	const jobs = [];
-	for ( const part of parts ) {
-		( found[ part ] || [] ).forEach( ( instance, i ) => {
+// Gives every located instance in `found` ({ part: [ instance ] }, changed in place) its own hover (`hovered`), and those of `parts` the whole
+// hovered look (`hover`), read by the main state reader on `page` against `rows` (the state vocabulary: lib/db.mjs::statesVocabulary(db).rows).
+export async function readHover( { page, found, parts = [], rows, log = () => {} } ) {
+	const all = [];
+	for ( const [ part, list ] of Object.entries( found ) ) {
+		list.forEach( ( instance, i ) => {
 			const selector = selectorOfKey( instance.key );
-			selector && jobs.push( { id: `${ part }#${ i }`, finder: selector, instance } );
+			selector && all.push( { id: `${ part }#${ i }`, finder: selector, instance, whole: parts.includes( part ) } );
 		} );
 	}
-	if ( ! jobs.length || ! rows?.length ) {
+	if ( ! all.length || ! rows?.length ) {
+		return;
+	}
+	const reach = await page.evaluate( hoverReach, all.map( ( j ) => j.finder ) );
+	all.forEach( ( job, i ) => {
+		job.reach = reach[ i ];
+		'none' === job.reach && ( job.instance.hovered = { changed: [], styles: job.instance.styles, transition: null } );
+	} );
+	const jobs = all.filter( ( j ) => j.whole || [ 'own', 'control' ].includes( j.reach ) );
+	if ( ! jobs.length ) {
 		return;
 	}
 	const resolveSrc = resolveFinder.toString();
@@ -53,22 +108,28 @@ export async function readHover( { page, found, parts, rows, log = () => {} } ) 
 		}
 		const read = await readStates( { page, cdp, jobs: present, rows, rest, resolveSrc, log, draftTokens: true } );
 		for ( const job of present ) {
-			const resting = await page.evaluate( restOf, [ job.finder, [ ...new Set( [ ...HOVER_PROPS, 'transform' ] ) ] ] );
+			const resting = await page.evaluate( restOf, [ job.finder, [ ...new Set( [ ...HOVER_PROPS, ...Object.keys( CHANGES ), 'transition' ] ) ] ] );
 			if ( ! resting ) {
 				continue;
 			}
 			const rendered = Object.assign( {}, ...( read.looks[ job.id ] || [] ).filter( isHover ).map( ( l ) => l.rendered || {} ) );
-			job.instance.styles = { ...job.instance.styles, transform: resting.transform };
-			job.instance.hover = Object.fromEntries( HOVER_PROPS.map( ( p ) => [ p, rendered[ p ] ?? resting[ p ] ] ) );
+			if ( 'round' !== job.reach ) {
+				const moved = Object.keys( CHANGES ).filter( ( p ) => undefined !== rendered[ p ] && rendered[ p ] !== resting[ p ] );
+				job.instance.hovered = { changed: moved.map( ( p ) => CHANGES[ p ] ), styles: { ...job.instance.styles, ...Object.fromEntries( moved.map( ( p ) => [ p, rendered[ p ] ] ) ) }, transition: /[1-9]/.test( String( resting.transition ).replace( /cubic-bezier\([^)]*\)/g, '' ) ) ? resting.transition : null };
+			}
+			if ( job.whole ) {
+				job.instance.styles = { ...job.instance.styles, transform: resting.transform };
+				job.instance.hover = Object.fromEntries( HOVER_PROPS.map( ( p ) => [ p, rendered[ p ] ?? resting[ p ] ] ) );
+			}
 		}
 		read.unreached.length && log( `hover of ${ [ ...new Set( read.unreached.map( ( u ) => u.id ) ) ].length } located elements has rules the page cannot enter: ${ read.unreached.slice( 0, 3 ).map( ( u ) => u.why ).join( '; ' ) }` );
 	} catch ( e ) {
-		log( `hover of ${ parts.join( ', ' ) } not read: ${ e.message.split( '\n' )[ 0 ] }` );
+		log( `hover of ${ [ ...new Set( jobs.map( ( j ) => j.id.split( '#' )[ 0 ] ) ) ].join( ', ' ) } not read: ${ e.message.split( '\n' )[ 0 ] }` );
 	} finally {
 		await cdp.detach().catch( () => {} );
 	}
 }
 
-// The parts the page read gives a hovered look: each declared built-in button's, and every other part a hover-state setting of the block
+// The parts the page read gives a whole hovered look: each declared built-in button's, and every other part a hover-state setting of the block
 // paints (hoverRowsOf), whose hovered values buildLook writes.
 export const hoverPartsOf = ( rows, builtin = [] ) => [ ...new Set( [ ...builtin.map( ( b ) => b.part ), ...hoverRowsOf( rows ).map( ( r ) => r.css_element ) ] ) ];

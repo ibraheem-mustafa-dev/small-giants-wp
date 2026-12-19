@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return ! ( of && out.includes( of ) && norm( of.textContent ) === norm( el.textContent ) );",
+		"replace": "return true;",
+		"why": "the bare span holding a filled-in count is read instead of its disc"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "out.includes( of ) && norm( of.textContent ) === norm( el.textContent )",
+		"replace": "out.includes( of )",
+		"why": "a digit beside other words gives way to the whole line"
+	}
+]

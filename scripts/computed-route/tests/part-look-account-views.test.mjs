@@ -143,6 +143,8 @@ test( 'MUST FAIL: the current tab marked by a line on one edge is the line indic
 	assert.deepEqual( one( modes( 'loginButtonScope', { accountSave: at( [ el( { styles: look } ) ] ) }, { 'my-account': signIn } ) ), { loginButtonScope: 'all-forms' } );
 	assert.deepEqual( one( modes( 'loginButtonScope', { accountSave: at( [ el( { styles: { ...look, 'background-color': 'rgb(249, 207, 110)' } } ) ] ) }, { 'my-account': signIn } ) ), {}, 'negative: a save button of another fill keeps the sign-in look to itself' );
 	assert.match( modes( 'loginButtonScope', { accountSave: at( [ el( { styles: look } ) ] ) } ).gaps[ 0 ].what, /was not read in this run/ );
+	assert.deepEqual( one( modes( 'loginButtonScope', { ...signIn, resetSubmit: at( [ el( { styles: look } ) ] ) } ) ), { loginButtonScope: 'all-forms' }, 'a sign-in page compares its own forgotten-password button, with no other page read' );
+	assert.deepEqual( one( modes( 'loginButtonScope', { ...signIn, resetSubmit: at( [ el( { styles: { ...look, 'border-top-left-radius': '999px' } } ) ] ) } ) ), {}, 'negative: a forgotten-password button of another shape' );
 	const fields = { fieldInput: at( [ el( { box: { w: 409, h: 48, y: 0 } } ), el( { box: { w: 409, h: 48, y: 60 } } ) ] ) };
 	assert.deepEqual( one( modes( 'loginButtonWidthType', { ...fields, loginButton: at( [ el( { box: { w: 409, h: 50, y: 200 } } ) ] ) } ) ), { loginButtonWidthType: 'full' } );
 	assert.deepEqual( one( modes( 'loginButtonWidthType', { ...fields, loginButton: at( [ el( { box: { w: 119, h: 50, y: 200 } } ) ] ) } ) ), {}, 'negative: a button narrower than its fields fits its words' );

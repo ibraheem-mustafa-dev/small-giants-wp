@@ -83,6 +83,14 @@ export function partResolver( { block, cal, db, snapshot, log = [] } ) {
 		block, cal, db, snapshot, log,
 		holds: ( row ) => !! placementOf( cal, row.attr_name ),
 		placement: ( row ) => placementOf( cal, row.attr_name ),
+		// Whether the block's measured default paints something of the row's property where the record places the setting, read by the same reader
+		// as the draft (`read`, lib/fill-part-look.mjs::primitive): a draft that paints nothing there is then a look to write. A line height is left
+		// out: every element inherits one, and what a draft's `normal` is as a number is read only for a listed part (lib/part-own-paint.mjs). So is a
+		// property the draft's element cannot show: how a picture fills its box (`object-fit`) on an element that is no picture.
+		paintsOwn: ( row, read, drawn = {} ) => 'line-height' !== row.css_property && ( 'object-fit' !== row.css_property || Object.values( drawn ).flat().some( ( i ) => /^(img|video|canvas)$/.test( i.tag ) ) ) && ( placementOf( cal, row.attr_name )?.slots || [] ).some( ( slot ) => {
+			const paint = cal.elements?.[ keyOfSlot( cal.elements, slot ) ];
+			return WIDTHS.some( ( w ) => paint?.[ String( w ) ] && ! [ undefined, null ].includes( read( row.css_property, paint[ String( w ) ], row ) ) );
+		} ),
 		resolve: ( input ) => resolveProperty( { node: { attributes: {} }, block, calibration: cal, db, snapshot, log, ...input } ),
 	};
 }

@@ -22,7 +22,8 @@ const px = ( v ) => {
 };
 
 // One sampled series ({ width: px number or "Npx" }, every FLUID_WIDTHS entry) as a straight line through its first and
-// last sample, or null: a missing or non-px sample, a constant, or any sample more than FLUID_TOL off the line.
+// last sample, or null: a missing or non-px sample, a constant, or any sample off the line by more than FLUID_TOL or 5% of the
+// samples' range, whichever is smaller (a letter spacing that steps with its font moves by less than a pixel in all, so half a pixel hides the steps).
 // Returns { slope (px per px of width), intercept (px), minPx, maxPx, clamp }.
 export function fitFluid( samples ) {
 	const ys = FLUID_WIDTHS.map( ( w ) => px( samples?.[ w ] ) );
@@ -32,7 +33,8 @@ export function fitFluid( samples ) {
 	const [ w0, w1 ] = [ FLUID_WIDTHS[ 0 ], FLUID_WIDTHS.at( -1 ) ];
 	const slope = ( ys.at( -1 ) - ys[ 0 ] ) / ( w1 - w0 );
 	const intercept = ys[ 0 ] - slope * w0;
-	if ( FLUID_WIDTHS.some( ( w, i ) => Math.abs( ys[ i ] - ( intercept + slope * w ) ) > FLUID_TOL ) ) {
+	const tol = Math.min( FLUID_TOL, ( Math.max( ...ys ) - Math.min( ...ys ) ) * 0.05 );
+	if ( FLUID_WIDTHS.some( ( w, i ) => Math.abs( ys[ i ] - ( intercept + slope * w ) ) > tol ) ) {
 		return null;
 	}
 	const [ minPx, maxPx ] = [ round( Math.min( ys[ 0 ], ys.at( -1 ) ) ), round( Math.max( ys[ 0 ], ys.at( -1 ) ) ) ];

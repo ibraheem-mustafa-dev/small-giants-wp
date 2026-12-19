@@ -150,10 +150,10 @@ export function orderStatusModes( { block = 'sgs/account', idx = null, reads = {
 
 // Every account view setting the signed-in read decides beyond the mode rules: the menu (accountMenuModes) and the order status words
 // (orderStatusModes), and the pages' own words, switches and places (lib/part-look-account-pages.mjs::accountPageModes), as one
-// { writes, gaps, settings }. `snapshot` is the site's design tokens, `icons` a map of glyph to icon name.
-export function accountViewModes( { block = 'sgs/account', tabs, menu, idx, reads, rows, stringKeys, snapshot = null, icons = {} } ) {
+// { writes, gaps, settings }. `snapshot` is the site's design tokens, `icons` a map of glyph to icon name, `linkOf` a draft link's site address.
+export function accountViewModes( { block = 'sgs/account', tabs, menu, idx, reads, rows, stringKeys, snapshot = null, icons = {}, linkOf = null } ) {
 	const status = orderStatusModes( { block, idx, reads, rows } );
-	const page = accountPageModes( { block, reads, rows, tabs, stringKeys, snapshot, icons, statusTable: status.table || [] } );
+	const page = accountPageModes( { block, reads, rows, tabs, stringKeys, snapshot, icons, linkOf, statusTable: status.table || [] } );
 	// Without a status table the badges say the status words themselves, and the table's gap row gives way to what they said.
 	if ( page.writes.some( ( w ) => 'orderStatusLabels' === w.attr ) ) {
 		status.gaps = [];

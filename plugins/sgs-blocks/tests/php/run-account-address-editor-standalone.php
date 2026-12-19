@@ -72,6 +72,8 @@ require_once $base . '/includes/account/helpers-account-signed-out.php';
 require_once $base . '/includes/account/class-account-strings.php';
 require_once $base . '/includes/account/class-account-endpoints.php';
 require_once $base . '/includes/account/class-account-extras.php';
+// Saving an address runs before any block renders, with only the files sgs-blocks.php loads.
+$loaded_with_class = function_exists( 'sgs_account_address_list_attr' ) && function_exists( 'sgs_account_gift_note_html' );
 foreach ( array( 'helpers-account-address-fields.php', 'helpers-account-address-editor.php' ) as $f ) {
 	if ( is_file( $base . '/includes/account/' . $f ) ) {
 		require_once $base . '/includes/account/' . $f;
@@ -86,6 +88,8 @@ function ok( bool $c, string $label ): void {
 		++$failures;
 	}
 }
+
+ok( $loaded_with_class, 'the class loads the helpers its save-time and order hooks call, so a save before any block renders finds them' );
 
 // -- the swap -------------------------------------------------------------
 use SGS\Blocks\Account_Endpoints;

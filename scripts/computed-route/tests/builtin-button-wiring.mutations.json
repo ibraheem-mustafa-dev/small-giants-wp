@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/part-look-run.mjs",
-		"find": "hover.length && await readHover( { page, found, parts: hover, rows: states, log } );",
+		"find": "states.length && await readHover( { page, found, parts: hover, rows: states, log } );",
 		"replace": "void hover;",
 		"why": "the part reader never hovers a part"
 	},

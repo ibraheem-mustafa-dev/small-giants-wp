@@ -326,7 +326,7 @@ export function tabRecord( found, list = false, empty = null, amount = false ) {
 // Returns the finds.
 export async function readView( { page, width, view, names, spec, parts, pages, hover = [], states = [], reads, filled, views, log = () => {} } ) {
 	const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
-	hover.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
+	states.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
 	mergeViewReads( { reads, filled, found, width, view, parts } );
 	( views[ view ] ??= {} )[ width ] = Object.values( found ).filter( ( l ) => l.length ).length;
 	return found;

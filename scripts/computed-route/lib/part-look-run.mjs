@@ -148,8 +148,8 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 
 // Reads every part of a locator group from a served draft at each width: { part: { width: [ { key, tag, text, box, styles } ] } }.
 // `files` are tried in order; a part no earlier file located is taken from a later one (the sign-in page's fields for the account).
-// `hover` names the parts whose instances are also read hovered, by the main state reader against `states` (the state vocabulary;
-// lib/part-look-hover.mjs: each gains `hover`).
+// `states` is the state vocabulary the main state reader hovers the located parts against, and `hover` names the parts that gain their whole
+// hovered look (lib/part-look-hover.mjs).
 // A spec with `probe: press` also presses a chip that is not pressed (lib/part-look-press.mjs): the read gains `chip-single` or `chip-multiple`;
 // one with `probe: tick` ticks its `probePart` and reads the parts it shows only ticked (lib/part-look-tick.mjs); one with `probe: choose`
 // presses the choice cards to tell the chosen one where the draft marks it by its look alone (lib/part-look-choose.mjs).
@@ -173,7 +173,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 				const { ctx, page } = await openPage( browser, { url, width, config: file === files[ 0 ] ? config : null } );
 				try {
 					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
-					hover.length && await readHover( { page, found, parts: hover, rows: states, log } );
+					states.length && await readHover( { page, found, parts: hover, rows: states, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
 					'tick' === spec.probe && await readTick( { page, found, spec, names, props: READ_PROPS, pages, log } );
 					'choose' === spec.probe && await readChoose( { page, found, spec, pages, log } );

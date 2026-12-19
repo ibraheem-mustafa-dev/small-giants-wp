@@ -29,7 +29,8 @@
 		"sgs/buybox": {
 			"add-to-cart": ".sgs-buybox .buybox__add-to-cart:not(.buybox__add-to-cart--flow-opener)",
 			"price": ".sgs-buybox .buybox__price--current",
-			"flow-opener": ".buybox__add-to-cart--flow-opener"
+			"flow-opener": ".buybox__add-to-cart--flow-opener",
+			"pick-tile": ".sgs-buybox__pick-box .sgs-option-picker--tile .sgs-option-picker__pill"
 		},
 		"sgs/cart": {
 			"itemThumb": ".sgs-cart__item > .sgs-cart__item-thumb",
@@ -39,6 +40,12 @@
 		"sgs/product-card": {
 			"box": ".product-card",
 			"wishlist": ".sgs-product-card__wishlist"
+		},
+		"woocommerce/cart": {
+			"primary-button": ".wp-block-woocommerce-proceed-to-checkout-block .wc-block-components-button"
+		},
+		"woocommerce/checkout": {
+			"primary-button": ".wc-block-components-checkout-place-order-button"
 		},
 		"woocommerce/product-filter-chips": {
 			"chip-list": ".wc-block-product-filter-chips__items",
@@ -78,11 +85,11 @@
 			"authTabOpen": { "selector": ".sgs-account__auth-tab[aria-selected=\"true\"]", "whole": true, "sized": [ "transform" ] },
 			"cardBox": ".sgs-account__orders-list .sgs-account__order",
 			"detailsFormBox": ".sgs-account__card.sgs-account__edit-card",
-			"detailsOptInLabel": { "selector": ".sgs-account__marketing-opt-in.sgs-account__marketing-opt-in > label", "like": "detailsPhoneLabel" },
-			"accountSave": { "selector": ".woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm button[type=\"submit\"]", "whole": true, "sized": [ "min-height" ] },
-			"detailsPasswordSave": { "selector": ".woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm button.sgs-account__save-password", "like": "accountSave" },
-			"addressSaveButton": { "selector": ".sgs-account__addr-form.sgs-account__addr-form.sgs-account__addr-form.sgs-account__addr-form button[name=\"save_address\"]", "whole": true, "sized": [ "min-height" ] },
-			"registerOptIn": { "selector": ".sgs-account__marketing-opt-in.sgs-account__marketing-opt-in > label", "like": "fieldLabel" },
+			"detailsOptInLabel": { "selector": ".sgs-account__marketing-opt-in > label", "like": "detailsPhoneLabel" },
+			"accountSave": { "selector": ".woocommerce-EditAccountForm button[type=\"submit\"]", "whole": true, "sized": [ "min-height" ] },
+			"detailsPasswordSave": { "selector": ".woocommerce-EditAccountForm button.sgs-account__save-password", "like": "accountSave" },
+			"addressSaveButton": { "selector": ".sgs-account__addr-form button[name=\"save_address\"]", "whole": true, "sized": [ "min-height" ] },
+			"registerOptIn": { "selector": ".sgs-account__marketing-opt-in > label", "like": "fieldLabel" },
 			"chip": ".sgs-account__od-status",
 			"orderStep": {
 				"selector": ".sgs-account__od-step",
@@ -92,7 +99,11 @@
 				"odd": ".sgs-account__od-step[aria-current=\"step\"]"
 			},
 			"orderStepBar": {
-				"selector": ".sgs-account__od-step--done .sgs-account__od-step-bar",
+				"selector": ".sgs-account__od-step-bar",
+				"reached": {
+					"of": "orderStepMark",
+					"selector": ".sgs-account__od-step--done .sgs-account__od-step-bar"
+				},
 				"sized": [
 					"width",
 					"height"
@@ -104,11 +115,12 @@
 			},
 			"orderStepLabel": ".sgs-account__od-step > span:nth-child(2)",
 			"orderStepNote": ".sgs-account__od-step-note",
+			"orderItemsHeading": ".sgs-account__od-items-title",
 			"orderItem": ".sgs-account__od-item",
 			"orderItemPhoto": ".sgs-account__od-item-photo",
 			"orderItemTotal": ".sgs-account__od-item-total",
 			"orderDetailBox": ".sgs-account__od-box",
-			"orderDetailTotalBox": ".sgs-account__od-box.sgs-account__od-box:not(.sgs-account__od-box--text)",
+			"orderDetailTotalBox": ".sgs-account__od-box:not(.sgs-account__od-box--text)",
 			"orderAgain": {
 				"selector": ".sgs-account__od-again-link",
 				"whole": true,
@@ -117,6 +129,9 @@
 				],
 				"fills": "orderTotalRow"
 			},
+			"orderFeeRow": ".sgs-account__od-row:not(.sgs-account__od-row--total)",
+			"orderFeeValue": ".sgs-account__od-row:not(.sgs-account__od-row--total) > span:last-child",
+			"orderTotalLabel": ".sgs-account__od-row--total > span:first-child",
 			"orderHelpLink": ".sgs-account__od-help-link",
 			"order-view": {
 				"selector": ".sgs-account__order-view",
@@ -131,15 +146,45 @@
 					"height"
 				]
 			},
+			"addressCard": {
+				"first": ".sgs-account__addr:first-child"
+			},
+			"addressAdd": {
+				"selector": ".sgs-account__addr--empty",
+				"like": "addressCard",
+				"leave": ["padding", "font-weight", "font-size"]
+			},
+			"addressCancel": {
+				"selector": ".sgs-account__wc .sgs-account__addr-actions a.sgs-account__addr-cancel",
+				"whole": true,
+				"sized": [
+					"min-height"
+				]
+			},
+			"addressPostcodeInput": {
+				"selector": ".sgs-account__addr-form input[name$=\"_postcode\"]",
+				"like": "addressInput"
+			},
+			"detailsGiven": {
+				"selector": "form.woocommerce-EditAccountForm .input-text",
+				"like": "addressInput"
+			},
+			"registerButton": {
+				"hover": ".woocommerce-form-register__submit"
+			},
+			"resetSubmit": {
+				"hover": "form.lost_reset_password button[type=\"submit\"]",
+				"like": "loginButton"
+			},
 			"menuActive": {
-				"selector": "nav.woocommerce-MyAccount-navigation li.is-active.is-active > a",
+				"selector": "nav.woocommerce-MyAccount-navigation li.is-active > a",
 				"like": "menuLink",
 				"sized": [
 					"transform"
 				]
 			},
 			"menuSignOut": {
-				"selector": "nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link--customer-logout.woocommerce-MyAccount-navigation-link--customer-logout > a",
+				"selector": "nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link--customer-logout > a",
 				"whole": true,
 				"sized": [
 					"min-height"

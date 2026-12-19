@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { COVERS, ICON_MARK } from './fill-part-look.mjs';
-import { GLYPH, glyphRule } from './part-look-beyond.mjs';
+import { GLYPH, glyphRules } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
 import { parseColour, toHex } from './normalise.mjs';
@@ -28,13 +28,16 @@ import { WIDTHS, answer } from './fill-regap.mjs';
 
 export const PASS = 'part-css';
 // The sizes a part beyond the settings may state (lib/part-look-beyond.mjs `sized`, `fills`).
-const SIZED = new Set( [ 'width', 'height', 'min-height', 'transform', 'display', 'justify-content', 'align-items' ] );
+const SIZED = new Set( [ 'width', 'min-width', 'height', 'min-height', 'transform', 'display', 'justify-content', 'align-items' ] );
+// The looks a part's hover may state (lib/part-look-hover-css.mjs), and the resting transition that goes with them.
+const HOVERED = new Set( [ 'background-color', 'color', 'border-color', 'box-shadow', 'text-decoration', 'transform', 'opacity' ] );
+const mayWrite = ( look ) => ( 'hover' === look.state ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
 export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
-const BOX_LOOK = /^(border(-|$)|background(-|$)|padding$|box-shadow$)/;
+export const BOX_LOOK = /^(border(-|$)|background(-|$)|padding$|box-shadow$)/;
 const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform' ] );
 export const WRITES = [ 'color', 'background-color', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'padding', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-decoration' ];
 const BLOCKS_DIR = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'plugins', 'sgs-blocks', 'src', 'blocks' );
@@ -126,7 +129,7 @@ export function needed( { property, values, own, roots } ) {
 	if ( INHERITED.has( property ) ) {
 		return said.length > 0 || ! all.every( ( [ w, v ] ) => sameText( rootText( roots?.[ w ], property ), v ) );
 	}
-	// A clear ground is read only where the locator says the live block paints one (keepInitial, data/part-locators.json).
+	// A clear ground is read only where the live block paints one (lib/part-own-paint.mjs, or the locator's keepInitial).
 	if ( 'background-color' === property && all.some( ( [ , v ] ) => 'transparent' === v ) ) {
 		return true;
 	}
@@ -163,8 +166,10 @@ export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 	return hidden ? 'border-style' === property && Object.keys( own ).some( ( p ) => /^border(-|$)/.test( p ) && 'border-radius' !== p ) : 'border-color' === property && widthHeld;
 }
 
-// The part's own class twice (a state named by an attribute after it, `.x[aria-selected="true"]`, included), so a rule on it stands above the block's own text and link rules and below every setting's.
-const doubled = ( sel ) => sel.replace( /\.([\w-]+)((?:\[[^\]]*\])*)$/, '.$1.$1$2' );
+// A selector with each class named once. Custom CSS repeats its scope class more often than any settings emitter may (includes/custom-css.php
+// SGS_CUSTOM_CSS_SCOPE_REPEAT), so it stands above every rule of the block without a part repeating its own class, and between two of its own
+// rules on one element the later one wins.
+const single = ( sel ) => sel.replace( /(\.[\w-]+)\1+(?![\w-])/g, '$1' );
 
 // The rule that draws a drawing the draft carries beside a part's words (an arrow before "All orders", lib/fill-part-look-page.mjs `icon:mark`) on
 // a part the live block draws no mark for: a box of the drawing's size on the part's own class, before or after its words, painted in the part's
@@ -173,10 +178,9 @@ export function iconRule( sel, mark ) {
 	if ( ! SAFE_SLOT.test( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {
 		return null;
 	}
-	const strong = doubled( sel );
 	const url = `url("data:image/svg+xml,${ encodeURIComponent( mark.svg ).replace( /['()]/g, ( c ) => `%${ c.charCodeAt( 0 ).toString( 16 ).toUpperCase() }` ) }")`;
 	const mask = `${ url } center / contain no-repeat`;
-	return `& ${ strong }::${ 'after' === mark.side ? 'after' : 'before' } { content: ""; display: inline-block; flex: none; width: ${ n2( mark.w ) }px; height: ${ n2( mark.h ) }px; background-color: currentColor; -webkit-mask: ${ mask }; mask: ${ mask }; }`;
+	return `& ${ single( sel ) }::${ 'after' === mark.side ? 'after' : 'before' } { content: ""; display: inline-block; flex: none; width: ${ n2( mark.w ) }px; height: ${ n2( mark.h ) }px; background-color: currentColor; -webkit-mask: ${ mask }; mask: ${ mask }; }`;
 }
 
 // The properties one shorthand can set between them, so two rules on one element that share a family depend on their order.
@@ -191,7 +195,7 @@ function shortened( of ) {
 	return of.filter( ( [ p ] ) => ! placed || 'justify-self' !== p ).map( ( [ p, v ] ) => ( placed && 'align-self' === p ? placed : [ p, 'grid-area' === p ? v.replace( / \/ span 1$/, '' ).replace( /^([^/]+\/[^/]+) \/ span 1$/, '$1' ) : v ] ) );
 }
 
-// Neighbouring rules ([ { sel (doubled), props } ]) as one text: every rule's widest values, then one query for what tablets and phones share, one
+// Neighbouring rules ([ { sel, props } ]) as one text: every rule's widest values, then one query for what tablets and phones share, one
 // for tablets and one for phones, each holding every rule's values there. A later rule's value would have stood above an earlier rule's narrower
 // one, so where the two share a property the later rule states its value again inside the query.
 function groupText( rules ) {
@@ -236,6 +240,23 @@ export function rulesText( rules ) {
 	return best[ rules.length ].texts.filter( Boolean ).join( ' ' );
 }
 
+// The hover rules of a block: parts with one hover look between them share a rule, inside a query that leaves out a touch screen, where a tap
+// would hold the hover. The rules that hold a part still come after those that move one, whose wider selector may name it too. A look that differs by width is a rule of its own with its width queries.
+export function hoverText( hovers ) {
+	const alike = new Map();
+	for ( const { sel, props, still } of [ ...hovers ].sort( ( a, b ) => a.still - b.still ) ) {
+		const values = props.map( ( d ) => [ d.property, d.values ] ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) );
+		const key = JSON.stringify( [ still, values ] );
+		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), `${ single( sel ) }:hover` ], props: alike.get( key )?.props ?? props } );
+	}
+	const rules = [ ...alike.values() ].map( ( { sels, props } ) => groupText( [ { sel: sels.join( ', & ' ), props } ] ) );
+	const plain = rules.filter( ( r ) => ! r.includes( '@media' ) );
+	return [ ...( plain.length ? [ `@media (hover: hover) { ${ plain.join( ' ' ) } }` ] : [] ), ...rules.filter( ( r ) => r.includes( '@media' ) ) ].join( ' ' );
+}
+
+// The same rules without the spaces a browser does not need, for a page whose rules would otherwise pass its cap. Quoted text is left as it is.
+export const tight = ( css ) => css.split( /("[^"]*")/ ).map( ( t, i ) => ( i % 2 ? t : t.replace( /([;{},]) +/g, '$1' ).replace( /([a-z]): +/g, '$1:' ).replace( / +([{}])/g, '$1' ).replace( /;}/g, '}' ).replace( /((?:padding|margin|border-width):)(\S+) (\S+) \2 \3(?=[;}])/g, '$1$2 $3' ).replace( /(?<![\w.])0\.(?=\d)/g, '.' ) ) ).join( '' );
+
 // A layout rule's declarations in this writer's form ([ { property, values: { width: text } } ]), or none where its selector or a value is not safe CSS.
 export function layoutProps( { sel, css } ) {
 	const by = new Map();
@@ -262,6 +283,8 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 		const roots = textRound( { rec, nodes, reads } );
 		const taken = new Set();
 		const decls = new Map();
+		const narrower = new Map();
+		const hovers = new Map();
 		const rows = [];
 		const icons = [];
 		for ( const look of list ) {
@@ -278,13 +301,15 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 				continue;
 			}
 			if ( GLYPH === look.property ) {
-				SAFE_SLOT.test( look.selector ) && icons.push( { sel: look.selector, rule: glyphRule( look.selector, Object.values( look.draft )[ 0 ] ), what: `a sign on ${ block } ${ look.selector }` } );
+				for ( const rule of SAFE_SLOT.test( look.selector ) ? glyphRules( look.selector, Object.values( look.draft )[ 0 ] ) : [] ) {
+					icons.some( ( i ) => i.rule === rule ) || icons.push( { sel: look.selector, rule, what: `a sign on ${ block } ${ look.selector }` } );
+				}
 				continue;
 			}
-			const sel = ( WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
+			const sel = mayWrite( look ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
 			const cls = sel ? /\.([\w-]+)$/.exec( sel )?.[ 1 ] ?? null : null;
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
-			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property }` );
+			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property } ${ 'hover' === look.state ? 'hover' : '' }` );
 			if ( ! sel || ! Object.keys( values ).length || keys.some( ( k ) => taken.has( k ) ) ) {
 				continue;
 			}
@@ -293,9 +318,10 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
 				continue;
 			}
-			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box.
+			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box,
+			// as long as that part has the look to write (a menu's items share no one ground where the chosen item's differs, so the others' is written here).
 			const boxed = ( parts ) => [ ...placedBy( db, block, parts ) ].some( ( p ) => BOX_LOOK.test( p ) );
-			if ( ! look.beyond && BOX_LOOK.test( look.property ) && look.shares?.length && boxed( look.shares ) && ! boxed( [ look.part ] ) ) {
+			if ( ! look.beyond && BOX_LOOK.test( look.property ) && look.shares?.length && ! boxed( [ look.part ] ) && list.some( ( l ) => look.shares.includes( l.part ) && l.property === look.property && l.state === look.state && boxed( [ l.part ] ) && ! l.conflicts?.length && Object.values( l.draft || {} ).some( ( v ) => null !== v ) ) ) {
 				continue;
 			}
 			keys.forEach( ( k ) => taken.add( k ) );
@@ -305,30 +331,42 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			}
 			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot ).value ] ) );
 			if ( ! safeCss( look.property, sel, Object.values( written ) ) ) {
+				out.notes.push( `${ refOf( node ) } ${ block }: the ${ look.property } of ${ look.part } (${ sel }) is not written, because it cannot be stated as safe CSS` );
 				continue;
 			}
-			decls.set( sel, [ ...( decls.get( sel ) || [] ), { property: look.property, values: written } ] );
+			const into = 'hover' === look.state ? hovers : look.beyond ? narrower : decls;
+			const key = look.still ? `${ sel } still` : sel;
+			const at = into.get( key ) ?? { sel, props: [], still: !! look.still };
+			at.props.push( { property: look.property, values: written } );
+			into.set( key, at );
 			rows.push( { look, sel } );
 		}
 		const placing = layouts.filter( ( l ) => l.block === block ).flatMap( ( l ) => l.rules ).map( ( r ) => ( { sel: r.sel, props: layoutProps( r ) } ) ).filter( ( r ) => r.props.length );
-		if ( ! decls.size && ! icons.length && ! placing.length ) {
+		if ( ! decls.size && ! narrower.size && ! hovers.size && ! icons.length && ! placing.length ) {
 			continue;
 		}
 		const ordered = [];
-		for ( const [ sel, props, what = null ] of [ ...decls, ...placing.map( ( r ) => [ r.sel, r.props, 'its place and arrangement' ] ) ] ) {
-			// The class twice, so the rule stands above the block's own text and link rules and below every setting's.
-			ordered.push( { sel: doubled( sel ), props } );
+		// A part beyond the settings is often a narrower case of one the settings reach, so its rules come after that one's.
+		for ( const { sel, props, what = null } of [ ...decls.values(), ...narrower.values(), ...placing.map( ( r ) => ( { ...r, what: 'its place and arrangement' } ) ) ] ) {
+			ordered.push( { sel: single( sel ), props } );
 			const text = rulesText( ordered.slice( -1 ) );
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: props.map( ( d ) => d.property ), css: text } );
 			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), range: [ 0, Infinity ], css: text, how: PASS, control: what ? [ `${ what } on ${ block } ${ sel }` ] : props.map( ( d ) => `a ${ d.property } setting on ${ block } ${ sel }` ) } );
 		}
-		const css = [ rulesText( ordered ) ].filter( Boolean );
+		for ( const hover of hovers.values() ) {
+			const { sel, props } = hover;
+			const text = hoverText( [ hover ] );
+			out.rules.push( { node: refOf( node ), block, part: sel, state: 'hover', declarations: props.map( ( d ) => d.property ), css: text } );
+			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), state: 'hover', range: [ 0, Infinity ], css: text, how: PASS, control: props.map( ( d ) => `a hover ${ d.property } setting on ${ block } ${ sel }` ) } );
+		}
+		const css = [ rulesText( ordered ), hoverText( [ ...hovers.values() ] ) ].filter( Boolean );
 		for ( const { sel, rule, what = null } of icons ) {
 			css.push( rule );
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: [ 'icon-mark' ], css: rule } );
 			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: [ 'mask' ], range: [ 0, Infinity ], css: rule, how: PASS, control: [ what ?? `a drawing beside the words of ${ block } ${ sel }` ] } );
 		}
-		const all = css.join( ' ' );
+		const whole = css.join( ' ' );
+		const all = out.bytes + Buffer.byteLength( whole ) > cap ? tight( whole ) : whole;
 		const bytes = Buffer.byteLength( all );
 		if ( out.bytes + bytes > cap ) {
 			out.notes.push( `${ refOf( node ) } ${ block }: ${ bytes } bytes of part looks no setting holds would pass the page's Custom CSS cap, so none is written` );
@@ -341,10 +379,11 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			out.writes.push( { node: refOf( node ), index: rec.index, block, slot: '', prop: `(part css) ${ x.prop }`, attr: x.attr, before, after, widths: WIDTHS, how: PASS } );
 		}
 		out.bytes += bytes;
+		const partCount = new Set( [ ...decls.values(), ...narrower.values(), ...hovers.values() ].map( ( r ) => r.sel ) ).size + icons.length;
 		const done = ( u ) => u.block === block && rows.some( ( r ) => r.look.part === u.slot && r.look.property === u.property && String( u.reason ).startsWith( `part-look ${ r.look.surface }: a look ` ) );
 		out.unmapped.filter( done ).forEach( ( u ) => out.answered.push( { ...answer( u, WIDTHS ), settledDetail: `lib/fill-part-css.mjs wrote it as Custom CSS on ${ rows.find( ( r ) => r.look.part === u.slot ).sel } (was: ${ u.reason })` } ) );
 		out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );
-		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ decls.size + icons.length } part${ 1 === decls.size + icons.length ? '' : 's' } no setting holds${ placing.length ? `, and the arrangement of ${ placing.length } of its parts` : '' }, written in Additional CSS (${ bytes } bytes)` );
+		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ partCount } part${ 1 === partCount ? '' : 's' } no setting holds${ placing.length ? `, and the arrangement of ${ placing.length } of its parts` : '' }, written in Additional CSS (${ bytes } bytes)` );
 	}
 	return out;
 }

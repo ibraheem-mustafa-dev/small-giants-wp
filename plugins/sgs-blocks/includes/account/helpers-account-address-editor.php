@@ -85,7 +85,7 @@ if ( ! function_exists( 'sgs_account_address_card_html' ) ) {
 		do_action( 'woocommerce_my_account_after_my_address', $type ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own hook.
 		$extra = (string) ob_get_clean();
 
-		return '<div class="woocommerce-Address sgs-account__addr" data-sgs-addr="' . esc_attr( $type ) . '">'
+		return '<div class="woocommerce-Address sgs-account__addr' . ( '' === trim( $saved ) ? ' sgs-account__addr--empty' : '' ) . '" data-sgs-addr="' . esc_attr( $type ) . '">'
 			. '<header class="woocommerce-Address-title title"><h2>' . esc_html( $title ) . '</h2>'
 			. '<a class="edit sgs-account__addr-edit" href="' . esc_url( $edit_url ) . '" data-sgs-addr-edit aria-controls="' . esc_attr( $form_id ) . '" aria-expanded="' . ( $open ? 'true' : 'false' ) . '"' . ( $open ? ' hidden' : '' ) . '>' . esc_html( $edit ) . '</a></header>'
 			. '<address class="sgs-account__addr-read" data-sgs-addr-read' . ( $open ? ' hidden' : '' ) . '>' . sgs_account_address_read_html( $type, $saved, $attributes ) . $extra . '</address>'

@@ -72,7 +72,8 @@
 //                           (lib/part-look-place-reads.mjs; `shifts`: hoverShiftsOf( intake records ))
 //   from.fills              { part, against }: the part as wide (within 1px) as the widest of `against`: `value`, else nothing
 //   from.sameLook           { part, other: { surface, part }, props }: the part shares those computed values with a part another surface
-//                           of the same run read (`others`, the surface's reads): `value`, else nothing; that surface unread is a gap
+//                           of the same run read (`others`, the surface's reads), or with no `surface` another part of this one: `value`, else
+//                           nothing; that surface unread is a gap
 //   from.paint              { part, box, bare, borderOnly }: the part's own paint. A border on any side or a fill makes it a box (`box`), the
 //                           bare word is `bare`; every copy must agree, an unreadable fill writes nothing (an underlined link with a
 //                           border is a box). `borderOnly` counts a box only when a border draws it: a fill with no border writes nothing
@@ -568,7 +569,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			evidence = `the draft's ${ rule.from.fills.part } is as wide as its ${ rule.from.fills.against } (${ Math.round( own ) }px)`;
 		} else if ( rule.from?.sameLook ) {
 			const { part, other, props } = rule.from.sameLook;
-			const theirs = others?.[ other.surface ];
+			const theirs = other.surface ? others?.[ other.surface ] : reads;
 			if ( ! theirs ) {
 				gap( `the ${ other.surface } surface was not read in this run, so the look the two buttons share is unknown`, null );
 				continue;
@@ -584,7 +585,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				out.settings[ rule.setting ] = { code: 'lookDiffers' };
 				continue;
 			}
-			evidence = `the draft's ${ part } shares the ${ other.surface } ${ other.part }'s ${ props.join( ', ' ) }`;
+			evidence = `the draft's ${ part } shares the ${ other.surface ? `${ other.surface } ` : '' }${ other.part }'s ${ props.join( ', ' ) }`;
 		} else if ( rule.from?.paint ) {
 			const { part, box, bare, borderOnly } = rule.from.paint;
 			// `borderOnly`: a box counts only when it is drawn by a border, so a fill with no border (a look the setting has a value of its

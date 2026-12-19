@@ -436,6 +436,37 @@ function atName( prelude ) {
 }
 
 /**
+ * Hand each `box-shadow` to the focus system as `--sgs-focus-under` (the PHP copy's `with_focus_shadow`).
+ *
+ * @param {string} declarations Declaration list.
+ * @return {string} Declarations.
+ */
+function withFocusShadow( declarations ) {
+	if (
+		! /box-shadow/i.test( declarations ) ||
+		declarations.includes( '--sgs-focus-under' )
+	) {
+		return declarations;
+	}
+	return splitTopLevel( declarations, ';' )
+		.flatMap( ( part ) => {
+			const colon = findOutsideStrings( part, ':' );
+			if (
+				colon === -1 ||
+				squash( part.slice( 0, colon ) ).toLowerCase() !== 'box-shadow'
+			) {
+				return [ part ];
+			}
+			const value = squash( part.slice( colon + 1 ) ).replace(
+				/^(?:none|inherit|unset|revert|revert-layer)(?=\s*(?:!|$))/i,
+				'initial'
+			);
+			return [ part, `--sgs-focus-under:${ value }` ];
+		} )
+		.join( ';' );
+}
+
+/**
  * Rewrite keyframes names in `animation` and `animation-name` declarations: a whole space-separated
  * token at bracket depth 0 equal to a renamed name is replaced; everything else is kept as written.
  *
@@ -828,9 +859,8 @@ function parseBlock(
 		if ( ! declarations ) {
 			continue;
 		}
-		out += `${ scopeSelectorList( prelude, scope ) }{${ renameAnimations(
-			trimSemicolon( declarations ),
-			renames
+		out += `${ scopeSelectorList( prelude, scope ) }{${ withFocusShadow(
+			renameAnimations( trimSemicolon( declarations ), renames )
 		) }}`;
 	}
 
@@ -841,9 +871,8 @@ function parseBlock(
 		} else if ( hasOffSiteUrl( joined ) ) {
 			refused.push( 'off-site url: declarations on the block' );
 		} else if ( joined ) {
-			out = `${ ownBox( scope ) }{${ renameAnimations(
-				joined,
-				renames
+			out = `${ ownBox( scope ) }{${ withFocusShadow(
+				renameAnimations( joined, renames )
 			) }}${ out }`;
 		}
 	}

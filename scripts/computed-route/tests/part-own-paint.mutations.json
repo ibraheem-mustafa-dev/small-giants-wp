@@ -1,0 +1,74 @@
+[
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "|| onRoot( c ) ||",
+		"replace": "||",
+		"why": "a menu drawn as tabs keeps the block's own ground on every tab"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "! /[:[]/.test( sel ) &&",
+		"replace": "true &&",
+		"why": "a hover rule reads as the part's resting look"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "const before = wordsOf( sel.slice( 0, sel.length - lastOf( sel ).length ) ).classes.filter( ( c ) => ! onRoot( c ) );",
+		"replace": "const before = [];",
+		"why": "a rule ending in a bare tag never reaches the part it names through its ancestors"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "...( loc.keepInitial || [] ), ",
+		"replace": "",
+		"why": "the hand-listed properties (WooCommerce's own stylesheet) are lost"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "...defaultPaints( rows, name )",
+		"replace": "",
+		"why": "a setting's stored default is not seen, so the draft's plain value is not written over it"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "beyond[ name ]?.selector",
+		"replace": "null",
+		"why": "a part placed beyond the settings is not looked up in the stylesheet"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( own || ! ZERO_BOX( perWidth[ w ] ) )",
+		"replace": "! ZERO_BOX( perWidth[ w ] )",
+		"why": "a padding of nothing over one the block draws is dropped"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "paintsOwn: ( row, read, drawn = {} ) => 'line-height' !== row.css_property &&",
+		"replace": "paintsOwn: ( row, read, drawn = {} ) => false &&",
+		"why": "the measured default of a placed setting is not asked"
+	},
+	{
+		"file": "lib/part-look-resolve.mjs",
+		"find": "( 'object-fit' !== row.css_property ||",
+		"replace": "( true ||",
+		"why": "a photo is stretched because the draft's box is no picture"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "[ 'heading', tag ]",
+		"replace": "[ 'heading' ]",
+		"why": "a heading level's own look is not read"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "return 1 === tags.size ?",
+		"replace": "return tags.size ?",
+		"why": "a class on two kinds of element is taken for the first"
+	},
+	{
+		"file": "lib/part-own-paint.mjs",
+		"find": "'a' === tag ? { textDecoration: 'underline' } : {}",
+		"replace": "{}",
+		"why": "WordPress's own link underline is forgotten"
+	}
+]

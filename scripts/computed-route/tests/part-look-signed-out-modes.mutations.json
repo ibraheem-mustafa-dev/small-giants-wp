@@ -14,5 +14,6 @@
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "words[ view ]?.[ 1440 ] ?? words[ view ]?.[ 768 ] ?? words[ view ]?.[ 375 ] ?? null", "replace": "words[ view ]?.[ 1440 ] ?? null", "why": "a draft read at one narrow width writes nothing"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "Math.abs( a.y - b.y ) <= 2", "replace": "true", "why": "names one under the other are written as a row"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "Object.values( row ).includes( true ) &&", "replace": "", "why": "a row nothing draws is written"},
-	{"file": "lib/part-look-signed-out-modes.mjs", "find": "field( said, 'new-password' )?.placeholder", "replace": "null", "why": "the words inside the password field are lost"}
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "field( said, 'new-password' )?.placeholder", "replace": "null", "why": "the words inside the password field are lost"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "reset.fields?.[ 0 ]?.placeholder", "replace": "null", "why": "the words inside the new password field are lost"}
 ]

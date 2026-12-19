@@ -6,7 +6,7 @@ import { signedOutModes } from '../lib/part-look-signed-out-modes.mjs';
 import { READER_EMAIL } from '../lib/part-look-signed-out.mjs';
 
 const ROWS = [ 'headerLostEyebrow', 'headerLostTitle', 'headerLostIntro', 'headerLostBackLabel', 'headerLostBackPlacement', 'headerLostSentTitle', 'headerLostSentIntro', 'headerLostResetTitle', 'headerLostResetIntro', 'resetHideIntro', 'resetErrorsInline', 'strings' ].map( ( attr_name ) => ( { attr_name } ) );
-const KEYS = [ 'lostUsernameLabel', 'resetPassword', 'resetConfirmLabel', 'savePassword', 'passwordMismatch', 'passwordChanged' ];
+const KEYS = [ 'lostUsernameLabel', 'resetPassword', 'resetConfirmLabel', 'savePassword', 'passwordMismatch', 'passwordChanged', 'newPasswordPlaceholder' ];
 const LOST = { title: 'Lost your key', eyebrow: 'oh no', intro: 'We post you another.', labels: [ 'Where to' ], submit: 'Post it', controls: [ 'Go back' ], backAbove: false };
 const VIEWS = ( { lost = {}, sent = {}, reset = {}, error = {}, done = {} } = {} ) => Object.fromEntries( Object.entries( {
 	lost: { ...LOST, ...lost },
@@ -41,6 +41,12 @@ test( 'an error the draft draws outside the form leaves the block\'s own place, 
 	assert.equal( set[ 'strings.passwordMismatch' ], 'Those differ' );
 	assert.equal( 'resetErrorsInline' in set, false );
 	assert.equal( 'strings.passwordMismatch' in run( VIEWS( { error: { message: null } } ) ).set, false );
+} );
+
+test( 'the words inside the empty first field of the new-password view', () => {
+	const at = ( ...fields ) => run( VIEWS( { reset: { fields } } ) ).set[ 'strings.newPasswordPlaceholder' ];
+	assert.equal( at( { placeholder: 'Ten teeth' }, { placeholder: 'Again' } ), 'Ten teeth' );
+	assert.equal( at( { placeholder: null }, { placeholder: 'Again' } ), undefined );
 } );
 
 test( 'what the draft draws and the block cannot is a gap row, never a guess', () => {

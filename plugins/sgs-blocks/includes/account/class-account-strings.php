@@ -68,6 +68,7 @@ final class Account_Strings {
 			'passwordLabel'               => 'Password',
 			'registerPasswordLabel'       => 'Password',
 			'registerPasswordPlaceholder' => '',
+			'newPasswordPlaceholder'      => '',
 		);
 	}
 
@@ -110,10 +111,10 @@ final class Account_Strings {
 			// by `register_heading()` on the finished markup, not by the gettext map.
 			// `passwordMismatch` is also kept out of the map: the reset template recognises WooCommerce's queued
 			// notice by that original text and swaps in the client's wording itself.
-			// The sign-in and create-account password labels share WooCommerce's "Password", and the create-account
-			// placeholder has no WooCommerce text at all, so all three are set on the finished markup by
+			// The sign-in and create-account password labels share WooCommerce's "Password", and the two password
+			// placeholders have no WooCommerce text at all, so all four are set on the finished markup by
 			// `password_fields()`.
-			if ( in_array( $key, array( 'registerHeading', 'passwordMismatch', 'passwordLabel', 'registerPasswordLabel', 'registerPasswordPlaceholder' ), true ) ) {
+			if ( in_array( $key, array( 'registerHeading', 'passwordMismatch', 'passwordLabel', 'registerPasswordLabel', 'registerPasswordPlaceholder', 'newPasswordPlaceholder' ), true ) ) {
 				continue;
 			}
 			$map[ self::supported()[ $key ] ] = $text;
@@ -155,8 +156,9 @@ final class Account_Strings {
 	/**
 	 * Put the client's password wording on WooCommerce's rendered sign-in and create-account forms: the sign-in label
 	 * (`label[for=password]`), the create-account label (`label[for=reg_password]`), each keeping WooCommerce's required
-	 * mark after the words, and a placeholder on the create-account password field (`#reg_password`). A key the client
-	 * left empty leaves its part as WooCommerce printed it.
+	 * mark after the words, and a placeholder on the create-account password field (`#reg_password`) and on the new
+	 * password field (`#password_1`, the same id in WooCommerce's account details and reset forms). A key the client left
+	 * empty leaves its part as WooCommerce printed it.
 	 *
 	 * @param string $html WooCommerce's rendered output.
 	 * @return string
@@ -179,10 +181,16 @@ final class Account_Strings {
 			);
 			$html = is_string( $out ) ? $out : $html;
 		}
-		$placeholder = self::$values['registerPasswordPlaceholder'] ?? '';
-		if ( '' !== $placeholder && false !== strpos( $html, 'id="reg_password"' ) ) {
+		$placeholders = array(
+			'reg_password' => self::$values['registerPasswordPlaceholder'] ?? '',
+			'password_1'   => self::$values['newPasswordPlaceholder'] ?? '',
+		);
+		foreach ( $placeholders as $id => $placeholder ) {
+			if ( '' === $placeholder || false === strpos( $html, 'id="' . $id . '"' ) ) {
+				continue;
+			}
 			$out  = preg_replace_callback(
-				'#<input\b(?![^>]*\bplaceholder=)([^>]*\bid="reg_password"[^>]*)>#',
+				'#<input\b(?![^>]*\bplaceholder=)([^>]*\bid="' . $id . '"[^>]*)>#',
 				static fn( array $m ): string => '<input placeholder="' . \esc_attr( $placeholder ) . '"' . $m[1] . '>',
 				$html,
 				1

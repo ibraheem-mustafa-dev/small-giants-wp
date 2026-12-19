@@ -31,6 +31,8 @@
  *    CSS escapes are decoded only to find the function (`\75rl(` is located as `url(`); the argument is judged as written,
  *    so an escaped `)` or `"` cannot end it early (`url(//site.test\29@evil.test/x)` is refused like any other backslash).
  *  - Unbalanced braces, an unterminated string or an unterminated comment refuse the whole input.
+ *  - A `box-shadow` is followed by the same value as `--sgs-focus-under`, so a focused element keeps its shadow beneath
+ *    the theme's focus ring, which draws on `box-shadow` (`with_focus_shadow`).
  *
  * `src/utils/custom-css-scope.js` is the editor's copy of this algorithm. Both are run against
  * `tests/shared/custom-css-scope-cases.json`, so the canvas and the page scope a rule identically.
@@ -383,7 +385,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Custom_Css_Scoper' ) ) {
 				if ( '' === $declarations ) {
 					continue;
 				}
-				$out .= self::scope_selector_list( $prelude, $scope ) . '{' . self::rename_animations( self::trim_semicolon( $declarations ), $renames ) . '}';
+				$out .= self::scope_selector_list( $prelude, $scope ) . '{' . self::with_focus_shadow( self::rename_animations( self::trim_semicolon( $declarations ), $renames ) ) . '}';
 			}
 
 			if ( $decls ) {
@@ -393,7 +395,7 @@ if ( ! class_exists( __NAMESPACE__ . '\\Custom_Css_Scoper' ) ) {
 				} elseif ( self::has_off_site_url( $joined ) ) {
 					$refused[] = 'off-site url: declarations on the block';
 				} elseif ( '' !== $joined ) {
-					$out = self::own_box( $scope ) . '{' . self::rename_animations( $joined, $renames ) . '}' . $out;
+					$out = self::own_box( $scope ) . '{' . self::with_focus_shadow( self::rename_animations( $joined, $renames ) ) . '}' . $out;
 				}
 			}
 
@@ -608,6 +610,32 @@ if ( ! class_exists( __NAMESPACE__ . '\\Custom_Css_Scoper' ) ) {
 				return null;
 			}
 			return array( $name, '@keyframes ' . $name . '-' . $suffix . '{' . $frames . '}' );
+		}
+
+		/**
+		 * Hand each `box-shadow` to the focus system as `--sgs-focus-under` (theme `assets/css/focus.css` draws the
+		 * focus ring on `box-shadow` and lays this value beneath it). A value that draws no shadow of its own (`none` or
+		 * a CSS-wide keyword) is handed on as `initial`, which reads as no shadow: `none` is not valid in a shadow list.
+		 * A list that sets `--sgs-focus-under` itself is kept as written.
+		 *
+		 * @param string $declarations Declaration list.
+		 * @return string
+		 */
+		private static function with_focus_shadow( string $declarations ): string {
+			if ( false === stripos( $declarations, 'box-shadow' ) || false !== strpos( $declarations, '--sgs-focus-under' ) ) {
+				return $declarations;
+			}
+			$out = array();
+			foreach ( self::split_top_level( $declarations, ';' ) as $part ) {
+				$out[] = $part;
+				$colon = self::find_outside_strings( $part, ':' );
+				if ( false === $colon || 'box-shadow' !== strtolower( self::squash( substr( $part, 0, $colon ) ) ) ) {
+					continue;
+				}
+				$value = self::squash( substr( $part, $colon + 1 ) );
+				$out[] = '--sgs-focus-under:' . preg_replace( '/^(?:none|inherit|unset|revert|revert-layer)(?=\s*(?:!|$))/i', 'initial', $value );
+			}
+			return implode( ';', $out );
 		}
 
 		/**
