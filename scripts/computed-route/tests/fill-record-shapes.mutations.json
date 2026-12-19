@@ -61,7 +61,7 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "const unit = '' === unitHeld && 'line-height' !== short ? 'px' : unitHeld;",
+		"find": "const unit = '' === unitHeld ? emptyUnit( short ) : unitHeld;",
 		"replace": "const unit = unitHeld;",
 		"why": "an empty unit refuses a px size"
 	},

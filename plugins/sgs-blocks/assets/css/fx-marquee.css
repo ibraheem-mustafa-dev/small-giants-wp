@@ -19,6 +19,11 @@
 	position: relative;
 }
 
+/* A root the script found growing once it runs (its size follows its content) stays inside its container. */
+[data-sgs-fx~="marquee"][data-sgs-marquee="on"][data-sgs-marquee-capped] {
+	max-width: 100%;
+}
+
 /* The root hides the off-screen copies along the travel axis only. `clip`, unlike `hidden`, leaves the other axis
    `visible`, so a tile's shadow paints above and below a sideways strip (and beside an upward or downward one). */
 @supports (overflow: clip) {

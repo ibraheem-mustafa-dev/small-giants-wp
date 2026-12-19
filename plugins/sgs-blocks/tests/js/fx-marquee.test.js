@@ -742,6 +742,39 @@ describe( 'marquee only when the items overflow', () => {
 		expect( live() ).toHaveLength( 3 );
 	} );
 
+	test( 'a root whose size follows its content is capped once it runs, so it never measures itself as fitting', async () => {
+		// At rest the words wrap into the 108px the cell leaves; the copies beside the set widen the root to 173px, unless capped.
+		layout.set = 173;
+		layout.root = 108;
+		const { root, set } = mount( { attrs: ATTRS } );
+		Object.defineProperty( layout, 'root', {
+			configurable: true,
+			get: () => {
+				const copied = root.querySelector( '[data-sgs-marquee-clone]' );
+				return copied && ! root.hasAttribute( 'data-sgs-marquee-capped' ) ? 173 : 108;
+			},
+		} );
+		await boot();
+		expect( root.hasAttribute( 'data-sgs-marquee-capped' ) ).toBe( true );
+		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
+		resizeObservers.forEach( ( o ) => o.fire() );
+		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
+		expect( live().length ).toBeGreaterThan( 1 );
+		Object.defineProperty( layout, 'root', { configurable: true, writable: true, value: 400 } );
+		resizeObservers.forEach( ( o ) => o.fire() );
+		expect( unmarked( root, set ) ).toBe( true );
+		expect( root.hasAttribute( 'data-sgs-marquee-capped' ) ).toBe( false );
+	} );
+
+	test( 'NEGATIVE CONTROL: a root that keeps its width when it runs is not capped (a full-bleed strip)', async () => {
+		layout.set = 700;
+		layout.root = 600;
+		const { root } = mount( { attrs: ATTRS } );
+		await boot();
+		expect( root.getAttribute( 'data-sgs-marquee' ) ).toBe( 'on' );
+		expect( root.hasAttribute( 'data-sgs-marquee-capped' ) ).toBe( false );
+	} );
+
 	test( 'items wider than the block run, and widening the block stops them and unmarks it, without looping on the copies', async () => {
 		layout.set = 400;
 		layout.root = 300;

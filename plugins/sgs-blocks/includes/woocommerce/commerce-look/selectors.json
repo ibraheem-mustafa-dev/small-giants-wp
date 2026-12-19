@@ -787,6 +787,24 @@
 				"basket": "filled"
 			}
 		},
+		"summary_sidebar_holding": {
+			"cart": ".wc-block-cart__sidebar",
+			"checkout": ":where(.wc-block-components-sidebar-layout.is-large) > .wc-block-checkout__sidebar",
+			"wc_version": "11.2.1",
+			"state": "basket filled; any user; on the checkout a wide block (the side column while the order summary shows in it: a stacked checkout hides the summary there and draws it beside the place order row, summary_stacked; the basket keeps it in the column at every width)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
+		"summary_stacked": {
+			"checkout": ".checkout-order-summary-block-fill-wrapper",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the order summary WooCommerce draws beside the place order row once the checkout stacks)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow"
+			}
+		},
 		"summary_in_sidebar": {
 			"cart": ".wc-block-cart__sidebar .wp-block-woocommerce-cart-order-summary-block",
 			"checkout": ".wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block",
@@ -1031,7 +1049,8 @@
 			"cart": ".wp-block-woocommerce-cart-order-summary-subtotal-block",
 			"checkout": ".wp-block-woocommerce-checkout-order-summary-subtotal-block",
 			"wc_version": "11.2.1",
-			"state": "basket filled; any user; any width; the Subtotal row's own totals wrapper, the first row of the summary's rows (the line above it)",
+			"state": "basket filled; any user; any width; the Subtotal row's own totals wrapper, the first row of the summary's rows (the line above it; a stacked checkout clears it with a rule of four classes, so the scope leads four times)",
+			"root_repeat": 4,
 			"needs": {
 				"basket": "filled"
 			}
@@ -1427,6 +1446,15 @@
 				"action": "optional"
 			}
 		},
+		"place_order_separator": {
+			"checkout": ".wc-block-components-checkout-place-order-button__separator",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; any width (the divider WooCommerce draws between the place order words and the price)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
 		"place_order_label": {
 			"checkout": ".wc-block-components-checkout-place-order-button__text",
 			"label": "Place order button label",
@@ -1582,6 +1610,83 @@
 			"needs": {
 				"basket": "filled",
 				"action": "optional"
+			}
+		},
+		"select_in_step": {
+			"checkout": ".wc-block-components-checkout-step__content .wc-blocks-components-select,.wc-block-components-address-form .wc-block-components-address-form__address_2-toggle",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; the address form open (the Country select and the link that opens the second address line)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"coupon_form": {
+			"cart": ".wc-block-components-totals-coupon__form",
+			"checkout": ".wc-block-components-totals-coupon__form",
+			"wc_version": "11.2.1",
+			"state": "basket filled; the coupon panel open (the row holding the code box and the Apply button)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"coupon_input_box": {
+			"cart": ".wp-block-woocommerce-cart-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input",
+			"checkout": ".wp-block-woocommerce-checkout-order-summary-coupon-form-block .wc-block-components-totals-coupon__input.wc-block-components-text-input",
+			"also": {
+				"cart": ".sgs-gift-card-panel__field.wc-block-components-text-input",
+				"checkout": ".sgs-gift-card-panel__field.wc-block-components-text-input"
+			},
+			"wc_version": "11.2.1",
+			"state": "basket filled; the coupon panel open (the box holding the code's label and input)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"gift_card_panel": {
+			"cart": ".sgs-gift-card-panel",
+			"checkout": ".sgs-gift-card-panel",
+			"wc_version": "11.2.1",
+			"state": "basket filled; a shop that sells gift cards (the panel that takes a gift card's code, drawn like the coupon panel)",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
+		"summary_stacked_heading": {
+			"checkout": ".checkout-order-summary-block-fill-wrapper .wc-block-components-checkout-step__heading",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the heading row of the summary WooCommerce draws beside the place order row)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow"
+			}
+		},
+		"summary_stacked_title": {
+			"checkout": ".checkout-order-summary-block-fill-wrapper .wc-block-components-checkout-step__title",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; narrow (the heading of the summary WooCommerce draws beside the place order row, which carries the step title's class)",
+			"needs": {
+				"basket": "filled",
+				"viewport": "narrow"
+			}
+		},
+		"contact_step_title": {
+			"checkout": ".wc-block-checkout__contact-fields .wc-block-components-checkout-step__title",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; any width (the title of the Contact step, the one whose row also holds the sign-in words)",
+			"needs": {
+				"basket": "filled"
+			}
+		},
+		"contact_step_words": {
+			"checkout": ".wc-block-checkout__contact-fields .wc-block-components-checkout-step__heading-content",
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page; guest; any width (the span beside the Contact step's title that holds the sign-in link and the words set before it)",
+			"needs": {
+				"basket": "filled"
 			}
 		},
 		"login_prompt": {
@@ -1856,7 +1961,7 @@
 			}
 		},
 		"step_heading_container": {
-			"checkout": ".wc-block-components-checkout-step__heading-container",
+			"checkout": ".wc-block-components-checkout-step__heading-container, .sgs-gift-order--checkout > .sgs-gift-order__title",
 			"label": "Step heading box",
 			"columns": [
 				"margin"
@@ -2120,6 +2225,15 @@
 			"needs": {
 				"basket": "filled",
 				"action": "optional"
+			}
+		},
+		"numbered_step": {
+			"checkout": ".wc-block-checkout__form--with-step-numbers .wc-block-components-checkout-step--with-step-number",
+			"root_repeat": 2,
+			"wc_version": "11.2.1",
+			"state": "basket filled; checkout page with step numbers on (showFormStepNumbers); any width (the step itself, which WooCommerce pads 36px at its start for the number that hangs there)",
+			"needs": {
+				"basket": "filled"
 			}
 		},
 		"numbered_step_title": {

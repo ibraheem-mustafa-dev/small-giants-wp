@@ -417,7 +417,7 @@ def test_tested_attrs_reads_attribute_selectors():
     assert not names & {'class', 'full-start', 'full-end', 'nope'}
 
 
-@pytest.mark.parametrize('name', ['snapshot', 'custom-css', 'section', 'footer-move', 'wrapper-root', 'fold-depth', 'path-attrs', 'plain-fixture', 'fixture-key', 'conditional-parts', 'enum-reads'])
+@pytest.mark.parametrize('name', ['snapshot', 'custom-css', 'section', 'footer-move', 'wrapper-root', 'fold-depth', 'path-attrs', 'plain-fixture', 'fixture-key', 'conditional-parts', 'enum-reads', 'host-css', 'core-styles'])
 def test_every_switch_is_named_in_the_builder(name):
     """Each switch a must-fail test names is one the builder reads."""
     assert f"'{name}'" in (LOOK / 'site_look.py').read_text(encoding='utf-8')

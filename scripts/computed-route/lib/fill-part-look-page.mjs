@@ -11,16 +11,27 @@
 //   largest   keep only matches that no other match holds
 //   stackGap  (a part) read the row gap of the stack or grid its copies sit in, as `stack:gap` (the space between line cards or checkout
 //             steps a setting paints as each copy's bottom margin); every other part reads ''
+//             The value 'alone' reads it for a part drawn once among other parts (the payment step), where another part follows it. The value 'row' also reads the stack round the row a copy shares (a postcode beside its button): a form's fields. A part read
+//             this way is spaced from the outside, so the gap a label keeps inside itself is never its space below (`stack:read`)
 //   stackGapBefore  (a part) read the row gap of the column or grid it sits in below an earlier sibling, as `stack:gap-before` (the space
 //             above a box that stands alone under the basket's lines, which a setting paints as its top margin); every other part reads ''
 //   stackGapBelow  (a part) read the row gap of the column or grid it sits in above a later sibling, as `stack:gap-below` (the space a form's
 //             column puts under a heading WooCommerce draws outside the form, so it adds to the heading's own bottom margin, EC-185);
 //             every other part reads ''
 //   cutsBorder (a part) a heading the draft draws cut out of its box's top border (a fieldset's legend, with the box's line running behind
-//             it): read as `border:cut`, how far above the box's own content start it sits (the heading's top less the box's border-box top,
-//             border and top padding), which the live heading's box takes as its negative top margin
+//             it): read as `border:cut`, how far above the box's own content start it sits (the heading's top less the line's top, the
+//             border and the top padding), which the live heading's box takes as its negative top margin; `cut:below`, the space the box keeps
+//             between a legend and its content (its top padding: the live box spends its own above the line), which the live heading's box
+//             takes as its bottom margin; and `cut:ground`, the colour behind the box, which the live title takes as its fill where the
+//             draft's heading states none (a browser leaves a legend's stretch of the line out; the live box draws the line right across).
+//             A box in a stack (stackGap) whose own legend cuts its line adds the legend's rise above the line to the gap
+//   cutGround (a part) the title such a heading's words are drawn in: reads `cut:ground` (above)
+//   byCentre  (a part) an absolutely placed mark the live block places by its centre: its `top` and `right` are read as where the draft
+//             mark's centre sits (`centre:top`, `centre:right`)
 //   keepInitial (a part) the properties on which the live block's own stylesheet paints something other than the CSS initial (a text link's
 //             24px tap floor, its underline): the draft's value there is written even when it is the initial (`keep:initial`)
+//   varies    (a part) the properties the live block's own stylesheet paints differently from copy to copy (WooCommerce puts 12px above every
+//             field of a step but the first), so the block has no one default there: the draft's value is always written (`keep:varies`)
 //   glyphInk  (a part) the share of its box that the live block's own glyph fills with ink (a number from 0 to 1: the x of the drawer's close
 //             button, 14 of its 24 units): where the draft draws the part as a short text glyph (a x sign in a button, no drawing), its ink box
 //             is measured at the node's own font (`glyph:w`, `glyph:h`) and the share (`glyph:share`) turns it into the size of the live glyph
@@ -31,6 +42,8 @@
 //   heldSpace (a part) sits on the live block inside another part that draws the space below it (a checkout step heading inside its
 //             heading box, which WooCommerce gives a 16px bottom margin): the part's own bottom margin reads 0 (`space:held`), and the
 //             holder's locator takes the draft element's margin, so the space is written once
+//   spread    (a part) a label in a row that lays its children apart (a button drawn with its words at one end and the price at the other):
+//             the live label holds both, so it is as wide as the row (`spread:width`, 100%); '' in any other row
 //   pick      'all' (default), 'first', 'last', 'allButLast', 'allButFirst' or { index } (counted after any perRoot grouping), or a list of
 //             these applied in turn (['allButLast', 'allButFirst'] the rows between the first and the last)
 //   self      search the anchor's own elements instead of their descendants (with a rel: a field's label)
@@ -825,12 +838,30 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		const column = ( /flex/.test( ps.display ) && /^column/.test( ps.flexDirection ) ) || /grid/.test( ps.display );
 		return column && parseFloat( ps.rowGap ) > 0 ? ps.rowGap : '';
 	};
-	const stackGap = ( el, copies ) => {
+	const stackGap = ( el, copies, alone = false ) => {
 		const p = el.parentElement;
-		if ( ! p || ! ( repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {
+		if ( ! p || ( alone && ! el.nextElementSibling ) || ! ( alone || repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {
 			return '';
 		}
-		return columnGap( p );
+		// The gap runs to a fieldset's own box, which starts at its legend's top: its line, where the live box starts, is lower.
+		const gap = columnGap( p );
+		const drop = gap ? lineDrop( el ) : 0;
+		return drop ? `${ Math.round( ( parseFloat( gap ) + drop ) * 100 ) / 100 }px` : gap;
+	};
+	// The same for a copy that shares a row with something else in the stack (a postcode beside its button, two fields side by side): the
+	// gap of the nearest column holding this copy's row and another copy, looked for no further than the fieldset, section or form it is in.
+	const rowStackGap = ( el, copies ) => {
+		const own = stackGap( el, copies );
+		for ( let at = el, p = el.parentElement; ! own && p; at = p, p = p.parentElement ) {
+			const gap = columnGap( p );
+			if ( gap && copies.some( ( c ) => ! at.contains( c ) && p.contains( c ) ) ) {
+				return gap;
+			}
+			if ( [ 'fieldset', 'section', 'article', 'form' ].includes( p.tagName.toLowerCase() ) ) {
+				break;
+			}
+		}
+		return own;
 	};
 	// The gap a column or grid puts above an element that follows a sibling in it (the basket's gift box under its order lines): the
 	// parent's row gap. '' for the first element of its parent, or a parent laying its children out in a row.
@@ -838,15 +869,33 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		const p = el.parentElement;
 		return p && el.previousElementSibling ? columnGap( p ) : '';
 	};
+	// The width of a label that shares a row laid apart with something else (`justify-content: space-between`): the whole row.
+	const spreadWidth = ( el ) => {
+		const p = el.parentElement;
+		const ps = p && styleOf( p );
+		return p && 1 < [ ...p.children ].filter( shown ).length && /flex/.test( ps.display ) && ! /^column/.test( ps.flexDirection ) && 'space-between' === ps.justifyContent ? '100%' : '';
+	};
 	// The gap a column or grid puts below an element that a later sibling follows: the parent's row gap. '' for the last element of its
 	// parent, or a parent laying its children out in a row.
 	const gapBelow = ( el ) => {
 		const p = el.parentElement;
 		return p && el.nextElementSibling ? columnGap( p ) : '';
 	};
+	// The legend a browser draws into a fieldset's top border: its first legend child, in flow. Null for any other box.
+	const drawnLegend = ( box ) => {
+		const legend = 'fieldset' === box.tagName.toLowerCase() ? [ ...box.children ].find( ( c ) => 'legend' === c.tagName.toLowerCase() ) : null;
+		return legend && shown( legend ) && 'none' === styleOf( legend ).cssFloat && ! /absolute|fixed/.test( styleOf( legend ).position ) ? legend : null;
+	};
+	// How far below a fieldset's own box the browser draws its top line: the line runs through the middle of the legend, so a legend
+	// taller than the line pushes it down by half the difference. 0 for any box with no drawn legend.
+	const lineDrop = ( el ) => {
+		const legend = drawnLegend( el );
+		const bw = parseFloat( styleOf( el ).borderTopWidth ) || 0;
+		return legend && bw ? Math.max( 0, ( box( legend ).height - bw ) / 2 ) : 0;
+	};
 	// How far a heading drawn cut out of its box's top border sits above where its box's own content would start: a heading (a
 	// fieldset's legend, a section's first child pulled up) whose box crosses the top border line of its parent, so the line runs behind
-	// it. The offset, in px, is the heading's top less the parent's border-box top, the border and the parent's top padding: negative
+	// it. The offset, in px, is the heading's top less the line's top, the border and the parent's top padding: negative
 	// where the heading rides up into the border. '' where the heading starts inside the border (an ordinary heading in the box).
 	const borderCut = ( el ) => {
 		const p = el.parentElement;
@@ -868,7 +917,28 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( e.top > c.top + bw - pxTol || e.bottom < c.top + bw ) {
 			return '';
 		}
-		return `${ Math.round( ( e.top - c.top - bw - ( parseFloat( ps.paddingTop ) || 0 ) ) * 100 ) / 100 }px`;
+		return `${ Math.round( ( e.top - c.top - lineDrop( p ) - bw - ( parseFloat( ps.paddingTop ) || 0 ) ) * 100 ) / 100 }px`;
+	};
+	// The space between a legend that cuts its box's line and the box's content: the box's top padding, '' for any other heading.
+	const cutBelow = ( el ) => ( borderCut( el ) && el === drawnLegend( el.parentElement ) ? `${ parseFloat( styleOf( el.parentElement ).paddingTop ) || 0 }px` : '' );
+	// The colour behind the box whose line a legend cuts (the value reader uses it where the legend paints none of its own): '' for any other heading.
+	const cutGround = ( el ) => {
+		const clear = ( o ) => /^(?:transparent|rgba\(.*,\s*0\))$/.test( styleOf( o ).backgroundColor );
+		if ( ! borderCut( el ) || el !== drawnLegend( el.parentElement ) ) {
+			return '';
+		}
+		let at = el.parentElement.parentElement;
+		while ( at && clear( at ) ) {
+			at = at.parentElement;
+		}
+		return at ? styleOf( at ).backgroundColor : '';
+	};
+	// Where an absolutely placed mark's centre sits from its box's top and right edges: the offsets of a live mark that WooCommerce
+	// places by its centre (the summary's quantity badge, moved half its own size out of the corner). '' for a mark in flow.
+	const centreFrom = ( el, side ) => {
+		const s = styleOf( el );
+		const at = parseFloat( s[ side ] );
+		return 'absolute' === s.position && Number.isFinite( at ) ? `${ Math.round( ( at + ( 'top' === side ? box( el ).height : box( el ).width ) / 2 ) * 100 ) / 100 }px` : '';
 	};
 	// The row gap of a flex or grid element where it draws its children on more than one row (one shown child starts below another: a
 	// grid stacked into one column, a wrapped row): `rows:gap`. '' where every child shares one row, since a row gap then paints nothing
@@ -1068,7 +1138,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;

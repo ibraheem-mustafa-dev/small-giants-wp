@@ -101,7 +101,7 @@ final class CommerceLookItemLookTest extends TestCase {
 		$checkout = $this->css( $this->attrs(), 'checkout' );
 		$this->assertStringContainsString( '.sgs-x .wc-block-components-order-summary .wc-block-components-order-summary-item__image > img{background-color:#f9d5d3;', $checkout, 'checkout picture look' );
 		$this->assertStringContainsString( '.wp-block-woocommerce-checkout-actions-block .wp-element-button{border-style:solid;border-width:2px 2px 2px 2px;border-color:#3a2a22;}', $checkout, 'checkout button edge' );
-		$this->assertStringContainsString( '.sgs-x .wc-block-checkout__sidebar{background-color:#ffffff;}', $checkout, 'the checkout card paints on the totals column when it wraps the note, as the cart does' );
+		$this->assertStringContainsString( '.sgs-x :where(.wc-block-components-sidebar-layout.is-large) > .wc-block-checkout__sidebar,.sgs-x .checkout-order-summary-block-fill-wrapper{background-color:#ffffff;}', $checkout, 'the checkout card paints on the totals column when it wraps the note, as the cart does' );
 		foreach ( array( 'quantity-selector', 'border-top-width:0', 'wc-block-cart__sidebar' ) as $needle ) {
 			$this->assertStringNotContainsString( $needle, $checkout, "the checkout has no '{$needle}'" );
 		}

@@ -1,0 +1,9 @@
+[
+	{"file": "lib/fill-part-look-page.mjs", "find": "return legend && bw ? Math.max( 0, ( box( legend ).height - bw ) / 2 ) : 0;", "replace": "return 0;", "why": "the line is taken to run along the fieldset's own top"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "&& 'none' === styleOf( legend ).cssFloat", "replace": "", "why": "a floated legend counts as drawn into the line"},
+	{"file": "lib/fill-part-look.mjs", "find": "! ( own && own.a > 0 ) && s( 'cut:ground' )", "replace": "s( 'cut:ground' )", "why": "a legend with its own fill reads the ground"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "if ( gap && copies.some( ( c ) => ! at.contains( c ) && p.contains( c ) ) ) {", "replace": "if ( false ) {", "why": "a field sharing its row reads no gap"},
+	{"file": "lib/fill-part-look.mjs", "find": "box.bottom += px( s( 'cut:below' ) ) ?? 0;", "replace": "", "why": "the space between the title and the first field is lost"},
+	{"file": "lib/fill-part-look.mjs", "find": "if ( 'margin' === property && isZero( box.bottom ) && ! s( 'stack:read' ) && px( s( 'label:gap' ) ) ) {", "replace": "if ( 'margin' === property && isZero( box.bottom ) && px( s( 'label:gap' ) ) ) {", "why": "a label's inner gap is read as the space below the field"},
+	{"file": "lib/fill-part-look.mjs", "find": "return clean( styles[ `centre:${ property }` ] );", "replace": "return clean( styles[ property ] );", "why": "the quantity mark is placed by its edge"}
+]

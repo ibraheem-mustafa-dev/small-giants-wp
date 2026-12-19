@@ -1,0 +1,8 @@
+/* WooCommerce 11.3.0 (GPL-3.0-or-later), the rules that can match ../../setting-record/fixtures/host/wc-catalog-sorting.html; written by capture_host_css.py */
+/* wc-blocks.css */
+:root{--wc-separator-color:color-mix(in srgb,currentColor 20%,transparent)}
+/* woocommerce/catalog-sorting-style.css */
+.woocommerce.wc-block-catalog-sorting form{float:none}
+.woocommerce.wc-block-catalog-sorting label{margin-bottom:0;margin-right:.25rem;vertical-align:middle}
+.woocommerce.wc-block-catalog-sorting select.orderby{field-sizing:content;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;letter-spacing:inherit;vertical-align:middle}
+.woocommerce.wc-block-catalog-sorting .woocommerce-ordering{margin:auto}

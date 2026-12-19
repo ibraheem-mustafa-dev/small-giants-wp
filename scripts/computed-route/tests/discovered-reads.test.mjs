@@ -38,8 +38,9 @@ test( 'readAt gives the slot\'s own read; a slot no read was taken at has none; 
 	assert.equal( readAt( fresh, 'logos', '' ), undefined );
 	assert.equal( readAt( fresh, 'nope', ITEM1 ), undefined );
 	const loose = ( p ) => String( p ).replace( /:nth-of-type\(\d+\)/g, '' );
-	// both items share one loose path: the first key that matches answers
-	assert.deepEqual( readAt( fresh, 'logos', ITEM2, loose ), fresh.values.logos[ ITEM1 ] );
+	// both items share one loose path: each answers with its own read, and only an item the record does not hold takes the first of the shape
+	assert.deepEqual( readAt( fresh, 'logos', ITEM2, loose ), fresh.values.logos[ ITEM2 ] );
+	assert.deepEqual( readAt( fresh, 'logos', ITEM2.replace( 'nth-of-type(2)', 'nth-of-type(9)' ), loose ), fresh.values.logos[ ITEM1 ] );
 } );
 
 test( 'an old record (one read per value) is read as every slot\'s own, so a site look not yet rebuilt still answers', () => {

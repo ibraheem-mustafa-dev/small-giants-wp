@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "\t\treturn s( 'track:width' ) ? { text: s( 'track:width' ), own: false } : null;",
-		"replace": "\t\treturn null;",
+		"find": "const laid = s( 'track:width' ) || s( 'spread:width' );",
+		"replace": "const laid = s( 'spread:width' );",
 		"why": "a grid track never states the sidebar width"
 	},
 	{
@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( '100%' === stated.text && ! stated.own && 'max-width' === property ) {",
+		"find": "if ( '100%' === stated.text && ! stated.own && ( 'max-width' === property || 'width' === property ) ) {",
 		"replace": "if ( false ) {",
 		"why": "the full-viewport width is refused as no px length"
 	},
@@ -91,7 +91,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( '100%' === stated.text && ! stated.own && 'max-width' === property ) {",
+		"find": "if ( '100%' === stated.text && ! stated.own && ( 'max-width' === property || 'width' === property ) ) {",
 		"replace": "if ( '100%' === stated.text && ! stated.own ) {",
 		"why": "a height of 100% is written as a min-height"
 	},
@@ -109,7 +109,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "if ( ! p || ! ( repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {",
+		"find": "if ( ! p || ( alone && ! el.nextElementSibling ) || ! ( alone || repeats( el ) || copies.some( ( c ) => c !== el && c.parentElement === p ) ) ) {",
 		"replace": "if ( ! p ) {",
 		"why": "a lone copy reads the stack gap"
 	},
@@ -121,13 +121,13 @@
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap': loc.stackGap ? stackGap( el, els ) : '', ",
+		"find": "'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', ",
 		"replace": "",
 		"why": "the read carries no stack gap"
 	},
 	{
 		"file": "lib/fill-part-look-page.mjs",
-		"find": "'stack:gap': loc.stackGap ? stackGap( el, els ) : '',",
+		"find": "'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '',",
 		"replace": "'stack:gap': stackGap( el, els ),",
 		"why": "every part reads the stack gap (FP-9)"
 	},

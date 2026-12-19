@@ -1,7 +1,7 @@
 // A part inside the part that holds it does not write the box paint the holder writes (EC-029: the Eye Care drawer's footer and its
 // free-delivery band are one draft element; the clone's band printed the footer's 18px 24px padding, border and white again inside the
 // footer's own, so the delivery line was 364px wide where the draft's is 412px). A locator's `insideOf` names the holder
-// (lib/fill-part-look.mjs::buildLook, code heldByOuter). Planted reads.
+// (lib/fill-part-look.mjs::buildLook, code heldByOuter); the padding is the one written, as 0, since the block may pad the band itself. Planted reads.
 // Run: SGS_NO_SITE=1 node --test tests/part-look-held-by-outer.test.mjs (from scripts/computed-route)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,11 +22,10 @@ test( 'the shipped free-delivery band is held by the drawer footer', () => {
 	assert.ok( SPEC.panelFooter );
 } );
 
-test( 'MUST FAIL: a band read at the footer\'s own draft element writes none of the box paint the footer holds, and keeps its words', () => {
+test( 'MUST FAIL: a band read at the footer\'s own draft element writes none of the box paint the footer holds, has no padding of its own, and keeps its words', () => {
 	const out = run( ROWS, { footer: all( 'b:0>f:0' ), band: all( 'b:0>f:0' ) } );
 	assert.ok( writeOf( out, 'footerPad' ), 'the holder writes its padding' );
-	assert.equal( writeOf( out, 'bandPad' ), undefined );
-	assert.equal( out.settings.bandPad.code, 'heldByOuter' );
+	assert.deepEqual( writeOf( out, 'bandPad' ).value, { desktop: { top: '0px', right: '0px', bottom: '0px', left: '0px' } } );
 	assert.equal( writeOf( out, 'bandBg' ), undefined );
 	assert.equal( out.settings.bandBg.code, 'heldByOuter' );
 	assert.ok( writeOf( out, 'bandColour' ), 'its text colour is its own' );
@@ -34,22 +33,22 @@ test( 'MUST FAIL: a band read at the footer\'s own draft element writes none of 
 
 test( 'negative control: a band the draft draws as its own element inside the footer keeps its padding', () => {
 	const out = run( ROWS, { footer: all( 'b:0>f:0' ), band: all( 'b:0>f:0>d:2' ) } );
-	assert.ok( writeOf( out, 'bandPad' ) );
+	assert.equal( writeOf( out, 'bandPad' )?.value.desktop.left, '24px' );
 	assert.ok( writeOf( out, 'bandBg' ) );
 } );
 
 test( 'negative control: a holder with no setting for the property leaves the band\'s write alone', () => {
 	const out = run( ROWS.filter( ( r ) => 'footerPad' !== r.attr_name ), { footer: all( 'b:0>f:0' ), band: all( 'b:0>f:0' ) } );
-	assert.ok( writeOf( out, 'bandPad' ), 'nothing else writes the padding' );
+	assert.equal( writeOf( out, 'bandPad' )?.value.desktop.left, '24px', 'nothing else writes the padding' );
 	assert.equal( writeOf( out, 'bandBg' ), undefined, 'the footer\'s background setting still holds the background' );
 } );
 
 test( 'negative control: a part with no insideOf writes its box paint as before', () => {
 	const out = run( ROWS, { footer: all( 'b:0>f:0' ), band: all( 'b:0>f:0' ) }, { footer: { from: 'page', match: {} }, band: { from: 'page', match: {} } } );
-	assert.ok( writeOf( out, 'bandPad' ) );
+	assert.equal( writeOf( out, 'bandPad' )?.value.desktop.left, '24px' );
 } );
 
 test( 'negative control: a draft that reads the two as one element at some widths only is not one element', () => {
 	const reads = { footer: all( 'b:0>f:0' ), band: { 1440: [ el( 'b:0>f:0' ) ], 768: [ el( 'b:0>f:0>d:2' ) ], 375: [ el( 'b:0>f:0' ) ] } };
-	assert.ok( writeOf( run( ROWS, reads ), 'bandPad' ) );
+	assert.equal( writeOf( run( ROWS, reads ), 'bandPad' )?.value.desktop.left, '24px' );
 } );

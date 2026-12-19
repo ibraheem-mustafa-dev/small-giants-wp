@@ -13,6 +13,7 @@
 //     border-box, the inner's are not).
 // Never a block name, a slot name or a pixel value: the boxes come from the site look and the draft's reads.
 import { LOOSE } from './resolve.mjs';
+import { keyOfSlot } from './slot-key.mjs';
 import { candidates } from './db.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
@@ -21,7 +22,7 @@ const TOL = PX_TOL;
 const AXIS = { h: [ 'height', [ 'padding-top', 'padding-bottom', 'border-top-width', 'border-bottom-width' ] ], w: [ 'width', [ 'padding-left', 'padding-right', 'border-left-width', 'border-right-width' ] ] };
 
 const elementAt = ( cal, slot ) => {
-	const key = Object.keys( cal?.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );
+	const key = keyOfSlot( cal?.elements, slot );
 	return undefined === key ? null : cal.elements[ key ];
 };
 // A size laid out in pixels; a declared `100%`, `auto` or `stretch` is no measurement (NaN), so the declared rules judge it.

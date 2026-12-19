@@ -1,7 +1,7 @@
 <?php
 /**
  * Cart and Checkout look: the payment option group (the outline WooCommerce draws round a whole group of options, and
- * the gap between option cards), the coupon section (its padding, the height of its code box and Apply button, and its label text),
+ * the gap between option cards), the column the delivery options stand in, the coupon section (its padding, the height of its code box and Apply button, and its label text),
  * the wallet divider (its two lines and the gap round its text) and the space below the delivery cards.
  *
  * @package SGS\Blocks
@@ -33,6 +33,12 @@ function sgs_commerce_look_payment_coupon_css( array $attrs, string $block, stri
 	if ( '' !== $option ) {
 		$css .= sgs_emit_responsive_css( $option, array( array( 'value' => $attrs['sgsOptionGap'] ?? null, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
 	}
+	// WooCommerce lays the delivery options out as plain blocks, where a gap draws nothing: with a gap set, the list becomes a column.
+	// The scope adds no weight here, so a site that lays the options out its own way (side by side) keeps doing so.
+	$list = sgs_commerce_look_selector( 'shipping_option_control', $block, ':where(' . $root . ')' );
+	if ( '' !== $list && ! empty( $attrs['sgsShippingOptionControlGap'] ) ) {
+		$css .= $list . '{display:flex;flex-direction:column;}';
+	}
 	$css .= sgs_commerce_look_express_rule_css( $attrs, $block, $root );
 	$step = sgs_commerce_look_selector( 'delivery_step', $block, $root );
 	if ( '' !== $step ) {
@@ -42,13 +48,19 @@ function sgs_commerce_look_payment_coupon_css( array $attrs, string $block, stri
 	$section = sgs_commerce_look_selector( 'coupon_section', $block, $root );
 	if ( '' !== $panel && '' !== $section && ! empty( $attrs['sgsCouponPadding'] ) ) {
 		// The box is the padding of the whole coupon section: it prints on the inner section, and the wrapper gives up
-		// its own padding so the two never add up.
-		$css .= $panel . '{padding:0;}';
+		// its own padding on the sides the box sets, device by device, so the two never add up and an unset side keeps WooCommerce's space.
+		$drop = array_map( static fn( $box ) => is_array( $box ) ? array_map( static fn( $value ) => '' === $value || null === $value ? $value : '0px', $box ) : $box, (array) $attrs['sgsCouponPadding'] );
+		$css .= sgs_emit_responsive_css( $panel, array( array( 'value' => $drop, 'css' => 'padding', 'box' => true, 'unit_default' => 'px' ) ) );
 		$css .= sgs_emit_responsive_css( $section, array( array( 'value' => $attrs['sgsCouponPadding'], 'css' => 'padding', 'box' => true, 'unit_default' => 'px' ) ) );
+		// The gift card panel is the summary's other code row: it keeps the coupon row's side room, so the two line up.
+		$gift  = sgs_commerce_look_selector( 'gift_card_panel', $block, $root . $root );
+		$sides = array_map( static fn( $box ) => is_array( $box ) ? array_intersect_key( $box, array( 'right' => true, 'left' => true ) ) : $box, (array) $attrs['sgsCouponPadding'] );
+		$css  .= '' === $gift ? '' : sgs_emit_responsive_css( $gift, array( array( 'value' => $sides, 'css' => 'padding', 'box' => true, 'unit_default' => 'px' ) ) );
 	}
 	$height = $attrs['sgsCouponControlHeight'] ?? null;
 	foreach ( array( 'coupon_input', 'coupon_apply' ) as $row ) {
-		$selector = sgs_commerce_look_selector( $row, $block, $root );
+		// The code row's own height wins over the height every field takes (the `field_input` row, three scope classes deep).
+		$selector = sgs_commerce_look_selector( $row, $block, $root . $root . $root );
 		if ( '' !== $selector ) {
 			$css .= sgs_emit_responsive_css(
 				$selector,

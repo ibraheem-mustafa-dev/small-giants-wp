@@ -56,6 +56,7 @@ const SET = '[data-sgs-marquee-set]';
 const CLONE_ATTR = 'data-sgs-marquee-clone';
 const PREFIX = 'data-sgs-fx-marquee-';
 const HOLD_ATTR = 'data-sgs-marquee-hold';
+const CAP_ATTR = 'data-sgs-marquee-capped';
 const IMAGE_WAIT_MS = 1500;
 const DEFAULT_SPEED = 40;
 const DEFAULT_FADE = 5;
@@ -219,6 +220,7 @@ export function createMarquee( root ) {
 	function unmark() {
 		root.removeAttribute( 'data-sgs-marquee' );
 		root.removeAttribute( HOLD_ATTR );
+		root.removeAttribute( CAP_ATTR );
 		lane.removeAttribute( 'data-sgs-marquee-lane' );
 		root.style.removeProperty( '--sgs-marquee-fade-size' );
 	}
@@ -273,7 +275,7 @@ export function createMarquee( root ) {
 		}
 	}
 
-	let resting = { gaps: 0, padding: 0 };
+	let resting = { gaps: 0, padding: 0, width: 0 };
 
 	// The elements from the lane up to the root: their padding and gaps shape the items' resting layout.
 	function restingChain() {
@@ -398,10 +400,12 @@ export function createMarquee( root ) {
 			const rootMark = root.getAttribute( 'data-sgs-marquee' );
 			const laneMark = lane.getAttribute( 'data-sgs-marquee-lane' );
 			root.removeAttribute( 'data-sgs-marquee' );
+			root.removeAttribute( CAP_ATTR );
 			lane.removeAttribute( 'data-sgs-marquee-lane' );
 			resting = {
 				gaps: restingGaps( vertical ),
 				padding: restingPadding( vertical ),
+				width: layoutBox( root ).width,
 			};
 			if ( null !== rootMark ) {
 				root.setAttribute( 'data-sgs-marquee', rootMark );
@@ -464,6 +468,15 @@ export function createMarquee( root ) {
 		state.axis = vertical ? 'y' : 'x';
 		root.setAttribute( 'data-sgs-marquee', 'on' );
 		lane.setAttribute( 'data-sgs-marquee-lane', 'on' );
+		// A root sized by its content (a grid cell that does not stretch it) grows once the copies stand beside the set: it
+		// would overflow its cell, then measure as fitting and stop, shrink and start again without end. The cap holds it to
+		// the room its container gives it.
+		if ( 0 === loops.length && ! vertical ) {
+			root.toggleAttribute(
+				CAP_ATTR,
+				layoutBox( root ).width > resting.width + 0.5
+			);
+		}
 		fadeSize();
 		pitch = pitchOf( vertical, size );
 		state.distance = pitch;

@@ -4,6 +4,7 @@
 import { contentSelectors } from './fill-content-selector.mjs';
 import { openDb } from './db.mjs';
 import { resolve, splitProperty, LOOSE, timeToMs } from './resolve.mjs';
+import { keyOfSlot } from './slot-key.mjs';
 import { samePaint, exactPaint, paintCanon, PX_TOL } from './css-equivalence/tolerance.mjs';
 import { fitFluid, acceptsClamp, applyClamp, LENGTH_PROPS } from './fill-values.mjs';
 import { INHERITED } from './calibrate-props.mjs';
@@ -360,7 +361,7 @@ export function cloneGapBaseline( cal, prop, draft, base ) {
 
 // The calibrated default paint of an element at a width (1920 reads as 1440), with a gap of `normal` as the 0 it paints.
 export function defaultPaint( cal, slot, width, prop ) {
-	const key = Object.keys( cal?.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );
+	const key = keyOfSlot( cal?.elements, slot );
 	const v = undefined !== key ? cal.elements[ key ]?.[ String( 1920 === width ? 1440 : width ) ]?.[ prop ] : undefined;
 	return /gap$/.test( prop ) && 'normal' === v ? '0px' : v;
 }
@@ -369,7 +370,7 @@ export function defaultPaint( cal, slot, width, prop ) {
 // `_parentDisplay`, `_position`, the read direction, and as `own` the properties its paint marks `_own:` because the
 // block's stylesheet sets them), or null where its paint carries none (a paint read before the context was recorded).
 export function calibratedContext( cal, slot, width ) {
-	const key = Object.keys( cal?.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );
+	const key = keyOfSlot( cal?.elements, slot );
 	const paint = undefined !== key ? cal.elements[ key ]?.[ String( 1920 === width ? 1440 : width ) ] : undefined;
 	if ( ! paint || undefined === paint._parentDisplay ) {
 		return null;

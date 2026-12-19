@@ -47,6 +47,11 @@
 	margin: 0 0 1em;
 }
 
+/* With nothing after them (the gift fields show once the gift tile is chosen) the step's own padding is the space below. */
+.sgs-gift-order__tiles:last-child {
+	margin-bottom: 0;
+}
+
 .sgs-gift-order__tile {
 	position: relative;
 	display: flex;

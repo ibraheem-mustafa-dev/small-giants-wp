@@ -1,0 +1,13 @@
+[
+	{"file": "lib/fill-part-look.mjs", "find": "inner ? unpadded( inst ) : inst", "replace": "inst", "why": "the holder's padding is written again on the box inside it"},
+	{"file": "lib/fill-part-look.mjs", "find": "const inner = 'padding' === row.css_property && drawnByHolder( part, loc, row.css_property, reads, look );", "replace": "const inner = false;", "why": "a box inside its holder keeps the block's own padding"},
+	{"file": "lib/fill-part-look.mjs", "find": "const agreed = agreedSides( values );", "replace": "const agreed = undefined;", "why": "rows that differ on one side write none"},
+	{"file": "lib/fill-part-look.mjs", "find": "values.every( ( v ) => samePrimitive( v[ x ], values[ 0 ][ x ] ) )", "replace": "true", "why": "the first copy's sides stand for every copy"},
+	{"file": "lib/part-look-resolve.mjs", "find": "SIDES.filter( ( s ) => s in plain )", "replace": "SIDES", "why": "a side no copy agrees on is asked for"},
+	{"file": "lib/part-look-resolve.mjs", "find": "state || varies( stylesAt, row.css_property )", "replace": "state", "why": "a margin that varies from copy to copy is compared with the first copy's"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "( alone && ! el.nextElementSibling ) || ", "replace": "", "why": "the last step reads a gap with nothing below it"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "&& 'space-between' === ps.justifyContent", "replace": "", "why": "a label in any row is as wide as the row"},
+	{"file": "lib/part-look-choose.mjs", "find": "after[ pressed ] === before[ gave[ 0 ] ] && ", "replace": "", "why": "a look that came from nowhere counts as handed over"},
+	{"file": "data/part-locators.json", "find": "\"probe\": \"choose\"", "replace": "\"probe\": \"none\"", "why": "the checkout read never presses a card"},
+	{"file": "data/part-locators.json", "find": "\"sameAs\": \"totals-item\"", "replace": "\"sameAs\": \"couponRow\"", "why": "a draft with no discount row gives WooCommerce's own no side room"}
+]

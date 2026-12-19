@@ -11,6 +11,8 @@
 // of that shape still answers (every slot gets the read it had), so a site look not yet rebuilt keeps working. Every reader goes
 // through this module; tools/check-discovered-reads.mjs fails on one that reaches into `values` itself.
 
+import { keyOfSlot } from './slot-key.mjs';
+
 const isObj = ( v ) => !! v && 'object' === typeof v && ! Array.isArray( v );
 // A width key: the old shape's `values[ value ]` holds widths (375, 768, 1440), the new one holds slots (a selector path, or '' for the root).
 const WIDTH_KEY = /^\d+$/;
@@ -34,7 +36,7 @@ export function readAt( entry, value, slot, lp = ( p ) => String( p ?? '' ) ) {
 	if ( isLegacyRead( rec ) ) {
 		return rec;
 	}
-	const key = Object.keys( rec ).find( ( k ) => lp( k ) === lp( slot ) );
+	const key = keyOfSlot( rec, slot, lp );
 	return undefined === key ? undefined : rec[ key ];
 }
 

@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/part-look-resolve.mjs",
-		"find": "const calibration = { ...resolver.cal, settings: { [ row.attr_name ]: resolver.cal.settings[ row.attr_name ] } };",
+		"find": "const calibration = { ...resolver.cal, settings: { [ row.attr_name ]: atRest( resolver.cal, resolver.cal.settings[ row.attr_name ] ) } };",
 		"replace": "const calibration = resolver.cal;",
 		"why": "the setting the part's row names is the only one the resolver may write, so two settings painting one property are no ambiguity"
 	},

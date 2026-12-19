@@ -12,13 +12,13 @@ import { attrsFor, listedProperties } from '../db.mjs';
 import { projectLonghand, sameCanonical } from './values.mjs';
 import { mayAnswer, LAYOUT_EFFECTS, layoutContradicts, outvoted, heldElsewhere } from '../discovered-layout.mjs';
 import { shownThrough } from '../resolve.mjs';
+import { LOOSE, keyOfSlot } from '../slot-key.mjs';
 import { readAt, valueNames, recordsOf } from '../discovered-reads.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
 
-// A part path without its :nth-of-type steps (the rule of lib/resolve.mjs::LOOSE), for a setting of an enclosing block.
-const loosen = ( p ) => String( p ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' );
-const pathKey = ( anyIndex ) => ( p ) => ( anyIndex ? loosen( p ) : String( p ?? '' ) );
+// The form two part paths are compared in: without their positions (lib/slot-key.mjs::LOOSE) for a setting of an enclosing block.
+const pathKey = ( anyIndex ) => ( p ) => ( anyIndex ? LOOSE( p ) : String( p ?? '' ) );
 
 // A discovered property that every recorded value of the setting paints alike (a block's inner wrapper reading min-width 0px
 // under flex, stack and grid alike) is a side effect of the setting being on, not something a value chooses: a draft that
@@ -46,7 +46,7 @@ export function spellingsOf( prop ) {
 export function paintAt( calibration, slot, prop, w, anyIndex = false ) {
 	const key = pathKey( anyIndex );
 	const elements = calibration?.elements || {};
-	const at = Object.keys( elements ).find( ( k ) => key( k ) === key( slot ) );
+	const at = keyOfSlot( elements, slot, key );
 	const styles = undefined === at ? null : elements[ at ]?.[ w ];
 	if ( ! styles ) {
 		return undefined;

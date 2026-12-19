@@ -1,0 +1,21 @@
+/* WooCommerce 11.3.0 (GPL-3.0-or-later), the rules that can match ../../setting-record/fixtures/host/wc-product-filter-checkbox-list.html; written by capture_host_css.py */
+/* wc-blocks.css */
+:root{--wc-separator-color:color-mix(in srgb,currentColor 20%,transparent)}
+.screen-reader-text{clip:rect(1px,1px,1px,1px);word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;overflow-wrap:normal!important;padding:0;position:absolute!important;width:1px}
+.screen-reader-text:focus{clip:auto!important;background-color:#fff;border-radius:3px;box-shadow:0 0 2px 2px rgba(0,0,0,.6);clip-path:none;color:#2b2d2f;display:block;font-size:.875rem;font-weight:700;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}
+/* woocommerce/product-filter-checkbox-list-style.css */
+.wc-block-product-filter-checkbox-list__label{align-items:center;display:inline-flex;gap:.625em}
+.wc-block-product-filter-checkbox-list__item .wc-block-product-filter-checkbox-list__label{margin-bottom:0}
+:where(.wc-block-product-filter-checkbox-list__input-wrapper){display:block;position:relative}
+.wc-block-product-filter-checkbox-list__input-wrapper:before{background:currentColor;border-radius:2px;content:"";height:1em;left:0;opacity:.1;pointer-events:none;position:absolute;top:0;width:1em}
+input[type=checkbox].wc-block-product-filter-checkbox-list__input{appearance:none;background:var(--wc-product-filter-checkbox-list-option-element,transparent);border:1px solid var(--wc-product-filter-checkbox-list-option-element-border,transparent);border-radius:2px;color:inherit;cursor:pointer;display:block;font-size:inherit;height:1em;margin:0;width:1em}
+input[type=checkbox].wc-block-product-filter-checkbox-list__input:focus{outline-color:var(--wc-product-filter-checkbox-list-option-element-border,currentColor);outline-width:1px}
+input[type=checkbox].wc-block-product-filter-checkbox-list__input:disabled{cursor:not-allowed;opacity:.5}
+input[type=checkbox].wc-block-product-filter-checkbox-list__input:disabled+.wc-block-product-filter-checkbox-list__mark{opacity:.5}
+.wc-block-product-filter-checkbox-list__label:has(input.wc-block-product-filter-checkbox-list__input:disabled){cursor:not-allowed;opacity:.5}
+svg.wc-block-product-filter-checkbox-list__mark{box-sizing:border-box;color:var(--wc-product-filter-checkbox-list-option-element-selected,currentColor);display:none;height:1em;left:0;padding:.2em;position:absolute;top:0;width:1em}
+input[type=checkbox].wc-block-product-filter-checkbox-list__input:checked:after,input[type=checkbox].wc-block-product-filter-checkbox-list__input:checked:before{content:none}
+input[type=checkbox].wc-block-product-filter-checkbox-list__input:checked+.wc-block-product-filter-checkbox-list__mark{display:block;pointer-events:none}
+:where(.wc-block-product-filter-checkbox-list__text-wrapper){align-items:center;display:inline-flex;font-size:.875em;gap:4px}
+.wc-block-product-filter-checkbox-list__text{color:var(--wc-product-filter-checkbox-list-label-element,currentColor);display:contents}
+.wc-block-product-filter-checkbox-list__count{white-space:nowrap}

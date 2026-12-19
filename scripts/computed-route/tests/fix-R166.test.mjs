@@ -43,12 +43,14 @@ test( 'a legend cut out of its box\'s top border writes the colour behind the bo
 	assert.equal( got.sgsStepTitleBackground, '#FFF8EE', `sgsStepTitleBackground is ${ JSON.stringify( got.sgsStepTitleBackground ) } (writes: ${ JSON.stringify( got ) })` );
 	const top = parseFloat( got.sgsStepHeadingContainerMargin?.desktop?.top );
 	assert.ok( top < 0, `sgsStepHeadingContainerMargin top is ${ JSON.stringify( got.sgsStepHeadingContainerMargin ) }, expected a negative px length` );
-	// The offset is the legend's top above where the box's content starts: its top less the box's top, the 2px border and the 24px padding.
+	// The offset is the legend's top above where a box drawn from the line down starts its content: the line runs through the middle of
+	// the legend, then come the 2px border and the 24px padding, which is also the space the legend keeps above the content.
 	const legend = reads[ 'step-heading-container' ][ 0 ];
 	const fieldset = reads.step[ 0 ];
-	const expected = legend.box.y - fieldset.box.y - 2 - 24;
+	const expected = legend.box.y - ( fieldset.box.y + ( legend.box.h - 2 ) / 2 ) - 2 - 24;
 	assert.ok( Math.abs( top - expected ) < 1.5, `the margin is ${ top }px, the legend rides ${ expected }px above the box's content` );
-	assert.ok( top < -24, 'the legend is lifted above the box\'s padding, up to the line' );
+	assert.ok( top < -24 - legend.box.h / 2 + 1.5, 'the legend is lifted until its middle sits on the line' );
+	assert.equal( got.sgsStepHeadingContainerMargin.desktop.bottom, '24px' );
 } );
 
 test( 'the heading part (the text inside the container) takes no negative top margin: the container carries the lift once', async () => {

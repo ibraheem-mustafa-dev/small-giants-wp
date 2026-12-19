@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isCssProperty } from './css-families.mjs';
 import { fromCommand, fromFile, isEvidence, renderEvidence } from './gate-evidence.mjs';
-import { LOOSE } from './resolve.mjs';
+import { keyOfSlot } from './slot-key.mjs';
 import { GAP_CLASSES, HELD, UNASSESSED, ancestorsOf, classify, gapClassOf, instrumentFinding, staleCheck } from './gap-classes.mjs';
 
 const UNCALIBRATED_SETTINGS = new RegExp( JSON.parse( fs.readFileSync( path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'census-mechanisms.json' ), 'utf8' ) ).uncalibratedSettingsPattern );
@@ -84,7 +84,7 @@ export function calibrationEvidence( row, cal, files ) {
 		return null;
 	}
 	const slot = row.slot ?? '';
-	const found = Object.keys( cal.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );
+	const found = keyOfSlot( cal.elements, slot );
 	const readKey = `(readKey ${ cal.paintReadKey ?? cal.readKey ?? 'unrecorded' })`;
 	if ( undefined === found ) {
 		return fromFile( files.paint, `elements[${ JSON.stringify( slot ) }].*.${ row.key }`, `the paint holds no element ${ slot || '(block root)' } ${ readKey }` );

@@ -148,6 +148,7 @@
 	},
 	"groups": {
 		"wc": {
+			"probe": "choose",
 			"anchors": {
 				"totalsRow": {
 					"from": "page",
@@ -534,6 +535,15 @@
 							"text": "none"
 						}
 					}
+				},
+				"summaryHeading": {
+					"from": "summary",
+					"match": {
+						"ownText": true,
+						"text": "words",
+						"control": false
+					},
+					"pick": "first"
 				}
 			},
 			"parts": {
@@ -559,7 +569,10 @@
 				},
 				"field-in-step": {
 					"sameAs": "field-wrap",
-					"stackGap": true
+					"stackGap": "row",
+					"varies": [
+						"margin"
+					]
 				},
 				"checkbox-input": {
 					"from": "page",
@@ -618,7 +631,8 @@
 					"stackGap": true
 				},
 				"step-title": {
-					"sameAs": "legends"
+					"sameAs": "legends",
+					"cutGround": true
 				},
 				"step-heading": {
 					"sameAs": "legends",
@@ -669,7 +683,8 @@
 							},
 							"smallest": true
 						}
-					]
+					],
+					"stackGap": "alone"
 				},
 				"shipping-fields": {
 					"from": "page",
@@ -683,7 +698,8 @@
 								"address-line1"
 							]
 						}
-					}
+					},
+					"stackGap": "alone"
 				},
 				"delivery-step": {
 					"from": "page",
@@ -697,11 +713,9 @@
 					"smallest": true
 				},
 				"shipping-option": {
-					"from": "page",
-					"match": {
-						"holdsAnchor": "radioCards"
-					},
-					"smallest": true
+					"_comment": "WooCommerce draws the delivery options as a step of their own, so its space to the next step is the one the draft keeps below the step that holds its option cards.",
+					"sameAs": "delivery-step",
+					"stackGap": "alone"
 				},
 				"option": {
 					"sameAs": "radioCards",
@@ -803,13 +817,20 @@
 					"sameAs": "delivery-card-description"
 				},
 				"shipping-secondary": {
-					"from": "radioCards",
-					"match": {
-						"ownText": true,
-						"text": "currency"
-					},
-					"perRoot": true,
-					"pick": "first"
+					"any": [
+						{
+							"from": "radioCards",
+							"match": {
+								"ownText": true,
+								"text": "currency"
+							},
+							"perRoot": true,
+							"pick": "first"
+						},
+						{
+							"sameAs": "shipping-free"
+						}
+					]
 				},
 				"login-prompt": {
 					"from": "page",
@@ -848,7 +869,8 @@
 					"pick": "first"
 				},
 				"summary-title-text": {
-					"sameAs": "summary-heading"
+					"sameAs": "summary-heading",
+					"heldSpace": true
 				},
 				"layout": {
 					"from": "page",
@@ -973,13 +995,22 @@
 							"dl"
 						]
 					},
+					"stackGap": true,
 					"pick": "allButLast"
 				},
 				"coupon-section": {
 					"sameAs": "couponRow"
 				},
 				"coupon-panel": {
-					"sameAs": "couponRow"
+					"_comment": "The discount row. A draft that draws none still draws the summary's other rows, and WooCommerce's own discount row stands among them, so it takes their side room.",
+					"any": [
+						{
+							"sameAs": "couponRow"
+						},
+						{
+							"sameAs": "totals-item"
+						}
+					]
 				},
 				"coupon-apply": {
 					"from": "couponRow",
@@ -1003,10 +1034,26 @@
 					"sameAs": "primary-button"
 				},
 				"actions": {
-					"from": "page",
-					"match": {
-						"parentOfAnchor": "placeOrder"
-					}
+					"_comment": "The row that holds the Pay button. A draft that stands the button straight in the form or in its last step has no such row, so the button itself gives the space round it.",
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"parentOfAnchor": "placeOrder",
+								"lacks": {
+									"tag": [
+										"input",
+										"select",
+										"textarea"
+									]
+								}
+							}
+						},
+						{
+							"sameAs": "placeOrder"
+						}
+					],
+					"stackGapBefore": true
 				},
 				"line-item": {
 					"sameAs": "lines",
@@ -1062,6 +1109,7 @@
 						"text": "count"
 					},
 					"perRoot": true,
+					"byCentre": true,
 					"pick": "first"
 				},
 				"summary-bar": {
@@ -1327,7 +1375,8 @@
 								"followsAnchor": "placeOrder"
 							}
 						}
-					]
+					],
+					"stackGapBefore": true
 				},
 				"shipping-value": {
 					"_comment": "The summary's delivery amount: the value of the last row between the first (Subtotal) and the Total. A summary of two rows or fewer has none.",
@@ -1378,14 +1427,31 @@
 					}
 				},
 				"summary-edit": {
-					"from": "summary",
-					"match": {
-						"control": true,
-						"tag": [
-							"a"
-						],
-						"linksTo": "cart"
-					}
+					"any": [
+						{
+							"from": "summary",
+							"match": {
+								"control": true,
+								"tag": [
+									"a"
+								],
+								"linksTo": "cart"
+							}
+						},
+						{
+							"from": "summary",
+							"match": {
+								"control": true,
+								"tag": [
+									"a",
+									"button"
+								],
+								"ownText": true,
+								"text": "words",
+								"besideAnchor": "summaryHeading"
+							}
+						}
+					]
 				},
 				"summary-item-name": {
 					"sameAs": "line-item-name",
@@ -1400,7 +1466,8 @@
 					]
 				},
 				"summary-title-text-deep": {
-					"sameAs": "summary-heading"
+					"sameAs": "summary-heading",
+					"heldSpace": true
 				},
 				"totals-wrapper": {
 					"from": "summary",
@@ -1459,15 +1526,29 @@
 					]
 				},
 				"place-order-label": {
-					"from": "placeOrder",
-					"self": true,
-					"match": {
-						"ownText": true,
-						"text": "words"
-					}
+					"any": [
+						{
+							"from": "placeOrder",
+							"self": true,
+							"match": {
+								"ownText": true,
+								"text": "words"
+							}
+						},
+						{
+							"from": "placeOrder",
+							"match": {
+								"ownText": true,
+								"text": "words"
+							},
+							"pick": "first"
+						}
+					],
+					"spread": true
 				},
 				"place-order-text": {
-					"sameAs": "place-order-label"
+					"sameAs": "place-order-label",
+					"spread": true
 				},
 				"option-chosen": {
 					"from": "radioCards",
@@ -1594,6 +1675,71 @@
 				"summary-fill": {
 					"_comment": "The wrapper WooCommerce draws round the summary card on a stacked checkout (.checkout-order-summary-block-fill, inside the summary part's own wrapper) has no draft element of its own: the draft's one aside is the summary card, and its border and radius are written once, on the summary part. An empty `any` list finds nothing, so this part is not written from the aside a second time (R168).",
 					"any": []
+				},
+				"payment-option": {
+					"_comment": "WooCommerce draws each payment method as one more option card in the draft's option look, so the space between them is the space the draft's option cards keep.",
+					"sameAs": "radioCards",
+					"stackGap": true
+				},
+				"shipping-option-control": {
+					"_comment": "The list that holds the option cards: its gap is the space between them.",
+					"from": "page",
+					"match": {
+						"parentOfAnchor": "radioCards"
+					},
+					"smallest": true
+				},
+				"option-group-outline": {
+					"_comment": "The line WooCommerce draws round a whole group of options: the border of the list that holds the draft's option cards, none where the draft draws none.",
+					"sameAs": "shipping-option-control"
+				},
+				"summary-title-box": {
+					"_comment": "The summary's title row: the summary's first child where it holds the heading and something beside it (an Edit link), else the heading itself.",
+					"any": [
+						{
+							"from": "summary",
+							"match": {
+								"firstSibling": true,
+								"holdsAnchor": "summaryHeading"
+							},
+							"largest": true
+						},
+						{
+							"sameAs": "summary-heading"
+						}
+					],
+					"stackGapBelow": true
+				},
+				"summary-title-flex": {
+					"sameAs": "summary-title-box",
+					"stackGapBelow": true
+				},
+				"summary-inner": {
+					"_comment": "The box that holds the order lines, inside cart-items-wrap on the live page: the draft draws one element for both.",
+					"sameAs": "cart-items-wrap",
+					"insideOf": "summary"
+				},
+				"summary-rows": {
+					"_comment": "The box that holds the rows above the Total.",
+					"holderOf": {
+						"part": "totals-item",
+						"of": "all"
+					},
+					"insideOf": "summary"
+				},
+				"shipping-free": {
+					"_comment": "A delivery price drawn as words (Free) at the end of the row its card's title starts.",
+					"besidePart": {
+						"part": "delivery-card-title",
+						"side": 1
+					},
+					"match": {
+						"ownText": true,
+						"text": "words"
+					},
+					"keepInitial": [
+						"text-transform"
+					]
 				}
 			}
 		},

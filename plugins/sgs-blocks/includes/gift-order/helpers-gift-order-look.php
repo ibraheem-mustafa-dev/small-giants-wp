@@ -214,6 +214,11 @@ if ( ! function_exists( 'sgs_gift_order_look_css' ) ) {
 		if ( array() !== $selected ) {
 			$css .= $tile . '.sgs-gift-order__tile--selected{' . implode( ';', $selected ) . ';}';
 		}
+		// The stylesheet rings the chosen tile with a second outline; an edge or a shadow of its own marks it instead. The outline goes
+		// transparent, not away: forced colours still draw it, and a tile in keyboard focus keeps its ring.
+		if ( '' !== $edge || '' !== (string) ( $attributes['giftTileSelectedShadow'] ?? '' ) ) {
+			$css .= $tile . '.sgs-gift-order__tile--selected:not(:has(:focus-visible)){outline-color:transparent;}';
+		}
 
 		$input_sel = $root . ' .sgs-gift-order__input';
 		$note_sel  = $root . ' .sgs-gift-order__textarea';

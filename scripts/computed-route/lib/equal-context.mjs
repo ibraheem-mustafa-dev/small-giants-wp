@@ -10,6 +10,7 @@
 // shared by Fill's baseline (lib/fill-resolve-state.mjs::baselineSourceFn) and the offline detector (tools/equal-context.mjs).
 import { initialOf, paintedProps, longhandsOf } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
+import { keyOfSlot } from './slot-key.mjs';
 import { readAt } from './discovered-reads.mjs';
 
 // The kinds of difference. A non-inherited property's computed value depends on the element's context in four ways only:
@@ -208,7 +209,7 @@ export function reportContexts( report, nodes, calFor, schemaOf ) {
 		const node = byRef.get( ref );
 		if ( 'equal' === r?.reason && 'calibrated-default' === r.baseline && node ) {
 			const cal = calFor( node.name, node );
-			const key = Object.keys( cal?.elements || {} ).find( ( k ) => k.replace( /:nth-of-type\(\d+\)/g, '' ) === String( slot ).replace( /:nth-of-type\(\d+\)/g, '' ) );
+			const key = keyOfSlot( cal?.elements, slot );
 			const v = undefined !== key ? cal.elements[ key ]?.[ String( 1920 === w ? 1440 : w ) ]?.[ prop ] : undefined;
 			if ( undefined !== v ) {
 				return v;
@@ -224,7 +225,7 @@ export function reportContexts( report, nodes, calFor, schemaOf ) {
 		}
 		const node = byRef.get( row.node );
 		const cal = node ? calFor( node.name, node ) : null;
-		const key = Object.keys( cal?.elements || {} ).find( ( k ) => k.replace( /:nth-of-type\(\d+\)/g, '' ) === String( row.slot ).replace( /:nth-of-type\(\d+\)/g, '' ) );
+		const key = keyOfSlot( cal?.elements, row.slot );
 		const measured = measuredContext( undefined !== key ? cal.elements[ key ]?.[ String( 1920 === at ? 1440 : at ) ] : null ) ?? ( row.measured ? { ...row.measured, band: true } : null );
 		const steps = String( row.slot ).split( /\s*>\s*/ ).filter( Boolean );
 		const parentDisplay = steps.length ? draftAt( row.node, steps.slice( 0, -1 ).join( ' > ' ), 'display', at ) : node?.parent ? draftAt( node.parent, '', 'display', at ) : undefined;

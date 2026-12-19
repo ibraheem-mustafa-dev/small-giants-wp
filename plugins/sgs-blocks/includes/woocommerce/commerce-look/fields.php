@@ -129,7 +129,24 @@ function sgs_commerce_look_fields_css( array $attrs, string $block, string $root
 	$css .= sgs_hover_state_rules( $controls, implode( ';', $border['hover'] ), ':focus-visible' );
 
 	$css .= sgs_commerce_look_label_position_css( $attrs, $block, $root );
-	return $css;
+	return $css . sgs_commerce_look_select_space_css( $attrs, $block, $root );
+}
+
+/**
+ * The space below a step's select and its "Add apartment" link. `sgsFieldInStepMargin` is painted on the text fields; a draft that
+ * spaces its fields from below (a bottom value) needs the same space under the other two lines of the form, which WooCommerce
+ * spaces from above only. Without a bottom value nothing prints.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_select_space_css( array $attrs, string $block, string $root ): string {
+	$margin   = is_array( $attrs['sgsFieldInStepMargin'] ?? null ) ? $attrs['sgsFieldInStepMargin'] : array();
+	$below    = array_filter( array_map( static fn( $box ) => is_array( $box ) ? ( $box['bottom'] ?? null ) : null, $margin ), static fn( $value ): bool => null !== $value && '' !== $value );
+	$selector = sgs_commerce_look_selector( 'select_in_step', $block, $root );
+	return '' === $selector || array() === $below ? '' : sgs_emit_responsive_css( $selector, array( array( 'value' => $below, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
 }
 
 /**
@@ -158,7 +175,14 @@ function sgs_commerce_look_label_position_css( array $attrs, string $block, stri
 	if ( ! isset( $attrs['sgsFieldPadding'] ) && '' !== $input ) {
 		$css .= $input . '{padding-block-start:8px;}';
 	}
-	return $css . sgs_commerce_look_select_above_css( $block, $root );
+	// In the code row the label adds to the height of its box, so the box is as tall as the two together (its height setting is the
+	// input's) and the Apply button lines up with the input.
+	$code = sgs_commerce_look_selector( 'coupon_input_box', $block, $root . $root . $root . $root );
+	$row  = sgs_commerce_look_selector( 'coupon_form', $block, $root );
+	if ( '' !== $code && '' !== $row ) {
+		$css .= $code . '{height:auto;}' . $row . '{align-items:flex-end;}';
+	}
+	return $css . sgs_commerce_look_select_above_css( $block, $root, '' !== sgs_colour_value( (string) ( $attrs['sgsFieldBackground'] ?? '' ) ) );
 }
 
 /**
@@ -166,13 +190,15 @@ function sgs_commerce_look_label_position_css( array $attrs, string $block, stri
  * select (`top:50%`), so once the label sits above the select the arrow lands on the label's edge. The box becomes a
  * one-column grid, the label its first row and the select and arrow its second: an absolutely placed child with a
  * grid row takes that row as its containing block, so the arrow centres on the select again. The select keeps room
- * for the arrow at its end (WooCommerce draws the 24px arrow 12px in from the edge).
+ * for the arrow at its end (WooCommerce draws the 24px arrow 12px in from the edge). WooCommerce paints the field's white on
+ * the box, which would now run behind the label too, so the white moves to the select; the fill setting replaces it there.
  *
- * @param string $block 'cart' or 'checkout'.
- * @param string $root  Scope selector.
+ * @param string $block  'cart' or 'checkout'.
+ * @param string $root   Scope selector.
+ * @param bool   $filled Whether the fill setting paints the select.
  * @return string CSS text; '' on a block with no select.
  */
-function sgs_commerce_look_select_above_css( string $block, string $root ): string {
+function sgs_commerce_look_select_above_css( string $block, string $root, bool $filled ): string {
 	$box    = sgs_commerce_look_selector( 'field_select_container', $block, $root );
 	$label  = sgs_commerce_look_selector( 'field_select_label', $block, $root );
 	$select = sgs_commerce_look_selector( 'field_select', $block, $root );
@@ -183,9 +209,9 @@ function sgs_commerce_look_select_above_css( string $block, string $root ): stri
 	// WooCommerce re-pads a focused select with a (0,3,0) rule, so the end room leads with the scope class three times
 	// (0,4,0) and holds in every state without a state selector of its own.
 	$room = sgs_commerce_look_selector( 'field_select', $block, $root . $root . $root );
-	return $box . '{display:grid;grid-template-columns:minmax(0,1fr);}'
+	return $box . '{display:grid;grid-template-columns:minmax(0,1fr);background:none;}'
 		. $label . '{grid-row:1;grid-column:1;}'
-		. $select . '{grid-row:2;grid-column:1;}'
+		. $select . '{grid-row:2;grid-column:1;' . ( $filled ? '' : 'background-color:#fff;' ) . '}'
 		. $room . '{padding-inline-end:40px;}'
 		. $arrow . '{grid-row:2;grid-column:1;}';
 }
@@ -228,6 +254,24 @@ function sgs_commerce_look_active_padding_css( array $attrs, string $block, stri
 		if ( '' !== $selector ) {
 			$css .= sgs_emit_responsive_css( $selector, array( array( 'value' => $sides, 'css' => 'padding', 'box' => true, 'unit_default' => 'px' ) ) );
 		}
+	}
+	// The floating label stands where the text starts: WooCommerce places it 10px in, its own 9px padding and the field's 1px border.
+	$label = sgs_commerce_look_selector( 'field_label', $block, $root . $root );
+	$start = array_filter( array_map( static fn( array $box ) => $box['left'] ?? null, $sides ), static fn( $value ): bool => null !== $value );
+	if ( 'above' !== ( $attrs['sgsFieldLabelPosition'] ?? '' ) && '' !== $label && array() !== $start ) {
+		$css .= sgs_emit_responsive_css(
+			$label,
+			array(
+				array(
+					'value'     => $start,
+					'css'       => 'left',
+					'transform' => static function ( $raw ) {
+						$length = sgs_css_single_length_value( is_numeric( $raw ) ? $raw . 'px' : (string) $raw );
+						return '' === $length ? null : 'calc(' . $length . ' + 1px)';
+					},
+				),
+			)
+		);
 	}
 	return $css;
 }

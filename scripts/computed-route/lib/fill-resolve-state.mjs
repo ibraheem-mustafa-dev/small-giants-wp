@@ -2,6 +2,7 @@
 // the divergence ledger view and the spacing-ownership plan per node.
 import { HOVER_PROPS } from '../../parity/lib/collect.mjs';
 import { blockSchema, splitProperty, LOOSE } from './resolve.mjs';
+import { keyOfSlot } from './slot-key.mjs';
 import { refOf, walk } from './tree.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { INHERITED, CARRIED, FLEX_ONLY, TIER_WIDTHS, defaultPaint, gapPaintsNothing, cloneAddsMargins } from './fill-prop.mjs';
@@ -360,7 +361,7 @@ function nodeContext( st, rec, cal, prop, slot, w, calibrated ) {
 // so a draft border of that colour is equal and another is written); otherwise no baseline (`context-<kind>`), so the draft's
 // value is written rather than judged equal to a value the node does not show.
 function contextBaseline( st, rec, cal, prop, slot, w, found ) {
-	const key = Object.keys( cal?.elements || {} ).find( ( k ) => LOOSE( k ) === LOOSE( slot ) );
+	const key = keyOfSlot( cal?.elements, slot );
 	const measured = measuredContext( undefined !== key ? cal.elements[ key ]?.[ String( 1920 === w ? 1440 : w ) ] : null );
 	const diffs = contextDiffs( prop, slot, measured, nodeContext( st, rec, cal, prop, slot, w, found.value ) );
 	if ( ! diffs.length ) {

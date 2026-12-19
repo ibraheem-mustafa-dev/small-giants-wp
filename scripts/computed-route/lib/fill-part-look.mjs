@@ -35,7 +35,7 @@ const CORNERS = [ [ 'topLeft', 'top-left' ], [ 'topRight', 'top-right' ], [ 'bot
 // painted shape (not computed styles of an element), plus the ones only a part's own look needs (sizes, flex and the four sides
 // of margin, border style and corner radius, which the shorthands of the main list do not give one by one).
 const PART_PROPS = [
-	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'align-self', 'position',
+	'width', 'height', 'min-width', 'max-width', 'flex-direction', 'align-self', 'position', 'right', 'bottom',
 	...SIDES.flatMap( ( s ) => [ `margin-${ s }`, `border-${ s }-style` ] ),
 	...CORNERS.map( ( [ , c ] ) => `border-${ c }-radius` ),
 ];
@@ -63,7 +63,7 @@ const VIEWPORT_CAP = /^(\d+(\.\d+)?vw|100%)$/;
 // What the draft states for a size setting's property: { text, own } (`own` when the property itself is stated, so the computed value
 // is read), or null when the draft states none. Also stated:
 //   - a column's width as a flex basis, or as its track of a two-track grid whose declared columns hold a fraction (`1.35fr 1fr`,
-//     measured in the page as `track:width` at each width where the grid has two columns);
+//     measured in the page as `track:width` at each width where the grid has two columns), or the whole row a label is laid apart in (`spread:width`);
 //   - a min-height as a declared height (a button drawn `height:66px` is at least that tall), and a min-width as a declared width
 //     (a tick box drawn `width:18px` is at least that wide, so a block's own larger minimum never widens it), also where the draft
 //     resets the minimum to 0 (`min-width:0`) beside that size;
@@ -81,7 +81,8 @@ export function statedSize( property, s ) {
 		if ( s( 'decl:flex-basis' ) ) {
 			return { text: s( 'decl:flex-basis' ), own: true };
 		}
-		return s( 'track:width' ) ? { text: s( 'track:width' ), own: false } : null;
+		const laid = s( 'track:width' ) || s( 'spread:width' );
+		return laid ? { text: laid, own: false } : null;
 	}
 	// A height the draft states as a minimum alone (`min-height:48px`, no height): where the box sits at that minimum its height is the size the
 	// draft chose, so a block that fixes its own height (a field WooCommerce draws 50px tall) takes the draft's.
@@ -123,6 +124,10 @@ const drawnSide = ( s ) => SIDES.find( ( d ) => ! [ '', 'none', 'hidden' ].inclu
 // One computed-style reading of a part's element as the plain value its setting's property holds, or null when the look paints
 // nothing, or undefined when it cannot be read. `row` carries css_property and attr_type.
 export function primitive( property, styles, row = {}, keepAsked = false ) {
+	// A mark the live block places by its centre (byCentre): its offset is where the draft mark's centre sits.
+	if ( ( 'top' === property || 'right' === property ) && clean( styles[ `centre:${ property }` ] ) ) {
+		return clean( styles[ `centre:${ property }` ] );
+	}
 	// A property no family converts (transform, opacity, a gradient, a timing) is read as its computed text, for the resolver to judge.
 	if ( RAW_PROPS.has( property ) ) {
 		return rawPrimitive( property, styles, keepAsked || clean( styles[ 'keep:initial' ] ).split( ' ' ).includes( property ) );
@@ -138,7 +143,9 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( ! side ) {
 				return keep ? 'transparent' : null;
 			}
-			const c = parseColour( s( 'border-color' === property ? `border-${ side }-color` : property ) );
+			// A legend that cuts its box's line with no fill of its own takes the colour behind the box (cut:ground).
+			const own = parseColour( s( 'border-color' === property ? `border-${ side }-color` : property ) );
+			const c = 'background-color' === property && ! ( own && own.a > 0 ) && s( 'cut:ground' ) ? parseColour( s( 'cut:ground' ) ) : own;
 			return c && c.a > 0 ? toHex( c ) : ( keep && c ? 'transparent' : null );
 		}
 		case 'keyword': {
@@ -210,7 +217,7 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 					// A minimum height the live block floors on its own (keepInitial) that the draft states none for: the draft's is 0.
 					return keep && 'min-height' === property ? 0 : null;
 				}
-				if ( '100%' === stated.text && ! stated.own && 'max-width' === property ) {
+				if ( '100%' === stated.text && ! stated.own && ( 'max-width' === property || 'width' === property ) ) {
 					return '100%';
 				}
 				if ( ! PX.test( stated.text ) ) {
@@ -242,7 +249,7 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			}
 			// A label that holds its field draws the space between its words and the field inside itself (a column gap): that
 			// space is the label's gap, which a label above its field holds as its bottom margin.
-			if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {
+			if ( 'margin-bottom' === property && isZero( v ) && ! s( 'stack:read' ) && px( s( 'label:gap' ) ) ) {
 				v = px( s( 'label:gap' ) );
 			}
 			// A heading the draft's column puts a gap under (stackGapBelow) adds it to its own bottom margin: the live heading sits outside
@@ -267,7 +274,7 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				box.bottom = px( s( 'stack:gap' ) );
 			}
 			// A label holding its field below its words: the space between them is the label's bottom margin (see 'length').
-			if ( 'margin' === property && isZero( box.bottom ) && px( s( 'label:gap' ) ) ) {
+			if ( 'margin' === property && isZero( box.bottom ) && ! s( 'stack:read' ) && px( s( 'label:gap' ) ) ) {
 				box.bottom = px( s( 'label:gap' ) );
 			}
 			// A heading the draft's column puts a gap under (stackGapBelow): the gap is added to its own bottom margin (see 'length').
@@ -282,6 +289,8 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			// same distance, a negative top margin, so the box's line runs behind it.
 			if ( 'margin' === property && px( s( 'border:cut' ) ) < -PX_TOL ) {
 				box.top = px( s( 'border:cut' ) );
+				// The box's top padding sits between a legend and the content, so it is the live heading's space below.
+				box.bottom += px( s( 'cut:below' ) ) ?? 0;
 			}
 			// A choice tile that draws its mark in flow (a dot, then the words): WooCommerce draws its own mark inside the left padding,
 			// so the tile's left padding is where the draft's words start.
@@ -360,10 +369,19 @@ export function samePrimitive( a, b ) {
 	return String( a ) === String( b );
 }
 
+// The sides of a box every copy holds the same length on: { side: length }, undefined where none is (or a copy is no box).
+const agreedSides = ( values ) => {
+	const boxes = values.every( ( v ) => v && 'object' === typeof v && SIDES.every( ( x ) => x in v ) );
+	const same4 = boxes ? SIDES.filter( ( x ) => values.every( ( v ) => samePrimitive( v[ x ], values[ 0 ][ x ] ) ) ) : [];
+	return same4.length ? Object.fromEntries( same4.map( ( x ) => [ x, values[ 0 ][ x ] ] ) ) : undefined;
+};
+
 // A part's reading at each width as { 1440: value, 768: value, 375: value } plus the instance conflicts:
 // `instances` is { width: [ { key, styles } ] }. A width with no element gives undefined for the part.
 // `policy` 'majority' (a surface whose block holds one value for every instance, a card template): the value most instances hold is
 // the part's, when exactly one value has the most, and the instances that differ are reported as `minority`, never averaged in.
+// A box (padding, margin, border width) whose copies agree on some sides alone (the summary's rows: no side padding on any, a top one on the
+// first) reads as those sides; the sides that differ are reported as a conflict and left to the block.
 export function readPart( property, instances, row, keep = false, policy = null ) {
 	const perWidth = {};
 	const conflicts = [];
@@ -389,8 +407,9 @@ export function readPart( property, instances, row, keep = false, policy = null 
 				perWidth[ w ] = groups[ 0 ].value;
 				groups.slice( 1 ).forEach( ( g ) => g.at.forEach( ( n ) => minority.push( { width: w, instance: list[ n ].text || list[ n ].key, value: g.value } ) ) );
 			} else {
-				perWidth[ w ] = undefined;
-				conflicts.push( { width: w, values: list.map( ( i, n ) => ( { instance: i.text || i.key, value: values[ n ] } ) ) } );
+				const agreed = agreedSides( values );
+				perWidth[ w ] = agreed;
+				conflicts.push( { width: w, ...( agreed ? { sides: SIDES.filter( ( x ) => ! ( x in agreed ) ) } : {} ), values: list.map( ( i, n ) => ( { instance: i.text || i.key, value: values[ n ] } ) ) } );
 			}
 		}
 	}
@@ -461,7 +480,7 @@ export function toSetting( row, value, ctx ) {
 				const sides = SIDES.map( ( s ) => value[ s ] );
 				return sides.every( ( v ) => Math.abs( v - sides[ 0 ] ) <= PX_TOL ) ? { value: pxText( sides[ 0 ] ) } : { why: `${ row.attr_name } holds one ${ row.css_property } for every side and the draft's sides differ (${ sides.map( pxText ).join( ' ' ) })` };
 			}
-			return { value: Object.fromEntries( SIDES.map( ( s ) => [ s, pxText( value[ s ] ) ] ) ) };
+			return { value: Object.fromEntries( SIDES.filter( ( s ) => s in value ).map( ( s ) => [ s, pxText( value[ s ] ) ] ) ) };
 		case 'inline':
 			return { value: pxText( value ) };
 		case 'radius': {
@@ -625,6 +644,7 @@ const boxFamily = ( property ) => BOX_FAMILY[ property ] || property;
 // element at every width either is read), a property both have a setting for, or one the holder's setting covers through its family
 // (BOX_FAMILY), is the holder's, and writing it on the inner part too paints it twice (the band's 24px side padding inside the
 // footer's 24px, the delivery line 364px wide where the draft's is 412px) or paints it unfinished (a border width with no colour).
+// A padding is the exception that is still written, as 0: the block may pad the inner part itself.
 function drawnByHolder( part, loc, property, reads, look ) {
 	const holder = loc?.insideOf;
 	if ( ! holder || ! look.some( ( r ) => r.css_element === holder && boxFamily( r.css_property ) === boxFamily( property ) ) ) {
@@ -635,6 +655,9 @@ function drawnByHolder( part, loc, property, reads, look ) {
 	const theirs = keys( holder );
 	return mine.length > 0 && mine.length === theirs.length && mine.every( ( k, i ) => k === theirs[ i ] );
 }
+
+// The copies of a part as drawn with no padding of their own.
+const unpadded = ( inst ) => Object.fromEntries( Object.entries( inst ).map( ( [ w, list ] ) => [ w, list.map( ( i ) => ( { ...i, styles: { ...i.styles, ...Object.fromEntries( SIDES.map( ( x ) => [ `padding-${ x }`, '0px' ] ) ), 'mark:text-left': '' } } ) ) ] ) );
 
 // The last compound selector of each selector in a list (`.a .b.is-x > .c` gives `.c`, and `.a .b.is-x` for its parent side).
 const lastCompound = ( sel ) => String( sel ).trim().split( /\s+/ ).pop();
@@ -756,7 +779,9 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', 'the draft gives this element its width only as a grid column, and on the live page this part is not that column (the column\'s own setting holds the width; the part fills it)', { code: 'notColumn' } );
 				continue;
 			}
-			if ( BOX_PAINT.has( row.css_property ) && drawnByHolder( part, loc, row.css_property, reads, look ) ) {
+			// The holder's own padding is the one the draft draws: the part inside it has none, whatever the live block pads it by.
+			const inner = 'padding' === row.css_property && drawnByHolder( part, loc, row.css_property, reads, look );
+			if ( ! inner && BOX_PAINT.has( row.css_property ) && drawnByHolder( part, loc, row.css_property, reads, look ) ) {
 				mark( row, 'not-written', `the draft draws this part and ${ loc.insideOf } as one element, and ${ loc.insideOf } holds ${ row.css_property } (the part sits inside it on the live page, so writing it again paints it twice)`, { code: 'heldByOuter' } );
 				continue;
 			}
@@ -768,7 +793,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `a state setting (${ stored.css_state }) the draft shows no chosen element for, so it is not read from the resting look`, { code: 'state' } );
 				continue;
 			}
-			const { perWidth, conflicts, minority } = readPart( row.css_property, inst, row, !! force?.has( row.attr_name ), policy );
+			const { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, !! force?.has( row.attr_name ), policy );
 			if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! conflicts.length ) {
 				// Written only where the state changes the look: a hovered or chosen value equal to the resting one is nothing to set.
 				const rest = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy ).perWidth;
@@ -778,8 +803,8 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				}
 			}
 			minority.length && out.minority.push( { part, attr: row.attr_name, property: row.css_property, minority } );
-			if ( conflicts.length ) {
-				out.conflicts.push( { part, attr: row.attr_name, property: row.css_property, conflicts } );
+			conflicts.length && out.conflicts.push( { part, attr: row.attr_name, property: row.css_property, conflicts } );
+			if ( conflicts.length && ! ( 'tier_object' === row.tier_shape && conflicts.every( ( c ) => c.sides ) ) ) {
 				mark( row, 'not-written', 'the part\'s instances differ', { code: 'conflict' } );
 				continue;
 			}
@@ -889,8 +914,8 @@ export const LOOKS = [
 	[ 'color', 'colour' ], [ 'background-color', 'colour' ], [ 'font-family', 'font' ], [ 'font-size', 'number' ], [ 'font-weight', 'keyword' ], [ 'font-style', 'keyword' ], [ 'line-height', 'number' ],
 	[ 'letter-spacing', 'number' ], [ 'text-transform', 'keyword' ], [ 'text-decoration', 'keyword' ], [ 'text-align', 'keyword' ], [ 'border-radius', 'radius' ], [ 'border-width', 'box' ],
 	[ 'border-style', 'keyword' ], [ 'border-color', 'colour' ], [ 'box-shadow', 'shadow' ], [ 'padding', 'box' ], [ 'margin', 'box' ],
-	// the computed text of what no family converts, less the offsets a layout places (left, top)
-	...[ ...RAW_PROPS ].filter( ( p ) => ! [ 'left', 'top' ].includes( p ) ).map( ( p ) => [ p, 'raw' ] ),
+	// the computed text of what no family converts, less the offsets a layout places (left, top, right, bottom)
+	...[ ...RAW_PROPS ].filter( ( p ) => ! [ 'left', 'top', 'right', 'bottom' ].includes( p ) ).map( ( p ) => [ p, 'raw' ] ),
 ];
 export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ] };
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );

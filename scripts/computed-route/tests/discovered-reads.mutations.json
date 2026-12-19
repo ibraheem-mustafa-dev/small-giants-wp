@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/discovered-reads.mjs",
-		"find": "const key = Object.keys( rec ).find( ( k ) => lp( k ) === lp( slot ) );",
+		"find": "const key = keyOfSlot( rec, slot, lp );",
 		"replace": "const key = Object.keys( rec )[ 0 ];",
 		"why": "readAt hands every slot the first slot's read"
 	},

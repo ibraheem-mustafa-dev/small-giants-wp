@@ -1,6 +1,6 @@
 // the delivery box's margin is read from the step element holding the radio cards, not from the card list. Eye Care's
-// Delivery step is a <section> (sgs-checkout-delivery), so the wc locator `delivery-step` (a fieldset only) finds nothing and the
-// delivery box's margin follows `shipping-option`, the card list's 12px spacing, which writes 12px where the draft's step is 40px.
+// Delivery step is a <section> (sgs-checkout-delivery), so both `delivery-step` and `shipping-option` (two names for
+// WooCommerce's one delivery step) find the section and read its 40px, never the card list's 12px.
 // Fixture: that step's markup (tests/fixtures/fix-R142/ec-delivery-step.html). Clone side (the margin written) unverified.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,7 +25,7 @@ after( async () => {
 test( 'the delivery-step locator finds the section holding the radio cards, whose bottom margin is the draft\'s 40px', async () => {
 	await page.setContent( HTML );
 	const r = await page.evaluate( findPartsInPage, { spec: { anchors: G.anchors, parts: G.parts }, names: [ 'delivery-step', 'shipping-option' ], props: READ_PROPS, pages: {} } );
-	assert.deepEqual( ( r[ 'shipping-option' ] || [] ).map( ( i ) => i.styles[ 'margin-bottom' ] ), [ '12px' ], 'control: shipping-option finds the card list and its 12px spacing' );
+	assert.deepEqual( ( r[ 'shipping-option' ] || [] ).map( ( i ) => i.styles[ 'margin-bottom' ] ), [ '40px' ], 'shipping-option, the same WooCommerce step, reads the step too, never the card list and its 12px' );
 	const step = ( r[ 'delivery-step' ] || [] ).map( ( i ) => [ i.tag, i.styles[ 'margin-bottom' ] ] );
 	assert.deepEqual( step, [ [ 'section', '40px' ] ], `delivery-step found ${ JSON.stringify( step ) }` );
 } );

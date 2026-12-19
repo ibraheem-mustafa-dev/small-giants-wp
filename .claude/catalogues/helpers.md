@@ -671,7 +671,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_list_marker_render` | `function sgs_list_marker_render( $marker_type, $icon_html )` | Build the per-item marker markup for one `<li>`. | tags span; aria aria-hidden |
 | `sgs_icon_list_flatten_menu_blocks` | `function sgs_icon_list_flatten_menu_blocks( array $blocks )` | Flatten resolved nav blocks (from SGS_Nav_Menu_Source::blocks_from_ref()) into `{ text, url }` pairs shaped like an `sgs/icon-list` typed… | no markup |
 
-#### `includes/helpers-logo-media.php` — 5 function(s)
+#### `includes/helpers-logo-media.php` — 6 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -679,6 +679,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_logo_device_entry` | `function sgs_logo_device_entry( $source, string $device ): ?array` | One device's stored Source entry when it names a file (an attachment id or an address). | no markup |
 | `sgs_logo_entry_url` | `function sgs_logo_entry_url( ?array $entry ): string` | The address of a stored Source entry: the attachment's current file when it has an id, else the stored address. | no markup |
 | `sgs_logo_switched_source` | `function sgs_logo_switched_source( $source, string $mode, int $custom_px ): array` | The Source the renderer prints for a logo with a compact alternative, and the media conditions that place it. | no markup |
+| `sgs_logo_avail` | `function sgs_logo_avail( array $attributes, $source, ?array $own ): ?array` | The width model of a logo's box per device, for its `sizes`: the box it sits in (`Sgs_Layout_Width::own()`) held to the logo's own px width… | no markup |
 | `sgs_logo_render` | `function sgs_logo_render( array $slot, array $attrs, string $uid, string $block, array $context = array() )…` | Print one logo slot through the shared media renderer. | tags a, button, circle, div, figure, foreignObject, iframe, img, link, path, picture, rect, source, span, style, svg, track, video; roles img; aria… |
 
 #### `includes/helpers-measured-diagram.php` — 11 function(s)
@@ -1266,7 +1267,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**123 files, 636 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**123 files, 637 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 

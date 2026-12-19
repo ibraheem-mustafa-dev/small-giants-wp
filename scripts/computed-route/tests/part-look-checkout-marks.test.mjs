@@ -180,12 +180,16 @@ test( 'the step number settings are the Checkout only, and a setting the databas
 const STACKED = ( form ) => MAMAS.replace( '<form style="width:700px">', form ).replaceAll( '<fieldset style="border:2px solid #3A2A22">', '<fieldset style="margin:0;border:2px solid #3A2A22">' )
 	.replace( '</form>', '<fieldset style="margin:0;border:2px solid #3A2A22"><legend style="font-size:22px;padding:0 8px;background:#FCEBBE">3 · Payment</legend><input type="text" autocomplete="cc-number"></fieldset></form>' );
 
-test( 'MUST FAIL: steps stacked 22px apart in a column write that gap on both the step and the spaced step, not the fieldset own 0', async () => {
+// A browser draws a fieldset's line through the middle of its legend, so the lines stand further apart than the fieldsets' boxes: half of what
+// the legend is taller than the line is added to the 22px gap.
+test( 'MUST FAIL: steps stacked 22px apart in a column write the space between their lines on both the step and the spaced step, not the fieldset own 0', async () => {
 	const r = await read( STACKED( '<form style="width:700px;display:flex;flex-direction:column;gap:22px">' ) );
 	assert.equal( r[ 'step-spaced' ].length, 2, 'the details and payment fieldsets; the delivery fieldset holds the option cards' );
 	const rows = [ row( 'sgsStepMargin', 'object', 'margin', 'step' ), row( 'sgsStepSpacedMargin', 'object', 'margin', 'step-spaced' ) ];
 	const out = look( r, rows );
-	assert.deepEqual( valueOf( out, 'sgsStepSpacedMargin' ), { desktop: { top: '0px', right: '0px', bottom: '22px', left: '0px' } } );
+	const drop = ( r[ 'step-title' ][ 0 ].box.h - 2 ) / 2;
+	assert.ok( drop > 5, `the legend stands ${ drop }px above the line` );
+	assert.deepEqual( valueOf( out, 'sgsStepSpacedMargin' ), { desktop: { top: '0px', right: '0px', bottom: `${ 22 + drop }px`, left: '0px' } } );
 	assert.deepEqual( valueOf( out, 'sgsStepMargin' ), valueOf( out, 'sgsStepSpacedMargin' ) );
 } );
 

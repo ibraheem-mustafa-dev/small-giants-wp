@@ -72,6 +72,9 @@ function sgs_commerce_look_line_items_css( array $attrs, string $block, string $
 	$description = sgs_commerce_look_selector( 'item_description', $block, $root );
 	if ( '' !== $description ) {
 		$css .= sgs_emit_responsive_css( $description, array( array( 'value' => $attrs['sgsItemTextGap'] ?? null, 'css' => 'gap', 'unit_default' => 'px' ) ) );
+		// WooCommerce grows the name into the room a taller picture leaves, which would add to the gap set between the lines.
+		$name = sgs_commerce_look_selector( 'summary_item_name', $block, $root );
+		$css .= empty( $attrs['sgsItemTextGap'] ) || '' === $name ? '' : $name . '{flex-grow:0;}';
 	}
 
 	// Quantity stepper: width, and clipping its buttons to the corners (the corners print with the card's border, cards.php,
@@ -150,7 +153,8 @@ function sgs_commerce_look_item_card_layout_css( array $attrs, string $block, st
  * directly to the link's left on the same line. A long text wraps inside 70% of the row instead of overflowing; the
  * usual short phrase fits on one line at 375px. WooCommerce pulls the link up with
  * a -24px top margin (to sit beside the heading); the span takes the same margin so both land on one row. The link's own margin box ends above its top
- * edge, so it gets a 24px bottom margin to become an obstacle the span floats beside rather than under.
+ * edge, so its bottom margin (25px less its line) leaves that box 1px tall: an obstacle the span floats beside rather than under,
+ * which adds no visible space under the heading.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
@@ -162,7 +166,7 @@ function sgs_commerce_look_login_prefix_css( array $attrs, string $block, string
 	if ( 'checkout' !== $block || ! is_array( $strings ) || '' === trim( (string) ( $strings['loginPrefix'] ?? '' ) ) ) {
 		return '';
 	}
-	return $root . ' .wc-block-checkout__login-prompt{margin-bottom:24px;}'
+	return $root . ' .wc-block-checkout__login-prompt{margin-bottom:calc(25px - 1lh);}'
 		. $root . ' .sgs-checkout-login-prefix{float:right;max-width:70%;overflow-wrap:anywhere;margin:-24px 0.35em 0 0;color:var(--wp--preset--color--text-muted,currentColor);}';
 }
 

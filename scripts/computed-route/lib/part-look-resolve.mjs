@@ -13,6 +13,7 @@ import { fluidForm } from './resolve.mjs';
 import { initialOf } from './css-families.mjs';
 import { parseColour, round, snapColour } from './normalise.mjs';
 import { deepMerge } from './deep-merge.mjs';
+import { keyOfSlot } from './slot-key.mjs';
 
 export const WIDTHS = [ 1440, 768, 375 ];
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -30,7 +31,7 @@ const rgbText = ( v ) => {
 // paints nothing and is not read.
 export const RAW_PROPS = new Set( [
 	'transform', 'translate', 'rotate', 'scale', 'opacity', 'background-image', 'text-shadow', 'outline-style', 'outline-width', 'outline-color', 'outline-offset',
-	'aspect-ratio', 'grid-template-columns', 'object-fit', 'backdrop-filter', 'text-decoration-color', 'text-decoration-thickness', 'text-underline-offset', 'left', 'top',
+	'aspect-ratio', 'grid-template-columns', 'object-fit', 'backdrop-filter', 'text-decoration-color', 'text-decoration-thickness', 'text-underline-offset', 'left', 'top', 'right', 'bottom',
 	'transition-duration', 'transition-delay', 'transition-timing-function', 'animation-duration', 'animation-delay', 'animation-timing-function',
 ] );
 // Computed values that mean "nothing is stated" where the property's own initial is prose or differs in form.
@@ -126,7 +127,7 @@ export function longhandDrafts( { family, property, plain, styles } ) {
 		}
 		case 'box': {
 			const prefix = 'border-width' === property ? ( s ) => `border-${ s }-width` : ( s ) => `${ property }-${ s }`;
-			return Object.fromEntries( SIDES.map( ( s ) => [ prefix( s ), px( plain[ s ] ) ] ) );
+			return Object.fromEntries( SIDES.filter( ( s ) => s in plain ).map( ( s ) => [ prefix( s ), px( plain[ s ] ) ] ) );
 		}
 		case 'inline':
 			return { 'padding-left': px( plain ), 'padding-right': px( plain ) };
@@ -182,6 +183,16 @@ function drawnBaseline( cal, slot, w, prop ) {
 	return defaultPaint( cal, slot, w, prop );
 }
 
+// A setting the record places under a class of its own element (the checkout sidebar's width, painted while WooCommerce marks the
+// sidebar `.is-large`) is no state the draft must show: where the element carries that class in the block's default look, the setting
+// paints it at rest, and the resting look is what it is asked about.
+function atRest( cal, entry ) {
+	const name = /^\.([\w-]+)$/.exec( entry?.state ?? '' )?.[ 1 ];
+	return name && ( cal.pathClasses?.[ keyOfSlot( cal.pathClasses, entry.slot ) ] || [] ).includes( name ) ? { ...entry, state: null } : entry;
+}
+
+const varies = ( stylesAt, property ) => WIDTHS.some( ( w ) => clean( stylesAt[ w ]?.[ 'keep:varies' ] ).split( ' ' ).includes( property ) );
+
 // One setting's answer from the resolver: the longhands of its property, each asked at the setting's own slots. `plainAt` is the part's
 // reading of the row per width ({ width: plain value | null | undefined }), `stylesAt` the located element's computed styles per width
 // ({ width: styles }). Returns { status: 'written' | 'equal' | 'gap', writes, gap?, detail?, how? }.
@@ -212,7 +223,7 @@ export function resolveRow( { resolver, row, family, plainAt, stylesAt } ) {
 	// The setting this row names is the only one the resolver may choose from (the part's css_element row pairs the setting, the resolver
 	// converts the value), and each longhand's answer is put on the node so the next longhand sees a box's other sides as written.
 	const node = { attributes: {} };
-	const calibration = { ...resolver.cal, settings: { [ row.attr_name ]: resolver.cal.settings[ row.attr_name ] } };
+	const calibration = { ...resolver.cal, settings: { [ row.attr_name ]: atRest( resolver.cal, resolver.cal.settings[ row.attr_name ] ) } };
 	const answers = [];
 	const meta = {};
 	for ( const prop of props ) {
@@ -220,7 +231,9 @@ export function resolveRow( { resolver, row, family, plainAt, stylesAt } ) {
 		const fluid = state ? null : declaredFluidOf( prop, stylesAt );
 		const res = resolver.resolve( {
 			node, calibration, prop, draft, slots: place.slots, state, siblings, fontPx, declaredFluid: fluid, declared: {},
-			baseline: ( slot, w ) => ( state ? undefined : drawnBaseline( resolver.cal, slot, w, prop ) ),
+			// A property the block paints differently from copy to copy (`keep:varies`: WooCommerce spaces every field of a step but the
+			// first) has no one default to compare with.
+			baseline: ( slot, w ) => ( state || varies( stylesAt, row.css_property ) ? undefined : drawnBaseline( resolver.cal, slot, w, prop ) ),
 		} );
 		answers.push( res );
 		for ( const w of 'written' === res.status ? res.writes || [] : [] ) {

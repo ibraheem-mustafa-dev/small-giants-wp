@@ -43,7 +43,7 @@ function sgs_commerce_look_border_tiers( string $selector, array $border ): stri
 function sgs_commerce_look_cards_css( array $attrs, string $block, string $root ): string {
 	$item    = sgs_commerce_look_selector( 'item', $block, $root );
 	$wraps   = true === ( $attrs['sgsSummaryWrapsButton'] ?? false );
-	$summary = sgs_commerce_look_selector( $wraps ? 'summary_sidebar' : 'summary', $block, $root );
+	$summary = implode( ',', array_filter( $wraps ? array( sgs_commerce_look_selector( 'summary_sidebar_holding', $block, $root ), sgs_commerce_look_selector( 'summary_stacked', $block, $root ) ) : array( sgs_commerce_look_selector( 'summary', $block, $root ) ) ) );
 	$image   = sgs_commerce_look_selector( 'item_image_img', $block, $root );
 	$stepper = sgs_commerce_look_selector( 'item_stepper', $block, $root );
 	$step    = sgs_commerce_look_selector( 'step', $block, $root );
@@ -102,11 +102,14 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 	$css      .= sgs_commerce_look_card_css( $attrs, 'sgsSummary', $summary, $b_summary ) . sgs_commerce_look_border_tiers( $summary, $b_summary );
 	// With the card on the side column, the summary block inside it drops the card the theme paints on it (fill,
 	// corners, padding: theme woocommerce.css) and the lines WooCommerce draws on it (the frame round the checkout's summary,
-	// the line under the basket's Total), so one card shows, not a card inside a card. The checkout's narrow-width
-	// summary above the form is outside the column and keeps its card.
+	// the line under the basket's Total), so one card shows, not a card inside a card. Once WooCommerce stacks the checkout it hides
+	// the summary in the column and draws it again beside the place order row: that copy takes the card, without WooCommerce's own frame
+	// inside it, and the column is a card only while it holds the summary.
 	if ( $wraps ) {
 		$inner = sgs_commerce_look_selector( 'summary_in_sidebar', $block, $root );
 		$css  .= '' === $inner ? '' : $inner . '{background:transparent;border:0;border-radius:0;padding:0;}';
+		$frame = sgs_commerce_look_selector( 'summary_fill', $block, $root );
+		$css  .= '' === $frame ? '' : $frame . '{border:0;border-radius:0;}';
 	}
 	$b_step = sgs_border_element_decls(
 		$attrs,
@@ -189,9 +192,29 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 			$decls[] = 'border-color:' . $edge;
 		}
 		$decls = array_merge( $decls, $shadow );
+		// WooCommerce marks the chosen card with a 1.5px ring drawn inside its edge: an edge colour of its own marks it instead.
+		if ( '' !== $edge && array() === $shadow ) {
+			$decls[] = 'box-shadow:none';
+		}
 		if ( array() !== $decls ) {
 			$css .= $chosen . '{' . implode( ';', $decls ) . ';}';
 		}
+	}
+
+	// A card with a minimum height centres its words in it: WooCommerce lays them out from the top.
+	$layout = sgs_commerce_look_selector( 'radio_option_layout', $block, $root );
+	if ( '' !== $layout && ! empty( $attrs['sgsOptionMinHeight'] ) ) {
+		$css .= $option . '{display:flex;align-items:center;}' . $layout . '{flex:1 1 auto;min-width:0;}';
+		// The radio stands beside those words: WooCommerce places a delivery option's 16px from the card's top.
+		if ( true !== ( $attrs['sgsOptionHideDot'] ?? false ) ) {
+			$css .= sgs_commerce_look_selector( 'option_radio', $block, $root . $root ) . '{top:50%;transform:translateY(-50%);}';
+		}
+	}
+
+	// A payment option's words stand inside its card, which paints the fill: their own would cover the chosen card's.
+	$words = sgs_commerce_look_selector( 'payment_option_label', $block, $root );
+	if ( '' !== $words && '' !== (string) ( $attrs['sgsOptionBackground'] ?? '' ) ) {
+		$css .= $words . '{background:none;}';
 	}
 
 	// The summary bar's text colour.
@@ -203,7 +226,10 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 		. sgs_commerce_look_radio_checked_css( $attrs, $block, $root )
 		. sgs_commerce_look_step_connector_css( $attrs, $block, $root )
 		. sgs_commerce_look_step_number_css( $attrs, $block, $root )
-		. sgs_commerce_look_step_title_hug_css( $attrs, $block, $root );
+		. sgs_commerce_look_step_title_hug_css( $attrs, $block, $root )
+		. sgs_commerce_look_lifted_login_css( $attrs, $block, $root )
+		. sgs_commerce_look_spread_label_css( $attrs, $block, $root )
+		. sgs_commerce_look_edit_link_row_css( $attrs, $block, $root );
 }
 
 /**
@@ -282,7 +308,8 @@ function sgs_commerce_look_step_connector_css( array $attrs, string $block, stri
  * the 36px the step's own left padding leaves for it (a step padding of 0 pushes it outside the column), and under
  * `.is-mobile`, `.is-small` and its 519px container query it sits in the title row, before the words. `inline` keeps it in
  * the title row at every width: the title becomes a centred flex row, so the step title gap (`sgsStepTitleGap`) is the space
- * between the number and the words. `sgsStepNumberHideDot` true draws the bare number ("1", not "1."). The rules repeat the
+ * between the number and the words, and the 36px left padding that held the hanging number goes, so the step's fields line up
+ * with the number (a left value of the step padding setting still applies). `sgsStepNumberHideDot` true draws the bare number ("1", not "1."). The rules repeat the
  * scope class three times so they out-rank WooCommerce's small-screen rule (four classes). Unset, an unknown value or
  * false prints nothing (WooCommerce's own placement and dot).
  *
@@ -300,6 +327,11 @@ function sgs_commerce_look_step_number_css( array $attrs, string $block, string 
 	}
 	$number = sgs_commerce_look_selector( 'numbered_step_title', $block, $root, '::before' );
 	$css    = $inline ? $title . '{display:flex;align-items:center;}' . $number . '{position:static;left:auto;right:auto;top:auto;transform:none;}' : '';
+	$padded = array_filter( is_array( $attrs['sgsStepPadding'] ?? null ) ? $attrs['sgsStepPadding'] : array(), static fn( $box ): bool => is_array( $box ) && '' !== (string) ( $box['left'] ?? '' ) );
+	$step   = sgs_commerce_look_selector( 'numbered_step', $block, $root );
+	if ( $inline && '' !== $step && array() === $padded ) {
+		$css .= $step . '{padding-left:0;}';
+	}
 	// The second declaration gives the number an empty spoken alternative, as WooCommerce's own does; a browser without the
 	// alternative syntax keeps the first.
 	return $css . ( $bare ? $number . '{content:counter(checkout-step);content:counter(checkout-step)/"";}' : '' );
@@ -321,7 +353,68 @@ function sgs_commerce_look_step_title_hug_css( array $attrs, string $block, stri
 		return '';
 	}
 	$title = sgs_commerce_look_selector( 'step_title', $block, $root );
-	return '' === $title ? '' : $title . '{width:fit-content;}';
+	// The stacked summary's heading carries the step title's class but stands on its own card, so it takes neither the fill nor its side room.
+	$summary = sgs_commerce_look_selector( 'summary_stacked_title', $block, $root );
+	return ( '' === $title ? '' : $title . '{width:fit-content;}' ) . ( '' === $summary ? '' : $summary . '{background:none;padding-left:0;padding-right:0;}' );
+}
+
+/**
+ * The sign-in words of a step whose title sits on the step's top line (a negative top value of `sgsStepHeadingContainerMargin`).
+ * WooCommerce floats them at the end of the title's own row, so the line would run through them: they take a row of their own
+ * under the title, the heading box's bottom space below it. The words before the link come after it in the DOM
+ * (summary-extras.js), so the row runs in reverse from its start. Prints nothing while no device lifts the title.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_lifted_login_css( array $attrs, string $block, string $root ): string {
+	$margin = is_array( $attrs['sgsStepHeadingContainerMargin'] ?? null ) ? $attrs['sgsStepHeadingContainerMargin'] : array();
+	$prompt = sgs_commerce_look_selector( 'login_prompt', $block, $root . $root );
+	$title  = sgs_commerce_look_selector( 'contact_step_title', $block, $root );
+	$words  = sgs_commerce_look_selector( 'contact_step_words', $block, $root );
+	$lifted = array_filter( $margin, static fn( $box ): bool => is_array( $box ) && (float) ( $box['top'] ?? 0 ) < 0 );
+	if ( '' === $prompt || '' === $title || '' === $words || array() === $lifted ) {
+		return '';
+	}
+	$below = array_filter( array_map( static fn( $box ) => is_array( $box ) ? ( $box['bottom'] ?? null ) : null, $margin ), static fn( $value ): bool => null !== $value && '' !== $value );
+	return $words . '{display:flex;flex-flow:row-reverse wrap-reverse;justify-content:flex-end;align-items:baseline;column-gap:0.35em;}'
+		. $prompt . '{margin:0;max-width:none;}'
+		. sgs_emit_responsive_css( $title, array( array( 'value' => $below, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
+}
+
+/**
+ * The Edit link's row (`sgsSummaryEditLinkLabel`) where WooCommerce stacks the checkout: its heading there is a block as wide as
+ * the card, so the link falls under it. The row becomes a flex row, the heading at its start and the link at its end, as the side
+ * column's heading already is.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_edit_link_row_css( array $attrs, string $block, string $root ): string {
+	$row = sgs_commerce_look_selector( 'summary_stacked_heading', $block, $root );
+	return '' === $row || '' === trim( (string) ( $attrs['sgsSummaryEditLinkLabel'] ?? '' ) ) ? '' : $row . '{display:flex;justify-content:space-between;align-items:baseline;}';
+}
+
+/**
+ * The place order button's label once it has a width of its own (`sgsPlaceOrderLabelWidth`): its words and its price stand at
+ * the two ends of that width, and the separator WooCommerce draws between them goes. Without a width the label hugs its words
+ * and the separator stays, so nothing prints.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_spread_label_css( array $attrs, string $block, string $root ): string {
+	$label = sgs_commerce_look_selector( 'place_order_label', $block, $root );
+	if ( '' === $label || empty( $attrs['sgsPlaceOrderLabelWidth'] ) ) {
+		return '';
+	}
+	return $label . '{justify-content:space-between;}' . sgs_commerce_look_selector( 'place_order_separator', $block, $root ) . '{display:none;}';
 }
 
 /**

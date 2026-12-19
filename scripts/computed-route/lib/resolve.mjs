@@ -16,6 +16,7 @@ import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalO
 import { declaredTiers, declaredUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, offsetShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
 import { consult } from './css-equivalence/index.mjs';
 import { valueBlind } from './css-equivalence/effect.mjs';
+import { LOOSE, keyOfSlot } from './slot-key.mjs';
 import { readAt, readAny, hasValue, valueNames, readsAt } from './discovered-reads.mjs';
 import { holdsValue, mapTiers, pinEdges } from './resolve-enum.mjs';
 import { inForceAt } from './fill-device-mode.mjs';
@@ -137,10 +138,10 @@ export function blockWrapperElements( slug ) {
 	return wrapperIndex[ slug ] || new Set();
 }
 
-// A path with its :nth-of-type steps dropped: an enclosing block's calibration fixture repeats the child at other
+// A path with its :nth-of-type steps dropped (lib/slot-key.mjs): an enclosing block's calibration fixture repeats the child at other
 // positions, so paths from two different trees compare without their indices (the same rule `resolve`'s own `loose`
-// applies under anyIndex).
-export const LOOSE = ( p ) => String( p ?? '' ).replace( /:nth-of-type\(\d+\)/g, '' );
+// applies under anyIndex). An element is looked up in a record with keyOfSlot, which takes the path's own element first.
+export { LOOSE };
 
 let contextIndex = null;
 // A block's block-context channel, read from its block.json: { provides: { "<context key>": "<attribute>" }, uses:
@@ -230,6 +231,9 @@ const sameMeasured = ( prop, a, b ) => {
 // as something else (a 320px-wide element with an auto or 48px height; a 20px-tall bubble): the setting would paint that
 // size off the draft. An unread sibling decides nothing; min- and max- sizes never decide, and neither does a row whose value
 // is no length (a colour or a unitless number is not painted alike onto a size).
+// The unit a number prints in while its unit setting is empty or absent, as the shared typography emitter reads it
+// (plugins/sgs-blocks/includes/helpers-typography.php): a line height is the plain multiplier, a letter spacing is in em, the rest are px.
+export const emptyUnit = ( prop ) => ( { 'line-height': '', 'letter-spacing': 'em' }[ prop ] ?? 'px' );
 const EXACT_SIZE = /^(width|height|block-size|inline-size)$/;
 const unitLength = ( v ) => !! parseLength( v )?.unit;
 export function otherSizeAgrees( entry, prop, perWidth, siblings = {} ) {
@@ -389,10 +393,11 @@ function tierWrite( attr, d, perWidth, at, same, contradicts = () => false, slot
 }
 
 // The calibrated default paint of one element (calibration.elements, the site's default instance) for `prop` at each
-// calibrated width: { width: value }, holding only the widths the paint records. `same` compares two element paths.
+// calibrated width: { width: value }, holding only the widths the paint records. The path's own element is read first; `same` compares
+// two element paths where the record holds none under that path.
 export function defaultPaint( calibration, slot, prop, same = ( a, b ) => a === b ) {
 	const elements = calibration?.elements || {};
-	const key = Object.keys( elements ).find( ( k ) => same( k, slot ) );
+	const key = Object.hasOwn( elements, slot ?? '' ) ? slot ?? '' : Object.keys( elements ).find( ( k ) => same( k, slot ) );
 	const out = {};
 	for ( const w of [ 375, 768, 1440 ] ) {
 		const v = undefined === key ? undefined : elements[ key ]?.[ w ]?.[ prop ];
@@ -848,7 +853,7 @@ function resolveUnowned( input, ctx ) {
 		if ( state || ! type.includes( 'boolean' ) || 1 !== type.length || r.tier_shape || ! Array.isArray( c.reachedAt ) || loose( c.slot ?? '' ) !== slot ) {
 			return true;
 		}
-		const paint = defaultPaint( ctx.calibration, slot, prop, ( a, b ) => loose( a ) === b );
+		const paint = defaultPaint( ctx.calibration, input.slot, prop, ( a, b ) => loose( a ) === loose( b ) );
 		return [ 375, 768, 1440 ].every( ( w ) => undefined === perWidth[ w ] || c.reachedAt.includes( w ) || undefined === paint[ w ] || sameMeasured( prop, paint[ w ], perWidth[ w ] ) );
 	};
 	// A yes/no setting tied to display is a visibility toggle: it paints the hidden state, so it is a candidate only for a
@@ -869,7 +874,7 @@ function resolveUnowned( input, ctx ) {
 		if ( ! off.length ) {
 			return true;
 		}
-		const paint = defaultPaint( ctx.calibration, slot, prop, ( a, b ) => loose( a ) === b );
+		const paint = defaultPaint( ctx.calibration, input.slot, prop, ( a, b ) => loose( a ) === loose( b ) );
 		return off.every( ( w ) => undefined !== paint[ w ] && sameMeasured( prop, paint[ w ], perWidth[ w ] ) );
 	};
 	// A setting painting the slot itself wins; otherwise one whose inherited value calibration saw reach the slot. A setting
@@ -928,7 +933,7 @@ function resolveUnowned( input, ctx ) {
 	// A tie the other rules leave goes, as the last resort, to the settings whose other paint on the element the draft does
 	// not contradict (lib/resolve-side-effects.mjs).
 	if ( others.length + bases.size > 1 ) {
-		tied = sideEffectFree( tied, { effectsOf: ( r ) => ctx.calibration.settings?.[ r.attr_name ]?.effects, slot, same: ( p, s ) => loose( p ) === s, siblings: input.siblings || {}, paintOf: ( p ) => defaultPaint( ctx.calibration, slot, p, ( a, b ) => loose( a ) === b ), equal: sameMeasured, isLength: ( v ) => !! parseLength( v ) } );
+		tied = sideEffectFree( tied, { effectsOf: ( r ) => ctx.calibration.settings?.[ r.attr_name ]?.effects, slot, same: ( p, s ) => loose( p ) === s, siblings: input.siblings || {}, paintOf: ( p ) => defaultPaint( ctx.calibration, input.slot, p, ( a, b ) => loose( a ) === loose( b ) ), equal: sameMeasured, isLength: ( v ) => !! parseLength( v ) } );
 		( { flat, others, bases } = split( tied ) );
 	}
 	const schema0 = blockSchema( block ) || {};
@@ -954,9 +959,9 @@ function resolveUnowned( input, ctx ) {
 	let { tiers, confirm } = tiersOf( perWidth, prop );
 	// Extension settings (source sgs-ext) are not in block.json: their database rows give type, default and enum.
 	const rowDef = ( r ) => ( { type: r.attr_type, default: r.default_value ?? undefined, ...( r.enum_values ? { enum: JSON.parse( r.enum_values ) } : {} ) } );
-	// A line height's unit companion (`<attr>Unit`, no css_property of its own) is an extension row too: without it the resolver has no unit
-	// setting beside the line height, takes the px count it measured for a plain number, and the block reads that number as a multiplier.
-	const unitRows = 'line-height' === short ? tied.filter( ( r ) => 'sgs-ext' === r.source ).flatMap( ( r ) => ctx.db.prepare( 'SELECT * FROM block_attributes WHERE block_slug = ? AND attr_name = ? AND source = ?' ).all( block, `${ r.attr_name }Unit`, 'sgs-ext' ) ) : [];
+	// A setting's unit companion (`<attr>Unit`, no css_property of its own) is an extension row too: without it the resolver has no unit
+	// setting beside the number, writes the px count it measured, and the block prints that count in its own default unit (emptyUnit).
+	const unitRows = tied.filter( ( r ) => 'sgs-ext' === r.source ).flatMap( ( r ) => ctx.db.prepare( 'SELECT * FROM block_attributes WHERE block_slug = ? AND attr_name = ? AND source = ?' ).all( block, `${ r.attr_name }Unit`, 'sgs-ext' ) );
 	const schema = { ...Object.fromEntries( [ ...tied.filter( ( r ) => 'sgs-ext' === r.source ), ...unitRows ].map( ( r ) => [ r.attr_name, rowDef( r ) ] ) ), ...( blockSchema( block ) || {} ) };
 	const row = others[ 0 ] || flat[ 0 ];
 	const attr = others[ 0 ] ? row.attr_name : [ ...bases ][ 0 ];
@@ -974,10 +979,8 @@ function resolveUnowned( input, ctx ) {
 		}
 	}
 	const unitAttr = schema[ `${ attr }Unit` ] ? `${ attr }Unit` : null;
-	// A unit setting left empty prints px, except beside a line height, where it is the plain multiplier (includes/helpers-typography.php
-	// reads an absent line-height unit as unitless), so a line height's unit with no stored default is the multiplier too.
-	const unitHeld = unitAttr ? ( current[ unitAttr ] ?? schema[ unitAttr ].default ?? ( 'line-height' === short ? '' : 'px' ) ) : undefined;
-	const unit = '' === unitHeld && 'line-height' !== short ? 'px' : unitHeld;
+	const unitHeld = unitAttr ? current[ unitAttr ] ?? schema[ unitAttr ].default ?? '' : undefined;
+	const unit = '' === unitHeld ? emptyUnit( short ) : unitHeld;
 	const forms = ctx.calibration.settings[ row.attr_name ]?.forms;
 	// A declared fluid value (input.declared: the draft code's value for prop, a string or { width: value }, read at
 	// 1440) is written whole where calibration lists its form among the setting's forms (FR-48-1, row 8); the per-tier
@@ -1067,7 +1070,7 @@ function resolveUnowned( input, ctx ) {
 		if ( ! side || ! seedsUnsetSides || ( existing && Object.keys( existing ).length ) ) {
 			return {};
 		}
-		const elementKey = Object.keys( ctx.calibration.elements || {} ).find( ( k ) => loose( k ) === slot ) ?? slot;
+		const elementKey = keyOfSlot( ctx.calibration.elements, input.slot, loose ) ?? slot;
 		const paint = ctx.calibration.elements?.[ elementKey ]?.[ { mobile: 375, tablet: 768, desktop: 1440 }[ t ] ] || {};
 		return Object.fromEntries( SIDES.filter( ( s ) => s !== side ).map( ( s ) => [ s, paint[ 'border-width' === short ? `border-${ s }-width` : `${ short }-${ s }` ] ] ).filter( ( [ , v ] ) => undefined !== v ) );
 	};

@@ -76,6 +76,7 @@ WIDTHS = (375, 768, 1440)
 ROUTE = REPO / 'scripts' / 'computed-route'
 PROPS_FILE = HERE / 'props.json'
 FIXTURES = SETREC / 'fixtures.json'
+HOST_CSS = HERE / 'host-css'  # WooCommerce's stylesheets for the host blocks (capture_host_css.py)
 FIXTURES_DIR = SETREC  # a fixture's harness files are named relative to fixtures.json's folder
 BEM = re.compile(r'^sgs-[a-z0-9-]+(__[a-z0-9-]+)?$')
 UID = re.compile(r'-[0-9a-f]{8}$')
@@ -197,8 +198,18 @@ def deep_merge(base, over):
     return copy.deepcopy(over)
 
 
+# WordPress's own element defaults (wp-includes/theme.json::styles.elements), which every theme's theme.json is merged over: an
+# element a theme gives no border width prints `border-width:0`, not the browser's 2px outset button edge.
+CORE_STYLES = {'elements': {'button': {
+    'border': {'width': '0'},
+    'typography': {'fontSize': 'inherit', 'fontFamily': 'inherit', 'fontStyle': 'inherit', 'fontWeight': 'inherit', 'letterSpacing': 'inherit',
+                   'textTransform': 'inherit', 'lineHeight': 'inherit', 'textDecoration': 'none'}}}}
+
+
 def site_theme(snapshot: dict) -> dict:
     theme = json.loads((REPO / TH.THEME_REL / 'theme.json').read_text(encoding='utf-8'))
+    if 'core-styles' not in MUTATE:
+        theme = deep_merge({'styles': CORE_STYLES}, theme)
     if 'snapshot' in MUTATE:
         return theme
     return deep_merge(theme, {k: snapshot[k] for k in ('settings', 'styles') if k in snapshot})
@@ -220,6 +231,17 @@ def site_css(snapshot: dict, woocommerce: bool = False) -> str:
     if custom and 'custom-css' not in MUTATE:
         parts.append(custom)
     return '\n'.join(p for p in parts if p)
+
+
+def host_css(short: str) -> str:
+    """WooCommerce's own rules for a host block (host-css/<short>.css, written by capture_host_css.py); '' for an sgs block. A
+    page prints them ahead of the theme's sheets, so they are the first author sheet a host block's look is ranked under."""
+    if not H.is_host(short) or 'host-css' in MUTATE:
+        return ''
+    f = HOST_CSS / f'{H.short_of(short)}.css'
+    if not f.is_file():
+        raise FileNotFoundError(f'{H.slug_of(short)} has no captured WooCommerce stylesheet {f.name}: python site-look/capture_host_css.py --site <scratch copy>')
+    return f.read_text(encoding='utf-8')
 
 
 def site_layout(snapshot: dict) -> dict:
@@ -629,7 +651,7 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
     section = section_shell(outside) if LI.in_section(fixture) and 'section' not in MUTATE else None
     shown = {k: framed(r, section) for k, r in results.items()}
     run = {'plugin': PLUGIN, 'children': children + (['container'] if section else []), 'results': shown, 'jobs': dict(jobs),
-           'plan': pl, 'renderer': rn, 'theme_css': site_css(snapshot, woocommerce), 'layout': site_layout(snapshot)}
+           'plan': pl, 'renderer': rn, 'theme_css': '\n'.join(p for p in (host_css(short), site_css(snapshot, woocommerce)) if p), 'layout': site_layout(snapshot)}
     pages = PF.Pages(short, run)
     LI.check_sheets(PLUGIN, short, fixture, run['proofSheetFiles'])
     errors = {k: (r.get('error') or '')[:300] for k, r in results.items() if not r.get('ok')}
@@ -1301,7 +1323,7 @@ def _key(short: str, woocommerce: bool, client: str, plan: str = '') -> str:
     # the fixture entry as written: a look is drawn from it, so an edit to it alone builds the look again
     entry = '' if 'fixture-key' in MUTATE else json.dumps(fixture, sort_keys=True)
     h = hashlib.sha256()
-    for part in (own_builder_hash(), reach_hash(), ','.join(sorted(MUTATE)), client, str(woocommerce), entry,
+    for part in (own_builder_hash(), reach_hash(), ','.join(sorted(MUTATE)), client, str(woocommerce), entry, host_css(short),
                  ','.join(file_md5(f) for f in RN.fixture_files(fixture, FIXTURES_DIR)),
                  json.dumps(record_of(short), sort_keys=True),
                  LI.files_hash(LI.block_files(PLUGIN, short, fixture), PLUGIN), LI.shared_hash(PLUGIN),

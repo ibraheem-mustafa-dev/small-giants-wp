@@ -1,14 +1,20 @@
 [
 	{
 		"file": "lib/resolve.mjs",
-		"find": "const unitRows = 'line-height' === short ?",
-		"replace": "const unitRows = false ?",
+		"find": "const unitRows = tied.filter( ( r ) => 'sgs-ext' === r.source )",
+		"replace": "const unitRows = tied.filter( ( r ) => false )",
 		"why": "an extension line height's unit companion is not in the schema: the resolver writes the measured px count as a multiplier (the old code)"
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "schema[ unitAttr ].default ?? ( 'line-height' === short ? '' : 'px' ) )",
-		"replace": "schema[ unitAttr ].default ?? 'px' )",
+		"find": "{ 'line-height': '', 'letter-spacing': 'em' }",
+		"replace": "{ 'letter-spacing': 'em' }",
 		"why": "a line height's unit with no stored default is taken as px, though the block reads it as the plain multiplier"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "{ 'line-height': '', 'letter-spacing': 'em' }",
+		"replace": "{ 'line-height': '' }",
+		"why": "a letter spacing's unit with no stored default is taken as px, though the block reads it as em, so the letters fly apart"
 	}
 ]

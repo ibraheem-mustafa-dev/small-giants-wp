@@ -87,7 +87,7 @@ final class CommerceLookCheckoutSummaryCardTest extends TestCase {
 		$cart  = $this->css( $attrs, 'cart' );
 		$this->assertStringContainsString( 'background-color:#ffd9e0;', $this->rule( $cart, '.sgs-x .wc-block-cart__sidebar' ), 'control: the cart already draws the column as the card' );
 
-		$col = $this->rule( $this->css( $attrs, 'checkout' ), '.sgs-x .wc-block-checkout__sidebar' );
+		$col = $this->rule( $this->css( $attrs, 'checkout' ), '.sgs-x :where(.wc-block-components-sidebar-layout.is-large) > .wc-block-checkout__sidebar,.sgs-x .checkout-order-summary-block-fill-wrapper' );
 		$this->assertNotSame( '', $col, 'no rule paints the checkout totals column' );
 		$this->assertStringContainsString( 'background-color:#ffd9e0;', $col );
 		$this->assertStringContainsString( 'border-style:solid;', $col );
@@ -102,6 +102,8 @@ final class CommerceLookCheckoutSummaryCardTest extends TestCase {
 		$this->assertSame( 'background:transparent;border:0;border-radius:0;padding:0;', $inner, 'one card shows, not a card inside a card' );
 		$this->assertStringNotContainsString( 'checkout-order-summary-block-fill-wrapper{background:transparent', $checkout, 'the summary above the form at narrow widths is not reset' );
 		$this->assertDoesNotMatchRegularExpression( '/fill-wrapper[^{}]*\{[^}]*background:transparent/', $checkout );
+		$this->assertSame( 'border:0;border-radius:0;', $this->rule( $checkout, '.sgs-x .checkout-order-summary-block-fill' ), "WooCommerce's own frame goes inside the card" );
+		$this->assertSame( '', $this->rule( $checkout, '.sgs-x .wc-block-checkout__sidebar' ), 'a stacked checkout leaves the column empty, so no rule paints it at every width' );
 	}
 
 	public function test_without_the_setting_the_checkout_card_paints_on_the_summary_block_as_before(): void {

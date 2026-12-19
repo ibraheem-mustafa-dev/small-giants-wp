@@ -18,6 +18,7 @@ import { assertSiteContact } from './site-contact.mjs';
 import { readHover } from './part-look-hover.mjs';
 import { readPress } from './part-look-press.mjs';
 import { readTick } from './part-look-tick.mjs';
+import { readChoose } from './part-look-choose.mjs';
 import { placeOf } from './part-look-modes.mjs';
 import { readProducts } from './site-build-cart-content.mjs';
 import { pictureOf } from './skeleton-carried.mjs';
@@ -150,7 +151,8 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 // `hover` names the parts whose instances are also read hovered, by the main state reader against `states` (the state vocabulary;
 // lib/part-look-hover.mjs: each gains `hover`).
 // A spec with `probe: press` also presses a chip that is not pressed (lib/part-look-press.mjs): the read gains `chip-single` or `chip-multiple`;
-// one with `probe: tick` ticks its `probePart` and reads the parts it shows only ticked (lib/part-look-tick.mjs).
+// one with `probe: tick` ticks its `probePart` and reads the parts it shows only ticked (lib/part-look-tick.mjs); one with `probe: choose`
+// presses the choice cards to tell the chosen one where the draft marks it by its look alone (lib/part-look-choose.mjs).
 // A surface whose config names an `empty` script (the client's part-look.json: the script that empties the basket, run like `init`) is
 // read a second time at each width with that script in place of `init`, taking only the parts the first read did not locate (the
 // basket drawer's empty state). Each anchor the group's `emptyPins` names ({ anchor: part }) is pinned in that read to the element the
@@ -174,6 +176,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 					hover.length && await readHover( { page, found, parts: hover, rows: states, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
 					'tick' === spec.probe && await readTick( { page, found, spec, names, props: READ_PROPS, pages, log } );
+					'choose' === spec.probe && await readChoose( { page, found, spec, pages, log } );
 					for ( const [ part, list ] of Object.entries( found ) ) {
 						if ( ! list.length || ( filled[ part ] && filled[ part ] !== file ) ) {
 							continue;

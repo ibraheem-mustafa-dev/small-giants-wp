@@ -159,23 +159,27 @@ function sgs_commerce_look_clip_css( array $attrs, string $root ): string {
  * WooCommerce's own: its layout without the `is-large` class (selector rows `actions_stacked` and `summary_fill_holder`), never
  * a pixel breakpoint of ours. `order` moves what is seen, not the DOM, so `reading-flow: flex-visual` makes keyboard focus
  * follow the visual order in the browsers that support it; elsewhere focus keeps WooCommerce's own order (the summary's links
- * before the button). Only `after` prints; `before`, an unknown value and the Cart block print nothing.
+ * before the button). `before` (and unset) prints only the row gap (`sgsRowGap`) below the summary; the Cart block prints nothing.
  *
  * @param array<string, mixed> $attrs Set attributes.
  * @param string               $block 'cart' or 'checkout'.
  * @param string               $root  Scope selector.
- * @return string CSS text; '' unless the checkout's setting is `after`.
+ * @return string CSS text.
  */
 function sgs_commerce_look_summary_placement_css( array $attrs, string $block, string $root ): string {
 	if ( 'after' !== ( $attrs['sgsSummaryPlacement'] ?? '' ) ) {
-		return '';
+		// Before the button the summary is the form's second part all the same, so the row gap is the space below it.
+		$card = sgs_commerce_look_selector( 'summary_stacked', $block, $root . $root . $root );
+		return '' === $card ? '' : sgs_emit_responsive_css( $card, array( array( 'value' => $attrs['sgsRowGap'] ?? null, 'css' => 'margin-bottom', 'unit_default' => 'px' ) ) );
 	}
 	$actions = sgs_commerce_look_selector( 'actions_stacked', $block, $root );
 	$holder  = sgs_commerce_look_selector( 'summary_fill_holder', $block, $root );
 	if ( '' === $actions || '' === $holder ) {
 		return '';
 	}
-	return $actions . '{display:flex;flex-direction:column;reading-flow:flex-visual;}' . $holder . '{order:1;}';
+	// The summary then stands below the form as its second part, so the row gap is the space above it.
+	return $actions . '{display:flex;flex-direction:column;reading-flow:flex-visual;}' . $holder . '{order:1;}'
+		. sgs_emit_responsive_css( $holder, array( array( 'value' => $attrs['sgsRowGap'] ?? null, 'css' => 'margin-top', 'unit_default' => 'px' ) ) );
 }
 
 /**

@@ -78,8 +78,9 @@ ok( str_contains( $gift, '.sgs-gift-order{background' ) && str_contains( $gift, 
 ok( str_contains( $gift, 'border-top-left-radius:26px;' ), 'gift: panel radius' );
 ok( str_contains( $gift, 'padding-top:20px;padding-right:20px;' ), 'gift: panel padding' );
 ok( str_contains( $gift, '.sgs-gift-order__tile--selected{background' ) && str_contains( $gift, 'border-color:#445566' ), 'gift: chosen tile' );
+ok( str_contains( $gift, '--selected:not(:has(:focus-visible)){outline-color:transparent;}' ) && ! str_contains( sgs_gift_order_look_css( array( 'giftTileSelectedBackground' => '#ffeecc' ) ), 'outline' ), 'gift: an edge or shadow of its own replaces the chosen ring; a fill alone keeps it' );
 ok( str_contains( $gift, '.sgs-gift-order__input,.sgs-gift-order .sgs-gift-order__textarea{background' ), 'gift: field fill through the form writer' );
-ok( str_contains( $gift, '.sgs-gift-order .sgs-gift-order__input,.sgs-gift-order .sgs-gift-order__textarea{border-color:#aabbcc;}' ), 'gift: field border colour' );
+ok( str_contains( $gift, '.sgs-gift-order .sgs-gift-order__input,.sgs-gift-order .sgs-gift-order__textarea{background-color:#ffffff;border-color:#aabbcc;}' ), 'gift: field border colour' );
 
 ok( str_contains( $gift, 'box-shadow:4px 4px 0px 0px #3a2a22' ), 'gift: chosen tile shadow' );
 

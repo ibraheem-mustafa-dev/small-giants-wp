@@ -7,13 +7,13 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {",
+		"find": "if ( 'margin-bottom' === property && isZero( v ) && ! s( 'stack:read' ) && px( s( 'label:gap' ) ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a label holding its field writes its own 0 margin as the gap"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( 'margin-bottom' === property && isZero( v ) && px( s( 'label:gap' ) ) ) {",
+		"find": "if ( 'margin-bottom' === property && isZero( v ) && ! s( 'stack:read' ) && px( s( 'label:gap' ) ) ) {",
 		"replace": "if ( 'margin-bottom' === property && px( s( 'label:gap' ) ) ) {",
 		"why": "the inner gap overrides a margin the draft states"
 	},
