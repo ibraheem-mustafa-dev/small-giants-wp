@@ -22,7 +22,7 @@ const NAMES = [
 	'wishlistEmptyButtonLabel', 'wishlistCountText', 'wishlistCountOneText', 'orderDetailPlacedText', 'orderDetailTitleMarginBottom', 'orderDetailProgress', 'orderCompletedStep',
 	'orderStepPlaced', 'orderStepPlacedNote', 'orderStepProcessing', 'orderStepProcessingNote', 'orderStepDispatched', 'orderStepDispatchedNote', 'orderStepDelivered', 'orderStepDeliveredNote',
 	'orderDetailItems', 'orderDetailItemsHeading', 'orderDetailItemQtyFirst', 'orderDetailBoxes', 'orderDetailAddressTitle', 'orderDetailPaymentTitle', 'orderDetailTotalTitle',
-	'orderDetailTotalLabel', 'orderDetailShippingLabel', 'orderDetailShippingFreeText', 'orderDetailSubtotalLabel', 'orderDetailOrderAgain', 'orderDetailOrderAgainLabel', 'orderDetailHelpLabel',
+	'orderDetailTotalLabel', 'orderDetailShippingLabel', 'orderDetailShippingFreeText', 'orderDetailSubtotalLabel', 'orderDetailOrderAgain', 'orderDetailOrderAgainLabel', 'orderDetailOrderAgainWhen', 'giftNote', 'giftNoteHeading', 'orderDetailHelpLabel',
 	'orderDetailHelpText', 'orderDetailHelpUrl', 'orderDetailWhatsApp', 'orderDetailWhatsAppNumber', 'orderDetailWhatsAppTitle', 'orderDetailWhatsAppText', 'addressEditLabel', 'addressAddLabel', 'addressSameText',
 	'addressHelperText', 'accountMobileLabel', 'accountMobileHint', 'accountMarketingOptInLabel', 'accountPasswordHelper', 'accountFieldsetBorderWidth', 'accountFieldsetPadding',
 	'accountFieldsetMargin', 'accountFieldsetGap', 'accountLegendPadding', 'accountLegendMargin', 'accountLegendRuleWidth', 'accountSectionRuleColour',
@@ -149,7 +149,7 @@ test( 'the order page: the placed line with its date and delivery method, fee ro
 		orderFeeRow: [ el( '', { key: 'a' } ), el( '', { key: 'b' } ) ],
 		orderFeeLabel: [ el( 'Subtotal', { key: 'a>0' } ), el( 'Delivery', { key: 'b>0' } ) ],
 		orderFeeValue: [ el( '£248', { key: 'a>1' } ), el( 'Free', { key: 'b>1' } ) ],
-		orderAgain: el( 'Order this again' ), orderHelpLink: el( 'Something not right? Message us' ),
+		orderAgain: el( 'Order this again', { always: true } ), giftNoteCard: el( 'A note Dear you' ), giftNoteTitle: el( 'A note' ), orderHelpLink: el( 'Something not right? Message us' ),
 		orderChatLink: el( '', { href: 'https://wa.me/441234567' } ), 'od-chat-text': el( 'Questions? Message me with EC-10 now.' ), orderChatSub: el( 'Message me with EC-10 now.' ),
 		orderItem: el( '' ), orderItemName: [ el( '1 × Cake' ), el( '2 × Pie' ) ],
 	} ) );
@@ -157,6 +157,10 @@ test( 'the order page: the placed line with its date and delivery method, fee ro
 	assert.deepEqual( v.orderDetailTitleMarginBottom, { desktop: '6px' } );
 	assert.deepEqual( [ v.orderDetailSubtotalLabel, v.orderDetailShippingLabel, v.orderDetailShippingFreeText ], [ 'Subtotal', 'Delivery', 'Free' ] );
 	assert.deepEqual( [ v.orderDetailOrderAgain, v.orderDetailOrderAgainLabel ], [ true, 'Order this again' ] );
+	assert.equal( v.orderDetailOrderAgainWhen, 'paid', 'a button on every order is offered before an order is complete' );
+	assert.equal( values( run( { orderAgain: el( 'Order this again' ) } ) ).orderDetailOrderAgainWhen, undefined, 'a button some orders draw keeps the default' );
+	assert.deepEqual( [ v.giftNote, v.giftNoteHeading ], [ true, 'A note' ] );
+	assert.equal( values( run( {} ) ).giftNote, undefined, 'a draft with no note writes no switch' );
 	assert.deepEqual( [ v.orderDetailHelpText, v.orderDetailHelpLabel ], [ undefined, 'Something not right? Message us' ], 'a question inside the link is the link\'s own words' );
 	assert.deepEqual( [ v.orderDetailWhatsAppNumber, v.orderDetailWhatsAppTitle, v.orderDetailWhatsAppText ], [ '441234567', 'Questions?', 'Message me with {order} now.' ] );
 	assert.equal( v.orderDetailItemQtyFirst, true );

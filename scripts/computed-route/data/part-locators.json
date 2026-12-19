@@ -2120,7 +2120,7 @@
 					}
 				},
 				"privacyText": {
-					"_comment": "The privacy line under the create-account form (WooCommerce's own: a short sentence with a link). The draft draws none, so its type is the form labels': Bean's ruling is that the line matches the label size (EC-190). Its typography settings read the field labels' look.",
+					"_comment": "The privacy line under the create-account form (WooCommerce's own: a short sentence with a link). The draft draws none, so its type is the form labels': Bean's ruling is that the line matches the label size (EC-190). Where the form itself is read (`viewParts`), its own line of small words answers first.",
 					"sameAs": "fieldLabel"
 				},
 				"authHeading": {
@@ -2150,6 +2150,14 @@
 					"from": "viewForm",
 					"match": { "tag": [ "label" ], "has": { "tag": [ "input" ], "inputType": [ "checkbox" ] } },
 					"pick": "first"
+				},
+				"privacyText": {
+					"_comment": "The privacy line under the create-account form (WooCommerce's own: a short sentence with a link). The draft draws none, so it takes the look of the form's own line of small words where the draft draws one (the tick box asking to send news), else the field labels': Bean's ruling is that the line matches the label size (EC-190).",
+					"view": "register",
+					"any": [
+						{ "from": "viewForm", "match": { "tag": [ "label" ], "has": { "tag": [ "input" ], "inputType": [ "checkbox" ] } }, "pick": "first" },
+						{ "from": "viewForm", "match": { "tag": [ "input" ], "inputType": [ "", "text", "email", "tel", "password" ] }, "rel": "label", "pick": "first" }
+					]
 				},
 				"header-title": {
 					"view": "lost",
@@ -4576,7 +4584,7 @@
 							]
 						},
 						"afterAnchor": "detailItems",
-						"notInAnchor": "detailSteps",
+						"notInAnchor": [ "detailSteps", "noteCard" ],
 						"rule": false
 					},
 					"largest": true
@@ -4651,7 +4659,7 @@
 							]
 						},
 						"afterAnchor": "detailItems",
-						"notInAnchor": "detailSteps",
+						"notInAnchor": [ "detailSteps", "noteCard" ],
 						"rule": false
 					},
 					"largest": true,
@@ -4677,6 +4685,11 @@
 						]
 					},
 					"pick": "first"
+				},
+				"noteCard": {
+					"_comment": "The note an order placed as a gift carries: only ever pinned, to the card lib/part-look-item-page.mjs::itemPageInPage finds in the template.",
+					"from": "content",
+					"match": { "tag": [] }
 				},
 				"emptyCard": {
 					"_comment": "The card a list gives way to while it holds nothing: centred words over one button, in a boxed block with no amount, picture, date or field.",
@@ -5403,7 +5416,7 @@
 						}
 					},
 					"perRoot": true,
-					"pick": "allButFirst"
+					"linePitch": true, "pick": "allButFirst"
 				},
 				"addressEditLink": {
 					"_comment": "The card's first control (Edit, or Add where nothing is saved); the theme underlines the live link.",
@@ -5936,6 +5949,20 @@
 					],
 					"view": "address-edit"
 				},
+				"addressFormTitle": {
+					"_comment": "The title the draft draws inside the open form, above its fields. A draft that keeps the card's own title over the form draws none, and the live title keeps the card's look.",
+					"from": "addressForm",
+					"match": { "text": "words", "control": false, "boxed": false, "lacks": { "tag": [ "input", "select", "textarea", "button" ] }, "not": { "tag": [ "label", "legend" ] }, "notInside": { "tag": [ "label", "button", "a" ] } },
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressFormLabel": {
+					"_comment": "The first field of that form with its label round it.",
+					"from": "addressForm",
+					"match": { "tag": [ "label" ], "has": { "tag": [ "input", "select" ] } },
+					"pick": "first",
+					"view": "address-edit"
+				},
 				"addressAdd": {
 					"_comment": "The boxed control that stands among the address cards and starts a new one (a dashed card with a plus): the live page draws it as the card of an address nobody has saved yet.",
 					"from": "plainContent",
@@ -6096,6 +6123,9 @@
 					"pick": "first",
 					"view": "detail"
 				},
+				"giftNoteCard": { "sameAs": "noteCard", "view": "detail" },
+				"giftNoteTitle": { "from": "noteCard", "match": { "text": "words" }, "pick": "first", "view": "detail" },
+				"giftNoteWords": { "from": "noteCard", "match": { "text": "words" }, "pick": "last", "view": "detail" },
 				"orderHelpLink": {
 					"_comment": "A plain link after the total (a message or contact line).",
 					"from": "content",

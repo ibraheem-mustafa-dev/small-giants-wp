@@ -273,6 +273,11 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		if ( first( 'orderAgain' ) ) {
 			write( 'orderDetailOrderAgain', true, 'the draft draws the order\'s own button under its total' );
 			say( 'orderDetailOrderAgainLabel', 'orderAgain' );
+			first( 'orderAgain' ).always && write( 'orderDetailOrderAgainWhen', 'paid', 'the draft draws the button on every order, one still being made included, where WooCommerce offers it on completed orders only' );
+		}
+		if ( first( 'giftNoteCard' ) ) {
+			write( 'giftNote', true, 'the draft draws the note of an order placed as a gift on the order page' );
+			say( 'giftNoteHeading', 'giftNoteTitle' );
 		}
 		const help = text( first( 'orderHelpLink' ) );
 		if ( help ) {

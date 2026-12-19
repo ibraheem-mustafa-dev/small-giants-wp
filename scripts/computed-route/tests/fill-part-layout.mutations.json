@@ -19,5 +19,28 @@
 	{"file": "lib/fill-part-layout.mjs", "find": "if ( ! gone.length || joined.members.at( -1 ) === last || ! last ) {", "replace": "if ( ! last ) {", "why": "a card whose boxes are always there gets the rule"},
 	{"file": "lib/fill-part-layout.mjs", "find": "( 'gap' === as ? got.margins : base )", "replace": "0", "why": "the gap of the holder or a margin with a setting is counted twice"},
 	{"file": "lib/fill-part-layout.mjs", "find": "const holder = all.find( ( i ) =>", "replace": "const holder = all.find( ( i ) => false &&", "why": "a card round its own words gives no space"},
-	{"file": "lib/fill-part-layout.mjs", "find": "( 'gap' !== as || space >= 0 ) &&", "replace": "space >= 0 &&", "why": "a line nearer than the rows stays away"}
+	{"file": "lib/fill-part-layout.mjs", "find": "( 'gap' !== as || space >= 0 ) &&", "replace": "space >= 0 &&", "why": "a line nearer than the rows stays away"},
+	{"file": "lib/fill-part-layout.mjs", "find": "( i.flat ? { ...i, box: i.flat } : i )", "replace": "i", "why": "a tilted part is placed by its turned corners"},
+	{"file": "lib/fill-part-layout.mjs", "find": "reads: extra ? withoutExtra( reads, layout.extra ) : reads", "replace": "reads", "why": "an ordinary page is arranged as the one that holds the extra part"},
+	{"file": "lib/fill-part-layout.mjs", "find": "y: i.box.y - up", "replace": "y: i.box.y", "why": "the hole the extra part left stays"},
+	{"file": "lib/fill-part-layout.mjs", "find": "held?.changed && forThePageHolding(", "replace": "false && forThePageHolding(", "why": "the extra part has no place"},
+	{"file": "lib/fill-part-layout.mjs", "find": ".filter( ( p ) => WIDE.some( ( w ) => css[ w ]?.[ p ] !== was[ w ]?.[ p ] ) )", "replace": "", "why": "the page that holds the extra part repeats the whole arrangement"},
+	{
+		"file": "lib/fill-part-layout.mjs",
+		"find": "b.y >= a.y + a.h - TOL ? 'minmax(0, 1fr)'",
+		"replace": "b.y < a.y + a.h - TOL ? 'minmax(0, 1fr)'",
+		"why": "fields side by side are stacked"
+	},
+	{
+		"file": "lib/fill-part-layout.mjs",
+		"find": "some( ( d ) => ! d[ 'grid-template-columns' ].startsWith( 'repeat' ) )",
+		"replace": "some( ( d ) => d[ 'grid-template-columns' ].startsWith( 'repeat' ) )",
+		"why": "the block's own two columns are written again"
+	},
+	{
+		"file": "lib/fill-part-layout.mjs",
+		"find": "px( Math.min( 0, num( s[ p ] ) ) )",
+		"replace": "px( num( s[ p ] ) )",
+		"why": "a margin that only makes room is written on the row"
+	}
 ]

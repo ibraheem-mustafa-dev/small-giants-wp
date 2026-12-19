@@ -30,12 +30,12 @@ import { WIDTHS, answer } from './fill-regap.mjs';
 
 export const PASS = 'part-css';
 // The sizes a part beyond the settings may state (lib/part-look-beyond.mjs `sized`, `fills`).
-const SIZED = new Set( [ 'width', 'min-width', 'height', 'min-height', 'transform', 'display', 'justify-content', 'align-items' ] );
+const SIZED = new Set( [ 'width', 'min-width', 'max-width', 'height', 'min-height', 'transform', 'display', 'justify-content', 'align-items' ] );
 // The looks a part's hover may state (lib/part-look-hover-css.mjs), and the resting transition that goes with them.
 const HOVERED = new Set( [ 'background-color', 'color', 'border-color', 'box-shadow', 'text-decoration', 'transform', 'opacity' ] );
 const mayWrite = ( look ) => ( 'hover' === look.state ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
-export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
+export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
@@ -174,6 +174,9 @@ export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 // SGS_CUSTOM_CSS_SCOPE_REPEAT), so it stands above every rule of the block without a part repeating its own class, and between two of its own
 // rules on one element the later one wins.
 const single = ( sel ) => sel.replace( /(\.[\w-]+)\1+(?![\w-])/g, '$1' );
+// A rule that says how an element is displayed leaves one the block has put away (the `hidden` attribute on the Edit link of an open form) put away:
+// Custom CSS stands above the block's own rule for that. `:where()` adds nothing to the rule's weight.
+export const unlessHidden = ( sel, props ) => ( props.some( ( d ) => 'display' === d.property && Object.values( d.values ).some( ( v ) => 'none' !== v ) ) ? `${ sel }:where(:not([hidden]))` : sel );
 
 // The rule that draws a drawing the draft carries beside a part's words (an arrow before "All orders", lib/fill-part-look-page.mjs `icon:mark`) on
 // a part the live block draws no mark for: a box of the drawing's size on the part's own class, before or after its words, painted in the part's
@@ -360,7 +363,7 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 		const ordered = [];
 		// A part beyond the settings is often a narrower case of one the settings reach, so its rules come after that one's.
 		for ( const { sel, props, what = null } of [ ...decls.values(), ...narrower.values(), ...placing.map( ( r ) => ( { ...r, what: 'its place and arrangement' } ) ) ] ) {
-			ordered.push( { sel: single( sel ), props } );
+			ordered.push( { sel: unlessHidden( single( sel ), props ), props } );
 			const text = rulesText( ordered.slice( -1 ) );
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: props.map( ( d ) => d.property ), css: text } );
 			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), range: [ 0, Infinity ], css: text, how: PASS, control: what ? [ `${ what } on ${ block } ${ sel }` ] : props.map( ( d ) => `a ${ d.property } setting on ${ block } ${ sel }` ) } );

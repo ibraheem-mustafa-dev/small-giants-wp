@@ -6,5 +6,17 @@
 	{"file": "lib/fill-part-look-page.mjs", "find": "side: svg === nodes[ 0 ] ? 'before' : 'after'", "replace": "side: 'before'", "why": "a drawing after the words is drawn before them"},
 	{"file": "lib/fill-part-look-page.mjs", "find": "|| ! textOf( el ) || ! svg.getAttribute( 'viewBox' ) ) {", "replace": "|| ! svg.getAttribute( 'viewBox' ) ) {", "why": "a button of a drawing alone gets a second one beside its words"},
 	{"file": "lib/fill-part-look-page.mjs", "find": "const svg = [ nodes[ 0 ], nodes.at( -1 ) ].find( ( n ) => 1 === n?.nodeType && 'svg' === n.localName );", "replace": "const svg = [ ...el.querySelectorAll( 'svg' ) ][ 0 ];", "why": "a drawing between words counts as before or after them"},
-	{"file": "data/part-locators.json", "find": "\"iconMark\": true", "replace": "\"iconMarkOff\": true", "why": "the back link's locator no longer lists the drawing"}
+	{"file": "data/part-locators.json", "find": "\"iconMark\": true", "replace": "\"iconMarkOff\": true", "why": "the back link's locator no longer lists the drawing"},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "const pitch = loc.linePitch ? linePitch( el, els ) : '';",
+		"replace": "const pitch = '';",
+		"why": "the gap between an address's lines is lost"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "pitch > 0 && box( el ).height < 1.5 *",
+		"replace": "pitch > 0 && box( el ).height < 99 *",
+		"why": "a line that runs on takes the pitch of its whole element"
+	}
 ]

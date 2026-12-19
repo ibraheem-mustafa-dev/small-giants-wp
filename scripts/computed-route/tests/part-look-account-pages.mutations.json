@@ -228,5 +228,7 @@
 		"why": "the help link has no address, so the live page prints none"
 	},
 	{"file": "lib/part-look-account-pages.mjs", "find": "?.replace( /^[^\\p{L}\\p{N}]+/u, '' )", "replace": "", "why": "the plus is written into the link's words"},
-	{"file": "lib/part-look-account-pages.mjs", "find": "first( 'detailsNewLabel' )?.hint", "replace": "first( 'detailsCurrentLabel' )?.hint", "why": "the old password box's words are written as the new one's"}
+	{"file": "lib/part-look-account-pages.mjs", "find": "first( 'detailsNewLabel' )?.hint", "replace": "first( 'detailsCurrentLabel' )?.hint", "why": "the old password box's words are written as the new one's"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "first( 'orderAgain' ).always &&", "replace": "", "why": "a button drawn on some orders is offered on every one"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "if ( first( 'giftNoteCard' ) ) {", "replace": "if ( true ) {", "why": "the note is switched on for a draft that draws none"}
 ]

@@ -145,6 +145,14 @@ test( 'MUST FAIL: a part whose every copy is read takes the reached look from it
 	const out = beyondLooks( { part: 'p', entry, reads: { p: steps }, read: strict } );
 	assert.deepEqual( [ find( out, 'color', '.step.done' ).draft[ 1440 ], find( out, 'color', '.step.done' ).conflicts ], [ '#111', undefined ] );
 	assert.equal( find( out, 'color', '.step' ).draft[ 1440 ], '#777' );
+	assert.equal( find( out, 'color', '.step.done' ).direct, true, 'the part\'s own rule now stands between it and the colour it would inherit' );
 	const all = beyondLooks( { part: 'p', entry, reads: { p: every( [ inst( { 'background-color': '#ff0' } ), inst( { 'background-color': '#ff0' } ) ] ) }, read: strict } );
 	assert.deepEqual( all.map( ( l ) => l.selector ), [ '.step.done' ], 'a draft with every step reached still says whose ground it is' );
+} );
+
+test( 'MUST FAIL: the length of line the block keeps a part to is the draft\'s: its own widest, or none', () => {
+	const at = ( styles ) => looks( { cap: '.lost .intro' }, { p: every( [ inst( { color: '#111' }, { styles } ) ] ) } ).map( ( l ) => [ l.selector, l.property, l.draft[ 1440 ], l.direct, l.sized ] );
+	assert.deepEqual( at( {} ), [ [ '.lost .intro', 'max-width', 'none', true, true ] ], 'its other looks are its settings\'' );
+	assert.deepEqual( at( { 'decl:max-width': '480px' } )[ 0 ][ 2 ], '480px' );
+	assert.deepEqual( looks( { cap: '.lost .intro' }, { p: {} } ), [], 'a part the draft does not draw' );
 } );

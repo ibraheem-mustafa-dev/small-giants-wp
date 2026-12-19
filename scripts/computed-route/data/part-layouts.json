@@ -1,5 +1,5 @@
 {
-  "_comment": "How each block that prints its own inside arranges its parts, for lib/fill-part-layout.mjs, which writes the draft's arrangement where it differs. Per layout: `root` the live element that holds the parts; `rootPart` the located part whose elements it is in the draft (the parts are read inside one of them), or `contentPart` the located part whose box is the room they stand in; `parts` each located part and where it is on the live page; `holders` the block's own elements between the root and the parts; `own` the block's arrangement from the widest width down ([ 'row' or 'col', ...parts or arrangements ]); `unions` a part made of others; `joins` parts a draft may draw in one card, the card first; `sometimes` joined parts the block prints only in some states (an order that cannot be ordered again has no such button), so the part before closes the card where they are absent; `sized` the fixed width the block gives a part; `drawn` a located part holding everything the draft draws there, so the space of a thing the block has no part for is not left as a hole; `hide` and `quiet` a live element with no part in the draft (hidden, or kept for screen readers only). `repeat` names a part of equal boxes in rows instead; `stack` two parts one under the other, for the space between them (`own` the block's; `as` the margin it is written as, where it is not the holder's `gap`; `base` the holder's gap, which a margin adds to: a number, or a pair of parts the draft spaces by it); `wide` a card the draft draws right across `contentPart` while it is in use (`others` the cards beside it on the live page, hidden where the draft draws no `beside`); `shows` words the block keeps for screen readers, shown (`css`) where the draft draws them as the element `tag`. The markup is plugins/sgs-blocks/includes/account/helpers-account-orders-list.php, helpers-account-order-detail.php and helpers-account-address-editor.php.",
+  "_comment": "How each block that prints its own inside arranges its parts, for lib/fill-part-layout.mjs, which writes the draft's arrangement where it differs. Per layout: `root` the live element that holds the parts; `rootPart` the located part whose elements it is in the draft (the parts are read inside one of them), or `contentPart` the located part whose box is the room they stand in; `parts` each located part and where it is on the live page; `holders` the block's own elements between the root and the parts; `own` the block's arrangement from the widest width down ([ 'row' or 'col', ...parts or arrangements ]); `unions` a part made of others; `joins` parts a draft may draw in one card, the card first; `sometimes` joined parts the block prints only in some states (an order that cannot be ordered again has no such button), so the part before closes the card where they are absent; `extra` a part the block prints for some items only (the note of an order placed as a gift): the arrangement is the one without it, and what it moves is written for the page that holds it; `sized` the fixed width the block gives a part; `drawn` a located part holding everything the draft draws there, so the space of a thing the block has no part for is not left as a hole; `hide` and `quiet` a live element with no part in the draft (hidden, or kept for screen readers only). `repeat` names a part of equal boxes in rows instead; `stack` two parts one under the other, for the space between them (`own` the block's; `as` the margin it is written as, where it is not the holder's `gap`; `base` the holder's gap, which a margin adds to: a number, or a pair of parts the draft spaces by it); `abreast` two fields the block prints side by side at every width, where the draft puts them one under the other at some; `bleeds` a row that runs past the sides of its column at some widths (negative side margins); `wide` a card the draft draws right across `contentPart` while it is in use (`others` the cards beside it on the live page, hidden where the draft draws no `beside`); `shows` words the block keeps for screen readers, shown (`css`) where the draft draws them as the element `tag`. The markup is plugins/sgs-blocks/includes/account/helpers-account-orders-list.php, helpers-account-order-detail.php and helpers-account-address-editor.php.",
   "blocks": {
     "sgs/account": [
       {
@@ -26,12 +26,13 @@
         "root": ".sgs-account__od",
         "contentPart": "accountContent",
         "drawn": "orderPageDrawn",
-        "parts": { "od-back": ".sgs-account__od-back", "orderHead": ".sgs-account__od-head", "orderSteps": ".sgs-account__od-steps", "orderItemsCard": ".sgs-account__od-items", "orderAddressBox": ".sgs-account__od-box--text:first-child", "orderPaymentBox": ".sgs-account__od-box--text:nth-child(2)", "orderDetailTotalBox": ".sgs-account__od-box:not(.sgs-account__od-box--text)", "orderAgain": ".sgs-account__od-again", "orderHelpLink": ".sgs-account__od-help", "orderChatLink": ".sgs-account__od-chat" },
+        "parts": { "od-back": ".sgs-account__od-back", "orderHead": ".sgs-account__od-head", "orderSteps": ".sgs-account__od-steps", "orderItemsCard": ".sgs-account__od-items", "orderAddressBox": ".sgs-account__od-box--text:first-child", "orderPaymentBox": ".sgs-account__od-box--text:nth-child(2)", "orderDetailTotalBox": ".sgs-account__od-box:not(.sgs-account__od-box--text)", "orderAgain": ".sgs-account__od-again", "orderHelpLink": ".sgs-account__od-help", "orderChatLink": ".sgs-account__od-chat", "giftNoteCard": ".sgs-account__gift-note" },
         "unions": { "orderHead": [ "od-title", "od-placed", "chip" ] },
         "joins": [ "orderItemsCard", "orderDetailTotalBox", "orderAgain" ],
         "sometimes": [ "orderAgain" ],
+        "extra": "giftNoteCard",
         "holders": [ { "selector": ".sgs-account__od-boxes", "parts": [ "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox" ] } ],
-        "own": { "1440": [ "col", "od-back", "orderHead", "orderSteps", "orderItemsCard", [ "row", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox" ], "orderAgain", "orderHelpLink", "orderChatLink" ], "768": [ "col", "od-back", "orderHead", "orderSteps", "orderItemsCard", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox", "orderAgain", "orderHelpLink", "orderChatLink" ] },
+        "own": { "1440": [ "col", "od-back", "orderHead", "orderSteps", "orderItemsCard", [ "row", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox" ], "orderAgain", "orderHelpLink", "orderChatLink", "giftNoteCard" ], "768": [ "col", "od-back", "orderHead", "orderSteps", "orderItemsCard", "orderAddressBox", "orderPaymentBox", "orderDetailTotalBox", "orderAgain", "orderHelpLink", "orderChatLink", "giftNoteCard" ] },
         "hide": { "orderPaymentBox": ".sgs-account__od-box--text:nth-child(2)", "orderDetailLastBoxTitle": ".sgs-account__od-box:not(.sgs-account__od-box--text) > .sgs-account__od-box-title", "orderSubtotalRow": ".sgs-account__od-box > .sgs-account__od-row:nth-child(2)" }
       },
       {
@@ -72,6 +73,29 @@
         "beside": "addressCardBeside",
         "root": ".sgs-account__addresses:has(.sgs-account__addr-form:not([hidden]))",
         "others": ".sgs-account__addresses:has(.sgs-account__addr-form:not([hidden])) > .sgs-account__addr:has(> .sgs-account__addr-form[hidden])"
+      },
+      {
+        "id": "address-form-title",
+        "stack": [ "addressFormTitle", "addressFormLabel" ],
+        "root": ".sgs-account__addr:has(.sgs-account__addr-form:not([hidden])) .woocommerce-Address-title h2",
+        "as": "margin-bottom",
+        "own": 0
+      },
+      {
+        "id": "menu-row",
+        "bleeds": "menuNav",
+        "root": "nav.woocommerce-MyAccount-navigation ul"
+      },
+      {
+        "id": "address-columns",
+        "abreast": [ "addressTownField", "addressPostcodeField" ],
+        "root": ".sgs-account__addr-form .sgs-account__addr-fields"
+      },
+      {
+        "id": "details-cards",
+        "stack": [ "detailsFormBox", "detailsPasswordCard" ],
+        "root": ".woocommerce-EditAccountForm:has(> .sgs-account__edit-card)",
+        "own": 0
       },
       {
         "id": "address-fields",

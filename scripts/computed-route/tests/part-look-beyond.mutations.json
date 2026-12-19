@@ -108,5 +108,23 @@
 		"why": "a count of two digits spills out of its circle"
 	},
 	{"file": "lib/part-look-beyond.mjs", "find": "'min-height' === property && first && ! drawn", "replace": "false", "why": "the theme's least height stays on a plain link"},
-	{"file": "lib/part-look-beyond.mjs", "find": "reached.of === part && shownBy(", "replace": "false && shownBy(", "why": "a part read in every copy keeps its copies' disagreement"}
+	{"file": "lib/part-look-beyond.mjs", "find": "reached.of === part && shownBy(", "replace": "false && shownBy(", "why": "a part read in every copy keeps its copies' disagreement"},
+	{
+		"file": "lib/part-look-beyond.mjs",
+		"find": "?.[ 'decl:max-width' ] ) || 'none'",
+		"replace": "?.[ 'decl:width' ] ) || 'none'",
+		"why": "the draft's own widest is not read"
+	},
+	{
+		"file": "lib/part-look-beyond.mjs",
+		"find": "cap && put(",
+		"replace": "cap && ! cap && put(",
+		"why": "the block's own length of line stays"
+	},
+	{
+		"file": "lib/part-look-beyond.mjs",
+		"find": "{ selector: reached.selector, direct: true }",
+		"replace": "{ selector: reached.selector }",
+		"why": "a reached step keeps the grey of the others"
+	}
 ]

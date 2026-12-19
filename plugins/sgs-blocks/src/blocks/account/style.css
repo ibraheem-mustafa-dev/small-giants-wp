@@ -907,6 +907,16 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	align-items: center;
 }
 
+/* With the Edit link put away the title has nothing to line up with: it keeps the place it has beside the link. */
+.sgs-account .woocommerce-Address-title:has(> .sgs-account__addr-edit[hidden]) {
+	align-items: center;
+}
+
+/* The line under a field is a line of its own, so the space its setting gives above it holds. */
+.sgs-account__mobile-hint {
+	display: block;
+}
+
 :where(.sgs-account__addr-cancel) {
 	font-size: 12.5px;
 	letter-spacing: 0.1em;

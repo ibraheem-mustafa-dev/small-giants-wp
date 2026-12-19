@@ -1,0 +1,11 @@
+[
+	{"file": "lib/part-look-item-page.mjs", "find": "if ( drawn( cards[ 0 ] ) ) {", "replace": "if ( false ) {", "why": "a card the order draws is drawn twice"},
+	{"file": "lib/part-look-item-page.mjs", "find": "/\\b(note|message)\\b/i.test( own[ 0 ] )", "replace": "true", "why": "another kind of card is read as the note"},
+	{"file": "lib/part-look-item-page.mjs", "find": " && lines( card ).length > 1", "replace": "", "why": "a card of fixed words is read as the note"},
+	{"file": "lib/part-look-item-page.mjs", "find": "if ( 1 !== cards.length ) {", "replace": "if ( ! cards.length ) {", "why": "the first of two cards is guessed"},
+	{"file": "lib/part-look-item-page.mjs", "find": "page === c.parentElement.closest( 'sc-if, sc-for' )", "replace": "true", "why": "a control drawn for some items counts as drawn for all"},
+	{"file": "lib/part-look-item-page.mjs", "find": "before ? drawn( before ).after( card ) : parent.prepend( card );", "replace": "parent.append( card );", "why": "the card stands after what follows it"},
+	{"file": "lib/part-look-item-page.mjs", "find": "( e.textContent = sample )", "replace": "0", "why": "the card shows the template's own braces"},
+	{"file": "lib/part-look-item-page.mjs", "find": "null !== ( i?.tpl ?? null ) &&", "replace": "", "why": "a part with no stamp is marked"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ),", "replace": "", "why": "a tilted element has only its drawn bounds"}
+]

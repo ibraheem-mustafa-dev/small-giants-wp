@@ -27,6 +27,7 @@ import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
 import { readHover, selectorOfKey } from './part-look-hover.mjs';
+import { itemPageInPage, markAlways } from './part-look-item-page.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
@@ -425,7 +426,10 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 						opened && await settleAfter( page, 900 );
 						return opened;
 					},
-					read: () => read( page, width, 'detail', partsOfView( parts, 'detail' ) ),
+					read: async () => {
+						const { note, always } = await page.evaluate( itemPageInPage );
+						return markAlways( await read( page, width, 'detail', partsOfView( parts, 'detail' ), note && { noteCard: note } ), always );
+					},
 				} );
 				log( `read ${ mainFile } signed in at ${ width }px: ${ count } tabs and ${ views.detail?.[ width ] !== undefined ? 'the item page' : 'no item page' }` );
 			} finally {

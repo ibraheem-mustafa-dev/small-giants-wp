@@ -34,14 +34,40 @@ function cutsAlong( items, at, size ) {
 	return { groups, widest };
 }
 
-// The arrangement of [ { name, box } ], or null where two of them overlap (one drawn on the other), which no row or column states.
+// The element holding every one of these items in the draft, as the path they share (an item's `keys` are its elements' paths), or null.
+function holderOf( items ) {
+	const paths = items.flatMap( ( i ) => i.keys || [] ).map( ( k ) => String( k ).split( '>' ) );
+	const short = Math.min( ...paths.map( ( p ) => p.length - 1 ) );
+	let n = 0;
+	while ( n < short && paths.every( ( p ) => p[ n ] === paths[ 0 ][ n ] ) ) {
+		n++;
+	}
+	return paths.length && n ? `${ paths[ 0 ].slice( 0, n ).join( '>' ) }>` : null;
+}
+
+// Lines cut one under the other, less a cut through a column: where the part under a line stands in the same element of the draft as some of that
+// line's parts and not as the others, it goes on from its own column (a link under the taller of two columns) and is no line of its own.
+function wholeColumns( groups ) {
+	return groups.reduce( ( out, group ) => {
+		const line = out.at( -1 );
+		const held = ( line || [] ).filter( ( i ) => ( i.keys || [] ).length && holderOf( [ i, ...group ] ) );
+		const deep = ( i ) => holderOf( [ i, ...group ] ).length;
+		const own = held.filter( ( i ) => deep( i ) === Math.max( ...held.map( deep ) ) );
+		const whole = line && own.length && own.length < line.length && group.every( ( i ) => ( i.keys || [] ).length );
+		whole && cutsAlong( [ ...line, ...group ], 'x', 'w' ).groups.length > 1 ? line.push( ...group ) : out.push( [ ...group ] );
+		return out;
+	}, [] );
+}
+
+// The arrangement of [ { name, box, keys? } ], or null where two of them overlap (one drawn on the other), which no row or column states.
 export function arrange( items ) {
 	if ( items.length < 2 ) {
 		return items[ 0 ] ?? null;
 	}
 	const across = cutsAlong( items, 'x', 'w' );
-	const down = cutsAlong( items, 'y', 'h' );
-	const pick = across.groups.length > 1 && across.widest > down.widest ? [ 'row', across ] : ( down.groups.length > 1 ? [ 'col', down ] : ( across.groups.length > 1 ? [ 'row', across ] : null ) );
+	const cuts = cutsAlong( items, 'y', 'h' );
+	const down = { ...cuts, groups: wholeColumns( cuts.groups ) };
+	const pick = across.groups.length > 1 && ( across.widest > down.widest || 1 === down.groups.length ) ? [ 'row', across ] : ( down.groups.length > 1 ? [ 'col', down ] : ( across.groups.length > 1 ? [ 'row', across ] : null ) );
 	const kids = pick?.[ 1 ].groups.map( arrange );
 	return ! kids || kids.includes( null ) ? null : { dir: pick[ 0 ], kids, box: around( items.map( ( i ) => i.box ) ) };
 }
@@ -186,13 +212,15 @@ export function gridCss( tree, content = null ) {
 				const own = { x: i ? k.box.x : hold.x, y: n.box.y, w: until - ( i ? k.box.x : hold.x ), h: n.box.h };
 				const wide = i && ! room.has( i - 1 ) ? Math.max( 0, between[ i - 1 ] - gap ) : 0;
 				const tall = k.name ? sits( k.box, n.box, 'y', 'h' ) : 'start';
-				put( k, { r: at.r, c, rows: at.rows, cols }, own, tall, { x: push.x * ( i ? 0 : 1 ) + wide, y: push.y + ( k.name ? 0 : k.box.y - n.box.y ) } );
+				put( k, { r: at.r, c, rows: at.rows, cols, shared: 1 < n.kids.filter( ( x ) => rowsOf( x ) > 1 ).length }, own, tall, { x: push.x * ( i ? 0 : 1 ) + wide, y: push.y + ( k.name ? 0 : k.box.y - n.box.y ) } );
 				c += cols;
 			} );
 			return;
 		}
 		// A column beside a longer one starts each of its parts on the line nearest to where the draft draws it.
 		const beside = rowsOf( n ) < at.rows;
+		// Columns side by side share their lines, so a part keeps its own height whatever stands on its line in the other column.
+		const tall = beside || at.shared ? 'start' : 'stretch';
 		let r = at.r;
 		n.kids.forEach( ( k, i ) => {
 			const next = n.kids[ i + 1 ];
@@ -202,7 +230,7 @@ export function gridCss( tree, content = null ) {
 				const line = next ? 1 + lines.reduce( ( best, y, j ) => ( Math.abs( y - next.box.y ) < Math.abs( lines[ best ] - next.box.y ) ? j : best ), 0 ) : at.r + at.rows;
 				rows = Math.min( at.r + at.rows - left, Math.max( r + rows, line ) ) - r;
 			}
-			put( k, { r, c: at.c, rows, cols: at.cols }, { ...hold, y: k.box.y, h: k.box.h }, beside ? 'start' : 'stretch', { x: push.x, y: i ? between[ i - 1 ] : push.y } );
+			put( k, { r, c: at.c, rows, cols: at.cols }, { ...hold, y: k.box.y, h: k.box.h }, tall, { x: push.x, y: i ? between[ i - 1 ] : push.y } );
 			r += rows;
 		} );
 	};

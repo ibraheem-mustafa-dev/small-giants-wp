@@ -72,14 +72,20 @@ if ( ! function_exists( 'sgs_account_order_date' ) ) {
 	 *
 	 * @param \WC_Order $order      The order.
 	 * @param array     $attributes Block attributes.
+	 * @param bool      $alone      Whether to print the date without the words the format opens with ("Placed Sat 5 Dec"),
+	 *                              for a place whose own label says them.
 	 * @return string Plain text.
 	 */
-	function sgs_account_order_date( $order, array $attributes ): string {
+	function sgs_account_order_date( $order, array $attributes, bool $alone = false ): string {
 		$created = $order->get_date_created();
 		if ( ! $created ) {
 			return '';
 		}
 		$format = trim( (string) ( $attributes['ordersDateFormat'] ?? '' ) );
+		if ( $alone ) {
+			$plain  = (string) preg_replace( '/^(?:\\\\.|\s)+/su', '', $format );
+			$format = '' !== $plain ? $plain : $format;
+		}
 		return (string) $created->date_i18n( '' !== $format ? $format : (string) get_option( 'date_format' ) );
 	}
 }

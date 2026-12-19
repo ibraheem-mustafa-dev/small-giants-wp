@@ -91,8 +91,8 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "ordered.push( { sel: single( sel ), props } )",
-		"replace": "ordered.push( { sel, props } )",
+		"find": "unlessHidden( single( sel ), props ), props } )",
+		"replace": "unlessHidden( sel, props ), props } )",
 		"why": "a class is named twice, eating the page's Custom CSS cap"
 	},
 	{
@@ -282,5 +282,17 @@
 		"why": "a field named by the end of its name is dropped"
 	},
 	{"file": "lib/fill-part-css.mjs", "find": "&& 'a' === tagOf( sel, markup( block ) )", "replace": "", "why": "a paragraph is made an inline box"},
-	{"file": "lib/fill-part-css.mjs", "find": "! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) &&", "replace": "", "why": "a button is made an inline box"}
+	{"file": "lib/fill-part-css.mjs", "find": "! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) &&", "replace": "", "why": "a button is made an inline box"},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "some( ( v ) => 'none' !== v ) ) ? `",
+		"replace": "some( ( v ) => 'none' === v ) ) ? `",
+		"why": "a part the block has put away is displayed"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "unlessHidden( single( sel ), props )",
+		"replace": "single( sel )",
+		"why": "the rule as written displays a part the block has put away"
+	}
 ]

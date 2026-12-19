@@ -136,6 +136,9 @@
 			"orderFeeValue": ".sgs-account__od-row:not(.sgs-account__od-row--total) > span:last-child",
 			"orderTotalLabel": ".sgs-account__od-row--total > span:first-child",
 			"orderHelpLink": ".sgs-account__od-help-link",
+			"giftNoteCard": { "selector": ".sgs-account__gift-note", "whole": true, "sized": [ "transform" ] },
+			"giftNoteTitle": { "selector": ".sgs-account__gift-note-title", "whole": true },
+			"giftNoteWords": { "selector": ".sgs-account__gift-note p", "whole": true },
 			"order-view": {
 				"selector": ".sgs-account__order-view",
 				"sized": [
@@ -210,6 +213,13 @@
 			"addressFormBox": {
 				"selector": ".sgs-account__addr:has(.sgs-account__addr-form:not([hidden]))",
 				"like": "addressCard"
+			},
+			"addressFormTitle": {
+				"selector": ".sgs-account__addr:has(.sgs-account__addr-form:not([hidden])) .woocommerce-Address-title h2",
+				"whole": true
+			},
+			"headerIntro": {
+				"cap": "[class*=\"sgs-account__header--lost\"] .sgs-account__header-intro"
 			}
 		}
 	}

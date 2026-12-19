@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { cssValue, iconRule, lineDrawn, needed, partCssWrites, partSelector, stated, textRound, tight } from '../lib/fill-part-css.mjs';
+import { unlessHidden, cssValue, iconRule, lineDrawn, needed, partCssWrites, partSelector, stated, textRound, tight } from '../lib/fill-part-css.mjs';
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { ICON_MARK, cssLooksOf, iconMarkOf } from '../lib/fill-part-look.mjs';
@@ -303,8 +303,16 @@ test( 'MUST FAIL: a plain link keeps the room above and below its words, and a b
 	const markup = () => '<a class="sgs-account__back" href="#"></a><p class="sgs-account__note"></p>';
 	const of = ( part, pad, more = [] ) => run( [ look( part, 'padding', pad ), ...more ], { markup } ).css;
 	const room = { top: 6, right: 0, bottom: 6, left: 0 };
-	assert.match( of( 'back', room ), /sgs-account__back \{ padding: 6px 0[^;]*; display: inline-block; \}/ );
+	assert.match( of( 'back', room ), /sgs-account__back:where\(:not\(\[hidden\]\)\) \{ padding: 6px 0[^;]*; display: inline-block; \}/ );
 	assert.doesNotMatch( of( 'note', room ), /display/, 'not a link' );
 	assert.doesNotMatch( of( 'back', { top: 0, right: 8, bottom: 0, left: 8 } ), /display/, 'no room above or below' );
 	assert.doesNotMatch( of( 'back', room, [ look( 'back', 'background-color', '#ffffff' ) ] ), /display/, 'a button is a box already' );
+} );
+
+test( 'MUST FAIL: a rule that displays an element leaves one the block has put away hidden, and a rule that says nothing of display is as it was', () => {
+	const shown = ( values ) => unlessHidden( '.edit', [ { property: 'padding', values: { 1440: '6px' } }, { property: 'display', values } ] );
+	assert.equal( shown( { 1440: 'inline-block' } ), '.edit:where(:not([hidden]))' );
+	assert.equal( shown( { 1440: 'none', 375: 'flex' } ), '.edit:where(:not([hidden]))', 'at one width only' );
+	assert.equal( shown( { 1440: 'none' } ), '.edit', 'a part that is hidden anyway' );
+	assert.equal( unlessHidden( '.edit', [ { property: 'color', values: { 1440: 'red' } } ] ), '.edit' );
 } );

@@ -222,6 +222,21 @@ if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 			);
 		}
 		$css = sgs_emit_responsive_css( $selector, $specs );
+		if ( 'col' === $kind ) {
+			// WooCommerce's empty clearing node is no row of the column: it would add a second gap.
+			$css .= sgs_emit_responsive_css(
+				$selector . ' > .clear',
+				array(
+					array(
+						'value'     => $value,
+						'css'       => 'display',
+						'transform' => static function (): string {
+							return 'none';
+						},
+					),
+				)
+			);
+		}
 		return '' !== $wrap && '' !== $css ? SGS_Breakpoints::media( $wrap ) . '{' . $css . '}' : $css;
 	}
 }

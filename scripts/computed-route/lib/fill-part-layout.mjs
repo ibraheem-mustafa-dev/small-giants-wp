@@ -15,7 +15,8 @@ const px = ( n ) => ( Math.round( n * 10 ) ? `${ Math.round( n * 10 ) / 10 }px` 
 // Out of sight and still read out: the words the draft leaves out that name what a picture shows.
 const QUIET = { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', 'clip-path': 'inset(50%)', 'white-space': 'nowrap' };
 const inside = ( outer, el ) => outer === el || ( !! outer.key && String( el.key ).startsWith( `${ outer.key }>` ) );
-const at = ( reads, part, w ) => reads[ part ]?.[ w ] || [];
+// A tilted part stands in its layout as the box it holds there (`flat`), not as the bounds its turned corners reach.
+const at = ( reads, part, w ) => ( reads[ part ]?.[ w ] || [] ).map( ( i ) => ( i.flat ? { ...i, box: i.flat } : i ) );
 const drawnAnywhere = ( reads, part ) => WIDTHS.some( ( w ) => at( reads, part, w ).length );
 // The value a width takes from a table stated from the widest down ({ 1440: x, 375: y }: 768 takes 1440's).
 const stated = ( table, w ) => table[ WIDE.filter( ( x ) => x >= w && undefined !== table[ x ] ).at( -1 ) ];
@@ -99,7 +100,7 @@ function oneLayout( { layout, reads } ) {
 			continue;
 		}
 		read++;
-		const tree = arrange( names.map( ( p ) => ( { name: p, box: parts[ p ].box } ) ) );
+		const tree = arrange( names.map( ( p ) => ( { name: p, box: parts[ p ].box, keys: parts[ p ].keys } ) ) );
 		if ( ! tree ) {
 			return { changed: false, css, why: `at ${ w }px the draft draws one part of ${ layout.id } over another, which no arrangement of rows and columns states` };
 		}
@@ -234,7 +235,63 @@ function shownOf( { layout, reads } ) {
 	const drawn = WIDTHS.some( ( w ) => at( reads, layout.shows, w ).some( ( i ) => layout.tag === i.tag ) );
 	return { changed: drawn, css: new Map( drawn ? Object.entries( layout.css ).map( ( [ sel, decl ] ) => [ sel, { [ WIDE[ 0 ] ]: decl } ] ) : [] ), why: null };
 }
-const KINDS = { repeat: rowsOfEqual, stack: stackOf, wide: wideOf, shows: shownOf };
+
+// Two fields the block prints side by side at every width, one under the other at the widths the draft draws them so. The widths it does not draw
+// both at say nothing.
+function abreastOf( { layout, reads } ) {
+	const by = {};
+	for ( const w of WIDE ) {
+		const [ a, b ] = layout.abreast.map( ( p ) => at( reads, p, w )[ 0 ]?.box );
+		if ( a && b ) {
+			by[ w ] = { 'grid-template-columns': b.y >= a.y + a.h - TOL ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))' };
+		}
+	}
+	const changed = Object.values( by ).some( ( d ) => ! d[ 'grid-template-columns' ].startsWith( 'repeat' ) );
+	return { changed, css: new Map( changed ? [ [ layout.root, by ] ] : [] ), why: null };
+}
+
+// A row the draft runs past the sides of its column at some widths (tabs that scroll to the screen's edge): its side margins there, and none elsewhere.
+function bleedsOf( { layout, reads } ) {
+	const sides = [ 'margin-left', 'margin-right' ];
+	const by = Object.fromEntries( WIDE.flatMap( ( w ) => {
+		const s = at( reads, layout.bleeds, w )[ 0 ]?.styles;
+		return s ? [ [ w, Object.fromEntries( sides.map( ( p ) => [ p, px( Math.min( 0, num( s[ p ] ) ) ) ] ) ) ] ] : [];
+	} ) );
+	const changed = Object.values( by ).some( ( d ) => sides.some( ( p ) => '0' !== d[ p ] ) );
+	return { changed, css: new Map( changed ? [ [ layout.root, by ] ] : [] ), why: null };
+}
+const KINDS = { bleeds: bleedsOf, repeat: rowsOfEqual, stack: stackOf, abreast: abreastOf, wide: wideOf, shows: shownOf };
+
+// The reads as the draft draws them with no `extra` (a part it draws for some items only): what stands under it in its own box moves up to where it
+// began.
+export function withoutExtra( reads, extra ) {
+	const out = { ...reads };
+	delete out[ extra ];
+	for ( const w of WIDE ) {
+		const gone = at( reads, extra, w )[ 0 ];
+		const hold = gone && { key: String( gone.key ).split( '>' ).slice( 0, -1 ).join( '>' ) };
+		const under = ( i ) => hold.key && inside( hold, i ) && ! inside( gone, i ) && i.box.y >= gone.box.y + gone.box.h - TOL;
+		const tops = gone ? Object.keys( out ).flatMap( ( p ) => at( reads, p, w ).filter( under ).map( ( i ) => i.box.y ) ) : [];
+		const up = tops.length ? Math.min( ...tops ) - gone.box.y : 0;
+		up && Object.keys( out ).filter( ( p ) => at( reads, p, w ).some( under ) ).forEach( ( p ) => {
+			out[ p ] = { ...out[ p ], [ w ]: at( reads, p, w ).map( ( i ) => ( under( i ) ? { ...i, box: { ...i.box, y: i.box.y - up } } : i ) ) };
+		} );
+	}
+	return out;
+}
+
+// What the arrangement with the extra part says otherwise than the one without it, for the page that holds it: [ [ selector, { width: declarations } ] ].
+function forThePageHolding( { layout, held, plain } ) {
+	const page = `${ layout.root }:has(${ layout.parts[ layout.extra ] })`;
+	const out = [];
+	held.forEach( ( css, sel ) => {
+		const was = plain.get( sel ) || {};
+		const names = new Set( WIDE.flatMap( ( w ) => Object.keys( { ...css[ w ], ...was[ w ] } ) ).filter( ( p ) => WIDE.some( ( w ) => css[ w ]?.[ p ] !== was[ w ]?.[ p ] ) ) );
+		const own = Object.fromEntries( WIDE.map( ( w ) => [ w, Object.fromEntries( [ ...names ].filter( ( p ) => undefined !== css[ w ]?.[ p ] ).map( ( p ) => [ p, css[ w ][ p ] ] ) ) ] ).filter( ( [ , d ] ) => Object.keys( d ).length ) );
+		Object.keys( own ).length && out.push( [ sel === layout.root || /^[:\s]/.test( sel.startsWith( layout.root ) ? sel.slice( layout.root.length ) : '' ) ? sel.replace( layout.root, page ) : `${ page } ${ sel }`, own ] );
+	} );
+	return out;
+}
 
 // layouts: data/part-layouts.json `blocks[ block ]`.
 export function partLayouts( { layouts = [], reads = {} } ) {
@@ -245,12 +302,17 @@ export function partLayouts( { layouts = [], reads = {} } ) {
 		if ( ! named.some( ( p ) => drawnAnywhere( reads, p ) ) ) {
 			continue;
 		}
-		const got = ( KINDS[ kind ] ?? oneLayout )( { layout, reads } );
+		// A part the block prints for some items only (`extra`) moves the others on the page that holds it and on no other.
+		const extra = layout.extra && drawnAnywhere( reads, layout.extra );
+		const got = ( KINDS[ kind ] ?? oneLayout )( { layout, reads: extra ? withoutExtra( reads, layout.extra ) : reads } );
 		got.why && out.notes.push( got.why );
 		if ( got.changed ) {
 			got.css.forEach( ( css, sel ) => out.rules.push( { layout: layout.id, sel, css } ) );
 			out.notes.push( `${ layout.id }: the draft places the parts differently from the block, so its arrangement is written` );
 		}
+		const held = extra ? oneLayout( { layout, reads } ) : null;
+		held?.why && out.notes.push( held.why );
+		held?.changed && forThePageHolding( { layout, held: held.css, plain: got.changed ? got.css : new Map() } ).forEach( ( [ sel, css ] ) => out.rules.push( { layout: layout.id, sel, css } ) );
 		// What the block prints and the draft does not draw.
 		for ( const [ kind, decl ] of [ [ 'hide', { display: 'none' } ], [ 'quiet', QUIET ] ] ) {
 			Object.entries( layout[ kind ] || {} ).filter( ( [ part ] ) => ! drawnAnywhere( reads, part ) ).forEach( ( [ part, sel ] ) => {

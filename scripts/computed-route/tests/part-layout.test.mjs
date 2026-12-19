@@ -18,6 +18,23 @@ test( 'rows and columns are cut where the widest clear space runs', () => {
 	assert.equal( signature( four( 40, 10 ) ), 'row(col(a c) col(b d))' );
 } );
 
+test( 'a part under the taller of two columns goes on from its own column where the draft holds it there', () => {
+	const held = ( name, key, ...box ) => ( { ...part( name, ...box ), keys: [ key ] } );
+	const top = held( 'top', 'p>top', 0, 0, 200, 20 );
+	const pair = ( link ) => [ top, held( 'items', 'p>two>0', 0, 40, 90, 50 ), held( 'address', 'p>two>1>0', 110, 40, 90, 40 ), held( 'note', 'p>two>1>1', 110, 98, 90, 40 ), held( 'link', link, 110, 156, 90, 10 ) ];
+	assert.equal( signature( arrange( pair( 'p>two>1>2' ) ) ), 'col(top row(items col(address note link)))' );
+	assert.equal( signature( arrange( pair( 'p>link' ) ) ), 'col(top row(items col(address note)) link)', 'a part of the page itself is a line of its own' );
+	const grid = [ held( 'a', 'p>0', 0, 0, 100, 20 ), held( 'b', 'p>1', 110, 0, 100, 20 ), held( 'c', 'p>2', 0, 60, 100, 20 ), held( 'd', 'p>3', 110, 60, 100, 20 ) ];
+	assert.equal( signature( arrange( grid ) ), 'col(row(a b) row(c d))', 'the cells of one grid are lines' );
+	assert.equal( signature( arrange( [ held( 'a', 'p>0>0', 0, 0, 100, 20 ), held( 'b', 'p>1', 110, 0, 100, 20 ), held( 'c', 'p>0>1', 0, 60, 210, 20 ) ] ) ), 'col(row(a b) c)', 'a part as wide as the line is no column\'s' );
+} );
+
+test( 'parts of two columns that share their lines keep their own heights', () => {
+	const two = gridCss( arrange( [ part( 'a', 0, 0, 100, 60 ), part( 'b', 0, 70, 100, 20 ), part( 'c', 140, 0, 100, 20 ), part( 'd', 140, 30, 100, 60 ) ] ) ).kids;
+	assert.deepEqual( [ 'a', 'b', 'c', 'd' ].map( ( n ) => two[ n ][ 'align-self' ] ), [ 'start', 'start', 'start', 'start' ] );
+	assert.equal( gridCss( arrange( [ part( 'a', 0, 0, 100, 60 ), part( 'b', 0, 70, 100, 20 ) ] ) ).kids.a[ 'align-self' ], 'stretch', 'a column on its own has no line to share' );
+} );
+
 test( 'a part drawn over another has no arrangement', () => {
 	assert.equal( arrange( [ part( 'a', 0, 0, 100, 100 ), part( 'b', 20, 20, 30, 30 ) ] ), null );
 	assert.equal( arrange( [ part( 'a', 0, 0, 100, 100 ), part( 'b', 20, 20, 30, 30 ), part( 'c', 0, 200, 100, 20 ) ] ), null, 'wherever it sits' );

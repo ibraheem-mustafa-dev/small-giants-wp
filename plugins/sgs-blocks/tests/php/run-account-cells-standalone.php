@@ -85,6 +85,7 @@ $cases = array(
 	array( 'resetFormRadius', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'border-radius:0px;' ) ),
 	array( 'resetFormPadding', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'padding-top:0px;', 'padding-right:0px;', 'padding-bottom:0px;', 'padding-left:0px;' ) ),
 	array( 'resetFormGap', '@r .sgs-account__wc > form.lost_reset_password', array( 'gap:14px;', 'display:flex;', 'flex-direction:column;' ) ),
+	array( 'resetFormGap', '@r .sgs-account__wc > form.lost_reset_password > .clear', array( 'display:none;' ) ),
 	array( 'resetHideIntro', '@r form.lost_reset_password > p:not(.form-row):not(.sgs-account__reset-error)', array( 'display:none;' ) ),
 	array( 'resetRowMargin', '@r form.lost_reset_password .form-row', array( 'margin-top:0px;', 'margin-right:0px;', 'margin-bottom:0px;', 'margin-left:0px;' ) ),
 	array( 'resetRowPadding', '@r form.lost_reset_password .form-row', array( 'padding-top:0px;', 'padding-right:0px;', 'padding-bottom:0px;', 'padding-left:0px;' ) ),

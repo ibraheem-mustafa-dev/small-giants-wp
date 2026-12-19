@@ -33,6 +33,8 @@
 //   markInPadding (a part) a choice tile whose live block draws its own mark (WooCommerce's radio dot) inside the tile's left padding: where the
 //             draft draws the mark in flow before the words, the padding's left side is where the words start (`mark:text-left`). A part
 //             whose live block draws the mark as an element of its own (an order step's bar beside its words) does not list it
+//   linePitch (a part) lines the draft draws as elements of their own, which the live part holds as one text with line breaks (an address): its
+//             line height is the space from one line to the next, so a gap between the draft's elements is kept
 //   iconMark  (a part) a text link or button the draft draws with a small drawing beside its words (an arrow before "All orders") that the live
 //             block draws no mark for: read as `icon:mark`, the drawing's side, box and markup (lib/fill-part-css.mjs draws it with a mask)
 //   keepInitial (a part) the properties on which the live block's own stylesheet paints something other than the CSS initial (a text link's
@@ -172,6 +174,11 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 	const isTilted = ( el ) => {
 		const [ a, b ] = ( /^matrix\(([^)]+)\)/.exec( styleOf( el ).transform )?.[ 1 ] || '1,0' ).split( ',' ).map( Number );
 		return Math.abs( Math.atan2( b, a ) * 180 / Math.PI ) >= 0.5;
+	};
+	// The box a tilted element holds in its layout, about the same middle: its drawn bounds (`box`) reach out to its turned corners.
+	const flatOf = ( el, r ) => {
+		const [ w, h ] = [ el.offsetWidth, el.offsetHeight ];
+		return { w, h, x: Math.round( r.left + window.scrollX + ( r.width - w ) / 2 ), y: Math.round( r.top + window.scrollY + ( r.height - h ) / 2 ) };
 	};
 	// Whether the element's words are drawn struck through: a line-through on it or on an element holding it, since a text decoration
 	// draws across every in-flow descendant (the runtime wraps a struck price's words in a span of their own).
@@ -899,6 +906,14 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 	// draws none of its own: `side` is `before` or `after` its words, `w` and `h` the drawing's box, `svg` its markup with every paint taken from
 	// the computed styles (the ink colour as #000, for a mask) and nothing but geometry and paint kept. '' where the element holds no such
 	// drawing, holds two, has words inside it, has no viewBox, uses an element a mask cannot draw, or paints a colour other than its own text colour.
+	// The space from one line of a part to the next, where the draft draws its lines as elements of their own with a gap between them: the live text
+	// is one element with line breaks, whose line height is that whole space. '' where the line stands alone or runs on to a second line.
+	const linePitch = ( el, els ) => {
+		const tops = els.filter( ( e ) => e !== el && e.parentElement === el.parentElement && Math.abs( box( e ).left - box( el ).left ) < 1 ).map( ( e ) => Math.abs( box( e ).top - box( el ).top ) ).filter( ( d ) => d > 0 );
+		const pitch = tops.length ? Math.min( ...tops ) : 0;
+		const line = parseFloat( getComputedStyle( el ).lineHeight );
+		return pitch > 0 && box( el ).height < 1.5 * ( line || 1.5 * parseFloat( getComputedStyle( el ).fontSize ) ) ? `${ Math.round( pitch * 100 ) / 100 }px` : '';
+	};
 	const iconMark = ( el ) => {
 		const nodes = [ ...el.childNodes ].filter( ( n ) => 3 !== n.nodeType || norm( n.textContent ) );
 		const svg = [ nodes[ 0 ], nodes.at( -1 ) ].find( ( n ) => 1 === n?.nodeType && 'svg' === n.localName );
@@ -1263,8 +1278,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
+			const pitch = loc.linePitch ? linePitch( el, els ) : '';
 			const hint = 'LABEL' === el.tagName ? norm( el.control?.getAttribute( 'placeholder' ) ) : '';
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), ...( hint ? { hint } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, ...( isTilted( el ) ? { flat: flatOf( el, r ) } : {} ), styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) || otherFace( el ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '', ...( pitch ? { 'line-height': pitch, 'decl:line-height': '' } : {} ) } };
 		} );
 	}
 	return out;

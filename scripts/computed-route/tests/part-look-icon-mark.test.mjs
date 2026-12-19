@@ -60,3 +60,15 @@ test( 'MUST FAIL: the shipped locators list iconMark on the order page back link
 	const listed = Object.entries( GROUPS ).flatMap( ( [ g, v ] ) => Object.entries( v.parts || {} ).filter( ( [ , p ] ) => p.iconMark ).map( ( [ n ] ) => `${ g }.${ n }` ) );
 	assert.deepEqual( listed, [ 'accountIn.od-back' ] );
 } );
+
+test( 'MUST FAIL: lines the draft draws as elements of their own read the space from one to the next as their line height', async () => {
+	const at = async ( lines, flag = true ) => {
+		await tab.setContent( `<!doctype html><body style="margin:0;font:15px sans-serif"><div style="display:flex;flex-direction:column;gap:4px;width:90px">${ lines.map( ( l ) => `<span style="line-height:1.5">${ l }</span>` ).join( '' ) }</div></body>` );
+		const found = await tab.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { line: { from: 'page', match: { tag: [ 'span' ] }, ...( flag ? { linePitch: true } : {} ) } } }, names: [ 'line' ], props: READ_PROPS, pages: {} } );
+		return found.line.map( ( i ) => [ i.styles[ 'line-height' ], i.styles[ 'decl:line-height' ] ] );
+	};
+	assert.deepEqual( await at( [ 'One', 'Two', 'Six' ] ), [ [ '26.5px', '' ], [ '26.5px', '' ], [ '26.5px', '' ] ], 'the last line too' );
+	assert.deepEqual( await at( [ 'One', 'Two' ], false ), [ [ '22.5px', '1.5' ], [ '22.5px', '1.5' ] ], 'a part that does not ask' );
+	assert.deepEqual( await at( [ 'One' ] ), [ [ '22.5px', '1.5' ] ], 'a line alone' );
+	assert.deepEqual( ( await at( [ 'One long line that runs on to more', 'Two' ] ) )[ 0 ], [ '22.5px', '1.5' ], 'a line that runs on keeps its own' );
+} );

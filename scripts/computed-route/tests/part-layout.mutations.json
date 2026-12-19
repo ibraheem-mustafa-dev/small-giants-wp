@@ -1,5 +1,5 @@
 [
-	{"file": "lib/part-layout.mjs", "find": "across.widest > down.widest ?", "replace": "true ?", "why": "a column of parts beside each other by chance is cut across first"},
+	{"file": "lib/part-layout.mjs", "find": "( across.widest > down.widest || 1 === down.groups.length ) ?", "replace": "true ?", "why": "a column of parts beside each other by chance is cut across first"},
 	{"file": "lib/part-layout.mjs", "find": "kids.includes( null ) ? null :", "replace": "false ? null :", "why": "an overlap inside the arrangement goes unseen"},
 	{"file": "lib/part-layout.mjs", "find": "flatMap( ( k ) => ( k.dir === dir ? k.kids : [ k ] ) );\n\treturn kids.length > 1", "replace": "flatMap( ( k ) => [ k ] );\n\treturn kids.length > 1", "why": "a row inside a row differs from the same row"},
 	{"file": "lib/part-layout.mjs", "find": "Math.max( k.after?.[ n.dir ] ?? -Infinity,", "replace": "Math.max( -Infinity,", "why": "what the draft draws between two parts leaves a hole"},
@@ -11,5 +11,9 @@
 	{"file": "lib/part-layout.mjs", "find": "pushed ? gaps.indexOf( widest ) :", "replace": "", "why": "the widest part takes the room of a pushed row"},
 	{"file": "lib/part-layout.mjs", "find": "const beside = rowsOf( n ) < at.rows;", "replace": "const beside = false;", "why": "a column beside a longer one does not line up with it"},
 	{"file": "lib/part-layout.mjs", "find": "boxes.some( ( b ) => ! near( b.w, boxes[ 0 ].w ) ) ? null :", "replace": "false ? null :", "why": "unequal boxes are read as equal columns"},
-	{"file": "lib/part-layout.mjs", "find": ", 'align-content': 'start' }", "replace": " }", "why": "a card stretched beside a taller one spreads its rows"}
+	{"file": "lib/part-layout.mjs", "find": ", 'align-content': 'start' }", "replace": " }", "why": "a card stretched beside a taller one spreads its rows"},
+	{"file": "lib/part-layout.mjs", "find": "groups: wholeColumns( cuts.groups )", "replace": "groups: cuts.groups", "why": "a part under the taller column is a line of its own"},
+	{"file": "lib/part-layout.mjs", "find": "own.length < line.length", "replace": "own.length", "why": "the lines of one grid are read as columns"},
+	{"file": "lib/part-layout.mjs", "find": ".groups.length > 1 ? line.push(", "replace": ".groups.length > 0 ? line.push(", "why": "a part as wide as the line joins one column"},
+	{"file": "lib/part-layout.mjs", "find": "beside || at.shared ?", "replace": "beside ?", "why": "a part is stretched to the part beside it in the other column"}
 ]

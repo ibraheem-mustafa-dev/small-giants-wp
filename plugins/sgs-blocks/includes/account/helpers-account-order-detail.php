@@ -47,7 +47,7 @@ if ( ! function_exists( 'sgs_account_order_steps' ) ) {
 			'dispatched' => $text( 'orderStepDispatchedNote' ),
 			'delivered'  => $text( 'orderStepDeliveredNote' ),
 		);
-		$date    = sgs_account_order_date( $order, $attributes );
+		$date    = sgs_account_order_date( $order, $attributes, true );
 		$reached = array_search( $current, sgs_account_step_order(), true );
 		$steps   = array();
 		foreach ( sgs_account_step_order() as $index => $key ) {

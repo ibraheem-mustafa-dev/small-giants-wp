@@ -39,7 +39,7 @@ class Fake_Item { function get_name() { return 'Original Wayfarer'; } function g
 class Fake_Method { function __construct( private string $id ) {} function get_method_id() { return $this->id; } }
 if ( ! defined( 'DAY_IN_SECONDS' ) ) { define( 'DAY_IN_SECONDS', 86400 ); }
 class Fake_Completed { function __construct( private int $ts ) {} function getTimestamp() { return $this->ts; } }
-class Fake_Date { function date_i18n( $f ) { return '2 October 2026'; } }
+class Fake_Date { function date_i18n( $f ) { $GLOBALS['date_formats'][] = $f; return '2 October 2026'; } }
 class Fake_Order {
 	function __construct( public string $status = 'processing', public string $method = 'flat_rate', public ?int $completed_ts = null ) {}
 	function get_date_completed() { return null === $this->completed_ts ? null : new Fake_Completed( $this->completed_ts ); }
@@ -206,5 +206,15 @@ ok( '/wc/orders.php' === SGS\Blocks\Account_Extras::maybe_swap_orders_template( 
 $rows = sgs_account_orders_list_html( array( new Fake_Order() ), array( 'ordersDateFormat' => 'j F Y', 'ordersTrimZeros' => true ) );
 ok( false !== strpos( $rows, '<a class="sgs-account__order sgs-account__order--status-processing" href="https://example.test/view-order/1700/">' ), 'each order is one link row to the order' );
 ok( false !== strpos( $rows, 'sgs-account__order-number">EC-1700<' ) && false !== strpos( $rows, 'Ray-Ban Original Wayfarer' ) && false !== strpos( $rows, 'Processing' ) && false !== strpos( $rows, '<span>£248</span>' ) && false !== strpos( $rows, 'sgs-account__order-chevron' ), 'the row carries the prefixed id, brand and name, status pill, whole-pound total and chevron' );
+$worded                  = array( 'ordersDateFormat' => '\P\l\a\c\e\d D j M', 'orderStepPlacedNote' => '{date}' ) + $all;
+$GLOBALS['date_formats'] = array();
+sgs_account_order_steps( new Fake_Order(), $worded );
+ok( array( 'D j M' ) === $GLOBALS['date_formats'], 'a step dates the order without the words the list\'s date opens with: its own label says them' );
+$GLOBALS['date_formats'] = array();
+sgs_account_orders_list_html( array( new Fake_Order() ), $worded );
+ok( array( '\P\l\a\c\e\d D j M' ) === $GLOBALS['date_formats'], 'the list keeps them' );
+$GLOBALS['date_formats'] = array();
+sgs_account_order_steps( new Fake_Order(), array( 'ordersDateFormat' => '\T\o\d\a\y' ) + $worded );
+ok( array( '\T\o\d\a\y' ) === $GLOBALS['date_formats'], 'a format that is words alone is kept' );
 echo $failures ? "\n$failures FAILED\n" : "\nALL PASSED\n";
 exit( $failures ? 1 : 0 );

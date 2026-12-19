@@ -384,19 +384,6 @@ html:has(:is(input, textarea, select):focus) {
  * and a design that wants balanced lines sets the heading's own text wrap.
  */
 
-/*
- * H1 line-height on mobile — the default theme.json value produces ~1.1
- * which is too tight when the heading wraps to two lines at 375px.
- * 1.2 gives comfortable breathing room without looking double-spaced.
- */
-@media (max-width: 767.98px) {
-	h1.wp-block-heading,
-	.wp-block-sgs-hero h1,
-	.entry-content h1 {
-		line-height: 1.2;
-	}
-}
-
 /* ─── HEADER VARIANTS ─── */
 
 /*
