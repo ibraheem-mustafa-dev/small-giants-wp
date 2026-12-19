@@ -80,6 +80,8 @@ import { stackOverlayLayers } from './lib/fill-overlay-stack.mjs';
 import { foldLinkRoot } from './lib/fill-link-root.mjs';
 import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
+import { foldRowSpacing } from './lib/fill-row-spacing.mjs';
+import { restReads } from './lib/fill-rest-read.mjs';
 import { foldHostWrappers } from './lib/fill-host-wrappers.mjs';
 import { takeRevealImages } from './lib/fill-reveal-image.mjs';
 import { addDefectLooks } from './lib/fill-state-defect.mjs';
@@ -307,6 +309,14 @@ export async function fillSurface( o ) {
 		dropSharedReads( reads, nodes ).forEach( ( line ) => log( `one box: ${ line }` ) );
 		const defectLooks = addDefectLooks( { reads, jobs: nodes.flatMap( ( n ) => n.targets.map( ( t ) => ( { id: t.id, finder: t.finder } ) ) ), facts, draftDefects: intakeParts.draftDefects, rootComponent: intakeParts.rootComponent } );
 		const ledgerFile = path.join( buildDir, 'qa', 'divergences.json' );
+		// The space a draft puts on the box after a header row the block draws is the row's own bottom margin (lib/fill-row-spacing.mjs).
+		const rowSpacing = foldRowSpacing( { reads, nodes, flat, refOf, db, calFor: ( block ) => calFor( block ), scope: o.surface, entries: loadLedger( ledgerFile ) } );
+		addEntries( ledgerFile, rowSpacing.ledger );
+		rowSpacing.lines.forEach( ( line ) => log( `row spacing: ${ line }` ) );
+		// The year a pinned track's writer colours is read at its resting colour; the active colour is the motion pass's setting (lib/fill-rest-read.mjs).
+		const restRead = restReads( { reads, nodes, flat, refOf, records: intakeParts.records, template: templateOf( facts ), rootComponent: intakeParts.rootComponent, scope: o.surface, entries: loadLedger( ledgerFile ) } );
+		addEntries( ledgerFile, restRead.ledger );
+		restRead.lines.forEach( ( line ) => log( `rest read: ${ line }` ) );
 		// The fixtures the site look drew each block from (the plain block, lib/setting-record.mjs::recordFixtures).
 		const fixtures = recordFixtures();
 		// A card drawing every record of its query keeps its block's variant: one copy's look never chooses it (lib/fill-item-template.mjs).

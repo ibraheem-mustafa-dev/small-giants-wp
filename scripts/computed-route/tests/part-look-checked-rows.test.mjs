@@ -84,3 +84,24 @@ test( 'control: a part whose locator names no checkedFrom is read as before, its
 	assert.equal( out.settings.sgsOptionChosenBackground.code, 'state' );
 	assert.equal( out.conflicts.length > 0, true );
 } );
+
+test( 'a part whose locator lists the property in keepChosen writes the chosen look even when it equals the resting one (the live block paints its chosen element its own way there)', () => {
+	const loc = { anchors: {}, parts: { option: { from: 'page', match: {}, checkedFrom: 'option-chosen', keepChosen: [ 'background-color' ] }, 'option-chosen': { from: 'page', match: {} } } };
+	const out = run( { option: cards( [ [ 'a', WHITE ], [ 'b', WHITE ] ] ), 'option-chosen': cards( [ [ 'b', WHITE ] ] ) }, ROWS, loc );
+	assert.match( JSON.stringify( writeOf( out, 'sgsOptionChosenBackground' )?.value ), /ffffff|white/i, 'the chosen card\'s own colour is written though the others share it' );
+	assert.notEqual( out.settings.sgsOptionChosenBackground.code, 'noDifference' );
+	assert.notEqual( writeOf( out, 'sgsOptionBackground' ), undefined, 'the rest look is written as before' );
+} );
+
+test( 'control: keepChosen names one property only, so another chosen property equal to the resting one is still nothing to set', () => {
+	const loc = { anchors: {}, parts: { option: { from: 'page', match: {}, checkedFrom: 'option-chosen', keepChosen: [ 'border-color' ] }, 'option-chosen': { from: 'page', match: {} } } };
+	const out = run( { option: cards( [ [ 'a', WHITE ], [ 'b', WHITE ] ] ), 'option-chosen': cards( [ [ 'b', WHITE ] ] ) }, ROWS, loc );
+	assert.equal( out.settings.sgsOptionChosenBackground.code, 'noDifference' );
+	assert.equal( writeOf( out, 'sgsOptionChosenBackground' ), undefined );
+} );
+
+test( 'the shipped locators list the gallery thumbnail\'s chosen border colour, which the live block paints in the primary colour', () => {
+	const group = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.buybox;
+	assert.deepEqual( group.parts[ 'gallery-thumb' ].keepChosen, [ 'border-color' ] );
+	assert.equal( group.parts[ 'gallery-thumb' ].checkedFrom, 'gallery-thumb-chosen' );
+} );

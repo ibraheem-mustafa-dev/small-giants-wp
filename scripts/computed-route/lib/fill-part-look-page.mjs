@@ -37,6 +37,8 @@
 //             block draws no mark for: read as `icon:mark`, the drawing's side, box and markup (lib/fill-part-css.mjs draws it with a mask)
 //   keepInitial (a part) the properties on which the live block's own stylesheet paints something other than the CSS initial (a text link's
 //             24px tap floor, its underline): the draft's value there is written even when it is the initial (`keep:initial`)
+//   keepChosen (a part) the properties on which the live block paints its chosen element (a part with `checkedFrom`) differently from the
+//             resting look, so the chosen element's value is written even when the draft draws it the same as at rest (lib/fill-part-look.mjs::buildLook)
 //   varies    (a part) the properties the live block's own stylesheet paints differently from copy to copy (WooCommerce puts 12px above every
 //             field of a step but the first), so the block has no one default there: the draft's value is always written (`keep:varies`)
 //   glyphInk  (a part) the share of its box that the live block's own glyph fills with ink (a number from 0 to 1: the x of the drawer's close

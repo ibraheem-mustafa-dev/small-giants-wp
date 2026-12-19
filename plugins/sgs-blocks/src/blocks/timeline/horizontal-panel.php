@@ -130,11 +130,13 @@ if ( $hp_has_row ) {
 	if ( isset( $attributes['panelRowGap'] ) && is_numeric( $attributes['panelRowGap'] ) ) {
 		$hp_row_decls[] = 'gap:' . max( 0.0, min( 400.0, (float) $attributes['panelRowGap'] ) ) . 'px';
 	}
-	if ( isset( $attributes['panelRowSpacing'] ) && is_numeric( $attributes['panelRowSpacing'] ) ) {
-		$hp_row_decls[] = 'margin-bottom:' . max( 0.0, min( 400.0, (float) $attributes['panelRowSpacing'] ) ) . 'px';
-	}
 	if ( $hp_row_decls ) {
 		$scoped_css[] = $root_sel . ' .sgs-timeline__panel-row{' . implode( ';', $hp_row_decls ) . ';}';
+	}
+	// The space below the row separates it from the pinned cards: it applies from the switch width up. Below it the row shows
+	// the hint alone above the swipe row, which has no header row spacing of its own to keep.
+	if ( isset( $attributes['panelRowSpacing'] ) && is_numeric( $attributes['panelRowSpacing'] ) ) {
+		$scoped_css[] = $hp_wide_media . '{' . $root_sel . ' .sgs-timeline__panel-row{margin-bottom:' . max( 0.0, min( 400.0, (float) $attributes['panelRowSpacing'] ) ) . 'px;}}';
 	}
 
 	if ( $hp_bar ) {

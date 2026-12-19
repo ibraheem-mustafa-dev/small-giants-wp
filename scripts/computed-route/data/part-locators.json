@@ -3241,7 +3241,8 @@
 				},
 				"gallery-thumb": {
 					"sameAs": "thumbs",
-					"checkedFrom": "gallery-thumb-chosen"
+					"checkedFrom": "gallery-thumb-chosen",
+					"keepChosen": [ "border-color" ]
 				},
 				"gallery-thumb-chosen": {
 					"_comment": "The thumbnail of the photo the page opens on: the first one.",
@@ -3467,11 +3468,23 @@
 					}
 				},
 				"config-col": {
-					"from": "pickGroups",
-					"self": true,
-					"match": {},
-					"rel": [ "parent", "parent" ],
-					"pick": "first"
+					"_comment": "The column the pick groups sit in. A draft that boxes its groups in one panel (the buy box's picker box) has the column above the panel; one that does not has it two levels above a group's buttons.",
+					"any": [
+						{
+							"from": "pickerBox",
+							"self": true,
+							"match": {},
+							"rel": "parent",
+							"pick": "first"
+						},
+						{
+							"from": "pickGroups",
+							"self": true,
+							"match": {},
+							"rel": [ "parent", "parent" ],
+							"pick": "first"
+						}
+					]
 				},
 				"cart-actions": {
 					"from": "page",

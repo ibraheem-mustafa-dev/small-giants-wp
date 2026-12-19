@@ -1,0 +1,16 @@
+[
+	{"file": "lib/fill-rest-read.mjs", "find": "styles && holds( styles[ prop ] ) && ( styles[ prop ] = from ) && widths.push( Number( w ) ) && changed.push( `${ prop } ${ w }` );", "replace": "styles && holds( styles[ prop ] ) && widths.push( Number( w ) ) && changed.push( `${ prop } ${ w }` );", "why": "the year would still read the active colour at the widths the pin runs at, so the ladder writes it over every entry (IN-098)"},
+	{"file": "lib/fill-rest-read.mjs", "find": "declared && holds( declared[ prop ] ) && ( declared[ prop ] = from );", "replace": "", "why": "the code-first read would still say the year is gold"},
+	{"file": "lib/fill-rest-read.mjs", "find": "holds( swept.value ) && ( swept.value = from );", "replace": "", "why": "the width sweep would still find a threshold where the year turns gold"},
+	{"file": "lib/fill-rest-read.mjs", "find": "const holds = ( v ) => colourHex( v ) === to;", "replace": "const holds = ( v ) => true;", "why": "a colour the writer does not paint would be replaced"},
+	{"file": "lib/fill-rest-read.mjs", "find": "if ( ! mine || t.state ) {", "replace": "if ( ! mine ) {", "why": "a state look would be read as the resting colour"},
+	{"file": "lib/fill-rest-read.mjs", "find": "const mine = key ? looks.get( key ) : null;", "replace": "const mine = [ ...looks.values() ][ 0 ] ?? null;", "why": "an element the writer does not colour would be changed"},
+	{"file": "lib/fill-rest-read.mjs", "find": "const active = pinnedTimelineOf( r, ctx )?.blocks?.[ 'sgs/timeline' ]?.some( ( s ) => s.colour );", "replace": "const active = true;", "why": "a colour write of any scroll writer would count as the pinned timeline's active look"},
+	{"file": "lib/fill-rest-read.mjs", "find": "colourHex( p.from ) !== colourHex( p.to ) )", "replace": "true )", "why": "a write that keeps the colour would be a look"},
+	{"file": "lib/fill-rest-read.mjs", "find": "'webkit-text-stroke-color': '-webkit-text-stroke-color' };", "replace": "};", "why": "a record that drops the vendor dash would not name the outline"},
+	{"file": "lib/fill-rest-read.mjs", "find": "return null === a || 255 === a ? `rgb(${ r }, ${ g }, ${ b })` :", "replace": "return false ? `rgb(${ r }, ${ g }, ${ b })` :", "why": "an opaque colour would print an alpha the draft's computed style does not"},
+	{"file": "lib/fill-rest-read.mjs", "find": "const r = withEnds( record );", "replace": "const r = record;", "why": "the inventory states the year's colours only in its formula, so no active look would be found and the ladder would still paint every year gold"},
+	{"file": "lib/fill-rest-read.mjs", "find": "if ( widths.length && refOf && flat?.[ rec.index ] ) {", "replace": "if ( false ) {", "why": "the resting colour Fill writes would not be named in the divergence ledger, so Solve would set the year back to the draft's active colour"},
+	{"file": "lib/fill-rest-read.mjs", "find": "return entries.some( same ) ? [] : [", "replace": "return [", "why": "each run would add the same ledger entry again"},
+	{"file": "lib/fill-rest-read.mjs", "find": "const stated = [ ...new Set( widths.flatMap( ( w ) => WALKED[ w ] ?? [ w ] ) ) ].sort( ( a, b ) => a - b );", "replace": "const stated = [ ...new Set( widths ) ].sort( ( a, b ) => a - b );", "why": "the walker's 1920 read would not be covered by the entry for the 1440 read"}
+]

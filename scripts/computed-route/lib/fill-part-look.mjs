@@ -805,7 +805,11 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				continue;
 			}
 			const { perWidth, conflicts, minority } = readPart( row.css_property, inner ? unpadded( inst ) : inst, row, !! force?.has( row.attr_name ), policy );
-			if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! conflicts.length ) {
+			// A chosen look on a property the part's locator lists (`keepChosen`) is written even when it equals the resting one: the live
+			// block paints its chosen element its own way there (the selected thumbnail's border takes the primary colour), so the
+			// resting value on the chosen element is a look to set, not nothing.
+			const ownChosen = isChosenRow( stored, locators ) && ( loc.keepChosen || [] ).includes( row.css_property );
+			if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! ownChosen && ! conflicts.length ) {
 				// Written only where the state changes the look: a hovered or chosen value equal to the resting one is nothing to set.
 				const rest = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy ).perWidth;
 				if ( WIDTHS.every( ( w ) => samePrimitive( rest[ w ], perWidth[ w ] ) ) ) {

@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! conflicts.length ) {",
-		"replace": "if ( 'hover' === stored.css_state && ! conflicts.length ) {",
+		"find": "if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! ownChosen && ! conflicts.length ) {",
+		"replace": "if ( 'hover' === stored.css_state && ! ownChosen && ! conflicts.length ) {",
 		"why": "a chosen look equal to the resting one writes nothing"
 	},
 	{
@@ -40,5 +40,11 @@
 		"find": "loc = locators.parts?.[ loc.sameAs ] ?? locators.anchors?.[ loc.sameAs ];\n\t}\n\treturn loc?.checkedFrom ?? null;",
 		"replace": "break;\n\t}\n\treturn loc?.checkedFrom ?? null;",
 		"why": "a locator that names another is followed to find checkedFrom"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "( loc.keepChosen || [] ).includes( row.css_property )",
+		"replace": "false",
+		"why": "a property the locator lists in keepChosen writes the chosen look even when it equals the resting one"
 	}
 ]

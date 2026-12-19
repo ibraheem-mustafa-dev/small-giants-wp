@@ -1,0 +1,17 @@
+[
+	{"file": "lib/fill-row-spacing.mjs", "find": "\t\t\t\town.styles[ 'margin-bottom' ] = `${ gap }px`;\n", "replace": "", "why": "the row would keep reading a bottom margin of 0, so the block's row spacing setting would be written 0 (IN-188)"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "\t\t\t\tbox.styles[ 'margin-top' ] = '0px';\n", "replace": "", "why": "the distance would still be written on the root, above the whole block (IN-188)"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "declared?.[ row.id ] && ( declared[ row.id ][ 'margin-bottom' ] = `${ gap }px` );", "replace": "", "why": "the code-first read would still say the row declares no bottom margin"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "declared?.[ root.id ] && ( declared[ root.id ][ 'margin-top' ] = '0px' );", "replace": "", "why": "the code-first read would still say the box declares the top margin"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "if ( ! straightBefore( own?.el, box?.el ) ) {", "replace": "if ( false ) {", "why": "a part that is no sibling before the block's element would be folded"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "return x.length === y.length && x.slice( 0, -1 ).join( '.' ) === y.slice( 0, -1 ).join( '.' ) && Number( y[ y.length - 1 ] ) - Number( x[ x.length - 1 ] ) === 1;", "replace": "return true;", "why": "any element would count as the row straight before the box"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "|| px( box.styles?.[ 'margin-top' ] ) <= PX_TOL ) {", "replace": ") {", "why": "a box with no top margin would take the rendered distance of a parent's gap as the row's margin"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "return gap > px( row.styles?.[ 'margin-bottom' ] ) + PX_TOL ? gap : null;", "replace": "return gap;", "why": "a row whose own margin already gives the space would be folded and lose its sweep"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "if ( ! drawn( row ) || ! drawn( box ) ||", "replace": "if ( ! row || ! box ||", "why": "a row not drawn would be measured"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "\t\t\treads.sweep?.[ row.id ] && delete reads.sweep[ row.id ][ 'margin-bottom' ];\n", "replace": "", "why": "the row's old bottom-margin sweep would contradict the folded reads"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "\t\t\treads.sweep?.[ root.id ] && delete reads.sweep[ root.id ][ 'margin-top' ];\n", "replace": "", "why": "the box's old top-margin sweep would contradict the folded reads"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "\t\t\t\tout.ledger.push( ...ledgerRows( { node, path: '', property: 'margin-top', value: '0px', widths, scope, entries: taken, date } ) );\n", "replace": "", "why": "Solve would set the root's top margin back to the draft's 36px"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "\t\t\t\tout.ledger.push( ...ledgerRows( { node, path: row.slot, property: 'margin-bottom', value: `${ gap }px`, widths, scope, entries: [ ...entries, ...out.ledger ], date } ) );\n", "replace": "", "why": "Solve would set the row's bottom margin back to the draft's 0"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "return entries.some( same ) ? [] :", "replace": "return false ? [] :", "why": "a second run would add the same entries again"},
+	{"file": "lib/fill-row-spacing.mjs", "find": "return c ? ( c.slots || ( undefined !== c.slot ? [ c.slot ] : [] ) ) : [];", "replace": "return [ '.sgs-timeline__panel-row' ];", "why": "a node with no calibrated row setting would still be folded"}
+]

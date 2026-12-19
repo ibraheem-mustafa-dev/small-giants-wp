@@ -100,7 +100,10 @@ final class TimelineHorizontalPanelTest extends TestCase {
 		);
 		$this->assertStringContainsString( 'sgs-timeline--panel-row', $on['html'] );
 		$this->assertMatchesRegularExpression( '/<div class="sgs-timeline__panel-row"><p class="sgs-timeline__counter"[^>]*data-sgs-fx-scroll-progress-counter-basis="active"[^>]*>01 \/ 02<\/p><div class="sgs-timeline__panel-track" aria-hidden="true"><span class="sgs-timeline__panel-fill"><\/span><\/div><span class="sgs-timeline__panel-hint">Scroll to explore<\/span><\/div>/', $on['html'] );
-		$this->assertMatchesRegularExpression( '/\.sgs-timeline__panel-row\{gap:20px;margin-bottom:36px;\}/', $on['css'] );
+		$this->assertMatchesRegularExpression( '/\.sgs-timeline__panel-row\{gap:20px;\}/', $on['css'] );
+		// The space below the row applies from the switch width up only: below it the row shows the hint alone above the swipe row.
+		$this->assertMatchesRegularExpression( '/@media[^{]*min-width[^{]*\{[^{}]*\.sgs-timeline__panel-row\{margin-bottom:36px;\}\}/', $on['css'] );
+		$this->assertSame( 1, substr_count( $on['css'], 'margin-bottom:36px' ), 'the row has no bottom margin outside that media rule' );
 		$this->assertMatchesRegularExpression( '/\.sgs-timeline__panel-track\{height:4px;background-color:#2C3E501F;\}/', $on['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-timeline__panel-fill\{background-image:linear-gradient\(90deg,#D8CA50,#2EADE2\);\}/', $on['css'] );
 		$this->assertMatchesRegularExpression( '/\.sgs-timeline__counter\{color:var\(--wp--preset--color--brand-blue, currentColor\);\}/', $on['css'] );
