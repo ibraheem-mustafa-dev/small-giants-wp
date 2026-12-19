@@ -90,6 +90,15 @@ test( 'MUST FAIL: the dashboard is hidden on landing evidence: the draft\'s menu
 	assert.equal( accountMenuModes( { tabs: landing( [ tab( 'Overview', { parts: [] } ), ...MAMA[ 1440 ].slice( 2 ) ] ), menu: MENU, rows: ROWS, stringKeys: KEYS } ).writes.some( ( w ) => 'hiddenEndpoints' === w.attr ), false );
 } );
 
+test( 'a tab not told whose view shows prices can be no view but the orders, so every other view no tab opens is hidden', () => {
+	const priced = ( over ) => menuOf( { 1440: MAMA[ 1440 ].map( ( t ) => ( 'Subscriptions' === t.label ? { ...t, amount: true, ...over } : t ) ) } ).hiddenEndpoints;
+	assert.deepEqual( priced( {} ), [ 'dashboard', 'downloads', 'payment-methods', 'saved-items' ] );
+	const cards = { 1440: [ ...EYE[ 1440 ].filter( ( t ) => 'Subscriptions' !== t.label ), tab( 'Seen before', { top: 260, amount: true, list: true } ) ] };
+	assert.equal( menuOf( cards ).hiddenEndpoints, undefined, 'a second view of another component\'s cards tells nothing, prices and all' );
+	const noOrders = menuOf( { 1440: [ tab( 'Plans', { amount: true } ), tab( 'Addresses', { top: 160, parts: [ 'addressCard' ] } ) ] } );
+	assert.ok( noOrders.hiddenEndpoints.includes( 'downloads' ) && ! noOrders.hiddenEndpoints.includes( 'orders' ), 'the tab may be the orders' );
+} );
+
 test( 'negative controls: a tab that did not open writes no menu; a tab opening no view is a gap; icons keep the default; a key the wording class lacks is a gap', () => {
 	const shut = { 1440: MAMA[ 1440 ].map( ( t, i ) => ( 1 === i ? { ...t, opened: false } : t ) ) };
 	const r = accountMenuModes( { tabs: shut, menu: MENU, rows: ROWS, stringKeys: KEYS } );
@@ -195,7 +204,7 @@ test( 'MUST FAIL: each menu tab is described by structure: its label without its
 	assert.deepEqual( d.map( ( t ) => [ t.label, t.count, t.glyph, t.icon ] ), [ [ 'Orders', '2', null, false ], [ 'Account details', null, '✓', false ], [ 'Saved', '0', null, true ] ] );
 	assert.ok( d[ 1 ].top > d[ 0 ].top, 'tabs down the side have their own tops' );
 	assert.deepEqual( d.map( ( t ) => t.current ), [ true, false, false ], 'only the tab marked aria-current is the current one' );
-	assert.deepEqual( tabRecord( { heading: [ { text: 'Orders' } ], addressCard: [] }, true ), { opened: true, parts: [ 'heading' ], texts: { heading: 'Orders' }, list: true } );
+	assert.deepEqual( tabRecord( { heading: [ { text: 'Orders' } ], addressCard: [] }, true ), { opened: true, parts: [ 'heading' ], texts: { heading: 'Orders' }, list: true, amount: false } );
 } );
 
 test( 'MUST FAIL: a view whose template mounts another component in a loop lists cards, even when the list is empty; a view of its own elements does not', async () => {

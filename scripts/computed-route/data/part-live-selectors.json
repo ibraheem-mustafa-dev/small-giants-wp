@@ -1,5 +1,5 @@
 {
-	"_comment": "For a Cart or Checkout part whose settings are older than the look table, the look-table row (selectors.json rows) whose selector finds that part on the live page. A part whose name is a row's id with hyphens for underscores needs no entry. The verify pass (lib/part-look-verify.mjs) reads the live page through these selectors; a part with neither a row nor an entry is not verified and says so (so is a block's own part whose block.json element declares no selector). `blocks` names, per block, the live selector of a part of the block's own whose block.json element has no selector or prints another selector in the mode the route writes: the cart's root element (the class sgs-cart in src/blocks/cart/render.php `$wrapper_classes`) and its drawer scrim (the shared `sgs-scrim` element carries only a per-instance class of its own, so it is found by its `data-sgs-scrim-open` value naming the cart's drawer: includes/helpers-scrim.php::sgs_scrim_render, called from render.php), the product card's root (a wrapper element, so its block.json element declares no selector; the class `product-card` is in every mode's `$classes` in plugins/sgs-blocks/src/blocks/product-card/render.php) and its wishlist heart (a declared selector would make plugins/sgs-blocks/scripts/generate-motion-base-transitions.py look for the rule `.sgs-product-card .sgs-product-card__wishlist` and drop the heart's base transition from includes/motion/data/base-transitions.json, so the element declares none; the class is printed by includes/product-card-live-fill.php::sgs_product_card_wishlist_markup), the signed-in account views, read with ordersRowList and orderDetailLook on (plugins/sgs-blocks/includes/account/helpers-account-orders-list.php::sgs_account_orders_list_html, helpers-account-order-detail.php::sgs_account_order_detail_html), where the orders are a list of rows and an order has its own page; and the buy box's two built-in buttons, because the flow opener wears Add to Cart's own class `buybox__add-to-cart` (plugins/sgs-blocks/includes/buybox-linked-flow.php::sgs_buybox_flow_opener_html), so the element selector of `add-to-cart` would read the opener first. The basket gift switch's tick box (`switchTick`, the probe part of the group `gift`) has no setting, so no element of its own; the verify ticks it through this selector before its read (`.sgs-gift-order__checkbox`, plugins/sgs-blocks/src/commerce-blocks/gift/component.js).",
+	"_comment": "For a Cart or Checkout part whose settings are older than the look table, the look-table row (selectors.json rows) whose selector finds that part on the live page. A part whose name is a row's id with hyphens for underscores needs no entry. The verify pass (lib/part-look-verify.mjs) reads the live page through these selectors; a part with neither a row nor an entry is not verified and says so (so is a block's own part whose block.json element declares no selector). `blocks` names, per block, the live selector of a part of the block's own whose block.json element has no selector or prints another selector in the mode the route writes: the cart's root element (the class sgs-cart in src/blocks/cart/render.php `$wrapper_classes`) and its drawer scrim (the shared `sgs-scrim` element carries only a per-instance class of its own, so it is found by its `data-sgs-scrim-open` value naming the cart's drawer: includes/helpers-scrim.php::sgs_scrim_render, called from render.php), the product card's root (a wrapper element, so its block.json element declares no selector; the class `product-card` is in every mode's `$classes` in plugins/sgs-blocks/src/blocks/product-card/render.php) and its wishlist heart (a declared selector would make plugins/sgs-blocks/scripts/generate-motion-base-transitions.py look for the rule `.sgs-product-card .sgs-product-card__wishlist` and drop the heart's base transition from includes/motion/data/base-transitions.json, so the element declares none; the class is printed by includes/product-card-live-fill.php::sgs_product_card_wishlist_markup), the signed-in account views, read with ordersRowList and orderDetailLook on (plugins/sgs-blocks/includes/account/helpers-account-orders-list.php::sgs_account_orders_list_html, helpers-account-order-detail.php::sgs_account_order_detail_html), where the orders are a list of rows and an order has its own page; and the buy box's two built-in buttons, because the flow opener wears Add to Cart's own class `buybox__add-to-cart` (plugins/sgs-blocks/includes/buybox-linked-flow.php::sgs_buybox_flow_opener_html), so the element selector of `add-to-cart` would read the opener first. The basket gift switch's tick box (`switchTick`, the probe part of the group `gift`) has no setting, so no element of its own; the verify ticks it through this selector before its read (`.sgs-gift-order__checkbox`, plugins/sgs-blocks/src/commerce-blocks/gift/component.js). `beyondSettings` names, per block, the parts whose look no setting reaches in full, each with its live selector (or an entry whose keys lib/part-look-beyond.mjs describes: like, whole, sized, split, odd, fills, glyphs): lib/fill-part-css.mjs writes them as scoped Custom CSS. Where the block already paints the place from another part's settings (the sign-in button's look on every form's button), the selector repeats a class until the rule stands above that one.",
 	"parts": {
 		"line-item": "item",
 		"line-item-image": "item_image_img",
@@ -75,12 +75,87 @@
 	},
 	"beyondSettings": {
 		"sgs/account": {
+			"authTabOpen": { "selector": ".sgs-account__auth-tab[aria-selected=\"true\"]", "whole": true, "sized": [ "transform" ] },
+			"cardBox": ".sgs-account__orders-list .sgs-account__order",
+			"detailsFormBox": ".sgs-account__card.sgs-account__edit-card",
+			"detailsOptInLabel": { "selector": ".sgs-account__marketing-opt-in.sgs-account__marketing-opt-in > label", "like": "detailsPhoneLabel" },
+			"accountSave": { "selector": ".woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm button[type=\"submit\"]", "whole": true, "sized": [ "min-height" ] },
+			"detailsPasswordSave": { "selector": ".woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm.woocommerce-EditAccountForm button.sgs-account__save-password", "like": "accountSave" },
+			"addressSaveButton": { "selector": ".sgs-account__addr-form.sgs-account__addr-form.sgs-account__addr-form.sgs-account__addr-form button[name=\"save_address\"]", "whole": true, "sized": [ "min-height" ] },
+			"registerOptIn": { "selector": ".sgs-account__marketing-opt-in.sgs-account__marketing-opt-in > label", "like": "fieldLabel" },
 			"chip": ".sgs-account__od-status",
-			"orderStep": ".sgs-account__od-step",
-			"orderStepBar": ".sgs-account__od-step--done .sgs-account__od-step-bar",
+			"orderStep": {
+				"selector": ".sgs-account__od-step",
+				"split": {
+					"background-color": ".sgs-account__od-step--done"
+				},
+				"odd": ".sgs-account__od-step[aria-current=\"step\"]"
+			},
+			"orderStepBar": {
+				"selector": ".sgs-account__od-step--done .sgs-account__od-step-bar",
+				"sized": [
+					"width",
+					"height"
+				],
+				"glyphs": {
+					"of": "orderStepMark",
+					"selector": ".sgs-account__od-step:nth-child({n}) .sgs-account__od-step-bar"
+				}
+			},
+			"orderStepLabel": ".sgs-account__od-step > span:nth-child(2)",
+			"orderStepNote": ".sgs-account__od-step-note",
 			"orderItem": ".sgs-account__od-item",
+			"orderItemPhoto": ".sgs-account__od-item-photo",
+			"orderItemTotal": ".sgs-account__od-item-total",
 			"orderDetailBox": ".sgs-account__od-box",
-			"orderDetailTotalBox": ".sgs-account__od-box.sgs-account__od-box:not(.sgs-account__od-box--text)"
+			"orderDetailTotalBox": ".sgs-account__od-box.sgs-account__od-box:not(.sgs-account__od-box--text)",
+			"orderAgain": {
+				"selector": ".sgs-account__od-again-link",
+				"whole": true,
+				"sized": [
+					"min-height"
+				],
+				"fills": "orderTotalRow"
+			},
+			"orderHelpLink": ".sgs-account__od-help-link",
+			"order-view": {
+				"selector": ".sgs-account__order-view",
+				"sized": [
+					"min-height"
+				]
+			},
+			"orderThumb": {
+				"selector": ".sgs-account__order-thumbs img",
+				"sized": [
+					"width",
+					"height"
+				]
+			},
+			"menuActive": {
+				"selector": "nav.woocommerce-MyAccount-navigation li.is-active.is-active > a",
+				"like": "menuLink",
+				"sized": [
+					"transform"
+				]
+			},
+			"menuSignOut": {
+				"selector": "nav.woocommerce-MyAccount-navigation li.woocommerce-MyAccount-navigation-link--customer-logout.woocommerce-MyAccount-navigation-link--customer-logout > a",
+				"whole": true,
+				"sized": [
+					"min-height"
+				]
+			},
+			"menuCount": {
+				"selector": ".sgs-account__menu-count",
+				"sized": [
+					"width",
+					"height"
+				]
+			},
+			"addressFormBox": {
+				"selector": ".sgs-account__addr:has(.sgs-account__addr-form:not([hidden]))",
+				"like": "addressCard"
+			}
 		}
 	}
 }

@@ -317,7 +317,9 @@ final class Account_Extras {
 	/**
 	 * Add the optional second address line to the fields WooCommerce builds, on the account address screens only and
 	 * only while `addressEditor` is on: while the block renders, and on the edit-address endpoint (so WooCommerce's
-	 * save handler, which stores only the fields it builds, keeps the line). Checkout is untouched.
+	 * save handler, which stores only the fields it builds, keeps the line). Checkout is untouched. A field the
+	 * `addressHideFields` setting leaves out of the form is not required there, so a customer with none saved can save
+	 * the form; the country stays required, because WooCommerce checks the postcode by it.
 	 *
 	 * @param mixed $fields Address fields keyed `billing_*` or `shipping_*`.
 	 * @return mixed
@@ -345,6 +347,11 @@ final class Account_Extras {
 					'autocomplete' => 'section-' . $section . ' ' . $section . ' address-line2',
 					'priority'     => (int) ( $fields[ $prefix . 'address_1' ]['priority'] ?? 50 ) + 10,
 				);
+			}
+			foreach ( array_diff( sgs_account_address_list_attr( $attrs, 'addressHideFields' ), array( 'country' ) ) as $suffix ) {
+				if ( isset( $fields[ $prefix . $suffix ] ) ) {
+					$fields[ $prefix . $suffix ]['required'] = false;
+				}
 			}
 		}
 		return $fields;

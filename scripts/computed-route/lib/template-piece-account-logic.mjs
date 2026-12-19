@@ -3,11 +3,10 @@
 //   - which signed-in panel is the Orders tab: a panel shown by a test `<state>.<prop> === '<value>'` that a second panel
 //     shares and narrows with the opposite sides of one flag (`&& !od` for the list, `&& !!od` for one order opened): the list
 //     with an order opened from it. Told by that pair, never by the tab's id or its words;
-//   - the words a page band shows in one view of the sign-in draft: the band's heading (and the eyebrow above it) is one logic
-//     value read from a table of words per mode (`copy = { forgot: [eyebrow, title], … }[mode]`), and a panel's condition
-//     tests that mode (`mode === 'forgot'`); the words of the mode whose panel is the lost-password request (a form with an
-//     email field and no password field) are the lost-password view's header.
-import { splitDraft, parseLogic, classMethod, keyName, isFn } from './intake-ast.mjs';
+//   - the words a page band shows in one view of the sign-in draft: a band text is one logic value read from a table of words
+//     per mode (`copy = { forgot: [eyebrow, title], … }[mode]`), a panel's condition tests that mode (`mode === 'forgot'`), and
+//     a form's submit handler sets the mode of the view after it (lib/template-piece-account-mode-band.mjs).
+import { splitDraft, parseLogic, classMethod, keyName, isFn, subtree } from './intake-ast.mjs';
 import { renderValue } from './template-piece-account-greeting.mjs';
 
 // A draft file's parsed logic, or null when it has none or it does not parse.
@@ -60,9 +59,9 @@ export function ordersPanel( idx, panels ) {
 	return 1 === pairs.length ? pairs[ 0 ] : null;
 }
 
-// The words a render value `table[mode][slot]` takes in one mode: the table is a local `x = { mode: [ words, … ], … }[modeVar]`
-// in renderVals, the value `x[slot]`. null when the value is not that shape or the mode's entry is not plain words.
-export function wordsInMode( idx, key, mode ) {
+// The entries of the words-per-mode table a render value reads and the slot it takes: the table is a local
+// `x = { mode: [ words, … ], … }[modeVar]` in renderVals, the value `x[slot]`. null when the value is not that shape.
+function modeTable( idx, key ) {
 	const v = renderValue( idx, key );
 	const rv = classMethod( idx, 'renderVals' );
 	const fn = rv && ( isFn( rv ) ? rv : rv.value );
@@ -74,8 +73,24 @@ export function wordsInMode( idx, key, mode ) {
 	if ( 'MemberExpression' !== table?.type || ! table.computed || 'ObjectExpression' !== table.object.type || 'Identifier' !== table.property.type ) {
 		return null;
 	}
-	const entry = table.object.properties.find( ( p ) => 'ObjectProperty' === p.type && keyName( p ) === mode )?.value;
-	return 'ArrayExpression' === entry?.type ? literal( entry.elements[ v.property.value ] ) : null;
+	return { entries: table.object.properties.filter( ( p ) => 'ObjectProperty' === p.type ), slot: v.property.value };
+}
+
+// The modes such a value has an entry for.
+export const modesOf = ( idx, key ) => ( modeTable( idx, key )?.entries || [] ).map( keyName );
+
+// The words a render value takes in one mode, or null when it reads no such table or the mode's entry is not plain words.
+export function wordsInMode( idx, key, mode ) {
+	const table = modeTable( idx, key );
+	const entry = table?.entries.find( ( p ) => keyName( p ) === mode )?.value;
+	return 'ArrayExpression' === entry?.type ? literal( entry.elements[ table.slot ] ) : null;
+}
+
+// The mode a handler sets (`setState({ mode: 'sent' })`): the one text it gives the mode's own property, or null.
+export function modeSetBy( idx, handler, modeVar ) {
+	const fn = handler ? renderValue( idx, handler ) : null;
+	const set = fn ? subtree( idx, fn ).filter( ( n ) => 'ObjectProperty' === n.type && keyName( n ) === modeVar ).map( ( n ) => literal( n.value ) ) : [];
+	return 1 === new Set( set ).size ? set[ 0 ] : null;
 }
 
 // The mode a panel's condition tests (`mode === 'forgot'` → { modeVar: 'mode', mode: 'forgot' }), or null.

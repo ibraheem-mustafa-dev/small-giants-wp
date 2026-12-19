@@ -28,6 +28,12 @@
  *   Order_Binding::viewable_order(), the same permission check as the sgs/order binding, and hide the block when the
  *   order cannot be viewed. 'order-owner' is the inverse of 'order-guest' in practice: WooCommerce shows an account
  *   order only to its customer, so a viewer who owns the order is never looking at a guest order.
+ *   The account rules read which signed-out view the account page is showing (sgs_account_current_view()):
+ *   'account-sign-in' (the sign-in and create-account forms) | 'account-lost' (any lost-password screen) |
+ *   'account-lost-request' (the form asking for the email) | 'account-lost-sent' (its confirmation) |
+ *   'account-lost-reset' (the new-password form). 'account-tab-sign-in' and 'account-tab-register' follow the account
+ *   block's two form tabs: the visitor switches those in the browser, so the block renders with a class and the account
+ *   block's stylesheet hides it while the other tab is open.
  * - sgsConditionUserRole   : string[] — restrict to specific WP roles
  * - sgsConditionDateStart  : YYYY-MM-DD — hide before this date
  * - sgsConditionDateEnd    : YYYY-MM-DD — hide after this date
@@ -58,6 +64,9 @@ require_once __DIR__ . '/helpers-order-pickup.php';
 
 /** The order Show-to rules order_rule_passes() decides (every order rule but `order-owner`). */
 const ORDER_RULES = array( 'order-has-gift', 'order-no-gift', 'order-guest', 'order-viewable', 'order-not-viewable', 'order-account-created', 'order-account-existing', 'order-collect', 'order-delivery' );
+
+/** The account-page Show-to rules account_rule_passes() decides. */
+const ACCOUNT_RULES = array( 'account-sign-in', 'account-tab-sign-in', 'account-tab-register', 'account-lost', 'account-lost-request', 'account-lost-sent', 'account-lost-reset' );
 
 add_filter( 'render_block', __NAMESPACE__ . '\\check_conditional_visibility', 9, 3 );
 add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\\enqueue_product_reviews_editor_flag' );
@@ -217,6 +226,50 @@ function order_rule_passes( string $rule ): bool {
 }
 
 /**
+ * Whether an account Show-to rule (ACCOUNT_RULES) passes for the view the account page is showing. Every rule fails for a
+ * signed-in visitor on an account view; the lost-password rules follow the address, so they also pass there for a signed-in
+ * visitor who opened a reset link.
+ *
+ * @param string $rule The sgsConditionLoggedIn value.
+ * @return bool
+ */
+function account_rule_passes( string $rule ): bool {
+	require_once __DIR__ . '/account/helpers-account-header.php';
+	$view = \sgs_account_current_view();
+	if ( 'account-lost' === $rule ) {
+		return 0 === strpos( $view, 'lost' );
+	}
+	$views = array(
+		'account-lost-request' => 'lost',
+		'account-lost-sent'    => 'lost-sent',
+		'account-lost-reset'   => 'lost-reset',
+	);
+	return $view === ( $views[ $rule ] ?? 'signin' );
+}
+
+/**
+ * Marks a block that follows the account block's form tabs with the class its stylesheet hides it by.
+ *
+ * @param string $html The rendered block HTML.
+ * @param string $rule 'account-tab-sign-in' | 'account-tab-register'.
+ * @return string
+ */
+function mark_account_tab_block( string $html, string $rule ): string {
+	$tags = new \WP_HTML_Tag_Processor( $html );
+	if ( ! $tags->next_tag() ) {
+		return $html;
+	}
+	// A block's own scoped <style> can come first: the class belongs on its root element.
+	while ( in_array( $tags->get_tag(), array( 'STYLE', 'SCRIPT', 'LINK' ), true ) ) {
+		if ( ! $tags->next_tag() ) {
+			return $html;
+		}
+	}
+	$tags->add_class( 'account-tab-register' === $rule ? 'sgs-with-register-tab' : 'sgs-with-sign-in-tab' );
+	return $tags->get_updated_html();
+}
+
+/**
  * Suppress block output when any conditional visibility rule fails.
  *
  * @param string         $block_content The rendered block HTML.
@@ -258,6 +311,15 @@ function check_conditional_visibility( string $block_content, array $block, $ins
 
 	if ( in_array( $login_rule, ORDER_RULES, true ) && ! order_rule_passes( $login_rule ) ) {
 		return '';
+	}
+
+	if ( in_array( $login_rule, ACCOUNT_RULES, true ) ) {
+		if ( ! account_rule_passes( $login_rule ) ) {
+			return '';
+		}
+		if ( 0 === strpos( $login_rule, 'account-tab-' ) ) {
+			$block_content = mark_account_tab_block( $block_content, $login_rule );
+		}
 	}
 
 	// ── Condition 2: User role ───────────────────────────────────────────────

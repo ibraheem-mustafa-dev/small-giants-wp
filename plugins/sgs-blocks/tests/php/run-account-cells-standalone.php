@@ -80,7 +80,7 @@ $cases = array(
 	array( 'loginRememberGap', '@r .woocommerce-form-login__rememberme', array( 'gap:10px;' ) ),
 	array( 'rememberCheckboxSize', '@r .woocommerce-form-login__rememberme input[type="checkbox"]', array( 'width:16px;', 'height:16px;' ) ),
 	array( 'privacyLinkTextDecoration', '@r .woocommerce-privacy-policy-text a', array( 'text-decoration:underline;' ) ),
-	array( 'resetFormMaxWidth', '@root:has(form.lost_reset_password.woocommerce-ResetPassword)', array( 'max-width:480px;' ) ),
+	array( 'resetFormMaxWidth', '@root.sgs-account--lost,@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'max-width:480px;' ) ),
 	array( 'resetFormBorderWidth', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'border-width:0px 0px 0px 0px;' ) ),
 	array( 'resetFormRadius', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'border-radius:0px;' ) ),
 	array( 'resetFormPadding', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'padding-top:0px;', 'padding-right:0px;', 'padding-bottom:0px;', 'padding-left:0px;' ) ),
@@ -180,7 +180,7 @@ ok( 0 === strpos( $side, '@media(min-width:1024px){' ) && false === strpos( $sid
 
 // 4b) Joined sign-in cards (a framed pair, a gap no wider than a line) draw the gap as a line; a real gap, no frame or tabs draw none.
 $pair = static function ( $gap, $width = '1px' ) use ( $root ) { return sgs_account_cells_css( array( 'authPairGap' => array( 'desktop' => $gap ), 'authPairBorderWidth' => array( 'desktop' => $width ) ), $root ); };
-$line = 'div{box-shadow:0 0 0 1px var(--wp--preset--color--border);}';
+$line = 'div{outline:1px solid var(--wp--preset--color--border);}';
 ok( false !== strpos( $pair( '1px' ), '.sgs-account:not([data-auth-layout="tabs"]) .sgs-account__wc > #customer_login.u-columns.col2-set > ' . $line ), 'a 1px gap in a framed pair is drawn as a 1px line' );
 ok( false === strpos( $pair( '24px' ) . $pair( '0px' ) . $pair( '1px', '0px' ) . sgs_account_cells_css( array( 'authPairGap' => array( 'desktop' => '1px' ) ), $root ), 'box-shadow' ), 'a 24px gap, no gap or an unframed pair draws no line' );
 

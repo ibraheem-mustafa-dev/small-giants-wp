@@ -1,12 +1,11 @@
-// The account page's words that only the draft's logic carries (Spec 48 FR-48-87; lib/template-piece-account-logic.mjs, lib/template-piece-account-read.mjs::signedInWords
-// and ::viewWords): the Orders tab's heading, told by a list panel and a one-opened panel that share one test and split on the two sides of one flag; and the
-// lost-password view's header (eyebrow and title), told by the panel that asks for an email and no password, the mode its condition tests, and the words the page band
-// takes in that mode. Planted drafts in a temporary folder, so each one changes one fact. Tests marked MUST FAIL fail without the code they name.
+// The account page's words that only the draft's logic carries (Spec 48 FR-48-87; lib/template-piece-account-logic.mjs, lib/template-piece-account-read.mjs::signedInWords):
+// the Orders tab's heading, told by a list panel and a one-opened panel that share one test and split on the two sides of one flag; and the words a table gives a text in
+// each mode (wordsInMode, modesOf). Planted drafts in a temporary folder, so each one changes one fact. Tests marked MUST FAIL fail without the code they name.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { place } from '../lib/template-piece-account.mjs';
-import { signedInWords, templateTree, viewWords } from '../lib/template-piece-account-read.mjs';
-import { logicOf, ordersPanel, stateTest, wordsInMode } from '../lib/template-piece-account-logic.mjs';
+import { signedInWords, templateTree } from '../lib/template-piece-account-read.mjs';
+import { logicOf, modesOf, ordersPanel, stateTest, wordsInMode } from '../lib/template-piece-account-logic.mjs';
 import { parseTemplate } from '../lib/shop-parts-read.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -80,36 +79,16 @@ const SIGNIN = ( { before = '', second = '', table = "{ signin: [ 'welcome back'
 	`const S = this.state, mode = S.mode; const copy = ${ table }; return { eyebrow: copy[0], title: ${ title }, isSignin: mode === 'signin', isForgot: mode === 'forgot', isSent: mode === 'sent' };`,
 	before,
 );
-const view = ( source ) => viewWords( templateTree( parseTemplate( source ) ), logicOf( source ), TOKENS );
 
-test( 'MUST FAIL: the lost-password view takes the band\'s eyebrow and heading of the mode its request panel tests', () => {
-	const r = view( SIGNIN() );
-	assert.deepEqual( r.found.map( ( f ) => [ f.part, f.value ] ), [ [ 'lostEyebrow', 'oops' ], [ 'lostTitle', 'Get back in' ] ] );
-	assert.deepEqual( r.gaps, [] );
-} );
-
-test( 'MUST FAIL: the words come from the mode of the request panel, not the first or the last mode of the table', () => {
-	const table = "{ forgot: [ 'first', 'First title' ], signin: [ 'welcome back', 'Sign in' ], sent: [ 'last', 'Last title' ] }[mode]";
-	assert.equal( view( SIGNIN( { table: table.replace( /forgot: \[ 'first', 'First title' \]/, "forgot: [ 'mid', 'Mid title' ]" ) } ) ).found.find( ( f ) => 'lostTitle' === f.part )?.value, 'Mid title' );
-	assert.equal( view( SIGNIN( { table } ) ).found.find( ( f ) => 'lostTitle' === f.part )?.value, 'First title' );
-} );
-
-test( 'negative: a draft with no logic, two request panels, or a heading that is no table slot leaves the header to the block', () => {
-	assert.deepEqual( view( SIGNIN().replace( /<script[\s\S]*<\/script>/, '' ) ).found, [] );
-	assert.match( view( SIGNIN().replace( /<script[\s\S]*<\/script>/, '' ) ).gaps[ 0 ], /no logic/ );
-	const two = view( SIGNIN( { requests: 2 } ) );
-	assert.deepEqual( two.found, [] );
-	assert.match( two.gaps[ 0 ], /2 panels hold a form asking for an email address and no password/ );
-	assert.deepEqual( view( SIGNIN( { title: "'Always'" } ) ).found.map( ( f ) => f.part ), [ 'lostEyebrow' ], 'a plain-words heading is no table slot, so only the eyebrow is written' );
-	assert.equal( wordsInMode( logicOf( SIGNIN() ), 'nothing', 'forgot' ), null );
-	const twoHeadings = view( SIGNIN( { second: '<h1>{{ other }}</h1>' } ) );
-	assert.deepEqual( twoHeadings.found, [], 'two page headings of one live value name no band' );
-	assert.match( twoHeadings.gaps[ 0 ], /2 page headings of one live value/ );
-} );
-
-test( 'MUST FAIL: a table of the same name in another method of the draft is not the page band\'s', () => {
-	const r = view( SIGNIN( { before: "other() { const mode = 'x'; const copy = { forgot: [ 'wrong', 'Wrong title' ] }[mode]; return copy; }" } ) );
-	assert.equal( r.found.find( ( f ) => 'lostTitle' === f.part )?.value, 'Get back in' );
+test( 'wordsInMode and modesOf read the table of renderVals alone', () => {
+	const idx = logicOf( SIGNIN( { before: "other() { const mode = 'x'; const copy = { forgot: [ 'wrong', 'Wrong title' ] }[mode]; return copy; }" } ) );
+	assert.equal( wordsInMode( idx, 'title', 'forgot' ), 'Get back in', 'a table of the same name in another method is not the page band\'s' );
+	assert.equal( wordsInMode( idx, 'eyebrow', 'forgot' ), 'oops', 'each text takes its own slot' );
+	assert.equal( wordsInMode( idx, 'title', 'signin' ), 'Sign in' );
+	assert.equal( wordsInMode( idx, 'nothing', 'forgot' ), null );
+	assert.equal( wordsInMode( logicOf( SIGNIN( { title: "'Always'" } ) ), 'title', 'forgot' ), null, 'plain words are no table slot' );
+	assert.deepEqual( modesOf( idx, 'title' ), [ 'signin', 'forgot', 'sent' ] );
+	assert.deepEqual( modesOf( idx, 'nothing' ), [] );
 } );
 
 // The whole piece: a sign-in draft file and an account draft folder through place(), writing the block's settings.
@@ -126,12 +105,11 @@ const placeWith = ( files ) => {
 	return got;
 };
 
-test( 'MUST FAIL: the piece writes the Orders heading and the lost-password header onto the account block, and turns the tab headings on', () => {
+test( 'MUST FAIL: the piece writes the Orders heading onto the account block and turns the tab headings on', () => {
 	const got = placeWith( { 'Account.dc.html': ACCOUNT(), 'SignIn.dc.html': SIGNIN() } );
 	assert.deepEqual( got.notes.filter( ( n ) => /is not written/.test( n ) ), [] );
 	const a = got.tree[ 0 ].innerBlocks[ 0 ].attributes;
 	assert.equal( a.ordersTabHeading, 'Past bakes' );
-	assert.equal( a.headerLostTitle, 'Get back in' );
-	assert.equal( a.headerLostEyebrow, 'oops' );
+	assert.equal( a.headerLostTitle, undefined, 'the page band\'s words are not the block\'s own header' );
 	assert.equal( a.tabHeadings, true );
 } );

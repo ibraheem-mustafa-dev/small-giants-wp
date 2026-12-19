@@ -1,0 +1,21 @@
+[
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 1 !== other.length ) {", "replace": "if ( ! other.length ) {", "why": "a sign-in form with two other controls takes the first as the lost-password one"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( fresh && identity ) {", "replace": "if ( false && identity ) {", "why": "a create-account form is taken for the new-password form"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "const eyebrow = above && beside.includes( above ) && worded( above ) ? above : null;", "replace": "const eyebrow = above && beside.includes( above ) ? above : null;", "why": "an envelope above the heading is read as the eyebrow"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "const mark = beside.find( ( el ) => comesBefore( el, title ) && ! worded( el ) ) ?? null;", "replace": "const mark = null;", "why": "the mark above a heading is never reported"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "backAbove: !! title && !! controls[ 0 ] && comesBefore( controls[ 0 ], title )", "replace": "backAbove: false", "why": "a way back above the heading is read as one below it"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "messageInForm: !! said && !! form?.contains( said )", "replace": "messageInForm: false", "why": "an error inside the form is read as outside it"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "for ( let i = 0; i < sent.controls.length && ! reset; i++ ) {", "replace": "for ( let i = 0; i < 1 && ! reset; i++ ) {", "why": "only the sent view's first control is tried, so a way back drawn first hides the new-password view"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 'signin' === at ) {", "replace": "if ( false ) {", "why": "a control that leads back to the sign-in form is not undone"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "sent.opener = reset ? sent.controls[ i ] : null;", "replace": "sent.opener = null;", "why": "the draft's stand-in for the emailed link is reported as a control the site lacks"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 'lost' === await ask( { action: 'kind' } ) ) {\n\t\treturn stop( 'asking", "replace": "if ( false ) {\n\t\treturn stop( 'asking", "why": "a request that goes nowhere is read as the sent view"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( ! reset ) {\n\t\treturn stop(", "replace": "if ( false ) {\n\t\treturn stop(", "why": "a draft whose sent view opens no new-password form has one made up"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "values: [ 'Reader-pass-2026', 'Reader-pass-2027' ]", "replace": "values: [ 'Reader-pass-2026' ]", "why": "two like passwords are typed, so the error never shows"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "[ ...before, ...atFirst ]", "replace": "before", "why": "the sign-in page's own words are read as what follows a new password"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "'signin' === loc.pageRole || ! surfaces.some(", "replace": "! surfaces.some(", "why": "a sign-in page of its own never reads the views"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "filter( ( [ name ] ) => '_comment' !== name )", "replace": "filter( () => true )", "why": "the group's comment is read as a part"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "kinds.find( ( k ) => 'register' !== k ) ?? kinds[ 0 ] ?? null", "replace": "kinds[ 0 ] ?? null", "why": "a create-account form drawn first hides which step the page is on"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "view: 'register', pins: {} }", "replace": "view: 'register' }", "why": "a form beside the sign-in form has its looks read again, without their hover"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 'signin' !== await ask( { action: 'kind' } ) ) {\n\t\t\treturn stop( 'the closed", "replace": "if ( false ) {\n\t\t\treturn stop( 'the closed", "why": "a tab that does not lead back goes unsaid"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 1 !== closed.length ) {", "replace": "if ( true ) {", "why": "the create-account tab is never opened"}
+]

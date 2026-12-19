@@ -124,11 +124,18 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 			const next = first( 'heading', w )?.box;
 			return next && next.y >= nav.y + nav.h ? px( Math.round( next.y - nav.y - nav.h ) ) : null;
 		} ), 'the space the draft leaves between its row of tabs and the view\'s heading' );
+		put( 'gap', tiersOf( true, ( w ) => {
+			const nav = first( 'menuNav', w ).box;
+			const room = first( 'accountContent', w )?.box;
+			return room && room.x >= nav.x + nav.w ? px( Math.round( room.x - nav.x - nav.w ) ) : null;
+		} ), 'the space the draft leaves between its menu and the view beside it' );
 		const mark = String( first( 'menuActive' )?.styles?.[ 'box-shadow' ] ?? '' );
 		if ( isLine( mark ) ) {
 			const offset = ( mark.replace( /rgba?\([^)]*\)/g, '' ).match( /-?[\d.]+px/g ) || [] ).map( parseFloat ).find( ( n ) => 0 !== n );
 			write( 'menuActiveIndicatorWidth', { desktop: px( Math.abs( offset ) ) }, `the draft's current tab is marked by a line (${ mark })` );
 			put( 'menuActiveIndicatorColour', colour( /rgba?\([^)]*\)|#[0-9a-f]{3,8}/i.exec( mark )?.[ 0 ] ), `the draft's current tab is marked by a line (${ mark })` );
+		} else if ( first( 'menuActive' ) ) {
+			write( 'menuActiveIndicatorWidth', { desktop: '0px' }, 'the draft marks its current tab by its own look, with no line beside it' );
 		}
 		// What the menu says after its last tab is its way out.
 		const last = text( at( 'menuItem' ).at( -1 ) );
@@ -214,7 +221,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 			}
 			const evidence = `the draft's ${ JSON.stringify( tab.label ) } view says ${ JSON.stringify( tab.empty ) } while it is empty`;
 			'ordersEmpty' === prefix && write( 'ordersEmptyState', true, evidence );
-			[ 'Heading', 'Text', 'ButtonLabel' ].forEach( ( end, i ) => write( `${ prefix }${ end }`, tab.empty[ i ], evidence ) );
+			[ 'Heading', 'Text', 'ButtonLabel' ].forEach( ( end, i ) => tab.empty[ i ] && write( `${ prefix }${ end }`, tab.empty[ i ], evidence ) );
 		}
 		const count = /^\d+( \p{L}+)$/u.exec( text( first( 'savedCount' ) ) );
 		if ( count ) {
@@ -358,6 +365,27 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		titles[ 0 ] && write( 'strings.shippingAddress', titles[ 0 ], `the draft's first address card is titled ${ JSON.stringify( titles[ 0 ] ) }` );
 		titles[ 1 ] && write( 'strings.billingAddress', titles[ 1 ], `the draft's second address card is titled ${ JSON.stringify( titles[ 1 ] ) }` );
 		say( 'addressHelperText', 'address-helper' );
+		addressForm();
+	}
+
+	// The address form, read with a card's form open: the words of its fields and buttons, the fields that share a row, and the fields
+	// WooCommerce offers that the draft does not draw (the country is never one: the block prints it only where a site sells to several).
+	function addressForm() {
+		if ( ! first( 'addressPostcodeField' ) ) {
+			return;
+		}
+		const FIELDS = [ [ 'company', 'addressCompanyField' ], [ 'address_1', 'addressLine1Field' ], [ 'address_2', 'addressLine2Field' ], [ 'city', 'addressTownField' ], [ 'state', 'addressCountyField' ], [ 'postcode', 'addressPostcodeField' ], [ 'phone', 'addressPhoneField' ] ];
+		const drawn = FIELDS.filter( ( [ , part ] ) => first( part ) );
+		const shares = ( a ) => drawn.some( ( [ , other ] ) => {
+			const b = first( other ).box;
+			return b !== a && Math.abs( b.y - a.y ) <= 2 && ( b.x >= a.x + a.w || a.x >= b.x + b.w );
+		} );
+		const pairs = drawn.filter( ( [ , part ] ) => shares( first( part ).box ) ).map( ( [ name ] ) => name );
+		pairs.length && write( 'addressPairs', pairs.join( ', ' ), `the draft's address form draws ${ pairs.join( ', ' ) } side by side` );
+		const out = FIELDS.filter( ( [ , part ] ) => ! first( part ) ).map( ( [ name ] ) => name );
+		out.length && write( 'addressHideFields', out.join( ', ' ), `the draft's address form draws no ${ out.join( ', ' ) } field` );
+		[ [ 'addressLine1Label', 'addressLine1Field' ], [ 'addressLine2Label', 'addressLine2Field' ], [ 'addressCityLabel', 'addressTownField' ], [ 'addressSaveLabel', 'addressSaveButton' ], [ 'addressCancelLabel', 'addressCancel' ] ].forEach( ( [ setting, part ] ) => say( setting, part ) );
+		first( 'addressFullNameField' ) && ! first( 'addressFirstField' ) && gap( 'addressHideFields', 'the draft asks for the whole name in one field, and WooCommerce keeps a first and a last name', text( first( 'addressFullNameField' ) ) );
 	}
 
 	function details() {
@@ -373,6 +401,28 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 		say( 'strings.confirmPasswordLabel', 'detailsConfirmLabel' );
 		say( 'strings.updatePassword', 'detailsPasswordSave' );
 		passwordGroup();
+		passwordPlaces();
+	}
+
+	// A password card of its own: the space under its heading and between its boxes.
+	function passwordCard() {
+		const [ title, current, fresh ] = [ 'accountSection', 'detailsCurrentLabel', 'detailsNewLabel' ].map( ( p ) => first( p )?.box );
+		if ( title && current && current.y >= title.y + title.h ) {
+			write( 'accountLegendMargin', { desktop: { top: '0px', right: '0px', bottom: px( Math.round( current.y - title.y - title.h ) ), left: '0px' } }, 'the space between the password card\'s heading and its first box' );
+		}
+		const between = current && fresh ? Math.max( fresh.x - current.x - current.w, fresh.y - current.y - current.h ) : 0;
+		between > 0 && write( 'accountFieldsetGap', { desktop: px( Math.round( between ) ) }, 'the space between the password card\'s boxes' );
+	}
+
+	// Which password boxes share a row, and which side of them the helper line is on.
+	function passwordPlaces() {
+		const [ current, fresh, again ] = [ 'detailsCurrentLabel', 'detailsNewLabel', 'detailsConfirmLabel' ].map( ( p ) => first( p )?.box );
+		const beside = ( a, b ) => a && b && Math.abs( a.y - b.y ) <= 2 && b.x >= a.x + a.w;
+		beside( current, fresh ) && write( 'accountPasswordPairs', 'current-new', 'the draft draws the current and the new password side by side' );
+		beside( fresh, again ) && write( 'accountPasswordPairs', 'new-repeat', 'the draft draws the new password and its repeat side by side' );
+		const helper = first( 'password-helper' )?.box;
+		const last = again ?? fresh;
+		helper && last && helper.y >= last.y + last.h - 2 && write( 'accountPasswordHelperPlacement', 'below-fields', 'the draft draws the password helper line under the boxes' );
 	}
 
 	// The password fields' group inside the details form: WooCommerce draws it as a fieldset with a legend, and the block draws the group's line on the
@@ -381,6 +431,9 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 	function passwordGroup() {
 		const group = first( 'accountSectionRule' );
 		const form = first( 'detailsFormBox' );
+		if ( ! group && form ) {
+			passwordCard();
+		}
 		if ( ! group || ! form ) {
 			return;
 		}

@@ -93,9 +93,10 @@ if ( ! function_exists( 'sgs_account_edit_account_markup' ) ) {
 		$helper = trim( (string) ( $attributes['accountPasswordHelper'] ?? '' ) );
 		if ( '' !== $helper ) {
 			$line = '<p class="sgs-account__password-helper" id="sgs-account-password-helper">' . wp_kses_post( $helper ) . '</p>';
-			$html = (string) preg_replace_callback(
-				'#(<fieldset\b[^>]*>)(\s*<legend\b[^>]*>.*?</legend>)#s',
-				static fn( array $m ): string => sgs_account_add_describedby( $m[1], 'sgs-account-password-helper' ) . $m[2] . $line,
+			$below = 'below-fields' === ( $attributes['accountPasswordHelperPlacement'] ?? '' );
+			$html  = (string) preg_replace_callback(
+				'#(<fieldset\b[^>]*>)(\s*<legend\b[^>]*>.*?</legend>)(.*?)(</fieldset>)#s',
+				static fn( array $m ): string => sgs_account_add_describedby( $m[1], 'sgs-account-password-helper' ) . $m[2] . ( $below ? $m[3] . $line : $line . $m[3] ) . $m[4],
 				$html,
 				1
 			);

@@ -17,6 +17,7 @@
 //     written all the same.
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
+import { beyondLooks } from './part-look-beyond.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex } from './normalise.mjs';
 import { PX_TOL, SCALE_TOL } from './css-equivalence/tolerance.mjs';
 import { sideWord } from './css-equivalence/keywords.mjs';
@@ -938,14 +939,14 @@ export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'b
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );
 
 // The looks of a surface no setting of its block holds, for lib/fill-part-css.mjs: the build's own rows with the part's live selector, then
-// every look of the parts data/part-live-selectors.json `beyondSettings` names ({ part: selector }), whose settings do not reach that place.
+// every look of the parts data/part-live-selectors.json `beyondSettings` names, whose settings do not reach that place (lib/part-look-beyond.mjs); a part written whole there has no second rule from its own rows.
 // `at` is the draft elements the part was read from and `shares` the other parts read from any of them, whose settings may hold the look.
 export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} } ) {
 	const ats = new Map( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, new Set( Object.values( byWidth ).flat().map( ( i ) => i.named ).filter( Boolean ) ) ] ) );
 	const where = ( part ) => ( { at: [ ...( ats.get( part ) || [] ) ], shares: [ ...ats ].filter( ( [ other, l ] ) => other !== part && [ ...l ].some( ( a ) => ats.get( part )?.has( a ) ) ).map( ( [ other ] ) => other ) } );
 	return [
-		...Object.entries( beyond ).flatMap( ( [ part, selector ] ) => noSettingFor( { block, part, partRows: [], instances: reads[ part ] || {}, selector } ).map( ( n ) => ( { ...n, ...where( part ), beyond: true } ) ) ),
-		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
+		...Object.entries( beyond ).flatMap( ( [ part, entry ] ) => beyondLooks( { part, entry, reads, read: ( name, instances ) => noSettingFor( { block, part: name, partRows: [], instances, selector: null } ) } ).map( ( n ) => ( { block, ...n, ...where( part ) } ) ) ),
+		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ! beyond[ n.part ]?.whole ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
 		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => {
 			const mark = iconMarkOf( byWidth );
 			return mark && live[ part ] ? [ { block, part, selector: live[ part ], property: ICON_MARK, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, mark ] ) ), state: 'rest', ...where( part ) } ] : [];

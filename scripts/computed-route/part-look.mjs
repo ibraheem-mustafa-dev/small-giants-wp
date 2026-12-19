@@ -35,6 +35,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
 import { buildLook, cssLooksOf, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
+import { partLayouts } from './lib/fill-part-layout.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
 import { withEveryPart } from './lib/setting-record.mjs';
@@ -63,6 +64,8 @@ import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mj
 import { layoutEntryOnSite } from './lib/layout-posts.mjs';
 import { layoutPostsOf, readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
 import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf } from './lib/part-look-signed-in.mjs';
+import { readSignedOutViews, showsSignedOutViews, viewPartsOf } from './lib/part-look-signed-out.mjs';
+import { signedOutModes } from './lib/part-look-signed-out-modes.mjs';
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -289,6 +292,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		let reads = {};
 		let stackBelow = {};
 		let signedTabs = null;
+		let signedOutWords = null;
 		const guarded = guardRead( { derive, surface, refusals } );
 		// A part with settings and no hand locator is derived from the block's own markup on the copy (lib/part-derive-live.mjs): the
 		// surface's live page, opened as verify opens it, at 1440 (the signed-in views as the seeded customer, given --login and --seed).
@@ -317,7 +321,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		} else if ( loc.signedIn ) {
 			// A one-file draft signs in on its own sign-in route (the entry's route) and lands where its sign-in takes the visitor.
 			const signinRoute = pages.signin ? null : logicRouteOf( cfg.route );
-			const signed = await guarded( () => readSignedInParts( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: spec.parts, pages, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } ) );
+			const signed = await guarded( () => readSignedInParts( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: spec.parts, opens: group.opens, emptyCard: group.emptyCard, pages, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } ) );
 			if ( ! signed ) {
 				continue;
 			}
@@ -369,6 +373,19 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 			( { reads, stackBelow } = got );
 			// A part every other part of the group is read from (the basket drawer's panel) that the draft read did not locate makes the
 			// surface's whole read empty: a refusal, never a quiet report of unpaired parts.
+			// The account's lost-password views, which a visitor reaches only from the sign-in form: each of the group's `viewParts` is read in its view.
+			const viewParts = viewPartsOf( group );
+			const signinRoute = pages.signin ? null : logicRouteOf( cfg.route );
+			if ( Object.keys( viewParts ).length && ( pages.signin || signinRoute ) && showsSignedOutViews( { loc, surfaces: Object.keys( manifest ), known: locators.surfaces } ) ) {
+				const out = await guarded( () => readSignedOutViews( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: viewParts, pages, tokens: readJson( path.join( HERE, 'data', 'account-parts.json' ) ).tokens, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } ) );
+				if ( ! out ) {
+					continue;
+				}
+				Object.assign( reads, out.reads );
+				signedOutWords = out.words;
+				spec = { ...spec, parts: { ...spec.parts, ...viewParts } };
+				notes.push( ...out.notes.map( ( n ) => `${ surface }: ${ n }` ) );
+			}
 			refusals.push( ...unlocatedParts( group, reads ).map( ( part ) => `${ surface }: the draft's ${ part } was not located at any width, so no part read from it is paired and none of its settings is decided` ) );
 		}
 		// Where each part is on the live page: which part is a grid's column (lib/fill-part-look.mjs::holdsColumn).
@@ -394,6 +411,12 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 			modes.gaps.push( ...account.gaps );
 			Object.assign( modes.settings, account.settings );
 		}
+		if ( signedOutWords ) {
+			const views = signedOutModes( { block: loc.block, words: signedOutWords, rows: blockRowsOf, stringKeys: accountStringKeys() } );
+			modes.writes.push( ...views.writes );
+			modes.gaps.push( ...views.gaps );
+			Object.assign( modes.settings, views.settings );
+		}
 		// The modes' writes join the build, then a built-in button's preset and hover look are decided (lib/fill-builtin-button.mjs): the declared
 		// buttons of the block, which read a mode's `<prefix>ShowPrice` write to know the button spreads its label and price.
 		const builtinResult = joinModesAndButtons( { build, modes, buttons: () => applyBuiltinButtons( { block: loc.block, build, rows: blockRowsOf, names, db, reads, presets: buttonPresets, snapshot, buttons: builtin } ) } );
@@ -416,7 +439,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, cssLooks: cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, cssLooks: cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), partLayout: partLayouts( { layouts: readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ], reads } ), ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

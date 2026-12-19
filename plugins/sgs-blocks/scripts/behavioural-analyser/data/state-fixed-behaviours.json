@@ -3145,6 +3145,21 @@
    "file": "plugins/sgs-blocks/src/blocks/form/style.css",
    "selector": ".sgs-form__button[data-sgs-mh-move]:where(:not(:disabled)):focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-rests *))",
    "reason": "behaviour, not paint: a Submit carrying its own Motion hover movement (data-sgs-mh-move, written by the submit-button target) cancels the default preset's lift (transform: none) so the two do not add; the movement itself is the Motion setting, no setting for the cancel"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": "body:has([data-sgs-auth-tab=\"register\"][aria-selected=\"true\"]) .sgs-with-sign-in-tab.sgs-with-sign-in-tab",
+   "reason": "which of two blocks shows follows the open sign-in or register tab (the Show to account setting); it hides a block and paints nothing"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": "body:not(:has([data-sgs-auth-tab=\"register\"][aria-selected=\"true\"])) .sgs-with-register-tab.sgs-with-register-tab",
+   "reason": "which of two blocks shows follows the open sign-in or register tab (the Show to account setting); it hides a block and paints nothing"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/account/style.css",
+   "selector": ".sgs-account nav.woocommerce-MyAccount-navigation li.is-active a",
+   "reason": "takes WooCommerce's own underline off the current menu item, so the item's look comes from the block's active item settings"
   }
  ]
 }

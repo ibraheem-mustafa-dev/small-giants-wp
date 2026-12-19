@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/part-look-account-views.mjs",
-		"find": "const hidden = unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left;",
-		"replace": "const hidden = ( unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left ).filter( ( e ) => 'saved-items' !== e );",
+		"find": ": left;\n",
+		"replace": ": left.filter( ( e ) => 'saved-items' !== e );\n",
 		"why": "a saved-items view no tab opens stays in the menu"
 	},
 	{
@@ -175,8 +175,8 @@
 	},
 	{
 		"file": "lib/part-look-account-views.mjs",
-		"find": "const hidden = unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left;",
-		"replace": "const hidden = left;",
+		"find": "( landing ? [ 'dashboard' ] : [] ) : left;",
+		"replace": "left : left;",
 		"why": "the dashboard parts are switched off while a tab is not told"
 	},
 	{
@@ -247,8 +247,8 @@
 	},
 	{
 		"file": "lib/part-look-account-views.mjs",
-		"find": "const hidden = unread.length ? ( landing ? [ 'dashboard' ] : [] ) : left;",
-		"replace": "const hidden = unread.length ? ( landing ? left : [] ) : left;",
+		"find": "landing ? [ 'dashboard' ] : []",
+		"replace": "landing ? left : []",
 		"why": "landing evidence hides every other view too, which an untold tab may open"
 	},
 	{
@@ -262,5 +262,7 @@
 		"find": "...( rule.siteOption ? { siteOption: rule.siteOption } : {} )",
 		"replace": "",
 		"why": "the order number prefix is written to a block setting that no longer exists, not to the site option"
-	}
+	},
+	{"file": "lib/part-look-account-views.mjs", "find": "t.amount && ! t.list", "replace": "t.amount", "why": "a list of another component's cards rules out the saved list"},
+	{"file": "lib/part-look-account-views.mjs", "find": "left.filter( ( e ) => 'orders' !== e )", "replace": "left", "why": "the orders are hidden though a tab may open them"}
 ]

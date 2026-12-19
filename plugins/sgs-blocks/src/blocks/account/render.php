@@ -164,7 +164,11 @@ if ( 'tabs' === $menu_layout['mobile'] ) {
 $logged_out = ! is_user_logged_in();
 
 // Optional page header for the view being shown (nothing prints while its settings are empty).
-$header_html = $show_card ? '' : sgs_account_header_html( $attributes, sgs_account_current_view() );
+$sgs_view    = sgs_account_current_view();
+$header_html = $show_card ? '' : sgs_account_lost_back_html( $attributes, $sgs_view, 'above-title' ) . sgs_account_header_html( $attributes, $sgs_view );
+$back_html   = $show_card ? '' : sgs_account_lost_back_html( $attributes, $sgs_view );
+// On the sign-in page's layout a lost-password view takes the place of the forms, so it sits in their card.
+$in_card = ! $show_card && \SGS\Blocks\Account_Lost_Password::in_card( $sgs_view, $auth_layout );
 
 $wrapper_classes = array(
 	'sgs-account',
@@ -173,6 +177,9 @@ $wrapper_classes = array(
 	'sgs-account--tablet-' . $menu_layout['tablet'],
 	'sgs-account--mobile-' . $menu_layout['mobile'],
 );
+if ( 0 === strpos( $sgs_view, 'lost' ) ) {
+	$wrapper_classes[] = 'sgs-account--lost';
+}
 if ( ! empty( $attributes['ordersLook'] ) ) {
 	$wrapper_classes[] = 'sgs-account--orders-rows';
 }
@@ -208,6 +215,7 @@ $wrapper_attrs = get_block_wrapper_attributes( array( 'class' => implode( ' ', $
 </style>
 <?php endif; ?>
 <div <?php echo $wrapper_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitised. ?> data-auth-layout="<?php echo esc_attr( $auth_layout ); ?>">
+<?php echo $in_card ? '<div class="sgs-account__auth-card sgs-account__lost-card">' : ''; ?>
 <?php echo $header_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sgs_account_header_html(). ?>
 <?php if ( $show_card ) : echo $wc_output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the signed-out card, escaped in sgs_account_signed_out_html(); it sits outside .sgs-account__wc so WooCommerce's content-link rules do not restyle its buttons.
 else : ?>
@@ -215,7 +223,8 @@ else : ?>
 		<?php echo $wc_output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce's own already-escaped shortcode output. ?>
 	</div>
 <?php endif; ?>
-<?php echo sgs_account_lost_back_html( $attributes, sgs_account_current_view() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sgs_account_lost_back_html(). ?>
+<?php echo $back_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sgs_account_lost_back_html(). ?>
+<?php echo $in_card ? '</div>' : ''; ?>
 
 	<?php if ( $logged_out && ! empty( $attributes['showOrderTracking'] ) && class_exists( 'WC_Shortcode_Order_Tracking' ) ) : ?>
 		<div class="sgs-account__card sgs-account__tracking-card">

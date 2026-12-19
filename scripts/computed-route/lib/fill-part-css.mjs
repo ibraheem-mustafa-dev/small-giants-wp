@@ -20,15 +20,21 @@ import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { COVERS, ICON_MARK } from './fill-part-look.mjs';
+import { GLYPH, glyphRule } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 
 export const PASS = 'part-css';
+// The sizes a part beyond the settings may state (lib/part-look-beyond.mjs `sized`, `fills`).
+const SIZED = new Set( [ 'width', 'height', 'min-height', 'transform', 'display', 'justify-content', 'align-items' ] );
+// A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
+export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
+const BOX_LOOK = /^(border(-|$)|background(-|$)|padding$|box-shadow$)/;
 const INHERITED = new Set( [ 'color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform' ] );
 export const WRITES = [ 'color', 'background-color', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'padding', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform', 'text-decoration' ];
 const BLOCKS_DIR = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'plugins', 'sgs-blocks', 'src', 'blocks' );
@@ -157,8 +163,8 @@ export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 	return hidden ? 'border-style' === property && Object.keys( own ).some( ( p ) => /^border(-|$)/.test( p ) && 'border-radius' !== p ) : 'border-color' === property && widthHeld;
 }
 
-// The part's own class twice, so a rule on it stands above the block's own text and link rules and below every setting's.
-const doubled = ( sel ) => sel.replace( /\.([\w-]+)$/, '.$1.$1' );
+// The part's own class twice (a state named by an attribute after it, `.x[aria-selected="true"]`, included), so a rule on it stands above the block's own text and link rules and below every setting's.
+const doubled = ( sel ) => sel.replace( /\.([\w-]+)((?:\[[^\]]*\])*)$/, '.$1.$1$2' );
 
 // The rule that draws a drawing the draft carries beside a part's words (an arrow before "All orders", lib/fill-part-look-page.mjs `icon:mark`) on
 // a part the live block draws no mark for: a box of the drawing's size on the part's own class, before or after its words, painted in the part's
@@ -173,12 +179,79 @@ export function iconRule( sel, mark ) {
 	return `& ${ strong }::${ 'after' === mark.side ? 'after' : 'before' } { content: ""; display: inline-block; flex: none; width: ${ n2( mark.w ) }px; height: ${ n2( mark.h ) }px; background-color: currentColor; -webkit-mask: ${ mask }; mask: ${ mask }; }`;
 }
 
+// The properties one shorthand can set between them, so two rules on one element that share a family depend on their order.
+const familyKey = ( p ) => ( /^grid-(area|row|column)$/.test( p ) ? 'grid-place' : 'border-radius' === p ? p : /^(border|background|margin|padding|font|flex|text-decoration)(-|$)/.exec( p )?.[ 1 ] ?? p );
+
+// One rule's declarations ([ property, value ]) in their shortest equal form: `place-self` for the two it stands for, and a grid area without the
+// `span 1` an unstated end already means.
+function shortened( of ) {
+	const value = ( p ) => of.find( ( [ q ] ) => q === p )?.[ 1 ];
+	const [ down, across ] = [ value( 'align-self' ), value( 'justify-self' ) ];
+	const placed = down && across ? [ 'place-self', down === across ? down : `${ down } ${ across }` ] : null;
+	return of.filter( ( [ p ] ) => ! placed || 'justify-self' !== p ).map( ( [ p, v ] ) => ( placed && 'align-self' === p ? placed : [ p, 'grid-area' === p ? v.replace( / \/ span 1$/, '' ).replace( /^([^/]+\/[^/]+) \/ span 1$/, '$1' ) : v ] ) );
+}
+
+// Neighbouring rules ([ { sel (doubled), props } ]) as one text: every rule's widest values, then one query for what tablets and phones share, one
+// for tablets and one for phones, each holding every rule's values there. A later rule's value would have stood above an earlier rule's narrower
+// one, so where the two share a property the later rule states its value again inside the query.
+function groupText( rules ) {
+	const body = ( of ) => shortened( of ).map( ( [ p, v ] ) => `${ p }: ${ v }` ).join( '; ' );
+	const text = ( sel, of ) => ( of.length ? [ `& ${ sel } { ${ body( of ) }; }` ] : [] );
+	const at = ( d, w ) => d.values[ w ] ?? d.values[ 1440 ];
+	const changed = ( d, w ) => undefined !== d.values[ w ] && d.values[ w ] !== d.values[ 1440 ];
+	const shared = ( d ) => changed( d, 768 ) && d.values[ 768 ] === d.values[ 375 ];
+	const restated = new Set();
+	const query = ( range, w, changes ) => {
+		const before = new Set();
+		const inside = [];
+		for ( const { sel, props } of rules ) {
+			const own = props.filter( changes );
+			const of = props.filter( ( d ) => own.includes( d ) || ( undefined !== at( d, w ) && before.has( familyKey( d.property ) ) ) );
+			own.forEach( ( d ) => before.add( familyKey( d.property ) ) );
+			of.forEach( ( d ) => own.includes( d ) || restated.add( d ) );
+			inside.push( ...text( sel, of.map( ( d ) => [ d.property, at( d, w ) ] ) ) );
+		}
+		return inside.length ? [ mediaRule( range, inside.join( ' ' ) ) ] : [];
+	};
+	return [
+		...rules.flatMap( ( { sel, props } ) => text( sel, props.filter( ( d ) => undefined !== d.values[ 1440 ] ).map( ( d ) => [ d.property, d.values[ 1440 ] ] ) ) ),
+		...query( [ TIER_RANGES.mobile[ 0 ], TIER_RANGES.tablet[ 1 ] ], 768, shared ),
+		...query( TIER_RANGES.tablet, 768, ( d ) => changed( d, 768 ) && ! shared( d ) ),
+		...query( TIER_RANGES.mobile, 375, ( d ) => ( changed( d, 375 ) && ! shared( d ) ) || ( restated.has( d ) && at( d, 375 ) !== at( d, 768 ) ) ),
+	].join( ' ' );
+}
+
+// The rules as the shortest text that keeps their order: each run of neighbours shares its queries where that is shorter than a query per rule.
+export function rulesText( rules ) {
+	const best = [ { length: 0, texts: [] } ];
+	rules.forEach( ( r, i ) => {
+		for ( let from = i; from >= 0; from-- ) {
+			const t = groupText( rules.slice( from, i + 1 ) );
+			const length = best[ from ].length + t.length + 1;
+			if ( ! best[ i + 1 ] || length < best[ i + 1 ].length ) {
+				best[ i + 1 ] = { length, texts: [ ...best[ from ].texts, t ] };
+			}
+		}
+	} );
+	return best[ rules.length ].texts.filter( Boolean ).join( ' ' );
+}
+
+// A layout rule's declarations in this writer's form ([ { property, values: { width: text } } ]), or none where its selector or a value is not safe CSS.
+export function layoutProps( { sel, css } ) {
+	const by = new Map();
+	Object.entries( css ).forEach( ( [ w, decl ] ) => Object.entries( decl ).forEach( ( [ p, v ] ) => by.set( p, { ...( by.get( p ) || {} ), [ w ]: v } ) ) );
+	const out = [ ...by ].map( ( [ property, values ] ) => ( { property, values } ) );
+	return out.every( ( d ) => LAYOUT_WRITES.has( d.property ) && safeCss( d.property, sel, Object.values( d.values ) ) ) ? out : [];
+}
+
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
-// (lib/fill-part-look-modes.mjs `cssLooks`). Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
-export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf } ) {
+// (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
+// lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
+export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
 	looks.forEach( ( l ) => byBlock.set( l.block, [ ...( byBlock.get( l.block ) || [] ), l ] ) );
+	layouts.forEach( ( l ) => byBlock.has( l.block ) || byBlock.set( l.block, [] ) );
 	for ( const [ block, list ] of byBlock ) {
 		const recs = nodes.filter( ( n ) => n.name === block );
 		if ( 1 !== recs.length || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'sgsCustomCss'" ).get( block ) ) {
@@ -204,20 +277,30 @@ export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot 
 				}
 				continue;
 			}
-			const sel = WRITES.includes( look.property ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
+			if ( GLYPH === look.property ) {
+				SAFE_SLOT.test( look.selector ) && icons.push( { sel: look.selector, rule: glyphRule( look.selector, Object.values( look.draft )[ 0 ] ), what: `a sign on ${ block } ${ look.selector }` } );
+				continue;
+			}
+			const sel = ( WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
 			const cls = sel ? /\.([\w-]+)$/.exec( sel )?.[ 1 ] ?? null : null;
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
 			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property }` );
 			if ( ! sel || ! Object.keys( values ).length || keys.some( ( k ) => taken.has( k ) ) ) {
 				continue;
 			}
-			const held = look.beyond ? new Set() : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
+			// A part beside another (`like`) has settings of its own for some looks; every other part beyond the settings has none that reach it.
+			const held = look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? new Set() : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
+				continue;
+			}
+			// Two parts read from one draft element (a card that is also its one line of words): the box is the part's whose settings paint a box.
+			const boxed = ( parts ) => [ ...placedBy( db, block, parts ) ].some( ( p ) => BOX_LOOK.test( p ) );
+			if ( ! look.beyond && BOX_LOOK.test( look.property ) && look.shares?.length && boxed( look.shares ) && ! boxed( [ look.part ] ) ) {
 				continue;
 			}
 			keys.forEach( ( k ) => taken.add( k ) );
 			const own = cls ? stated( sheet( block ), cls ) : {};
-			if ( ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } ) || ! needed( { property: look.property, values, own, roots } ) ) {
+			if ( ! look.direct && ( ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } ) || ! needed( { property: look.property, values, own, roots } ) ) ) {
 				continue;
 			}
 			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot ).value ] ) );
@@ -227,29 +310,23 @@ export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot 
 			decls.set( sel, [ ...( decls.get( sel ) || [] ), { property: look.property, values: written } ] );
 			rows.push( { look, sel } );
 		}
-		if ( ! decls.size && ! icons.length ) {
+		const placing = layouts.filter( ( l ) => l.block === block ).flatMap( ( l ) => l.rules ).map( ( r ) => ( { sel: r.sel, props: layoutProps( r ) } ) ).filter( ( r ) => r.props.length );
+		if ( ! decls.size && ! icons.length && ! placing.length ) {
 			continue;
 		}
-		const css = [];
-		for ( const [ sel, props ] of decls ) {
+		const ordered = [];
+		for ( const [ sel, props, what = null ] of [ ...decls, ...placing.map( ( r ) => [ r.sel, r.props, 'its place and arrangement' ] ) ] ) {
 			// The class twice, so the rule stands above the block's own text and link rules and below every setting's.
-			const strong = doubled( sel );
-			const body = ( of ) => of.map( ( [ p, v ] ) => `${ p }: ${ v }` ).join( '; ' );
-			const base = props.filter( ( d ) => undefined !== d.values[ 1440 ] ).map( ( d ) => [ d.property, d.values[ 1440 ] ] );
-			const parts = base.length ? [ `& ${ strong } { ${ body( base ) }; }` ] : [];
-			for ( const w of [ 768, 375 ] ) {
-				const own = props.filter( ( d ) => undefined !== d.values[ w ] && d.values[ w ] !== d.values[ 1440 ] ).map( ( d ) => [ d.property, d.values[ w ] ] );
-				own.length && parts.push( mediaRule( TIER_RANGES[ TIER[ w ] ], `& ${ strong } { ${ body( own ) }; }` ) );
-			}
-			const text = parts.join( ' ' );
-			css.push( text );
+			ordered.push( { sel: doubled( sel ), props } );
+			const text = rulesText( ordered.slice( -1 ) );
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: props.map( ( d ) => d.property ), css: text } );
-			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), range: [ 0, Infinity ], css: text, how: PASS, control: props.map( ( d ) => `a ${ d.property } setting on ${ block } ${ sel }` ) } );
+			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), range: [ 0, Infinity ], css: text, how: PASS, control: what ? [ `${ what } on ${ block } ${ sel }` ] : props.map( ( d ) => `a ${ d.property } setting on ${ block } ${ sel }` ) } );
 		}
-		for ( const { sel, rule } of icons ) {
+		const css = [ rulesText( ordered ) ].filter( Boolean );
+		for ( const { sel, rule, what = null } of icons ) {
 			css.push( rule );
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: [ 'icon-mark' ], css: rule } );
-			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: [ 'mask' ], range: [ 0, Infinity ], css: rule, how: PASS, control: [ `a drawing beside the words of ${ block } ${ sel }` ] } );
+			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: [ 'mask' ], range: [ 0, Infinity ], css: rule, how: PASS, control: [ what ?? `a drawing beside the words of ${ block } ${ sel }` ] } );
 		}
 		const all = css.join( ' ' );
 		const bytes = Buffer.byteLength( all );
@@ -267,7 +344,7 @@ export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot 
 		const done = ( u ) => u.block === block && rows.some( ( r ) => r.look.part === u.slot && r.look.property === u.property && String( u.reason ).startsWith( `part-look ${ r.look.surface }: a look ` ) );
 		out.unmapped.filter( done ).forEach( ( u ) => out.answered.push( { ...answer( u, WIDTHS ), settledDetail: `lib/fill-part-css.mjs wrote it as Custom CSS on ${ rows.find( ( r ) => r.look.part === u.slot ).sel } (was: ${ u.reason })` } ) );
 		out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );
-		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ decls.size + icons.length } part${ 1 === decls.size + icons.length ? '' : 's' } no setting holds, written in Additional CSS (${ bytes } bytes)` );
+		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ decls.size + icons.length } part${ 1 === decls.size + icons.length ? '' : 's' } no setting holds${ placing.length ? `, and the arrangement of ${ placing.length } of its parts` : '' }, written in Additional CSS (${ bytes } bytes)` );
 	}
 	return out;
 }

@@ -393,7 +393,7 @@ if ( ! function_exists( 'sgs_account_address_look_css' ) ) {
 
 if ( ! function_exists( 'sgs_account_details_look_css' ) ) {
 	/**
-	 * Account details form: one or two columns, the gap, the Change password heading and rule, helper text and Save button width.
+	 * Account details form: one or two columns, the gap, the password section's rows, heading and rule, helper text and Save button width.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $root_sel   Scoped root selector.
@@ -410,10 +410,11 @@ if ( ! function_exists( 'sgs_account_details_look_css' ) ) {
 
 		$cols = (string) ( $attributes['accountFormColumns'] ?? '' );
 		if ( in_array( $cols, array( '1', '2' ), true ) ) {
-			// Each field takes one cell; WooCommerce's floats and 47% widths are neutralised, and the password section,
-			// the clearing node, the marketing tick (two cards) and the Save row span the card.
-			$cell  = $cards . ' > p{float:none;width:auto;margin:0;}';
-			$span  = $cards . ' > fieldset,' . $cards . ' > .clear,' . ( $two_cards ? $cards . ' > .sgs-account__marketing-opt-in,' : '' ) . $cards . ' > p:has(> button[type="submit"]){grid-column:1/-1;}';
+			// Each field takes one cell; WooCommerce's floats and 47% widths are neutralised, its empty clearing nodes are out of
+			// the grid (each would be a row of its own, so a second gap), and the password section, the marketing tick (two
+			// cards) and the Save row span the card.
+			$cell  = $cards . ' > p{float:none;width:auto;margin:0;}' . $cards . ' > .clear{display:none;}';
+			$span  = $cards . ' > fieldset,' . ( $two_cards ? $cards . ' > .sgs-account__marketing-opt-in,' : '' ) . $cards . ' > p:has(> button[type="submit"]){grid-column:1/-1;}';
 			$one   = $cards . '{display:grid;grid-template-columns:minmax(0,1fr);}';
 			$two   = '@container sgs-account (min-width:640px){' . $cards . '{grid-template-columns:repeat(2,minmax(0,1fr));}}';
 			$css[] = $one . $cell . $span . ( '2' === $cols ? $two : '' );
@@ -430,6 +431,25 @@ if ( ! function_exists( 'sgs_account_details_look_css' ) ) {
 				),
 			)
 		);
+		$set   = $form . ' fieldset';
+		$pairs = (string) ( $attributes['accountPasswordPairs'] ?? '' );
+		if ( in_array( $pairs, array( 'current-new', 'new-repeat' ), true ) ) {
+			// Two password boxes to a row where the account area is wide enough: from the first box on (current beside new), or
+			// with the current password on a row of its own and the new one beside its repeat. The helper line spans the row.
+			$alone = $set . ' > .sgs-account__password-helper' . ( 'new-repeat' === $pairs ? ',' . $set . ' > .form-row:has(#password_current)' : '' );
+			$css[] = $set . '{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;}'
+				. $set . ' > .form-row{float:none;width:auto;margin:0;}'
+				. $set . ' > .clear{display:none;}'
+				. $alone . '{grid-column:1/-1;}'
+				. '@container sgs-account (min-width:640px){' . $set . '{grid-template-columns:repeat(2,minmax(0,1fr));}}';
+		} elseif ( ! empty( $attributes['accountFieldsetGap'] ) ) {
+			// A gap spaces the password section's rows only in a grid.
+			$css[] = $set . '{display:grid;grid-template-columns:minmax(0,1fr);}';
+		}
+		if ( ! empty( $attributes['accountLegendRuleWidth'] ) ) {
+			// A legend is as wide as its words; its line runs across the section.
+			$css[] = $set . ' > legend{box-sizing:border-box;width:100%;}';
+		}
 		$css[] = sgs_typography_css_rule( $attributes, 'accountSection', $form . ' fieldset > legend', '', false, false, $tiered );
 		$css[] = sgs_text_states_css( $form . ' fieldset > legend', $attributes, array( 'base' => 'accountSectionColour' ) );
 		$rule  = sgs_colour_value( (string) ( $attributes['accountSectionRuleColour'] ?? '' ) );
@@ -460,11 +480,15 @@ if ( ! function_exists( 'sgs_account_login_look_css' ) ) {
 		$form   = $root_sel . ' .sgs-account__wc form';
 
 		$buttons = array( $form . ' .woocommerce-form-login__submit' );
+		// The signed-in forms' Save buttons share the look, never the width: theirs is `accountSaveFullWidth`, else their natural width.
+		$saves = array(
+			$form . '.woocommerce-EditAccountForm button[type="submit"]',
+			$form . ' button[name="save_address"]',
+		);
 		if ( 'all-forms' === ( $attributes['loginButtonScope'] ?? '' ) ) {
 			$buttons[] = $form . ' .woocommerce-form-register__submit';
 			$buttons[] = $form . '.lost_reset_password button[type="submit"]';
-			$buttons[] = $form . '.woocommerce-EditAccountForm button[type="submit"]';
-			$buttons[] = $form . ' button[name="save_address"]';
+			$buttons   = array_merge( $buttons, $saves );
 		}
 		// The buttons WooCommerce and the wishlist panel print inside the account content (the saved-items empty
 		// link, Select options, an order's Pay or Cancel, Browse products) are not form buttons, so the theme paints
@@ -494,11 +518,11 @@ if ( ! function_exists( 'sgs_account_login_look_css' ) ) {
 			$css[] = sgs_button_preset_css( $register, $reg_pre );
 		}
 		// The sign-in button's look is the built-in button kit's `loginButton` button (block.json supports.sgs.builtinButtons), printed on every
-		// button above (the preset above stays this function's own: it is per button and per scope). The buttons inside the account content
-		// (`$extra`) keep their natural width, so they are handed no width choice. The look prints no automatic hover lift on a shadow (there
+		// button above (the preset above stays this function's own: it is per button and per scope). The signed-in Save buttons and the buttons
+		// inside the account content (`$extra`) are handed no width choice. The look prints no automatic hover lift on a shadow (there
 		// never was one here); a hover shadow prints when `loginButtonShadowHover` or its colour is set.
 		foreach ( $buttons as $btn ) {
-			$look = in_array( $btn, $extra, true ) ? array_diff_key( $attributes, array( 'loginButtonWidthType' => true ) ) : $attributes;
+			$look = in_array( $btn, array_merge( $extra, $saves ), true ) ? array_diff_key( $attributes, array( 'loginButtonWidthType' => true ) ) : $attributes;
 			$css[] = sgs_button_kit_css(
 				$look,
 				'loginButton',

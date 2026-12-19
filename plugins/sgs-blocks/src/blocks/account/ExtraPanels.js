@@ -112,6 +112,11 @@ const WORDING = [
 		'Passwords do not match.',
 	],
 	[
+		'passwordChanged',
+		__( 'Sign in: password changed message', 'sgs-blocks' ),
+		'Your password has been reset successfully.',
+	],
+	[
 		'billingAddress',
 		__( 'Billing address title', 'sgs-blocks' ),
 		'Billing address',
@@ -302,6 +307,30 @@ export function HeaderPanel( { attributes, setAttributes } ) {
 									'Back to sign in link',
 									'sgs-blocks'
 								) }
+							/>
+							<Choice
+								{ ...p }
+								name="headerLostBackPlacement"
+								label={ __(
+									'Back to sign in link position',
+									'sgs-blocks'
+								) }
+								options={ [
+									{
+										label: __(
+											'Under the form (default)',
+											'sgs-blocks'
+										),
+										value: '',
+									},
+									{
+										label: __(
+											'Above the title',
+											'sgs-blocks'
+										),
+										value: 'above-title',
+									},
+								] }
 							/>
 							<Toggle
 								{ ...p }
@@ -644,7 +673,49 @@ export function AccountDetailsPanel( { attributes, setAttributes } ) {
 			<TextField
 				{ ...p }
 				name="accountPasswordHelper"
-				label={ __( 'Text under the password heading', 'sgs-blocks' ) }
+				label={ __( 'Password section helper text', 'sgs-blocks' ) }
+			/>
+			{ attributes.accountPasswordHelper && (
+				<Choice
+					{ ...p }
+					name="accountPasswordHelperPlacement"
+					label={ __( 'Helper text position', 'sgs-blocks' ) }
+					options={ [
+						{
+							label: __(
+								'Under the password heading (default)',
+								'sgs-blocks'
+							),
+							value: '',
+						},
+						{
+							label: __(
+								'Below the password boxes',
+								'sgs-blocks'
+							),
+							value: 'below-fields',
+						},
+					] }
+				/>
+			) }
+			<Choice
+				{ ...p }
+				name="accountPasswordPairs"
+				label={ __( 'Password boxes side by side', 'sgs-blocks' ) }
+				options={ [
+					{
+						label: __( 'One to a row (default)', 'sgs-blocks' ),
+						value: '',
+					},
+					{
+						label: __( 'Current beside new', 'sgs-blocks' ),
+						value: 'current-new',
+					},
+					{
+						label: __( 'New beside its repeat', 'sgs-blocks' ),
+						value: 'new-repeat',
+					},
+				] }
 			/>
 			<Toggle
 				{ ...p }

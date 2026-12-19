@@ -52,6 +52,9 @@ ok( false !== strpos( $css, '.x .sgs-wishlist-panel__empty-cta{background:var(--
 ok( false !== strpos( $css, '.x .sgs-wishlist-panel__choose-options:hover{' ), 'Select options has the preset hover rule' );
 ok( false === strpos( $css, '.x .sgs-wishlist-panel__empty-cta{width:100%;}' ), 'the extra buttons are not stretched to full width' );
 ok( false !== strpos( $css, '.x .sgs-account__wc form .woocommerce-form-login__submit{width:100%;}' ), 'the sign-in button still stretches' );
+ok( false !== strpos( $css, '.x .sgs-account__wc form.lost_reset_password button[type="submit"]{width:100%;}' ), 'the lost-password button stretches with it' );
+ok( 0 === preg_match( '/(?:EditAccountForm button\[type="submit"\]|button\[name="save_address"\])\{[^}]*width:100%/', $css ), 'the signed-in Save buttons take the look and keep their own width' );
+ok( false !== strpos( $css, '.x .sgs-account__wc form button[name="save_address"]{background:' ), 'the Save address button still takes the preset' );
 $none = sgs_account_login_look_css( array( 'loginButtonStyle' => 'primary' ), '.x' );
 ok( false === strpos( $none, 'sgs-wishlist-panel__empty-cta' ), 'without the all-forms scope the extra buttons are left alone' );
 

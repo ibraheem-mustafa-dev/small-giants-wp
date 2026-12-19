@@ -837,7 +837,15 @@
 						"prefix": "addressSaveButton",
 						"attrMap": {
 							"css:min-height": "saveAddressMinHeight",
-							"css:padding": "saveAddressPadding"
+							"css:padding": "saveAddressPadding",
+							"css:font-size": "addressSaveButtonFontSize",
+							"css:font-family": "addressSaveButtonFontFamily",
+							"css:font-weight": "addressSaveButtonFontWeight",
+							"css:font-style": "addressSaveButtonFontStyle",
+							"css:line-height": "addressSaveButtonLineHeight",
+							"css:letter-spacing": "addressSaveButtonLetterSpacing",
+							"css:text-transform": "addressSaveButtonTextTransform",
+							"css:text-decoration": "addressSaveButtonTextDecoration"
 						}
 					},
 					"addressEditLink": {
@@ -1488,7 +1496,7 @@
 						"attrMap": {
 							"css:margin": "headerBackLineMargin"
 						},
-						"_note": "The line holding the back link above the title."
+						"_note": "The line holding the Back to sign in link of the lost-password views (under the form, or above the title)."
 					},
 					"addressTitleRow": {
 						"selector": ".woocommerce-Address-title",
@@ -1661,21 +1669,22 @@
 						"attrMap": {
 							"css:max-width": "resetFormMaxWidth"
 						},
-						"_note": "The block while the reset-password form shows: its maximum width."
+						"_note": "The block while a lost-password view shows: its maximum width, which the form fills."
 					},
 					"resetForm": {
 						"selector": ".sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword",
 						"motion": false,
 						"label": "Reset-password form",
 						"order": 135,
-						"clusters": [ "layout" ],
+						"clusters": [ "layout", "fill" ],
 						"attrMap": {
+							"css:background-color": "resetFormBackground",
 							"css:border-width": "resetFormBorderWidth",
 							"css:border-radius": "resetFormRadius",
 							"css:padding": "resetFormPadding",
 							"css:gap": "resetFormGap"
 						},
-						"_note": "The reset-password form frame: border width, radius, padding and the gap between its rows."
+						"_note": "The lost-password and new-password form frame: fill, border width, radius, padding and the gap between its rows."
 					},
 					"resetIntro": {
 						"selector": "form.lost_reset_password > p:not(.form-row):not(.sgs-account__reset-error)",
@@ -2184,6 +2193,11 @@
 		},
 		"signedOutSignInUrlSource": {
 			"type": "string"
+		},
+		"lostPasswordOnSignInPage": {
+			"type": "boolean",
+			"role": "behaviour",
+			"description": "On: the lost-password screens of the account page show the content of the page the sign-in button links to, so they keep the sign-in page's layout. Their address stays WooCommerce's own. Card view with a sign-in button link only."
 		},
 		"signedInRedirectUrl": {
 			"type": "string",
@@ -2947,6 +2961,14 @@
 			"headerLostBackLabel": {
 				"type": "string",
 				"role": "content"
+			},
+			"headerLostBackPlacement": {
+				"type": "string",
+				"enum": [
+					"",
+					"above-title"
+				],
+				"description": "Where the Back to sign in link of the lost-password views sits. Unset = under the form."
 			},
 			"headerAccountEyebrow": {
 				"type": "string",
@@ -3799,6 +3821,10 @@
 			"resetFormMaxWidth": {
 				"type": "object",
 				"description": "Form maximum width per device: {desktop,tablet,mobile}. Unset keeps the stylesheet."
+			},
+			"resetFormBackground": {
+				"type": "string",
+				"description": "Form background colour. Unset keeps the stylesheet."
 			},
 			"resetFormBorderWidth": {
 				"type": "object",
@@ -5480,6 +5506,23 @@
 			"accountPasswordHelper": {
 				"type": "string",
 				"role": "content"
+			},
+			"accountPasswordHelperPlacement": {
+				"type": "string",
+				"enum": [
+					"",
+					"below-fields"
+				],
+				"description": "Where the helper line of the password section sits. Unset = under the heading."
+			},
+			"accountPasswordPairs": {
+				"type": "string",
+				"enum": [
+					"",
+					"current-new",
+					"new-repeat"
+				],
+				"description": "Which password boxes share a row where the form is wide enough. Unset = one box to a row. current-new = the current password beside the new one. new-repeat = the new password beside its repeat, the current one on its own row."
 			},
 			"accountSaveFullWidth": {
 				"type": "boolean"

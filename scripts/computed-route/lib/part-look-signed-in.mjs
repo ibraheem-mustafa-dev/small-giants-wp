@@ -26,13 +26,43 @@ import { loadChromium } from './fill-read.mjs';
 import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
-import { readHover } from './part-look-hover.mjs';
+import { readHover, selectorOfKey } from './part-look-hover.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
-// The parts of a locator group a view reads: 'detail' the parts marked `view: "detail"`, 'tab' every other part.
+// The parts of a locator group a view reads: the parts marked with the view's name (`view: "detail"`), 'tab' every part that names none.
 export function partsOfView( parts, view ) {
-	return Object.entries( parts || {} ).filter( ( [ , loc ] ) => ( 'detail' === view ) === ( 'detail' === loc?.view ) ).map( ( [ name ] ) => name );
+	return Object.entries( parts || {} ).filter( ( [ , loc ] ) => ( loc?.view ?? 'tab' ) === view ).map( ( [ name ] ) => name );
+}
+
+// The views a tab opens in place (an address card's Edit form): `opens` maps a view to the part whose first located element opens it
+// ({ view: part }, data/part-locators.json). Opens each view whose opener this tab located, reads it, and leaves the next tab's control to
+// put the page back. `kept( part )` answers whether this tab is the one the part is kept from (mergeViewReads): another tab's find of it is some
+// other control, which may lead off the page. `click( key )` answers whether the element was there to click. Returns the views read.
+export async function readOpenedViews( { opens = {}, found, kept = () => true, click, read } ) {
+	const done = [];
+	for ( const [ view, part ] of Object.entries( opens ) ) {
+		const opener = found?.[ part ]?.[ 0 ];
+		if ( opener && kept( part ) && await click( opener.key ) ) {
+			await read( view );
+			done.push( view );
+		}
+	}
+	return done;
+}
+
+// The card a list gives way to while it is empty (`card`, the part it is read as, and the parts read in the view that keeps it), where no tab
+// drew one: the first tab whose template holds such a card is opened again and the card is put beside its list for one read. `show( on )` puts
+// it there (its stamp, or null) or takes it away. Returns whether it was read.
+export async function readEmptyCard( { card, parts, filled, tabs, open, show, read } ) {
+	const at = card && ( ! filled[ card ] || 'empty' === filled[ card ] ) ? ( tabs || [] ).findIndex( ( t ) => t.empty ) : -1;
+	if ( at < 0 || ! await open( at ) ) {
+		return false;
+	}
+	const stamp = await show( true );
+	stamp && await read( 'empty', Object.keys( parts ).filter( ( p ) => p === card || parts[ p ].sameViewAs === card ), stamp );
+	await show( false );
+	return !! stamp;
 }
 
 // Adds one view's finds at one width to `reads` ({ part: { width: [ instance ] } }). A part another view located first keeps that
@@ -130,12 +160,14 @@ export function menuInPage( { action, index = 0 } ) {
 // whether or not the loop holds anything now (an empty saved list shows its empty state). The view is each shown element after the
 // menu in the menu's row; its template is the stamped template of the component it renders in (window.__dcAnnotatedTemplate, the
 // data-dc-tpl number). Returns { list: false } when the page has no menu or no stamped template.
-export function viewInPage() {
+// { show: 'on' } puts the view's empty card on the page beside the list and returns its { tpl, host } stamp (null where the view has none
+// whose look the template states in full); { show: 'off' } takes it away.
+export function viewInPage( { show = null } = {} ) {
 	const shown = ( el ) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
 	const main = document.querySelector( 'main' ) || document.body;
 	const nav = [ ...main.querySelectorAll( 'nav, [role=navigation], [role=tablist]' ) ].find( ( n ) => shown( n ) && ! n.closest( 'header, footer' ) );
 	if ( ! nav || 'function' !== typeof window.__dcAnnotatedTemplate ) {
-		return { list: false };
+		return show ? null : { list: false };
 	}
 	const docs = new Map();
 	const templateOf = ( el ) => {
@@ -159,12 +191,36 @@ export function viewInPage() {
 	// The content beside the menu holds every view's branch in its template, so a view is its shown child (or the element itself when it
 	// has none).
 	const views = after.flatMap( ( s ) => ( ( kids ) => ( kids.length ? kids : [ s ] ) )( [ ...s.children ].filter( shown ) ) );
-	const templates = views.map( templateOf ).filter( Boolean );
-	// What the view says while its list is empty: a branch of its template, drawn now or not, holding words and one button, no list and no
-	// field. Words the draft fills in are not its wording, so a branch holding any is passed over.
-	const wordsOf = ( el ) => [ ...el.querySelectorAll( '*' ) ].filter( ( n ) => ! n.children.length && n.textContent.trim() ).map( ( n ) => n.textContent.replace( /\s+/g, ' ' ).trim() );
-	const empty = templates.flatMap( ( t ) => [ ...t.querySelectorAll( 'sc-if' ) ] ).filter( ( b ) => 1 === b.querySelectorAll( 'button, a' ).length && ! b.querySelector( 'sc-for, sc-if, dc-import, input, select, textarea, form' ) && ! b.textContent.includes( '{{' ) ).map( ( b ) => ( { words: wordsOf( b ), button: b.querySelector( 'button, a' ).textContent.replace( /\s+/g, ' ' ).trim() } ) ).filter( ( e ) => 3 === e.words.length && e.words[ 2 ] === e.button );
-	return { list: templates.some( ( t ) => !! t.querySelector( 'sc-for dc-import' ) ), empty: 1 === empty.length ? empty[ 0 ].words : null };
+	// A view whose elements stand straight in that content (a heading and its cards, with no box of their own) is the branch that holds them.
+	const branchOf = ( t ) => ( 'sc-if' === t.parentElement?.localName ? t.parentElement : t );
+	const templates = [ ...new Set( views.map( templateOf ).filter( Boolean ).map( branchOf ) ) ];
+	// What the view says while its list is empty: a branch of its template, drawn now or not, holding one or two lines of words and one button,
+	// no list and no field. Words the draft fills in are not its wording, so a branch holding any is passed over. `empty` is [ heading, line,
+	// button ]; a branch of one line alone has no heading.
+	const squash = ( text ) => text.replace( /\s+/g, ' ' ).trim();
+	const wordsOf = ( el ) => {
+		const walk = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+		const out = [];
+		while ( walk.nextNode() ) {
+			squash( walk.currentNode.textContent ) && out.push( squash( walk.currentNode.textContent ) );
+		}
+		return out;
+	};
+	const empty = templates.flatMap( ( t ) => [ ...t.querySelectorAll( 'sc-if' ) ] ).filter( ( b ) => 1 === b.querySelectorAll( 'button, a' ).length && ! b.querySelector( 'sc-for, sc-if, dc-import, input, select, textarea, form' ) && ! b.textContent.includes( '{{' ) ).map( ( b ) => ( { branch: b, words: wordsOf( b ), button: squash( b.querySelector( 'button, a' ).textContent ) } ) ).filter( ( e ) => [ 2, 3 ].includes( e.words.length ) && e.words.at( -1 ) === e.button );
+	if ( show ) {
+		// The branch as the draft writes it, beside the view: a list that holds something never draws it. `show: 'off'` takes it away again.
+		document.querySelector( '[data-read-empty]' )?.remove();
+		const card = 1 === empty.length && 1 === empty[ 0 ].branch.children.length ? empty[ 0 ].branch.children[ 0 ] : null;
+		if ( 'off' === show || ! card || ! after.length || card.outerHTML.replace( /\son\w+="[^"]*"/gi, '' ).includes( '{{' ) ) {
+			return null;
+		}
+		const box = document.createElement( 'div' );
+		box.setAttribute( 'data-read-empty', '' );
+		box.append( document.importNode( card, true ) );
+		after[ 0 ].append( box );
+		return { tpl: card.getAttribute( 'data-dc-tpl' ), host: box.closest( '[data-sc-name]' )?.getAttribute( 'data-sc-name' ) ?? null };
+	}
+	return { list: templates.some( ( t ) => !! t.querySelector( 'sc-for dc-import' ) ), empty: 1 === empty.length ? [ ...( 2 === empty[ 0 ].words.length ? [ '' ] : [] ), ...empty[ 0 ].words ] : null, amount: after.some( ( s ) => /[£$€]\s?\d|\d\s?[£$€]/.test( s.textContent || '' ) ) };
 }
 
 // In-page: opens the first listed item's own page: the first of two or more repeated cards outside the account menu that each hold
@@ -258,10 +314,10 @@ export async function signInDraft( { page, mainFile, signinFile = null, signinRo
 }
 
 // One tab's record from its own view's finds: { opened, parts (the parts it located), texts (each located part's first words), list
-// (its view lists another component's cards, viewInPage) }.
-export function tabRecord( found, list = false, empty = null ) {
+// (its view lists another component's cards, viewInPage), amount (its view shows a price) }.
+export function tabRecord( found, list = false, empty = null, amount = false ) {
 	const hit = Object.entries( found || {} ).filter( ( [ , l ] ) => l?.length );
-	return { opened: true, parts: hit.map( ( [ name ] ) => name ), texts: Object.fromEntries( hit.map( ( [ name, l ] ) => [ name, String( l[ 0 ].text ?? '' ) ] ) ), list: !! list, ...( empty ? { empty } : {} ) };
+	return { opened: true, parts: hit.map( ( [ name ] ) => name ), texts: Object.fromEntries( hit.map( ( [ name, l ] ) => [ name, String( l[ 0 ].text ?? '' ) ] ) ), list: !! list, amount: !! amount, ...( empty ? { empty } : {} ) };
 }
 
 // Reads one signed-in view the page shows now: locates the parts of `names` (the parts the view reads, partsOfView), gives each
@@ -279,9 +335,9 @@ export async function readView( { page, width, view, names, spec, parts, pages, 
 // Reads the signed-in views of a served draft at each width: { reads, filled, views, notes, tabs }. `tabs` maps a width to each menu
 // tab's description (menuInPage 'describe') with its tabRecord, or `opened: false` where it did not open. `mainFile` is the account page,
 // `signinFile` the draft's sign-in page, or `signinRoute` the sign-in route of a one-file draft (no sign-in file); `spec` the locator
-// group's spec as readParts takes it; `parts` the group's parts (for their `view`). Each width opens a fresh browser context, signs in,
+// group's spec as readParts takes it (`emptyCard`, { part, anchor }: readEmptyCard); `parts` the group's parts (for their `view`). Each width opens a fresh browser context, signs in,
 // opens the account page and reads every view.
-export async function readSignedInParts( { draftDir, mainFile, signinFile = null, signinRoute = null, spec, parts, pages, hover = [], states = [], headed = false, log = () => {} } ) {
+export async function readSignedInParts( { draftDir, mainFile, signinFile = null, signinRoute = null, spec, parts, opens = {}, emptyCard = null, pages, hover = [], states = [], headed = false, log = () => {} } ) {
 	if ( ! signinFile && ! signinRoute ) {
 		throw new Error( 'the signed-in views need the draft\'s sign-in page file or, in a one-file draft, its sign-in route' );
 	}
@@ -293,7 +349,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 	const views = {};
 	const notes = [];
 	const tabs = {};
-	const read = ( page, width, view, names ) => readView( { page, width, view, names, spec, parts, pages, hover, states, reads, filled, views, log } );
+	const read = ( page, width, view, names, pins = null ) => readView( { page, width, view, names, spec: pins ? { ...spec, pins } : spec, parts, pages, hover, states, reads, filled, views, log } );
 	try {
 		for ( const width of WIDTHS ) {
 			const ctx = await browser.newContext( { viewport: { width, height: 900 } } );
@@ -326,9 +382,34 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 						const found = await read( page, width, `tab ${ i + 1 }`, partsOfView( parts, 'tab' ) );
 						if ( tabs[ width ][ i ] ) {
 							const shown = await page.evaluate( viewInPage );
-							Object.assign( tabs[ width ][ i ], tabRecord( found, shown.list, shown.empty ) );
+							Object.assign( tabs[ width ][ i ], tabRecord( found, shown.list, shown.empty, shown.amount ) );
 						}
+						await readOpenedViews( {
+							opens,
+							found,
+							kept: ( part ) => reads[ part ]?.[ width ] === found[ part ],
+							click: async ( key ) => {
+								const there = await page.evaluate( ( selector ) => {
+									const el = document.querySelector( selector );
+									el?.click();
+									return !! el;
+								}, selectorOfKey( key ) );
+								there && await settleAfter( page, 700 );
+								return there;
+							},
+							read: ( view ) => read( page, width, view, partsOfView( parts, view ) ),
+						} );
 					},
+				} );
+				await readEmptyCard( {
+					card: emptyCard?.part, parts, filled, tabs: tabs[ width ],
+					open: async ( i ) => {
+						const opened = await page.evaluate( menuInPage, { action: 'open', index: i } );
+						await settleAfter( page, 700 );
+						return opened;
+					},
+					show: ( on ) => page.evaluate( viewInPage, { show: on ? 'on' : 'off' } ),
+					read: ( view, names, stamp ) => read( page, width, view, names, { [ emptyCard.anchor ]: stamp } ),
 				} );
 				// The item page opens from the first tab's list.
 				await readItemView( {

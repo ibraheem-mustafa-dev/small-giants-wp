@@ -117,6 +117,18 @@ test( 'MUST FAIL: part-look reads the Fill surface\'s own draft entry, and a ref
 	assert.equal( asked, null, 'a surface with no draft page is not read' );
 } );
 
+test( 'MUST FAIL: a setting a mode rule writes holds the rule\'s value, never the plain style read for the same setting', () => {
+	const nodes = [ { index: 0, name: 'sgs/account', node: {} } ];
+	const flat = flatOf( nodes );
+	const look = ( attr, value ) => ( { attr, value, part: 'title', property: 'margin', draft: { 1440: 0 } } );
+	const results = { in: { block: 'sgs/account', build: { writes: [ look( 'titleMargin', '0px' ), look( 'otherMargin', '0px' ), mode( 'titleMargin', '14px' ) ], gaps: [] } } };
+	const out = modeWrites( { results, wanted: [ { surface: 'in', block: 'sgs/account', cross: false } ], nodes, flat, refOf: refOf( flat ), attrExists: () => true, pairedByFill: () => false } );
+	assert.deepEqual( flat[ 0 ].attributes, { titleMargin: '14px', otherMargin: '0px' } );
+	assert.deepEqual( out.unmapped, [] );
+	assert.deepEqual( out.kept.map( ( k ) => [ k.setting, k.value, k.reason ] ), [ [ 'titleMargin', '"0px"', 'rule' ] ] );
+	assert.deepEqual( out.lost, [] );
+} );
+
 test( 'MUST FAIL: a write to one key of an object setting (the account’s tab words) is merged into that setting', () => {
 	const nodes = [ { index: 0, name: 'sgs/account', node: {} } ];
 	const flat = flatOf( nodes, { 0: { strings: { orders: 'Orders' } } } );

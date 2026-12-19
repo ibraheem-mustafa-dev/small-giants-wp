@@ -12,7 +12,7 @@
 //   - the create-account form holds a new-password field and an email or username field, and no current-password field;
 //   - the signed-in view's details form holds a current-password and a new-password field (the password change).
 import { openTag } from './template-piece-draft.mjs';
-import { holeName, modeOf, ordersPanel, wordsInMode } from './template-piece-account-logic.mjs';
+import { ordersPanel } from './template-piece-account-logic.mjs';
 
 const ws = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 const NOT_TYPED = [ 'checkbox', 'radio', 'hidden', 'submit', 'button', 'reset', 'image', 'file', 'range', 'color' ];
@@ -243,36 +243,6 @@ export function signedInWords( root, tokens, idx = null ) {
 		gaps.push( `sign out: ${ nav ? `the account menu holds ${ outside.length } controls outside its loop of tabs` : 'no account menu (nav) beside the panels' }, so its words are left to the block` );
 	}
 	nav && below( nav ).some( ( n ) => 'sc-for' === n.tag ) && gaps.push( 'account menu: the tab names are a loop over draft data (read only from the draft\'s logic), so the menu\'s labels are left to the block' );
-	return { found, gaps };
-}
-
-// The page header words of the lost-password view in a sign-in draft's template (`root`) and logic (`idx`): the panel that is the
-// lost-password request (the one panel holding a form with an email field and no password field), its mode (the value its
-// condition tests), and the words the page band's heading and the eyebrow above it take in that mode (lib/template-piece-account-logic.mjs).
-// { found: [ { part: 'lostTitle' | 'lostEyebrow', value, at } ], gaps }.
-export function viewWords( root, idx, tokens ) {
-	const found = [];
-	const gaps = [];
-	if ( ! idx ) {
-		return { found, gaps: [ 'lost-password view: the draft has no logic to read the page band\'s words per view from' ] };
-	}
-	const request = below( root ).filter( ( p ) => isPanel( p ) && below( p ).filter( ( n ) => 'form' === n.tag ).some( ( f ) => {
-		const fields = below( f ).filter( isField );
-		return fields.some( ( n ) => tokens.identity.includes( tokenOf( n ) ) || 'email' === typeOf( n ) ) && ! below( f ).some( ( n ) => 'input' === n.tag && 'password' === typeOf( n ) );
-	} ) );
-	if ( 1 !== request.length ) {
-		return { found, gaps: [ `lost-password view: ${ request.length } panels hold a form asking for an email address and no password, so the view's header words are left to the block` ] };
-	}
-	const mode = modeOf( idx, request[ 0 ] );
-	const heading = below( root ).filter( ( n ) => 'h1' === n.tag && holeName( n.text ) );
-	if ( ! mode || 1 !== heading.length ) {
-		return { found, gaps: [ `lost-password view: ${ mode ? `${ heading.length } page headings of one live value` : `the condition of ${ request[ 0 ].key } tests no mode` }, so its header words are left to the block` ] };
-	}
-	const above = heading[ 0 ].parent.children.slice( 0, heading[ 0 ].parent.children.indexOf( heading[ 0 ] ) ).reverse().find( ( n ) => holeName( n.text ) );
-	for ( const [ part, n ] of [ [ 'lostEyebrow', above ], [ 'lostTitle', heading[ 0 ] ] ] ) {
-		const words = n ? wordsInMode( idx, holeName( n.text ), mode.mode ) : null;
-		words && plain( words ) && found.push( { part, value: words, at: n.key } );
-	}
 	return { found, gaps };
 }
 

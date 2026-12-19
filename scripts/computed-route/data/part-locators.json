@@ -2135,6 +2135,121 @@
 					"pick": "first",
 					"stackGapBelow": true
 				}
+			},
+			"viewParts": {
+				"_comment": "The parts the account block draws only on its lost-password views, and those of its create-account form where the draft keeps that form behind a tab, each read in that view of the draft (lib/part-look-signed-out.mjs walks there from the sign-in form). `view` names the view; the `view*` anchors are the elements the walk located: `viewForm`, `viewTitle`, `viewEyebrow`, `viewIntro`, `viewBack`, `viewError`, `viewBox`. A part named here is read in its view instead of on the sign-in page, because the block prints its own header and Back link only there.",
+				"registerButton": {
+					"view": "register",
+					"from": "viewForm",
+					"match": { "tag": [ "button" ], "type": [ "submit" ] },
+					"pick": "first"
+				},
+				"registerOptIn": {
+					"_comment": "The line asking to send news: a tick box and its words, drawn in another weight than the field labels.",
+					"view": "register",
+					"from": "viewForm",
+					"match": { "tag": [ "label" ], "has": { "tag": [ "input" ], "inputType": [ "checkbox" ] } },
+					"pick": "first"
+				},
+				"header-title": {
+					"view": "lost",
+					"sameAs": "viewTitle"
+				},
+				"headerTitle": {
+					"view": "lost",
+					"sameAs": "viewTitle"
+				},
+				"header-eyebrow": {
+					"view": "lost",
+					"sameAs": "viewEyebrow"
+				},
+				"headerEyebrow": {
+					"view": "lost",
+					"sameAs": "viewEyebrow"
+				},
+				"header-intro": {
+					"view": "lost",
+					"sameAs": "viewIntro"
+				},
+				"headerIntro": {
+					"view": "lost",
+					"sameAs": "viewIntro"
+				},
+				"headerReset": {
+					"_comment": "The space under the block's header on these views: the last line of the draft's own header keeps it (its margin, and the gap of the column it sits in).",
+					"view": "lost",
+					"from": "viewIntro",
+					"self": true,
+					"match": {},
+					"stackGapBelow": true
+				},
+				"header-back": {
+					"view": "lost",
+					"sameAs": "viewBack"
+				},
+				"headerBack": {
+					"view": "lost",
+					"sameAs": "viewBack"
+				},
+				"headerBackLine": {
+					"view": "lost",
+					"from": "viewBack",
+					"self": true,
+					"match": {},
+					"stackGapBelow": true,
+					"keepInitial": [
+						"margin"
+					]
+				},
+				"resetView": {
+					"view": "lost",
+					"sameAs": "viewBox"
+				},
+				"resetForm": {
+					"_comment": "The block's stylesheet draws a filled, bordered, padded card round this form, so a draft form with none of them is written as none.",
+					"view": "lost",
+					"from": "viewForm",
+					"self": true,
+					"match": {},
+					"keepInitial": [
+						"padding",
+						"border-width",
+						"border-radius",
+						"background-color"
+					]
+				},
+				"resetRow": {
+					"_comment": "Each field of the form: WooCommerce gives its rows a margin and a padding of their own, so a draft row with neither is written as none (the form's gap spaces them).",
+					"view": "lost",
+					"from": "viewForm",
+					"match": {
+						"tag": [
+							"label"
+						],
+						"has": {
+							"tag": [
+								"input"
+							]
+						}
+					},
+					"keepInitial": [
+						"margin",
+						"padding"
+					]
+				},
+				"reset-error": {
+					"view": "lost-error",
+					"sameAs": "viewError"
+				},
+				"resetErrorLine": {
+					"view": "lost-error",
+					"from": "viewError",
+					"self": true,
+					"match": {},
+					"keepInitial": [
+						"margin"
+					]
+				}
 			}
 		},
 		"drawer": {
@@ -4151,8 +4266,18 @@
 			}
 		},
 		"accountIn": {
-			"_comment": "The account signed in, read view by view (lib/part-look-signed-in.mjs). A part with view \"detail\" is read only on an item's own page (opened from the first listed item); every other part on the tabs the account menu opens. Address cards are read only in a view that lists no amount (the orders and a subscription list amounts; an address card never does). The parts the signed-out group already reads (the fields, their labels, the page header) are not repeated here, so the two surfaces never write one setting twice.",
+			"_comment": "The account signed in, read view by view (lib/part-look-signed-in.mjs). A part with view \"detail\" is read only on an item's own page (opened from the first listed item); every other part on the tabs the account menu opens. Address cards are read only in a view that lists no amount (the orders and a subscription list amounts; an address card never does). The parts the signed-out group already reads (the fields, their labels, the page header) are not repeated here, so the two surfaces never write one setting twice. `emptyCard` names the card a list gives way to while it is empty and its anchor (lib/part-look-signed-in.mjs::readEmptyCard). `opens` names the views a tab opens in place, each by the part whose first element opens it (lib/part-look-signed-in.mjs::readOpenedViews). A part with that view's name in `view` is read there.",
+			"opens": {
+				"address-edit": "addressEditLink"
+			},
+			"emptyCard": { "part": "ordersEmpty", "anchor": "emptyCard" },
 			"anchors": {
+				"addressForm": {
+					"_comment": "The form an address is edited in, told by its postcode field.",
+					"from": "content",
+					"match": { "tag": [ "form" ], "has": { "autocomplete": [ "postal-code" ] } },
+					"pick": "first"
+				},
 				"menu": {
 					"from": "page",
 					"match": {
@@ -5243,7 +5368,12 @@
 							"p",
 							"span",
 							"div",
-							"address"
+							"address",
+							"b",
+							"strong",
+							"h2",
+							"h3",
+							"h4"
 						],
 						"text": "words",
 						"control": false,
@@ -5734,6 +5864,197 @@
 					"pick": "first",
 					"view": "detail"
 				},
+				"menuSignOut": {
+					"_comment": "The menu's way out: its last control that is no tab.",
+					"from": "menu",
+					"match": { "control": true, "notInAnchor": "menuControls" },
+					"pick": "last"
+				},
+				"orderThumb": {
+					"_comment": "A picture of what was bought, in an order card.",
+					"from": "orderCards",
+					"sameViewAs": "ordersRows",
+					"match": { "paint": "image" },
+					"smallest": true
+				},
+				"orderStepMark": {
+					"_comment": "Each step's own mark, for the sign it holds.",
+					"from": "detailSteps",
+					"match": { "boxed": true, "maxChildren": 1 },
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"addressSaveButton": {
+					"from": "addressForm",
+					"match": { "tag": [ "button" ], "type": [ "submit" ] },
+					"pick": "last",
+					"view": "address-edit"
+				},
+				"addressCancel": {
+					"_comment": "The form's way out without saving.",
+					"from": "addressForm",
+					"match": { "tag": [ "button", "a" ], "not": { "type": [ "submit" ] } },
+					"pick": "last",
+					"view": "address-edit"
+				},
+				"addressFormBox": {
+					"_comment": "The card the open form is drawn in: the form itself where it is boxed, else the nearest boxed element round it.",
+					"any": [
+						{ "from": "addressForm", "self": true, "match": { "boxed": true } },
+						{ "from": "addressForm", "self": true, "rel": { "ancestor": { "boxed": true } } }
+					],
+					"view": "address-edit"
+				},
+				"addressCardBeside": {
+					"_comment": "Any other address card still drawn while one is edited.",
+					"sameAs": "addressCards",
+					"view": "address-edit"
+				},
+				"addressFirstField": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "given-name" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressFullNameField": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "name" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressCompanyField": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "organization" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressLine1Field": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "address-line1" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressLine2Field": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "address-line2" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressTownField": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "address-level2" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressCountyField": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "address-level1" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressPostcodeField": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "postal-code" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"addressPhoneField": {
+					"from": "addressForm",
+					"match": { "autocomplete": [ "tel" ] },
+					"rel": "label",
+					"placeholder": true,
+					"pick": "first",
+					"view": "address-edit"
+				},
+				"orderRowDrawn": {
+					"_comment": "Everything an order card draws, so the space of a line the block has no part for is not left as a hole (lib/fill-part-layout.mjs).",
+					"from": "orderCards",
+					"sameViewAs": "ordersRows",
+					"match": { "anyOf": [ { "ownText": true }, { "boxed": true }, { "paint": "image" } ] }
+				},
+				"orderPageDrawn": {
+					"_comment": "Everything the order page draws, as orderRowDrawn.",
+					"from": "content",
+					"match": { "anyOf": [ { "ownText": true }, { "boxed": true }, { "paint": "image" } ] },
+					"view": "detail"
+				},
+				"addressCardDrawn": {
+					"_comment": "Everything an address card draws, as orderRowDrawn.",
+					"fromPart": "addressCard",
+					"sameViewAs": "addressCard",
+					"match": { "anyOf": [ { "ownText": true }, { "boxed": true } ] }
+				},
+				"accountContent": {
+					"_comment": "The room beside the menu that the order page's parts stand in.",
+					"from": "content",
+					"self": true,
+					"view": "detail"
+				},
+				"orderSteps": {
+					"_comment": "The box round the order's steps.",
+					"holderOf": { "part": "orderStep", "of": "all" },
+					"view": "detail"
+				},
+				"orderItemsCard": {
+					"_comment": "The card the order's lines stand in: the nearest boxed element round them, else the smallest holding them all.",
+					"any": [
+						{ "from": "detailItems", "self": true, "match": { "boxed": false }, "rel": { "ancestor": { "boxed": true } }, "pick": "first" },
+						{ "from": "detailItems", "self": true, "pick": "first" }
+					],
+					"view": "detail"
+				},
+				"orderAddressBox": {
+					"sameAs": "detailAddress",
+					"view": "detail"
+				},
+				"orderPaymentBox": {
+					"_comment": "The second box of plain words: how the order was paid.",
+					"from": "detailBoxes",
+					"self": true,
+					"match": { "notInAnchor": "detailAddress" },
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderItemPhoto": {
+					"from": "detailItems",
+					"match": { "paint": "image" },
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderItemTotal": {
+					"from": "detailItems",
+					"match": { "text": "currency" },
+					"smallest": true,
+					"perRoot": true,
+					"pick": "last",
+					"view": "detail"
+				},
+				"orderSubtotalRow": {
+					"_comment": "The first of two or more rows above the total; a draft with the delivery row alone draws no subtotal.",
+					"from": "detailFeeRows",
+					"self": true,
+					"match": { "precedesAnchor": "detailFeeRows" },
+					"pick": "first",
+					"view": "detail"
+				},
 				"orderHelpLink": {
 					"_comment": "A plain link after the total (a message or contact line).",
 					"from": "content",
@@ -5794,7 +6115,8 @@
 				},
 				"ordersEmpty": {
 					"_comment": "The empty list's card, read in whichever tab the draft draws empty: one look covers the orders and the saved list.",
-					"sameAs": "emptyCard"
+					"sameAs": "emptyCard",
+					"keepInitial": [ "background-color" ]
 				},
 				"ordersEmptyTitle": {
 					"from": "emptyCard",
@@ -5814,20 +6136,12 @@
 					"sameViewAs": "ordersEmpty"
 				},
 				"ordersEmptyTextType": {
-					"_comment": "The line under its title.",
-					"from": "emptyCard",
+					"_comment": "The line under its title, or the card's own words where it holds one line and no title.",
 					"sameViewAs": "ordersEmpty",
-					"match": {
-						"text": "words",
-						"control": false,
-						"onlyChild": false,
-						"notInside": {
-							"control": true
-						}
-					},
-					"pick": {
-						"index": 1
-					}
+					"any": [
+						{ "from": "emptyCard", "match": { "text": "words", "control": false, "onlyChild": false, "notInside": { "control": true } }, "pick": { "index": 1 } },
+						{ "from": "emptyCard", "self": true, "match": { "ownText": true } }
+					]
 				},
 				"orders-empty-text": {
 					"sameAs": "ordersEmptyTextType",

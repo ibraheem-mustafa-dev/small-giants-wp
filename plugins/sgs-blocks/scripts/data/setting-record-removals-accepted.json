@@ -216,5 +216,25 @@
       "state": null,
       "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
     }
+  ],
+  "sgs/account": [
+    {
+      "setting": "accountFormColumns",
+      "part": "clear",
+      "props": [
+        "grid-column"
+      ],
+      "state": null,
+      "why": "WooCommerce's empty clearing nodes in the account details form are no longer laid out in the grid (each was a row of its own, so it doubled the gap): `.clear` is display:none there (sgs_account_details_look_css)."
+    },
+    {
+      "setting": "loginLinkPlacement",
+      "part": "sgs-account__wc form",
+      "props": [
+        "grid-template-columns"
+      ],
+      "state": null,
+      "why": "The sign-in form's button row is a wrapping flex row, not a grid, for `beside-button` and `button-row-end` (commit 0982bada4), so the link drops under the button where there is no room for both."
+    }
   ]
 }

@@ -8,7 +8,7 @@
  * so an untouched block keeps its uid class.
  */
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import {
 	BOX_UNITS,
 	LinkPopoverField,
@@ -117,6 +117,26 @@ export function SignedOutContentControls( { attributes, setAttributes } ) {
 							setAttributes( patch );
 						} }
 					/>
+					{ ( attributes.signedOutSignInUrl ||
+						attributes.signedOutSignInUrlSource ) && (
+						<ToggleControl
+							label={ __(
+								'Show the forgotten-password screens in the sign-in page’s layout',
+								'sgs-blocks'
+							) }
+							help={ __(
+								'The forgotten-password screens show the content of the page the sign-in button links to, at their own address.',
+								'sgs-blocks'
+							) }
+							checked={ !! attributes.lostPasswordOnSignInPage }
+							onChange={ ( value ) =>
+								setAttributes( {
+									lostPasswordOnSignInPage: value,
+								} )
+							}
+							__nextHasNoMarginBottom
+						/>
+					) }
 					<SgsFreeTextField
 						label={ __(
 							'Create-account button label',

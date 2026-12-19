@@ -64,6 +64,7 @@ final class Account_Strings {
 			'savePassword'      => 'Save',
 			'updatePassword'    => 'Update password',
 			'passwordMismatch'  => 'Passwords do not match.',
+			'passwordChanged'   => 'Your password has been reset successfully.',
 			'passwordLabel'               => 'Password',
 			'registerPasswordLabel'       => 'Password',
 			'registerPasswordPlaceholder' => '',

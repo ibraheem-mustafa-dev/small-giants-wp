@@ -68,6 +68,26 @@ import TermHasPostsConditionControl, {
 	termHasPostsConditionSummary,
 } from './TermHasPostsConditionControl';
 
+/** What each account-page Show-to value says in the block's visibility summary. */
+const ACCOUNT_VIEW_WORDS = {
+	'account-sign-in': __(
+		'the sign-in and create-account forms only',
+		'sgs-blocks'
+	),
+	'account-tab-sign-in': __( 'while the Sign in tab is open', 'sgs-blocks' ),
+	'account-tab-register': __(
+		'while the Create account tab is open',
+		'sgs-blocks'
+	),
+	'account-lost': __( 'the forgotten-password screens only', 'sgs-blocks' ),
+	'account-lost-request': __(
+		'the forgotten-password form only',
+		'sgs-blocks'
+	),
+	'account-lost-sent': __( 'the reset-link-sent screen only', 'sgs-blocks' ),
+	'account-lost-reset': __( 'the new-password form only', 'sgs-blocks' ),
+};
+
 /**
  * Guard against double registration.
  *
@@ -111,7 +131,7 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 			...settings,
 			attributes: {
 				...settings.attributes,
-				/** 'none' | 'logged-in' | 'logged-out' | 'order-owner' | 'order-has-gift' | 'order-no-gift' | 'order-guest' | 'order-viewable' | 'order-not-viewable' | 'order-account-created' | 'order-account-existing' | 'order-collect' | 'order-delivery' */
+				/** 'none' | 'logged-in' | 'logged-out' | 'order-owner' | 'order-has-gift' | 'order-no-gift' | 'order-guest' | 'order-viewable' | 'order-not-viewable' | 'order-account-created' | 'order-account-existing' | 'order-collect' | 'order-delivery' | 'account-sign-in' | 'account-tab-sign-in' | 'account-tab-register' | 'account-lost' | 'account-lost-request' | 'account-lost-sent' | 'account-lost-reset' */
 				sgsConditionLoggedIn: { type: 'string', default: 'none' },
 				/** Array of WordPress role slugs, e.g. ['administrator','editor'] */
 				sgsConditionUserRole: {
@@ -253,6 +273,8 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 			parts.push( __( 'orders to collect only', 'sgs-blocks' ) );
 		} else if ( 'order-delivery' === attributes.sgsConditionLoggedIn ) {
 			parts.push( __( 'orders to deliver only', 'sgs-blocks' ) );
+		} else if ( ACCOUNT_VIEW_WORDS[ attributes.sgsConditionLoggedIn ] ) {
+			parts.push( ACCOUNT_VIEW_WORDS[ attributes.sgsConditionLoggedIn ] );
 		}
 
 		if ( attributes.sgsConditionDateStart ) {
@@ -629,6 +651,55 @@ if ( ! window.__sgsConditionalVisibilityRegistered ) {
 												'sgs-blocks'
 											),
 											value: 'order-delivery',
+										},
+										{
+											label: __(
+												'The sign-in and create-account forms are showing (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-sign-in',
+										},
+										{
+											label: __(
+												'The Sign in tab is open (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-tab-sign-in',
+										},
+										{
+											label: __(
+												'The Create account tab is open (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-tab-register',
+										},
+										{
+											label: __(
+												'Any forgotten-password screen (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-lost',
+										},
+										{
+											label: __(
+												'The forgotten-password form (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-lost-request',
+										},
+										{
+											label: __(
+												'The "reset link sent" screen (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-lost-sent',
+										},
+										{
+											label: __(
+												'The choose-a-new-password form (account page)',
+												'sgs-blocks'
+											),
+											value: 'account-lost-reset',
 										},
 									] }
 									onChange={ ( val ) =>

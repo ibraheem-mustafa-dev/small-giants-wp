@@ -794,7 +794,7 @@
       "attr": "addressSaveButtonFontFamily",
       "fields": {
         "css_property": "font-family",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -802,7 +802,7 @@
       "attr": "addressSaveButtonFontSize",
       "fields": {
         "css_property": "font-size",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -810,7 +810,7 @@
       "attr": "addressSaveButtonFontStyle",
       "fields": {
         "css_property": "font-style",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -818,7 +818,7 @@
       "attr": "addressSaveButtonFontWeight",
       "fields": {
         "css_property": "font-weight",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -826,7 +826,7 @@
       "attr": "addressSaveButtonLetterSpacing",
       "fields": {
         "css_property": "letter-spacing",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -834,7 +834,7 @@
       "attr": "addressSaveButtonLineHeight",
       "fields": {
         "css_property": "line-height",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -842,7 +842,7 @@
       "attr": "addressSaveButtonTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -850,7 +850,7 @@
       "attr": "addressSaveButtonTextTransform",
       "fields": {
         "css_property": "text-transform",
-        "css_element": "wc"
+        "css_element": "addressSaveButton"
       }
     },
     {
@@ -2760,7 +2760,8 @@
       "attr": "menuTextDecoration",
       "fields": {
         "css_property": "text-decoration",
-        "css_element": "menuLink"
+        "css_element": "menuLink",
+        "css_state": "current"
       }
     },
     {
@@ -3905,6 +3906,15 @@
       "fields": {
         "css_property": "text-transform",
         "css_element": "reset-error"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "resetFormBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "resetForm"
       }
     },
     {
@@ -7696,7 +7706,7 @@
       "fields": {
         "css_property": "gap",
         "css_layer": "GRID",
-        "css_element": "pick-option"
+        "css_element": "pick-options"
       }
     },
     {
@@ -7705,7 +7715,7 @@
       "fields": {
         "css_property": "gap",
         "css_layer": "GRID",
-        "css_element": "pick-box"
+        "css_element": "pick-priced-options"
       }
     },
     {
@@ -7856,7 +7866,7 @@
       "fields": {
         "css_property": "gap",
         "css_layer": "GRID",
-        "css_element": "pick-tile"
+        "css_element": "pick-tile-columns"
       }
     },
     {
@@ -8605,8 +8615,8 @@
       "attr": "thumbGap",
       "fields": {
         "css_property": "gap",
-        "css_layer": "GRID",
-        "css_element": "gallery-thumb"
+        "css_layer": "OUTER",
+        "css_element": "thumbs"
       }
     },
     {
@@ -8623,7 +8633,8 @@
       "attr": "thumbStripOffset",
       "fields": {
         "css_property": "margin-top",
-        "css_element": "gallery-thumb"
+        "css_layer": "OUTER",
+        "css_element": "thumbs"
       }
     },
     {
@@ -8631,7 +8642,8 @@
       "attr": "thumbsPerRow",
       "fields": {
         "css_property": "grid-template-columns",
-        "css_element": "gallery-thumb"
+        "css_layer": "OUTER",
+        "css_element": "thumbs"
       }
     },
     {
@@ -21645,7 +21657,7 @@
       "slug": "sgs/icon-list",
       "attr": "markerOffset",
       "fields": {
-        "css_property": "inset-inline-start",
+        "css_property": "margin-inline-end",
         "css_element": "marker"
       }
     },
@@ -40572,7 +40584,8 @@
       "attr": "authTabShadow",
       "fields": {
         "css_property": "box-shadow",
-        "css_element": "auth-tab"
+        "css_element": "auth-tab",
+        "css_state": "current"
       }
     },
     {
@@ -40580,7 +40593,8 @@
       "attr": "authTabShadowColour",
       "fields": {
         "css_property": "box-shadow-color",
-        "css_element": "auth-tab"
+        "css_element": "auth-tab",
+        "css_state": "current"
       }
     },
     {

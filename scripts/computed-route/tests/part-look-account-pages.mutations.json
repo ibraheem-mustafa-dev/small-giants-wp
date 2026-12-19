@@ -21,5 +21,19 @@
 	{"file": "lib/fill-builtin-button.mjs", "find": "build.conflicts = ( build.conflicts || [] ).filter( ( c ) => ! decided.has( c.attr ) );", "replace": "", "why": "a decided setting is still reported as one the copies disagree on"},
 	{"file": "lib/fill-builtin-button.mjs", "find": "build.writes = build.writes.filter( ( w ) => ! decided.has( w.attr ) );", "replace": "", "why": "a decided setting is written twice"},
 	{"file": "lib/part-look-signed-in.mjs", "find": "&& ! b.textContent.includes( '{{' )", "replace": "", "why": "words the draft fills in are written as its wording"},
-	{"file": "data/part-locators.json", "find": "\"orderDetailTotalBox\": {", "replace": "\"orderDetailTotalBoxOff\": {", "why": "the box the total row stands in is no longer read apart from the boxes of plain words"}
+	{"file": "data/part-locators.json", "find": "\"orderDetailTotalBox\": {", "replace": "\"orderDetailTotalBoxOff\": {", "why": "the box the total row stands in is no longer read apart from the boxes of plain words"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "return room && room.x >= nav.x + nav.w ? px(", "replace": "return room ? px(", "why": "a view under the menu gives a space beside it"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "} else if ( first( 'menuActive' ) ) {", "replace": "} else {", "why": "a current tab never read loses its line"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "Math.abs( b.y - a.y ) <= 2 && ( b.x", "replace": "( b.x", "why": "fields on different rows are a pair"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "if ( ! first( 'addressPostcodeField' ) ) {", "replace": "if ( false ) {", "why": "a form never opened hides every field"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "helper.y >= last.y + last.h - 2 &&", "replace": "", "why": "a helper line above the boxes is put under them"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "e.words.at( -1 ) === e.button", "replace": "true", "why": "words after the button count as the empty card"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "if ( 'off' === show || ! card", "replace": "if ( ! card", "why": "the card stays on the page after its read"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "|| parts[ p ].sameViewAs === card )", "replace": "|| true )", "why": "parts outside the card are read from it"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "( ! filled[ card ] || 'empty' === filled[ card ] )", "replace": "true", "why": "a card a tab drew is read a second time"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "stamp && await read( 'empty'", "replace": "await read( 'empty'", "why": "a card never shown is read"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "if ( title && current && current.y >= title.y + title.h ) {", "replace": "if ( title && current ) {", "why": "a heading beside its boxes gives a space under it"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "Math.max( fresh.x - current.x - current.w, fresh.y - current.y - current.h )", "replace": "( fresh.x - current.x - current.w )", "why": "boxes under one another give no space"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "if ( ! group && form ) {", "replace": "if ( form ) {", "why": "a group with a line is read as a card too"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "( 'sc-if' === t.parentElement?.localName ? t.parentElement : t )", "replace": "t", "why": "a view with no box of its own has no empty card"}
 ]

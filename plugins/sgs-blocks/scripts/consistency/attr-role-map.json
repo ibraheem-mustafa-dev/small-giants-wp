@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15509,
+    "row_count": 15514,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -756,6 +756,7 @@
     "sgs/account::accountPasswordHelper": "text-content",
     "sgs/account::accountPasswordHelperColour": "color",
     "sgs/account::accountPasswordHelperMargin": "layout",
+    "sgs/account::accountPasswordHelperPlacement": "enum-mode",
     "sgs/account::accountPasswordHelperTypeFontFamily": "typography",
     "sgs/account::accountPasswordHelperTypeFontSize": "typography",
     "sgs/account::accountPasswordHelperTypeFontSizeUnit": "typography",
@@ -767,6 +768,7 @@
     "sgs/account::accountPasswordHelperTypeLineHeightUnit": "typography",
     "sgs/account::accountPasswordHelperTypeTextDecoration": "typography",
     "sgs/account::accountPasswordHelperTypeTextTransform": "typography",
+    "sgs/account::accountPasswordPairs": "enum-mode",
     "sgs/account::accountSaveFullWidth": "layout",
     "sgs/account::accountSectionColour": "color",
     "sgs/account::accountSectionFontFamily": "typography",
@@ -1075,6 +1077,7 @@
     "sgs/account::headerIntroTextDecoration": "typography",
     "sgs/account::headerIntroTextTransform": "typography",
     "sgs/account::headerLostBackLabel": "text-content",
+    "sgs/account::headerLostBackPlacement": "enum-mode",
     "sgs/account::headerLostEyebrow": null,
     "sgs/account::headerLostIntro": null,
     "sgs/account::headerLostResetIntro": null,
@@ -1218,6 +1221,7 @@
     "sgs/account::loginRememberTextTextDecoration": "typography",
     "sgs/account::loginRememberTextTextTransform": "typography",
     "sgs/account::loginRowMarginBottom": "layout",
+    "sgs/account::lostPasswordOnSignInPage": "boolean-visibility",
     "sgs/account::lostPasswordRowFontFamily": "typography",
     "sgs/account::lostPasswordRowFontSize": "typography",
     "sgs/account::lostPasswordRowFontSizeUnit": "typography",
@@ -1631,6 +1635,7 @@
     "sgs/account::resetErrorLineTextTransform": "typography",
     "sgs/account::resetErrorMargin": "layout",
     "sgs/account::resetErrorsInline": "boolean-visibility",
+    "sgs/account::resetFormBackground": "color",
     "sgs/account::resetFormBorderWidth": "visual",
     "sgs/account::resetFormGap": "layout",
     "sgs/account::resetFormMaxWidth": "layout",

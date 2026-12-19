@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 require_once dirname( __DIR__ ) . '/render-helpers.php';
 require_once dirname( __DIR__ ) . '/helpers-typography.php';
 require_once dirname( __DIR__ ) . '/helpers-colour-variants.php';
+require_once __DIR__ . '/class-account-lost-password.php';
 
 if ( ! function_exists( 'sgs_account_current_view' ) ) {
 	/**
@@ -44,7 +45,8 @@ if ( ! function_exists( 'sgs_account_current_view' ) ) {
 
 if ( ! function_exists( 'sgs_account_header_tokens' ) ) {
 	/**
-	 * Fill the {first_name}, {name} and {email} tokens of a header line. The line is escaped first, each value too.
+	 * Fill the {first_name}, {name} and {email} tokens of a header line. The line is escaped first, each value too. Signed
+	 * out, {email} is the address the visitor has just asked a reset link for.
 	 *
 	 * @param string $template Raw setting text.
 	 * @return string Escaped HTML text.
@@ -53,12 +55,16 @@ if ( ! function_exists( 'sgs_account_header_tokens' ) ) {
 		$user  = wp_get_current_user();
 		$first = trim( (string) $user->first_name );
 		$name  = '' !== $first ? $first : (string) $user->display_name;
+		$email = (string) $user->user_email;
+		if ( '' === $email ) {
+			$email = \SGS\Blocks\Account_Lost_Password::requested_email();
+		}
 		return strtr(
 			esc_html( $template ),
 			array(
 				'{first_name}' => esc_html( $name ),
 				'{name}'       => esc_html( $name ),
-				'{email}'      => esc_html( (string) $user->user_email ),
+				'{email}'      => esc_html( '' !== $email ? $email : __( 'your email address', 'sgs-blocks' ) ),
 			)
 		);
 	}
@@ -128,7 +134,7 @@ if ( ! function_exists( 'sgs_account_header_html' ) ) {
 		if ( 'account' === $view && ! empty( $attributes['headerAccountRule'] ) ) {
 			$cls .= ' sgs-account__header--rule';
 		}
-		$fill = 'account' === $view ? 'sgs_account_header_tokens' : 'esc_html';
+		$fill = in_array( $view, array( 'account', 'lost-sent' ), true ) ? 'sgs_account_header_tokens' : 'esc_html';
 
 		$html = '<header class="' . esc_attr( $cls ) . '"><div class="sgs-account__header-main">';
 		if ( '' !== $eyebrow ) {
@@ -150,20 +156,24 @@ if ( ! function_exists( 'sgs_account_header_html' ) ) {
 
 if ( ! function_exists( 'sgs_account_lost_back_html' ) ) {
 	/**
-	 * The Back to sign in link of the lost-password views. It sits under the form, not in the page header, and prints
-	 * on the request and confirmation views (not the new-password form) while the label is set.
+	 * The Back to sign in link of the lost-password views, printed on the request and confirmation views (not the
+	 * new-password form) while the label is set: under the form, or above the title with `headerLostBackPlacement`.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $view       Value of sgs_account_current_view().
+	 * @param string $place      The place asking: 'above-title' or ''.
 	 * @return string Escaped HTML, or '' on any other view or with no label.
 	 */
-	function sgs_account_lost_back_html( array $attributes, string $view ): string {
+	function sgs_account_lost_back_html( array $attributes, string $view, string $place = '' ): string {
+		if ( $place !== ( 'above-title' === ( $attributes['headerLostBackPlacement'] ?? '' ) ? 'above-title' : '' ) ) {
+			return '';
+		}
 		$back = trim( (string) ( $attributes['headerLostBackLabel'] ?? '' ) );
 		if ( ! in_array( $view, array( 'lost', 'lost-sent' ), true ) || '' === $back ) {
 			return '';
 		}
 		$url = function_exists( 'wc_get_page_permalink' ) ? (string) wc_get_page_permalink( 'myaccount' ) : home_url( '/' );
-		return '<p class="sgs-account__header-backline"><a class="sgs-account__header-back" href="' . esc_url( $url ) . '">' . esc_html( $back ) . '</a></p>';
+		return '<p class="sgs-account__header-backline' . ( '' === $place ? '' : ' sgs-account__header-backline--above' ) . '"><a class="sgs-account__header-back" href="' . esc_url( $url ) . '">' . esc_html( $back ) . '</a></p>';
 	}
 }
 

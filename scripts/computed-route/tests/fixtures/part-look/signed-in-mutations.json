@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/part-look-signed-in.mjs",
-		"find": "return Object.entries( parts || {} ).filter( ( [ , loc ] ) => ( 'detail' === view ) === ( 'detail' === loc?.view ) ).map( ( [ name ] ) => name );",
+		"find": "return Object.entries( parts || {} ).filter( ( [ , loc ] ) => ( loc?.view ?? 'tab' ) === view ).map( ( [ name ] ) => name );",
 		"replace": "return Object.keys( parts || {} );",
 		"why": "every view reads every part, so the list's own elements answer for the order page's parts"
 	},

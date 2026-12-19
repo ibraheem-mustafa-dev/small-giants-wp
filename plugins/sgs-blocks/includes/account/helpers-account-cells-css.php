@@ -23,6 +23,7 @@ require_once dirname( __DIR__ ) . '/render-helpers.php';
 require_once dirname( __DIR__ ) . '/helpers-responsive.php';
 require_once dirname( __DIR__ ) . '/helpers-typography.php';
 require_once dirname( __DIR__ ) . '/helpers-border-style.php';
+require_once dirname( __DIR__ ) . '/helpers-colour-variants.php';
 require_once __DIR__ . '/helpers-account-border-compat.php';
 
 if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
@@ -67,7 +68,7 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'hideRequiredMarks', 'tog', '@r form .required', array( 'display:none' ), '' ),
 		array( 'privacyLinkTextDecoration', 'sel', '@r .woocommerce-privacy-policy-text a', array( 'text-decoration' ), '' ),
 		// Reset view: spacing and size.
-		array( 'resetFormMaxWidth', 'len', '@root:has(form.lost_reset_password.woocommerce-ResetPassword)', array( 'max-width' ), '' ),
+		array( 'resetFormMaxWidth', 'len', '@root.sgs-account--lost,@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'max-width' ), '' ),
 		array( 'resetFormPadding', 'box', '@r .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', array( 'padding' ), '' ),
 		array( 'resetFormGap', 'len', '@r .sgs-account__wc > form.lost_reset_password', array( 'gap' ), '' ),
 		array( 'resetHideIntro', 'tog', '@r form.lost_reset_password > p:not(.form-row):not(.sgs-account__reset-error)', array( 'display:none' ), '' ),
@@ -322,7 +323,7 @@ if ( ! function_exists( 'sgs_account_cell_borders_css' ) ) {
 if ( ! function_exists( 'sgs_account_joined_pair_css' ) ) {
 	/**
 	 * The line between the sign-in and register cards where they are joined: a frame round the pair and a gap no wider than a line
-	 * (1px to 4px) is one box with a divider, so the gap is painted in the frame's colour. The line is each card's own ring, so nothing
+	 * (1px to 4px) is one box with a divider, so the gap is painted in the frame's colour. The line is each card's own outline, so nothing
 	 * beyond the cards is filled. Tabs show one card at a time and have no divider.
 	 *
 	 * @param array<string,mixed> $attributes Block attributes.
@@ -335,12 +336,20 @@ if ( ! function_exists( 'sgs_account_joined_pair_css' ) ) {
 		if ( ! preg_match( '/^([1-4])px$/', trim( $gap ), $m ) ) {
 			return '';
 		}
-		$width = $attributes['authPairBorderWidth'] ?? null;
-		$sides = is_array( $width ) ? (array) ( $width['desktop'] ?? $width ) : array( $width );
-		if ( array() === array_filter( $sides, static fn( $side ) => (float) $side > 0 ) ) {
+		$pair  = $r . ':not([data-auth-layout="tabs"]) .sgs-account__wc > #customer_login.u-columns.col2-set';
+		$frame = sgs_border_element_decls(
+			$attributes,
+			'authPair',
+			$pair,
+			array(
+				'radius' => false,
+				'facts'  => true,
+			)
+		);
+		if ( (float) ( $frame['facts']['edge'] ?? '' ) <= 0 ) {
 			return '';
 		}
-		return $r . ':not([data-auth-layout="tabs"]) .sgs-account__wc > #customer_login.u-columns.col2-set > div{box-shadow:0 0 0 ' . $m[1] . 'px var(--wp--preset--color--border);}';
+		return $pair . ' > div{outline:' . $m[1] . 'px solid var(--wp--preset--color--border);}';
 	}
 }
 
@@ -396,6 +405,7 @@ if ( ! function_exists( 'sgs_account_cells_css' ) ) {
 			$css[] = $row_css;
 		}
 		$css[] = sgs_account_cell_borders_css( $attributes, $root_sel );
+		$css[] = sgs_fill_states_css( $r . ' .sgs-account__wc > form.lost_reset_password.woocommerce-ResetPassword', $attributes, array( 'base' => 'resetFormBackground' ) );
 		$css[] = sgs_account_name_row_css( $attributes, $r );
 		$css[] = sgs_typography_css_rule( $attributes, 'authHeading', $r . ' #customer_login h2', '', false, false, $tiered );
 		$css[] = sgs_typography_css_rule( $attributes, 'loginRememberText', $r . ' .woocommerce-form-login__rememberme', '', false, false, $tiered );

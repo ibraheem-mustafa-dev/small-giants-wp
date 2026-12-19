@@ -244,6 +244,9 @@ export function extraColourRows( attributes, setAttributes ) {
 		t( 'headerBack', __( 'Back to sign in link', 'sgs-blocks' ), {
 			base: 'headerBackColour',
 		} ),
+		f( 'resetForm', __( 'Lost password form background', 'sgs-blocks' ), {
+			base: 'resetFormBackground',
+		} ),
 		f( 'headerRule', __( 'Page header rule', 'sgs-blocks' ), {
 			base: 'headerRuleColour',
 		} ),

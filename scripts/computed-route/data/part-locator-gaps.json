@@ -153,14 +153,12 @@
 			"tabHeading",
 			"track",
 			"trackDone",
-			"wc",
 			"wrapper"
 		],
 		"accountIn sgs/account": [
 			"accountRoot",
 			"accountSidebarLayout",
 			"addressActions",
-			"addressSaveButton",
 			"auth-tab",
 			"auth-tabs",
 			"authForm",
@@ -224,7 +222,6 @@
 			"tabHeading",
 			"track",
 			"trackDone",
-			"wc",
 			"wrapper"
 		],
 		"drawer sgs/cart": [

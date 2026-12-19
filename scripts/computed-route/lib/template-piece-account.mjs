@@ -11,7 +11,8 @@
 //     (the page map folds the draft's sign-in page into the account row) writes no address: the block's own empty address
 //     opens its sign-in form on the same page (`?sgs-login=1`, with the register query for the second button), and an address
 //     there would send every signed-out visitor straight on (class-account-redirect.php::Account_Redirect::decide_signed_out).
-//     A link to another page writes that page's address (the register button's with the block's register query); an
+//     A link to another page writes that page's address (the register button's with the block's register query) and turns on
+//     `lostPasswordOnSignInPage`, as the draft draws its forgotten-password views on that page; an
 //     unresolved one writes nothing and is a note. The forms' words are read from the sign-in draft files themselves
 //     (commerceOf's `signIn`), with the sign-in tabs where the draft draws them;
 //     On a sign-in page of its own the block also writes `signedInRedirectUrlSource: account` (data/account-parts.json form.signedInRedirect), so a
@@ -35,9 +36,10 @@ import { hasPost, isAccountRow } from './site-build-map.mjs';
 import { openDb } from './db.mjs';
 import { loadDraft } from './intake-ast.mjs';
 import { applySignedOutBand } from './template-piece-account-band.mjs';
+import { applyModeBand, modeBandPlan } from './template-piece-account-mode-band.mjs';
 import { applyGreeting, customerSourceOf, fieldProperties, greetingPlan } from './template-piece-account-greeting.mjs';
 import { SUPPORT_FILE, supportedAttributesOf } from './template-piece-order-plugin.mjs';
-import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree, viewWords } from './template-piece-account-read.mjs';
+import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree } from './template-piece-account-read.mjs';
 import { logicOf } from './template-piece-account-logic.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
@@ -153,9 +155,6 @@ export function place( ctx, piece ) {
 		const root = templateTree( parseTemplate( text ) );
 		const f = formWords( root, parts.tokens );
 		const t = tabWords( root, f.forms );
-		const view = viewWords( root, logicOf( text ), parts.tokens );
-		t.found.push( ...view.found );
-		t.gaps.push( ...view.gaps );
 		found.push( ...[ ...f.found, ...t.found ].map( ( x ) => ( { ...x, group: 'form', at: `${ file } ${ x.at }` } ) ) );
 		gaps.push( ...[ ...f.gaps, ...t.gaps ].map( ( g ) => `${ file }: ${ g }` ) );
 		return true;
@@ -190,6 +189,8 @@ export function place( ctx, piece ) {
 			plain( p.words( n ) ) ? found.push( { group: 'prompt', part: `${ which }Label`, value: p.words( n ), at: n.key } ) : gaps.push( `prompt ${ which } button: its words at ${ n.key } carry a live value` );
 			const a = buttonAddress( ctx, n.attrs.href, query );
 			null !== a.value && found.push( { group: 'prompt', part: `${ which }Url`, value: a.value, at: n.key } );
+			// The sign-in form is on a page of its own, where the draft also draws its forgotten-password views.
+			null !== a.value && 'signIn' === which && found.push( { group: 'prompt', part: 'lostOnSignIn', value: true, at: n.key } );
 			a.note && gaps.push( `prompt ${ which } button: ${ a.note }` );
 		}
 		// The forms the buttons lead to: each sign-in draft file, read as written.
@@ -235,8 +236,17 @@ export function place( ctx, piece ) {
 		greeting.push( ...applied.placed.map( ( p ) => ( { id: piece.id, ...p } ) ) );
 		gaps.push( ...plan.notes, ...applied.notes );
 	}
-	// The band the draft draws only with the sign-in forms is signed-out only (lib/template-piece-account-band.mjs).
+	// The band's words on the other views of a sign-in page (lib/template-piece-account-mode-band.mjs).
+	const modeBand = [];
+	if ( 'form' === mode && ctx.draftFile && ctx.handoffDir && fs.existsSync( path.join( ctx.handoffDir, ctx.draftFile ) ) ) {
+		const text = fs.readFileSync( path.join( ctx.handoffDir, ctx.draftFile ), 'utf8' );
+		const plan = modeBandPlan( { els: ctx.inventory?.elements || [], root: templateTree( parseTemplate( text ) ), idx: logicOf( text ), tokens: parts.tokens } );
+		const applied = applyModeBand( { tree, plan: plan.plan, db: ctx.db || openDb(), supported: supportedAttributesOf( fs.readFileSync( SUPPORT_FILE, 'utf8' ) ) } );
+		modeBand.push( ...applied.placed.map( ( p ) => ( { id: piece.id, ...p } ) ) );
+		gaps.push( ...plan.notes, ...applied.notes );
+	}
+	// The band the draft draws only with the sign-in forms shows only with them (lib/template-piece-account-band.mjs).
 	const band = 'form' === mode ? applySignedOutBand( { tree, elements: ctx.inventory?.elements || [], block: parts.block, db: ctx.db || openDb() } ) : { placed: [], notes: [] };
 	gaps.push( ...band.notes );
-	return { tree, placed: [ { id: piece.id, block: parts.block, at: `the account region ${ region } (${ 'form' === mode ? 'the sign-in form on the page' : 'the signed-out prompt' })`, settings: written }, ...greeting, ...band.placed.map( ( p ) => ( { id: piece.id, ...p } ) ) ], notes: gaps.map( ( g ) => `${ key }: piece "${ piece.id }": gap: ${ g }` ) };
+	return { tree, placed: [ { id: piece.id, block: parts.block, at: `the account region ${ region } (${ 'form' === mode ? 'the sign-in form on the page' : 'the signed-out prompt' })`, settings: written }, ...greeting, ...modeBand, ...band.placed.map( ( p ) => ( { id: piece.id, ...p } ) ) ], notes: gaps.map( ( g ) => `${ key }: piece "${ piece.id }": gap: ${ g }` ) };
 }

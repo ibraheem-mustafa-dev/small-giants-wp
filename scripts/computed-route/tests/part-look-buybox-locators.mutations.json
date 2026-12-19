@@ -91,8 +91,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"pick\": { \"index\": 1 }",
-		"replace": "\"pick\": { \"index\": 0 }",
+		"find": "\n\t\t\t\t\t\"pick\": { \"index\": 1 }",
+		"replace": "\n\t\t\t\t\t\"pick\": { \"index\": 0 }",
 		"why": "a box's name is its second line"
 	},
 	{

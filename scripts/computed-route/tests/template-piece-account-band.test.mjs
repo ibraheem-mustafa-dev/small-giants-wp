@@ -1,6 +1,6 @@
-// The account page's band outside the account block that the draft draws only with the sign-in forms is signed-out only (EC-230;
+// The account page's band outside the account block that the draft draws only with the sign-in forms shows on the sign-in view only (EC-230;
 // lib/template-piece-account-band.mjs): the "Sign in or create an account" hero is inside the branch (`authSignin`) of the draft's forms,
-// so the signed-in account page no longer prints it. Planted inventories and trees shaped like Eye Care's sign-in page. Tests marked
+// so neither the signed-in account page nor a lost-password screen prints it. Planted inventories and trees shaped like Eye Care's sign-in page. Tests marked
 // MUST FAIL fail on the code before them (the module did not exist).
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -39,7 +39,7 @@ test( 'MUST FAIL: the hero the draft draws only with the sign-in forms is signed
 	const t = tree();
 	const r = applySignedOutBand( { tree: t, elements: ELEMENTS, block: 'sgs/account', db } );
 	const [ hero, text, account ] = t[ 0 ].innerBlocks;
-	assert.equal( show( hero ), 'logged-out', 'the hero is set once, at the top of the gated nodes' );
+	assert.equal( show( hero ), 'account-sign-in', 'the hero is set once, at the top of the gated nodes' );
 	assert.equal( show( hero.innerBlocks[ 0 ] ), undefined, 'its children inherit the hero and are not set again' );
 	assert.equal( show( text ), undefined, 'a text outside the branch shows to everyone' );
 	assert.equal( show( account ), undefined, 'the account block draws its own views for each visitor' );
@@ -50,11 +50,11 @@ test( 'MUST FAIL: the hero the draft draws only with the sign-in forms is signed
 test( 'MUST FAIL: a wrapper with no draft element of its own is signed-out only when every child is', () => {
 	const t = [ node( 'sgs/container', 854, [ node( 'sgs/container', null, [ node( 'sgs/label', 857 ), node( 'sgs/heading', 858 ) ] ), node( 'sgs/account', 863 ) ] ) ];
 	applySignedOutBand( { tree: t, elements: ELEMENTS, block: 'sgs/account', db } );
-	assert.equal( show( t[ 0 ].innerBlocks[ 0 ] ), 'logged-out' );
+	assert.equal( show( t[ 0 ].innerBlocks[ 0 ] ), 'account-sign-in' );
 	const mixed = [ node( 'sgs/container', 854, [ node( 'sgs/container', null, [ node( 'sgs/label', 857 ), node( 'sgs/text', 900 ) ] ), node( 'sgs/account', 863 ) ] ) ];
 	applySignedOutBand( { tree: mixed, elements: ELEMENTS, block: 'sgs/account', db } );
 	assert.equal( show( mixed[ 0 ].innerBlocks[ 0 ] ), undefined, 'negative: a wrapper holding a node drawn for everyone is not hidden' );
-	assert.equal( show( mixed[ 0 ].innerBlocks[ 0 ].innerBlocks[ 0 ] ), 'logged-out', 'its gated child alone is' );
+	assert.equal( show( mixed[ 0 ].innerBlocks[ 0 ].innerBlocks[ 0 ] ), 'account-sign-in', 'its gated child alone is' );
 } );
 
 test( 'negative controls: forms with no branch of their own (a sign-in page shown only signed out) set nothing; a block with no Show-to setting is a note', () => {
@@ -87,7 +87,7 @@ const TREE2 = () => [ { name: 'sgs/container', attributes: { tagName: 'main' }, 
 test( 'MUST FAIL: the account piece hides the band drawn only with the sign-in forms from signed-in visitors (EC-230) and leaves the rest', () => {
 	const got = place( { key: 'account', tree: TREE2(), inventory: INVENTORY, commerce: { role: 'account', checkout: null }, draftFile: 'Account.dc.html', draftSource: null, handoffDir: '', draftLinks: null, pageRowId: 7, db }, { id: 'account-words', block: 'sgs/account', required: false, kind: 'account' } );
 	const [ heading, text, account ] = got.tree[ 0 ].innerBlocks;
-	assert.equal( heading.attributes.sgsConditionLoggedIn, 'logged-out' );
+	assert.equal( heading.attributes.sgsConditionLoggedIn, 'account-sign-in' );
 	assert.equal( text.attributes.sgsConditionLoggedIn, undefined );
 	assert.equal( account.attributes.sgsConditionLoggedIn, undefined );
 	assert.ok( got.placed.some( ( p ) => 'sgs/heading' === p.block && 'sgsConditionLoggedIn' === p.attribute ), 'the placement is reported' );

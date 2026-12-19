@@ -1,0 +1,13 @@
+[
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "if ( 1 === asks.length ) {", "replace": "if ( asks.length ) {", "why": "of two forms asking for an address the first is taken as the request"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "sent && sent !== m.mode && ( out.sent = sent );", "replace": "", "why": "the link-sent view is never told"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "1 === renews.length && take( 'reset', renews[ 0 ] );", "replace": "", "why": "the new-password view is never told"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "if ( of.length && of.every( ( v ) => rest.has( v ) ) ) {", "replace": "if ( of.length && of.some( ( v ) => rest.has( v ) ) ) {", "why": "a wording of one view is shown on the whole group"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "group.filter( ( v ) => drawn.includes( v ) )", "replace": "group", "why": "a draft without a create-account form never gets the whole sign-in rule"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "if ( null === own || own !== String( e.words ?? '' ).trim() ) {", "replace": "if ( null === own ) {", "why": "a text whose words are not the opening view's is reworded"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "byWords.size > 1 && plan.push(", "replace": "plan.push(", "why": "a text with one wording is split"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "unplaced.length && notes.push(", "replace": "false && notes.push(", "why": "a wording the site has no view for goes unreported"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "const n = 0 === at ? node : structuredClone( node );", "replace": "const n = node;", "why": "every wording lands on one node"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "list.splice( i + 1, 0, ...made.slice( 1 ).map( ( [ n ] ) => n ) );", "replace": "", "why": "the other wordings are never placed"},
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "if ( ! attr || rows.some( ( r ) => ! r.setting ) ) {", "replace": "if ( false ) {", "why": "a block without the setting is given an unknown one"}
+]

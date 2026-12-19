@@ -171,6 +171,13 @@ ok( $add && isset( Account_Extras::add_address_2( array( 'billing_address_1' => 
 $GLOBALS['on_endpoint'] = false;
 ok( $add && isset( Account_Extras::add_address_2( $base )['shipping_address_2'] ), 'while the block renders the form shows it wherever it sits' );
 Account_Endpoints::$active = array( 'addressEditor' => true );
+$GLOBALS['hide_before'] = Account_Endpoints::$active;
+Account_Endpoints::$active = array( 'addressEditor' => true, 'addressHideFields' => 'phone, country' );
+$need = array( 'billing_phone' => array( 'required' => true ), 'billing_country' => array( 'required' => true ), 'billing_city' => array( 'required' => true ) );
+$out  = Account_Extras::add_address_2( $need );
+ok( false === $out['billing_phone']['required'], 'a field left out of the form is not required, so an address with none saved can be saved' );
+ok( true === $out['billing_country']['required'] && true === $out['billing_city']['required'], 'the country and every field shown stay required' );
+Account_Endpoints::$active = $GLOBALS['hide_before'];
 $keep = $add ? Account_Extras::add_address_2( array( 'shipping_address_2' => array( 'label' => 'Own', 'required' => true ) ) ) : array();
 ok( $add && 'Own' === $keep['shipping_address_2']['label'], 'a second line WooCommerce already builds is left alone' );
 Account_Endpoints::$active = null;

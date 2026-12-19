@@ -249,6 +249,12 @@
   },
   "parts_exemptions": [
     {
+      "id": "account-wc-wrapper",
+      "block": "account",
+      "part": "^wc$",
+      "reason": "`__wc` is the wrapper round the account content and paints nothing itself: its rules reach the plain links (element `contentLink`: contentLinkColour and its hover) and the sign-in, register and reset forms (elements `authForm` and `resetForm`). Those parts have their settings; the detector reads the wrapper's class name from the selector."
+    },
+    {
       "id": "trust-bar-badge-label",
       "block": "trust-bar",
       "part": "^badge-label$",

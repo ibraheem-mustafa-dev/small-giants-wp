@@ -1,0 +1,165 @@
+// The arrangement of a block's own printed parts (lib/fill-part-layout.mjs): written only where the draft places them differently from the block.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { boxesAt, cardEdges, joinedIn, partLayouts } from '../lib/fill-part-layout.mjs';
+import { partCssWrites } from '../lib/fill-part-css.mjs';
+
+const W = [ 1440, 768, 375 ];
+const inst = ( key, x, y, w, h, styles = {} ) => ( { key, box: { x, y, w, h }, styles } );
+const everyWidth = ( list ) => Object.fromEntries( W.map( ( w ) => [ w, list ] ) );
+// A card of three parts: a name over a date, and a price. The block draws the two words as a column beside the price.
+const LAYOUT = { id: 'card', root: '.sgs-x__card', rootPart: 'card', parts: { name: '.sgs-x__name', date: '.sgs-x__date', price: '.sgs-x__price' }, holders: [ { selector: '.sgs-x__words', parts: [ 'name', 'date' ] } ], own: { 1440: [ 'row', [ 'col', 'name', 'date' ], 'price' ], 375: [ 'col', 'name', 'date', 'price' ] } };
+const CARD = { card: [ inst( 'c', 0, 0, 400, 60 ) ], name: [ inst( 'c>n', 0, 0, 200, 20 ) ], date: [ inst( 'c>d', 0, 26, 200, 20 ) ], price: [ inst( 'c>p', 340, 13, 60, 20 ) ] };
+const reads = ( over = {}, at = {} ) => Object.fromEntries( Object.entries( { ...CARD, ...over } ).map( ( [ part, list ] ) => [ part, { ...everyWidth( list ), ...( at[ part ] || {} ) } ] ) );
+const PHONE = { price: { 375: [ inst( 'c>p', 0, 52, 60, 20 ) ] } };
+const ruleOf = ( got, sel ) => got.rules.find( ( r ) => r.sel === sel )?.css;
+
+test( 'a draft that draws the block\'s own arrangement gets no rule', () => {
+	assert.deepEqual( partLayouts( { layouts: [ LAYOUT ], reads: reads( {}, PHONE ) } ), { rules: [], notes: [] } );
+} );
+
+test( 'one width drawn another way writes every width', () => {
+	const got = partLayouts( { layouts: [ LAYOUT ], reads: reads() } );
+	assert.equal( ruleOf( got, '.sgs-x__card' )[ 375 ].display, 'grid', 'the phone keeps the row' );
+	assert.equal( ruleOf( got, '.sgs-x__card' )[ 1440 ].display, 'grid' );
+	assert.equal( ruleOf( got, '.sgs-x__words' )[ 1440 ].display, 'flex', 'the two words stay in their own holder' );
+	assert.match( got.notes[ 0 ], /places the parts differently/ );
+} );
+
+test( 'a holder whose parts the draft parts steps aside', () => {
+	const got = partLayouts( { layouts: [ LAYOUT ], reads: reads( { date: [ inst( 'c>d', 340, 40, 60, 20 ) ], price: [ inst( 'c>p', 340, 0, 60, 20 ) ] } ) } );
+	assert.deepEqual( ruleOf( got, '.sgs-x__words' )[ 1440 ], { display: 'contents' } );
+	assert.ok( ruleOf( got, '.sgs-x__date' )[ 1440 ][ 'grid-area' ] );
+} );
+
+test( 'a part seated one way on a wide screen is let go where a narrower one seats it otherwise', () => {
+	const got = partLayouts( { layouts: [ LAYOUT ], reads: reads( { price: [ inst( 'c>p', 340, 0, 60, 20 ) ], date: [ inst( 'c>d', 340, 40, 60, 20 ) ] }, { date: { 375: [ inst( 'c>d', 0, 26, 200, 20 ) ] } } ) } );
+	assert.equal( ruleOf( got, '.sgs-x__date' )[ 375 ][ 'justify-self' ], 'auto' );
+} );
+
+test( 'a part drawn over another is a note and no rule', () => {
+	const got = partLayouts( { layouts: [ LAYOUT ], reads: reads( { price: [ inst( 'c>p', 20, 5, 60, 30 ) ] } ) } );
+	assert.deepEqual( got.rules, [] );
+	assert.match( got.notes[ 0 ], /over another/ );
+} );
+
+test( 'the parts are read inside the root that holds most of them, and a part drawn as lines is the box round them', () => {
+	const r = reads( { card: [ inst( 'e', 0, 500, 400, 60 ), inst( 'c', 0, 0, 400, 60 ) ], name: [ inst( 'e>n', 0, 500, 9, 9 ), inst( 'c>n', 0, 0, 200, 20 ) ], date: [ inst( 'c>d', 0, 26, 200, 20 ), inst( 'c>e', 0, 50, 220, 20 ) ] } );
+	const { parts } = boxesAt( { layout: LAYOUT, reads: r, w: 1440 } );
+	assert.deepEqual( parts.name.box, { x: 0, y: 0, w: 200, h: 20 } );
+	assert.deepEqual( parts.date.box, { x: 0, y: 26, w: 220, h: 44 } );
+	const joined = boxesAt( { layout: { ...LAYOUT, parts: { words: '.w' }, unions: { words: [ 'name', 'date' ] } }, reads: reads(), w: 1440 } );
+	assert.deepEqual( joined.parts.words.box, { x: 0, y: 0, w: 200, h: 46 } );
+} );
+
+const PAINT = { 'border-top-width': '2px', 'border-top-style': 'solid', 'border-top-color': 'rgb(0, 0, 0)', 'border-right-width': '2px', 'border-right-style': 'solid', 'border-right-color': 'rgb(0, 0, 0)', 'border-bottom-width': '2px', 'border-bottom-style': 'solid', 'border-bottom-color': 'rgb(0, 0, 0)', 'border-left-width': '2px', 'border-left-style': 'solid', 'border-left-color': 'rgb(0, 0, 0)', 'border-top-left-radius': '24px', 'border-top-right-radius': '24px', 'border-bottom-right-radius': '24px', 'border-bottom-left-radius': '24px', 'background-color': 'rgb(255, 255, 255)', 'padding-top': '20px', 'padding-right': '20px', 'padding-bottom': '20px', 'padding-left': '20px', 'row-gap': '12px' };
+test( 'boxes the draft draws in one card share its line, corners and ground', () => {
+	const layout = { id: 'page', root: '.sgs-x__page', parts: { items: '.i', total: '.t', place: '.p' }, joins: [ 'items', 'total' ], own: { 1440: [ 'col', 'items', 'place', 'total' ] } };
+	const r = { items: everyWidth( [ inst( 'card', 0, 0, 400, 200, PAINT ) ] ), total: everyWidth( [ inst( 'card>t', 20, 150, 360, 30 ) ] ), place: everyWidth( [ inst( 'place', 420, 0, 400, 100 ) ] ) };
+	assert.deepEqual( joinedIn( { layout, parts: boxesAt( { layout, reads: r, w: 1440 } ).parts } ).members, [ 'items', 'total' ] );
+	const got = partLayouts( { layouts: [ layout ], reads: r } );
+	const [ first, last ] = [ ruleOf( got, '.i' )[ 1440 ], ruleOf( got, '.t' )[ 1440 ] ];
+	assert.equal( first[ 'border-top' ], '2px solid #000000' );
+	assert.equal( first[ 'border-bottom' ], '0' );
+	assert.equal( first[ 'border-radius' ], '24px 24px 0 0' );
+	assert.equal( last[ 'border-bottom' ], '2px solid #000000' );
+	assert.equal( last.padding, '12px 20px 20px 20px' );
+	assert.equal( last[ 'grid-area' ], '2 / 1 / span 1 / span 1', 'under the first, in the card\'s place' );
+	const apart = { ...r, total: everyWidth( [ inst( 'total', 0, 220, 400, 30 ) ] ) };
+	assert.equal( joinedIn( { layout, parts: boxesAt( { layout, reads: apart, w: 1440 } ).parts } ), null );
+} );
+
+test( 'a card with no ground is clear, and the middle box has no line of its own', () => {
+	const mid = cardEdges( { card: inst( 'c', 0, 0, 1, 1, { ...PAINT, 'background-color': 'rgba(0, 0, 0, 0)' } ), count: 3 } )[ 1 ];
+	assert.equal( mid[ 'background-color' ], 'transparent' );
+	assert.equal( mid[ 'border-top' ], '0' );
+	assert.equal( mid[ 'border-bottom' ], '0' );
+	assert.equal( mid[ 'border-radius' ], '0 0 0 0' );
+} );
+
+test( 'a part the block prints and the draft leaves out is hidden, or kept for screen readers', () => {
+	const layout = { ...LAYOUT, hide: { note: '.sgs-x__note' }, quiet: { words: '.sgs-x__said' } };
+	const got = partLayouts( { layouts: [ layout ], reads: reads( {}, PHONE ) } );
+	assert.deepEqual( ruleOf( got, '.sgs-x__note' ), { 1440: { display: 'none' } } );
+	assert.equal( ruleOf( got, '.sgs-x__said' )[ 1440 ].position, 'absolute' );
+	const drawn = partLayouts( { layouts: [ layout ], reads: { ...reads( {}, PHONE ), note: everyWidth( [ inst( 'c>z', 0, 0, 1, 1 ) ] ), words: { 375: [ inst( 'c>y', 0, 0, 1, 1 ) ] } } } );
+	assert.deepEqual( drawn.rules, [], 'drawn at one width is drawn' );
+	assert.deepEqual( partLayouts( { layouts: [ layout ], reads: {} } ), { rules: [], notes: [] }, 'a draft that draws none of it says nothing' );
+} );
+
+test( 'a part the block gives a fixed width takes the draft\'s', () => {
+	const layout = { ...LAYOUT, sized: { price: 90 } };
+	assert.equal( ruleOf( partLayouts( { layouts: [ layout ], reads: reads( {}, PHONE ) } ), '.sgs-x__price' )[ 1440 ].width, '60px' );
+	assert.deepEqual( partLayouts( { layouts: [ { ...LAYOUT, sized: { price: 60 } } ], reads: reads( {}, PHONE ) } ).rules, [] );
+} );
+
+test( 'equal boxes in rows take the draft\'s columns only where they differ', () => {
+	const layout = { id: 'steps', root: '.sgs-x__steps', repeat: 'step', own: { 1440: { columns: 'all', gap: 12 }, 768: { columns: 1, gap: 6 } } };
+	const row = [ inst( 'a', 0, 0, 100, 20 ), inst( 'b', 112, 0, 100, 20 ) ];
+	const col = [ inst( 'a', 0, 0, 100, 20 ), inst( 'b', 0, 26, 100, 20 ) ];
+	assert.deepEqual( partLayouts( { layouts: [ layout ], reads: { step: { 1440: row, 768: col, 375: col } } } ).rules, [] );
+	assert.equal( partLayouts( { layouts: [ layout ], reads: { step: { 1440: row, 768: row, 375: col } } } ).rules[ 0 ].css[ 768 ][ 'grid-template-columns' ], 'repeat(2, minmax(0, 1fr))' );
+	const even = { ...layout, own: { 1440: { columns: 2, gap: 12 }, 375: { columns: 1, gap: 12 } } };
+	assert.equal( partLayouts( { layouts: [ even ], reads: { step: { 375: row } } } ).rules.length, 1, 'the same space in other columns' );
+} );
+
+// The writer: a layout alone makes a rule on the block, each narrower width holding only what changes.
+const db = { prepare: ( sql ) => ( { get: () => 1, all: () => [], run: () => {}, sql } ) };
+const write = ( rules, cap ) => partCssWrites( { looks: [], layouts: [ { surface: 's', block: 'sgs/x', rules } ], nodes: [ { name: 'sgs/x', index: 0, parent: null, targets: [] } ], flat: [ { name: 'sgs/x', attributes: {} } ], refOf: () => 'n1', reads: { widths: {} }, db, unmapped: [], cap, sheet: () => [] } );
+test( 'a layout is written as scoped Custom CSS, above the block\'s own rule for the class', () => {
+	const got = write( [ { sel: '.sgs-x__card', css: { 1440: { display: 'grid', gap: '0' }, 375: { display: 'grid', gap: '4px' } } } ] );
+	assert.match( got.rules[ 0 ].css, /^& \.sgs-x__card\.sgs-x__card \{ display: grid; gap: 0; \} @media [^{]+\{ ?& \.sgs-x__card\.sgs-x__card \{ gap: 4px; \} ?\}$/ );
+	assert.equal( got.gaps[ 0 ].control[ 0 ], 'its place and arrangement on sgs/x .sgs-x__card' );
+	assert.ok( got.writes.length );
+} );
+test( 'a property outside the layout list, an unsafe value and a full page write nothing', () => {
+	assert.equal( write( [ { sel: '.a', css: { 1440: { transform: 'none' } } } ] ).writes.length, 0 );
+	assert.equal( write( [ { sel: '.a', css: { 1440: { display: 'url(x)' } } } ] ).writes.length, 0 );
+	assert.equal( write( [ { sel: '.a', css: { 1440: { display: 'grid' } } } ], 5 ).writes.length, 0 );
+} );
+
+test( 'every stated layout names its parts once and holds only parts it states', () => {
+	const { blocks } = JSON.parse( fs.readFileSync( new URL( '../data/part-layouts.json', import.meta.url ) ) );
+	const { groups } = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ) ) );
+	const known = new Set( Object.values( groups ).flatMap( ( g ) => Object.keys( g.parts ) ) );
+	const flat = ( t ) => ( Array.isArray( t ) ? t.slice( 1 ).flatMap( flat ) : [ t ] );
+	for ( const layout of Object.values( blocks ).flat() ) {
+		const names = Object.keys( layout.parts || {} );
+		for ( const name of [ ...names.flatMap( ( p ) => layout.unions?.[ p ] || [ p ] ), layout.rootPart, layout.contentPart, layout.drawn, layout.repeat, ...Object.keys( layout.hide || {} ), ...Object.keys( layout.quiet || {} ) ].filter( Boolean ) ) {
+			assert.ok( known.has( name ), `${ layout.id }: ${ name } has a locator` );
+		}
+		const kind = [ 'repeat', 'stack', 'wide', 'shows' ].find( ( k ) => layout[ k ] );
+		[ kind && 'repeat' !== kind ? layout[ kind ] : [], layout.beside ?? [] ].flat().forEach( ( name ) => assert.ok( known.has( name ), `${ layout.id }: ${ name } has a locator` ) );
+		if ( ! kind ) {
+			Object.values( layout.own ).forEach( ( t ) => assert.deepEqual( flat( t ).sort(), [ ...names ].sort(), `${ layout.id }: each width places every part once` ) );
+			[ ...( layout.holders || [] ).flatMap( ( h ) => h.parts ), ...( layout.joins || [] ), ...Object.keys( layout.sized || {} ) ].forEach( ( p ) => assert.ok( names.includes( p ), `${ layout.id }: ${ p }` ) );
+		}
+	}
+} );
+
+const STACK = { id: 'rows', stack: [ 'one', 'two' ], root: '.r', own: 8 };
+const stackReads = ( gap ) => ( { one: everyWidth( [ inst( 'a', 0, 0, 100, 40 ) ] ), two: everyWidth( [ inst( 'b', 0, 40 + gap, 100, 40 ) ] ) } );
+test( 'two parts one under the other give the space between rows, where the block keeps another', () => {
+	assert.equal( ruleOf( partLayouts( { layouts: [ STACK ], reads: stackReads( 16.4 ) } ), '.r' )[ 1440 ].gap, '16px' );
+	assert.deepEqual( partLayouts( { layouts: [ STACK ], reads: stackReads( 8 ) } ).rules, [] );
+	assert.deepEqual( partLayouts( { layouts: [ STACK ], reads: stackReads( -40 ) } ).rules, [], 'parts side by side state no space between rows' );
+	assert.deepEqual( partLayouts( { layouts: [ STACK ], reads: { one: stackReads( 16 ).one } } ).rules, [] );
+} );
+
+const WIDE_CARD = { id: 'open', wide: 'form', contentPart: 'room', beside: 'other', root: '.list', others: '.list > .other' };
+test( 'a card drawn right across its room takes the whole row, and the cards beside it go where the draft draws none', () => {
+	const r = ( w, more = {} ) => ( { form: everyWidth( [ inst( 'f', 0, 0, w, 300 ) ] ), room: everyWidth( [ inst( 'r', 0, 0, 800, 900 ) ] ), ...more } );
+	const got = partLayouts( { layouts: [ WIDE_CARD ], reads: r( 800 ) } );
+	assert.equal( ruleOf( got, '.list' )[ 1440 ][ 'grid-template-columns' ], 'minmax(0, 1fr)' );
+	assert.equal( ruleOf( got, '.list > .other' )[ 1440 ].display, 'none' );
+	assert.equal( ruleOf( partLayouts( { layouts: [ WIDE_CARD ], reads: r( 800, { other: everyWidth( [ inst( 'o', 0, 400, 800, 90 ) ] ) } ) } ), '.list > .other' ), undefined, 'a card the draft still draws stays' );
+	assert.deepEqual( partLayouts( { layouts: [ WIDE_CARD ], reads: r( 390 ) } ).rules, [], 'a card in its own column stays there' );
+} );
+
+const SHOWN = { id: 'words', shows: 'field', tag: 'label', css: { '.l': { position: 'static' } } };
+test( 'words kept for screen readers are shown where the draft draws them as a label, and not where it says them inside the field', () => {
+	const r = ( tag ) => ( { field: everyWidth( [ { ...inst( 'f', 0, 0, 100, 20 ), tag } ] ) } );
+	assert.equal( ruleOf( partLayouts( { layouts: [ SHOWN ], reads: r( 'label' ) } ), '.l' )[ 1440 ].position, 'static' );
+	assert.deepEqual( partLayouts( { layouts: [ SHOWN ], reads: r( 'input' ) } ).rules, [] );
+} );

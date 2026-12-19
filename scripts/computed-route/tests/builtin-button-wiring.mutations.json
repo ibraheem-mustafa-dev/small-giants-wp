@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "part-look.mjs",
-		"find": "parts: spec.parts, pages, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } )",
-		"replace": "parts: spec.parts, pages, headed, log } )",
+		"find": "pages, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } ) );",
+		"replace": "pages, headed, log } ) );",
 		"why": "the signed-in views are never hovered"
 	}
 ]

@@ -160,5 +160,6 @@
 		"find": "boxes.every( ( b ) => json( b ) === json( boxes[ 0 ] ) )",
 		"replace": "true",
 		"why": "devices that differ take the desktop box in silence"
-	}
+	},
+	{"file": "lib/fill-part-look-modes.mjs", "find": "if ( ! w.mode && ruled.has( w.attr ) ) {", "replace": "if ( false ) {", "why": "a plain style read holds the setting a rule measured"}
 ]

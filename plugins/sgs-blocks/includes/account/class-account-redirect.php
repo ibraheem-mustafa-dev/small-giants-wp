@@ -6,6 +6,9 @@
  * A mirror serves the signed-out visitor: on a page whose card-view sgs/account block has a sign-in address
  * (`signedOutSignInUrl`), a signed-out visitor is sent to that sign-in page, carrying `redirect_to` back to the page.
  *
+ * With `lostPasswordOnSignInPage` on that card-view block, the lost-password screens show the sign-in page's content at
+ * their own address (`show_sign_in_layout`), so WooCommerce's links, emails and reset cookie stay as they are.
+ *
  * Three hooks use one decision:
  * - `template_redirect`: a signed-in visitor who requests such a page is redirected before any output.
  * - `woocommerce_registration_redirect` and `woocommerce_login_redirect`: when WooCommerce would return the visitor to
@@ -35,6 +38,7 @@ final class Account_Redirect {
 
 	/** Wire WordPress hooks. Called once from sgs-blocks.php. */
 	public static function register(): void {
+		\add_action( 'wp', array( __CLASS__, 'show_sign_in_layout' ) );
 		\add_action( 'template_redirect', array( __CLASS__, 'maybe_redirect' ), 5 );
 		\add_filter( 'woocommerce_registration_redirect', array( __CLASS__, 'after_auth' ), 20, 1 );
 		\add_filter( 'woocommerce_login_redirect', array( __CLASS__, 'after_auth' ), 20, 1 );
@@ -118,7 +122,8 @@ final class Account_Redirect {
 	 * `orders` or `lost-password`; only the names in SIGNED_OUT_REDIRECT_ENDPOINTS still redirect) and has_key (an
 	 * email-verification or reset key in the address, which always stops the redirect) and redirect_to (the `redirect_to`
 	 * the visitor arrived with, already through `wp_validate_redirect`; a same-site address wins over the request address,
-	 * so a link that already says where the visitor is heading, such as checkout's "sign in", keeps its target).
+	 * so a link that already says where the visitor is heading, such as checkout's "sign in", keeps its target) and
+	 * password_reset (WooCommerce's `password-reset` flag: the visitor has just set a new password).
 	 *
 	 * @param array $c Request facts.
 	 * @return string|null
@@ -144,6 +149,11 @@ final class Account_Redirect {
 		$request = (string) ( $c['request_url'] ?? '' );
 		if ( self::same_page( $request, $sign_in ) ) {
 			return null;
+		}
+		// A visitor who has just set a new password goes on to the sign-in page with WooCommerce's own flag, so the "your
+		// password has been reset" notice prints there and not again after signing in.
+		if ( ! empty( $c['password_reset'] ) ) {
+			return $sign_in . ( false === strpos( $sign_in, '?' ) ? '?' : '&' ) . 'password-reset=true';
 		}
 		$back     = $request;
 		$incoming = self::same_site_target( (string) ( $c['redirect_to'] ?? '' ) );
@@ -388,6 +398,7 @@ final class Account_Redirect {
 		$has_key  = isset( $_GET['key'] ) || isset( $_GET['id'] ) || isset( $_GET['show-reset-form'] ) || isset( $_GET['verify'] ) || isset( $_GET['verify_email'] ) || isset( $_GET['token'] );
 		$preview  = \is_preview() || \is_customize_preview() || isset( $_GET['preview'] );
 		$back     = self::incoming_redirect_to( $_GET['redirect_to'] ?? null );
+		$reset    = ! empty( $_GET['password-reset'] );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$current = function_exists( 'WC' ) && \WC()->query ? (string) \WC()->query->get_current_endpoint() : '';
 		return array(
@@ -402,7 +413,57 @@ final class Account_Redirect {
 			'has_endpoint' => $endpoint,
 			'has_key'      => $has_key,
 			'redirect_to'  => $back,
+			'password_reset' => $reset,
 		);
+	}
+
+	/**
+	 * `wp`: on a lost-password screen of the account page whose card-view block has `lostPasswordOnSignInPage` on, the page
+	 * shows the content of the sign-in page that block links to. Only a published page of this site that holds an sgs/account
+	 * block stands in; anything else leaves the account page as it is.
+	 */
+	public static function show_sign_in_layout(): void {
+		if ( \is_admin() || ! \is_singular() || ! function_exists( 'is_wc_endpoint_url' ) || ! \is_wc_endpoint_url( 'lost-password' ) ) {
+			return;
+		}
+		$post = \get_queried_object();
+		if ( ! $post instanceof \WP_Post ) {
+			return;
+		}
+		$content = self::sign_in_layout_content( $post );
+		if ( '' === $content ) {
+			return;
+		}
+		Account_Lost_Password::$on_sign_in_page = true;
+		// The queried post object is the one the loop and the Post Content block read; nothing is saved.
+		$post->post_content = $content;
+		if ( isset( $GLOBALS['wp_query']->posts[0] ) && $GLOBALS['wp_query']->posts[0] instanceof \WP_Post && (int) $GLOBALS['wp_query']->posts[0]->ID === (int) $post->ID ) {
+			$GLOBALS['wp_query']->posts[0]->post_content = $content;
+		}
+		if ( isset( $GLOBALS['post'] ) && $GLOBALS['post'] instanceof \WP_Post && (int) $GLOBALS['post']->ID === (int) $post->ID ) {
+			$GLOBALS['post']->post_content = $content;
+		}
+	}
+
+	/**
+	 * The content of the sign-in page that stands in on an account page's lost-password screens, or ''.
+	 *
+	 * @param \WP_Post $account The account page.
+	 * @return string
+	 */
+	public static function sign_in_layout_content( \WP_Post $account ): string {
+		$blocks = \parse_blocks( (string) $account->post_content );
+		$url    = self::find_in_blocks(
+			$blocks,
+			static fn( array $attrs ): string => empty( $attrs['lostPasswordOnSignInPage'] ) ? '' : self::resolve_sign_in( $attrs ),
+			3
+		);
+		$id   = '' === $url ? 0 : (int) \url_to_postid( (string) strtok( $url, '?' ) );
+		$page = $id > 0 && (int) $account->ID !== $id ? \get_post( $id ) : null;
+		if ( ! $page instanceof \WP_Post || 'publish' !== $page->post_status || '' !== (string) $page->post_password || false === strpos( (string) $page->post_content, 'wp:sgs/account' ) ) {
+			return '';
+		}
+		return (string) $page->post_content;
 	}
 
 	/** `template_redirect`: a signed-in visitor on a page that holds the setting goes to its destination; a signed-out visitor on the card-view account page goes to the sign-in page. */

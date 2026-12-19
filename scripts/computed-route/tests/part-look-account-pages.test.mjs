@@ -8,7 +8,7 @@ import { findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { joinModesAndButtons } from '../lib/fill-builtin-button.mjs';
 import { accountPageModes, dateFormatOf, literal } from '../lib/part-look-account-pages.mjs';
-import { partsOfView, tabRecord, viewInPage } from '../lib/part-look-signed-in.mjs';
+import { partsOfView, readEmptyCard, tabRecord, viewInPage } from '../lib/part-look-signed-in.mjs';
 
 const GROUP = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.accountIn;
 const rowsOf = ( names ) => names.map( ( attr_name ) => ( { attr_name } ) );
@@ -25,7 +25,8 @@ const NAMES = [
 	'orderDetailTotalLabel', 'orderDetailShippingLabel', 'orderDetailShippingFreeText', 'orderDetailSubtotalLabel', 'orderDetailOrderAgain', 'orderDetailOrderAgainLabel', 'orderDetailHelpLabel',
 	'orderDetailHelpText', 'orderDetailWhatsApp', 'orderDetailWhatsAppNumber', 'orderDetailWhatsAppTitle', 'orderDetailWhatsAppText', 'addressEditLabel', 'addressAddLabel', 'addressSameText',
 	'addressHelperText', 'accountMobileLabel', 'accountMobileHint', 'accountMarketingOptInLabel', 'accountPasswordHelper', 'accountFieldsetBorderWidth', 'accountFieldsetPadding',
-	'accountFieldsetMargin', 'accountLegendPadding', 'accountLegendMargin', 'accountLegendRuleWidth', 'accountSectionRuleColour',
+	'accountFieldsetMargin', 'accountFieldsetGap', 'accountLegendPadding', 'accountLegendMargin', 'accountLegendRuleWidth', 'accountSectionRuleColour',
+	'gap', 'addressPairs', 'addressHideFields', 'addressLine1Label', 'addressLine2Label', 'addressCityLabel', 'addressSaveLabel', 'addressCancelLabel', 'accountPasswordPairs', 'accountPasswordHelperPlacement',
 ];
 const KEYS = [ 'signOut', 'shippingAddress', 'billingAddress', 'passwordChange', 'currentPasswordLabel', 'newPasswordLabel', 'confirmPasswordLabel', 'updatePassword' ];
 const run = ( parts, over = {} ) => accountPageModes( { reads: wide( parts ), rows: rowsOf( NAMES ), stringKeys: KEYS, ...over } );
@@ -74,7 +75,8 @@ test( 'the menu: its width and lines where it runs down the side, its lines and 
 	assert.equal( v[ 'strings.signOut' ], 'Sign out' );
 	const bare = values( run( { menuNav: el( 'Orders2 Addresses' ), menuItem: [ el( 'Orders2' ), el( 'Addresses' ) ], menuActive: el( 'Orders2', { styles: { 'box-shadow': 'rgb(0, 0, 0) 3px 3px 0px 0px' } } ) } ) );
 	assert.equal( bare[ 'strings.signOut' ], undefined, 'negative control: nothing after the last tab' );
-	assert.equal( bare.menuActiveIndicatorWidth, undefined, 'a drop shadow is not a line' );
+	assert.deepEqual( bare.menuActiveIndicatorWidth, { desktop: '0px' }, 'a drop shadow is not a line, so the block\'s own line goes' );
+	assert.equal( values( run( { menuNav: el( 'Orders2' ), menuItem: [ el( 'Orders2' ), el( 'Addresses' ) ] } ) ).menuActiveIndicatorWidth, undefined, 'no current tab read, nothing said of its line' );
 } );
 
 test( 'the orders list: date format with its lead words, item counts, the arrow as an icon, joined rows and whole amounts', () => {
@@ -318,6 +320,100 @@ test( 'MUST FAIL: what a view says while empty is read from its template\'s bran
 	assert.equal( await say( card( 'No orders yet.', '<a>Help</a>' ) ), null );
 	assert.equal( await say( card( 'No orders yet.', '<input>' ) ), null );
 	assert.equal( await say( '' ), null );
+	assert.deepEqual( await say( '<sc-if value="{{ none }}"><div><p>No orders yet.</p><button>Shop</button></div></sc-if>' ), [ '', 'No orders yet.', 'Shop' ], 'one line alone is the line, not a heading' );
+	assert.equal( await say( '<sc-if value="{{ none }}"><div><button>Shop</button><p>No orders yet.</p></div></sc-if>' ), null, 'words after the button are no such card' );
 	assert.deepEqual( tabRecord( {}, false, [ 'x' ] ).empty, [ 'x' ] );
 	assert.equal( 'empty' in tabRecord( {}, false, null ), false );
+} );
+
+test( 'MUST FAIL: the card a list gives way to is put beside the list as the template writes it, and taken away again', async () => {
+	const open = async ( branch ) => {
+		await tab.setContent( '<main><nav><button>a</button></nav><div data-dc-tpl="1">Orders</div></main>' );
+		await tab.evaluate( ( b ) => {
+			window.__dcRootName = () => 'R';
+			window.__dcAnnotatedTemplate = () => `<div data-dc-tpl="1">${ b }</div>`;
+		}, branch );
+		return tab.evaluate( viewInPage, { show: 'on' } );
+	};
+	const drawn = () => tab.evaluate( () => [ ...document.querySelectorAll( '[data-dc-tpl="7"]' ) ].map( ( e ) => e.textContent ) );
+	const card = ( style ) => `<sc-if value="{{ none }}"><div data-dc-tpl="7" style="${ style }"><p>No orders yet.</p><button onclick="{{ go }}">Shop</button></div></sc-if>`;
+	assert.deepEqual( await open( card( 'padding:8px' ) ), { tpl: '7', host: null } );
+	assert.deepEqual( await drawn(), [ 'No orders yet.Shop' ] );
+	assert.equal( await tab.evaluate( viewInPage, { show: 'off' } ), null );
+	assert.deepEqual( await drawn(), [] );
+	assert.equal( await open( card( 'padding:{{ pad }}' ) ), null, 'a look the draft fills in cannot be read from its template' );
+	assert.deepEqual( await drawn(), [] );
+	assert.equal( await open( '' ), null );
+} );
+
+test( 'MUST FAIL: a view whose heading and cards stand straight in the content has its empty card beside them, in the branch that holds them', async () => {
+	await tab.setContent( '<main><nav><button>a</button></nav><div data-dc-tpl="1"><h2 data-dc-tpl="2">Orders</h2><div data-dc-tpl="3">MM-1</div></div></main>' );
+	await tab.evaluate( () => {
+		window.__dcRootName = () => 'R';
+		const none = ( words, n ) => `<sc-if value="{{ none }}"><div data-dc-tpl="${ n }">${ words } <a>Shop</a></div></sc-if>`;
+		window.__dcAnnotatedTemplate = () => `<div data-dc-tpl="1"><sc-if value="{{ a }}"><h2 data-dc-tpl="2">Orders</h2><sc-for><div data-dc-tpl="3">{{ no }}</div></sc-for>${ none( 'No orders yet.', 7 ) }</sc-if><sc-if value="{{ b }}"><h2 data-dc-tpl="4">Saved</h2>${ none( 'Nothing saved.', 8 ) }</sc-if></div>`;
+	} );
+	assert.deepEqual( ( await tab.evaluate( viewInPage ) ).empty, [ '', 'No orders yet.', 'Shop' ], 'this view\'s card, not the other view\'s' );
+	assert.deepEqual( await tab.evaluate( viewInPage, { show: 'on' } ), { tpl: '7', host: null } );
+	await tab.evaluate( viewInPage, { show: 'off' } );
+	assert.equal( await tab.evaluate( () => document.querySelectorAll( '[data-dc-tpl="7"]' ).length ), 0 );
+} );
+
+test( 'MUST FAIL: the empty card is read in the tab that has one, with the parts inside it, only where no tab drew it', async () => {
+	const run1 = async ( over = {} ) => {
+		const did = [];
+		const ok = await readEmptyCard( {
+			card: 'none', parts: { none: {}, words: { sameViewAs: 'none' }, rows: {} }, filled: {}, tabs: [ { empty: null }, { empty: [ 'a', 'b', 'c' ] } ],
+			open: async ( i ) => did.push( `open ${ i }` ), show: async ( on ) => ( did.push( `show ${ on }` ), on ? { tpl: '7' } : null ), read: async ( view, names, at ) => did.push( `${ view } ${ names } ${ at.tpl }` ), ...over,
+		} );
+		return [ ok, did ];
+	};
+	assert.deepEqual( await run1(), [ true, [ 'open 1', 'show true', 'empty none,words 7', 'show false' ] ] );
+	assert.deepEqual( await run1( { filled: { none: 'tab 2' } } ), [ false, [] ], 'a tab drew it already' );
+	assert.equal( ( await run1( { filled: { none: 'empty' } } ) )[ 0 ], true, 'the next width reads it again' );
+	assert.deepEqual( await run1( { tabs: [ { empty: null } ] } ), [ false, [] ] );
+	assert.deepEqual( await run1( { card: null } ), [ false, [] ] );
+	const bare = await run1( { show: async () => null } );
+	assert.deepEqual( bare, [ false, [ 'open 1' ] ], 'a card that cannot be shown is not read' );
+} );
+
+test( 'a password card with no line of its own: the spaces under its heading and between its boxes', () => {
+	const at = ( x, y, w, h ) => el( '', { box: { x, y, w, h } } );
+	const card = ( over ) => values( run( { detailsFormBox: at( 0, 0, 600, 400 ), accountSection: at( 28, 28, 200, 26 ), detailsCurrentLabel: at( 28, 72, 260, 76 ), detailsNewLabel: at( 306, 72, 260, 76 ), ...over } ) );
+	assert.equal( card( {} ).accountLegendMargin.desktop.bottom, '18px' );
+	assert.deepEqual( card( {} ).accountFieldsetGap, { desktop: '18px' } );
+	assert.deepEqual( card( { detailsNewLabel: at( 28, 164, 260, 76 ) } ).accountFieldsetGap, { desktop: '16px' }, 'boxes under one another' );
+	assert.equal( card( { detailsCurrentLabel: at( 300, 28, 260, 76 ) } ).accountLegendMargin, undefined, 'a heading beside its boxes has no space under it' );
+	assert.equal( card( { accountSectionRule: at( 0, 0, 600, 1 ) } ).accountFieldsetGap, undefined, 'a group with a line is read by its line' );
+} );
+
+test( 'the space between the menu and the view beside it', () => {
+	const at = ( x ) => values( run( { menuNav: el( 'Orders Addresses', { box: { x: 0, y: 0, w: 220, h: 300 } } ), menuItem: [ el( 'Orders' ), el( 'Addresses' ) ], accountContent: el( '', { box: { x, y: 0, w: 700, h: 900 } } ) }, { tabs: { 1440: [ { label: 'Orders', top: 0 }, { label: 'Addresses', top: 60 } ] } } ) ).gap;
+	assert.deepEqual( at( 268 ), { desktop: '48px' } );
+	assert.equal( at( 0 ), undefined, 'a view under the menu states no space beside it' );
+} );
+
+const field = ( label, x, y ) => el( label, { box: { x, y, w: 200, h: 60 } } );
+const ADDRESS = { addressCard: el( 'Delivery' ), addressFullNameField: field( 'Full name', 0, 0 ), addressLine1Field: field( 'Address line 1', 0, 80 ), addressLine2Field: field( 'Address line 2 (optional)', 0, 160 ), addressTownField: field( 'Town or city', 0, 240 ), addressPostcodeField: field( 'Postcode', 216, 240 ), addressSaveButton: el( 'Save address' ), addressCancel: el( 'Cancel' ) };
+test( 'the address form: its words, the fields that share a row, the fields the draft does not ask for; the country is never one', () => {
+	const r = run( ADDRESS );
+	const v = values( r );
+	assert.equal( v.addressPairs, 'city, postcode' );
+	assert.equal( v.addressHideFields, 'company, state, phone' );
+	assert.equal( v.addressLine1Label, 'Address line 1' );
+	assert.equal( v.addressCityLabel, 'Town or city' );
+	assert.equal( v.addressSaveLabel, 'Save address' );
+	assert.equal( v.addressCancelLabel, 'Cancel' );
+	assert.ok( r.gaps.some( ( g ) => /whole name in one field/.test( g.what ) ) );
+	const all = values( run( { ...ADDRESS, addressFirstField: field( 'First', 0, 0 ), addressPostcodeField: field( 'Postcode', 0, 320 ), addressCompanyField: field( 'Company', 0, 400 ), addressCountyField: field( 'County', 0, 480 ), addressPhoneField: field( 'Phone', 0, 560 ) } ) );
+	assert.equal( all.addressPairs, undefined );
+	assert.equal( all.addressHideFields, undefined );
+	assert.equal( values( run( { addressCard: el( 'Delivery' ) } ) ).addressHideFields, undefined, 'a form the read never opened hides nothing' );
+} );
+
+test( 'the password boxes: which two share a row, and the side the helper line is on', () => {
+	const p = ( a, b, c, helper ) => values( run( { detailsCurrentLabel: field( 'Current', ...a ), detailsNewLabel: field( 'New', ...b ), ...( c ? { detailsConfirmLabel: field( 'Again', ...c ) } : {} ), 'password-helper': el( 'At least 8', { box: { x: 0, y: helper, w: 400, h: 20 } } ) } ) );
+	assert.deepEqual( ( ( v ) => [ v.accountPasswordPairs, v.accountPasswordHelperPlacement ] )( p( [ 0, 0 ], [ 216, 0 ], null, 70 ) ), [ 'current-new', 'below-fields' ] );
+	assert.deepEqual( ( ( v ) => [ v.accountPasswordPairs, v.accountPasswordHelperPlacement ] )( p( [ 0, 30 ], [ 0, 100 ], [ 216, 100 ], 0 ) ), [ 'new-repeat', undefined ] );
+	assert.equal( p( [ 0, 30 ], [ 0, 100 ], [ 0, 170 ], 0 ).accountPasswordPairs, undefined );
 } );

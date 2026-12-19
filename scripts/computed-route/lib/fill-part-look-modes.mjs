@@ -144,6 +144,9 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 		// The rules' values and the look values. A look Fill's own pairing read on a node stays that pairing's there, and a built-in
 		// button preset is lib/fill-preset.mjs's.
 		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );
+		// A setting a mode rule writes holds the rule's value: the rule measured what the setting does (the space between two parts), where the
+		// look is one element's own style (a heading's margin of 0).
+		const ruled = new Set( decided.filter( ( w ) => w.mode ).map( ( w ) => w.attr ) );
 		recs.forEach( ( rec ) => ( r.build.writes || [] ).filter( ( w ) => w.preset && ! w.siteOption ).forEach( ( w ) => keep( w, rec, 'preset' ) ) );
 		const group = recs.length > 1 ? instanceOf( surface, block ) : null;
 		const plan = group ? instancePlan( { blocks: recs.map( ( rec ) => flat[ rec.index ].attributes || {} ), spec: group.spec, owners: group.owners, writes: decided, rows: group.rows } ) : null;
@@ -161,6 +164,10 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 				const key = dot < 0 ? null : w.attr.slice( dot + 1 );
 				if ( plan && ! plan.takes( top, i ) ) {
 					keep( w, rec, 'other-instance' );
+					continue;
+				}
+				if ( ! w.mode && ruled.has( w.attr ) ) {
+					keep( w, rec, 'rule' );
 					continue;
 				}
 				if ( ! w.mode && pairedByFill( block, w, rec ) ) {
@@ -209,8 +216,9 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 }
 
 // Why a value part-look read is written by nobody here (modeWrites `kept`): Fill's own pairing read the part on that node, the node
-// already holds the same value, the value belongs to a built-in button's preset, or another node of the block draws the part.
-export const KEPT_REASONS = [ 'main-reader', 'equal', 'preset', 'other-instance' ];
+// already holds the same value, the value belongs to a built-in button's preset, another node of the block draws the part, or a mode rule
+// writes the setting.
+export const KEPT_REASONS = [ 'main-reader', 'equal', 'preset', 'other-instance', 'rule' ];
 
 // The kept `main-reader` rows Fill's own pairing left no record of: no write of the setting on the node, and no row on an element the
 // setting paints naming one of its properties. rows: every unwritten record of the run ({ node, slot, property or prop }); calOf( block ): its
@@ -290,7 +298,7 @@ export const settingDeclared = ( db ) => ( block, attr ) => !! db.prepare( 'SELE
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], layouts: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -314,10 +322,13 @@ export async function partLookModeWrites( o ) {
 		return [ w.surface, { node: w.node, located: s.located, sizes: Object.fromEntries( ( s.build?.noSetting || [] ).filter( ( n ) => 'font-size' === n.property && 'rest' === ( n.state ?? 'rest' ) ).map( ( n ) => [ n.part, n.draft ] ) ) } ];
 	} ) );
 	const cssLooks = ok.filter( ( w ) => ! w.cross ).flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.cssLooks || [] ).map( ( l ) => ( { surface: w.surface, ...l } ) ) );
+	// The arrangements a block's own parts take from the draft (lib/fill-part-layout.mjs), for the same writer.
+	const layouts = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.partLayout?.rules?.length ).map( ( w ) => ( { surface: w.surface, block: report.surfaces[ w.surface ].block, rules: report.surfaces[ w.surface ].partLayout.rules } ) );
+	const layoutNotes = ok.flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.partLayout?.notes || [] ).map( ( n ) => `part-look ${ w.surface }: ${ n }` ) );
 	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
 	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
 	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
-	return { ...got, placed, cssLooks, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, placed, cssLooks, layouts, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

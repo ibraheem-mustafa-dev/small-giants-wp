@@ -739,7 +739,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 				x && ! done.includes( x ) && done.push( x );
 			}
 		} else if ( loc.sameAs ) {
-			done = spec.anchors[ loc.sameAs ] ? anchorEls( loc.sameAs ) : locate( spec.parts[ loc.sameAs ], `p:${ loc.sameAs }` );
+			done = spec.anchors[ loc.sameAs ] || spec.pins?.[ loc.sameAs ] ? anchorEls( loc.sameAs ) : locate( spec.parts[ loc.sameAs ], `p:${ loc.sameAs }` );
 		} else if ( loc.any ) {
 			done = [];
 			for ( const [ i, alt ] of loc.any.entries() ) {

@@ -1,0 +1,18 @@
+[
+	{"file": "lib/fill-part-layout.mjs", "find": "|| signature( tree ) !== signature( own )", "replace": "|| true", "why": "a draft drawn as the block draws gets rules"},
+	{"file": "lib/fill-part-layout.mjs", "find": "css.forEach( released );", "replace": "", "why": "a wide screen's seat stays on a narrow one"},
+	{"file": "lib/fill-part-layout.mjs", "find": "Object.keys( b.parts ).length - Object.keys( a.parts ).length", "replace": "0", "why": "the first root is read though it holds one part"},
+	{"file": "lib/fill-part-layout.mjs", "find": "box: around( list.map( ( i ) => i.box ) )", "replace": "box: list[ 0 ].box", "why": "a part drawn as lines is its first line"},
+	{"file": "lib/fill-part-layout.mjs", "find": "parts[ p ].inst.key === hold.inst.key || inside( hold.inst, parts[ p ].inst )", "replace": "true", "why": "boxes that stand apart are joined"},
+	{"file": "lib/fill-part-layout.mjs", "find": "'border-bottom': last ? side( 'bottom' ) : '0'", "replace": "'border-bottom': side( 'bottom' )", "why": "a line runs across the joined card"},
+	{"file": "lib/fill-part-layout.mjs", "find": "0 === c.a ? 'transparent' : toHex( c )", "replace": "toHex( c )", "why": "a clear ground is painted black"},
+	{"file": "lib/fill-part-layout.mjs", "find": "filter( ( [ part ] ) => ! drawnAnywhere( reads, part ) )", "replace": "filter( () => true )", "why": "a part the draft draws is hidden"},
+	{"file": "lib/fill-part-layout.mjs", "find": "|| resized.length > 0", "replace": "", "why": "a picture keeps the block's size"},
+	{"file": "lib/fill-part-layout.mjs", "find": "( 'all' === own.columns ? list.length : own.columns ) !== got.columns ||", "replace": "", "why": "steps in other columns are left as they are"},
+	{"file": "lib/fill-part-css.mjs", "find": "LAYOUT_WRITES.has( d.property ) &&", "replace": "", "why": "a layout rule writes any property"},
+	{"file": "lib/fill-part-css.mjs", "find": "layouts.forEach( ( l ) => byBlock.has( l.block ) || byBlock.set( l.block, [] ) );", "replace": "", "why": "a block with a layout and no loose look gets nothing"},
+	{"file": "lib/fill-part-layout.mjs", "find": "space >= 0 &&", "replace": "", "why": "fields side by side give a space between rows"},
+	{"file": "lib/fill-part-layout.mjs", "find": "box.w >= room.w - TOL", "replace": "true", "why": "a card in its own column takes the whole row"},
+	{"file": "lib/fill-part-layout.mjs", "find": "drawnAnywhere( reads, layout.beside ) ||", "replace": "", "why": "a card the draft draws beside the open one is hidden"},
+	{"file": "lib/fill-part-layout.mjs", "find": "( i ) => layout.tag === i.tag", "replace": "() => true", "why": "a label is shown where the draft says it inside the field"}
+]

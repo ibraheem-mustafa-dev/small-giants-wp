@@ -43,6 +43,12 @@
 	list-style: none;
 }
 
+/* -- Page blocks that follow the two form tabs (Show to: the Sign in / Create account tab is open) -- */
+body:has([data-sgs-auth-tab="register"][aria-selected="true"]) .sgs-with-sign-in-tab.sgs-with-sign-in-tab,
+body:not(:has([data-sgs-auth-tab="register"][aria-selected="true"])) .sgs-with-register-tab.sgs-with-register-tab {
+	display: none !important; /* Over any display a block's own scoped rule sets. */
+}
+
 /* -- Menu (sidebar layout, desktop) -------------------------------------- */
 .sgs-account__wc {
 	display: block;
@@ -512,6 +518,15 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	margin-inline: auto;
 }
 
+/* A lost-password view on the sign-in page's layout sits in the sign-in card, so its form draws no frame of its own. */
+.sgs-account__lost-card form.woocommerce-ResetPassword {
+	max-width: none;
+	padding: 0;
+	border-width: 0;
+	border-radius: 0;
+	background: none;
+}
+
 /* -- Signed-out card (signedOutView "card") -------------------------------- */
 /* The auth card carries the card chrome: the signed-out card, and in tabs layout the container holding the tabs and
    the open form. Fill, border colour, corner radius, shadow and padding are its own settings (render.php scoped CSS);
@@ -732,6 +747,10 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 
 .sgs-account__header-backline {
 	margin: 1rem 0 0;
+}
+
+.sgs-account__header-backline--above {
+	margin: 0 0 1rem;
 }
 
 .sgs-account__header-meta {

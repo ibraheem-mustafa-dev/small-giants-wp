@@ -1,0 +1,14 @@
+[
+	{"file": "lib/part-layout.mjs", "find": "across.widest > down.widest ?", "replace": "true ?", "why": "a column of parts beside each other by chance is cut across first"},
+	{"file": "lib/part-layout.mjs", "find": "kids.includes( null ) ? null :", "replace": "false ? null :", "why": "an overlap inside the arrangement goes unseen"},
+	{"file": "lib/part-layout.mjs", "find": "flatMap( ( k ) => ( k.dir === dir ? k.kids : [ k ] ) );\n\treturn kids.length > 1", "replace": "flatMap( ( k ) => [ k ] );\n\treturn kids.length > 1", "why": "a row inside a row differs from the same row"},
+	{"file": "lib/part-layout.mjs", "find": "Math.max( k.after?.[ n.dir ] ?? -Infinity,", "replace": "Math.max( -Infinity,", "why": "what the draft draws between two parts leaves a hole"},
+	{"file": "lib/part-layout.mjs", "find": "&& d.x < k.box.x + k.box.w &&", "replace": "&&", "why": "a thing beside a part counts as above it"},
+	{"file": "lib/part-layout.mjs", "find": "after <= TOL ? 'end'", "replace": "false ? 'end'", "why": "a part at the far edge is put at the start"},
+	{"file": "lib/part-layout.mjs", "find": "moved ? { order: String( i + 1 ) } : {}", "replace": "{}", "why": "a line keeps the block's order"},
+	{"file": "lib/part-layout.mjs", "find": "const apart = fills &&", "replace": "const apart =", "why": "a line that does not fill its place is pushed apart"},
+	{"file": "lib/part-layout.mjs", "find": "return new Set( [ w.length - 1 ] );", "replace": "return new Set( [ 0 ] );", "why": "a badge beside a title is pushed to the far side"},
+	{"file": "lib/part-layout.mjs", "find": "pushed ? gaps.indexOf( widest ) :", "replace": "", "why": "the widest part takes the room of a pushed row"},
+	{"file": "lib/part-layout.mjs", "find": "const beside = rowsOf( n ) < at.rows;", "replace": "const beside = false;", "why": "a column beside a longer one does not line up with it"},
+	{"file": "lib/part-layout.mjs", "find": "boxes.some( ( b ) => ! near( b.w, boxes[ 0 ].w ) ) ? null :", "replace": "false ? null :", "why": "unequal boxes are read as equal columns"}
+]

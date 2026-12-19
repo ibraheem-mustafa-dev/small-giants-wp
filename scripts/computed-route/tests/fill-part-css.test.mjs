@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { cssValue, iconRule, lineDrawn, needed, partCssWrites, partSelector, stated, textRound } from '../lib/fill-part-css.mjs';
 import fs from 'node:fs';
+import { loadChromium } from '../lib/fill-read.mjs';
 import { ICON_MARK, cssLooksOf, iconMarkOf } from '../lib/fill-part-look.mjs';
 
 const W = [ 1440, 768, 375 ];
@@ -53,6 +54,17 @@ test( 'a phone value that differs is written in the phone range only', () => {
 	const r = run( [ look( 'pill', 'padding', { 1440: { top: 5, right: 9, bottom: 5, left: 9 }, 768: { top: 5, right: 9, bottom: 5, left: 9 }, 375: { top: 2, right: 2, bottom: 2, left: 2 } } ) ] );
 	assert.match( r.css, /padding: 5px 9px 5px 9px; \} @media \(max-width: 767px\) \{ & \.sgs-account__pill\.sgs-account__pill \{ padding: 2px; \} \}$/ );
 	assert.equal( r.css.match( /@media/g ).length, 1 );
+} );
+
+test( 'MUST FAIL: the box of an element two parts are read from is written on the part whose settings paint a box', () => {
+	const line = look( 'a', 'border-style', 'dashed', { at: [ 'E1' ], shares: [ 'box' ] } );
+	const width = ( l ) => ( { ...l, property: 'border-width', draft: at( { top: 2, right: 2, bottom: 2, left: 2 } ) } );
+	const card = look( 'box', 'border-style', 'dashed', { at: [ 'E1' ], shares: [ 'a' ] } );
+	const r = run( [ line, width( line ), card, width( card ) ] );
+	assert.match( r.css, /sgs-account__box\.sgs-account__box \{ border-style: dashed; border-width: 2px; \}/ );
+	assert.doesNotMatch( r.css, /sgs-account__a\b/ );
+	assert.equal( run( [ look( 'pill', 'color', '#6F6152', { at: [ 'E2' ], shares: [ 'two' ] } ) ] ).writes.length, 0, 'a setting of the other part on the element holds its colour' );
+	assert.match( run( [ { ...line, shares: [] }, width( { ...line, shares: [] } ) ] ).css, /sgs-account__a/, 'a part alone on its element keeps its box' );
 } );
 
 test( 'a look a placed setting paints is left to the setting; a hover setting holds nothing at rest', () => {
@@ -146,6 +158,9 @@ test( 'a look names the draft elements it was read from and the parts that share
 	const i = ( named ) => ( { named, styles: {} } );
 	const [ l, ...more ] = cssLooksOf( { block: 'sgs/account', build: { noSetting: [ { part: 'form', property: 'padding', draft: at( null ) }, { part: 'form', property: 'color', state: 'hover' } ] }, live: { form: '.f' }, reads: { form: { 1440: [ i( 'E1' ) ] }, cell: { 375: [ i( 'E1' ), i( 'E2' ) ] }, far: { 1440: [ i( 'E3' ) ] } } } );
 	assert.equal( more.length, 0, 'a hover look is no resting one' );
+	const save = { block: 'sgs/account', build: { noSetting: [ { part: 'save', property: 'color', draft: at( null ) } ] }, live: { save: '.s' }, reads: {} };
+	assert.equal( cssLooksOf( save ).length, 1 );
+	assert.equal( cssLooksOf( { ...save, beyond: { save: { selector: '.s', whole: true } } } ).length, 0, 'a part written whole has no second rule from its own rows' );
 	assert.deepEqual( [ l.at, l.shares, l.selector ], [ [ 'E1' ], [ 'cell' ], '.f' ] );
 } );
 
@@ -155,6 +170,53 @@ test( 'MUST FAIL: the order page\'s totals box is written on its own selector, a
 	const r = run( [ look( 'orderDetailBox', 'font-size', 16, { beyond: true, selector: LIVE.orderDetailBox } ), look( 'orderDetailTotalBox', 'font-size', 14, { beyond: true, selector: LIVE.orderDetailTotalBox } ), look( 'orderDetailTotalBox', 'color', '#5E584F', { beyond: true, selector: LIVE.orderDetailTotalBox } ) ], { sheet: [ { selectors: [ '.sgs-account__od-box' ], body: 'font-size: 14px' } ] } );
 	assert.match( r.css, /& \.sgs-account__od-box\.sgs-account__od-box \{ font-size: 16px; \}/ );
 	assert.match( r.css, /& \.sgs-account__od-box\.sgs-account__od-box:not\(\.sgs-account__od-box--text\) \{ font-size: 14px; color: #5E584F; \}/i );
+} );
+
+test( 'MUST FAIL: a rule on a state named by an attribute beats the rule on the part at rest', () => {
+	assert.match( run( [ look( 'pill', 'color', '#6F6152', { beyond: true, selector: '.sgs-account__tab[aria-current="page"]' } ) ] ).css, /\.sgs-account__tab\.sgs-account__tab\[aria-current="page"\] \{/ );
+} );
+
+test( 'MUST FAIL: rules sharing one query paint as a query per rule does, on an element several of them match', async () => {
+	const { rulesText } = await import( '../lib/fill-part-css.mjs' );
+	const browser = await ( await loadChromium() ).chromium.launch();
+	try {
+		const page = await browser.newPage();
+		let seed = 7;
+		const pick = ( l ) => l[ ( seed = ( seed * 1103515245 + 12345 ) % 2147483648 ) % l.length ];
+		const VALUES = { display: [ 'grid', 'flex', 'block' ], 'grid-area': [ '1 / 2 / span 1 / span 1', '2 / 1 / span 1 / span 2', '3 / 1 / span 2 / span 1' ], 'grid-column': [ '1 / -1', '2 / 3' ], margin: [ '0', '4px', '8px 0 0 0' ], 'align-self': [ 'stretch', 'start', 'center' ], 'justify-self': [ 'stretch', 'start', 'end' ], gap: [ '0', '6px' ], padding: [ '1px', '2px' ] };
+		const PROPS = [ 'display', 'grid-row-start', 'grid-row-end', 'grid-column-start', 'grid-column-end', 'margin-top', 'margin-left', 'align-self', 'justify-self', 'row-gap', 'padding-top' ];
+		const areaEnd = ( v ) => ( 'span 1' === v ? 'auto' : v );
+		const painted = async ( css ) => {
+			await page.setContent( `<style>${ css.replaceAll( '& ', '#r ' ) }</style><div id="r"><i class="a b c"></i><i class="a b"></i><i class="b c"></i><i class="a c"></i></div>` );
+			const out = [];
+			for ( const width of [ 1440, 900, 375 ] ) {
+				await page.setViewportSize( { width, height: 600 } );
+				out.push( ( await page.evaluate( ( props ) => [ ...document.querySelectorAll( 'i' ) ].map( ( e ) => props.map( ( p ) => getComputedStyle( e ).getPropertyValue( p ) ) ), PROPS ) ).map( ( l ) => l.map( areaEnd ) ) );
+			}
+			return out;
+		};
+		let shorter = 0;
+		for ( let n = 0; n < 30; n++ ) {
+			const rules = [ [ 'a', 'grid-area' ], [ 'b', 'grid-column' ], [ 'c', 'grid-area' ], [ 'a.b', 'grid-column' ], [ 'c', 'grid-column' ] ].map( ( [ sel, skip ] ) => ( { sel: `.${ sel }`, props: Object.keys( VALUES ).filter( ( p ) => p !== skip && pick( [ 0, 1, 1 ] ) ).map( ( property ) => ( { property, values: pick( [ { 1440: 1, 768: 1, 375: 1 }, { 1440: 1 }, { 768: 1 }, { 375: 1 } ] ) } ) ).map( ( d ) => ( { property: d.property, values: Object.fromEntries( Object.keys( d.values ).map( ( w ) => [ w, pick( VALUES[ d.property ] ) ] ) ) } ) ) } ) );
+			const alone = rules.map( ( { sel, props } ) => [ [ 1440, '' ], [ 768, '@media (min-width: 768px) and (max-width: 1023px)' ], [ 375, '@media (max-width: 767px)' ] ].map( ( [ w, q ] ) => {
+				const rule = `& ${ sel } { ${ props.filter( ( d ) => d.values[ w ] && ( 1440 === w || d.values[ w ] !== d.values[ 1440 ] ) ).map( ( d ) => `${ d.property }: ${ d.values[ w ] }` ).join( '; ' ) } }`;
+				return q ? `${ q } { ${ rule } }` : rule;
+			} ).join( ' ' ) ).join( ' ' );
+			const together = rulesText( rules );
+			assert.deepEqual( await painted( together ), await painted( alone ), `${ together }\n--\n${ alone }` );
+			shorter += together.length < alone.length ? 1 : 0;
+		}
+		assert.equal( shorter, 30 );
+	} finally {
+		await browser.close();
+	}
+} );
+
+test( 'the tablet and phone values that agree share one query, and a placed part is written in its short form', async () => {
+	const { rulesText } = await import( '../lib/fill-part-css.mjs' );
+	const d = ( property, wide, tablet, phone ) => ( { property, values: { 1440: wide, 768: tablet, 375: phone } } );
+	assert.equal( rulesText( [ { sel: '.a', props: [ d( 'gap', '4px', '2px', '2px' ) ] } ] ), '& .a { gap: 4px; } @media (max-width: 1023px) { & .a { gap: 2px; } }' );
+	assert.equal( rulesText( [ { sel: '.a', props: [ d( 'grid-area', '1 / 3 / span 2 / span 1', '1 / 3 / span 2 / span 1', '1 / 3 / span 2 / span 1' ), d( 'align-self', 'center', 'center', 'center' ), d( 'justify-self', 'start', 'start', 'start' ) ] } ] ), '& .a { grid-area: 1 / 3 / span 2; place-self: center start; }' );
 } );
 
 const MARK = { side: 'before', w: 13, h: 13, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#000" stroke-width="2"></path></svg>' };

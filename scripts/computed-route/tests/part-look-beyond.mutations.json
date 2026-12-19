@@ -1,0 +1,12 @@
+[
+	{"file": "lib/part-look-beyond.mjs", "find": "const WIDEST = 1440;", "replace": "const WIDEST = 375;", "why": "a single value is written for phones only"},
+	{"file": "lib/part-look-beyond.mjs", "find": "return keys.length > 2 && 1 === alone.length && 2 === new Set( keys ).size ? alone[ 0 ] : -1;", "replace": "return alone.length ? alone[ 0 ] : -1;", "why": "any difference between copies names an odd one"},
+	{"file": "lib/part-look-beyond.mjs", "find": "! like || ! same(", "replace": "true || ! same(", "why": "a look the other part already paints is written again"},
+	{"file": "lib/part-look-beyond.mjs", "find": "( whole || base?.some( ( b ) => b.property === property ) ) &&", "replace": "whole &&", "why": "a look the part takes off stays"},
+	{"file": "lib/part-look-beyond.mjs", "find": "i >= 0 && looks.splice( i, 1 );", "replace": "", "why": "the odd copy's look is written on every copy"},
+	{"file": "lib/part-look-beyond.mjs", "find": "&& ! /[\\p{L}\\p{N}]/u.test( sign )", "replace": "", "why": "a step's number is drawn as a sign"},
+	{"file": "lib/part-look-beyond.mjs", "find": "own >= room - TOL ? 'flex' : 'inline-flex'", "replace": "own >= room - TOL ? 'inline-flex' : 'inline-flex'", "why": "a button right across its box hugs its words"},
+	{"file": "lib/part-look-beyond.mjs", "find": "return drawn ? { property, draft } : null;", "replace": "return { property, draft };", "why": "an unstated size is written"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "if ( opener && kept( part ) && await click( opener.key ) ) {", "replace": "if ( opener ) {", "why": "a view that never opened is read"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "opener && kept( part ) &&", "replace": "opener &&", "why": "another tab's control is clicked, and may lead off the page"}
+]
