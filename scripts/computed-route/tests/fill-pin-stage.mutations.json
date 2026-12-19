@@ -1,0 +1,152 @@
+[
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "r.styles[ p ] = used[ p ];",
+  "replace": "",
+  "why": "the root would keep the track's 0 margins and draw its stage inside the column"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "mine && ( undefined !== held ? ( mine[ p ] = held ) : delete mine[ p ] );",
+  "replace": "",
+  "why": "the root's declared margin would still say 0, so the full-bleed calc form is lost"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "reads.sweep?.[ root.id ] && delete reads.sweep[ root.id ][ p ];",
+  "replace": "",
+  "why": "the track's constant sweep would still tell the resolver the margin never changes"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "if ( ! SIDES.some( ( p ) => Math.abs( px( s.styles[ p ] ) ) > PX_TOL ) ) {",
+  "replace": "if ( false ) {",
+  "why": "a stage with no side margin would still rewrite the root's"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "false === s.inFlow || ",
+  "replace": "",
+  "why": "an out-of-flow stage would give its margins to the root"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "rec.targets = rec.targets.filter( ( t ) => PIN_STAGE_SLOT !== t.slot );",
+  "replace": "",
+  "why": "the stage would stay a target and be resolved as a part of its own"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "reads.widths[ w ] && delete reads.widths[ w ][ stage.id ];",
+  "replace": "",
+  "why": "the stage's reads would stay in the draft reads"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "if ( refOf && flat?.[ rec.index ] ) {",
+  "replace": "if ( false ) {",
+  "why": "the margins Fill writes would not be named in the ledger, so Solve would set them back to 0"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "return entries.some( same ) ? [] : [",
+  "replace": "return [",
+  "why": "each run would add the same ledger entry again"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "const stated = [ ...new Set( widths.flatMap( ( w ) => [ w, ...( WALKED[ w ] ?? [] ).filter( ( x ) => ! read.includes( x ) ) ] ) ) ].sort( ( a, b ) => a - b );",
+  "replace": "const stated = [ ...new Set( widths ) ].sort( ( a, b ) => a - b );",
+  "why": "the walker's 1920 read would not be covered"
+ },
+ {
+  "file": "lib/fill-skeleton.mjs",
+  "find": "if ( undefined !== node.draftStage && ( undefined === node.draftRef || finderProblem( node.draftStage ) ) ) {",
+  "replace": "if ( false ) {",
+  "why": "a malformed stage finder would reach Fill"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "if ( ! s.parentBox || ! box ) {",
+  "replace": "if ( true ) {",
+  "why": "the root would take the computed right margin 0 and draw 100px short of the screen's right edge"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "s.parentBox.x + s.parentBox.w - ( box.x + box.w )",
+  "replace": "s.parentBox.x - box.x",
+  "why": "the right margin would be measured from the wrong edge"
+ },
+ {
+  "file": "lib/fill-read-collect.mjs",
+  "find": "snap.parentBox = {",
+  "replace": "snap.parentBox2 = {",
+  "why": "the page read would not carry the parent's content box"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "${ property } of ${ value } at ${ stated.join( ', ' ) }`",
+  "replace": "`",
+  "why": "a second margin of the same property would be dropped from the ledger file as a repeat"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "formula && ( rec.pinStage = { formula, widths: copied.map( ( c ) => Number( c.w ) ) } );",
+  "replace": "",
+  "why": "the margin would stay the px read at 1440, short of the screen's edge at any other width"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "if ( ! m || ! stages.length ) {",
+  "replace": "if ( ! m ) {",
+  "why": "a stage read nowhere would give a formula"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "stages.every( ( s ) => s.parentBox && Math.abs(",
+  "replace": "stages.every( ( s ) => Math.abs(",
+  "why": "a formula with no parent box to prove it would be trusted"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "Math.abs( ( a / 100 ) * s.parentBox.w - ( b / 100 ) * s.w - s.left ) <= PX_TOL &&",
+  "replace": "",
+  "why": "a left margin the formula does not give would pass"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "Math.abs( ( a / 100 ) * s.parentBox.w - ( b / 100 ) * s.w - s.right ) <= PX_TOL ) ?",
+  "replace": "true ) ?",
+  "why": "a right margin the formula does not give would pass"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "1 === forms.length ? viewportFormula(",
+  "replace": "true ? viewportFormula(",
+  "why": "widths that declare different forms would take the first's"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "next[ tier ] = { ...( next[ tier ] || {} ), left: rec.pinStage.formula, right: rec.pinStage.formula };",
+  "replace": "next[ tier ] = { left: rec.pinStage.formula, right: rec.pinStage.formula };",
+  "why": "a side of the tier already written would be dropped"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "const TIER_AT = ( w ) => ( w >= 1024 ? 'desktop' : w >= 768 ? 'tablet' : 'mobile' );",
+  "replace": "const TIER_AT = ( w ) => 'desktop';",
+  "why": "a tablet width would write the desktop tier"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": "...( WALKED[ w ] ?? [] ).filter( ( x ) => ! read.includes( x ) )",
+  "replace": "...( WALKED[ w ] ?? [] )",
+  "why": "the 1920 read's own margin would be named as the 1440 one's"
+ },
+ {
+  "file": "lib/fill-pin-stage.mjs",
+  "find": ".filter( ( f ) => undefined !== f ) ) ];",
+  "replace": " ) ];",
+  "why": "a width the code states no margin at would split the declared forms and drop the formula"
+ }
+]

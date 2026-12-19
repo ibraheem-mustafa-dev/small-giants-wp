@@ -1,0 +1,4 @@
+[
+	{"file": "lib/fill-residual-css.mjs", "find": ": absent.length ? modeSpans( { read: WIDTHS, widths, values, series } ) :", "replace": ": false ? modeSpans( { read: WIDTHS, widths, values, series } ) :", "why": "the header row's rule would hold at every width, so the narrow hint takes the pinned row's side padding"},
+	{"file": "lib/fill-residual-css.mjs", "find": "WIDTHS.filter( ( w ) => ! read.includes( w ) && reads.widths?.[ w ]?.[ rootAt.id ] && ! reads.widths[ w ][ rootAt.id ].missing )", "replace": "WIDTHS.filter( ( w ) => ! read.includes( w ) )", "why": "a part absent where its block is also absent would lose its rule at those widths (the existing undrawn control)"}
+]

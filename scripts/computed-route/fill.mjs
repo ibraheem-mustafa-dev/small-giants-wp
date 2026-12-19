@@ -82,6 +82,7 @@ import { insetEdgeBorder } from './lib/fill-edge-border.mjs';
 import { foldSpaceAfter } from './lib/fill-space-after.mjs';
 import { foldRowSpacing } from './lib/fill-row-spacing.mjs';
 import { restReads } from './lib/fill-rest-read.mjs';
+import { foldPinStage, pinStageWrites, HOW as PASS_PIN_STAGE } from './lib/fill-pin-stage.mjs';
 import { foldHostWrappers } from './lib/fill-host-wrappers.mjs';
 import { takeRevealImages } from './lib/fill-reveal-image.mjs';
 import { addDefectLooks } from './lib/fill-state-defect.mjs';
@@ -100,6 +101,7 @@ import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
+import { stripCardWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
@@ -313,6 +315,10 @@ export async function fillSurface( o ) {
 		const rowSpacing = foldRowSpacing( { reads, nodes, flat, refOf, db, calFor: ( block ) => calFor( block ), scope: o.surface, entries: loadLedger( ledgerFile ) } );
 		addEntries( ledgerFile, rowSpacing.ledger );
 		rowSpacing.lines.forEach( ( line ) => log( `row spacing: ${ line }` ) );
+		// The stage a pinned timeline unwrapped is as wide as the screen; its side margins are the timeline root's (lib/fill-pin-stage.mjs).
+		const pinStage = foldPinStage( { reads, nodes, flat, refOf, scope: o.surface, entries: loadLedger( ledgerFile ) } );
+		addEntries( ledgerFile, pinStage.ledger );
+		pinStage.lines.forEach( ( line ) => log( `pin stage: ${ line }` ) );
 		// The year a pinned track's writer colours is read at its resting colour; the active colour is the motion pass's setting (lib/fill-rest-read.mjs).
 		const restRead = restReads( { reads, nodes, flat, refOf, records: intakeParts.records, template: templateOf( facts ), rootComponent: intakeParts.rootComponent, scope: o.surface, entries: loadLedger( ledgerFile ) } );
 		addEntries( ledgerFile, restRead.ledger );
@@ -415,6 +421,13 @@ export async function fillSurface( o ) {
 		addEntries( ledgerFile, listGaps.ledger );
 		result.writes.push( ...listGaps.writes );
 		result.notes.push( ...listGaps.notes );
+		// A pinned timeline's swipe cards take the stacked layout and the paddings the draft's cards show, below the pin's switch width (lib/fill-strip-card.mjs).
+		const stripCards = stripCardWrites( { nodes, flat, refOf, reads, rule: stripRule(), scope: o.surface, entries: loadLedger( ledgerFile ) } );
+		addEntries( ledgerFile, stripCards.ledger );
+		result.writes.push( ...stripCards.writes );
+		result.notes.push( ...stripCards.notes );
+		// The root's side margins, where the draft states them as one formula of the column and the screen, are written as that formula (lib/fill-pin-stage.mjs).
+		result.writes.push( ...pinStageWrites( { nodes, flat, refOf } ) );
 		// A px band cap the generic path wrote from a draft wrapper counts the band's side padding too, which is written by now (lib/fill-band.mjs::fillBorderBoxBand).
 		nodes.forEach( ( rec ) => fillBorderBoxBand( { db, flat, reads, out: result }, rec, refOf( flat[ rec.index ] ), nodeCal( rec.name, rec ) ) );
 		// A step between the read widths that a written per-device setting cannot hold, as a scoped @media rule at the draft's threshold (lib/fill-step-rungs.mjs).
@@ -650,7 +663,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...emptySlots.notes );
 		// FR-48-8: every written style value against what the draft's code declares, at each read width.
 		// A state write is judged by the state check (lib/state-check.mjs), never against the resting read.
-		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
+		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
 		// FR-48-8: a declaration that asks the device safe-area inset is named once per element and property.
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );

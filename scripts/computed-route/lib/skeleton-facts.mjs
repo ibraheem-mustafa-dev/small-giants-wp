@@ -192,6 +192,8 @@ export function decisionsProblems( facts ) {
 		! Object.values( pp.roles || {} ).includes( 'track' ) && problems.push( 'rules.pinnedPanelRow.roles must name the setting that is the track' );
 		pp.hint && ! facts.attr( pp.block, pp.hint ) && problems.push( `rules.pinnedPanelRow.hint must name a setting ${ pp.block } has (${ pp.hint })` );
 		Object.values( pp.parts || {} ).filter( ( c ) => ! facts.q( 'SELECT 1 AS x FROM block_attributes WHERE block_slug = ? AND css_element = ? LIMIT 1', pp.block, c ).length ).forEach( ( c ) => problems.push( `rules.pinnedPanelRow.parts must name css_elements ${ pp.block } has (${ c })` ) );
+		// The swipe card's settings (lib/fill-strip-card.mjs) are settings the block has.
+		[ 'cardLayout', 'datePadding', 'contentPadding', 'dateMargin', 'gutter' ].filter( ( k ) => pp.strip && ! facts.attr( pp.block, pp.strip[ k ] ) ).forEach( ( k ) => problems.push( `rules.pinnedPanelRow.strip.${ k } must name a setting ${ pp.block } has (${ pp.strip[ k ] })` ) );
 	}
 	// An item-field slot names a block with the item key it reads and css_elements the block's settings sit on.
 	( r.itemFieldSlots?.blocks || [] ).forEach( ( x, i ) => {

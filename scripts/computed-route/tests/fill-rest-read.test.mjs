@@ -97,9 +97,19 @@ test( 'negative controls: another element, a colour that is not the active one, 
 	const noDash = { ...YEAR, properties: [ { property: 'webkit-text-stroke-color', from: '#0A7EA8', to: '#D8CA50' } ] };
 	rest( dashless, { records: [ ...without( records, WRITERS ), noDash ] } );
 	assert.equal( dashless.reads.widths[ 1440 ][ `0:${ DATE }` ].styles[ '-webkit-text-stroke-color' ], BLUE, 'a record that spells the outline without the vendor dash names the same property' );
-	const state = setup();
-	state.nodes[ 0 ].targets[ 1 ].state = 'hover';
-	assert.deepEqual( rest( state ), { lines: [], ledger: [] }, 'a state look is not the resting read' );
+} );
+
+test( 'MUST FAIL: the year\'s own colour (the one a state hold takes as its resting value) is the resting colour too, so the date colour hover row holds one value at every width', () => {
+	const s = setup();
+	Object.assign( s.reads.widths[ 1440 ][ `0:${ DATE }` ], { ownColour: GOLD } );
+	Object.assign( s.reads.widths[ 768 ][ `0:${ DATE }` ], { ownColour: CLEAR } );
+	const { ledger } = rest( s );
+	assert.deepEqual( [ 1440, 768 ].map( ( w ) => s.reads.widths[ w ][ `0:${ DATE }` ].ownColour ), [ CLEAR, CLEAR ] );
+	assert.deepEqual( ledger.map( ( e ) => [ e.property, e.state, e.expected.value ] ), [ [ 'color', '*', CLEAR ], [ '-webkit-text-stroke-color', '*', BLUE ] ], 'one entry for every state, the hover look included' );
+	const other = setup();
+	Object.assign( other.reads.widths[ 1440 ][ `0:${ CARD }` ], { ownColour: GOLD } );
+	rest( other );
+	assert.equal( other.reads.widths[ 1440 ][ `0:${ CARD }` ].ownColour, GOLD, 'an element the writer does not colour keeps its own colour' );
 } );
 
 test( 'Fill runs the pass on the draft reads before the width ladder judges them', () => {

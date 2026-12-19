@@ -1,0 +1,110 @@
+[
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "const stacked = ( b ) => b.media.y + b.media.h <= b.date.y + PX_TOL && b.date.y + b.date.h <= b.title.y + PX_TOL",
+  "replace": "const stacked = ( b ) => true || b.media.y + b.media.h <= b.date.y + PX_TOL && b.date.y + b.date.h <= b.title.y + PX_TOL",
+  "why": "a picture beside its text would be stacked"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "&& Math.abs( b.date.x - b.title.x ) <= PX_TOL && b.date.x >= b.media.x - PX_TOL",
+  "replace": "&& b.date.x >= b.media.x - PX_TOL",
+  "why": "a year and a title in different columns would be one stack"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "date: { top: round( b.date.y - ( b.media.y + b.media.h ) ),",
+  "replace": "date: { top: 0,",
+  "why": "the year would sit against the picture"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "right: round( inner.right - ( b.date.x + b.date.w ) ), bottom: 0, left: round( b.date.x - inner.left ) }",
+  "replace": "right: 0, bottom: 0, left: 0 }",
+  "why": "the year would sit against the card's edge"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "bottom: round( innerBottom - ( b.description.y + b.description.h ) ), left: round( b.title.x - inner.left ) }",
+  "replace": "bottom: 0, left: 0 }",
+  "why": "the text would sit against the card's edge"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "const innerBottom = b.entry.y + b.entry.h - inner.top;",
+  "replace": "const innerBottom = b.entry.y + b.entry.h;",
+  "why": "the card's border would count as space under the words"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "margin: Object.fromEntries( SIDES.map( ( s ) => [ s, 0 === px( b.date.styles[ `margin-${ s }` ] ) ? 0 : null ] ) ),",
+  "replace": "margin: Object.fromEntries( SIDES.map( ( s ) => [ s, 0 ] ) ),",
+  "why": "a margin the draft's year draws would be zeroed"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "const shared = JSON.stringify( parts.root.finder ) === JSON.stringify( parts.list.finder );",
+  "replace": "const shared = true;",
+  "why": "a list read at its own element would lose its gutter"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "{ ...tiersOf( node.attributes?.[ strip.gutter ] ), mobile: 0 }",
+  "replace": "{ mobile: 0 }",
+  "why": "the gutter write would drop a tier already set"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "export const tiersOf = ( v ) => ( isObj( v ) && TIERS.some( ( t ) => t in v ) ? v : isObj( v ) && Object.keys( v ).length ? { desktop: v } : {} );",
+  "replace": "export const tiersOf = ( v ) => ( isObj( v ) ? v : {} );",
+  "why": "a bare box would sit beside the tiers, where the block drops it"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "next[ TIER[ w ] ] = isObj( v ) ? { ...( next[ TIER[ w ] ] || {} ), ...v } : v;",
+  "replace": "next[ TIER[ w ] ] = v;",
+  "why": "a tier's sides the generic passes wrote would be lost"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "{ path: parts.entry.slot, property: 'display', byWidth: value( () => 'grid' ) },",
+  "replace": "",
+  "why": "the stacked card's display would not be named in the ledger"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "...( shared ? [ 'left', 'right' ].map(",
+  "replace": "...( false ? [ 'left', 'right' ].map(",
+  "why": "the list's own padding would not be named in the ledger"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "[ ...entries, ...out ].some( same ) ||",
+  "replace": "",
+  "why": "each run would add the same ledger entry again"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "const find = ( end ) => rec.targets.find( ( t ) => ( t.slot ?? '' ).endsWith( end ) && ! /:nth-of-type\\(([2-9]|\\d\\d)\\)/.test( t.slot ?? '' ) );",
+  "replace": "const find = ( end ) => rec.targets.find( ( t ) => ( t.slot ?? '' ).endsWith( end ) );",
+  "why": "a later entry's part could be the first's (equivalent unless a later entry comes first)"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "const parts = rec.name === rule.block ? partsOf( rec, strip.parts ) : null;",
+  "replace": "const parts = partsOf( rec, strip.parts );",
+  "why": "another block with these parts would take the card"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": "false !== s.inFlow ? { ...( s.layoutRect || s.rect ), styles: s.styles || {} } : null;",
+  "replace": "true ? { ...( s.layoutRect || s.rect ), styles: s.styles || {} } : null;",
+  "why": "an out-of-flow box would count as a card part"
+ },
+ {
+  "file": "lib/fill-strip-card.mjs",
+  "find": ": ${ path || 'the root' } ${ property } is ${ value } at ${ widths.join( ', ' ) }`",
+  "replace": "`",
+  "why": "the list's padding would be dropped from the ledger file as a repeat of the year's"
+ }
+]

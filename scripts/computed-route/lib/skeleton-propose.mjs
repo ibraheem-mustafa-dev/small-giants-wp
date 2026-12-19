@@ -235,13 +235,13 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		if ( ! stage || ! inside( stage, track ) || 'client decision' === overrides( stage, m.words( stage ) )?.source ) {
 			return;
 		}
-		pinStages.set( stage.key, { why: R.pinnedPanelRow.unwrapStage.stage, track: track.key } );
+		pinStages.set( stage.key, { why: R.pinnedPanelRow.unwrapStage.stage, track: track.key, role: 'stage' } );
 		const wrapper = m.byKey[ stage.parentKey ];
 		// A wrapper is only the scroll distance when it paints nothing (no background, border, shadow, radius or padding) or is
 		// several screens tall; a painted band of ordinary height that holds the stage is a section of its own and stays.
 		const band = wrapper ? Object.keys( paintsBox( wrapper, { declared: { ...( view?.declared?.( wrapper ) ?? {} ), ...styleAttr( wrapper ) }, parent: m.byKey[ wrapper.parentKey ] ?? null, children: m.kids( wrapper ).length, uaPadding: m.uaPadding } ) ).filter( ( look ) => R.pinnedPanelRow.unwrapStage.paintLooks.includes( look ) ) : [];
 		const tall = wrapper && ( m.box( wrapper )?.h ?? 0 ) >= R.pinnedPanelRow.unwrapStage.tallScreens * R.pinnedPanelRow.unwrapStage.screenPx;
-		wrapper && 1 === m.blockKids( wrapper ).length && ! m.words( wrapper ) && ( ! band.length || tall ) && 'client decision' !== overrides( wrapper, '' )?.source && pinStages.set( wrapper.key, { why: R.pinnedPanelRow.unwrapStage.wrapper, track: track.key } );
+		wrapper && 1 === m.blockKids( wrapper ).length && ! m.words( wrapper ) && ( ! band.length || tall ) && 'client decision' !== overrides( wrapper, '' )?.source && pinStages.set( wrapper.key, { why: R.pinnedPanelRow.unwrapStage.wrapper, track: track.key, role: 'wrapper' } );
 	} );
 	// The layer and ring of a pointer-tracked image reveal, by template key (lib/skeleton-peek-layer.mjs, `rules.cursorRevealLayer`): the card's cursor-field effect draws them.
 	const reveals = R.cursorRevealLayer ? peekReveals( { records: animations?.records || [], factRecord } ) : new Map();
@@ -515,6 +515,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 			const pinRead = trackReads( { rule: R.pinnedPanelRow, db, block, e, panel: panelOfTrack.get( e.key ) ?? null, strips, m, finder, calibrated: calSettings( block ), own: slots, partsOf } );
 			Object.assign( slots, pinRead.slots );
 			Object.assign( a, pinRead.attributes );
+			// The unwrapped stage's own box (its viewport-wide width and the side margins that centre it) is read for the timeline's box
+			// (draftStage, lib/fill-pin-stage.mjs).
+			const stageKey = [ ...pinStages ].find( ( [ , v ] ) => 'stage' === v.role && v.track === e.key )?.[ 0 ];
+			stageKey && m.byKey[ stageKey ] && ( node.draftStage = finder( m.byKey[ stageKey ] ) );
 			pinRead.widthAlternatives.length && ( node.widthAlternatives = pinRead.widthAlternatives );
 			pinRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...pinRead.notes ] );
 		}

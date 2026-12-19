@@ -74,6 +74,15 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		}
 		const r = el.getBoundingClientRect();
 		snap.rect = { x: Math.round( r.x * 1000 ) / 1000, y: Math.round( ( r.y + window.scrollY ) * 1000 ) / 1000, w: Math.round( r.width * 1000 ) / 1000, h: Math.round( r.height * 1000 ) / 1000 };
+		// The content box of the parent of an element wider than it (`parentBox`, page coordinates): a block as wide as the screen inside a
+		// narrower column reads margin-right 0 (the over-constrained margin is dropped), so the margin it uses is the parent's right edge less
+		// its own (lib/fill-pin-stage.mjs). Read only for an element that overflows its parent, which costs nothing for the rest.
+		if ( el.parentElement && r.width > el.parentElement.clientWidth + 1 ) {
+			const pr = el.parentElement.getBoundingClientRect();
+			const pc = getComputedStyle( el.parentElement );
+			const inset = ( a, b ) => ( parseFloat( pc[ a ] ) || 0 ) + ( parseFloat( pc[ b ] ) || 0 );
+			snap.parentBox = { x: Math.round( ( pr.x + inset( 'borderLeftWidth', 'paddingLeft' ) ) * 1000 ) / 1000, w: Math.round( ( pr.width - inset( 'borderLeftWidth', 'paddingLeft' ) - inset( 'borderRightWidth', 'paddingRight' ) ) * 1000 ) / 1000 };
+		}
 		// Which element was read: its place in the document (each ancestor's child index), the same in every read of one page,
 		// so two parts that share a box can still be told apart as two draft elements (lib/fill-residual-css.mjs::oneElement).
 		const place = [];

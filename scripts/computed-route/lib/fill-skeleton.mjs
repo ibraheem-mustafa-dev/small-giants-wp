@@ -48,6 +48,9 @@ export const HOST_MEDIA_SLOT = '>host-media';
 // The slot name of the padded body wrapper a multi-step form's steps came out of, when nothing of it stands any more (`draftFormInset`): read
 // as a target of its own, its padding folded into the form's inset before anything is resolved (lib/fill-form-inset.mjs::foldFormInset).
 export const FORM_INSET_SLOT = '>form-inset';
+// The slot name of the held stage a pinned timeline unwrapped (`draftStage`): read as a target of its own, its side margins (the full-bleed
+// width the draft's stage holds) folded into the timeline's root read before anything is resolved (lib/fill-pin-stage.mjs::foldPinStage).
+export const PIN_STAGE_SLOT = '>pin-stage';
 // The slot name of the picture a card's cursor-field image reveal draws (lib/skeleton-peek-layer.mjs): read as a target of its own, its
 // picture handed to the card's cursor-field effect as its Image setting (lib/fill-reveal-image.mjs). No setting is calibrated at it.
 export const REVEAL_IMAGE_SLOT = '>reveal-image';
@@ -179,6 +182,8 @@ export function skeletonNodes( tree ) {
 			// (lib/fill-host-wrappers.mjs). Each tpl finder names its element page-wide and marks no scope.
 			node.draftHostWrappers?.grid && rec.targets.push( { id: `${ index }:${ HOST_GRID_SLOT }`, index, slot: HOST_GRID_SLOT, finder: node.draftHostWrappers.grid, scoped: true, state: null } );
 			node.draftHostWrappers?.media && rec.targets.push( { id: `${ index }:${ HOST_MEDIA_SLOT }`, index, slot: HOST_MEDIA_SLOT, finder: node.draftHostWrappers.media, scoped: true, state: null } );
+			// The pinned timeline's unwrapped stage (`draftStage`): read only for the side margins that make it full width (lib/fill-pin-stage.mjs).
+			node.draftStage && rec.targets.push( { id: `${ index }:${ PIN_STAGE_SLOT }`, index, slot: PIN_STAGE_SLOT, finder: node.draftStage, scoped: true, state: null } );
 			// The form's dissolved body wrapper (`draftFormInset`): read only for the padding it gave the steps (lib/fill-form-inset.mjs).
 			node.draftFormInset && rec.targets.push( { id: `${ index }:${ FORM_INSET_SLOT }`, index, slot: FORM_INSET_SLOT, finder: node.draftFormInset, scoped: true, state: null } );
 		}
@@ -323,6 +328,10 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSpaceAfter && ( undefined === node.draftRef || finderProblem( node.draftSpaceAfter ) ) ) {
 			problems.push( `${ label } draftSpaceAfter must be one finder on a node with a draftRef` );
 		}
+		// `draftStage`: the held stage a pinned timeline unwrapped (lib/fill-pin-stage.mjs), one finder.
+		if ( undefined !== node.draftStage && ( undefined === node.draftRef || finderProblem( node.draftStage ) ) ) {
+			problems.push( `${ label } draftStage must be one finder on a node with a draftRef` );
+		}
 		// `draftFormInset`: the dissolved body wrapper a form's steps came out of (lib/fill-form-inset.mjs), one finder.
 		if ( undefined !== node.draftFormInset && ( undefined === node.draftRef || finderProblem( node.draftFormInset ) ) ) {
 			problems.push( `${ label } draftFormInset must be one finder on a node with a draftRef` );
@@ -414,7 +423,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftStage', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftUnrendered', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 

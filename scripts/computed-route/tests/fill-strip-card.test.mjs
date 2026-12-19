@@ -1,0 +1,152 @@
+// A pinned timeline's swipe cards (lib/fill-strip-card.mjs): where the draft stacks a card's picture over a padded year and text
+// block, the timeline's card takes the stacked layout and the paddings the draft's boxes show, and its strip takes no gutter of its own
+// when the root already takes the track's padding. Pure functions over reads; no site is contacted. The boxes are the Indus Our Story
+// strip's, read at 375 and 768. Mutation list: tests/fill-strip-card.mutations.json. Run: node --test tests/fill-strip-card.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { stripCardWrites, stripRule, tiersOf } from '../lib/fill-strip-card.mjs';
+import os from 'node:os';
+import { validate, addEntries, load } from '../lib/ledger.mjs';
+import { judgeDivergence } from '../../parity/lib/divergences.mjs';
+import { db, REPO, CLIENTS } from './fix-skeleton-helper.mjs';
+import { loadFacts, decisionsProblems } from '../lib/skeleton-facts.mjs';
+
+const HERE = path.dirname( fileURLToPath( import.meta.url ) );
+const RULE = stripRule();
+const E = '.sgs-timeline__list > .sgs-timeline__entry:nth-of-type(1)';
+const SLOT = { list: '.sgs-timeline__list', entry: E, media: `${ E } > .sgs-timeline__media-slot`, date: `${ E } > .sgs-timeline__date`, title: `${ E } > .sgs-timeline__content > .sgs-timeline__title`, description: `${ E } > .sgs-timeline__content > .sgs-timeline__description` };
+const BOX = {
+	768: { entry: { x: 32, y: 1356.734, w: 394.234, h: 440.125 }, media: { x: 33, y: 1357.734, w: 392.234, h: 190 }, date: { x: 55, y: 1569.734, w: 348.234, h: 50.391 }, title: { x: 55, y: 1634.125, w: 348.234, h: 32.547 }, description: { x: 55, y: 1674.672, w: 348.234, h: 99.188 } },
+	375: { entry: { x: 20, y: 1135.703, w: 281.391, h: 522.266 }, media: { x: 21, y: 1136.703, w: 279.391, h: 190 }, date: { x: 43, y: 1348.703, w: 235.391, h: 50.391 }, title: { x: 43, y: 1413.094, w: 235.391, h: 65.094 }, description: { x: 43, y: 1486.188, w: 235.391, h: 148.781 } },
+};
+function setup( { box = BOX, attrs = {}, share = true, name = 'sgs/timeline' } = {} ) {
+	const root = { id: '0:', slot: '', finder: { tpl: 'Root/444#0' } };
+	const targets = [ root, ...Object.entries( SLOT ).map( ( [ k, slot ] ) => ( { id: `0:${ slot }`, slot, finder: 'list' === k && ! share ? { tpl: 'Root/9#0' } : 'list' === k ? { tpl: 'Root/444#0' } : { tpl: `Root/${ k.length }#0` } } ) ) ];
+	const widths = { 1440: {} };
+	for ( const [ w, parts ] of Object.entries( box ) ) {
+		widths[ w ] = Object.fromEntries( Object.entries( parts ).map( ( [ k, r ] ) => [ `0:${ SLOT[ k ] }`, { rect: r, inFlow: true, styles: { 'margin-top': '0px', 'margin-bottom': '0px' } } ] ) );
+	}
+	return { nodes: [ { index: 0, name, parent: null, targets } ], flat: [ { name, attributes: { collapsePoint: 1024, ...attrs }, ref: 'cr-ref-about-14' } ], reads: { widths } };
+}
+const run = ( s, extra = {} ) => stripCardWrites( { ...s, refOf: ( n ) => n.ref, rule: RULE, scope: 'about', entries: [], date: '2026-12-19', ...extra } );
+const SIDES = ( t, r, b, l ) => ( { top: `${ t }px`, right: `${ r }px`, bottom: `${ b }px`, left: `${ l }px` } );
+
+test( 'MUST FAIL: a card whose picture stands over its year and words is stacked, the year and the text area take the draft\'s padding, and the strip takes no gutter', () => {
+	const s = setup( { attrs: { contentPadding: { top: '0px', bottom: '0px' }, dateRingPadding: { desktop: { right: '0px' }, mobile: { left: '0px' } } } } );
+	const r = run( s );
+	const a = s.flat[ 0 ].attributes;
+	assert.deepEqual( a.cardLayout, { tablet: 'stacked', mobile: 'stacked' } );
+	assert.deepEqual( a.dateRingPadding, { desktop: { right: '0px' }, tablet: SIDES( 22, 22, 0, 22 ), mobile: SIDES( 22, 22, 0, 22 ) }, 'the year takes the space under the picture and the card\'s side insets; a tier\'s own values replace the generic ones' );
+	assert.deepEqual( a.contentPadding, { desktop: { top: '0px', bottom: '0px' }, tablet: SIDES( 0, 22, 22, 22 ), mobile: SIDES( 0, 22, 22, 22 ) }, 'a bare box is the desktop box' );
+	assert.deepEqual( a.dateMargin, { tablet: SIDES( 0, 0, 0, 0 ), mobile: SIDES( 0, 0, 0, 0 ) } );
+	assert.deepEqual( a.panelContentGutter, { mobile: 0 } );
+	assert.deepEqual( r.writes.map( ( w ) => w.attr ), [ 'cardLayout', 'dateRingPadding', 'contentPadding', 'dateMargin', 'panelContentGutter' ] );
+	assert.ok( r.writes.every( ( w ) => 'strip-card' === w.how && w.widths.join() === '375,768' ) );
+	assert.equal( r.notes.length, 1 );
+} );
+
+test( 'the values Fill writes that the draft\'s elements do not read are named in the divergence ledger at the strip\'s widths', () => {
+	const r = run( setup() );
+	assert.equal( validate( r.ledger ), true );
+	assert.deepEqual( r.ledger.map( ( e ) => [ e.path.replace( E, 'E' ), e.property, e.widths, e.expected.value ] ), [
+		[ 'E', 'display', [ 375, 768 ], 'grid' ],
+		[ 'E > .sgs-timeline__date', 'padding-top', [ 375, 768 ], '22px' ],
+		[ 'E > .sgs-timeline__date', 'padding-right', [ 375, 768 ], '22px' ],
+		[ 'E > .sgs-timeline__date', 'padding-left', [ 375, 768 ], '22px' ],
+		[ '.sgs-timeline__list', 'padding-left', [ 375, 768 ], '0px' ],
+		[ '.sgs-timeline__list', 'padding-right', [ 375, 768 ], '0px' ],
+	] );
+	const judge = ( width, key, path_, draft, live ) => judgeDivergence( r.ledger, { state: 'base', width }, { ref: 'cr-ref-about-14', path: path_, key, draft, live }, 1 );
+	assert.ok( judge( 768, 'display', E, 'block', 'grid' ) );
+	assert.ok( judge( 375, 'padding-left', SLOT.date, '0px', '22px' ) );
+	assert.ok( judge( 375, 'padding-left', SLOT.list, '32px', '0px' ) );
+	assert.ok( ! judge( 375, 'padding-left', SLOT.date, '0px', '10px' ), 'another live value is still a divergence' );
+	assert.ok( ! judge( 1440, 'display', E, 'block', 'grid' ), 'a width the strip does not draw is no divergence' );
+	assert.deepEqual( run( setup(), { entries: r.ledger } ).ledger, [], 'an entry the ledger already holds is not added again' );
+} );
+
+test( 'the date\'s padding-left and the list\'s padding-left are two entries on the ledger file, not one', () => {
+	const r = run( setup() );
+	const file = path.join( fs.mkdtempSync( path.join( os.tmpdir(), 'strip-card-ledger-' ) ), 'divergences.json' );
+	fs.writeFileSync( file, '[]' );
+	addEntries( file, r.ledger );
+	assert.equal( load( file ).length, r.ledger.length );
+	assert.equal( load( file ).filter( ( e ) => 'padding-left' === e.property ).length, 2 );
+} );
+
+test( 'a tier whose card does not stack is left alone: the picture beside its text, a card not read', () => {
+	const beside = structuredClone( BOX );
+	beside[ 768 ].media = { x: 33, y: 1357.734, w: 150, h: 440 };
+	beside[ 768 ].date = { x: 200, y: 1369, w: 220, h: 50 };
+	beside[ 768 ].title = { x: 200, y: 1434, w: 220, h: 32 };
+	const s = setup( { box: beside } );
+	run( s );
+	assert.deepEqual( s.flat[ 0 ].attributes.cardLayout, { mobile: 'stacked' }, 'only the width where the picture stands over the text' );
+	const gone = setup();
+	gone.reads.widths[ 768 ][ `0:${ SLOT.media }` ] = { missing: true };
+	run( gone );
+	assert.deepEqual( gone.flat[ 0 ].attributes.cardLayout, { mobile: 'stacked' } );
+	const none = setup( { box: { } } );
+	assert.deepEqual( run( none ), { writes: [], notes: [], ledger: [] } );
+	const other = setup( { name: 'sgs/container' } );
+	assert.deepEqual( run( other ), { writes: [], notes: [], ledger: [] }, 'only the block the rule names' );
+} );
+
+test( 'a card is stacked only when its year and title share a column, its picture is drawn in flow, and the first entry\'s parts are the ones read', () => {
+	const columns = structuredClone( BOX );
+	columns[ 768 ].title.x = 200;
+	const a = setup( { box: columns } );
+	run( a );
+	assert.deepEqual( a.flat[ 0 ].attributes.cardLayout, { mobile: 'stacked' }, 'a title beside the year is no stack' );
+	const floating = setup();
+	floating.reads.widths[ 768 ][ `0:${ SLOT.media }` ].inFlow = false;
+	run( floating );
+	assert.deepEqual( floating.flat[ 0 ].attributes.cardLayout, { mobile: 'stacked' }, 'a picture out of flow is no part of the card' );
+	const second = setup();
+	const later = second.nodes[ 0 ].targets.find( ( t ) => t.slot === SLOT.date );
+	second.nodes[ 0 ].targets.unshift( { ...later, id: '0:later', slot: SLOT.date.replace( 'nth-of-type(1)', 'nth-of-type(2)' ) } );
+	second.reads.widths[ 768 ][ '0:later' ] = { rect: { x: 900, y: 1, w: 5, h: 5 }, inFlow: true, styles: {} };
+	second.reads.widths[ 375 ][ '0:later' ] = second.reads.widths[ 768 ][ '0:later' ];
+	run( second );
+	assert.deepEqual( second.flat[ 0 ].attributes.cardLayout, { tablet: 'stacked', mobile: 'stacked' }, 'the first entry\'s year, not a later one\'s' );
+} );
+
+test( 'what a setting already holds in another tier or side is kept', () => {
+	const s = setup( { attrs: { panelContentGutter: { desktop: 40 }, dateMargin: { tablet: { bottom: '8px' } } } } );
+	s.reads.widths[ 768 ][ `0:${ SLOT.date }` ].styles[ 'margin-bottom' ] = '8px';
+	run( s );
+	assert.deepEqual( s.flat[ 0 ].attributes.panelContentGutter, { desktop: 40, mobile: 0 } );
+	assert.equal( s.flat[ 0 ].attributes.dateMargin.tablet.bottom, '8px', 'a side the draft gives a margin keeps the value written for it' );
+} );
+
+test( 'the strip keeps its own gutter where the root and the list are read at different draft elements, and a year margin the draft draws is not zeroed', () => {
+	const s = setup( { share: false } );
+	s.reads.widths[ 768 ][ `0:${ SLOT.date }` ].styles[ 'margin-bottom' ] = '8px';
+	const r = run( s );
+	assert.equal( s.flat[ 0 ].attributes.panelContentGutter, undefined );
+	assert.ok( ! r.ledger.some( ( e ) => e.path === SLOT.list ) );
+	assert.deepEqual( s.flat[ 0 ].attributes.dateMargin.tablet, { top: '0px', right: '0px', left: '0px' }, 'the side the draft gives a margin is left to it' );
+} );
+
+test( 'tiersOf reads a bare box as the desktop box and keeps a tier object as it is; the rule names settings the block has; Fill runs the pass after the generic passes', () => {
+	assert.deepEqual( tiersOf( { top: '1px' } ), { desktop: { top: '1px' } } );
+	assert.deepEqual( tiersOf( { tablet: { top: '1px' } } ), { tablet: { top: '1px' } } );
+	assert.deepEqual( tiersOf( {} ), {} );
+	assert.deepEqual( tiersOf( undefined ), {} );
+	assert.deepEqual( Object.keys( RULE.strip ).filter( ( k ) => 'parts' !== k && 'scope' !== k ).sort(), [ 'cardLayout', 'contentPadding', 'dateMargin', 'datePadding', 'gutter' ] );
+	const fill = fs.readFileSync( path.join( HERE, '../fill.mjs' ), 'utf8' );
+	assert.match( fill, /stripCardWrites\( \{ nodes, flat, refOf, reads, rule: stripRule\(\), scope: o\.surface, entries: loadLedger\( ledgerFile \) \} \)/ );
+	assert.ok( fill.indexOf( 'stripCardWrites( {' ) > fill.indexOf( 'listGapWrites( {' ), 'after the generic passes' );
+	assert.match( fill, /PASS_SIGNED_IN, PASS_STRIP_CARD, PASS_PIN_STAGE \]\.includes\( w\.how \)/, 'the card\'s writes are no read-confirmed values' );
+} );
+
+test( 'the shipped strip rule names settings the framework database has, and a wrong one is refused', () => {
+	const f = loadFacts( { db, client: CLIENTS.eye, repo: REPO } );
+	assert.deepEqual( decisionsProblems( f ).filter( ( p ) => /pinnedPanelRow\.strip/.test( p ) ), [] );
+	const bad = structuredClone( f.decisions );
+	bad.rules.pinnedPanelRow.strip.cardLayout = 'noSuchCardSetting';
+	assert.ok( decisionsProblems( { ...f, decisions: bad } ).some( ( p ) => /pinnedPanelRow\.strip\.cardLayout must name a setting sgs\/timeline has \(noSuchCardSetting\)/.test( p ) ) );
+} );

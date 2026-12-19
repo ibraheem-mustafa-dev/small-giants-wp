@@ -8,7 +8,8 @@
 // the active look is the motion pass's setting alone and the resting look is one value at every width.
 // Mutates `reads`. Solve and the walker compare the year with its own draft element, which Fill reads at the active colour, so the
 // resting colour Fill writes is named in the divergence ledger at the widths it replaced. Returns { lines, ledger }: one line per
-// target changed and the ledger's new entries.
+// target changed and the ledger's new entries (state '*': the year's hover is the writer's colour too, so the state hold in lib/fill-state.mjs
+// takes the element's own colour, read here as the resting colour, and Solve compares the hover look against the draft's own).
 import { pinnedTimelineOf, templateOfRecord } from './motion-behaviour-settings.mjs';
 import { colourHex } from './tokens.mjs';
 import { props, nameOf } from './motion-record-text.mjs';
@@ -51,10 +52,10 @@ export function activeLooks( { records = [], ctx } ) {
 // The walk widths each read width stands for (the walker also reads 1920, which no tier sets apart from 1440).
 const WALKED = { 1440: [ 1440, 1920 ] };
 
-function ledgerRow( { node, path, property, value, widths, scope, entries, date } ) {
+function ledgerRow( { node, path, state, property, value, widths, scope, entries, date } ) {
 	const stated = [ ...new Set( widths.flatMap( ( w ) => WALKED[ w ] ?? [ w ] ) ) ].sort( ( a, b ) => a - b );
-	const same = ( e ) => e.scope === scope && e.node === node && ( e.path ?? '' ) === path && e.property === property && e.expected?.value === value && JSON.stringify( e.widths ) === JSON.stringify( stated );
-	return entries.some( same ) ? [] : [ { id: nextId( entries ), scope, node, path, state: '*', property, widths: stated, expected: { value }, reason: 'the draft is read with its first entry active, so the year reads the active colour; the block holds the active colour as its own setting and the year rests at the writer\'s other colour', decided: `${ date } FR-48-8` } ];
+	const same = ( e ) => e.scope === scope && e.node === node && ( e.path ?? '' ) === path && e.state === state && e.property === property && e.expected?.value === value && JSON.stringify( e.widths ) === JSON.stringify( stated );
+	return entries.some( same ) ? [] : [ { id: nextId( entries ), scope, node, path, state, property, widths: stated, expected: { value }, reason: `the draft is read with its first entry active, so the year reads the active colour; the block holds the active colour as its own setting and the year rests at the writer\'s other colour: ${ path || 'the root' } ${ property } is ${ value } at ${ stated.join( ', ' ) }`, decided: `${ date } FR-48-8` } ];
 }
 
 // records, template: as pinnedTracks take them; rootComponent: the draft's root component (the key space of the template); flat, refOf:
@@ -69,7 +70,7 @@ export function restReads( { reads, nodes, records = [], template = null, rootCo
 		for ( const t of rec.targets ) {
 			const key = 'string' === typeof t.finder?.tpl ? templateKeyOf( t.finder.tpl, rootComponent ) : null;
 			const mine = key ? looks.get( key ) : null;
-			if ( ! mine || t.state ) {
+			if ( ! mine ) {
 				continue;
 			}
 			const changed = [];
@@ -77,16 +78,19 @@ export function restReads( { reads, nodes, records = [], template = null, rootCo
 				const holds = ( v ) => colourHex( v ) === to;
 				const widths = [];
 				for ( const w of Object.keys( reads?.widths || {} ) ) {
-					const styles = reads.widths[ w ]?.[ t.id ]?.styles;
+					const snap = reads.widths[ w ]?.[ t.id ];
+					const styles = snap?.styles;
 					const declared = reads.declared?.[ w ]?.[ t.id ];
 					styles && holds( styles[ prop ] ) && ( styles[ prop ] = from ) && widths.push( Number( w ) ) && changed.push( `${ prop } ${ w }` );
+					// The element's own colour is the one a state hold reads as its resting value (lib/fill-state.mjs::restingOf).
+					'color' === prop && holds( snap?.ownColour ) && ( snap.ownColour = from );
 					declared && holds( declared[ prop ] ) && ( declared[ prop ] = from );
 				}
 				for ( const swept of reads?.sweep?.[ t.id ]?.[ prop ] || [] ) {
 					holds( swept.value ) && ( swept.value = from );
 				}
 				if ( widths.length && refOf && flat?.[ rec.index ] ) {
-					out.ledger.push( ...ledgerRow( { node: refOf( flat[ rec.index ] ), path: t.slot ?? '', property: prop, value: from, widths, scope, entries: [ ...entries, ...out.ledger ], date } ) );
+					out.ledger.push( ...ledgerRow( { node: refOf( flat[ rec.index ] ), path: t.slot ?? '', state: '*', property: prop, value: from, widths, scope, entries: [ ...entries, ...out.ledger ], date } ) );
 				}
 			}
 			changed.length && out.lines.push( `node ${ rec.index } ${ rec.name } ${ t.slot || 'root' }: ${ [ ...new Set( changed ) ].join( ', ' ) } read at the draft's resting colour, the writer's active colour being the block's active setting` );

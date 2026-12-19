@@ -77,3 +77,12 @@ test( 'MUST FAIL: a wrapper that paints is a section band and stays; one that pa
 	const unpainted = propose( { wrapped: true } );
 	assert.equal( row( unpainted, 'Root/2#0' )?.action, 'unwrap', 'an unpainted wrapper still goes' );
 } );
+
+test( 'MUST FAIL: the timeline names the stage it unwrapped (draftStage) so Fill reads the stage\'s own box; no stage, no name', () => {
+	const r = propose( { wrapped: true } );
+	assert.deepEqual( timelineOf( r ).draftStage, { tpl: 'Root/3#0' }, 'the sticky stage, not the tall wrapper' );
+	const own = propose( { wrapped: true, decisions: decided( 'Root/4#0', { 'Root/3#0': { block: 'sgs/container' } } ) } );
+	assert.equal( timelineOf( own ).draftStage, undefined, 'a stage the client decided stays a container of its own' );
+	const off = propose( { wrapped: true, off: [ 'pinnedPanelRow.unwrapStage' ] } );
+	assert.equal( timelineOf( off )?.draftStage, undefined, 'the rule off' );
+} );

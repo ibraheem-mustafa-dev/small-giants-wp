@@ -944,7 +944,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 				refuse( r, `the row states ${ [ ...own ].join( ', ' ) || 'no width' }, and the draft element is read at ${ read.join( ', ' ) || 'none' }` );
 				continue;
 			}
-			const spans = Array.isArray( row.modeWidths ) ? modeSpans( { read, widths, values, series } ) : widthSpans( { widths, values: Object.fromEntries( widths.map( ( w ) => [ w, own.has( w ) ? values[ w ] : UNSTATED ] ) ), series } );
+			// A part the draft does not draw at a width where the block's own element is drawn (a pinned timeline's header row, absent where the
+			// draft draws its swipe strip) is not styled there: the rule holds over the widths the part is drawn at, as a row of one mode's widths does.
+			const rootAt = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
+			const absent = ! rootAt ? [] : WIDTHS.filter( ( w ) => ! read.includes( w ) && reads.widths?.[ w ]?.[ rootAt.id ] && ! reads.widths[ w ][ rootAt.id ].missing );
+			const spans = Array.isArray( row.modeWidths ) ? modeSpans( { read, widths, values, series } ) : absent.length ? modeSpans( { read: WIDTHS, widths, values, series } ) : widthSpans( { widths, values: Object.fromEntries( widths.map( ( w ) => [ w, own.has( w ) ? values[ w ] : UNSTATED ] ) ), series } );
 			spans.ranges = spans.ranges.filter( ( s ) => UNSTATED !== s.value );
 			for ( const s of spans.snaps ) {
 				const e = snapEntry( { scope, ref: row.node, snap: s, entries: [ ...entries, ...out.ledger ], date } );

@@ -789,6 +789,15 @@
 			"parts": { "row": "panelRow", "counter": "counter", "barTrack": "panelTrack", "bar": "panelFill", "hint": "hint" },
 			"hint": "panelHint",
 			"switch": "collapsePoint",
+			"strip": {
+				"parts": { "list": ".sgs-timeline__list", "entry": ".sgs-timeline__entry:nth-of-type(1)", "media": "> .sgs-timeline__media-slot", "date": "> .sgs-timeline__date", "title": "> .sgs-timeline__title", "description": "> .sgs-timeline__description" },
+				"cardLayout": "cardLayout",
+				"datePadding": "dateRingPadding",
+				"contentPadding": "contentPadding",
+				"dateMargin": "dateMargin",
+				"gutter": "panelContentGutter",
+				"scope": "at the narrow read widths the pinned timeline draws its swipe cards; where the draft stacks a card (the picture over the year and the words, in one column) the card takes the stacked layout, the year and the text area the padding the draft shows, and the strip no gutter of its own when the root already takes the track's padding (lib/fill-strip-card.mjs)"
+			},
 			"unwrapStage": {
 				"stage": "the draft holds the track in a sticky stage; the pinned timeline holds its own stage while it slides, so the stage is not a block of its own. Anything else the stage holds (a heading above the track, say) is built in the section where the stage stood and no longer stays in view while the track slides: the draft's stage is sticky as a whole, the pinned timeline's is not",
 				"wrapper": "the draft's tall wrapper around the stage is only its scroll distance (a height of several screens); the pinned timeline sets its own pin length (panelPinLength, panelPinTail), so the wrapper is not a block of its own",
