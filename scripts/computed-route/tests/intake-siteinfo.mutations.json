@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/intake-siteinfo.mjs", "find": "if ( c.lines && ! g.lines ) {", "replace": "if ( false ) {", "why": "an address the draft breaks over lines loses its lines" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "'address' === r.key && r.lines ? r.lines.join( '<br>' ) : r.value", "replace": "r.value", "why": "the handover carries the comma form, so the site prints the address on one line" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "lines.map( ( l ) => l.replace( /,$/, '' ) ).join( ', ' )", "replace": "lines.join( ', ' )", "why": "a line ending in a comma gives a doubled comma in the compared value" },
+	{ "file": "lib/intake-siteinfo.mjs", "find": "lines.length > 1 && lines.every( Boolean ) ? lines : null", "replace": "lines", "why": "an address on one line is stored as a list of one" }
+]

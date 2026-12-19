@@ -133,7 +133,7 @@
 	},
 	{
 		"file": "lib/fill-glyph-ink.mjs",
-		"find": "if ( read.boxed ) {",
+		"find": "if ( read.boxed && ! ( tiled && read.text ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a draft glyph element with its own background or border is sized by its ink"
 	},
@@ -268,5 +268,17 @@
 		"find": "const inset = insetByInk( {",
 		"replace": "const inset = { draft, notes: [] } || insetByInk( {",
 		"why": "Fill never gives the space back"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "if ( read.boxed && ! ( tiled && read.text ) ) {",
+		"replace": "if ( read.boxed ) {",
+		"why": "a glyph whose tile is another part's is sized as the tile"
+	},
+	{
+		"file": "lib/fill-glyph-ink.mjs",
+		"find": "return twins.length > 0 && ",
+		"replace": "return true || ",
+		"why": "every glyph's tile counts as another part's"
 	}
 ]

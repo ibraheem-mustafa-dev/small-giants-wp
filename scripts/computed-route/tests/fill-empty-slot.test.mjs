@@ -46,7 +46,7 @@ test( 'MUST FAIL: Fill\'s run calls the pass after the empty placeholders are li
 	const fill = fs.readFileSync( path.join( ROUTE, 'fill.mjs' ), 'utf8' );
 	assert.match( fill, /import \{ emptySlotWrites, HOW as EMPTY_SLOT \} from '\.\/lib\/fill-empty-slot\.mjs'/ );
 	assert.match( fill, /emptySlotWrites\( \{ reads, nodes, flat, refOf, db \} \)/ );
-	assert.match( fill, /'centred-line', EMPTY_SLOT/, 'the tile is no style value to confirm against the draft' );
+	assert.match( fill, /PASS_FILTER_BAND, EMPTY_SLOT/, 'the tile is no style value to confirm against the draft' );
 } );
 
 test( 'negative controls: no tile for a hero that is not split, a block holding its own picture, a block without the setting, one with two slots, a page with no empty placeholder', () => {

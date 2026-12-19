@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { resolve } from '../lib/resolve.mjs';
-import { alignmentCanon, sameAlignment } from '../lib/css-equivalence/keywords.mjs';
+import { alignmentCanon, sameAlignment, sideWord } from '../lib/css-equivalence/keywords.mjs';
 
 const db = openDb();
 const ICON = '.sgs-nav-bar-menu__toggle-wrap > .sgs-nav-bar-menu__burger > .sgs-nav-bar-menu__burger-icon';
@@ -105,4 +105,19 @@ test( 'alignmentCanon: justify-content normal in a flex container is the start e
 	assert.equal( alignmentCanon( 'justify-content', 'normal', { display: 'block' } ), 'normal' );
 	assert.equal( alignmentCanon( 'justify-content', 'normal', {} ), 'normal', 'no context read, no equivalence' );
 	assert.equal( alignmentCanon( 'align-content', 'normal', flex() ), 'normal', 'only justify-content' );
+} );
+
+test( 'sideWord: a row\'s start is the setting\'s left and its end the right, swapped by a right-to-left draft', () => {
+	const list = [ 'left', 'center', 'right' ];
+	const row = { display: 'flex', 'flex-direction': 'row' };
+	assert.equal( sideWord( 'justify-content', list, 'flex-start', row ), 'left' );
+	assert.equal( sideWord( 'justify-content', list, 'flex-end', row ), 'right' );
+	assert.equal( sideWord( 'justify-content', list, 'flex-start', { ...row, direction: 'rtl' } ), 'right' );
+} );
+
+test( 'negative control: a column, a reversed row or a list without side words names no side', () => {
+	const list = [ 'left', 'center', 'right' ];
+	assert.equal( sideWord( 'justify-content', list, 'flex-start', { display: 'flex', 'flex-direction': 'column' } ), undefined );
+	assert.equal( sideWord( 'justify-content', list, 'flex-start', { display: 'flex', 'flex-direction': 'row-reverse' } ), undefined );
+	assert.equal( sideWord( 'justify-content', [ 'start', 'end' ], 'flex-start', { display: 'flex', 'flex-direction': 'row' } ), undefined );
 } );

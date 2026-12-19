@@ -34,9 +34,10 @@ test( 'MUST FAIL: a padding the draft declares as one clamp() is written as that
 	assert.equal( w.resolved !== undefined, true, 'it is the resolver\'s write' );
 } );
 
-test( 'control: without a resolver the same padding is the fixed px of the widest width (the old converter)', () => {
+const all = ( v ) => ( { top: v, right: v, bottom: v, left: v } );
+test( 'control: without a resolver the same padding is the fixed px of each device (the old converter)', () => {
 	const out = run( false );
-	assert.deepEqual( write( out, 'addressCardPadding' )?.value, { top: '24px', right: '24px', bottom: '24px', left: '24px' } );
+	assert.deepEqual( write( out, 'addressCardPadding' )?.value, { desktop: all( '24px' ), tablet: all( '20px' ), mobile: all( '12px' ) } );
 } );
 
 test( 'MUST FAIL: the transform and the transition the draft element carries are read, and a look no setting of the part holds is a no-setting row (the sweep\'s unmapped), not dropped', () => {

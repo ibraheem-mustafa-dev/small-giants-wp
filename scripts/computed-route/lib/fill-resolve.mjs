@@ -12,7 +12,7 @@ import { linkAttrDecisions, blockSupportsAnchor } from './fill-link-attrs.mjs';
 import { mediaDecisions, mediaAt, captionOf, factImage, pictureSlotOf, pictureSettles, withSizing, pictureRects } from './fill-media.mjs';
 import { loadLaterWrites } from './media/load-later.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
-import { withoutHeldIcons } from './media/held-icon.mjs';
+import { elementsInside, withoutHeldIcons, withoutPartDrawings } from './media/held-icon.mjs';
 import { ownPartMedia } from './media/own-part.mjs';
 import { mapDecisions } from './fill-map.mjs';
 import { iconDecisions } from './fill-icon.mjs';
@@ -30,6 +30,7 @@ import { soleAxis } from './fill-sole-axis.mjs';
 import { crossStart, crossStretch } from './fill-cross-start.mjs';
 import { splitMediaAlign } from './fill-split-align.mjs';
 import { lookValues } from './fill-look-values.mjs';
+import { parseTemplateKey, templateKey, templateKeyOf } from './fact-key.mjs';
 import { absentByDefault, withoutOmittedAbsences } from './fill-fixture.mjs';
 import { hasRow } from './fill-skeleton.mjs';
 import { liftRow } from './fill-row-lift.mjs';
@@ -185,6 +186,15 @@ function carryUnmapped( st, rec, ref ) {
 	}
 }
 
+// The draft component a node's own element is written in, or null.
+const componentOf = ( rec ) => parseTemplateKey( templateKeyOf( rec.node?.draftRef?.tpl ) )?.dc ?? null;
+
+// The template keys of every element inside the draft elements another node's own filter draws (`draftFilter`).
+function partsOfOthers( st, rec ) {
+	const named = new Set( st.nodes.filter( ( r ) => r !== rec && r.node?.draftFilter ).flatMap( ( r ) => Object.values( r.node.draftFilter ).map( templateKey ) ) );
+	return elementsInside( st.inventory?.elements ?? [], named );
+}
+
 // Presence, words and links for one node's elements, and its declared handover (step 5).
 function fillContent( st, rec, ref, cal ) {
 	const node = st.flat[ rec.index ];
@@ -249,7 +259,9 @@ function fillContent( st, rec, ref, cal ) {
 	const icon = iconDecisions( { svg: atDesktop[ '' ]?.svg ?? null, schema: blockSchema( rec.name ), attributes: node.attributes || {}, href: hrefs[ '' ] ?? '' } );
 	// A drawing the node's icon setting holds is no picture of the block (lib/media/held-icon.mjs).
 	const held = [ ...Object.values( node.attributes || {} ), ...icon.writes.map( ( w ) => w.value ) ];
-	const reads = Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, withoutHeldIcons( mediaAt( Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ), held ).map( ( entry ) => ( rootId ? withSizing( { entry, snap: st.reads.widths[ w ]?.[ rootId ], declared: st.reads.declared?.[ w ]?.[ rootId ], parentSnap: parentId ? st.reads.widths[ w ]?.[ parentId ] : null, parentDeclared: parentId ? st.reads.declared?.[ w ]?.[ parentId ] : null } ) : entry ) ) ] ) );
+	// A drawing inside an accordion's search box that stands in this block is the accordion's (`draftFilter`), not this block's picture.
+	const othersParts = partsOfOthers( st, rec );
+	const reads = Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, withoutHeldIcons( withoutPartDrawings( mediaAt( Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ), componentOf( rec ), othersParts ), held ).map( ( entry ) => ( rootId ? withSizing( { entry, snap: st.reads.widths[ w ]?.[ rootId ], declared: st.reads.declared?.[ w ]?.[ rootId ], parentSnap: parentId ? st.reads.widths[ w ]?.[ parentId ] : null, parentDeclared: parentId ? st.reads.declared?.[ w ]?.[ parentId ] : null } ) : entry ) ) ] ) );
 	// Where the node's element shows several pictures at a width, the block's one media setting drawn in a part of its own (a flow's
 	// header logo beside its help note's icon) takes only that part's media (lib/media/own-part.mjs).
 	const ownPart = Object.values( reads ).some( ( list ) => list.length > 1 ) && ownPartMedia( { slots: blockMediaSlots( rec.name ), settings: cal?.settings || {}, targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], widths: CONTENT_WIDTHS } );

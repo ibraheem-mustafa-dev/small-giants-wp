@@ -1,0 +1,132 @@
+// Where a part sits, how it is turned and how it moves, as the values of a block's settings: the `from` kinds of a mode rule
+// (lib/part-look-modes.mjs::evaluateModes) that read a place or a movement instead of words or paint.
+//
+//   from.tilt         { part }: the turn of the part in degrees to one decimal (negative turns left); an upright part writes nothing
+//   from.inset        { part, within, axis }: how far the part stands from the nearer edge of the positioned box it sits in
+//                     (`within`), across (`x`) or down (`y`), as the px length the draft's own left, right, top or bottom computes to; one
+//                     length for every width that draws it, else a gap
+//   from.shift        { part, axis, hover }: how far the part is moved from its place across or down, as a px length: at rest, or with
+//                     `hover` when pointed at (`shifts`: hoverShiftsOf( intake records )); an unmoved part writes nothing
+//   from.hoverStill   { part }: every copy's draft hover moves it and changes nothing else about it: the rule's `value`
+//   from.spaceAbove   { part, under }: the space between the foot of `under` and the top of the part beneath it, as a px length; one
+//                     length (to a pixel of rounding) for every width that draws both, else a gap
+//   from.columns      { part }: the number of columns of the grid the draft draws the part as, per device, a tier only where it differs
+//                     from the one above; a part that is no grid at the widest width writes nothing
+//
+// A part whose copies disagree is a gap: the setting holds one value for all of them. Pure: the reads in, the answer out
+// ({ value, evidence } | { code } | { gap, evidence }).
+const WIDTHS = [ 1440, 768, 375 ];
+const TIERS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
+const drawn = ( i ) => i?.box && i.box.w > 0 && i.box.h > 0;
+const copies = ( reads, part, w ) => ( reads[ part ]?.[ w ] || [] ).filter( drawn );
+const widest = ( reads, part ) => WIDTHS.map( ( w ) => copies( reads, part, w ) ).find( ( l ) => l.length ) || [];
+const px = ( n ) => `${ Math.round( n * 100 ) / 100 }px`;
+const PX = /^-?\d*\.?\d+px$/;
+
+// The matrix a computed `transform` is, as its six numbers; `none` (or no reading) is no change.
+function matrixOf( transform ) {
+	const t = String( transform ?? '' ).trim();
+	const m = /^matrix\(([^)]+)\)$/.exec( t );
+	return m ? m[ 1 ].split( ',' ).map( Number ) : ( '' === t || 'none' === t ? [ 1, 0, 0, 1, 0, 0 ] : null );
+}
+
+// How far one copy is moved from its place: its `translate` and the shift in its `transform` together.
+function movedBy( styles ) {
+	const m = matrixOf( styles?.transform );
+	const [ x = '0px', y = '0px' ] = String( styles?.translate ?? 'none' ).trim().replace( /^none$/, '' ).split( /\s+/ ).filter( Boolean );
+	return m && PX.test( x ) && PX.test( y ) ? { x: m[ 4 ] + parseFloat( x ), y: m[ 5 ] + parseFloat( y ) } : null;
+}
+
+// The move a draft element makes on hover, from its css-transition records that take `transform` to a translate: a map
+// `<component>|<template number>` -> { x, y, only }, `only` where the hover changes nothing else about it.
+export function hoverShiftsOf( records ) {
+	const out = new Map();
+	for ( const r of records || [] ) {
+		if ( 'css-transition' !== r.mechanism || 'hover' !== r.trigger?.type ) {
+			continue;
+		}
+		// A property the draft's logic sets (no `to`) or the press rule sets (`... :active`) is not the hover's.
+		const changed = ( r.properties || [] ).filter( ( p ) => p.to && ! /:active$/.test( p.property ) );
+		const to = /^translate\(\s*(-?\d*\.?\d+)(?:px)?\s*(?:,\s*(-?\d*\.?\d+)(?:px)?\s*)?\)$/.exec( String( changed.find( ( p ) => 'transform' === p.property )?.to ?? '' ) );
+		for ( const tpl of [ r.element?.template_tpl_id ].flat().filter( ( v ) => null !== v && undefined !== v ) ) {
+			to && out.set( `${ r.element.dc }|${ tpl }`, { x: Number( to[ 1 ] ), y: Number( to[ 2 ] ?? 0 ), only: 1 === changed.length } );
+		}
+	}
+	return out;
+}
+
+const agreed = ( list ) => list.every( ( v ) => v === list[ 0 ] );
+const split = ( part, list ) => ( { gap: 'the copies of the part differ and the block holds one value for all of them', evidence: `${ part }: ${ JSON.stringify( [ ...new Set( list ) ] ) }` } );
+
+const READERS = {
+	tilt( { part }, { reads } ) {
+		const turns = widest( reads, part ).map( ( i ) => matrixOf( i.styles?.transform ) ).map( ( m ) => ( m ? Math.round( Math.atan2( m[ 1 ], m[ 0 ] ) * 1800 / Math.PI ) / 10 : null ) );
+		if ( ! turns.length || turns.includes( null ) ) {
+			return { code: 'notDrawn' };
+		}
+		if ( ! agreed( turns ) ) {
+			return split( part, turns );
+		}
+		return turns[ 0 ] ? { value: turns[ 0 ], evidence: `the draft turns its ${ part } by ${ turns[ 0 ] } degrees` } : { code: 'upright' };
+	},
+	inset( { part, within, axis }, { reads } ) {
+		const seen = WIDTHS.flatMap( ( w ) => copies( reads, part, w ).map( ( i ) => ( { i, frame: copies( reads, within, w ).find( ( f ) => String( i.key ).startsWith( `${ f.key }>` ) ) } ) ) ).filter( ( c ) => c.frame );
+		if ( ! seen.length ) {
+			return { code: 'notDrawn' };
+		}
+		const [ at, size, near, far ] = 'x' === axis ? [ 'x', 'w', 'left', 'right' ] : [ 'y', 'h', 'top', 'bottom' ];
+		const lengths = seen.map( ( { i, frame } ) => {
+			const v = String( i.styles?.[ i.box[ at ] + i.box[ size ] / 2 < frame.box[ at ] + frame.box[ size ] / 2 ? near : far ] ?? '' ).trim();
+			return PX.test( v ) ? px( parseFloat( v ) ) : null;
+		} );
+		if ( lengths.includes( null ) ) {
+			return { code: 'notPlaced' };
+		}
+		return agreed( lengths ) ? { value: lengths[ 0 ], evidence: `the draft's ${ part } stands ${ lengths[ 0 ] } from the nearer ${ 'x' === axis ? 'side' : 'top or bottom' } edge of its ${ within }` } : split( part, lengths );
+	},
+	spaceAbove( { part, under }, { reads } ) {
+		const spaces = WIDTHS.map( ( w ) => [ copies( reads, part, w )[ 0 ], copies( reads, under, w )[ 0 ] ] ).filter( ( [ a, b ] ) => a && b ).map( ( [ a, b ] ) => Math.round( a.box.y - b.box.y - b.box.h ) );
+		if ( ! spaces.length || spaces.some( ( n ) => n < 0 ) ) {
+			return { code: 'notPlaced' };
+		}
+		return spaces.every( ( n ) => Math.abs( n - spaces[ 0 ] ) <= 1 ) ? { value: px( Math.max( ...spaces ) ), evidence: `the draft's ${ part } starts ${ Math.max( ...spaces ) }px under its ${ under }` } : split( part, spaces );
+	},
+	shift( { part, axis, hover }, { reads, shifts } ) {
+		const moves = widest( reads, part ).map( ( i ) => ( hover ? shifts?.get( `${ i.host }|${ i.tpl }` ) ?? null : movedBy( i.styles ) ) );
+		if ( ! moves.length || moves.includes( null ) ) {
+			return { code: hover ? 'noHover' : 'notDrawn' };
+		}
+		const lengths = moves.map( ( m ) => px( m[ axis ] ) );
+		if ( ! agreed( lengths ) ) {
+			return split( part, lengths );
+		}
+		return '0px' === lengths[ 0 ] ? { code: 'still' } : { value: lengths[ 0 ], evidence: `the draft moves its ${ part } ${ lengths[ 0 ] } ${ 'x' === axis ? 'across' : 'down' }${ hover ? ' when pointed at' : '' }` };
+	},
+	hoverStill( { part }, { reads, shifts } ) {
+		const moves = widest( reads, part ).map( ( i ) => shifts?.get( `${ i.host }|${ i.tpl }` ) ?? null );
+		return moves.length && moves.every( ( m ) => m?.only ) ? { evidence: `the draft's ${ part } only moves when pointed at (${ moves.length } read)` } : { code: 'noHover' };
+	},
+	columns( { part }, { reads } ) {
+		const value = {};
+		let above = null;
+		for ( const [ tier, w ] of TIERS ) {
+			const counts = copies( reads, part, w ).map( ( i ) => ( /grid/.test( String( i.styles?.display ) ) && /px/.test( String( i.styles?.[ 'grid-template-columns' ] ) ) ? i.styles[ 'grid-template-columns' ].trim().split( /\s+/ ).length : null ) );
+			if ( ! counts.length || counts.includes( null ) ) {
+				if ( 'desktop' === tier ) {
+					return { code: 'notGrid' };
+				}
+				continue;
+			}
+			if ( ! agreed( counts ) ) {
+				return split( part, counts );
+			}
+			counts[ 0 ] !== above && ( value[ tier ] = counts[ 0 ] );
+			above = counts[ 0 ];
+		}
+		return { value, evidence: `the draft lays its ${ part } out in ${ JSON.stringify( value ) } columns` };
+	},
+};
+
+// The kind of a rule's `from` this module reads, or undefined.
+export const placeKindOf = ( from ) => Object.keys( READERS ).find( ( k ) => from?.[ k ] );
+export const placeRead = ( from, ctx ) => READERS[ placeKindOf( from ) ]( from[ placeKindOf( from ) ], ctx );

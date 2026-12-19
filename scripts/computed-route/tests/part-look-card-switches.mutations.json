@@ -145,8 +145,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"control\": false,\n\t\t\t\t\t\t\"boxed\": false,",
-		"replace": "\"control\": false,\n\t\t\t\t\t\t\"boxed\": true,",
+		"find": "\"control\": false,\n\t\t\t\t\t\t\"boxed\": false,\n\t\t\t\t\t\t\"hasAmount\": false,",
+		"replace": "\"control\": false,\n\t\t\t\t\t\t\"boxed\": true,\n\t\t\t\t\t\t\"hasAmount\": false,",
 		"why": "the brand is looked for among boxes, so a wordmark on a scrim is no brand"
 	},
 	{

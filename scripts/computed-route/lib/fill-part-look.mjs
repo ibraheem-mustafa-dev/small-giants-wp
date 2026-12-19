@@ -19,6 +19,7 @@
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex } from './normalise.mjs';
 import { PX_TOL, SCALE_TOL } from './css-equivalence/tolerance.mjs';
+import { sideWord } from './css-equivalence/keywords.mjs';
 import { DEFAULT_PROPS } from '../../parity/lib/collect.mjs';
 import { RAW_PROPS, composite, rawPrimitive, resolveRow, shadowColourAttr } from './part-look-resolve.mjs';
 
@@ -440,9 +441,11 @@ export function toSetting( row, value, ctx ) {
 		case 'keyword':
 			if ( row.enum_values ) {
 				const allowed = String( row.enum_values ).replace( /^\[|\]$/g, '' ).split( /[,|]/ ).map( ( t ) => t.trim().replace( /^["']|["']$/g, '' ) );
-				if ( allowed.length > 1 && ! allowed.includes( value ) ) {
+				const held = allowed.includes( value ) ? value : sideWord( row.css_property, allowed, value );
+				if ( allowed.length > 1 && undefined === held ) {
 					return { why: `${ value } is not one of ${ allowed.join( ', ' ) }` };
 				}
+				return { value: String( held ?? value ) };
 			}
 			return { value: String( value ) };
 		case 'font': {
@@ -539,7 +542,12 @@ function tiersFor( row, perWidth ) {
 		return same( own, wide ) ? { skip: 'no draft difference' } : { tiers: { only: own } };
 	}
 	if ( undefined === d ) {
-		// A part the draft shows only on a narrower device (an icon-only basket button) is written for those devices alone.
+		// A part the draft shows only on a narrower device (an icon-only basket button, a phone's add-to-basket bar) is written for those
+		// devices alone; a setting that holds one value for every device takes the widest of them.
+		const drawnAt = [ t, m ].filter( ( v ) => undefined !== v && null !== v );
+		if ( 'tier_object' !== row.tier_shape && drawnAt.length ) {
+			return { tiers: { desktop: drawnAt[ 0 ] }, widthVaries: drawnAt.some( ( v ) => ! same( v, drawnAt[ 0 ] ) ) };
+		}
 		const narrow = 'tier_object' === row.tier_shape ? { ...( undefined !== t && null !== t ? { tablet: t } : {} ), ...( undefined !== m && null !== m && ! same( m, t ) ? { mobile: m } : {} ) } : {};
 		return Object.keys( narrow ).length ? { tiers: narrow } : { skip: 'the draft shows no element at 1440' };
 	}
@@ -919,6 +927,18 @@ export const LOOKS = [
 ];
 export const COVERS = { 'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-style': [ 'border-style', 'border', 'border-top', 'border-bottom', 'border-top-style' ], 'border-color': [ 'border-color', 'border', 'border-top', 'border-bottom', 'border-top-style' ], padding: [ 'padding', 'padding-top' ], margin: [ 'margin', 'margin-top', 'margin-bottom' ] };
 const ZERO_BOX = ( v ) => v && 'object' === typeof v && SIDES.every( ( s ) => isZero( v[ s ] ) );
+
+// The looks of a surface no setting of its block holds, for lib/fill-part-css.mjs: the build's own rows with the part's live selector, then
+// every look of the parts data/part-live-selectors.json `beyondSettings` names ({ part: selector }), whose settings do not reach that place.
+// `at` is the draft elements the part was read from and `shares` the other parts read from any of them, whose settings may hold the look.
+export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} } ) {
+	const ats = new Map( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, new Set( Object.values( byWidth ).flat().map( ( i ) => i.named ).filter( Boolean ) ) ] ) );
+	const where = ( part ) => ( { at: [ ...( ats.get( part ) || [] ) ], shares: [ ...ats ].filter( ( [ other, l ] ) => other !== part && [ ...l ].some( ( a ) => ats.get( part )?.has( a ) ) ).map( ( [ other ] ) => other ) } );
+	return [
+		...Object.entries( beyond ).flatMap( ( [ part, selector ] ) => noSettingFor( { block, part, partRows: [], instances: reads[ part ] || {}, selector } ).map( ( n ) => ( { ...n, ...where( part ), beyond: true } ) ) ),
+		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
+	];
+}
 
 export function noSettingFor( { block, part, partRows, instances, selector } ) {
 	// (verify.mjs reads the live page for each of these and drops the ones that already match)

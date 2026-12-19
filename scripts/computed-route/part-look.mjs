@@ -34,7 +34,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
-import { buildLook, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
+import { buildLook, cssLooksOf, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
 import { withEveryPart } from './lib/setting-record.mjs';
@@ -54,6 +54,7 @@ import { GIFT_STEP_PART, INSTALMENTS_PART, OPENER_PART, flowControls, giftStepCo
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
 import { READ_PROPS } from './lib/fill-part-look.mjs';
 import { evaluateModes, attributeAxes, attributeTerms, hoverScalesOf } from './lib/part-look-modes.mjs';
+import { hoverShiftsOf } from './lib/part-look-place-reads.mjs';
 import { accountViewModes } from './lib/part-look-account-views.mjs';
 import { loadDraft } from './lib/intake-ast.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
@@ -216,9 +217,12 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 	const catalogueRead = fs.existsSync( catalogueFile ) ? readJson( catalogueFile ) : null;
 	const catalogueTerms = catalogueRead ? attributeTerms( catalogueRead ) : null;
 	const catalogueAxes = catalogueRead ? attributeAxes( catalogueRead ) : null;
-	// The hover grows the draft's css-transition records give its elements (from.hoverScale): read once, from the intake.
+	// The hover grows and moves the draft's css-transition records give its elements (from.hoverScale, from.shift): read once, from the intake.
 	let hoverMap = null;
-	const hoverScales = () => ( hoverMap ??= hoverScalesOf( ( intake ??= fs.existsSync( intakeFile ) ? readJson( intakeFile ) : {} ).inventory?.animations?.records ) );
+	let shiftMap = null;
+	const motionRecords = () => ( intake ??= fs.existsSync( intakeFile ) ? readJson( intakeFile ) : {} ).inventory?.animations?.records;
+	const hoverScales = () => ( hoverMap ??= hoverScalesOf( motionRecords() ) );
+	const hoverShifts = () => ( shiftMap ??= hoverShiftsOf( motionRecords() ) );
 	const results = {};
 	// Each surface's draft reads, for a rule that compares a part with one another surface of the same run read (from.sameLook).
 	const readsOf = {};
@@ -380,12 +384,12 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		} );
 		// Content and mode settings (what a card draws, what its button says): rules over the located parts.
 		readsOf[ surface ] = reads;
-		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), ...modeInputs( { repo, client, site } ) } );
+		const modes = evaluateModes( { block: loc.block, rules: modesData.blocks?.[ loc.block ]?.rules, rows: blockRowsOf, reads, others: readsOf, stacks: stackBelow, written: new Set( build.writes.map( ( w ) => w.attr ) ), terms: catalogueTerms, axes: catalogueAxes, opens: rows.find( ( r ) => loc.template && r.template === loc.template )?.opens ?? null, hovers: hoverScales(), shifts: hoverShifts(), ...modeInputs( { repo, client, site } ) } );
 		// The account menu: which view each of the draft's tabs opens (lib/part-look-account-views.mjs).
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {
 			// The menu from each tab's own view, and the order status words from the draft's own status table (Bean's D-7).
-			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads, rows: blockRowsOf, stringKeys: accountStringKeys() } );
+			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads, rows: blockRowsOf, stringKeys: accountStringKeys(), snapshot, icons: readJson( path.join( HERE, 'data', 'skeleton-decisions.json' ) ).rules?.trailingGlyph?.glyphs ?? {} } );
 			modes.writes.push( ...account.writes );
 			modes.gaps.push( ...account.gaps );
 			Object.assign( modes.settings, account.settings );
@@ -412,7 +416,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, cssLooks: cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

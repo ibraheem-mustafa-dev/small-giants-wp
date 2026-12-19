@@ -148,5 +148,17 @@
 		"find": "if ( loc.loopCards && ! of.some( loopCard ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a product page with no loop card does not read the related row"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "if ( 'box_only' !== shape || ! keys.length",
+		"replace": "if ( true || ! keys.length",
+		"why": "a per-device value reaches a setting that holds one box"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "boxes.every( ( b ) => json( b ) === json( boxes[ 0 ] ) )",
+		"replace": "true",
+		"why": "devices that differ take the desktop box in silence"
 	}
 ]

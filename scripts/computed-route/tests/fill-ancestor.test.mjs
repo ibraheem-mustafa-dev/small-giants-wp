@@ -19,11 +19,13 @@ const at = ( slots, property ) => ( { slot: slots[ 0 ], slots, property, state: 
 const SIDES = [ 'top', 'right', 'bottom', 'left' ].map( ( s ) => `padding-${ s }` );
 const BAND = '.sgs-container__inner';
 const NONE = Object.fromEntries( SIDES.map( ( p ) => [ p, '0px' ] ) );
+const EDGES = [ 'top', 'right', 'bottom', 'left' ];
+const LINE = ( w ) => Object.fromEntries( EDGES.flatMap( ( s ) => [ [ `border-${ s }-width`, w ], [ `border-${ s }-style`, 'solid' ] ] ) );
 const HOST = {
 	block: 'sgs/form',
-	elements: { '': paint( {} ), [ BAND ]: paint( NONE ), ...Object.fromEntries( HOMES.map( ( h ) => [ h, paint( { 'background-color': 'rgb(255, 255, 255)', 'min-height': '0px', ...NONE } ) ] ) ) },
+	elements: { '': paint( {} ), [ BAND ]: paint( NONE ), ...Object.fromEntries( HOMES.map( ( h ) => [ h, paint( { 'background-color': 'rgb(255, 255, 255)', 'min-height': '0px', ...LINE( '1px' ), ...NONE } ) ] ) ) },
 	// `padding` is the content band's setting (css_element content-band): calibration lists the field inputs among its slots, which the layout move shifts.
-	settings: { fieldBackground: at( HOMES, 'background-color' ), fieldPadding: at( HOMES, 'padding' ), fieldMinHeight: at( HOMES, 'min-height' ), padding: at( [ BAND, ...HOMES.map( ( h ) => `${ BAND } > ${ h }` ) ], 'padding' ) },
+	settings: { fieldBackground: at( HOMES, 'background-color' ), fieldPadding: at( HOMES, 'padding' ), fieldMinHeight: at( HOMES, 'min-height' ), fieldBorderWidth: at( HOMES, 'border-width' ), padding: at( [ BAND, ...HOMES.map( ( h ) => `${ BAND } > ${ h }` ) ], 'padding' ) },
 	discovered: {},
 };
 const FIELD = { block: 'sgs/form-field-text', elements: { '': paint( {} ), [ INPUT ]: paint( { 'background-color': 'rgba(0, 0, 0, 0)' } ) }, settings: {}, discovered: {} };
@@ -32,13 +34,13 @@ const snap = ( styles ) => ( { styles: { display: 'block', ...styles }, pseudo: 
 
 // A form holding one field per entry of `fields`: { bg, slotted: false leaves the control unpaired to the field's input part }.
 function run( fields, { partWide, host = {} } = {} ) {
-	const skeleton = [ { name: 'sgs/form', draftRef: 'form', attributes: host, innerBlocks: fields.map( ( f, i ) => ( { name: 'sgs/form-field-text', draftRef: `input${ i }`, ...( false === f.slotted ? {} : { draftSlots: { [ INPUT ]: `input${ i }` } } ), attributes: {} } ) ) } ];
+	const skeleton = [ { name: 'sgs/form', draftRef: 'form', attributes: host, innerBlocks: fields.map( ( f, i ) => ( { name: 'sgs/form-field-text', ...( f.unrendered ? { draftUnrendered: f.unrendered } : { draftRef: f.tpl ? { tpl: f.tpl } : `input${ i }` } ), ...( false === f.slotted || f.unrendered ? {} : { draftSlots: { [ INPUT ]: f.tpl ? { tpl: f.tpl } : `input${ i }` } } ), attributes: {} } ) ) } ];
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'fm' );
 	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, {
 		'0:': snap( {} ),
-		...Object.fromEntries( fields.flatMap( ( f, i ) => [ [ `${ i + 1 }:`, snap( { 'background-color': f.bg, ...f.pad } ) ], ...( false === f.slotted ? [] : [ [ `${ i + 1 }:${ INPUT }`, snap( { 'background-color': f.bg, ...f.pad } ) ] ] ) ] ) ),
+		...Object.fromEntries( fields.flatMap( ( f, i ) => f.unrendered ? [] : [ [ `${ i + 1 }:`, snap( { 'background-color': f.bg, ...f.pad } ) ], ...( false === f.slotted ? [] : [ [ `${ i + 1 }:${ INPUT }`, snap( { 'background-color': f.bg, ...f.pad } ) ] ] ) ] ) ),
 	} ] ) );
 	const reads = { widths, declared: Object.fromEntries( Object.keys( widths ).map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
 	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: ( b ) => ( 'sgs/form' === b ? HOST : FIELD ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1', partWide } );
@@ -116,4 +118,26 @@ test( 'MUST FAIL: a size row stays for the dimension pass, which judges it again
 	assert.equal( rows.length, 4 );
 	assert.ok( rows.every( ( r ) => ! r.checks.includes( 'ancestor' ) ) );
 	assert.ok( tree[ 0 ].attributes.fieldBackground, 'the other looks are still written once' );
+} );
+
+test( 'MUST FAIL: a field the page never rendered does not block the host when it states the look of a measured one', () => {
+	const unrendered = ( like ) => run( [ { bg: GREY, tpl: 'Root/53#0' }, { bg: GREY, tpl: 'Root/55#0' }, { unrendered: { tpl: 'Contact/62', like } } ] );
+	const { tree, out } = unrendered( 'Root/53#0' );
+	assert.ok( tree[ 0 ].attributes.fieldBackground, 'written once on sgs/form' );
+	assert.deepEqual( fieldRows( out ), [] );
+	// Negative control: a look no measured field has leaves the field unmeasured, so the part's every instance is not known.
+	const other = unrendered( 'Root/99#0' );
+	assert.equal( other.tree[ 0 ].attributes.fieldBackground, undefined );
+	assert.ok( fieldRows( other.out ).some( ( r ) => /no element/.test( r.reason ) ) );
+} );
+
+test( 'MUST FAIL: the four sides of one width every field draws are written into the host\'s one setting, not only the first', () => {
+	const { tree, out } = run( [ { bg: GREY, pad: LINE( '2px' ) }, { bg: GREY, pad: LINE( '2px' ) } ] );
+	assert.deepEqual( tree[ 0 ].attributes.fieldBorderWidth, { top: '2px', right: '2px', bottom: '2px', left: '2px' }, 'the block\'s own 1px stood in for the sides not written yet' );
+	for ( const side of EDGES ) {
+		assert.deepEqual( fieldRows( out, `border-${ side }-width` ).filter( ( r ) => INPUT === r.slot ), [], side );
+	}
+	// Negative control: a width the author already set on the host is nobody's filler.
+	const own = { top: '5px', right: '5px', bottom: '5px', left: '5px' };
+	assert.deepEqual( run( [ { bg: GREY, pad: LINE( '2px' ) }, { bg: GREY, pad: LINE( '2px' ) } ], { host: { fieldBorderWidth: own } } ).tree[ 0 ].attributes.fieldBorderWidth, own );
 } );

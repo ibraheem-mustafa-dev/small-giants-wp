@@ -201,11 +201,11 @@ test( 'MUST FAIL: each menu tab is described by structure: its label without its
 test( 'MUST FAIL: a view whose template mounts another component in a loop lists cards, even when the list is empty; a view of its own elements does not', async () => {
 	const bridge = ( view ) => `<script>window.__dcRootName = () => 'Draft'; window.__dcAnnotatedTemplate = ( n ) => 'Draft' === n ? '<div data-dc-tpl="20"><sc-if><div data-dc-tpl="21">${ view }</div></sc-if><sc-if><div data-dc-tpl="22"><sc-for><dc-import name="Card"></dc-import></sc-for></div></sc-if></div>' : '';</script>`;
 	await page.setContent( page1( '<div data-dc-tpl="22"><p>Nothing saved yet.</p></div>', bridge( '' ) ) );
-	assert.deepEqual( await page.evaluate( viewInPage ), { list: true } );
+	assert.equal( ( await page.evaluate( viewInPage ) ).list, true );
 	await page.setContent( page1( '<div data-dc-tpl="21"><h2>Orders</h2></div>', bridge( '<sc-for><div>row</div></sc-for>' ) ) );
-	assert.deepEqual( await page.evaluate( viewInPage ), { list: false }, 'negative: the shown view is not the one that mounts cards, though the content beside the menu holds it' );
+	assert.equal( ( await page.evaluate( viewInPage ) ).list, false, 'negative: the shown view is not the one that mounts cards, though the content beside the menu holds it' );
 	await page.setContent( page1( '<div data-dc-tpl="22"><p>x</p></div>', '<script>window.__dcAnnotatedTemplate = undefined;</script>' ) );
-	assert.deepEqual( await page.evaluate( viewInPage ), { list: false }, 'negative: no stamped template, nothing told' );
+	assert.equal( ( await page.evaluate( viewInPage ) ).list, false, 'negative: no stamped template, nothing told' );
 } );
 
 const locate = async ( html, view = 'tab' ) => {

@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-state.mjs",
+		"find": "! s.state && ! ofInner( attr ) &&",
+		"replace": "! s.state &&",
+		"why": "a setting written for an inner block is carried into the block's own hold"
+	}
+]

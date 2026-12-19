@@ -159,7 +159,12 @@ export function viewInPage() {
 	// The content beside the menu holds every view's branch in its template, so a view is its shown child (or the element itself when it
 	// has none).
 	const views = after.flatMap( ( s ) => ( ( kids ) => ( kids.length ? kids : [ s ] ) )( [ ...s.children ].filter( shown ) ) );
-	return { list: views.some( ( v ) => !! templateOf( v )?.querySelector( 'sc-for dc-import' ) ) };
+	const templates = views.map( templateOf ).filter( Boolean );
+	// What the view says while its list is empty: a branch of its template, drawn now or not, holding words and one button, no list and no
+	// field. Words the draft fills in are not its wording, so a branch holding any is passed over.
+	const wordsOf = ( el ) => [ ...el.querySelectorAll( '*' ) ].filter( ( n ) => ! n.children.length && n.textContent.trim() ).map( ( n ) => n.textContent.replace( /\s+/g, ' ' ).trim() );
+	const empty = templates.flatMap( ( t ) => [ ...t.querySelectorAll( 'sc-if' ) ] ).filter( ( b ) => 1 === b.querySelectorAll( 'button, a' ).length && ! b.querySelector( 'sc-for, sc-if, dc-import, input, select, textarea, form' ) && ! b.textContent.includes( '{{' ) ).map( ( b ) => ( { words: wordsOf( b ), button: b.querySelector( 'button, a' ).textContent.replace( /\s+/g, ' ' ).trim() } ) ).filter( ( e ) => 3 === e.words.length && e.words[ 2 ] === e.button );
+	return { list: templates.some( ( t ) => !! t.querySelector( 'sc-for dc-import' ) ), empty: 1 === empty.length ? empty[ 0 ].words : null };
 }
 
 // In-page: opens the first listed item's own page: the first of two or more repeated cards outside the account menu that each hold
@@ -254,9 +259,9 @@ export async function signInDraft( { page, mainFile, signinFile = null, signinRo
 
 // One tab's record from its own view's finds: { opened, parts (the parts it located), texts (each located part's first words), list
 // (its view lists another component's cards, viewInPage) }.
-export function tabRecord( found, list = false ) {
+export function tabRecord( found, list = false, empty = null ) {
 	const hit = Object.entries( found || {} ).filter( ( [ , l ] ) => l?.length );
-	return { opened: true, parts: hit.map( ( [ name ] ) => name ), texts: Object.fromEntries( hit.map( ( [ name, l ] ) => [ name, String( l[ 0 ].text ?? '' ) ] ) ), list: !! list };
+	return { opened: true, parts: hit.map( ( [ name ] ) => name ), texts: Object.fromEntries( hit.map( ( [ name, l ] ) => [ name, String( l[ 0 ].text ?? '' ) ] ) ), list: !! list, ...( empty ? { empty } : {} ) };
 }
 
 // Reads one signed-in view the page shows now: locates the parts of `names` (the parts the view reads, partsOfView), gives each
@@ -319,7 +324,10 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 					},
 					read: async ( i ) => {
 						const found = await read( page, width, `tab ${ i + 1 }`, partsOfView( parts, 'tab' ) );
-						tabs[ width ][ i ] && Object.assign( tabs[ width ][ i ], tabRecord( found, ( await page.evaluate( viewInPage ) ).list ) );
+						if ( tabs[ width ][ i ] ) {
+							const shown = await page.evaluate( viewInPage );
+							Object.assign( tabs[ width ][ i ], tabRecord( found, shown.list, shown.empty ) );
+						}
 					},
 				} );
 				// The item page opens from the first tab's list.

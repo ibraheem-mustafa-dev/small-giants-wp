@@ -4,7 +4,7 @@
 // on that page. Tests marked MUST FAIL fail without the code they name. A stand-in for part-look's read; no browser, no site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared, siteOptionsOf } from '../lib/fill-part-look-modes.mjs';
+import { boxShaped, fillReadsSetting, modeWrites, partLookModeWrites, partLookSurfacesFor, readLocators, settingDeclared, settingShape, siteOptionsOf } from '../lib/fill-part-look-modes.mjs';
 import { openDb } from '../lib/db.mjs';
 import { cleanTree } from '../lib/fill-skeleton.mjs';
 
@@ -238,4 +238,23 @@ test( 'MUST FAIL: the site options the mode writes become one record per option,
 	] );
 	assert.deepEqual( siteOptionsOf( [] ), [] );
 	assert.deepEqual( siteOptionsOf( undefined ), [] );
+} );
+
+test( 'MUST FAIL: a box setting that holds one box for every device takes the box the devices share, and devices that differ are a row', () => {
+	const box = ( left ) => ( { top: '0px', right: '0px', bottom: '0px', left } );
+	const nodes = [ rec( 0, 'sgs/account' ) ];
+	const flat = flatOf( nodes );
+	const results = { account: { block: 'sgs/account', build: { writes: [ mode( 'menuSidebarBorderWidth', { desktop: box( '1px' ) } ), mode( 'menuTabRowBorderWidth', { tablet: box( '2px' ), mobile: box( '3px' ) } ), mode( 'navWidth', { desktop: '240px' } ) ], gaps: [] } } };
+	const shapes = { menuSidebarBorderWidth: 'box_only', menuTabRowBorderWidth: 'box_only', navWidth: 'tier_object' };
+	const out = modeWrites( { results, wanted: [ { surface: 'account', block: 'sgs/account', cross: false } ], nodes, flat, refOf: refOf( flat ), attrExists: () => true, attrShape: ( b, a ) => shapes[ a ] } );
+	assert.deepEqual( flat[ 0 ].attributes, { menuSidebarBorderWidth: box( '1px' ), navWidth: { desktop: '240px' } } );
+	assert.match( out.unmapped[ 0 ].reason, /menuTabRowBorderWidth holds one box for every device and the draft's differ/ );
+	assert.deepEqual( out.lost, [] );
+	// Negative controls: one box already flat, a tier setting's one device, and a value that is no object.
+	assert.deepEqual( boxShaped( box( '1px' ), 'box_only' ), { value: box( '1px' ) } );
+	assert.deepEqual( boxShaped( { tablet: box( '1px' ) }, 'tier_object' ), { value: { tablet: box( '1px' ) } } );
+	assert.deepEqual( boxShaped( '4px', 'box_only' ), { value: '4px' } );
+	assert.deepEqual( boxShaped( { desktop: box( '1px' ), mobile: box( '1px' ) }, 'box_only' ), { value: box( '1px' ) } );
+	assert.equal( settingShape( openDb() )( 'sgs/text', 'borderWidth' ), 'box_only' );
+	assert.equal( settingShape( openDb() )( 'sgs/text', 'noSuchSetting' ), null );
 } );

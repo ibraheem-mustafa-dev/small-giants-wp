@@ -236,3 +236,13 @@ test( 'negative controls: the same pills the shop parts record does not locate, 
 	assert.equal( ( ( await readWith( FILTER_ROWS(), {} ) )[ 'chip-list' ] || [] ).length, 0 );
 	assert.equal( ( ( await readWith( FILTER_ROWS( false ), OPTIONS ) )[ 'chip-list' ] || [] ).length, 0 );
 } );
+
+test( 'MUST FAIL: a row edge is written in the word the setting\'s own list holds for it', () => {
+	const set = ( values, value ) => toSetting( { attr_name: 'filterChipsJustify', attr_type: 'string', css_property: 'justify-content', enum_values: JSON.stringify( values ) }, value, { names: new Set() } );
+	const SIDES = [ 'left', 'center', 'right' ];
+	assert.equal( set( SIDES, 'flex-start' ).value, 'left' );
+	assert.equal( set( SIDES, 'flex-end' ).value, 'right' );
+	assert.equal( set( SIDES, 'center' ).value, 'center' );
+	assert.equal( set( [ 'flex-start', 'center', 'flex-end' ], 'flex-start' ).value, 'flex-start', 'the list\'s own word is kept' );
+	assert.match( set( SIDES, 'space-between' ).why, /space-between is not one of left, center, right/ );
+} );

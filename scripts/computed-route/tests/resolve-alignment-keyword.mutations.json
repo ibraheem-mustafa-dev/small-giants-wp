@@ -1,15 +1,98 @@
 [
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "return reversed ? keyword : side;", "replace": "return side;", "why": "the reverse check is dropped" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "/-reverse$/.test( String( axis ).trim() )", "replace": "/^row-reverse$/.test( String( axis ).trim() )", "why": "column-reverse is treated as column" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "/-reverse$/.test( String( axis ).trim() )", "replace": "/^column-reverse$/.test( String( axis ).trim() )", "why": "row-reverse is treated as row" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "'wrap-reverse' === String( axis ).trim()", "replace": "false", "why": "wrap-reverse is ignored" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "const axis = CROSS.includes( prop ) ? ctx[ 'flex-wrap' ] : ctx[ 'flex-direction' ];", "replace": "const axis = ctx[ 'flex-direction' ] ?? ctx[ 'flex-wrap' ];", "why": "the cross axis reads flex-direction" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( /(?:^|-)grid$/.test( display ) ) {\n\t\treturn side;", "replace": "if ( /(?:^|-)grid$/.test( display ) ) {\n\t\treturn keyword;", "why": "a grid no longer agrees" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( ! flex ) {\n\t\treturn keyword;", "replace": "if ( false ) {\n\t\treturn keyword;", "why": "a block box is treated as flex" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( 'align-items' === prop && 'normal' === v && flex ) {", "replace": "if ( false ) {", "why": "a flex column's normal is no stretch" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( 'align-items' === prop && 'normal' === v && flex ) {", "replace": "if ( 'normal' === v && flex ) {", "why": "every alignment property's normal is stretch" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "if ( 'align-items' === prop && 'normal' === v && flex ) {", "replace": "if ( 'align-items' === prop && 'normal' === v ) {", "why": "a grid or block box's normal is stretch" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;", "replace": "const keyword = v;", "why": "a flex container's justify-content normal is not the start edge" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;", "replace": "const keyword = 'justify-content' === prop && 'normal' === v ? 'flex-start' : v;", "why": "a grid or block box's justify-content normal is the start edge too" },
-	{ "file": "lib/css-equivalence/keywords.mjs", "find": "const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;", "replace": "const keyword = 'normal' === v && flex ? 'flex-start' : v;", "why": "every alignment property's normal is the start edge" }
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "return reversed ? keyword : side;",
+		"replace": "return side;",
+		"why": "the reverse check is dropped"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "/-reverse$/.test( String( axis ).trim() )",
+		"replace": "/^row-reverse$/.test( String( axis ).trim() )",
+		"why": "column-reverse is treated as column"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "/-reverse$/.test( String( axis ).trim() )",
+		"replace": "/^column-reverse$/.test( String( axis ).trim() )",
+		"why": "row-reverse is treated as row"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "'wrap-reverse' === String( axis ).trim()",
+		"replace": "false",
+		"why": "wrap-reverse is ignored"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "const axis = CROSS.includes( prop ) ? ctx[ 'flex-wrap' ] : ctx[ 'flex-direction' ];",
+		"replace": "const axis = ctx[ 'flex-direction' ] ?? ctx[ 'flex-wrap' ];",
+		"why": "the cross axis reads flex-direction"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "if ( /(?:^|-)grid$/.test( display ) ) {\n\t\treturn side;",
+		"replace": "if ( /(?:^|-)grid$/.test( display ) ) {\n\t\treturn keyword;",
+		"why": "a grid no longer agrees"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "if ( ! flex ) {\n\t\treturn keyword;",
+		"replace": "if ( false ) {\n\t\treturn keyword;",
+		"why": "a block box is treated as flex"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "if ( 'align-items' === prop && 'normal' === v && flex ) {",
+		"replace": "if ( false ) {",
+		"why": "a flex column's normal is no stretch"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "if ( 'align-items' === prop && 'normal' === v && flex ) {",
+		"replace": "if ( 'normal' === v && flex ) {",
+		"why": "every alignment property's normal is stretch"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "if ( 'align-items' === prop && 'normal' === v && flex ) {",
+		"replace": "if ( 'align-items' === prop && 'normal' === v ) {",
+		"why": "a grid or block box's normal is stretch"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;",
+		"replace": "const keyword = v;",
+		"why": "a flex container's justify-content normal is not the start edge"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;",
+		"replace": "const keyword = 'justify-content' === prop && 'normal' === v ? 'flex-start' : v;",
+		"why": "a grid or block box's justify-content normal is the start edge too"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "const keyword = 'justify-content' === prop && 'normal' === v && flex ? 'flex-start' : v;",
+		"replace": "const keyword = 'normal' === v && flex ? 'flex-start' : v;",
+		"why": "every alignment property's normal is the start edge"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "( axis && 'row' !== axis )",
+		"replace": "false",
+		"why": "a column's start is called left"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "return list.includes( word ) ? word : undefined;",
+		"replace": "return word;",
+		"why": "a word the list does not hold is returned"
+	},
+	{
+		"file": "lib/css-equivalence/keywords.mjs",
+		"find": "start === ( 'rtl' !== String( ctx.direction ?? '' ).trim() )",
+		"replace": "start",
+		"why": "a right-to-left draft is not swapped"
+	}
 ]

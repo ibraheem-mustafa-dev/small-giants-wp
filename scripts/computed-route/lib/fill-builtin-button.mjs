@@ -343,9 +343,15 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 // applyBuiltinButtons on that build and returns its result). The buttons run after the join: a button the modes set to show its price
 // (`<prefix>ShowPrice`) is read from the build's writes, and its content alignment is decided against the space-between it then has of its own.
 export function joinModesAndButtons( { build, modes, buttons } ) {
+	// A setting a mode decides takes the mode's value: the look pairing's plain reading of the same setting is dropped, and so is its note
+	// that the part's copies disagree.
+	const decided = new Set( modes.writes.filter( ( w ) => ! w.siteOption ).map( ( w ) => w.attr ) );
+	build.writes = build.writes.filter( ( w ) => ! decided.has( w.attr ) );
+	build.conflicts = ( build.conflicts || [] ).filter( ( c ) => ! decided.has( c.attr ) );
 	build.writes.push( ...modes.writes );
 	build.gaps.push( ...modes.gaps );
 	Object.entries( modes.settings ).forEach( ( [ attr, st ] ) => ( build.settings[ attr ] ??= { status: st.code === 'written' ? 'written' : 'not-written', code: st.code, part: null } ) );
+	build.counts.conflicts = build.conflicts.length;
 	build.counts.modes = modes.writes.length;
 	return buttons();
 }

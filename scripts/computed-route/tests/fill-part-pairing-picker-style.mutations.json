@@ -1,14 +1,14 @@
 [
 	{
 		"file": "../../plugins/sgs-blocks/src/blocks/buybox/block.json",
-		"find": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:display\": \"pickerStyle\"",
-		"replace": "\"css:grid-template-columns\": \"pickTileColumns\"",
+		"find": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:gap\": \"pickTileGap\",\n\t\t\t\t\t\t\"css:display\": \"pickerStyle\"",
+		"replace": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:gap\": \"pickTileGap\"",
 		"why": "pickerStyle has no element in the manifest, so any read takes it"
 	},
 	{
 		"file": "../../plugins/sgs-blocks/src/blocks/buybox/block.json",
-		"find": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:display\": \"pickerStyle\"",
-		"replace": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:display\": \"pickPricedLayout\"",
+		"find": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:gap\": \"pickTileGap\",\n\t\t\t\t\t\t\"css:display\": \"pickerStyle\"",
+		"replace": "\"css:grid-template-columns\": \"pickTileColumns\",\n\t\t\t\t\t\t\"css:gap\": \"pickTileGap\",\n\t\t\t\t\t\t\"css:display\": \"pickPricedLayout\"",
 		"why": "the option list's display is mapped to another setting"
 	},
 	{

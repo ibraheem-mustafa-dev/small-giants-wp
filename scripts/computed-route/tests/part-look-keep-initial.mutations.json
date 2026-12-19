@@ -37,14 +37,14 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"min-height\"\n\t\t\t\t\t],",
-		"replace": "",
+		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"min-height\"\n\t\t\t\t\t],\n\t\t\t\t\t\"any\": [",
+		"replace": "\n\t\t\t\t\t\"any\": [",
 		"why": "the Remove link lists no property"
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"text-decoration\"\n\t\t\t\t\t],",
-		"replace": "",
+		"find": "\"keepInitial\": [\n\t\t\t\t\t\t\"text-decoration\"\n\t\t\t\t\t],\n\t\t\t\t\t\"from\": \"lines\",",
+		"replace": "\n\t\t\t\t\t\"from\": \"lines\",",
 		"why": "the Add link lists no property"
 	},
 	{

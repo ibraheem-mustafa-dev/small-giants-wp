@@ -76,5 +76,23 @@
 		"find": "\t\t\t\t\t\t\"desktop\": \"0px\"\n\t\t\t\t\t},\n\t\t\t\t\t\"whenWritten\": [ \"loginRowMarginBottom\" ],",
 		"replace": "\t\t\t\t\t\t\"desktop\": \"14px\"\n\t\t\t\t\t},\n\t\t\t\t\t\"whenWritten\": [ \"loginRowMarginBottom\" ],",
 		"why": "the form keeps a row gap beside the rows' margin, so the gap is drawn twice"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "<= 2 ? 'rightEnd' : place",
+		"replace": "<= 2000 ? 'rightEnd' : place",
+		"why": "a link beside the button is pushed to the far end of its row"
+	},
+	{
+		"file": "lib/part-look-modes.mjs",
+		"find": "if ( marked.length ) {",
+		"replace": "if ( false ) {",
+		"why": "a draft that marks its required fields has the marks hidden"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"checkedFrom\": \"authTabOpen\"",
+		"replace": "\"checkedFrom\": \"authTabNone\"",
+		"why": "the closed tab's missing shadow drops the open tab's"
 	}
 ]

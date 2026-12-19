@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { drawingOf, withoutHeldIcons } from '../lib/media/held-icon.mjs';
+import { drawingOf, elementsInside, withoutHeldIcons, withoutPartDrawings } from '../lib/media/held-icon.mjs';
 
 const BAG = '<svg xmlns="http://www.w3.org/2000/svg" data-dc-tpl="46" width="18" height="18" viewBox="0 0 24 24"><path data-dc-tpl="47" d="M5 8h14l-1 12H6z"/><path data-dc-tpl="48" d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
 const HELD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor"><path d="M5 8h14l-1 12H6z" fill="none" stroke-width="1.6px"></path><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"></path></svg>';
@@ -28,7 +28,17 @@ test( 'a drawing is its shapes: stamps, sizes and paint on the markup do not cha
 
 test( 'MUST FAIL: Fill reads a node\'s media without its held icons, the icon writer\'s own write included', () => {
 	const code = fs.readFileSync( new URL( '../lib/fill-resolve.mjs', import.meta.url ), 'utf8' );
-	assert.match( code, /withoutHeldIcons\( mediaAt\(/ );
+	assert.match( code, /withoutHeldIcons\( withoutPartDrawings\( mediaAt\(/ );
 	assert.match( code, /icon\.writes\.map\( \( w \) => w\.value \)/ );
 	assert.match( code, /take\( icon \);/ );
+} );
+
+test( 'MUST FAIL: a drawing inside a search box another block draws is not this block\'s picture', () => {
+	const elements = [ [ 'Root/9#0', null ], [ 'Root/13#0', 'Root/9#0' ], [ 'Root/14#0', 'Root/13#0' ], [ 'Root/46#0', 'Root/14#0' ], [ 'Root/20#0', 'Root/9#0' ] ].map( ( [ key, parentKey ] ) => ( { key, parentKey } ) );
+	const keys = elementsInside( elements, new Set( [ 'Root/13' ] ) );
+	assert.deepEqual( [ ...keys ].sort(), [ 'Root/13', 'Root/14', 'Root/46' ] );
+	const media = [ { tag: 'svg', markup: BAG }, { tag: 'img', src: 'a.jpg' }, { tag: 'svg', markup: BAG.replace( 'data-dc-tpl="46"', 'data-dc-tpl="20"' ) } ];
+	assert.deepEqual( withoutPartDrawings( media, 'Root', keys ), media.slice( 1 ) );
+	assert.deepEqual( withoutPartDrawings( media, 'SiteHeader', keys ), media, 'the same number in another component is another element' );
+	assert.equal( withoutPartDrawings( media, 'Root', elementsInside( elements, new Set() ) ), media, 'no filter on the page' );
 } );

@@ -175,11 +175,12 @@ function templateCandidates( d, loc, add ) {
 			while ( j > 0 && runs[ j ].joined ) {
 				j--;
 			}
-			const lines = runs.slice( j, i + 1 ).map( ( x ) => x.text.replace( /,$/, '' ) );
+			const lines = runs.slice( j, i + 1 ).map( ( x ) => x.text );
 			while ( runs[ i + 1 ]?.joined ) {
-				lines.push( runs[ ++i ].text.replace( /,$/, '' ) );
+				lines.push( runs[ ++i ].text );
 			}
-			add( 'address', lines.join( ', ' ).replace( /^(find us|visit us|address)\s*:\s*/i, '' ), 'template text with a UK postcode', loc.tag( d, runs[ j ].tag ) );
+			lines[ 0 ] = lines[ 0 ].replace( /^(find us|visit us|address)\s*:\s*/i, '' );
+			add( 'address', lines.map( ( l ) => l.replace( /,$/, '' ) ).join( ', ' ), 'template text with a UK postcode', loc.tag( d, runs[ j ].tag ), lines.length > 1 && lines.every( Boolean ) ? lines : null );
 		}
 	} );
 }
@@ -244,7 +245,7 @@ export function proposeSiteInfo( { folder, routing = null, census = null, syncPr
 	const loc = locator( census );
 	const gaps = [];
 	const cands = [];
-	const add = ( key, raw, source, where ) => cands.push( { key, raw, source, ...where } );
+	const add = ( key, raw, source, where, lines = null ) => cands.push( { key, raw, source, ...where, ...( lines ? { lines } : {} ) } );
 	let links = routing?.links;
 	if ( ! links ) {
 		try {
@@ -307,6 +308,10 @@ export function group( found ) {
 		}
 		if ( 'phone' === c.key && /\s/.test( c.raw ) && ! /\s/.test( g.value ) ) {
 			g.value = c.raw;
+		}
+		// An address the draft breaks over lines keeps its lines, as the draft prints them (each line's own comma with it).
+		if ( c.lines && ! g.lines ) {
+			g.lines = c.lines;
 		}
 		if ( ! g.sources.some( ( s ) => s.source === c.source && s.location === c.location ) ) {
 			g.sources.push( { source: c.source, draftId: c.draftId, location: c.location } );
@@ -391,7 +396,8 @@ export function handoverFor( confirmedRows ) {
 			notApplied.push( { rowId: r.rowId, key: r.key, reason } );
 			continue;
 		}
-		const value = r.key.startsWith( 'hours.' ) ? hoursValue( check, r, live, edited ) : edited ?? ( 'email' === r.key ? r.normalised : r.value );
+		const value = r.key.startsWith( 'hours.' ) ? hoursValue( check, r, live, edited ) : edited ?? ( 'email' === r.key ? r.normalised : 'address' === r.key && r.lines ? r.lines.join( '<br>' ) : r.value );
+		// Site Info holds an address's lines as `<br>` (Sgs_Site_Info::sanitise_address).
 		const address = 'phone' === r.key ? String( value ).replace( /^tel:/i, '' ) : value;
 		targets.forEach( ( t ) => entries.push( { ...t, address, ref: r.rowId } ) );
 	}

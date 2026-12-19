@@ -8,8 +8,12 @@ import { dimensionWrites } from '../lib/fill-dimensions.mjs';
 
 const calls = [];
 const ATTR = { width: 'customWidth', 'margin-left': 'marginLeft', 'margin-right': 'marginRight' };
-const resolver = ( { prop, draft, block } ) => {
-	calls.push( { prop, draft: { ...draft } } );
+const resolver = ( { prop, draft, block, siblings } ) => {
+	calls.push( { prop, draft: { ...draft }, siblings } );
+	if ( 'display' === prop ) {
+		const axis = siblings?.[ 'flex-direction' ]?.[ 1440 ];
+		return 'sgs/trust' === block && 'row' === axis ? { status: 'written', writes: [ { attr: 'layout', value: 'flex', merge: 'replace' } ], included: draft } : { status: 'gap', gap: 'ambiguous', detail: 'layout=flex, layout=stack' };
+	}
 	if ( 'sgs/nomargin' === block && prop.startsWith( 'margin' ) || 'sgs/nowidth' === block && 'width' === prop ) {
 		return { status: 'gap', gap: 'no-setting', detail: `no ${ prop } setting` };
 	}
@@ -126,4 +130,25 @@ test( 'the content size is per device; a lower full-width tier, a held sizing or
 	const heldW = world( { block: 'sgs/label', box: { x: 0, w: 226 } } );
 	heldW.flat[ 1 ].attributes.sgsChildSizing = { desktop: 'fill' };
 	assert.match( run( heldW, [ label() ], { db, resolver: noWidth } ).unmapped[ 0 ].reason, /no width setting that prints fit-content .* and sgsChildSizing already holds/ );
+} );
+
+test( 'MUST FAIL: an inline-flex box also takes the layout setting that lays its children out in a row, asked with the axis the draft draws', () => {
+	const w = world( { block: 'sgs/trust', box: { x: 0, w: 298 } } );
+	const rows = [ rowOf( { block: 'sgs/trust', value: 'inline-flex' } ) ];
+	run( w, rows );
+	assert.equal( w.flat[ 1 ].attributes.layout, 'flex' );
+	assert.ok( w.flat[ 1 ].attributes.customWidth, 'the box still shrinks to its content' );
+	assert.deepEqual( calls.findLast( ( c ) => 'display' === c.prop ).siblings[ 'flex-direction' ], { 375: 'row', 768: 'row', 1440: 'row' } );
+} );
+
+test( 'an inline-flex column, a block with no row layout and an inline-block box leave the layout setting alone', () => {
+	const column = world( { block: 'sgs/trust', box: { x: 0, w: 298 }, declared: { 'flex-direction': 'column' } } );
+	run( column, [ rowOf( { block: 'sgs/trust', value: 'inline-flex' } ) ] );
+	assert.equal( column.flat[ 1 ].attributes.layout, undefined );
+	const other = world( { box: { x: 0, w: 298 } } );
+	run( other, [ rowOf( { value: 'inline-flex' } ) ] );
+	assert.equal( other.flat[ 1 ].attributes.layout, undefined );
+	const asked = calls.filter( ( c ) => 'display' === c.prop ).length;
+	run( world( { block: 'sgs/trust', box: { x: 0, w: 298 } } ), [ rowOf( { block: 'sgs/trust' } ) ] );
+	assert.equal( calls.filter( ( c ) => 'display' === c.prop ).length, asked, 'an inline-block box asks for no layout' );
 } );

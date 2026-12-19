@@ -149,7 +149,7 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 		return { raise: `inline-box: the draft declares a width (${ declared.map( ( w ) => reads.declared[ w ][ target.id ].width ).join( ' / ' ) }) on its inline box, which the width settings carry` };
 	}
 	const node = flat[ rec.index ];
-	const ask = ( prop, widthsFor, value ) => reresolve( { rec, node, target, slot: '', prop, draft: Object.fromEntries( widthsFor.map( ( w ) => [ w, value ] ) ), ctx, resolver } );
+	const ask = ( prop, widthsFor, value, siblings = {} ) => reresolve( { rec, node, target, slot: '', prop, draft: Object.fromEntries( widthsFor.map( ( w ) => [ w, value ] ) ), ctx, siblings, resolver } );
 	const { centred, sides, lost, by: centredBy } = centreSides( { nodes, rec, node, target, widths, ctx, resolver } );
 	if ( lost ) {
 		return { raise: `inline-box: the draft centres its box at ${ centred.join( ', ' ) } and ${ rec.name } holds no ${ lost.prop } auto (${ lost.res.gap ?? 'gap' }: ${ lost.res.detail ?? '' }), so the shrunk box would sit at the left edge; a framework setting is needed` };
@@ -168,5 +168,17 @@ export function inlineBox( { row, hit, nodes, flat, ctx, out, resolver } ) {
 	}
 	[ { prop: 'width', res: size }, ...sides ].forEach( ( { prop, res } ) => 'written' === res.status && commit( out, { rec, node, row, prop, res, how: 'dimension', note: `the draft's ${ Object.keys( keyword ).length ? 'inline-level' : row.value } box shrinks to its content` } ) );
 	out.notes.push( `${ row.node } ${ rec.name } display ${ row.value }${ Object.keys( keyword ).length ? ` (declared inline-level, width ${ sized })` : '' }: ${ by }${ centred.length ? ` and ${ centredBy } at ${ centred.join( ', ' ) } (the draft centres the box in its parent)` : '' }` );
+	// An `inline-flex` or `inline-grid` box is two looks: shrunk to its content, and its children laid out in a row or a grid. The
+	// second is the block's layout setting, asked as the block-level display of the same name with the axis the draft lays its children
+	// on (a block can offer both a row and a column that are flex); a block that holds none keeps its own layout.
+	const inner = Object.fromEntries( widths.map( ( w ) => [ w, /^inline-(flex|grid)$/.exec( String( given[ w ] ?? '' ).trim() )?.[ 1 ] ] ).filter( ( [ , v ] ) => v ) );
+	const [ lays, mixed ] = [ ...new Set( Object.values( inner ) ) ];
+	if ( lays && ! mixed ) {
+		const axis = 'flex' === lays ? 'flex-direction' : 'grid-template-columns';
+		const drawn = ( w ) => reads.declared?.[ w ]?.[ target.id ]?.[ axis ] ?? reads.widths?.[ w ]?.[ target.id ]?.styles?.[ axis ] ?? ( 'flex' === lays ? 'row' : 'none' );
+		const at = Object.keys( inner ).map( Number );
+		const layout = ask( 'display', at, lays, { [ axis ]: Object.fromEntries( at.map( ( w ) => [ w, drawn( w ) ] ) ) } );
+		'written' === layout.status && commit( out, { rec, node, row, prop: 'display', res: layout, how: 'dimension', note: `the draft's ${ row.value } box lays its children out as ${ lays }` } );
+	}
 	return { answered: widths };
 }

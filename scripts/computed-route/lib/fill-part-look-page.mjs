@@ -13,6 +13,8 @@
 //             steps a setting paints as each copy's bottom margin); every other part reads ''
 //             The value 'alone' reads it for a part drawn once among other parts (the payment step), where another part follows it. The value 'row' also reads the stack round the row a copy shares (a postcode beside its button): a form's fields. A part read
 //             this way is spaced from the outside, so the gap a label keeps inside itself is never its space below (`stack:read`)
+//   holdsField (a part) the label is read as the whole row of its field: the space between its words and its field is inside it, so it is
+//             never its space below (`stack:read`)
 //   stackGapBefore  (a part) read the row gap of the column or grid it sits in below an earlier sibling, as `stack:gap-before` (the space
 //             above a box that stands alone under the basket's lines, which a setting paints as its top margin); every other part reads ''
 //   stackGapBelow  (a part) read the row gap of the column or grid it sits in above a later sibling, as `stack:gap-below` (the space a form's
@@ -73,7 +75,8 @@
 //   css       elements matching a CSS selector (the block's own markup on a live page; never used on a draft)
 // Matcher keys: tag, inputType ('' is an input with no type), role, autocomplete (tokens, or true for any real token), inputMode (the
 // input's inputmode attribute: a card field drawn with `inputmode="numeric"` and no autocomplete token),
-// position (the element's own computed position), paint ('image'), text ('currency', 'count', 'words', 'none'), ownText,
+// position (the element's own computed position), tilted (true or false: its own transform turns it), cut (true or false: a polygon clip
+// path cuts it to a shape), paint ('image'), text ('currency', 'count', 'words', 'none'), ownText,
 // square, repeats (a sibling shares its tag and the tags of its children), minChildren, childText (the kinds of text of the
 // direct children, in order: 'words', 'currency', 'count', 'none', 'any'), maxChildren, type (the type attribute of a
 // button or input), has, hasAll, hasMany ({ match, atLeast }), lacks, inside, notInside, inAnchor, notInAnchor,
@@ -93,7 +96,8 @@
 // shopPart (an element the client's shop parts record locates for that part id: `spec.shopParts` maps an id to { dc, tpl } template
 // keys, and `spec.rootName` is the served page's own component), shopPartWhenRecorded (shopPart where the record names any element
 // for these ids, any match where it names none: a client whose record lacks the part keeps the structural read), onlyChild (the only element in its parent), hasAmount (its text holds an
-// amount, whole or inside a sentence), hasDate (a leaf inside it holds a date: a day beside a month, or a numeric date), minSiblings,
+// amount, whole or inside a sentence), hasDate (a leaf inside it holds a date: a day beside a month, or a numeric date), minSiblings
+// (at least this many siblings share its tag and the tags of its children: a progress row's steps, never a pair of columns),
 // precedesAnchor (the match comes before an anchor's element in the same row or the same parent: the column labels above a
 // loop of lines), allChildren (a matcher every direct child satisfies), rule (a line the draft draws: an hr, an empty strip
 // under 4px tall, or an element with a top or bottom border but not a border on every side, so a boxed card is not a rule),
@@ -103,7 +107,9 @@
 // in the draft's template takes the visitor to that role's page, `spec.routeHandlers` mapping a role to { dc, handler }), control (a button, link, input, select or
 // textarea), scope ('page' outside the header, footer and any fixed panel, 'overlay' inside a fixed panel or dialog, 'any'),
 // modal (a dialog: role dialog or alertdialog, aria-modal="true" or a <dialog>), upper (true or false: its computed text-transform is
-// uppercase), square (true or false), noAnchor (an anchor located nothing: the basket drawer's empty state is read where it holds no
+// uppercase), square (true or false), alongFoot (fixed to the foot of the screen and more than twice as wide as it is tall: a bar, never a drawer),
+// stripBesidePhoto ({ photo, thumb }: the match, at least `thumb` px wide, sits in a strip next to a square
+// box at least `photo` px wide and twice its own width: a gallery's thumbnails, whatever they draw), noAnchor (an anchor located nothing: the basket drawer's empty state is read where it holds no
 // lines), notPrecedesAnchor (the negation of precedesAnchor), beforeAnchor / afterAnchor (the match comes before / after an anchor's
 // element in the document: words in a box of their own beside a bar), firstChild (a matcher its first element child satisfies: a step
 // drawn as a section whose first child is its heading), clickable (a control, or an element the draft's template gives a click
@@ -152,6 +158,11 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return /[A-Za-z]/.test( t ) ? 'words' : 'any';
 	};
 	const ownText = ( el ) => [ ...el.childNodes ].some( ( n ) => 3 === n.nodeType && norm( n.textContent ) );
+	// Turned by at least half a degree: the angle of the element's own transform matrix.
+	const isTilted = ( el ) => {
+		const [ a, b ] = ( /^matrix\(([^)]+)\)/.exec( styleOf( el ).transform )?.[ 1 ] || '1,0' ).split( ',' ).map( Number );
+		return Math.abs( Math.atan2( b, a ) * 180 / Math.PI ) >= 0.5;
+	};
 	// Whether the element's words are drawn struck through: a line-through on it or on an element holding it, since a text decoration
 	// draws across every in-flow descendant (the runtime wraps a struck price's words in a span of their own).
 	const isStruck = ( el ) => {
@@ -364,6 +375,12 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( m.position && ! m.position.includes( styleOf( el ).position ) ) {
 			return false;
 		}
+		if ( undefined !== m.tilted && isTilted( el ) !== m.tilted ) {
+			return false;
+		}
+		if ( undefined !== m.cut && /^polygon\(/.test( styleOf( el ).clipPath ) !== m.cut ) {
+			return false;
+		}
 		if ( 'image' === m.paint && ! hasImage( el ) ) {
 			return false;
 		}
@@ -392,7 +409,20 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( m.noAnchor && anchorEls( m.noAnchor ).length ) {
 			return false;
 		}
+		if ( m.alongFoot && ! ( 'fixed' === styleOf( el ).position && '0px' === styleOf( el ).bottom && box( el ).width > 2 * box( el ).height ) ) {
+			return false;
+		}
+		if ( m.stripBesidePhoto ) {
+			const strip = el.parentElement;
+			const { photo, thumb } = m.stripBesidePhoto;
+			if ( box( el ).width < thumb || ! [ ...( strip?.parentElement?.children || [] ) ].some( ( s ) => s !== strip && test( s, { square: true } ) && box( s ).width >= Math.max( photo, 2 * box( el ).width ) ) ) {
+				return false;
+			}
+		}
 		if ( undefined !== m.repeats && repeats( el ) !== m.repeats ) {
+			return false;
+		}
+		if ( m.minSiblings && ( ! el.parentElement || [ ...el.parentElement.children ].filter( ( s ) => s !== el && signature( s ) === signature( el ) ).length < m.minSiblings ) ) {
 			return false;
 		}
 		if ( m.minChildren && el.children.length < m.minChildren ) {
@@ -494,7 +524,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		if ( m.inAnchor && ! anchorEls( m.inAnchor ).some( ( a ) => a.contains( el ) ) ) {
 			return false;
 		}
-		if ( m.notInAnchor && anchorEls( m.notInAnchor ).some( ( a ) => a.contains( el ) ) ) {
+		if ( m.notInAnchor && [].concat( m.notInAnchor ).flatMap( anchorEls ).some( ( a ) => a.contains( el ) ) ) {
 			return false;
 		}
 		if ( m.parentOfAnchor && ! anchorEls( m.parentOfAnchor ).some( ( a ) => a.parentElement === el ) ) {
@@ -1138,7 +1168,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;

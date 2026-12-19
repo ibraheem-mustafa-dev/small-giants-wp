@@ -72,5 +72,14 @@
 		"sgs/gift-order": {
 			"switchTick": ".sgs-gift-order__checkbox"
 		}
+	},
+	"beyondSettings": {
+		"sgs/account": {
+			"chip": ".sgs-account__od-status",
+			"orderStep": ".sgs-account__od-step",
+			"orderStepBar": ".sgs-account__od-step--done .sgs-account__od-step-bar",
+			"orderItem": ".sgs-account__od-item",
+			"orderDetailBox": ".sgs-account__od-box"
+		}
 	}
 }

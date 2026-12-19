@@ -118,7 +118,7 @@ export function gapRows( { surface, block, build, ref } ) {
 // Writes into the tree; returns { writes, unmapped, notes, siteOptions, kept, lost }. Every value part-look read ends in a write, a
 // site option, an unmapped row or a `kept` row ({ surface, node, block, setting, of (the setting a companion belongs to, else its own),
 // part, property, value, holds, reason: one of KEPT_REASONS }); one that ends in none is `lost`.
-export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, pairedByFill = () => true, instanceOf = () => null, modes = readData( 'part-look-modes.json' ) } ) {
+export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, attrType = () => null, attrShape = () => null, pairedByFill = () => true, instanceOf = () => null, modes = readData( 'part-look-modes.json' ) } ) {
 	const out = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [] };
 	for ( const { surface, block, cross, node: only, unread } of wanted ) {
 		const r = results?.[ surface ];
@@ -178,7 +178,13 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 					ended.add( w );
 					continue;
 				}
-				const value = typedValue( w.value, null === key ? attrType( block, top ) : null );
+				const shaped = boxShaped( w.value, null === key ? attrShape( block, top ) : null );
+				if ( shaped.why ) {
+					out.unmapped.push( { ...row, reason: `part-look ${ surface }: ${ w.attr } ${ shaped.why } (${ what })` } );
+					ended.add( w );
+					continue;
+				}
+				const value = typedValue( shaped.value, null === key ? attrType( block, top ) : null );
 				const held = null === key ? whole : whole?.[ key ];
 				if ( undefined !== held && json( held ) !== json( value ) ) {
 					out.unmapped.push( { ...row, reason: `conflict: ${ w.attr } already holds ${ json( held ) }; part-look ${ surface } reads ${ json( w.value ) } (${ what })` } );
@@ -256,6 +262,21 @@ export function siteOptionsOf( siteOptions ) {
 const PX_TEXT = /^(-?\d+(?:\.\d+)?)px$/;
 export const typedValue = ( value, type ) => ( 'number' === type && 'string' === typeof value && PX_TEXT.test( value ) ? Number( PX_TEXT.exec( value )[ 1 ] ) : value );
 
+// A per-device value for a box setting the framework database holds as one box for every device (tier_shape `box_only`): the one box
+// its devices share, since the build refuses `{desktop:...}` there. Devices that differ have no one box to give: { why }.
+const DEVICES = [ 'desktop', 'tablet', 'mobile' ];
+export function boxShaped( value, shape ) {
+	const keys = value && 'object' === typeof value && ! Array.isArray( value ) ? Object.keys( value ) : [];
+	if ( 'box_only' !== shape || ! keys.length || ! keys.every( ( k ) => DEVICES.includes( k ) ) ) {
+		return { value };
+	}
+	const boxes = keys.map( ( k ) => value[ k ] );
+	return boxes.every( ( b ) => json( b ) === json( boxes[ 0 ] ) ) ? { value: boxes[ 0 ] } : { why: `holds one box for every device and the draft's differ (${ json( value ) })` };
+}
+
+// The shape the framework database records for a setting of a block (block_attributes.tier_shape), or null.
+export const settingShape = ( db ) => ( block, attr ) => db.prepare( 'SELECT tier_shape FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr )?.tier_shape ?? null;
+
 // The declared type of a setting of a block (block_attributes.attr_type), or null.
 export const settingType = ( db ) => ( block, attr ) => db.prepare( 'SELECT attr_type FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( block, attr )?.attr_type ?? null;
 
@@ -269,7 +290,7 @@ export const settingDeclared = ( db ) => ( block, attr ) => !! db.prepare( 'SELE
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -285,8 +306,18 @@ export async function partLookModeWrites( o ) {
 	const refused = [ ...( report.refusals || [] ), ...( report.failures || [] ) ];
 	// A refused surface's read is not evidence: its rules are not written.
 	const ok = wanted.filter( ( w ) => ! refused.some( ( f ) => f.startsWith( `${ w.surface }:` ) ) );
-	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), pairedByFill: o.pairedByFill, instanceOf: o.instanceOf ?? instanceOfLocators( { locators, db: o.db } ) } );
-	return { ...got, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
+	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), attrShape: o.attrShape ?? ( o.db ? settingShape( o.db ) : undefined ), pairedByFill: o.pairedByFill, instanceOf: o.instanceOf ?? instanceOfLocators( { locators, db: o.db } ) } );
+	// The draft boxes of a surface any page can draw (`nodeParts`: an accordion's own filter) and the text sizes its parts have no setting
+	// for, with the node they were read for: lib/fill-filter-band.mjs places the filter from them.
+	const placed = Object.fromEntries( ok.filter( ( w ) => undefined !== w.node && report.surfaces?.[ w.surface ]?.located ).map( ( w ) => {
+		const s = report.surfaces[ w.surface ];
+		return [ w.surface, { node: w.node, located: s.located, sizes: Object.fromEntries( ( s.build?.noSetting || [] ).filter( ( n ) => 'font-size' === n.property && 'rest' === ( n.state ?? 'rest' ) ).map( ( n ) => [ n.part, n.draft ] ) ) } ];
+	} ) );
+	const cssLooks = ok.filter( ( w ) => ! w.cross ).flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.cssLooks || [] ).map( ( l ) => ( { surface: w.surface, ...l } ) ) );
+	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
+	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
+	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
+	return { ...got, placed, cssLooks, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

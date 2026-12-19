@@ -168,3 +168,12 @@ test( 'skeleton inventory serves a surface with only a draftDir, hands the reade
 	assert.equal( seen[ 1 ], 'https://hand.test/', 'a hand-set draftUrl wins' );
 	fs.rmSync( repo, { recursive: true, force: true } );
 } );
+
+test( 'MUST FAIL: a never-rendered block names its template element and the one it looks like, and carries no draftRef', () => {
+	const bad = ( extra ) => skeletonProblems( [ { name: 'sgs/form-field-text', attributes: {}, ...extra } ] ).join( '; ' );
+	const both = { tpl: 'Contact/62', like: 'Root/53#0' };
+	assert.doesNotMatch( bad( { draftUnrendered: both } ), /draftUnrendered/ );
+	assert.match( bad( { draftUnrendered: { tpl: 'Contact/62' } } ), /draftUnrendered must be/ );
+	assert.match( bad( { draftUnrendered: { tpl: 'Contact/62', like: 'Contact/53' } } ), /draftUnrendered must be/ );
+	assert.match( bad( { draftUnrendered: both, draftRef: { tpl: 'Contact/62#0' } } ), /draftUnrendered must be/ );
+} );

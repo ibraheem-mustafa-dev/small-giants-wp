@@ -247,8 +247,11 @@ const nested = ( a, b ) => {
 	const [ x, y ] = [ LOOSE( String( a ?? '' ) ), LOOSE( String( b ?? '' ) ) ];
 	return '' === x || '' === y || x === y || x.startsWith( `${ y } > ` ) || y.startsWith( `${ x } > ` );
 };
-function holdSlots( cal, node, slot, prop, rest, apart = new Set() ) {
-	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
+// A setting written for an element of a block inside this one (lib/fill-ancestor.mjs: a form's field look, owned by a part no target
+// of the node reads) is not the target's own, so its slots are not carried.
+function holdSlots( cal, node, slot, prop, rest, apart = new Set(), targets = [] ) {
+	const ofInner = ( attr ) => ( ( o ) => !! o && targets.length > 0 && ! targets.some( ( t ) => LOOSE( t.slot ) === LOOSE( o.from ) ) )( ownerOf( node, attr ) );
+	const carried = Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ! s.state && ! ofInner( attr ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ! [ undefined, null, '' ].includes( node.attributes?.[ attr ] ) ).flatMap( ( [ , s ] ) => s.slots || [ s.slot ] ).filter( ( p ) => ! apart.has( LOOSE( p ) ) );
 	return [ ...new Set( [ slot, ...alternateSlots( cal, prop, rest ).filter( ( p ) => ! apart.has( LOOSE( p ) ) || nested( p, slot ) ), ...carried ] ) ];
 }
 
@@ -340,7 +343,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			if ( plan.some( ( x ) => x.prop === prop ) ) {
 				continue;
 			}
-			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) );
+			const slots = holdSlots( cal, node, target.slot, prop, rest[ prop ] || {}, apart, rec.targets ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) );
 			if ( declared( state, prop ) || ! slots.some( ( p ) => look[ LOOSE( p ) ]?.has( changed ) ) || ( ! rest[ prop ] && read( prop ) ) ) {
 				continue;
 			}
@@ -385,7 +388,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 				if ( ! calSameBox( cal, target.slot, at ) ) {
 					continue;
 				}
-				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
+				const slots = [ ...new Set( [ ...holdSlots( cal, node, target.slot, prop, rest[ prop ], apart, rec.targets ).filter( ( p ) => partPresent( { path: p, block: rec.name, node, db } ) ), at ] ) ];
 				plan.push( { prop, res: loneHold( prop, slots, resolveProperty( { node, block: rec.name, prop, draft: rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: restValue( reads, target.id, prop ) } ) ) } );
 			}
 		}

@@ -1,0 +1,11 @@
+[
+	{ "file": "lib/fill-filter-band.mjs", "find": "while ( own && ! holdsBar( before( own ) ) ) {", "replace": "while ( own && ! before( own ) ) {", "why": "a filter in the accordion's own section is taken for the one above" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "! above || ! fill ||", "replace": "! above ||", "why": "a section with no fill is banded" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "px( num( b.top ) + Math.max( 0, t.between ) )", "replace": "px( Math.max( 0, t.between ) )", "why": "the chip row loses its own top padding" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "m[ t ].top < -PX_TOL", "replace": "false", "why": "content below the search box is ignored" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "\tclear( above, 'bottom' );\n", "replace": "", "why": "the section keeps its bottom padding under the band" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "m[ t ].rest - BAR_MARGIN - m[ t ].gap", "replace": "m[ t ].rest", "why": "the bar's own margin and gap are counted twice" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "entries.some( ( e ) => e.node === entry.node && e.property === property && e.reason === reason ) ||", "replace": "", "why": "a second run lists the values again" },
+	{ "file": "lib/fill-filter-band.mjs", "find": "bottom( a.rect ) - line - Math.max(", "replace": "bottom( a.rect ) - Math.max(", "why": "the line is counted in the bottom padding" },
+	{ "file": "fill.mjs", "find": "'centred-line', PASS_FILTER_BAND,", "replace": "'centred-line',", "why": "the band's values are judged against the draft's own padding" }
+]

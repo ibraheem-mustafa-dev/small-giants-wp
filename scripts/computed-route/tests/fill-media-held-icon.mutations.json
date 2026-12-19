@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-resolve.mjs",
-		"find": "w, withoutHeldIcons( mediaAt(",
-		"replace": "w, ( ( list ) => list )( mediaAt(",
+		"find": "w, withoutHeldIcons( withoutPartDrawings( mediaAt(",
+		"replace": "w, ( ( list ) => list )( withoutPartDrawings( mediaAt(",
 		"why": "Fill reads a held icon as a picture"
 	},
 	{
@@ -22,5 +22,17 @@
 		"find": "cx|cy|r|rx",
 		"replace": "cx|cy|rx",
 		"why": "circles of two sizes are one drawing"
+	},
+	{
+		"file": "lib/media/held-icon.mjs",
+		"find": "return ! tpl || ! keys.has( templateKey( { dc, tpl } ) );",
+		"replace": "return true;",
+		"why": "a search box's icon is taken as the section's picture"
+	},
+	{
+		"file": "lib/media/held-icon.mjs",
+		"find": "for ( let at = e; at; at = byKey.get( at.parentKey ) ) {",
+		"replace": "for ( let at = e; at; at = null ) {",
+		"why": "only the named elements themselves count, not what they hold"
 	}
 ]

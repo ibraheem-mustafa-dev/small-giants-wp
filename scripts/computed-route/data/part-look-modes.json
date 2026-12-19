@@ -457,6 +457,202 @@
 					"note": "the corner of the photo that label sits in"
 				},
 				{
+					"setting": "galleryStickerShape",
+					"value": "tag",
+					"whenFound": "gallery-sticker-cut",
+					"note": "a label the draft cuts to a polygon is the block's tag shape"
+				},
+				{
+					"setting": "galleryStickerRotation",
+					"from": {
+						"tilt": {
+							"part": "gallery-sticker"
+						}
+					},
+					"whenFound": "gallery-sticker",
+					"note": "the turn the draft gives that label"
+				},
+				{
+					"setting": "galleryStickerOffsetX",
+					"from": {
+						"inset": {
+							"part": "gallery-sticker",
+							"within": "main-photo-frame",
+							"axis": "x"
+						}
+					},
+					"whenFound": "gallery-sticker"
+				},
+				{
+					"setting": "galleryStickerOffsetY",
+					"from": {
+						"inset": {
+							"part": "gallery-sticker",
+							"within": "main-photo-frame",
+							"axis": "y"
+						}
+					},
+					"whenFound": "gallery-sticker"
+				},
+				{
+					"setting": "galleryTagOffsetX",
+					"from": {
+						"inset": {
+							"part": "gallery-tag",
+							"within": "main-photo-frame",
+							"axis": "x"
+						}
+					},
+					"whenFound": "gallery-tag"
+				},
+				{
+					"setting": "galleryTagOffsetY",
+					"from": {
+						"inset": {
+							"part": "gallery-tag",
+							"within": "main-photo-frame",
+							"axis": "y"
+						}
+					},
+					"whenFound": "gallery-tag"
+				},
+				{
+					"setting": "pickTileColumns",
+					"from": {
+						"columns": {
+							"part": "pick-tile-columns"
+						}
+					},
+					"whenFound": "pick-tile-columns",
+					"note": "how many packs the draft sets on a row"
+				},
+				{
+					"setting": "pickPricedLayout",
+					"value": "auto",
+					"whenStyle": {
+						"part": "pick-priced-options",
+						"style": "display",
+						"equals": "flex"
+					},
+					"whenFound": "pick-priced-options",
+					"note": "pills in a flex row are each as wide as their own words, which is the auto layout"
+				},
+				{
+					"setting": "pickerPillSelectedOffsetX",
+					"from": {
+						"shift": {
+							"part": "pick-pill-chosen",
+							"axis": "x"
+						}
+					},
+					"whenFound": "pick-pill-chosen",
+					"note": "a chosen option the draft moves from its place"
+				},
+				{
+					"setting": "pickerPillSelectedOffsetY",
+					"from": {
+						"shift": {
+							"part": "pick-pill-chosen",
+							"axis": "y"
+						}
+					},
+					"whenFound": "pick-pill-chosen"
+				},
+				{
+					"setting": "pickerPillHoverOffsetX",
+					"from": {
+						"shift": {
+							"part": "pick-pill-look",
+							"axis": "x",
+							"hover": true
+						}
+					},
+					"whenFound": "pick-pill-look"
+				},
+				{
+					"setting": "pickerPillHoverOffsetY",
+					"from": {
+						"shift": {
+							"part": "pick-pill-look",
+							"axis": "y",
+							"hover": true
+						}
+					},
+					"whenFound": "pick-pill-look"
+				},
+				{
+					"setting": "pickerPillHoverStill",
+					"value": true,
+					"from": {
+						"hoverStill": {
+							"part": "pick-pill-look"
+						}
+					},
+					"whenFound": "pick-pill-look",
+					"note": "the draft's hover moves an option and leaves its fill and words alone"
+				},
+				{
+					"setting": "stickyBar",
+					"from": {
+						"tiers": "sticky-bar"
+					},
+					"values": {
+						"on": "after-button",
+						"off": "off"
+					},
+					"neighbours": [
+						"add-to-cart"
+					],
+					"note": "the strip fixed to the foot of the screen that holds the price and an add button, at the widths the draft draws it"
+				},
+				{
+					"setting": "thumbStripOffset",
+					"from": {
+						"spaceAbove": {
+							"part": "thumbs",
+							"under": "main-photo-frame"
+						}
+					},
+					"whenFound": "thumbs",
+					"note": "the space the draft leaves between the photo and its thumbnails, whichever of the two or their column makes it"
+				},
+				{
+					"setting": "thumbsPerRow",
+					"from": {
+						"columns": {
+							"part": "thumbs"
+						}
+					},
+					"whenFound": "thumbs",
+					"note": "a strip the draft draws as equal columns; a scrolling row keeps the block's own rail"
+				},
+				{
+					"setting": "pickTilePriceLine",
+					"value": true,
+					"whenFound": "pick-tile-price",
+					"note": "the draft prints each pack's price between its number and the price of one"
+				},
+				{
+					"setting": "pickerDotTickInside",
+					"value": true,
+					"whenFound": "pick-dot-tick",
+					"note": "the draft draws the picked tick inside the option's dot"
+				},
+				{
+					"setting": "summaryTextOne",
+					"from": {
+						"words": {
+							"part": "pick-summary",
+							"tokens": {
+								"pack": "pick-pack-chosen",
+								"picks": "pick-chosen-label"
+							}
+						}
+					},
+					"whenFound": "pick-summary",
+					"note": "the draft opens with one option picked, so the line it shows is the wording for one"
+				},
+				{
 					"setting": "cartActionsLayout",
 					"from": {
 						"arranged": {
@@ -602,7 +798,9 @@
 							],
 							"within": "authForm",
 							"widest": true,
-							"right": "beside-button"
+							"right": "beside-button",
+							"rightEnd": "button-row-end",
+							"endOf": "fieldInput"
 						}
 					},
 					"whenFound": "loginLink"
@@ -710,6 +908,18 @@
 					"note": "EC-233, EC-256: WooCommerce's sign-in and create-account panels stop at 480px; the draft's panels fill their column (496.5px at 1440, the whole width at 768), so the cap is the width the draft draws each at"
 				},
 				{
+					"setting": "hideRequiredMarks",
+					"value": true,
+					"from": {
+						"noMark": {
+							"part": "fieldLabel",
+							"mark": "*"
+						}
+					},
+					"whenFound": "fieldLabel",
+					"note": "WooCommerce ends a required field's label with an asterisk; a draft whose labels carry none hides it (the fields stay required)"
+				},
+				{
 					"setting": "registerHidePasswordStrength",
 					"value": true,
 					"whenAbsent": "passwordStrength",
@@ -801,7 +1011,8 @@
 					{
 						"endpoint": "saved-items",
 						"list": true,
-						"label": "strings.savedItems"
+						"label": "strings.savedItems",
+						"heading": "savedItemsTabHeading"
 					},
 					{
 						"endpoint": "orders",
@@ -814,12 +1025,14 @@
 						"endpoint": "edit-address",
 						"part": "addressCard",
 						"label": "strings.addresses",
+						"heading": "addressesTabHeading",
 						"count": "menuAddressesCount"
 					},
 					{
 						"endpoint": "edit-account",
 						"part": "accountForm",
 						"label": "strings.accountDetails",
+						"heading": "accountDetailsTabHeading",
 						"tick": "menuAccountTick"
 					}
 				],

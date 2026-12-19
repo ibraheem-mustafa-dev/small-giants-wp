@@ -17,6 +17,8 @@ import fs from 'node:fs';
 import { brandBySlug } from './brand-registry.mjs';
 import { inkShare, lucideSvg } from './apply-chrome-closeicon.mjs';
 import { svgInkExtent, drawsOwnGround } from './fill-icon.mjs';
+import { paintedProps } from './css-families.mjs';
+import { LOOSE } from './resolve.mjs';
 
 const PARTS = JSON.parse( fs.readFileSync( new URL( '../data/glyph-parts.json', import.meta.url ), 'utf8' ) ).parts;
 
@@ -77,10 +79,12 @@ const HALF = ( v ) => Math.round( v * 2 ) / 2;
 // The size that draws a draft glyph's ink, for one width: `read` the draft's glyphInk, `box` its box in px (or null), `live` the share the
 // block's own glyph fills of its box. Returns { size, ink, share } or { held } (why the box stands, as the note's reason) or null where there is no ink
 // to size by.
-function judge( read, box, live ) {
+function judge( read, box, live, tiled ) {
 	// An icon that draws its own tile (a visible background or border on the glyph element, or a mark whose own shapes include a filled
-	// disc across the whole viewBox) is sized by its box: the tile is part of what is seen, so its ink is not its size.
-	if ( read.boxed ) {
+	// disc across the whole viewBox) is sized by its box: the tile is part of what is seen, so its ink is not its size. A typed glyph
+	// whose tile is another part of the block (`tiled`: a plus typed straight into its circle, where the block sizes the circle apart)
+	// is only the glyph, so it is sized by ink.
+	if ( read.boxed && ! ( tiled && read.text ) ) {
 		return { held: 'the draft glyph element paints a background or border of its own' };
 	}
 	if ( read.markup && drawsOwnGround( read.markup ) ) {
@@ -99,8 +103,9 @@ function judge( read, box, live ) {
 
 // The size per width that draws the live glyph's ink as large as the draft's. `draft`: width -> the value being written for `prop` (a px
 // length: the size the draft draws its glyph's box at); `snaps`: width -> the draft read (its `glyphInk`). Returns { draft, notes }: the
-// draft with the widths this sizes replaced, and one note naming each (the box value it replaced, the shares).
-export function sizeByInk( { block, slot, attributes, glyph = false, prop, draft, snaps } ) {
+// draft with the widths this sizes replaced, and one note naming each (the box value it replaced, the shares). `tiled`: the draft
+// element is also read as another part of the block that has a size of its own (tileIsOwnPart).
+export function sizeByInk( { block, slot, attributes, glyph = false, tiled = false, prop, draft, snaps } ) {
 	const out = { draft, notes: [] };
 	if ( ! [ 'width', 'height' ].includes( prop ) ) {
 		return out;
@@ -120,7 +125,7 @@ export function sizeByInk( { block, slot, attributes, glyph = false, prop, draft
 		const declared = /^(\d+(?:\.\d+)?)px$/.exec( String( value ).trim() )?.[ 1 ];
 		const rendered = snaps?.[ w ]?.rect?.[ 'height' === prop ? 'h' : 'w' ];
 		const box = declared ? Number( declared ) : Number.isFinite( rendered ) && rendered > 0 ? rendered : null;
-		const j = judge( read, box, live );
+		const j = judge( read, box, live, tiled );
 		if ( j?.held ) {
 			out.notes.push( `at ${ w }: the box ${ value } stands: ${ j.held }` );
 			continue;
@@ -136,6 +141,15 @@ export function sizeByInk( { block, slot, attributes, glyph = false, prop, draft
 	}
 	out.draft = sized;
 	return out;
+}
+
+// Whether the element read for a glyph part is also read as another part of the block that a width setting of its own sizes (an
+// accordion's toggle: one draft element is the circle and the plus, and the block sizes the circle and the icon apart). `targets`: the
+// node's targets; `target` the glyph's; `cal` the block's calibration.
+export function tileIsOwnPart( { targets = [], target, cal } ) {
+	const own = JSON.stringify( target.finder ?? null );
+	const twins = 'null' === own ? [] : targets.filter( ( t ) => t !== target && '' !== ( t.slot ?? '' ) && t.slot !== target.slot && JSON.stringify( t.finder ?? null ) === own ).map( ( t ) => LOOSE( t.slot ) );
+	return twins.length > 0 && Object.values( cal?.settings || {} ).some( ( s ) => ! s.state && paintedProps( s ).includes( 'width' ) && ( s.slots?.length ? s.slots : [ s.slot ] ).some( ( p ) => 'string' === typeof p && twins.includes( LOOSE( p ) ) ) );
 }
 
 // ---- The space the ink sizing takes from the box ----

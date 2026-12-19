@@ -57,6 +57,8 @@
 //                           amount are a gap
 //   siteOption              { option, key }: the value is the key of a site-wide option (the order number prefix), written to the site
 //                           options Fill's run holds (lib/fill-part-look-modes.mjs::siteOptionsOf), never to a setting of the block
+//   from.noMark             { part, mark }: no copy of the part carries that character in its words at any width (labels with no asterisk):
+//                           `value`, else nothing
 //   from.sameRow            parts that share a row (their tops within 2px) at the widest width: `value`, else nothing
 //   from.line               a part marked by a line on one edge (an inset box-shadow offset on one axis): `value`, else nothing
 //   from.ownMargins         { part }: the part the draft draws as a plain block (neither flex nor grid) at every width: its lines are spaced by
@@ -64,6 +66,9 @@
 //   from.corner             { part, within }: the corner of the `within` box (`top-left`, `top-right`, `bottom-left`, `bottom-right`) the part's
 //                           centre sits in, read at every width the part is drawn inside it; a centre not near a corner, or copies that
 //                           disagree, is a gap
+//   from.tilt, from.inset, from.shift, from.hoverStill, from.spaceAbove, from.columns
+//                           the part's turn, its distance from an edge or from the part above, its move at rest or on hover, and its grid's columns
+//                           (lib/part-look-place-reads.mjs; `shifts`: hoverShiftsOf( intake records ))
 //   from.fills              { part, against }: the part as wide (within 1px) as the widest of `against`: `value`, else nothing
 //   from.sameLook           { part, other: { surface, part }, props }: the part shares those computed values with a part another surface
 //                           of the same run read (`others`, the surface's reads): `value`, else nothing; that surface unread is a gap
@@ -80,6 +85,8 @@
 //                           link the draft sets at the right of a line at a desktop width and lets wrap beneath it on a phone is the right
 //                           place: the narrow wrap is the block's to draw), where every width is read otherwise and one that disagrees
 //                           is a gap
+//                           `rightEnd` with `endOf` is the value where the copy, at the right of the reference, ends within 2px of the right edge
+//                           of the `endOf` copies in the same `within` box (a link pushed to the far end of the button's row)
 //   from.tiers              a part the draft draws at some widths and not at others (a description shown on desktop and tablet, hidden on a
 //                           phone): the per-device { desktop, tablet, mobile } of 'on' and 'off', each tier written only where it differs
 //                           from the tier above (the first always), each width read with the rule's neighbours found at that width; every
@@ -94,6 +101,7 @@
 //                           (a clone never offers a feature its shop lacks)
 // A rule whose setting the framework database does not hold for the block, whose instances disagree, or whose evidence is missing
 // is a gap row with the draft's evidence, never a guess. Pure: reads and database rows in, writes and gaps out.
+import { placeKindOf, placeRead } from './part-look-place-reads.mjs';
 import { WIDTHS, primitive } from './fill-part-look.mjs';
 import { slugify } from './catalogue-read.mjs';
 import { parseColour } from './normalise.mjs';
@@ -195,7 +203,7 @@ export function hoverScalesOf( records ) {
 	return out;
 }
 
-export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null, products = null, pictures = null } ) {
+export function evaluateModes( { block, rules, rows, reads, others = null, written = null, stacks = null, terms = null, hovers = null, axes = null, opens = null, products = null, pictures = null, shifts = null } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	for ( const rule of rules || [] ) {
@@ -469,8 +477,9 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			const { part, tokens = {} } = rule.from.words;
 			let text = String( instances( reads, part )[ 0 ]?.text ?? '' ).replace( /\s+/g, ' ' ).trim();
 			for ( const [ token, from ] of Object.entries( tokens ) ) {
-				const live = instances( reads, from ).map( ( i ) => String( i.text || '' ).trim() ).filter( Boolean ).find( ( t ) => text.includes( t ) );
-				live && ( text = text.replace( live, `{${ token }}` ) );
+				const live = instances( reads, from ).map( ( i ) => String( i.text || '' ).trim() ).filter( Boolean ).find( ( t ) => text.toLowerCase().includes( t.toLowerCase() ) );
+				const place = live ? text.toLowerCase().indexOf( live.toLowerCase() ) : -1;
+				place >= 0 && ( text = `${ text.slice( 0, place ) }{${ token }}${ text.slice( place + live.length ) }` );
 			}
 			if ( AMOUNT_ANY.test( text ) || /\d/.test( text.replace( /\{[a-z]+\}/g, '' ) ) ) {
 				gap( 'the draft\'s words carry a live value (a number or an amount) no token of the setting holds', `${ part }: ${ JSON.stringify( text ) }` );
@@ -478,6 +487,14 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			value = text;
 			evidence = `the draft's ${ part } says ${ JSON.stringify( text ) }`;
+		} else if ( rule.from?.noMark ) {
+			const { part, mark } = rule.from.noMark;
+			const marked = WIDTHS.flatMap( ( w ) => ( reads[ part ]?.[ w ] || [] ).map( ( i ) => String( i.text ?? '' ) ) ).filter( ( t ) => t.includes( mark ) );
+			if ( marked.length ) {
+				out.settings[ rule.setting ] = { code: 'drawn' };
+				continue;
+			}
+			evidence = `no ${ part } of the draft carries ${ JSON.stringify( mark ) }`;
 		} else if ( rule.from?.sameRow ) {
 			const tops = rule.from.sameRow.map( ( part ) => instances( reads, part )[ 0 ]?.box?.y );
 			if ( tops.some( ( t ) => undefined === t ) ) {
@@ -528,6 +545,18 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			value = corners[ 0 ];
 			evidence = `the draft's ${ part } sits in the ${ value } corner of its ${ within } (${ seen.length } read)`;
+		} else if ( placeKindOf( rule.from ) ) {
+			const got = placeRead( rule.from, { reads, shifts } );
+			if ( got.gap ) {
+				gap( got.gap, got.evidence );
+				continue;
+			}
+			if ( got.code ) {
+				out.settings[ rule.setting ] = { code: got.code };
+				continue;
+			}
+			value = got.value ?? value;
+			evidence = got.evidence;
 		} else if ( rule.from?.fills ) {
 			const own = instances( reads, rule.from.fills.part )[ 0 ]?.box?.w;
 			const widths = instances( reads, rule.from.fills.against ).map( ( i ) => i.box?.w ).filter( ( w ) => w > 0 );
@@ -600,7 +629,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			}
 			evidence = `the draft's ${ a } and ${ b } sit ${ value === row ? 'side by side' : 'one below the other' } at ${ kinds.map( ( [ w ] ) => w ).join( ', ' ) }`;
 		} else if ( rule.from?.placed ) {
-			const { part, of, within, right, below, widest } = rule.from.placed;
+			const { part, of, within, right, rightEnd, endOf, below, widest } = rule.from.placed;
 			const lines = ( p ) => WIDTHS.map( ( w ) => [ w, ( reads[ p ]?.[ w ] || [] ).filter( drawn ) ] ).filter( ( [ , l ] ) => l.length );
 			const refPart = [].concat( of ).find( ( p ) => lines( p ).length );
 			const own = widest ? lines( part ).slice( 0, 1 ) : lines( part );
@@ -613,27 +642,29 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			const kinds = own.flatMap( ( [ w, list ] ) => list.map( ( i ) => {
 				const box = ( reads[ within ]?.[ w ] || [] ).filter( ( l ) => inside( l, i ) ).sort( ( x, y ) => String( y.key ).length - String( x.key ).length )[ 0 ];
 				const ref = box && ( reads[ refPart ]?.[ w ] || [] ).filter( drawn ).find( ( r ) => inside( box, r ) );
-				return ref ? placeOf( ref.box, i.box ) : undefined;
+				if ( ! ref ) {
+					return undefined;
+				}
+				const place = placeOf( ref.box, i.box );
+				const ends = rightEnd && 'right' === place ? ( reads[ endOf ]?.[ w ] || [] ).filter( drawn ).filter( ( e ) => inside( box, e ) ).map( ( e ) => e.box.x + e.box.w ) : [];
+				return ends.length && Math.abs( Math.max( ...ends ) - ( i.box.x + i.box.w ) ) <= 2 ? 'rightEnd' : place;
 			} ) ).filter( ( k ) => undefined !== k );
 			if ( ! kinds.length ) {
 				out.settings[ rule.setting ] = { code: 'notDrawn' };
-				continue;
-			}
-			if ( kinds.includes( null ) || ! ( 'right' === kinds[ 0 ] || 'below' === kinds[ 0 ] ) ) {
-				out.settings[ rule.setting ] = { code: 'notPlaced' };
 				continue;
 			}
 			if ( kinds.some( ( k ) => k !== kinds[ 0 ] ) ) {
 				gap( 'the copies of the part sit differently and the block holds one value for all of them', `${ part } against ${ refPart }: ${ JSON.stringify( [ ...new Set( kinds ) ] ) }` );
 				continue;
 			}
-			value = 'right' === kinds[ 0 ] ? right : below;
-			// A side the rule gives no value for (a link under the line when only its place at the right is a setting) writes nothing.
+			value = { right, rightEnd, below }[ kinds[ 0 ] ];
+			// A place the rule gives no value for (left of it, above it, crossing it, or a link under the line when only its place at the
+			// right is a setting) writes nothing.
 			if ( undefined === value ) {
 				out.settings[ rule.setting ] = { code: 'notPlaced' };
 				continue;
 			}
-			evidence = `the draft's ${ part } sits ${ 'right' === kinds[ 0 ] ? 'at the right of' : 'beneath' } its line's ${ refPart } on every line (${ kinds.length } read)`;
+			evidence = `the draft's ${ part } sits ${ { right: 'at the right of', rightEnd: 'at the far end of the row of', below: 'beneath' }[ kinds[ 0 ] ] } its line's ${ refPart } on every line (${ kinds.length } read)`;
 		} else if ( rule.from?.tiers ) {
 			const tiers = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
 			const states = tiers.map( ( [ , w ] ) => ( neighbours.every( ( n ) => ( reads[ n ]?.[ w ] || [] ).length ) ? ( ( reads[ rule.from.tiers ]?.[ w ] || [] ).length ? 'on' : 'off' ) : null ) );
@@ -646,7 +677,7 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 				continue;
 			}
 			value = {};
-			states.forEach( ( st, i ) => ( 0 === i || st !== states[ i - 1 ] ) && ( value[ tiers[ i ][ 0 ] ] = st ) );
+			states.forEach( ( st, i ) => ( 0 === i || st !== states[ i - 1 ] ) && ( value[ tiers[ i ][ 0 ] ] = rule.values?.[ st ] ?? st ) );
 			evidence = `the draft draws ${ rule.from.tiers } ${ tiers.map( ( [ name ], i ) => `${ states[ i ] } at ${ name }` ).join( ', ' ) }`;
 		} else if ( rule.from?.stackBelow ) {
 			const { part, of } = rule.from.stackBelow;

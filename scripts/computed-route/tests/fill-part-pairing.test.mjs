@@ -153,3 +153,13 @@ test( 'negative controls: an equal value other than the initial one, or one the 
 	assert.equal( spread( rowCal( mixed, mixed ) ), null, 'a width where both show a set value pairs them' );
 	assert.equal( unpairedPart( { db, block: 'sgs/nav-drawer-menu', cal: rowCal( paint( {} ), paint( {} ) ), attr: 'justifyContent', readSlot: LINK, prop: 'justify-content', value: 'center' } ), null, 'the link\'s own element is paired' );
 } );
+
+test( 'MUST FAIL: one draft element named at the block\'s root and at the setting\'s part pairs the two', () => {
+	const cal = calWith( { burger: paint( { height: '40px' } ), kid: paint( { height: '18px' } ) } );
+	const to = ( targets ) => unpairedPart( { db, block: 'sgs/nav-bar-menu', cal, attr: 'burgerSize', readSlot: KID, prop: 'height', value: 'x', targets } );
+	const one = { tpl: 'Root/9' };
+	assert.equal( to( [ { slot: KID, finder: one }, { slot: BURGER, finder: { tpl: 'Root/9' } } ] ), null );
+	assert.match( to( [ { slot: KID, finder: one }, { slot: BURGER, finder: { tpl: 'Root/8' } } ] ), /^unpaired-part/, 'two elements' );
+	assert.match( to( [ { slot: KID }, { slot: BURGER } ] ), /^unpaired-part/, 'no element named for either' );
+	assert.match( to( [ { slot: KID, finder: one }, { slot: '.sgs-nav-bar-menu__label', finder: one } ] ), /^unpaired-part/, 'the element is another part of the block' );
+} );

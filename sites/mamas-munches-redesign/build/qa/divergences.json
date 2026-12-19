@@ -576,5 +576,17 @@
       "tier": 768,
       "distance": 16
     }
+  },
+  {
+    "id": "D-35",
+    "scope": "*",
+    "node": "sgs/accordion",
+    "state": "*",
+    "property": "flex-wrap",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "the topic buttons wrap onto a new line on a narrow screen, where the draft slides one row off the edge",
+    "decided": "2026-12-19 Bean"
   }
 ]

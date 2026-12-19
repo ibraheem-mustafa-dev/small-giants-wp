@@ -163,8 +163,8 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\t\t\t\t\t\t\"lacks\": {\n\t\t\t\t\t\t\t\"control\": true\n\t\t\t\t\t\t}\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"\n\t\t\t\t}\n\t\t\t},",
-		"replace": "\t\t\t\t\t\t\"lacks\": {\n\t\t\t\t\t\t\t\"tag\": [ \"video\" ]\n\t\t\t\t\t\t}\n\t\t\t\t\t},\n\t\t\t\t\t\"pick\": \"first\"\n\t\t\t\t}\n\t\t\t},",
+		"find": "\t\t\t\t\t\"_comment\": \"The order page heading row: the first element holding a heading and no control (a view wrapper holding the back control is not it).\",\n\t\t\t\t\t\"from\": \"content\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"has\": {\n\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\"h1\",\n\t\t\t\t\t\t\t\t\"h2\",\n\t\t\t\t\t\t\t\t\"h3\"\n\t\t\t\t\t\t\t]\n\t\t\t\t\t\t},\n\t\t\t\t\t\t\"lacks\": {\n\t\t\t\t\t\t\t\"control\": true",
+		"replace": "\t\t\t\t\t\"_comment\": \"The order page heading row: the first element holding a heading and no control (a view wrapper holding the back control is not it).\",\n\t\t\t\t\t\"from\": \"content\",\n\t\t\t\t\t\"match\": {\n\t\t\t\t\t\t\"has\": {\n\t\t\t\t\t\t\t\"tag\": [\n\t\t\t\t\t\t\t\t\"h1\",\n\t\t\t\t\t\t\t\t\"h2\",\n\t\t\t\t\t\t\t\t\"h3\"\n\t\t\t\t\t\t\t]\n\t\t\t\t\t\t},\n\t\t\t\t\t\t\"lacks\": {\n\t\t\t\t\t\t\t\"tag\": [ \"video\" ]",
 		"why": "a view wrapper holding the back control is taken for the order page heading row, so its back control precedes nothing"
 	},
 	{

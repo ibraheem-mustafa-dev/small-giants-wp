@@ -100,5 +100,23 @@
 		"find": "let size = ask( 'width', widths, sized );",
 		"replace": "let size = { status: 'gap' };",
 		"why": "the width setting is never asked first"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "'written' === layout.status && commit(",
+		"replace": "false && commit(",
+		"why": "the row or grid half of an inline-flex box is dropped, so the block keeps its own layout"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "( 'flex' === lays ? 'row' : 'none' );",
+		"replace": "undefined;",
+		"why": "a tie between a flex row and a flex column is not settled by the draft's own direction"
+	},
+	{
+		"file": "lib/fill-inline-box.mjs",
+		"find": "const drawn = ( w ) => reads.declared?.[ w ]?.[ target.id ]?.[ axis ] ?? ",
+		"replace": "const drawn = ( w ) => ",
+		"why": "a column the draft declares is written as a row"
 	}
 ]

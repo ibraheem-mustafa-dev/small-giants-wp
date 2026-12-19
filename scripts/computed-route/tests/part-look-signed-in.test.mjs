@@ -120,7 +120,7 @@ test( 'MUST FAIL: an order page whose back control and heading row sit inside on
 	assert.deepEqual( texts( r[ 'od-back' ] ), [ 'All orders' ] );
 	assert.deepEqual( texts( r[ 'od-placed' ] ), [ 'Placed 12 Oct · Collect' ] );
 	assert.deepEqual( texts( r[ 'od-title' ] ), [ 'Order EC-1047' ] );
-	assert.deepEqual( r.chip, [], 'a round icon further down the page is not the status chip' );
+	assert.deepEqual( texts( r.chip ), [ 'Ready' ], 'a filled badge with square corners in the heading row is the chip; a round icon further down the page is not' );
 	const chipFirst = await locate( page( `<div><button style="height:44px">All orders</button><div><h2>Order <span>EC-1</span></h2><div style="${ PILL }">Ready</div><p>Placed 12 Oct</p></div><div>£5.00</div></div>` ), 'detail' );
 	assert.deepEqual( texts( chipFirst[ 'od-placed' ] ), [ 'Placed 12 Oct' ], 'a status chip before the placed line is not it' );
 	// The flat order page keeps its reads.

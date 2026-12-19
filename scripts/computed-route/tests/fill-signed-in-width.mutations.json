@@ -1,0 +1,8 @@
+[
+	{"file": "lib/fill-signed-in-width.mjs", "find": "signedIn - signedOut <= TOL", "replace": "signedIn === signedOut", "why": "half a pixel of rounding widens the page"},
+	{"file": "lib/fill-signed-in-width.mjs", "find": "! signedOut ||", "replace": "", "why": "a page with no signed-out read is widened"},
+	{"file": "lib/fill-signed-in-width.mjs", "find": "if ( ! rec ||", "replace": "if (", "why": "a page with no account block is read"},
+	{"file": "lib/fill-signed-in-width.mjs", "find": "\t\tif ( ! cap ) {\n\t\t\tcontinue;", "replace": "\t\tif ( ! cap ) {\n\t\t\treturn out;", "why": "a container with no cap stops the search"},
+	{"file": "lib/fill-signed-in-width.mjs", "find": "Number( cap ) + signedIn - signedOut", "replace": "signedIn", "why": "the container's own padding is lost"},
+	{"file": "lib/fill-signed-in-width.mjs", "find": ":has(nav.woocommerce-MyAccount-navigation)", "replace": "", "why": "the sign-in page is widened too"}
+]

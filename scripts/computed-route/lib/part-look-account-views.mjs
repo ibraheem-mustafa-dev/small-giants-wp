@@ -14,6 +14,8 @@
 // later tab is not told; the other endpoints stay in the menu with their gap row.
 // With the dashboard hidden, its quick cards and latest order are switched off too. Pure: tab records in, writes and gaps out.
 
+import { accountPageModes } from './part-look-account-pages.mjs';
+
 const WIDTH_TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const STRINGS = /^strings\.(.+)$/;
 
@@ -114,8 +116,9 @@ export function orderStatusModes( { block = 'sgs/account', idx = null, reads = {
 	const tables = ( idx?.all || [] ).filter( ( n ) => 'ObjectExpression' === n.type && n.properties.length >= 2 ).map( ( n ) => n.properties.map( ( p ) => {
 		const els = 'ArrayExpression' === p.value?.type ? p.value.elements : [];
 		const label = 'StringLiteral' === els[ 0 ]?.type ? els[ 0 ].value : null;
+		const colour = els.find( ( e ) => 'StringLiteral' === e?.type && /^#[0-9a-f]{3,8}$/i.test( e.value ) )?.value ?? null;
 		const step = els.find( ( e ) => 'NumericLiteral' === e?.type )?.value;
-		return 'ObjectProperty' === p.type && null !== label ? { label, step } : null;
+		return 'ObjectProperty' === p.type && null !== label ? { label, step, ...( colour ? { colour } : {} ) } : null;
 	} ) ).filter( ( entries ) => entries.every( Boolean ) && entries.some( ( e ) => shown.has( e.label.trim().toLowerCase() ) ) );
 	if ( 1 !== tables.length ) {
 		gap( tables.length ? `${ tables.length } tables of the draft's logic list the statuses its order parts show, so none is taken` : 'the draft\'s logic holds no table of status words for the statuses its order parts show', JSON.stringify( [ ...shown ] ) );
@@ -136,12 +139,20 @@ export function orderStatusModes( { block = 'sgs/account', idx = null, reads = {
 	const rest = ordered.slice( statuses.length ).map( ( e ) => e.label );
 	out.writes.push( { attr: setting, value, part: null, property: '(content)', mode: true, evidence: `the draft's status table in its progress order: ${ ordered.map( ( e ) => JSON.stringify( e.label ) ).join( ', ' ) }${ rest.length ? `; ${ JSON.stringify( rest ) } has no WooCommerce status of its own` : '' }`, draft: { 1440: value } } );
 	out.settings[ setting ] = { code: 'written' };
+	out.table = ordered;
 	return out;
 }
 
 // Every account view setting the signed-in read decides beyond the mode rules: the menu (accountMenuModes) and the order status words
-// (orderStatusModes), as one { writes, gaps, settings }.
-export function accountViewModes( { block = 'sgs/account', tabs, menu, idx, reads, rows, stringKeys } ) {
-	const parts = [ accountMenuModes( { block, tabs, menu, rows, stringKeys } ), orderStatusModes( { block, idx, reads, rows } ) ];
+// (orderStatusModes), and the pages' own words, switches and places (lib/part-look-account-pages.mjs::accountPageModes), as one
+// { writes, gaps, settings }. `snapshot` is the site's design tokens, `icons` a map of glyph to icon name.
+export function accountViewModes( { block = 'sgs/account', tabs, menu, idx, reads, rows, stringKeys, snapshot = null, icons = {} } ) {
+	const status = orderStatusModes( { block, idx, reads, rows } );
+	const page = accountPageModes( { block, reads, rows, tabs, stringKeys, snapshot, icons, statusTable: status.table || [] } );
+	// Without a status table the badges say the status words themselves, and the table's gap row gives way to what they said.
+	if ( page.writes.some( ( w ) => 'orderStatusLabels' === w.attr ) ) {
+		status.gaps = [];
+	}
+	const parts = [ accountMenuModes( { block, tabs, menu, rows, stringKeys } ), status, page ];
 	return { writes: parts.flatMap( ( p ) => p.writes ), gaps: parts.flatMap( ( p ) => p.gaps ), settings: Object.assign( {}, ...parts.map( ( p ) => p.settings ) ) };
 }

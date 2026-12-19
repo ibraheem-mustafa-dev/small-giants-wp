@@ -10,7 +10,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree, skeletonProblems } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
-import { draftInkShare, liveGlyphSvg, sizeByInk, insetByInk } from '../lib/fill-glyph-ink.mjs';
+import { draftInkShare, liveGlyphSvg, sizeByInk, insetByInk, tileIsOwnPart } from '../lib/fill-glyph-ink.mjs';
 import { inkShare, lucideSvg } from '../lib/apply-chrome-closeicon.mjs';
 
 const db = openDb();
@@ -482,4 +482,28 @@ test( 'the padding and gap of an element that is not the one holding the glyph t
 	const on = ( target, prop ) => insetByInk( { block: 'sgs/whatsapp-cta', attributes: {}, targets, target, prop, draft: { 1440: '12px' }, reads } ).draft[ 1440 ];
 	assert.equal( on( targets[ 0 ], 'padding-left' ), '13.75px', 'the holder takes it' );
 	assert.equal( on( targets[ 1 ], 'padding-left' ), '12px', 'the glyph part\'s own padding does not' );
+} );
+
+// ---- A toggle drawn as one element, where the block sizes the circle and the glyph apart ----
+
+const TOGGLE = '.c:nth-of-type(2) > .h > .sgs-accordion-item__icons';
+const toggle = ( read, tiled ) => sizeByInk( { block: 'sgs/accordion', slot: TOGGLE, attributes: { openIcon: 'plus' }, glyph: true, tiled, prop: 'width', draft: { 1440: '36px' }, snaps: { 1440: { glyphInk: read } } } ).draft[ 1440 ];
+
+test( 'MUST FAIL: a plus typed straight into its painted circle is sized by its ink where the circle is a part with its own size', () => {
+	assert.equal( toggle( { text: { w: 12, h: 12 }, markup: null, boxed: true }, true ), '18px', '12px of ink at 16 of 24 units, not the 36px circle' );
+	assert.equal( toggle( { text: { w: 12, h: 12 }, markup: null, boxed: true }, false ), '36px', 'with no size of its own the circle is what the size draws' );
+	assert.equal( toggle( { text: null, markup: ASSET, boxed: true }, true ), '36px', 'a drawing in a painted box stays sized by its box' );
+} );
+
+test( 'MUST FAIL: the circle is a part of its own only where a twin target reads the same element and a width setting paints that part', () => {
+	const finder = { tpl: 'Root/31' };
+	const glyph = { slot: '.a > .icon', finder };
+	const cal = ( prop, state = null ) => ( { settings: { iconCircleSize: { ...CAL.settings.iconSize, slot: '.a > .icons', slots: [ '.a > .icons' ], property: prop, state } } } );
+	const twin = { slot: '.a > .icons', finder: { tpl: 'Root/31' } };
+	assert.equal( tileIsOwnPart( { targets: [ glyph, twin ], target: glyph, cal: cal( 'width' ) } ), true );
+	assert.equal( tileIsOwnPart( { targets: [ glyph, twin ], target: glyph, cal: cal( 'background-color' ) } ), false, 'no size setting on it' );
+	assert.equal( tileIsOwnPart( { targets: [ glyph, twin ], target: glyph, cal: cal( 'width', 'hover' ) } ), false, 'a hover size is not its size' );
+	assert.equal( tileIsOwnPart( { targets: [ glyph, { ...twin, finder: { tpl: 'Root/30' } } ], target: glyph, cal: cal( 'width' ) } ), false, 'another element' );
+	assert.equal( tileIsOwnPart( { targets: [ glyph, { slot: '', finder } ], target: glyph, cal: cal( 'width' ) } ), false, 'the block root is no tile part' );
+	assert.equal( tileIsOwnPart( { targets: [ { slot: '.a > .icon' }, { slot: '.a > .icons' } ], target: { slot: '.a > .icon' }, cal: cal( 'width' ) } ), false, 'no element named' );
 } );

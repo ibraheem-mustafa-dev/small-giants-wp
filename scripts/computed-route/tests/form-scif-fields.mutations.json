@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/form-scif-fields.mjs",
+		"find": "&& stated( t ) === stated( els[ x.key ].template ) )",
+		"replace": "&& true )",
+		"why": "any field of the tag stands for a hidden one"
+	},
+	{
+		"file": "lib/form-scif-fields.mjs",
+		"find": "if ( ! t.style?.static?.length ||",
+		"replace": "if (",
+		"why": "a hidden field with no style of its own is matched"
+	}
+]

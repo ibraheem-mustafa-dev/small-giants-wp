@@ -60,7 +60,7 @@ test( 'the Pick a set box is the one pink panel round the groups, and its select
 	assert.equal( found[ 'mamas-product' ][ 'picker-box' ][ 0 ].styles[ 'border-top-width' ], '2px' );
 	const picked = texts( 'mamas-product', 'pick-option' );
 	assert.ok( picked.length >= 1 && picked.every( ( t ) => ! /£\d.*each/.test( t ) ), `pick-option (the aria-on option pills, never a tile): ${ JSON.stringify( picked ) }` );
-	assert.ok( picked.includes( 'Classic oat' ), JSON.stringify( picked ) );
+	assert.ok( picked.includes( '✓Strawberry' ), `the group that takes several: ${ JSON.stringify( picked ) }` );
 } );
 
 test( 'the option pill look part (the database part that had no locator) is the pills inside the box, never a tile and never a pill outside it', () => {

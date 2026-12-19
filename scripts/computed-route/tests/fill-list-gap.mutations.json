@@ -1,0 +1,11 @@
+[
+	{"file": "lib/fill-list-gap.mjs", "find": "! ( node.attributes?.items?.length > 1 ) ||", "replace": "", "why": "a one-row list is given a gap"},
+	{"file": "lib/fill-list-gap.mjs", "find": "|| ! onFirstItem( rec ) ", "replace": "", "why": "a list with its own element is written twice"},
+	{"file": "lib/fill-list-gap.mjs", "find": "&& ! place.slice( b.el.length + 1 ).includes( '.' )", "replace": "", "why": "a box further up gives its gap"},
+	{"file": "lib/fill-list-gap.mjs", "find": "place?.startsWith( `${ b.el }.` )", "replace": "place?.startsWith( b.el )", "why": "a box whose place only begins alike gives its gap"},
+	{"file": "lib/fill-list-gap.mjs", "find": "&& /^column/.test( s[ 'flex-direction' ] ?? '' )", "replace": "", "why": "a row of links gives its row gap"},
+	{"file": "lib/fill-list-gap.mjs", "find": "/^(inline-)?grid$/.test( s.display ?? '' ) ||", "replace": "", "why": "a grid column is not read"},
+	{"file": "lib/fill-list-gap.mjs", "find": "JSON.stringify( t.finder ) === key", "replace": "true", "why": "any list with an item part counts as standing on its first item"},
+	{"file": "lib/fill-list-gap.mjs", "find": "'written' !== res.status && 'equal' !== res.status", "replace": "false", "why": "a gap with no setting is lost without a word"},
+	{"file": "fill.mjs", "find": "\t\tresult.writes.push( ...listGaps.writes );\n", "replace": "", "why": "Fill never writes the step's settings"}
+]

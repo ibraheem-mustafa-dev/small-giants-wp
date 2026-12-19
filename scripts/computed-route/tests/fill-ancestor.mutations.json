@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-ancestor.mjs",
+		"find": "found.unmeasured = found.unmeasured.filter( ( u ) => ! keys.has( u.like ) );",
+		"replace": "",
+		"why": "a hidden field styled as a measured one blocks the form's own setting"
+	},
+	{
+		"file": "lib/fill-ancestor.mjs",
+		"find": "filter( ( c ) => ! fillerSide( c, p.prop, answered( w.attr ) ) )",
+		"replace": "filter( () => true )",
+		"why": "the 0px a width box fills its other sides with is a clash"
+	}
+]

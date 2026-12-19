@@ -1,0 +1,149 @@
+// The looks of a part a block prints itself that no setting holds (lib/fill-part-css.mjs): Eye Care's signed-in order page drew its
+// status badge, boxes and chat panel in the block's own colours, since the account block has no setting for them.
+// Run: node --test tests/fill-part-css.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { cssValue, lineDrawn, needed, partCssWrites, partSelector, stated, textRound } from '../lib/fill-part-css.mjs';
+import { cssLooksOf } from '../lib/fill-part-look.mjs';
+
+const W = [ 1440, 768, 375 ];
+const at = ( v ) => Object.fromEntries( W.map( ( w ) => [ w, v ] ) );
+const STYLES = { color: 'rgb(20, 20, 20)', 'font-size': '16px', 'line-height': '24px', 'font-family': '"Outfit", sans-serif', 'font-weight': '400', 'letter-spacing': 'normal', 'text-transform': 'none', 'font-style': 'normal' };
+
+const dbOf = ( { css = true } = {} ) => {
+	const db = new DatabaseSync( ':memory:' );
+	db.exec( 'CREATE TABLE block_attributes (block_slug TEXT, attr_name TEXT, css_element TEXT); CREATE TABLE setting_placements (block_slug TEXT, setting TEXT, part TEXT, props TEXT, state TEXT)' );
+	const attr = db.prepare( 'INSERT INTO block_attributes VALUES (?, ?, ?)' );
+	const place = db.prepare( 'INSERT INTO setting_placements VALUES (?, ?, ?, ?, ?)' );
+	css && attr.run( 'sgs/account', 'sgsCustomCss', null );
+	for ( const [ name, part, cls, props, state = '' ] of [
+		[ 'boxPadding', 'box', 'sgs-account__box', '["padding"]' ],
+		[ 'boxColourHover', 'box', 'sgs-account__box', '["color"]', 'hover' ],
+		[ 'rowBorderWidth', 'row', 'ROOT nav', '["border-width","border-style"]' ],
+		[ 'twoA', 'two', 'sgs-account__a', '["color"]' ],
+		[ 'twoB', 'two', 'sgs-account__b', '["color"]' ],
+	] ) {
+		attr.run( 'sgs/account', name, part );
+		place.run( 'sgs/account', name, cls, props, state );
+	}
+	return db;
+};
+const SHEET = [ { selectors: [ '.sgs-account__pill' ], body: 'color: #fff; padding: 2px 4px; background: #000' }, { selectors: [ '.x .sgs-account__line' ], body: 'border-top: 1px solid red' }, { selectors: [ '.sgs-account__pillow' ], body: 'color: red' } ];
+const run = ( looks, over = {} ) => {
+	const flat = [ { name: 'sgs/container', attributes: {} }, { name: 'sgs/account', attributes: {} } ];
+	const nodes = [ { index: 0, name: 'sgs/container', parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: 'sgs/account', parent: 0, targets: [] }, ...( over.more || [] ) ];
+	const unmapped = over.unmapped ?? looks.map( ( l ) => ( { block: l.block, slot: l.part, property: l.property, reason: `part-look ${ l.surface }: a look the draft element carries and no setting of its part holds` } ) );
+	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) }, db: over.db ?? dbOf(), unmapped, cap: over.cap, sheet: () => SHEET } );
+	return { ...r, css: r.gaps.map( ( g ) => g.css ).join( ' ' ), account: flat[ 1 ] };
+};
+const look = ( part, property, value, over = {} ) => ( { surface: 'in', block: 'sgs/account', part, selector: `.sgs-account__${ part }`, property, draft: 'object' === typeof value && 1440 in value ? value : at( value ), ...over } );
+
+test( 'a colour no setting holds is written on the part\'s own class, doubled, and its row is answered', () => {
+	const r = run( [ look( 'pill', 'color', '#6F6152' ) ] );
+	assert.match( r.css, /^& \.sgs-account__pill\.sgs-account__pill \{ color: #6F6152; \}$/i );
+	assert.equal( r.unmapped.length, 0 );
+	assert.equal( r.answered.length, 1 );
+	assert.ok( r.writes.some( ( w ) => 'sgsCustomCss' === w.attr ) );
+	assert.match( r.account.attributes.sgsCustomCss, /sgs-account__pill/ );
+} );
+
+test( 'a phone value that differs is written in the phone range only', () => {
+	const r = run( [ look( 'pill', 'padding', { 1440: { top: 5, right: 9, bottom: 5, left: 9 }, 768: { top: 5, right: 9, bottom: 5, left: 9 }, 375: { top: 2, right: 2, bottom: 2, left: 2 } } ) ] );
+	assert.match( r.css, /padding: 5px 9px 5px 9px; \} @media \(max-width: 767px\) \{ & \.sgs-account__pill\.sgs-account__pill \{ padding: 2px; \} \}$/ );
+	assert.equal( r.css.match( /@media/g ).length, 1 );
+} );
+
+test( 'a look a placed setting paints is left to the setting; a hover setting holds nothing at rest', () => {
+	assert.equal( run( [ look( 'box', 'padding', { top: 5, right: 5, bottom: 5, left: 5 } ) ] ).writes.length, 0 );
+	assert.notEqual( run( [ look( 'box', 'color', '#ff0000' ) ] ).writes.length, 0 );
+} );
+
+test( 'a setting of another part read from the same draft element holds the look; a part beyond every setting is written', () => {
+	const pad = { top: 5, right: 5, bottom: 5, left: 5 };
+	assert.equal( run( [ look( 'form', 'padding', pad, { shares: [ 'box' ] } ) ] ).writes.length, 0 );
+	assert.notEqual( run( [ look( 'form', 'padding', pad ) ] ).writes.length, 0 );
+	assert.notEqual( run( [ look( 'box', 'padding', pad, { beyond: true } ) ] ).writes.length, 0 );
+} );
+
+test( 'two parts read from one draft element write a look once', () => {
+	const r = run( [ look( 'one', 'color', '#ff0000', { at: [ 'E1' ] } ), look( 'other', 'color', '#ff0000', { at: [ 'E1', 'E2' ] } ) ] );
+	assert.equal( r.gaps.length, 1 );
+	assert.equal( r.unmapped.length, 1 );
+} );
+
+test( 'inherited text equal to the text round the block is not written, unless the stylesheet states another', () => {
+	assert.equal( run( [ look( 'plain', 'color', '#141414' ), look( 'plain', 'font-size', 16 ), look( 'plain', 'line-height', 1.5 ), look( 'plain', 'font-family', 'Outfit' ) ] ).writes.length, 0 );
+	assert.match( run( [ look( 'pill', 'color', '#141414' ) ] ).css, /color/ );
+	assert.equal( run( [ look( 'pill', 'color', '#ffffff' ) ] ).writes.length, 0 );
+} );
+
+test( 'a border\'s style and colour are written only with a line the part draws', () => {
+	const solid = [ look( 'row', 'border-style', 'solid' ), look( 'row', 'border-color', '#ff0000' ) ];
+	assert.equal( run( solid.map( ( l ) => ( { ...l, part: 'bare', selector: '.sgs-account__bare' } ) ) ).writes.length, 0, 'no width anywhere: a style alone would draw a medium line' );
+	assert.deepEqual( run( solid ).rules[ 0 ].declarations, [ 'border-color' ], 'the width setting paints the style, not the colour' );
+	assert.deepEqual( run( [ look( 'bare', 'border-width', { top: 1, right: 1, bottom: 1, left: 1 } ), look( 'bare', 'border-style', 'solid' ) ] ).rules[ 0 ].declarations, [ 'border-width', 'border-style' ] );
+	assert.match( run( [ look( 'line', 'border-style', 'none' ) ] ).css, /border-style: none/, 'the stylesheet draws a line the draft has not' );
+	assert.equal( run( [ look( 'bare', 'border-style', 'none' ) ] ).writes.length, 0 );
+} );
+
+test( 'a clear ground is written where one was read, since only a part the live block grounds is read so', () => {
+	assert.match( run( [ look( 'link', 'background-color', 'transparent' ) ] ).css, /background-color: transparent/ );
+} );
+
+test( 'layouts, margins, timings and looks the draft draws two ways stay unmapped', () => {
+	const r = run( [ look( 'pill', 'grid-template-columns', '1fr 2fr' ), look( 'pill', 'margin', { top: 1, right: 1, bottom: 1, left: 1 } ), look( 'pill', 'transition-duration', '0.2s' ), look( 'pill', 'color', '#ff0000', { conflicts: [ 'x' ] } ) ] );
+	assert.equal( r.writes.length, 0 );
+	assert.equal( r.unmapped.length, 4 );
+} );
+
+test( 'two blocks of the kind, no Custom CSS setting, an unsafe value or a full page write nothing', () => {
+	const l = [ look( 'pill', 'color', '#ff0000' ) ];
+	assert.equal( run( l, { more: [ { index: 1, name: 'sgs/account', parent: 0, targets: [] } ] } ).writes.length, 0 );
+	assert.equal( run( l, { db: dbOf( { css: false } ) } ).writes.length, 0 );
+	assert.equal( run( [ look( 'pill', 'font-family', 'x; } body { color: red' ) ] ).writes.length, 0 );
+	const full = run( l, { cap: 10 } );
+	assert.equal( full.writes.length + full.gaps.length + full.rules.length, 0 );
+	assert.match( full.notes[ 0 ], /cap/ );
+	assert.equal( full.unmapped.length, 1 );
+} );
+
+test( 'the selector is the named one, else the one class the part\'s settings paint', () => {
+	const db = dbOf();
+	const of = ( part, named ) => partSelector( { db, block: 'sgs/account', part, named } );
+	assert.equal( of( 'box' ), '.sgs-account__box' );
+	assert.equal( of( 'two' ), null );
+	assert.equal( of( 'row' ), null );
+	assert.equal( of( 'x', '.sgs-account .a > b' ), '.a > b' );
+	assert.equal( of( 'x', '.a, .b' ), null );
+	assert.equal( of( 'x', '.a::before' ), null );
+	assert.equal( of( 'x', '.sgs-account' ), null );
+} );
+
+test( 'the text round a block is its own root\'s, else the nearest read block above it', () => {
+	const reads = { widths: Object.fromEntries( W.map( ( w ) => [ w, { a: { styles: { color: 'red' } }, b: { styles: { color: 'blue' } } } ] ) ) };
+	const nodes = [ { index: 0, parent: null, targets: [ { id: 'a', slot: '' } ] }, { index: 1, parent: 0, targets: [ { id: 'gone', slot: '' } ] }, { index: 2, parent: 1, targets: [ { id: 'b', slot: '' } ] } ];
+	assert.equal( textRound( { rec: nodes[ 1 ], nodes, reads } )[ 768 ].color, 'red' );
+	assert.equal( textRound( { rec: nodes[ 2 ], nodes, reads } )[ 768 ].color, 'blue' );
+	assert.deepEqual( textRound( { rec: { index: 9, parent: null, targets: [] }, nodes, reads } ), {} );
+} );
+
+test( 'typed values as CSS text, what a stylesheet states on a class, and the two small rules', () => {
+	assert.equal( cssValue( 'line-height', 1.5 ), '1.5' );
+	assert.equal( cssValue( 'font-size', 12.3456 ), '12.346px' );
+	assert.equal( cssValue( 'border-radius', { topLeft: 4, topRight: 4, bottomRight: 0, bottomLeft: 0 } ), '4px 4px 0 0' );
+	assert.equal( cssValue( 'box-shadow', { x: 0, y: 2, blur: 4, colour: '#000' } ), '0 2px 4px 0 #000' );
+	assert.equal( cssValue( 'color', null ), null );
+	assert.deepEqual( Object.keys( stated( SHEET, 'sgs-account__pill' ) ), [ 'color', 'padding', 'background' ] );
+	assert.equal( needed( { property: 'box-shadow', values: at( 'none' ), own: {}, roots: {} } ), false );
+	assert.equal( needed( { property: 'box-shadow', values: at( 'none' ), own: { 'box-shadow': '0 0 2px red' }, roots: {} } ), true );
+	assert.equal( lineDrawn( { property: 'color', looks: [], part: 'a', widthHeld: false, own: {} } ), true );
+	assert.equal( lineDrawn( { property: 'border-style', looks: [], part: 'a', widthHeld: false, own: { 'border-radius': '4px' } } ), false );
+} );
+
+test( 'a look names the draft elements it was read from and the parts that share one', () => {
+	const i = ( named ) => ( { named, styles: {} } );
+	const [ l, ...more ] = cssLooksOf( { block: 'sgs/account', build: { noSetting: [ { part: 'form', property: 'padding', draft: at( null ) }, { part: 'form', property: 'color', state: 'hover' } ] }, live: { form: '.f' }, reads: { form: { 1440: [ i( 'E1' ) ] }, cell: { 375: [ i( 'E1' ), i( 'E2' ) ] }, far: { 1440: [ i( 'E3' ) ] } } } );
+	assert.equal( more.length, 0, 'a hover look is no resting one' );
+	assert.deepEqual( [ l.at, l.shares, l.selector ], [ [ 'E1' ], [ 'cell' ], '.f' ] );
+} );

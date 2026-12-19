@@ -174,3 +174,9 @@ test( 'negative: an amount alone outside every control is a price row the box ke
 	const tile = builder().map( ( e ) => ( 'Root/20#0' === e.key || 'Root/20#1' === e.key ? { ...e, tag: 'div', snippet: `<div data-dc-tpl="20">` } : e ) );
 	assert.equal( boxOf( tile ).showLadder, false, 'a group\'s loop showing amounts is its tiles, no ladder' );
 } );
+
+test( 'a group whose every option shows an amount beneath its own name is drawn as tiles; one with the amount beside it is not', () => {
+	const stacked = ( beneath ) => builder().map( ( e ) => ( /Root\/2[12]#/.test( e.key ) ? { ...e, box: place( beneath ? 0 : ( /\/22#/.test( e.key ) ? 60 : 0 ), /\/22#/.test( e.key ) && beneath ? 430 : 400, 50, 26 ) } : e ) );
+	assert.deepEqual( boxOf( stacked( true ) ).groupStyles, { 'pa_pack-size': 'tile' } );
+	assert.equal( boxOf( stacked( false ) ).groupStyles, undefined );
+} );

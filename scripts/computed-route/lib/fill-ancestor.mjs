@@ -87,7 +87,8 @@ export const sameAsk = ( prop, a, b ) => {
 
 // The instances of a host's part (a child block's part whose path the host reaches by `home`): the measured ones, and the
 // children whose block calibrates that part where the skeleton gave no element for it (unmeasured, so the part's every
-// instance cannot be known).
+// instance cannot be known). A child the page never rendered, whose template states the look of a measured one
+// (`draftUnrendered.like`, lib/form-scif-fields.mjs), asks what that one asks, so it is neither.
 function instancesOf( st, host, home ) {
 	const found = { measured: [], unmeasured: [] };
 	for ( const rec of subtree( st, host.index ) ) {
@@ -98,11 +99,13 @@ function instancesOf( st, host, home ) {
 		}
 		const target = rec.targets.find( ( t ) => parts.map( LOOSE ).includes( LOOSE( t.slot ) ) );
 		if ( ! target ) {
-			found.unmeasured.push( { node: refOf( st.flat[ rec.index ] ), block: rec.name, part: parts[ 0 ] } );
+			found.unmeasured.push( { node: refOf( st.flat[ rec.index ] ), block: rec.name, part: parts[ 0 ], like: rec.node?.draftUnrendered?.like ?? null } );
 		} else if ( Object.keys( snapsOf( st, target.id ) ).length ) {
 			found.measured.push( { rec, target, ref: refOf( st.flat[ rec.index ] ) } );
 		}
 	}
+	const keys = new Set( found.measured.map( ( m ) => m.target.finder?.tpl ).filter( Boolean ) );
+	found.unmeasured = found.unmeasured.filter( ( u ) => ! keys.has( u.like ) );
 	return found;
 }
 
@@ -179,6 +182,14 @@ export function partWideWrites( st, { hop = resolveViaAncestor } = {} ) {
 	return out;
 }
 
+// Whether a place of a setting this pass began (`bottom`, `desktop.topLeft`) still holds the block's default, filled in beside the
+// sides written so far, and is the side `prop` names: no element asked for that value, so `prop` takes it. answered: the
+// properties this pass has written into the setting, or undefined where it wrote none.
+function fillerSide( place, prop, answered ) {
+	const side = place.split( '.' ).pop().replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
+	return !! answered && ! answered.has( prop ) && /^(top|right|bottom|left)/.test( side ) && prop.includes( `-${ side }` );
+}
+
 // One host path: the hop's proof and guard, then Fill's resolver for the write. Returns { settled, reason, attr, detail } or { outcome }.
 function tryHost( st, p, source, hostRec, home, hop, done ) {
 	const host = st.flat[ hostRec.index ];
@@ -228,12 +239,17 @@ function tryHost( st, p, source, hostRec, home, hop, done ) {
 	if ( 'written' !== res.status ) {
 		return refuse( `${ hostRec.name } ${ found.cite.setting }: ${ res.gap }: ${ res.detail }` );
 	}
-	const clash = res.writes.flatMap( ( w ) => ( undefined === host.attributes?.[ w.attr ] ? [] : clashes( host.attributes[ w.attr ], w.value ).map( ( c ) => `${ w.attr } ${ c }` ) ) );
+	const props = ( st.hostProps ??= new Map() );
+	const answered = ( attr ) => props.get( `${ hostRec.index }|${ attr }` );
+	const clash = res.writes.flatMap( ( w ) => ( undefined === host.attributes?.[ w.attr ] ? [] : clashes( host.attributes[ w.attr ], w.value ).filter( ( c ) => ! fillerSide( c, p.prop, answered( w.attr ) ) ).map( ( c ) => `${ w.attr } ${ c }` ) ) );
 	if ( clash.length ) {
 		return refuse( `${ hostRec.name } already holds another value for ${ clash.join( ', ' ) }` );
 	}
 	apply( st, hostRec, hostRef, hostRec.targets.find( ( t ) => '' === t.slot ) ?? hostRec.targets[ 0 ], p.prop, { ...res, readSlot: a.path, answers: answeredWidths( p.prop, p.draft, res ) }, res.slot );
-	res.writes.forEach( ( w ) => recordOwner( st, hostRec, { slot: a.path }, p.prop, w.attr, true ) );
+	res.writes.forEach( ( w ) => {
+		recordOwner( st, hostRec, { slot: a.path }, p.prop, w.attr, true );
+		props.set( `${ hostRec.index }|${ w.attr }`, new Set( [ ...( answered( w.attr ) || [] ), p.prop ] ) );
+	} );
 	const d = { settled: true, wrote: true, reason: 'already-set', attr: res.writes.map( ( w ) => w.attr ).join( ', ' ), detail: `written once on ${ hostRec.name } (${ res.writes.map( ( w ) => w.attr ).join( ', ' ) }) for every instance of the part: ${ measured.length } instance(s) ask this value` };
 	done.set( key, d );
 	return d;

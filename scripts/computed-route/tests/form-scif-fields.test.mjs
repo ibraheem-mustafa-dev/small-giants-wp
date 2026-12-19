@@ -128,3 +128,24 @@ test( 'MUST FAIL: the skeleton proposer runs it for a form surface', () => {
 	const src = fs.readFileSync( path.join( HERE, '..', 'lib', 'skeleton-propose.mjs' ), 'utf8' );
 	assert.ok( src.includes( "const scIf = 'form' === surfaceKind ? scIfFields( skeleton, { factRecord, surfaceId: scope?.id, folder: handoffOf( facts ), rules: R, has: ( b, a ) => !! facts.attr?.( b, a ) } ) : null;" ) );
 } );
+
+test( 'MUST FAIL: a built field names the rendered one whose control states the same style, and none where the styles differ', () => {
+	// The style the fact record holds for every text box of the draft's form; the fixture record leaves it out.
+	const LOOK = { static: [ [ 'height', '54px' ], [ 'border-top-width', '2px' ] ] };
+	const built = ( edit ) => {
+		const f = facts();
+		Object.values( f.elements ).forEach( ( e ) => 'input' === e.template?.tag && ( e.template.style = structuredClone( LOOK ) ) );
+		edit?.( f );
+		const t = tree();
+		scIfFields( t, { factRecord: f, surfaceId: 'S-34', folder: FIX, rules: RULES, has } );
+		return t[ 0 ].innerBlocks.slice( 4, 6 ).map( ( n ) => n.draftUnrendered ?? null );
+	};
+	const [ count, date ] = built();
+	assert.equal( count.tpl, 'Contact/62' );
+	assert.equal( date.tpl, 'Contact/64' );
+	assert.equal( facts().elements[ count.like.replace( /^Root/, 'Contact' ).replace( /#\d+$/, '' ) ].template.tag, 'input' );
+	assert.equal( count.like, date.like );
+	assert.equal( built( ( f ) => { f.elements[ 'Contact/62' ].template.style.static.push( [ 'height', '99px' ] ); } )[ 0 ], null, 'another style' );
+	assert.equal( built( ( f ) => Object.values( f.elements ).forEach( ( e ) => e.template?.style && ( e.template.style.static[ 0 ][ 1 ] = '{{ h }}' ) ) )[ 0 ], null, 'a style with a hole states no look' );
+	assert.equal( built( ( f ) => Object.values( f.elements ).forEach( ( e ) => delete e.template?.style ) )[ 0 ], null, 'no style recorded' );
+} );

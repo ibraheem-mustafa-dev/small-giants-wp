@@ -82,6 +82,16 @@ export function scIfConditions( { factRecord, surfaceId, idx } ) {
 	return out;
 }
 
+// The rendered control a never-rendered one is drawn as: a field node's control of the same tag whose template states the same style
+// (the fact record's `template.style`), with no hole in it (a value the page's logic fills). Its instance key, or null.
+function styledAs( t, nodes, els ) {
+	const stated = ( tpl ) => JSON.stringify( tpl?.style ?? null );
+	if ( ! t.style?.static?.length || /\{\{/.test( stated( t ) ) ) {
+		return null;
+	}
+	return nodes.find( ( x ) => FIELD.test( x.n.name ) && x.key && t.tag === els[ x.key ]?.template?.tag && stated( t ) === stated( els[ x.key ].template ) )?.n.draftRef.tpl ?? null;
+}
+
 // Puts the conditions on a form surface's skeleton tree (changed in place). tree: the skeleton's nodes; factRecord: the fact
 // record; surfaceId: the form's surfaces.json id; folder: the handoff folder; rules: the skeleton rules (formControl);
 // has( block, attr ): whether the block holds the setting. Returns { notes, conditioned, built, named }.
@@ -152,6 +162,8 @@ export function scIfFields( tree, { factRecord, surfaceId, folder, rules = {}, h
 			wait( built.node, c );
 			made.push( { node: built.node, n: Number( t.n ) } );
 			builtNodes.set( t.key, built.node );
+			const like = styledAs( t, nodes, els );
+			like && ( built.node.draftUnrendered = { tpl: t.key, like } );
 			out.built.push( t.key );
 		}
 		const list = host ? ( host.n.innerBlocks ??= [] ) : tree;

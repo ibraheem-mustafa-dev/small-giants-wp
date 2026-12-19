@@ -127,6 +127,31 @@ test( 'MUST FAIL: the real sync-business-info.py print is one source; a failing 
 	assert.equal( broken.gaps[ 0 ].draftId, 'Site.dc.html' );
 } );
 
+test( 'MUST FAIL: an address the draft breaks over lines reaches Site Info with its lines, whichever spelling is read first', () => {
+	const one = { key: 'address', raw: '12 Market Street, Birmingham B1 1AA', source: 'data', draftId: 'd' };
+	const two = { ...one, source: 'template', lines: [ '12 Market Street,', 'Birmingham B1 1AA' ] };
+	for ( const pair of [ [ one, two ], [ two, one ] ] ) {
+		const rows = group( pair ).rows;
+		assert.equal( rows.length, 1 );
+		assert.equal( rows[ 0 ].value, one.raw, 'the review shows one line' );
+		assert.equal( handoverFor( rows ).entries[ 0 ].address, '12 Market Street,<br>Birmingham B1 1AA' );
+	}
+	assert.equal( handoverFor( group( [ one ] ).rows ).entries[ 0 ].address, one.raw );
+	assert.equal( handoverFor( [ { ...group( [ two ] ).rows[ 0 ], mark: 'edit:14 Market Street, Birmingham B1 1AA' } ] ).entries[ 0 ].address, '14 Market Street, Birmingham B1 1AA', 'an edit in review wins' );
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'siteinfo-lines-' ) );
+	fs.cpSync( EXPORT, dir, { recursive: true } );
+	const file = path.join( dir, 'Site.dc.html' );
+	fs.writeFileSync( file, fs.readFileSync( file, 'utf8' ).replace( 'Find us: 12 Market Street, Birmingham B1 1AA', 'Find us: 12 Market Street,<br>Birmingham B1 1AA' ) );
+	const read = proposeSiteInfo( { folder: dir, syncPrint: SYNC } );
+	assert.deepEqual( row( 'siteinfo:address', read ).lines, [ '12 Market Street,', 'Birmingham B1 1AA' ] );
+	assert.ok( ! /,,/.test( JSON.stringify( row( 'siteinfo:address', read ) ) ), 'the comma a line ends with is not doubled in the compared value' );
+	fs.writeFileSync( file, fs.readFileSync( file, 'utf8' ).replace( 'Find us: 12 Market Street,<br>Birmingham B1 1AA', '12 Market Street, Birmingham B1 1AA' ) );
+	const plain = row( 'siteinfo:address', proposeSiteInfo( { folder: dir, syncPrint: SYNC } ) );
+	assert.ok( plain.sources.some( ( x ) => 'template text with a UK postcode' === x.source ), 'read from the same place' );
+	assert.equal( plain.lines, undefined, 'a one-line address has none' );
+	fs.rmSync( dir, { recursive: true, force: true } );
+} );
+
 test( 'MUST FAIL: handoverFor keeps the provisioning keys and maps hours to opening_hours; conflicts, drops and failed edits are not applied', () => {
 	const pick = [ 'siteinfo:phone#1', 'siteinfo:email', 'siteinfo:socials.instagram', 'siteinfo:address', 'siteinfo:hours.monday' ].map( ( id ) => row( id ) );
 	const { entries, notApplied } = handoverFor( pick );

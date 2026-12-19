@@ -5,7 +5,7 @@
 // A part is paired when the element read is the part's own element (the slot its other settings are calibrated at), when
 // calibration measured the read element and the part's element as the same box on this property at every width (a
 // value other than the property's initial one, or one the block's stylesheet sets), or when
-// the draft's element is the block's root and the part at once (rootIsPart).
+// the draft's element is the block's root and the part at once (rootIsPart), or the skeleton names one draft element for both.
 import { attrsFor } from './db.mjs';
 import { LOOSE } from './resolve.mjs';
 import { defaultPaint, calibratedContext, INHERITED } from './fill-prop.mjs';
@@ -196,6 +196,11 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	// whatever the other settings the DB ties to the same part name paint (an icon trigger's corners on the trigger button,
 	// where the icon's colour paints its glyph layer).
 	if ( paintsReadElement( cal, attr, prop, readSlot ) ) {
+		return null;
+	}
+	// The skeleton names the read element at the setting's own part too (a text box that is the field block's root and its input part).
+	const self = targets.find( ( t ) => ( t.slot ?? '' ) === readSlot );
+	if ( self?.finder && targets.some( ( t ) => t !== self && LOOSE( t.slot ?? '' ) === home && JSON.stringify( t.finder ?? null ) === JSON.stringify( self.finder ) ) ) {
 		return null;
 	}
 	// An inherited property the setting's own value reached the read element with (calibration's `reaches`, the elements that

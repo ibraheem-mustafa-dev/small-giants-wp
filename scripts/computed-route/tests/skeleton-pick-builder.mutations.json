@@ -34,5 +34,7 @@
 	{"file": "lib/skeleton-pick-builder.mjs", "find": "rule.noLadder && ! prices.some( ( x ) => loopOf( x ) && ! groupLoops.has( loopOf( x ) ) ) && Object.assign( attributes, rule.noLadder );", "replace": "rule.noLadder && Object.assign( attributes, rule.noLadder );", "why": "a drawn ladder is hidden too"},
 	{"file": "lib/skeleton-pick-builder.mjs", "find": "const inControl = ( e ) => upTo( e ).some( ( x ) => CONTROL_TAGS.has( x.tag ) || ownHandler( x ) );", "replace": "const inControl = ( e ) => false;", "why": "an amount inside a control is a price row"},
 	{"file": "lib/skeleton-pick-builder.mjs", "find": "const MONEY = /^[-−+]?\\s?(?:[£$€]\\s?\\d[\\d.,]*|\\d[\\d.,]*\\s?[£$€])$/;", "replace": "const MONEY = /[£$€]\\s?\\d|\\d\\s?[£$€]/;", "why": "an amount inside a sentence is a price"},
-	{"file": "data/skeleton-decisions.json", "find": "\"order\": \"pickGroupOrder\",", "replace": "", "why": "the rule names no setting for the group order"}
+	{"file": "data/skeleton-decisions.json", "find": "\"order\": \"pickGroupOrder\",", "replace": "", "why": "the rule names no setting for the group order"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "b.box[ w ].y >= a.box[ w ].y + a.box[ w ].h - 1", "replace": "true", "why": "an amount beside the name is no tile"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "rule.styles && Object.keys( styles ).length &&", "replace": "false &&", "why": "the tile look is written"}
 ]

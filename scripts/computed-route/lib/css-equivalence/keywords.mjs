@@ -50,3 +50,20 @@ export function alignmentCanon( prop, value, ctx = {} ) {
 
 // Whether two alignment values of `prop` align to the same edge in the context ctx.
 export const sameAlignment = ( prop, a, b, ctx = {} ) => alignmentCanon( prop, a, ctx ) === alignmentCanon( prop, b, ctx );
+
+// The word a setting's list holds for the edge a row's `justify-content` names: `left` or `right` for its start or end (CSS Box
+// Alignment 3 §5.1: `left` is the start of a row in a left-to-right page), in a list with no word of the start-and-end kind (the
+// accordion's chip row holds left, center, right). undefined when the list holds no word for it, or the main axis is a column or a
+// reversed row, where the start is not the left edge.
+export function sideWord( prop, list, value, ctx = {} ) {
+	const axis = String( ctx[ 'flex-direction' ] ?? '' ).trim();
+	if ( 'justify-content' !== prop || ( axis && 'row' !== axis ) ) {
+		return undefined;
+	}
+	const start = [ 'flex-start', 'start' ].includes( value );
+	if ( ! start && ! [ 'flex-end', 'end' ].includes( value ) ) {
+		return undefined;
+	}
+	const word = start === ( 'rtl' !== String( ctx.direction ?? '' ).trim() ) ? 'left' : 'right';
+	return list.includes( word ) ? word : undefined;
+}

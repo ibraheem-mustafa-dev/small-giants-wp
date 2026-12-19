@@ -6,5 +6,5 @@
 	{"file": "lib/fill-empty-slot.mjs", "find": "{ attr: states[ 0 ], value: 'tile' }", "replace": "{ attr: states[ 0 ], value: 'tiles' }", "why": "the tile is written as another value"},
 	{"file": "lib/fill-empty-slot.mjs", "find": "const states = db.prepare( \"SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%EmptyState'\" )", "replace": "const states = db.prepare( \"SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_name LIKE '%EmptyStatx'\" )", "why": "the block's empty-state setting is not looked up"},
 	{"file": "fill.mjs", "find": "const emptySlots = emptySlotWrites( { reads, nodes, flat, refOf, db } );", "replace": "const emptySlots = { writes: [], notes: [] };", "why": "Fill never calls the pass"},
-	{"file": "fill.mjs", "find": "'centred-line', EMPTY_SLOT, PASS_RESIDUAL", "replace": "'centred-line', PASS_RESIDUAL", "why": "the tile is confirmed against the draft's styles"}
+	{"file": "fill.mjs", "find": "'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_RESIDUAL", "replace": "'centred-line', PASS_FILTER_BAND, PASS_RESIDUAL", "why": "the tile is confirmed against the draft's styles"}
 ]

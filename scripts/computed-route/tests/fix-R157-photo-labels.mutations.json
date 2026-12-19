@@ -31,14 +31,14 @@
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"ownText\": true,\n\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\"position\"",
-		"replace": "\"ownText\": false,\n\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\"position\"",
+		"find": "\"tag\": [\n\t\t\t\t\t\t\t\t\t\"div\"\n\t\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\t\"ownText\": true,\n\t\t\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\t\t",
+		"replace": "\"tag\": [\n\t\t\t\t\t\t\t\t\t\"div\"\n\t\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\t\"ownText\": false,\n\t\t\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\t\t",
 		"why": "the tag is found as a wrapper with no words of its own"
 	},
 	{
 		"file": "data/part-locators.json",
-		"find": "\"div\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"ownText\": true",
-		"replace": "\"span\"\n\t\t\t\t\t\t],\n\t\t\t\t\t\t\"ownText\": true",
+		"find": "\"tag\": [\n\t\t\t\t\t\t\t\t\t\"div\"\n\t\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\t\"ownText\": true,\n\t\t\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\t\t",
+		"replace": "\"tag\": [\n\t\t\t\t\t\t\t\t\t\"span\"\n\t\t\t\t\t\t\t\t],\n\t\t\t\t\t\t\t\t\"ownText\": true,\n\t\t\t\t\t\t\t\t\"text\": \"words\",\n\t\t\t\t\t\t\t\t",
 		"why": "the tag is looked for among spans, where the badge is"
 	},
 	{

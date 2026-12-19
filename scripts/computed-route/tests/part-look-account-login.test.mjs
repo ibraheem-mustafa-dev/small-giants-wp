@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test, { after, before } from 'node:test';
-import { findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
+import { buildLook, findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { evaluateModes } from '../lib/part-look-modes.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
@@ -133,4 +133,38 @@ test( 'MUST FAIL: where the rows\' gap is written as the space below each row, t
 test( 'negative control: with no row margin written, the form\'s row gap is left alone', () => {
 	assert.deepEqual( rowGap( [ 'authFormRowGap' ] ), [] );
 	assert.deepEqual( rowGap( [] ), [] );
+} );
+
+const LINK_AT_END = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><button type="submit" style="height:60px;width:120px">Sign in</button><button type="button">Forgotten your password?</button></div>';
+async function placedAt( row ) {
+	await page.setContent( PAGE( row ).replaceAll( 'style="height:48px"', 'style="height:48px;box-sizing:border-box;width:100%"' ) );
+	return placement( await page.evaluate( findPartsInPage, { spec: { anchors: LOCATORS.anchors, parts: PARTS }, names: [ 'loginRememberText', 'loginLink', 'authForm', 'loginButton', 'fieldInput' ], props: READ_PROPS, pages: {} } ) );
+}
+
+test( 'MUST FAIL: a link the draft pushes to the far end of the Sign in button\'s row (its right edge at the fields\' right edge) is the button-row-end placement; one beside the button stays beside-button', async () => {
+	assert.deepEqual( await placedAt( LINK_AT_END ), [ 'button-row-end' ] );
+	assert.deepEqual( await placedAt( BESIDE_BUTTON ), [ 'beside-button' ] );
+} );
+
+const marks = ( texts ) => evaluateModes( { block: 'sgs/account', rules: MODES.rules, rows: [ { attr_name: 'hideRequiredMarks' } ], reads: { fieldLabel: { 1440: texts.map( ( text, i ) => ( { key: `l${ i }`, text, tag: 'label', box: { x: 0, y: 0, w: 10, h: 10 }, styles: {} } ) ) } } } ).writes.filter( ( w ) => 'hideRequiredMarks' === w.attr ).map( ( w ) => w.value );
+
+test( 'MUST FAIL: labels with no asterisk hide WooCommerce\'s; one label with an asterisk, or no label found, writes nothing', () => {
+	assert.deepEqual( marks( [ 'Email', 'Password' ] ), [ true ] );
+	assert.deepEqual( marks( [ 'Email', 'Password *' ] ), [] );
+	assert.deepEqual( marks( [] ), [] );
+} );
+
+const TABS = ( shadow ) => `<!doctype html><body><main><div role="tablist" style="display:flex"><button role="tab" aria-selected="true" style="min-height:52px;box-shadow:${ shadow }">Sign in</button><button role="tab" aria-selected="false" style="min-height:52px">Create account</button></div></main></body>`;
+const tabRow = ( attr, property, state ) => ( { attr_name: attr, attr_type: 'string', css_property: property, css_element: 'auth-tab', css_state: state, css_tier: null, is_responsive: 0, tier_shape: null, default_value: null, role: 'visual' } );
+async function tabShadow( shadow ) {
+	await page.setContent( TABS( shadow ) );
+	const found = await page.evaluate( findPartsInPage, { spec: { anchors: LOCATORS.anchors, parts: PARTS }, names: [ 'auth-tab', 'authTabOpen' ], props: READ_PROPS, pages: {} } );
+	const reads = Object.fromEntries( Object.entries( found ).map( ( [ k, v ] ) => [ k, { 1440: v, 768: v, 375: v } ] ) );
+	const rows = [ tabRow( 'authTabShadow', 'box-shadow', 'current' ), tabRow( 'authTabShadowColour', 'box-shadow-color', 'current' ) ];
+	return buildLook( { block: 'sgs/account', rows, names: rows.map( ( r ) => r.attr_name ), locators: LOCATORS, reads, snapshot: { palette: [ { slug: 'ink', colour: { r: 58, g: 42, b: 34, a: 1 } } ], fontFamilies: [], spacing: [], fontSizes: [] } } ).writes.map( ( w ) => [ w.attr, w.value ] );
+}
+
+test( 'MUST FAIL: the tabs\' shadow is read from the open tab alone, so a closed tab with none is no disagreement; an open tab with no shadow writes nothing', async () => {
+	assert.deepEqual( await tabShadow( '3px 3px 0 #3A2A22' ), [ [ 'authTabShadow', '3px 3px 0 0' ], [ 'authTabShadowColour', 'ink' ] ] );
+	assert.deepEqual( await tabShadow( 'none' ), [] );
 } );

@@ -85,6 +85,7 @@ function stubBrowser() {
 	const calls = [];
 	const page = {
 		goto: async () => {},
+		waitForLoadState: () => Promise.resolve(),
 		waitForFunction: () => Promise.resolve(),
 		waitForTimeout: async () => {},
 		viewportSize: () => ( { width: 1440, height: 900 } ),

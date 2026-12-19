@@ -27,7 +27,7 @@ import { inMode } from './resolve-mode-part.mjs';
 import { placedOn } from './resolve-placement.mjs';
 import { deepMerge } from './deep-merge.mjs';
 export { valueBlind };
-import { sameAlignment } from './css-equivalence/keywords.mjs';
+import { sameAlignment, sideWord } from './css-equivalence/keywords.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { modifierCandidates } from './setting-record-host.mjs';
 import { trackMinTie } from './resolve-track-min.mjs';
@@ -274,7 +274,7 @@ function formatValue( { prop, raw, def, unit, fontPx, forms, prefer, snapshot, l
 		return holdsCount( def, forms ) ? trackCount( raw ) : tracksSetting( raw );
 	}
 	if ( Array.isArray( def?.enum ) ) {
-		const hit = def.enum.includes( raw ) ? raw : def.enum.find( ( v ) => '' !== v && sameAlignment( prop, v, raw, layout ) );
+		const hit = def.enum.includes( raw ) ? raw : def.enum.find( ( v ) => '' !== v && sameAlignment( prop, v, raw, layout ) ) ?? sideWord( prop, def.enum, raw, layout );
 		return undefined !== hit ? { value: hit } : { error: `${ raw } is not one of ${ def.enum.join( ', ' ) }` };
 	}
 	if ( 'font-weight' === prop ) {

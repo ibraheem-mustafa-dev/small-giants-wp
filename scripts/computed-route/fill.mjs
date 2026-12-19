@@ -42,7 +42,9 @@ import { confirmRecords, defectIndex } from './lib/fill-confirm.mjs';
 import { imageRecords } from './lib/fill-media.mjs';
 import { logoSizeWrites } from './lib/fill-logo-size.mjs';
 import { widthLadderWrites } from './lib/fill-width-ladder.mjs';
-import { residualCssWrites, PASS as PASS_RESIDUAL } from './lib/fill-residual-css.mjs';
+import { residualCssWrites, PAGE_CAP_BYTES, PASS as PASS_RESIDUAL } from './lib/fill-residual-css.mjs';
+import { partCssWrites, PASS as PASS_PART_CSS } from './lib/fill-part-css.mjs';
+import { signedInWidthWrites, HOW as PASS_SIGNED_IN } from './lib/fill-signed-in-width.mjs';
 import { hostHoldsWrites } from './lib/fill-host-holds.mjs';
 import { panelGapSettled } from './lib/fill-panel-gap.mjs';
 import { headerOpens } from './lib/header-opens.mjs';
@@ -95,6 +97,8 @@ import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
+import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
+import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
 import { lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
@@ -396,6 +400,10 @@ export async function fillSurface( o ) {
 		result.settled.push( ...passSettled( result.unmapped, ladder.unmapped, 'width-ladder', ladder.answered ), ...passSettled( ladder.unmapped, dims.unmapped, 'dimension', dims.answered ), ...passSettled( dims.unmapped, partMargins.unmapped, 'part-margin', partMargins.answered ) );
 		result.unmapped = partMargins.unmapped;
 		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes );
+		// A list of links with no element of its own round them takes the row gap of the column they sit in (lib/fill-list-gap.mjs).
+		const listGaps = listGapWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot } );
+		result.writes.push( ...listGaps.writes );
+		result.notes.push( ...listGaps.notes );
 		// A px band cap the generic path wrote from a draft wrapper counts the band's side padding too, which is written by now (lib/fill-band.mjs::fillBorderBoxBand).
 		nodes.forEach( ( rec ) => fillBorderBoxBand( { db, flat, reads, out: result }, rec, refOf( flat[ rec.index ] ), nodeCal( rec.name, rec ) ) );
 		// A step between the read widths that a written per-device setting cannot hold, as a scoped @media rule at the draft's threshold (lib/fill-step-rungs.mjs).
@@ -476,6 +484,12 @@ export async function fillSurface( o ) {
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );
 		result.notes.push( ...partModes.notes );
+		// FR-48-8: an accordion's search box and chips the draft draws inside the section above it, painted as the accordion's filter band
+		// (lib/fill-filter-band.mjs).
+		const band = filterBandWrites( { nodes, flat, refOf, reads, filter: partModes.placed[ 'accordion-filter' ] ?? null, scope: o.surface, entries: loadLedger( ledgerFile ) } );
+		addEntries( ledgerFile, band.ledger );
+		result.writes.push( ...band.writes );
+		result.notes.push( ...band.notes );
 		// FR-48-8: the draft's backdrop beside its drawers, written to the scrim settings of the drawers and the basket panel (lib/fill-scrim.mjs).
 		const scrimBlocks = drawerScrimBlocks( db );
 		const scrim = scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => JSON.parse( db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a )?.default_value ?? 'null' ) } );
@@ -603,6 +617,15 @@ export async function fillSurface( o ) {
 		result.notes.push( ...residual.notes );
 		result.customCssGaps = [ ...( result.customCssGaps || [] ), ...residual.gaps ];
 		result.residualCss = { rules: residual.rules, refused: residual.refused, classes: residual.classes, causes: residual.causes, bytes: residual.bytes, gaps: residual.backlog };
+		// The looks of the parts a block prints itself that no setting holds (an account's order page), on the part's own class
+		// (lib/fill-part-css.mjs), and the signed-in width of a page whose signed-out view is narrower (lib/fill-signed-in-width.mjs).
+		const partCss = partCssWrites( { looks: partModes.cssLooks, nodes, flat, refOf, reads, db, snapshot, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes } );
+		const signedWidth = signedInWidthWrites( { signedIn: partModes.signedIn, signedOut: partModes.signedOut, nodes, flat, refOf } );
+		result.writes.push( ...partCss.writes, ...signedWidth.writes );
+		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
+		result.unmapped = partCss.unmapped;
+		result.notes.push( ...partCss.notes, ...signedWidth.notes );
+		result.customCssGaps.push( ...partCss.gaps, ...signedWidth.gaps );
 		// A grid node's explicit tracks follow what the clone puts in them once cells were dissolved (lib/fill-grid-tracks.mjs).
 		const grids = inventory ? gridTrackWrites( { nodes, flat, refOf, m: inventoryModel( inventory ), writes: result.writes, reads } ) : null;
 		grids && ( result.writes.push( ...grids.writes ), result.unmapped.push( ...grids.unmapped ), result.notes.push( ...grids.notes ) );
@@ -616,7 +639,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...emptySlots.notes );
 		// FR-48-8: every written style value against what the draft's code declares, at each read width.
 		// A state write is judged by the state check (lib/state-check.mjs), never against the resting read.
-		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', EMPTY_SLOT, PASS_RESIDUAL ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
+		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_LIST_GAP, PASS_FILTER_BAND, EMPTY_SLOT, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
 		// FR-48-8: a declaration that asks the device safe-area inset is named once per element and property.
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );

@@ -1912,6 +1912,17 @@
 						"role": [
 							"tab"
 						]
+					},
+					"checkedFrom": "authTabOpen"
+				},
+				"authTabOpen": {
+					"_comment": "The tab that is open: only it draws the tabs' shadow, so the shadow is read from it alone.",
+					"from": "page",
+					"match": {
+						"role": [
+							"tab"
+						],
+						"ariaOn": true
 					}
 				},
 				"loginButton": {
@@ -2986,6 +2997,7 @@
 		"buybox": {
 			"anchors": {
 				"thumbs": {
+					"_comment": "The square buttons of the strip beside the large photo; a product with no photo yet may print words in them.",
 					"from": "page",
 					"match": {
 						"tag": [
@@ -2993,7 +3005,10 @@
 						],
 						"repeats": true,
 						"square": true,
-						"text": "none"
+						"stripBesidePhoto": {
+							"photo": 200,
+							"thumb": 40
+						}
 					}
 				},
 				"thumbStrip": {
@@ -3097,6 +3112,54 @@
 						"notInAnchor": "price"
 					},
 					"pick": "first"
+				},
+				"pickSummaryLine": {
+					"_comment": "The line of plain words under a group of the picker box: what the shopper has picked.",
+					"from": "pickerBox",
+					"match": {
+						"tag": [
+							"div",
+							"p"
+						],
+						"text": "words",
+						"control": false,
+						"boxed": false,
+						"followsAnchor": "pickGroups",
+						"lacks": {
+							"control": true
+						}
+					},
+					"pick": "last"
+				},
+				"pickMulti": {
+					"_comment": "The buttons of the group that line sums up: the options several of which may be picked.",
+					"from": "pickGroups",
+					"self": true,
+					"match": {
+						"precedesAnchor": "pickSummaryLine",
+						"inAnchor": "pickerBox"
+					},
+					"rel": "self",
+					"pick": "last"
+				},
+				"galleryCutLabel": {
+					"_comment": "A label on the main photo drawn tilted or cut to a shape.",
+					"from": "galleryFrame",
+					"match": {
+						"position": [
+							"absolute"
+						],
+						"text": "words",
+						"anyOf": [
+							{
+								"tilted": true
+							},
+							{
+								"cut": true
+							}
+						]
+					},
+					"pick": "first"
 				}
 			},
 			"parts": {
@@ -3175,7 +3238,16 @@
 					"pick": "first"
 				},
 				"gallery-thumb": {
-					"sameAs": "thumbs"
+					"sameAs": "thumbs",
+					"checkedFrom": "gallery-thumb-chosen"
+				},
+				"gallery-thumb-chosen": {
+					"_comment": "The thumbnail of the photo the page opens on: the first one.",
+					"from": "thumbs",
+					"self": true,
+					"match": {},
+					"rel": "self",
+					"pick": "first"
 				},
 				"thumbs": {
 					"sameAs": "thumbStrip"
@@ -3187,31 +3259,63 @@
 					"sameAs": "galleryFrame"
 				},
 				"gallery-sticker": {
-					"from": "galleryFrame",
-					"match": {
-						"tag": [
-							"span"
-						],
-						"ownText": false,
-						"text": "words",
-						"minChildren": 1,
-						"maxChildren": 1
-					},
-					"pick": "first"
+					"_comment": "The label the block can tilt and shape is the draft's tilted or cut one, where it draws one; else the badge.",
+					"any": [
+						{
+							"from": "galleryFrame",
+							"match": {
+								"position": [
+									"absolute"
+								],
+								"inAnchor": "galleryCutLabel"
+							},
+							"pick": "first"
+						},
+						{
+							"from": "galleryFrame",
+							"match": {
+								"tag": [
+									"span"
+								],
+								"ownText": false,
+								"text": "words",
+								"minChildren": 1,
+								"maxChildren": 1
+							},
+							"pick": "first"
+						}
+					]
 				},
 				"gallery-tag": {
-					"from": "galleryFrame",
-					"match": {
-						"tag": [
-							"div"
-						],
-						"ownText": true,
-						"text": "words",
-						"position": [
-							"absolute"
-						]
-					},
-					"pick": "first"
+					"any": [
+						{
+							"from": "galleryFrame",
+							"match": {
+								"position": [
+									"absolute"
+								],
+								"text": "words",
+								"besideAnchor": "galleryCutLabel",
+								"notInAnchor": "galleryCutLabel"
+							},
+							"pick": "first"
+						},
+						{
+							"from": "galleryFrame",
+							"match": {
+								"tag": [
+									"div"
+								],
+								"ownText": true,
+								"text": "words",
+								"position": [
+									"absolute"
+								],
+								"notInAnchor": "galleryCutLabel"
+							},
+							"pick": "first"
+						}
+					]
 				},
 				"add-to-cart": {
 					"from": "page",
@@ -3245,16 +3349,38 @@
 					}
 				},
 				"sticky-bar": {
-					"from": "page",
-					"match": {
-						"shopPart": "buybox-sticky-bar",
-						"tag": [
-							"div",
-							"aside",
-							"section"
-						]
-					},
-					"pick": "first"
+					"_comment": "The bar the client's shop record names; else the strip fixed to the screen that holds an amount and a button.",
+					"any": [
+						{
+							"from": "page",
+							"match": {
+								"shopPart": "buybox-sticky-bar",
+								"tag": [
+									"div",
+									"aside",
+									"section"
+								]
+							},
+							"pick": "first"
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"div",
+									"aside",
+									"section"
+								],
+								"scope": "any",
+								"alongFoot": true,
+								"hasAmount": true,
+								"has": {
+									"control": true
+								}
+							},
+							"pick": "first"
+						}
+					]
 				},
 				"picker-label-text": {
 					"any": [
@@ -3401,13 +3527,25 @@
 					"sameAs": "pickerBox"
 				},
 				"pick-option": {
-					"from": "pickButtons",
-					"self": true,
-					"match": {
-						"ariaOn": true,
-						"notInAnchor": "packTiles",
-						"inAnchor": "pickerBox"
-					}
+					"any": [
+						{
+							"from": "pickButtons",
+							"self": true,
+							"match": {
+								"ariaOn": true,
+								"inAnchor": "pickMulti"
+							}
+						},
+						{
+							"from": "pickButtons",
+							"self": true,
+							"match": {
+								"ariaOn": true,
+								"notInAnchor": "packTiles",
+								"inAnchor": "pickerBox"
+							}
+						}
+					]
 				},
 				"pick-pill-look": {
 					"from": "pickButtons",
@@ -3415,7 +3553,8 @@
 					"match": {
 						"notInAnchor": "packTiles",
 						"inAnchor": "pickerBox"
-					}
+					},
+					"checkedFrom": "pick-pill-chosen"
 				},
 				"pick-sub-label": {
 					"from": "pickButtons",
@@ -3457,6 +3596,106 @@
 						"notInAnchor": "galleryFrame",
 						"lacksAnchor": "galleryFrame"
 					}
+				},
+				"pick-tile": {
+					"sameAs": "packTiles"
+				},
+				"pick-tile-columns": {
+					"from": "page",
+					"match": {
+						"parentOfAnchor": "packTiles"
+					}
+				},
+				"pick-summary": {
+					"sameAs": "pickSummaryLine"
+				},
+				"pick-options": {
+					"sameAs": "pickMulti"
+				},
+				"pick-priced-options": {
+					"_comment": "The row of pills of a group only one of which may be picked (the pack tiles are not pills).",
+					"from": "pickGroups",
+					"self": true,
+					"match": {
+						"inAnchor": "pickerBox",
+						"notInAnchor": "pickMulti",
+						"lacksAnchor": "packTiles"
+					},
+					"rel": "self"
+				},
+				"pick-priced-pill": {
+					"_comment": "The options of a group only one of which may be picked.",
+					"from": "pickButtons",
+					"self": true,
+					"match": {
+						"notInAnchor": [
+							"packTiles",
+							"pickMulti"
+						],
+						"inAnchor": "pickerBox"
+					}
+				},
+				"pick-pill-chosen": {
+					"from": "pickButtons",
+					"self": true,
+					"match": {
+						"ariaOn": true,
+						"notInAnchor": "packTiles",
+						"inAnchor": "pickerBox"
+					}
+				},
+				"pick-pack-chosen": {
+					"_comment": "The number on the chosen pack.",
+					"from": "packTiles",
+					"self": true,
+					"match": {
+						"ariaOn": true
+					},
+					"rel": {
+						"childIndex": 0
+					}
+				},
+				"pick-chosen-label": {
+					"_comment": "The words of the options picked in the group that takes several.",
+					"from": "pickMulti",
+					"match": {
+						"text": "words",
+						"inside": {
+							"tag": [
+								"button"
+							],
+							"ariaOn": true
+						},
+						"lacks": {
+							"square": true
+						}
+					},
+					"smallest": true
+				},
+				"pick-dot-tick": {
+					"_comment": "A tick drawn inside an option's dot.",
+					"from": "pickButtons",
+					"match": {
+						"tag": [
+							"span"
+						],
+						"square": true,
+						"ownText": true,
+						"boxed": true
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
+				"gallery-sticker-cut": {
+					"from": "galleryFrame",
+					"match": {
+						"position": [
+							"absolute"
+						],
+						"text": "words",
+						"cut": true
+					},
+					"pick": "first"
 				}
 			}
 		},
@@ -4062,6 +4301,266 @@
 						}
 					},
 					"pick": "first"
+				},
+				"detailItems": {
+					"_comment": "The order page's lines: the smallest element holding a picture and an amount.",
+					"from": "content",
+					"match": {
+						"minChildren": 2,
+						"hasAmount": true,
+						"has": {
+							"paint": "image"
+						},
+						"control": false
+					},
+					"smallest": true
+				},
+				"detailTotalRow": {
+					"_comment": "The row of the order's total: the row (two or more children) holding the last amount of the order page.",
+					"from": "content",
+					"match": {
+						"text": "currency"
+					},
+					"smallest": true,
+					"pick": "last",
+					"rel": {
+						"ancestor": {
+							"minChildren": 2
+						}
+					}
+				},
+				"detailFeeRows": {
+					"_comment": "The label and value rows above the total (subtotal, delivery).",
+					"from": "content",
+					"match": {
+						"minChildren": 2,
+						"maxChildren": 2,
+						"control": false,
+						"precedesAnchor": "detailTotalRow",
+						"lacks": {
+							"paint": "image"
+						},
+						"not": [
+							{
+								"paint": "image"
+							},
+							{
+								"tag": [
+									"ol",
+									"ul"
+								]
+							}
+						],
+						"notInAnchor": "detailItems",
+						"inside": {
+							"hasAmount": true
+						}
+					}
+				},
+				"detailSteps": {
+					"_comment": "The order's progress: the items of an ordered list, else three or more repeated boxes above the order's lines with no amount and no control in them.",
+					"any": [
+						{
+							"from": "content",
+							"match": {
+								"tag": [
+									"li"
+								],
+								"inside": {
+									"tag": [
+										"ol"
+									]
+								},
+								"hasAmount": false
+							}
+						},
+						{
+							"from": "content",
+							"match": {
+								"minChildren": 2,
+								"control": false,
+								"hasAmount": false,
+								"lacks": {
+									"control": true
+								},
+								"beforeAnchor": "detailItems",
+								"minSiblings": 2
+							},
+							"largest": true
+						}
+					]
+				},
+				"detailBoxes": {
+					"_comment": "The order page's boxes of plain words after the order's lines (the delivery address, then how it was paid): no amount, picture or control in them.",
+					"from": "content",
+					"match": {
+						"boxed": true,
+						"minChildren": 2,
+						"control": false,
+						"hasAmount": false,
+						"lacks": {
+							"anyOf": [
+								{
+									"control": true
+								},
+								{
+									"paint": "image"
+								}
+							]
+						},
+						"afterAnchor": "detailItems",
+						"notInAnchor": "detailSteps",
+						"rule": false
+					},
+					"largest": true
+				},
+				"detailChat": {
+					"_comment": "The order page's chat panel: a boxed link after the total.",
+					"from": "content",
+					"match": {
+						"tag": [
+							"a"
+						],
+						"boxed": true,
+						"afterAnchor": "detailTotalRow"
+					},
+					"pick": "first"
+				},
+				"accountHead": {
+					"_comment": "The page header the account draws above its menu inside its own area: a block holding the page's h1, with no ground of its own (a coloured band across the page is a block of its own, lib/template-piece-account-greeting.mjs).",
+					"from": "page",
+					"match": {
+						"tag": [
+							"div",
+							"header"
+						],
+						"has": {
+							"tag": [
+								"h1"
+							]
+						},
+						"beforeAnchor": "menu",
+						"lacksAnchor": "menu",
+						"minChildren": 2,
+						"lacks": {
+							"control": true
+						},
+						"notInside": {
+							"tag": [
+								"section"
+							]
+						}
+					},
+					"largest": true,
+					"pick": "last"
+				},
+				"newPassword": {
+					"from": "passwordForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"autocomplete": [
+							"new-password"
+						]
+					}
+				},
+				"detailAddress": {
+					"_comment": "The first box of plain words: where the order goes.",
+					"from": "content",
+					"match": {
+						"boxed": true,
+						"minChildren": 2,
+						"control": false,
+						"hasAmount": false,
+						"lacks": {
+							"anyOf": [
+								{
+									"control": true
+								},
+								{
+									"paint": "image"
+								}
+							]
+						},
+						"afterAnchor": "detailItems",
+						"notInAnchor": "detailSteps",
+						"rule": false
+					},
+					"largest": true,
+					"pick": "first"
+				},
+				"headTitle": {
+					"from": "accountHead",
+					"match": {
+						"tag": [
+							"h1"
+						]
+					},
+					"pick": "first"
+				},
+				"phoneField": {
+					"from": "detailsForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"autocomplete": [
+							"tel"
+						]
+					},
+					"pick": "first"
+				},
+				"emptyCard": {
+					"_comment": "The card a list gives way to while it holds nothing: centred words over one button, in a boxed block with no amount, picture, date or field.",
+					"from": "content",
+					"match": {
+						"boxed": true,
+						"minChildren": 3,
+						"maxChildren": 4,
+						"control": false,
+						"rule": false,
+						"hasAmount": false,
+						"hasDate": false,
+						"has": {
+							"control": true
+						},
+						"lacks": {
+							"anyOf": [
+								{
+									"paint": "image"
+								},
+								{
+									"tag": [
+										"input",
+										"select",
+										"textarea",
+										"form"
+									]
+								}
+							]
+						},
+						"not": {
+							"hasMany": {
+								"match": {
+									"control": true
+								},
+								"atLeast": 2
+							}
+						}
+					},
+					"pick": "first"
+				},
+				"viewHeading": {
+					"_comment": "The heading of the view beside the menu.",
+					"from": "content",
+					"match": {
+						"tag": [
+							"h1",
+							"h2"
+						]
+					},
+					"pick": "first"
 				}
 			},
 			"parts": {
@@ -4074,7 +4573,10 @@
 						"control": true,
 						"repeats": true,
 						"ariaCurrent": false
-					}
+					},
+					"keepInitial": [
+						"background-color"
+					]
 				},
 				"menuActive": {
 					"from": "menu",
@@ -4082,7 +4584,10 @@
 						"control": true,
 						"repeats": true,
 						"ariaCurrent": true
-					}
+					},
+					"keepInitial": [
+						"background-color"
+					]
 				},
 				"menuCount": {
 					"from": "menuControls",
@@ -4108,7 +4613,8 @@
 							"h2"
 						]
 					},
-					"pick": "first"
+					"pick": "first",
+					"stackGapBelow": true
 				},
 				"ordersRows": {
 					"sameAs": "orderCards"
@@ -4137,29 +4643,64 @@
 					"sameViewAs": "ordersRows"
 				},
 				"order-status": {
-					"from": "orderCards",
+					"_comment": "The status badge: a pill, else the row's only filled words with square corners.",
 					"sameViewAs": "ordersRows",
-					"match": {
-						"pill": true
-					},
-					"perRoot": true,
-					"pick": "first"
+					"any": [
+						{
+							"from": "orderCards",
+							"match": {
+								"pill": true
+							},
+							"perRoot": true,
+							"pick": "first"
+						},
+						{
+							"from": "orderCards",
+							"match": {
+								"boxed": true,
+								"text": "words",
+								"control": false,
+								"hasAmount": false,
+								"lacks": {
+									"control": true
+								}
+							},
+							"perRoot": true,
+							"pick": "first"
+						}
+					]
 				},
 				"ordersPill": {
 					"sameAs": "order-status",
 					"sameViewAs": "ordersRows"
 				},
 				"order-date": {
-					"from": "orderCards",
+					"_comment": "The order's date: words beside an order's own values (\"Placed\" and the date), else the smallest element holding a date.",
 					"sameViewAs": "ordersRows",
-					"match": {
-						"ownText": true,
-						"minChildren": 1,
-						"control": false,
-						"hasAmount": false
-					},
-					"perRoot": true,
-					"pick": "first"
+					"any": [
+						{
+							"from": "orderCards",
+							"match": {
+								"ownText": true,
+								"minChildren": 1,
+								"control": false,
+								"hasAmount": false
+							},
+							"perRoot": true,
+							"pick": "first"
+						},
+						{
+							"from": "orderCards",
+							"match": {
+								"hasDate": true,
+								"control": false,
+								"hasAmount": false
+							},
+							"smallest": true,
+							"perRoot": true,
+							"pick": "first"
+						}
+					]
 				},
 				"ordersDate": {
 					"sameAs": "order-date",
@@ -4304,7 +4845,10 @@
 						"precedesAnchor": "detailHead"
 					},
 					"pick": "first",
-					"view": "detail"
+					"view": "detail",
+					"keepInitial": [
+						"text-decoration"
+					]
 				},
 				"od-placed": {
 					"_comment": "The line under the order page title: a line inside the heading row (beside the title), else the first words after the row.",
@@ -4347,12 +4891,26 @@
 					"view": "detail"
 				},
 				"chip": {
-					"from": "detailHead",
-					"match": {
-						"pill": true
-					},
-					"pick": "first",
-					"view": "detail"
+					"_comment": "The status badge beside the order page's title, as order-status.",
+					"view": "detail",
+					"any": [
+						{
+							"from": "detailHead",
+							"match": {
+								"pill": true
+							},
+							"pick": "first"
+						},
+						{
+							"from": "detailHead",
+							"match": {
+								"boxed": true,
+								"text": "words",
+								"control": false
+							},
+							"pick": "first"
+						}
+					]
 				},
 				"od-row": {
 					"from": "content",
@@ -4364,20 +4922,43 @@
 					"view": "detail"
 				},
 				"od-text": {
-					"from": "content",
-					"match": {
-						"tag": [
-							"div",
-							"p"
-						],
-						"ownText": true,
-						"repeats": true,
-						"control": false,
-						"hasAmount": false
-					},
-					"smallest": true,
-					"pick": "last",
-					"view": "detail"
+					"_comment": "The words of the delivery address box, after its title; an order page that draws no such box gives its last repeated line.",
+					"view": "detail",
+					"any": [
+						{
+							"from": "detailAddress",
+							"match": {
+								"tag": [
+									"div",
+									"p"
+								],
+								"text": "words",
+								"lacks": {
+									"tag": [
+										"div",
+										"p"
+									]
+								},
+								"firstSibling": false,
+								"control": false
+							}
+						},
+						{
+							"from": "content",
+							"match": {
+								"tag": [
+									"div",
+									"p"
+								],
+								"ownText": true,
+								"repeats": true,
+								"control": false,
+								"hasAmount": false
+							},
+							"smallest": true,
+							"pick": "last"
+						}
+					]
 				},
 				"detailsGiven": {
 					"from": "detailsForm",
@@ -4455,6 +5036,787 @@
 					},
 					"pick": "first",
 					"view": "detail"
+				},
+				"ordersRowsList": {
+					"_comment": "The list the order cards stand in, read for the gap between separate cards. A list with a ground of its own is joined rows with its ground as the hairline (ordersListGround), so its gap is not the cards' gap.",
+					"from": "page",
+					"sameViewAs": "ordersRows",
+					"match": {
+						"parentOfAnchor": "orderCards",
+						"boxed": false
+					}
+				},
+				"ordersListGround": {
+					"_comment": "A list whose ground shows between its joined rows: the colour of the hairlines.",
+					"from": "page",
+					"sameViewAs": "ordersRows",
+					"match": {
+						"parentOfAnchor": "orderCards",
+						"boxed": true
+					}
+				},
+				"orderListRow": {
+					"_comment": "The row itself; WooCommerce's theme underlines the live row's link.",
+					"sameAs": "orderCards",
+					"sameViewAs": "ordersRows",
+					"keepInitial": [
+						"text-decoration"
+					]
+				},
+				"order-summary": {
+					"_comment": "The line naming what was bought: the row's second run of plain words, after the order number, with no date, amount or fill.",
+					"from": "orderCards",
+					"sameViewAs": "ordersRows",
+					"match": {
+						"text": "words",
+						"control": false,
+						"boxed": false,
+						"onlyChild": false,
+						"maxChildren": 1,
+						"hasDate": false,
+						"hasAmount": false,
+						"not": {
+							"has": {
+								"hasDate": true
+							}
+						},
+						"notInside": {
+							"anyOf": [
+								{
+									"hasDate": true,
+									"control": false,
+									"hasAmount": false
+								},
+								{
+									"boxed": true,
+									"control": false,
+									"hasAmount": false
+								}
+							]
+						}
+					},
+					"perRoot": true,
+					"pick": "last"
+				},
+				"header-eyebrow": {
+					"_comment": "The small words above the page title.",
+					"from": "accountHead",
+					"match": {
+						"ownText": true,
+						"tag": [
+							"p",
+							"div",
+							"span"
+						],
+						"precedesAnchor": "headTitle"
+					},
+					"pick": "first"
+				},
+				"headerEyebrow": {
+					"sameAs": "header-eyebrow"
+				},
+				"headerAccountEyebrow": {
+					"sameAs": "header-eyebrow"
+				},
+				"header-title": {
+					"from": "accountHead",
+					"match": {
+						"tag": [
+							"h1"
+						]
+					},
+					"pick": "first"
+				},
+				"headerTitle": {
+					"sameAs": "header-title"
+				},
+				"headerAccountTitle": {
+					"sameAs": "header-title"
+				},
+				"header-meta": {
+					"_comment": "The line at the end of the header, outside the title's own column (who is signed in).",
+					"from": "accountHead",
+					"match": {
+						"ownText": true,
+						"tag": [
+							"p",
+							"div",
+							"span"
+						],
+						"followsAnchor": "headTitle",
+						"control": false
+					},
+					"pick": "first"
+				},
+				"headerMeta": {
+					"sameAs": "header-meta"
+				},
+				"headerRule": {
+					"_comment": "The header itself, where a line closes it.",
+					"from": "page",
+					"match": {
+						"holdsAnchor": "headTitle",
+						"rule": true,
+						"lacksAnchor": "menu"
+					},
+					"pick": "last"
+				},
+				"addressTitle": {
+					"_comment": "A card's title: its first plain words outside its controls and badges.",
+					"fromPart": "addressCard",
+					"sameViewAs": "addressCard",
+					"match": {
+						"text": "words",
+						"control": false,
+						"boxed": false,
+						"lacks": {
+							"control": true
+						},
+						"notInside": {
+							"boxed": true,
+							"hasAmount": false,
+							"maxChildren": 1
+						}
+					},
+					"perRoot": true,
+					"pick": "first"
+				},
+				"addressTitleRow": {
+					"_comment": "A title sharing a row with its Edit control.",
+					"fromPart": "addressCard",
+					"sameViewAs": "addressCard",
+					"match": {
+						"minChildren": 2,
+						"maxChildren": 2,
+						"hasAll": [
+							{
+								"control": true
+							},
+							{
+								"text": "words",
+								"control": false,
+								"notInside": {
+									"control": true
+								}
+							}
+						]
+					},
+					"perRoot": true,
+					"smallest": true
+				},
+				"addressText": {
+					"_comment": "The lines of the address itself, after the title.",
+					"fromPart": "addressCard",
+					"sameViewAs": "addressCard",
+					"match": {
+						"tag": [
+							"p",
+							"span",
+							"div",
+							"address"
+						],
+						"text": "words",
+						"control": false,
+						"boxed": false,
+						"onlyChild": false,
+						"lacks": {
+							"control": true
+						},
+						"notInside": {
+							"control": true
+						}
+					},
+					"perRoot": true,
+					"pick": "allButFirst"
+				},
+				"addressEditLink": {
+					"_comment": "The card's first control (Edit, or Add where nothing is saved); the theme underlines the live link.",
+					"fromPart": "addressCard",
+					"sameViewAs": "addressCard",
+					"match": {
+						"control": true
+					},
+					"perRoot": true,
+					"pick": "first",
+					"keepInitial": [
+						"text-decoration"
+					]
+				},
+				"address-helper": {
+					"_comment": "The line under the cards.",
+					"from": "content",
+					"sameViewAs": "addressCard",
+					"match": {
+						"tag": [
+							"p",
+							"div"
+						],
+						"ownText": true,
+						"text": "words",
+						"control": false,
+						"hasAmount": false,
+						"afterAnchor": "addressCards",
+						"notInAnchor": "addressCards",
+						"notInside": {
+							"control": true
+						}
+					},
+					"pick": "first"
+				},
+				"addressHelper": {
+					"sameAs": "address-helper",
+					"sameViewAs": "addressCard"
+				},
+				"accountFormRow": {
+					"_comment": "One field with its label.",
+					"from": "detailsForm",
+					"match": {
+						"tag": [
+							"label",
+							"p",
+							"div"
+						],
+						"has": {
+							"tag": [
+								"input"
+							],
+							"inputType": [
+								"",
+								"text",
+								"email",
+								"tel"
+							]
+						}
+					},
+					"smallest": true,
+					"holdsField": true
+				},
+				"detailsPhoneLabel": {
+					"from": "detailsForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"autocomplete": [
+							"tel"
+						]
+					},
+					"rel": "label",
+					"pick": "first"
+				},
+				"mobileHint": {
+					"_comment": "The words under the mobile field, inside its label.",
+					"from": "detailsForm",
+					"match": {
+						"tag": [
+							"span",
+							"small",
+							"p"
+						],
+						"text": "words",
+						"afterAnchor": "phoneField",
+						"inside": {
+							"tag": [
+								"label"
+							],
+							"has": {
+								"autocomplete": [
+									"tel"
+								]
+							}
+						}
+					},
+					"pick": "first",
+					"stackGapBefore": true
+				},
+				"detailsOptInLabel": {
+					"from": "detailsForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"inputType": [
+							"checkbox"
+						]
+					},
+					"rel": "label",
+					"pick": "first"
+				},
+				"detailsEmail": {
+					"from": "detailsForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"autocomplete": [
+							"email"
+						]
+					},
+					"pick": "first"
+				},
+				"detailsCurrentLabel": {
+					"from": "passwordForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"autocomplete": [
+							"current-password"
+						]
+					},
+					"rel": "label",
+					"pick": "first"
+				},
+				"detailsNewLabel": {
+					"from": "passwordForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"autocomplete": [
+							"new-password"
+						]
+					},
+					"rel": "label",
+					"pick": "first"
+				},
+				"detailsConfirmLabel": {
+					"from": "passwordForm",
+					"match": {
+						"tag": [
+							"input"
+						],
+						"autocomplete": [
+							"new-password"
+						]
+					},
+					"rel": "label",
+					"pick": {
+						"index": 1
+					}
+				},
+				"detailsPasswordSave": {
+					"_comment": "The password card's own button, where the password has a form of its own.",
+					"fromPart": "detailsPasswordCard",
+					"match": {
+						"tag": [
+							"button"
+						]
+					},
+					"pick": "last"
+				},
+				"accountSectionRule": {
+					"_comment": "The password fields' group inside the details form; a password card of its own is the card's look (accountDetailsCards).",
+					"from": "detailsForm",
+					"match": {
+						"tag": [
+							"div",
+							"fieldset",
+							"section"
+						],
+						"has": {
+							"autocomplete": [
+								"new-password"
+							]
+						},
+						"minChildren": 2
+					},
+					"smallest": true
+				},
+				"password-helper": {
+					"_comment": "The words after the new password fields.",
+					"from": "passwordForm",
+					"match": {
+						"tag": [
+							"p",
+							"div",
+							"small",
+							"span"
+						],
+						"ownText": true,
+						"text": "words",
+						"control": false,
+						"afterAnchor": "newPassword",
+						"notInside": {
+							"tag": [
+								"label",
+								"button"
+							]
+						}
+					},
+					"pick": "first"
+				},
+				"accountPasswordHelperText": {
+					"sameAs": "password-helper"
+				},
+				"orderDetailTitle": {
+					"from": "detailHead",
+					"match": {
+						"tag": [
+							"h1",
+							"h2",
+							"h3"
+						]
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderDetailBackLink": {
+					"_comment": "The back control's box; the live link has a 44px tap floor.",
+					"sameAs": "od-back",
+					"keepInitial": [
+						"min-height"
+					],
+					"view": "detail"
+				},
+				"orderStep": {
+					"sameAs": "detailSteps",
+					"view": "detail"
+				},
+				"orderStepBar": {
+					"_comment": "The first step's own mark (a bar above its name, a numbered disc beside it): a painted element with no words of its own. The first step of an order is always reached, so its mark is the reached colour.",
+					"from": "detailSteps",
+					"match": {
+						"boxed": true,
+						"maxChildren": 1
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderDetailBox": {
+					"_comment": "The box itself, whose ground and lines no setting holds.",
+					"sameAs": "detailBoxes",
+					"view": "detail"
+				},
+				"orderStepLabel": {
+					"_comment": "A step's name: its first words.",
+					"from": "detailSteps",
+					"match": {
+						"text": "words",
+						"onlyChild": false
+					},
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderStepNote": {
+					"_comment": "The line under a step's name.",
+					"from": "detailSteps",
+					"match": {
+						"text": "words",
+						"onlyChild": false
+					},
+					"perRoot": true,
+					"pick": {
+						"index": 1
+					},
+					"view": "detail"
+				},
+				"orderItem": {
+					"sameAs": "detailItems",
+					"view": "detail"
+				},
+				"od-item-brand": {
+					"_comment": "The small capitals above an item's name.",
+					"from": "detailItems",
+					"match": {
+						"tag": [
+							"div",
+							"p",
+							"span"
+						],
+						"text": "words",
+						"lacks": {
+							"tag": [
+								"div",
+								"p"
+							]
+						},
+						"upper": true,
+						"onlyChild": false
+					},
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderItemName": {
+					"from": "detailItems",
+					"match": {
+						"tag": [
+							"div",
+							"p",
+							"h3",
+							"h4",
+							"a"
+						],
+						"text": "words",
+						"lacks": {
+							"tag": [
+								"div",
+								"p"
+							]
+						},
+						"upper": false
+					},
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderDetailItemMeta": {
+					"_comment": "The line under an item's name (its options).",
+					"from": "detailItems",
+					"match": {
+						"tag": [
+							"div",
+							"p"
+						],
+						"text": "words",
+						"lacks": {
+							"tag": [
+								"div",
+								"p"
+							]
+						},
+						"upper": false
+					},
+					"perRoot": true,
+					"pick": {
+						"index": 1
+					},
+					"view": "detail"
+				},
+				"orderItemsHeading": {
+					"_comment": "The words heading the box the order's items stand in.",
+					"from": "content",
+					"match": {
+						"tag": [
+							"div",
+							"p",
+							"h3",
+							"h4",
+							"span"
+						],
+						"text": "words",
+						"hasAmount": false,
+						"control": false,
+						"firstSibling": true,
+						"maxChildren": 1,
+						"onlyChild": false,
+						"besideAnchor": "detailItems",
+						"notInAnchor": "detailItems"
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderFeeRow": {
+					"sameAs": "detailFeeRows",
+					"view": "detail"
+				},
+				"orderTotalRow": {
+					"_comment": "The total's own row: the line above it and the space round it.",
+					"sameAs": "detailTotalRow",
+					"view": "detail"
+				},
+				"orderTotalLabel": {
+					"fromPart": "orderTotalRow",
+					"self": true,
+					"rel": {
+						"childIndex": 0
+					},
+					"view": "detail"
+				},
+				"orderDetailLastBoxTitle": {
+					"_comment": "The total box's title: the first words of the box the total row stands in, where the order's lines stand elsewhere.",
+					"from": "content",
+					"match": {
+						"tag": [
+							"div",
+							"p",
+							"h3",
+							"h4",
+							"span"
+						],
+						"text": "words",
+						"hasAmount": false,
+						"control": false,
+						"firstSibling": true,
+						"maxChildren": 1,
+						"onlyChild": false,
+						"besideAnchor": "detailTotalRow",
+						"notPrecedesAnchor": "detailItems"
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderDetailBoxTitle": {
+					"_comment": "The title of each box of plain words.",
+					"from": "detailBoxes",
+					"match": {
+						"text": "words",
+						"firstSibling": true,
+						"onlyChild": false
+					},
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderAddressTitle": {
+					"from": "detailBoxes",
+					"match": {
+						"text": "words",
+						"firstSibling": true,
+						"onlyChild": false
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderPaymentTitle": {
+					"from": "detailBoxes",
+					"match": {
+						"text": "words",
+						"firstSibling": true,
+						"onlyChild": false,
+						"notInAnchor": "detailAddress"
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderAgain": {
+					"_comment": "The order's own button, in the box that totals it.",
+					"from": "content",
+					"match": {
+						"tag": [
+							"button"
+						],
+						"followsAnchor": "detailTotalRow"
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderHelpLink": {
+					"_comment": "A plain link after the total (a message or contact line).",
+					"from": "content",
+					"match": {
+						"tag": [
+							"a"
+						],
+						"boxed": false,
+						"afterAnchor": "detailTotalRow"
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderChatLink": {
+					"sameAs": "detailChat",
+					"keepInitial": [
+						"text-decoration"
+					],
+					"view": "detail"
+				},
+				"od-chat-text": {
+					"from": "detailChat",
+					"match": {
+						"ownText": true
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderChatSub": {
+					"from": "detailChat",
+					"match": {
+						"ownText": true,
+						"inside": {
+							"ownText": true
+						}
+					},
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderFeeLabel": {
+					"fromPart": "orderFeeRow",
+					"match": {
+						"firstSibling": true,
+						"onlyChild": false
+					},
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"orderFeeValue": {
+					"fromPart": "orderFeeRow",
+					"match": {
+						"firstSibling": false
+					},
+					"perRoot": true,
+					"pick": "first",
+					"view": "detail"
+				},
+				"ordersEmpty": {
+					"_comment": "The empty list's card, read in whichever tab the draft draws empty: one look covers the orders and the saved list.",
+					"sameAs": "emptyCard"
+				},
+				"ordersEmptyTitle": {
+					"from": "emptyCard",
+					"sameViewAs": "ordersEmpty",
+					"match": {
+						"text": "words",
+						"control": false,
+						"onlyChild": false,
+						"notInside": {
+							"control": true
+						}
+					},
+					"pick": "first"
+				},
+				"orders-empty-title": {
+					"sameAs": "ordersEmptyTitle",
+					"sameViewAs": "ordersEmpty"
+				},
+				"ordersEmptyTextType": {
+					"_comment": "The line under its title.",
+					"from": "emptyCard",
+					"sameViewAs": "ordersEmpty",
+					"match": {
+						"text": "words",
+						"control": false,
+						"onlyChild": false,
+						"notInside": {
+							"control": true
+						}
+					},
+					"pick": {
+						"index": 1
+					}
+				},
+				"orders-empty-text": {
+					"sameAs": "ordersEmptyTextType",
+					"sameViewAs": "ordersEmpty"
+				},
+				"empty-state": {
+					"_comment": "Its button.",
+					"from": "emptyCard",
+					"sameViewAs": "ordersEmpty",
+					"match": {
+						"control": true
+					},
+					"pick": "first"
+				},
+				"savedCount": {
+					"_comment": "The count beside the saved list's heading: plain words in the heading's own row.",
+					"from": "content",
+					"sameViewAs": "ordersEmpty",
+					"match": {
+						"tag": [
+							"span",
+							"p",
+							"div"
+						],
+						"text": "words",
+						"hasAmount": false,
+						"control": false,
+						"followsAnchor": "viewHeading"
+					},
+					"pick": "first"
 				}
 			}
 		},
