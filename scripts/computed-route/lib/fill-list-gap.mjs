@@ -1,8 +1,10 @@
 // The space between the rows of a list whose links the draft lays out beside their heading, with no element of their own round them
 // (Spec 48 FR-48-8; a shop's footer columns). The list block's draft element is then its first link (lib/skeleton-write-units.mjs::
 // buildList with no host), so nothing reads the gap of the box the links sit in: the heading takes it as the space below itself and the
-// rows touched. The list's own gap setting takes that box's row gap, per device.
+// rows touched. The list's own gap setting takes that box's row gap, per device. Solve and the walker compare the list with that first
+// link, whose own gap is none, so the value is named in the divergence ledger, or Solve would set it back to 0.
 import { WIDTHS, commit, reresolve } from './fill-regap.mjs';
+import { nextId } from './ledger.mjs';
 
 export const HOW = 'list-gap';
 
@@ -33,9 +35,28 @@ function gapRound( { nodes, rec, reads } ) {
 	return out;
 }
 
-// Returns { writes, notes }.
-export function listGapWrites( { nodes, flat, refOf, reads, db, calFor, snapshot = null, resolver } ) {
-	const out = { writes: [], notes: [] };
+// The walk widths each read width stands for (the walker also reads 1920, which no tier sets apart from 1440).
+const WALKED = { 375: [ 375 ], 768: [ 768 ], 1440: [ 1440, 1920 ] };
+
+// The ledger's entries for one list: its gap and row gap at each value it holds.
+function ledgerRows( { node, draft, scope, entries, date } ) {
+	const rows = [];
+	const values = [ ...new Set( WIDTHS.map( ( w ) => draft[ w ] ) ) ];
+	for ( const property of [ 'row-gap', 'gap' ] ) {
+		for ( const value of values ) {
+			const widths = values.length > 1 ? { widths: WIDTHS.filter( ( w ) => draft[ w ] === value ).flatMap( ( w ) => WALKED[ w ] ).sort( ( a, b ) => a - b ) } : {};
+			const same = ( e ) => e.scope === scope && e.node === node && '' === e.path && e.property === property && e.expected?.value === value && JSON.stringify( e.widths ) === JSON.stringify( widths.widths );
+			if ( ! entries.some( same ) ) {
+				rows.push( { id: nextId( [ ...entries, ...rows ] ), scope, node, path: '', state: '*', property, ...widths, expected: { value }, reason: 'the list stands on its first link, which has no gap; its rows take the gap of the draft\'s column round them', decided: `${ date } FR-48-8` } );
+			}
+		}
+	}
+	return rows;
+}
+
+// scope: the surface; entries: the divergence ledger's; date. Returns { writes, notes, ledger }.
+export function listGapWrites( { nodes, flat, refOf, reads, db, calFor, snapshot = null, resolver, scope, entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+	const out = { writes: [], notes: [], ledger: [] };
 	for ( const rec of nodes ) {
 		const node = flat[ rec.index ];
 		if ( ! ( node.attributes?.items?.length > 1 ) || ! onFirstItem( rec ) ) {
@@ -48,6 +69,7 @@ export function listGapWrites( { nodes, flat, refOf, reads, db, calFor, snapshot
 		const target = rec.targets.find( ( t ) => '' === ( t.slot ?? '' ) );
 		const res = reresolve( { rec, node, target, slot: '', prop: 'row-gap', draft, ctx: { reads, db, calFor, snapshot }, ...( resolver ? { resolver } : {} ) } );
 		if ( 'written' === res.status && commit( out, { rec, node, row: { node: refOf( node ), slot: '' }, prop: 'row-gap', res, how: HOW } ) ) {
+			out.ledger.push( ...ledgerRows( { node: refOf( node ), draft, scope, entries: [ ...entries, ...out.ledger ], date } ) );
 			out.notes.push( `${ refOf( node ) } ${ rec.name }: its rows sit in the draft's column beside their heading, so the list takes that column's ${ draft[ 1440 ] } row gap` );
 		} else if ( 'written' !== res.status && 'equal' !== res.status ) {
 			out.notes.push( `${ refOf( node ) } ${ rec.name }: the ${ draft[ 1440 ] } gap between its rows has no setting (${ res.detail ?? res.gap ?? res.status })` );

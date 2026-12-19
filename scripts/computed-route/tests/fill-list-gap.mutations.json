@@ -7,5 +7,11 @@
 	{"file": "lib/fill-list-gap.mjs", "find": "/^(inline-)?grid$/.test( s.display ?? '' ) ||", "replace": "", "why": "a grid column is not read"},
 	{"file": "lib/fill-list-gap.mjs", "find": "JSON.stringify( t.finder ) === key", "replace": "true", "why": "any list with an item part counts as standing on its first item"},
 	{"file": "lib/fill-list-gap.mjs", "find": "'written' !== res.status && 'equal' !== res.status", "replace": "false", "why": "a gap with no setting is lost without a word"},
-	{"file": "fill.mjs", "find": "\t\tresult.writes.push( ...listGaps.writes );\n", "replace": "", "why": "Fill never writes the step's settings"}
+	{"file": "fill.mjs", "find": "\t\tresult.writes.push( ...listGaps.writes );\n", "replace": "", "why": "Fill never writes the step's settings"},
+	{"file": "lib/fill-list-gap.mjs", "find": "\t\t\tout.ledger.push( ...ledgerRows(", "replace": "\t\t\t( () => [] )( ...ledgerRows(", "why": "the gap is not named, so Solve sets it back to 0"},
+	{"file": "lib/fill-list-gap.mjs", "find": "if ( ! entries.some( same ) ) {", "replace": "{", "why": "every run adds the entries again"},
+	{"file": "lib/fill-list-gap.mjs", "find": "node, path: '', state", "replace": "node, state", "why": "an element inside the list takes the list's gap too"},
+	{"file": "lib/fill-list-gap.mjs", "find": "1440: [ 1440, 1920 ]", "replace": "1440: [ 1440 ]", "why": "the widest walk is not held"},
+	{"file": "lib/fill-list-gap.mjs", "find": "values.length > 1 ?", "replace": "false ?", "why": "a phone's gap covers every width"},
+	{"file": "fill.mjs", "find": "\t\taddEntries( ledgerFile, listGaps.ledger );\n", "replace": "", "why": "Fill never saves the entries"}
 ]

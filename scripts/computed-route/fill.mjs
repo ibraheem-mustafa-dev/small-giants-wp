@@ -401,7 +401,8 @@ export async function fillSurface( o ) {
 		result.unmapped = partMargins.unmapped;
 		result.notes.push( ...ladder.notes, ...dims.notes, ...partMargins.notes, ...floors.notes );
 		// A list of links with no element of its own round them takes the row gap of the column they sit in (lib/fill-list-gap.mjs).
-		const listGaps = listGapWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot } );
+		const listGaps = listGapWrites( { nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot, scope: o.surface, entries: loadLedger( ledgerFile ) } );
+		addEntries( ledgerFile, listGaps.ledger );
 		result.writes.push( ...listGaps.writes );
 		result.notes.push( ...listGaps.notes );
 		// A px band cap the generic path wrote from a draft wrapper counts the band's side padding too, which is written by now (lib/fill-band.mjs::fillBorderBoxBand).
