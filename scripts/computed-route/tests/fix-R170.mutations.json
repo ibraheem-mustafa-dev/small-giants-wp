@@ -2,6 +2,6 @@
 	{ "file": "lib/fill-part-look-page.mjs", "find": "out = out.slice( 1 );", "replace": "out = out.slice( 0 );", "why": "allButFirst keeps the first row, so the dashed Subtotal is a row-divider row again" },
 	{ "file": "lib/fill-part-look-page.mjs", "find": "Array.isArray( loc.pick ) ? loc.pick : [ loc.pick ]", "replace": "[ loc.pick ]", "why": "a list of picks is not applied, so both rows locators read every row" },
 	{ "file": "data/part-locators.json", "find": "\"allButLast\",\n\t\t\t\t\t\t\"first\"", "replace": "\"first\"", "why": "the first row may be the Total row when the summary holds nothing else" },
-	{ "file": "data/part-locators.json", "find": "\"allButLast\",\n\t\t\t\t\t\t\"allButFirst\"", "replace": "\"allButLast\"", "why": "the row divider rows include the first row again" },
+	{ "file": "data/part-locators.json", "find": "\"allButLast\",\n\t\t\t\t\t\t\"allButFirst\"\n", "replace": "\"allButLast\"\n", "why": "the row divider rows include the first row again" },
 	{ "file": "data/part-locators.json", "find": "\"allButLast\",\n\t\t\t\t\t\t\"first\"", "replace": "\"allButLast\",\n\t\t\t\t\t\t\"last\"", "why": "the first row is the last row before the Total" }
 ]

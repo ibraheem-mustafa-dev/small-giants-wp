@@ -343,6 +343,10 @@ export function skeletonProblems( tree ) {
 		if ( undefined !== node.draftSharedBox && ( true !== node.draftSharedBox || undefined === node.draftRef ) ) {
 			problems.push( `${ label } draftSharedBox must be true on a node with a draftRef` );
 		}
+		// `draftFilter`: the draft elements an accordion's own filter draws, { part id: { dc, tpl } } (lib/skeleton-rules.mjs::filterParts).
+		if ( undefined !== node.draftFilter && ! ( node.draftFilter && 'object' === typeof node.draftFilter && Object.values( node.draftFilter ).length && Object.values( node.draftFilter ).every( ( p ) => isStr( p?.dc ) && isStr( p?.tpl ) ) ) ) {
+			problems.push( `${ label } draftFilter must name a { dc, tpl } template element per part` );
+		}
 		// `draftAbsorbed`: the slots whose draft element is a wrapper the block absorbed (lib/skeleton-absorb-wrapper.mjs), nested
 		// inside the draftRef element, whose padding Fill sums with the root's (lib/fill-absorbed.mjs).
 		if ( undefined !== node.draftAbsorbed && ( ! Array.isArray( node.draftAbsorbed ) || node.draftAbsorbed.some( ( s ) => ! node.draftSlots?.[ s ] ) ) ) {
@@ -404,7 +408,7 @@ export function skeletonProblems( tree ) {
 
 // `draftFingerprint` ({ tag, cls, styleHash }) is the skeleton writer's record of the draft element a tpl finder names;
 // Fill moves it into the surface's origin map (originMap) and strips it with the other draft keys.
-const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
+const DRAFT_KEYS = [ 'draftRef', 'draftSlotsOnly', 'draftSlots', 'draftSlotStates', 'draftSlotGlyphs', 'draftBandWrappers', 'draftSpaceAfter', 'draftHostWrappers', 'draftFormBody', 'draftFormInset', 'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftOverlay', 'draftLinkRoot', 'draftRootApart', 'draftEdgeBorder', 'draftPieceParts', 'draftFingerprint', 'draftSlotReveals', 'draftReveal', 'itemTemplate', 'draftLayers', 'loopItem', 'loopCell', 'eachRecord', 'widthAlternatives', 'handover', 'unmapped', ...ROW_KEYS ];
 // The draft element holding a block's items (lib/part-derive.mjs): a draft key too, dropped from the tree Fill writes.
 const ITEM_HOLDER_KEY = 'draftItemHolder';
 

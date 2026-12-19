@@ -3,7 +3,7 @@
 // handlers inside that key's value write component state keys (`this.setState({ k: … })`); another renderVals key is a list
 // that choice narrows when its value is produced by a `.filter(callback)` (directly, through a local variable, or through a
 // `.map`/`.sort`/`.slice` chain) whose callback reads one of those state keys (`this.state.k`, an alias of this.state, or a
-// name destructured from it). A write whose key is computed is unknown and narrows nothing.
+// name destructured from it, or a name renderVals declares from one). A write whose key is computed is unknown and narrows nothing.
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -102,6 +102,20 @@ function reads( d, node ) {
 	return out;
 }
 
+// The state keys `node` reads, through the names renderVals declares from them too (`const q = S.q.trim().toLowerCase()` read as `q`).
+function readsThrough( d, node, seen = new Set() ) {
+	const out = reads( d, node );
+	for ( const n of subtree( d.idx, node ) ) {
+		if ( 'Identifier' === n.type && ! d.whole.has( n.name ) && ! d.named.has( n.name ) && ! seen.has( n.name ) ) {
+			const up = d.idx.parent.get( n );
+			const isKey = ( 'MemberExpression' === up?.type && up.property === n && ! up.computed ) || ( 'ObjectProperty' === up?.type && up.key === n && ! up.computed && up.value !== n );
+			const decl = isKey ? null : subtree( d.idx, d.method ).find( ( x ) => 'VariableDeclarator' === x.type && 'Identifier' === x.id.type && n.name === x.id.name && x.init && ! isFn( x.init ) );
+			decl && ! subtree( d.idx, node ).includes( decl ) && readsThrough( d, decl.init, new Set( [ ...seen, n.name ] ) ).forEach( ( k ) => out.add( k ) );
+		}
+	}
+	return out;
+}
+
 // The state keys `this.setState({ … })` calls inside `node` write by a literal key.
 function writes( d, node ) {
 	const out = new Set();
@@ -135,7 +149,7 @@ function filteredBy( d, expr, depth = 0, seen = new Set() ) {
 		}
 	} else if ( 'CallExpression' === expr.type && 'MemberExpression' === expr.callee.type ) {
 		if ( ! expr.callee.computed && 'filter' === expr.callee.property.name && isFn( expr.arguments[ 0 ] ) ) {
-			add( reads( d, expr.arguments[ 0 ] ) );
+			add( readsThrough( d, expr.arguments[ 0 ] ) );
 		}
 		add( filteredBy( d, expr.callee.object, depth + 1, seen ) );
 	} else if ( 'ArrayExpression' === expr.type ) {
@@ -163,6 +177,16 @@ export function draftLogicOf( { folder, record, component } ) {
 export function narrowedLists( { folder, record, component, listKey } ) {
 	return narrowedKeys( draftLogicOf( { folder, record, component } ), listKey );
 }
+
+// Whether the text `textKey` prints is the count of the list `listKey` renders: its value reads the `length` of a list filtered by the
+// same state keys as that list is (`countText: list.length + ' answers'` beside `faqs: list.map( … )`).
+export function countsList( { folder, record, component, textKey, listKey } ) {
+	const d = draftLogicOf( { folder, record, component } );
+	const value = valueOfKey( d, textKey );
+	const by = d ? filteredBy( d, d.values.get( listKey ) ) : new Set();
+	return !! value && by.size > 0 && subtree( d.idx, value ).some( ( n ) => 'MemberExpression' === n.type && ! n.computed && 'length' === n.property.name && same( filteredBy( d, n.object ), by ) );
+}
+const same = ( a, b ) => a.size === b.size && [ ...a ].every( ( k ) => b.has( k ) );
 
 // The renderVals keys (other than `listKey`) whose lists the chips looped from `listKey` narrow, in a draft logic read by
 // `draftLogicOf` or `logicOfDraft`.

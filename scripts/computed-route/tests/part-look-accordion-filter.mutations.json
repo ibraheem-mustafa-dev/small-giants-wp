@@ -1,0 +1,56 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"ariaOn\": false }, \"checkedFrom\": \"chipPressed\"",
+		"replace": "\"ariaOn\": true }, \"checkedFrom\": \"chipPressed\"",
+		"why": "the pressed chip's look is read as the resting look"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": ", \"checkedFrom\": \"chipPressed\"",
+		"replace": "",
+		"why": "a chip's pressed look is not read"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"shopPart\": \"accordion-filter-search\"",
+		"replace": "\"shopPart\": \"accordion-filter-box\"",
+		"why": "the search box's look is read from the label around it"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"nodeParts\": \"draftFilter\"",
+		"replace": "\"nodeParts\": \"draftRef\"",
+		"why": "the surface is wanted for an accordion that names no filter"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "[ 'checked', 'current' ].includes( r.css_state )",
+		"replace": "'checked' === r.css_state",
+		"why": "a current-state row of a part with a chosen finder is dropped"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "named.length && out.push(",
+		"replace": "out.push(",
+		"why": "every accordion asks for the filter's look"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "node: named[ 0 ]",
+		"replace": "node: of[ 0 ].index",
+		"why": "the parts are taken from an accordion that names none"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": " && ( undefined === only || n.index === only ) );",
+		"replace": " );",
+		"why": "every accordion on the page takes the first filter's look"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "unread?.forEach(",
+		"replace": "[].forEach(",
+		"why": "a second filter that was not read is never named"
+	}
+]

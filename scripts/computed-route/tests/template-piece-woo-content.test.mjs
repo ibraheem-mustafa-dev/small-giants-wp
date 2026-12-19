@@ -130,7 +130,7 @@ test( 'MUST FAIL: a planted checkout part setting is written by Fill onto the Ch
 	const planted = { attr: 'sgsFieldLabelPosition', value: 'above', part: 'field', property: 'position', draft: { 1440: 'above', 768: 'above', 375: 'above' } };
 	const report = { surfaces: { checkout: { block: 'woocommerce/checkout', build: { writes: [ planted ], gaps: [] } } }, refusals: [], failures: [], notes: [] };
 	const wanted = partLookSurfacesFor( { locators: readLocators(), template: 'checkout', nodes: nodesOf, surfaceKey: 'template-checkout' } );
-	assert.deepEqual( wanted.map( ( w ) => w.surface ), [ 'checkout' ], 'the checkout surface is Fill\'s to read on the checkout template' );
+	assert.deepEqual( wanted.map( ( w ) => w.surface ), [ 'checkout', 'checkout-gift' ], 'the checkout and its gift step are Fill\'s to read on the checkout template' );
 	const calibrated = { settings: { sgsFieldLabelPosition: { slot: 'field' } } };
 	const out = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey: 'template-checkout', nodes: nodesOf, flat, refOf: refFor, attrExists: () => true, pairedByFill: ( block, w ) => pairedByFill( block, calibrated, w ), out: 'O', run: async () => ( { report } ) } );
 	assert.deepEqual( out.unmapped, [] );

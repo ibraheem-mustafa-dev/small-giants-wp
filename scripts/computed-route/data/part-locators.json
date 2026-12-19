@@ -13,6 +13,21 @@
 			"pageRole": "checkout",
 			"fillTemplate": "checkout"
 		},
+		"accordion-filter": {
+			"_comment": "An accordion's own filter on any page (a help page's search box and topic chips). Read by Fill only, on the surface whose tree holds an accordion that names the draft's filter elements.",
+			"group": "accordionfilter",
+			"block": "sgs/accordion",
+			"nodeParts": "draftFilter"
+		},
+		"checkout-gift": {
+			"_comment": "The checkout's gift step: the sgs/gift-order block the skeleton places in the checkout template's Checkout block where the checkout draft draws a step of two choices, one of which shows a note box (lib/site-build-checkout-content.mjs). Its look is read from the draft's checkout page by Fill. It is placed only where the draft draws the step.",
+			"group": "giftstep",
+			"block": "sgs/gift-order",
+			"pageRole": "checkout",
+			"entryOf": "checkout",
+			"fillTemplate": "checkout",
+			"placedWhereDrawn": "the gift block is placed in the checkout template's Checkout block only where the checkout draft draws a gift step (lib/woo-content-tree.mjs)"
+		},
 		"cart-gift": {
 			"_comment": "The basket's gift switch (MM-129): the sgs/gift-order block the skeleton places in the basket template's Cart block where the basket draft draws a tick box that shows a note box (lib/site-build-cart-content.mjs), its look read from the draft's basket page by Fill. It is placed only where the draft draws the switch (`placedWhereDrawn`), so a basket template without the block is read but never written.",
 			"group": "gift",
@@ -1149,6 +1164,16 @@
 					"perRoot": true,
 					"pick": "first"
 				},
+				"item-qty-button": {
+					"_comment": "The minus and plus buttons of a line's quantity stepper, every line's.",
+					"fromPart": "line-item-stepper",
+					"match": {
+						"tag": [
+							"button"
+						]
+					},
+					"perRoot": true
+				},
 				"item-remove": {
 					"sameAs": "line-item-remove"
 				},
@@ -1303,6 +1328,31 @@
 							}
 						}
 					]
+				},
+				"shipping-value": {
+					"_comment": "The summary's delivery amount: the value of the last row between the first (Subtotal) and the Total. A summary of two rows or fewer has none.",
+					"from": "summary",
+					"match": {
+						"childText": [
+							"words",
+							"currency"
+						],
+						"tag": [
+							"div",
+							"li",
+							"tr",
+							"dl"
+						]
+					},
+					"pick": [
+						"allButLast",
+						"allButFirst",
+						"last"
+					],
+					"rel": {
+						"childIndex": 1,
+						"deepest": true
+					}
 				},
 				"shipping-value-strong": {
 					"_comment": "The summary's delivery value when it is words, not an amount (WooCommerce's bold Free): a totals row whose two children both hold words and that holds no control (the bag heading with its Edit link is not one).",
@@ -4828,6 +4878,151 @@
 							"pick": "first"
 						}
 					]
+				}
+			}
+		},
+		"accordionfilter": {
+			"_comment": "An accordion's own filter (sgs/accordion filterEnabled): the chip row, the search box, the mark inside it, the label holding them and the count line, each the element the skeleton names from the draft's logic (the node's `draftFilter`, lib/skeleton-rules.mjs::filterParts). A chip at rest is one not pressed; its chosen look is the pressed chip's (`checkedFrom`).",
+			"anchors": {
+				"filterRow": { "from": "page", "match": { "shopPart": "accordion-filter-row" } }
+			},
+			"parts": {
+				"chips": { "sameAs": "filterRow" },
+				"chip": { "from": "filterRow", "match": { "tag": [ "button" ], "ariaOn": false }, "checkedFrom": "chipPressed" },
+				"chipPressed": { "from": "filterRow", "match": { "tag": [ "button" ], "ariaOn": true }, "pick": "first" },
+				"search": { "from": "page", "match": { "shopPart": "accordion-filter-search" } },
+				"searchwrap": { "from": "page", "match": { "shopPart": "accordion-filter-box" } },
+				"searchicon": { "from": "page", "match": { "shopPart": "accordion-filter-icon" } },
+				"count": { "from": "page", "match": { "shopPart": "accordion-filter-count" } }
+			}
+		},
+		"giftstep": {
+			"_comment": "The checkout's gift step: the step the draft's code names (lib/part-look-controls.mjs::giftStepControls), its two choice buttons (tile: the one not picked; tileSelected: the picked one; each tile's first child is its heading line and its own words the line below), the row holding them (tiles: its columns) and what the draft shows only once the gift choice is picked: the name and note fields and their labels. `probe: tick` presses the choice located as the `probePart` part and reads the page again (lib/part-look-tick.mjs), so the tiles keep the look the page opens with.",
+			"probe": "tick",
+			"probePart": "tile",
+			"anchors": {
+				"giftStep": {
+					"from": "page",
+					"match": {
+						"shopPart": "checkout-gift-step"
+					}
+				},
+				"giftTiles": {
+					"from": "giftStep",
+					"match": {
+						"tag": [
+							"button"
+						]
+					}
+				},
+				"giftFields": {
+					"from": "giftStep",
+					"match": {
+						"anyOf": [
+							{
+								"tag": [
+									"textarea"
+								]
+							},
+							{
+								"inputType": [
+									"",
+									"text"
+								]
+							}
+						]
+					}
+				}
+			},
+			"parts": {
+				"tile": {
+					"from": "giftTiles",
+					"self": true,
+					"match": {
+						"ariaOn": false
+					}
+				},
+				"tileSelected": {
+					"from": "giftTiles",
+					"self": true,
+					"match": {
+						"ariaOn": true
+					}
+				},
+				"tiles": {
+					"from": "giftTiles",
+					"self": true,
+					"rel": "parent",
+					"pick": "first"
+				},
+				"tileLabel": {
+					"from": "giftTiles",
+					"self": true,
+					"match": {},
+					"rel": {
+						"childIndex": 0
+					}
+				},
+				"tileText": {
+					"insideOf": "tile",
+					"any": [
+						{
+							"from": "giftTiles",
+							"self": true,
+							"match": {
+								"ownText": true,
+								"text": "words"
+							}
+						},
+						{
+							"from": "giftTiles",
+							"self": true,
+							"match": {},
+							"rel": {
+								"childIndex": 1
+							}
+						}
+					]
+				},
+				"field": {
+					"any": [
+						{
+							"from": "giftFields",
+							"self": true,
+							"match": {
+								"tag": [
+									"input"
+								]
+							},
+							"pick": "first"
+						},
+						{
+							"from": "giftFields",
+							"self": true,
+							"match": {
+								"tag": [
+									"textarea"
+								]
+							},
+							"pick": "first"
+						}
+					]
+				},
+				"label": {
+					"from": "giftFields",
+					"self": true,
+					"match": {},
+					"rel": "label"
+				},
+				"note": {
+					"from": "giftFields",
+					"self": true,
+					"match": {
+						"tag": [
+							"textarea"
+						]
+					},
+					"pick": "first"
 				}
 			}
 		},

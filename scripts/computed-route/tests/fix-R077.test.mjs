@@ -92,15 +92,72 @@ test( 'R077 control: with the rule removed the chips stay the option picker', ()
 	assert.equal( accOf( r ).attributes.filterEnabled, undefined );
 	assert.equal( nodes( r.skeleton ).filter( ( n ) => 'sgs/option-picker' === n.name ).length, 1 );
 } );
-test( 'R077: the accordion\'s chip settings are read at the draft\'s chips at the position each calibrated slot names', () => {
-	const A = '.sgs-accordion__filter-chips > .sgs-accordion__filter-chip';
-	const cal = { filterChipBackground: { slot: `${ A }:nth-of-type(2)` }, filterChipColour: { slot: `${ A }:nth-of-type(2)` }, filterChipColourPressed: { slot: `${ A }:nth-of-type(1)` }, filterChipsJustify: { slot: '' } };
-	const r = runWidgets( page(), LOGIC(), { calSettings: ( slug ) => ( 'sgs/accordion' === slug ? cal : {} ) } );
-	const slots = accOf( r ).draftSlots || {};
-	const chipSlots = Object.entries( slots ).filter( ( [ k ] ) => k.includes( 'filter-chip' ) );
-	assert.deepEqual( chipSlots.map( ( [ k ] ) => k ).sort(), [ `${ A }:nth-of-type(2)` ], 'the resting settings share the second chip\'s path; the selected-state setting is not a resting one' );
-	assert.deepEqual( chipSlots[ 0 ][ 1 ], { tpl: 'Root/3#1' }, 'read at the second chip' );
-	assert.equal( Object.keys( accOf( runWidgets( page(), LOGIC() ) ).draftSlots || {} ).filter( ( k ) => k.includes( 'filter-chip' ) ).length, 0, 'with no calibration no chip is read' );
+test( 'R077: the accordion names its filter\'s draft elements for the surface that reads their look, and reads no chip itself', () => {
+	const cal = { filterChipBackground: { slot: '.sgs-accordion__chips > .sgs-accordion__chip:nth-of-type(1)' } };
+	const acc = accOf( runWidgets( page(), LOGIC(), { calSettings: ( slug ) => ( 'sgs/accordion' === slug ? cal : {} ) } ) );
+	assert.deepEqual( acc.draftFilter, { 'accordion-filter-row': { dc: 'Root', tpl: '2' } } );
+	assert.equal( Object.keys( acc.draftSlots || {} ).filter( ( k ) => k.includes( 'chip' ) ).length, 0, 'the first chip is the pressed one: it is never read as the resting look' );
+} );
+
+// ---- the filter's search box and count line ----
+const SEARCH_LOGIC = ( { count = 'shown.length + \' answers\'' } = {} ) => `class Component {
+	state = { q: '', email: '', cat: 'All', open: {} };
+	renderVals() {
+		const S = this.state, email = S.email;
+		const q = S.q.trim().toLowerCase();
+		const all = [ { q: 'When?', a: 'Soon.', c: 'Orders' }, { q: 'Where?', a: 'Here.', c: 'Orders' }, { q: 'How?', a: 'Fast.', c: 'Payment' } ];
+		const shown = all.filter( ( f ) => ( 'All' === S.cat || f.c === S.cat ) && ( ! q || f.q.toLowerCase().includes( q ) ) );
+		return {
+			q: S.q, onQ: ( e ) => this.setState( { q: e.target.value } ), email, onEmail: ( e ) => this.setState( { email: e.target.value } ),
+			countText: ${ count },
+			faqs: shown.map( ( f, i ) => ( { ...f, open: !! S.open[ i ], toggle: () => this.setState( { open: { ...S.open, [ i ]: ! S.open[ i ] } } ) } ) ),
+			cats: [ 'All', 'Orders', 'Payment' ].map( ( c ) => ( { label: c, on: S.cat === c, pick: () => this.setState( { cat: c } ) } ) ),
+		};
+	}
+}`;
+const field = ( handler = 'onQ' ) => N( 'label', { style: 'position:relative;display:block' }, [ N( 'input', { attrs: { onChange: `{{ ${ handler } }}`, placeholder: 'Search, e.g. delivery', 'aria-label': 'Search FAQs' } } ) ] );
+const count = ( words = '3 answers' ) => N( 'div', { words, text: 'countText' } );
+const searchPage = ( { before = [ field(), chips() ], line = count() } = {} ) => N( 'section', {}, [ N( 'div', {}, before ), accordion( line ) ] );
+const names = ( r ) => nodes( r.skeleton ).map( ( n ) => n.name );
+
+test( 'MUST FAIL: a search box that narrows the accordion and the line that counts it are the accordion\'s own filter', () => {
+	const r = runWidgets( searchPage(), SEARCH_LOGIC() );
+	const acc = accOf( r );
+	assert.equal( acc.attributes.filterEnabled, true );
+	assert.equal( acc.attributes.filterSearch, true );
+	assert.equal( acc.attributes.filterChips, undefined, 'the chips are drawn, the block\'s own default' );
+	assert.equal( acc.attributes.filterSearchPlaceholder, 'Search, e.g. delivery' );
+	assert.equal( acc.attributes.filterSearchLabel, 'Search FAQs' );
+	assert.equal( acc.attributes.filterCountTemplate, undefined, '"3 answers" is the block\'s own default wording' );
+	assert.equal( names( r ).filter( ( n ) => /^sgs\/form-field/.test( n ) ).length, 0, 'no second, unwired search box' );
+	assert.equal( nodes( r.skeleton ).filter( ( n ) => /answers/.test( JSON.stringify( n.attributes || {} ) ) ).length, 0, 'the count is printed once, by the accordion' );
+	assert.deepEqual( Object.keys( acc.draftFilter ).sort(), [ 'accordion-filter-box', 'accordion-filter-count', 'accordion-filter-row', 'accordion-filter-search' ] );
+} );
+test( 'MUST FAIL: a search box with no chips is a filter with its chips off; a count worded its own way keeps its words', () => {
+	const acc = accOf( runWidgets( searchPage( { before: [ field() ], line: count( '3 questions found' ) } ), SEARCH_LOGIC( { count: 'shown.length + \' questions found\'' } ) ) );
+	assert.equal( acc.attributes.filterSearch, true );
+	assert.equal( acc.attributes.filterChips, false );
+	assert.equal( acc.attributes.filterCountTemplate, '{count} questions found' );
+} );
+test( 'control: a field whose typing narrows nothing stays a form field, and a number that counts another list stays text', () => {
+	const r = runWidgets( searchPage( { before: [ field( 'onEmail' ), chips() ] } ), SEARCH_LOGIC( { count: 'all.length + \' answers\'' } ) );
+	const acc = accOf( r );
+	assert.equal( acc.attributes.filterEnabled, true, 'the chips still filter' );
+	assert.equal( acc.attributes.filterSearch, false );
+	assert.equal( names( r ).filter( ( n ) => /^sgs\/form-field/.test( n ) ).length, 1 );
+	assert.deepEqual( Object.keys( acc.draftFilter ), [ 'accordion-filter-row' ] );
+	assert.equal( nodes( r.skeleton ).filter( ( n ) => /answers/.test( JSON.stringify( n.attributes || {} ) ) ).length, 1 );
+} );
+test( 'MUST FAIL: the real help page: its search box, its chips and its count are the accordion\'s filter', () => {
+	const r = propose();
+	const acc = nodes( r.skeleton ).find( ( n ) => 'sgs/accordion' === n.name );
+	assert.equal( acc.attributes.filterSearch, true, JSON.stringify( acc.attributes ) );
+	assert.equal( acc.attributes.filterSearchPlaceholder, 'Search, e.g. fenugreek, delivery, gift' );
+	assert.equal( acc.attributes.filterSearchIcon, 'search' );
+	assert.deepEqual( acc.draftFilter, { 'accordion-filter-row': { dc: 'Root', tpl: '19' }, 'accordion-filter-search': { dc: 'Root', tpl: '18' }, 'accordion-filter-box': { dc: 'Root', tpl: '13' }, 'accordion-filter-icon': { dc: 'Root', tpl: '14' }, 'accordion-filter-count': { dc: 'Root', tpl: '24' } } );
+	assert.equal( nodes( r.skeleton ).filter( ( n ) => 'sgs/form-field-text' === n.name ).length, 0 );
+	assert.equal( acc.draftPieceParts[ 'accordion-filter-row' ].length, 7, 'the row and its six chips' );
+	assert.deepEqual( r.problems.filter( ( p ) => /Help\/(13|14|18|19|21|24)#/.test( p ) ), [], 'the filter\'s elements count as read' );
 } );
 
 test( 'R077 control: a first chip beside chips that are not the items\' categories is no All chip, so no filterAllLabel', () => {
@@ -109,12 +166,11 @@ test( 'R077 control: a first chip beside chips that are not the items\' categori
 	assert.equal( acc.attributes.filterEnabled, true );
 	assert.equal( acc.attributes.filterAllLabel, undefined );
 } );
-test( 'R077: an accordion that shares its parent with a count line (no host element of its own) takes the filter and reads its chips too', () => {
-	const A = '.sgs-accordion__filter-chips > .sgs-accordion__filter-chip';
+test( 'R077: an accordion that shares its parent with a count line (no host element of its own) takes the filter and names its chips too', () => {
 	const shared = N( 'section', {}, [ chips(), accordion( N( 'p', { words: '3 answers' } ) ) ] );
-	const r = runWidgets( shared, LOGIC(), { calSettings: ( slug ) => ( 'sgs/accordion' === slug ? { filterChipBackground: { slot: `${ A }:nth-of-type(2)` } } : {} ) } );
+	const r = runWidgets( shared, LOGIC() );
 	const acc = accOf( r );
 	assert.equal( acc.attributes.filterEnabled, true );
-	assert.deepEqual( acc.draftSlots?.[ `${ A }:nth-of-type(2)` ], { tpl: 'Root/3#1' } );
+	assert.deepEqual( acc.draftFilter, { 'accordion-filter-row': { dc: 'Root', tpl: '2' } } );
 	assert.equal( nodes( r.skeleton ).filter( ( n ) => 'sgs/option-picker' === n.name ).length, 0 );
 } );

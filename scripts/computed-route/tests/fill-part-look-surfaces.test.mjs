@@ -34,7 +34,7 @@ for ( const [ surface, loc ] of Object.entries( locators.surfaces ) ) {
 		const setting = settingOf( loc.block );
 		assert.ok( setting, `the framework database holds a painting setting of ${ loc.block }` );
 		const value = 'string' === setting.attr_type ? 'planted' : ( 'boolean' === setting.attr_type ? true : 7 );
-		const node = { name: loc.block, attributes: {}, innerBlocks: [], ...( loc.loopCards ? { itemTemplate: true } : {} ) };
+		const node = { name: loc.block, attributes: {}, innerBlocks: [], ...( loc.loopCards ? { itemTemplate: true } : {} ), ...( loc.nodeParts ? { [ loc.nodeParts ]: { planted: { dc: 'Root', tpl: '1' } } } : {} ) };
 		const tree = [ { name: 'sgs/container', attributes: {}, innerBlocks: [ node ] } ];
 		const nodesOf = skeletonNodes( tree );
 		const flat = nodesOf.map( ( r ) => r.node );

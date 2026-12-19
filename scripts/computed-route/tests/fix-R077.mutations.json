@@ -19,12 +19,6 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "{ [ F.enabled ]: true, [ F.search ]: false,",
-		"replace": "{ [ F.enabled ]: true,",
-		"why": "the block's own search box stays off"
-	},
-	{
-		"file": "lib/skeleton-rules.mjs",
 		"find": "all && all !== dflt && ! cats.has( all )",
 		"replace": "all && ! cats.has( all )",
 		"why": "the block's default All label is not written"
@@ -34,18 +28,6 @@
 		"find": "filtered.chips.slice( 1 ).every( ( c ) => cats.has( m.words( c ).trim() ) )",
 		"replace": "true",
 		"why": "the other chips must be the items' categories for the first to be the All chip"
-	},
-	{
-		"file": "lib/skeleton-rules.mjs",
-		"find": "chips: ( filterOf( md )?.chips ?? [] ).map( ( k ) => k.key ) } )",
-		"replace": "chips: [] } )",
-		"why": "the accordion run reads the filter's chips"
-	},
-	{
-		"file": "lib/skeleton-write-units.mjs",
-		"find": "chipRead && Object.keys( chipRead.slots ).length && ( node.draftSlots = { ...( node.draftSlots || {} ), ...chipRead.slots } );",
-		"replace": "",
-		"why": "the filter chips' settings are read at the draft's chips"
 	},
 	{
 		"file": "lib/skeleton-narrowing.mjs",
@@ -60,9 +42,63 @@
 		"why": "the accordion knows which list its items loop"
 	},
 	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "[ F.search ]: !! filtered.search,",
+		"replace": "[ F.search ]: false,",
+		"why": "a drawn search box turns the filter's search on"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "filtered.chips.length || ! F.chips ? {} : { [ F.chips ]: false }",
+		"replace": "{}",
+		"why": "a filter with a search box alone has its chips off"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "narrowedLists( { ...at( own ), listKey: handler( x ) } ).includes( listKey )",
+		"replace": "true",
+		"why": "only a field whose typing narrows the accordion's own list is its search box"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "f && [ f.search?.search, f.search?.box, f.search?.icon, f.count ].includes( e )",
+		"replace": "false",
+		"why": "the search box, its label and the count line are drawn by the accordion, never again beside it"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "textKey: textKey( x ), listKey } ) ) ?? null",
+		"replace": "textKey: textKey( x ), listKey } ) || true ) ?? null",
+		"why": "only a text that counts the accordion's own list is its count line"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "const parts = { row: [ filter.element, ...filter.chips ]",
+		"replace": "const parts = { row: [ filter.element ]",
+		"why": "the chips count as read by the filter"
+	},
+	{
+		"file": "lib/skeleton-narrowing.mjs",
+		"find": "add( readsThrough( d, expr.arguments[ 0 ] ) );",
+		"replace": "add( reads( d, expr.arguments[ 0 ] ) );",
+		"why": "a list filtered through a local name of the typed words is narrowed by them"
+	},
+	{
+		"file": "lib/skeleton-narrowing.mjs",
+		"find": "same( filteredBy( d, n.object ), by )",
+		"replace": "true",
+		"why": "a number that counts another list is not the accordion's count"
+	},
+	{
 		"file": "lib/skeleton-propose.mjs",
-		"find": "const chipCfg = 'accordion' === r.rule ? R.accordion?.filter?.chipSlots : R.optionSet?.chipSlots;",
-		"replace": "const chipCfg = R.optionSet?.chipSlots;",
-		"why": "an accordion's filter chips are read through the accordion's own chip part, not the option picker's"
+		"find": "r.filterParts && Object.assign( node, { draftFilter: r.filterParts, draftPieceParts: r.filterReads } );",
+		"replace": "",
+		"why": "the accordion names the draft elements its filter draws"
+	},
+	{
+		"file": "lib/skeleton-write-units.mjs",
+		"find": "run.filterParts && Object.assign( node, { draftFilter: run.filterParts, draftPieceParts: run.filterReads } );",
+		"replace": "",
+		"why": "an accordion with no host element of its own names them too"
 	}
 ]

@@ -8,7 +8,7 @@
 // Precedence (lib/skeleton-classify.mjs::makeClassifier): a client decision, then these rules, then a finaliser pick or a
 // standing element decision, then the database scoring.
 import path from 'path';
-import { narrowedLists, narrowsRenderedList, choiceKeyOfList } from './skeleton-narrowing.mjs';
+import { countsList, narrowedLists, narrowsRenderedList, choiceKeyOfList } from './skeleton-narrowing.mjs';
 import { specHit } from './skeleton-facts.mjs';
 import { deliveredKind } from './decoration-layers.mjs';
 import { formElement } from './skeleton-form-element.mjs';
@@ -965,6 +965,11 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// A form control is the field block for its type; the field's label, required marker and hint are that block's own
 		// settings, and a <label> wrapped around the control goes so the field takes its place. A radio or checkbox group in a
 		// form is one field: its group element is the radio or checkbox field, holding the options, absorbing its controls.
+		// The search box and count line of an accordion's own filter are drawn by the accordion (rules.accordion.filter.searchField).
+		( { e } ) => {
+			const owner = filterHolder( e );
+			return owner ? v( 'accordion', { action: 'absorbed', into: ( owner.host ?? owner.parent ).key, reason: `drawn by the accordion's own filter: ${ R.accordion.filter.searchField.reason }` } ) : null;
+		},
 		( { e } ) => {
 			if ( fieldIconOf( e ) ) {
 				return v( 'formControl', { action: 'remove', reason: R.formControl.fieldIcon.reason } );
@@ -1646,7 +1651,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 			// The units travel with the verdict: the accordion keeps its rows' parts' look as its own settings, read from them
 			// (lib/skeleton-child-slots.mjs::unitSlots, rules.accordion.childSlots).
 			const filtered = filterOf( md );
-			return v( 'accordion', { block: R.accordion.block, attributes: accordionSettings( md ), reason: [ why, ...widgets().toggleIcon( md ).notes, ...( filtered ? [ R.accordion.filter.reason ] : [] ) ].join( '; ' ), units: { units: md.units, open: md.open }, ...( filtered ? { chips: filtered.chips.map( ( k ) => k.key ) } : {} ) } );
+			return v( 'accordion', { block: R.accordion.block, attributes: accordionSettings( md ), reason: [ why, ...widgets().toggleIcon( md ).notes, ...( filtered ? [ R.accordion.filter.reason ] : [] ) ].join( '; ' ), units: { units: md.units, open: md.open }, ...( filtered ? { filterParts: filterParts( filtered ), filterReads: filterReads( filtered ) } : {} ) } );
 		}
 		const words = widgets().itemWords( md.units[ hit.index ] );
 		const closed = md.units[ hit.index ].rendered.length ? { inner: [], handover: [] } : widgets().closedPanel( md, hit.index, m.tplFinder );
@@ -1657,7 +1662,7 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// The chip group whose choice narrows an accordion's own list (rules.accordion.filter), or null: that group is the accordion's
 	// built-in filter. Found once per accordion among the surface's chip groups.
 	const filterMemo = new Map();
-	const filterOf = ( md ) => {
+	const chipsOf = ( md ) => {
 		if ( ! R.accordion?.filter || ! R.optionSetFilter || ! md.list ) {
 			return null;
 		}
@@ -1668,6 +1673,70 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		}
 		return filterMemo.get( md );
 	};
+	// The search box and the count line of an accordion's filter (rules.accordion.filter.searchField): the text field whose own handler writes
+	// a state key the accordion's list is filtered by, the wordless label that holds nothing but it and its mark (`box`), the mark drawn inside it,
+	// and the one text that prints how many of the list show. { search, box, icon, slug, count }, or null when the draft draws no such field.
+	const searchMemo = new Map();
+	const searchOf = ( md ) => {
+		const S = R.accordion?.filter?.searchField;
+		if ( ! S || ! md.list || ! facts.repo || ! facts.client ) {
+			return null;
+		}
+		if ( ! searchMemo.has( md ) ) {
+			const bound = ( text ) => /^\{\{\s*([\w$]+)\s*\}\}$/.exec( String( text ?? '' ) )?.[ 1 ];
+			const listKey = bound( md.list );
+			const at = ( component ) => ( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component } );
+			const own = view.entry( md.units[ 0 ].el )?.template.component;
+			const here = ( x ) => ! m.isPart( x ) && own === view.entry( x )?.template.component;
+			const handler = ( x ) => S.events.map( ( n ) => bound( view.entry( x )?.template.attrs?.[ n ] ) ).find( Boolean );
+			const search = listKey ? m.els.find( ( x ) => 'input' === view.realTag( x ) && here( x ) && S.types.includes( String( view.attr( x, 'type' ) ?? '' ).toLowerCase() ) && !! handler( x ) && narrowedLists( { ...at( own ), listKey: handler( x ) } ).includes( listKey ) ) : null;
+			const parent = search ? m.byKey[ search.parentKey ] : null;
+			const mark = parent ? m.blockKids( parent ).find( ( k ) => fieldIconOf( k )?.control === search ) ?? null : null;
+			const box = parent && 'label' === parent.tag && ! all( parent ) && m.blockKids( parent ).every( ( k ) => k === search || k === mark ) ? parent : null;
+			searchMemo.set( md, search ? { search, box, icon: mark, slug: mark ? fieldIconOf( mark ).slug : null } : null );
+		}
+		return searchMemo.get( md );
+	};
+	const countMemo = new Map();
+	const countOf = ( md ) => {
+		const S = R.accordion?.filter?.searchField;
+		if ( ! S || ! md.list || ! facts.repo || ! facts.client || ! ( chipsOf( md ) || searchOf( md ) ) ) {
+			return null;
+		}
+		if ( ! countMemo.has( md ) ) {
+			const listKey = /^\{\{\s*([\w$]+)\s*\}\}$/.exec( String( md.list ) )?.[ 1 ];
+			const own = view.entry( md.units[ 0 ].el )?.template.component;
+			const textKey = ( x ) => {
+				const t = ( view.entry( x )?.template.holes || [] ).filter( ( h ) => 'text' === h.where );
+				return 1 === t.length && own === view.entry( x ).template.component ? t[ 0 ].path : null;
+			};
+			countMemo.set( md, m.els.find( ( x ) => ! m.isPart( x ) && ! m.blockKids( x ).length && new RegExp( `\\b${ md.units.length }\\b` ).test( m.words( x ) ) && !! textKey( x ) && countsList( { folder: path.join( facts.repo, 'sites', facts.client, 'handoff' ), record: { sources: view.sources }, component: own, textKey: textKey( x ), listKey } ) ) ?? null );
+		}
+		return countMemo.get( md );
+	};
+	// An accordion's built-in filter: its chips, its search box or both; null when the draft draws neither.
+	const filterOf = ( md ) => {
+		const chips = chipsOf( md );
+		const search = searchOf( md );
+		return chips || search ? { element: chips?.element ?? null, chips: chips?.chips ?? [], label: chips?.label ?? null, search, count: countOf( md ) } : null;
+	};
+	// The draft element of each part of the filter, as the shop look reader names one ({ dc, tpl }: lib/part-look-controls.mjs), keyed by the
+	// part ids data/part-locators.json's `accordionfilter` group locates by.
+	const filterParts = ( filter ) => {
+		const name = ( x ) => ( { dc: x.template, tpl: String( x.tpl ) } );
+		const parts = { row: filter.element, search: filter.search?.search, box: filter.search?.box, icon: filter.search?.icon, count: filter.count };
+		return Object.fromEntries( Object.entries( parts ).filter( ( [ , x ] ) => x ).map( ( [ k, x ] ) => [ `accordion-filter-${ k }`, name( x ) ] ) );
+	};
+	// The same elements by draft key, the chips beside their row, for the paint conservation check (the node's `draftPieceParts`).
+	const filterReads = ( filter ) => {
+		const parts = { row: [ filter.element, ...filter.chips ], search: [ filter.search?.search ], box: [ filter.search?.box ], icon: [ filter.search?.icon ], count: [ filter.count ] };
+		return Object.fromEntries( Object.entries( parts ).map( ( [ k, l ] ) => [ `accordion-filter-${ k }`, l.filter( Boolean ).map( ( x ) => ( { tpl: x.key } ) ) ] ).filter( ( [ , l ] ) => l.length ) );
+	};
+	// The accordion whose filter draws `e` (its chip row, its search box or the label holding only that, its count line), or null.
+	const filterHolder = ( e ) => ( R.accordion?.filter?.searchField ? widgets().accordions.find( ( md ) => {
+		const f = filterOf( md );
+		return f && [ f.search?.search, f.search?.box, f.search?.icon, f.count ].includes( e );
+	} ) ?? null : null );
 	// An accordion's own settings: several open at once for a keyed map of open items, the one item open at rest, the items'
 	// category lines printed with no filter when a unit's control shows a category, and the toggle icon its units draw.
 	const accordionSettings = ( md ) => {
@@ -1678,8 +1747,16 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		// The filter's "All" chip is the chip that is no item's category (the one that clears the choice), when it is the first and says something else than the block's default label.
 		const cats = new Set( md.units.map( ( u ) => String( widgets().itemWords( u ).attributes[ S.category ] ?? '' ).trim() ).filter( Boolean ) );
 		const dflt = filtered ? ( () => { try { return JSON.parse( facts.attr( R.accordion.block, F.allLabel )?.default_value ?? 'null' ); } catch { return null; } } )() : null;
-		const all = filtered ? m.words( filtered.chips[ 0 ] ).trim() : '';
-		const filter = filtered ? { [ F.enabled ]: true, [ F.search ]: false, ...( all && all !== dflt && ! cats.has( all ) && filtered.chips.slice( 1 ).every( ( c ) => cats.has( m.words( c ).trim() ) ) ? { [ F.allLabel ]: all } : {} ) } : {};
+		const all = filtered?.chips.length ? m.words( filtered.chips[ 0 ] ).trim() : '';
+		const unless = ( key, value ) => ( value && F[ key ] && facts.attr?.( R.accordion.block, F[ key ] ) && JSON.stringify( value ) !== facts.attr( R.accordion.block, F[ key ] ).default_value ? { [ F[ key ] ]: value } : {} );
+		const field = filtered?.search?.search;
+		const words = filtered ? {
+			...unless( 'searchPlaceholder', String( ( field && view.attr( field, 'placeholder' ) ) ?? '' ).trim() ),
+			...unless( 'searchLabel', String( ( field && view.attr( field, 'aria-label' ) ) ?? '' ).trim() ),
+			...unless( 'searchIcon', filtered.search?.slug ),
+			...unless( 'countTemplate', filtered.count ? m.words( filtered.count ).trim().replace( new RegExp( `\\b${ md.units.length }\\b` ), '{count}' ) : '' ),
+		} : {};
+		const filter = filtered ? { [ F.enabled ]: true, [ F.search ]: !! filtered.search, ...( filtered.chips.length || ! F.chips ? {} : { [ F.chips ]: false } ), ...words, ...( all && all !== dflt && ! cats.has( all ) && filtered.chips.slice( 1 ).every( ( c ) => cats.has( m.words( c ).trim() ) ) ? { [ F.allLabel ]: all } : {} ) } : {};
 		return { ...filter, ...( md.multiple && S.several ? { [ S.several ]: true } : {} ), ...( ! md.multiple && 1 === md.open.length && S.openAtRest ? { [ S.openAtRest ]: md.open[ 0 ] } : {} ), ...( lines ? { [ S.categoryAlways ]: true } : {} ), ...widgets().toggleIcon( md ).attributes };
 	};
 	// A form, or an element below one: the linked reference block (rules.formLink, a rule that runs after the structures) or the
@@ -2318,5 +2395,5 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 		return null;
 	};
 
-	return { ruleFor, timedPopup: () => timedPopup( { kind: surface.kind, openedBy: scope?.openedBy, R } ), drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open }, chips: ( filterOf( md )?.chips ?? [] ).map( ( k ) => k.key ) } ), iconRun: panel.iconRun, inTopRow: panel.inTopRow, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, pickBuilders: builders, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
+	return { ruleFor, timedPopup: () => timedPopup( { kind: surface.kind, openedBy: scope?.openedBy, R } ), drawsChildren, declared, widgets: () => ( R.accordion || R.slider || R.tabs ? widgets() : null ), accordionRun: ( md ) => ( { attributes: accordionSettings( md ), notes: widgets().toggleIcon( md ).notes, units: { units: md.units, open: md.open }, filterParts: filterOf( md ) ? filterParts( filterOf( md ) ) : null, filterReads: filterOf( md ) ? filterReads( filterOf( md ) ) : null } ), iconRun: panel.iconRun, inTopRow: panel.inTopRow, siteInfoBrand: panel.siteInfoBrand, commerceRegion: region, filterRail: rail, productTiles: tiles, pickBuilders: builders, reviewPlatforms: reviews, pictureTileGrids: pictureGrids, choiceFlow: flow };
 }

@@ -1,0 +1,38 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"shopPart\": \"checkout-gift-step\"",
+		"replace": "\"tag\": [\"fieldset\"]",
+		"why": "another step's two choices are read as the gift tiles"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"probePart\": \"tile\",",
+		"replace": "\"probePart\": \"tileSelected\",",
+		"why": "the picked tile is pressed, so the gift's fields never show"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\"checkout-gift\": {\n",
+		"replace": "\t\t\"checkout-gift-x\": {\n\t\t\t\"off\": true,\n",
+		"why": "the surface is missing under its name"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "dc: 'Root' === el.template ? rootName : el.template",
+		"replace": "dc: el.template",
+		"why": "the step's stamp is not the served page's"
+	},
+	{
+		"file": "lib/part-look-controls.mjs",
+		"find": "if ( ! key ) {",
+		"replace": "if ( ! key && ! artefacts ) {",
+		"why": "a draft with no gift step names an element"
+	},
+	{
+		"file": "part-look.mjs",
+		"find": "const gift = giftStepControls(",
+		"replace": "const gift = { parts: {} }; void (",
+		"why": "the run never asks the draft's code for the step"
+	}
+]

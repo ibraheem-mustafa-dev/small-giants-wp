@@ -461,8 +461,10 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 		const us = unitCfg ? unitSlots( { cfg: unitCfg, units: r.units.units, open: r.units.open, m, finder, settings: calSettings( block ), revealed: inventory.revealed || [], attrs: calParts( block )?.pathAttrs ?? null } ) : null;
 		us && Object.assign( slots, us.slots );
 		us?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...us.notes ] );
-		// An option picker's chips (rules.optionSet.chipSlots), or an accordion's filter chips (rules.accordion.filter.chipSlots): the chip part's settings are read at the draft's chips.
-		const chipCfg = 'accordion' === r.rule ? R.accordion?.filter?.chipSlots : R.optionSet?.chipSlots;
+		// The draft elements an accordion's own filter draws, for the surface that reads their look (lib/fill-part-look-modes.mjs).
+		r.filterParts && Object.assign( node, { draftFilter: r.filterParts, draftPieceParts: r.filterReads } );
+		// An option picker's chips (rules.optionSet.chipSlots): the chip part's settings are read at the draft's chips.
+		const chipCfg = R.optionSet?.chipSlots;
 		const chipRead = r.chips && chipCfg && db ? chipSlots( { db, block, part: chipCfg.part, chips: r.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: calSettings( block ) } ) : null;
 		chipRead && Object.assign( slots, chipRead.slots );
 		chipRead?.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...chipRead.notes ] );

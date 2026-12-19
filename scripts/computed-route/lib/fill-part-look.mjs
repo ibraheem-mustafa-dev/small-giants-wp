@@ -567,9 +567,9 @@ export function readsCurrent( locators, part ) {
 	return true === loc?.match?.ariaCurrent;
 }
 
-// The part whose located elements show a part's checked state: a locator's `checkedFrom` (the chosen delivery card for the delivery
-// cards, the radio dot inside it for the dot), followed through a locator that names another (sameAs). Null when the part's locator
-// names none, so its checked rows are not read.
+// The part whose located elements show a part's chosen state: a locator's `checkedFrom` (the chosen delivery card for the delivery
+// cards, the radio dot inside it for the dot, the pressed chip for a filter's chips), followed through a locator that names another
+// (sameAs). Null when the part's locator names none, so its checked rows, and the current rows of a part it names one for, are not read.
 export function checkedFromOf( locators, part ) {
 	let loc = locators?.parts?.[ part ];
 	for ( let guard = 0; loc && ! loc.checkedFrom && loc.sameAs && guard < 8; guard++ ) {
@@ -581,7 +581,10 @@ export function checkedFromOf( locators, part ) {
 // The look rows the reader pairs: every rest-state row with a part and a property, every current-state row whose part's locator
 // finds the current element itself (readsCurrent), read from that element as the hover reader reads a hovered one, and every
 // checked-state row whose part's locator names where the chosen element is found (checkedFromOf), read from that element.
-export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) || ( 'checked' === r.css_state && !! checkedFromOf( locators, r.css_element ) ) ) );
+export const lookRowsOf = ( rows, locators ) => rows.filter( ( r ) => r.css_element && r.css_property && ( ! r.css_state || ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) ) || isChosenRow( r, locators ) ) );
+// Whether a row holds a part's look while it is chosen, read from the part's `checkedFrom` elements: a checked-state row, or a
+// current-state one (a pressed chip's) of a part whose own locator does not already find only the current element.
+export const isChosenRow = ( r, locators ) => [ 'checked', 'current' ].includes( r.css_state ) && !! checkedFromOf( locators, r.css_element ) && ! ( 'current' === r.css_state && readsCurrent( locators, r.css_element ) );
 
 // The hover-state rows of a located part the reader pairs: a hover setting for a colour the part's hovered instance shows (the page
 // read gains `hover` on each instance: lib/part-look-hover.mjs). Not part of lookRowsOf, whose rows the verify compares at rest.
@@ -676,8 +679,8 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		mark( r, 'not-written', `a state setting (${ r.css_state }) the route does not read`, { code: 'state' } );
 	}
 	for ( const part of parts ) {
-		const partRows = look.filter( ( r ) => r.css_element === part && 'checked' !== r.css_state );
-		const checkedRows = look.filter( ( r ) => r.css_element === part && 'checked' === r.css_state );
+		const partRows = look.filter( ( r ) => r.css_element === part && ! isChosenRow( r, locators ) );
+		const checkedRows = look.filter( ( r ) => r.css_element === part && isChosenRow( r, locators ) );
 		const hoverHere = [ ...hoverRows.filter( ( r ) => r.css_element === part ), ...checkedRows ];
 		const loc = locators.parts[ part ];
 		const onlyBlocks = loc?.blocks;
@@ -727,7 +730,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 		}
 		const partLook = partRows.filter( ( r ) => ! isSwitch( r ) );
 		const hovered = Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( instances[ w ] || [] ).map( hoveredView ) ] ) );
-		const stateInst = ( r ) => ( 'checked' === r.css_state ? chosen : hovered );
+		const stateInst = ( r ) => ( isChosenRow( r, locators ) ? chosen : hovered );
 		if ( ! found() ) {
 			if ( partLook.length || hoverHere.length ) {
 				out.unpaired.push( { part, settings: partLook.length + hoverHere.length, tableRow: tableParts.includes( part ) } );
@@ -761,16 +764,16 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				mark( row, 'not-written', `a state setting (${ stored.css_state }) the pointer was not put on in the draft, so it is not read from the resting look`, { code: 'state' } );
 				continue;
 			}
-			if ( 'checked' === stored.css_state && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).length ) ) {
+			if ( isChosenRow( stored, locators ) && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).length ) ) {
 				mark( row, 'not-written', `a state setting (${ stored.css_state }) the draft shows no chosen element for, so it is not read from the resting look`, { code: 'state' } );
 				continue;
 			}
 			const { perWidth, conflicts, minority } = readPart( row.css_property, inst, row, !! force?.has( row.attr_name ), policy );
-			if ( [ 'hover', 'checked' ].includes( stored.css_state ) && ! conflicts.length ) {
+			if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! conflicts.length ) {
 				// Written only where the state changes the look: a hovered or chosen value equal to the resting one is nothing to set.
 				const rest = readPart( row.css_property, instances, row, !! force?.has( row.attr_name ), policy ).perWidth;
 				if ( WIDTHS.every( ( w ) => samePrimitive( rest[ w ], perWidth[ w ] ) ) ) {
-					mark( row, 'not-written', `the draft shows the same look ${ 'checked' === stored.css_state ? 'chosen' : 'hovered' } as at rest`, { code: 'noDifference' } );
+					mark( row, 'not-written', `the draft shows the same look ${ 'hover' === stored.css_state ? 'hovered' : 'chosen' } as at rest`, { code: 'noDifference' } );
 					continue;
 				}
 			}

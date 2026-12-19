@@ -7,7 +7,7 @@ import { brandOwnsAddress } from './brand-registry.mjs';
 import { linkWrite } from './draft-link.mjs';
 import { isMarker, declared } from './skeleton-rules.mjs';
 import { finish, W } from './skeleton-classify.mjs';
-import { itemSlots, drawnSvgParts, chipSlots } from './skeleton-part-slots.mjs';
+import { itemSlots, drawnSvgParts } from './skeleton-part-slots.mjs';
 import { settingKey } from './css-families.mjs';
 import { iconDecisions } from './fill-icon.mjs';
 import { rowLeadFinder } from './skeleton-drawn-lead.mjs';
@@ -448,15 +448,14 @@ export function makeUnits( ctx ) {
 			Object.keys( us.reveals ).length && ( node.draftSlotReveals = us.reveals );
 			Object.keys( us.glyphs ).length && ( node.draftSlotGlyphs = us.glyphs );
 		}
-		// The filter's chips (rules.accordion.filter.chipSlots): the chip part's settings are read at the draft's chips.
-		const chipRead = run.chips.length && D.filter?.chipSlots && ctx.db ? chipSlots( { db: ctx.db, block: D.block, part: D.filter.chipSlots.part, chips: run.chips.map( ( k ) => m.byKey[ k ] ).filter( Boolean ), finder, calibrated: ctx.calSettings( D.block ) } ) : null;
-		chipRead && Object.keys( chipRead.slots ).length && ( node.draftSlots = { ...( node.draftSlots || {} ), ...chipRead.slots } );
+		// The draft elements the accordion's own filter draws, for the surface that reads their look (lib/fill-part-look-modes.mjs).
+		run.filterParts && Object.assign( node, { draftFilter: run.filterParts, draftPieceParts: run.filterReads } );
 		node.innerBlocks = els.flatMap( ( k ) => [].concat( w.buildNode( k, D.block ) || [] ) );
 		const row = ctx.rowOf[ els[ 0 ].key ];
 		const where = boxed ? `read at their parent ${ md.parent.key }, the box they sit in` : `their parent ${ md.parent.key } paints or pads itself, so it keeps its own look and the accordion has no draft element`;
 		if ( row ) {
 			row.unitNote = `the ${ els.length } items are one ${ D.block } with no draft element of its own (their parent ${ md.parent.key } holds other content too), settings ${ JSON.stringify( run.attributes ) }; its look is ${ where }`;
-			const notes = [ ...run.notes, ...( us?.notes || [] ), ...( chipRead?.notes || [] ) ];
+			const notes = [ ...run.notes, ...( us?.notes || [] ) ];
 			notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...notes ] );
 		}
 		return node;

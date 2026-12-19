@@ -19,7 +19,6 @@
 			"radio-option-layout",
 			"shipping-free",
 			"shipping-option-control",
-			"shipping-value",
 			"summary-inner",
 			"summary-item-metadata",
 			"summary-item-name",
@@ -45,7 +44,6 @@
 			"radio-option-layout",
 			"shipping-free",
 			"shipping-option-control",
-			"shipping-value",
 			"summary-inner",
 			"summary-rows",
 			"summary-title-box",
@@ -347,13 +345,11 @@
 			"wrapper": "the block's own margin and device-visibility settings: the draft's search box margin is the filter panel's layout, not the search block's, and no draft element stands for a hidden-at-a-width search (R118)"
 		},
 		"wc woocommerce/cart": {
-			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"item-qty-input": "the number between a stepper's buttons is drawn as plain text in the drafts and as a number field on the live page; the stepper (line-item-stepper) and its buttons (item-qty-button) are located, the number has no locator yet",
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		},
 		"wc woocommerce/checkout": {
-			"item-qty-button": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
-			"item-qty-input": "the line's quantity stepper parts (its buttons and number field) came into the framework database after the first baseline; the draft's stepper is located as one part (line-item-stepper), its inner buttons and field have no locator yet",
+			"item-qty-input": "the number between a stepper's buttons is drawn as plain text in the drafts and as a number field on the live page; the stepper (line-item-stepper) and its buttons (item-qty-button) are located, the number has no locator yet",
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
 		},
 		"drawer sgs/cart": {
@@ -372,6 +368,26 @@
 		},
 		"shopsort woocommerce/catalog-sorting": {
 			"wrapper": "the block's own device-visibility settings (hide on desktop, tablet and mobile) sit on its root: a visitor-facing show-or-hide switch is no look, and no draft element stands for a block hidden at a width"
+		},
+		"accordionfilter sgs/accordion": {
+			"answer": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"eyebrow": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"header": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"icon": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"icon-ring": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"inner": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"item": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"item-title": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"panel": "the accordion's own rows: Fill's own pairing reads them from the elements the skeleton names (rules.accordion.childSlots); this group reads the filter alone",
+			"filterbar": "the band around the search box and the chips: a draft draws it as the section the filter sits in (a hero above the list), so no one element stands for the accordion's own band",
+			"wrapper": "the block's root: Fill's own pairing reads it from the element the accordion stands for"
+		},
+		"giftstep sgs/gift-order": {
+			"count": "the note's letter count: drawn only once a note is typed, and no draft draws one in the checkout step",
+			"help": "the line of help under the note: no draft draws one in the checkout step",
+			"panel": "the box the block draws around the gift fields: a draft draws the fields straight in the step, so no one element stands for it",
+			"switch": "the tick box that turns a gift on in the basket; the checkout step draws two tiles instead",
+			"wrapper": "the block's own margin and device-visibility settings: the step around the tiles is the checkout's step, not the block's root"
 		}
 	}
 }

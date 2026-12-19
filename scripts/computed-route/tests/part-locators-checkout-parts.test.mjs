@@ -2,7 +2,9 @@
 //   item-quantity-badge  the count drawn on a line's picture (an absolutely placed number inside the line, 22px round on Mama's draft);
 //   item-image-img       the picture itself, one per line;
 //   summary-bar          the closed "Show order summary" bar a phone shows above the form: a button whose two spans are words and an
-//                        amount, drawn before the fields, that is not the pay button.
+//                        amount, drawn before the fields, that is not the pay button;
+//   item-qty-button      the minus and plus buttons of every line's stepper;
+//   shipping-value       the delivery amount, between the first row and the Total.
 // Planted pages carry the shapes of Mama's and Eye Care's drafts. Clone side (the written look on the site) unverified.
 // Run: node tools/run-tests.mjs tests/part-locators-checkout-parts.test.mjs
 import assert from 'node:assert/strict';
@@ -75,4 +77,24 @@ test( 'control: an img thumbnail is still the img (not its square), and a line w
 	assert.deepEqual( img[ 'item-image-img' ].map( ( i ) => i.tag ), [ 'img', 'img' ] );
 	const none = await read( PAGE( '<div style="display:grid;grid-template-columns:1fr auto;gap:12px"><div><div>Banana bread</div><div style="font-size:12px">Pack of 4</div></div><b>£12.00</b></div><div style="display:grid;grid-template-columns:1fr auto;gap:12px"><div><div>Brownies</div><div style="font-size:12px">Pack of 2</div></div><b>£9.50</b></div>' ), [ 'item-image-img' ] );
 	assert.deepEqual( none[ 'item-image-img' ] || [], [] );
+} );
+
+const STEPPER = '<div><button style="width:42px">−</button><span>2</span><button style="width:42px">+</button></div>';
+const withStepper = LINE( 'Banana bread', '£12.00', null ).replace( 'Pack of 4</div>', `Pack of 4</div>${ STEPPER }<button>Remove</button>` );
+
+test( 'MUST FAIL: item-qty-button finds both buttons of every line\'s stepper, never the line\'s Remove button', async () => {
+	const r = await read( PAGE( withStepper + withStepper ), [ 'item-qty-button' ] );
+	assert.deepEqual( r[ 'item-qty-button' ].map( ( i ) => [ i.text, i.styles.width ] ), [ [ '−', '42px' ], [ '+', '42px' ], [ '−', '42px' ], [ '+', '42px' ] ] );
+	const none = await read( PAGE( LINE( 'Banana bread', '£12.00', null ) + LINE( 'Brownies', '£9.50', null ) ), [ 'item-qty-button' ] );
+	assert.deepEqual( none[ 'item-qty-button' ] || [], [], 'a basket with no stepper has none' );
+} );
+
+const ROW = ( label, value, style = '' ) => `<div style="display:flex;justify-content:space-between"><span>${ label }</span><b style="${ style }">${ value }</b></div>`;
+const summary = ( rows ) => `<!doctype html><body><main><aside>${ LINE( 'Banana bread', '£12.00', null ) }${ LINE( 'Brownies', '£9.50', null ) }${ rows }</aside><form><input type="email"><button type="submit">Pay £25.45</button></form></main></body>`;
+
+test( 'MUST FAIL: shipping-value finds the delivery amount, and a summary with no delivery row has none', async () => {
+	const r = await read( summary( ROW( 'Subtotal', '£21.50' ) + ROW( 'Delivery', '£3.95', 'font-weight:700;font-size:17px' ) + ROW( 'Total', '£25.45', 'font-size:30px' ) ), [ 'shipping-value' ] );
+	assert.deepEqual( r[ 'shipping-value' ].map( ( i ) => [ i.text, i.styles[ 'font-size' ] ] ), [ [ '£3.95', '17px' ] ] );
+	const two = await read( summary( ROW( 'Subtotal', '£21.50' ) + ROW( 'Total', '£21.50' ) ), [ 'shipping-value' ] );
+	assert.deepEqual( two[ 'shipping-value' ] || [], [] );
 } );

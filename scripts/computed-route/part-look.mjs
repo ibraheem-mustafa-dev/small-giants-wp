@@ -3,7 +3,7 @@
 // holds (template-rework Task 4, Spec 48 FR-48-87). Fill is its writer: lib/fill-part-look-modes.mjs::partLookModeWrites calls runPartLook's
 // draft read and writes the settings onto the nodes of the surface's tree; this command reads, compares and checks, and writes no site.
 //
-//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>]
+//   node scripts/computed-route/part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>]
 //                                             [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--out <dir>] [--headed]
 //
 // It serves the client's draft itself, opens each surface at 1440, 768 and 375, locates each part of the block by the structure
@@ -37,6 +37,7 @@ import { openDb, statesVocabulary } from './lib/db.mjs';
 import { buildLook, lookRowsOf, tableSelector } from './lib/fill-part-look.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
+import { withEveryPart } from './lib/setting-record.mjs';
 import { compareSettings, faultsOf } from './lib/part-look-compare.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { instancePlan } from './lib/part-look-instances.mjs';
@@ -49,7 +50,7 @@ import { reportMarkdown, totalsOf } from './lib/part-look-report.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { applyBuiltinButtons, declaredButtons, joinModesAndButtons } from './lib/fill-builtin-button.mjs';
 import { hoverPartsOf } from './lib/part-look-hover.mjs';
-import { INSTALMENTS_PART, OPENER_PART, flowControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
+import { GIFT_STEP_PART, INSTALMENTS_PART, OPENER_PART, flowControls, giftStepControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
 import { READ_PROPS } from './lib/fill-part-look.mjs';
 import { evaluateModes, attributeAxes, attributeTerms, hoverScalesOf } from './lib/part-look-modes.mjs';
@@ -63,7 +64,7 @@ import { readLiveSignedIn, readSignedInParts, shootLiveSignedIn, signedInSeedOf 
 import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pinsOf, probeOpenings, visitorAtEveryWidth, visitorOpening } from './lib/part-look-opening.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
-const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'my-account', 'sign-in', 'header', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-filter-search', 'my-account-in', 'confirmation' ];
+const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account', 'sign-in', 'header', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-filter-search', 'my-account-in', 'confirmation' ];
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
 
@@ -159,7 +160,7 @@ export function routeHandlersOf( { roleRoutes, goRoutes = new Map() } ) {
 // the client's own entries, so a run reads a part-look surface on another surface's draft page (Fill reads the shop card's rules
 // on the product page's related cards, lib/fill-part-look-modes.mjs). derive: open a surface the client's part-look.json does not
 // describe from the draft's own facts (lib/part-look-opening.mjs: the route intake read, the documented states of its overlays).
-export async function runPartLook( { client, repo = REPO, entries = {}, derive = false, surfaces: wanted = SURFACES, site = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
+export async function runPartLook( { client, repo = REPO, entries = {}, nodeParts = {}, derive = false, surfaces: wanted = SURFACES, site = null, compare = false, verify = false, seed = null, login = null, shots = true, out = null, headed = false, log = ( m ) => console.log( m ) } ) {
 	if ( ( compare || verify ) && ! site ) {
 		throw new Error( `${ verify ? '--verify' : '--compare' } needs --site <scratch copy>` );
 	}
@@ -257,6 +258,14 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 			Object.assign( shopParts, instalments.parts );
 			instalments.why && notes.push( `${ surface }: the instalments line is not located: ${ instalments.why }` );
 		}
+		// The checkout's gift step: the draft's code says which step shows a note box once a choice is picked.
+		if ( Object.values( group.anchors || {} ).some( ( a ) => [].concat( a.match?.shopPart ?? [] ).includes( GIFT_STEP_PART ) ) && ! entry.noDraft ) {
+			const gift = giftStepControls( { repo, client, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ) } );
+			Object.assign( shopParts, gift.parts );
+			gift.why && notes.push( `${ surface }: the gift step is not located: ${ gift.why }` );
+		}
+		// The elements a node of the tree names for a surface any page can draw (an accordion's own filter): Root is the served page's component.
+		Object.entries( nodeParts[ surface ] || {} ).forEach( ( [ id, at ] ) => ( shopParts[ id ] = at.map( ( k ) => ( { ...k, dc: 'Root' === k.dc ? String( mainFile ).replace( /\.dc\.html$/, '' ) : k.dc } ) ) ) );
 		const builtin = declaredButtons( loc.block );
 		let spec = { anchors: group.anchors, parts: group.parts, shopParts, routeHandlers, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ), ...( group.emptyPins ? { emptyPins: group.emptyPins } : {} ), ...( group.probe ? { probe: group.probe } : {} ), ...( group.probePart ? { probePart: group.probePart } : {} ) };
 		const also = ( loc.alsoRead || [] ).map( ( role ) => pages[ role ] ).filter( Boolean );
@@ -355,7 +364,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, derive =
 		const live = liveSelectorsFor( { parts: Object.keys( group.parts ), blockKey, table, map: liveMap, elements: blockKey ? null : blockElementsOf( REPO, short ), short, block: loc.block } );
 		// The setting record places a block's settings: a value for a placed setting is the main road's resolver's (lib/part-look-resolve.mjs);
 		// a block with no record (WooCommerce's own) keeps the pairing by `css_element`.
-		const resolver = partResolver( { block: loc.block, cal: loadCalibration( null, loc.block, client ), db, snapshot } );
+		const resolver = partResolver( { block: loc.block, cal: withEveryPart( loadCalibration( null, loc.block, client ) ), db, snapshot } );
 		const build = buildLook( {
 			block: loc.block, rows: blockRowsOf, names, locators: spec, reads, snapshot, resolver,
 			selectorOf: ( part ) => ( blockKey ? tableSelector( table, part, blockKey ) : null ),
@@ -501,7 +510,7 @@ if ( process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLToPath( i
 	try {
 		const client = flag( '--client' );
 		if ( ! client ) {
-			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
+			throw new Error( 'usage: part-look.mjs --client <slug> [--surface cart|checkout|cart-gift|checkout-gift|my-account|header|product|shop|shop-chips|shop-sort|shop-count|shop-filter|shop-filter-search|my-account-in|confirmation] [--site <scratch copy>] [--compare] [--verify --seed <seed-out.json> [--login <user:pass>] [--strict]] [--derive] [--out <dir>] [--headed]' );
 		}
 		const surface = flag( '--surface' );
 		if ( surface && ! SURFACES.includes( surface ) ) {

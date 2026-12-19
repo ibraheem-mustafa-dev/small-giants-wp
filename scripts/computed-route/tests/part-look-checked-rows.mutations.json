@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "( 'checked' === r.css_state && !! checkedFromOf( locators, r.css_element ) )",
-		"replace": "( 'checked' === r.css_state )",
+		"find": "[ 'checked', 'current' ].includes( r.css_state ) && !! checkedFromOf( locators, r.css_element )",
+		"replace": "[ 'checked', 'current' ].includes( r.css_state )",
 		"why": "a checked row of a part whose locator names no checkedFrom is not a look row"
 	},
 	{
@@ -19,20 +19,20 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "'checked' === r.css_state ? chosen : hovered",
-		"replace": "'checked' === r.css_state ? instances : hovered",
+		"find": "( isChosenRow( r, locators ) ? chosen : hovered )",
+		"replace": "( isChosenRow( r, locators ) ? instances : hovered )",
 		"why": "the checked settings are read from the chosen copies"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( 'checked' === stored.css_state && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).length ) ) {",
+		"find": "if ( isChosenRow( stored, locators ) && ! WIDTHS.some( ( w ) => ( inst[ w ] || [] ).length ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a checked setting with no chosen element located is a state setting, never read from the resting look"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "if ( [ 'hover', 'checked' ].includes( stored.css_state ) && ! conflicts.length ) {",
-		"replace": "if ( [ 'hover' ].includes( stored.css_state ) && ! conflicts.length ) {",
+		"find": "if ( ( 'hover' === stored.css_state || isChosenRow( stored, locators ) ) && ! conflicts.length ) {",
+		"replace": "if ( 'hover' === stored.css_state && ! conflicts.length ) {",
 		"why": "a chosen look equal to the resting one writes nothing"
 	},
 	{

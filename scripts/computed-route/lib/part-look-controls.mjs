@@ -16,6 +16,7 @@ import { keepsAddToCart } from './template-piece-buybox-flow.mjs';
 import { instalmentsLine } from './template-piece-buybox-instalments.mjs';
 import { draftLogic } from './template-piece-draft.mjs';
 import { labelOf } from './part-look-modes.mjs';
+import { checkoutDraft, readCheckoutArtefacts } from './site-build-checkout-content.mjs';
 
 // The shop-part id the flow opener's locator names (data/part-locators.json, group buybox).
 export const OPENER_PART = 'buybox-flow-opener';
@@ -118,4 +119,20 @@ export function instalmentsControls( { repo, client, entry, surface = 'product',
 		return { parts: {}, ...( got.notes.length ? { why: got.notes[ 0 ] } : {} ) };
 	}
 	return { parts: { [ INSTALMENTS_PART ]: [ { dc: 'Root' === got.line.template ? ctx.rootComponent : got.line.template, tpl: String( got.line.tpl ) } ] } };
+}
+
+// The shop-part id the checkout gift step's locator names (data/part-locators.json, group giftstep).
+export const GIFT_STEP_PART = 'checkout-gift-step';
+
+// The checkout's gift step as a shop part: { parts: { [GIFT_STEP_PART]: [ { dc, tpl } ] }, why? }. The step is the one the site build
+// places the gift block for (lib/site-build-checkout-content.mjs::checkoutDraft: two choices, and a note box its template shows only
+// once one is picked), so the two never name different steps. rootName: the served page's own component, the name the page stamps on
+// what the inventory calls Root.
+export function giftStepControls( { repo, client, rootName, artefacts = readCheckoutArtefacts( { repo, client } ) } ) {
+	const key = artefacts?.inventory ? checkoutDraft( { inventory: artefacts.inventory, source: artefacts.source } ).gift?.key : null;
+	if ( ! key ) {
+		return { parts: {}, why: artefacts?.inventory ? 'the checkout draft draws no gift step' : 'the checkout surface has no skeleton inventory' };
+	}
+	const el = artefacts.inventory.elements.find( ( e ) => e.key === key );
+	return { parts: { [ GIFT_STEP_PART ]: [ { dc: 'Root' === el.template ? rootName : el.template, tpl: String( el.tpl ) } ] } };
 }

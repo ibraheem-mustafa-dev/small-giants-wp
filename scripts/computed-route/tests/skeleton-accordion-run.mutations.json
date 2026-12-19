@@ -85,8 +85,8 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "'draftAbsorbed', 'draftSharedBox', 'draftOverlay'",
-		"replace": "'draftAbsorbed', 'draftOverlay'",
+		"find": "'draftAbsorbed', 'draftSharedBox', 'draftFilter', 'draftOverlay'",
+		"replace": "'draftAbsorbed', 'draftFilter', 'draftOverlay'",
 		"why": "the shared-box mark is written into the page's block tree"
 	},
 	{

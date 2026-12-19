@@ -22,5 +22,23 @@
 		"find": "\"sameAs\": \"line-item-image\"\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"item-quantity-badge\"",
 		"replace": "\"sameAs\": \"no-such-part\"\n\t\t\t\t\t\t}\n\t\t\t\t\t]\n\t\t\t\t},\n\t\t\t\t\"item-quantity-badge\"",
 		"why": "a thumbnail painted as a CSS background is the line's picture"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"fromPart\": \"line-item-stepper\"",
+		"replace": "\"from\": \"lines\"",
+		"why": "the line's Remove button is read as a stepper button"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\"shipping-value\": {",
+		"replace": "\t\t\t\t\"shipping-value-off\": {",
+		"why": "the delivery amount has no locator"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\t\t\t\t\t\t\"allButFirst\",\n\t\t\t\t\t\t\"last\"",
+		"replace": "\t\t\t\t\t\t\"last\"",
+		"why": "a summary with no delivery row gives its subtotal as the delivery amount"
 	}
 ]
