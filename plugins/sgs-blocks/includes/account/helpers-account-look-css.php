@@ -554,12 +554,18 @@ if ( ! function_exists( 'sgs_account_login_look_css' ) ) {
 				. $clearfix
 				. $remind . '{flex:0 1 auto;order:3;}' . $lost . '{flex:0 0 auto;order:3;margin:0;}'
 				. $submit . '{flex:1 1 100%;order:4;}';
-		} elseif ( 'beside-button' === $place ) {
-			$css[] = $login . '{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:1.5rem;}'
-				. $login . ' > *{grid-column:1/-1;}'
+		} elseif ( in_array( $place, array( 'beside-button', 'button-row-end' ), true ) ) {
+			// Both put the link in the button's row: next to the button, or at the far end of the row. The row wraps, so where there is
+			// no room for both the link drops to its own line at its own width. The button and the link carry the same room below them
+			// (the gap between the two lines), which keeps them level side by side, and the form takes the last line's room back. The second link
+			// selector outranks the sign-in row spacing (`loginRowMarginBottom`), which is for the rows above the button.
+			$room  = 'margin:0 0 .75rem;';
+			$css[] = $login . '{display:flex;flex-wrap:wrap;align-items:center;justify-content:' . ( 'button-row-end' === $place ? 'space-between' : 'flex-start' ) . ';column-gap:1.5rem;margin-bottom:-.75rem;}'
+				. $login . ' > *{flex:1 1 100%;}'
 				. $login . ' > .form-row:has(.woocommerce-form-login__submit){display:contents;}'
 				. $clearfix
-				. $remind . '{grid-column:1/-1;grid-row:3;}' . $submit . '{grid-column:1;grid-row:4;}' . $lost . '{grid-column:2;grid-row:4;margin:0;}';
+				. $remind . '{flex:1 1 100%;order:3;}' . $submit . '{flex:0 1 auto;order:4;' . $room . '}' . $lost . '{flex:0 1 auto;order:5;' . $room . '}'
+				. $root_sel . '.sgs-account.sgs-account #customer_login form.woocommerce-form-login .lost_password{' . $room . '}';
 		}
 		if ( ! empty( $attributes['hideRememberMe'] ) ) {
 			$css[] = $remind . '{display:none;}';

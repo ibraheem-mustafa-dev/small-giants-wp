@@ -392,6 +392,32 @@ final class AccountBorderPartsTest extends TestCase {
 	}
 
 	/**
+	 * A sidebar menu from 1024px shows its own line, or none: the tab row's line belongs to the tabs layout.
+	 */
+	public function test_the_tab_row_line_leaves_a_sidebar_menu(): void {
+		$sidebar = '.x.wp-block-sgs-account.sgs-account--desktop-sidebar nav.woocommerce-MyAccount-navigation';
+		$both    = $this->css( 'look', array( 'menuTabRowBorderWidth' => array( 'desktop' => '1px' ), 'menuSidebarBorderWidth' => array( 'desktop' => '2px' ) ) );
+		$this->assertGreaterThan( strpos( $both, self::NAV . '{' ), strpos( $both, $sidebar ), 'equal weight: the sidebar line prints after the tab row line' );
+		$this->assertMatchesRegularExpression( '/border-width:\s*0 0 0 2px/', substr( $both, (int) strpos( $both, $sidebar ) ) );
+
+		$alone = $this->css( 'look', array( 'menuTabRowBorderWidth' => array( 'desktop' => '1px' ) ) );
+		$this->assertStringContainsString( '@media(min-width:1024px){' . $sidebar . '{border:0;}}', $alone );
+		$this->assertStringNotContainsString( 'border:0', $this->css( 'look', array() ) );
+	}
+
+	/**
+	 * WooCommerce underlines the current menu item with a rule stronger than the Menu text rule: the chosen decoration is repeated on
+	 * that item, and the block's stylesheet takes the underline off where none is chosen.
+	 */
+	public function test_the_current_menu_item_keeps_the_chosen_decoration(): void {
+		$current = '.x.wp-block-sgs-account.sgs-account nav.woocommerce-MyAccount-navigation li.is-active a{text-decoration:';
+		$this->assertStringContainsString( $current . 'underline;}', $this->css( 'scoped', array( 'menuTextDecoration' => 'underline' ) ) );
+		$this->assertStringNotContainsString( $current, $this->css( 'scoped', array() ) );
+		$this->assertStringNotContainsString( $current, $this->css( 'scoped', array( 'menuTextDecoration' => 'red;}' ) ) );
+		$this->assertMatchesRegularExpression( '/\.sgs-account nav\.woocommerce-MyAccount-navigation li\.is-active a \{\s*text-decoration: none;/', (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/account/style.css' ) );
+	}
+
+	/**
 	 * The four-side frames: a width on every side, solid, in the theme's border colour; a literal zero is no border; a computed
 	 * length keeps its border.
 	 */

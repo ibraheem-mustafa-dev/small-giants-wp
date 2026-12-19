@@ -330,6 +330,8 @@ def tier_object_attrs_from_php(path: Path) -> set:
         if re.search(r"'value'\s*=>\s*\$" + re.escape(var_name) + r"\b", text):
             found.add(attr_name)
     found |= _closure_dispatched_tier_attrs(text)
+    found |= _closure_read_tier_attrs(text)
+    found |= _setting_table_tier_attrs(text)
     found |= _border_element_radius_attrs(text)
     found |= _normalising_closure_tier_attrs(text)
     found |= _border_element_tiered_width_attrs(text, path)
@@ -548,6 +550,45 @@ def _balanced(text: str, start: int) -> str:
 def _call_arg_lists(text: str, callee: str) -> list:
     """The argument text of every `$callee( ... )` call, parentheses balanced."""
     return [_balanced(text, m.end()) for m in re.finditer(r"\$" + re.escape(callee) + r"\s*\(", text)]
+
+
+def _closure_read_tier_attrs(text: str) -> set:
+    """The same call shape through a closure that returns the attribute: `$tier = static function ( string $key ) use
+    ( $attributes ) { return is_array( $attributes[ $key ] ?? null ) ? $attributes[ $key ] : array(); }` called as `'value' =>
+    $tier( 'filterBandPadding' )` (the accordion's filter bar). Only a literal at the key's position counts."""
+    found = set()
+    for name, params, start, end in _closure_bodies(text):
+        read = re.search(r"\$attributes\[\s*(\$[A-Za-z_][A-Za-z0-9_]*)\s*\]", text[start:end])
+        if not read or read.group(1) not in params or not re.search(r"\breturn\b", text[start:end]):
+            continue
+        position = params.index(read.group(1))
+        for call in re.finditer(r"'value'\s*=>\s*\$" + re.escape(name) + r"\s*\(", text):
+            args = _split_args(_balanced(text, call.end()))
+            literal = re.fullmatch(r"['\"]([A-Za-z0-9_]+)['\"]", args[position].strip()) if position < len(args) else None
+            if literal:
+                found.add(literal.group(1))
+    return found
+
+
+def _setting_table_tier_attrs(text: str) -> set:
+    """The same call shape over a table of settings: a printer that unpacks one row (`list( $attr, $kind, ... ) = $row;`), reads
+    the setting it names (`$value = $attributes[ $attr ] ?? null;`) and emits `'value' => $value`. Each row of the file's tables
+    (`array( 'menuItemPadding', 'box', ... )`) with as many cells as the printer unpacks names one such setting by its first
+    unpacked variable's cell (the account block's cells)."""
+    found = set()
+    for unpack in re.finditer(r"\blist\s*\(([^()]*)\)\s*=\s*\$[A-Za-z_][A-Za-z0-9_]*\s*;", text):
+        cells = [c.strip() for c in unpack.group(1).split(",")]
+        for read in re.finditer(r"\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\$attributes\[\s*(\$[A-Za-z_][A-Za-z0-9_]*)\s*\]", text[unpack.end():]):
+            if read.group(2) not in cells or not re.search(r"'value'\s*=>\s*\$" + re.escape(read.group(1)) + r"\b", text):
+                continue
+            position = cells.index(read.group(2))
+            for row in re.finditer(r"\barray\s*\(", text):
+                args = _split_args(_balanced(text, row.end()))
+                args = [a for a in args if a.strip()]
+                literal = re.fullmatch(r"['\"]([A-Za-z0-9_]+)['\"]", args[position].strip()) if len(args) == len(cells) else None
+                if literal:
+                    found.add(literal.group(1))
+    return found
 
 
 def _closure_dispatched_tier_attrs(text: str) -> set:

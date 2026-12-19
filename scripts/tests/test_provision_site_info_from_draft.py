@@ -596,3 +596,16 @@ class LocalCopy(unittest.TestCase):
             merged = mod.read_calibration_targets(committed)
         self.assertEqual(merged["local-acme"]["pluginDir"], "committed")
         self.assertEqual(merged["local-mediatest-x"]["pluginDir"], "copy")
+
+
+class AddressOverLines(unittest.TestCase):
+    """An address the draft breaks over lines is stored with `<br>`; it names the same place as its comma form."""
+
+    def test_a_line_break_separates_the_street_from_the_town_as_a_comma_does(self):
+        self.assertEqual(mod.address_parts("12 High Street<br>Leeds LS1 4AB"), mod.address_parts("12 High Street, Leeds LS1 4AB"))
+
+    def test_a_comma_before_the_break_is_not_a_second_separator(self):
+        self.assertEqual(mod.address_parts("12 High Street,<br />Leeds LS1 4AB"), mod.address_parts("12 High Street, Leeds LS1 4AB"))
+
+    def test_another_street_is_still_another_address(self):
+        self.assertNotEqual(mod.address_parts("14 High Street<br>Leeds LS1 4AB"), mod.address_parts("12 High Street, Leeds LS1 4AB"))

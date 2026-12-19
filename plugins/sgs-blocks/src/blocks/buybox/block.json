@@ -144,9 +144,12 @@
 					],
 					"layer": "OUTER",
 					"attrMap": {
-						"css:flex-wrap": "thumbsFlexWrap"
+						"css:flex-wrap": "thumbsFlexWrap",
+						"css:grid-template-columns": "thumbsPerRow",
+						"css:gap": "thumbGap",
+						"css:margin-top": "thumbStripOffset"
 					},
-					"_note": "The gallery thumbnail strip: a flex row; the wrap setting chooses between one line and wrapping onto further rows."
+					"_note": "The gallery thumbnail strip: a flex row (thumbsFlexWrap chooses between one line and wrapping onto further rows), or thumbsPerRow equal columns per device (0 = the fixed-size scrolling rail); thumbGap is the space between the thumbnails and thumbStripOffset the space under the main photo."
 				},
 				"picker-pill": {
 					"motion": false,
@@ -464,9 +467,6 @@
 						"fill"
 					],
 					"attrMap": {
-						"css:grid-template-columns": "thumbsPerRow",
-						"css:gap": "thumbGap",
-						"css:margin-top": "thumbStripOffset",
 						"css:width": "galleryThumbSize",
 						"css:object-fit": "thumbFit",
 						"css:mask-image": "thumbShape",
@@ -495,7 +495,7 @@
 							}
 						}
 					},
-					"_note": "The thumbnail rail buttons (.product-card__thumb). A per-device thumbsPerRow fluid grid (0 = the fixed 64px scrolling rail) with thumbGap and thumbStripOffset, plus the shared border pair on SgsBorderControl: galleryThumbBorderWidth (box), galleryThumbBorderStyle, galleryThumbBorderColour / Hover / Current (Current is the selected [aria-current=true] thumbnail) and galleryThumbBorderRadius (a flat corner object, single tier), and the selected thumbnail's scale. Emitted per instance by extras.php::sgs_buybox_extras_scoped_css through sgs_border_states_css(). Empty width, colours and radius, and scale 105, keep the stylesheet defaults (2px transparent border, primary-token selected border, the main image's radius, scale 1.05); scale 100 turns the selected scale off."
+					"_note": "The thumbnail rail buttons (.product-card__thumb). The strip they sit in (its columns, gap and the space above it) is the thumbs part. The shared border pair on SgsBorderControl: galleryThumbBorderWidth (box), galleryThumbBorderStyle, galleryThumbBorderColour / Hover / Current (Current is the selected [aria-current=true] thumbnail) and galleryThumbBorderRadius (a flat corner object, single tier), and the selected thumbnail's scale. Emitted per instance by extras.php::sgs_buybox_extras_scoped_css through sgs_border_states_css(). Empty width, colours and radius, and scale 105, keep the stylesheet defaults (2px transparent border, primary-token selected border, the main image's radius, scale 1.05); scale 100 turns the selected scale off."
 				},
 				"main-photo": {
 					"selector": ".sgs-buybox__main-photo",
@@ -1108,7 +1108,6 @@
 					"attrMap": {
 						"css:border-radius": "pickOptionRadius",
 						"css:padding": "pickOptionPadding",
-						"css:gap": "pickOptionGap",
 						"css:background-color": "pickSelectedBackgroundColour",
 						"css:border-color": "pickSelectedBorderColour",
 						"css:color": "pickSelectedTextColour"
@@ -1128,8 +1127,7 @@
 					],
 					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
-						"css:padding": "pickTilePadding",
-						"css:gap": "pickTileGap"
+						"css:padding": "pickTilePadding"
 					}
 				},
 				"pick-pill-look": {
@@ -1238,7 +1236,42 @@
 					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
 					"attrMap": {
 						"css:grid-template-columns": "pickTileColumns",
+						"css:gap": "pickTileGap",
 						"css:display": "pickerStyle"
+					}
+				},
+				"pick-options": {
+					"selector": ".sgs-buybox-pick__options",
+					"motion": false,
+					"label": "Pick a set options row",
+					"order": 32,
+					"clusters": [
+						"layout"
+					],
+					"absentIn": [
+						"main",
+						"guided"
+					],
+					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
+					"attrMap": {
+						"css:gap": "pickOptionGap"
+					}
+				},
+				"pick-priced-options": {
+					"selector": ".sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__options",
+					"motion": false,
+					"label": "Pick a set priced pills row",
+					"order": 33,
+					"clusters": [
+						"layout"
+					],
+					"absentIn": [
+						"main",
+						"guided"
+					],
+					"absentWhy": "Prints only in the Pick a set type (buyboxLayout configurator).",
+					"attrMap": {
+						"css:gap": "pickPricedGap"
 					}
 				},
 				"pick-tile-number": {

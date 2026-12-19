@@ -1,7 +1,7 @@
 <?php
 /**
  * The sign-in form's 'remember-row' layout wraps like the draft's flex-wrap row: the Forgotten-password link drops under the tick
- * when there is no room (375), instead of a fixed two-column grid that squeezes the label. 'beside-button' keeps its grid. The laid-out
+ * when there is no room (375), instead of a fixed two-column grid that squeezes the label. 'beside-button' and 'button-row-end' wrap the same way. The laid-out
  * boxes are measured in Chromium by tests/playwright/account-login-row-wrap.check.mjs.
  *
  * Run: php vendor/bin/phpunit --filter AccountLoginRememberRowTest
@@ -30,12 +30,27 @@ final class AccountLoginRememberRowTest extends TestCase {
 		$this->assertStringNotContainsString( 'grid-template-columns:minmax(0,1fr) auto', $this->css( 'remember-row' ) );
 	}
 
-	public function test_beside_button_keeps_its_grid(): void {
-		$this->assertStringContainsString( 'grid-template-columns:auto minmax(0,1fr)', $this->css( 'beside-button' ) );
+	public function test_the_button_row_wraps_so_the_link_is_never_squeezed(): void {
+		foreach ( array( 'beside-button', 'button-row-end' ) as $placement ) {
+			$css = $this->css( $placement );
+			$this->assertStringContainsString( 'flex-wrap:wrap', $css, $placement );
+			$this->assertStringNotContainsString( 'grid-template-columns:auto minmax(0,1fr)', $css, $placement );
+		}
+	}
+
+	public function test_the_button_and_the_link_carry_the_same_room_below_so_they_sit_level(): void {
+		$css = $this->css( 'button-row-end' );
+		$this->assertStringContainsString( '.woocommerce-form-login__submit{flex:0 1 auto;order:4;margin:0 0 .75rem;}', $css );
+		$this->assertMatchesRegularExpression( '/\.sgs-account\.sgs-account #customer_login form\.woocommerce-form-login \.lost_password\{margin:0 0 \.75rem;\}/', $css );
+	}
+
+	public function test_button_row_end_is_the_same_row_with_its_two_items_at_its_ends(): void {
+		$this->assertStringContainsString( 'justify-content:space-between', $this->css( 'button-row-end' ) );
+		$this->assertSame( $this->css( 'beside-button' ), str_replace( 'justify-content:space-between', 'justify-content:flex-start', $this->css( 'button-row-end' ) ) );
 	}
 
 	public function test_both_layouts_hide_the_woocommerce_clearfix_of_the_dissolved_row(): void {
-		foreach ( array( 'remember-row', 'beside-button' ) as $placement ) {
+		foreach ( array( 'remember-row', 'beside-button', 'button-row-end' ) as $placement ) {
 			$this->assertMatchesRegularExpression(
 				'/\.woocommerce-form-login > \.form-row:has\(\.woocommerce-form-login__submit\)::before,[^{}]*\.form-row:has\(\.woocommerce-form-login__submit\)::after\{display:none;\}/',
 				$this->css( $placement ),

@@ -56,6 +56,15 @@
         ],
         "filterBandBorderWidth": [
           "filterBandBorderWidth"
+        ],
+        "filterChipsPadding": [
+          "filterChipsPadding"
+        ],
+        "filterBandPadding": [
+          "filterBandPadding"
+        ],
+        "filterSearchPadding": [
+          "filterSearchPadding"
         ]
       },
       "elements": {

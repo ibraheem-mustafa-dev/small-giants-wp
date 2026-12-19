@@ -95,6 +95,11 @@
 	position: relative;
 }
 
+/* WooCommerce underlines the current item; the block marks it with its own indicator. */
+.sgs-account nav.woocommerce-MyAccount-navigation li.is-active a {
+	text-decoration: none;
+}
+
 /* Active item — sidebar (desktop tier only): a surface-alt ground, an accent
    BAR (a ground, never a bare dot) and bold text, never colour alone. */
 @media (min-width: 1024px) {

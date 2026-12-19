@@ -268,7 +268,7 @@ if ( ! function_exists( 'sgs_account_cell_borders_css' ) ) {
 	 */
 	function sgs_account_cell_borders_css( array $attributes, string $root_sel ): string {
 		$attributes = sgs_account_border_attrs( $attributes );
-		$r          = $root_sel . '.sgs-account';
+		$r          = $root_sel . '.sgs-account';
 
 		// The sidebar line sits inside the 1024px query, so only the assembler's desktop declarations print; a tablet or mobile width a
 		// block saved before the setting became desktop-only is ignored, as it always was.
@@ -279,11 +279,16 @@ if ( ! function_exists( 'sgs_account_cell_borders_css' ) ) {
 			$sidebar_sel
 		);
 
+		// The tab row's line belongs to the tabs layout: from 1024px a sidebar menu shows its own line, or none.
+		$tab_row_css = sgs_account_cell_border_rules(
+			sgs_border_element_decls( $attributes, 'menuTabRow', $r . ' nav.woocommerce-MyAccount-navigation', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) ),
+			$r . ' nav.woocommerce-MyAccount-navigation'
+		);
+		if ( '' === $sidebar_css && '' !== $tab_row_css ) {
+			$sidebar_css = $sidebar_sel . '{border:0;}';
+		}
+
 		$parts = array(
-			array(
-				sgs_border_element_decls( $attributes, 'menuTabRow', $r . ' nav.woocommerce-MyAccount-navigation', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) ),
-				$r . ' nav.woocommerce-MyAccount-navigation',
-			),
 			array(
 				sgs_border_element_decls( $attributes, 'authPair', $r . ' .sgs-account__wc > #customer_login.u-columns.col2-set', array( 'colour_default' => 'var(--wp--preset--color--border)', 'radius' => false ) ),
 				$r . ' .sgs-account__wc > #customer_login.u-columns.col2-set',
@@ -305,11 +310,37 @@ if ( ! function_exists( 'sgs_account_cell_borders_css' ) ) {
 				$r . ' form.woocommerce-EditAccountForm fieldset',
 			),
 		);
-		$css   = '' !== $sidebar_css ? SGS_Breakpoints::media( 'desktop' ) . '{' . $sidebar_css . '}' : '';
+		$css   = $tab_row_css;
+		$css  .= '' !== $sidebar_css ? SGS_Breakpoints::media( 'desktop' ) . '{' . $sidebar_css . '}' : '';
 		foreach ( $parts as $part ) {
 			$css .= sgs_account_cell_border_rules( $part[0], $part[1] );
 		}
-		return $css;
+		return $css . sgs_account_joined_pair_css( $attributes, $r );
+	}
+}
+
+if ( ! function_exists( 'sgs_account_joined_pair_css' ) ) {
+	/**
+	 * The line between the sign-in and register cards where they are joined: a frame round the pair and a gap no wider than a line
+	 * (1px to 4px) is one box with a divider, so the gap is painted in the frame's colour. The line is each card's own ring, so nothing
+	 * beyond the cards is filled. Tabs show one card at a time and have no divider.
+	 *
+	 * @param array<string,mixed> $attributes Block attributes.
+	 * @param string              $r          Scoped root selector with `.sgs-account`.
+	 * @return string CSS text (may be '').
+	 */
+	function sgs_account_joined_pair_css( array $attributes, string $r ): string {
+		$gap = $attributes['authPairGap'] ?? null;
+		$gap = is_array( $gap ) ? (string) ( $gap['desktop'] ?? '' ) : (string) $gap;
+		if ( ! preg_match( '/^([1-4])px$/', trim( $gap ), $m ) ) {
+			return '';
+		}
+		$width = $attributes['authPairBorderWidth'] ?? null;
+		$sides = is_array( $width ) ? (array) ( $width['desktop'] ?? $width ) : array( $width );
+		if ( array() === array_filter( $sides, static fn( $side ) => (float) $side > 0 ) ) {
+			return '';
+		}
+		return $r . ':not([data-auth-layout="tabs"]) .sgs-account__wc > #customer_login.u-columns.col2-set > div{box-shadow:0 0 0 ' . $m[1] . 'px var(--wp--preset--color--border);}';
 	}
 }
 

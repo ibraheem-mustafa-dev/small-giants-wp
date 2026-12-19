@@ -664,7 +664,7 @@ _WRAPPER_TIER_OBJECT_ATTRS = _tier_object_attrs_from_php(_CONTAINER_WRAPPER_PHP_
 # includes/.
 _INCLUDES_DIR = Path(__file__).resolve().parent.parent / "includes"
 _REQUIRE_INCLUDES_RE = re.compile(
-    r"require(?:_once)?\s*\(?[^;]*?['\"]/includes/([A-Za-z0-9_-]+\.php)['\"]"
+    r"require(?:_once)?\s*\(?[^;]*?['\"]/includes/((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.php)['\"]"
 )
 _REQUIRE_SIBLING_RE = re.compile(
     r"require(?:_once)?\s*\(?\s*__DIR__\s*\.\s*['\"]/([A-Za-z0-9_-]+\.php)['\"]"
@@ -764,7 +764,9 @@ def _render_tier_attrs_for_block(
         except OSError:
             continue
         queue.extend(m.group(1) for m in _REQUIRE_INCLUDES_RE.finditer(include_text))
-        queue.extend(m.group(1) for m in _REQUIRE_SIBLING_RE.finditer(include_text))
+        # A sibling of a file in a subfolder (`includes/account/`) is in that subfolder.
+        folder = name.rpartition("/")[0]
+        queue.extend((f"{folder}/" if folder else "") + m.group(1) for m in _REQUIRE_SIBLING_RE.finditer(include_text))
     return found
 
 def _context_tier_attrs_by_provider(blocks_dir: Path) -> dict:

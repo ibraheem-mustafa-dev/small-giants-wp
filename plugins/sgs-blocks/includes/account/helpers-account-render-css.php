@@ -257,6 +257,11 @@ if ( ! function_exists( 'sgs_account_scoped_css' ) ) {
 		// Typography — one prefix per text element, one helper each. Every selector is
 		// built INLINE in its call so the E14 gate can read which element the prefix paints.
 		$css[] = sgs_typography_css_rule( $attributes, 'menu', $root_sel . ' .woocommerce-MyAccount-navigation a', '', false, false, sgs_object_attr_keys( 'sgs/account' ) );
+		// WooCommerce underlines the current item with a stronger rule than the one above, so the chosen decoration is repeated there.
+		$menu_decoration = (string) ( $attributes['menuTextDecoration'] ?? '' );
+		if ( in_array( $menu_decoration, array( 'none', 'underline', 'line-through', 'overline' ), true ) ) {
+			$css[] = $root_sel . '.sgs-account nav.woocommerce-MyAccount-navigation li.is-active a{text-decoration:' . $menu_decoration . ';}';
+		}
 		// A menu link is a flex row (icon + label), so text-align alone moves nothing in the
 		// sidebar layout where the row is wider than its label: justify-content places the
 		// icon and label along it.

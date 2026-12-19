@@ -146,7 +146,8 @@ def address_parts(address: str) -> tuple[str, str, frozenset[str]] | None:
     The street line is the first comma part with the postcode taken out, its shortened words written out as intake does
     (never the first word, which is the number or the name; a compass letter only as the last word). The place parts are
     the other comma parts (a town, district or country), compared as lower-case words."""
-    text = re.sub(r"\s+", " ", address.replace("–", "-").replace("—", "-")).strip()
+    text = re.sub(r",?\s*<br\s*/?>\s*", ", ", address, flags=re.I)  # a line break separates parts as a comma does
+    text = re.sub(r"\s+", " ", text.replace("–", "-").replace("—", "-")).strip()
     match = POSTCODE_RE.search(text)
     if not match:
         return None

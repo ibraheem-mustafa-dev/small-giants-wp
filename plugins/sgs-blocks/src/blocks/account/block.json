@@ -26,6 +26,110 @@
 			"text": false
 		},
 		"sgs": {
+			"boxFamilies": {
+				"fieldPadding": [
+					"fieldPadding"
+				],
+				"signedOutCardBorderRadius": [
+					"signedOutCardBorderRadius"
+				],
+				"signedOutCardPadding": [
+					"signedOutCardPadding"
+				],
+				"ordersRowPadding": [
+					"ordersRowPadding"
+				],
+				"menuItemPadding": [
+					"menuItemPadding"
+				],
+				"menuListPadding": [
+					"menuListPadding"
+				],
+				"headerBackLineMargin": [
+					"headerBackLineMargin"
+				],
+				"mobileHintMargin": [
+					"mobileHintMargin"
+				],
+				"authPairCellPadding": [
+					"authPairCellPadding"
+				],
+				"authPanelHeadingMargin": [
+					"authPanelHeadingMargin"
+				],
+				"loginLinkPadding": [
+					"loginLinkPadding"
+				],
+				"resetFormPadding": [
+					"resetFormPadding"
+				],
+				"resetRowMargin": [
+					"resetRowMargin"
+				],
+				"resetRowPadding": [
+					"resetRowPadding"
+				],
+				"resetErrorMargin": [
+					"resetErrorMargin"
+				],
+				"resetNoticePadding": [
+					"resetNoticePadding"
+				],
+				"resetNoticeMargin": [
+					"resetNoticeMargin"
+				],
+				"resetNoticeItemPadding": [
+					"resetNoticeItemPadding"
+				],
+				"accountFieldsetMargin": [
+					"accountFieldsetMargin"
+				],
+				"accountFieldsetPadding": [
+					"accountFieldsetPadding"
+				],
+				"accountLegendPadding": [
+					"accountLegendPadding"
+				],
+				"accountLegendMargin": [
+					"accountLegendMargin"
+				],
+				"accountFormRowMargin": [
+					"accountFormRowMargin"
+				],
+				"accountFormRowPadding": [
+					"accountFormRowPadding"
+				],
+				"accountPasswordHelperMargin": [
+					"accountPasswordHelperMargin"
+				],
+				"saveAddressPadding": [
+					"saveAddressPadding"
+				],
+				"addressTitleRowPadding": [
+					"addressTitleRowPadding"
+				],
+				"addressTitleMargin": [
+					"addressTitleMargin"
+				],
+				"addressTitlePadding": [
+					"addressTitlePadding"
+				],
+				"addressEditMargin": [
+					"addressEditMargin"
+				],
+				"ordersPillPadding": [
+					"ordersPillPadding"
+				],
+				"ordersEmptyPadding": [
+					"ordersEmptyPadding"
+				],
+				"addressCardBorderRadius": [
+					"addressCardBorderRadius"
+				],
+				"addressCardPadding": [
+					"addressCardPadding"
+				]
+			},
 			"enabledExtensions": [ "childSizing" ],
 			"builtinButtons": [
 				{
@@ -300,9 +404,20 @@
 						"layout"
 					],
 					"attrMap": {
-						"css:min-height": "authTabMinHeight",
-						"css:box-shadow": "authTabShadow",
-						"css:box-shadow-color": "authTabShadowColour"
+						"css:min-height": "authTabMinHeight"
+					},
+					"states": {
+						"current": {
+							"attrMap": {
+								"css:box-shadow": "authTabShadow",
+								"css:box-shadow-color": "authTabShadowColour"
+							},
+							"noBaseByDesign": [
+								"css:box-shadow",
+								"css:box-shadow-color"
+							],
+							"_noBaseByDesignNote": "Only the open tab draws this shadow, so a closed tab has no resting shadow to style. Not a suppression hatch."
+						}
 					},
 					"_note": "Each tab takes the site's button presets for colour, radius, border and type; these are the height and the open tab's shadow."
 				},
@@ -5749,7 +5864,8 @@
 				"enum": [
 					"",
 					"remember-row",
-					"beside-button"
+					"beside-button",
+					"button-row-end"
 				],
 				"description": "Where the lost-password link sits. Unset = WooCommerce default (its own line)."
 			},

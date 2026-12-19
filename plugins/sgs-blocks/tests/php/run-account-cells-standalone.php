@@ -178,6 +178,12 @@ ok( false !== strpos( $tab, '@media(max-width:1023.98px){' . $root . '.sgs-accou
 $side = sgs_account_cells_css( array( 'menuSidebarBorderWidth' => array( 'desktop' => '1px', 'tablet' => '5px' ) ), $root );
 ok( 0 === strpos( $side, '@media(min-width:1024px){' ) && false === strpos( $side, '5px' ), 'the desktop sidebar line prints only inside the 1024px query, desktop value only' );
 
+// 4b) Joined sign-in cards (a framed pair, a gap no wider than a line) draw the gap as a line; a real gap, no frame or tabs draw none.
+$pair = static function ( $gap, $width = '1px' ) use ( $root ) { return sgs_account_cells_css( array( 'authPairGap' => array( 'desktop' => $gap ), 'authPairBorderWidth' => array( 'desktop' => $width ) ), $root ); };
+$line = 'div{box-shadow:0 0 0 1px var(--wp--preset--color--border);}';
+ok( false !== strpos( $pair( '1px' ), '.sgs-account:not([data-auth-layout="tabs"]) .sgs-account__wc > #customer_login.u-columns.col2-set > ' . $line ), 'a 1px gap in a framed pair is drawn as a 1px line' );
+ok( false === strpos( $pair( '24px' ) . $pair( '0px' ) . $pair( '1px', '0px' ) . sgs_account_cells_css( array( 'authPairGap' => array( 'desktop' => '1px' ) ), $root ), 'box-shadow' ), 'a 24px gap, no gap or an unframed pair draws no line' );
+
 // 5) Bad values print nothing.
 ok( '' === sgs_account_cells_css( array( 'menuItemMinHeight' => array( 'desktop' => 'url(x)' ) ), $root ), 'a non-length is refused' );
 ok( '' === sgs_account_cells_css( array( 'ordersRowTextDecoration' => 'blink' ), $root ), 'an unknown text-decoration is refused' );

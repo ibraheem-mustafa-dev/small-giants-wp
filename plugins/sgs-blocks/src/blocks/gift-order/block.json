@@ -21,6 +21,23 @@
 		"reusable": false,
 		"inserter": true,
 		"sgs": {
+			"boxFamilies": {
+				"giftPanelBorderRadius": [
+					"giftPanelBorderRadius"
+				],
+				"giftPanelPadding": [
+					"giftPanelPadding"
+				],
+				"giftTileBorderRadius": [
+					"giftTileBorderRadius"
+				],
+				"giftTilePadding": [
+					"giftTilePadding"
+				],
+				"giftFieldPadding": [
+					"giftFieldPadding"
+				]
+			},
 			"enabledExtensions": [ "childSizing" ],
 			"specRef": "30",
 			"colourExemptions": {

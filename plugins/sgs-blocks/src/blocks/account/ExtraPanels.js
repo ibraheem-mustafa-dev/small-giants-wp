@@ -856,6 +856,13 @@ export function SignInButtonPanel( { attributes, setAttributes } ) {
 						label: __( 'Beside the sign in button', 'sgs-blocks' ),
 						value: 'beside-button',
 					},
+					{
+						label: __(
+							'At the far end of the sign in button\u2019s row',
+							'sgs-blocks'
+						),
+						value: 'button-row-end',
+					},
 				] }
 			/>
 			<Toggle

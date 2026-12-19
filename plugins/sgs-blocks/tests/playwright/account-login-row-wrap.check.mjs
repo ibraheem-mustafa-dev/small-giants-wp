@@ -7,7 +7,7 @@
 //   - wide (600px): the link shares the label's row and ends at the form's right edge; the label is not wrapped;
 //   - narrow (335px, the 375 phone's form): the link is on its own row below the label, at the form's left edge; the label is still one line
 //     at its full width (not squeezed), and the log in button stays below both, full width;
-//   - 'beside-button' keeps its grid (the link beside the button).
+//   - 'beside-button' and 'button-row-end' keep the link in the button's row while both fit, level with it, and drop it below the button, unsqueezed, when they do not.
 // RED CONTROL: the same page with the old fixed grid CSS keeps the link beside a squeezed label at 335px, so a pass is the wrap and not the fixture.
 //
 // Run: node tests/playwright/account-login-row-wrap.check.mjs   (php and Playwright's Chromium on the PATH)
@@ -80,6 +80,14 @@ check( old.link.y < old.remember.b - 1 && old.lines > 1, `red control: the old f
 const beside = css( 'beside-button' );
 const b = await boxes( beside, 600 );
 check( Math.abs( b.link.y - b.submit.y ) < 8 && b.link.x > b.submit.r - 1, 'beside-button: the link stays beside the button' );
+
+const end = await boxes( css( 'button-row-end' ), 600 );
+check( Math.abs( end.link.y + end.link.h / 2 - end.submit.y - end.submit.h / 2 ) < 8 && Math.abs( end.link.r - end.form.r ) < 1 && end.link.x > end.submit.r + 40, `button-row-end: the link ends at the form's right edge in the button's row (${ end.link.r.toFixed( 1 ) } of ${ end.form.r.toFixed( 1 ) })` );
+
+for ( const place of [ 'beside-button', 'button-row-end' ] ) {
+	const phone = await boxes( css( place ), 220 );
+	check( phone.link.y >= phone.submit.b && Math.abs( phone.link.x - phone.form.x ) < 1 && phone.link.h < 40, `${ place }: at 220px the link is on its own line below the button, one line tall (${ phone.link.h.toFixed( 1 ) }px)` );
+}
 
 await browser.close();
 console.log( failures.length ? `${ failures.length } failed` : 'all passed' );
