@@ -95,7 +95,7 @@ import { itemTextColourWrites } from './lib/fill-item-colours.mjs';
 import { loadShopParts, shopPartWrites } from './lib/fill-shop-parts.mjs';
 import { buyboxColumnWrites } from './lib/fill-buybox-columns.mjs';
 import { holdItemVariants } from './lib/fill-item-template.mjs';
-import { pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf } from './lib/fill-part-look-modes.mjs';
+import { lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
@@ -471,8 +471,8 @@ export async function fillSurface( o ) {
 		// overlay, a saving badge, the button's words; the header's basket drawer; the account page and its signed-in views), and the
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the
 		// draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
-		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w ) => pairedByFill( block, calFor( block ), w, result.unread ), out: path.join( outDir, 'part-look' ), log } );
-		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows` );
+		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ] ), out: path.join( outDir, 'part-look' ), log } );
+		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows, ${ partModes.kept.length } kept` );
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );
 		result.notes.push( ...partModes.notes );
@@ -621,6 +621,9 @@ export async function fillSurface( o ) {
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );
 		const steps = sweepSteps( reads.sweep, ( id ) => ( { node: refOf( flat[ Number( id.split( ':' )[ 0 ] ) ] ), slot: id.slice( id.indexOf( ':' ) + 1 ) } ) );
+		// A value part-look read that neither reader kept stops Fill once its outputs are written.
+		const lost = [ ...partModes.lost, ...unansweredByFill( { kept: partModes.kept, writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ), ...states.ledger, ...states.held ], calOf: calFor } ) ];
+		result.partLook = { kept: partModes.kept, lost };
 		const report = fillReport( { client: o.client, surface: o.surface, draft: o.draftDir ? `${ o.draftDir } (served locally)` : url, nodes: nodes.length, targets: nodes.reduce( ( t, n ) => t + n.targets.length, 0 ), ...result, steps, entrances, snapshotPatch: { file: patchFile, entries: states.patchEntries }, sweepSkipped: false === o.sweep, missingPaint, derivedRecords: derivedBlocks( treeBlocks( skeleton ), calFor ) } );
 		const divergences = fs.existsSync( ledgerFile ) ? path.relative( outDir, ledgerFile ).split( path.sep ).join( '/' ) : null;
 		const cfg = walkerConfigs( { surface: o.surface, nodes, tree, inventory, draftUrl: readUrl, liveUrl: o.liveUrl, open: o.open || null, opener: walkOpener, notApplicable: notOffered, divergences, state: Object.keys( entry.states || {} )[ 0 ] || 'opening', walk, prime: o.livePrime || null, writes: result.writes, settled: result.settled || [], calFor: nodeCal } );
@@ -656,6 +659,9 @@ export async function fillSurface( o ) {
 		o.runLedger && openRunLedger( o.runLedger ).append( fillRunRows( { surface: o.surface, run: path.basename( outDir ), nodes, flat, refOf, reads, report: report.json, inventory, stateLedger: states.ledger } ) );
 		if ( unplaced.length ) {
 			throw new Error( unplacedMessage( o.surface, unplaced ) );
+		}
+		if ( lost.length ) {
+			throw new Error( lostMessage( o.surface, lost ) );
 		}
 		return { ...report.json, outDir, tree };
 	} finally {

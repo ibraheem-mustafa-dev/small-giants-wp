@@ -24,6 +24,18 @@ export function structureRowsFor( db, block ) {
 	return db.prepare( `SELECT ${ COLS } FROM block_attributes WHERE block_slug = ? AND source IN ( 'sgs', 'sgs-ext' ) AND ${ STRUCTURE_WHERE }` ).all( block ).filter( ( r ) => isStructureRow( r ) ).map( ( r ) => ( { ...r } ) );
 }
 
+// Whether a finder read one of a setting's element paths on a node: ( paths ) => boolean. cal: the block's calibration; slots: the
+// element paths read on the node ('' is the draftRef element). The content band counts as read with the root where the look holds
+// the two as one box (`cal.contentBand`, lib/fill-same-box.mjs::calSameBox).
+export function pathReader( cal, slots = [] ) {
+	const read = new Set( slots.map( LOOSE ) );
+	cal?.contentBand && read.has( '' ) && calSameBox( cal, '', cal.contentBand ) && read.add( LOOSE( cal.contentBand ) );
+	return ( paths ) => paths.some( ( p ) => read.has( LOOSE( p ) ) );
+}
+
+// The element paths a calibrated setting paints.
+export const settingPaths = ( s ) => ( s?.slots?.length ? s.slots : [ s?.slot ?? '' ] );
+
 // One node's unjudged settings. cal: the block's calibration; attributes: the skeleton node's own attributes; slots:
 // the element paths a finder read on this node ('' is the draftRef element); written: the settings Fill wrote on it. The
 // draft's one element is the block's root and its content band where the look holds the two as one box (`cal.contentBand`,
@@ -33,13 +45,11 @@ export function structureRowsFor( db, block ) {
 export function unreadOf( { db, block, cal, attributes = {}, slots = [], written = new Set() } ) {
 	const out = [];
 	const decided = ( a ) => Object.prototype.hasOwnProperty.call( attributes, a ) || written.has( a );
-	const read = new Set( slots.map( LOOSE ) );
-	cal?.contentBand && read.has( '' ) && calSameBox( cal, '', cal.contentBand ) && read.add( LOOSE( cal.contentBand ) );
-	const reached = ( paths ) => paths.some( ( p ) => read.has( LOOSE( p ) ) );
+	const reached = pathReader( cal, slots );
 
 	const byElement = new Map();
 	for ( const [ attr, s ] of Object.entries( cal?.settings || {} ) ) {
-		const paths = s.slots?.length ? s.slots : [ s.slot ?? '' ];
+		const paths = settingPaths( s );
 		if ( decided( attr ) || reached( paths ) ) {
 			continue;
 		}

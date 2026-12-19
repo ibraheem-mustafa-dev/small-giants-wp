@@ -2,6 +2,7 @@
 // framework work for the surface, known before the first build; the handover list is Solve's shape (§3.3).
 import { handoverCounts, HANDOVER_OWNERS } from './fill-handover.mjs';
 import { HELD_REASONS, heldCounts } from './fill-held.mjs';
+import { KEPT_REASONS } from './fill-part-look-modes.mjs';
 
 // Why a value Fill read ends with nothing written and nothing unwritten (lib/fill-resolve-element.mjs::settled): `equal`, the
 // element already shows it; `already-set`, the tree already holds the setting's value; `used-size`, the rendered value is a
@@ -126,7 +127,7 @@ export function fillReport( r ) {
 	const json = {
 		client: r.client, surface: r.surface, draft: r.draft, nodes: r.nodes, targets: r.targets, missingPaint, derivedRecords, emptyPictures,
 		counts: { writes: live, superseded: replaced.size, customCssGaps: gaps.length, unmapped: r.unmapped.length, handover: r.handover.length, notes: r.notes.length, fluid: r.fluid.length, breakpointSteps: r.steps.length, ledgerHeld: r.held.length, alreadyHeld: { total: held.length, ...heldBy }, patchKeys: ( r.snapshotPatch?.entries || [] ).length, unread: ( r.unread || [] ).length, settled: { total: settled.length, ...settledBy }, confirm: ( r.confirm || [] ).length, tokenRefs: ( r.tokenRefs || [] ).filter( ( t ) => 'ref' === t.status ).length, residualCss: { rules: residual.rules.length, bytes: residual.bytes, refused: residual.refused.length, gapRows: residual.gaps.length } },
-		writes, customCssGaps: gaps, residualCss: residual, unmapped: unmappedList( r.unmapped ), alreadyHeld: held.map( ( h ) => ( { property: h.property, value: h.value, node: h.node, block: h.block, slot: h.slot ?? '', state: h.state ?? null, reason: h.heldReason, detail: h.heldDetail } ) ), handover: r.handover, handoverByOwner: counts, spacing: r.spacing, fluid: r.fluid, breakpoints: r.steps, entrances: r.entrances, ledger: r.held, snaps: r.snaps, notes: r.notes, snapshotPatch: r.snapshotPatch || { file: null, entries: [] }, unread: r.unread || [], settled, confirm: r.confirm || [], tokenRefs: r.tokenRefs || [],
+		writes, customCssGaps: gaps, residualCss: residual, unmapped: unmappedList( r.unmapped ), alreadyHeld: held.map( ( h ) => ( { property: h.property, value: h.value, node: h.node, block: h.block, slot: h.slot ?? '', state: h.state ?? null, reason: h.heldReason, detail: h.heldDetail } ) ), handover: r.handover, handoverByOwner: counts, spacing: r.spacing, fluid: r.fluid, breakpoints: r.steps, entrances: r.entrances, ledger: r.held, snaps: r.snaps, notes: r.notes, snapshotPatch: r.snapshotPatch || { file: null, entries: [] }, unread: r.unread || [], partLook: r.partLook || { kept: [], lost: [] }, settled, confirm: r.confirm || [], tokenRefs: r.tokenRefs || [],
 	};
 	const L = [
 		`# Fill: ${ r.surface }`, '',
@@ -145,6 +146,7 @@ export function fillReport( r ) {
 		`| Already held (the element renders the draft's value; not a gap) | ${ held.length } (${ HELD_REASONS.map( ( k ) => `${ k } ${ heldBy[ k ] }` ).join( ', ' ) }) |`,
 		`| Held by the divergence ledger | ${ r.held.length } |`,
 		`| Not read (settings no read reached and no decision judged) | ${ ( r.unread || [] ).length } |`,
+		`| Part-look values kept by another reader (each row in fill-report.json \`partLook.kept\`) | ${ ( r.partLook?.kept || [] ).length } (${ KEPT_REASONS.map( ( k ) => `${ k } ${ ( r.partLook?.kept || [] ).filter( ( x ) => x.reason === k ).length }` ).join( ', ' ) }); lost ${ ( r.partLook?.lost || [] ).length } |`,
 		`| Settled (read, nothing to write; each row in fill-report.json \`settled\`) | ${ settled.length } (${ SETTLED.map( ( k ) => `${ k } ${ settledBy[ k ] }` ).join( ', ' ) }) |`,
 		`| Confirm records (declared against rendered, FR-48-8) | ${ ( r.confirm || [] ).length } (${ VERDICTS.map( ( v ) => `${ v } ${ ( r.confirm || [] ).filter( ( c ) => c.verdict === v ).length }` ).join( ', ' ) }) |`, '',
 		'## UNMAPPED', '',

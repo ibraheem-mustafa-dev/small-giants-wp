@@ -13,19 +13,19 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const recs = nodes.filter( ( n ) => n.name === block && ( ! cross || loopCard( n ) ) );",
-		"replace": "const recs = nodes.filter( ( n ) => n.name === block );",
+		"find": "n.name === block && ( ! cross || loopCard( n ) )",
+		"replace": "n.name === block",
 		"why": "a single card takes the rules read on the page's loop cards"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "filter( ( w ) => ! w.preset && ! w.siteOption && ( w.mode || ! pairedByFill( block, w ) ) );",
-		"replace": "filter( ( w ) => ! w.siteOption && ( w.mode || ! pairedByFill( block, w ) ) );",
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );",
+		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption );",
 		"why": "a built-in button preset is written as a mode rule"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "if ( undefined !== held && json( held ) !== json( w.value ) ) {",
+		"find": "if ( undefined !== held && json( held ) !== json( value ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a value another writer put on the node is overwritten"
 	},
@@ -97,14 +97,14 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption && ( w.mode || ! pairedByFill( block, w ) ) );",
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );",
 		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption && w.mode );",
 		"why": "the looks of a block no Fill pairing reads are dropped (the shop chips and sort keep WooCommerce's look)"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "( w.mode || ! pairedByFill( block, w ) ) );",
-		"replace": "( w.mode || true ) );",
+		"find": "if ( ! w.mode && pairedByFill( block, w, rec ) ) {",
+		"replace": "if ( false ) {",
 		"why": "a calibrated block's looks are written over Fill's own pairing"
 	},
 	{

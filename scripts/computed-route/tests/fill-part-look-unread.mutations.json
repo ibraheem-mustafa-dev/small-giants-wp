@@ -1,20 +1,80 @@
 [
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": " && ! unread.some( ( u ) => u.block === block && ( u.settings || [] ).includes( w.companionOf ?? w.attr ) );",
+		"find": " && pathReader( cal, slots )( settingPaths( cal.settings[ w.companionOf ?? w.attr ] ) );",
 		"replace": ";",
-		"why": "a calibrated setting Fill never read is still left to Fill's own pairing (the old code)"
+		"why": "a calibrated setting on a node Fill never read is left to Fill's own pairing and dropped"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "( u.settings || [] ).includes( w.companionOf ?? w.attr )",
-		"replace": "( u.settings || [] ).includes( w.attr )",
-		"why": "a companion of an unread setting is left to Fill's own pairing"
+		"find": "settingPaths( cal.settings[ w.companionOf ?? w.attr ] )",
+		"replace": "settingPaths( cal.settings[ w.attr ] )",
+		"why": "a companion of a read setting is taken from Fill's own pairing"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "u.block === block && ( u.settings",
-		"replace": "( u.settings",
-		"why": "another block's unread row frees this block's setting"
+		"find": "keep( w, rec, 'main-reader' );",
+		"replace": "ended.add( w );",
+		"why": "a value left to Fill's own pairing leaves no row"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "keep( w, rec, 'equal' );",
+		"replace": "",
+		"why": "an equal held value ends in silence"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": ".forEach( ( w ) => keep( w, rec, 'preset' ) )",
+		"replace": ".forEach( () => {} )",
+		"why": "a built-in button preset ends in silence"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "json( held ) !== json( value )",
+		"replace": "json( held ) !== json( w.value )",
+		"why": "16 held against a read 16px is called a conflict"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": ".filter( ( w ) => ! ended.has( w ) ).map(",
+		"replace": ".filter( () => false ).map(",
+		"why": "a lost value is never named"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "if ( 'main-reader' !== k.reason || written.has( `${ k.node } ${ k.of }` )",
+		"replace": "if ( true || written.has( `${ k.node } ${ k.of }` )",
+		"why": "a value neither reader kept passes"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "paths.includes( LOOSE( r.slot ) ) && ",
+		"replace": "",
+		"why": "a row on another element answers for the setting"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": ".some( ( q ) => props.has( q ) );",
+		"replace": ".length > 0;",
+		"why": "a row of another property answers for the setting"
+	},
+	{
+		"file": "lib/fill-unread.mjs",
+		"find": "( p ) => read.has( LOOSE( p ) )",
+		"replace": "( p ) => read.has( p )",
+		"why": "a second copy of an element counts as another element"
+	},
+	{
+		"file": "lib/fill-report.mjs",
+		"find": "partLook: r.partLook || { kept: [], lost: [] }, ",
+		"replace": "",
+		"why": "the report does not carry the kept and lost values"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "const p = r.property ?? r.prop;",
+		"replace": "const p = r.property;",
+		"why": "a held row answers for nothing, so a value the ledger holds stops Fill"
 	}
 ]
