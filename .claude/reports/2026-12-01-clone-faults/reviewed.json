@@ -3428,7 +3428,7 @@
   "note": "Seems pretty consistent only real difference I can pick out is the missing whatsapp logo from the not sure what to pick card and the back button isnt' rectangular, the border is rounded and it wraps directly around the word instead of being sized like all of the other buttons on the site. Also, the close button  should be in the top right, not in the middle next to the text in the top left.",
   "words": "(lens flow difference)",
   "outcome": "open",
-  "current": "Lens flow: the 'Not sure what to pick' card is missing its WhatsApp logo; the Back button is rounded and hugs its word instead of being sized like the site's other buttons; the close button should be top right, not in the middle beside the text at the top left.",
+  "current": "Lens flow: the 'Not sure what to pick' card is missing its WhatsApp logo; the Back button is rounded and hugs its word instead of being sized like the site's other buttons; the close button should be top right, not in the middle beside the text at the top left. Rechecked live on 19 December: the Back button now matches the draft (52px high, 0 20px padding, 1px border, square corners) at 1440, 768 and 375; the WhatsApp logo and the close button were not rechecked.",
   "cluster": "shop-looks",
   "clusterTitle": "Shop looks: basket, checkout, buy box, cart drawer, sign-in, shop filter and cards",
   "group": "G20",
@@ -11501,7 +11501,7 @@
  "EC-306": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "EC-306",
   "page": "Eye Care: header bag drawer",
   "section": "Panel width",
@@ -11513,7 +11513,7 @@
   ],
   "current": "Eye Care's bag drawer opens full screen (1440x900 at 1440, no dimmed backdrop visible) where the draft opens a 460px panel on the right. A regression of the 18 December rebuild.",
   "evidence": "Proven 18 December: the header Fill wrote panelMaxWidth {desktop: 460px} (qa/fill/header/2026-12-18T17-59-21/filled.tree.json); Solve round 1 then wrote panelMaxWidth none at every tier (qa/solve/header/2026-12-18T18-12-39/solve-report.json writes[4]: draft max-width none, live 460px), because the draft sizes its panel with width, not max-width; the trial measured only the closed bag trigger (verdict no-box-change), so the write stayed. Saved header post 1055 on local-mediatest-ec-base holds panelMaxWidth none; the live panel measures 1440x900. Mama's drawer is unaffected (440px).",
-  "by": "Claude, 18 December: found on the consolidated rebuild (checker B noticed it; Claude measured and traced it)",
+  "by": "Claude, 19 December: closed on a live check of the rebuilt Eye Care header against the draft: the bag drawer is 460px wide at the right edge at 1440 and 768 and 375px at 375, with the page dimmed behind it, as in the draft (fix b12eaa2d7).",
   "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html",
   "clone": "http://localhost:8189/",
   "cluster": "commerce",
@@ -11522,7 +11522,7 @@
  "EC-307": {
   "verdict": "new",
   "note": "",
-  "outcome": "open",
+  "outcome": "closed",
   "id": "EC-307",
   "page": "Eye Care: Every page (header)",
   "section": "Trust bar labels",
@@ -11534,6 +11534,23 @@
   ],
   "current": "Eye Care's top trust bar draws its labels near-black (rgb 20,20,20) on its near-black band, so they cannot be read; the draft's labels are cream (rgb 250,248,245). A regression of the 18 December rebuild, seen by checker E and measured at 1440.",
   "evidence": "Measured 18 December at 1440 on localhost:8189: band rgb(20,20,20), .sgs-trust-bar__label rgb(20,20,20); draft .sgs-trust-ticker bg rgb(20,20,20), text rgb(250,248,245). The header Fill (qa/fill/header/2026-12-18T17-59-21/fill-report.json) wrote textColour paper on the root but left the label's cream unmapped: 'unpaired-part: iconColour paints the icon-badge part ... an element the draft does not pair to that part'. labelColour paints .sgs-trust-bar__badge-label and .sgs-trust-bar__label at rest (what-paints.py sgs/trust-bar --prop color) and was never weighed: a pairing gap. The same Solve round also wrote a mobile margin-right of -1065px on the trust bar (qa/solve/header/2026-12-18T18-12-39), to check with it.",
-  "by": "Claude, 18 December: found by checker E (round 5), measured by Claude"
+  "by": "Claude, 19 December: closed on a live check of the rebuilt Eye Care header against the draft: the trust bar labels are rgb(250, 248, 245) on the rgb(20, 20, 20) band at 1440, 768 and 375, as in the draft (fix 0498b3789). Solve undid its own -1065px margin, so the bar's margin is 0 at every width."
+ },
+ "EC-308": {
+  "verdict": "new",
+  "note": "",
+  "outcome": "open",
+  "id": "EC-308",
+  "page": "Eye Care: header bag drawer",
+  "section": "Empty bag",
+  "state": "open",
+  "widths": [
+   1440
+  ],
+  "current": "Eye Care's empty bag drawer at 1440: the 'Shop sunglasses' button sits 8px under the heading on the clone and 20px in the draft (y208 against y220). The page behind the drawer is also dimmed less: the header ground reads rgb(193, 192, 189) on the clone against rgb(146, 146, 143) in the draft.",
+  "by": "Claude, 19 December: found on the live check that closed EC-306",
+  "draft": "http://127.0.0.1:5393/Eye%20Care%20Birmingham.dc.html",
+  "clone": "http://localhost:8189/",
+  "cluster": "commerce"
  }
 }
