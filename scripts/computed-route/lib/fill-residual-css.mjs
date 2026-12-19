@@ -196,6 +196,41 @@ export function layerPlaced( { cal, slot, prop, values, declared } ) {
 	return null;
 }
 
+// Whether a row only lifts a size cap that cannot bind, or null. A draft element with no cap (`max-width: none`) beside a block
+// that caps the same element at the whole of its container (`max-width: 100%`, the theme's reset for a picture) paints alike
+// wherever the draft's box fits inside its container's at every stated width: the cap removes nothing the draft draws. Written
+// as a rule it is worse than nothing: an element whose width is its own (a picture's width attribute) is no longer held to its
+// container, and the picture is drawn at its file's width inside a frame that crops it. `values`: { width: stated value };
+// `boxes`: ( width ) => { own, container } (drawn boxes), or null (capContainer).
+const CAP_AXIS = { 'max-width': 'w', 'max-height': 'h' };
+export function capUnbound( { cal, slot, prop, values, boxes } ) {
+	const axis = CAP_AXIS[ prop ];
+	const entries = Object.entries( values ?? {} );
+	if ( ! axis || ! entries.length || ! entries.every( ( [ , v ] ) => 'none' === String( v ).trim() ) ) {
+		return null;
+	}
+	for ( const [ w ] of entries ) {
+		const cap = /^(\d+(?:\.\d+)?)%$/.exec( String( paintAt( cal, slot, prop, Number( w ), true )?.value ?? '' ).trim() );
+		const b = boxes( Number( w ) );
+		if ( ! cap || Number( cap[ 1 ] ) < 100 || ! b || b.own[ axis ] > b.container[ axis ] + PX_TOL ) {
+			return null;
+		}
+	}
+	return `the block caps this part at its container (${ prop } 100%) and the draft's box fits inside its container's at ${ entries.map( ( [ w ] ) => w ).join( ', ' ) }, so ${ prop } none draws nothing the cap does not`;
+}
+
+// The boxes capUnbound compares at one width: the target's own drawn box and the box of the nearest part of the block that
+// holds it (the deepest target whose path the target's nests under), or null where either is not drawn there.
+function capContainer( { rec, reads, target, w } ) {
+	const drawn = ( t ) => {
+		const r = reads.widths?.[ w ]?.[ t.id ]?.rect;
+		return r && r.w > 0 && r.h > 0 ? r : null;
+	};
+	const own = drawn( target );
+	const outer = rec.targets.filter( ( t ) => t.id !== target.id && nests( t.slot, target.slot ) && drawn( t ) ).sort( ( a, b ) => String( b.slot ?? '' ).length - String( a.slot ?? '' ).length )[ 0 ];
+	return own && outer ? { own, container: drawn( outer ) } : null;
+}
+
 // The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db }.
 export function classifyRow( row, { calFor, db } ) {
 	const reason = String( row.reason ?? '' );
@@ -634,6 +669,11 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			const inside = heldInside( { cal, rec, node, reads, r, snapshot } );
 			if ( inside ) {
 				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: `${ inside.attr } paints it on ${ inside.slot }, which ${ inside.same ? 'reads the same draft element' : 'sits inside it and holds the same value' }` } );
+				continue;
+			}
+			const unbound = r.row.state ? null : capUnbound( { cal, slot: r.target.slot, prop: canonicalName( r.row.property ), values: statedValues( r.row ), boxes: ( w ) => capContainer( { rec, reads, target: r.target, w } ) } );
+			if ( unbound ) {
+				out.answered.push( { ...answer( r.row, Object.keys( statedValues( r.row ) ).map( Number ) ), settledDetail: unbound } );
 				continue;
 			}
 			// A border row on a repeated item (or an element in it) that the node's Separators setting draws as the draft's line: settled

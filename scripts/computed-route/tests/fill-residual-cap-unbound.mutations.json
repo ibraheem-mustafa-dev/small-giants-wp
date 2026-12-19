@@ -1,0 +1,6 @@
+[
+	{"file": "lib/fill-residual-css.mjs", "find": "const unbound = r.row.state ? null : capUnbound(", "replace": "const unbound = null && capUnbound(", "why": "a lifted cap that cannot bind is written as a rule, and the picture is drawn at its file's width inside its frame"},
+	{"file": "lib/fill-residual-css.mjs", "find": "b.own[ axis ] > b.container[ axis ] + PX_TOL ) {", "replace": "false ) {", "why": "a picture wider than its container in the draft is held as the block's paint"},
+	{"file": "lib/fill-residual-css.mjs", "find": "Number( cap[ 1 ] ) < 100 ||", "replace": "", "why": "a cap under the container's width counts as one that cannot bind"},
+	{"file": "lib/fill-residual-css.mjs", "find": "entries.every( ( [ , v ] ) => 'none' === String( v ).trim() )", "replace": "entries.some( ( [ , v ] ) => 'none' === String( v ).trim() )", "why": "a cap the draft sets at one width and lifts at another is held"}
+]
