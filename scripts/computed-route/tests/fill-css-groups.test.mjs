@@ -99,13 +99,32 @@ const GAPS = {
 	transforms: [ 'scale', 'perspective', 'perspective-origin', 'transform-origin', 'transform-style', 'transform-box', 'backface-visibility' ],
 };
 
+// A setting stored under a gap property that paints it with another kind of value (the timeline's draw-in angle is a gradient
+// angle in degrees, painted through the line's mask) cannot hold what a draft declares there: the resolver reports a shape gap
+// for the draft's value, so the group stays a gap for Fill.
+const HELD_BY_OTHER_VALUE = { 'mask-position': [ 'sgs/timeline::connectorDrawAngle' ] };
+
 test( 'the groups kept as gaps stay gaps, name only properties no setting is stored under, and their notes name them', () => {
 	for ( const [ group, props ] of Object.entries( GAPS ) ) {
 		const e = COVERAGE[ `css-group:${ group }` ];
 		assert.equal( e.write, null, `${ group } stays a gap` );
 		for ( const p of props ) {
-			assert.equal( db.prepare( 'SELECT COUNT(*) n FROM block_attributes WHERE css_property = ?' ).get( p ).n, 0, `a setting is stored under ${ p }: ${ group } is not a gap for it` );
+			const stored = db.prepare( 'SELECT block_slug || \'::\' || attr_name AS id FROM block_attributes WHERE css_property = ?' ).all( p ).map( ( r ) => r.id );
+			assert.deepEqual( stored, HELD_BY_OTHER_VALUE[ p ] ?? [], `a setting is stored under ${ p }: ${ group } is not a gap for it` );
 			assert.ok( e.note.includes( p ), `${ group }'s note names ${ p }` );
+		}
+	}
+} );
+
+test( 'a setting stored under a gap property for another kind of value holds none of what a draft declares there', () => {
+	for ( const [ prop, ids ] of Object.entries( HELD_BY_OTHER_VALUE ) ) {
+		for ( const id of ids ) {
+			const [ block, attr ] = id.split( '::' );
+			for ( const value of [ '50% 0%', '0px 10px', 'center top' ] ) {
+				const res = resolveProperty( { node: { attributes: {} }, block, prop, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, value ] ) ), baseline: () => '0% 0%', slots: [ '' ], calibration: { elements: { '': {} }, settings: { [ attr ]: setting( prop ) } }, db, snapshot, log: [] } );
+				assert.equal( res.status, 'gap', `${ id } takes no draft ${ prop }: ${ value }` );
+				assert.equal( res.gap, 'shape' );
+			}
 		}
 	}
 } );

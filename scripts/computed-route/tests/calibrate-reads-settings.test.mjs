@@ -73,7 +73,7 @@ test( 'MUST FAIL: a routed CSS property the global list lacks is read for its ow
 	assert.deepEqual( unreadProps( attrsFor( db, 'sgs/text' ) ), [], 'negative control: a block routing only read properties reads no more' );
 	assert.deepEqual( longhands( 'left,rule' ), [ 'left' ], 'a setting already reached through one property adds none of its others' );
 	assert.deepEqual( unreadProps( attrsFor( db, 'sgs/collapsible-text' ) ), [], 'sgs/collapsible-text is reached through its read properties, so its map stays as it is' );
-	assert.deepEqual( unreadProps( attrsFor( db, 'sgs/timeline' ) ), [ 'grid-template-areas' ], 'sgs/timeline cardLayout routes grid-template-areas, read for the timeline alone' );
+	assert.deepEqual( unreadProps( attrsFor( db, 'sgs/timeline' ) ), [ 'grid-template-areas', 'mask-position', 'visibility' ], 'sgs/timeline routes grid-template-areas (cardLayout), mask-position (connectorDrawAngle, the draw-in mask) and visibility (connectorHidden, Show line), each read for the timeline alone' );
 	assert.deepEqual( longhands( 'place-self' ).sort(), [ 'align-self', 'justify-self' ], 'an unread shorthand is read as its longhands' );
 } );
 

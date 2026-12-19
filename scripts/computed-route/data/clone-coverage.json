@@ -4557,7 +4557,7 @@
 			"write": null,
 			"check": null,
 			"wave": "draft reading",
-			"note": "The only setting is sgs/hero splitMediaShape for clip-path, a fixed set of named shapes (none, rounded, circle, square), so a draft clip-path of any other value is a shape row. No setting paints clip, mask, mask-size, mask-position, mask-repeat, mask-mode, mask-clip, mask-composite, mask-origin, mask-type or clip-rule. Fill reads every longhand the draft declares (lib/fill-declared.mjs#extraProps)."
+			"note": "The only setting is sgs/hero splitMediaShape for clip-path, a fixed set of named shapes (none, rounded, circle, square), so a draft clip-path of any other value is a shape row. No setting paints clip, mask, mask-size, mask-repeat, mask-mode, mask-clip, mask-composite, mask-origin, mask-type or clip-rule, and the only one stored under mask-position is sgs/timeline connectorDrawAngle, a gradient angle in degrees for the line's draw-in, which holds no draft mask-position (a shape row). Fill reads every longhand the draft declares (lib/fill-declared.mjs#extraProps)."
 		},
 		"css-group:mathml": {
 			"excluded": {
