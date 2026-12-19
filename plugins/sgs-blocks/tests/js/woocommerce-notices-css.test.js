@@ -37,7 +37,7 @@ describe( 'woocommerce notices', () => {
 
 	test( 'radius matches the notice banner and the link stacks when narrow', () => {
 		expect( css ).toContain( '--wp--custom--border-radius--medium' );
-		expect( css ).toMatch( /@media \(max-width: 767.98px\)[\s\S]*column-reverse/ );
+		expect( css ).toMatch( /@media \(max-width: 767.98px\)[\s\S]*flex-direction: column;/ );
 	} );
 
 	test( 'is enqueued after woocommerce.css', () => {
@@ -75,6 +75,25 @@ describe( 'woocommerce notices', () => {
 			expect( body ).toContain( 'fill: var(--wp--preset--color--text' );
 			expect( body ).toContain( 'color: var(--wp--preset--color--text' );
 			expect( css ).not.toContain( 'fill: var(--_notice-border)' );
+		} );
+	} );
+	// In a flex row every bold word or link inside the message is an item of its own, and a reversed row starts at the right: a notice with
+	// no action link ("<strong>Email address</strong> is a required field.") then reads backwards at the far right.
+	describe( 'a block notice is a row only when it holds an action link', () => {
+		const stripped = css.replace( /\/\*[\s\S]*?\*\//g, '' );
+		const content = '.wc-block-components-notice-banner .wc-block-components-notice-banner__content';
+		const body = ( head ) => stripped.split( '}' ).map( ( b ) => b.split( '{' ) ).filter( ( b ) => b[ 0 ].trim() === head ).map( ( b ) => b[ 1 ] ).join( ';' );
+
+		test( 'the message alone flows as text', () => {
+			expect( body( content ) ).not.toMatch( /display:\s*flex|flex-direction/ );
+		} );
+
+		test( 'with an action link the message leads and the link ends the row, whichever is printed first', () => {
+			const row = body( `${ content }:has(> .wc-forward, > .button)` );
+			expect( row ).toMatch( /display:\s*flex/ );
+			expect( row ).toMatch( /justify-content:\s*space-between/ );
+			expect( body( `${ content } > .wc-forward,\n${ content } > .button` ) ).toMatch( /order:\s*1/ );
+			expect( stripped ).not.toMatch( /-reverse/ );
 		} );
 	} );
 	// A classic notice can be a `ul` of `li` errors or hold inline <strong> and <a> in its text, so it is never a flex row:

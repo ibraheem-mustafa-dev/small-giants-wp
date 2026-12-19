@@ -97,12 +97,16 @@
 
 .wc-block-components-notice-banner .wc-block-components-notice-banner__content {
 	flex: 1 1 auto;
+	padding: 0;
+}
+
+/* A notice with an action link is a row: the message at the start, the link at the end, whichever of the two WooCommerce prints first.
+   A notice with no action link flows as plain text, because in a row each bold word or link inside the message becomes an item of its own. */
+.wc-block-components-notice-banner .wc-block-components-notice-banner__content:has(> .wc-forward, > .button) {
 	display: flex;
-	flex-direction: row-reverse;
 	justify-content: space-between;
 	align-items: center;
 	gap: var(--wp--preset--spacing--20, 0.5rem) var(--wp--preset--spacing--30, 1rem);
-	padding: 0;
 }
 
 .wc-block-components-notice-banner .wc-block-components-notice-banner__content .button,
@@ -111,6 +115,11 @@
 .woocommerce-error .button {
 	float: none;
 	flex-shrink: 0;
+}
+
+.wc-block-components-notice-banner .wc-block-components-notice-banner__content > .wc-forward,
+.wc-block-components-notice-banner .wc-block-components-notice-banner__content > .button {
+	order: 1;
 }
 
 /* wc-blocks.css sets the colour of a notice's .wc-forward link with !important, so the text colour needs it here too. */
@@ -150,8 +159,8 @@
 
 /* On a narrow screen the action link sits on its own line under the text, never wrapping around it. */
 @media (max-width: 767.98px) {
-	.wc-block-components-notice-banner .wc-block-components-notice-banner__content {
-		flex-direction: column-reverse;
+	.wc-block-components-notice-banner .wc-block-components-notice-banner__content:has(> .wc-forward, > .button) {
+		flex-direction: column;
 		align-items: flex-start;
 	}
 
