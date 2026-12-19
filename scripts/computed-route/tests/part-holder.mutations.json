@@ -1,0 +1,32 @@
+[
+	{
+		"file": "lib/part-holder.mjs",
+		"find": "b.key.length - a.key.length",
+		"replace": "a.key.length - b.key.length",
+		"why": "the outermost box is compared"
+	},
+	{
+		"file": "lib/part-holder.mjs",
+		"find": "`${ i.key }>`",
+		"replace": "i.key",
+		"why": "a neighbour counts as a holder"
+	},
+	{
+		"file": "lib/part-holder.mjs",
+		"find": "( parseFloat( v ) / size ).toFixed( 2 )",
+		"replace": "v",
+		"why": "two sizes of one line height differ"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "apart( l.part, l.property ) ? { ...l, apart: true } : l",
+		"replace": "l",
+		"why": "no look is marked"
+	},
+	{
+		"file": "lib/fill-part-css.mjs",
+		"find": "said.length > 0 || apart ||",
+		"replace": "said.length > 0 ||",
+		"why": "a marked look is left out"
+	}
+]

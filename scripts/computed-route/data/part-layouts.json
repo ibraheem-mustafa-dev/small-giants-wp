@@ -84,6 +84,9 @@
       {"id": "lost-heading", "stack": ["headerTitle", "headerReset"], "root": ".sgs-account__header--lost .sgs-account__header-title", "as": "margin-bottom", "own": 12},
       {"id": "reset-error", "stack": ["resetErrorField", "resetErrorLine"], "base": ["resetRow", "resetSubmit"], "root": ".sgs-account__wc form.lost_reset_password p.sgs-account__reset-error", "as": "margin-top", "own": 0},
       {"id": "empty-words", "stack": ["ordersEmptyTextType", "empty-state"], "root": ".sgs-account__orders-empty .sgs-account__orders-empty-text", "as": "margin-bottom", "own": 20},
+      {"id": "address-actions", "stack": ["addressPostcodeInput", "addressSaveButton"], "root": ".sgs-account__addr-form .sgs-account__addr-actions", "as": "margin-top", "own": 6},
+      {"id": "details-opt-in", "shows": "detailsOptIn", "tag": "input", "css": { ".sgs-account__marketing-opt-in > label": { "margin-bottom": "0" } }},
+      {"id": "details-actions", "shows": "accountSave", "tag": "button", "css": { ".sgs-account__card-actions > button": { "margin-bottom": "0" } }},
       {
         "id": "address-labels",
         "shows": "addressLine1Field",

@@ -214,6 +214,10 @@ if ( ! function_exists( 'sgs_account_order_detail_html' ) ) {
 		$date = sgs_account_order_date( $order, $attributes );
 		$num  = sgs_account_order_number( $order, $attributes );
 		$fill = static function ( string $template ) use ( $date, $num, $order ): string {
+			// An order with no delivery method drops the divider that stands before it ("Placed 19 December · ").
+			if ( '' === trim( (string) $order->get_shipping_method() ) ) {
+				$template = (string) preg_replace( '/\s*[·•|,–-]?\s*\{method\}/u', '', $template );
+			}
 			return strtr(
 				esc_html( $template ),
 				array(

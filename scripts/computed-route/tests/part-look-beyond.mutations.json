@@ -107,5 +107,6 @@
 		"replace": "property",
 		"why": "a count of two digits spills out of its circle"
 	},
-	{"file": "lib/part-look-beyond.mjs", "find": "'min-height' === property && first && ! drawn", "replace": "false", "why": "the theme's least height stays on a plain link"}
+	{"file": "lib/part-look-beyond.mjs", "find": "'min-height' === property && first && ! drawn", "replace": "false", "why": "the theme's least height stays on a plain link"},
+	{"file": "lib/part-look-beyond.mjs", "find": "reached.of === part && shownBy(", "replace": "false && shownBy(", "why": "a part read in every copy keeps its copies' disagreement"}
 ]

@@ -9,8 +9,8 @@
 //     framework database's setting_placements names for the part's settings (partSelector);
 //   - no placed setting paints the property there: none on the class, and none of a part read from the same draft element (`shares`);
 //   - the property is a paint, box or type look (WRITES): never a layout, a margin or a timing;
-//   - the block's own stylesheet does not already paint the value there, and an inherited look differs from the text round the block or the
-//     stylesheet states one on that class (needed);
+//   - the block's own stylesheet does not already paint the value there, and an inherited look differs from the text round the block or from the
+//     box the part sits in (`apart`, lib/part-holder.mjs), or the stylesheet states one on that class (needed);
 //   - a border's style and colour belong to a line the part draws: its width is written here, or (for the colour) a setting holds it.
 // `beyondSettings` in data/part-live-selectors.json names a part whose look has a second live home no setting reaches (the order page's
 // status badge, which the badge settings do not paint) or whose element has no setting at all; part-look.mjs reads every look of those.
@@ -35,7 +35,7 @@ const SIZED = new Set( [ 'width', 'min-width', 'height', 'min-height', 'transfor
 const HOVERED = new Set( [ 'background-color', 'color', 'border-color', 'box-shadow', 'text-decoration', 'transform', 'opacity' ] );
 const mayWrite = ( look ) => ( 'hover' === look.state ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
-export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
+export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const CORNERS = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
@@ -122,15 +122,16 @@ function rootText( styles, property ) {
 	return 'letter-spacing' === property && 'normal' === v ? '0' : String( v );
 }
 
-// Whether a look needs writing: `own` is what the block's stylesheet states on the class, `roots` the computed styles round the block per width.
-export function needed( { property, values, own, roots } ) {
+// Whether a look needs writing: `own` is what the block's stylesheet states on the class, `roots` the computed styles round the block per width,
+// `apart` whether the draft draws the part's look apart from the box it sits in.
+export function needed( { property, values, own, roots, apart = false } ) {
 	const said = familyOf( property ).filter( ( p ) => undefined !== own[ p ] );
 	const all = Object.entries( values );
 	if ( 1 === said.length && said[ 0 ] === property && all.every( ( [ , v ] ) => sameText( own[ property ], v ) ) ) {
 		return false;
 	}
 	if ( INHERITED.has( property ) ) {
-		return said.length > 0 || ! all.every( ( [ w, v ] ) => sameText( rootText( roots?.[ w ], property ), v ) );
+		return said.length > 0 || apart || ! all.every( ( [ w, v ] ) => sameText( rootText( roots?.[ w ], property ), v ) );
 	}
 	// A clear ground is read only where the live block paints one (lib/part-own-paint.mjs, or the locator's keepInitial).
 	if ( 'background-color' === property && all.some( ( [ , v ] ) => 'transparent' === v ) ) {
@@ -332,7 +333,7 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			}
 			keys.forEach( ( k ) => taken.add( k ) );
 			const own = cls ? stated( sheet( block ), cls ) : {};
-			if ( ! look.direct && ( ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } ) || ! needed( { property: look.property, values, own, roots } ) ) ) {
+			if ( ! look.direct && ( ! lineDrawn( { property: look.property, looks: list.filter( ( l ) => !! l.beyond === !! look.beyond ), part: look.part, widthHeld: held.has( 'border-width' ), own } ) || ! needed( { property: look.property, values, own, roots, apart: look.apart } ) ) ) {
 				continue;
 			}
 			const written = Object.fromEntries( Object.entries( values ).map( ( [ w, v ] ) => [ w, tokenised( look.property, v, snapshot ).value ] ) );

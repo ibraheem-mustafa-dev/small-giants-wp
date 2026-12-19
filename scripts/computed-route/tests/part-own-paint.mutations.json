@@ -70,5 +70,11 @@
 		"find": "'a' === tag ? { textDecoration: 'underline' } : {}",
 		"replace": "{}",
 		"why": "WordPress's own link underline is forgotten"
-	}
+	},
+	{"file": "lib/part-own-paint.mjs", "find": "\t'border-top-width': LINE( 'top' ),\n", "replace": "", "why": "a line above a row is no look of the block's"},
+	{"file": "lib/part-own-paint.mjs", "find": "if ( /^border-(top-|bottom-)?width$/.test( property ) ) {", "replace": "if ( 'border-width' === property ) {", "why": "a side with no line counts as one"},
+	{"file": "lib/part-own-paint.mjs", "find": "...blocksOn( s, block ).flatMap( ( b ) => sheet( b ) )", "replace": "", "why": "a button inside a card has no look of its own"},
+	{"file": "lib/part-own-paint.mjs", "find": "\t'max-width': [ 'max-width' ],\n", "replace": "", "why": "the block's own width cap stays on a card the draft does not cap"},
+	{"file": "lib/part-own-paint.mjs", "find": " || ( 'max-width' === property && '100%' === v )", "replace": "", "why": "a cap of the whole room counts as a cap"},
+	{"file": "lib/fill-part-look.mjs", "find": "'max-width': '100%' }[ property ]", "replace": "}[ property ]", "why": "nothing is written for a card the draft does not cap"}
 ]

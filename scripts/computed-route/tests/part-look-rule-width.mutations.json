@@ -13,14 +13,14 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": " || /^(none|hidden)$/.test( s( `border-${ side }-style` ) ) ? null : width;",
-		"replace": " ? null : width;",
+		"find": "width > 0 && ! /^(none|hidden)$/.test( s( `border-${ side }-style` ) );",
+		"replace": "width > 0;",
 		"why": "a rule whose style is none is written with its computed width"
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "return null === width || width <= 0 ||",
-		"replace": "return null === width ||",
+		"find": "null !== width && width > 0 &&",
+		"replace": "null !== width &&",
 		"why": "a zero-width solid rule is written as 0"
 	},
 	{
@@ -28,5 +28,7 @@
 		"find": "'border-width': [ 'border-width', 'border-top-width', 'border-bottom-width', 'border',",
 		"replace": "'border-width': [ 'border-width', 'border',",
 		"why": "a part holding a side's rule width is reported as lacking a border width setting"
-	}
+	},
+	{"file": "lib/fill-part-look.mjs", "find": "return drawn ? width : keep &&", "replace": "return drawn ? width : false &&", "why": "the block's own line stays where the draft draws none"},
+	{"file": "lib/fill-part-look.mjs", "find": " ? 0 : null;\n\t\t\t}\n\t\t\t// A glyph", "replace": " ? 0 : 0;\n\t\t\t}\n\t\t\t// A glyph", "why": "every rule the draft does not draw is written 0"}
 ]

@@ -67,8 +67,8 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "return said.length > 0 || ! all.every( ( [ w, v ] )",
-		"replace": "return ! all.every( ( [ w, v ] )",
+		"find": "return said.length > 0 || apart || ! all.every( ( [ w, v ] ) =>",
+		"replace": "return apart || ! all.every( ( [ w, v ] ) =>",
 		"why": "a stylesheet's own text colour keeps"
 	},
 	{

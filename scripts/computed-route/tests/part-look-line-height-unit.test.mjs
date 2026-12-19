@@ -40,3 +40,12 @@ test( 'MUST FAIL: a letter spacing beside a unit setting with no stored default 
 	assert.deepEqual( [ value, unit || 'em' ], [ 0.1, 'em' ] );
 	assert.equal( out.writes.find( ( x ) => 'sgsItemNameFontSize' === x.attr )?.value, 19, 'a size beside an absent unit stays the px count' );
 } );
+
+test( 'MUST FAIL: a line height with no unit setting beside it is written as the ratio, the one form such a setting paints', () => {
+	const block = 'sgs/form-field-textarea';
+	const own = db.prepare( "SELECT * FROM block_attributes WHERE block_slug = ? AND attr_name = 'inputLineHeight'" ).all( block );
+	const part = own[ 0 ].css_element;
+	const out = buildLook( { block, rows: own, names: [ 'inputLineHeight' ], locators: { anchors: {}, parts: { [ part ]: { from: 'page', match: {} } } }, reads: { [ part ]: reads[ PART ] }, snapshot, resolver: partResolver( { block, cal: { elements: { '': {} }, settings: { inputLineHeight: setting( 'line-height' ) } }, db, snapshot } ) } );
+	const held = out.writes.find( ( x ) => 'inputLineHeight' === x.attr )?.value;
+	assert.equal( held, '1.2', `22.8 / 19, never "22.8px" (got ${ JSON.stringify( held ) })` );
+} );

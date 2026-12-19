@@ -85,7 +85,7 @@
 			"authTabOpen": { "selector": ".sgs-account__auth-tab[aria-selected=\"true\"]", "whole": true, "sized": [ "transform" ] },
 			"cardBox": ".sgs-account__orders-list .sgs-account__order",
 			"detailsFormBox": ".sgs-account__card.sgs-account__edit-card",
-			"detailsOptInLabel": { "selector": ".sgs-account__marketing-opt-in > label", "like": "detailsPhoneLabel" },
+			"detailsOptInLabel": { "selector": ".sgs-account__marketing-opt-in > label", "like": "detailsPhoneLabel", "sized": [ "min-height" ] },
 			"accountSave": { "selector": ".woocommerce-EditAccountForm button[type=\"submit\"]", "whole": true, "sized": [ "min-height" ] },
 			"detailsPasswordSave": { "selector": ".woocommerce-EditAccountForm button.sgs-account__save-password", "like": "accountSave" },
 			"addressSaveButton": { "selector": ".sgs-account__addr-form button[name=\"save_address\"]", "whole": true, "sized": [ "min-height" ] },
@@ -93,9 +93,8 @@
 			"chip": ".sgs-account__od-status",
 			"orderStep": {
 				"selector": ".sgs-account__od-step",
-				"split": {
-					"background-color": ".sgs-account__od-step--done"
-				},
+				"split": { "background-color": ".sgs-account__od-step--done" },
+				"reached": { "of": "orderStep", "selector": ".sgs-account__od-step--done" },
 				"odd": ".sgs-account__od-step[aria-current=\"step\"]"
 			},
 			"orderStepBar": {
@@ -113,11 +112,15 @@
 					"selector": ".sgs-account__od-step:nth-child({n}) .sgs-account__od-step-bar"
 				}
 			},
-			"orderStepLabel": ".sgs-account__od-step > span:nth-child(2)",
+			"orderStepLabel": {
+				"selector": ".sgs-account__od-step > span:nth-child(2)",
+				"reached": { "of": "orderStepLabel", "selector": ".sgs-account__od-step--done > span:nth-child(2)" }
+			},
 			"orderStepNote": ".sgs-account__od-step-note",
 			"orderItemsHeading": ".sgs-account__od-items-title",
 			"orderItem": ".sgs-account__od-item",
 			"orderItemPhoto": ".sgs-account__od-item-photo",
+			"orderItemName": ".sgs-account__od-item-name",
 			"orderItemTotal": ".sgs-account__od-item-total",
 			"orderDetailBox": ".sgs-account__od-box",
 			"orderDetailTotalBox": ".sgs-account__od-box:not(.sgs-account__od-box--text)",
@@ -147,12 +150,17 @@
 				]
 			},
 			"addressCard": {
-				"first": ".sgs-account__addr:first-child"
+				"first": ".sgs-account__addr:first-child:not(.sgs-account__addr--empty)"
 			},
 			"addressAdd": {
 				"selector": ".sgs-account__addr--empty",
 				"like": "addressCard",
 				"leave": ["padding", "font-weight", "font-size"]
+			},
+			"addressAddWords": {
+				"selector": ".sgs-account__addr--empty a.sgs-account__addr-edit",
+				"whole": true,
+				"leave": ["background-color", "border-width", "border-style", "border-color", "border-radius", "box-shadow", "padding"]
 			},
 			"addressCancel": {
 				"selector": ".sgs-account__wc .sgs-account__addr-actions a.sgs-account__addr-cancel",

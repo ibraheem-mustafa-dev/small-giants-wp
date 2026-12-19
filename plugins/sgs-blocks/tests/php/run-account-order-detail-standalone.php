@@ -47,7 +47,7 @@ class Fake_Order {
 	function get_order_number() { return 'EC-1700'; }
 	function get_id() { return 1700; }
 	function get_date_created() { return new Fake_Date(); }
-	function get_shipping_method() { return 'pickup_location' === $this->method ? 'Local pickup' : 'Royal Mail'; }
+	function get_shipping_method() { return array( 'pickup_location' => 'Local pickup', '' => '' )[ $this->method ] ?? 'Royal Mail'; }
 	function get_shipping_methods() { return array( new Fake_Method( $this->method ) ); }
 	function get_items() { return array( new Fake_Item() ); }
 	function get_formatted_line_subtotal( $i ) { return '£248'; }
@@ -102,6 +102,7 @@ $has  = function_exists( 'sgs_account_order_detail_html' );
 $html = $has ? sgs_account_order_detail_html( new Fake_Order(), $all ) : '';
 ok( false !== strpos( $html, 'sgs-account__od-back' ) && false !== strpos( $html, '>All orders<' ), 'the back link prints with its label' );
 ok( false !== strpos( $html, 'Placed 2 October 2026 · Royal Mail' ) && false !== strpos( $html, '#EC-1700' ), 'the heading and the placed line fill their tokens' );
+ok( $has && false !== strpos( sgs_account_order_detail_html( new Fake_Order( 'processing', '' ), $all ), 'Placed 2 October 2026</p>' ), 'an order with no delivery method drops the divider before it' );
 ok( 3 === preg_match_all( '/<li class="sgs-account__od-step/', $html ), 'a step with no label is left out (three steps from three labels)' );
 ok( false !== strpos( $html, 'aria-current="step"' ), 'the current step is marked' );
 ok( false !== strpos( $html, 'sgs-account__od-item-brand">Ray-Ban' ) && false !== strpos( $html, 'Tinted to match' ) && false !== strpos( $html, '£248' ), 'the item row carries brand, name, options and total' );

@@ -13,7 +13,8 @@
 //   hover      where the part's hover is written when its resting look is its settings' (lib/part-look-hover-css.mjs)
 //   odd        the selector of the one copy the draft draws apart from the others (the current step's shadow)
 //   reached    { of, selector }: the state the part's first copy is always in (an order's first step is reached). A look every copy of `of` shares is
-//              the part's; one they do not is written for that state from the first copy, and for the part from the copies that differ
+//              the part's; one they do not is written for that state from the first copy, and for the part from the copies that differ. `of` is
+//              the part itself where every copy of it is read
 //   fills      the part whose width it shares when it fills its box: it is then drawn right across, its words in the middle
 //   glyphs     { of, selector }: the sign each copy of `of` holds (a tick in each step's disc), drawn on the copy in the same place
 // Pure: the located instances in, rows in lib/fill-part-look.mjs::cssLooksOf's shape out (`direct`: written whatever the block's stylesheet states).
@@ -115,7 +116,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	for ( const look of looks.filter( ( l ) => ! leave.includes( l.property ) ) ) {
 		const others = reached ? apart( look.property ) : [];
 		if ( others.length ) {
-			put( look, { selector: reached.selector } );
+			put( ( reached.of === part && shownBy( look.property, Object.fromEntries( Object.entries( instances ).map( ( [ w, l ] ) => [ w, l.slice( 0, 1 ) ] ) ) ) ) || look, { selector: reached.selector } );
 			put( shownBy( look.property, Object.fromEntries( Object.entries( states ).map( ( [ w, l ] ) => [ w, l.filter( ( c, n ) => others.includes( n ) ) ] ) ) ) ?? { property: look.property, draft: { [ WIDEST ]: NOTHING[ look.property ] ?? null } } );
 			continue;
 		}

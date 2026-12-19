@@ -344,10 +344,11 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	text-underline-offset: 0.15em;
 }
 
-/* -- Create-account form: WooCommerce's password strength bar and its hint, hidden when the design has neither (registerHidePasswordStrength) ------- */
+/* -- Create-account form: WooCommerce's password strength bar and its hint, hidden when the design has neither (registerHidePasswordStrength).
+   WooCommerce's script shows the bar with an inline display, which only an important rule stands above. ------- */
 .sgs-account--no-password-strength .woocommerce-password-strength,
 .sgs-account--no-password-strength .woocommerce-password-hint {
-	display: none;
+	display: none !important;
 }
 
 /* -- Account details, two-cards option (accountDetailsCards): one form, two cards (details, then password change), each ending in its own Save button ------- */
@@ -518,7 +519,12 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	margin-inline: auto;
 }
 
-/* A lost-password view on the sign-in page's layout sits in the sign-in card, so its form draws no frame of its own. */
+/* A lost-password view on the sign-in page's layout sits in the sign-in card, so its form draws no frame of its own. The card fills the
+   view, whose width is the view's own setting (resetFormMaxWidth), not the signed-out card's. */
+.sgs-account__auth-card.sgs-account__lost-card {
+	max-width: none;
+}
+
 .sgs-account__lost-card form.woocommerce-ResetPassword {
 	max-width: none;
 	padding: 0;

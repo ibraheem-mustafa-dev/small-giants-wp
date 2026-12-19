@@ -208,7 +208,7 @@ export function gridCss( tree, content = null ) {
 	};
 	put( tree, { r: 1, c: 1, rows: rowsOf( tree ), cols: total }, held, 'stretch', { x: 0, y: 0 } );
 	return {
-		own: { display: 'grid', 'grid-template-columns': tracks.every( Boolean ) ? ( 1 === total ? 'minmax(0, 1fr)' : `repeat(${ total }, minmax(0, 1fr))` ) : tracks.map( ( t ) => ( t ? 'minmax(0, 1fr)' : 'auto' ) ).join( ' ' ), gap: '0' === px( gap ) ? '0' : `0 ${ px( gap ) }`, 'align-items': 'start' },
+		own: { display: 'grid', 'grid-template-columns': tracks.every( Boolean ) ? ( 1 === total ? 'minmax(0, 1fr)' : `repeat(${ total }, minmax(0, 1fr))` ) : tracks.map( ( t ) => ( t ? 'minmax(0, 1fr)' : 'auto' ) ).join( ' ' ), gap: '0' === px( gap ) ? '0' : `0 ${ px( gap ) }`, 'align-items': 'start', 'align-content': 'start' },
 		kids,
 	};
 }

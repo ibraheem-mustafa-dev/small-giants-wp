@@ -1,7 +1,7 @@
 // `line-height: normal` on a form control (EC-220: Eye Care's contact form message box, <textarea rows="5"> at line-height normal, 120px tall;
 // the clone's box kept the theme's 1.5 and came out 143px). sgs/form-field-textarea holds its line height as a free CSS string
 // (`inputLineHeight`), so the keyword is the draft's own value and Fill writes it when no line box was measured (`normalLineHeight`);
-// a measured line box is still written as that length. A setting that stores a number or a per-device number (sgs/button's `lineHeight`)
+// a measured line box is written as its share of the font size, because the block prints a plain number or `normal` and nothing else. A setting that stores a number or a per-device number (sgs/button's `lineHeight`)
 // cannot print the keyword, so there it stays an unmapped row ("normal cannot be held").
 // Inputs: the draft textarea's own read (tests/fixtures/fix-R040/, the saved inventory's resolved styles) with the Eye Care
 // sgs/form-field-textarea record, and the real sgs/button records of Mama's and Indus for the numeric-setting control.
@@ -51,12 +51,14 @@ test( 'the keyword is written once, as the input part\'s value, and no unmapped 
 	assert.deepEqual( out.unmapped.filter( ( r ) => 'line-height' === r.property && /cannot be held/.test( r.reason ) ), [] );
 } );
 
-test( 'a draft textarea with a drawn line height of 24px writes that length, not the keyword', () => {
-	assert.equal( textarea( { ...draft.resolved[ 1440 ], 'line-height': '24px' } ).attrs.inputLineHeight, '24px' );
+const share = ( px ) => String( Math.round( 1000 * px / parseFloat( draft.resolved[ 1440 ][ 'font-size' ] ) ) / 1000 );
+
+test( 'a draft textarea with a drawn line height of 24px writes its share of the font size, not the keyword', () => {
+	assert.equal( textarea( { ...draft.resolved[ 1440 ], 'line-height': '24px' } ).attrs.inputLineHeight, share( 24 ) );
 } );
 
-test( 'a measured line box is still written as that length (the keyword is for an unmeasured one)', () => {
-	assert.equal( textarea( draft.resolved[ 1440 ], 17.25 ).attrs.inputLineHeight, '17.25px' );
+test( 'a measured line box is written as its share too (the keyword is for an unmeasured one)', () => {
+	assert.equal( textarea( draft.resolved[ 1440 ], 17.25 ).attrs.inputLineHeight, share( 17.25 ) );
 } );
 
 test( 'control: a draft line height equal to the calibrated default (1.5 at 15px, 22.5px) writes nothing', () => {

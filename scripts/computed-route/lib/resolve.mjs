@@ -359,8 +359,12 @@ function formatValue( { prop, raw, def, unit, fontPx, forms, prefer, snapshot, l
 		// A string setting beside its unit setting holds the number as text ("37").
 		return { value: [].concat( def?.type || [] ).includes( 'string' ) && ! [].concat( def?.type || [] ).includes( 'number' ) ? String( n ) : n };
 	}
-	// A setting typed number alone holds the px count ("0"), never "0px": the editor refuses a string in a number setting.
 	const types = [].concat( def?.type || [] );
+	// A line height with no unit setting beside it is its share of the font size: such a setting takes a plain number and paints nothing for a length.
+	if ( 'line-height' === prop && fontPx > 0 ) {
+		return { value: types.includes( 'string' ) && ! types.includes( 'number' ) ? String( round( px / fontPx ) ) : round( px / fontPx ) };
+	}
+	// A setting typed number alone holds the px count ("0"), never "0px": the editor refuses a string in a number setting.
 	return { value: types.includes( 'number' ) && ! types.includes( 'string' ) ? round( px ) : `${ round( px ) }px` };
 }
 

@@ -10,5 +10,6 @@
 	{"file": "lib/part-layout.mjs", "find": "return new Set( [ w.length - 1 ] );", "replace": "return new Set( [ 0 ] );", "why": "a badge beside a title is pushed to the far side"},
 	{"file": "lib/part-layout.mjs", "find": "pushed ? gaps.indexOf( widest ) :", "replace": "", "why": "the widest part takes the room of a pushed row"},
 	{"file": "lib/part-layout.mjs", "find": "const beside = rowsOf( n ) < at.rows;", "replace": "const beside = false;", "why": "a column beside a longer one does not line up with it"},
-	{"file": "lib/part-layout.mjs", "find": "boxes.some( ( b ) => ! near( b.w, boxes[ 0 ].w ) ) ? null :", "replace": "false ? null :", "why": "unequal boxes are read as equal columns"}
+	{"file": "lib/part-layout.mjs", "find": "boxes.some( ( b ) => ! near( b.w, boxes[ 0 ].w ) ) ? null :", "replace": "false ? null :", "why": "unequal boxes are read as equal columns"},
+	{"file": "lib/part-layout.mjs", "find": ", 'align-content': 'start' }", "replace": " }", "why": "a card stretched beside a taller one spreads its rows"}
 ]

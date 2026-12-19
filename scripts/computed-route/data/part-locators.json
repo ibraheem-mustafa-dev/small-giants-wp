@@ -5942,6 +5942,11 @@
 					"sameViewAs": "addressCard",
 					"match": {"control": true, "boxed": true, "text": "words", "besideAnchor": "addressCards"}
 				},
+				"addressAddWords": {
+					"_comment": "The words of that control, which the live card draws as its own link.",
+					"sameAs": "addressAdd",
+					"sameViewAs": "addressCard"
+				},
 				"addressCardBeside": {
 					"_comment": "Any other address card still drawn while one is edited.",
 					"sameAs": "addressCards",

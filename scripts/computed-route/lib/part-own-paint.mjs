@@ -13,6 +13,7 @@ const NOTHING = /^(none|normal|transparent|initial|inherit|unset|revert|revert-l
 // The properties worked out here, each with the declarations that state it. Margins are left to the locators: a draft that spaces its parts with a
 // gap has margins of 0, and writing those takes away a space the block draws with its own margin. So are transforms: a block's own stylesheet states one
 // to hide or slide a part, not to draw it.
+const LINE = ( s ) => [ 'border', 'border-width', `border-${ s }`, `border-${ s }-width`, 'border-block', `border-block-${ 'top' === s ? 'start' : 'end' }` ];
 const STATED_BY = {
 	'text-transform': [ 'text-transform' ],
 	'letter-spacing': [ 'letter-spacing' ],
@@ -23,10 +24,13 @@ const STATED_BY = {
 	'background-color': [ 'background', 'background-color' ],
 	'border-radius': [ 'border-radius' ],
 	'border-width': [ 'border', 'border-width', ...SIDES.flatMap( ( s ) => [ `border-${ s }`, `border-${ s }-width` ] ), 'border-block', 'border-inline' ],
+	'border-top-width': LINE( 'top' ),
+	'border-bottom-width': LINE( 'bottom' ),
 	'box-shadow': [ 'box-shadow' ],
 	padding: [ 'padding', ...SIDES.map( ( s ) => `padding-${ s }` ), 'padding-block', 'padding-inline', 'padding-block-start', 'padding-block-end', 'padding-inline-start', 'padding-inline-end' ],
 	gap: [ 'gap', 'row-gap', 'column-gap' ],
 	'min-height': [ 'min-height' ],
+	'max-width': [ 'max-width' ],
 	opacity: [ 'opacity' ],
 	'background-image': [ 'background-image' ],
 };
@@ -42,13 +46,13 @@ function settled( value ) {
 }
 
 // Whether a declared value paints something: every word of it is not a zero, a keyword for nothing, or empty. A border with no line or no width,
-// an opacity of 1 and a `var()` with no fallback paint nothing. An opacity of 0 is one of the zeros: it hides a part that is closed, which is no look of it.
+// an opacity of 1, a width cap of 100% and a `var()` with no fallback paint nothing. An opacity of 0 is one of the zeros: it hides a part that is closed, which is no look of it.
 export function paints( property, value ) {
 	const v = settled( value );
-	if ( '' === v || ( 'opacity' === property && 1 === Number( v ) ) ) {
+	if ( '' === v || ( 'opacity' === property && 1 === Number( v ) ) || ( 'max-width' === property && '100%' === v ) ) {
 		return false;
 	}
-	if ( 'border-width' === property ) {
+	if ( /^border-(top-|bottom-)?width$/.test( property ) ) {
 		const words = v.split( /\s+/ );
 		return ! words.some( ( x ) => /^(none|hidden)$/.test( x ) ) && words.some( ( x ) => /^\.?\d/.test( x ) && ! NOTHING.test( x ) );
 	}
@@ -107,6 +111,12 @@ export function defaultPaints( rows, part ) {
 	return OWN_PAINT.filter( ( p ) => rows.some( ( r ) => part === r.css_element && p === r.css_property && ! r.css_state && some( p, value( r.default_value ) ) ) );
 }
 
+// The blocks whose elements a live selector ends on, beside `block` itself: a button printed inside an account card (`.sgs-button`) keeps the
+// button block's own floor and padding.
+export function blocksOn( selector, block ) {
+	return [ ...new Set( wordsOf( lastOf( selector ) ).classes.map( ( c ) => /^sgs-([a-z0-9]+(?:-[a-z0-9]+)*)(?:__|--|$)/.exec( c )?.[ 1 ] ).filter( Boolean ).map( ( s ) => `sgs/${ s }` ) ) ].filter( ( b ) => b !== block );
+}
+
 // The markup a block prints, as the text of its PHP files (its own folder and its includes folder).
 export function markupOf( repo, short ) {
 	const plugin = path.join( repo, 'plugins', 'sgs-blocks' );
@@ -140,7 +150,7 @@ export function withOwnPaint( { parts, block, selectors = {}, beyond = {}, rows 
 	const rules = sheet( block );
 	const placesOf = ( name ) => [ selectors[ name ], 'string' === typeof beyond[ name ] ? beyond[ name ] : beyond[ name ]?.selector ].filter( Boolean );
 	return Object.fromEntries( Object.entries( parts ).map( ( [ name, loc ] ) => {
-		const own = [ ...new Set( [ ...( loc.keepInitial || [] ), ...placesOf( name ).flatMap( ( s ) => [ ...sheetPaints( rules, s ), ...( site.length ? sitePaints( tagOf( s, markup ), site ) : [] ) ] ), ...defaultPaints( rows, name ) ] ) ];
+		const own = [ ...new Set( [ ...( loc.keepInitial || [] ), ...placesOf( name ).flatMap( ( s ) => [ ...sheetPaints( [ ...rules, ...blocksOn( s, block ).flatMap( ( b ) => sheet( b ) ) ], s ), ...( site.length ? sitePaints( tagOf( s, markup ), site ) : [] ) ] ), ...defaultPaints( rows, name ) ] ) ];
 		return [ name, own.length && 'object' === typeof loc ? { ...loc, keepInitial: own } : loc ];
 	} ) );
 }

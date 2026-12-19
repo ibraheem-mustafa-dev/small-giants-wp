@@ -33,7 +33,7 @@ test( 'a stated arrangement loses the parts not drawn and folds what is left', (
 
 test( 'the grid draws the arrangement: tracks, cells and the space above each part', () => {
 	const { own, kids } = gridCss( arrange( ORDER ), FRAME );
-	assert.deepEqual( own, { display: 'grid', 'grid-template-columns': 'auto minmax(0, 1fr) auto', gap: '0 10px', 'align-items': 'start' } );
+	assert.deepEqual( own, { display: 'grid', 'grid-template-columns': 'auto minmax(0, 1fr) auto', gap: '0 10px', 'align-items': 'start', 'align-content': 'start' } );
 	assert.equal( kids.number[ 'grid-area' ], '1 / 1 / span 1 / span 1' );
 	assert.equal( kids.badge[ 'grid-area' ], '1 / 2 / span 1 / span 1' );
 	assert.equal( kids.badge[ 'align-self' ], 'center' );

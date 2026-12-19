@@ -16,5 +16,6 @@
 		"find": "{ 'line-height': '', 'letter-spacing': 'em' }",
 		"replace": "{ 'line-height': '' }",
 		"why": "a letter spacing's unit with no stored default is taken as px, though the block reads it as em, so the letters fly apart"
-	}
+	},
+	{"file": "lib/resolve.mjs", "find": "if ( 'line-height' === prop && fontPx > 0 ) {", "replace": "if ( false ) {", "why": "a setting that takes a plain number is given pixels, so it paints nothing"}
 ]

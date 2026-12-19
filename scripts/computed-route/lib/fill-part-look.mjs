@@ -17,6 +17,7 @@
 //     written all the same.
 //   - A look the located element carries that no setting of its part holds is `noSetting`, shaped for a Custom CSS writer:
 //     block, part, the look table's selector for the part where it has one, the CSS property, the draft value per width.
+import { apartFromHolder } from './part-holder.mjs';
 import { beyondLooks } from './part-look-beyond.mjs';
 import { deltaE, parseColour, parseLength, round, snapColour, snapFontFamily, toHex } from './normalise.mjs';
 import { PX_TOL, SCALE_TOL } from './css-equivalence/tolerance.mjs';
@@ -198,11 +199,13 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 		}
 		case 'length': {
 			// The width of one side's rule (a link's bottom rule that replaces its underline): drawn only where that side has a style and a
-			// width. A rule setting written 0 would also drop an underline the draft draws as text decoration.
+			// width. A rule the live block draws there by itself (keepInitial) is 0 where the draft draws none, unless the draft underlines the words:
+			// a rule setting written 0 would also drop an underline drawn as text decoration.
 			if ( /^border-(top|bottom)-width$/.test( property ) ) {
 				const side = property.split( '-' )[ 1 ];
 				const width = px( s( property ) );
-				return null === width || width <= 0 || /^(none|hidden)$/.test( s( `border-${ side }-style` ) ) ? null : width;
+				const drawn = null !== width && width > 0 && ! /^(none|hidden)$/.test( s( `border-${ side }-style` ) );
+				return drawn ? width : keep && ! /underline/.test( `${ s( 'text-decoration-line' ) } ${ s( 'text-decoration' ) }` ) ? 0 : null;
 			}
 			// A glyph the draft draws as text where the live block draws a drawing (glyphInk): the live glyph's size is the one whose ink fills
 			// the draft glyph's ink box (the box of the text itself, not the button around it).
@@ -219,8 +222,9 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( SIZES.has( property ) ) {
 				const stated = statedSize( property, s );
 				if ( ! stated ) {
-					// A minimum height the live block floors on its own (keepInitial) that the draft states none for: the draft's is 0.
-					return keep && 'min-height' === property ? 0 : null;
+					// A minimum height the live block floors on its own (keepInitial) that the draft states none for: the draft's is 0. A width it
+					// caps on its own: the draft's part fills its room.
+					return keep ? { 'min-height': 0, 'max-width': '100%' }[ property ] ?? null : null;
 				}
 				if ( '100%' === stated.text && ! stated.own && ( 'max-width' === property || 'width' === property ) ) {
 					return '100%';
@@ -948,10 +952,11 @@ export function sharedParts( reads ) {
 
 // The looks of a surface no setting of its block holds, for lib/fill-part-css.mjs: the build's own rows with the part's live selector, then
 // every look of the parts data/part-live-selectors.json `beyondSettings` names, whose settings do not reach that place (lib/part-look-beyond.mjs); a part written whole there has no second rule from its own rows.
-// `at` is the draft elements the part was read from and `shares` the other parts read from any of them, whose settings may hold the look.
+// `apart` marks a look the draft draws differently from the box the part sits in. `at` is the draft elements the part was read from and `shares` the other parts read from any of them, whose settings may hold the look.
 export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} } ) {
 	const where = sharedParts( reads );
-	return [
+	const apart = apartFromHolder( reads );
+	const all = [
 		...Object.entries( beyond ).flatMap( ( [ part, entry ] ) => beyondLooks( { part, entry, reads, read: ( name, instances ) => noSettingFor( { block, part: name, partRows: [], instances, selector: null } ) } ).map( ( n ) => ( { block, ...n, ...where( part ) } ) ) ),
 		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) && ! beyond[ n.part ]?.whole ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
 		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => {
@@ -959,6 +964,7 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} }
 			return mark && live[ part ] ? [ { block, part, selector: live[ part ], property: ICON_MARK, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, mark ] ) ), state: 'rest', ...where( part ) } ] : [];
 		} ),
 	];
+	return all.map( ( l ) => ( apart( l.part, l.property ) ? { ...l, apart: true } : l ) );
 }
 
 // The look name of a drawing a draft element carries beside its words that the live block draws no mark for (data/part-locators.json `iconMark`).

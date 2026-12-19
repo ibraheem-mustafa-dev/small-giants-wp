@@ -2,7 +2,7 @@
 // nothing a look to write: an uppercase back link the draft draws in plain letters, a tan status pill the draft draws with no ground.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultPaints, paints, reaches, sheetPaints, sitePaints, tagOf, withOwnPaint } from '../lib/part-own-paint.mjs';
+import { blocksOn, defaultPaints, paints, reaches, sheetPaints, sitePaints, tagOf, withOwnPaint } from '../lib/part-own-paint.mjs';
 import { noSettingFor, primitive, readPart } from '../lib/fill-part-look.mjs';
 import { partResolver } from '../lib/part-look-resolve.mjs';
 
@@ -87,4 +87,26 @@ test( 'MUST FAIL without the site\'s element looks: a heading and a link keep wh
 	assert.deepEqual( sitePaints( 'h6', site ), [ 'text-transform' ] );
 	assert.deepEqual( sitePaints( 'a', [ { link: { typography: { textDecoration: 'none' } } } ] ), [], 'a site whose links are plain' );
 	assert.deepEqual( sitePaints( 'h2', [ ...site, { h2: { typography: { letterSpacing: '0' } } } ] ), [], 'the client\'s own look wins' );
+} );
+
+test( 'MUST FAIL: a line the block draws on one side is that side\'s own look, and a border with no line is none', () => {
+	assert.deepEqual( sheetPaints( [ rule( '.x__row--total', 'border-top: 1px solid var(--c, #e2e2e2)' ) ], '.x__row--total' ).sort(), [ 'border-top-width', 'border-width' ] );
+	assert.deepEqual( sheetPaints( [ rule( '.x__row', 'border-bottom: 2px dashed' ) ], '.x__row' ).sort(), [ 'border-bottom-width', 'border-width' ] );
+	assert.deepEqual( sheetPaints( [ rule( '.x__row', 'border-top: none' ) ], '.x__row' ), [] );
+	assert.deepEqual( sheetPaints( [ rule( '.x__row', 'border-top: 0 solid red' ) ], '.x__row' ), [], 'a line of no width' );
+} );
+
+test( 'MUST FAIL: an element of another block keeps that block\'s own look', () => {
+	assert.deepEqual( blocksOn( '.sgs-x__actions .sgs-button', 'sgs/x' ), [ 'sgs/button' ] );
+	assert.deepEqual( blocksOn( '.sgs-button .sgs-x__icon', 'sgs/x' ), [], 'only the element itself counts, and the block\'s own is read already' );
+	const sheet = ( b ) => ( 'sgs/button' === b ? [ rule( '.sgs-button', 'min-height: 48px' ) ] : [] );
+	const out = withOwnPaint( { parts: { go: { from: 'page' } }, block: 'sgs/x', beyond: { go: '.sgs-x__actions .sgs-button' }, sheet } );
+	assert.deepEqual( out.go.keepInitial, [ 'min-height' ] );
+} );
+
+test( 'MUST FAIL: a width the block caps by itself is written as the whole room where the draft states no cap', () => {
+	assert.deepEqual( sheetPaints( [ rule( '.x__card', 'max-width: var(--x-max, 40rem)' ) ], '.x__card' ), [ 'max-width' ] );
+	assert.deepEqual( sheetPaints( [ rule( '.x__card', 'max-width: 100%' ), rule( '.x__card', 'max-width: none' ) ], '.x__card' ), [], 'neither caps anything' );
+	assert.equal( primitive( 'max-width', { 'keep:initial': 'max-width' }, { css_property: 'max-width' } ), '100%' );
+	assert.equal( primitive( 'max-width', {}, { css_property: 'max-width' } ), null, 'a block with no cap of its own is left alone' );
 } );

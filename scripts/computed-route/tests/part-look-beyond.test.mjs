@@ -137,3 +137,14 @@ test( 'MUST FAIL: a control the draft gives no least height takes the theme\'s o
 	assert.deepEqual( at( {} ), { 1440: 0 } );
 	assert.equal( at( { 'decl:min-height': '44px' } )[ 1440 ], 20, 'a stated one is the box it draws' );
 } );
+
+test( 'MUST FAIL: a part whose every copy is read takes the reached look from its first copy and its own from the others', () => {
+	const entry = { selector: '.step', split: { 'background-color': '.step.done' }, reached: { of: 'p', selector: '.step.done' } };
+	const strict = ( part, instances ) => read( part, instances ).map( ( l ) => ( new Set( ( instances[ 1440 ] || [] ).map( ( i ) => i.looks[ l.property ] ) ).size > 1 ? { ...l, draft: { 1440: null }, conflicts: [ {} ] } : l ) );
+	const steps = every( [ inst( { color: '#111' } ), inst( { color: '#111' } ), inst( { color: '#777' } ) ] );
+	const out = beyondLooks( { part: 'p', entry, reads: { p: steps }, read: strict } );
+	assert.deepEqual( [ find( out, 'color', '.step.done' ).draft[ 1440 ], find( out, 'color', '.step.done' ).conflicts ], [ '#111', undefined ] );
+	assert.equal( find( out, 'color', '.step' ).draft[ 1440 ], '#777' );
+	const all = beyondLooks( { part: 'p', entry, reads: { p: every( [ inst( { 'background-color': '#ff0' } ), inst( { 'background-color': '#ff0' } ) ] ) }, read: strict } );
+	assert.deepEqual( all.map( ( l ) => l.selector ), [ '.step.done' ], 'a draft with every step reached still says whose ground it is' );
+} );
