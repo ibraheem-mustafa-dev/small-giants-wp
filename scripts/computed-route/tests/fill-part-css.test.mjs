@@ -4,8 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { cssValue, lineDrawn, needed, partCssWrites, partSelector, stated, textRound } from '../lib/fill-part-css.mjs';
-import { cssLooksOf } from '../lib/fill-part-look.mjs';
+import { cssValue, iconRule, lineDrawn, needed, partCssWrites, partSelector, stated, textRound } from '../lib/fill-part-css.mjs';
+import fs from 'node:fs';
+import { ICON_MARK, cssLooksOf, iconMarkOf } from '../lib/fill-part-look.mjs';
 
 const W = [ 1440, 768, 375 ];
 const at = ( v ) => Object.fromEntries( W.map( ( w ) => [ w, v ] ) );
@@ -34,7 +35,7 @@ const run = ( looks, over = {} ) => {
 	const flat = [ { name: 'sgs/container', attributes: {} }, { name: 'sgs/account', attributes: {} } ];
 	const nodes = [ { index: 0, name: 'sgs/container', parent: null, targets: [ { id: '0:', slot: '' } ] }, { index: 1, name: 'sgs/account', parent: 0, targets: [] }, ...( over.more || [] ) ];
 	const unmapped = over.unmapped ?? looks.map( ( l ) => ( { block: l.block, slot: l.part, property: l.property, reason: `part-look ${ l.surface }: a look the draft element carries and no setting of its part holds` } ) );
-	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) }, db: over.db ?? dbOf(), unmapped, cap: over.cap, sheet: () => SHEET } );
+	const r = partCssWrites( { looks, nodes, flat, refOf: ( n ) => n.name, reads: { widths: Object.fromEntries( W.map( ( w ) => [ w, { '0:': { styles: STYLES } } ] ) ) }, db: over.db ?? dbOf(), unmapped, cap: over.cap, sheet: () => over.sheet ?? SHEET } );
 	return { ...r, css: r.gaps.map( ( g ) => g.css ).join( ' ' ), account: flat[ 1 ] };
 };
 const look = ( part, property, value, over = {} ) => ( { surface: 'in', block: 'sgs/account', part, selector: `.sgs-account__${ part }`, property, draft: 'object' === typeof value && 1440 in value ? value : at( value ), ...over } );
@@ -146,4 +147,44 @@ test( 'a look names the draft elements it was read from and the parts that share
 	const [ l, ...more ] = cssLooksOf( { block: 'sgs/account', build: { noSetting: [ { part: 'form', property: 'padding', draft: at( null ) }, { part: 'form', property: 'color', state: 'hover' } ] }, live: { form: '.f' }, reads: { form: { 1440: [ i( 'E1' ) ] }, cell: { 375: [ i( 'E1' ), i( 'E2' ) ] }, far: { 1440: [ i( 'E3' ) ] } } } );
 	assert.equal( more.length, 0, 'a hover look is no resting one' );
 	assert.deepEqual( [ l.at, l.shares, l.selector ], [ [ 'E1' ], [ 'cell' ], '.f' ] );
+} );
+
+const LIVE = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ), 'utf8' ) ).beyondSettings[ 'sgs/account' ];
+
+test( 'MUST FAIL: the order page\'s totals box is written on its own selector, above the rule the boxes of plain words share', () => {
+	const r = run( [ look( 'orderDetailBox', 'font-size', 16, { beyond: true, selector: LIVE.orderDetailBox } ), look( 'orderDetailTotalBox', 'font-size', 14, { beyond: true, selector: LIVE.orderDetailTotalBox } ), look( 'orderDetailTotalBox', 'color', '#5E584F', { beyond: true, selector: LIVE.orderDetailTotalBox } ) ], { sheet: [ { selectors: [ '.sgs-account__od-box' ], body: 'font-size: 14px' } ] } );
+	assert.match( r.css, /& \.sgs-account__od-box\.sgs-account__od-box \{ font-size: 16px; \}/ );
+	assert.match( r.css, /& \.sgs-account__od-box\.sgs-account__od-box:not\(\.sgs-account__od-box--text\) \{ font-size: 14px; color: #5E584F; \}/i );
+} );
+
+const MARK = { side: 'before', w: 13, h: 13, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#000" stroke-width="2"></path></svg>' };
+
+test( 'MUST FAIL: a drawing the draft carries beside a part\'s words is drawn before them as a masked box in the text colour', () => {
+	const r = run( [ look( 'pill', ICON_MARK, MARK ) ] );
+	assert.match( r.css, /^& \.sgs-account__pill\.sgs-account__pill::before \{ content: ""; display: inline-block; flex: none; width: 13px; height: 13px; background-color: currentColor; -webkit-mask: url\("data:image\/svg\+xml,%3Csvg%20xmlns%3D/ );
+	assert.match( r.css, /M15%205l-7%207%207%207/ );
+	assert.doesNotMatch( r.css, /[<>']/ );
+	assert.equal( r.gaps.length, 1 );
+	assert.match( r.account.attributes.sgsCustomCss, /::before/ );
+	assert.match( run( [ look( 'pill', ICON_MARK, { ...MARK, side: 'after' } ) ] ).css, /::after \{/ );
+} );
+
+test( 'negative control: no drawing, or a class the block\'s own stylesheet already draws a mark on, writes nothing', () => {
+	assert.equal( run( [ look( 'pill', ICON_MARK, at( null ) ) ] ).writes.length, 0 );
+	assert.equal( run( [ look( 'pill', ICON_MARK, MARK ) ], { sheet: [ { selectors: [ '.sgs-account__pill::before' ], body: 'content: "x"' } ] } ).writes.length, 0 );
+	assert.equal( iconRule( 'a b; c', MARK ), null );
+	assert.equal( iconRule( '.x', { ...MARK, w: 0 } ), null );
+} );
+
+test( 'the drawing a part\'s instances all carry is read at 1440, and none when they differ or hold none', () => {
+	const m = ( v ) => ( { styles: { 'icon:mark': v } } );
+	const json = JSON.stringify( MARK );
+	assert.deepEqual( iconMarkOf( { 1440: [ m( json ), m( json ) ] } ), MARK );
+	assert.equal( iconMarkOf( { 1440: [ m( json ), m( '' ) ] } ), null );
+	assert.equal( iconMarkOf( { 1440: [ m( '' ) ] } ), null );
+	assert.equal( iconMarkOf( { 1440: [ m( '{bad' ) ] } ), null );
+	assert.equal( iconMarkOf( { 1440: [ m( JSON.stringify( { ...MARK, side: 'over' } ) ) ] } ), null );
+	const [ l ] = cssLooksOf( { block: 'sgs/account', build: { noSetting: [] }, live: { back: '.sgs-account__od-back' }, reads: { back: { 1440: [ m( json ) ] }, plain: { 1440: [ m( '' ) ] } } } );
+	assert.deepEqual( [ l.property, l.selector, l.draft[ 375 ].side ], [ ICON_MARK, '.sgs-account__od-back', 'before' ] );
+	assert.equal( cssLooksOf( { block: 'sgs/account', build: { noSetting: [] }, live: {}, reads: { back: { 1440: [ m( json ) ] } } } ).length, 0, 'a part with no live selector is not drawn' );
 } );

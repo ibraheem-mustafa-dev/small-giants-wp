@@ -129,9 +129,9 @@
 					],
 					"attrMap": {
 						"css:width": "markerSize",
-						"css:inset-inline-start": "markerOffset"
+						"css:margin-inline-end": "markerOffset"
 					},
-					"_note": "The CSS-drawn round dot beside each row of a bullet list, printed only when `markerSize` is set (otherwise the bullet is the browser's native disc). Its colour is the block-level `iconColour`; the text offset is the root's `markerOffset` (padding-inline-start on the list, the dot sits in that space)."
+					"_note": "The CSS-drawn round dot beside each row of a bullet list, printed only when `markerSize` is set (otherwise the bullet is the browser's native disc). Its colour is the block-level `iconColour`; the text starts `markerOffset` from the row's edge (the dot's end margin makes up the rest of that distance)."
 				},
 				"item": {
 					"label": "Each item row",

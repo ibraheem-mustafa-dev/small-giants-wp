@@ -79,7 +79,8 @@
 			"orderStep": ".sgs-account__od-step",
 			"orderStepBar": ".sgs-account__od-step--done .sgs-account__od-step-bar",
 			"orderItem": ".sgs-account__od-item",
-			"orderDetailBox": ".sgs-account__od-box"
+			"orderDetailBox": ".sgs-account__od-box",
+			"orderDetailTotalBox": ".sgs-account__od-box.sgs-account__od-box:not(.sgs-account__od-box--text)"
 		}
 	}
 }

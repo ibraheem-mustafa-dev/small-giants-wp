@@ -5,12 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
-import { listMarkerDecisions, dotOf, dotSettings } from '../lib/fill-list-marker.mjs';
+import { listMarkerDecisions, dotOf, dotOffset, dotSettings } from '../lib/fill-list-marker.mjs';
 
 const real = openDb();
 const BEFORE = 'sgs-icon-list__item::before';
 const row = ( setting, props, extra = {} ) => ( { setting, part: BEFORE, props: JSON.stringify( props ), state: '', tiers: '[]', kind: 'value', unproved: null, accepted: null, selector: '', setting_values: '[]', symbolic: null, ...extra } );
-const RECORD = [ row( 'borderColourGradient', [ 'background-color', 'background-image' ], { part: 'ROOT::before' } ), row( 'markerSize', [ 'background-color' ] ), row( 'markerSize', [ 'width' ] ), row( 'markerSize', [ 'height' ] ), row( 'markerOffset', [ 'inset' ] ), row( 'iconColour', [ 'background-color' ] ), row( 'markerType', [ 'background-color' ], { kind: 'switched-on' } ), row( 'iconColour', [ 'color' ], { part: 'sgs-icon-list__icon' } ) ];
+const RECORD = [ row( 'borderColourGradient', [ 'background-color', 'background-image' ], { part: 'ROOT::before' } ), row( 'markerSize', [ 'background-color' ] ), row( 'markerSize', [ 'width' ] ), row( 'markerSize', [ 'height' ] ), row( 'markerSize', [ 'margin' ] ), row( 'markerOffset', [ 'margin' ] ), row( 'iconColour', [ 'background-color' ] ), row( 'markerType', [ 'background-color' ], { kind: 'switched-on' } ), row( 'iconColour', [ 'color' ], { part: 'sgs-icon-list__icon' } ) ];
 const withRecord = ( rows ) => ( { prepare: ( sql ) => ( /setting_placements/.test( sql ) ? { all: () => rows } : /setting_record_blocks/.test( sql ) ? { get: () => ( { tested_no_paint: '[]', replaces_block: '[]', unvalued: '[]' } ) } : real.prepare( sql ) ) } );
 const db = withRecord( RECORD );
 
@@ -25,7 +25,8 @@ const run = ( reads, attributes = { items }, d = db ) => listMarkerDecisions( { 
 const val = ( r, attr ) => r.writes.find( ( w ) => w.attr === attr )?.value;
 
 test( 'MUST FAIL: the dot settings are the ones painting an item\'s ::before: width and height together, and the background', () => {
-	assert.deepEqual( dotSettings( db, 'sgs/icon-list' ), { size: 'markerSize', colour: 'iconColour' } );
+	assert.deepEqual( dotSettings( db, 'sgs/icon-list' ), { size: 'markerSize', colour: 'iconColour', offset: 'markerOffset' } );
+	assert.equal( dotSettings( withRecord( RECORD.filter( ( r ) => ! r.props.includes( 'margin' ) ) ), 'sgs/icon-list' ).offset, null, 'a block with no offset setting' );
 	assert.equal( dotSettings( withRecord( RECORD.filter( ( r ) => ! r.props.includes( 'height' ) ) ), 'sgs/icon-list' ), null, 'a setting that sets only a width is no dot size' );
 	assert.equal( dotSettings( withRecord( RECORD.filter( ( r ) => ! r.props.includes( 'width' ) && ! r.props.includes( 'height' ) ) ), 'sgs/icon-list' ), null );
 	assert.equal( dotSettings( withRecord( RECORD.map( ( r ) => ( { ...r, kind: 'switched-on' } ) ) ), 'sgs/icon-list' ), null, 'a setting that only switches the pseudo-element on takes no value' );
@@ -65,4 +66,17 @@ test( 'negative control: a block whose record has no dot placements, and a list 
 	const numbered = run( { [ MARK( 1 ) ]: { words: '1', styles: {}, pseudo: {}, rect: { w: 6, h: 6 } }, [ MARK( 2 ) ]: { words: '2', styles: {}, pseudo: {}, rect: { w: 6, h: 6 } } } );
 	assert.equal( val( numbered, 'markerSize' ), undefined );
 	assert.equal( val( run( { [ MARK( 1 ) ]: dot(), [ MARK( 2 ) ]: dot() }, { items, markerSize: '6px', iconColour: 'brand-gold' } ), 'markerSize' ), undefined, 'a value the node already holds is not written again' );
+} );
+
+test( 'MUST FAIL: the text starts at the dot\'s place, its size and the row\'s gap from the row\'s edge (a 6px dot and a 10px gap: 16px)', () => {
+	const row = ( gap, over = {} ) => ( { styles: { display: 'flex', 'column-gap': gap, ...over }, pseudo: {}, rect: { x: 619, w: 131, h: 45 }, words: 'A' } );
+	const mark = ( x ) => dot( {}, { x, w: 6, h: 6 } );
+	const both = ( item, x = 619 ) => run( { [ ITEM( 1 ) ]: item, [ ITEM( 2 ) ]: item, [ MARK( 1 ) ]: mark( x ), [ MARK( 2 ) ]: mark( x ) } );
+	assert.equal( val( both( row( '10px' ) ), 'markerOffset' ), '16px' );
+	assert.equal( val( both( row( '10px' ), 623 ), 'markerOffset' ), '20px', 'a dot set in from the edge' );
+	assert.equal( val( both( row( '10px', { 'padding-left': '4px' } ), 623 ), 'markerOffset' ), '16px', 'the row\'s own padding is not part of the distance' );
+	assert.equal( val( both( row( '10px', { display: 'block' } ) ), 'markerOffset' ), undefined, 'a row that lays nothing out beside the dot states no distance' );
+	assert.equal( dotOffset( [ null ], {} ), null );
+	const uneven = run( { [ ITEM( 1 ) ]: row( '10px' ), [ ITEM( 2 ) ]: row( '20px' ), [ MARK( 1 ) ]: mark( 619 ), [ MARK( 2 ) ]: mark( 619 ) } );
+	assert.equal( val( uneven, 'markerOffset' ), undefined, 'rows that differ choose none' );
 } );

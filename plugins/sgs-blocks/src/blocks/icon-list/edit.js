@@ -556,12 +556,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			? {
 					'--sgs-ilist-dot-size': markerSize,
 					'--sgs-ilist-dot-offset': markerOffset || '1.25em',
-					...( itemPaddingBlock
-						? { '--sgs-ilist-item-pad': itemPaddingBlock }
-						: {} ),
 					'--sgs-ilist-dot-colour':
 						colourVar( iconColour ) || 'currentColor',
-					paddingInlineStart: markerOffset || '1.25em',
 			  }
 			: {};
 	const blockProps = useBlockProps( {

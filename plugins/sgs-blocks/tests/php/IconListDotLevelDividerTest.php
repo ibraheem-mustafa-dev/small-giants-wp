@@ -2,9 +2,10 @@
 /**
  * An icon list drawn with a round dot marker keeps its dot level with the first text line and keeps its row divider
  * visible. The dot is the item's ::before, so the divider moves to the item's ::after (on ::before it was the top
- * border of the 8px circle, where a 1px line is invisible), and the dot's top offset starts at the item's own block
- * padding (--sgs-ilist-item-pad) and drops half a line, instead of 0.75em from the item's top. The item text is a block
- * so a row is the padding plus its own lines, as the draft's block-level text is (Indus, IN-115, IN-116, IN-156).
+ * border of the 8px circle, where a 1px line is invisible). Each item is a two-column row: the dot's block margins make it
+ * one text line tall, so it centres on the first line; its end margin puts the text at the marker offset; and the list has
+ * no start padding, so the divider runs from under the dot. The item text is a block so a row is the padding plus its own
+ * lines, as the draft's block-level text is (Indus, IN-115, IN-116, IN-156, IN-190, IN-199).
  *
  * Run: php vendor/bin/phpunit --filter IconListDotLevelDividerTest
  *
@@ -62,23 +63,34 @@ final class IconListDotLevelDividerTest extends TestCase {
 		$this->assertStringContainsString( 'width:8px', $before, 'the dot stays on ::before' );
 	}
 
-	public function test_the_dot_centres_on_the_first_line_below_the_item_padding(): void {
-		$out = $this->indus_list();
-		$this->assertMatchesRegularExpression( '/> \.sgs-icon-list__item::before\{[^}]*top:calc\(var\(--sgs-ilist-item-pad, 0px\) \+ 0\.5lh - 8px \/ 2\)/', $out['css'] );
-		$this->assertMatchesRegularExpression( '/\{padding-inline-start:1\.25em;--sgs-ilist-item-pad:13px;\}/', $out['css'], 'the list hands its own 13px item padding to the dot' );
-		$this->assertStringNotContainsString( '0.75em', $out['css'] );
+	public function test_the_dot_is_one_line_tall_and_the_text_starts_at_the_offset(): void {
+		$css = $this->indus_list( array( 'markerOffset' => '20px' ) )['css'];
+		$dot = $this->rule( $css, '> .sgs-icon-list__item::before' );
+		$this->assertStringContainsString( 'margin-block:calc((1lh - 8px) / 2)', $dot );
+		$this->assertStringContainsString( 'margin-inline-end:max(0px, calc(20px - 8px))', $dot );
+		$this->assertStringNotContainsString( 'inset-inline-start', $dot, 'the dot sits in the row, not in a padding beside it' );
+		$this->assertStringContainsString( 'margin-inline-end:max(0px, calc(1.25em - 8px))', $this->indus_list()['css'], 'no offset saved: 1.25em' );
+		$this->assertStringContainsString( 'margin-inline-end:max(0px, calc(0px - 8px))', $this->indus_list( array( 'markerOffset' => '0' ) )['css'], 'a bare 0 carries its unit, or the browser drops the rule' );
+	}
+
+	public function test_the_list_sits_flush_with_its_own_edge(): void {
+		$this->assertStringNotContainsString( 'padding-inline-start', $this->indus_list()['css'] );
+		$sheet = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/icon-list/style.css' );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon-list--marker-dot \{[^}]*padding-inline-start: 0;/', $sheet );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon-list--marker-dot > \.sgs-icon-list__item \{[^}]*display: grid;[^}]*align-content: center;/', $sheet );
+	}
+
+	public function test_an_item_gap_never_moves_the_text_off_the_offset(): void {
+		$css  = $this->indus_list( array( 'itemGap' => array( 'desktop' => '30px' ) ) )['css'];
+		$zero = strrpos( $css, '{gap:0;}' );
+		$gap  = strrpos( $css, '{gap:30px;}' );
+		$this->assertNotFalse( $zero );
+		$this->assertTrue( false === $gap || $zero > $gap, 'the dot row\'s own gap comes last' );
 	}
 
 	public function test_the_dot_list_text_is_a_block_so_the_row_is_the_padding_plus_its_lines(): void {
 		$out = $this->indus_list();
 		$this->assertMatchesRegularExpression( '/\.sgs-icon-list__text\{display:block;\}/', $out['css'] );
-	}
-
-	public function test_an_unpadded_dot_list_prints_no_padding_variable_and_falls_back_to_zero(): void {
-		$out = $this->indus_list( array( 'itemPaddingBlock' => '' ) );
-		$this->assertStringNotContainsString( '--sgs-ilist-item-pad:', $out['css'], 'control: no padding set, no variable printed' );
-		$this->assertMatchesRegularExpression( '/::before\{[^}]*top:calc\(var\(--sgs-ilist-item-pad, 0px\) \+ 0\.5lh/', $out['css'] );
-		$this->assertStringContainsString( 'var(--sgs-ilist-item-pad, 0px) + 0.5lh', (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/icon-list/style.css' ), 'the stylesheet default (the editor canvas) uses the same expression' );
 	}
 
 	public function test_a_divider_after_each_item_and_one_between_items_also_sit_on_after(): void {
@@ -112,7 +124,7 @@ final class IconListDotLevelDividerTest extends TestCase {
 			);
 			$this->assertStringNotContainsString( 'sgs-icon-list--marker-dot', $out['html'], $marker );
 			$this->assertMatchesRegularExpression( '/> \.sgs-icon-list__item::before\{[^}]*border-block-start/', $out['css'], "{$marker}: divider stays on ::before" );
-			$this->assertStringNotContainsString( '--sgs-ilist-item-pad', $out['css'], $marker );
+			$this->assertStringNotContainsString( 'margin-inline-end:max(', $out['css'], $marker );
 			$this->assertDoesNotMatchRegularExpression( '/\.sgs-icon-list__text\{display:block;\}/', $out['css'], $marker );
 		}
 	}

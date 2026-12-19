@@ -489,6 +489,19 @@
 		overflow: visible;
 	}
 
+	/* A bar whose badges sit in a content band (a header strip) has the band, not the root, as the row of badges, so the band wraps them
+	 * the same way and may shrink to the bar. It keeps its own alignment, so a row that fits looks as authored. */
+	.sgs-trust-bar.sgs-trust-bar[data-sgs-fx~="marquee"]:not([data-sgs-fx-marquee-below-breakpoint="tablet"]):not([data-sgs-fx-marquee-below-breakpoint="mobile"]) > .sgs-trust-bar__content-band {
+		flex-wrap: wrap;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	/* A label the operator set to one line (labelTextWrap) wraps when its badge is as narrow as the bar, as the badge rule below promises. */
+	.sgs-trust-bar[data-sgs-fx~="marquee"] :is(.sgs-trust-bar__label, .sgs-trust-bar__badge-label) {
+		text-wrap: wrap;
+	}
+
 	/* The swap mode keeps the badges to one line: fx-marquee.css makes the track that line and hides the badges off show,
 	 * and the track takes the bar's gap down from the root (the lane and the track are not boxes in the other layouts). */
 	.sgs-trust-bar[data-sgs-fx-marquee-reduced-motion-mode="swap"] :is(.sgs-trust-bar__lane, .sgs-trust-bar__track) {

@@ -254,6 +254,18 @@ export function dotOf( seen ) {
 	return first && dots.every( ( d ) => d && Math.abs( d.size - first.size ) <= PX_TOL && d.colour === first.colour ) ? first : null;
 }
 
+// How far a dotted row's text starts from the row's content edge, px, or null: the dot's place in the row, its size and the row's own gap,
+// where every item lays its dot and text out beside each other and all say the same.
+export function dotOffset( seen, reads ) {
+	const each = seen.map( ( s ) => {
+		const item = s && ! s.slot.endsWith( '::marker' ) ? reads[ itemSlotOf( s.slot ) ] : null;
+		const gap = /^(inline-)?(flex|grid)$/.test( item?.styles?.display ?? '' ) ? px( item.styles[ 'column-gap' ] ) : null;
+		const inset = s?.read?.rect?.x - item?.rect?.x - px( item?.styles?.[ 'padding-left' ] );
+		return Number.isFinite( gap ) && Number.isFinite( inset ) ? inset + s.read.rect.w + gap : null;
+	} );
+	return each.length && each.every( ( v ) => null !== v && Math.abs( v - each[ 0 ] ) <= PX_TOL ) ? Math.round( each[ 0 ] * 100 ) / 100 : null;
+}
+
 // A computed fill as a setting holds it: a palette slug (or hex) for an opaque colour, the colour text itself for a translucent one.
 function fillOf( colour, snapshot ) {
 	const c = parseColour( colour );
@@ -294,14 +306,15 @@ function round( radius, size ) {
 }
 
 // The settings that draw a bullet list's dot, from the setting record: the one whose placements on a `::before` set both width and
-// height (the dot's size), and the other that sets the background colour of that same part (the dot's fill): { size, colour } or
-// null. A `::before` of another part (the block root's gradient border) never counts.
+// height (the dot's size), the other that sets the background colour of that same part (the dot's fill), and the one that sets only
+// its margin (how far the text starts from the row's edge; null where the block has none): { size, colour, offset } or null. A `::before` of another part (the block root's gradient border) never counts.
 export function dotSettings( db, block ) {
 	const own = recordRows( db, block ).rows.filter( ( r ) => ! r.state && ! r.tiers.length && 'value' === r.kind && ! r.unproved && /::before$/.test( r.part ) );
 	const sets = ( setting, part, prop ) => own.some( ( r ) => r.setting === setting && r.part === part && r.props.includes( prop ) );
 	const sized = own.find( ( r ) => sets( r.setting, r.part, 'width' ) && sets( r.setting, r.part, 'height' ) );
 	const colour = sized ? own.find( ( r ) => r.part === sized.part && r.setting !== sized.setting && r.props.includes( 'background-color' ) )?.setting : null;
-	return sized && colour ? { size: sized.setting, colour } : null;
+	const offset = sized ? own.find( ( r ) => r.part === sized.part && r.setting !== sized.setting && r.props.includes( 'margin' ) )?.setting ?? null : null;
+	return sized && colour ? { size: sized.setting, colour, offset } : null;
 }
 
 // A numbered list's number paint written to the block's number settings: each of the number's colour, size and weight the items all
@@ -395,13 +408,14 @@ export function listMarkerDecisions( { db, block, cal, attributes = {}, reads = 
 	}
 	attributes[ marker.attr_name ] !== kind && out.writes.push( { attr: marker.attr_name, value: kind, merge: 'replace' } );
 	out.decided = { [ marker.attr_name ]: kind };
-	// A bullet list's painted dot: its size and fill go to the block's dot settings (the block draws the dot itself, so the
+	// A bullet list's painted dot: its size, its fill and the distance to the text go to the block's dot settings (the block draws the dot itself, so the
 	// part's own colour and fill settings paint nothing on a bullet list).
 	const dot = 'bullet' === kind ? dotOf( seen ) : null;
 	const dotSet = dot ? dotSettings( db, block ) : null;
 	if ( dot && dotSet ) {
 		const fill = fillOf( dot.colour, snapshot );
-		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill };
+		const from = dotSet.offset ? dotOffset( seen, reads ) : null;
+		const want = { [ dotSet.size ]: `${ dot.size }px`, [ dotSet.colour ]: fill, ...( null === from ? {} : { [ dotSet.offset ]: `${ from }px` } ) };
 		for ( const [ attr, value ] of Object.entries( want ) ) {
 			attributes[ attr ] !== value && out.writes.push( { attr, value, merge: 'replace' } );
 		}

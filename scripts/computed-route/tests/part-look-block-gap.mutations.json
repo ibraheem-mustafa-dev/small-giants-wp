@@ -13,7 +13,7 @@
 	},
 	{
 		"file": "lib/fill-part-look.mjs",
-		"find": "v = flex ? px( s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' ) )",
+		"find": "v = flex ? ( 'normal' === side && keep ? 0 : px( side ) )",
 		"replace": "v = flex ? 0",
 		"why": "a flex or grid element no longer reads its own gap"
 	},

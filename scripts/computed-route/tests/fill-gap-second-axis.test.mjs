@@ -29,13 +29,13 @@ const snapshot = { palette: [], spacing: [], fontSizes: [], fontFamilies: [] };
 const snap = ( col, row, w ) => ( { styles: { display: 'grid', 'grid-template-columns': '150px 150px', 'grid-template-rows': '100px 100px', 'row-gap': row[ w ], 'column-gap': col[ w ] }, pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 240 }, inFlow: true, words: '', href: null, layoutDisplay: 'grid', layoutChildren: 4, el: '0.2' } );
 const at = ( a, b, c ) => ( { 375: a, 768: b, 1024: b, 1440: c, 1920: c } );
 
-function run( { col, row, block = 'sgs/container', cal = calOf( '', block ) } ) {
+function run( { col, row, block = 'sgs/container', cal = calOf( '', block ), declared = {} } ) {
 	const skeleton = [ { name: block, draftRef: 'grid', attributes: {}, innerBlocks: [] } ];
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'ga' );
 	const widths = Object.fromEntries( ALL.map( ( w ) => [ w, { '0:': snap( col, row, w ) } ] ) );
-	const reads = { widths, declared: Object.fromEntries( ALL.map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
+	const reads = { widths, declared: Object.fromEntries( ALL.map( ( w ) => [ w, { '0:': declared } ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
 	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => cal, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
 	const refOf = ( n ) => n.ref ?? n.attributes?.className ?? 'ga-0';
 	const residual = residualCssWrites( { nodes, flat: [ tree[ 0 ] ], refOf, reads, db, unmapped: out.unmapped, calFor: () => cal, snapshot, scope: 'fix', date: '2026-12-12' } );
@@ -73,6 +73,12 @@ test( 'the setting is written on the element the gap setting paints (its inner b
 	const r = run( { col: at( '20px', '32px', '48px' ), row: at( '32px', '32px', '48px' ), cal: calOf( '.sgs-container__inner' ) } );
 	assert.equal( gapAt( r.attrs, 'mobile' ), '32px 20px' );
 	assert.doesNotMatch( r.css, /gap/ );
+} );
+
+test( 'the pair is written where the code declares both gaps: the row gap\'s own declared length never stands for the pair (a footer\'s gap:48px 56px)', () => {
+	const r = run( { col: flat( '56px' ), row: flat( '48px' ), cal: calOf( '.sgs-container__inner' ), declared: { 'row-gap': '48px', 'column-gap': '56px', gap: '48px 56px' } } );
+	assert.equal( gapAt( r.attrs, 'desktop' ), '48px 56px', `gap: ${ JSON.stringify( r.attrs.gap ) }` );
+	assert.equal( conflict( r.residual.unmapped ), undefined );
 } );
 
 // ---- controls: nothing changes where the two gaps agree, or cannot be paired --------------------------------------------------------------

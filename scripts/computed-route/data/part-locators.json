@@ -719,7 +719,8 @@
 				},
 				"option": {
 					"sameAs": "radioCards",
-					"checkedFrom": "option-chosen"
+					"checkedFrom": "option-chosen",
+					"markInPadding": true
 				},
 				"option-card": {
 					"sameAs": "optionCards"
@@ -1555,7 +1556,8 @@
 					"self": true,
 					"match": {
 						"ariaOn": true
-					}
+					},
+					"markInPadding": true
 				},
 				"radio-labels": {
 					"sameAs": "delivery-card-title"
@@ -4600,7 +4602,10 @@
 					"sameAs": "menuCount"
 				},
 				"menuList": {
-					"sameAs": "menu"
+					"sameAs": "menu",
+					"keepInitial": [
+						"gap"
+					]
 				},
 				"menuNav": {
 					"sameAs": "menu"
@@ -4848,7 +4853,8 @@
 					"view": "detail",
 					"keepInitial": [
 						"text-decoration"
-					]
+					],
+					"iconMark": true
 				},
 				"od-placed": {
 					"_comment": "The line under the order page title: a line inside the heading row (beside the title), else the first words after the row.",
@@ -5484,8 +5490,19 @@
 					"view": "detail"
 				},
 				"orderDetailBox": {
-					"_comment": "The box itself, whose ground and lines no setting holds.",
+					"_comment": "The box of plain words itself (the delivery address, how it was paid), whose ground and lines no setting holds.",
 					"sameAs": "detailBoxes",
+					"view": "detail"
+				},
+				"orderDetailTotalBox": {
+					"_comment": "The box the total row stands in (subtotal, delivery and total under a title): drawn apart from the boxes of plain words, so its type, ground and lines are read from it.",
+					"from": "detailTotalRow",
+					"self": true,
+					"rel": {
+						"ancestor": {
+							"boxed": true
+						}
+					},
 					"view": "detail"
 				},
 				"orderStepLabel": {

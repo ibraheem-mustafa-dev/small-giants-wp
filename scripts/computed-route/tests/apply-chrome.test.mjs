@@ -1,4 +1,5 @@
 // The chrome family and the skeleton pairing. Run: node --test tests/apply-chrome.test.mjs
+import { parseColour } from '../lib/normalise.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
@@ -183,6 +184,24 @@ test( 'chrome open status and burger: the closed-clock read gives dot, pulse and
 	const bar = { 1440: { box: { w: 0, h: 0 }, styles: { display: 'none', height: '0px' } }, 768: { box: { w: 18, h: 2.5 }, styles: { display: 'block', height: '2.5px' } }, 375: { box: { w: 18, h: 2.5 }, styles: { display: 'block', height: '2.5px' } } };
 	const [ burger ] = chrome.decide( ctx( { block: 'sgs/nav-bar-menu', aux: { 'Root/61#0': bar } } ) );
 	assert.deepEqual( burger.writes, [ { attr: 'burgerBarThickness', value: { tablet: '2.5px', mobile: '2.5px' } } ] );
+} );
+
+test( 'MUST FAIL: the open-status badge takes its text, ground and dot colours from the read of each state', () => {
+	const face = ( text, color, ground ) => ( { text, box: { w: 102, h: 32 }, styles: { display: 'flex', color, 'background-color': ground } } );
+	const dot = ( ground ) => ( { box: { w: 8, h: 8 }, styles: { display: 'block', 'background-color': ground } } );
+	const closed = { draft: { 'cr-ref-x-1': face( 'Closed', 'rgb(255, 255, 255)', 'rgba(255, 255, 255, 0.1)' ), 'cr-ref-x-1~9': dot( 'rgb(232, 161, 58)' ) }, animate: [] };
+	const open = at( face( 'Open now', 'rgb(184, 240, 184)', 'rgba(120, 200, 120, 0.16)' ) );
+	const aux = { 'Root/9#0': at( dot( 'rgb(110, 224, 122)' ) ) };
+	const saved = { displayType: 'open-status', openStatusShowLine: false };
+	const writes = ( o ) => Object.fromEntries( chrome.decide( ctx( { block: 'sgs/business-info', saved, closed, draft: open, aux, ...o } ) ).flatMap( ( i ) => i.writes ?? [] ).map( ( w ) => [ w.attr, w.value ] ) );
+	assert.deepEqual( writes(), { openStatusOpenText: '#B8F0B8', openStatusClosedText: '#FFFFFF', openStatusOpenBackground: '#78C87829', openStatusClosedBackground: '#FFFFFF1A', openStatusOpenDot: '#6EE07A', openStatusClosedDot: '#E8A13A' } );
+	const snapshot = { palette: [ { slug: 'lime', colour: parseColour( 'rgb(110, 224, 122)' ) }, { slug: 'amber', colour: parseColour( 'rgb(232, 161, 58)' ) } ] };
+	const named = writes( { snapshot } );
+	assert.deepEqual( [ named.openStatusOpenDot, named.openStatusClosedDot ], [ 'lime', 'amber' ], 'a dot in a palette colour is written as that colour' );
+	const same = { ...closed, draft: { ...closed.draft, 'cr-ref-x-1~9': dot( 'rgb(110, 224, 122)' ) } };
+	assert.equal( 'openStatusClosedDot' in writes( { snapshot, closed: same } ), false, 'one dot colour in both states needs no closed colour' );
+	assert.deepEqual( writes( { saved: { ...saved, openStatusShowPill: false } } ), {}, 'a display that shows only its line has no badge to colour' );
+	assert.deepEqual( writes( { draft: at( closed.draft[ 'cr-ref-x-1' ] ) } ), {}, 'both reads show one state: neither is taken for the other' );
 } );
 
 test( 'chrome slots: the drawer menu row border becomes the separators row colour; the touch circle follows a hover circle record', () => {

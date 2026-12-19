@@ -549,7 +549,12 @@
 }
 
 .sgs-open-status__line {
-	margin: 0.4em 0 0;
+	margin: 0;
+}
+
+/* The gap belongs between the pill and the line under it: a line drawn without the pill starts at the block's top. */
+.sgs-open-status__pill + .sgs-open-status__line {
+	margin-top: 0.4em;
 }
 
 .sgs-open-status__line[hidden] {

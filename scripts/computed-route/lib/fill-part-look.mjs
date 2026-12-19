@@ -230,10 +230,13 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			}
 			let v;
 			if ( 'gap' === property ) {
-				// A flex or grid element reads its own gap. An element laid out any other way (block flow) has none: its children are spaced by
-				// their own margins, so its gap is 0, and the block's default gap stops adding to them. No display read: nothing is said.
+				// A flex or grid element reads its own gap. A gap it never states computes `normal`, which says nothing unless the live block's own
+				// stylesheet paints a gap on the part (keepInitial): then it is 0, so the block's gap stops adding to the draft's flush children.
+				// An element laid out any other way (block flow) has none: its children are spaced by their own margins, so its gap is 0, and the
+				// block's default gap stops adding to them. No display read: nothing is said.
 				const flex = /flex|grid/.test( s( 'display' ) );
-				v = flex ? px( s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' ) ) : s( 'display' ) ? 0 : null;
+				const side = s( 'column' === s( 'flex-direction' ) ? 'row-gap' : 'column-gap' );
+				v = flex ? ( 'normal' === side && keep ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;
 			} else if ( 'row-gap' === property ) {
 				// A row gap is the look only where the element draws more than one row (`rows:gap`): on one row it paints nothing, so
 				// the width states none (undefined), and a setting is written only for the widths that stack (tiersFor).
@@ -937,7 +940,29 @@ export function cssLooksOf( { block, build, live = {}, beyond = {}, reads = {} }
 	return [
 		...Object.entries( beyond ).flatMap( ( [ part, selector ] ) => noSettingFor( { block, part, partRows: [], instances: reads[ part ] || {}, selector } ).map( ( n ) => ( { ...n, ...where( part ), beyond: true } ) ) ),
 		...build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) ).map( ( n ) => ( { ...n, ...where( n.part ), selector: live[ n.part ] ?? null } ) ),
+		...Object.entries( reads ).flatMap( ( [ part, byWidth ] ) => {
+			const mark = iconMarkOf( byWidth );
+			return mark && live[ part ] ? [ { block, part, selector: live[ part ], property: ICON_MARK, draft: Object.fromEntries( WIDTHS.map( ( w ) => [ w, mark ] ) ), state: 'rest', ...where( part ) } ] : [];
+		} ),
 	];
+}
+
+// The look name of a drawing a draft element carries beside its words that the live block draws no mark for (data/part-locators.json `iconMark`).
+export const ICON_MARK = '(icon-mark)';
+
+// The drawing every instance of a part carries at 1440 ({ side, w, h, svg }, lib/fill-part-look-page.mjs `icon:mark`), or null where the instances
+// draw none or differ.
+export function iconMarkOf( byWidth ) {
+	const marks = ( byWidth?.[ 1440 ] || [] ).map( ( i ) => clean( i.styles?.[ 'icon:mark' ] ) );
+	if ( ! marks.length || ! marks[ 0 ] || marks.some( ( m ) => m !== marks[ 0 ] ) ) {
+		return null;
+	}
+	try {
+		const mark = JSON.parse( marks[ 0 ] );
+		return mark?.svg && [ 'before', 'after' ].includes( mark.side ) && mark.w > 0 && mark.h > 0 ? mark : null;
+	} catch {
+		return null;
+	}
 }
 
 export function noSettingFor( { block, part, partRows, instances, selector } ) {

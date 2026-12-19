@@ -626,6 +626,13 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, ca
 			out.unmapped.push( row );
 			continue;
 		}
+		// A property an endless animation moves on the draft element was read at one frame of the loop: the motion pass holds the loop, and a
+		// rule would freeze that frame under it.
+		const frame = row.state ? null : Object.keys( statedValues( row ) ).find( ( w ) => reads.widths?.[ w ]?.[ hit.target.id ]?.moving?.includes( canonicalName( row.property ) ) );
+		if ( frame ) {
+			out.answered.push( { ...answer( row, Object.keys( statedValues( row ) ).map( Number ) ), settledDetail: `an endless animation moves ${ row.property } on this element, so the value read is one frame of it; no rule` } );
+			continue;
+		}
 		// The draft's perspective on an ancestor of a card it tilts with the pointer is that tilt's own perspective, never a rule on the ancestor.
 		const tilt = tiltPerspective( { row, rec: hit.rec, nodes, flat } );
 		if ( tilt ) {

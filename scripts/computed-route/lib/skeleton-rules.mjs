@@ -766,7 +766,13 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	const betweenWords = ( e ) => {
 		const sibs = m.els.filter( ( x ) => x.parentKey === e.parentKey );
 		const at = sibs.indexOf( e );
-		const worded = ( x ) => /[\p{L}\p{N}]/u.test( all( x ) );
+		// A line the clone does not draw (decisions.briefOnlyLines: a note about stand-in photographs) is no word of the row, so the mark
+		// that divided it from the rest goes with it.
+		const dropped = ( x ) => ( facts.decisions.briefOnlyLines || [] ).some( ( d ) => specHit( d, m.words( x ) ) );
+		const worded = ( x ) => /[\p{L}\p{N}]/u.test( all( x ) ) && ! dropped( x );
+		if ( sibs[ at + 1 ] && dropped( sibs[ at + 1 ] ) ) {
+			return false;
+		}
 		return at > 0 && sibs.slice( 0, at ).some( worded ) && sibs.slice( at + 1 ).some( worded );
 	};
 	// The mark that leads a line of words, or null: the element's only child, a marker (rules.dotMarker) painting a fill of its

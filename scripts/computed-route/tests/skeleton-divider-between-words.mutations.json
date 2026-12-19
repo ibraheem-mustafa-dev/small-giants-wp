@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/skeleton-rules.mjs",
-		"find": "const worded = ( x ) => /[\\p{L}\\p{N}]/u.test( all( x ) );",
-		"replace": "const worded = ( x ) => !! all( x );",
+		"find": "const worded = ( x ) => /[\\p{L}\\p{N}]/u.test( all( x ) ) && ! dropped( x );",
+		"replace": "const worded = ( x ) => !! all( x ) && ! dropped( x );",
 		"why": "another glyph or dot counts as words, so a run of marks before the words is not removed"
 	},
 	{
@@ -40,5 +40,17 @@
 		"find": "const sibs = m.els.filter( ( x ) => x.parentKey === e.parentKey );",
 		"replace": "const sibs = m.els;",
 		"why": "words anywhere in the page, not the mark's own line, make it a divider between words"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "&& ! dropped( x );",
+		"replace": ";",
+		"why": "the divider before a note the clone does not draw is left hanging at the end of the line"
+	},
+	{
+		"file": "lib/skeleton-rules.mjs",
+		"find": "if ( sibs[ at + 1 ] && dropped( sibs[ at + 1 ] ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a note dropped from the middle of a line leaves two dividers side by side"
 	}
 ]

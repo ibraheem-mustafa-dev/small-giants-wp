@@ -1,0 +1,4 @@
+[
+	{"file": "lib/fill-part-look-page.mjs", "find": "'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', ", "replace": "'mark:text-left': markTextLeft( el ), ", "why": "every part reads where its words start, so an order step's bar offset becomes the step's left padding"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', ", "replace": "'mark:text-left': '', ", "why": "no part reads the offset, so a delivery option's own dot sits on its words"}
+]

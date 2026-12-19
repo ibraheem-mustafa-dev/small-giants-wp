@@ -21,5 +21,11 @@
 	{"file": "lib/fill-part-css.mjs", "find": "for ( let at = rec; at; at = nodes.find( ( n ) => n.index === at.parent ) ) {", "replace": "for ( let at = rec; at; at = null ) {", "why": "a block with no read of its own has nothing to compare with"},
 	{"file": "lib/fill-part-css.mjs", "find": "out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );", "replace": "", "why": "an answered look stays in the list"},
 	{"file": "lib/fill-part-look.mjs", "find": "other !== part && [ ...l ].some(", "replace": "[ ...l ].some(", "why": "a part shares its element with itself"},
-	{"file": "lib/fill-part-look.mjs", "find": "build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) )", "replace": "build.noSetting", "why": "a hover look is written at rest"}
+	{"file": "lib/fill-part-look.mjs", "find": "build.noSetting.filter( ( n ) => 'rest' === ( n.state ?? 'rest' ) )", "replace": "build.noSetting", "why": "a hover look is written at rest"},
+	{"file": "lib/fill-part-css.mjs", "find": "return `& ${ strong }::${ 'after' === mark.side ? 'after' : 'before' } {", "replace": "return `& ${ strong }::before {", "why": "a drawing after the words is drawn before them"},
+	{"file": "lib/fill-part-css.mjs", "find": "background-color: currentColor; -webkit-mask: ${ mask }; mask: ${ mask }; }`;", "replace": "background-color: currentColor; }`;", "why": "the box is painted solid instead of through the drawing"},
+	{"file": "lib/fill-part-css.mjs", "find": "const own = cls && sheet( block ).some(", "replace": "const own = false && sheet( block ).some(", "why": "a class the block already draws a mark on gets a second one"},
+	{"file": "lib/fill-part-css.mjs", "find": "if ( ! decls.size && ! icons.length ) {", "replace": "if ( ! decls.size ) {", "why": "a part with a drawing and no other look is skipped"},
+	{"file": "lib/fill-part-css.mjs", "find": "if ( ! SAFE_SLOT.test( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {", "replace": "if ( ! ( mark?.w > 0 ) ) {", "why": "an unsafe selector or a flat box is written"},
+	{"file": "data/part-live-selectors.json", "find": ".sgs-account__od-box.sgs-account__od-box:not(.sgs-account__od-box--text)", "replace": ".sgs-account__od-box:not(.sgs-account__od-box--text)", "why": "the totals box rule ties with the rule the plain boxes share, so the later one wins by order"}
 ]

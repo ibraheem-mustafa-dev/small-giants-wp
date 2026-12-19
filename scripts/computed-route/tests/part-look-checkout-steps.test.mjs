@@ -99,7 +99,7 @@ async function readRaw( html, parts ) {
 	await page.setContent( html );
 	return page.evaluate( findPartsInPage, { spec: { anchors: {}, parts }, names: Object.keys( parts ), props: READ_PROPS, pages: {} } );
 }
-const RAW = { boxes: { from: 'page', match: { tag: [ 'div' ] } }, tile: { from: 'page', match: { tag: [ 'button' ] } }, labels: { from: 'page', match: { tag: [ 'label' ] } }, inputs: { from: 'page', match: { tag: [ 'input' ] } } };
+const RAW = { boxes: { from: 'page', match: { tag: [ 'div' ] } }, tile: { from: 'page', match: { tag: [ 'button' ] }, markInPadding: true }, labels: { from: 'page', match: { tag: [ 'label' ] } }, inputs: { from: 'page', match: { tag: [ 'input' ] } } };
 
 test( 'MUST FAIL: a tile whose dot is drawn in flow reads where its words start, and the option padding takes it as its left side', async () => {
 	const r = await readRaw( TILES(), RAW );

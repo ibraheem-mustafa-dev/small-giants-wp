@@ -563,9 +563,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				'written' === both.status && json( both.writes.map( ( w ) => w.attr ) ) === json( attrs ) ? ( res = both, draft = agree.draft ) : ( agree.verdict = 'conflict' );
 			}
 			// A row and a column gap that differ at a width are the one setting's two-value form, "<row> <column>" (sgs_container_gap_value
-			// passes it through): the setting is re-resolved from both axes, so the second axis is no leftover for the Custom CSS pass.
+			// passes it through): the setting is re-resolved from both axes, so the second axis is no leftover for the Custom CSS pass. What the code
+			// declares for this one axis is no form of the pair, so it is left out.
 			const pair = 'conflict' === agree?.verdict ? pairedGap( prior[ 0 ], prior[ 1 ].draft, prop, draft ) : null;
-			const paired = pair ? resolveProperty( { ...input, prop: 'gap', draft: pair, baseline: baselineFn( st, rec, cal, 'gap', ( w ) => fontPx[ w ] ) } ) : null;
+			const paired = pair ? resolveProperty( { ...input, prop: 'gap', draft: pair, declared: {}, declaredFluid: null, fluid: null, baseline: baselineFn( st, rec, cal, 'gap', ( w ) => fontPx[ w ] ) } ) : null;
 			'written' === paired?.status && json( paired.writes.map( ( w ) => w.attr ) ) === json( attrs ) && ( res = paired, draft = pair, agree.verdict = 'paired' );
 			if ( 'conflict' === agree?.verdict ) {
 				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `conflict: ${ attrs.join( ', ' ) } already holds ${ prior[ 0 ] } ${ valueText( prior[ 1 ].draft ) } (one setting, two gaps)` } );

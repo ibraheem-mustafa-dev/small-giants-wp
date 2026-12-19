@@ -30,6 +30,11 @@
 //   cutGround (a part) the title such a heading's words are drawn in: reads `cut:ground` (above)
 //   byCentre  (a part) an absolutely placed mark the live block places by its centre: its `top` and `right` are read as where the draft
 //             mark's centre sits (`centre:top`, `centre:right`)
+//   markInPadding (a part) a choice tile whose live block draws its own mark (WooCommerce's radio dot) inside the tile's left padding: where the
+//             draft draws the mark in flow before the words, the padding's left side is where the words start (`mark:text-left`). A part
+//             whose live block draws the mark as an element of its own (an order step's bar beside its words) does not list it
+//   iconMark  (a part) a text link or button the draft draws with a small drawing beside its words (an arrow before "All orders") that the live
+//             block draws no mark for: read as `icon:mark`, the drawing's side, box and markup (lib/fill-part-css.mjs draws it with a mask)
 //   keepInitial (a part) the properties on which the live block's own stylesheet paints something other than the CSS initial (a text link's
 //             24px tap floor, its underline): the draft's value there is written even when it is the initial (`keep:initial`)
 //   varies    (a part) the properties the live block's own stylesheet paints differently from copy to copy (WooCommerce puts 12px above every
@@ -835,6 +840,41 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		const per = 'non-scaling-stroke' === styleOf( line ).vectorEffect ? drawn : vb.width;
 		return String( Math.round( parseFloat( styleOf( line ).strokeWidth ) * box / per * 100 ) / 100 );
 	};
+	// The one drawing an element carries beside its words (an arrow before "All orders"), as JSON text { side, w, h, svg } for a live block that
+	// draws none of its own: `side` is `before` or `after` its words, `w` and `h` the drawing's box, `svg` its markup with every paint taken from
+	// the computed styles (the ink colour as #000, for a mask) and nothing but geometry and paint kept. '' where the element holds no such
+	// drawing, holds two, has words inside it, has no viewBox, uses an element a mask cannot draw, or paints a colour other than its own text colour.
+	const iconMark = ( el ) => {
+		const nodes = [ ...el.childNodes ].filter( ( n ) => 3 !== n.nodeType || norm( n.textContent ) );
+		const svg = [ nodes[ 0 ], nodes.at( -1 ) ].find( ( n ) => 1 === n?.nodeType && 'svg' === n.localName );
+		if ( ! svg || 1 !== el.querySelectorAll( 'svg' ).length || textOf( svg ) || ! textOf( el ) || ! svg.getAttribute( 'viewBox' ) ) {
+			return '';
+		}
+		const r = box( svg );
+		const ink = styleOf( svg ).color;
+		let ok = r.width > 0 && r.height > 0;
+		const clean = ( v ) => String( v ).replace( /[<>&"]/g, '' );
+		const draw = ( n ) => {
+			if ( ! /^(?:g|path|circle|ellipse|rect|line|polyline|polygon)$/.test( n.localName ) ) {
+				ok = false;
+				return '';
+			}
+			const g = styleOf( n );
+			const paint = [ 'fill', 'stroke' ].map( ( p ) => {
+				'none' !== g[ p ] && g[ p ] !== ink && ( ok = false );
+				return `${ p }="${ 'none' === g[ p ] ? 'none' : '#000' }"`;
+			} );
+			const geometry = [ 'd', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'points', 'transform' ].filter( ( a ) => n.hasAttribute( a ) ).map( ( a ) => `${ a }="${ clean( n.getAttribute( a ) ) }"` );
+			const line = 'none' === g.stroke ? [] : [ `stroke-width="${ parseFloat( g.strokeWidth ) }"`, `stroke-linecap="${ g.strokeLinecap }"`, `stroke-linejoin="${ g.strokeLinejoin }"` ];
+			return `<${ n.localName } ${ [ ...geometry, ...paint, ...line ].join( ' ' ) }>${ [ ...n.children ].map( draw ).join( '' ) }</${ n.localName }>`;
+		};
+		const inner = [ ...svg.children ].map( draw ).join( '' );
+		if ( ! ok || ! inner ) {
+			return '';
+		}
+		const round = ( n ) => Math.round( n * 100 ) / 100;
+		return JSON.stringify( { side: svg === nodes[ 0 ] ? 'before' : 'after', w: round( r.width ), h: round( r.height ), svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ clean( svg.getAttribute( 'viewBox' ) ) }">${ inner }</svg>` } );
+	};
 	const uaFont = ( el ) => ( [ 'select', 'input', 'textarea', 'button' ].includes( el.tagName.toLowerCase() ) && ! declared( el, 'font-family' ) ? '1' : '' );
 	// The width a two-column grid's track gives an element at this width, '' where the track states none: the side column of a grid
 	// the draft splits by unequal fractions (`1.35fr 1fr`), the smaller fraction's track by the ratio; or the column a grid fixes in px
@@ -1168,7 +1208,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;

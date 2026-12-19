@@ -1,0 +1,10 @@
+[
+	{"file": "lib/fill-part-look-page.mjs", "find": "'icon:mark': loc.iconMark ? iconMark( el ) : '', ", "replace": "'icon:mark': '', ", "why": "no drawing is ever read, so the back link has no arrow"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "'icon:mark': loc.iconMark ? iconMark( el ) : '', ", "replace": "'icon:mark': iconMark( el ), ", "why": "every part reads a drawing, flagged or not"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "return `${ p }=\"${ 'none' === g[ p ] ? 'none' : '#000' }\"`;", "replace": "return `${ p }=\"none\"`;", "why": "the drawing's ink is lost, so the mask is empty"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "'none' !== g[ p ] && g[ p ] !== ink && ( ok = false );", "replace": "", "why": "a drawing in a colour of its own is masked in the text colour"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "side: svg === nodes[ 0 ] ? 'before' : 'after'", "replace": "side: 'before'", "why": "a drawing after the words is drawn before them"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "|| ! textOf( el ) || ! svg.getAttribute( 'viewBox' ) ) {", "replace": "|| ! svg.getAttribute( 'viewBox' ) ) {", "why": "a button of a drawing alone gets a second one beside its words"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "const svg = [ nodes[ 0 ], nodes.at( -1 ) ].find( ( n ) => 1 === n?.nodeType && 'svg' === n.localName );", "replace": "const svg = [ ...el.querySelectorAll( 'svg' ) ][ 0 ];", "why": "a drawing between words counts as before or after them"},
+	{"file": "data/part-locators.json", "find": "\"iconMark\": true", "replace": "\"iconMarkOff\": true", "why": "the back link's locator no longer lists the drawing"}
+]

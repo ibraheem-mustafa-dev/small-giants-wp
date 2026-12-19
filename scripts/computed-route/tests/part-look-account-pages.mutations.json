@@ -1,134 +1,25 @@
 [
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "all.every( ( a ) => a.lead === main.lead && ( a.format === main.format || 'May' === a.month ) )",
-		"replace": "true",
-		"why": "dates in different forms give the first one's format"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "all.find( ( a ) => 'May' !== a.month ) || all[ 0 ]",
-		"replace": "all[ 0 ]",
-		"why": "a list starting in May reads its full month names as short ones"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "( v ? t.split( v ).join( `{${ token }}` ) : t )",
-		"replace": "t",
-		"why": "the reader's own name and email are written as every customer's"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "line > 0 && write( 'headerAccountRule'",
-		"replace": "write( 'headerAccountRule'",
-		"why": "a header with no line under it gains one"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "if ( isLine( mark ) ) {",
-		"replace": "if ( mark ) {",
-		"why": "a drop shadow on the current tab is written as an indicator line"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "end >= 0 ? said.slice( end + last.length ).trim() : ''",
-		"replace": "said",
-		"why": "the whole menu's words become the Sign out label"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "dates.lead ? `${ literal( dates.lead ) } ` : ''",
-		"replace": "''",
-		"why": "the word before the date is dropped"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "totals.every( ( t ) => ! /[.,]\\d{2}\\D*$/.test( t ) )",
-		"replace": "totals.some( ( t ) => ! /[.,]\\d{2}\\D*$/.test( t ) )",
-		"why": "one whole amount among pence trims every amount"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "names.slice( 0, -1 ).includes( text( p ).toLowerCase() )",
-		"replace": "names.includes( text( p ).toLowerCase() )",
-		"why": "a finished order's badge may be taken for one in progress"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "...( atStage ? { processing: text( open ) } : {} )",
-		"replace": "processing: text( open )",
-		"why": "a step between the stages becomes every processing order's word"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "2 === stageOf( i ) && s.toLowerCase()",
-		"replace": "s.toLowerCase()",
-		"why": "a completed order whose word is the last step's is set back a step"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "i === steps.length - 2 ? 2 : 4 === steps.length ? 1 : null",
-		"replace": "i === steps.length - 2 ? 2 : 1",
-		"why": "more steps than stages write the last middle one as the processing step"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "note && 0 === i && date?.[ 0 ] === note",
-		"replace": "note && date?.[ 0 ] === note",
-		"why": "a step dated with a day of its own prints the order's date"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "if ( 1 === cells.length && ! free ) {",
-		"replace": "if ( false ) {",
-		"why": "a lone priced row is taken for the delivery"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "own ? sub.replace( own, '{order}' ) : sub",
-		"replace": "sub",
-		"why": "the chat line names the draft's own order number on every order"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "held( 'addressTitleRow', c ).length ? text( held( 'addressTitle', c )[ 0 ] ) : ''",
-		"replace": "text( held( 'addressTitle', c )[ 0 ] )",
-		"why": "a card headed by the customer's name titles every card with it"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "t.empty && ( t.parts || [] ).includes( 'ordersRows' )",
-		"replace": "t.empty",
-		"why": "the first view that says anything while empty is taken for the orders"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "'ordersEmpty' === prefix && write( 'ordersEmptyState'",
-		"replace": "write( 'ordersEmptyState'",
-		"why": "a saved list's empty card alone switches the orders card on"
-	},
-	{
-		"file": "lib/part-look-account-pages.mjs",
-		"find": "px( Math.max( 0, style( form, 'row-gap' ) - between ) )",
-		"replace": "px( style( form, 'row-gap' ) )",
-		"why": "the password group's space counts the form's own row gap twice"
-	},
-	{
-		"file": "lib/fill-builtin-button.mjs",
-		"find": "build.conflicts = ( build.conflicts || [] ).filter( ( c ) => ! decided.has( c.attr ) );",
-		"replace": "",
-		"why": "a decided setting is still reported as one the copies disagree on"
-	},
-	{
-		"file": "lib/fill-builtin-button.mjs",
-		"find": "build.writes = build.writes.filter( ( w ) => ! decided.has( w.attr ) );",
-		"replace": "",
-		"why": "a decided setting is written twice"
-	},
-	{
-		"file": "lib/part-look-signed-in.mjs",
-		"find": "&& ! b.textContent.includes( '{{' )",
-		"replace": "",
-		"why": "words the draft fills in are written as its wording"
-	}
+	{"file": "lib/part-look-account-pages.mjs", "find": "all.every( ( a ) => a.lead === main.lead && ( a.format === main.format || 'May' === a.month ) )", "replace": "true", "why": "dates in different forms give the first one's format"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "all.find( ( a ) => 'May' !== a.month ) || all[ 0 ]", "replace": "all[ 0 ]", "why": "a list starting in May reads its full month names as short ones"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "( v ? t.split( v ).join( `{${ token }}` ) : t )", "replace": "t", "why": "the reader's own name and email are written as every customer's"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "line > 0 && write( 'headerAccountRule'", "replace": "write( 'headerAccountRule'", "why": "a header with no line under it gains one"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "if ( isLine( mark ) ) {", "replace": "if ( mark ) {", "why": "a drop shadow on the current tab is written as an indicator line"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "end >= 0 ? said.slice( end + last.length ).trim() : ''", "replace": "said", "why": "the whole menu's words become the Sign out label"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "dates.lead ? `${ literal( dates.lead ) } ` : ''", "replace": "''", "why": "the word before the date is dropped"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "totals.every( ( t ) => ! /[.,]\\d{2}\\D*$/.test( t ) )", "replace": "totals.some( ( t ) => ! /[.,]\\d{2}\\D*$/.test( t ) )", "why": "one whole amount among pence trims every amount"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "names.slice( 0, -1 ).includes( text( p ).toLowerCase() )", "replace": "names.includes( text( p ).toLowerCase() )", "why": "a finished order's badge may be taken for one in progress"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "...( atStage ? { processing: text( open ) } : {} )", "replace": "processing: text( open )", "why": "a step between the stages becomes every processing order's word"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "2 === stageOf( i ) && s.toLowerCase()", "replace": "s.toLowerCase()", "why": "a completed order whose word is the last step's is set back a step"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "i === steps.length - 2 ? 2 : 4 === steps.length ? 1 : null", "replace": "i === steps.length - 2 ? 2 : 1", "why": "more steps than stages write the last middle one as the processing step"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "note && 0 === i && date?.[ 0 ] === note", "replace": "note && date?.[ 0 ] === note", "why": "a step dated with a day of its own prints the order's date"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "if ( 1 === cells.length && ! free ) {", "replace": "if ( false ) {", "why": "a lone priced row is taken for the delivery"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "own ? sub.replace( own, '{order}' ) : sub", "replace": "sub", "why": "the chat line names the draft's own order number on every order"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "held( 'addressTitleRow', c ).length ? text( held( 'addressTitle', c )[ 0 ] ) : ''", "replace": "text( held( 'addressTitle', c )[ 0 ] )", "why": "a card headed by the customer's name titles every card with it"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "t.empty && ( t.parts || [] ).includes( 'ordersRows' )", "replace": "t.empty", "why": "the first view that says anything while empty is taken for the orders"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "'ordersEmpty' === prefix && write( 'ordersEmptyState'", "replace": "write( 'ordersEmptyState'", "why": "a saved list's empty card alone switches the orders card on"},
+	{"file": "lib/part-look-account-pages.mjs", "find": "px( Math.max( 0, style( form, 'row-gap' ) - between ) )", "replace": "px( style( form, 'row-gap' ) )", "why": "the password group's space counts the form's own row gap twice"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "build.conflicts = ( build.conflicts || [] ).filter( ( c ) => ! decided.has( c.attr ) );", "replace": "", "why": "a decided setting is still reported as one the copies disagree on"},
+	{"file": "lib/fill-builtin-button.mjs", "find": "build.writes = build.writes.filter( ( w ) => ! decided.has( w.attr ) );", "replace": "", "why": "a decided setting is written twice"},
+	{"file": "lib/part-look-signed-in.mjs", "find": "&& ! b.textContent.includes( '{{' )", "replace": "", "why": "words the draft fills in are written as its wording"},
+	{"file": "data/part-locators.json", "find": "\"orderDetailTotalBox\": {", "replace": "\"orderDetailTotalBoxOff\": {", "why": "the box the total row stands in is no longer read apart from the boxes of plain words"}
 ]

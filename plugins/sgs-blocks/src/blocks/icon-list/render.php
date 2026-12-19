@@ -816,11 +816,13 @@ if ( 'numbered' === $marker_type ) {
 }
 if ( '' !== $marker_dot_size ) {
 	$marker_dot_offset = '' !== $marker_dot_offset ? $marker_dot_offset : '1.25em';
+	$marker_dot_offset = '0' === $marker_dot_offset ? '0px' : $marker_dot_offset; // A bare 0 makes a calc() invalid.
 	$marker_dot_colour = '' !== trim( (string) $icon_colour ) ? sgs_colour_value( $icon_colour ) : 'currentColor';
-	// The dot centres on the row's first line: its top starts at the item's own block padding (--sgs-ilist-item-pad, which
-	// style.css falls back to 0px for an unpadded list) and drops half a line.
-	$scoped_css[]      = $sgs_ilist_list_sel . '{padding-inline-start:' . $marker_dot_offset . ( '' !== $item_padding_block ? ';--sgs-ilist-item-pad:' . $item_padding_block : '' ) . ';}';
-	$scoped_css[]      = $sgs_ilist_list_sel . ' > .sgs-icon-list__item::before{width:' . $marker_dot_size . ';height:' . $marker_dot_size . ';background-color:' . $marker_dot_colour . ';inset-inline-start:calc(-1 * ' . $marker_dot_offset . ');top:calc(var(--sgs-ilist-item-pad, 0px) + 0.5lh - ' . $marker_dot_size . ' / 2);}';
+	// Each item is a row of two columns, the dot then the text, laid out by style.css (no gap setting reaches it: the offset is the
+	// whole distance to the text). The dot's block margins make it one line tall, so it centres on the text's first line whatever
+	// the row's own height; its end margin puts the text at the offset.
+	$scoped_css[] = $sgs_ilist_list_sel . ' > .sgs-icon-list__item{gap:0;}';
+	$scoped_css[] = $sgs_ilist_list_sel . ' > .sgs-icon-list__item::before{width:' . $marker_dot_size . ';height:' . $marker_dot_size . ';background-color:' . $marker_dot_colour . ';margin-block:calc((1lh - ' . $marker_dot_size . ') / 2);margin-inline-end:max(0px, calc(' . $marker_dot_offset . ' - ' . $marker_dot_size . '));}';
 }
 // List columns, per device: the shared responsive emitter prints grid-template-columns (and display:grid) on the list.
 if ( ! empty( $attributes['listColumns'] ) && is_array( $attributes['listColumns'] ) ) {

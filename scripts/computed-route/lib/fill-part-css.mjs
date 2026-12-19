@@ -19,9 +19,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
-import { COVERS } from './fill-part-look.mjs';
+import { COVERS, ICON_MARK } from './fill-part-look.mjs';
 import { tokenised } from './fill-residual-css.mjs';
-import { safeCss } from './fill-width-ladder.mjs';
+import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
 import { parseColour, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
 
@@ -157,6 +157,22 @@ export function lineDrawn( { property, looks, part, widthHeld, own } ) {
 	return hidden ? 'border-style' === property && Object.keys( own ).some( ( p ) => /^border(-|$)/.test( p ) && 'border-radius' !== p ) : 'border-color' === property && widthHeld;
 }
 
+// The part's own class twice, so a rule on it stands above the block's own text and link rules and below every setting's.
+const doubled = ( sel ) => sel.replace( /\.([\w-]+)$/, '.$1.$1' );
+
+// The rule that draws a drawing the draft carries beside a part's words (an arrow before "All orders", lib/fill-part-look-page.mjs `icon:mark`) on
+// a part the live block draws no mark for: a box of the drawing's size on the part's own class, before or after its words, painted in the part's
+// text colour through the drawing as a mask. null where the selector cannot be written as safe CSS.
+export function iconRule( sel, mark ) {
+	if ( ! SAFE_SLOT.test( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {
+		return null;
+	}
+	const strong = doubled( sel );
+	const url = `url("data:image/svg+xml,${ encodeURIComponent( mark.svg ).replace( /['()]/g, ( c ) => `%${ c.charCodeAt( 0 ).toString( 16 ).toUpperCase() }` ) }")`;
+	const mask = `${ url } center / contain no-repeat`;
+	return `& ${ strong }::${ 'after' === mark.side ? 'after' : 'before' } { content: ""; display: inline-block; flex: none; width: ${ n2( mark.w ) }px; height: ${ n2( mark.h ) }px; background-color: currentColor; -webkit-mask: ${ mask }; mask: ${ mask }; }`;
+}
+
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
 export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot = null, unmapped, cap = Infinity, sheet = sheetOf } ) {
@@ -174,7 +190,20 @@ export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot 
 		const taken = new Set();
 		const decls = new Map();
 		const rows = [];
+		const icons = [];
 		for ( const look of list ) {
+			if ( ICON_MARK === look.property ) {
+				const sel = partSelector( { db, block, part: look.part, named: look.selector } );
+				const cls = /\.([\w-]+)$/.exec( sel ?? '' )?.[ 1 ];
+				const own = cls && sheet( block ).some( ( r ) => r.selectors.some( ( s ) => new RegExp( `\\.${ cls }::?(before|after)$` ).test( s ) ) );
+				const rule = sel && ! own ? iconRule( sel, look.draft?.[ WIDTHS[ 0 ] ] ) : null;
+				if ( rule && ! taken.has( `${ sel } ${ ICON_MARK }` ) ) {
+					taken.add( `${ sel } ${ ICON_MARK }` );
+					icons.push( { sel, rule } );
+					rows.push( { look, sel } );
+				}
+				continue;
+			}
 			const sel = WRITES.includes( look.property ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
 			const cls = sel ? /\.([\w-]+)$/.exec( sel )?.[ 1 ] ?? null : null;
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
@@ -198,13 +227,13 @@ export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot 
 			decls.set( sel, [ ...( decls.get( sel ) || [] ), { property: look.property, values: written } ] );
 			rows.push( { look, sel } );
 		}
-		if ( ! decls.size ) {
+		if ( ! decls.size && ! icons.length ) {
 			continue;
 		}
 		const css = [];
 		for ( const [ sel, props ] of decls ) {
 			// The class twice, so the rule stands above the block's own text and link rules and below every setting's.
-			const strong = sel.replace( /\.([\w-]+)$/, '.$1.$1' );
+			const strong = doubled( sel );
 			const body = ( of ) => of.map( ( [ p, v ] ) => `${ p }: ${ v }` ).join( '; ' );
 			const base = props.filter( ( d ) => undefined !== d.values[ 1440 ] ).map( ( d ) => [ d.property, d.values[ 1440 ] ] );
 			const parts = base.length ? [ `& ${ strong } { ${ body( base ) }; }` ] : [];
@@ -216,6 +245,11 @@ export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot 
 			css.push( text );
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: props.map( ( d ) => d.property ), css: text } );
 			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), range: [ 0, Infinity ], css: text, how: PASS, control: props.map( ( d ) => `a ${ d.property } setting on ${ block } ${ sel }` ) } );
+		}
+		for ( const { sel, rule } of icons ) {
+			css.push( rule );
+			out.rules.push( { node: refOf( node ), block, part: sel, declarations: [ 'icon-mark' ], css: rule } );
+			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: [ 'mask' ], range: [ 0, Infinity ], css: rule, how: PASS, control: [ `a drawing beside the words of ${ block } ${ sel }` ] } );
 		}
 		const all = css.join( ' ' );
 		const bytes = Buffer.byteLength( all );
@@ -233,7 +267,7 @@ export function partCssWrites( { looks, nodes, flat, refOf, reads, db, snapshot 
 		const done = ( u ) => u.block === block && rows.some( ( r ) => r.look.part === u.slot && r.look.property === u.property && String( u.reason ).startsWith( `part-look ${ r.look.surface }: a look ` ) );
 		out.unmapped.filter( done ).forEach( ( u ) => out.answered.push( { ...answer( u, WIDTHS ), settledDetail: `lib/fill-part-css.mjs wrote it as Custom CSS on ${ rows.find( ( r ) => r.look.part === u.slot ).sel } (was: ${ u.reason })` } ) );
 		out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );
-		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ decls.size } part${ 1 === decls.size ? '' : 's' } no setting holds, written in Additional CSS (${ bytes } bytes)` );
+		out.notes.push( `${ refOf( node ) } ${ block }: ${ rows.length } look${ 1 === rows.length ? '' : 's' } of ${ decls.size + icons.length } part${ 1 === decls.size + icons.length ? '' : 's' } no setting holds, written in Additional CSS (${ bytes } bytes)` );
 	}
 	return out;
 }

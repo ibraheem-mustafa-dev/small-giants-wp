@@ -292,6 +292,17 @@ test( 'MUST FAIL: the order page: steps with their notes, items, fee rows, the t
 	assert.deepEqual( ( await locate( body( STEPS( 2 ) ), 'detail' ) ).orderStep, [] );
 } );
 
+test( 'MUST FAIL: the order page\'s boxes of plain words and the box the total row stands in are read apart, each from its own box', async () => {
+	const plain = `<div style="${ BOX }"><div>Delivery address</div><p>1 Lane Town</p></div><div style="${ BOX }"><div>Payment</div><p>Visa ending four</p></div>`;
+	const totals = `<div style="${ BOX };font-size:14px;color:#5E584F"><div>Total</div><div><span>Subtotal</span><span>\u00a320</span></div><div><span>Delivery</span><span>Free</span></div><div style="border-top:1px solid #000"><span>Paid</span><span>\u00a320</span></div></div>`;
+	const r = await locate( page( `<button>All orders</button><div><h2>Order EC-1</h2><span style="background:#EFEAE2">Making</span></div><p>Placed 2 October 2026</p>${ STEPS( 4 ) }<div style="${ BOX }">${ ITEM( 'Frame' ) }${ ITEM( 'Case' ) }</div><div style="display:grid">${ plain }${ totals }</div>` ), 'detail' );
+	assert.deepEqual( said( r.orderDetailBox ).map( ( s ) => s.slice( 0, 7 ) ), [ 'Deliver', 'Payment' ], 'the plain boxes only' );
+	assert.equal( r.orderDetailTotalBox?.length, 1 );
+	assert.match( said( r.orderDetailTotalBox )[ 0 ], /^TotalSubtotal/i );
+	assert.equal( r.orderDetailTotalBox[ 0 ].styles[ 'font-size' ], '14px' );
+	assert.equal( r.orderDetailBox[ 0 ].styles[ 'font-size' ], '16px' );
+} );
+
 test( 'MUST FAIL: what a view says while empty is read from its template\'s branch, drawn or not; words the draft fills in, a list or a second button make it none', async () => {
 	const say = async ( branch ) => {
 		await tab.setContent( '<main><nav><button>a</button></nav><div><div data-dc-tpl="1">Orders</div></div></main>' );

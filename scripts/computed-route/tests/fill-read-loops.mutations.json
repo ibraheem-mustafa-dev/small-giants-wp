@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "loops.length && ( snap.moving = [ ...new Set( loops ) ] );",
+		"replace": "",
+		"why": "nothing says a value is a frame of a loop"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "el.getAnimations().filter( ( a ) => Infinity === a.effect?.getComputedTiming().iterations )",
+		"replace": "el.getAnimations()",
+		"why": "an entrance that ends is taken for a loop and its resting look is lost"
+	},
+	{
+		"file": "lib/fill-residual-css.mjs",
+		"find": "?.moving?.includes( canonicalName( row.property ) ) );",
+		"replace": "?.moving );",
+		"why": "a loop on one property drops the element's other looks"
+	}
+]

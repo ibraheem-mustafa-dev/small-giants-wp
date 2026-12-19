@@ -83,6 +83,11 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		snap.el = place.join( '.' );
 		snap.position = getComputedStyle( el ).position;
 		snap.inFlow = ! [ 'absolute', 'fixed' ].includes( snap.position );
+		// The properties an endless animation on the element itself moves: each value read for one is a frame of that loop, never the
+		// element's resting look (lib/fill-residual-css.mjs writes no rule from it).
+		const loops = el.getAnimations().filter( ( a ) => Infinity === a.effect?.getComputedTiming().iterations ).flatMap( ( a ) => a.effect.getKeyframes().flatMap( Object.keys ) )
+			.filter( ( k ) => ! [ 'offset', 'computedOffset', 'easing', 'composite' ].includes( k ) ).map( ( k ) => k.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` ) );
+		loops.length && ( snap.moving = [ ...new Set( loops ) ] );
 		// What a visitor can see of the element across the page: its opacity with every ancestor's multiplied in, its visibility,
 		// the horizontal span every ancestor that clips it leaves (overflow other than visible, paint containment, or a clip-path,
 		// whose ancestor's box stands for its shape; null when none clips), and the page width (lib/fill-visible-count.mjs::visibleCount

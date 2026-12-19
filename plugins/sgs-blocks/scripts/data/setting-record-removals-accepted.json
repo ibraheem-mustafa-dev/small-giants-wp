@@ -151,5 +151,70 @@
       "state": null,
       "why": "The line draw-in is a keyframe animation now (`sgs-tl-draw`, style.scss) and not a transition on the line's `::before`, so a root entrance with another trigger than `scroll` still draws the line and the line's own transition is left alone; the `transition-*` and held-position rules the first version printed are replaced by the `animation-*` entries the new record places on the same part."
     }
+  ],
+  "sgs/icon-list": [
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    },
+    {
+      "setting": "markerOffset",
+      "part": "ROOT",
+      "props": [
+        "padding"
+      ],
+      "state": null,
+      "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    },
+    {
+      "setting": "markerOffset",
+      "part": "sgs-icon-list__item::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    },
+    {
+      "setting": "markerSize",
+      "part": "sgs-icon-list__item::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    },
+    {
+      "setting": "markerType",
+      "part": "sgs-icon-list__item",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    },
+    {
+      "setting": "markerType",
+      "part": "sgs-icon-list__item::before",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    },
+    {
+      "setting": "markerType",
+      "part": "sgs-icon-list__item::before",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    }
   ]
 }

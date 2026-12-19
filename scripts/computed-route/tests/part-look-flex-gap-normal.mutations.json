@@ -1,0 +1,7 @@
+[
+	{"file": "lib/fill-part-look.mjs", "find": "v = flex ? ( 'normal' === side && keep ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;", "replace": "v = flex ? px( side ) : s( 'display' ) ? 0 : null;", "why": "a flex gap that is `normal` is unreadable again, so the block's own gap stays"},
+	{"file": "lib/fill-part-look.mjs", "find": "v = flex ? ( 'normal' === side && keep ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;", "replace": "v = flex ? ( 'normal' === side ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;", "why": "every part reads a gap it never states as 0, so a button's own gap setting is written 0 over the gap between buttons"},
+	{"file": "lib/fill-part-look.mjs", "find": "v = flex ? ( 'normal' === side && keep ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;", "replace": "v = flex ? ( 'normal' === side && keep ? 0 : px( side ) ) : null;", "why": "block flow no longer reads a gap of 0"},
+	{"file": "lib/fill-part-look.mjs", "find": "v = flex ? ( 'normal' === side && keep ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;", "replace": "v = flex ? ( ( 'normal' === side || ! side ) && keep ? 0 : px( side ) ) : s( 'display' ) ? 0 : null;", "why": "an unread gap reads 0 instead of nothing"},
+	{"file": "data/part-locators.json", "find": "\"menuList\": {", "replace": "\"menuListOff\": {", "why": "the account menu list no longer lists gap"}
+]

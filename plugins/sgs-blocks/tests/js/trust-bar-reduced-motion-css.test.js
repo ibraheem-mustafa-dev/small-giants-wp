@@ -52,6 +52,22 @@ describe( 'trust bar still layout under reduced motion', () => {
 		expect( rule ).not.toMatch( /\bgap\s*:/ ); // the bar keeps its own gap
 	} );
 
+	test( 'a bar whose badges sit in a content band wraps the band, which keeps its own alignment and may shrink to the bar', () => {
+		const rule = declarations( block, '> .sgs-trust-bar__content-band' );
+		expect( rule ).toContain( 'flex-wrap: wrap' );
+		expect( rule ).toContain( 'min-width: 0' );
+		expect( rule ).toContain( 'max-width: 100%' );
+		expect( rule ).not.toContain( 'justify-content' );
+		const selector = [ ...block.matchAll( /([^{}]+)\{/g ) ].map( ( m ) => m[ 1 ] ).find( ( s ) => s.includes( '> .sgs-trust-bar__content-band' ) );
+		expect( selector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="tablet"])' );
+		expect( selector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="mobile"])' );
+	} );
+
+	test( 'a label set to one line wraps when its badge is as narrow as the bar', () => {
+		expect( declarations( block, '.sgs-trust-bar__label' ) ).toContain( 'text-wrap: wrap' );
+		expect( declarations( block, '.sgs-trust-bar__badge-label' ) ).toContain( 'text-wrap: wrap' );
+	} );
+
 	test( 'a bar limited to tablet or mobile keeps its authored layout', () => {
 		const selector = [ ...block.matchAll( /([^{}]+)\{/g ) ].map( ( m ) => m[ 1 ] ).find( ( s ) => s.includes( '.sgs-trust-bar.sgs-trust-bar' ) );
 		expect( selector ).toContain( ':not([data-sgs-fx-marquee-below-breakpoint="tablet"])' );

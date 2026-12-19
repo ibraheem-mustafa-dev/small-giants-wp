@@ -52,9 +52,9 @@ const lineStyleWrites = ( line, saved ) => {
 };
 const shown = ( f ) => f && 'none' !== f.styles?.display && f.box?.w > 0 && f.box?.h > 0;
 
-// The open-status badge in its closed state, read from the draft under the closed clock (apply.mjs: ctx.closed): the dot's colour,
-// whether the dot pulses while closed, and the order of the reopening line's words. A draft that is open at that clock yields
-// nothing: its closed look is not on the page.
+// The open-status badge in both states: open from the draft's default read (a fixed open-hours clock), closed from its read under the
+// closed clock (apply.mjs: ctx.closed): the badge's text, ground and dot colours, whether the dot pulses while closed, and the order
+// of the reopening line's words.
 export const pulseDot = ( { target, recordsIndex } ) => {
 	const reach = new Set( [ ...( target.reach ?? [] ), Number( /\/(\d+)#/.exec( target.tpl )?.[ 1 ] ) ] );
 	for ( const list of recordsIndex.values() ) {
@@ -82,7 +82,7 @@ function lineOrder( text ) {
 	return { lead: words[ 0 ], pattern: text.replace( words[ 0 ], '{lead}' ).replace( rest[ 0 ], '{when}' ).replace( time, '{time}' ) };
 }
 
-function openStatus( { saved, closed, aux, target } ) {
+function openStatus( { saved, draft: open = {}, closed, aux = {}, target, snapshot } ) {
 	if ( 'open-status' !== saved.displayType ) {
 		return [];
 	}
@@ -92,11 +92,27 @@ function openStatus( { saved, closed, aux, target } ) {
 		return [ { status: 'no-setting', prop: 'openStatusClosedDot', why: 'no closed-clock read of the draft for this block' } ];
 	}
 	const writes = [];
+	// The badge's own colours, open and closed: its text, its ground and the dot, each read under the clock that shows that state. Two
+	// reads with the same words show one state, so neither is taken for the other.
+	const at = open[ TIER_WIDTHS[ 0 ] ];
+	if ( false !== saved.openStatusShowPill && shown( at ) && at.text !== draft.text ) {
+		const openDot = Object.values( aux ).map( ( a ) => a?.[ TIER_WIDTHS[ 0 ] ] ).find( ( f ) => shown( f ) );
+		const put = ( attr, raw ) => {
+			const value = raw ? colourValue( raw, snapshot ) : null;
+			value && saved[ attr ] !== value && writes.push( { attr, value } );
+		};
+		put( 'openStatusOpenText', at.styles.color );
+		put( 'openStatusClosedText', draft.styles?.color );
+		put( 'openStatusOpenBackground', at.styles[ 'background-color' ] );
+		put( 'openStatusClosedBackground', draft.styles?.[ 'background-color' ] );
+		put( 'openStatusOpenDot', openDot?.styles[ 'background-color' ] );
+	}
 	const dotKey = Object.keys( closed.draft ).find( ( k ) => k.startsWith( `${ key }~` ) );
 	const dot = dotKey && closed.draft[ dotKey ];
-	if ( dot && 'none' !== dot.styles?.display && saved.openStatusOpenDot !== undefined ) {
-		const colour = toHex( dot.styles[ 'background-color' ] );
-		colour !== toHex( saved.openStatusOpenDot ) && writes.push( { attr: 'openStatusClosedDot', value: colour } );
+	const openDotSaved = writes.find( ( w ) => 'openStatusOpenDot' === w.attr )?.value ?? saved.openStatusOpenDot;
+	if ( dot && 'none' !== dot.styles?.display && openDotSaved !== undefined ) {
+		const colour = colourValue( dot.styles[ 'background-color' ], snapshot );
+		colour && colour !== openDotSaved && toHex( dot.styles[ 'background-color' ] ) !== toHex( openDotSaved ) && writes.push( { attr: 'openStatusClosedDot', value: colour } );
 	}
 	const pulsing = ( closed.animate ?? [] ).some( ( a ) => a.key === key && JSON.stringify( a.frames ?? '' ).includes( 'box-shadow' ) || ( dotKey && a.key === dotKey ) );
 	saved.openStatusDotPulse && pulsing && writes.push( { attr: 'openStatusDotPulseWhen', value: 'always' } );

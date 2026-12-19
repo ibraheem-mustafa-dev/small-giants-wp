@@ -11,13 +11,13 @@ import { fixture, propose, nodeAt, rowAt } from './fix-skeleton-helper.mjs';
 const DIR = 'skeleton-divider-between-words';
 const run = ( file, client, surface = 'fixture', kind = 'page' ) => propose( fixture( DIR, file ), { client, surface, kind } );
 
-test( 'MUST FAIL: the typed "|" between the Indus footer\'s copyright, credit and photography notes are kept as text blocks', () => {
+test( 'MUST FAIL: the typed "|" between the Indus footer\'s copyright and credit is kept as a text block, and the one before the photography note the clone does not draw goes with the note', () => {
 	const r = run( 'indus-footer-legal.inventory.json', 'indus', 'footer', 'footer' );
-	for ( const key of [ 'Root/722#0', 'Root/724#0' ] ) {
-		assert.notEqual( rowAt( r, key ).action, 'remove', key );
-		assert.equal( rowAt( r, key ).block, 'sgs/text', key );
-		assert.equal( nodeAt( r, key )?.attributes.text, '|', `${ key } keeps its glyph` );
-	}
+	assert.notEqual( rowAt( r, 'Root/722#0' ).action, 'remove' );
+	assert.equal( rowAt( r, 'Root/722#0' ).block, 'sgs/text' );
+	assert.equal( nodeAt( r, 'Root/722#0' )?.attributes.text, '|', 'keeps its glyph' );
+	assert.equal( rowAt( r, 'Root/725#0' ).action, 'remove', 'the photography note is not drawn' );
+	assert.equal( rowAt( r, 'Root/724#0' ).action, 'remove', 'nor the divider before it' );
 	assert.notEqual( rowAt( r, 'Root/721#0' ).action, 'remove', 'the words beside them are kept' );
 } );
 
@@ -68,6 +68,14 @@ test( 'control: a "|" between words is kept; one that leads the line, trails it,
 	assert.equal( rowAt( alone, at( 0 ) ).action, 'remove', 'no words at all' );
 	const wordless = propose( inv( line( [ '|', '|', 'Alpha' ] ) ), { client: 'indus', surface: 'fixture' } );
 	assert.equal( rowAt( wordless, at( 1 ) ).action, 'remove', 'no words before it: the line has not begun' );
+} );
+
+test( 'MUST FAIL: a line the clone does not draw is no word of the row: the dividers round it leave one, or none at its ends', () => {
+	const note = 'Placeholder photography via Unsplash';
+	const acts = ( parts ) => { const r = propose( inv( line( parts ) ), { client: 'indus', surface: 'fixture' } ); return parts.map( ( p, i ) => [ p, i ] ).filter( ( [ p ] ) => '|' === p ).map( ( [ , i ] ) => 'remove' === rowAt( r, at( i ) ).action ); };
+	assert.deepEqual( acts( [ 'Alpha', '|', note, '|', 'Beta' ] ), [ true, false ], 'one divider is left between the two drawn' );
+	assert.deepEqual( acts( [ 'Alpha', '|', 'Beta', '|', note ] ), [ false, true ] );
+	assert.deepEqual( acts( [ note, '|', 'Alpha' ] ), [ true ] );
 } );
 
 test( 'control: a painted dot between words is kept; one that leads the line, trails it, or has words on one side only goes', () => {
