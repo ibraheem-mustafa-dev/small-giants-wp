@@ -45,7 +45,7 @@ const flagsFor = ( s ) => {
 	const c = config.surfaces?.[ s ] ?? {};
 	return [ ...( c.route ? [ '--route', c.route ] : [] ), ...( c.live && /^https?:/.test( site ) ? [ '--live-url', `${ site.replace( /\/+$/, '' ) }${ c.live }` ] : [] ), ...( flag( '--draft-url' ) ? [ '--draft-url', flag( '--draft-url' ) ] : [] ), ...( flag( '--prime-site' ) ? [ '--prime-site', flag( '--prime-site' ) ] : [] ), ...( fs.existsSync( configFile ) ? [ '--config', configFile ] : [] ) ];
 };
-// The read's own test order, under its own mark so a site run's order is never deleted with it.
+// The read's own test order (its address goes before the config's: clone-ledger reads the first --live-url), under its own mark so a site run's order is never deleted with it.
 const ORDER_META = '_sgs_ledger_test_order';
 const manifest = JSON.parse( fs.readFileSync( path.join( records, 'surfaces.json' ), 'utf8' ) );
 const orderSurfaces = surfaces.filter( ( s ) => isOrderSurface( manifest[ s ] ) );
@@ -55,13 +55,19 @@ if ( orderSite && ! SCRATCH_NAME.test( orderSite ) ) {
 	process.exit( 2 );
 }
 const orderPhp = orderSite && orderSurfaces.length ? wpEvalRunner( targetOf( orderSite, readTargets() ), orderSite, path.resolve( HERE, '../../..' ) ) : null;
-const replyOf = ( text ) => JSON.parse( String( text ).trim().split( /\r?\n/ ).pop() );
-const order = orderPhp ? replyOf( orderPhp( testOrderPhp( { meta: ORDER_META } ) ) ) : null;
+function makeOrder() {
+	try {
+		return JSON.parse( String( orderPhp( testOrderPhp( { meta: ORDER_META } ) ) ).trim().split( /\r?\n/ ).pop() );
+	} catch ( e ) {
+		return { error: `the test order was not made on ${ orderSite }: ${ String( e.message || e ).split( '\n' )[ 0 ] }` };
+	}
+}
+const order = orderPhp ? makeOrder() : null;
 const orderUrl = order?.url ? new URL( `${ new URL( order.url ).pathname }${ new URL( order.url ).search }`, flag( '--prime-site', /^https?:/.test( site ) ? site : order.url ) ).href : null;
 const run = ( s ) => orderSurfaces.includes( s ) && ! orderUrl ? Promise.resolve( noOrder( s ) ) : new Promise( ( resolve ) => {
 	const t0 = Date.now();
 	const log = fs.createWriteStream( path.join( out, `${ s }.log` ) );
-	const p = spawn( process.execPath, [ path.join( HERE, 'clone-ledger.mjs' ), client, '--surface', s, '--site', site, '--records', records, ...flagsFor( s ), ...( orderSurfaces.includes( s ) ? [ '--live-url', orderUrl ] : [] ), '--out', path.join( out, s ) ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
+	const p = spawn( process.execPath, [ path.join( HERE, 'clone-ledger.mjs' ), client, '--surface', s, '--site', site, '--records', records, ...( orderSurfaces.includes( s ) ? [ '--live-url', orderUrl ] : [] ), ...flagsFor( s ), '--out', path.join( out, s ) ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
 	p.stdout.pipe( log, { end: false } );
 	p.stderr.pipe( log );
 	p.on( 'close', ( code ) => resolve( { s, code, seconds: Math.round( ( Date.now() - t0 ) / 1000 ) } ) );

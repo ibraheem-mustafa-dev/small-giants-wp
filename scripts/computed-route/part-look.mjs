@@ -57,6 +57,7 @@ import { evaluateModes, attributeAxes, attributeTerms, hoverScalesOf } from './l
 import { accountViewModes } from './lib/part-look-account-views.mjs';
 import { loadDraft } from './lib/intake-ast.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
+import { instanceKey, parseInstanceKey } from './lib/fact-key.mjs';
 import { ACCOUNT_PARTS_FILE, phpListKeys } from './lib/template-piece-account.mjs';
 import { layoutEntryOnSite } from './lib/layout-posts.mjs';
 import { layoutPostsOf, readTargets, siteUrl, targetOf } from './lib/site-targets.mjs';
@@ -68,9 +69,12 @@ const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
 
-// The draft element an instance is, by its template key in its own component and which copy it is (the inventory's key says the page's own
-// component as Root), for the clone ledger's pairs (lib/ledger-parts.mjs::partTargets); nothing for an element the template does not name.
-export const draftElementOf = ( { named }, rootName ) => ( named ? { at: { host: ! named.host || named.host === rootName ? 'Root' : named.host, tpl: String( named.tpl ), nth: named.nth } } : {} );
+// The draft element an instance is, by its instance key with the page's own component as Root, as the inventory names it, for the clone
+// ledger's pairs (lib/ledger-parts.mjs::partTargets); nothing for an element the template does not name.
+export function draftElementOf( { named }, rootName ) {
+	const key = parseInstanceKey( named );
+	return key ? { at: instanceKey( { ...key, chain: key.chain.map( ( c, i ) => ( 0 === i && c === rootName ? 'Root' : c ) ) } ) } : {};
+}
 
 // How many of a verify's unverified parts the block draws on no view of the surface's live page (lib/part-look-verify.mjs::NOT_ON_SURFACE).
 export const notDrawnNote = ( counts ) => ( counts?.notDrawn ? ` (${ counts.notDrawn } of them drawn on no view of the live page)` : '' );

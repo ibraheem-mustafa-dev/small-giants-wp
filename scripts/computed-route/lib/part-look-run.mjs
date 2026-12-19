@@ -1,6 +1,7 @@
 // The effects of the part-look command (part-look.mjs): the framework database rows, the browser read of a served draft, the
 // read of a site's saved block settings and the write of settings to a scratch copy. Each effect is a small function so the
 // pure pairing (lib/fill-part-look.mjs) and the comparison (lib/part-look-compare.mjs) stay testable on planted inputs.
+import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -169,7 +170,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 			for ( const width of WIDTHS ) {
 				const { ctx, page } = await openPage( browser, { url, width, config: file === files[ 0 ] ? config : null } );
 				try {
-					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
+					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 					hover.length && await readHover( { page, found, parts: hover, rows: states, log } );
 					spec.probe && 'press' === spec.probe && await readPress( { page, found, log } );
 					'tick' === spec.probe && await readTick( { page, found, spec, names, props: READ_PROPS, pages, log } );
@@ -203,7 +204,7 @@ export async function readParts( { draftDir, files, spec, names, pages, config =
 				const { ctx, page } = await openPage( browser, { url, width, config: { route: config.route || null, init: config.empty || null, opener: config.emptyOpener || null } } );
 				try {
 					const pins = emptyPins( spec, reads, width );
-					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages, pxTol: PX_TOL } );
+					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 					for ( const [ part, list ] of Object.entries( found ) ) {
 						if ( list.length ) {
 							( reads[ part ] ??= {} )[ width ] = list;

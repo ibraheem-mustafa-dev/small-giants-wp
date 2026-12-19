@@ -31,7 +31,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { ORDER_KEYS, oneRowPerPartLook, partMissing, partTargets } from '../lib/ledger-parts.mjs';
+import { isFormOrder, oneRowPerPartLook, partMissing, partTargets } from '../lib/ledger-parts.mjs';
 import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
 import { readPage } from '../lib/ledger-page.mjs';
 import { pairDiffs, paintsOf, TOLERANCE } from '../lib/ledger-diff.mjs';
@@ -174,7 +174,7 @@ const parts = partTargets( { report: maybe( path.join( fillDir, 'part-look', 're
 const targets = [ ...nodeTargets, ...parts.targets ];
 const isPart = ( t ) => undefined !== t.liveNth;
 parts.targets.length && notes.push( `${ parts.targets.length } draft elements inside a block that draws a whole region are paired by the part Fill's reader located (lib/ledger-parts.mjs)${ parts.unselected.length ? `; located parts with no live selector, so not compared: ${ parts.unselected.join( ', ' ) }` : '' }` );
-parts.unrecorded && notes.push( `PARTS: the Fill run's part-look report names no draft element for ${ parts.unrecorded } located parts (it was written before it did), so they are not compared: run Fill again` );
+parts.unrecorded && notes.push( `PARTS: the Fill run's part-look report names no draft element for ${ parts.unrecorded } located parts (the draft's template does not name them, or the report is from before it recorded them: then run Fill again), so they are not compared` );
 const unpaired = unpairedDraft( inventory, proposal, targets );
 const draftItems = [];
 const rootN = new Map();
@@ -300,7 +300,7 @@ function diffState( reads, stWidths ) {
 			const outOfFlow = [ d, l ].every( ( x ) => [ 'absolute', 'fixed' ].includes( x?.snap?.styles?.position ) );
 			isPart( t ) && ( partsShown.get( t.draftKey ) || partsShown.set( t.draftKey, new Set() ).get( t.draftKey ) ).add( t.id );
 			for ( const df of diffs ) {
-				if ( t.repeated && ORDER_KEYS.has( df.key ) ) {
+				if ( isFormOrder( t, df.key, d?.snap?.text, l?.snap?.text ) ) {
 					byOrder += 1;
 					continue;
 				}

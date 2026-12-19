@@ -6,16 +6,6 @@
 // rows carry, so a difference finds the row that lost it.
 // Pure functions: no browser, no site, no file reads.
 
-// `Root/36#0` -> { host: 'Root', tpl: '36', nth: 0 }; a nested component's key (`Root>Card@12#0/4#1`) names its innermost host.
-export function keyParts( key ) {
-	const m = /^(.+)\/(\d+)#(\d+)$/.exec( String( key ) );
-	if ( ! m ) {
-		return null;
-	}
-	const last = m[ 1 ].split( '>' ).at( -1 );
-	return { host: last.replace( /(?:@\d+)?#\d+$/, '' ), tpl: m[ 2 ], nth: Number( m[ 3 ] ) };
-}
-
 // report: the Fill run's part-look report (or null); targets: ledgerTargets' list; keys: the inventory's element keys.
 // Returns { targets, unselected: [ part ], unrecorded } where `unselected` names the located parts with no live selector and
 // `unrecorded` counts the located elements the report does not name the draft element of (a report written before it did).
@@ -23,12 +13,7 @@ export function partTargets( { report, targets, keys } ) {
 	const out = [];
 	const unselected = new Set();
 	let unrecorded = 0;
-	const byAt = new Map();
-	for ( const key of keys ) {
-		const k = keyParts( key );
-		const id = k && [ k.host, k.tpl, k.nth ].join( '|' );
-		k && ! byAt.has( id ) && byAt.set( id, key );
-	}
+	const known = new Set( keys );
 	const named = new Set( targets.map( ( t ) => t.draftKey ).filter( Boolean ) );
 	for ( const r of Object.values( report?.surfaces || {} ) ) {
 		const root = targets.find( ( t ) => '' === t.slot && t.block === r.block );
@@ -44,13 +29,13 @@ export function partTargets( { report, targets, keys } ) {
 				continue;
 			}
 			list.forEach( ( inst, i ) => {
-				if ( ! inst.at ) {
+				if ( 'string' !== typeof inst.at ) {
 					unrecorded += 1;
 					return;
 				}
-				const draftKey = byAt.get( [ inst.at.host, inst.at.tpl, inst.at.nth ].join( '|' ) );
+				const draftKey = inst.at;
 				// Two parts one live selector finds in one draft element are one pair; an element a node or slot names is already paired.
-				if ( ! draftKey || named.has( draftKey ) || out.some( ( t ) => t.draftKey === draftKey && t.liveSlot === selector ) ) {
+				if ( ! known.has( draftKey ) || named.has( draftKey ) || out.some( ( t ) => t.draftKey === draftKey && t.liveSlot === selector ) ) {
 					return;
 				}
 				out.push( { repeated: list.length > 1, id: `${ root.index }:${ part }${ i ? `#${ i }` : '' }`, index: root.index, ref: root.ref, block: root.block, slot: part, parent: root.index, top: false, draftFinder: { tpl: draftKey }, scope: null, draftKey, liveRoot: root.liveRoot, liveSlot: selector, liveNth: i } );
@@ -60,9 +45,14 @@ export function partTargets( { report, targets, keys } ) {
 	return { targets: out, unselected: [ ...unselected ], unrecorded };
 }
 
-// What a repeated part's ith pair cannot say: the ith field of the draft's form and the ith of WooCommerce's are other fields, so their
-// words, kind of element, width and place are the form's order, not a look.
-export const ORDER_KEYS = new Set( [ 'text', 'text presence', 'tag', 'w', 'x', 'y', 'width' ] );
+// Whether a repeated part's ith pair says nothing about `key`: the ith field of the draft's form and the ith of WooCommerce's can be other
+// fields, so their words, kind of element, width and place are the form's order, not a look. A pair holding the same words is the same
+// field, and only its place is the form's order.
+const ORDER_KEYS = new Set( [ 'text', 'text presence', 'tag', 'w', 'x', 'y', 'width' ] );
+export function isFormOrder( target, key, draftText, liveText ) {
+	const same = !! String( draftText || '' ).trim() && String( draftText ).trim() === String( liveText || '' ).trim();
+	return !! target.repeated && ORDER_KEYS.has( key ) && ( ! same || [ 'x', 'y' ].includes( key ) );
+}
 
 // One draft element can be several parts (a field's label element is the label, the field's wrapper and the step's row), each drawn by its
 // own live element. A look any of them draws as the draft does is drawn; one none of them does is one difference, on the part a record of

@@ -100,7 +100,7 @@
 // `spec.pins` maps an anchor to { tpl, host }: the anchor is the shown element the draft stamps with that template number in that
 // component (a second read of the same page in another state takes the drawer the first read found). Each located element is
 // returned with its own { tpl, host } stamp.
-export function findPartsInPage( { spec, names, props, pages, derive = null, pxTol } ) {
+export function findPartsInPage( { spec, names, props, pages, derive = null, pxTol, keyOf = null } ) {
 	const AMOUNT = /[£$€]\s?\d|\d\s?[£$€]/;
 	// A date on its own or in a line ("12 October 2026", "Sat 7 Nov", "Nov 7", "07/11/2026", "2026-11-07"): a day beside a month, or
 	// a numeric date.
@@ -297,16 +297,13 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return descendants( el ).filter( ( d ) => scopeOf( d ) === scope );
 	};
 	const stampOf = ( el ) => ( { tpl: el.getAttribute( 'data-dc-tpl' ), host: el.closest( '[data-sc-name]' )?.getAttribute( 'data-sc-name' ) ?? null } );
-	// Which of its template element's copies in its own component this element is (a repeated row's second line is 1), as a draft key counts them.
+	// The instance key of the draft element this element is (`keyOf`, the source of scripts/parity/lib/collect.mjs::tplKeyOf, the key the inventory gives it).
 	// Words the draft's logic fills in are drawn in an element the template does not name: the element around it that holds the same words and nothing else is the one it names.
+	const draftKeyOf = keyOf ? new Function( `return ( ${ keyOf } )` )() : null;
 	const namedOf = ( el ) => {
 		const of = el.closest( '[data-dc-tpl]' );
-		const host = of?.closest( '[data-sc-name]' );
-		if ( ! host || ( of !== el && norm( of.textContent ) !== norm( el.textContent ) ) ) {
-			return null;
-		}
-		const { tpl, host: name } = stampOf( of );
-		return { tpl, host: name, nth: [ ...host.querySelectorAll( `[data-dc-tpl="${ CSS.escape( tpl ) }"]` ) ].filter( ( x ) => x.closest( '[data-sc-name]' ) === host ).indexOf( of ) };
+		const inHost = of?.parentElement?.closest( '.sc-host' );
+		return draftKeyOf && inHost && ( of === el || norm( of.textContent ) === norm( el.textContent ) ) ? draftKeyOf( of ) : null;
 	};
 	const pinned = ( pin ) => [ ...document.querySelectorAll( `[data-dc-tpl="${ CSS.escape( String( pin.tpl ) ) }"]` ) ].filter( ( el ) => stampOf( el ).host === ( pin.host ?? null ) && shown( el ) );
 	const anchorEls = ( name ) => ( spec.pins?.[ name ] ? pinned( spec.pins[ name ] ) : locate( spec.anchors[ name ], `a:${ name }` ) );

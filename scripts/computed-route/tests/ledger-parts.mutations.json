@@ -1,13 +1,17 @@
 [
-	{"file": "lib/ledger-parts.mjs", "find": "if ( ! draftKey || named.has( draftKey ) ||", "replace": "if ( ! draftKey ||", "why": "an element a node names is not paired twice"},
+	{"file": "lib/ledger-parts.mjs", "find": "if ( ! known.has( draftKey ) || named.has( draftKey ) ||", "replace": "if ( ! known.has( draftKey ) ||", "why": "an element a node names is not paired twice"},
 	{"file": "lib/ledger-parts.mjs", "find": " || out.some( ( t ) => t.draftKey === draftKey && t.liveSlot === selector )", "replace": "", "why": "two parts on one live selector are one pair"},
 	{"file": "lib/ledger-parts.mjs", "find": "b.length > a.length ? b : a", "replace": "b", "why": "the width that shows most elements names them"},
 	{"file": "lib/ledger-parts.mjs", "find": "liveNth: i }", "replace": "liveNth: 0 }", "why": "the ith draft element is compared with the ith live one"},
 	{"file": "lib/ledger-parts.mjs", "find": "unselected.add( part );", "replace": "", "why": "a part with no live selector is said"},
 	{"file": "lib/ledger-parts.mjs", "find": "unrecorded += 1;", "replace": "", "why": "an old report is said"},
 	{"file": "lib/ledger-parts.mjs", "find": "return drawn\n", "replace": "return true\n", "why": "a part the block never shows is the block's"},
-	{"file": "part-look.mjs", "find": "! named.host || named.host === rootName ? 'Root' : named.host", "replace": "named.host", "why": "the served page's component is Root"},
+	{"file": "part-look.mjs", "find": "0 === i && c === rootName ? 'Root' : c", "replace": "c", "why": "the served page's component is Root"},
 	{"file": "lib/ledger-parts.mjs", "find": "if ( list.length === shown.get( list[ 0 ].draftKey ).size ) {", "replace": "if ( list.length ) {", "why": "a look one part draws is no difference"},
 	{"file": "lib/ledger-parts.mjs", "find": "keep.add( list.find( named ) ?? list[ 0 ] );", "replace": "keep.add( list[ 0 ] );", "why": "the row is on the part a record names"},
-	{"file": "lib/ledger-parts.mjs", "find": "r.pseudo ?? null, r.state ?? null ] );", "replace": "r.pseudo ?? null ] );", "why": "a state is its own fact"}
+	{"file": "lib/ledger-parts.mjs", "find": "r.pseudo ?? null, r.state ?? null ] );", "replace": "r.pseudo ?? null ] );", "why": "a state is its own fact"},
+	{"file": "lib/ledger-parts.mjs", "find": "( ! same || [ 'x', 'y' ].includes( key ) )", "replace": "true", "why": "the same field's width is compared"},
+	{"file": "lib/ledger-parts.mjs", "find": "!! String( draftText || '' ).trim() && ", "replace": "", "why": "two wordless fields are not the same field"},
+	{"file": "lib/ledger-parts.mjs", "find": "'string' !== typeof inst.at", "replace": "! inst.at", "why": "a report that names elements another way is said, not read"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "( of === el || norm( of.textContent ) === norm( el.textContent ) )", "replace": "true", "why": "an element holding other words too is not the one the words are named by"}
 ]

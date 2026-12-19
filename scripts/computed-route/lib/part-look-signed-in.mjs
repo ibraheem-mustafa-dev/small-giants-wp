@@ -19,6 +19,7 @@
 // The live side: the scratch copy is opened signed in through WordPress's own sign-in form, at each width, on the account page and
 // on every view its own menu links to (the sign-out link left out) and the seeded order's page; the first view whose page holds a
 // part's selector keeps it.
+import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import path from 'node:path';
 import { serveDraft } from './draft.mjs';
 import { loadChromium } from './fill-read.mjs';
@@ -263,7 +264,7 @@ export function tabRecord( found, list = false ) {
 // lib/part-look-hover.mjs::readHover), and keeps the finds in `reads`/`filled` (mergeViewReads) and the count in `views[ view ][ width ]`.
 // Returns the finds.
 export async function readView( { page, width, view, names, spec, parts, pages, hover = [], states = [], reads, filled, views, log = () => {} } ) {
-	const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL } );
+	const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 	hover.length && await readHover( { page, found, parts: hover.filter( ( part ) => names.includes( part ) ), rows: states, log } );
 	mergeViewReads( { reads, filled, found, width, view, parts } );
 	( views[ view ] ??= {} )[ width ] = Object.values( found ).filter( ( l ) => l.length ).length;
