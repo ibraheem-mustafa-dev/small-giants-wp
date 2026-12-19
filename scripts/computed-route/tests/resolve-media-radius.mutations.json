@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "'desktop' in def.default ) || 'tier_object' === row?.tier_shape ) {",
-		"replace": "'desktop' in def.default ) ) {",
-		"why": "a tier-object radius (the media atoms' radii, the timeline card's with its empty default) is held flat, one radius for every width"
+		"find": "'desktop' in def.default ) || MEDIA_ATOM_RADIUS( def ) || 'tier_object' === row?.tier_shape ) {",
+		"replace": "'desktop' in def.default ) || MEDIA_ATOM_RADIUS( def ) ) {",
+		"why": "a tier-object radius (the timeline card's with its empty default) is held flat, one radius for every width"
 	}
 ]

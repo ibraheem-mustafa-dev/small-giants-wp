@@ -159,7 +159,7 @@ export function pickBuilders( { m, products, rule, add } ) {
 		rule.headings && Object.keys( headings ).length && ( attributes[ rule.headings ] = headings );
 		// A group whose every option shows an amount beneath its own name is drawn as tiles; a group not listed keeps the box's picker style.
 		const under = ( a, b ) => Object.keys( a.box || {} ).some( ( w ) => a.box[ w ]?.h > 0 && b.box?.[ w ]?.h > 0 && b.box[ w ].y >= a.box[ w ].y + a.box[ w ].h - 1 );
-		const tiled = ( x ) => x.items.every( ( it ) => {
+		const tiled = ( x ) => x.items.length > 0 && x.items.every( ( it ) => {
 			const els = [ it, ...below( it ) ];
 			const name = els.find( ( d ) => x.group.terms.some( ( t ) => norm( t ) === norm( d.words ) ) );
 			return name && els.some( ( d ) => AMOUNT.test( d.words ?? '' ) && under( name, d ) );

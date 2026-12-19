@@ -134,6 +134,9 @@ test( 'MUST FAIL: a text setting of one length takes four equal sides as one wid
 	const row = { attr_name: 'sgsChipBorderWidth', attr_type: 'string', css_property: 'border-width' };
 	assert.deepEqual( toSetting( row, { top: 2, right: 2, bottom: 2, left: 2 }, { names: new Set() } ), { value: '2px' } );
 	assert.match( toSetting( row, { top: 2, right: 1, bottom: 2, left: 1 }, { names: new Set() } ).why, /holds one border-width for every side and the draft's sides differ \(2px 1px 2px 1px\)/ );
+	const side = { attr_name: 'chipAlign', attr_type: 'string', css_property: 'justify-content', enum_values: '["left","center","right"]' };
+	assert.deepEqual( toSetting( side, 'flex-end', { names: new Set(), layout: { 'flex-direction': 'row' } } ), { value: 'right' } );
+	assert.match( toSetting( side, 'flex-end', { names: new Set(), layout: { 'flex-direction': 'column' } } ).why, /flex-end is not one of/, 'the end of a column is not the right edge' );
 	assert.deepEqual( toSetting( { attr_name: 'x', attr_type: 'string', css_property: 'line-height' }, 1.45, { names: new Set() } ), { value: '1.45' } );
 	// Negative controls: an object setting keeps its sides, a number setting its number (with its unit beside it).
 	assert.deepEqual( toSetting( { ...row, attr_type: 'object' }, { top: 2, right: 1, bottom: 2, left: 1 }, { names: new Set() } ).value, { top: '2px', right: '1px', bottom: '2px', left: '1px' } );

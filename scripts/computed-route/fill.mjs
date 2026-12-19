@@ -619,8 +619,8 @@ export async function fillSurface( o ) {
 		result.residualCss = { rules: residual.rules, refused: residual.refused, classes: residual.classes, causes: residual.causes, bytes: residual.bytes, gaps: residual.backlog };
 		// The looks of the parts a block prints itself that no setting holds (an account's order page), on the part's own class
 		// (lib/fill-part-css.mjs), and the signed-in width of a page whose signed-out view is narrower (lib/fill-signed-in-width.mjs).
-		const partCss = partCssWrites( { looks: partModes.cssLooks, nodes, flat, refOf, reads, db, snapshot, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes } );
 		const signedWidth = signedInWidthWrites( { signedIn: partModes.signedIn, signedOut: partModes.signedOut, nodes, flat, refOf } );
+		const partCss = partCssWrites( { looks: partModes.cssLooks, nodes, flat, refOf, reads, db, snapshot, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
 		result.writes.push( ...partCss.writes, ...signedWidth.writes );
 		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
 		result.unmapped = partCss.unmapped;
@@ -639,7 +639,7 @@ export async function fillSurface( o ) {
 		result.notes.push( ...emptySlots.notes );
 		// FR-48-8: every written style value against what the draft's code declares, at each read width.
 		// A state write is judged by the state check (lib/state-check.mjs), never against the resting read.
-		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_LIST_GAP, PASS_FILTER_BAND, EMPTY_SLOT, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
+		result.confirm = confirmRecords( { writes: confirmable( result.writes ).filter( ( w ) => ! [ 'motion', 'width-gate', 'preset', 'width-ladder', 'dimension', 'part-margin', 'layer-rotation', 'grid-tracks', 'centred-line', PASS_FILTER_BAND, EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL, PASS_PART_CSS, PASS_SIGNED_IN ].includes( w.how ) && ! w.state ), nodes, reads, defects: defectIndex( intakeParts.draftDefects ), rootComponent: intakeParts.rootComponent, calFor } );
 		// FR-48-8: a declaration that asks the device safe-area inset is named once per element and property.
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );

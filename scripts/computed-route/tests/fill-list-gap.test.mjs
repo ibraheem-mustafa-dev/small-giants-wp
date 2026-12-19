@@ -48,5 +48,5 @@ test( 'a list standing on its first item, and Fill runs the step before the band
 	assert.equal( onFirstItem( { targets: [ t( ITEM, 'A' ) ] } ), false );
 	const fill = fs.readFileSync( new URL( '../fill.mjs', import.meta.url ), 'utf8' );
 	assert.match( fill, /result\.writes\.push\( \.\.\.listGaps\.writes \)/ );
-	assert.match( fill, /PASS_LIST_GAP, PASS_FILTER_BAND/ );
+	assert.match( fill, /EMPTY_SLOT, PASS_LIST_GAP, PASS_RESIDUAL/ );
 } );

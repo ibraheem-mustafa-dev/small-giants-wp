@@ -441,7 +441,7 @@ export function toSetting( row, value, ctx ) {
 		case 'keyword':
 			if ( row.enum_values ) {
 				const allowed = String( row.enum_values ).replace( /^\[|\]$/g, '' ).split( /[,|]/ ).map( ( t ) => t.trim().replace( /^["']|["']$/g, '' ) );
-				const held = allowed.includes( value ) ? value : sideWord( row.css_property, allowed, value );
+				const held = allowed.includes( value ) ? value : sideWord( row.css_property, allowed, value, ctx.layout );
 				if ( allowed.length > 1 && undefined === held ) {
 					return { why: `${ value } is not one of ${ allowed.join( ', ' ) }` };
 				}
@@ -872,7 +872,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			let failed = null;
 			const entries = 'only' in t.tiers ? [ [ 'only', t.tiers.only ] ] : Object.entries( t.tiers );
 			for ( const [ tier, v ] of entries ) {
-				const s = toSetting( row, v, { names: nameSet, snapshot, log: out.log } );
+				const s = toSetting( row, v, { names: nameSet, snapshot, log: out.log, layout: ( inst[ 1440 ] || inst[ 768 ] || inst[ 375 ] || [] )[ 0 ]?.styles } );
 				if ( s.why ) {
 					failed = s.why;
 					break;

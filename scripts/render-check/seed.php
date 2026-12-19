@@ -78,7 +78,8 @@ $rc_customer->set_billing_phone( '07700900000' );
 $rc_customer->save();
 
 // The product a basket holds: the one asked for, else the first purchasable in-stock simple product, else the first
-// such variation (every attribute set) of a variable product. Each candidate is added to a basket here, as WooCommerce's
+// such variation (every attribute set) of a variable product. A test product of the cloning route (`_sgs_fixture`, `_sgs_cr_fixture`) comes last, and
+// a product with a picture before one without, so an order page shows what a customer's does. Each candidate is added to a basket here, as WooCommerce's
 // own add-to-cart form would add it: with no choices, then with the fewest picks each SGS pick group asks for. The first
 // that the shop accepts is kept, with the form fields that added it.
 $rc_candidates = static function () use ( $rc_args ) {
@@ -100,6 +101,11 @@ $rc_candidates = static function () use ( $rc_args ) {
 			}
 		}
 	}
+	$rc_rank = static function ( $p ): int {
+		$parent = $p->get_parent_id() ? wc_get_product( $p->get_parent_id() ) : $p;
+		return ( $parent && ( $parent->get_meta( '_sgs_fixture' ) || $parent->get_meta( '_sgs_cr_fixture' ) ) ? 2 : 0 ) + ( $p->get_image_id() ? 0 : 1 );
+	};
+	usort( $out, static fn( $a, $b ) => $rc_rank( $a ) <=> $rc_rank( $b ) );
 	return $out;
 };
 $rc_pick_sets = static function ( int $parent_id ): array {
