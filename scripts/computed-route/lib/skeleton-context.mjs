@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadCalibration } from './cache.mjs';
-import { prepareLooks } from './setting-record.mjs';
+import { prepareLooks, withEveryPart } from './setting-record.mjs';
 import { assertPaints, treeBlocks } from './paint-gate.mjs';
 import { formLinksFor } from './skeleton-form-link.mjs';
 import { detectReferences } from './references.mjs';
@@ -30,7 +30,7 @@ export const calKeysFor = ( client, dir = CACHE ) => ( slug ) => Object.keys( ca
 export const calTagsFor = ( client, dir = CACHE ) => ( slug ) => Object.fromEntries( Object.entries( calibrationsAt( client, dir )( slug )?.elements || {} ).map( ( [ k, byWidth ] ) => [ k, Object.values( byWidth || {} ).find( ( v ) => v?._tag )?._tag ?? null ] ) );
 
 // The record's settings (each with the slot it paints) for a block.
-export const calSettingsFor = ( client, dir = CACHE ) => ( slug ) => calibrationsAt( client, dir )( slug )?.settings || {};
+export const calSettingsFor = ( client, dir = CACHE ) => ( slug ) => withEveryPart( calibrationsAt( client, dir )( slug ) )?.settings || {};
 
 // A block's parts for the general pairing (lib/skeleton-part-pairing.mjs): its default look for the client, with its
 // settings, text fields, the attributes its elements carry (`pathAttrs`, absent when the look records none) and the parts only
@@ -38,7 +38,7 @@ export const calSettingsFor = ( client, dir = CACHE ) => ( slug ) => calibration
 // and hides (`presence`, which sets the parts a node in a mode draws: lib/skeleton-part-pairing.mjs::drawnAs). Null for a block with
 // no record.
 export const calPartsFor = ( client, dir = CACHE ) => ( slug ) => {
-	const cal = calibrationsAt( client, dir )( slug );
+	const cal = withEveryPart( calibrationsAt( client, dir )( slug ) );
 	return cal ? { elements: cal.elements || {}, parts: cal.parts || {}, settings: cal.settings || {}, text: cal.text || {}, ...( cal.pathAttrs ? { pathAttrs: cal.pathAttrs } : {} ), ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ), ...( cal.presence ? { presence: cal.presence } : {} ) } : null;
 };
 

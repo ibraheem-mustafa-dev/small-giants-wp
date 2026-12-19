@@ -44,6 +44,7 @@ import { partWideWrites } from './fill-ancestor.mjs';
 import { childHeld, childHeldWrites, rootApartWrites } from './fill-child-held.mjs';
 import { openCopyRest } from './fill-open-copy.mjs';
 import { calibrationForNode } from './paint-state.mjs';
+import { withNamedParts } from './setting-record.mjs';
 
 const PSEUDO_LAYERS = [ '::before', '::after' ];
 
@@ -337,7 +338,7 @@ function withFamilies( cal ) {
 // ({ nodes, reads }) leaves out the look-switching values the node's draft rules out (lib/fill-look-values.mjs::lookValues).
 export function nodeCalFor( { raw, flatOf, fixtures = null, draft = null } ) {
 	const looks = draft ? lookValues( draft ) : ( cal ) => cal;
-	return ( block, rec = null ) => looks( withFamilies( calibrationForNode( raw( block ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } ) ), rec );
+	return ( block, rec = null ) => looks( withFamilies( calibrationForNode( withNamedParts( raw( block ), Object.keys( rec?.node?.draftSlots || {} ) ), rec ? flatOf()[ rec.index ] : null, { fixture: fixtures?.[ block ] ?? null, schema: blockSchema( block ) } ) ), rec );
 }
 
 // Fills the tree in place. tree: the cleaned skeleton (refs added, draft keys removed), nodes: skeletonNodes of the
@@ -430,6 +431,7 @@ export function fillTree( opts ) {
 		const band = fillBand( st, rec, ref, cal );
 		// What this node's calibration knows and nothing read or judged, so no setting is skipped silently.
 		const read = rec.targets.filter( ( t ) => Object.keys( snapsOf( st, t.id ) ).length ).map( ( t ) => t.slot );
+		st.out.readSlots[ rec.index ] = read;
 		const judged = new Set( [ ...st.out.writes.filter( ( w ) => w.index === rec.index ).map( ( w ) => w.attr ), ...( band ? [ band.attr ] : [] ), ...( counted ? [ counted.attr ] : [] ), ...scrolled, ...placed ] );
 		st.out.unread.push( ...unreadOf( { db: st.db, block: rec.name, cal, attributes: st.nodes[ rec.index ].node.attributes || {}, slots: read, written: judged } ).map( ( u ) => ( { node: ref, block: rec.name, ...u } ) ) );
 	}

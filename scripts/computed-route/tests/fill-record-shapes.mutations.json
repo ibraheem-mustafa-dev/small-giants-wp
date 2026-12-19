@@ -97,8 +97,38 @@
 	},
 	{
 		"file": "lib/resolve.mjs",
-		"find": "'number' === ctx.calibration.settings?.[ row.attr_name ]?.leaves ? { type: 'number' } : tierEnumDef( schema[ attr ], row )",
-		"replace": "tierEnumDef( schema[ attr ], row )",
+		"find": "'number' === leaves ? { type: 'number' } : ",
+		"replace": "",
 		"why": "the record's number leaves are ignored and the length is written as text"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "...( keywordLeavesOf( main, row?.css_property ) ? { leaves: 'keyword' } : {} ),",
+		"replace": "",
+		"why": "the record never says a setting holds a keyword, so the basket's centred message is refused"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "'value' === r.kind && 1 === r.props.length",
+		"replace": "1 === r.props.length",
+		"why": "a switch's own word is written as a CSS keyword"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "1 === r.props.length && prop === r.props[ 0 ]",
+		"replace": "1 === r.props.length",
+		"why": "a setting that paints another property counts as a keyword setting"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": "'string' === typeof x && KEYWORD_LEAF.test( x )",
+		"replace": "'string' === typeof x",
+		"why": "a length counts as a keyword"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "'keyword' === leaves && ! row.enum_values ? { type: 'string' } : ",
+		"replace": "",
+		"why": "a keyword setting's draft value is refused as a shape it cannot hold"
 	}
 ]

@@ -44,5 +44,10 @@
 	{"file": "lib/setting-record.mjs", "find": "filter( ( [ , c ] ) => ( c?.classes || [] ).includes( cls ) )", "replace": "filter( () => true )", "why": "every conditional part takes the setting, whatever its class"},
 	{"file": "lib/setting-record.mjs", "find": "return modifierPaths( own, part, comps.at( -1 ).text, look );", "replace": "return own;", "why": "a rule naming the part's modifier paints every element of the part"},
 	{"file": "lib/setting-record.mjs", "find": "const mods = ownClasses( subject ).filter( ( k ) => k.startsWith( `${ part }--` ) );", "replace": "const mods = ownClasses( subject );", "why": "another part's modifier filters the part's elements"},
-	{"file": "lib/setting-record.mjs", "find": "return carry.length ? carry : own;", "replace": "return carry;", "why": "a modifier no element carries places nothing"}
+	{"file": "lib/setting-record.mjs", "find": "return carry.length ? carry : own;", "replace": "return carry;", "why": "a modifier no element carries places nothing"},
+	{"file": "lib/setting-record.mjs", "find": "const at = withParts ?", "replace": "const at = false ?", "why": "a proved setting whose part only a partner setting draws is left out of the record"},
+	{"file": "lib/setting-record.mjs", "find": "at && ( conditionalSettings[ name ] = at );", "replace": "at && ( settings[ name ] = at );", "why": "a conditional part's setting is weighed for the default look's elements"},
+	{"file": "lib/setting-record.mjs", "find": "( e.slots || [ e.slot ] ).some( ( s ) => own.has( LOOSE( s ) ) )", "replace": "true", "why": "a node that names one conditional part takes every other's settings"},
+	{"file": "lib/fill-resolve.mjs", "find": "withNamedParts( raw( block ), Object.keys( rec?.node?.draftSlots || {} ) )", "replace": "raw( block )", "why": "Fill never reads the settings of a conditional part a node names"},
+	{"file": "lib/setting-record.mjs", "find": "const into = drawn.length ? settings : conditionalSettings;", "replace": "const into = settings;", "why": "a setting placed from its row on a part only a partner draws is weighed for the default look's elements"}
 ]

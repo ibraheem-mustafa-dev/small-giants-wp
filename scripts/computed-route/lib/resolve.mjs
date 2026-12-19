@@ -1047,9 +1047,11 @@ function resolveUnowned( input, ctx ) {
 	// A border object holds each of its members as a string: the draft's width, style or colour is formatted as one.
 	const member = borderMember( row, prop );
 	const out = {};
+	const leaves = ctx.calibration.settings?.[ row.attr_name ]?.leaves;
 	for ( const [ t, raw ] of Object.entries( tiers ) ) {
 		// A setting the record painted only with a bare number per device holds the px count (lib/setting-record.mjs::numberLeavesOf).
-		const def = 'flat_sibling' === row.tier_shape ? schema[ attr + ( 'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : member ? { type: 'string' } : 'number' === ctx.calibration.settings?.[ row.attr_name ]?.leaves ? { type: 'number' } : tierEnumDef( schema[ attr ], row );
+		// One it painted with a CSS keyword per device, whose choices the database does not list, takes the keyword as text (keywordLeavesOf).
+		const def = 'flat_sibling' === row.tier_shape ? schema[ attr + ( 'desktop' === t ? '' : t[ 0 ].toUpperCase() + t.slice( 1 ) ) ] : member ? { type: 'string' } : 'number' === leaves ? { type: 'number' } : 'keyword' === leaves && ! row.enum_values ? { type: 'string' } : tierEnumDef( schema[ attr ], row );
 		const f = fmtTier( t, raw, def );
 		if ( f.error ) {
 			return { gap: 'shape', detail: f.error };

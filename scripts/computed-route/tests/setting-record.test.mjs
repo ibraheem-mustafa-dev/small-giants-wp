@@ -10,7 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { loadRecord, partPaths, tierHolds, reachedAtOf, symbolicTiers, withNodeValues, runsShop, rowPaths, compounds, prepareLooks, siteLook, lookJobs } from '../lib/setting-record.mjs';
+import { loadRecord, partPaths, tierHolds, reachedAtOf, symbolicTiers, withNodeValues, runsShop, rowPaths, compounds, prepareLooks, siteLook, lookJobs, withNamedParts } from '../lib/setting-record.mjs';
+import { nodeCalFor } from '../lib/fill-resolve.mjs';
 import { calibrationForNode } from '../lib/paint-state.mjs';
 
 const BLOCK = 'sgs/demo';
@@ -109,10 +110,45 @@ test( 'MUST FAIL BEFORE: a setting whose element only a partner setting draws is
 	} );
 	const look = { ...LOOK, conditionalParts: { '.sgs-demo__drawer': { tag: 'div', classes: [ 'sgs-demo__drawer' ], parent: '', setting: 'drawerOn' } } };
 	const r = loadRecord( BLOCK, CLIENT, { db, dir: lookDir( look ), build: false, elementsOf: () => ( { drawer: '.sgs-demo__drawer', badge: '.sgs-demo__badge' } ) } );
-	assert.deepEqual( r.settings.drawerBorder?.slots, [ '.sgs-demo__drawer' ], 'drawn once drawerOn is set, as the look’s conditional parts record' );
+	assert.deepEqual( r.conditionalSettings?.drawerBorder?.slots, [ '.sgs-demo__drawer' ], 'drawn once drawerOn is set, as the look’s conditional parts record' );
 	assert.equal( r.unplaced.drawerBorder, undefined );
 	assert.equal( r.settings.badgeSize, undefined, 'negative control: an element no look draws, conditionally or not, stays unplaced' );
 	assert.match( r.unplaced.badgeSize, /not drawn in the default look/ );
+	assert.equal( r.settings.drawerBorder, undefined, 'no reader of the default look weighs it' );
+} );
+
+test( 'MUST FAIL BEFORE: a proved setting whose part only a partner setting draws is placed at the look’s conditional part, apart from the settings of the default look', () => {
+	const db = fixtureDb( [
+		{ setting: 'colour', part: 'ROOT', props: [ 'color' ] },
+		{ setting: 'chipRadius', part: 'sgs-demo__chip', props: [ 'border-radius' ] },
+		{ setting: 'rowJustify', part: 'sgs-demo__chips', props: [ 'justify-content' ] },
+		{ setting: 'labelSize', part: 'sgs-demo__label', props: [ 'font-size' ] },
+		{ setting: 'tagColour', part: 'sgs-demo__tag', props: [ 'color' ] },
+	] );
+	const part = ( cls, parent ) => ( { tag: 'div', classes: [ cls ], parent, setting: 'filterOn' } );
+	const CHIP = '.sgs-demo__chips > .sgs-demo__chip:nth-of-type';
+	const look = { ...LOOK, conditionalParts: { '.sgs-demo__chips': part( 'sgs-demo__chips', '' ), [ `${ CHIP }(1)` ]: part( 'sgs-demo__chip', '.sgs-demo__chips' ), [ `${ CHIP }(2)` ]: part( 'sgs-demo__chip', '.sgs-demo__chips' ), '.sgs-demo__panel > .sgs-demo__text': part( 'sgs-demo__text', '.sgs-demo__panel' ) } };
+	const r = loadRecord( BLOCK, CLIENT, { db, dir: lookDir( look ), build: false } );
+	assert.deepEqual( r.conditionalSettings?.chipRadius?.slots, [ `${ CHIP }(1)`, `${ CHIP }(2)` ], 'every element the part draws' );
+	assert.equal( r.conditionalSettings.chipRadius.property, 'border-radius' );
+	assert.equal( r.conditionalSettings.chipRadius.fromAttributes, undefined, 'placed by its proved rule, not by its attribute row' );
+	assert.deepEqual( r.conditionalSettings.rowJustify?.slots, [ '.sgs-demo__chips' ] );
+	assert.equal( r.settings.chipRadius, undefined, 'no reader of the default look weighs it' );
+	assert.equal( r.conditionalSettings.tagColour, undefined );
+	assert.equal( r.elements[ '.sgs-demo__chips' ], undefined, 'the default look is read as it is: no measured value is made up for the part' );
+	// negative controls: a part no look draws stays unplaced, and a setting the default look draws never moves to a conditional part
+	assert.match( r.unplaced.tagColour, /picks no element of the default look/ );
+	const plain = loadRecord( BLOCK, CLIENT, { db, dir: lookDir(), build: false } );
+	assert.deepEqual( r.settings.colour, plain.settings.colour );
+	assert.match( plain.unplaced.chipRadius, /picks no element of the default look/ );
+	assert.equal( plain.conditionalSettings, undefined );
+	// Fill judges a node with a conditional part's settings only where the node names that part.
+	const named = withNamedParts( r, [ '.sgs-demo__chips > .sgs-demo__chip' ] );
+	assert.deepEqual( Object.keys( named.settings ).filter( ( k ) => ! r.settings[ k ] ), [ 'chipRadius' ] );
+	assert.equal( withNamedParts( r, [ '.sgs-demo__label' ] ), r, 'a node naming another part keeps the block\'s own settings' );
+	const of = nodeCalFor( { raw: () => r, flatOf: () => [ { attributes: {} }, { attributes: {} } ] } );
+	assert.equal( of( BLOCK, { index: 0, node: {} } ).settings.chipRadius, undefined );
+	assert.ok( of( BLOCK, { index: 1, node: { draftSlots: { '.sgs-demo__chips': { tpl: 'A/1#0' } } } } ).settings.rowJustify );
 } );
 
 test( 'MUST FAIL: a record part names every element carrying its class, a tag inside one, and a pseudo-element its setting draws', () => {

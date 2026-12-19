@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { loadRecord, sidesOf, numberLeavesOf } from '../lib/setting-record.mjs';
+import { loadRecord, keywordLeavesOf, numberLeavesOf, sidesOf } from '../lib/setting-record.mjs';
 import { resolve, isBoxRow } from '../lib/resolve.mjs';
 import { candidates, openDb } from '../lib/db.mjs';
 import { axisOf } from '../lib/css-families.mjs';
@@ -123,4 +123,21 @@ test( 'MUST FAIL: a size the record painted only with a bare number per device i
 	const ring = ( extra ) => ask( 'sgs/accordion', S, 'width', paint( '36px' ), { iconCircleSize: setting( S, 'width', { properties: [ 'height', 'width' ], ...extra } ) }, { '': paint( {} ), [ S ]: paint( { width: '24px' } ) } );
 	assert.equal( ring( { leaves: 'number' } ).writes?.[ 0 ]?.value?.desktop, 36 );
 	assert.equal( ring( {} ).writes?.[ 0 ]?.value?.desktop, '36px', 'negative control: without the record numbers the length is written as text' );
+} );
+
+test( 'MUST FAIL: a setting the record painted with a CSS keyword per device, whose choices the database does not list, takes the draft\'s keyword', () => {
+	const row = ( over ) => ( { kind: 'value', props: [ 'text-align' ], setting_values: JSON.stringify( [ { desktop: 'right', tablet: 'left' } ] ), ...over } );
+	assert.equal( keywordLeavesOf( [ row() ], 'text-align' ), true );
+	assert.equal( keywordLeavesOf( [ row( { kind: 'switched-on' } ) ], 'text-align' ), false, 'a switch that turns a look on holds its own word' );
+	assert.equal( keywordLeavesOf( [ row(), row( { props: [ 'inset' ] } ) ], 'text-align' ), false, 'a setting that paints another property too is no plain keyword' );
+	assert.equal( keywordLeavesOf( [ row( { setting_values: JSON.stringify( [ { desktop: '12px' } ] ) } ) ], 'text-align' ), false, 'a length is no keyword' );
+	assert.equal( keywordLeavesOf( [ row( { setting_values: '[]' } ) ], 'text-align' ), false );
+	assert.equal( keywordLeavesOf( [ row() ], undefined ), false );
+	// The basket panel's empty message: its block.json types the alignment as an object and lists no choices.
+	const S = '.sgs-cart__panel > .sgs-cart__panel-inner > template > .sgs-cart__panel-empty';
+	const align = ( extra ) => ask( 'sgs/cart', S, 'text-align', paint( 'center' ), { panelEmptyTextAlign: setting( S, 'text-align', extra ) }, { '': paint( {} ), [ S ]: paint( { 'text-align': 'left' } ) } );
+	assert.deepEqual( align( { leaves: 'keyword' } ).writes?.[ 0 ]?.value, { desktop: 'center', tablet: 'center', mobile: 'center' } );
+	assert.equal( align( {} ).gap, 'shape', 'negative control: without the record\'s keywords nothing says the setting holds one' );
+	const r = load( demoDb( { rows: [ { setting: 'noteAlign', part: 'ROOT', props: [ 'text-align' ], values: [ { desktop: 'center', tablet: 'right', mobile: 'left' } ] } ], attrs: [ { attr: 'noteAlign', property: 'text-align', element: 'wrapper', shape: 'tier_object' } ] } ) );
+	assert.equal( r.settings.noteAlign.leaves, 'keyword' );
 } );

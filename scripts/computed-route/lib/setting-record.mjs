@@ -14,6 +14,7 @@
 //   conditionalParts    { path: { tag, classes, parent, siblings, firstJob, setting } } the parts that pages setting a setting draw
 //                       and the default look lacks (a reader offers them only after the default parts fail:
 //                       lib/skeleton-part-pairing.mjs::pairAbsorbed)
+//   conditionalSettings { setting: entry } the settings whose part one of `conditionalParts` is, placed there and never in `settings`
 //   unplaced            { setting: why } for a setting the record places whose element the default look does not draw
 //   dead                settings the record tested that paint nothing and whose block_attributes row names no
 //                       property (a setting whose row names its property and element paints once its partner draws
@@ -30,7 +31,7 @@ import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { openDb, attrRow } from './db.mjs';
 import { longhands } from './calibrate.mjs';
-import { splitProperty, blockElements, blockWrapperElements } from './resolve.mjs';
+import { LOOSE, splitProperty, blockElements, blockWrapperElements } from './resolve.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 import { bandSetting } from './fill-band.mjs';
 import { variantOnlyOf } from './setting-variant.mjs';
@@ -546,14 +547,25 @@ export function sidesOf( rows ) {
 	return [ ...( values.some( isBox ) ? [ 'flat' ] : [] ), ...( values.some( ( v ) => !! v && 'object' === typeof v && isBox( v.desktop ) ) ? [ 'device' ] : [] ) ];
 }
 
+// Every value the record's rows painted a setting with, a per-device object ({ desktop: 37, tablet: 23 }) as its devices' values.
+const DEVICES = [ 'desktop', 'tablet', 'mobile' ];
+const deviceLeaves = ( rows ) => rows.flatMap( ( r ) => [].concat( json( r.setting_values, [] ) ) ).flatMap( ( v ) => ( !! v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length && Object.keys( v ).every( ( k ) => DEVICES.includes( k ) ) ? Object.values( v ) : [ v ] ) );
+
 // Whether a setting painted only with a bare number per device ({ desktop: 37, tablet: 23 }): a px size its render prints with
 // `px` and refuses as text (accordion-item/render.php's ring size reads each tier with is_numeric), so a length is written as
 // its px count. False when any value it painted with holds a length or any other leaf.
-const DEVICES = [ 'desktop', 'tablet', 'mobile' ];
 export function numberLeavesOf( rows ) {
-	const values = rows.flatMap( ( r ) => [].concat( json( r.setting_values, [] ) ) );
-	const leaves = values.flatMap( ( v ) => ( !! v && 'object' === typeof v && ! Array.isArray( v ) && Object.keys( v ).length && Object.keys( v ).every( ( k ) => DEVICES.includes( k ) ) ? Object.values( v ) : [ v ] ) );
+	const leaves = deviceLeaves( rows );
 	return leaves.length > 0 && leaves.every( ( x ) => 'number' === typeof x && Number.isFinite( x ) );
+}
+
+// Whether a setting prints a CSS keyword per device as it stands ({ desktop: 'center', tablet: 'right' }): every row on its own
+// property paints that property alone by the value itself (`kind` value, never a switch that turns another look on), and every value
+// tried is a keyword. Such a setting declares no list of choices, so its tiers take the draft's keyword as text.
+const KEYWORD_LEAF = /^[a-z]+(?:-[a-z]+)*$/;
+export function keywordLeavesOf( rows, prop ) {
+	const leaves = deviceLeaves( rows );
+	return !! prop && rows.every( ( r ) => 'value' === r.kind && 1 === r.props.length && prop === r.props[ 0 ] ) && leaves.length > 0 && leaves.every( ( x ) => 'string' === typeof x && KEYWORD_LEAF.test( x ) );
 }
 
 // One setting's entry from its usable rows: the rows on its own property (the block_attributes row's, else the first
@@ -601,6 +613,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		...( main.every( ( r ) => r.unproved ) ? { accepted: true } : {} ),
 		...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),
 		...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),
+		...( keywordLeavesOf( main, row?.css_property ) ? { leaves: 'keyword' } : {} ),
 		...( variantOnlyOf( main, row?.css_element, compounds ) ? { variantOnly: row.css_element } : {} ),
 		...( gatedByOf( name, main, gates, compounds ).length ? { gatedBy: gatedByOf( name, main, gates, compounds ) } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),
@@ -655,6 +668,35 @@ function conditionalPaths( block, element, look, elementsOf = blockElements ) {
 	const sel = elementsOf( block )[ element ];
 	const cls = sel ? ( String( sel ).match( /\.([A-Za-z0-9_-]+)(?![\s\S]*\.[A-Za-z0-9_-])/ ) || [] )[ 1 ] : null;
 	return cls ? Object.entries( look?.conditionalParts || {} ).filter( ( [ , c ] ) => ( c?.classes || [] ).includes( cls ) ).map( ( [ p ] ) => p ).sort( byDepth ) : [];
+}
+
+// The look with the parts only a page that sets another setting draws (`conditionalParts`) beside the default ones, each with its tag and
+// classes and no measured value: where a proved setting of such a part is placed when its rule picks no element of the default look (an
+// accordion's filter chips, a buy box's gallery sticker). Null for a look with none.
+function withConditionalParts( look ) {
+	const parts = Object.entries( look?.conditionalParts || {} );
+	return parts.length ? {
+		...look,
+		elements: { ...( look.elements || {} ), ...Object.fromEntries( parts.map( ( [ p, c ] ) => [ p, Object.fromEntries( WIDTHS.map( ( w ) => [ String( w ), { _tag: c?.tag ?? null } ] ) ) ] ) ) },
+		pathClasses: { ...( look.pathClasses || {} ), ...Object.fromEntries( parts.map( ( [ p, c ] ) => [ p, c?.classes || [] ] ) ) },
+	} : null;
+}
+
+// The calibration with the settings of the conditional parts a node names (`slots`: its draftSlots' paths) beside its own: a
+// testimonial whose draft draws a quote mark reads the mark's settings, an icon with no drawn label reads none of the label's.
+const named = new WeakMap();
+export const withEveryPart = ( cal ) => ( cal?.conditionalSettings ? { ...cal, settings: { ...cal.settings, ...cal.conditionalSettings } } : cal );
+export function withNamedParts( cal, slots ) {
+	const own = cal?.conditionalSettings && slots.length ? new Set( slots.map( LOOSE ) ) : null;
+	const add = own ? Object.entries( cal.conditionalSettings ).filter( ( [ , e ] ) => ( e.slots || [ e.slot ] ).some( ( s ) => own.has( LOOSE( s ) ) ) ) : [];
+	if ( ! add.length ) {
+		return cal;
+	}
+	const views = named.get( cal ) || new Map();
+	named.set( cal, views );
+	const key = add.map( ( [ name ] ) => name ).join( '|' );
+	views.has( key ) || views.set( key, { ...cal, settings: { ...cal.settings, ...Object.fromEntries( add ) } } );
+	return views.get( key );
 }
 
 // A test's record for one block (writeRecordFixture): the whole object the loader returns, written for one client
@@ -765,9 +807,13 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 	// A setting the record places whose rule picks no element of the default look (a part drawn only beside a partner
 	// setting, a sibling the fixture lacks): kept with why, so a reader can say the record holds it.
 	const unplaced = {};
+	// The settings whose part only a partner setting draws, placed at that part: no reader of `settings` weighs one for an element of the
+	// default look; the skeleton and part-look, which look for such parts in the draft, read them (withEveryPart), and Fill takes one on a node that names its part (withNamedParts).
+	const conditionalSettings = {};
 	const rivals = handle.prepare( 'SELECT css_property, css_element FROM block_attributes WHERE block_slug = ? AND css_element IS NOT NULL' ).all( block );
 	const bandParts = bandPartsOf( handle, block, rec.rows );
 	const gates = look?.undrawnParts || {};
+	const withParts = withConditionalParts( look );
 	for ( const [ name, rows ] of usable ) {
 		const row = attrRow( handle, block, name );
 		const e = look ? settingEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, gates ) ?? bandlessEntry( block, name, rows, row, look, facts[ name ], elementsOf, rivals, bandParts, gates ) : bareEntry( rows, row );
@@ -775,6 +821,8 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 			settings[ name ] = e;
 		} else {
 			unplaced[ name ] = `its rule picks no element of the default look (${ [ ...new Set( rows.map( ( r ) => r.part ) ) ].join( ', ' ) })`;
+			const at = withParts ? settingEntry( block, name, rows, row, withParts, facts[ name ], elementsOf, rivals, gates ) : null;
+			at && ( conditionalSettings[ name ] = at );
 		}
 	}
 	// A setting the record tested that painted nothing alone: placed from its block_attributes row when the row names its
@@ -785,11 +833,13 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		const props = longhands( row?.css_property || '' );
 		const drawn = look && row?.css_element ? elementPaths( block, row.css_element, look, elementsOf, wrappersOf ) : [];
 		const slots = drawn.length || ! look || ! row?.css_element ? drawn : conditionalPaths( block, row.css_element, look, elementsOf );
+		// On a part the default look draws it is a setting like any other; on one only a partner setting draws, a conditional one.
+		const into = drawn.length ? settings : conditionalSettings;
 		if ( props.length && slots.length && ! settings[ name ] ) {
 			// The record tries a column setting with track lists (instances.py `tiers-template`); one that none of them painted holds a
 			// number of columns, which its render casts to a whole number (a track list reads 0 there).
 			const counts = 1 === props.length && 'grid-template-columns' === props[ 0 ] && 'tier_object' === row.tier_shape;
-			settings[ name ] = { slot: slots[ 0 ], slots, property: splitProperty( props[ 0 ] ).short, ...manyProperties( props, props[ 0 ] ), state: row.css_state || null, forms: facts[ name ]?.forms || ( counts ? [ 'count' ] : [] ), transform: null, reachedAt: [ ...WIDTHS ], effects: [], tiers: [ [] ], fromAttributes: true, ...enumReadsOf( facts[ name ] ) };
+			into[ name ] = { slot: slots[ 0 ], slots, property: splitProperty( props[ 0 ] ).short, ...manyProperties( props, props[ 0 ] ), state: row.css_state || null, forms: facts[ name ]?.forms || ( counts ? [ 'count' ] : [] ), transform: null, reachedAt: [ ...WIDTHS ], effects: [], tiers: [ [] ], fromAttributes: true, ...enumReadsOf( facts[ name ] ) };
 		} else if ( ! props.length ) {
 			dead.push( name );
 		} else if ( ! settings[ name ] && look ) {
@@ -814,6 +864,7 @@ function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REP
 		...( look?.pathAttrs ? { pathAttrs: look.pathAttrs } : {} ),
 		...( look?.pathClasses ? { pathClasses: look.pathClasses } : {} ),
 		...( look?.conditionalParts ? { conditionalParts: look.conditionalParts } : {} ),
+		...( Object.keys( conditionalSettings ).length ? { conditionalSettings } : {} ),
 		...( look?.paintStates ? { paintStates: look.paintStates } : {} ),
 		dead: dead.sort(),
 		unplaced,
