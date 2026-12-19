@@ -4,7 +4,7 @@
 // inventory's age (lib/ledger-records.mjs) and the run ledger's row shape (lib/ledger-row.mjs). No site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { paintSlots, paintedRead } from '../lib/ledger-paint.mjs';
+import { paintSlots, paintedRead, unreadRecords } from '../lib/ledger-paint.mjs';
 import { oneRowPerFact } from '../lib/ledger-fold.mjs';
 import { pairDiffs } from '../lib/ledger-diff.mjs';
 import { readBatchInPage } from '../lib/ledger-page.mjs';
@@ -197,4 +197,21 @@ test( 'the run ledger\'s row shape: the pipeline stage, the outcome and the reco
 	assert.equal( run.state, 'rest' );
 	const dropped = asRunRow( { ...row, paintedOn: undefined, stage: 'unmapped', proof: { record: 'fill-report.unmapped', reason: 'no-setting: x' } }, { surface: 'home', fill: 'run1' } );
 	assert.deepEqual( [ dropped.stage, dropped.outcome.kind, dropped.outcome.reason ], [ 'fill', 'dropped', 'no-setting: x' ] );
+} );
+
+test( 'band: a setting on the root only because the default look draws no band is compared on the band', () => {
+	const hero = { settings: { padding: { slot: '', slots: [ '' ], property: 'padding', state: null, bandless: true, band: '.sgs-container__inner' } } };
+	const moves = paintSlots( { slot: '' }, [ padWrite( 'padding-top' ) ], hero );
+	assert.equal( moves.get( 'padding-top' ).slot, '.sgs-container__inner' );
+	// A page that draws no band keeps the root's own value.
+	const root = read( { 'padding-top': '56px' } );
+	const painted = paintedRead( root, new Map( [ [ '.sgs-container__inner', { found: false } ] ] ), moves );
+	assert.equal( painted.read.snap.styles[ 'padding-top' ], '56px' );
+	assert.deepEqual( painted.missing, [ '.sgs-container__inner' ] );
+} );
+
+test( 'MUST FAIL: an SGS block with no setting record or no site look is named with why; a WooCommerce block has no record to miss', () => {
+	const records = { 'sgs/box': { settings: {} }, 'sgs/card': { settings: {}, paintMissing: 'no look' } };
+	const of = ( b ) => records[ b ] ?? null;
+	assert.deepEqual( unreadRecords( [ 'sgs/box', 'sgs/card', 'sgs/card', 'sgs/none', 'woocommerce/checkout', null ], of ), [ 'sgs/card (no look)', 'sgs/none (no setting record)' ] );
 } );

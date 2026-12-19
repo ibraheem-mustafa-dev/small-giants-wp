@@ -297,6 +297,17 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return descendants( el ).filter( ( d ) => scopeOf( d ) === scope );
 	};
 	const stampOf = ( el ) => ( { tpl: el.getAttribute( 'data-dc-tpl' ), host: el.closest( '[data-sc-name]' )?.getAttribute( 'data-sc-name' ) ?? null } );
+	// Which of its template element's copies in its own component this element is (a repeated row's second line is 1), as a draft key counts them.
+	// Words the draft's logic fills in are drawn in an element the template does not name: the element around it that holds the same words and nothing else is the one it names.
+	const namedOf = ( el ) => {
+		const of = el.closest( '[data-dc-tpl]' );
+		const host = of?.closest( '[data-sc-name]' );
+		if ( ! host || ( of !== el && norm( of.textContent ) !== norm( el.textContent ) ) ) {
+			return null;
+		}
+		const { tpl, host: name } = stampOf( of );
+		return { tpl, host: name, nth: [ ...host.querySelectorAll( `[data-dc-tpl="${ CSS.escape( tpl ) }"]` ) ].filter( ( x ) => x.closest( '[data-sc-name]' ) === host ).indexOf( of ) };
+	};
 	const pinned = ( pin ) => [ ...document.querySelectorAll( `[data-dc-tpl="${ CSS.escape( String( pin.tpl ) ) }"]` ) ].filter( ( el ) => stampOf( el ).host === ( pin.host ?? null ) && shown( el ) );
 	const anchorEls = ( name ) => ( spec.pins?.[ name ] ? pinned( spec.pins[ name ] ) : locate( spec.anchors[ name ], `a:${ name }` ) );
 	const memo = new Map();
@@ -1060,7 +1071,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': loc.stackGap ? stackGap( el, els ) : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': markTextLeft( el ), 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;

@@ -1,5 +1,5 @@
 [
-	{"file": "lib/ledger-paint.mjs", "find": "\t\tconst part = rest( rec ) && ! slotsOf( rec ).includes( at ) ? rec.slot : at;", "replace": "\t\tconst part = at;", "why": "a write is compared on the part its setting paints (the container case)"},
+	{"file": "lib/ledger-paint.mjs", "find": "\t\tconst placed = rest( rec ) && ! slotsOf( rec ).includes( at ) ? rec.slot : at;", "replace": "\t\tconst placed = at;", "why": "a write is compared on the part its setting paints (the container case)"},
 	{"file": "lib/ledger-paint.mjs", "find": "\t\t\tif ( part !== own ) {", "replace": "\t\t\tif ( false ) {", "why": "a write's part other than the target's moves the property"},
 	{"file": "lib/ledger-paint.mjs", "find": "\t\tif ( w.state || ! ( answers === own || ( '' === own && ! targetSlots.has( answers ) ) ) ) {", "replace": "\t\tif ( ! ( answers === own || ( '' === own && ! targetSlots.has( answers ) ) ) ) {", "why": "a hover write never moves the rest look's property"},
 	{"file": "lib/ledger-paint.mjs", "find": "( '' === own && ! targetSlots.has( answers ) )", "replace": "( '' === own )", "why": "a part with a target of its own keeps its write"},
@@ -37,5 +37,9 @@
 	{"file": "lib/ledger-row.mjs", "find": "\t\t\treturn { kind: 'dropped', reason: p.reason || null };\n\t\tcase 'custom-css':", "replace": "\t\t\treturn { kind: 'dropped' };\n\t\tcase 'custom-css':", "why": "an unmapped row carries its reason"},
 	{"file": "lib/ledger-row.mjs", "find": "\t\tlive: { selector: p.live?.selector || r.selector || null, ...( r.paintedOn ? { paintedOn: r.paintedOn } : {} ),", "replace": "\t\tlive: { selector: p.live?.selector || r.selector || null,", "why": "the live side names the painted part"},
 	{"file": "lib/ledger-paint.mjs", "find": "\tconst boxOn = 1 === looks.length && partReads.get( looks[ 0 ] )?.snap?.box ? looks[ 0 ] : null;", "replace": "\tconst boxOn = null;", "why": "the box of the part painting the ground stands for the element's box"},
-	{"file": "lib/ledger-paint.mjs", "find": "\tconst looks = [ ...new Set( [ ...moves ].filter( ( [ p ] ) => PAINT_LOOK.has( p ) ).map( ( [ , m ] ) => m.slot ) ) ];", "replace": "\tconst looks = [ ...new Set( [ ...moves ].map( ( [ , m ] ) => m.slot ) ) ];", "why": "only a moved ground, border or shadow moves the box"}
+	{"file": "lib/ledger-paint.mjs", "find": "\tconst looks = [ ...new Set( [ ...moves ].filter( ( [ p ] ) => PAINT_LOOK.has( p ) ).map( ( [ , m ] ) => m.slot ) ) ];", "replace": "\tconst looks = [ ...new Set( [ ...moves ].map( ( [ , m ] ) => m.slot ) ) ];", "why": "only a moved ground, border or shadow moves the box"},
+	{"file": "lib/ledger-paint.mjs", "find": "'' === placed && rec?.band ? rec.band : placed", "replace": "placed", "why": "a bandless setting is compared on the band"},
+	{"file": "lib/ledger-paint.mjs", "find": "! rec ? 'no setting record' : rec.paintMissing", "replace": "rec?.paintMissing", "why": "a block with no record is named"},
+	{"file": "lib/ledger-paint.mjs", "find": "! rec ? 'no setting record' : rec.paintMissing", "replace": "! rec ? 'no setting record' : null", "why": "a block with no look is named"},
+	{"file": "lib/ledger-paint.mjs", "find": ".filter( ( b ) => /^sgs\\//.test( b || '' ) )", "replace": "", "why": "a WooCommerce block is no fault"}
 ]

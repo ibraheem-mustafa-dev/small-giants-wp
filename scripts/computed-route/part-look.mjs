@@ -68,6 +68,10 @@ const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
 
+// The draft element an instance is, by its template key in its own component and which copy it is (the inventory's key says the page's own
+// component as Root), for the clone ledger's pairs (lib/ledger-parts.mjs::partTargets); nothing for an element the template does not name.
+export const draftElementOf = ( { named }, rootName ) => ( named ? { at: { host: ! named.host || named.host === rootName ? 'Root' : named.host, tpl: String( named.tpl ), nth: named.nth } } : {} );
+
 // How many of a verify's unverified parts the block draws on no view of the surface's live page (lib/part-look-verify.mjs::NOT_ON_SURFACE).
 export const notDrawnNote = ( counts ) => ( counts?.notDrawn ? ` (${ counts.notDrawn } of them drawn on no view of the live page)` : '' );
 
@@ -404,7 +408,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			build, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

@@ -8,7 +8,9 @@
 //      element and wrote them to a part). Such a write paints its `slot`, unless the slot map records its setting at rest
 //      on parts that do not include that slot: then the record's `slot`. The properties of the write that the record covers
 //      (the recorded property and its longhands; every property of the write when the slot map has no record) are compared
-//      on that part, or on the target's own element when the part is the target's.
+//      on that part, or on the target's own element when the part is the target's. A setting placed on the root only because
+//      the default look draws no content band (`band`, lib/setting-record.mjs::bandlessEntry) is compared on the band; a page
+//      that draws none keeps the root (paintedRead's missing part).
 //   2. No such write, on a node's root, with the block's default paint (the client's site look, `elements`): the
 //      slot map's resting settings covering the property, when none paints the root, name the parts it may live on; a single
 //      one of them (not a pseudo layer) whose default paint differs from the root's at every width is where the block's root
@@ -47,7 +49,8 @@ export function paintSlots( target, writes, slotMap, { paint = null, targetSlots
 			continue;
 		}
 		const at = w.slot ?? '';
-		const part = rest( rec ) && ! slotsOf( rec ).includes( at ) ? rec.slot : at;
+		const placed = rest( rec ) && ! slotsOf( rec ).includes( at ) ? rec.slot : at;
+		const part = '' === placed && rec?.band ? rec.band : placed;
 		const cover = rest( rec ) ? covered( paintedProps( rec ).join( ',' ) ) : null;
 		for ( const p of writeProps( w ).flatMap( ( x ) => [ ...covered( x ) ] ) ) {
 			if ( ( cover && ! cover.has( p ) ) || TEXT_READ.has( p ) || decided.has( p ) ) {
@@ -89,6 +92,16 @@ export function paintSlots( target, writes, slotMap, { paint = null, targetSlots
 		}
 	}
 	return out;
+}
+
+// The SGS blocks among `blocks` whose setting record or site look is missing, each with why: with none, every property would be compared
+// on the block's outer element and a padding its inner element paints would read as missing. A WooCommerce or core block has no record.
+export function unreadRecords( blocks, recordOf ) {
+	return [ ...new Set( blocks ) ].filter( ( b ) => /^sgs\//.test( b || '' ) ).flatMap( ( b ) => {
+		const rec = recordOf( b );
+		const why = ! rec ? 'no setting record' : rec.paintMissing;
+		return why ? [ `${ b } (${ why })` ] : [];
+	} );
 }
 
 // The ground, border and shadow: where the block paints these for a draft element, that part's box is the element's box.

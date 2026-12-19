@@ -13,10 +13,12 @@
 // changed what it saved); without it the default file is used when it is newer than the Fill run, else the Filled tree is
 // taken as built. --site: a scratch copy (local-mediatest*) named in calibration-targets, or an http address; the ledger
 // only views pages there (no editor, no write).
-// --cache: the calibration cache whose slot maps (<block>.json) say which part of a block paints each setting (default
-// <records' checkout>/scripts/computed-route/cache, the cache the records' Fill run read). --no-hover: the rest look only.
+// Which part of a block paints each setting, and the block's default paint, come from its setting record and the client's site look
+// (lib/cache.mjs::loadCalibration); an SGS block with no record or no look stops the read, because every property would then be compared
+// on the block's outer element. --cache <dir>: a test's fixture records. --no-hover: the rest look only.
 // Pairing (lib/ledger-pairs.mjs): skeleton node i is the live block printing cr-ref-<surface>-<i>; its draftRef and draftSlots
-// are its draft elements. Painted element (lib/ledger-paint.mjs::paintSlots): each property is compared on the live part the
+// are its draft elements; inside a block that draws a whole draft region, the parts Fill's reader located are the pairs
+// (lib/ledger-parts.mjs, from the Fill run's part-look/report.json). Painted element (lib/ledger-paint.mjs::paintSlots): each property is compared on the live part the
 // block paints it on. Comparison (lib/ledger-diff.mjs): the parity walker's collector and comparePair; hover
 // (lib/ledger-hover.mjs). Stage (lib/ledger-stage.mjs): from the inventory, proposal, Fill report, built tree and apply plan.
 // One row per fact (lib/ledger-fold.mjs). ledger.json's rows take the run ledger's row shape (lib/ledger-row.mjs::asRunRow).
@@ -29,6 +31,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { ORDER_KEYS, oneRowPerPartLook, partMissing, partTargets } from '../lib/ledger-parts.mjs';
 import { ledgerTargets, unpairedDraft, builtAttributes, refsOfContent, applyIndex, pairingMismatches } from '../lib/ledger-pairs.mjs';
 import { readPage } from '../lib/ledger-page.mjs';
 import { pairDiffs, paintsOf, TOLERANCE } from '../lib/ledger-diff.mjs';
@@ -37,8 +40,8 @@ import { mergeWidths, innermostText, summarise, ledgerMarkdown } from '../lib/le
 import { markFollows } from '../lib/ledger-follow.mjs';
 import { PROPS as FILL_PROPS, loadChromium } from '../lib/fill-read.mjs';
 import { serveDraft } from '../lib/draft.mjs';
-import { paintSite } from '../lib/cache.mjs';
-import { paintSlots, paintedRead } from '../lib/ledger-paint.mjs';
+import { loadCalibration } from '../lib/cache.mjs';
+import { paintSlots, paintedRead, unreadRecords } from '../lib/ledger-paint.mjs';
 import { hoverPlan, hoverDiffs } from '../lib/ledger-hover.mjs';
 import { oneRowPerFact } from '../lib/ledger-fold.mjs';
 import { asRunRow } from '../lib/ledger-row.mjs';
@@ -71,28 +74,15 @@ const recordsRepo = path.resolve( records, '../../..' );
 const widths = flag( '--widths', '375,768,1440' ).split( ',' ).map( Number );
 const readJson = ( f ) => JSON.parse( fs.readFileSync( f, 'utf8' ) );
 const maybe = ( f ) => ( fs.existsSync( f ) ? readJson( f ) : null );
-const cacheDir = path.resolve( flag( '--cache', path.join( recordsRepo, 'scripts', 'computed-route', 'cache' ) ) );
+const cacheDir = flag( '--cache' ) ? path.resolve( flag( '--cache' ) ) : null;
 const slotMaps = new Map();
 const slotMapOf = ( block ) => {
 	if ( ! slotMaps.has( block ) ) {
-		slotMaps.set( block, maybe( path.join( cacheDir, `${ String( block ).replace( /^sgs\//, '' ) }.json` ) ) );
+		slotMaps.set( block, loadCalibration( cacheDir, block, client ) );
 	}
 	return slotMaps.get( block );
 };
 const withHover = ! argv.includes( '--no-hover' );
-// The default paint of each block on the site read (cache/<paint site>/<block>.paint.json): --paint <dir>, else the scratch
-// copy's paint folder (lib/cache.mjs::paintSite); none for an http address.
-const paintDir = flag( '--paint' ) ? path.resolve( flag( '--paint' ) ) : ( /^https?:\/\//.test( site ) ? null : path.join( cacheDir, paintSite( site ) ) );
-const paints = new Map();
-const paintOf = ( block ) => {
-	if ( ! paintDir ) {
-		return null;
-	}
-	if ( ! paints.has( block ) ) {
-		paints.set( block, maybe( path.join( paintDir, `${ String( block ).replace( /^sgs\//, '' ) }.paint.json` ) ) );
-	}
-	return paints.get( block );
-};
 
 const started = Date.now();
 const entry = readJson( path.join( records, 'surfaces.json' ) )[ surface ];
@@ -179,7 +169,12 @@ if ( ! draftUrl ) {
 notes.push( `draft ${ draftUrl }; live ${ liveUrl }` );
 
 // Targets and read items.
-const targets = ledgerTargets( skeleton, surface );
+const nodeTargets = ledgerTargets( skeleton, surface );
+const parts = partTargets( { report: maybe( path.join( fillDir, 'part-look', 'report.json' ) ), targets: nodeTargets, keys: ( inventory.elements || [] ).map( ( e ) => e.key ) } );
+const targets = [ ...nodeTargets, ...parts.targets ];
+const isPart = ( t ) => undefined !== t.liveNth;
+parts.targets.length && notes.push( `${ parts.targets.length } draft elements inside a block that draws a whole region are paired by the part Fill's reader located (lib/ledger-parts.mjs)${ parts.unselected.length ? `; located parts with no live selector, so not compared: ${ parts.unselected.join( ', ' ) }` : '' }` );
+parts.unrecorded && notes.push( `PARTS: the Fill run's part-look report names no draft element for ${ parts.unrecorded } located parts (it was written before it did), so they are not compared: run Fill again` );
 const unpaired = unpairedDraft( inventory, proposal, targets );
 const draftItems = [];
 const rootN = new Map();
@@ -193,15 +188,20 @@ targets.forEach( ( t, n ) => {
 	draftItems.push( { n, finder: t.draftFinder, ...( null !== t.scope ? { scopeN: rootN.get( t.index ), scope: t.scope } : {} ) } );
 } );
 unpaired.forEach( ( u, i ) => draftItems.push( { n: `u${ i }`, finder: { tpl: u.key } } ) );
-const liveItems = targets.map( ( t, n ) => ( { n, liveRoot: t.liveRoot, liveSlot: t.slot } ) );
+const liveItems = targets.map( ( t, n ) => ( { n, liveRoot: t.liveRoot, liveSlot: t.liveSlot, ...( isPart( t ) ? { liveNth: t.liveNth } : {} ) } ) );
 // The part each property is compared on (lib/ledger-paint.mjs::paintSlots), each moved-to part read as a live item `n@part`.
 const nodeWrites = new Map();
 ( report.writes || [] ).forEach( ( w ) => ( nodeWrites.get( w.node ) || nodeWrites.set( w.node, [] ).get( w.node ) ).push( w ) );
 const nodeSlots = new Map();
 targets.filter( ( t ) => t.draftFinder ).forEach( ( t ) => ( nodeSlots.get( t.ref ) || nodeSlots.set( t.ref, new Set() ).get( t.ref ) ).add( t.slot || '' ) );
-const moves = targets.map( ( t ) => ( t.draftFinder ? paintSlots( t, nodeWrites.get( t.ref ), slotMapOf( t.block ), { paint: paintOf( t.block ), targetSlots: nodeSlots.get( t.ref ) } ) : new Map() ) );
+const moves = targets.map( ( t ) => ( t.draftFinder && ! isPart( t ) ? paintSlots( t, nodeWrites.get( t.ref ), slotMapOf( t.block ), { paint: slotMapOf( t.block ), targetSlots: nodeSlots.get( t.ref ) } ) : new Map() ) );
 moves.forEach( ( m, n ) => [ ...new Set( [ ...m.values() ].map( ( x ) => x.slot ) ) ].forEach( ( slot ) => liveItems.push( { n: `${ n }@${ slot }`, liveRoot: targets[ n ].liveRoot, liveSlot: slot } ) ) );
 const missingSlotMaps = [ ...new Set( targets.map( ( t ) => t.block ) ) ].filter( ( b ) => ! slotMapOf( b ) );
+const unread = unreadRecords( targets.map( ( t ) => t.block ), slotMapOf );
+if ( unread.length ) {
+	console.error( `the ledger cannot tell which part of these blocks paints a property: ${ unread.join( '; ' ) }` );
+	process.exit( 2 );
+}
 // The hover reads: the same properties on the paired draft element and the live element.
 const hovers = withHover ? hoverPlan( targets, slotMapOf ) : new Map();
 const hoverItems = [ ...hovers ].map( ( [ n, h ] ) => ( { n, ...h } ) );
@@ -246,10 +246,15 @@ const ctx = {
 };
 const rootOf = new Map( targets.map( ( t, n ) => [ t, n ] ).filter( ( [ t ] ) => '' === t.slot ).map( ( [ t, n ] ) => [ t.index, n ] ) );
 const parentOf = ( index ) => targets.find( ( t ) => t.index === index && '' === t.slot )?.parent ?? null;
-const liveSel = ( t ) => `${ t.liveRoot }${ t.slot ? ` > ${ t.slot }` : '' }`;
+const liveSel = ( t ) => isPart( t ) ? `${ t.liveRoot } ${ t.liveSlot }` : `${ t.liveRoot }${ t.slot ? ` > ${ t.slot }` : '' }`;
 const lacks = new Map();
 const paintMissing = new Set();
 const hoverFailed = [];
+const holders = new Set();
+let byOrder = 0;
+let sameLook = 0;
+// Whether a record of Fill names the row's part and property, so that part is the one a shared draft element's difference is put on.
+const fillNames = ( r ) => [ 'writes', 'unmapped' ].some( ( sec ) => ( ctx.fill.get( r.ref )?.[ sec ] || [] ).some( ( f ) => ( f.slot ?? '' ) === r.slot && ( f.prop ?? f.property ) === r.key ) );
 // The differences of one state's reads: the raw rows and the folded facts (one row per fact, a width each).
 function diffState( reads, stWidths ) {
 	let raw = [];
@@ -257,6 +262,8 @@ function diffState( reads, stWidths ) {
 		const { draft, live } = reads[ w ];
 		// Each target's live read on the parts its block paints (lib/ledger-paint.mjs::paintedRead): the enclosing pair's place
 		// is read the same way, so a slot's place is measured inside the part that stands for its node.
+		const partsShown = new Map();
+		const wRaw = [];
 		const paintedAll = targets.map( ( t, n ) => paintedRead( live[ n ], new Map( [ ...new Set( [ ...moves[ n ].values() ].map( ( x ) => x.slot ) ) ].map( ( slot ) => [ slot, live[ `${ n }@${ slot }` ] ] ) ), moves[ n ] ) );
 		targets.forEach( ( t, n ) => {
 			// A slot target whose node has no root target of its own (the root is a link root or band wrapper the skeleton folds away) has no enclosing pair to place it in: it is compared on its own.
@@ -266,8 +273,19 @@ function diffState( reads, stWidths ) {
 			const l = painted.read;
 			painted.missing.forEach( ( slot ) => paintMissing.add( `${ t.ref } ${ slot }` ) );
 			if ( ! t.draftFinder ) {
-				if ( l?.found && l.shown ) {
-					raw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: null, kind: 'presence', key: 'element', width: w, draft: 'no draft element', live: 'present', stage: 'no-node', proof: { record: 'skeleton', why: `skeleton node ${ t.index } (${ t.block }) carries no draftRef: the route added it with no draft element`, live: { selector: liveSel( t ), box: l.snap?.box || l.box || null } } } );
+				// A block the route added that draws compared parts of the draft's region is how the region is built, not an extra element.
+				if ( l?.holds ) {
+					holders.add( t.ref );
+				} else if ( l?.found && l.shown ) {
+					wRaw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: null, kind: 'presence', key: 'element', width: w, draft: 'no draft element', live: 'present', stage: 'no-node', proof: { record: 'skeleton', why: `skeleton node ${ t.index } (${ t.block }) carries no draftRef: the route added it with no draft element`, live: { selector: liveSel( t ), box: l.snap?.box || l.box || null } } } );
+				}
+				return;
+			}
+			// A part the draft does not show at this width and state has nothing to compare; one the live page shows no element for is one row.
+			if ( isPart( t ) && ( ! d?.shown || ! l?.found ) ) {
+				if ( d?.shown ) {
+					const lost = partMissing( t, l?.drawn || 0 );
+					wRaw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: t.draftKey, kind: 'presence', key: 'element', width: w, draft: 'present', live: 'missing', ...lost } );
 				}
 				return;
 			}
@@ -280,19 +298,28 @@ function diffState( reads, stWidths ) {
 			}
 			const inv = t.draftKey ? ctx.inventory.get( t.draftKey ) : null;
 			const outOfFlow = [ d, l ].every( ( x ) => [ 'absolute', 'fixed' ].includes( x?.snap?.styles?.position ) );
+			isPart( t ) && ( partsShown.get( t.draftKey ) || partsShown.set( t.draftKey, new Set() ).get( t.draftKey ) ).add( t.id );
 			for ( const df of diffs ) {
+				if ( t.repeated && ORDER_KEYS.has( df.key ) ) {
+					byOrder += 1;
+					continue;
+				}
 				if ( inv && 'style' === df.kind && ! df.pseudo && ! df.state && undefined === inv.resolved?.[ w ]?.[ df.key ] ) {
 					lacks.set( df.key, ( lacks.get( df.key ) || 0 ) + 1 );
 				}
 				const on = df.pseudo || df.state ? null : ( painted.paintedOn.get( df.key ) ?? ( painted.boxOn && [ 'w', 'h', 'x', 'y' ].includes( df.key ) ? painted.boxOn : null ) );
 				const liveAt = { selector: null === on ? liveSel( t ) : `${ t.liveRoot } ${ on }`, ...( null === on ? {} : { paintedOn: on } ), box: ( null === on ? l : live[ `${ n }@${ on }` ] )?.snap?.box || l?.box || null, value: df.live, ...( t.top ? { parent: l?.parent || null } : {} ) };
 				const derived = stageOf( { ...df, width: w }, t, { ...ctx, live: liveAt } );
-				const run = runIdx && ! df.pseudo ? stageFromRun( rowsForDiff( runIdx, { ref: t.ref, slot: t.slot, paintedOn: on, draftKey: t.draftKey, key: df.key, state: df.state } ), df.key ) : null;
+				// The skeleton's row for a part says only which block draws it; the part's own rows decide.
+				const run = runIdx && ! df.pseudo ? stageFromRun( rowsForDiff( runIdx, { ref: t.ref, slot: t.slot, paintedOn: on, draftKey: isPart( t ) ? null : t.draftKey, key: df.key, state: df.state } ), df.key ) : null;
 				const stage = run?.stage ?? derived.stage;
 				const proof = run ? runProof( run.row, liveAt ) : derived.proof;
-				raw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: t.draftKey, kind: df.kind, key: df.key, ...( runIdx ? { derivedStage: derived.stage, runStage: run?.stage ?? null } : {} ), ...( df.pseudo ? { pseudo: df.pseudo } : {} ), ...( df.state ? { state: df.state } : {} ), ...( null === on ? {} : { paintedOn: on } ), ...( l?.byPart ? { byPart: true } : {} ), ...( outOfFlow ? { outOfFlow } : {} ), selector: liveAt.selector, ...( liveAt.box ? { box: liveAt.box } : {} ), width: w, draft: df.draft, live: df.live, stage, proof } );
+				wRaw.push( { id: t.id, index: t.index, ref: t.ref, block: t.block, slot: t.slot, draftKey: t.draftKey, kind: df.kind, key: df.key, ...( runIdx ? { derivedStage: derived.stage, runStage: run?.stage ?? null } : {} ), ...( df.pseudo ? { pseudo: df.pseudo } : {} ), ...( df.state ? { state: df.state } : {} ), ...( null === on ? {} : { paintedOn: on } ), ...( l?.byPart ? { byPart: true } : {} ), ...( outOfFlow ? { outOfFlow } : {} ), selector: liveAt.selector, ...( liveAt.box ? { box: liveAt.box } : {} ), width: w, draft: df.draft, live: df.live, stage, proof } );
 			}
 		} );
+		const one = oneRowPerPartLook( wRaw, partsShown, fillNames );
+		sameLook += one.folded;
+		raw.push( ...one.rows );
 	}
 	const inner = innermostText( raw, parentOf );
 	raw = markFollows( inner.rows, targets );
@@ -338,14 +365,16 @@ stateReads.forEach( ( sr ) => sr.widths.forEach( ( w ) => pairingMismatches( tar
 rows.forEach( ( r ) => r.ref && mispaired.has( r.ref ) && ( r.mispaired = mispaired.get( r.ref ).live ) );
 mispaired.size && notes.push( `PAIRING: ${ mispaired.size } skeleton nodes are not the live block of their number (${ [ ...mispaired.values() ].slice( 0, 8 ).map( ( m ) => `${ m.ref } ${ m.block } is ${ m.live.join( ' ' ) }` ).join( '; ' ) }); their rows are marked mispaired` );
 const raw = allRaw;
+parts.targets.length && notes.push( `parts: ${ sameLook } rows of a draft element that is several parts were folded (a look one of the parts draws as the draft does is drawn; else one row); ${ byOrder } words, kinds, widths and places of repeated parts were left out (the two forms order their fields differently)` );
+holders.size && notes.push( `${ holders.size } blocks the route added hold compared parts of the draft's region, so they are no rows of their own: ${ [ ...holders ].join( ', ' ) }` );
 // The state the unpaired draft elements and the per-width counts below are read from: the first.
 const reads = stateReads[ 0 ].reads;
 const readWidths = stateReads[ 0 ].widths;
 const baseState = composeState( stateReads[ 0 ].st.name );
 const moved = raw.filter( ( r ) => r.paintedOn );
-notes.push( `compared on the part the block paints (lib/ledger-paint.mjs::paintSlots, slot maps in ${ cacheDir }): ${ moved.length } difference rows were read on another part than the paired element${ moved.length ? ` (${ [ ...new Set( moved.map( ( r ) => `${ r.block } ${ r.key } on ${ r.paintedOn }` ) ) ].slice( 0, 12 ).join( '; ' ) })` : '' }` );
+notes.push( `compared on the part the block paints (lib/ledger-paint.mjs::paintSlots, from the setting records${ cacheDir ? ` in ${ cacheDir }` : '' }): ${ moved.length } difference rows were read on another part than the paired element${ moved.length ? ` (${ [ ...new Set( moved.map( ( r ) => `${ r.block } ${ r.key } on ${ r.paintedOn }` ) ) ].slice( 0, 12 ).join( '; ' ) })` : '' }` );
 if ( missingSlotMaps.length ) {
-	notes.push( `no slot map for ${ missingSlotMaps.join( ', ' ) }: their properties are compared on the paired element` );
+	notes.push( `no setting record for ${ missingSlotMaps.join( ', ' ) }: their properties are compared on the paired element` );
 }
 if ( paintMissing.size ) {
 	notes.push( `a part the slot map names is not printed on the live block, so the paired element was read: ${ [ ...paintMissing ].slice( 0, 12 ).join( '; ' ) }` );
@@ -365,7 +394,7 @@ const unpairedRows = unpaired.map( ( u, i ) => {
 } ).filter( ( u ) => u.widths.length );
 const painted = unpairedRows.filter( ( u ) => u.paints.length );
 for ( const u of painted ) {
-	const live = u.proof.drawnBy ? `not paired: absorbed into ${ u.proof.drawnBy.block } ${ u.proof.drawnBy.ref }, and the skeleton pairs it with no part of that block, so Fill never read its look (the block may still draw it)` : 'no live element';
+	const live = u.proof.drawnBy ? `not paired: absorbed into ${ u.proof.drawnBy.block } ${ u.proof.drawnBy.ref }, and no finder locates it as a part of that block, so Fill never read its look (the block may still draw it)` : 'no live element';
 	rows.push( { id: `draft:${ u.draftKey }`, ref: null, ...( baseState ? { state: baseState } : {} ), block: u.proof.drawnBy?.block || u.proof.block || null, slot: '', draftKey: u.draftKey, kind: 'presence', key: 'element', widths: u.widths, draft: `paints ${ u.paints.join( ', ' ) }`, live, stage: u.stage, proof: u.proof } );
 }
 notes.push( `${ unpairedRows.length } draft elements shown at some width are read by no target; ${ painted.length } of them paint something (a row each), ${ unpairedRows.length - painted.length } are layout-only wrappers (listed below, no row)` );

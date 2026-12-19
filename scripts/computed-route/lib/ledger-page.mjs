@@ -16,7 +16,9 @@ export const LOOK_PROPS = [ ...new Set( [ ...DEFAULT_PROPS, 'position', 'right',
 	'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius', 'border-bottom-style', 'border-left-style', 'border-right-style' ] ) ];
 
 // In-page: every item found, stamped (data-ledger-n) and read. items: [ { n, finder? , scopeN?, scope?, liveRoot?, liveSlot? } ]
-// in order (a slot item after the item whose element scopes it). Returns { [n]: { found, shown, snap?, err?, parent? } }.
+// in order (a slot item after the item whose element scopes it). An item with `liveNth` is a part the block draws (lib/ledger-parts.mjs):
+// the nth shown element its selector `liveSlot` finds inside any `liveRoot`. Returns { [n]: { found, shown, snap?, err?, parent?, drawn?
+// (how many of the part show), holds? (how many part items' elements this one holds) } }.
 export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, props, pseudoProps ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
@@ -24,12 +26,17 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 	const collect = new Function( `return (${ collectSrc });` )();
 	const els = new Map();
 	const byPart = new Set();
+	const drawnOf = new Map();
 	const out = {};
 	for ( const it of items ) {
 		let el = null;
 		let approx = false;
 		try {
-			if ( it.liveRoot ) {
+			if ( undefined !== it.liveNth ) {
+				const drawn = [ ...document.querySelectorAll( it.liveSlot ) ].filter( ( e ) => e.closest( it.liveRoot ) && e.getClientRects().length > 0 && 'hidden' !== getComputedStyle( e ).visibility );
+				drawnOf.set( it.n, drawn.length );
+				el = drawn[ it.liveNth ] ?? null;
+			} else if ( it.liveRoot ) {
 				const root = document.querySelector( it.liveRoot );
 				// A slot is the element's path from the block root (ref-trace.mjs::elementPath); a wrapper the block prints
 				// between them (a trigger's wrap) is skipped by a descendant match. A path into a moved part (`@controls`) is not read.
@@ -61,7 +68,7 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 			continue;
 		}
 		if ( ! el ) {
-			out[ it.n ] = { found: false };
+			out[ it.n ] = { found: false, ...( drawnOf.has( it.n ) ? { drawn: drawnOf.get( it.n ) } : {} ) };
 			continue;
 		}
 		els.set( it.n, el );
@@ -79,6 +86,9 @@ export function readBatchInPage( [ items, collectSrc, resolveSrc, paintSrc, prop
 		const cs = getComputedStyle( el );
 		const shown = el.getClientRects().length > 0 && 'hidden' !== cs.visibility;
 		const rec = { found: true, shown, blocks: [ ...el.classList ].filter( ( c ) => /^wp-block-/.test( c ) ), ...( byPart.has( n ) ? { byPart: true } : {} ) };
+		drawnOf.has( n ) && ( rec.drawn = drawnOf.get( n ) );
+		const holds = drawnOf.has( n ) ? 0 : [ ...drawnOf.keys() ].filter( ( m ) => els.has( m ) && el.contains( els.get( m ) ) ).length;
+		holds && ( rec.holds = holds );
 		const p = el.parentElement;
 		rec.parent = p ? { tag: p.tagName.toLowerCase(), cls: String( p.className || '' ).slice( 0, 80 ), box: box( p ) } : null;
 		if ( shown ) {

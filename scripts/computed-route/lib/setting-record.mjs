@@ -768,7 +768,8 @@ function bandPartsOf( db, block, rows ) {
 // root when none does (class-sgs-container-wrapper.php::render, `$grid_on_inner`), so in the default look it paints the root.
 // Its entry is the record's own rows read at the root. The band's padding moves too: the wrapper prints `padding` on the root of
 // a block that draws no band (a split hero, `wrap_inner` false), and on a band the padding itself switches on otherwise, which
-// with no content width fills the root edge to edge, so the draft's root padding is that setting's either way. The band's
+// with no content width fills the root edge to edge, so the draft's root padding is that setting's either way; `band` names the
+// band's element, where a page that draws one paints the setting (lib/ledger-paint.mjs::paintSlots). The band's
 // width (a cap on an element the root is not) stays unplaced. Null for any other setting; a look that draws the band places
 // these settings there first.
 const BAND_SPACING = /^padding(-|$)/;
@@ -778,7 +779,7 @@ function bandlessEntry( block, name, rows, row, look, facts, elementsOf, rivals,
 		return null;
 	}
 	const e = settingEntry( block, name, rows.map( ( r ) => ( { ...r, part: 'ROOT', selector: null } ) ), row, look, facts, elementsOf, rivals, gates );
-	return e ? { ...e, bandless: true } : null;
+	return e ? { ...e, bandless: true, band: `.${ rows[ 0 ].part }` } : null;
 }
 
 function readRecord( block, client, { db = null, dir = SITE_LOOK_DIR, repo = REPO, build, elementsOf = blockElements, wrappersOf = blockWrapperElements } = {} ) {
