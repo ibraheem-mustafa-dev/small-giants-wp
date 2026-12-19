@@ -1,0 +1,6 @@
+[
+	{"file": "lib/order-address.mjs", "find": "new URL( address, JSON.parse( url ) ).href", "replace": "JSON.parse( url )", "why": "the url moves to this run's order"},
+	{"file": "lib/order-address.mjs", "find": "files.filter( ( f ) => fs.existsSync( f ) )", "replace": "files", "why": "a missing file is left"},
+	{"file": "lib/order-address.mjs", "find": "\tif ( ! m ) {", "replace": "\tif ( false ) {", "why": "a config with no live url is refused"},
+	{"file": "lib/order-address.mjs", "find": "ORDER_TEMPLATE === entry?.target?.template", "replace": "true", "why": "another template is no order surface"}
+]

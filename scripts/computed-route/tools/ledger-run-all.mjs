@@ -9,6 +9,8 @@
 // read at rest and in every state its walker config holds (an overlay opened, a scrolled header, a sent form) and in the states --config
 // declares for it (tools/clone-ledger.mjs, lib/ledger-states.mjs). A surface whose live side needs a product in the basket is read only with
 // --prime-site <a scratch copy>: priming writes a session, so it never runs on --site; without it that surface fails (exit 3, no ledger).
+// The order confirmation shows only at a real order's address: --order-site <scratch copy name> makes one test order there for the read and
+// deletes it after (lib/order-address.mjs); without it that surface fails, never read at an order that no longer exists.
 // --parallel n: surfaces at once (default: lib/worker-pool.mjs::siteCeiling, every logical processor the memory holds on a local scratch copy and three on a hosted
 // site, which refuses bursts of automated loads). Exit 0 when every surface ran, 1 when one failed (its log is named).
 import fs from 'fs';
@@ -16,13 +18,17 @@ import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { siteCeiling } from '../lib/worker-pool.mjs';
+import { isOrderSurface } from '../lib/order-address.mjs';
+import { deleteTestOrdersPhp, testOrderPhp } from '../lib/site-build-apply.mjs';
+import { wpEvalRunner } from '../lib/calibration-refs.mjs';
+import { SCRATCH_NAME, readTargets, targetOf } from '../lib/site-targets.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const argv = process.argv.slice( 2 );
 const flag = ( n, d = null ) => ( -1 === argv.indexOf( n ) ? d : argv[ argv.indexOf( n ) + 1 ] );
 const client = argv[ 0 ] && ! argv[ 0 ].startsWith( '--' ) ? argv[ 0 ] : null;
 if ( ! client || ! flag( '--site' ) || ! flag( '--records' ) || ! flag( '--out' ) ) {
-	console.error( 'usage: ledger-run-all.mjs <client> --site <scratch copy | url> --records <build dir> --out <run dir> [--parallel n] [--only a,b] [--config file] [--draft-url url] [--prime-site url]' );
+	console.error( 'usage: ledger-run-all.mjs <client> --site <scratch copy | url> --records <build dir> --out <run dir> [--parallel n] [--only a,b] [--config file] [--draft-url url] [--prime-site url] [--order-site local-mediatest-name]' );
 	process.exit( 2 );
 }
 const records = path.resolve( flag( '--records' ) );
@@ -39,23 +45,45 @@ const flagsFor = ( s ) => {
 	const c = config.surfaces?.[ s ] ?? {};
 	return [ ...( c.route ? [ '--route', c.route ] : [] ), ...( c.live && /^https?:/.test( site ) ? [ '--live-url', `${ site.replace( /\/+$/, '' ) }${ c.live }` ] : [] ), ...( flag( '--draft-url' ) ? [ '--draft-url', flag( '--draft-url' ) ] : [] ), ...( flag( '--prime-site' ) ? [ '--prime-site', flag( '--prime-site' ) ] : [] ), ...( fs.existsSync( configFile ) ? [ '--config', configFile ] : [] ) ];
 };
-const run = ( s ) => new Promise( ( resolve ) => {
+// The read's own test order, under its own mark so a site run's order is never deleted with it.
+const ORDER_META = '_sgs_ledger_test_order';
+const manifest = JSON.parse( fs.readFileSync( path.join( records, 'surfaces.json' ), 'utf8' ) );
+const orderSurfaces = surfaces.filter( ( s ) => isOrderSurface( manifest[ s ] ) );
+const orderSite = flag( '--order-site' );
+if ( orderSite && ! SCRATCH_NAME.test( orderSite ) ) {
+	console.error( `--order-site ${ orderSite } is not a scratch copy (local-mediatest*): a test order is made only on one` );
+	process.exit( 2 );
+}
+const orderPhp = orderSite && orderSurfaces.length ? wpEvalRunner( targetOf( orderSite, readTargets() ), orderSite, path.resolve( HERE, '../../..' ) ) : null;
+const replyOf = ( text ) => JSON.parse( String( text ).trim().split( /\r?\n/ ).pop() );
+const order = orderPhp ? replyOf( orderPhp( testOrderPhp( { meta: ORDER_META } ) ) ) : null;
+const orderUrl = order?.url ? new URL( `${ new URL( order.url ).pathname }${ new URL( order.url ).search }`, flag( '--prime-site', /^https?:/.test( site ) ? site : order.url ) ).href : null;
+const run = ( s ) => orderSurfaces.includes( s ) && ! orderUrl ? Promise.resolve( noOrder( s ) ) : new Promise( ( resolve ) => {
 	const t0 = Date.now();
 	const log = fs.createWriteStream( path.join( out, `${ s }.log` ) );
-	const p = spawn( process.execPath, [ path.join( HERE, 'clone-ledger.mjs' ), client, '--surface', s, '--site', site, '--records', records, ...flagsFor( s ), '--out', path.join( out, s ) ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
+	const p = spawn( process.execPath, [ path.join( HERE, 'clone-ledger.mjs' ), client, '--surface', s, '--site', site, '--records', records, ...flagsFor( s ), ...( orderSurfaces.includes( s ) ? [ '--live-url', orderUrl ] : [] ), '--out', path.join( out, s ) ], { stdio: [ 'ignore', 'pipe', 'pipe' ] } );
 	p.stdout.pipe( log, { end: false } );
 	p.stderr.pipe( log );
 	p.on( 'close', ( code ) => resolve( { s, code, seconds: Math.round( ( Date.now() - t0 ) / 1000 ) } ) );
 } );
 
+function noOrder( s ) {
+	fs.writeFileSync( path.join( out, `${ s }.log` ), `${ order?.error ?? 'the order confirmation shows only at a real order\'s address: pass --order-site <scratch copy name>' }\n` );
+	return { s, code: 3, seconds: 0 };
+}
+
 const started = Date.now();
 const queue = [ ...surfaces ];
 const done = [];
-await Promise.all( Array.from( { length: Number( flag( '--parallel', siteCeiling( site ) ) ) }, async () => {
-	while ( queue.length ) {
-		done.push( await run( queue.shift() ) );
-	}
-} ) );
+try {
+	await Promise.all( Array.from( { length: Number( flag( '--parallel', siteCeiling( site ) ) ) }, async () => {
+		while ( queue.length ) {
+			done.push( await run( queue.shift() ) );
+		}
+	} ) );
+} finally {
+	orderPhp?.( deleteTestOrdersPhp( { meta: ORDER_META } ) );
+}
 const failed = done.filter( ( d ) => 0 !== d.code );
 done.sort( ( a, b ) => a.s.localeCompare( b.s ) ).forEach( ( d ) => console.log( `${ d.s }: ${ 0 === d.code ? 'ok' : `FAILED (see ${ path.join( out, `${ d.s }.log` ) })` } ${ d.seconds }s` ) );
 console.log( `${ surfaces.length } surfaces, ${ failed.length } failed, ${ Math.round( ( Date.now() - started ) / 1000 ) }s wall clock (${ done.reduce( ( n, d ) => n + d.seconds, 0 ) }s of work)` );

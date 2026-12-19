@@ -95,6 +95,7 @@ import { walkArgs, walkNone } from './lib/site-run-walk.mjs';
 import { openerRow, openersUnrecorded, needsShopAddresses } from './lib/site-run-opener-row.mjs';
 import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
+import { isOrderSurface, pointAtOrder } from './lib/order-address.mjs';
 import { buildThenMarkPost, deleteTestOrdersPhp, markPost, markTree, templateRecordPhp, testOrderPhp } from './lib/site-build-apply.mjs';
 import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, livePrimeFor } from './lib/template-live-address.mjs';
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
@@ -246,7 +247,7 @@ export function liveAddress( row, rows, shown = {} ) {
 }
 
 // Whether the run reads the order confirmation, which shows only at an order's received page.
-export const needsTestOrder = ( surfaces, keys ) => keys.some( ( k ) => 'order-confirmation' === surfaces[ k ]?.target?.template && 'fill' === surfaces[ k ]?.copy?.from );
+export const needsTestOrder = ( surfaces, keys ) => keys.some( ( k ) => isOrderSurface( surfaces[ k ] ) );
 
 // The path and query of the received page a test order reply names ({ url }), or null for a reply with no url.
 export const orderAddress = ( reply ) => ( reply?.url ? ( ( u ) => `${ u.pathname }${ u.search }` )( new URL( reply.url ) ) : null );
@@ -1042,6 +1043,13 @@ async function siteRun( argv, openRecord ) {
 	if ( needsTestOrder( surfaces, keys ) ) {
 		const reply = JSON.parse( String( runPhp( testOrderPhp() ) ).trim().split( /\r?\n/ ).pop() );
 		shown[ 'order-confirmation' ] = orderAddress( reply );
+		// Fill writes the address into its walker config; a run that leaves Fill out moves the last Fill's config onto this run's order.
+		if ( shown[ 'order-confirmation' ] && ! stages.includes( 'fill' ) ) {
+			for ( const key of keys.filter( ( k ) => isOrderSurface( surfaces[ k ] ) ) ) {
+				const last = fillOutDir( { fillRoot: path.join( build, 'qa', 'fill', key ), fills: false, fresh: null } );
+				pointAtOrder( [ path.join( build, 'qa', 'parity', `${ key }.fill-base.mjs` ), ...( last ? [ path.join( last, `${ key }.fill-base.mjs` ) ] : [] ) ], shown[ 'order-confirmation' ] );
+			}
+		}
 		console.log( reply.error ? `test order: none (${ reply.error }); the order confirmation is not read` : `test order ${ reply.id }: ${ shown[ 'order-confirmation' ] }` );
 	}
 	try {
