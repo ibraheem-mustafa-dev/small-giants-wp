@@ -37,6 +37,9 @@
 //             block draws no mark for: read as `icon:mark`, the drawing's side, box and markup (lib/fill-part-css.mjs draws it with a mask)
 //   keepInitial (a part) the properties on which the live block's own stylesheet paints something other than the CSS initial (a text link's
 //             24px tap floor, its underline): the draft's value there is written even when it is the initial (`keep:initial`)
+//             A `line-height` there also reads a draft's `normal` as `normal:ratio`, one line box of the element's font over its size
+//   stickyBelow (a part) the draft pins the element (position sticky) under a pinned header: read as `sticky:below`, its own `top` less the
+//             header's pinned bottom edge (stickyBelowHeader), the distance the live block's stickyOffset adds to the header's published height
 //   keepChosen (a part) the properties on which the live block paints its chosen element (a part with `checkedFrom`) differently from the
 //             resting look, so the chosen element's value is written even when the draft draws it the same as at rest (lib/fill-part-look.mjs::buildLook)
 //   varies    (a part) the properties the live block's own stylesheet paints differently from copy to copy (WooCommerce puts 12px above every
@@ -811,6 +814,46 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 	const SIZES = [ 'width', 'height', 'min-width', 'min-height', 'max-width', 'flex-basis', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'font-size', 'line-height', 'letter-spacing', 'row-gap', 'column-gap' ];
 	// A form control does not inherit its font: with no font family the draft's code states for it (inline, a matching rule, or
 	// `font: inherit`), its computed family is the browser's own control font, not the draft's look. '1' then, else ''.
+	// The ratio of one line box at `line-height: normal` to the font size, in the element's own font: what a draft's `normal` is as a number
+	// (read only where the locator lists line-height under keepInitial, because the live block paints another line height of its own).
+	const normalRatio = ( el ) => {
+		const cs = getComputedStyle( el );
+		const size = parseFloat( cs.fontSize );
+		if ( 'normal' !== cs.lineHeight || ! ( size > 0 ) ) {
+			return '';
+		}
+		const probe = document.createElement( 'div' );
+		probe.style.cssText = 'position:absolute;visibility:hidden;left:-99999px;top:0;margin:0;padding:0;border:0;white-space:nowrap;line-height:normal';
+		for ( const p of [ 'font-family', 'font-size', 'font-weight', 'font-style', 'font-stretch', 'font-variant', 'font-feature-settings', 'font-variation-settings', 'font-optical-sizing' ] ) {
+			probe.style.setProperty( p, cs.getPropertyValue( p ) );
+		}
+		probe.textContent = 'Hg';
+		document.body.appendChild( probe );
+		const h = probe.getBoundingClientRect().height;
+		probe.remove();
+		return h > 0 ? String( Math.round( ( h / size ) * 1000 ) / 1000 ) : '';
+	};
+	// The bottom edge the draft's pinned header holds at the top of the viewport: the first sticky or fixed element in the document (0 where there is none) that
+	// spans the viewport, holds no part, and is pinned to the top (a computed `top` of 0 or less), its `top` plus its height. This is the
+	// number the live block's `--sgs-header-height` publishes for its own header (src/header-behaviours/view.js), so what a sticky part sits
+	// below it is the offset the block adds to it (a draft that pins no header has the edge at 0, as the block publishes 0px then).
+	const pinnedHeaderEdge = ( el ) => {
+		const wide = innerWidth * 0.9;
+		for ( const h of document.body.querySelectorAll( '*' ) ) {
+			const s = getComputedStyle( h );
+			const top = parseFloat( s.top );
+			if ( h !== el && ! h.contains( el ) && /^(sticky|fixed)$/.test( s.position ) && Number.isFinite( top ) && top <= 0 && h.getBoundingClientRect().width >= wide && h.getBoundingClientRect().height > 0 ) {
+				return top + h.getBoundingClientRect().height;
+			}
+		}
+		return 0;
+	};
+	// An element the draft pins (sticky) at a px `top`: how far below the pinned header's bottom edge that is, else ''.
+	const stickyBelowHeader = ( el ) => {
+		const s = getComputedStyle( el );
+		const top = parseFloat( s.top );
+		return 'sticky' === s.position && Number.isFinite( top ) ? String( Math.round( ( top - pinnedHeaderEdge( el ) ) * 100 ) / 100 ) : '';
+	};
 	// The ink box of a short text glyph (a x sign drawn as the text of a button) at its own computed font, measured on a canvas 16 times
 	// the size so the box is not rounded to whole pixels: '' where the node holds a drawing, an image or more than two characters.
 	const glyphInk = ( el ) => {
@@ -1210,7 +1253,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			const stand = standIns.has( el );
 			const s = stand ? getComputedStyle( el, '::placeholder' ) : styleOf( el );
 			const r = box( el );
-			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
+			return { key: pathOf( el ), ...stampOf( el ), named: namedOf( el ), ...( els.fallback ? { fallback: true } : {} ), tag: el.tagName.toLowerCase(), ...( 'IMG' === el.tagName ? { src: el.getAttribute( 'src' ) ?? '' } : {} ), ...( 'A' === el.tagName ? { href: el.getAttribute( 'href' ) ?? '' } : {} ), ...( 'INPUT' === el.tagName && [ 'text', 'email', '' ].includes( el.getAttribute( 'type' ) || '' ) && el.value ? { value: el.value } : {} ), text: ( stand ? norm( el.getAttribute( 'placeholder' ) ) : textOf( el ) ).slice( 0, 300 ), box: { w: Math.round( r.width * 10 ) / 10, h: Math.round( r.height * 10 ) / 10, x: Math.round( r.left + window.scrollX ), y: Math.round( r.top + window.scrollY ) }, styles: { ...Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ), ...Object.fromEntries( SIZES.map( ( p ) => [ `decl:${ p }`, declared( el, p ) ] ) ), 'track:width': trackWidth( el ), 'ua:font': uaFont( el ), 'stack:gap': 'row' === loc.stackGap ? rowStackGap( el, els ) : loc.stackGap ? stackGap( el, els, 'alone' === loc.stackGap ) : '', 'stack:read': loc.stackGap || loc.holdsField ? 'true' : '', 'stack:gap-before': loc.stackGapBefore ? gapBefore( el ) : '', 'stack:gap-below': loc.stackGapBelow ? gapBelow( el ) : '', 'spread:width': loc.spread ? spreadWidth( el ) : '', 'rows:gap': rowsGap( el ), 'mark:text-left': loc.markInPadding ? markTextLeft( el ) : '', 'label:above': labelAbove( el ), 'label:gap': labelGap( el ), 'space:held': loc.heldSpace ? 'true' : '', 'border:cut': loc.cutsBorder ? borderCut( el ) : '', 'cut:below': loc.cutsBorder ? cutBelow( el ) : '', 'cut:ground': loc.cutGround ? cutGround( el ) : '', 'centre:top': loc.byCentre ? centreFrom( el, 'top' ) : '', 'centre:right': loc.byCentre ? centreFrom( el, 'right' ) : '', 'icon:mark': loc.iconMark ? iconMark( el ) : '', 'keep:initial': ( loc.keepInitial || [] ).join( ' ' ), 'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) ? normalRatio( el ) : '', 'keep:varies': ( loc.varies || [] ).join( ' ' ), 'sticky:below': loc.stickyBelow ? stickyBelowHeader( el ) : '', 'glyph:w': loc.glyphInk ? glyphInk( el ).w : '', 'glyph:h': loc.glyphInk ? glyphInk( el ).h : '', 'glyph:share': loc.glyphInk ? String( loc.glyphInk ) : '', 'glyph:stroke': loc.glyphStroke ? glyphStroke( el, loc.glyphStroke ) : '' } };
 		} );
 	}
 	return out;

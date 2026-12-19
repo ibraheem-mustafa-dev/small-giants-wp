@@ -36,6 +36,9 @@
 				],
 				"giftFieldPadding": [
 					"giftFieldPadding"
+				],
+				"margin": [
+					"margin"
 				]
 			},
 			"enabledExtensions": [ "childSizing" ],

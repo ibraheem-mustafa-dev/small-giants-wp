@@ -10,6 +10,9 @@
 //   from.hoverStill   { part }: every copy's draft hover moves it and changes nothing else about it: the rule's `value`
 //   from.spaceAbove   { part, under }: the space between the foot of `under` and the top of the part beneath it, as a px length; one
 //                     length (to a pixel of rounding) for every width that draws both, else a gap
+//   from.stickyBelow  { part }: how far below the draft's pinned header the part's own sticky `top` leaves it, as a px length (the part's
+//                     `sticky:below` read, lib/fill-part-look-page.mjs::stickyBelowHeader), at the widest width that draws it pinned; a
+//                     part that is not pinned there writes nothing
 //   from.columns      { part }: the number of columns of the grid the draft draws the part as, per device, a tier only where it differs
 //                     from the one above; a part that is no grid at the widest width writes nothing
 //
@@ -105,6 +108,21 @@ const READERS = {
 	hoverStill( { part }, { reads, shifts } ) {
 		const moves = widest( reads, part ).map( ( i ) => shifts?.get( `${ i.host }|${ i.tpl }` ) ?? null );
 		return moves.length && moves.every( ( m ) => m?.only ) ? { evidence: `the draft's ${ part } only moves when pointed at (${ moves.length } read)` } : { code: 'noHover' };
+	},
+	stickyBelow( { part }, { reads } ) {
+		const seen = widest( reads, part );
+		if ( ! seen.length ) {
+			return { code: 'notDrawn' };
+		}
+		const gaps = seen.map( ( i ) => String( i.styles?.[ 'sticky:below' ] ?? '' ).trim() );
+		if ( gaps.some( ( g ) => ! g ) ) {
+			return { code: 'notPinned' };
+		}
+		const lengths = gaps.map( ( g ) => px( parseFloat( g ) ) );
+		if ( ! agreed( lengths ) ) {
+			return split( part, lengths );
+		}
+		return parseFloat( lengths[ 0 ] ) > 0 ? { value: lengths[ 0 ], evidence: `the draft pins its ${ part } ${ lengths[ 0 ] } below its pinned header` } : { code: 'flush' };
 	},
 	columns( { part }, { reads } ) {
 		const value = {};

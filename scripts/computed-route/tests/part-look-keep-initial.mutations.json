@@ -52,5 +52,23 @@
 		"find": "\"sameAs\": \"itemAction\",\n\t\t\t\t\t\"keepInitial\": [\n\t\t\t\t\t\t\"text-decoration\"\n\t\t\t\t\t]",
 		"replace": "\"sameAs\": \"itemAction\"",
 		"why": "the typography-named part lists no property"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const normal = null === lh && keep ? Number( s( 'normal:ratio' ) ) : 0;",
+		"replace": "const normal = 0;",
+		"why": "a draft normal on a listed line height stays the keyword, so the block's own line height is not replaced by the draft's"
+	},
+	{
+		"file": "lib/fill-part-look.mjs",
+		"find": "const normal = null === lh && keep ? Number( s( 'normal:ratio' ) ) : 0;",
+		"replace": "const normal = null === lh ? Number( s( 'normal:ratio' ) ) : 0;",
+		"why": "an unlisted part's normal line height is replaced too"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "'normal:ratio': ( loc.keepInitial || [] ).includes( 'line-height' ) ? normalRatio( el ) : '',",
+		"replace": "'normal:ratio': normalRatio( el ),",
+		"why": "every part reads the normal ratio, not only those that list line-height"
 	}
 ]

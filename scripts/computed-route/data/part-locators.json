@@ -3261,8 +3261,19 @@
 				"main-photo": {
 					"sameAs": "galleryFrame"
 				},
+				"gallery-pin": {
+					"_comment": "The column the draft pins beside its long description: the sticky element that holds the main photo. Read only for how far below its pinned header it pins.",
+					"from": "page",
+					"match": {
+						"position": [ "sticky" ],
+						"holdsAnchor": "galleryFrame"
+					},
+					"stickyBelow": true,
+					"pick": "first"
+				},
 				"gallery-sticker": {
 					"_comment": "The label the block can tilt and shape is the draft's tilted or cut one, where it draws one; else the badge.",
+					"keepInitial": [ "line-height" ],
 					"any": [
 						{
 							"from": "galleryFrame",

@@ -67,3 +67,23 @@ test( 'MUST FAIL: the page read carries the locator\'s keepInitial list on each 
 	assert.equal( found.plain[ 0 ].styles[ 'keep:initial' ], '' );
 	assert.equal( primitive( 'border-style', found.listed[ 0 ].styles ), 'solid', 'the real computed styles of the ruled button' );
 } );
+
+test( 'a listed line-height reads the draft\'s `normal` as the ratio of one line box of its font, and an unlisted one stays unwritten', () => {
+	const normal = { 'line-height': 'normal', 'font-size': '22px', 'normal:ratio': '1.273' };
+	assert.equal( primitive( 'line-height', styles( { ...normal, 'keep:initial': 'line-height' } ) ), 1.273, 'the block\'s own 1.2 is replaced by the draft\'s normal' );
+	assert.equal( primitive( 'line-height', styles( normal ) ), null, 'no listing: the block keeps its own' );
+	assert.equal( primitive( 'line-height', styles( { ...normal, 'keep:initial': 'letter-spacing' } ) ), null, 'another property\'s listing does not reach line-height' );
+	assert.equal( primitive( 'line-height', styles( { ...normal, 'line-height': '30px', 'keep:initial': 'line-height' } ) ), 1.364, 'a stated line height is read as before' );
+	assert.equal( primitive( 'line-height', styles( { ...normal, 'normal:ratio': '', 'keep:initial': 'line-height' } ) ), 'normal', 'no ratio read: the keyword as before' );
+} );
+
+test( 'the buy box lists line-height on its sticker, and the page reader reads normal:ratio only there', async () => {
+	const BUY = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) ).groups.buybox;
+	assert.deepEqual( BUY.parts[ 'gallery-sticker' ].keepInitial, [ 'line-height' ] );
+	await page.setContent( '<p id="a" style="font:22px/normal serif">Hello</p><p id="b" style="font:22px/normal serif">World</p>' );
+	const found = await page.evaluate( findPartsInPage, { spec: { anchors: {}, parts: { listed: { from: 'page', match: { tag: [ 'p' ] }, pick: 'first', keepInitial: [ 'line-height' ] }, plain: { from: 'page', match: { tag: [ 'p' ] }, pick: 'last' } } }, names: [ 'listed', 'plain' ], props: READ_PROPS, pages: {} } );
+	const ratio = Number( found.listed[ 0 ].styles[ 'normal:ratio' ] );
+	assert.ok( ratio > 1 && ratio < 1.6, `one line box of a 22px serif over 22 is ${ ratio }` );
+	assert.equal( found.plain[ 0 ].styles[ 'normal:ratio' ], '' );
+	assert.equal( primitive( 'line-height', found.listed[ 0 ].styles ), Math.round( ratio * 1000 ) / 1000 );
+} );

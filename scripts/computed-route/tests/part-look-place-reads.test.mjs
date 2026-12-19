@@ -169,3 +169,45 @@ test( 'the phone bar is the strip fixed to the screen that holds a price and a b
 	assert.deepEqual( written( { 'add-to-cart': at( add ), 'sticky-bar': at( [], [], r[ 'sticky-bar' ] ) } ).stickyBar, { desktop: 'off', mobile: 'after-button' } );
 	assert.equal( written( { 'add-to-cart': at( add ) } ).stickyBar, undefined );
 } );
+
+// A column the draft pins under its pinned header is read for how far below the header's bottom edge it pins (the live block adds its
+// stickyOffset to the header height it publishes, which is the header's `top` plus its height).
+const PINNED = ( top, header = '<div style="position:sticky;top:-32px;height:96px;width:100%">Header</div>' ) => `<!doctype html><body style="margin:0">${ header }<main><div style="position:sticky;top:${ top }">${ GALLERY( false ) }</div></main></body>`;
+
+test( 'stickyBelow: the column the draft pins 108px from the top under a header that holds 64px of the screen is 44px below it', async () => {
+	const r = await locate( PINNED( '108px' ) );
+	assert.equal( r[ 'gallery-pin' ].length, 1 );
+	assert.equal( r[ 'gallery-pin' ][ 0 ].styles[ 'sticky:below' ], '44' );
+	assert.equal( written( widthsOf( r ) ).stickyOffset, '44px' );
+} );
+
+test( 'stickyBelow: a header pinned from the top edge counts whole, a column with no pinned header above it is read from the screen edge, and a column that is not pinned writes nothing', async () => {
+	const flush = await locate( PINNED( '108px', '<div style="position:sticky;top:0;height:80px;width:100%">Header</div>' ) );
+	assert.equal( written( widthsOf( flush ) ).stickyOffset, '28px' );
+	const bare = await locate( PINNED( '24px', '' ) );
+	assert.equal( written( widthsOf( bare ) ).stickyOffset, '24px', 'no pinned header: the whole top is the offset' );
+	const loose = await locate( '<!doctype html><body style="margin:0"><main><div>' + GALLERY( false ) + '</div></main></body>' );
+	assert.equal( loose[ 'gallery-pin' ].length, 0, 'a column that is not sticky is not the pinned column' );
+	assert.equal( written( widthsOf( loose ) ).stickyOffset, undefined );
+	const narrow = await locate( PINNED( '108px', '<div style="position:sticky;top:-32px;height:96px;width:200px">Menu</div>' ) );
+	assert.equal( written( widthsOf( narrow ) ).stickyOffset, '108px', 'a sticky box that does not span the page is not its header' );
+} );
+
+test( 'stickyBelow readings: the copies must agree, a part not pinned or not drawn is no evidence, and a column flush with its header writes nothing', () => {
+	const pin = ( below ) => el( { 'sticky:below': below } );
+	const stickyBelow = ( reads ) => read( { stickyBelow: { part: 'p' } }, reads );
+	assert.equal( stickyBelow( { p: at( [ pin( '44' ) ], [ pin( '40' ) ] ) } ).value, '44px', 'the widest width that draws it decides' );
+	assert.ok( stickyBelow( { p: at( [ pin( '44' ), pin( '12' ) ] ) } ).gap );
+	assert.equal( stickyBelow( { p: at( [ pin( '' ) ] ) } ).code, 'notPinned' );
+	assert.equal( stickyBelow( { p: at( [ pin( '0' ) ] ) } ).code, 'flush' );
+	assert.equal( stickyBelow( {} ).code, 'notDrawn' );
+	assert.equal( placeKindOf( { stickyBelow: { part: 'p' } } ), 'stickyBelow' );
+} );
+
+test( 'the buy box rule that writes stickyOffset reads the pinned column, and the locator finds a sticky holder of the photo', () => {
+	const rule = RULES.find( ( r ) => 'stickyOffset' === r.setting );
+	assert.deepEqual( rule?.from, { stickyBelow: { part: 'gallery-pin' } } );
+	assert.equal( rule.whenFound, 'gallery-pin' );
+	assert.equal( GROUP.parts[ 'gallery-pin' ].stickyBelow, true );
+	assert.deepEqual( GROUP.parts[ 'gallery-pin' ].match.position, [ 'sticky' ] );
+} );

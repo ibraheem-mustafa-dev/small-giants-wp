@@ -187,7 +187,9 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 			if ( 'line-height' === property ) {
 				const size = px( s( 'font-size' ) );
 				const lh = px( s( 'line-height' ) );
-				return null === lh || ! size ? ( keep ? 'normal' : null ) : round( lh / size );
+				// A draft `normal` where the live block paints another line height (keepInitial) is the ratio of one line box of that font.
+				const normal = null === lh && keep ? Number( s( 'normal:ratio' ) ) : 0;
+				return null === lh || ! size ? ( normal > 0 ? round( normal ) : keep ? 'normal' : null ) : round( lh / size );
 			}
 			const ls = px( s( 'letter-spacing' ) );
 			return keep ? ( null === ls ? 0 : ls ) : ( null === ls || 0 === ls ? null : ls );

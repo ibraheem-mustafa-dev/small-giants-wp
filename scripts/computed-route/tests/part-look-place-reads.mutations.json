@@ -21,5 +21,10 @@
 	{"file": "lib/fill-part-look-page.mjs", "find": "box( s ).width >= Math.max( photo, 2 * box( el ).width )", "replace": "true", "why": "the photo beside the strip is large"},
 	{"file": "lib/fill-part-look-page.mjs", "find": "[].concat( m.notInAnchor ).flatMap( anchorEls )", "replace": "anchorEls( [].concat( m.notInAnchor )[ 0 ] )", "why": "a match may be kept out of several anchors"},
 	{"file": "data/part-look-modes.json", "find": "\"on\": \"after-button\"", "replace": "\"on\": \"on\"", "why": "the bar's setting word"},
-	{"file": "lib/fill-part-look-page.mjs", "find": "box( el ).width > 2 * box( el ).height", "replace": "true", "why": "a drawer fixed to the screen is no bar"}
+	{"file": "lib/fill-part-look-page.mjs", "find": "box( el ).width > 2 * box( el ).height", "replace": "true", "why": "a drawer fixed to the screen is no bar"},
+	{"file": "lib/part-look-place-reads.mjs", "find": "if ( gaps.some( ( g ) => ! g ) ) {", "replace": "if ( false ) {", "why": "a column that is not pinned is read as pinned"},
+	{"file": "lib/part-look-place-reads.mjs", "find": "const lengths = gaps.map( ( g ) => px( parseFloat( g ) ) );", "replace": "const lengths = gaps.map( ( g ) => px( parseFloat( g ) ) ).slice( 0, 1 );", "why": "copies that pin at different distances are not a gap"},
+	{"file": "lib/part-look-place-reads.mjs", "find": "return parseFloat( lengths[ 0 ] ) > 0 ? {", "replace": "return true ? {", "why": "a column flush with its header writes a zero offset"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "return top + h.getBoundingClientRect().height;", "replace": "return h.getBoundingClientRect().height;", "why": "the header's pinned edge forgets the top offset it hides above the screen"},
+	{"file": "lib/fill-part-look-page.mjs", "find": "h.getBoundingClientRect().width >= wide", "replace": "true", "why": "any sticky box, not only one spanning the page, is the header"}
 ]

@@ -86,3 +86,51 @@ def test_a_sibling_of_an_include_in_a_subfolder_is_read_from_that_subfolder(tmp_
     (includes / "account" / "b.php").write_text("$s = array( 'value' => $attributes['rowPadding'] ?? null );", encoding="utf-8")
     monkeypatch.setattr(SGS, "_INCLUDES_DIR", includes)
     assert SGS._render_tier_attrs_for_block(block / "render.php") == {"rowPadding"}
+
+
+HELPER = """
+function tier_css( $value, string $selector, string $property = 'padding' ) {
+    return sgs_emit_responsive_css( $selector, array( array( 'value' => is_array( $value ) ? $value : array(), 'css' => $property ) ) );
+}
+function plain_css( $value ) { return 'padding:' . $value; }
+"""
+
+
+def test_a_helper_that_prints_its_first_parameter_per_device_names_the_settings_it_is_called_with(tmp_path):
+    (tmp_path / "helper.php").write_text(HELPER, encoding="utf-8")
+    (tmp_path / "caller.php").write_text(
+        "$a = tier_css( $attributes['boxPadding'] ?? null, '.a' ); $b = plain_css( $attributes['flatPadding'] ?? null );", encoding="utf-8"
+    )
+    shape._tier_helper_functions.cache_clear()
+    assert shape._tier_helper_functions(str(tmp_path)) == frozenset({"tier_css"})
+    assert shape.tier_object_attrs_from_php(tmp_path / "caller.php") == {"boxPadding"}
+
+
+def test_negative_control_a_helper_that_does_not_print_per_device_names_none(tmp_path):
+    (tmp_path / "helper.php").write_text(HELPER.replace("sgs_emit_responsive_css(", "other_emit("), encoding="utf-8")
+    (tmp_path / "caller.php").write_text("$a = tier_css( $attributes['boxPadding'] ?? null, '.a' );", encoding="utf-8")
+    shape._tier_helper_functions.cache_clear()
+    assert shape._tier_helper_functions(str(tmp_path)) == frozenset()
+    assert shape.tier_object_attrs_from_php(tmp_path / "caller.php") == set()
+
+
+def test_the_real_buy_box_picker_boxes_are_per_device():
+    found = SGS._render_tier_attrs_for_block(PLUGIN / "src" / "blocks" / "buybox" / "render.php")
+    # Printed through sgs_buybox_configurator_tier_css() in configurator.php, called from configurator-look.php too.
+    assert {"pickerBoxPadding", "previewPadding", "pickPricedPadding", "pickTilePadding"} <= found
+    # Negative control: a box the block prints once for every device.
+    assert "thumbBorderWidth" not in found
+
+
+
+def test_every_buy_box_box_printed_per_device_without_a_family_is_declared_one():
+    """A per-device box with no box family reads as one value for every side to the route's resolver, so it writes nothing; the block
+    declares the family (supports.sgs.boxFamilies) of each box its PHP prints per device."""
+    per_device = {"pickerBoxPadding", "previewPadding", "pickOptionPadding", "pickTilePadding", "pickPricedPadding"}
+    assert per_device <= SGS._render_tier_attrs_for_block(PLUGIN / "src" / "blocks" / "buybox" / "render.php")
+    declared = {attr for (slug, attr) in SGS._collect_boxfamily_overrides(PLUGIN / "src" / "blocks") if slug == "sgs/buybox"}
+    assert per_device <= declared
+    # Negative control: a box printed once for every device stays out of the declaration.
+    assert "thumbBorderWidth" not in declared
+    # The basket's gift block prints its margin per device too, so the flip to per-device keeps its family.
+    assert ("sgs/gift-order", "margin") in SGS._collect_boxfamily_overrides(PLUGIN / "src" / "blocks")

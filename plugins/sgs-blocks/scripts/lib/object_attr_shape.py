@@ -335,6 +335,7 @@ def tier_object_attrs_from_php(path: Path) -> set:
     found |= _border_element_radius_attrs(text)
     found |= _normalising_closure_tier_attrs(text)
     found |= _border_element_tiered_width_attrs(text, path)
+    found |= _helper_function_tier_attrs(text, path)
     return found
 
 
@@ -589,6 +590,40 @@ def _setting_table_tier_attrs(text: str) -> set:
                 if literal:
                     found.add(literal.group(1))
     return found
+
+
+@functools.lru_cache(maxsize=None)
+def _tier_helper_functions(folder_str: str) -> frozenset:
+    """The names of the functions in one folder's PHP files that print their first parameter per device: a function whose body
+    holds `sgs_emit_responsive_css(` and a `'value' => ... $<first parameter>` entry (the buy box's `sgs_buybox_configurator_tier_css(
+    $value, $selector, ... )`). The folder is a block's own, where its helper and the files that call it sit together."""
+    names = set()
+    for file in sorted(Path(folder_str).glob("*.php")):
+        text = _read_text_cached(str(file))
+        for fn in re.finditer(r"\bfunction\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*(?:[A-Za-z_\\|?]+\s+)?\$([A-Za-z_][A-Za-z0-9_]*)", text):
+            brace = text.find("{", fn.end())
+            if brace == -1:
+                continue
+            depth, i = 0, brace
+            while i < len(text):
+                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                i += 1
+                if depth == 0:
+                    break
+            body = text[brace:i]
+            if "sgs_emit_responsive_css(" in body and re.search(r"'value'\s*=>[^\n]*\$" + re.escape(fn.group(2)) + r"\b", body):
+                names.add(fn.group(1))
+    return frozenset(names)
+
+
+def _helper_function_tier_attrs(text: str, path: Path) -> set:
+    """The same call shape through a helper function that prints its first parameter per device: each `helper( $attributes['x']
+    ?? null, ... )` call of a function `_tier_helper_functions` names, in any file of the folder, makes `x` a per-device setting."""
+    helpers = _tier_helper_functions(str(path.parent))
+    if not helpers:
+        return set()
+    call = re.compile(r"\b(?:" + "|".join(re.escape(h) for h in sorted(helpers)) + r")\s*\(\s*\$attributes\[\s*['\"]([A-Za-z0-9_]+)['\"]\s*\]")
+    return {m.group(1) for m in call.finditer(text)}
 
 
 def _closure_dispatched_tier_attrs(text: str) -> set:

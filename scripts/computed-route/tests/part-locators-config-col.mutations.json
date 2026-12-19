@@ -1,0 +1,8 @@
+[
+	{
+		"file": "data/part-locators.json",
+		"find": "\"from\": \"pickerBox\",\n\t\t\t\t\t\t\t\"self\": true,\n\t\t\t\t\t\t\t\"match\": {},\n\t\t\t\t\t\t\t\"rel\": \"parent\",",
+		"replace": "\"from\": \"pickGroups\",\n\t\t\t\t\t\t\t\"self\": true,\n\t\t\t\t\t\t\t\"match\": {},\n\t\t\t\t\t\t\t\"rel\": \"parent\",",
+		"why": "the column is found from the pick groups' grandparent first, so it sits on the picker panel's own element and the panel is painted twice"
+	}
+]

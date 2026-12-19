@@ -606,6 +606,12 @@
 					"note": "the strip fixed to the foot of the screen that holds the price and an add button, at the widths the draft draws it"
 				},
 				{
+					"setting": "stickyOffset",
+					"from": { "stickyBelow": { "part": "gallery-pin" } },
+					"whenFound": "gallery-pin",
+					"note": "the column the draft pins under its pinned header sits that far below the header's bottom edge; the block adds stickyOffset to the header height it publishes, and pins its gallery column from 1024px"
+				},
+				{
 					"setting": "thumbStripOffset",
 					"from": {
 						"spaceAbove": {

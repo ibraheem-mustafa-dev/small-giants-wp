@@ -131,6 +131,21 @@
 				],
 				"galleryThumbBorderRadius": [
 					"galleryThumbBorderRadius"
+				],
+				"pickerBoxPadding": [
+					"pickerBoxPadding"
+				],
+				"previewPadding": [
+					"previewPadding"
+				],
+				"pickOptionPadding": [
+					"pickOptionPadding"
+				],
+				"pickTilePadding": [
+					"pickTilePadding"
+				],
+				"pickPricedPadding": [
+					"pickPricedPadding"
 				]
 			},
 			"elements": {
