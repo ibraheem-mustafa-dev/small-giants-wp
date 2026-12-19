@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "const readAt = elementReadAt.length ? elementReadAt : Object.keys( draft );",
+		"replace": "const readAt = Object.keys( draft );",
+		"why": "a row's widths are the keys of its own draft, so a property read at some widths only is named plain, for every width"
+	}
+]

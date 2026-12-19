@@ -316,7 +316,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		}
 		let draft = allDrafts[ prop ];
 		// The widths the element was read at: a row naming a value at fewer of them says which (lib/fill-resolve-state.mjs::valueText).
-		const readAt = Object.keys( draft );
+		// A property the draft's code declares at some widths only (a touch strip's photo height) has a value at those widths alone,
+		// and a plain value would claim every width the element was read at.
+		const elementReadAt = READ_WIDTHS.filter( ( w ) => { const at = st.reads.widths?.[ w ]?.[ target.id ]; return at && ! at.missing; } );
+		const readAt = elementReadAt.length ? elementReadAt : Object.keys( draft );
 		const rowText = ( d ) => valueText( d, readAt );
 		let rendered = null;
 		let notPlain = [];
