@@ -326,12 +326,17 @@ $scoped_css = '' === $sgs_tl_switch_css ? array() : array( $sgs_tl_switch_css );
 // scales up on hover (sgsMotion `date` hover scale above 1, at any device tier) is cut at the row's edge. The row then carries the
 // shadow-bleed band the swipe rows use (padding cancelled by an equal negative margin, sized per instance by
 // includes/helpers-shadow-bleed.php, the click hand-off of assets/js/bleed-band-taps.js): the grown ring has room and layout does not move.
+// The first and last ring grow sideways into the row's own edge too, so the row also pads its inline sides by the ring's growth
+// (half the ring's size times the scale above 1, plus 2px), cancelled by an equal negative margin; the snap points keep their
+// place through scroll-padding-inline.
 if ( ! class_exists( '\\SGS\\Blocks\\Motion\\Sgs_Motion_Field_Types', false ) ) {
 	require_once dirname( __DIR__, 3 ) . '/includes/motion/class-sgs-motion-field-types.php';
 }
 $sgs_tl_ring_hover = \SGS\Blocks\Motion\Sgs_Motion_Field_Types::largest_hover_scale( $attributes, 'date' );
 if ( 'horizontal' === $orientation && $sgs_tl_ring_hover > 1.0 ) {
-	$scoped_css[] = $root_sel . ' .sgs-timeline__list{' . sgs_gallery_scroll_bleed_declarations( true ) . '}';
+	$sgs_tl_ring_room = 'calc(var(--sgs-date-ring-size,3rem) * ' . rtrim( rtrim( number_format( ( $sgs_tl_ring_hover - 1.0 ) / 2, 4, '.', '' ), '0' ), '.' ) . ' + 2px)';
+	$scoped_css[]     = $root_sel . ' .sgs-timeline__list{' . sgs_gallery_scroll_bleed_declarations( true )
+		. 'padding-inline:' . $sgs_tl_ring_room . ';margin-inline:calc(-1 * ' . $sgs_tl_ring_room . ');scroll-padding-inline:' . $sgs_tl_ring_room . ';}';
 }
 
 // Connector line style (connectorLineStyle) through the shared emitter: a dashed or dotted rail is a zero-width (vertical)

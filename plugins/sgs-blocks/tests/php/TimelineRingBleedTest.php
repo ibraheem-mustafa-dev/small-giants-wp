@@ -38,6 +38,14 @@ final class TimelineRingBleedTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/sgs-timeline__list\{padding-block:var\(--sgs-shadow-bleed-top[^{}]*margin-block:calc\(-1 \* var\(--sgs-shadow-bleed-top/', $css );
 	}
 
+	public function test_the_row_also_pads_its_inline_sides_by_the_ring_growth_so_the_first_and_last_ring_are_not_clipped_sideways(): void {
+		$css = $this->css( 'horizontal', array( 'values' => array( 'scale' => 1.12 ) ) );
+		$room = 'calc\\(var\\(--sgs-date-ring-size,3rem\\) \\* 0\\.06 \\+ 2px\\)';
+		$this->assertMatchesRegularExpression( '/sgs-timeline__list\{[^{}]*padding-inline:' . $room . ';margin-inline:calc\(-1 \* ' . $room . '\);scroll-padding-inline:' . $room . ';\}/', $css );
+		$bigger = $this->css( 'horizontal', array( 'values' => array( 'scale' => 1.5 ) ) );
+		$this->assertStringContainsString( 'padding-inline:calc(var(--sgs-date-ring-size,3rem) * 0.25 + 2px)', $bigger, 'the room follows the scale' );
+	}
+
 	public function test_a_scale_set_for_one_device_tier_alone_puts_the_band_on_the_list(): void {
 		$this->assertTrue( $this->band_on_list( $this->css( 'horizontal', array( 'devices' => array( 'tablet' => array( 'scale' => 1.2 ) ) ) ) ) );
 	}
@@ -47,5 +55,6 @@ final class TimelineRingBleedTest extends TestCase {
 		$this->assertFalse( $this->band_on_list( $this->css( 'horizontal', array( 'values' => array( 'scale' => 1 ) ) ) ) );
 		$this->assertFalse( $this->band_on_list( $this->css( 'horizontal', array( 'values' => array( 'opacity' => 0.8 ) ) ) ) );
 		$this->assertFalse( $this->band_on_list( $this->css( 'vertical', array( 'values' => array( 'scale' => 1.12 ) ) ) ) );
+		$this->assertStringNotContainsString( 'padding-inline', $this->css( 'horizontal', array( 'values' => array( 'scale' => 1 ) ) ), 'no ring growth, no inline room' );
 	}
 }
