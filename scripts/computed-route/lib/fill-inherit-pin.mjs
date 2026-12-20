@@ -76,7 +76,7 @@ export function inheritPins( { rec, node, reads, target, cal, prop, widths, valu
 // settingPins( { writes, nodes, flat, reads, calFor, written } )   the rows a SETTING write on a part passes on to the parts inside it. A setting
 //   of a part (a menu row's font family, `itemFontFamily` on the link) is the ancestor write that changes what its text parts inherit, as a
 //   Custom CSS rule on the part is, yet Fill judged a badge inside the link "equal" to the value the block's root shows before the setting
-//   was written, so the badge took the link's font. Every write of an inherited property on a part (one that is not the root) is read
+//   was written, so the badge took the link's font. A write a later one replaced (`supersededBy`: the value of the words inside the link took its place) passes nothing on. Every write of an inherited property on a part (one that is not the root) is read
 //   again for each copy of that part (a setting holds every row of a list) and its parts go through inheritPins with the value the draft
 //   shows on the written part. A part that holds symbols only (an arrow typed in a circle) is no pin. Returns [ { rec, pins } ] grouped by node,
 //   each pin the shape inheritPins returns, one per part copy and property.
@@ -87,7 +87,7 @@ export function settingPins( { writes, nodes, flat, reads, calFor, written = nul
 	for ( const w of writes ) {
 		const rec = nodes.find( ( n ) => n.index === w.index );
 		const node = flat[ w.index ];
-		if ( ! rec || ! node || ! w.slot || w.state || ! w.prop || ! isInherited( w.prop ) || ! [ 'single', 'tiers' ].includes( w.how ) ) {
+		if ( ! rec || ! node || ! w.slot || w.state || ! w.prop || ! isInherited( w.prop ) || ! [ 'single', 'tiers' ].includes( w.how ) || undefined !== w.supersededBy ) {
 			continue;
 		}
 		const cal = calFor( rec.name, rec );

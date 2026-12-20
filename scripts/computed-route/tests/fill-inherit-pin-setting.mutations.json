@@ -34,5 +34,11 @@
   "find": "settingPinned.forEach( ( pins, index ) => byNode.has( index ) ||",
   "replace": "settingPinned.forEach( ( pins, index ) => true ||",
   "why": "a node with no unmapped row would never be visited for its pins"
+ },
+ {
+  "file": "lib/fill-inherit-pin.mjs",
+  "find": " || undefined !== w.supersededBy ) {",
+  "replace": " ) {",
+  "why": "a write a later one replaced would pass its value on (Indus's link-text names took a rule beside the link's own setting)"
  }
 ]
