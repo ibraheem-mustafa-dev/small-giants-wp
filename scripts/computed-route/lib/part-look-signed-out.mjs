@@ -15,7 +15,7 @@
 //   - one password twice shows what the draft does next.
 // Each view's elements are told by what the view before did not show: its title is the last new heading, the line above it its eyebrow,
 // the first new words after it its intro, and the control that is no submit its way back. The located elements are handed to the part
-// reader as pinned anchors (`viewForm`, `viewTitle`, `viewIntro`, `viewBack`, `viewError`, `viewBox`), so a part of the locator group
+// reader as pinned anchors (`viewForm`, `viewTitle`, `viewIntro`, `viewBack`, `viewError`, `viewMark`, `viewBox`), so a part of the locator group
 // of the group's `viewParts` ({ view, from: "viewTitle" ... }) is read in its view with the same styles as every other part, and that read
 // stands for the part: the block draws its own header only on these views.
 import { WIDTHS, READ_PROPS, findPartsInPage } from './fill-part-look.mjs';
@@ -24,6 +24,7 @@ import { serveDraft } from './draft.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { readHover } from './part-look-hover.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
+import { readFormErrors } from './part-look-form-errors.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
@@ -39,7 +40,7 @@ export const READER_EMAIL = 'reader@example.com';
 //   { action: 'submit', kind, values }  fills that form's fields in order with `values` (the last repeats) and submits it; null, or why not
 //   { action: 'controls', before } how many new controls show; { action: 'press', before, index } clicks one
 //   { action: 'read', kind, before }  the view's words and the stamps of its elements
-export function signedOutInPage( { action, tokens, kind = null, values = [], before = [], index = 0 } ) {
+export function signedOutInPage( { action, tokens, kind = null, values = [], before = [], index = 0, back = null } ) {
 	const norm = ( s ) => String( s || '' ).replace( /\s+/g, ' ' ).trim();
 	const root = [ ...document.querySelectorAll( 'main' ) ].find( ( m ) => m.getBoundingClientRect().height > 0 ) || document.body;
 	const shown = ( el ) => {
@@ -155,6 +156,8 @@ export function signedOutInPage( { action, tokens, kind = null, values = [], bef
 		box = box.parentElement;
 	}
 	const controls = newControls();
+	// The control of these words the view before this one drew: it is not new here, though its look may be.
+	const sameBack = back ? [ ...root.querySelectorAll( 'a, button, [role=button]' ) ].find( ( c ) => shown( c ) && back === norm( c.textContent ) ) ?? null : null;
 	const said = now.map( ( el ) => el.closest( ALERT ) ).find( Boolean ) ?? null;
 	const controlWords = controls.map( ( c ) => norm( c.textContent ) );
 	const labels = form ? fieldsOf( form ).map( ( i ) => norm( [ ...( i.labels?.[ 0 ]?.childNodes || [] ) ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( ' ' ) || i.labels?.[ 0 ]?.textContent || i.getAttribute( 'aria-label' ) ) ) : [];
@@ -166,10 +169,11 @@ export function signedOutInPage( { action, tokens, kind = null, values = [], bef
 			const r = i.getBoundingClientRect();
 			return { token: token( i ).find( Boolean ) ?? null, label: labels[ n ], placeholder: norm( i.getAttribute( 'placeholder' ) ) || null, x: r.x, y: r.y, w: r.width };
 		} ) : [],
-		title: words( title ), eyebrow: words( eyebrow ), intro: words( intro ), message: words( said ), messageInForm: !! said && !! form?.contains( said ), mark: words( mark ), controls: controlWords, labels,
+		title: words( title ), eyebrow: words( eyebrow ), intro: words( intro ), message: words( said ), messageInForm: !! said && !! form?.contains( said ), mark: words( mark ),
+		markSize: mark ? { glyph: parseFloat( getComputedStyle( mark ).fontSize ), box: mark.offsetWidth } : null, controls: controlWords, labels,
 		submit: submit ? norm( submit.textContent || submit.value ) : null,
 		band: headings.filter( ( el ) => el !== title ).map( words ), backAbove: !! title && !! controls[ 0 ] && comesBefore( controls[ 0 ], title ),
-		pins: Object.fromEntries( Object.entries( { viewForm: form, viewTitle: title, viewEyebrow: eyebrow, viewIntro: intro, viewError: said, viewBox: box, viewBack: controls[ 0 ] } ).map( ( [ k, el ] ) => [ k, stamp( el ) ] ).filter( ( [ , v ] ) => v ) ),
+		pins: Object.fromEntries( Object.entries( { viewForm: form, viewTitle: title, viewEyebrow: eyebrow, viewIntro: intro, viewError: said, viewMark: mark, viewBox: box, viewBack: controls[ 0 ], viewSameBack: sameBack, viewAgain: controls.length > 1 ? controls.at( -1 ) : null } ).map( ( [ k, el ] ) => [ k, stamp( el ) ] ).filter( ( [ , v ] ) => v ) ),
 	};
 }
 
@@ -191,8 +195,8 @@ export async function walkSignedOut( { ask, settle, read, notes, width } ) {
 		return null;
 	};
 	const seen = async () => ask( { action: 'shown' } );
-	const visit = async ( view, kind, before ) => {
-		const said = { view, ...await ask( { action: 'read', kind, before } ) };
+	const visit = async ( view, kind, before, back = null ) => {
+		const said = { view, ...await ask( { action: 'read', kind, before, back } ) };
 		await read( said );
 		return said;
 	};
@@ -219,14 +223,15 @@ export async function walkSignedOut( { ask, settle, read, notes, width } ) {
 	if ( 'lost' !== await ask( { action: 'kind' } ) ) {
 		return stop( 'the sign-in form\'s other control shows no form asking for an email address alone' );
 	}
-	await visit( 'lost', 'lost', before );
+	const asked = await visit( 'lost', 'lost', before );
 	before = await seen();
 	await ask( { action: 'submit', kind: 'lost', values: [ READER_EMAIL ] } );
 	await settle();
 	if ( 'lost' === await ask( { action: 'kind' } ) ) {
 		return stop( 'asking for a new password leaves the same form showing, so the view after it is not read' );
 	}
-	const sent = await visit( 'lost-sent', null, before );
+	// The sent view may draw the same way back to sign in with a look of its own.
+	const sent = await visit( 'lost-sent', null, before, asked.controls[ 0 ] ?? null );
 	const onSent = await seen();
 	// The way to the new-password form is one of the sent view's controls; the last is tried first, as the way back is drawn before it in
 	// one draft and after it in another, and a control that leads elsewhere is undone by asking again.
@@ -267,7 +272,24 @@ export async function walkSignedOut( { ask, settle, read, notes, width } ) {
 	return true;
 }
 
-// Reads the signed-out views of a served draft at each width: { reads, words, notes }. `signinFile` is the draft's sign-in page file, or
+// What the sign-in, create-account and forgotten-password forms say when they are sent empty (lib/part-look-form-errors.mjs), each on a page opened
+// afresh by `open()`, as an error changes what the walk above goes by.
+export async function readSignedOutErrors( { open, tokens } ) {
+	const out = [];
+	for ( const step of [ null, 'tab', 'lost' ] ) {
+		const page = await open();
+		const ask = ( input ) => page.evaluate( signedOutInPage, { tokens, ...input } );
+		// Beside the sign-in form the create-account form is sent with it.
+		if ( step && await ask( { action: step } ) ) {
+			continue;
+		}
+		step && await settleAfter( page, 700 );
+		out.push( ...await readFormErrors( { page } ) );
+	}
+	return out;
+}
+
+// Reads the signed-out views of a served draft at each width: { reads, words, notes }; `words.errors` is what its forms say sent empty (readSignedOutErrors). `signinFile` is the draft's sign-in page file, or
 // `signinRoute` its route in a one-file draft (`mainFile`); `parts` the locator group's `viewParts`; `words` maps a view to what it says per
 // width; `hover` the parts whose hovered look is read against `states` (lib/part-look-hover.mjs). `reads` holds each view part's instances ({ part: { width: [ instance ] } }).
 export async function readSignedOutViews( { draftDir, mainFile, signinFile = null, signinRoute = null, spec, parts, pages, tokens, hover = [], states = [], headed = false, log = () => {} } ) {
@@ -283,17 +305,19 @@ export async function readSignedOutViews( { draftDir, mainFile, signinFile = nul
 			const ctx = await browser.newContext( { viewport: { width, height: 900 } } );
 			try {
 				const page = await ctx.newPage();
-				await page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } );
-				await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
-				await page.evaluate( () => document.fonts?.ready ).catch( () => {} );
-				await settleAfter( page, 900 );
-				if ( ! signinFile && signinRoute ) {
-					const failure = await runOpeningSteps( page, { route: signinRoute } );
+				const open = async () => {
+					await page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } );
+					await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
+					await page.evaluate( () => document.fonts?.ready ).catch( () => {} );
+					await settleAfter( page, 900 );
+					const failure = ! signinFile && signinRoute ? await runOpeningSteps( page, { route: signinRoute } ) : null;
 					if ( failure ) {
 						throw new Error( failure );
 					}
-					await settleAfter( page, 900 );
-				}
+					! signinFile && signinRoute && await settleAfter( page, 900 );
+					return page;
+				};
+				await open();
 				await walkSignedOut( {
 					width, notes,
 					ask: ( input ) => page.evaluate( signedOutInPage, { tokens, ...input } ),
@@ -315,6 +339,8 @@ export async function readSignedOutViews( { draftDir, mainFile, signinFile = nul
 						}
 					},
 				} );
+				// The words are the same at every width.
+				1440 === width && ( words.errors = await readSignedOutErrors( { open, tokens } ) );
 			} finally {
 				await ctx.close();
 			}

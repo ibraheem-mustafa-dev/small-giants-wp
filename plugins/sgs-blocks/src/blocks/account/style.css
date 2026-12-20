@@ -759,6 +759,15 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	margin: 0 0 1rem;
 }
 
+/* The email-sent view's try-again link closes the view: the header's room for a form below it goes. */
+.sgs-account__header-backline--again {
+	margin: 0.875rem 0 0;
+}
+
+.sgs-account .sgs-account__header--lost-sent:has(~ .sgs-account__header-backline--again) {
+	margin-block-end: 0;
+}
+
 .sgs-account__header-meta {
 	margin-block-start: 0;
 }
@@ -1221,6 +1230,37 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	}
 }
 
+/* Two columns (orderDetailSplit): each keeps its own flow, so a tall box in one never pushes the other's parts down. */
+.sgs-account__od-cols {
+	display: grid;
+	gap: 16px;
+	align-items: start;
+}
+
+.sgs-account__od-main,
+.sgs-account__od-side {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	min-width: 0;
+}
+
+.sgs-account__od-main > *,
+.sgs-account__od-side > * {
+	margin-block: 0;
+}
+
+.sgs-account__od-main > .sgs-account__od-box,
+.sgs-account__od-side > .sgs-account__od-box {
+	border: 1px solid var(--wp--preset--color--border, #e2e2e2);
+}
+
+@container sgs-account (min-width: 768px) {
+	.sgs-account__od-cols:has(> .sgs-account__od-side) {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	}
+}
+
 .sgs-account__od-box {
 	display: flex;
 	flex-direction: column;
@@ -1451,6 +1491,36 @@ a.sgs-account__quick-card:focus-visible:where(:not(.sgs-focus-rests, .sgs-focus-
 	border-radius: 50%;
 	width: var(--sgs-btn-icon-shape-size, calc(var(--sgs-btn-icon-size, 1em) * 1.8));
 	height: var(--sgs-btn-icon-shape-size, calc(var(--sgs-btn-icon-size, 1em) * 1.8));
+}
+
+/* The picture above the "check your email" heading (headerLostSentIcon). */
+.sgs-account__header-mark {
+	--sgs-btn-icon-size: 36px;
+	--sgs-btn-icon-shape-size: 84px;
+	margin: 0 0 0.875rem;
+}
+
+:where(.sgs-account__header-mark) {
+	line-height: 1;
+}
+
+/* An error under its field (fieldErrorsInline). The reset form's error line shares its first class, so one set of look
+   settings draws both. */
+.sgs-account__reset-error--field {
+	display: block;
+}
+
+:where(.sgs-account__reset-error--field) {
+	margin-block-start: 0.5rem;
+	color: var(--wp--preset--color--error, #b91c1c);
+	font-size: 0.875rem;
+}
+
+/* One line for the whole form stands in the fields' own list and takes that list's row spacing. */
+:where(.sgs-account__reset-error--form) {
+	grid-column: 1 / -1;
+	clear: both;
+	margin-block-start: 0;
 }
 
 /* Orders-list rows: the optional thumbnail strip above the items line, and the text label that replaces the chevron. */

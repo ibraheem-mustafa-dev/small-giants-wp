@@ -47,6 +47,7 @@ require_once dirname( __DIR__, 3 ) . '/includes/account/helpers-account-register
 require_once dirname( __DIR__, 3 ) . '/includes/account/helpers-account-button-icon.php';
 require_once dirname( __DIR__, 3 ) . '/includes/account/class-account-strings.php';
 require_once dirname( __DIR__, 3 ) . '/includes/account/class-account-extras.php';
+require_once dirname( __DIR__, 3 ) . '/includes/account/class-account-field-errors.php';
 require_once dirname( __DIR__, 3 ) . '/includes/account/class-account-endpoints.php';
 require_once dirname( __DIR__, 3 ) . '/includes/account/class-account-dashboard.php';
 
@@ -98,9 +99,14 @@ if ( $show_menu_icons ) {
 // try/finally: a throw inside WooCommerce's output must not leave the gettext filter on, the flag set or this buffer open.
 $sgs_buffer_level = ob_get_level();
 $wc_output        = '';
+$sgs_view         = sgs_account_current_view();
+$sgs_error_words  = '';
 try {
 	\SGS\Blocks\Account_Endpoints::$active = $attributes;
 	\SGS\Blocks\Account_Strings::begin( $attributes );
+	// The reset form prints its own errors while resetErrorsInline is on.
+	\SGS\Blocks\Account_Field_Errors::take( $attributes, 'lost-reset' === $sgs_view && ! empty( $attributes['resetErrorsInline'] ) );
+	$sgs_error_words = $show_card ? '' : \SGS\Blocks\Account_Field_Errors::words_json( $attributes );
 	ob_start();
 	if ( $show_card ) {
 		echo sgs_account_signed_out_html( $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the helper.
@@ -108,7 +114,7 @@ try {
 		\WC_Shortcode_My_Account::output( array() );
 	}
 	$wc_output = \SGS\Blocks\Account_Strings::password_fields( \SGS\Blocks\Account_Strings::register_heading( sgs_account_register_markup( sgs_account_edit_account_markup( (string) ob_get_clean(), $attributes ), $attributes ) ) );
-		$wc_output        = sgs_account_button_icons( $wc_output, $attributes );
+	$wc_output = \SGS\Blocks\Account_Field_Errors::apply( sgs_account_button_icons( $wc_output, $attributes ) );
 } finally {
 	while ( ob_get_level() > $sgs_buffer_level ) {
 		ob_end_clean();
@@ -135,10 +141,10 @@ if ( $use_tabs ) {
 	);
 	$use_tabs  = false !== strpos( $wc_output, 'role="tablist"' );
 }
-sgs_account_view_module( $block, $use_tabs || ( ! empty( $attributes['addressEditor'] ) && is_user_logged_in() ) );
+// A field marked wrong needs the script too: it takes the visitor there, where a screen reader says the error.
+sgs_account_view_module( $block, $use_tabs || '' !== $sgs_error_words || false !== strpos( (string) $wc_output, 'aria-invalid="true"' ) || ( ! empty( $attributes['addressEditor'] ) && is_user_logged_in() ) );
 // On the sign-in page's layout a lost-password view takes the place of the forms, so it sits in their card.
-$sgs_view = sgs_account_current_view();
-$in_card  = ! $show_card && \SGS\Blocks\Account_Lost_Password::in_card( $sgs_view, $auth_layout );
+$in_card = ! $show_card && \SGS\Blocks\Account_Lost_Password::in_card( $sgs_view, $auth_layout );
 if ( $show_card || $use_tabs || $in_card ) {
 	$scoped_css[] = sgs_account_auth_card_css( $attributes, $root_sel );
 }
@@ -214,7 +220,7 @@ $wrapper_attrs = get_block_wrapper_attributes( array( 'class' => implode( ' ', $
 	<?php echo wp_strip_all_tags( implode( '', array_filter( $scoped_css ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 </style>
 <?php endif; ?>
-<div <?php echo $wrapper_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitised. ?> data-auth-layout="<?php echo esc_attr( $auth_layout ); ?>">
+<div <?php echo $wrapper_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-sanitised. ?> data-auth-layout="<?php echo esc_attr( $auth_layout ); ?>"<?php echo '' !== $sgs_error_words ? ' data-sgs-field-errors="' . esc_attr( $sgs_error_words ) . '"' : ''; ?>>
 <?php echo $in_card ? '<div class="sgs-account__auth-card sgs-account__lost-card">' : ''; ?>
 <?php echo $header_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sgs_account_header_html(). ?>
 <?php if ( $show_card ) : echo $wc_output; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the signed-out card, escaped in sgs_account_signed_out_html(); it sits outside .sgs-account__wc so WooCommerce's content-link rules do not restyle its buttons.

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { boxesAt, cardEdges, joinedIn, partLayouts, withoutExtra } from '../lib/fill-part-layout.mjs';
+import { boxesAt, cardEdges, columnsOf, joinedIn, partLayouts, withoutExtra } from '../lib/fill-part-layout.mjs';
 import { partCssWrites } from '../lib/fill-part-css.mjs';
 
 const W = [ 1440, 768, 375 ];
@@ -16,7 +16,7 @@ const PHONE = { price: { 375: [ inst( 'c>p', 0, 52, 60, 20 ) ] } };
 const ruleOf = ( got, sel ) => got.rules.find( ( r ) => r.sel === sel )?.css;
 
 test( 'a draft that draws the block\'s own arrangement gets no rule', () => {
-	assert.deepEqual( partLayouts( { layouts: [ LAYOUT ], reads: reads( {}, PHONE ) } ), { rules: [], notes: [] } );
+	assert.deepEqual( partLayouts( { layouts: [ LAYOUT ], reads: reads( {}, PHONE ) } ), { rules: [], notes: [], settings: {} } );
 } );
 
 test( 'one width drawn another way writes every width', () => {
@@ -40,9 +40,9 @@ test( 'a part seated one way on a wide screen is let go where a narrower one sea
 
 test( 'a tilted part is placed by the box it holds in the layout, not by the bounds of its turned corners', () => {
 	const tilted = { ...inst( 'c>d', -4, 12, 208, 48 ), flat: { x: 0, y: 26, w: 200, h: 20 } };
-	assert.deepEqual( partLayouts( { layouts: [ LAYOUT ], reads: reads( { date: [ tilted ] }, PHONE ) } ), { rules: [], notes: [] } );
+	assert.deepEqual( partLayouts( { layouts: [ LAYOUT ], reads: reads( { date: [ tilted ] }, PHONE ) } ), { rules: [], notes: [], settings: {} } );
 	const untold = inst( 'c>d', -4, 12, 208, 48 );
-	assert.notDeepEqual( partLayouts( { layouts: [ LAYOUT ], reads: reads( { date: [ untold ], name: [ inst( 'c>n', 0, 0, 200, 20 ) ] }, PHONE ) } ), { rules: [], notes: [] }, 'drawn bounds that run into the name are another arrangement' );
+	assert.notDeepEqual( partLayouts( { layouts: [ LAYOUT ], reads: reads( { date: [ untold ], name: [ inst( 'c>n', 0, 0, 200, 20 ) ] }, PHONE ) } ), { rules: [], notes: [], settings: {} }, 'drawn bounds that run into the name are another arrangement' );
 } );
 
 // A page of two columns: the lines beside an address, and a link under it; some orders hold a note between the two.
@@ -125,7 +125,7 @@ test( 'a part the block prints and the draft leaves out is hidden, or kept for s
 	assert.equal( ruleOf( got, '.sgs-x__said' )[ 1440 ].position, 'absolute' );
 	const drawn = partLayouts( { layouts: [ layout ], reads: { ...reads( {}, PHONE ), note: everyWidth( [ inst( 'c>z', 0, 0, 1, 1 ) ] ), words: { 375: [ inst( 'c>y', 0, 0, 1, 1 ) ] } } } );
 	assert.deepEqual( drawn.rules, [], 'drawn at one width is drawn' );
-	assert.deepEqual( partLayouts( { layouts: [ layout ], reads: {} } ), { rules: [], notes: [] }, 'a draft that draws none of it says nothing' );
+	assert.deepEqual( partLayouts( { layouts: [ layout ], reads: {} } ), { rules: [], notes: [], settings: {} }, 'a draft that draws none of it says nothing' );
 } );
 
 test( 'a part the block gives a fixed width takes the draft\'s', () => {
@@ -245,4 +245,46 @@ test( 'MUST FAIL: a row the draft runs past its column takes the draft\'s side m
 	const of = ( phone ) => partLayouts( { layouts: [ layout ], reads: { row: { ...everyWidth( [ inst( 'r', 0, 0, 100, 40, { 'margin-left': '0px', 'margin-right': '12px' } ) ] ), 375: [ inst( 'r', 0, 0, 100, 40, phone ) ] } } } ).rules;
 	assert.deepEqual( of( { 'margin-left': '-20px', 'margin-right': '-20px' } ).map( ( r ) => [ r.sel, r.css[ 1440 ], r.css[ 375 ] ] ), [ [ '.row', { 'margin-left': '0', 'margin-right': '0' }, { 'margin-left': '-20px', 'margin-right': '-20px' } ] ], 'room outside it is not the row\'s to write' );
 	assert.deepEqual( of( { 'margin-left': '0px', 'margin-right': '0px' } ), [] );
+} );
+
+// The block's own two columns: what was bought in one, what is about the order in the other, an address taller than the lines beside it.
+const TWO = { id: 'page', root: '.sgs-x__page', parts: { head: '.h', lines: '.l', total: '.t', address: '.a', note: '.n', link: '.k' }, joins: [ 'lines', 'total' ], extra: 'note', columns: { setting: 'twoColumns', holder: '.cols', main: { selector: '.main', parts: [ 'lines', 'total' ] }, side: { selector: '.side', parts: [ 'address', 'note', 'link' ] } }, own: { 1440: [ 'col', 'head', 'lines', 'total', 'address', 'link', 'note' ] } };
+const TWO_READS = ( { note = false, wide = 1 } = {} ) => {
+	const side = ( x, y ) => ( { address: [ inst( 'p>s>a', x, y, 200, 60 ) ], ...( note ? { note: [ inst( 'p>s>n', x, y + 78, 200, 30 ) ] } : {} ), link: [ inst( 'p>s>k', x, y + ( note ? 126 : 78 ), 200, 20 ) ] } );
+	const main = { head: [ inst( 'p>h', 0, 0, 420, 30 ) ], lines: [ inst( 'p>l', 0, 50, 200, 200, PAINT ) ], total: [ inst( 'p>l>t', 20, 200, 160, 30 ) ] };
+	const at = { 1440: wide ? { ...main, ...side( 218, 50 ) } : { ...main, ...side( 0, 268 ) }, 768: { ...main, ...side( 0, 268 ) }, 375: { ...main, ...side( 0, 268 ) } };
+	return Object.fromEntries( Object.keys( at[ 768 ] ).map( ( p ) => [ p, Object.fromEntries( W.map( ( w ) => [ w, at[ w ][ p ] ] ) ) ] ) );
+};
+
+test( 'MUST FAIL: two columns the draft draws are the block\'s own, each a line of its own parts, one after the other on a narrow screen', () => {
+	const got = partLayouts( { layouts: [ TWO ], reads: TWO_READS(), known: [ 'twoColumns' ] } );
+	assert.deepEqual( got.settings, { twoColumns: true } );
+	const cols = ruleOf( got, '.cols' );
+	assert.equal( cols[ 1440 ][ 'grid-template-columns' ], 'repeat(2, minmax(0, 1fr))' );
+	assert.equal( cols[ 1440 ].gap, '0 18px' );
+	assert.equal( cols[ 768 ][ 'grid-template-columns' ], 'minmax(0, 1fr)' );
+	assert.equal( ruleOf( got, '.side' )[ 768 ].margin, '18px 0 0 0' );
+	assert.equal( ruleOf( got, '.side' )[ 1440 ].gap, '18px' );
+	assert.equal( ruleOf( got, '.main' )[ 1440 ].gap, '0', 'the joined card\'s boxes touch' );
+	assert.equal( ruleOf( got, '.k' )[ 1440 ][ 'grid-area' ], undefined, 'the link stands in its column, on no line of the other one' );
+	assert.equal( cols[ 1440 ].margin, '20px 0 0 0' );
+	const held = partLayouts( { layouts: [ TWO ], reads: TWO_READS( { note: true } ), known: [ 'twoColumns' ] } );
+	assert.equal( held.rules.filter( ( r ) => /:has\(\.n\)/.test( r.sel ) && /\.k$/.test( r.sel ) ).length, 0, 'a note in its column moves nothing' );
+} );
+
+test( 'a draft in one column, or a block that has no such setting, keeps the one arrangement', () => {
+	assert.deepEqual( partLayouts( { layouts: [ TWO ], reads: TWO_READS( { wide: 0 } ), known: [ 'twoColumns' ] } ).settings, {} );
+	const got = partLayouts( { layouts: [ TWO ], reads: TWO_READS() } );
+	assert.deepEqual( got.settings, {} );
+	assert.equal( ruleOf( got, '.cols' ), undefined );
+} );
+
+test( 'what is no pair of the block\'s columns is none', () => {
+	const leaf = ( name, y = 0 ) => ( { name, box: { x: 0, y, w: 1, h: 1 } } );
+	const { columns } = TWO;
+	const row = ( a, b ) => ( { dir: 'row', kids: [ a, b ], box: { x: 0, y: 0, w: 1, h: 1 } } );
+	assert.equal( columnsOf( { columns, tree: row( leaf( 'lines' ), leaf( 'address' ) ) } ).dir, 'row' );
+	assert.equal( columnsOf( { columns, tree: row( leaf( 'address' ), leaf( 'lines' ) ) } ), null, 'the side one first' );
+	assert.equal( columnsOf( { columns, tree: { dir: 'col', kids: [ leaf( 'lines' ), leaf( 'address' ), leaf( 'total' ) ] } } ), null, 'a main part under a side one' );
+	assert.equal( columnsOf( { columns: undefined, tree: row( leaf( 'lines' ), leaf( 'address' ) ) } ), null );
 } );

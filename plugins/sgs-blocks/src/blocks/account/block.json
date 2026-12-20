@@ -801,7 +801,7 @@
 					"resetErrorLine": {
 						"selector": ".sgs-account__reset-error",
 						"motion": false,
-						"label": "Reset view error line",
+						"label": "Error line",
 						"order": 104,
 						"clusters": [
 							"text"
@@ -1283,6 +1283,22 @@
 							"css:background-color": "loginButtonIconBackground"
 						},
 						"_note": "The icon inside the sign-in button (loginButtonIcon names it). The gap prints on the button itself, between the label and the icon; the size and circle diameter are custom properties on the button."
+					},
+					"headerLostSentIcon": {
+						"selector": ".sgs-account__header-mark .sgs-account__button-icon",
+						"motion": false,
+						"label": "Email sent picture",
+						"order": 125,
+						"clusters": [
+							"text",
+							"fill"
+						],
+						"prefix": "headerLostSentIcon",
+						"attrMap": {
+							"css:color": "headerLostSentIconColour",
+							"css:background-color": "headerLostSentIconBackground"
+						},
+						"_note": "The picture above the check-your-email heading (headerLostSentIcon names it). The size and circle diameter are custom properties on it."
 					},
 					"registerButtonIcon": {
 						"selector": ".sgs-account__wc form .woocommerce-form-register__submit .sgs-account__button-icon",
@@ -2949,6 +2965,26 @@
 				"type": "string",
 				"role": "content"
 			},
+			"headerLostSentIcon": {
+				"type": "string",
+				"description": "Lucide icon name of the picture above the \"check your email\" heading. Empty draws none."
+			},
+			"headerLostSentIconSize": {
+				"type": "object",
+				"description": "Per-device size in px of that icon ({desktop,tablet,mobile}). Empty = 36."
+			},
+			"headerLostSentIconShapeSize": {
+				"type": "object",
+				"description": "Diameter in px of the circle behind it, per device ({desktop,tablet,mobile}). Empty = 84. Used only while the circle fill is set."
+			},
+			"headerLostSentIconColour": {
+				"type": "string",
+				"description": "Colour of that icon (a palette slug or colour). Empty = the text colour."
+			},
+			"headerLostSentIconBackground": {
+				"type": "string",
+				"description": "Fill of a circle behind it (a palette slug or colour). Empty = no circle."
+			},
 			"headerLostResetTitle": {
 				"type": "string",
 				"role": "content",
@@ -2961,6 +2997,11 @@
 			"headerLostBackLabel": {
 				"type": "string",
 				"role": "content"
+			},
+			"headerLostSentAgainLabel": {
+				"type": "string",
+				"role": "content",
+				"description": "Words of a link under the 'email sent' message, back to the form that asks for the email. Set, it takes the Back to sign in link's place on that view."
 			},
 			"headerLostBackPlacement": {
 				"type": "string",
@@ -4916,6 +4957,10 @@
 			"orderDetailBoxes": {
 				"type": "boolean"
 			},
+			"orderDetailSplit": {
+				"type": "boolean",
+				"description": "Puts the order page in two columns: the items, the total and the order again button in the main one; the address, payment, gift note, help link and chat card beside them. One under the other where the account area is narrow. Off = one column."
+			},
 			"orderDetailWhatsApp": {
 				"type": "boolean"
 			},
@@ -5266,6 +5311,10 @@
 			"resetErrorsInline": {
 				"type": "boolean",
 				"description": "Replaces WooCommerce's choose-a-new-password form so its validation errors print as text under the fields instead of a boxed notice above. Off = WooCommerce's own form."
+			},
+			"fieldErrorsInline": {
+				"type": "boolean",
+				"description": "Checks the block's forms before they are sent and prints each error under its field (sign in, create account, lost password, account details, addresses), not in a boxed message above. Off = the browser's popup and WooCommerce's message box."
 			},
 			"addressEditor": {
 				"type": "boolean",

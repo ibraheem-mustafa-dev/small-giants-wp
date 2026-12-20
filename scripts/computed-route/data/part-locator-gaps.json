@@ -201,7 +201,6 @@
 			"registerButtonIcon",
 			"registerHint",
 			"rememberCheckbox",
-			"reset-error",
 			"resetErrorLine",
 			"resetForm",
 			"resetNoticeItem",
@@ -278,6 +277,12 @@
 		]
 	},
 	"added": {
+		"account sgs/account": {
+			"headerLostSentIcon": "the picture above the link-sent heading is located among the group's viewParts (headerLostSentIcon, read on the link-sent view), which this list does not count"
+		},
+		"accountIn sgs/account": {
+			"headerLostSentIcon": "the picture above the link-sent heading is drawn on a signed-out view, where the account group locates it (viewParts, headerLostSentIcon): no signed-in view has one"
+		},
 		"filtersearch sgs/filter-search": {
 			"term-name": "the brand search block's term-name hover colour paints the suggestion rows the block draws once a visitor types: the draft draws no suggestion row to read, so there is nothing to locate (R118)",
 			"wrapper": "the block's own margin and device-visibility settings: the draft's search box margin is the filter panel's layout, not the search block's, and no draft element stands for a hidden-at-a-width search (R118)"

@@ -1,4 +1,6 @@
 [
+	{"file": "lib/part-look-signed-out.mjs", "find": "shown( c ) && back === norm( c.textContent )", "replace": "shown( c )", "why": "any control of the link-sent view is taken for the way back to sign in"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "before, asked.controls[ 0 ] ?? null )", "replace": "before )", "why": "the link-sent view's way back is never read"},
 	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 1 !== other.length ) {", "replace": "if ( ! other.length ) {", "why": "a sign-in form with two other controls takes the first as the lost-password one"},
 	{"file": "lib/part-look-signed-out.mjs", "find": "if ( fresh && identity ) {", "replace": "if ( false && identity ) {", "why": "a create-account form is taken for the new-password form"},
 	{"file": "lib/part-look-signed-out.mjs", "find": "const eyebrow = above && beside.includes( above ) && worded( above ) ? above : null;", "replace": "const eyebrow = above && beside.includes( above ) ? above : null;", "why": "an envelope above the heading is read as the eyebrow"},

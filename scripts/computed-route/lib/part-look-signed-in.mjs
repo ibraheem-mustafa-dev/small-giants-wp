@@ -27,6 +27,7 @@ import { READ_PROPS, WIDTHS, findPartsInPage } from './fill-part-look.mjs';
 import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
 import { readHover, selectorOfKey } from './part-look-hover.mjs';
+import { readFormErrors } from './part-look-form-errors.mjs';
 import { itemPageInPage, markAlways } from './part-look-item-page.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
@@ -285,6 +286,19 @@ export async function readItemView( { openFirstTab, openItem, read, notes, width
 	return true;
 }
 
+// What the account's own forms (the details, a new password, an address) say when they are sent empty: each tab is opened again after everything else
+// is read, as an error stays in the draft's own state, then each view a tab opens in place. `open( i )` opens tab i, `openers( i )` the keys of the
+// controls on it that open such a view, `click( key )` clicks one, `read()` reads the forms shown ([ { fields, lines } ]).
+export async function readTabErrors( { tabs, open, openers, click, read } ) {
+	const out = [];
+	for ( let i = 0; i < tabs; i++ ) {
+		for ( const key of [ null, ...openers( i ) ] ) {
+			await open( i ) && ( null === key || await click( key ) ) && out.push( ...await read() );
+		}
+	}
+	return out;
+}
+
 const settle = async ( page ) => {
 	await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
 	await page.evaluate( () => document.fonts?.ready ).catch( () => {} );
@@ -333,7 +347,8 @@ export async function readView( { page, width, view, names, spec, parts, pages, 
 	return found;
 }
 
-// Reads the signed-in views of a served draft at each width: { reads, filled, views, notes, tabs }. `tabs` maps a width to each menu
+// Reads the signed-in views of a served draft at each width: { reads, filled, views, notes, tabs, errors } (`errors`: readTabErrors).
+// `tabs` maps a width to each menu
 // tab's description (menuInPage 'describe') with its tabRecord, or `opened: false` where it did not open. `mainFile` is the account page,
 // `signinFile` the draft's sign-in page, or `signinRoute` the sign-in route of a one-file draft (no sign-in file); `spec` the locator
 // group's spec as readParts takes it (`emptyCard`, { part, anchor }: readEmptyCard); `parts` the group's parts (for their `view`). Each width opens a fresh browser context, signs in,
@@ -350,6 +365,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 	const views = {};
 	const notes = [];
 	const tabs = {};
+	let errors = [];
 	const read = ( page, width, view, names, pins = null ) => readView( { page, width, view, names, spec: pins ? { ...spec, pins } : spec, parts, pages, hover, states, reads, filled, views, log } );
 	try {
 		for ( const width of WIDTHS ) {
@@ -370,15 +386,27 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 				}
 				const described = await page.evaluate( menuInPage, { action: 'describe' } );
 				tabs[ width ] = described.map( ( d ) => ( { ...d, opened: false, parts: [], texts: {}, list: false } ) );
+				const openTab = async ( i ) => {
+					const opened = await page.evaluate( menuInPage, { action: 'open', index: i } );
+					await settleAfter( page, 700 );
+					return opened;
+				};
+				const click = async ( key ) => {
+					const there = await page.evaluate( ( selector ) => {
+						const el = document.querySelector( selector );
+						el?.click();
+						return !! el;
+					}, selectorOfKey( key ) );
+					there && await settleAfter( page, 700 );
+					return there;
+				};
+				// The control on a tab that opens a view in place, by tab.
+				const openers = {};
 				await readTabViews( {
 					tabs: count,
 					width,
 					notes,
-					open: async ( i ) => {
-						const opened = await page.evaluate( menuInPage, { action: 'open', index: i } );
-						await settleAfter( page, 700 );
-						return opened;
-					},
+					open: openTab,
 					read: async ( i ) => {
 						const found = await read( page, width, `tab ${ i + 1 }`, partsOfView( parts, 'tab' ) );
 						if ( tabs[ width ][ i ] ) {
@@ -389,14 +417,9 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 							opens,
 							found,
 							kept: ( part ) => reads[ part ]?.[ width ] === found[ part ],
-							click: async ( key ) => {
-								const there = await page.evaluate( ( selector ) => {
-									const el = document.querySelector( selector );
-									el?.click();
-									return !! el;
-								}, selectorOfKey( key ) );
-								there && await settleAfter( page, 700 );
-								return there;
+							click: ( key ) => {
+								( openers[ i ] ??= [] ).push( key );
+								return click( key );
 							},
 							read: ( view ) => read( page, width, view, partsOfView( parts, view ) ),
 						} );
@@ -404,11 +427,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 				} );
 				await readEmptyCard( {
 					card: emptyCard?.part, parts, filled, tabs: tabs[ width ],
-					open: async ( i ) => {
-						const opened = await page.evaluate( menuInPage, { action: 'open', index: i } );
-						await settleAfter( page, 700 );
-						return opened;
-					},
+					open: openTab,
 					show: ( on ) => page.evaluate( viewInPage, { show: on ? 'on' : 'off' } ),
 					read: ( view, names, stamp ) => read( page, width, view, names, { [ emptyCard.anchor ]: stamp } ),
 				} );
@@ -416,11 +435,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 				await readItemView( {
 					width,
 					notes,
-					openFirstTab: async () => {
-						const opened = await page.evaluate( menuInPage, { action: 'open', index: 0 } );
-						await settleAfter( page, 700 );
-						return opened;
-					},
+					openFirstTab: () => openTab( 0 ),
 					openItem: async () => {
 						const opened = await page.evaluate( openItemInPage );
 						opened && await settleAfter( page, 900 );
@@ -431,6 +446,11 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 						return markAlways( await read( page, width, 'detail', partsOfView( parts, 'detail' ), note && { noteCard: note } ), always );
 					},
 				} );
+				const errorParts = partsOfView( parts, 'form-error' );
+				const drawn = ( line ) => ( line.stamp && errorParts.length ? read( page, width, 'form-error', errorParts, { viewError: line.stamp } ) : null );
+				const said = await readTabErrors( { tabs: count, open: openTab, openers: ( i ) => openers[ i ] || [], click, read: () => readFormErrors( { page, drawn } ) } );
+				// The words are the same at every width.
+				1440 === width && ( errors = said );
 				log( `read ${ mainFile } signed in at ${ width }px: ${ count } tabs and ${ views.detail?.[ width ] !== undefined ? 'the item page' : 'no item page' }` );
 			} finally {
 				await ctx.close();
@@ -440,7 +460,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 		await browser.close();
 		await served.close();
 	}
-	return { reads, filled, views, notes, tabs };
+	return { reads, filled, views, notes, tabs, errors };
 }
 
 // The customer the seed made and the order page it gave them, from seed.php's output (its last JSON line): { login, orderView }.

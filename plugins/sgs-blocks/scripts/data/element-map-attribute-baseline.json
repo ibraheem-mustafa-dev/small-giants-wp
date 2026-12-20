@@ -117,7 +117,7 @@
  "placedWithoutPart": {
   "sgs/accordion": 2,
   "sgs/accordion-item": 3,
-  "sgs/account": 7,
+  "sgs/account": 9,
   "sgs/audio": 3,
   "sgs/before-after": 2,
   "sgs/brand-strip": 11,
@@ -214,14 +214,14 @@
   "sgs/testimonial-slider": 14,
   "sgs/text": 4,
   "sgs/theme-toggle": 5,
-  "sgs/timeline": 23,
+  "sgs/timeline": 24,
   "sgs/trust-bar": 19,
   "sgs/trustpilot-reviews": 10,
   "sgs/whatsapp-cta": 7,
   "sgs/wishlist-link": 3,
   "sgs/wishlist-panel": 3,
   "woocommerce/cart": 1,
-  "woocommerce/checkout": 1,
+  "woocommerce/checkout": 2,
   "woocommerce/product-filter-chips": 1
  }
 }

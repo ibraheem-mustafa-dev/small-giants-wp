@@ -20,6 +20,7 @@ function sanitize_email( $e ) { return (string) filter_var( trim( $e ), FILTER_S
 function is_user_logged_in() { return false; }
 function wp_get_current_user() { return (object) array( 'first_name' => '', 'display_name' => '', 'user_email' => '' ); }
 function wc_get_page_permalink( $p ) { return 'https://example.test/my-account/'; }
+function wp_lostpassword_url() { return '/lost/'; }
 require dirname( __DIR__, 2 ) . '/scripts/qa/lib/wp-stubs.php';
 $root = dirname( __DIR__, 2 ) . '/includes';
 require $root . '/account/helpers-account-header.php';
@@ -48,6 +49,9 @@ $back = array( 'headerLostBackLabel' => 'Back' );
 ok( '' !== sgs_account_lost_back_html( $back, 'lost' ) && '' === sgs_account_lost_back_html( $back, 'lost', 'above-title' ), 'the Back link sits under the form by default' );
 $back['headerLostBackPlacement'] = 'above-title';
 ok( '' === sgs_account_lost_back_html( $back, 'lost' ) && false !== strpos( sgs_account_lost_back_html( $back, 'lost', 'above-title' ), 'sgs-account__header-backline--above' ), 'or above the title' );
+$again = array( 'headerLostBackLabel' => 'Back', 'headerLostBackPlacement' => 'above-title', 'headerLostSentAgainLabel' => 'No <mail>?' );
+ok( '' === sgs_account_lost_back_html( $again, 'lost-sent', 'above-title' ) && false !== strpos( sgs_account_lost_back_html( $again, 'lost-sent' ), 'sgs-account__header-back--again" href="/lost/">No &lt;mail&gt;?</a>' ), 'a try-again link takes the back link\'s place on the email-sent view, under the message, and leads to the form that asks for the email' );
+ok( false !== strpos( sgs_account_lost_back_html( $again, 'lost', 'above-title' ), '>Back</a>' ) && '' === sgs_account_lost_back_html( $again, 'lost' ), 'and leaves the request view alone' );
 
 ok( ! L::in_card( 'lost', 'tabs' ), 'a lost-password view at its usual place is in no card' );
 L::$on_sign_in_page = true;
@@ -59,4 +63,11 @@ $css = sgs_account_cells_css( array( 'resetFormMaxWidth' => array( 'desktop' => 
 ok( false !== strpos( $css, '.u.sgs-account--lost' ) && false !== strpos( $css, 'form.lost_reset_password.woocommerce-ResetPassword{max-width:480px' ), 'the width caps the whole view and the form in it' );
 ok( (bool) preg_match( '/ResetPassword\{background(-color)?:transparent/', $css ), 'the form takes its own fill' );
 ok( false === strpos( sgs_account_cells_css( array(), '.u' ), 'lost' ), 'an unset block prints no rule for the view' );
+
+$icon = $sent + array( 'headerLostSentIcon' => 'mail', 'headerLostSentIconBackground' => '#ffd' );
+$html = sgs_account_header_html( $icon, 'lost-sent' );
+ok( 1 === preg_match( '#<div class="sgs-account__header-main"><p class="sgs-account__header-mark"><span class="[^"]*sgs-account__button-icon[^"]*"[^>]*aria-hidden="true"#', $html ), 'the picture above the link-sent heading prints first, as decoration' );
+ok( false === strpos( sgs_account_header_html( $icon + array( 'headerLostTitle' => 'Lost it?' ), 'lost' ), 'header-mark' ) && false === strpos( sgs_account_header_html( $sent, 'lost-sent' ), 'header-mark' ), 'on that view only, and only when one is chosen' );
+$css = implode( '', (array) sgs_account_header_css( $icon + array( 'headerLostSentIconSize' => array( 'desktop' => 36 ), 'headerLostSentIconShapeSize' => array( 'desktop' => 84, 'mobile' => 64 ) ), '.u' ) );
+ok( false !== strpos( $css, '--sgs-btn-icon-size:36px' ) && false !== strpos( $css, '--sgs-btn-icon-shape-size:84px' ) && false !== strpos( $css, '--sgs-btn-icon-shape-size:64px' ) && false !== strpos( $css, 'background-color:#ffd' ), 'its sizes and circle fill print' );
 exit( $failures ? 1 : 0 );

@@ -303,6 +303,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		let reads = {};
 		let stackBelow = {};
 		let signedTabs = null;
+		let signedErrors = [];
 		let signedOutWords = null;
 		const guarded = guardRead( { derive, surface, refusals } );
 		// A part with settings and no hand locator is derived from the block's own markup on the copy (lib/part-derive-live.mjs): the
@@ -337,6 +338,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 			}
 			reads = signed.reads;
 			signedTabs = signed.tabs;
+			signedErrors = signed.errors;
 			notes.push( ...signed.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 		} else {
 			// With derive, a group read from one part (the basket drawer's panel) and no opening steps of the client's opens through the
@@ -415,16 +417,22 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const menuData = modesData.blocks?.[ loc.block ]?.menu;
 		if ( signedTabs && menuData ) {
 			// The menu from each tab's own view, and the order status words from the draft's own status table (Bean's D-7).
-			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads, rows: blockRowsOf, stringKeys: accountStringKeys(), snapshot, icons: readJson( path.join( HERE, 'data', 'skeleton-decisions.json' ) ).rules?.trailingGlyph?.glyphs ?? {}, linkOf: ( href ) => linkWrite( resolveDraftLink( href, links, { file: mainFile } ), href ).value } );
+			const account = accountViewModes( { block: loc.block, tabs: signedTabs, menu: menuData, idx: loadDraft( path.resolve( repo, entry.draftDir ), mainFile ).idx, reads, rows: blockRowsOf, stringKeys: accountStringKeys(), snapshot, errors: signedErrors, icons: readJson( path.join( HERE, 'data', 'skeleton-decisions.json' ) ).rules?.trailingGlyph?.glyphs ?? {}, linkOf: ( href ) => linkWrite( resolveDraftLink( href, links, { file: mainFile } ), href ).value } );
 			modes.writes.push( ...account.writes );
 			modes.gaps.push( ...account.gaps );
 			Object.assign( modes.settings, account.settings );
 		}
 		if ( signedOutWords ) {
-			const views = signedOutModes( { block: loc.block, words: signedOutWords, rows: blockRowsOf, stringKeys: accountStringKeys() } );
+			const views = signedOutModes( { block: loc.block, words: signedOutWords, rows: blockRowsOf, stringKeys: accountStringKeys(), icons: readJson( path.join( HERE, 'data', 'picture-glyphs.json' ) ).glyphs } );
 			modes.writes.push( ...views.writes );
 			modes.gaps.push( ...views.gaps );
 			Object.assign( modes.settings, views.settings );
+		}
+		// Where the block's own parts stand (lib/fill-part-layout.mjs), with the switches that arrangement needs.
+		const partLayout = partLayouts( { layouts: readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ], reads, known: blockRowsOf.map( ( r ) => r.attr_name ) } );
+		for ( const [ attr, value ] of Object.entries( partLayout.settings ) ) {
+			modes.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence: 'the draft places the parts in these two columns on a wide screen', draft: { 1440: value } } );
+			modes.settings[ attr ] = { code: 'written' };
 		}
 		// The modes' writes join the build, then a built-in button's preset and hover look are decided (lib/fill-builtin-button.mjs): the declared
 		// buttons of the block, which read a mode's `<prefix>ShowPrice` write to know the button spreads its label and price.
@@ -456,7 +464,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, cssLooks: [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], partLayout: partLayouts( { layouts: readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ], reads } ), ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, cssLooks: [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

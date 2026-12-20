@@ -12,6 +12,7 @@ import {
 	SgsLengthControl,
 	ShadowControl,
 } from '../../components';
+import { IconFields } from './ButtonIconPanels';
 import { Choice, TextField, TierBox, Toggle } from './extraControls';
 import { ALL_BORDER_STYLES } from '../../components/BorderStyleControl';
 import {
@@ -116,7 +117,7 @@ const WORDING = [
 	[ 'savedItems', __( 'Saved items (menu)', 'sgs-blocks' ), 'Saved items' ],
 	[
 		'passwordMismatch',
-		__( 'Reset form: passwords do not match line', 'sgs-blocks' ),
+		__( 'Error when two passwords differ', 'sgs-blocks' ),
 		'Passwords do not match.',
 	],
 	[
@@ -169,6 +170,40 @@ const WORDING = [
 		'savePassword',
 		__( 'Choose a new password: button', 'sgs-blocks' ),
 		'Save',
+	],
+	[
+		'errorEmail',
+		__( 'Error under an email field', 'sgs-blocks' ),
+		'Enter an email address like name@example.com',
+	],
+	[
+		'errorRequired',
+		__( 'Error under an empty field ({field} is its name)', 'sgs-blocks' ),
+		'Enter your {field}',
+	],
+	[
+		'errorPasswordShort',
+		__(
+			'Error under a short new password (the number is the least length; empty = any length)',
+			'sgs-blocks'
+		),
+		'',
+	],
+	[
+		'errorDetails',
+		__(
+			'Account details: one error above the button (empty = one under each field)',
+			'sgs-blocks'
+		),
+		'',
+	],
+	[
+		'errorAddress',
+		__(
+			'Address form: one error above the button (empty = one under each field)',
+			'sgs-blocks'
+		),
+		'',
 	],
 ];
 
@@ -304,6 +339,28 @@ export function HeaderPanel( { attributes, setAttributes } ) {
 							{ ...p }
 							name={ intro }
 							label={ __( 'Intro line', 'sgs-blocks' ) }
+						/>
+					) }
+					{ 'headerLostSent' === prefix && (
+						<IconFields
+							{ ...p }
+							prefix="headerLostSent"
+							size={ 36 }
+							shapeHelp={ __(
+								'Shows once a circle colour is set (Colours panel). Empty = 84.',
+								'sgs-blocks'
+							) }
+						/>
+					) }
+					{ 'headerLostSent' === prefix && (
+						<TextField
+							{ ...p }
+							name="headerLostSentAgainLabel"
+							label={ __( 'Try again link', 'sgs-blocks' ) }
+							help={ __(
+								'Leads back to the form that asks for the email, in place of the Back to sign in link on this view.',
+								'sgs-blocks'
+							) }
 						/>
 					) }
 					{ 'headerLost' === prefix && (

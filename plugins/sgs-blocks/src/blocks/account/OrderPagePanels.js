@@ -328,6 +328,15 @@ export default function OrderPagePanels( { attributes, setAttributes } ) {
 								'sgs-blocks'
 							) }
 						/>
+						<Toggle
+							{ ...p }
+							name="orderDetailSplit"
+							label={ __( 'Two columns', 'sgs-blocks' ) }
+							help={ __(
+								'The address, payment, gift note and help link stand beside the items and the total, and under them on small screens.',
+								'sgs-blocks'
+							) }
+						/>
 					</>
 				) }
 			</PanelBody>

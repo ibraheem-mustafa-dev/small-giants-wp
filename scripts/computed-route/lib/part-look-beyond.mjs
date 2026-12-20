@@ -116,6 +116,9 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	const shownBy = ( property, l ) => read( part, l ).find( ( x ) => property === x.property );
 	const valueOf = ( property, copy ) => shownBy( property, { [ WIDEST ]: [ copy ] } )?.draft?.[ WIDEST ] ?? null;
 	const apart = ( property ) => ( states[ WIDEST ] || [] ).flatMap( ( c, n, all ) => ( same( valueOf( property, c ), valueOf( property, all[ 0 ] ) ) ? [] : [ n ] ) );
+	const asLike = ( look ) => same( look.draft, base.find( ( b ) => b.property === look.property )?.draft );
+	// A line on other sides than the `like` part's has the same style and colour by name, and none of its own on the sides that part leaves bare.
+	const ownLine = !! like && looks.some( ( l ) => 'border-width' === l.property && ! asLike( l ) );
 	for ( const look of looks.filter( ( l ) => ! leave.includes( l.property ) ) ) {
 		const others = reached ? apart( look.property ) : [];
 		if ( others.length ) {
@@ -123,7 +126,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 			put( shownBy( look.property, Object.fromEntries( Object.entries( states ).map( ( [ w, l ] ) => [ w, l.filter( ( c, n ) => others.includes( n ) ) ] ) ) ) ?? { property: look.property, draft: { [ WIDEST ]: NOTHING[ look.property ] ?? null } } );
 			continue;
 		}
-		if ( ! like || ! same( look.draft, base.find( ( b ) => b.property === look.property )?.draft ) ) {
+		if ( ! like || ! asLike( look ) || ( /^border-(style|color)$/.test( look.property ) && ownLine ) ) {
 			put( look, { ...( split[ look.property ] ? { selector: split[ look.property ] } : {} ), ...( like || whole ? { direct: true } : {} ) } );
 		}
 	}

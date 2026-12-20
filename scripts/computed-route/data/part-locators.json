@@ -2264,6 +2264,10 @@
 					"view": "lost-error",
 					"sameAs": "viewError"
 				},
+				"headerLostSentIcon": { "_comment": "The picture above the link-sent heading: an element of the draft that holds one typed glyph.", "view": "lost-sent", "sameAs": "viewMark" },
+				"headerLostSentAgain": { "_comment": "The link-sent view's last control: its way back to the form that asks for the email.", "view": "lost-sent", "sameAs": "viewAgain" },
+				"headerLostSentBack": { "_comment": "The way back to sign in as the link-sent view draws it, where it is the same control as the forgotten-password view's.", "view": "lost-sent", "sameAs": "viewSameBack" },
+				"sentTitle": { "_comment": "The link-sent heading, for the space under the picture (data/part-layouts.json).", "view": "lost-sent", "sameAs": "viewTitle" },
 				"resetErrorField": { "_comment": "The field the error line stands under, for the space between them (data/part-layouts.json).", "view": "lost-error", "from": "page", "match": { "tag": [ "input" ], "precedesAnchor": "viewError" }, "pick": "last" },
 				"resetErrorLine": {
 					"view": "lost-error",
@@ -4744,6 +4748,7 @@
 				}
 			},
 			"parts": {
+				"reset-error": { "_comment": "The line one of the account's own forms says what is wrong in (lib/part-look-form-errors.mjs sends it empty); signed out it is the new-password form's (`viewParts`).", "view": "form-error", "sameAs": "viewError" },
 				"menuItem": {
 					"sameAs": "menuControls"
 				},

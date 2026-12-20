@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: "0.6.40"
+spec_version: "0.6.41"
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
 last_verified: 2026-11-19
 status: active
 status_history:
+  - 2026-12-20: v0.6.41, a draft's forms are sent empty and what they say under each field is written to the account block (FR-48-87, `lib/part-look-form-errors.mjs`), the picture above the "link sent" heading is read, and a draft's two-column order page switches on the block's own columns.
   - 2026-12-19: v0.6.40, a part look covers the line height of words in another font, a padded link and the space between stacked parts, the page's custom CSS limit counts what is sent (FR-48-109), and the walk reports contents off the middle of a box (GAP-CHECKLIST.md section 48)
   - 2026-12-19: v0.6.39, every located part is read under the pointer and a hover no setting holds is written as Custom CSS, and a draft value that paints nothing is written wherever the live block paints something of its own there (FR-48-109)
   - 2026-12-19: v0.6.38, the account's views a page load never shows are opened and read, a block's own parts are placed where the draft draws them, and a mode rule's value stands above a plain style read (FR-48-87, FR-48-109)
@@ -1244,7 +1245,7 @@ Status: the effect recogniser is built (2026-10-22, Indus delivery U13 and U13b;
 
 *Done when:* `node scripts/computed-route/capabilities.mjs --gaps` lists no capability in the wave "motion writer (4.0)" (each is covered, with recognise, write and check references that resolve, or excluded by Bean) and `--gate` exits 0; a planted draft using one of the wave's capabilities raises no seen-but-unsupported row (FR-48-34) and its live page pairs with the draft at 375, 768 and 1440 for that capability; and with the writer removed the same draft raises the row again.
 
-Default overflow ticker (Bean, 4 December): a bar the clone builds from code starts with the overflow ticker a bar inserted in the editor starts with, so its badges scroll wherever they no longer fit, at any width, whatever wording or claims the draft's own code swaps per width. A block takes it when it declares the `overflowMode` setting; the layer is the block's shipped `includes/motion/data/trust-bar-default-ticker.json` (`marquee`, `belowBreakpoint: overflow`), written on the root unless the draft runs its own marquee there (`scripts/computed-route/lib/fill-default-ticker.mjs::defaultTicker`, called by `lib/fill-motion.mjs::motionWrites`; `tests/fill-default-ticker.test.mjs`). A framework that lacks the range field writes nothing and raises a `default-ticker` row. The block has no per-device wording and no per-badge hide: the draft's shorter wording at one width is not carried; the ticker shows the one wording the clone holds.
+Default overflow ticker (Bean, 4 December): a bar the clone builds from code starts with the overflow ticker a bar inserted in the editor starts with, so its badges scroll wherever they no longer fit, at any width, whatever wording or claims the draft's own code swaps per width. A block takes it when it declares the `overflowMode` setting; the layer is the block's shipped `includes/motion/data/trust-bar-default-ticker.json` (`marquee`, `belowBreakpoint: overflow`), written on the root unless the draft runs its own marquee there (`scripts/computed-route/lib/fill-default-ticker.mjs::defaultTicker`, called by `lib/fill-motion.mjs::motionWrites`; `tests/fill-default-ticker.test.mjs`). A framework that lacks the range field writes nothing and raises a `default-ticker` row. The block has no per-device wording and no per-badge hide: the draft's shorter wording at one width is not carried; the ticker shows the one wording the clone holds. Every ticker the route writes on one line, the draft's own or the shipped one, stays on one line for a visitor who asks for reduced motion: it is written with `reducedMotionMode: swap`, which changes the items in place (`lib/fill-motion.mjs::finishedEffect`; Bean, 20 December).
 
 Accounting: a record no effect, setting or handover holds is an UNMAPPED row at its home, or at the nearest target above its element when this surface dropped that element. A record whose element sits under no target of this surface belongs to another surface and raises nothing here; one naming no element or script gets a row with no node. A created element's style record is held by the effect that reads it (`lib/fill-motion-account.mjs::silentRows`, `styleSourceIds`).
 

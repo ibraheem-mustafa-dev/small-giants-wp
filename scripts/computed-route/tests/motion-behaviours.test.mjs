@@ -182,7 +182,7 @@ test( 'MUST FAIL: the marquee\'s hover slow-down is a control of the marquee lay
 	const { out, doc } = run( [ node( 0, 'sgs/brand-strip', '40' ) ], [ MARQUEE_LOOP, MARQUEE_SLOW ], { loops: { '0:': MEASURED_MARQUEE } } );
 	assert.deepEqual( reasons( out ), [] );
 	const l = layerOf( doc, 'effects', 'marquee' );
-	assert.deepEqual( l.values, { speed: 45, direction: 'left', hoverRate: 0.15 } );
+	assert.deepEqual( l.values, { speed: 45, direction: 'left', hoverRate: 0.15, reducedMotionMode: 'swap' } );
 	const lonely = run( [ node( 0, 'sgs/container', '41' ) ], [ MARQUEE_SLOW ], hosted( '41', 'data-none' ) );
 	assert.equal( recogniseBehaviour( MARQUEE_SLOW ).kind, 'control' );
 	assert.match( reasons( lonely.out ).join( '\n' ), /P-14: P-13 is not written as a marquee layer, so its control has nothing to set/ );

@@ -463,6 +463,7 @@
     "wp_localize_script",
     "wp_login_url",
     "wp_logout_url",
+    "wp_lostpassword_url",
     "wp_mkdir_p",
     "wp_nav_menu",
     "wp_next_scheduled",

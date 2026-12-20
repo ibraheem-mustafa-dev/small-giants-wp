@@ -86,12 +86,58 @@ function closedWithout( { layout, joined } ) {
 	return [ { sel: `${ layout.root }${ gone.map( ( m ) => `:not(:has(${ layout.parts[ m ] }))` ).join( '' ) } ${ layout.parts[ last ] }`, decl: { 'border-bottom': edge[ 'border-bottom' ], 'border-radius': edge[ 'border-radius' ], padding: edge.padding } } ];
 }
 
-// One arrangement at every width: { changed, css: Map( selector -> { width: declarations } ), why } (`why` where the draft's cannot be stated).
-function oneLayout( { layout, reads } ) {
+// The draft's two columns as the block's own (`columns`: the setting that prints them, the element that holds both, and each one's `selector` and parts):
+// { before, main, side, after, dir }, the tree's kids round them and each column's parts from the top down, where one holds only parts of the main column and
+// the other only parts of the side one, side by side ('row') or, on a narrow screen, one after the other ('col'). null for any other arrangement.
+export function columnsOf( { columns, tree } ) {
+	if ( ! columns || ! tree?.kids ) {
+		return null;
+	}
+	const kids = 'col' === tree.dir ? tree.kids : [ tree ];
+	const only = ( n, side ) => leaves( n ).every( ( l ) => columns[ side ].parts.includes( l.name ) );
+	const list = ( n ) => ( n.name ? [ n ] : ( 'col' === n.dir && n.kids.every( ( k ) => k.name ) ? n.kids : null ) );
+	const at = kids.findIndex( ( k ) => 'row' === k.dir && 2 === k.kids.length && only( k.kids[ 0 ], 'main' ) && only( k.kids[ 1 ], 'side' ) );
+	if ( at >= 0 ) {
+		const [ main, side ] = kids[ at ].kids.map( list );
+		return main && side ? { dir: 'row', before: kids.slice( 0, at ), main, side, after: kids.slice( at + 1 ) } : null;
+	}
+	const [ from, turn ] = [ 'main', 'side' ].map( ( side ) => kids.findIndex( ( k ) => only( k, side ) ) );
+	const past = turn < 0 ? -1 : kids.findIndex( ( k, i ) => i > turn && ! only( k, 'side' ) );
+	const end = past < 0 ? kids.length : past;
+	const runs = from >= 0 && turn > from && kids.slice( from, end ).every( ( k ) => k.name ) && kids.slice( from, turn ).every( ( k ) => only( k, 'main' ) ) && ! kids.slice( end ).some( ( k ) => only( k, 'main' ) || only( k, 'side' ) );
+	return runs ? { dir: 'col', before: kids.slice( 0, from ), main: kids.slice( from, turn ), side: kids.slice( turn, end ), after: kids.slice( end ) } : null;
+}
+
+// Writes the two columns at one width and returns the tree with the element that holds both in their place: each column is a line of its own parts,
+// so a tall box in one never moves the other's.
+function placeColumns( { layout, found, joined, w, put } ) {
+	const { columns } = layout;
+	const line = ( name, kids ) => {
+		const node = { dir: 'col', box: around( kids.map( ( k ) => k.box ) ), kids: kids.flatMap( ( k ) => ( k.name === joined?.card ? sliced( k, joined ) : [ k ] ) ) };
+		const css = lineCss( node, columns[ name ].parts );
+		put( columns[ name ].selector, w, css.own );
+		Object.entries( css.kids ).forEach( ( [ part, d ] ) => put( layout.parts[ part ], w, d ) );
+		return { name: columns[ name ].selector, box: node.box, after: kids[ 0 ].after };
+	};
+	const kids = [ line( 'main', found.main ), line( 'side', found.side ) ];
+	const both = { dir: found.dir, kids, box: around( kids.map( ( k ) => k.box ) ) };
+	const grid = gridCss( both, both.box );
+	put( columns.holder, w, grid.own );
+	Object.entries( grid.kids ).forEach( ( [ sel, d ] ) => put( sel, w, d ) );
+	return { dir: 'col', kids: [ ...found.before, { name: columns.holder, box: both.box, after: found.main[ 0 ].after }, ...found.after ], box: around( [ ...found.before, both, ...found.after ].map( ( k ) => k.box ) ) };
+}
+
+// A joined card's boxes, one under the other in its place.
+const sliced = ( n, joined ) => joined.members.map( ( m, i ) => ( { name: m, box: { ...n.box, y: n.box.y + i * n.box.h / joined.members.length, h: n.box.h / joined.members.length }, ...( i ? {} : { after: n.after } ) } ) );
+
+// One arrangement at every width: { changed, css: Map( selector -> { width: declarations } ), why, split } (`why` where the draft's cannot be stated, `split`
+// where it takes the block's own two columns). `known` the names of the block's settings.
+function oneLayout( { layout, reads, known = [] } ) {
 	const css = new Map();
 	const put = ( sel, w, decl ) => css.set( sel, { ...( css.get( sel ) || {} ), [ w ]: { ...( css.get( sel )?.[ w ] || {} ), ...decl } } );
 	let changed = false;
 	let read = 0;
+	let split = false;
 	for ( const w of WIDE ) {
 		const { root, parts } = boxesAt( { layout, reads, w } );
 		const joined = joinedIn( { layout, parts } );
@@ -107,13 +153,17 @@ function oneLayout( { layout, reads } ) {
 		settle( tree, at( reads, layout.drawn, w ).filter( ( i ) => ! Object.values( parts ).some( ( p ) => p.keys.some( ( k ) => inside( { key: k }, i ) || inside( i, { key: k } ) ) ) ).map( ( i ) => i.box ) );
 		const own = statedTree( stated( layout.own, w ), ( p ) => !! parts[ p ] );
 		const resized = Object.entries( layout.sized || {} ).filter( ( [ p, size ] ) => parts[ p ] && Math.abs( parts[ p ].box.w - size ) > TOL );
-		changed ||= !! joined || signature( tree ) !== signature( own ) || resized.length > 0;
+		const found = columnsOf( { columns: layout.columns, tree } );
+		// The widest screen decides: a block in two columns is one column on a narrow one, never the other way round.
+		split ||= 'row' === found?.dir && known.includes( layout.columns.setting );
+		changed ||= split || !! joined || signature( tree ) !== signature( own ) || resized.length > 0;
 		const frame = layout.contentPart ? at( reads, layout.contentPart, w )[ 0 ]?.box : contentBox( root );
-		place( { layout, parts, tree, frame, joined, w, put } );
+		const held = split && found ? placeColumns( { layout, found, joined, w, put } ) : tree;
+		place( { layout: split ? { ...layout, holders: held === tree ? [ layout.columns.holder, layout.columns.main.selector, layout.columns.side.selector ].map( ( selector ) => ( { selector, parts: [] } ) ) : [] } : layout, parts, tree: held, frame, joined, w, put } );
 		resized.forEach( ( [ p ] ) => put( layout.parts[ p ], w, { width: px( parts[ p ].box.w ) } ) );
 	}
 	css.forEach( released );
-	return { changed: changed && read > 0, css, why: null };
+	return { changed: changed && read > 0, css, why: null, split };
 }
 
 // What a width read with no such declaration returns to, where a wider one states it: a part in a line on one width and in the grid on another.
@@ -153,7 +203,7 @@ function place( { layout, parts, tree, frame, joined, w, put } ) {
 	};
 	Object.assign( sized, fold( tree ) );
 	// Joined boxes take a row each in the place of their card.
-	const spread = ( n ) => ( n.name && n.name === joined?.card ? { dir: 'col', box: n.box, after: n.after, kids: joined.members.map( ( m, i ) => ( { name: m, box: { ...n.box, y: n.box.y + i * n.box.h / joined.members.length, h: n.box.h / joined.members.length } } ) ) } : ( n.name ? n : { ...n, kids: n.kids.map( spread ) } ) );
+	const spread = ( n ) => ( n.name && n.name === joined?.card ? { dir: 'col', box: n.box, after: n.after, kids: sliced( n, joined ) } : ( n.name ? n : { ...n, kids: n.kids.map( spread ) } ) );
 	const whole = joined ? spread( sized ) : sized;
 	const flat = ( n ) => ( n.name ? n : { ...n, kids: n.kids.map( flat ).flatMap( ( k ) => ( k.dir === n.dir ? k.kids : [ k ] ) ) } );
 	const grid = gridCss( flat( whole ), frame );
@@ -293,9 +343,9 @@ function forThePageHolding( { layout, held, plain } ) {
 	return out;
 }
 
-// layouts: data/part-layouts.json `blocks[ block ]`.
-export function partLayouts( { layouts = [], reads = {} } ) {
-	const out = { rules: [], notes: [] };
+// layouts: data/part-layouts.json `blocks[ block ]`; `known` the names of the block's settings. `settings` the switches an arrangement needs, by name.
+export function partLayouts( { layouts = [], reads = {}, known = [] } ) {
+	const out = { rules: [], notes: [], settings: {} };
 	for ( const layout of layouts ) {
 		const kind = Object.keys( KINDS ).find( ( k ) => layout[ k ] );
 		const named = kind ? [].concat( layout[ kind ] ) : Object.keys( layout.parts || {} ).flatMap( ( p ) => layout.unions?.[ p ] || [ p ] );
@@ -304,13 +354,14 @@ export function partLayouts( { layouts = [], reads = {} } ) {
 		}
 		// A part the block prints for some items only (`extra`) moves the others on the page that holds it and on no other.
 		const extra = layout.extra && drawnAnywhere( reads, layout.extra );
-		const got = ( KINDS[ kind ] ?? oneLayout )( { layout, reads: extra ? withoutExtra( reads, layout.extra ) : reads } );
+		const got = ( KINDS[ kind ] ?? oneLayout )( { layout, known, reads: extra ? withoutExtra( reads, layout.extra ) : reads } );
+		got.split && ( out.settings[ layout.columns.setting ] = true );
 		got.why && out.notes.push( got.why );
 		if ( got.changed ) {
 			got.css.forEach( ( css, sel ) => out.rules.push( { layout: layout.id, sel, css } ) );
 			out.notes.push( `${ layout.id }: the draft places the parts differently from the block, so its arrangement is written` );
 		}
-		const held = extra ? oneLayout( { layout, reads } ) : null;
+		const held = extra ? oneLayout( { layout, reads, known } ) : null;
 		held?.why && out.notes.push( held.why );
 		held?.changed && forThePageHolding( { layout, held: held.css, plain: got.changed ? got.css : new Map() } ).forEach( ( [ sel, css ] ) => out.rules.push( { layout: layout.id, sel, css } ) );
 		// What the block prints and the draft does not draw.

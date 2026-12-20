@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15514,
+    "row_count": 15522,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -993,6 +993,7 @@
     "sgs/account::fieldBorderRadius": "visual",
     "sgs/account::fieldBorderStyle": "visual",
     "sgs/account::fieldBorderWidth": "visual",
+    "sgs/account::fieldErrorsInline": "boolean-visibility",
     "sgs/account::fieldFontFamily": "typography",
     "sgs/account::fieldFontSize": "typography",
     "sgs/account::fieldFontSizeUnit": "typography",
@@ -1082,6 +1083,12 @@
     "sgs/account::headerLostIntro": null,
     "sgs/account::headerLostResetIntro": null,
     "sgs/account::headerLostResetTitle": "text-content",
+    "sgs/account::headerLostSentAgainLabel": "text-content",
+    "sgs/account::headerLostSentIcon": "enum-class-probe",
+    "sgs/account::headerLostSentIconBackground": "color",
+    "sgs/account::headerLostSentIconColour": "color",
+    "sgs/account::headerLostSentIconShapeSize": "select-from-enum",
+    "sgs/account::headerLostSentIconSize": "select-from-enum",
     "sgs/account::headerLostSentIntro": null,
     "sgs/account::headerLostSentTitle": "text-content",
     "sgs/account::headerLostTitle": "text-content",
@@ -1367,6 +1374,7 @@
     "sgs/account::orderDetailProgressLabel": null,
     "sgs/account::orderDetailShippingFreeText": "text-content",
     "sgs/account::orderDetailShippingLabel": null,
+    "sgs/account::orderDetailSplit": "boolean-visibility",
     "sgs/account::orderDetailSubtotalLabel": null,
     "sgs/account::orderDetailTextFontFamily": "typography",
     "sgs/account::orderDetailTextFontSize": "typography",

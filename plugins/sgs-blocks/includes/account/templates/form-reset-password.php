@@ -32,8 +32,10 @@ foreach ( $sgs_errors as $sgs_error ) {
 	if ( $sgs_text === $sgs_mismatch ) {
 		$sgs_text = \SGS\Blocks\Account_Strings::text( 'passwordMismatch', $sgs_text );
 	}
-	$sgs_lines .= '<p class="sgs-account__reset-error" role="alert">' . esc_html( $sgs_text ) . '</p>';
+	$sgs_lines .= '<p class="sgs-account__reset-error">' . esc_html( $sgs_text ) . '</p>';
 }
+// The wrong boxes name the lines below them; the block's script takes the visitor to the first.
+$sgs_wrong = '' !== $sgs_lines ? ' aria-invalid="true" aria-describedby="sgs-reset-errors"' : '';
 ?>
 
 <form method="post" class="woocommerce-ResetPassword lost_reset_password">
@@ -42,11 +44,11 @@ foreach ( $sgs_errors as $sgs_error ) {
 
 	<p class="woocommerce-form-row woocommerce-form-row--first form-row form-row-first">
 		<label for="password_1"><?php esc_html_e( 'New password', 'woocommerce' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
-		<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password_1" id="password_1" autocomplete="new-password" required aria-required="true" />
+		<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password_1" id="password_1" autocomplete="new-password" required aria-required="true"<?php echo $sgs_wrong; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?> />
 	</p>
 	<p class="woocommerce-form-row woocommerce-form-row--last form-row form-row-last">
 		<label for="password_2"><?php esc_html_e( 'Re-enter new password', 'woocommerce' ); ?>&nbsp;<span class="required" aria-hidden="true">*</span><span class="screen-reader-text"><?php esc_html_e( 'Required', 'woocommerce' ); ?></span></label>
-		<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password_2" id="password_2" autocomplete="new-password" required aria-required="true" />
+		<input type="password" class="woocommerce-Input woocommerce-Input--text input-text" name="password_2" id="password_2" autocomplete="new-password" required aria-required="true"<?php echo $sgs_wrong; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?> />
 	</p>
 
 	<input type="hidden" name="reset_key" value="<?php echo esc_attr( $args['key'] ); ?>" />
@@ -54,7 +56,7 @@ foreach ( $sgs_errors as $sgs_error ) {
 
 	<div class="clear"></div>
 
-	<?php echo '' !== $sgs_lines ? '<div class="sgs-account__reset-errors">' . $sgs_lines . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>
+	<?php echo '' !== $sgs_lines ? '<div class="sgs-account__reset-errors" id="sgs-reset-errors">' . $sgs_lines . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>
 
 	<?php do_action( 'woocommerce_resetpassword_form' ); ?>
 

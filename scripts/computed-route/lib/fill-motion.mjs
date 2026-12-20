@@ -217,9 +217,13 @@ export function partForSlot( block, slotFinder, targets, home = null ) {
 // One effect as a validated layer of its block: placed and checked by lib/motion-effects.mjs::writeEffect, its
 // intensity preset named before token snapping (a preset stamps literal values), then durations, curves and travel
 // snapped to the client's tokens. Returns { target, list, layer, dropped } or { refused }.
+// A ticker drawn on one line stays on one line for a visitor who asks for reduced motion (Bean, 20 December): its items change in place
+// (Spec 38A FR-38A-44 `swap`) instead of wrapping onto several lines. A ticker that runs up or down is a column, not a line.
+const stillOneLine = ( e ) => ( 'marquee' === e.effect && ! [ 'up', 'down' ].includes( e.values?.direction ) ? { reducedMotionMode: 'swap' } : {} );
+
 export function finishedEffect( e, { block, target, mdb, schema, offers, ctx, id } ) {
 	const panel = e.panel || 'effects';
-	const w = writeEffect( { block, target, effect: e.effect, panel, trigger: e.trigger, values: e.values, devices: e.devices, id }, { mdb, schema, offers } );
+	const w = writeEffect( { block, target, effect: e.effect, panel, trigger: e.trigger, values: { ...stillOneLine( e ), ...e.values }, devices: e.devices, id }, { mdb, schema, offers } );
 	if ( w.refused ) {
 		return w;
 	}

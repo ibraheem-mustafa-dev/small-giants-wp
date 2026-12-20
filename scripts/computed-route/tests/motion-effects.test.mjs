@@ -277,7 +277,7 @@ test( 'MUST FAIL: the writer writes a validated effects layer, named by its pres
 	const floatLayer = flat[ 0 ].attributes.sgsMotion.elements.root.effects[ 0 ];
 	assert.equal( floatLayer.preset, 'ambient-float-standard' );
 	assert.equal( floatLayer.values.travel, 'token:distance.sm' );
-	assert.deepEqual( flat[ 1 ].attributes.sgsMotion.elements.root.effects, [ { id: 'marquee-1', effect: 'marquee', trigger: 'load', values: { speed: 45, direction: 'left' } } ] );
+	assert.deepEqual( flat[ 1 ].attributes.sgsMotion.elements.root.effects, [ { id: 'marquee-1', effect: 'marquee', trigger: 'load', values: { speed: 45, direction: 'left', reducedMotionMode: 'swap' } } ] );
 	for ( const f of flat ) {
 		assert.equal( validateMotionWrite( f.attributes.sgsMotion, schema ).valid, true );
 	}

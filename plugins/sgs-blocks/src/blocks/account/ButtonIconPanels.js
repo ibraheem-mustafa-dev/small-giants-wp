@@ -1,5 +1,5 @@
 /**
- * sgs/account — the icon inside the sign-in and create-account buttons.
+ * sgs/account — the icon inside the sign-in and create-account buttons, and the picture above "check your email".
  *
  * One panel per button, the same controls as sgs/button's icon (picker, side, size, gap, circle diameter); the icon
  * colour and circle fill are colour rows (extraColourRows in OrdersPanel.js). The icon prints server-side onto
@@ -22,20 +22,27 @@ const POSITIONS = [
 
 /**
  * @param {Object}   props               Panel props.
- * @param {string}   props.prefix        Attribute prefix, 'loginButton' or 'registerButton'.
- * @param {string}   props.title         Panel title.
- * @param {Node}     props.gap           The per-device gap control (written out per button, so each mount names its own setting).
+ * @param {string}   props.prefix        Attribute prefix, 'loginButton', 'registerButton' or 'headerLostSent'.
+ * @param {Node}     props.children      Controls only some icons have (the side it sits on, the gap to the label).
+ * @param {number}   props.size          The size in px while none is set.
+ * @param {string}   props.shapeHelp     What an empty circle size does.
  * @param {Object}   props.attributes    Block attributes.
  * @param {Function} props.setAttributes Attribute setter.
- * @return {JSX.Element} The icon panel for one button.
+ * @return {JSX.Element} The controls of one icon.
  */
-function ButtonIconPanel( { prefix, title, gap, attributes, setAttributes } ) {
+export function IconFields( {
+	prefix,
+	children,
+	size,
+	shapeHelp,
+	attributes,
+	setAttributes,
+} ) {
 	const icon = attributes[ prefix + 'Icon' ];
 	const sizeName = prefix + 'IconSize';
 	const shapeName = prefix + 'IconShapeSize';
-	const p = { attributes, setAttributes };
 	return (
-		<PanelBody title={ title } initialOpen={ false }>
+		<>
 			<IconPicker
 				label={ __( 'Icon', 'sgs-blocks' ) }
 				sources={ [ 'lucide' ] }
@@ -48,12 +55,7 @@ function ButtonIconPanel( { prefix, title, gap, attributes, setAttributes } ) {
 			/>
 			{ icon && (
 				<>
-					<Choice
-						{ ...p }
-						name={ prefix + 'IconPosition' }
-						label={ __( 'Icon position', 'sgs-blocks' ) }
-						options={ POSITIONS }
-					/>
+					{ children }
 					<ResponsiveOverride
 						label={ __( 'Icon size (px)', 'sgs-blocks' ) }
 						value={ attributes[ sizeName ] }
@@ -72,8 +74,8 @@ function ButtonIconPanel( { prefix, title, gap, attributes, setAttributes } ) {
 								hideLabelFromVision
 								value={
 									ownValue ||
-									( inherited ? effectiveValue : 16 ) ||
-									16
+									( inherited ? effectiveValue : size ) ||
+									size
 								}
 								onChange={ ( val ) => setOwnValue( val ) }
 								min={ 8 }
@@ -84,7 +86,6 @@ function ButtonIconPanel( { prefix, title, gap, attributes, setAttributes } ) {
 							/>
 						) }
 					</ResponsiveOverride>
-					{ gap }
 					<ResponsiveOverride
 						label={ __( 'Icon circle size (px)', 'sgs-blocks' ) }
 						value={ attributes[ shapeName ] }
@@ -104,10 +105,7 @@ function ButtonIconPanel( { prefix, title, gap, attributes, setAttributes } ) {
 									'sgs-blocks'
 								) }
 								hideLabelFromVision
-								help={ __(
-									'Shows once an icon circle colour is set (Colours panel). Empty = 1.8 times the icon size.',
-									'sgs-blocks'
-								) }
+								help={ shapeHelp }
 								value={
 									ownValue ||
 									( inherited ? effectiveValue : 0 ) ||
@@ -126,6 +124,40 @@ function ButtonIconPanel( { prefix, title, gap, attributes, setAttributes } ) {
 					</ResponsiveOverride>
 				</>
 			) }
+		</>
+	);
+}
+
+/**
+ * @param {Object}   props               Panel props.
+ * @param {string}   props.prefix        Attribute prefix, 'loginButton' or 'registerButton'.
+ * @param {string}   props.title         Panel title.
+ * @param {Node}     props.gap           The per-device gap control (written out per button, so each mount names its own setting).
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {JSX.Element} The icon panel for one button.
+ */
+function ButtonIconPanel( { prefix, title, gap, attributes, setAttributes } ) {
+	const p = { attributes, setAttributes };
+	return (
+		<PanelBody title={ title } initialOpen={ false }>
+			<IconFields
+				{ ...p }
+				prefix={ prefix }
+				size={ 16 }
+				shapeHelp={ __(
+					'Shows once an icon circle colour is set (Colours panel). Empty = 1.8 times the icon size.',
+					'sgs-blocks'
+				) }
+			>
+				<Choice
+					{ ...p }
+					name={ prefix + 'IconPosition' }
+					label={ __( 'Icon position', 'sgs-blocks' ) }
+					options={ POSITIONS }
+				/>
+				{ gap }
+			</IconFields>
 		</PanelBody>
 	);
 }

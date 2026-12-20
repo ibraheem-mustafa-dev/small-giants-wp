@@ -5,7 +5,7 @@
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "( request.title || request.intro ) && write( 'resetHideIntro'", "replace": "false && write( 'resetHideIntro'", "why": "WooCommerce's own paragraph stays above the form"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "c !== sent.opener && c !== back", "replace": "c !== back", "why": "the stand-in for the emailed link is a gap"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "sent.eyebrow !== request.eyebrow && gap(", "replace": "false && gap(", "why": "another line above the sent heading goes unreported"},
-	{"file": "lib/part-look-signed-out-modes.mjs", "find": "sent.mark && gap(", "replace": "false && gap(", "why": "the mark above the sent heading goes unreported"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "if ( ! icon ) {", "replace": "if ( false ) {", "why": "the mark above the sent heading goes unreported"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "'New password' !== reset.labels[ 0 ] && gap(", "replace": "gap(", "why": "WooCommerce's own label is reported as a gap"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "! done.message && done.title && gap(", "replace": "false && gap(", "why": "a screen of its own after the new password goes unreported"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "const said = done.message ?? done.title;", "replace": "const said = done.message;", "why": "a done screen's heading is not written"},
@@ -15,5 +15,11 @@
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "Math.abs( a.y - b.y ) <= 2", "replace": "true", "why": "names one under the other are written as a row"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "Object.values( row ).includes( true ) &&", "replace": "", "why": "a row nothing draws is written"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "field( said, 'new-password' )?.placeholder", "replace": "null", "why": "the words inside the password field are lost"},
-	{"file": "lib/part-look-signed-out-modes.mjs", "find": "reset.fields?.[ 0 ]?.placeholder", "replace": "null", "why": "the words inside the new password field are lost"}
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "reset.fields?.[ 0 ]?.placeholder", "replace": "null", "why": "the words inside the new password field are lost"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "px && px !== Object.values( tiers ).at( -1 ) &&", "replace": "px &&", "why": "a size that does not change is written per device"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "request && error?.message && error.messageInForm", "replace": "request && error?.message", "why": "an error drawn outside its form puts every error under the fields"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": ".replace( /\\ufe0f/g, '' )", "replace": "", "why": "a glyph with a picture mark after it is not told"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "! sent.controls.includes( back ) && ", "replace": "", "why": "a way out beside the way back to sign in takes its place"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "others[ 0 ] === sent.controls.at( -1 )", "replace": "true", "why": "the link is written with the look of another control"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "( c ) => c !== sent.opener && c !== back", "replace": "( c ) => c !== back", "why": "the draft's own stand-in for the email is a link of the site"}
 ]

@@ -7,6 +7,7 @@
 import { isLine, placeOf } from './part-look-modes.mjs';
 import { WIDTHS } from './fill-part-look.mjs';
 import { parseColour, snapColour } from './normalise.mjs';
+import { formErrorModes } from './part-look-form-errors.mjs';
 
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
@@ -49,8 +50,8 @@ export const literal = ( words ) => String( words ).replace( /[A-Za-z\\]/g, ( c 
 // `reads` are the signed-in reads, `rows` the block's database rows, `tabs` the menu tabs per width, `stringKeys` the wording keys the block
 // supports, `snapshot` the site's design tokens, `statusTable` the draft's own status table in its progress order ([ { label, colour } ],
 // lib/part-look-account-views.mjs::statusTableOf), `icons` a map of glyph to icon name, `linkOf` what a draft link's address is on the site, or null
-// (lib/draft-link.mjs).
-export function accountPageModes( { block = 'sgs/account', reads = {}, rows = [], tabs = {}, stringKeys = [], snapshot = null, statusTable = [], icons = {}, linkOf = null } ) {
+// (lib/draft-link.mjs), `errors` what the account's forms say sent empty (lib/part-look-form-errors.mjs).
+export function accountPageModes( { block = 'sgs/account', reads = {}, rows = [], tabs = {}, stringKeys = [], snapshot = null, statusTable = [], icons = {}, linkOf = null, errors = [] } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	const at = ( part, w = 1440 ) => reads[ part ]?.[ w ] || [];
@@ -85,6 +86,7 @@ export function accountPageModes( { block = 'sgs/account', reads = {}, rows = []
 	orderPage();
 	addresses();
 	details();
+	formErrorModes( { forms: errors, write, gap } );
 	return out;
 
 	// The header: the customer's own details, read from the fields the draft fills with them, are put back as the setting's tokens.

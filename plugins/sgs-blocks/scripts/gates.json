@@ -3209,5 +3209,23 @@
     "added_commit": null,
     "budget_ms": 1000,
     "order": 328
+  },
+  {
+    "id": "check-bare-imports-kept",
+    "cmd": "node scripts/check-bare-imports-kept.js --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 5000,
+    "order": 329
+  },
+  {
+    "id": "check-bare-imports-kept-self-test",
+    "cmd": "node scripts/check-bare-imports-kept.js --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 5000,
+    "order": 330
   }
 ]

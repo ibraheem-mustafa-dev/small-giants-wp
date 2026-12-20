@@ -1,0 +1,8 @@
+[
+	{"file": "lib/part-look-form-errors.mjs", "find": "lines.filter( ( el ) => ! before.includes( norm( el.textContent ) ) )", "replace": "lines", "why": "every line the form always shows is an error"},
+	{"file": "lib/part-look-form-errors.mjs", "find": "if ( await ask( { action: 'count' } ) !== count ) {", "replace": "if ( false ) {", "why": "a form that leads to another screen is read for errors"},
+	{"file": "lib/part-look-form-errors.mjs", "find": "( f ) => requiredTemplate( line.words, f.label ) ) ?? above.at( -1 )", "replace": "() => false ) ?? above.at( -1 )", "why": "a line under two boxes is put down to the wrong one"},
+	{"file": "lib/part-look-form-errors.mjs", "find": "1 === lines.length && 0 === lines[ 0 ].below && fields.length > 1", "replace": "false", "why": "one line for a whole form is said under a box"},
+	{"file": "lib/part-look-form-errors.mjs", "find": "'new-password' === field.token && /\\d/.test( line.words )", "replace": "false", "why": "the least length of a password is lost"},
+	{"file": "lib/part-look-form-errors.mjs", "find": "got.get( setting ) !== value && gap(", "replace": "false && gap(", "why": "a second wording is dropped in silence"}
+]

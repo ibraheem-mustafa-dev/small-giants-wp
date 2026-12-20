@@ -9,6 +9,7 @@
  */
 
 import './address-editor';
+import './field-errors';
 
 const TAB_SELECTOR = '[role="tab"][data-sgs-auth-tab]';
 

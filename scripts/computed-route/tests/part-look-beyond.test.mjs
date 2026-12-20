@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { partSelector } from '../lib/fill-part-css.mjs';
 import { GLYPH, beyondLooks, glyphRules, oddOne } from '../lib/part-look-beyond.mjs';
 import { partsOfView, readOpenedViews } from '../lib/part-look-signed-in.mjs';
 
@@ -112,6 +113,21 @@ test( 'every entry beyond the settings names parts that have a locator, and ever
 		const views = new Set( Object.values( g.parts ).map( ( p ) => p.view ?? 'tab' ) );
 		Object.entries( g.opens || {} ).forEach( ( [ view, part ] ) => assert.ok( views.has( view ) && g.parts[ part ], `${ view } is opened by ${ part }` ) );
 	}
+} );
+
+test( 'MUST FAIL: a part like another whose line runs on other sides has its line\'s style and colour written with its width', () => {
+	const line = { 'border-style': 'solid', 'border-color': '#111', color: '#111' };
+	const got = ( own, base ) => looks( { selector: '.x', like: 'q' }, { p: every( [ inst( own ) ] ), q: every( [ inst( base ) ] ) } ).map( ( l ) => l.property ).sort();
+	assert.deepEqual( got( { ...line, 'border-width': 1 }, { ...line, 'border-bottom-width': 1 } ), [ 'border-color', 'border-style', 'border-width' ] );
+	assert.deepEqual( got( { ...line, 'border-width': 1 }, { ...line, 'border-width': 1 } ), [], 'the same line is left to the settings' );
+} );
+
+test( 'MUST FAIL: every selector named beyond the settings is one the writer takes, as a refused one leaves its part\'s looks unwritten', () => {
+	const refused = ( settings ) => Object.entries( settings ).flatMap( ( [ block, entries ] ) => Object.entries( entries ).flatMap( ( [ part, e ] ) => ( 'string' === typeof e ? [ e ] : [ e.selector, e.first, e.cap, e.odd, e.hover, e.glyphs?.selector, e.reached?.selector, ...Object.values( e.split || {} ) ] )
+		.filter( ( sel ) => 'string' === typeof sel && null === partSelector( { block, part, named: sel } ) ).map( ( sel ) => `${ block } ${ part }: ${ sel }` ) ) );
+	const { beyondSettings } = JSON.parse( fs.readFileSync( new URL( '../data/part-live-selectors.json', import.meta.url ) ) );
+	assert.deepEqual( refused( beyondSettings ), [] );
+	assert.deepEqual( refused( { 'sgs/x': { p: { selector: ':is(.a, .b) .c' }, q: { first: '.a, .b' }, r: '.a .b' } } ), [ 'sgs/x p: :is(.a, .b) .c', 'sgs/x q: .a, .b' ] );
 } );
 
 test( 'MUST FAIL: a look the first copy alone draws goes to the first copy, and an entry with no selector writes nothing else', () => {

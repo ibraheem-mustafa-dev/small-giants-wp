@@ -13,11 +13,11 @@ const TOKENS = { currentPassword: 'current-password', newPassword: 'new-password
 const PARTS = viewPartsOf( LOCATORS.groups.account );
 
 // A sign-in page as a draft draws one: a script swaps the card's content per mode. Every option changes one fact.
-const draftPage = ( { backFirst = false, openerFirst = false, sentMark = '', alert = 'role="alert"', doneScreen = false, others = '', stuck = false, noOpener = false, join = '', tabs = () => '', joinView = '' } = {} ) => `<!doctype html><body style="margin:0;font:16px sans-serif"><main><section data-dc-tpl="1"><h1>Come in</h1></section>${ join }<div id="card" data-dc-tpl="2"></div></main><script>
+const draftPage = ( { backFirst = false, openerFirst = false, sentMark = '', alert = 'role="alert"', doneScreen = false, others = '', stuck = false, noOpener = false, sentBack = 'Never mind', join = '', tabs = () => '', joinView = '' } = {} ) => `<!doctype html><body style="margin:0;font:16px sans-serif"><main><section data-dc-tpl="1"><h1>Come in</h1></section>${ join }<div id="card" data-dc-tpl="2"></div></main><script>
 ( () => {
 const card = document.getElementById( 'card' );
 const back = '<button type="button" data-go="signin" data-dc-tpl="30">Go back</button>';
-const leave = '<button type="button" data-go="signin">Never mind</button>';
+const leave = '<button type="button" data-go="signin" data-dc-tpl="31" style="border:1px solid">${ sentBack }</button>';
 const views = {
 	join: '${ tabs( 'join' ) }${ joinView }',
 	signin: '${ tabs( 'signin' ) }<h2>Welcome in</h2><form data-dc-tpl="3"><label>Mail<input type="email" autocomplete="email"></label><label>Pass<input type="password" autocomplete="current-password"></label><button type="button" data-go="lost">Lost it</button>${ others }<button type="submit">Enter</button></form>',
@@ -118,6 +118,16 @@ test( 'the sent view\'s control that opens the emailed link is found whichever s
 		assert.equal( said[ 'lost-sent' ].opener, 'Open it' );
 		assert.ok( order.includes( 'lost-reset' ) );
 	}
+} );
+
+test( 'MUST FAIL: the link-sent view\'s way back in the words of the view before it is read there with its own look, and one in other words is not taken for it', async () => {
+	const { said, reads } = await walk( { sentBack: 'Go back' } );
+	assert.deepEqual( said[ 'lost-sent' ].controls, [ 'Open it' ], 'its words are not new on the view' );
+	assert.equal( said[ 'lost-sent' ].pins.viewSameBack.tpl, '31' );
+	assert.equal( reads.headerLostSentBack[ 0 ].text, 'Go back' );
+	const other = await walk();
+	assert.equal( other.said[ 'lost-sent' ].pins.viewSameBack, undefined );
+	assert.equal( other.reads.headerLostSentBack, undefined );
 } );
 
 test( 'a line above the heading that holds only a mark is the view\'s mark, not its eyebrow', async () => {

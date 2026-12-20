@@ -247,6 +247,14 @@ export function extraColourRows( attributes, setAttributes ) {
 		f( 'resetForm', __( 'Lost password form background', 'sgs-blocks' ), {
 			base: 'resetFormBackground',
 		} ),
+		t( 'headerLostSentIcon', __( 'Email sent picture', 'sgs-blocks' ), {
+			base: 'headerLostSentIconColour',
+		} ),
+		f(
+			'headerLostSentIconBackground',
+			__( 'Email sent picture circle', 'sgs-blocks' ),
+			{ base: 'headerLostSentIconBackground' }
+		),
 		f( 'headerRule', __( 'Page header rule', 'sgs-blocks' ), {
 			base: 'headerRuleColour',
 		} ),
@@ -398,7 +406,7 @@ export const EXTRA_TYPE_TARGETS = [
 	target( 'loginRememberText', __( 'Remember me row', 'sgs-blocks' ) ),
 	target( 'lostPasswordRow', __( 'Lost password line', 'sgs-blocks' ) ),
 	target( 'privacyText', __( 'Privacy policy text', 'sgs-blocks' ) ),
-	target( 'resetErrorLine', __( 'Reset view error line', 'sgs-blocks' ) ),
+	target( 'resetErrorLine', __( 'Error line under a field', 'sgs-blocks' ) ),
 	target( 'resetNoticeText', __( 'Reset view error notice', 'sgs-blocks' ) ),
 	target( 'addressSaveButton', __( 'Save address button', 'sgs-blocks' ) ),
 	target( 'addressEditLink', __( 'Address Edit link', 'sgs-blocks' ) ),

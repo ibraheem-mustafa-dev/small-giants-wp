@@ -42,5 +42,8 @@
 		"find": "px( Math.min( 0, num( s[ p ] ) ) )",
 		"replace": "px( num( s[ p ] ) )",
 		"why": "a margin that only makes room is written on the row"
-	}
+	},
+	{"file": "lib/fill-part-layout.mjs", "find": "split ||= 'row' === found?.dir && known.includes( layout.columns.setting );", "replace": "split ||= 'row' === found?.dir;", "why": "a block without the setting is given two columns it cannot print"},
+	{"file": "lib/fill-part-layout.mjs", "find": "only( k.kids[ 0 ], 'main' ) && only( k.kids[ 1 ], 'side' )", "replace": "true", "why": "any two things side by side are the block's columns"},
+	{"file": "lib/fill-part-layout.mjs", "find": "const held = split && found ? placeColumns(", "replace": "const held = false ? placeColumns(", "why": "the columns are switched on and never arranged"}
 ]

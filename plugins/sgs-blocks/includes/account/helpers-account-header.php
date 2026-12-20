@@ -15,6 +15,7 @@ require_once dirname( __DIR__ ) . '/render-helpers.php';
 require_once dirname( __DIR__ ) . '/helpers-typography.php';
 require_once dirname( __DIR__ ) . '/helpers-colour-variants.php';
 require_once __DIR__ . '/class-account-lost-password.php';
+require_once __DIR__ . '/helpers-account-button-icon.php';
 
 if ( ! function_exists( 'sgs_account_current_view' ) ) {
 	/**
@@ -87,6 +88,7 @@ if ( ! function_exists( 'sgs_account_header_html' ) ) {
 		if ( isset( $sub[ $view ] ) && '' === trim( (string) ( $attributes[ $sub[ $view ][0] ] ?? '' ) . (string) ( $attributes[ $sub[ $view ][1] ] ?? '' ) ) ) {
 			$view = 'lost';
 		}
+		$mark  = 'lost-sent' === $view ? sgs_account_button_icon_markup( (string) ( $attributes['headerLostSentIcon'] ?? '' ), '' !== (string) ( $attributes['headerLostSentIconBackground'] ?? '' ) ) : '';
 		$names = array(
 			'signin'  => array(
 				'eyebrow' => 'headerSignInEyebrow',
@@ -137,6 +139,9 @@ if ( ! function_exists( 'sgs_account_header_html' ) ) {
 		$fill = in_array( $view, array( 'account', 'lost-sent' ), true ) ? 'sgs_account_header_tokens' : 'esc_html';
 
 		$html = '<header class="' . esc_attr( $cls ) . '"><div class="sgs-account__header-main">';
+		if ( '' !== $mark ) {
+			$html .= '<p class="sgs-account__header-mark">' . $mark . '</p>';
+		}
 		if ( '' !== $eyebrow ) {
 			$html .= '<p class="sgs-account__header-eyebrow">' . $fill( $eyebrow ) . '</p>';
 		}
@@ -157,7 +162,9 @@ if ( ! function_exists( 'sgs_account_header_html' ) ) {
 if ( ! function_exists( 'sgs_account_lost_back_html' ) ) {
 	/**
 	 * The Back to sign in link of the lost-password views, printed on the request and confirmation views (not the
-	 * new-password form) while the label is set: under the form, or above the title with `headerLostBackPlacement`.
+	 * new-password form) while the label is set: under the form, or above the title with `headerLostBackPlacement`. With
+	 * `headerLostSentAgainLabel` set, the confirmation view prints that link in its place, under the message, back to the form
+	 * that asks for the email.
 	 *
 	 * @param array  $attributes Block attributes.
 	 * @param string $view       Value of sgs_account_current_view().
@@ -165,6 +172,10 @@ if ( ! function_exists( 'sgs_account_lost_back_html' ) ) {
 	 * @return string Escaped HTML, or '' on any other view or with no label.
 	 */
 	function sgs_account_lost_back_html( array $attributes, string $view, string $place = '' ): string {
+		$again = 'lost-sent' === $view ? trim( (string) ( $attributes['headerLostSentAgainLabel'] ?? '' ) ) : '';
+		if ( '' !== $again ) {
+			return '' === $place ? '<p class="sgs-account__header-backline sgs-account__header-backline--again"><a class="sgs-account__header-back sgs-account__header-back--again" href="' . esc_url( wp_lostpassword_url() ) . '">' . esc_html( $again ) . '</a></p>' : '';
+		}
 		if ( $place !== ( 'above-title' === ( $attributes['headerLostBackPlacement'] ?? '' ) ? 'above-title' : '' ) ) {
 			return '';
 		}
@@ -198,6 +209,28 @@ if ( ! function_exists( 'sgs_account_header_css' ) ) {
 		$css[]  = sgs_text_states_css( $root_sel . ' .sgs-account__header-meta', $attributes, array( 'base' => 'headerMetaColour' ) );
 		$css[]  = sgs_typography_css_rule( $attributes, 'headerBack', $root_sel . ' .sgs-account__header-back', '', false, false, $tiered );
 		$css[]  = sgs_text_states_css( $root_sel . ' .sgs-account__header-back', $attributes, array( 'base' => 'headerBackColour' ) );
+		if ( '' !== (string) ( $attributes['headerLostSentIcon'] ?? '' ) ) {
+			$icon  = $root_sel . ' .sgs-account__header-mark .sgs-account__button-icon';
+			$css[] = sgs_emit_responsive_css(
+				$icon,
+				array(
+					array(
+						'value'        => $attributes['headerLostSentIconSize'] ?? array(),
+						'css'          => '--sgs-btn-icon-size',
+						'unit_default' => 'px',
+						'cast'         => 'int',
+					),
+					array(
+						'value'        => $attributes['headerLostSentIconShapeSize'] ?? array(),
+						'css'          => '--sgs-btn-icon-shape-size',
+						'unit_default' => 'px',
+						'cast'         => 'int',
+					),
+				)
+			);
+			$css[] = sgs_text_states_css( $icon, $attributes, array( 'base' => 'headerLostSentIconColour' ) );
+			$css[] = sgs_fill_states_css( $icon, $attributes, array( 'base' => 'headerLostSentIconBackground' ) );
+		}
 		$rule   = sgs_colour_value( (string) ( $attributes['headerRuleColour'] ?? '' ) );
 		if ( '' !== $rule ) {
 			$css[] = $root_sel . ' .sgs-account__header--rule{border-bottom-color:' . $rule . ';}';

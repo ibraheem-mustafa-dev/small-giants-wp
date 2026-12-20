@@ -1,5 +1,17 @@
 [
 	{
+		"file": "lib/fill-motion.mjs",
+		"find": "{ ...stillOneLine( e ), ...e.values }",
+		"replace": "e.values",
+		"why": "a ticker wraps onto several lines for a visitor who asks for reduced motion"
+	},
+	{
+		"file": "lib/fill-motion.mjs",
+		"find": "! [ 'up', 'down' ].includes( e.values?.direction )",
+		"replace": "true",
+		"why": "a ticker that runs up or down is made a one-line strip"
+	},
+	{
 		"file": "lib/fill-default-ticker.mjs",
 		"find": "return !! hasAttr?.( block, TICKER_SETTING ) && ",
 		"replace": "return ",

@@ -150,6 +150,15 @@ ok( $has && 'Posted out' === sgs_account_order_pill_name( new Fake_Order( 'compl
 ok( $has && false !== strpos( sgs_account_order_detail_html( new Fake_Order( 'completed', 'flat_rate', $ago( 4 ) ), $pill ), 'od-status">Arrived<' ), 'the order page pill prints the delivered wording' );
 ok( $has && false !== strpos( sgs_account_orders_list_html( array( new Fake_Order( 'completed', 'flat_rate', $ago( 4 ) ) ), $pill ), 'order-status">Arrived<' ), 'the orders list pill prints the delivered wording' );
 
+// Two columns: what was bought and paid in one, what is about the order in the other; the same parts as the one column.
+$help_on = array( 'orderDetailHelpLabel' => 'Message us', 'orderDetailHelpUrl' => 'https://example.test/contact/' );
+$one     = $has ? sgs_account_order_detail_html( new Fake_Order(), $all + $help_on ) : '';
+$two     = $has ? sgs_account_order_detail_html( new Fake_Order(), array( 'orderDetailSplit' => true ) + $all + $help_on ) : '';
+ok( false === strpos( $one, 'od-cols' ) && 1 === preg_match( '#<div class="sgs-account__od-cols"><div class="sgs-account__od-main">(.*)</div><div class="sgs-account__od-side">(.*)</div></div></div>$#s', $two, $col ), 'the two columns print only while the setting is on' );
+ok( false !== strpos( $col[1], 'od-items' ) && 1 === substr_count( $col[1], 'od-box-title' ) && false !== strpos( $col[1], 'od-row--total' ), 'the items and the total in the main column' );
+ok( 2 === substr_count( $col[2], 'od-box--text' ) && strpos( $col[2], 'od-box--text' ) < strpos( $col[2], 'od-help' ) && strpos( $col[2], 'od-help' ) < strpos( $col[2], 'od-chat' ), 'the address, the payment, the help link and the chat card beside them, in that order' );
+ok( strpos( $two, 'od-steps' ) < strpos( $two, 'od-cols' ) && false === strpos( $two, 'od-boxes' ), 'the heading and the steps stay above both' );
+
 $off = $has ? sgs_account_order_detail_html( new Fake_Order(), array( 'orderDetailLook' => true ) ) : 'x od-steps';
 ok( false === strpos( $off, 'od-steps' ) && false === strpos( $off, 'od-items' ) && false === strpos( $off, 'od-boxes' ) && false === strpos( $off, 'od-chat' ) && false === strpos( $off, 'od-back' ), 'each part is off until its own setting is on' );
 

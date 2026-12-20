@@ -4,11 +4,13 @@
 // there that the block has no setting for is a gap row, never a guess.
 // Pure: the views' words in, { writes, gaps, settings } out, in lib/part-look-modes.mjs::evaluateModes' shape.
 import { READER_EMAIL } from './part-look-signed-out.mjs';
+import { formErrorModes } from './part-look-form-errors.mjs';
 
 const STRINGS = /^strings\.(.+)$/;
 
-// `words` maps a view to { width: what it says }; `rows` are the block's database rows; `stringKeys` the keys its wording class supports.
-export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], stringKeys = [] } ) {
+// `words` maps a view to { width: what it says }; `rows` are the block's database rows; `stringKeys` the keys its wording class supports; `icons` maps a typed
+// glyph to the icon that draws it (data/picture-glyphs.json).
+export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], stringKeys = [], icons = {} } ) {
 	const out = { writes: [], gaps: [], settings: {} };
 	const known = new Set( rows.map( ( r ) => r.attr_name ) );
 	const holds = ( setting ) => ( STRINGS.test( setting ) ? known.has( 'strings' ) && stringKeys.includes( STRINGS.exec( setting )[ 1 ] ) : known.has( setting ) );
@@ -30,6 +32,9 @@ export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], 
 	const from = ( view, what, value ) => `the draft's ${ view } view ${ what } ${ JSON.stringify( value ) }`;
 	const { request, sent, reset, error, done } = at;
 	registerForm( { words, said: say( 'register' ), write, from } );
+	// A draft that draws none but the new-password form's error, inside the form, says where every error goes.
+	const forms = words.errors?.length ? words.errors : ( request && error?.message && error.messageInForm ? [ { fields: [], lines: [] } ] : [] );
+	formErrorModes( { forms, write: ( setting, value, evidence ) => write( setting, value, forms === words.errors ? evidence : 'the one form error the draft draws stands inside its form' ), gap } );
 	if ( ! request ) {
 		return out;
 	}
@@ -46,9 +51,12 @@ export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], 
 		const intro = sent.intro?.split( READER_EMAIL ).join( '{email}' ) ?? null;
 		write( 'headerLostSentTitle', sent.title, from( 'link-sent', 'is headed', sent.title ) );
 		write( 'headerLostSentIntro', intro, from( 'link-sent', 'says under its heading', intro ) );
-		sent.mark && gap( 'headerLostSentTitle', 'the draft draws a mark above the link-sent heading, and the block has no picture there', sent.mark );
+		sentMark( { words, mark: sent.mark, icon: icons[ String( sent.mark ?? '' ).replace( /\ufe0f/g, '' ) ] ?? null, write, gap, from } );
 		const others = sent.controls.filter( ( c ) => c !== sent.opener && c !== back );
-		others.length && gap( 'headerLostBackLabel', 'the draft\'s link-sent view has a control the block does not print', others );
+		// The view's one way out that is not the way back to sign in; its look is read at the view's last control.
+		const again = 1 === others.length && ! sent.controls.includes( back ) && others[ 0 ] === sent.controls.at( -1 ) ? others[ 0 ] : null;
+		write( 'headerLostSentAgainLabel', again, from( 'link-sent', 'has, in place of the way back to sign in, the control', again ) );
+		! again && others.length && gap( 'headerLostBackLabel', 'the draft\'s link-sent view has a control the block does not print', others );
 		sent.eyebrow !== request.eyebrow && gap( 'headerLostEyebrow', 'the link-sent view has another line above its heading, and the block has one for all these views', sent.eyebrow ?? '' );
 	}
 	if ( reset ) {
@@ -71,6 +79,26 @@ export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], 
 		! done.message && done.title && gap( 'strings.passwordChanged', 'the draft follows a new password with a screen of its own; the site goes to the sign-in form and says it there', [ done.mark, done.eyebrow, done.title, ...done.controls ].filter( Boolean ) );
 	}
 	return out;
+}
+
+// The picture above the link-sent heading: its icon, and the size of the glyph and of the shape behind it at each width.
+function sentMark( { words, mark, icon, write, gap, from } ) {
+	if ( ! mark ) {
+		return;
+	}
+	if ( ! icon ) {
+		gap( 'headerLostSentIcon', 'the draft draws a mark above the link-sent heading that data/picture-glyphs.json names no icon for', mark );
+		return;
+	}
+	write( 'headerLostSentIcon', icon, from( 'link-sent', 'draws above its heading', mark ) );
+	for ( const [ setting, key ] of [ [ 'headerLostSentIconSize', 'glyph' ], [ 'headerLostSentIconShapeSize', 'box' ] ] ) {
+		const tiers = {};
+		for ( const [ w, tier ] of [ [ 1440, 'desktop' ], [ 768, 'tablet' ], [ 375, 'mobile' ] ] ) {
+			const px = Math.round( words[ 'lost-sent' ]?.[ w ]?.markSize?.[ key ] ?? 0 );
+			px && px !== Object.values( tiers ).at( -1 ) && ( tiers[ tier ] = px );
+		}
+		Object.keys( tiers ).length && write( setting, tiers, from( 'link-sent', `draws that mark with a ${ key } of`, tiers ) );
+	}
 }
 
 // The create-account form: its names and new password by their tokens, and whether the two names share a row at each width.

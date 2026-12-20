@@ -119,7 +119,7 @@ export function sits( box, hold, at, size ) {
 export function lineCss( node, inOrder, fills = false ) {
 	const gaps = spaces( node );
 	const apart = fills && 'row' === node.dir && Math.min( ...gaps ) > PUSHED;
-	const gap = apart ? 0 : Math.min( ...gaps );
+	const gap = apart || ! gaps.length ? 0 : Math.min( ...gaps );
 	const cross = 'row' === node.dir ? [ 'y', 'h' ] : [ 'x', 'w' ];
 	const seats = new Set( node.kids.map( ( k ) => sits( k.box, node.box, ...cross ) ).filter( ( s ) => 'stretch' !== s ) );
 	const all = node.kids.map( ( k ) => k.name );

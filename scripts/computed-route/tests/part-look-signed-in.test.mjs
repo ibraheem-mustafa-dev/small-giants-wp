@@ -10,7 +10,7 @@ import test, { after, before } from 'node:test';
 import { findPartsInPage, READ_PROPS } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { evaluateModes } from '../lib/part-look-modes.mjs';
-import { liveViewPaths, menuInPage, mergeViewReads, openItemInPage, partsOfView, readItemView, readTabViews, shotName, signInInPage, signedInSeedOf } from '../lib/part-look-signed-in.mjs';
+import { liveViewPaths, menuInPage, mergeViewReads, openItemInPage, partsOfView, readItemView, readTabErrors, readTabViews, shotName, signInInPage, signedInSeedOf } from '../lib/part-look-signed-in.mjs';
 import { liveSelectorsFor } from '../lib/part-look-verify.mjs';
 import { loginOf } from '../part-look.mjs';
 
@@ -307,3 +307,10 @@ test( 'MUST FAIL: a picture\'s file name holds no character a Windows file name 
 	}
 } );
 
+
+test( 'the account\'s forms are sent on each tab opened afresh, and on each view a tab opens in place; a tab or a control that does not open is not read', async () => {
+	const did = [];
+	const out = await readTabErrors( { tabs: 3, open: async ( i ) => { did.push( `open ${ i }` ); return 1 !== i; }, openers: ( i ) => ( 2 === i ? [ 'edit', 'gone' ] : [] ), click: async ( key ) => 'gone' !== key, read: async () => [ did.length ] } );
+	assert.deepEqual( did, [ 'open 0', 'open 1', 'open 2', 'open 2', 'open 2' ] );
+	assert.deepEqual( out, [ 1, 3, 4 ] );
+} );

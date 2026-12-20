@@ -69,6 +69,11 @@ final class Account_Strings {
 			'registerPasswordLabel'       => 'Password',
 			'registerPasswordPlaceholder' => '',
 			'newPasswordPlaceholder'      => '',
+			'errorEmail'                  => '',
+			'errorRequired'               => '',
+			'errorPasswordShort'          => '',
+			'errorDetails'                => '',
+			'errorAddress'                => '',
 		);
 	}
 
@@ -113,8 +118,8 @@ final class Account_Strings {
 			// notice by that original text and swaps in the client's wording itself.
 			// The sign-in and create-account password labels share WooCommerce's "Password", and the two password
 			// placeholders have no WooCommerce text at all, so all four are set on the finished markup by
-			// `password_fields()`.
-			if ( in_array( $key, array( 'registerHeading', 'passwordMismatch', 'passwordLabel', 'registerPasswordLabel', 'registerPasswordPlaceholder', 'newPasswordPlaceholder' ), true ) ) {
+			// `password_fields()`. The errors under the fields are the block's own words (Account_Field_Errors).
+			if ( '' === self::supported()[ $key ] || in_array( $key, array( 'registerHeading', 'passwordMismatch', 'passwordLabel', 'registerPasswordLabel', 'registerPasswordPlaceholder', 'newPasswordPlaceholder' ), true ) ) {
 				continue;
 			}
 			$map[ self::supported()[ $key ] ] = $text;

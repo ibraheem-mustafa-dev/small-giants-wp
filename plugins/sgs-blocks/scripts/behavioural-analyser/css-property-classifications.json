@@ -40759,6 +40759,24 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "headerLostSentIconBackground",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "headerLostSentIcon"
+      }
+    },
+    {
+      "slug": "sgs/account",
+      "attr": "headerLostSentIconColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "headerLostSentIcon"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "headerResetMarginBottom",
       "fields": {
         "css_property": "margin-bottom",

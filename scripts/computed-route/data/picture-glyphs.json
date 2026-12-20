@@ -1,0 +1,17 @@
+{
+	"_comment": "The icon (a Lucide name) that draws a picture a draft types as one character: an envelope above \"check your inbox\". Read by lib/part-look-signed-out-modes.mjs. A character not named here is a gap row.",
+	"glyphs": {
+		"✉": "mail",
+		"📧": "mail",
+		"📨": "mail",
+		"📬": "mailbox",
+		"✓": "check",
+		"✔": "check",
+		"✅": "check",
+		"🔒": "lock",
+		"🔑": "key-round",
+		"♥": "heart",
+		"❤": "heart",
+		"★": "star"
+	}
+}

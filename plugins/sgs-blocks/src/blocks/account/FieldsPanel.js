@@ -30,6 +30,7 @@ import {
 	borderRadiusWriter,
 	borderWidthBox,
 } from '../../utils/border-control-props';
+import { Toggle } from './extraControls';
 
 /**
  * Colour rows for the block's colour panel: field ground, typed text, placeholder and label colour.
@@ -94,6 +95,16 @@ export default function FieldsPanel( { attributes, setAttributes } ) {
 				title={ __( 'Fields', 'sgs-blocks' ) }
 				initialOpen={ false }
 			>
+				<Toggle
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					name="fieldErrorsInline"
+					label={ __( 'Errors under the fields', 'sgs-blocks' ) }
+					help={ __(
+						'Sign in, create account, lost password, account details and address forms show each error as text under its field. Off = the browser’s popup and WooCommerce’s message box.',
+						'sgs-blocks'
+					) }
+				/>
 				<SgsBorderControl
 					widthValues={ borderWidthBox(
 						attributes.fieldBorderWidth

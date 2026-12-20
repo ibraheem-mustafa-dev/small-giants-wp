@@ -201,6 +201,25 @@ function sgs_wc_page_runs_without_classic_scripts(): bool {
 add_filter( 'render_block', __NAMESPACE__ . '\\sgs_note_wc_block_render', 10, 2 );
 
 /**
+ * Whether WooCommerce printed one of its own forms or messages on this request, from a block that is not WooCommerce's
+ * (`sgs/account` on a sign-in page of its own). Such a page is none of WooCommerce's pages, yet its messages need the
+ * theme's message styles. A block theme renders the whole template before `wp_head`, so the flag is set by the time styles
+ * are chosen.
+ *
+ * @param mixed $template_name Template WooCommerce is about to print; empty to ask only.
+ * @return bool
+ */
+function sgs_wc_forms_rendered( $template_name = '' ): bool {
+	static $rendered = false;
+	if ( is_string( $template_name ) && preg_match( '#^(?:myaccount|notices|block-notices)/#', $template_name ) ) {
+		$rendered = true;
+	}
+
+	return $rendered;
+}
+add_action( 'woocommerce_before_template_part', __NAMESPACE__ . '\\sgs_wc_forms_rendered', 10, 1 );
+
+/**
  * Whether a `woocommerce/*` block has rendered on this request.
  *
  * @param bool $mark Pass true to record a render.
@@ -345,6 +364,8 @@ function sgs_wc_shortcode_tags(): array {
  * CSS per page. The theme's sheet also styles the shop archive, product page, cart,
  * checkout and WooCommerce's own mini cart, all of which keep it.
  *
+ * The theme's own two sheets stay where one of WooCommerce's forms or messages printed (`sgs_wc_forms_rendered()`).
+ *
  * @return void
  */
 function sgs_dequeue_wc_styles_off_wc_pages(): void {
@@ -356,8 +377,7 @@ function sgs_dequeue_wc_styles_off_wc_pages(): void {
 			'woocommerce-smallscreen',
 			'woocommerce-blocktheme',
 			'wc-blocks-style',
-			'sgs-woocommerce',
-			'sgs-woocommerce-notices',
+			...( sgs_wc_forms_rendered() ? array() : array( 'sgs-woocommerce', 'sgs-woocommerce-notices' ) ),
 		)
 	);
 

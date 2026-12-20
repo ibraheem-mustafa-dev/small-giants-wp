@@ -8,7 +8,7 @@ import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema, enumerateFields } from '../lib/motion-schema.mjs';
 import { validateMotionWrite } from '../lib/motion-validate.mjs';
-import { motionWrites } from '../lib/fill-motion.mjs';
+import { finishedEffect, motionWrites } from '../lib/fill-motion.mjs';
 import { shippedTicker, offersTicker, defaultTicker } from '../lib/fill-default-ticker.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 
@@ -45,11 +45,18 @@ test( 'MUST FAIL: a bar whose draft runs no marquee starts with the block\'s shi
 	const layers = rootEffects( flat[ 0 ] );
 	assert.equal( layers.length, 1, JSON.stringify( flat[ 0 ].attributes ) );
 	assert.equal( layers[ 0 ].effect, 'marquee' );
-	assert.deepEqual( layers[ 0 ].values, shipped.values, 'the values are the shipped file\'s, not a copy in code' );
+	assert.deepEqual( layers[ 0 ].values, { ...shipped.values, reducedMotionMode: 'swap' }, 'the values are the shipped file\'s, not a copy in code, and the strip stays on one line under reduced motion' );
 	assert.deepEqual( out.unmapped, [] );
 	assert.match( out.notes.map( ( n ) => n.text ).join( ' ' ), /no marquee in the draft: the shipped overflow ticker/ );
 	assert.equal( validateMotionWrite( flat[ 0 ].attributes.sgsMotion, schema ).valid, true );
 	assert.equal( out.writes.filter( ( w ) => 'sgsMotion' === w.attr ).length, 1 );
+} );
+
+test( 'MUST FAIL: every ticker written stays on one line under reduced motion, but not one that runs up or down nor another effect', () => {
+	const of = ( effect, values ) => finishedEffect( { effect, values, devices: null, trigger: null }, { block: 'sgs/bar', target: 'root', mdb, schema, offers, ctx: {}, id: 'x' } ).layer?.values?.reducedMotionMode;
+	assert.equal( of( 'marquee', { speed: 30, direction: 'right' } ), 'swap', 'the draft\'s own ticker' );
+	assert.equal( of( 'marquee', { speed: 30, direction: 'up' } ), undefined );
+	assert.equal( of( 'marquee', { speed: 30, reducedMotionMode: 'wrap' } ), 'wrap', 'a choice already made stands' );
 } );
 
 test( 'negative control: a block that does not declare the overflow setting gets no layer', () => {

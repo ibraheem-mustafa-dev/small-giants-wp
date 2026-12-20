@@ -244,13 +244,17 @@ if ( ! function_exists( 'sgs_account_order_detail_html' ) ) {
 			}
 			$html .= '</ol>';
 		}
+		// `orderDetailSplit`: what was bought and paid in the main column, everything about the order beside it.
+		$columns = $on( 'orderDetailSplit' );
+		$main    = '';
+		$side    = '';
 		if ( $on( 'orderDetailItems' ) ) {
-			$html .= sgs_account_order_items_html( $order, $attributes );
+			$main .= sgs_account_order_items_html( $order, $attributes );
 		}
 		if ( ! $on( 'orderDetailItems' ) && ! $on( 'orderDetailBoxes' ) ) {
 			// The look switch alone never hides the order: with neither the item rows nor the boxes on, WooCommerce's own
 			// order table (the one its view-order page prints) stands in for them.
-			$html .= sgs_account_order_wc_table_html( $order );
+			$main .= sgs_account_order_wc_table_html( $order );
 		}
 		if ( $on( 'orderDetailBoxes' ) ) {
 			$pickup   = sgs_order_is_pickup( $order );
@@ -259,21 +263,29 @@ if ( ! function_exists( 'sgs_account_order_detail_html' ) ) {
 			$ship_free = $text( 'orderDetailShippingFreeText' );
 			$ship_row  = '<div class="sgs-account__od-row"><span>' . esc_html( $text( 'orderDetailShippingLabel', (string) $order->get_shipping_method() ) ) . '</span><span>'
 				. ( $ship_cost <= 0 && '' !== $ship_free ? esc_html( $ship_free ) : sgs_account_money( $ship_cost, $attributes ) ) . '</span></div>';
-			$html    .= '<div class="sgs-account__od-boxes">'
-				. sgs_account_order_box( $text( 'orderDetailAddressTitle', 'Delivery address' ), '<p class="sgs-account__od-text">' . nl2br( esc_html( wp_strip_all_tags( str_replace( '<br/>', "\n", $address ) ) ) ) . '</p>', true )
-				. sgs_account_order_box( $text( 'orderDetailPaymentTitle', 'Payment' ), '<p class="sgs-account__od-text">' . esc_html( (string) $order->get_payment_method_title() ) . '</p>', true )
-				. sgs_account_order_box(
-					$text( 'orderDetailTotalTitle', 'Total' ),
-					'<div class="sgs-account__od-row"><span>' . esc_html( $text( 'orderDetailSubtotalLabel', 'Subtotal' ) ) . '</span><span>' . sgs_account_money( (float) $order->get_subtotal(), $attributes ) . '</span></div>'
-					. $ship_row
-					. '<div class="sgs-account__od-row sgs-account__od-row--total"><span>' . esc_html( $text( 'orderDetailTotalLabel', 'Total' ) ) . '</span><span>' . sgs_account_money( (float) $order->get_total(), $attributes ) . '</span></div>'
-				)
-				. '</div>';
+			$about    = sgs_account_order_box( $text( 'orderDetailAddressTitle', 'Delivery address' ), '<p class="sgs-account__od-text">' . nl2br( esc_html( wp_strip_all_tags( str_replace( '<br/>', "\n", $address ) ) ) ) . '</p>', true )
+				. sgs_account_order_box( $text( 'orderDetailPaymentTitle', 'Payment' ), '<p class="sgs-account__od-text">' . esc_html( (string) $order->get_payment_method_title() ) . '</p>', true );
+			$paid     = sgs_account_order_box(
+				$text( 'orderDetailTotalTitle', 'Total' ),
+				'<div class="sgs-account__od-row"><span>' . esc_html( $text( 'orderDetailSubtotalLabel', 'Subtotal' ) ) . '</span><span>' . sgs_account_money( (float) $order->get_subtotal(), $attributes ) . '</span></div>'
+				. $ship_row
+				. '<div class="sgs-account__od-row sgs-account__od-row--total"><span>' . esc_html( $text( 'orderDetailTotalLabel', 'Total' ) ) . '</span><span>' . sgs_account_money( (float) $order->get_total(), $attributes ) . '</span></div>'
+			);
+			if ( $columns ) {
+				$main .= $paid;
+				$side .= $about;
+			} else {
+				$main .= '<div class="sgs-account__od-boxes">' . $about . $paid . '</div>';
+			}
 		}
 		$again_label = trim( (string) ( $attributes['orderDetailOrderAgainLabel'] ?? '' ) );
 		$again_url   = $on( 'orderDetailOrderAgain' ) ? sgs_account_order_again_url( $order ) : '';
 		if ( '' !== $again_url ) {
-			$html .= '<p class="sgs-account__od-again"><a class="sgs-account__od-again-link" href="' . esc_url( $again_url ) . '">' . esc_html( '' !== $again_label ? $again_label : __( 'Order again', 'sgs-blocks' ) ) . '</a></p>';
+			$main .= '<p class="sgs-account__od-again"><a class="sgs-account__od-again-link" href="' . esc_url( $again_url ) . '">' . esc_html( '' !== $again_label ? $again_label : __( 'Order again', 'sgs-blocks' ) ) . '</a></p>';
+		}
+		$note = sgs_account_gift_note_html( $order, $attributes );
+		if ( $columns ) {
+			$side .= $note;
 		}
 		$help_label = trim( (string) ( $attributes['orderDetailHelpLabel'] ?? '' ) );
 		$help_href  = '' !== $help_label ? trim( sgs_link_source_href( (string) ( $attributes['orderDetailHelpUrlSource'] ?? '' ), trim( (string) ( $attributes['orderDetailHelpUrl'] ?? '' ) ) ) ) : '';
@@ -281,15 +293,19 @@ if ( ! function_exists( 'sgs_account_order_detail_html' ) ) {
 		if ( '' !== $help_href ) {
 			// A lead-in line before the link makes a two-part row (modifier --split); empty prints the link alone.
 			$help_text = trim( (string) ( $attributes['orderDetailHelpText'] ?? '' ) );
-			$html     .= '<p class="sgs-account__od-help' . ( '' !== $help_text ? ' sgs-account__od-help--split' : '' ) . '">'
+			$side     .= '<p class="sgs-account__od-help' . ( '' !== $help_text ? ' sgs-account__od-help--split' : '' ) . '">'
 				. ( '' !== $help_text ? '<span class="sgs-account__od-help-text">' . esc_html( $help_text ) . '</span> ' : '' )
 				. '<a class="sgs-account__od-help-link" href="' . $help_href . '">' . esc_html( $help_label ) . '</a></p>';
 		}
 		$number = preg_replace( '/\D+/', '', (string) ( $attributes['orderDetailWhatsAppNumber'] ?? '' ) );
 		if ( $on( 'orderDetailWhatsApp' ) && '' !== (string) $number ) {
-			$html .= '<a class="sgs-account__od-chat" href="' . esc_url( 'https://wa.me/' . $number ) . '" target="_blank" rel="noopener"><span class="sgs-account__od-chat-icon" aria-hidden="true">' . sgs_whatsapp_glyph_svg( 'sgs-account__od-chat-glyph', 19 ) . '</span><span class="sgs-account__od-chat-text">'
+			$side .= '<a class="sgs-account__od-chat" href="' . esc_url( 'https://wa.me/' . $number ) . '" target="_blank" rel="noopener"><span class="sgs-account__od-chat-icon" aria-hidden="true">' . sgs_whatsapp_glyph_svg( 'sgs-account__od-chat-glyph', 19 ) . '</span><span class="sgs-account__od-chat-text">'
 				. esc_html( $text( 'orderDetailWhatsAppTitle' ) ) . '<span class="sgs-account__od-chat-sub">' . $fill( $text( 'orderDetailWhatsAppText' ) ) . '</span></span></a>';
 		}
-		return $html . sgs_account_gift_note_html( $order, $attributes ) . '</div>';
+		if ( ! $columns ) {
+			return $html . $main . $side . $note . '</div>';
+		}
+		return $html . '<div class="sgs-account__od-cols"><div class="sgs-account__od-main">' . $main . '</div>'
+			. ( '' !== $side ? '<div class="sgs-account__od-side">' . $side . '</div>' : '' ) . '</div></div>';
 	}
 }

@@ -1,4 +1,5 @@
 [
+	{ "file": "lib/part-look-beyond.mjs", "find": "look.property ) && ownLine )", "replace": "look.property ) && false )", "why": "a button beside a link underlined with a border is drawn with its bottom line alone" },
 	{
 		"file": "lib/part-look-beyond.mjs",
 		"find": "const WIDEST = 1440;",
@@ -13,8 +14,8 @@
 	},
 	{
 		"file": "lib/part-look-beyond.mjs",
-		"find": "! like || ! same(",
-		"replace": "true || ! same(",
+		"find": "! like || ! asLike( look )",
+		"replace": "true || ! asLike( look )",
 		"why": "a look the other part already paints is written again"
 	},
 	{

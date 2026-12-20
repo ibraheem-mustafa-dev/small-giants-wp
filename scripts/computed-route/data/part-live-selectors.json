@@ -218,6 +218,9 @@
 				"selector": ".sgs-account__addr:has(.sgs-account__addr-form:not([hidden])) .woocommerce-Address-title h2",
 				"whole": true
 			},
+			"headerLostSentAgain": { "selector": ".sgs-account__header-back--again", "like": "headerBack" },
+			"headerLostSentBack": { "selector": ".sgs-account__header--lost-sent ~ * .sgs-account__header-back", "like": "headerBack", "sized": [ "min-height" ], "fills": "resetView" },
+			"headerLostSentIcon": { "selector": ".sgs-account__header-mark .sgs-account__button-icon", "sized": [ "transform" ] },
 			"headerIntro": {
 				"cap": "[class*=\"sgs-account__header--lost\"] .sgs-account__header-intro"
 			}
