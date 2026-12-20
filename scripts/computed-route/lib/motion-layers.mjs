@@ -12,6 +12,7 @@ import { round, lengthOf, propertyChannels, poseOf, keyframeStops } from './moti
 import { shadowParts } from './motion-shadow.mjs';
 import { colourHex } from './tokens.mjs';
 import { recogniseBehaviour } from './motion-behaviours.mjs';
+import { staggerOf } from './list-delay.mjs';
 
 // Each layer keeps only fields the framework DB lists for it; the rest are reported.
 function keepFields( mdb, layer, base, obj, dropped ) {
@@ -139,19 +140,28 @@ export function delaySteps( text ) {
 	return trail ? { offset: Number( trail[ 2 ] ?? 0 ), step: Number( trail[ 1 ] ) } : null;
 }
 
-// A record's delay in ms: its literal, else (a delay the code computes per item) the measured raw delay snapped to the
-// code's offset and step, else to the 50ms step; null when neither is known.
+// A record's delay in ms. A literal delay is the record's own. One the code computes is the delay of the animation the
+// browser ran (`playDelay`), where that lies on the list's own steps (lib/list-delay.mjs::staggerOf) or the record states no
+// list; else the delay timed from the frames, snapped to the list's offset and step and held to its maximum, or to the 50ms
+// step. null when the code computes it and nothing was measured.
 export function delayOf( record, measured, step = 50 ) {
-	if ( 'number' === typeof record.delay_ms ) {
+	const list = staggerOf( record );
+	const held = list && ! list.refused ? list : null;
+	if ( 'number' === typeof record.delay_ms && ! held ) {
 		return record.delay_ms;
 	}
 	if ( ! measured ) {
 		return null;
 	}
-	const k = delaySteps( record.delay_ms ) || { offset: 0, step };
+	const k = held || delaySteps( record.delay_ms ) || { offset: 0, step };
+	const played = measured.playDelay;
+	const onStep = ( d ) => Math.abs( ( ( d - k.offset ) / k.step ) - Math.round( ( d - k.offset ) / k.step ) ) < 0.01;
+	if ( Number.isFinite( played ) && played >= k.offset && ( ! held || played === k.cap || ( onStep( played ) && played <= ( k.cap ?? Infinity ) ) ) ) {
+		return Math.round( played );
+	}
 	// A measured delay is the code's delay plus the time the page took to start the animation, never less, so it snaps to
 	// the step it has reached, allowing up to three quarters of a step of that lag (51ms on an 80ms step is 0; 119 is 80).
-	return k.offset + Math.max( 0, Math.floor( ( ( measured.delayRawMs - k.offset ) / k.step ) + 0.25 ) ) * k.step;
+	return Math.min( k.cap ?? Infinity, k.offset + Math.max( 0, Math.floor( ( ( measured.delayRawMs - k.offset ) / k.step ) + 0.25 ) ) * k.step );
 }
 
 // The element's one perspective (Spec 38A §10) as { perspective } when the layer takes it and the value is within the

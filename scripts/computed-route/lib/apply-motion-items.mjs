@@ -8,7 +8,7 @@
 // the descendant pair that places it (`claimedElsewhere`).
 import { recordsFor } from './apply-records.mjs';
 import { endless } from './apply-motion-calls.mjs';
-import { staggerOf } from './fill-motion-stagger.mjs';
+import { staggerOf } from './list-delay.mjs';
 
 const WIDTHS = [ 1440, 768, 375 ];
 const caches = new WeakMap();

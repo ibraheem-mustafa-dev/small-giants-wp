@@ -46,6 +46,10 @@ export const renderRefutes = ( sampled ) => {
 	return seen.length > 0 && seen.every( ( m ) => null === m );
 };
 
+// The widest sampled width a target was found at: its entrance (null when it played none), undefined when no width found it.
+// A surface only narrow screens open (a drawer) has no 1440 sample.
+export const widestSample = ( sampled ) => [ 1440, 768, 375 ].map( ( w ) => sampled?.[ w ] ).find( ( m ) => undefined !== m );
+
 // One entrance record as a finished `entrance.base`: render-checked, token-snapped, preset-named. { layer, notes } or
 // { unmapped }. `named` makes it a state or open entrance (lib/motion-states.mjs::stateTrigger); a state entrance and an
 // SVG <set> are not played by the load-time render sample, so they are not render-checked. A state transition (a
@@ -55,7 +59,7 @@ function finishedEntrance( record, { mdb, ctx, sampled, named = null } ) {
 	if ( ! unsampled && renderRefutes( sampled ) ) {
 		return { unmapped: `the code's record names this element, but the render shows no entrance at ${ Object.keys( sampled ).join( ', ' ) }, so the render wins and nothing is written` };
 	}
-	const e = 'css-transition' === record.mechanism ? stateTransitionLayer( record, mdb, named ) : entranceLayer( record, mdb, sampled?.[ 1440 ] || null, named );
+	const e = 'css-transition' === record.mechanism ? stateTransitionLayer( record, mdb, named ) : entranceLayer( record, mdb, widestSample( sampled ) || null, named );
 	if ( e.unmapped ) {
 		return e;
 	}
@@ -178,12 +182,13 @@ function pickEntrance( own, measured, runtime, others = [] ) {
 // `runtime` holds the entrance records whose element the code picks at run time; `offers` ({ names, opens, openWords },
 // lib/motion-states.mjs::stateTrigger) lets a one-shot animation the draft starts on a state change become a state or
 // open entrance on a block that publishes that state (an animation on either, a transition only on a named state);
-// `target` is the part the element is.
+// `target` is the part the element is. An endless animation a state starts is an effect, never an entrance.
 export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offers = null, target = 'root', itemHost = false } ) {
 	const element = {};
 	const named = new Map();
 	const kinds = records.map( ( r ) => {
-		let s = offers && /^(?:waapi|css-animation|css-transition)$/.test( r.mechanism ) && 'active' === r.status ? stateTrigger( r, offers, target ) : null;
+		const endless = 'infinite' === r.iterations || Infinity === r.iterations;
+		let s = offers && ! endless && /^(?:waapi|css-animation|css-transition)$/.test( r.mechanism ) && 'active' === r.status ? stateTrigger( r, offers, target ) : null;
 		s = s && ( 'css-transition' !== r.mechanism || 'state' === s.trigger ) ? s : null;
 		if ( s ) {
 			named.set( r.id, s );

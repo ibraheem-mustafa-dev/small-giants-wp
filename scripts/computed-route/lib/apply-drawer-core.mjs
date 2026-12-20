@@ -4,7 +4,7 @@
 // lib/motion-validate.mjs::validateMotionWrite.
 import { elementMotion } from './fill-motion-element.mjs';
 import { openWords, DISCLOSURE } from './motion-states.mjs';
-import { staggerOf } from './fill-motion-stagger.mjs';
+import { staggerOf } from './list-delay.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { stateRows } from './state-vocab.mjs';
 import { draftId, recordsFor } from './apply-records.mjs';

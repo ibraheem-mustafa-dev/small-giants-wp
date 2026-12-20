@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { inventoryCore } from '../lib/intake-inventory.mjs';
 import { openKeysOf, openTriggers, subtreeOf, DISCLOSURE_KINDS } from '../lib/intake-inventory-open.mjs';
 import { steppedRuns, mergeStaggered } from '../lib/intake-inventory-stagger.mjs';
-import { staggerOf } from '../lib/fill-motion-stagger.mjs';
+import { staggerOf } from '../lib/list-delay.mjs';
 import { isOpenRecord } from '../lib/apply-drawer-core.mjs';
 
 const LOGIC = `class Component extends DCComponent {

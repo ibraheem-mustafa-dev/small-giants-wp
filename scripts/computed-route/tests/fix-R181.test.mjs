@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { staggerOf } from '../lib/fill-motion-stagger.mjs';
+import { staggerOf } from '../lib/list-delay.mjs';
 
 const A10 = JSON.parse( readFileSync( new URL( './fixtures/fix-R181/A-10.json', import.meta.url ), 'utf8' ) );
 

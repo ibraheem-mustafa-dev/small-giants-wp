@@ -400,7 +400,7 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 			return { raise: refused };
 		}
 		// A draft expression is held as the expression; a size raised to the touch target is no longer the expression's value.
-		const held = 'written' === res.status && expr ? ( touched.length || home ? { raise: `the ${ touched.length ? 'touch-target floor' : 'root\'s own padding and border' } changes the size the draft's ${ Object.values( expr ).join( ' / ' ) } states; not written` } : holdExpressions( res, expr, widths, node.attributes ) ) : null;
+		const held = 'written' === res.status && expr ? ( touched.length || ( home && ! here ) ? { raise: `the ${ touched.length ? 'touch-target floor' : 'root\'s own padding and border' } changes the size the draft's ${ Object.values( expr ).join( ' / ' ) } states; not written` } : holdExpressions( res, expr, widths, node.attributes ) ) : null;
 		if ( held?.raise ) {
 			return { raise: held.raise };
 		}
@@ -490,7 +490,9 @@ function handle( { row, size, hit, nodes, flat, ctx, out, scope, entries, date, 
 		if ( taller.length ) {
 			return { raise: `the content is ${ taller.map( ( [ w, e ] ) => ( null === e ? `of unknown ${ 'h' === size.axis ? 'height' : 'width' } at ${ w }` : `${ Math.round( e ) }px at ${ w }` ) ).join( ', ' ) } against a declared ${ prop } of ${ taller.map( ( [ w ] ) => `${ declared[ w ] }px` ).join( ' / ' ) }, so a minimum would grow the box the draft overflows; not written` };
 		}
-		return settle( `min-${ prop }`, declared, `the draft declares ${ prop } ${ widths.map( ( w ) => expr?.[ w ] ?? `${ declared[ w ] }px` ).join( ' / ' ) }${ expr ? ' (a length expression, held as written: it agrees with the rendered size in the draft\'s own viewport)' : '' }, no setting holds ${ prop } and the content fits, so it is the block's minimum${ home ? `, written on the root (the draft's ${ slot } is the root's content box; the root's own ${ widths.map( ( w ) => `${ home.extra[ w ] }px` ).join( ' / ' ) } of padding and border is added)` : '' }`, null, false, slot, expr );
+		// The part's own minimum setting comes before the root's, where the part is the root's content box too.
+		const own = calibratedAt( cal, slot, `min-${ prop }` );
+		return settle( `min-${ prop }`, declared, `the draft declares ${ prop } ${ widths.map( ( w ) => expr?.[ w ] ?? `${ declared[ w ] }px` ).join( ' / ' ) }${ expr ? ' (a length expression, held as written: it agrees with the rendered size in the draft\'s own viewport)' : '' }, no setting holds ${ prop } and the content fits, so it is the block's minimum${ home && ! own ? `, written on the root (the draft's ${ slot } is the root's content box; the root's own ${ widths.map( ( w ) => `${ home.extra[ w ] }px` ).join( ' / ' ) } of padding and border is added)` : '' }`, null, own, slot, expr );
 	}
 	// A declared minimum or ceiling on the inner element that is the root's content box: the same size on the root.
 	if ( home && ( 'min' === size.kind || 'max' === size.kind ) ) {

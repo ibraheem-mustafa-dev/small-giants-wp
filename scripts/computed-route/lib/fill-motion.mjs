@@ -23,6 +23,7 @@ import { setAttr } from './tree.mjs';
 import { scopeKeyOf } from './fill-width-gate.mjs';
 import { templateKey, templateKeyOf } from './fact-key.mjs';
 import { staggerPlans, applyStagger } from './fill-motion-stagger.mjs';
+import { itemsPartOf } from './apply-motion-items.mjs';
 import { positionsByTemplate } from './motion-behaviour-settings.mjs';
 import { normaliseReveals } from './motion-reveal.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
@@ -252,6 +253,19 @@ export function motionHolds( mdb, rec, target, home = null ) {
 	}
 }
 
+// The parts of a block an `open` entrance plays on: those it declares (supports.sgs.motion.opens), and every part of a block
+// placed inside one that opens. The disclosure that opens a container opens what the container holds, whether or not the inner
+// block lists `open` itself (the editor's rule: src/blocks/extensions/motion/entrance/stagger-write.js).
+function opensFor( n, nodes, mdb ) {
+	const own = mdb.opensOf( n.name );
+	for ( let p = n.parent; null !== p && undefined !== p; p = nodes[ p ]?.parent ) {
+		if ( nodes[ p ] && mdb.opensOf( nodes[ p ].name ).length ) {
+			return [ ...new Set( [ ...own, 'root', ...mdb.targetsOf( n.name ).map( ( t ) => t.target ) ] ) ];
+		}
+	}
+	return own;
+}
+
 // Whether a block declares an item host for the hover layer's Card hovered source (supports.sgs.animationItems, read
 // from the framework DB's block_supports row): false without a DB handle.
 const hostsByDb = new WeakMap();
@@ -335,7 +349,7 @@ export function sameTriggerResolved( records ) {
 // lib/motion-effects.mjs::loadEffectOffers; stateVocab: the `states` table rows that give the words meaning "open"
 // (default: the framework DB's); inventory: the surface's skeleton inventory, whose elements are the ones a behaviour may be
 // adopted from (adoptDrawnBehaviours). Returns { writes, unmapped, notes } in the shapes fill-resolve.mjs uses.
-export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, revealImages = new Map(), media = {} } ) {
+export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}, loops = {}, mdb, schema, rawSnapshot, rootComponent = null, offers = loadEffectOffers(), stateVocab = null, template = null, draftCss = [], hasAttr: givenHasAttr = undefined, itemsPart: givenItemsPart = null, db = null, reads = null, calFor = null, fillWrites = [], cssEffects = new Set(), inventory = null, revealImages = new Map(), media = {} } ) {
 	const out = { writes: [], unmapped: [], notes: [], site: [], handover: [] };
 	// The settings Fill measured from the draft's render (`fillWrites`: Fill's writes so far), which a settings behaviour keeps
 	// (lib/fill-behaviour.mjs::applySettings): the slider's visible-card count (lib/fill-visible-count.mjs).
@@ -365,8 +379,8 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 	const backgroundOf = backgroundWrappers( { nodes, mdb, template, targetKeys, keyOf: ( finder ) => elementKey( finder, rootComponent ) } );
 	adoptDrawnBehaviours( byElement, { targetKeys, template, isBehaviour: ( r ) => idx.found.some( ( x ) => x.r === r ), drawn, refused, backgroundOf } );
 	refused.forEach( ( x ) => x.records.forEach( ( r ) => out.unmapped.push( { node: '', block: '', slot: '', property: 'motion', value: r.id, reason: `${ r.id } acts on ${ x.key }, which no block of this surface draws as its own element; the block at ${ x.at } would hold it, but no skeleton inventory says the surface draws ${ x.key }, so it is not adopted` } ) ) );
-	// A list entrance with a per-item delay is the stagger of the block holding the items, so the items do not also take it.
-	const staggers = staggerPlans( { records, template, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ) } );
+	// A list entrance with a per-item delay is the stagger of the block that prints the items, so they do not also take it.
+	const staggers = staggerPlans( { records, template, nodes, keyOf: ( finder ) => elementKey( finder, rootComponent ), itemsPart: givenItemsPart ?? ( ( block ) => ( db ? itemsPartOf( db, block ) : null ) ), sampled } );
 	for ( const p of staggers.filter( ( x ) => x.stagger ) ) {
 		p.items.forEach( ( k ) => byElement.has( k ) && byElement.set( k, byElement.get( k ).filter( ( r ) => r !== p.r ) ) );
 	}
@@ -379,7 +393,7 @@ export function motionWrites( { nodes, flat, refOf, records: given, sampled = {}
 	const deferred = [];
 	let words = null;
 	for ( const n of nodes ) {
-		const stateOffers = { names: mdb.statesOf( n.name ), opens: mdb.opensOf( n.name ), openWords: () => ( words ??= openWords( stateVocab || stateRows() ) ) };
+		const stateOffers = { names: mdb.statesOf( n.name ), opens: opensFor( n, nodes, mdb ), openWords: () => ( words ??= openWords( stateVocab || stateRows() ) ) };
 		const ref = refOf( flat[ n.index ] );
 		const targets = mdb.targetsOf( n.name );
 		const cal = db && calFor ? calFor( n.name ) : null;

@@ -1,16 +1,17 @@
-// A list entrance whose delay the draft computes from the item's index is the stagger of the block holding the items
-// (Spec 38A §8 container helper; lib/fill-motion-stagger.mjs, called by lib/fill-motion.mjs::motionWrites): the
-// formula's start offset, step and maximum total delay go into `sgsMotion.stagger` with Apply on, and the items' own
-// entrance becomes that block's root entrance, its trigger the state the block publishes. The planted records are
-// shaped like the re-derived inventory's three staggered lists: the mega panel items (`Math.min(i * 26, 320)`, held by
-// a panel part), the drawer rows (`140 + i * 55`) and the drawer accordion sub-items (`80 + Math.min(k * 45, 360)`).
+// A list entrance whose delay the draft computes from the item's index (Spec 38A §8; lib/fill-motion-stagger.mjs, called by
+// lib/fill-motion.mjs::motionWrites): an item that is a block of its own takes the entrance with the delay the draft gave it,
+// and a block that prints the items itself (a drawer menu's rows) takes `sgsMotion.stagger` with Apply on and the entrance on
+// its root, starting at its first item's delay. The planted records are shaped like the re-derived inventory's lists: the mega
+// panel items (`Math.min(i * 26, 320)`), the drawer rows (`140 + i * 55`) and the links inside an opened drawer row
+// (`80 + Math.min(k * 45, 360)`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema, enumerateFields } from '../lib/motion-schema.mjs';
 import { motionWrites } from '../lib/fill-motion.mjs';
-import { staggerOf } from '../lib/fill-motion-stagger.mjs';
+import { staggerOf } from '../lib/list-delay.mjs';
+import { delayOf } from '../lib/motion-layers.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 
 const schema = loadMotionSchema();
@@ -22,9 +23,10 @@ const target = ( block, name, support ) => ( { block_slug: block, target: name, 
 const OPENS = { opens: [ 'root' ] };
 const NAV = { opens: [ 'panel' ] };
 const mdb = motionDb( openDb( fixtureDb( {
-	motion_targets: [ target( 'sgs/nav-drawer', 'root', OPENS ), target( 'sgs/accordion-item', 'root', OPENS ), target( 'sgs/container', 'root', {} ), target( 'sgs/nav-bar-menu', 'root', NAV ), target( 'sgs/nav-bar-menu', 'panel', NAV ) ],
+	motion_targets: [ target( 'sgs/nav-drawer', 'root', OPENS ), target( 'sgs/accordion-item', 'root', OPENS ), target( 'sgs/container', 'root', {} ), target( 'sgs/nav-drawer-menu', 'root', { opens: [ 'root', 'item' ] } ), target( 'sgs/nav-bar-menu', 'root', NAV ), target( 'sgs/nav-bar-menu', 'panel', NAV ) ],
 	motion_fields: FIELDS,
 } ) ) );
+const ITEMS = { 'sgs/nav-drawer-menu': 'item' };
 const VOCAB = [ { state: 'open', kind: 'attribute', token: '[aria-expanded="true"]' }, { state: 'open', kind: 'class', token: 'is-open' } ];
 const EASE = 'cubic-bezier(.16,.84,.32,1)';
 
@@ -41,10 +43,12 @@ const template = ( holder, items, above = [] ) => ( { elements: {
 	[ `Site/${ holder }w` ]: { tag: 'div', parentChain: [ holder, ...above ].map( ( k ) => `Site/${ k }` ) },
 	...Object.fromEntries( items.map( ( i ) => [ `Site/${ i }`, { tag: 'a', parentChain: [ `${ holder }w`, holder, ...above ].map( ( k ) => `Site/${ k }` ) } ] ) ),
 } } );
-const node = ( index, name, tpl, slots = {} ) => ( { index, name, targets: [ { id: `${ index }:`, slot: '', finder: { tpl: `Site/${ tpl }#0` } }, ...Object.entries( slots ).map( ( [ slot, t ] ) => ( { id: `${ index }:${ slot }`, slot, finder: { tpl: `Site/${ t }#0` } } ) ) ] } );
-const run = ( nodes, records, tpl ) => {
+const node = ( index, name, tpl, slots = {}, parent = null ) => ( { index, name, parent, targets: [ { id: `${ index }:`, slot: '', finder: { tpl: `Site/${ tpl }#0` } }, ...Object.entries( slots ).map( ( [ slot, t ] ) => ( { id: `${ index }:${ slot }`, slot, finder: { tpl: `Site/${ t }#0` } } ) ) ] } );
+// `delays`: { '<target id>': the delay the render showed, in ms } at 768, the widest width a drawer opens at.
+const seen = ( delays ) => Object.fromEntries( Object.entries( delays ).map( ( [ id, ms ] ) => [ id, { 768: { trigger: 'load', delayRawMs: ms, durationRawMs: 520, x: 32, y: 0 } } ] ) );
+const run = ( nodes, records, tpl, delays = {} ) => {
 	const flat = nodes.map( ( n ) => ( { name: n.name, attributes: {}, ref: `r${ n.index }` } ) );
-	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template: tpl, stateVocab: VOCAB } );
+	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records, mdb, schema, rawSnapshot: { settings: { custom: {} } }, template: tpl, stateVocab: VOCAB, itemsPart: ( b ) => ITEMS[ b ] ?? null, sampled: seen( delays ) } );
 	return { flat, out };
 };
 const rows = ( out ) => out.unmapped.map( ( u ) => `${ u.value }: ${ u.reason }` );
@@ -65,26 +69,57 @@ test( 'MUST FAIL: an index delay is a start offset, a step and a maximum total d
 	}
 } );
 
-test( 'MUST FAIL: the drawer rows\' index delay is the stagger of the block holding them, with the rows\' entrance on its root; the rows take no entrance of their own', () => {
-	const { flat, out } = run( [ node( 0, 'sgs/nav-drawer', '121' ), node( 1, 'sgs/container', '124' ) ], [ rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], template( '121', [ '124', '178' ], [ '108' ] ) );
-	assert.deepEqual( rows( out ), [] );
-	const doc = flat[ 0 ].attributes.sgsMotion;
-	assert.deepEqual( doc.stagger, { apply: true, offset: 140, step: 55 } );
-	const base = doc.elements.root.entrance.base;
-	assert.equal( base.trigger, 'open' );
-	assert.deepEqual( [ base.values.from, base.values.to, base.values.duration, base.values.delay ], [ { opacity: 0, translateX: 32 }, { opacity: 1, translateX: 0 }, 520, undefined ] );
-	assert.equal( flat[ 1 ].attributes.sgsMotion, undefined, 'the row takes the block\'s entrance through the helper' );
+const entranceOf = ( n ) => n.attributes.sgsMotion?.elements.root.entrance?.base;
+
+test( 'MUST FAIL: an item that is a block takes the entrance with the delay the draft gave it, and opens with the drawer it sits in', () => {
+	const nodes = [ node( 0, 'sgs/nav-drawer', '121' ), node( 1, 'sgs/container', '124', {}, 0 ), node( 2, 'sgs/container', '178', {}, 0 ) ];
+	const { flat } = run( nodes, [ rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], template( '121', [ '124', '178' ], [ '108' ] ), { '1:': 151, '2:': 440 } );
+	assert.equal( flat[ 0 ].attributes.sgsMotion, undefined, 'the drawer holds no stagger: nothing would play it on blocks' );
+	assert.deepEqual( flat.slice( 1 ).map( ( n ) => [ entranceOf( n )?.trigger, entranceOf( n )?.values.delay, entranceOf( n )?.values.from ] ), [ [ 'open', 140, { opacity: 0, translateX: 32 } ], [ 'open', 415, { opacity: 0, translateX: 32 } ] ] );
 } );
 
-test( 'MUST FAIL: items in separate groups are held by the element every group shares, not by the first item\'s own group', () => {
-	const tpl = { elements: {
-		'Site/121': { tag: 'div', parentChain: [] },
-		'Site/122': { tag: 'div', parentChain: [ 'Site/121' ] }, 'Site/150': { tag: 'div', parentChain: [ 'Site/121' ] },
-		'Site/124': { tag: 'a', parentChain: [ 'Site/122', 'Site/121' ] }, 'Site/178': { tag: 'a', parentChain: [ 'Site/150', 'Site/121' ] },
-	} };
-	const { flat } = run( [ node( 0, 'sgs/nav-drawer', '121' ), node( 1, 'sgs/container', '122' ) ], [ rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], tpl );
-	assert.deepEqual( flat[ 0 ].attributes.sgsMotion?.stagger, { apply: true, offset: 140, step: 55 } );
-	assert.equal( flat[ 1 ].attributes.sgsMotion, undefined, 'the first group is not the list' );
+test( 'MUST FAIL: an endless animation the opening starts on a block inside the drawer is no entrance', () => {
+	const float = rec( 'A-22', [ '124' ], '-Math.random() * dur', { iterations: 'infinite', duration_ms: 'dur', direction: 'alternate', fill: 'auto' } );
+	const { flat, out } = run( [ node( 0, 'sgs/nav-drawer', '121' ), node( 1, 'sgs/container', '124', {}, 0 ) ], [ float ], template( '121', [ '124' ] ), { '1:': 151 } );
+	assert.equal( flat[ 1 ].attributes.sgsMotion, undefined );
+	assert.equal( rows( out ).some( ( r ) => /entrance|duration/.test( r ) ), false, rows( out ).join( ' | ' ) );
+} );
+
+test( 'the same block outside anything that opens has no open entrance to take', () => {
+	const { flat, out } = run( [ node( 0, 'sgs/container', '124' ) ], [ rec( 'A-18', [ '124' ], '140 + i * 55' ) ], template( '121', [ '124' ] ), { '0:': 151 } );
+	assert.equal( flat[ 0 ].attributes.sgsMotion, undefined );
+	assert.match( rows( out ).join( '\n' ), /A-18: .*publishes no open or named state/ );
+} );
+
+// The menu (122) prints rows 124; block 178 follows it; the links inside an opened row are 139, 151 and 160.
+const MENU = { elements: {
+	'Site/121': { tag: 'div', parentChain: [] },
+	'Site/122': { tag: 'div', parentChain: [ 'Site/121' ] }, 'Site/178': { tag: 'div', parentChain: [ 'Site/121' ] },
+	'Site/123': { tag: 'div', parentChain: [ 'Site/122', 'Site/121' ] },
+	'Site/124': { tag: 'div', parentChain: [ 'Site/123', 'Site/122', 'Site/121' ] },
+	...Object.fromEntries( [ '139', '151', '160' ].map( ( k ) => [ `Site/${ k }`, { tag: 'a', parentChain: [ 'Site/124', 'Site/123', 'Site/122', 'Site/121' ] } ] ) ),
+} };
+const menuNodes = ( slots = { row: '124' } ) => [ node( 0, 'sgs/nav-drawer', '121' ), node( 1, 'sgs/nav-drawer-menu', '122', slots, 0 ), node( 2, 'sgs/container', '178', {}, 0 ) ];
+
+test( 'MUST FAIL: a list in two blocks: the menu that prints its rows staggers them from its first row\'s delay, and the block after it takes its own delay', () => {
+	const { flat } = run( menuNodes(), [ rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], MENU, { '1:row': 203, '2:': 480 } );
+	assert.deepEqual( flat[ 1 ].attributes.sgsMotion.stagger, { apply: true, offset: 195, step: 55 }, 'the second item of the list opens the menu' );
+	assert.deepEqual( [ entranceOf( flat[ 1 ] ).trigger, entranceOf( flat[ 1 ] ).values.from, entranceOf( flat[ 1 ] ).values.delay ], [ 'open', { opacity: 0, translateX: 32 }, undefined ] );
+	assert.equal( entranceOf( flat[ 2 ] ).values.delay, 470 );
+	assert.equal( flat[ 0 ].attributes.sgsMotion, undefined );
+} );
+
+test( 'MUST FAIL: a menu takes the stagger of its rows, not of the links inside a row that opens, which are named', () => {
+	const links = rec( 'A-17', [ '139', '151', '160' ], '80 + Math.min(k * 45, 360)', { trigger: { type: 'state', detail: 'componentDidUpdate when acc, mobileOpen changes', state_keys: [ 'acc', 'mobileOpen' ] } } );
+	const { flat, out } = run( menuNodes(), [ links, rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], MENU, { '1:row': 150, '2:': 480 } );
+	assert.deepEqual( flat[ 1 ].attributes.sgsMotion.stagger, { apply: true, offset: 140, step: 55 } );
+	assert.match( rows( out ).join( '\n' ), /A-17: a second staggered list in sgs\/nav-drawer-menu/ );
+} );
+
+test( 'a menu whose rows no sample shows starts at the list\'s own offset, and a maximum holds for a late first row', () => {
+	const r = rec( 'A-18', [ '124', '178' ], '80 + Math.min(i, 10) * 35' );
+	assert.deepEqual( run( menuNodes(), [ r ], MENU ).flat[ 1 ].attributes.sgsMotion.stagger, { apply: true, offset: 80, step: 35, cap: 430 } );
+	assert.deepEqual( run( menuNodes(), [ r ], MENU, { '1:row': 620 } ).flat[ 1 ].attributes.sgsMotion.stagger, { apply: true, offset: 430, step: 35, cap: 430 } );
 } );
 
 test( 'a list whose scope (the element the script holds by a ref) is no target of the surface gives a block further up nothing', () => {
@@ -99,31 +134,35 @@ test( 'a list whose scope (the element the script holds by a ref) is no target o
 	assert.equal( rows( out ).filter( ( r ) => r.startsWith( 'A-14' ) ).length, 1, 'the list sits inside this surface, so a run that cannot place it names it' );
 } );
 
-test( 'MUST FAIL: the accordion sub-items\' capped delay is a stagger whose maximum includes its start offset', () => {
-	const r = rec( 'A-19', [ '139', '151', '160' ], '80 + Math.min(k * 45, 360)', { trigger: { type: 'state', detail: 'componentDidUpdate when acc, mobileOpen changes', state_keys: [ 'acc', 'mobileOpen' ] }, properties: [ { property: 'opacity', from: 0, to: 1 }, { property: 'transform', from: 'translateY(14px)', to: 'none' } ] } );
-	const { flat, out } = run( [ node( 0, 'sgs/accordion-item', '135' ) ], [ r ], template( '135', [ '139', '151', '160' ] ) );
-	assert.deepEqual( rows( out ), [] );
-	assert.deepEqual( flat[ 0 ].attributes.sgsMotion.stagger, { apply: true, offset: 80, step: 45, cap: 440 } );
-	assert.deepEqual( flat[ 0 ].attributes.sgsMotion.elements.root.entrance.base.values.from, { opacity: 0, translateY: 14 } );
-} );
-
-test( 'MUST FAIL: a list held by a part (the mega panel items in the nav bar\'s panel) has no stagger home and is named, not written', () => {
+test( 'MUST FAIL: a list held by a part, or by a block that neither draws nor prints its items, is named, not written', () => {
 	const r = rec( 'A-14', [ '70', '87', '100' ], 'Math.min(i * 26, 320)', { trigger: { type: 'state', detail: 'componentDidUpdate when active changes', state_keys: [ 'active' ] } } );
-	const { flat, out } = run( [ node( 0, 'sgs/nav-bar-menu', '60', { panel: '65' } ) ], [ r ], template( '65', [ '70', '87', '100' ], [ '60' ] ) );
-	assert.equal( flat[ 0 ].attributes.sgsMotion?.stagger, undefined );
-	assert.match( rows( out ).join( '\n' ), /A-14: the items' list is held by the panel part of sgs\/nav-bar-menu, not by a block: the stagger helper staggers a block's own items .* 0ms \+ 26ms per item up to 320ms has no home/ );
+	const part = run( [ node( 0, 'sgs/nav-bar-menu', '60', { panel: '65' } ) ], [ r ], template( '65', [ '70', '87', '100' ], [ '60' ] ) );
+	assert.equal( part.flat[ 0 ].attributes.sgsMotion?.stagger, undefined );
+	assert.match( rows( part.out ).join( '\n' ), /A-14: the items' list is held by the panel part of sgs\/nav-bar-menu, which neither draws them as blocks nor prints them .* 0ms \+ 26ms per item up to 320ms has no home/ );
+	const block = run( [ node( 0, 'sgs/nav-drawer', '65' ) ], [ r ], template( '65', [ '70', '87', '100' ] ) );
+	assert.equal( block.flat[ 0 ].attributes.sgsMotion, undefined );
+	assert.match( rows( block.out ).join( '\n' ), /A-14: the items' list is held by sgs\/nav-drawer, which neither/ );
 } );
 
-test( 'MUST FAIL: an index formula the helper cannot hold, a holder with its own entrance and a second list are each a named row', () => {
-	const random = run( [ node( 0, 'sgs/nav-drawer', '121' ) ], [ rec( 'A-40', [ '124' ], '-Math.random() * 400' ) ], template( '121', [ '124' ] ) );
+test( 'MUST FAIL: on a block that prints its items, a formula the helper cannot hold, an entrance of its own and a second list are each a named row', () => {
+	const menu = ( records ) => run( [ node( 0, 'sgs/nav-drawer-menu', '121' ) ], records, template( '121', [ '124', '178' ] ) );
+	const random = menu( [ rec( 'A-40', [ '124' ], '-Math.random() * 400' ) ] );
 	assert.match( rows( random.out ).join( '\n' ), /A-40: the delay "-Math.random\(\) \* 400" is not a start offset plus a step times the item's index/ );
 	assert.equal( random.flat[ 0 ].attributes.sgsMotion?.stagger, undefined );
 	const own = rec( 'A-16', '121', 0, { selector: 'ref setDrawerEl', properties: [ { property: 'opacity', from: 0, to: 1 } ] } );
-	const both = run( [ node( 0, 'sgs/nav-drawer', '121' ) ], [ own, rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ], template( '121', [ '124', '178' ] ) );
-	assert.match( rows( both.out ).join( '\n' ), /A-18: sgs\/nav-drawer plays an entrance of its own/ );
+	const both = menu( [ own, rec( 'A-18', [ '124', '178' ], '140 + i * 55' ) ] );
+	assert.match( rows( both.out ).join( '\n' ), /A-18: sgs\/nav-drawer-menu plays an entrance of its own/ );
 	assert.equal( both.flat[ 0 ].attributes.sgsMotion.stagger, undefined );
-	assert.deepEqual( both.flat[ 0 ].attributes.sgsMotion.elements.root.entrance.base.values.from, { opacity: 0 }, 'the block keeps its own entrance' );
-	const two = run( [ node( 0, 'sgs/nav-drawer', '121' ) ], [ rec( 'A-18', [ '124' ], '140 + i * 55' ), rec( 'A-19', [ '178' ], 'i * 30' ) ], template( '121', [ '124', '178' ] ) );
+	assert.deepEqual( entranceOf( both.flat[ 0 ] ).values.from, { opacity: 0 }, 'the block keeps its own entrance' );
+	const two = menu( [ rec( 'A-18', [ '124' ], '140 + i * 55' ), rec( 'A-19', [ '178' ], 'i * 30' ) ] );
 	assert.deepEqual( two.flat[ 0 ].attributes.sgsMotion.stagger, { apply: true, offset: 140, step: 55 } );
-	assert.match( rows( two.out ).join( '\n' ), /A-19: a second staggered list in sgs\/nav-drawer/ );
+	assert.match( rows( two.out ).join( '\n' ), /A-19: a second staggered list in sgs\/nav-drawer-menu/ );
+} );
+
+test( 'MUST FAIL: one item\'s delay is the measured one on the list\'s own steps, held to its maximum, whichever field states the list', () => {
+	const at = ( ms ) => ( { delayRawMs: ms } );
+	assert.equal( delayOf( { delay_ms: '80 + Math.min(k * 45, 360)' }, at( 140 ) ), 125 );
+	assert.equal( delayOf( { delay_ms: '80 + Math.min(i, 10) * 35' }, at( 470 ) ), 430 );
+	assert.equal( delayOf( { delay_ms: 0, stagger: { ms: 55, base_ms: 140, cap_ms: null } }, at( 210 ) ), 195, 'a literal 0 beside a list stagger is not every item\'s delay' );
+	assert.equal( delayOf( { delay_ms: 240 }, at( 500 ) ), 240 );
 } );

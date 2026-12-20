@@ -7,7 +7,7 @@
 //   - the close the draft plays when the same drawer closes: the saved layer's `close` values.
 // Every layer comes from lib/fill-motion-element.mjs::elementMotion, as a build writes it.
 import { elementMotion } from './fill-motion-element.mjs';
-import { LIMITS } from './fill-motion-stagger.mjs';
+import { LIMITS } from './list-delay.mjs';
 import { draftId } from './apply-records.mjs';
 import { callsAt } from './apply-motion-calls.mjs';
 import { delayAt, idsOfRecord, innerIdsOf, isOpenRecord, isPanelRecord, motionItem, neutralise, openLayer, positionOf, recordsIn, sameEntrance, staggerOf, withClose } from './apply-drawer-core.mjs';

@@ -100,7 +100,7 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 }
 
 // In-page. Starts polling every frame for every job (jobs: [{ id, finder }]) and stores a promise on window.__fillProbe
-// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples } } for each element found. With a
+// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay } } for each element found. With a
 // sweep, from sweep.afterMs on the page scrolls down by sweep.step of the viewport height every sweep.everyMs until it
 // reaches the bottom; the probe ends windowMs after it starts and sweep.settleMs after the last scroll, whichever is
 // later. `visibleAt` is the first frame the element's box meets the viewport. A pose is the element's own opacity,
@@ -221,9 +221,15 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 					return { f, pose: strip( poseOf( s.el ) ) };
 				} ) : [];
 			};
+			// The delay the draft's code gave the element's one-shot animations, read from the Animation objects (a transition is the
+			// element's own state change, not an entrance): null when it ran none, or ran several with different delays.
+			const playDelay = ( s ) => {
+				const delays = [ ...new Set( [ ...s.anims ].filter( ( a ) => undefined === a.transitionProperty && a.effect.getComputedTiming().duration > 0 ).map( ( a ) => a.effect.getTiming().delay ) ) ];
+				return 1 === delays.length ? delays[ 0 ] : null;
+			};
 			const out = {};
 			for ( const [ id, s ] of seen ) {
-				out[ id ] = { seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
+				out[ id ] = { playDelay: playDelay( s ), seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
 			}
 			for ( const [ id, s ] of seen ) {
 				out[ id ].samples = samplesOf( s );
