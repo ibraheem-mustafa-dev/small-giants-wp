@@ -14,6 +14,9 @@
 //     slots); for a rule no setting holds (`paint: 'part'`, the residual writer) the block's calibrated paths hold more than one
 //     position of the part (drawsEveryCopy).
 // Otherwise the path is returned as it is. Nothing here names a block, a part or a class.
+//
+// `alikeSlot` is the second way to the class, for copies the draft writes out one by one (a menu's rows, a list's items): a position in
+// a path counts the sample content the site look draws the block with, which is not the site's own rows, so a rule on it can miss.
 import { LOOSE } from './resolve.mjs';
 import { candidates } from './db.mjs';
 import { loopKeyOf, staticAtEachWidth } from './loop-body.mjs';
@@ -55,4 +58,18 @@ export function copyClassSlot( { slot, target, prop, state = null, rec, cal, db,
 		return slot;
 	}
 	return slot.replace( STEP, '' );
+}
+
+// The path a resting rule for `prop` on `slot` is written at when the draft draws two or more copies of the part, each its own element,
+// and every one reads the same value at every width it is drawn at: the part's class, so the rule holds whichever rows the site has.
+// Copies that read different values, a part read once and nested positions keep `slot`. targets: the node's measured elements.
+export function alikeSlot( { slot, prop, targets, reads, widths } ) {
+	if ( 1 !== stepsIn( slot ) ) {
+		return slot;
+	}
+	const loose = LOOSE( slot );
+	const copies = ( targets || [] ).filter( ( t ) => LOOSE( t.slot ) === loose && 1 === stepsIn( t.slot ) );
+	const values = ( w ) => copies.map( ( t ) => reads.widths?.[ w ]?.[ t.id ] ).filter( ( at ) => at && ! at.missing ).map( ( at ) => at.styles?.[ prop ] );
+	const alike = widths.every( ( w ) => values( w ).length === copies.length && values( w ).every( ( v ) => undefined !== v && v === values( w )[ 0 ] ) );
+	return new Set( copies.map( ( t ) => t.slot ) ).size > 1 && widths.length && alike ? slot.replace( STEP, '' ) : slot;
 }

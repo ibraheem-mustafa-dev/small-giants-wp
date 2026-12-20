@@ -43,7 +43,7 @@ import { widthSpans, STATE_PSEUDO, safeCss, effectOf } from './fill-width-ladder
 import { mediaRule, scopedCssPuts, snapEntry, tplKey } from './fill-width-gate.mjs';
 import { setAttr } from './tree.mjs';
 import { rowWidthValues } from './fill-row-widths.mjs';
-import { copyClassSlot } from './fill-loop-copy.mjs';
+import { alikeSlot, copyClassSlot } from './fill-loop-copy.mjs';
 import { loopKeyOf } from './loop-body.mjs';
 import { placementHost } from './fill-placement-host.mjs';
 import { bleedMargin } from './fill-bleed.mjs';
@@ -866,18 +866,21 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// copies share the look; the copies' shared look is the loop's to write, not one instance's.
 			// lib/fill-loop-copy.mjs::copyClassSlot gives the part's class where the copies are one `sc-for` loop body the draft draws
 			// alike at each width and the block draws the part at every copy; any other copy keeps the refusal.
-			const cssSlot = /:nth-of-type\(/.test( target.slot ) ? copyClassSlot( { slot: target.slot, target, prop, state, rec, cal, db, facts, rootComponent, paint: 'part' } ) : target.slot;
+			const loopSlot = /:nth-of-type\(/.test( target.slot ) ? copyClassSlot( { slot: target.slot, target, prop, state, rec, cal, db, facts, rootComponent, paint: 'part' } ) : target.slot;
 			// A fixed set of parts (the burger's three bars) is no loop: the draft styles each copy on its own element, so every copy that
 			// has a row (a copy at the block's default has none) is written, copies sharing a value included (bars of 24, 16 and 24px
-			// write 24 on the first and third and 16 on the second). Only a body of a `sc-for` loop (the draft's facts), whatever its
+			// write 24 on the first and third and 16 on the second); copies that all share one value take one rule on the class. Only a body of a `sc-for` loop (the draft's facts), whatever its
 			// copies' values, and a state's value (the copies' states are not read apart) keep the one-copy refusal.
 			const loopBody = !! ( facts && target.finder && loopKeyOf( facts, tplKey( target.finder, rootComponent ) ) );
+			// Copies the draft draws alike take one rule on the part's class: a position counts the site look's sample rows, not the site's.
+			const drawnAt = WIDTHS.filter( ( w ) => reads.widths?.[ w ]?.[ target.id ] && ! reads.widths[ w ][ target.id ].missing );
+			const cssSlot = loopBody || state ? loopSlot : alikeSlot( { slot: loopSlot, prop, targets: rec.targets, reads, widths: drawnAt } );
 			const staticSet = /:nth-of-type\(/.test( cssSlot ) && ! loopBody && ! state && rec.targets.some( ( t ) => t.id !== target.id && LOOSE( t.slot ) === LOOSE( target.slot ) && t.slot !== target.slot );
 			if ( /:nth-of-type\(/.test( cssSlot ) && ! staticSet ) {
 				refuse( r, `${ target.slot } names one copy of a repeated part; a rule there would style that copy alone` );
 				continue;
 			}
-			cssSlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a loop the draft draws alike in every copy; written as a rule on every copy (${ cssSlot })` );
+			cssSlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ cssSlot })` );
 			if ( undefined === pseudo ) {
 				refuse( r, `the state ${ state } has no CSS pseudo-class` );
 				continue;

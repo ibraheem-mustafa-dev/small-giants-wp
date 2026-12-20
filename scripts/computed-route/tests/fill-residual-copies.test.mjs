@@ -99,6 +99,20 @@ test( 'MUST FAIL: a fixed set of parts is written one rule per copy, copies shar
 	assert.match( text, /nth-of-type\(3\) \{ outline-style: solid; \}/ );
 } );
 
+test( 'MUST FAIL: copies the draft writes out one by one and draws alike take one rule on the class, never the sample\'s row number', () => {
+	const same = copyWorld( 'outline-style', [ 'solid', 'solid', 'solid' ] );
+	const a = runList( same.w, same.rows, { facts: null } );
+	assert.deepEqual( a.refused, [] );
+	assert.deepEqual( a.rules.map( ( r ) => r.part ), [ ITEM ] );
+	// Only one copy has a row: the others read the same value and are the block's default in the sample.
+	const one = copyWorld( 'outline-style', [ 'solid', 'solid' ] );
+	assert.deepEqual( runList( one.w, [ one.rows[ 1 ] ], { facts: null } ).rules.map( ( r ) => r.part ), [ ITEM ] );
+	// Copies that part at one width only keep their positions.
+	const part = copyWorld( 'outline-style', [ 'solid', 'solid' ] );
+	part.w.reads.widths[ 375 ][ `0:${ copySlot( 2 ) }` ] = read( { 'outline-style': 'dashed' }, 50 );
+	assert.deepEqual( runList( part.w, [ part.rows[ 0 ] ], { facts: null } ).rules.map( ( r ) => r.part ), [ copySlot( 1 ) ] );
+} );
+
 test( 'MUST FAIL: a body of a sc-for loop is never a fixed set, whatever its copies read', () => {
 	const loop = copyWorld( 'padding-left', [ '4px', '9px', '14px' ] );
 	const r = runList( loop.w, loop.rows, { facts: facts( { same: false } ) } );
