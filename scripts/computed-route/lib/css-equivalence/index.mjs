@@ -14,7 +14,7 @@ import { calSameBox } from '../fill-same-box.mjs';
 import { equivalentRows } from '../db.mjs';
 import { sameCanonical, canonical } from './values.mjs';
 import { inertVerdict } from './inert.mjs';
-import { paintAt, measuredHomes, discoveredWrite, WIDTHS } from './effect.mjs';
+import { paintAt, measuredHomes, discoveredWrite, zeroHome, WIDTHS } from './effect.mjs';
 
 export { timingHome, TIMING_LONGHANDS } from './effect.mjs';
 
@@ -106,6 +106,11 @@ export function consult( input, ctx ) {
 		return { verdict: 'write', writes: [ { attr: hit.attr, value: hit.value, merge: 'replace' } ], layer: 4, detail, layers: [ ...layers, `4 effect: ${ detail }` ] };
 	}
 	const homes = measuredHomes( cal, { slot, prop: canon, state, anyIndex } );
+	const nil = hit ? null : zeroHome( { calibration: cal, db: ctx.db, homes, prop: canon, perWidth, state } );
+	if ( nil ) {
+		const detail = `${ nil.attr }=${ nil.value } paints ${ canon } ${ text( perWidth ) } on this element: a zero is zero whatever the setting emits from it (calibration measured the setting reaching ${ canon } here)`;
+		return { verdict: 'write', writes: [ { attr: nil.attr, value: nil.value, merge: 'replace' } ], layer: 4, detail, layers: [ ...layers, `4 effect: ${ detail }` ] };
+	}
 	const conditional = equivalentRows( ctx.db, canon );
 	const effectLine = [
 		hit?.ambiguous ? `${ hit.ambiguous.join( ', ' ) } all paint the draft's value, so none is chosen` : null,

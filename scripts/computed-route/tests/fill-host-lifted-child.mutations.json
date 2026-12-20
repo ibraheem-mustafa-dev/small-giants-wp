@@ -1,0 +1,38 @@
+[
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "! liftedChild( { m, finder: nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder, parts: partKeys( n ) } )",
+  "replace": "true",
+  "why": "a child drawn in another part of the block blocks the host"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "if ( parts.has( x.key ) ) {\n\t\t\treturn true;",
+  "replace": "if ( false ) {\n\t\t\treturn true;",
+  "why": "no child is ever lifted"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "'' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) ).map( ( t ) => t.finder.tpl ) );",
+  "replace": "'tpl' === finderKind( t.finder ) ).map( ( t ) => t.finder.tpl ) );",
+  "why": "the node's own element counts as a part, so a child outside every part is lifted"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "&& 'boolean' !== attrRow( valueDb, block, attr )?.attr_type )",
+  "replace": ")",
+  "why": "an on/off setting counts among the properties the host reads"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "rootProps( cal ), valueProps( cal, band, n.name ) );",
+  "replace": "rootProps( cal ) );",
+  "why": "the host reads every property"
+ },
+ {
+  "file": "lib/part-derive.mjs",
+  "find": "[ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( slot ) ) && 'boolean'",
+  "replace": "[ s.slot ?? '' ] ).some( ( x ) => true ) && 'boolean'",
+  "why": "the host reads what the settings of every part paint"
+ }
+]

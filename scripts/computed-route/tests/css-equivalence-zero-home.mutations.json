@@ -1,0 +1,62 @@
+[
+ {
+  "file": "lib/css-equivalence/effect.mjs",
+  "find": "1 !== own.length ||",
+  "replace": "0 === own.length ||",
+  "why": "several settings reaching the longhand are still written"
+ },
+ {
+  "file": "lib/css-equivalence/effect.mjs",
+  "find": "if ( state || ! widths.length ||",
+  "replace": "if ( ! widths.length ||",
+  "why": "a state look's zero is written to the rest-state setting"
+ },
+ {
+  "file": "lib/css-equivalence/effect.mjs",
+  "find": "'string' === row.attr_type && ! row.is_responsive &&",
+  "replace": "",
+  "why": "a tiered or object setting takes the plain zero"
+ },
+ {
+  "file": "lib/css-equivalence/effect.mjs",
+  "find": "painted.length && painted.every( ( p ) => names.includes( p ) )",
+  "replace": "painted.length",
+  "why": "a setting that paints other properties takes the zero"
+ },
+ {
+  "file": "lib/css-equivalence/effect.mjs",
+  "find": "widths.every( ( w ) => sameCanonical( canonicalName( prop ), perWidth[ w ], '0px' ) )",
+  "replace": "widths.some( ( w ) => sameCanonical( canonicalName( prop ), perWidth[ w ], '0px' ) )",
+  "why": "one zero width is enough"
+ },
+ {
+  "file": "lib/fill-switch-held.mjs",
+  "find": "if ( state ) {\n\t\treturn null;",
+  "replace": "if ( false ) {\n\t\treturn null;",
+  "why": "a state look is held by the rest-state setting"
+ },
+ {
+  "file": "lib/fill-switch-held.mjs",
+  "find": "attributes?.[ s.switch ] === s.value &&",
+  "replace": "",
+  "why": "the switch need not be on"
+ },
+ {
+  "file": "lib/fill-switch-held.mjs",
+  "find": "! s.state && slots.some(",
+  "replace": "slots.some(",
+  "why": "a hover-only setting holds the rest look"
+ },
+ {
+  "file": "lib/fill-switch-held.mjs",
+  "find": "endsWith( slot, s.targetSelector ) )",
+  "replace": "true )",
+  "why": "any slot is the switch's target part"
+ },
+ {
+  "file": "lib/fill-switch-held.mjs",
+  "find": "s.block === block &&",
+  "replace": "",
+  "why": "another block's switch holds it"
+ }
+]

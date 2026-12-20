@@ -12,6 +12,7 @@ import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
 import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, statesInitialOnly, statesSize } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
+import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
 import { gapAsChildMargin } from './fill-gap-margin.mjs';
 import { compareDR } from './fill-confirm.mjs';
@@ -348,6 +349,12 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		const lineDrawn = ! layer ? lineHeld( { node: st.flat[ rec.index ], slot: target.slot, property: prop, stated: draft } ) : null;
 		if ( lineDrawn ) {
 			settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ lineDrawn.attr } draws the draft's item line (the Separators setting)` } );
+			continue;
+		}
+		// A look a part switch draws onto this part (the circle round a trailing icon) is held by the look part's settings.
+		const switched = ! layer ? switchHeldBy( { cal, block: rec.name, attributes: st.flat[ rec.index ]?.attributes, slot: target.slot, prop } ) : null;
+		if ( switched ) {
+			settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ switched.attr } draws the draft's look here, since ${ switched.switch } is on` } );
 			continue;
 		}
 		// Spacing ownership (step 3): the parent's gap and the children's margins follow the rendered gaps.

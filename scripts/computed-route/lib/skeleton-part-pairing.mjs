@@ -648,6 +648,9 @@ function pairCore( { host, absorbed = [], kids, isNode = () => false, calibratio
 			let cands = inLostButton( e ) ? [] : baseSets.get( e ).filter( ( g ) => ( ! up || up.inside.has( g.head ) ) && ( ! within || within.some( ( w ) => w.inside.has( g.head ) ) ) );
 			if ( carets.has( idOf( e ) ) ) {
 				cands = caretBox( e ) ? baseSets.get( e ).filter( ( g ) => summaries.some( ( sm ) => sm.inside.has( g.head ) ) && ( ! up || up.inside.has( g.head ) || ! summaries.some( ( sm ) => sm.inside.has( up.head ) ) ) ) : cands.filter( iconOnly );
+				// The wordless ring the draft draws round a plain row's arrow (the loop's copy that opens nothing) is a painted mark whose
+				// own look is the ring; the block's part for that arrow is the box that holds only its icon, so the ring is read there (a box that holds a picture is the row's photo, never this ring's).
+				! cands.length && 'mark' === kind && ( cands = groups.filter( ( g ) => 'box' === g.kind && ! g.pseudo && iconOnly( g ) && ! [ ...g.inside ].some( ( h ) => 'picture' === model.groups.get( h )?.kind ) && g.level === chain.get( e ).length && suits( e, g ) && ( ! up || up.inside.has( g.head ) ) ) );
 			}
 			// The part an element prints the content of is its part wherever the draft's boxes put it.
 			! cands.length && printing.has( idOf( e ) ) && ( cands = baseSets.get( e ) );

@@ -136,6 +136,10 @@ export const COVERAGE_WRITES = [
 
 const count = ( list ) => list.reduce( ( a, n ) => a + 1 + count( n.innerBlocks || [] ), 0 );
 
+// A conservation row for an element absorbed into its host block: one the block's settings do not read yet (`host-unread`), or one
+// a per-site decision keeps (`class: 'site-decision'`, `was: 'host-unread'`): the block's part for it is paired the same either way.
+export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || 'host-unread' === x.was ) && !! x.host;
+
 // o: { inventory, facts, surface, surfaceKind, surfaceName, built (the client's own built post for this surface, from
 // sites/<client>/build/skeleton/built-surfaces.json), motion (template keys whose own animation loops a translate), clientDecisions, picks ({ key: decision }), calKeys (slug ->
 // calibration element keys), calSettings (slug -> the calibration's settings with their slots), states (the surface's handoff
@@ -943,7 +947,7 @@ export function proposeSkeleton( { inventory, facts, surface, surfaceKind = null
 	// and is read as the block's part (lib/skeleton-removed-consumers.mjs).
 	const removedRead = removedConsumers( { cfg: R.removedConsumers, nodes: refNodes, m, rowOf, has: ( block, setting ) => !! facts.attr( block, setting ) } );
 	removedRead.notes.forEach( ( n ) => rowOf[ n.key ] && ( rowOf[ n.key ].slotNotes = [ ...( rowOf[ n.key ].slotNotes || [] ), n.note ] ) );
-	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( ( x ) => 'host-unread' === x.class && x.host );
+	const unread = conservationRows( { inventory, proposal: { rows }, skeleton, view, calibration } ).rows.filter( absorbedIntoHost );
 	// The picture a card's reveal layer draws is read from the draft element (the card's REVEAL_IMAGE_SLOT), so Fill writes its attachment to the cursor field's Image setting.
 	for ( const { layer, card, image } of revealLayers ) {
 		const node = refNodes.get( card.key );

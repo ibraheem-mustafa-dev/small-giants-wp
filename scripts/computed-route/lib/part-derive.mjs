@@ -20,7 +20,8 @@
 //   host     for a block with no band setting, the element of its own markup its children render in (in the look, the last
 //            own element before another block's root): the nearest draft element holding every child node's element when it lies
 //            inside the node's own; when the children sit directly in the node's own element (the draft draws root and host
-//            as one box), that element, its read dropping every property a root setting paints, so each is written once.
+//            as one box), that element, its read dropping every property a root setting paints and keeping only the properties
+//            a host setting paints, so each is written once and a property no setting of the host paints stays the root's.
 //   holder   a part of the block's own markup that lays out other parts a finder reads (the grid a field's tiles sit in): a
 //            calibrated slot with two or more direct child slots read at exact draft elements, read at the nearest draft element
 //            holding them all when it lies inside the node's own (one read part says nothing of what lays it out). Where that is the node's own
@@ -42,6 +43,7 @@ import { calSameBox } from './fill-same-box.mjs';
 import { finderKind } from './fill-skeleton.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
 import { markRules } from './fill-form-behaviour.mjs';
+import { attrRow, openDb } from './db.mjs';
 import { GRAPHIC_TAGS, graphicFinder, markFinder, wrapperFinder } from './part-derive-finders.mjs';
 import { shopPartTargets } from './part-derive-shop.mjs';
 
@@ -142,6 +144,23 @@ function holderOf( m, keys ) {
 	return chains[ 0 ].find( ( k ) => chains.every( ( c ) => c.includes( k ) ) ) ?? null;
 }
 
+// The draft elements a node reads at its own parts (the tpl finders of its slot targets).
+export const partKeys = ( n ) => new Set( n.targets.filter( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) ).map( ( t ) => t.finder.tpl ) );
+
+// Whether a child node's draft element lies inside an element its parent node reads at a part of its own (`parts`: partKeys): the
+// block draws that child there, outside the markup its other children render in. A child named by a selector finder (a run of icons
+// read by the `data-dc-tpl` of its first link) is found through the last template number the selector names.
+export function liftedChild( { m, finder, parts } ) {
+	const tpl = 'string' === typeof finder ? [ ...finder.matchAll( /data-dc-tpl="(\d+)"/g ) ].at( -1 )?.[ 1 ] : null;
+	const at = tpl ? m?.els?.find( ( e ) => String( e.tpl ) === tpl ) : null;
+	for ( let x = at ? m.byKey[ at.parentKey ] : null; x; x = m.byKey[ x.parentKey ] ) {
+		if ( parts.has( x.key ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
 // The element of a block's own markup its children render in: in the look, the own path just before a step that is another
 // block's root (`.sgs-<name>` for a block `sgs/<name>` isBlock knows). null when the children render in the root, in more than
 // one place, or the look draws none.
@@ -162,6 +181,14 @@ export function childHost( cal, block, isBlock ) {
 // The longhands a block's settings paint at a slot (the root by default).
 const slotProps = ( cal, slot = '' ) => [ ...new Set( Object.values( cal?.settings || {} ).filter( ( s ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( slot ) ) ).flatMap( ( s ) => paintedProps( s ).flatMap( ( x ) => longhandsOf( x ) ) ) ) ];
 const rootProps = ( cal ) => slotProps( cal, '' );
+
+// The longhands the settings that take a value paint at a slot: an on/off setting (a boolean) paints one fixed value, so it cannot
+// carry the draft's, and the part that holds it does not hold the draft's value for that property either.
+let valueDb = null;
+const valueProps = ( cal, slot, block ) => {
+	valueDb ??= openDb();
+	return [ ...new Set( Object.entries( cal?.settings || {} ).filter( ( [ attr, s ] ) => ( s.slots?.length ? s.slots : [ s.slot ?? '' ] ).some( ( x ) => LOOSE( x ) === LOOSE( slot ) ) && 'boolean' !== attrRow( valueDb, block, attr )?.attr_type ).flatMap( ( [ , s ] ) => paintedProps( s ).flatMap( ( x ) => longhandsOf( x ) ) ) ) ];
+};
 
 // The holder slots of a node: [ { slot, kids } ] for each calibrated slot that has two or more direct child slots read at
 // exact draft elements (`kids`: those elements' keys). targets: the node's targets (lib/fill-skeleton.mjs::skeletonNodes).
@@ -279,20 +306,24 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 		const band = cal.contentBand || host;
 		if ( band && ! taken.has( LOOSE( band ) ) && ! calSameBox( cal, '', band ) && m ) {
 			const kind = host ? 'host' : 'band';
-			const kids = n.children.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) ).map( ( f ) => f.tpl );
+			// A child the block draws in another part of its own (the drawer's icon group, lifted into the top row) is not in the host.
+			const inBand = n.children.filter( ( i ) => ! liftedChild( { m, finder: nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder, parts: partKeys( n ) } ) );
+			const kids = inBand.map( ( i ) => nodes[ i ]?.targets.find( ( t ) => '' === t.slot )?.finder ).filter( ( f ) => f && 'tpl' === finderKind( f ) ).map( ( f ) => f.tpl );
 			const held = n.node?.draftItemHolder;
 			if ( own && held && ! n.children.length ) {
 				// A block that holds its items in a setting has no child node to anchor its band on: the skeleton names the draft element
 				// holding the items (`draftItemHolder`), and that element is the band when it lies inside the block's own element.
 				( 'tpl' !== finderKind( held ) || ( held.tpl !== own && holderOf( m, [ held.tpl, own ] ) === own ) ) && add( band, held, kind );
-			} else if ( ! own || ! kids.length || kids.length !== n.children.length ) {
-				kids.length !== n.children.length && own && notes.push( `${ n.name } #${ n.index }: its ${ host ? 'child host' : 'content band' } is not derived, since a child node names no exact draft element` );
+			} else if ( ! own || ! kids.length || kids.length !== inBand.length ) {
+				kids.length !== inBand.length && own && notes.push( `${ n.name } #${ n.index }: its ${ host ? 'child host' : 'content band' } is not derived, since a child node names no exact draft element` );
 			} else {
 				const holder = holderOf( m, kids );
 				if ( holder && holder !== own && ! kids.includes( holder ) && holderOf( m, [ holder, own ] ) === own ) {
 					add( band, { tpl: holder }, kind );
 				} else if ( host && holder === own ) {
-					add( band, { tpl: own }, kind, rootProps( cal ) );
+					// The one box is the root's and the host's: the host keeps to what its own settings paint (`only`), so what only the root
+					// can hold (a z-index, an overflow the host's static box would not paint) stays a row of the root.
+					add( band, { tpl: own }, kind, rootProps( cal ), valueProps( cal, band, n.name ) );
 				}
 			}
 		}
