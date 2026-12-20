@@ -10,7 +10,7 @@ import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
-import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, statesInitialOnly } from './fill-part-pairing.mjs';
+import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, statesInitialOnly, statesSize } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
 import { gapAsChildMargin } from './fill-gap-margin.mjs';
@@ -489,8 +489,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		}
 		const fluid = fluidSamples( st, target, layer, prop );
 		// The draft elements this one's parts are judged by (lib/fill-part-pairing.mjs): the node's targets, their reads and the draft's parents.
-		const pairing = { targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null };
-		const asked = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );
+		const readOf = ( id, x ) => st.reads.widths?.[ x ]?.[ id ];
+		const pairing = { targets: rec.targets, sizers: statesSize( rec.targets, prop, declaredAll, readOf ), readAt: readOf, parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null };
+		const asked = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot, pairing.sizers ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );
 		const alternates = childHoldersFirst( asked, { ...pairing, readSlot: target.slot, prop } );
 		// The draft's value of a property on another of the node's elements, read at its calibrated slot (a per-device mode is
 		// checked against all of them, lib/resolve.mjs::resolveDiscovered `drawnAt`); a painted layer is judged alone.
@@ -569,7 +570,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				const c = cal?.settings?.[ w.attr ];
 				return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );
 			} ) : [];
-			const reach = ( w ) => ( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], widths: READ_WIDTHS } );
+			const reach = ( w ) => ( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: readOf, widths: READ_WIDTHS } );
 			// The part inherits the value of the element the setting sits on (lib/fill-text-home.mjs::inheritsHome): that element's own read holds it.
 			if ( reached.length && reached.length === res.writes.length && reached.every( ( w ) => inheritsHome( reach( w ) ) ) ) {
 				settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ reached.map( ( w ) => w.attr ).join( ', ' ) } sits on the element this part inherits the value from` } );

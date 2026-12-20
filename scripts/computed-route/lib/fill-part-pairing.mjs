@@ -12,6 +12,7 @@ import { defaultPaint, calibratedContext, INHERITED } from './fill-prop.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
 import { paintAt } from './css-equivalence/effect.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { reachedBy, paintedProps, initialOf, longhandsOf } from './css-families.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
@@ -181,12 +182,21 @@ export function contentPartHomes( { cal, own, prop, targets = [] } ) {
 	return inner.map( ( p ) => raw.find( ( r ) => LOOSE( r ) === p && r.startsWith( `${ own } > ` ) ) ?? raw.find( ( r ) => LOOSE( r ) === p ) ?? p );
 }
 
+// The targets whose own draft element states `prop` at any width. A target the route derived for a box around a drawing
+// (lib/part-derive.mjs, `wrapper`) reads an element the draft leaves unsized: it claims no size of that box. Each comes with `sizes`,
+// the px its element is drawn at on that axis at each width (readAt: ( id, width ) => the read).
+export const statesSize = ( targets, prop, declared, readAt = () => null ) => targets
+	.filter( ( t ) => Object.values( declared ?? {} ).some( ( at ) => ! /^(auto)?$/.test( String( at?.[ t.id ]?.[ prop ] ?? '' ).trim() ) ) )
+	.map( ( t ) => ( { ...t, sizes: Object.fromEntries( WIDTHS.map( ( w ) => [ w, parseFloat( readAt( t.id, w )?.styles?.[ prop ] ) ] ).filter( ( [ , px ] ) => Number.isFinite( px ) ) ) } ) );
+
 // The size of an element the block draws filling a box of its own: the svg at 100% of its icon box, the initials at 100% of the avatar.
 // The setting sizes the box and the element follows it, so the draft's one element (the icon alone) is the box too. Returns the slot of
 // the nearest box above `own` whose size on that axis a setting paints, every step up to it measured at 100% of the one above, or []
-// when a setting paints the element itself, when the draft has an element of its own on the way, or when a step does not fill its box.
+// when a setting paints the element itself, when the draft sizes an element of its own on the way, or when a step does not fill its box.
 // Written on the element alone (a rule on the svg), the box keeps its own size round it: an 18px icon in a 24px box made the basket
-// button 4px wider than the draft's. `targets`: the node's targets (each { slot }).
+// button 4px wider than the draft's. Where several elements fill one box at different sizes (a menu button's two 22px lines and its
+// 16px one), the box takes the largest and a smaller one keeps a size of its own. `targets`: the node's targets (each { slot }) whose own draft element states
+// that size, with the `sizes` it is drawn at (statesSize).
 export function filledPartHomes( { cal, own, prop, targets = [] } ) {
 	const part = LOOSE( own ?? '' );
 	if ( '' === part || part.includes( '::' ) || ! /^(width|height)$/.test( prop ?? '' ) ) {
@@ -199,13 +209,15 @@ export function filledPartHomes( { cal, own, prop, targets = [] } ) {
 		const at = WIDTHS.map( ( w ) => paintAt( cal, p, prop, w )?.value ).filter( ( v ) => undefined !== v );
 		return at.length > 0 && at.every( ( v ) => '100%' === String( v ).trim() );
 	};
+	const mine = targets.find( ( t ) => t.slot === own )?.sizes ?? {};
+	const larger = ( t ) => Object.entries( t.sizes ?? {} ).some( ( [ w, px ] ) => px > mine[ w ] + PX_TOL );
 	for ( let at = String( own ); ! painted( at ) && fills( at ) && at.includes( ' > ' ); ) {
 		at = at.slice( 0, at.lastIndexOf( ' > ' ) );
 		if ( targets.some( ( t ) => LOOSE( t.slot ?? '' ) === LOOSE( at ) ) ) {
 			return [];
 		}
 		if ( painted( at ) ) {
-			return [ at ];
+			return targets.some( ( t ) => larger( t ) && filledPartHomes( { cal, own: t.slot, prop, targets: targets.map( ( { slot } ) => ( { slot } ) ) } ).includes( at ) ) ? [] : [ at ];
 		}
 	}
 	return [];
@@ -217,7 +229,7 @@ export function filledPartHomes( { cal, own, prop, targets = [] } ) {
 // takes any read, except a layout mode (LAYOUT_MODE) read from an element below the root when calibration measured the setting
 // painting the root: a reviewer avatar's `display: flex` would make the whole block a flex row. A setting calibrated at a part
 // (a post grid's `layout` at its inner list) is not this rule's.
-export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, targets = [], readAt = () => null, parentOf = null } ) {
+export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, targets = [], sizers = targets, readAt = () => null, parentOf = null } ) {
 	const row = attrsFor( db, block ).find( ( r ) => r.attr_name === attr );
 	const element = row?.css_element;
 	if ( ! element || 'wrapper' === element ) {
@@ -234,7 +246,7 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 		return null;
 	}
 	// The draft's element is the box the setting sizes: the block draws it filling that box.
-	if ( filledPartHomes( { cal, own: readSlot, prop, targets } ).some( ( h ) => ( cal?.settings?.[ attr ]?.slots ?? [ cal?.settings?.[ attr ]?.slot ] ).some( ( s ) => LOOSE( s ?? '' ) === LOOSE( h ) ) ) ) {
+	if ( filledPartHomes( { cal, own: readSlot, prop, targets: sizers } ).some( ( h ) => ( cal?.settings?.[ attr ]?.slots ?? [ cal?.settings?.[ attr ]?.slot ] ).some( ( s ) => LOOSE( s ?? '' ) === LOOSE( h ) ) ) ) {
 		return null;
 	}
 	// Calibration measured the setting itself painting the read element, a part below the root (its own slot; a part setting

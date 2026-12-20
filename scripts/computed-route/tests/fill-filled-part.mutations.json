@@ -1,8 +1,11 @@
 [
-	{"file": "lib/fill-part-pairing.mjs", "find": "'100%' === String( v ).trim() );\n\t};\n\tfor ( let at", "replace": "true );\n\t};\n\tfor ( let at", "why": "an element with a size of its own takes the box's setting"},
+	{"file": "lib/fill-part-pairing.mjs", "find": "return at.length > 0 && at.every( ( v ) => '100%' === String( v ).trim() );", "replace": "return true;", "why": "an element with a size of its own takes the box's setting"},
 	{"file": "lib/fill-part-pairing.mjs", "find": "! painted( at ) && fills( at ) && at.includes( ' > ' ); ) {", "replace": "fills( at ) && at.includes( ' > ' ); ) {", "why": "an element a setting sizes is sent to its box's setting"},
 	{"file": "lib/fill-part-pairing.mjs", "find": "( s ) => ! s.state && paintedProps( s ).includes( prop ) ).flatMap( slotsOf )", "replace": "( s ) => paintedProps( s ).includes( prop ) ).flatMap( slotsOf )", "why": "a hover size counts as the box's resting size"},
 	{"file": "lib/fill-part-pairing.mjs", "find": "if ( targets.some( ( t ) => LOOSE( t.slot ?? '' ) === LOOSE( at ) ) ) {\n\t\t\treturn [];", "replace": "if ( false ) {\n\t\t\treturn [];", "why": "a box the draft draws as its own element takes the inner element's size"},
-	{"file": "lib/fill-part-pairing.mjs", "find": "if ( filledPartHomes( { cal, own: readSlot, prop, targets } ).some( ( h ) =>", "replace": "if ( false && filledPartHomes( { cal, own: readSlot, prop, targets } ).some( ( h ) =>", "why": "the box's setting counts as another part's, and the size stays Custom CSS"},
-	{"file": "lib/fill-resolve-state.mjs", "find": "\tif ( filled.length ) {\n\t\treturn filled;", "replace": "\tif ( false ) {\n\t\treturn filled;", "why": "the size is never asked of the box"}
+	{"file": "lib/fill-part-pairing.mjs", "find": "if ( filledPartHomes( { cal, own: readSlot, prop, targets: sizers } ).some( ( h ) =>", "replace": "if ( false && filledPartHomes( { cal, own: readSlot, prop, targets: sizers } ).some( ( h ) =>", "why": "the box's setting counts as another part's, and the size stays Custom CSS"},
+	{"file": "lib/fill-resolve-state.mjs", "find": "\tif ( filled.length ) {\n\t\treturn filled;", "replace": "\tif ( false ) {\n\t\treturn filled;", "why": "the size is never asked of the box"},
+	{"file": "lib/fill-resolve-element.mjs", "find": "sizers: statesSize( rec.targets, prop, declaredAll, readOf )", "replace": "sizers: rec.targets", "why": "a box the route derived round the drawing, which the draft leaves unsized, keeps the size off the box"},
+	{"file": "lib/fill-part-pairing.mjs", "find": "! /^(auto)?$/.test( String( at?.[ t.id ]?.[ prop ] ?? '' ).trim() )", "replace": "false", "why": "a box the draft sizes itself takes the size of the element inside it"},
+	{"file": "lib/fill-part-pairing.mjs", "find": "px > mine[ w ] + PX_TOL", "replace": "false", "why": "two elements of different sizes fill one box, the first gives it its size and the other's is lost"}
 ]

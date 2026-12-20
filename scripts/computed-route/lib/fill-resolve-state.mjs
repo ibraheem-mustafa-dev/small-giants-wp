@@ -100,7 +100,7 @@ const ownBox = ( cal, own, part ) => part === `${ own }::before` || part === `${
 // element's own business (its own reading finds the setting: the glyph's size setting, measured on the glyph and the svg the
 // draft reads, is never the disc's), and a part of its own box with no element of its own in the draft (a label's `::after`
 // layer, an icon's shape) is not. Any other property tries none.
-export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) {
+export function alternateSlots( cal, prop, draft = {}, apart = null, own = '', sizers = ( apart || [] ).map( ( slot ) => ( { slot } ) ) ) {
 	// A layout setting calibration discovered painting display sits on the element laying out the children. A hide
 	// (display:none at any width) stays on the element's own slot: the layout element is not the one the draft hides.
 	if ( 'display' === prop ) {
@@ -120,7 +120,7 @@ export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) 
 		return content;
 	}
 	// The size of an element the block draws filling a box a setting sizes (filledPartHomes) is asked of that box.
-	const filled = apart && own ? filledPartHomes( { cal, own, prop, targets: apart.map( ( slot ) => ( { slot } ) ) } ) : [];
+	const filled = apart && own ? filledPartHomes( { cal, own, prop, targets: sizers } ) : [];
 	if ( filled.length ) {
 		return filled;
 	}

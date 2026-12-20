@@ -82,6 +82,16 @@ export function itemSlots( reads, part ) {
 	return Object.keys( out ).length ? out : stand;
 }
 
+// Whether a nested element can stand for its item on one edge: it fills the item's width and sits on that edge (within PX_TOL). An arrow
+// button inside a row does neither, so its own border is never the row's line.
+function onEdge( item, r, side ) {
+	if ( ! item?.rect || ! r?.rect || r.missing ) {
+		return false;
+	}
+	const at = ( x ) => ( 'top' === side ? x.rect.y : x.rect.y + x.rect.h );
+	return r.rect.w >= item.rect.w - PX_TOL && Math.abs( at( r ) - at( item ) ) <= PX_TOL;
+}
+
 // What an item draws on each side at one width: { top, bottom } (each a line or null). Its own element first; a nested element
 // that fills the item's width and sits on that edge (within PX_TOL) stands for the item where the item draws none.
 function itemEdges( reads, slot ) {
@@ -90,13 +100,8 @@ function itemEdges( reads, slot ) {
 	for ( const side of SIDES ) {
 		let line = edgeOf( own, side );
 		if ( ! line && own.rect ) {
-			const edge = 'top' === side ? own.rect.y : own.rect.y + own.rect.h;
 			for ( const [ s, r ] of Object.entries( reads ) ) {
-				if ( ! s.startsWith( `${ slot } > ` ) || ! r || r.missing || ! r.rect ) {
-					continue;
-				}
-				const at = 'top' === side ? r.rect.y : r.rect.y + r.rect.h;
-				if ( r.rect.w >= own.rect.w - PX_TOL && Math.abs( at - edge ) <= PX_TOL && ( line = edgeOf( r, side ) ) ) {
+				if ( s.startsWith( `${ slot } > ` ) && onEdge( own, r, side ) && ( line = edgeOf( r, side ) ) ) {
 					break;
 				}
 			}
@@ -174,9 +179,17 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, r
 		return out;
 	}
 	const perWidth = {};
+	// The slots that draw an item's edge: the items, and what stands for one on that edge at any width.
+	const carriers = { top: new Set(), bottom: new Set() };
 	for ( const [ w, tier ] of Object.entries( TIERS ) ) {
 		const reads = readsAt[ w ] ?? {};
 		const slots = itemSlots( reads, set.part );
+		for ( const item of Object.values( slots ) ) {
+			for ( const side of SIDES ) {
+				carriers[ side ].add( item );
+				Object.entries( reads ).forEach( ( [ s, r ] ) => s.startsWith( `${ item } > ` ) && onEdge( reads[ item ], r, side ) && carriers[ side ].add( s ) );
+			}
+		}
 		const items = Object.entries( slots ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ , slot ] ) => ( { x: reads[ slot ].rect?.x ?? 0, edges: itemEdges( reads, slot ) } ) );
 		if ( items.length ) {
 			perWidth[ tier ] = patternAt( items, rows );
@@ -214,12 +227,12 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, r
 	'between' === first.edges && 'edges' in value && delete value.edges;
 	json( value ) !== json( attributes[ set.attr ] ) && out.writes.push( { attr: set.attr, value, merge: 'replace' } );
 	out.decided = { [ set.attr ]: value };
-	out.line = { attr: set.attr, part: set.part, side: first.side, edges: first.edges, line: first.line, widths: Object.fromEntries( Object.entries( perWidth ).map( ( [ t, p ] ) => [ t, p.none ? null : p.line ] ) ) };
+	out.line = { attr: set.attr, part: set.part, side: first.side, edges: first.edges, line: first.line, slots: [ ...carriers[ first.side ] ], widths: Object.fromEntries( Object.entries( perWidth ).map( ( [ t, p ] ) => [ t, p.none ? null : p.line ] ) ) };
 	return out;
 }
 
-// Whether a resting border row (`border-bottom-width`, `-style` or `-color` on a slot in or under an item) is what the node's line
-// setting draws: the row's side is the side the line was read on (either side for `between`, which is one line a side apart) and
+// Whether a resting border row (`border-bottom-width`, `-style` or `-color` on an item, or on what stands for it on that edge) is what
+// the node's line setting draws: the row's side is the side the line was read on (either side for `between`, which is one line a side apart) and
 // every stated value is the line's at that width. `stated`: { <width>: value }.
 export function lineHeld( { node, slot, property, stated } ) {
 	const held = LINES.get( node );
@@ -231,8 +244,7 @@ export function lineHeld( { node, slot, property, stated } ) {
 	if ( side !== held.side ) {
 		return null;
 	}
-	const re = new RegExp( `(?:^|[\\s>])\\.${ held.part.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }:nth-of-type\\(\\d+\\)(?: > |$)` );
-	if ( ! re.test( slot ) ) {
+	if ( ! held.slots.includes( slot ) ) {
 		return null;
 	}
 	const ok = Object.entries( stated ).every( ( [ w, v ] ) => {

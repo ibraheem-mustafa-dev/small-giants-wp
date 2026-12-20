@@ -85,7 +85,7 @@ test( 'MUST FAIL: the residual pass settles a border row the setting draws, and 
 	const node = {};
 	const r = run( widths( list( Array( 3 ).fill( { bottom: LINE } ) ) ) );
 	LINES.set( node, r.line );
-	const held = ( property, stated, slot = LINK( 1 ) ) => lineHeld( { node, slot, property, stated } );
+	const held = ( property, stated, slot = ITEM( 1 ) ) => lineHeld( { node, slot, property, stated } );
 	assert.deepEqual( held( 'border-bottom-width', { 1440: '1px', 768: '1px', 375: '1px' } ), { attr: 'separators' } );
 	assert.deepEqual( held( 'border-bottom-style', { 1440: 'solid' } ), { attr: 'separators' } );
 	assert.deepEqual( held( 'border-bottom-color', { 1440: 'rgba(255, 255, 255, 0.08)' } ), { attr: 'separators' } );
@@ -94,6 +94,23 @@ test( 'MUST FAIL: the residual pass settles a border row the setting draws, and 
 	assert.equal( held( 'border-top-width', { 1440: '1px' } ), null, 'the other side is not the line' );
 	assert.equal( held( 'border-bottom-width', { 1440: '1px' }, '.sgs-icon-list' ), null, 'a border on the list is not an item line' );
 	assert.equal( lineHeld( { node: {}, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 1440: '1px' } } ), null, 'a node with no line written holds nothing' );
+} );
+
+// Mama's drawer (trial c3): the round arrow button at the end of a row has a 2px border like the line between the rows, and lost its
+// bottom edge to the Separators setting.
+test( 'MUST FAIL: only the item, or what fills its width on that edge, is the line: an arrow button in the row keeps its own border', () => {
+	const reads = {};
+	const ARROW = `${ LINK( 1 ) } > .sgs-icon-list__arrow`;
+	for ( let k = 1; k <= 3; k++ ) {
+		reads[ ITEM( k ) ] = item( { y: ( k - 1 ) * 49 } );
+		reads[ LINK( k ) ] = item( { bottom: LINE, y: ( k - 1 ) * 49 } );
+	}
+	reads[ ARROW ] = { ...item( { bottom: LINE } ), rect: { ...item( {} ).rect, w: 32 } };
+	const node = {};
+	LINES.set( node, run( widths( reads ) ).line );
+	const held = ( slot ) => lineHeld( { node, slot, property: 'border-bottom-width', stated: { 1440: '1px' } } );
+	assert.deepEqual( held( LINK( 1 ) ), { attr: 'separators' } );
+	assert.equal( held( ARROW ), null );
 } );
 
 test( 'negative control: uneven, mixed or unmapped lines write nothing', () => {
@@ -123,8 +140,8 @@ test( 'negative control: a width where the setting draws no line holds no border
 	const node = {};
 	const some = list( Array( 3 ).fill( { bottom: LINE } ) );
 	LINES.set( node, run( { 1440: some, 768: some, 375: list( Array( 3 ).fill( {} ) ) } ).line );
-	assert.deepEqual( lineHeld( { node, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 1440: '1px' } } ), { attr: 'separators' } );
-	assert.equal( lineHeld( { node, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 375: '1px' } } ), null );
+	assert.deepEqual( lineHeld( { node, slot: ITEM( 1 ), property: 'border-bottom-width', stated: { 1440: '1px' } } ), { attr: 'separators' } );
+	assert.equal( lineHeld( { node, slot: ITEM( 1 ), property: 'border-bottom-width', stated: { 375: '1px' } } ), null );
 } );
 
 test( 'negative control: a block without the setting, one without the outer-lines choice, and a value already held write no duplicate', () => {
@@ -173,6 +190,6 @@ test( 'MUST FAIL: a line\'s width is the length the draft\'s code declares, not 
 	const node = {};
 	LINES.set( node, run( declared( '1.75px' ) ).line );
 	for ( const v of [ '1px', '1.75px' ] ) {
-		assert.ok( lineHeld( { node, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 1440: v } } ), `a border row stating ${ v } is the line as written` );
+		assert.ok( lineHeld( { node, slot: ITEM( 1 ), property: 'border-bottom-width', stated: { 1440: v } } ), `a border row stating ${ v } is the line as written` );
 	}
 } );

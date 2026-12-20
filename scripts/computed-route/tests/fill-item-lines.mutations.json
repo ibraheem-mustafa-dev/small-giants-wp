@@ -37,8 +37,8 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "r.rect.w >= own.rect.w - PX_TOL && Math.abs( at - edge ) <= PX_TOL && ",
-  "replace": "",
+  "find": "return r.rect.w >= item.rect.w - PX_TOL && Math.abs( at( r ) - at( item ) ) <= PX_TOL;",
+  "replace": "return true;",
   "why": "a nested element anywhere in the item stands for the item's line"
  },
  {
@@ -103,7 +103,7 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "if ( ! re.test( slot ) ) {",
+  "find": "if ( ! held.slots.includes( slot ) ) {",
   "replace": "if ( false ) {",
   "why": "a border on the list itself is taken as an item line"
  },
