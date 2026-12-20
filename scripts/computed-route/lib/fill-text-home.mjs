@@ -1,12 +1,16 @@
-// A block whose words are printed by its parts takes a text property on the part, not on its root. A draft states such a property
-// on the element around the words (a menu's text case on the <nav>), so Fill reads it on the root as well as on the part the words
-// sit in. The part's setting holds it; a Custom CSS rule on the root would reach no words of the block's own and only leak into
-// what the block prints from elsewhere (a menu's panels, whose own words are set on their own blocks).
+// A block whose words are printed by its parts takes a text property on the part, not on its root or on a part that only holds
+// them. A draft states such a property on the element around the words (a menu's text case on the <nav>), so Fill reads it on the
+// root and on the bar part that stands for that element as well as on the part the words sit in. The part's setting holds it; a
+// Custom CSS rule on the element around would reach no words of the block's own and only leak into what the block prints from
+// elsewhere (a menu's panels, whose own words are set on their own blocks and sit inside the bar's list).
 //
-// textHome( { db, rec, node, reads, target, cal, prop, state } )   the setting that holds the property for the root's words, or null:
-//   the property is a text property at rest, read on the root; at every width read the draft element has no words directly inside it
-//   (`textLines`, lib/fill-read-collect.mjs), or a part of this node reads those same words; and the node holds a setting painting that property on a part below the root that this
-//   node reads.
+// textHome( { db, rec, node, reads, target, cal, prop, state } )   what holds the property for the words under the target, or null:
+//   the property is a text property at rest, read on the target; at every width read the draft element has no words directly inside
+//   it (`textLines`, lib/fill-read-collect.mjs), or a part of this node reads those same words; and either
+//   - the node holds a setting painting that property on a part below the target that this node reads (the setting's attribute), or
+//   - for a part (not the root), every part inside it that holds words either has such a setting set on this node or shows the
+//     draft's value at every width with the block's own default paint (calibration's), so the rule would change none of them.
+//   The root's parts are every part of the node; a part's are the ones inside it (a menu bar's links).
 //
 // wordsReach( { cal, attr, prop, target, targets, readAt, widths } )   whether a text property read on a part a setting only
 //   reaches (an inherited value) is that setting's to hold: the part holds words of its own at every width it is read, the
@@ -20,14 +24,20 @@ import { LOOSE } from './resolve.mjs';
 import { paintedProps, isInherited } from './css-families.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 import { nests } from './fill-inherit-pin.mjs';
+import { defaultPaint } from './fill-prop.mjs';
+import { exactPaint } from './css-equivalence/tolerance.mjs';
 
 const isSet = ( v ) => undefined !== v && null !== v && '' !== v && ! ( 'object' === typeof v && ! Object.keys( v ).length );
 
+const NO_HOLD = 'the default paint of the parts below it';
+
 export function textHome( { db, rec, node, reads, target, cal, prop, state = null } ) {
-	if ( state || '' !== ( target?.slot ?? '' ) || ! INHERITED.includes( prop ) ) {
+	const slot = String( target?.slot ?? '' );
+	const root = '' === slot;
+	if ( state || ! INHERITED.includes( prop ) || ( ! root && ( slot.startsWith( '>' ) || /::/.test( slot ) ) ) ) {
 		return null;
 	}
-	const below = rec.targets.filter( ( t ) => t.slot );
+	const below = rec.targets.filter( ( t ) => t.slot && ( root || ( ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) && nests( slot, t.slot ) ) ) );
 	const at = Object.values( reads.widths || {} ).filter( ( w ) => w?.[ target.id ] && ! w[ target.id ].missing );
 	const onPart = ( w ) => ! w[ target.id ].textLines || below.some( ( t ) => w[ t.id ] && ! w[ t.id ].missing && w[ t.id ].words === w[ target.id ].words );
 	if ( ! at.length || ! at.every( onPart ) ) {
@@ -38,7 +48,23 @@ export function textHome( { db, rec, node, reads, target, cal, prop, state = nul
 		const c = cal?.settings?.[ r.attr_name ];
 		return c && isSet( node.attributes?.[ r.attr_name ] ) && ( c.slots || [ c.slot ] ).some( ( p ) => p && parts.has( LOOSE( p ) ) );
 	} );
-	return home?.attr_name ?? null;
+	if ( home || root ) {
+		return home?.attr_name ?? null;
+	}
+	return partsHold( { node, reads, below, cal, prop } ) ? NO_HOLD : null;
+}
+
+// Whether every part in `below` that holds words in the draft keeps the draft's value of `prop` without a rule on the part above it:
+// a setting this node holds paints the property on it, or the block's calibrated default paint of the part is the draft's value at
+// every width the part is read. A part with no recorded default is not held.
+function partsHold( { node, reads, below, cal, prop } ) {
+	const words = ( t ) => Object.values( reads.widths || {} ).some( ( w ) => w?.[ t.id ] && ! w[ t.id ].missing && /[\p{L}\p{N}]/u.test( String( w[ t.id ].words ?? '' ) ) );
+	const set = ( t ) => Object.entries( cal?.settings ?? {} ).some( ( [ attr, o ] ) => ! o.state && isSet( node.attributes?.[ attr ] ) && paintedProps( o ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( p ) => p && LOOSE( p ) === LOOSE( t.slot ) ) );
+	const shown = below.filter( words );
+	return shown.length > 0 && shown.every( ( t ) => set( t ) || Object.entries( reads.widths || {} ).every( ( [ w, r ] ) => {
+		const read = r?.[ t.id ];
+		return ! read || read.missing || ! read.words || ( undefined !== read.styles?.[ prop ] && exactPaint( prop, read.styles[ prop ], defaultPaint( cal, t.slot, Number( w ), prop ) ) );
+	} ) );
 }
 
 // textPartHome( { db, rec, node, target, reads, cal, prop, state, slot } )   the slot of the part inside the draft element that

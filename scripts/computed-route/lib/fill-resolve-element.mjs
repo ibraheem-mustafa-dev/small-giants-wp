@@ -10,7 +10,7 @@ import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
-import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, statesInitialOnly, statesSize } from './fill-part-pairing.mjs';
+import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, slotsWithoutRefused, statesInitialOnly, statesSize } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { switchHeldBy } from './fill-switch-held.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
@@ -517,6 +517,18 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		const inState = target.state && ! layer ? resolveProperty( { ...input, state: target.state } ) : null;
 		let refused = false;
 		let res = writesOwnSlot( inState, cal, target.slot ) ? inState : resolveProperty( input );
+		// An inherited value equal on this element is asked of the next slot that differs (lib/fill-prop.mjs::resolveOne), and that slot can be
+		// a part of another setting that the draft element is no part of (a menu link's weight, asked of the burger's label): the setting is
+		// refused below as unpaired, which left the row unmapped and the element's own part never judged. A part the draft element is not is
+		// left out of the slots, and the read asked again, so the setting of its own part holds it (or the value is equal).
+		for ( let pass = 0; pass < 4 && ! layer && ! target.paired && ! inState && 'written' === res.status && INHERITED.includes( prop ); pass++ ) {
+			const retry = LOOSE( target.slot ) === LOOSE( input.slots[ 0 ] ) ? slotsWithoutRefused( { slots: input.slots, writes: res.writes, cal, refuses: ( w ) => unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } ) : null;
+			const next = retry && resolveProperty( { ...input, slots: retry } );
+			if ( ! next || 'gap' === next.status ) {
+				break;
+			}
+			res = next;
+		}
 		autoWritten.length && [ 'written', 'equal' ].includes( res.status ) && autoWritten.forEach( ( w ) => st.autoHeld.get( target.id )?.[ prop ].add( Number( w ) ) );
 		// A width where the property applies to no box the element is paints nothing there (lib/fill-prop.mjs::inapplicableAt): each
 		// is a settled row naming why, and the equal row below covers only the widths the property applies at.

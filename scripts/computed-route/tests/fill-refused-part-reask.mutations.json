@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( ! refused.length || refused.length < writes.length ) {",
+		"replace": "if ( ! refused.length ) {",
+		"why": "a read with one refused write and one paired write is asked again"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const kept = slots.filter( ( p, i ) => 0 === i || ! gone.has( LOOSE( p ) ) );",
+		"replace": "const kept = slots.filter( ( p ) => ! gone.has( LOOSE( p ) ) );",
+		"why": "the element's own first slot is left out when it belongs to the refused setting"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "const kept = slots.filter( ( p, i ) => 0 === i || ! gone.has( LOOSE( p ) ) );",
+		"replace": "const kept = slots;",
+		"why": "the refused part is never left out"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return kept.length > 1 && kept.length < slots.length ? kept : null;",
+		"replace": "return kept.length > 0 && kept.length < slots.length ? kept : null;",
+		"why": "a read with only its own slot left is asked again"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return kept.length > 1 && kept.length < slots.length ? kept : null;",
+		"replace": "return kept.length > 1 ? kept : null;",
+		"why": "an unchanged slot list is asked again"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "?? [ cal?.settings?.[ w.attr ]?.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE ) );\n\tconst kept",
+		"replace": "?? [] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE ) );\n\tconst kept",
+		"why": "a setting with one slot and no list names no part to leave out"
+	}
+]

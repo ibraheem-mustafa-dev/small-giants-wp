@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-text-home.mjs",
-		"find": "if ( state || '' !== ( target?.slot ?? '' ) || ! INHERITED.includes( prop ) ) {",
+		"find": "if ( state || ! INHERITED.includes( prop ) || ( ! root && ( slot.startsWith( '>' ) || /::/.test( slot ) ) ) ) {",
 		"replace": "if ( false ) {",
 		"why": "any element, state or property is sent to the parts"
 	},
@@ -83,8 +83,88 @@
 		"replace": "if ( ( c.slots",
 		"why": "an uncalibrated setting throws"
 	},
-	{"file": "lib/fill-text-home.mjs", "find": "if ( state || ! slot || String( slot ).startsWith( '>' ) ||", "replace": "if ( ! slot || String( slot ).startsWith( '>' ) ||", "why": "a hover row is written to the part's resting setting"},
-	{"file": "lib/fill-text-home.mjs", "find": "if ( painted.some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) ) {", "replace": "if ( false ) {", "why": "a setting that paints the element itself is passed over for the part inside"},
-	{"file": "lib/fill-text-home.mjs", "find": "|| rec.targets.some( ( t ) => t !== target && t.slot && nests( slot, t.slot ) && own( t ) ) ) {", "replace": ") {", "why": "a part the draft reads an element of is claimed by the element around it"},
-	{"file": "lib/fill-text-home.mjs", "find": "return 1 === named.length ? named[ 0 ] : slot;", "replace": "return inside[ 0 ];", "why": "the first part inside is taken whether or not it prints the items' first text field"}
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "if ( state || ! slot || String( slot ).startsWith( '>' ) ||",
+		"replace": "if ( ! slot || String( slot ).startsWith( '>' ) ||",
+		"why": "a hover row is written to the part's resting setting"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "if ( painted.some( ( p ) => LOOSE( p ) === LOOSE( slot ) ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a setting that paints the element itself is passed over for the part inside"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "|| rec.targets.some( ( t ) => t !== target && t.slot && nests( slot, t.slot ) && own( t ) ) ) {",
+		"replace": ") {",
+		"why": "a part the draft reads an element of is claimed by the element around it"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "return 1 === named.length ? named[ 0 ] : slot;",
+		"replace": "return inside[ 0 ];",
+		"why": "the first part inside is taken whether or not it prints the items' first text field"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "( root || ( ! String( t.slot ).startsWith( '>' ) && ! /::/.test( t.slot ) && nests( slot, t.slot ) ) ) );",
+		"replace": "true );",
+		"why": "every part of the node is below a part, even one beside it"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "if ( home || root ) {",
+		"replace": "if ( home ) {",
+		"why": "the root is settled by default paint too"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "return partsHold( { node, reads, below, cal, prop } ) ? NO_HOLD : null;",
+		"replace": "return NO_HOLD;",
+		"why": "a bar whose links differ is settled anyway"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "return shown.length > 0 && shown.every(",
+		"replace": "return shown.every(",
+		"why": "a bar with no part holding words is settled"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "shown.every( ( t ) => set( t ) || Object.entries",
+		"replace": "shown.every( ( t ) => true || Object.entries",
+		"why": "a part is held with no setting and no equal default"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "undefined !== read.styles?.[ prop ] && exactPaint(",
+		"replace": "exactPaint(",
+		"why": "a part read with no value of the property is held"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "&& exactPaint( prop, read.styles[ prop ], defaultPaint( cal, t.slot, Number( w ), prop ) ) );",
+		"replace": "&& true );",
+		"why": "a part whose default paint differs is held"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "Object.entries( reads.widths || {} ).every( ( [ w, r ] ) => {",
+		"replace": "Object.entries( reads.widths || {} ).some( ( [ w, r ] ) => {",
+		"why": "one width that agrees settles every width"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "! read || read.missing || ! read.words || (",
+		"replace": "false || (",
+		"why": "a part not read, or with no words, at a width fails the bar"
+	},
+	{
+		"file": "lib/fill-text-home.mjs",
+		"find": "const words = ( t ) => Object.values( reads.widths || {} ).some( ( w ) => w?.[ t.id ] && ! w[ t.id ].missing && /[\\p{L}\\p{N}]/u.test( String( w[ t.id ].words ?? '' ) ) );",
+		"replace": "const words = ( t ) => true;",
+		"why": "a part with no words is asked to hold the property"
+	}
 ]

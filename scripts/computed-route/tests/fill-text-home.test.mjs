@@ -28,6 +28,39 @@ test( 'negative controls: words only the root reads, a setting the node does not
 	assert.equal( ask( { reads: { widths: { 1440: { r: { missing: true } } } } } ), null, 'nothing read, nothing settled' );
 } );
 
+// A text property read on the bar part that stands for the draft's <nav> (a part, not the root): the links inside it hold it, so no
+// Custom CSS rule goes on the bar, where the menu's panels inside the same list would inherit it. The panels' words are another
+// block's and sit outside `rec.targets`.
+const BAR = '.sgs-nav-bar-menu__bar';
+const barRec = { name: 'sgs/nav-bar-menu', targets: [ { slot: '', id: 'r' }, { slot: BAR, id: 'b' }, { slot: LINK, id: 'l' } ] };
+const barCal = ( paint = '400' ) => ( { settings: { itemTextTransform: { slot: LINK, slots: [ LINK ] } }, elements: { [ LINK ]: { 375: { 'font-weight': paint }, 768: { 'font-weight': paint }, 1440: { 'font-weight': paint } } } } );
+const barReads = ( weight = '400', link = { words: 'Shop', textLines: 1 } ) => ( { widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { r: { words: 'Shop' }, b: { words: 'Shop' }, l: { ...link, styles: { 'font-weight': weight } } } ] ) ) } );
+const allHeld = { widths: Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { r: { words: 'Shop' }, b: { words: 'Shop', styles: { 'font-weight': '400' } }, l: { words: 'Shop', textLines: 1, styles: { 'font-weight': '400' } } } ] ) ) };
+const askBar = ( extra = {} ) => textHome( { db, rec: barRec, node, reads: barReads(), target: barRec.targets[ 1 ], cal: barCal(), prop: 'font-weight', ...extra } );
+
+test( 'MUST FAIL: a bar part whose links hold the property by a setting, or already show it by their default paint, needs no rule of its own', () => {
+	assert.equal( askBar( { prop: 'text-transform' } ), 'itemTextTransform', 'a setting the node holds on the link' );
+	assert.equal( askBar(), 'the default paint of the parts below it', 'the link already paints 400' );
+	assert.equal( askBar( { reads: barReads( '400', { words: 'Shop', textLines: 1, styles: { 'font-weight': '400' } } ) } ), 'the default paint of the parts below it' );
+	assert.equal( askBar( { reads: { widths: { ...barReads().widths, 375: { r: { words: 'Shop' }, b: { words: 'Shop' }, l: { missing: true } } } } } ), 'the default paint of the parts below it', 'a link the draft drops at one width is judged at the widths it is read' );
+} );
+
+test( 'negative controls: a bar is still ruled where a link needs another value, has no recorded default, a state, a pseudo-element or a part with no parts below', () => {
+	assert.equal( askBar( { reads: barReads( '600' ) } ), null, 'the link\'s default is 400, the draft draws 600' );
+	assert.equal( askBar( { cal: { settings: barCal().settings, elements: {} } } ), null, 'no default paint recorded for the link' );
+	assert.equal( askBar( { cal: barCal( '700' ) } ), null, 'the link\'s default is 700, the draft draws 400' );
+	assert.equal( askBar( { reads: { widths: { 1440: barReads().widths[ 1440 ], 375: barReads( '700' ).widths[ 375 ] } } } ), null, 'one width differs' );
+	assert.equal( askBar( { state: 'hover' } ), null );
+	assert.equal( askBar( { target: { slot: `${ BAR }::before`, id: 'b' } } ), null, 'a pseudo-element' );
+	assert.equal( askBar( { target: { slot: `> ${ BAR }`, id: 'b' } } ), null, 'a special slot' );
+	assert.equal( askBar( { rec: { ...barRec, targets: [ barRec.targets[ 0 ], barRec.targets[ 1 ] ] } } ), null, 'no part inside the bar to hold it' );
+	assert.equal( askBar( { reads: barReads( '400', { words: '', textLines: 0 } ) } ), null, 'a part with no words of its own holds nothing' );
+	assert.equal( askBar( { reads: { widths: { 1440: { r: { words: 'Shop' }, b: { words: 'Shop', textLines: 2 }, l: { words: 'Other', textLines: 1, styles: { 'font-weight': '400' } } } } } } ), null, 'the bar holds words of its own' );
+	assert.equal( askBar( { rec: { ...barRec, targets: [ barRec.targets[ 0 ], barRec.targets[ 1 ], { slot: '.beside', id: 's' } ] }, cal: { ...barCal(), elements: { '.beside': { 375: { 'font-weight': '400' }, 768: { 'font-weight': '400' }, 1440: { 'font-weight': '400' } } } }, reads: { widths: { 1440: { r: { words: 'Shop' }, b: { words: 'Shop' }, s: { words: 'Shop', textLines: 1, styles: { 'font-weight': '400' } } } } } } ), null, 'a part beside the bar is no part of it' );
+	assert.equal( askBar( { reads: { widths: { 1440: { r: { words: 'Shop' }, b: { words: 'Shop' }, l: { words: 'Shop', textLines: 1 } } } } } ), null, 'a link read with no value of the property proves nothing' );
+	assert.equal( askBar( { target: barRec.targets[ 0 ], reads: allHeld, cal: { ...barCal(), elements: { ...barCal().elements, [ BAR ]: barCal().elements[ LINK ] } } } ), null, 'the root is answered only by a setting the node holds, even where every part below it shows the draft\'s value' );
+} );
+
 // wordsReach: the part holding the words a part setting shows. A drawer row: link > number (own size setting) + label; a second
 // row's label; a badge the setting also reaches.
 const L1 = '.m__item:nth-of-type(1) > .m__link';

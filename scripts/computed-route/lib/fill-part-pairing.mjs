@@ -223,6 +223,20 @@ export function filledPartHomes( { cal, own, prop, targets = [] } ) {
 	return [];
 }
 
+// The slots a read is asked of again once the parts of refused writes are left out, or null when asking again changes nothing.
+// writes: the resolved writes; refuses(write): whether the pairing rule (unpairedPart) refuses it. Only a read whose every write is
+// refused is asked again (a write that is not refused is the pairing rule's to judge); the element's own slot (the first) stays,
+// and at least one slot besides it must be left.
+export function slotsWithoutRefused( { slots, writes, cal, refuses } ) {
+	const refused = ( writes ?? [] ).filter( refuses );
+	if ( ! refused.length || refused.length < writes.length ) {
+		return null;
+	}
+	const gone = new Set( refused.flatMap( ( w ) => cal?.settings?.[ w.attr ]?.slots ?? [ cal?.settings?.[ w.attr ]?.slot ] ).filter( ( p ) => 'string' === typeof p ).map( LOOSE ) );
+	const kept = slots.filter( ( p, i ) => 0 === i || ! gone.has( LOOSE( p ) ) );
+	return kept.length > 1 && kept.length < slots.length ? kept : null;
+}
+
 // Why a write of `attr` read from the element at `readSlot` does not belong to the part the setting paints, or null when
 // it does. prop: the property written; value: the written text (named in the reason); targets and readAt: the node's
 // targets and their reads, for a property that places children (laysOutPart). A setting on the root or wrapper (no part)

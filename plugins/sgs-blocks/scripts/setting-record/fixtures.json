@@ -1260,6 +1260,34 @@
 				}
 			]
 		},
+		"paintStates": [
+			{
+				"name": "card-default",
+				"when": { "lacks": [ "variant" ] },
+				"attributes": {
+					"variant": "card",
+					"imageFallback": false,
+					"items": [
+						{ "title": "Pilot", "subtitle": "Short subtitle 1", "link": "https://example.test/pilot/", "_key": "cal-item-1" },
+						{ "title": "Wayfarer", "subtitle": "Short subtitle 2", "link": "https://example.test/wayfarer/", "_key": "cal-item-2" },
+						{ "title": "Round", "subtitle": "Short subtitle 3", "link": "https://example.test/round/", "_key": "cal-item-3" }
+					]
+				}
+			},
+			{
+				"name": "card",
+				"when": { "equals": { "variant": "card" } },
+				"attributes": {
+					"variant": "card",
+					"imageFallback": false,
+					"items": [
+						{ "title": "Pilot", "subtitle": "Short subtitle 1", "link": "https://example.test/pilot/", "_key": "cal-item-1" },
+						{ "title": "Wayfarer", "subtitle": "Short subtitle 2", "link": "https://example.test/wayfarer/", "_key": "cal-item-2" },
+						{ "title": "Round", "subtitle": "Short subtitle 3", "link": "https://example.test/round/", "_key": "cal-item-3" }
+					]
+				}
+			}
+		],
 		"checkAttributes": {
 			"contentWidth": {
 				"desktop": "640px"
