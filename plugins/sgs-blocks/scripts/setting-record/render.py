@@ -444,7 +444,11 @@ class Renderer:
             try:
                 with open(out_f, 'wb') as out_h, open(err_f, 'wb') as err_h:
                     subprocess.run(cmd, stdout=out_h, stderr=err_h, cwd=str(self.plugin), timeout=TIMEOUT, env=env)
-                break
+                # PHP always prints its result or its fault: nothing on either stream is a process stopped from outside
+                if out_f.stat().st_size or err_f.stat().st_size or 'silent-php' in MUTATE:
+                    break
+                if attempt == 2:
+                    raise RenderStopped(f'PHP printed nothing for it: the render of {slug} was stopped twice before it finished')
             except subprocess.TimeoutExpired:
                 if attempt == 2:
                     return {'ok': False, 'error': f'the render did not finish in {TIMEOUT} s (tried twice)', 'secs': round(time.time() - t0, 3), 'notices': []}
@@ -557,6 +561,11 @@ class Renderer:
             return self.render(slug, a, content, inner)
         with ThreadPoolExecutor(WORKERS) as ex:
             return dict(zip(jobs, ex.map(one, jobs.values())))
+
+
+class RenderStopped(RuntimeError):
+    """A render whose PHP process ended without printing anything. It fails the whole build (the route tries such a block
+    again) and never becomes one instance's error, which a look or a record would keep as the block's own answer."""
 
 
 def last_json(text: str):

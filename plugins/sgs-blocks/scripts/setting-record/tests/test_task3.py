@@ -506,6 +506,26 @@ def test_a_timed_out_render_is_tried_once_more(tmp_path, monkeypatch):
     assert rn.render('sgs/text', {'x': 1})['ok'] is True and len(calls) == 2
 
 
+def test_must_fail_a_render_stopped_from_outside_fails_the_build(tmp_path, monkeypatch):
+    # Breaks if a PHP process that was killed (nothing on stdout or stderr) became the instance's own error: a look refresh
+    # stopped part way kept hundreds of them in looks marked current.
+    monkeypatch.setattr(RN, 'CACHE_ROOT', tmp_path)
+    rn = RN.Renderer(PLUGIN, {}, PLUGIN, 'text')
+    import subprocess
+    calls = []
+
+    def stopped(cmd, **k):
+        calls.append(1)
+        if len(calls) == 2:
+            Path(k['env']['SGS_SETTING_RECORD_INCLUDED']).write_text('[]', encoding='utf-8')
+            return php_result(k, json.dumps({'ok': True, 'html': '<p></p>'}))
+        return php_result(k, '')
+    monkeypatch.setattr(subprocess, 'run', stopped)
+    assert rn.render('sgs/text', {'x': 2})['ok'] is True and len(calls) == 2
+    with pytest.raises(RN.RenderStopped, match='printed nothing for it'):
+        rn.render_many('sgs/text', {'a': {'x': 3}}, '', None)
+
+
 # ---------------------------------------------------------------- a tier written from the setting's own value
 def _bp(value, tier, setting='collapsePoint', props=('display',)):
     return {'setting': setting, 'part': 'ROOT', 'props': list(props), 'state': None, 'tiers': [tier], 'values': [value]}
