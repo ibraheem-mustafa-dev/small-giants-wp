@@ -43,3 +43,15 @@ test( 'only a margin is judged, and only at the measured tiers', () => {
 	assert.deepEqual( autoMarginWidths( 'width', { desktop: { top: 'auto' } }, W( 1440 ) ), [] );
 	assert.deepEqual( autoMarginWidths( 'margin-top', { desktop: { top: 'auto' } }, W( 1000 ) ), [] );
 } );
+
+test( 'MUST FAIL before the fix: a phone and tablet left unset under a desktop auto are held where the draft declares auto there too (the group at the foot of a drawer)', () => {
+	const margin = { desktop: { top: 'auto' } };
+	const declared = { 375: 'auto', 768: 'auto', 1440: 'auto' };
+	const perWidth = { 375: '81px', 768: '169px', 1440: '169px' };
+	assert.equal( dropAutoMarginWidths( 'margin-top', margin, perWidth, declared ), true );
+	assert.deepEqual( perWidth, {}, 'no width is written in pixels' );
+	// A width whose own tier is a length, or whose draft declares a length, stays correctable; a narrower tier's auto says nothing about a wider width.
+	assert.deepEqual( autoMarginWidths( 'margin-top', { desktop: { top: 'auto' }, tablet: { top: '40px' } }, W( 375, 768, 1440 ), declared ), [ '1440' ], 'the phone shows the tablet\'s 40px' );
+	assert.deepEqual( autoMarginWidths( 'margin-top', margin, W( 375, 768, 1440 ), { 375: '16px', 768: 'auto', 1440: 'auto' } ), [ '768', '1440' ] );
+	assert.deepEqual( autoMarginWidths( 'margin-top', { mobile: { top: 'auto' } }, W( 375, 1440 ), declared ), [ '375' ] );
+} );

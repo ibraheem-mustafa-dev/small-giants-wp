@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/triage.mjs",
-		"find": "dropAutoMarginWidths( r.key, node.attributes?.margin, perWidth )",
-		"replace": "( dropAutoMarginWidths( r.key, node.attributes?.margin, perWidth ) || Object.values( node.attributes?.margin || {} ).some( ( t ) => 'auto' === t?.top ) )",
+		"find": "dropAutoMarginWidths( r.key, node.attributes?.margin, perWidth, declared )",
+		"replace": "( dropAutoMarginWidths( r.key, node.attributes?.margin, perWidth, declared ) || Object.values( node.attributes?.margin || {} ).some( ( t ) => 'auto' === t?.top ) )",
 		"why": "the triage twin would hold a width whose tier leaves the side unset"
 	},
 	{

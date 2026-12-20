@@ -54,7 +54,7 @@ import closeOnExit from '../lib/close-browser-on-exit.js';
 import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendUnmatchedReport } from './lib/ref-trace.mjs';
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
-import { openDevtools, settleAnimations, settleReveals, declaredValues, DECLARED_PROPS } from './lib/devtools.mjs';
+import { openDevtools, settleAnimations, settleReveals, declaredValues, WALK_DECLARED } from './lib/devtools.mjs';
 import { readRest, toRest, untriggered, unmeasuredRun, appendStateLines } from './lib/state-rest.mjs';
 import { primeLive } from './lib/prime.mjs';
 import { LIMITS, boxFaultsInPage } from './lib/box-faults.mjs';
@@ -273,7 +273,7 @@ async function walkSide( browser, side, width, draftStates = null ) {
 			snap[ p.name ] = await page.evaluate( collectPair, [ p[ side ], propsFor( p ), RESOLVE, 'live' === side ? refPrefix : null, TRACE, PATH, PAINT_SRC, refPrefix ? PSEUDO_PROPS : null, readOpts( pairs, p, side, propsFor ) ] );
 			snap[ p.name ].running = running[ p.name ];
 			if ( cdp && ! snap[ p.name ].missing && ! p[ side ].textRun && ! p[ side ].group ) {
-				snap[ p.name ].declared = await declaredValues( cdp, p[ side ], RESOLVE, DECLARED_PROPS );
+				snap[ p.name ].declared = await declaredValues( cdp, p[ side ], RESOLVE, WALK_DECLARED );
 				snap[ p.name ].declaredPath = declaredAt( snap[ p.name ] );
 			}
 		}

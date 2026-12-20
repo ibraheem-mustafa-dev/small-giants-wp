@@ -20,7 +20,7 @@ import { elementContext } from './fill-held.mjs';
 import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
 import { tokenWrites } from './fill-token-ref.mjs';
-import { wordsReach } from './fill-text-home.mjs';
+import { inheritsHome, wordsReach } from './fill-text-home.mjs';
 import { normalKeywords, inlineBoxLineHeight } from './fill-normal-keywords.mjs';
 import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
@@ -29,6 +29,7 @@ import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
 import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
+import { reachesChildren } from './fill-parent-preset.mjs';
 import { sizeByInk, insetByInk, tileIsOwnPart } from './fill-glyph-ink.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
@@ -483,6 +484,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// accordion's open shadow); otherwise (no setting of the state, or one that only reaches the path, such as the open
 		// header colour at a category line inside the header) the resting settings do (its open fill, the line's colour).
 		const inState = target.state && ! layer ? resolveProperty( { ...input, state: target.state } ) : null;
+		let refused = false;
 		let res = writesOwnSlot( inState, cal, target.slot ) ? inState : resolveProperty( input );
 		autoWritten.length && [ 'written', 'equal' ].includes( res.status ) && autoWritten.forEach( ( w ) => st.autoHeld.get( target.id )?.[ prop ].add( Number( w ) ) );
 		// A width where the property applies to no box the element is paints nothing there (lib/fill-prop.mjs::inapplicableAt): each
@@ -533,6 +535,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			if ( unpaired.length ) {
 				unpaired.forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why, refusedAttrs: [ x.w.attr ] } ) );
 				res.writes = res.writes.filter( ( w ) => ! unpaired.some( ( x ) => x.w === w ) );
+				refused = ! res.writes.length;
 			}
 			// An inherited value read on one of the block's parts (a draftSlots element) is never written on a setting calibration
 			// shows only reaching that part from another element (the block's root typography): the setting would carry the
@@ -543,7 +546,13 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				const c = cal?.settings?.[ w.attr ];
 				return c && ! ( c.slots || [ c.slot ] ).some( ( p ) => LOOSE( p ) === LOOSE( target.slot ) );
 			} ) : [];
-			const words = new Set( reached.filter( ( w ) => wordsReach( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], widths: READ_WIDTHS } ) ).map( ( w ) => w.attr ) );
+			const reach = ( w ) => ( { cal, attr: w.attr, prop, target, targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], widths: READ_WIDTHS } );
+			// The part inherits the value of the element the setting sits on (lib/fill-text-home.mjs::inheritsHome): that element's own read holds it.
+			if ( reached.length && reached.length === res.writes.length && reached.every( ( w ) => inheritsHome( reach( w ) ) ) ) {
+				settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ reached.map( ( w ) => w.attr ).join( ', ' ) } sits on the element this part inherits the value from` } );
+				continue;
+			}
+			const words = new Set( reached.filter( ( w ) => wordsReach( reach( w ) ) ).map( ( w ) => w.attr ) );
 			const reachOnly = reached.filter( ( w ) => ! words.has( w.attr ) );
 			if ( reachOnly.length ) {
 				unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: `reach-only: ${ reachOnly.map( ( w ) => w.attr ).join( ', ' ) } is calibrated on another element of ${ rec.name } and only reaches "${ target.slot }"; a part's inherited value is never written on the whole block`, refusedAttrs: reachOnly.map( ( w ) => w.attr ) } );
@@ -596,7 +605,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 		// What the element shows from here on, for the descendants that inherit it.
 		if ( ! layer && '' === target.slot && INHERITED.includes( prop ) ) {
 			const base = baselineFn( st, rec, cal, prop, ( w ) => fontPx[ w ] );
-			st.shown.set( `${ rec.index }|${ prop }`, Object.fromEntries( Object.keys( draft ).map( ( w ) => [ Number( w ), 'gap' === res.status ? base( '', Number( w ) ) : draft[ w ] ] ) ) );
+			// A value written only on a part beside the node's children, or refused for the part it would have painted, is not what they inherit.
+			const passed = 'written' !== res.status || ( ! refused && ( ! res.writes.length || reachesChildren( { cal, block: rec.name, slots: res.writes.flatMap( ( w ) => cal?.settings?.[ w.attr ]?.slots ?? [ cal?.settings?.[ w.attr ]?.slot ?? res.slot ] ) } ) ) );
+			st.shown.set( `${ rec.index }|${ prop }`, Object.fromEntries( Object.keys( draft ).map( ( w ) => [ Number( w ), 'gap' === res.status || ! passed ? base( '', Number( w ) ) : draft[ w ] ] ) ) );
 		}
 	}
 }

@@ -278,7 +278,7 @@ export function resolveIssue( issue, ctx ) {
 	const state = effectiveState( walk, { ref: r.ref, path: r.path, prop: r.key, state: mapped, pair: r.pair, pseudo: r.pseudo || null, walkerStates }, stateMap );
 	const g = { ref: r.ref, path: r.path, prop: r.key, state, pair: r.pair, pseudo: r.pseudo || null, rows: issue.rows, walkerStates };
 	const { perWidth, fontPx, declared } = draftValues( walk, r.pair, r.key, 'hover' === state, walkerStates, g.pseudo );
-	if ( '' === r.path && dropAutoMarginWidths( r.key, node.attributes?.margin, perWidth ) ) {
+	if ( '' === r.path && dropAutoMarginWidths( r.key, node.attributes?.margin, perWidth, declared ) ) {
 		return { gap: 'used-value', detail: `${ r.key } is held as auto by the setting Fill wrote from the draft's declared auto: the draft's computed pixels are the free space its box had, not a value to write` };
 	}
 	if ( USED_VALUES.includes( r.key ) ) {

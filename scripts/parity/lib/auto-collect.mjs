@@ -151,6 +151,26 @@ export function collectAuto( [ scope, exclude, maxWords ] ) {
 		}
 		return { e: elIndex.get( el ) };
 	};
+	// Whether the element sits in a box whose whole area is a link: an empty a[href] laid over it as the box's own child (a stretched link).
+	const boxLinks = new WeakMap();
+	const underLink = ( el ) => {
+		for ( let a = el; a && a !== document.body; a = a.parentElement ) {
+			if ( ! boxLinks.has( a ) ) {
+				const r = a.getBoundingClientRect();
+				boxLinks.set( a, [ ...a.children ].some( ( c ) => {
+					if ( ! c.matches( 'a[href]' ) || c.textContent.trim() || 'absolute' !== getComputedStyle( c ).position ) {
+						return false;
+					}
+					const b = c.getBoundingClientRect();
+					return b.width > 0 && b.left <= r.left + 3 && b.top <= r.top + 3 && b.right >= r.right - 3 && b.bottom >= r.bottom - 3;
+				} ) );
+			}
+			if ( boxLinks.get( a ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
 	const tw = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
 	const range = document.createRange();
 	for ( let n = tw.nextNode(); n && words.length < maxWords; n = tw.nextNode() ) {
@@ -176,8 +196,8 @@ export function collectAuto( [ scope, exclude, maxWords ] ) {
 				}
 			}
 			styleCache.set( el, skip ? null : {
-				// A word inside a link (a[href]): the link-coverage rows (auto-compare.mjs::compareAuto) read it.
-				...( el.closest( 'a[href]' ) ? { lk: true } : {} ),
+				// A word inside a link (a[href]), or in a box a link covers: the link-coverage rows (auto-compare.mjs::compareAuto) read it.
+				...( el.closest( 'a[href]' ) || underLink( el ) ? { lk: true } : {} ),
 				fs: cs.fontSize, fw: cs.fontWeight, ff: cs.fontFamily.split( ',' )[ 0 ].replace( /["']/g, '' ).trim().toLowerCase(),
 				fst: cs.fontStyle, tt: cs.textTransform, ls: cs.letterSpacing, lh: lineHeightOf( cs ), c: srgb( cs.color ), td, tsh: cs.textShadow, fixed: fixedOf( el ), m: inModal( el ),
 			} );

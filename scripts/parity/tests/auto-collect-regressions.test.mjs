@@ -27,3 +27,18 @@ test( 'a control in an overflow-hidden box reads the white background of the anc
 		await page.close();
 	}
 } );
+
+test( 'MUST FAIL: the words of a card whose whole box is a link laid over it are linked words; a small link in the card\'s corner links none', async () => {
+	const page = await browser.newPage();
+	try {
+		await page.setContent( `<!doctype html><html><body style="margin:0">
+			<div style="position:relative;width:200px;border:1px solid"><p>Story</p><a href="/story" aria-label="Story" style="position:absolute;inset:0"></a></div>
+			<div style="position:relative;width:200px;height:100px"><p>Corner</p><a href="/c" aria-label="More" style="position:absolute;right:0;bottom:0;width:20px;height:20px"></a></div>
+			<div style="position:relative;width:200px"><p>Plain</p></div></body></html>` );
+		await page.addScriptTag( { content: COLLECT_SRC } );
+		const words = await page.evaluate( () => collectAuto( [ {}, [], 10 ] ).words.map( ( w ) => [ w.t, !! w.lk ] ) );
+		assert.deepEqual( words, [ [ 'story', true ], [ 'corner', false ], [ 'plain', false ] ] );
+	} finally {
+		await page.close();
+	}
+} );

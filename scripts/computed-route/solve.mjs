@@ -310,7 +310,7 @@ export function writeRound( report, tree, { db, snapshot, round, log, blocked = 
 			continue;
 		}
 		// A margin the skeleton wrote as auto (the draft's declared auto) is not rewritten with the draft's used pixels, at the widths it holds auto.
-		if ( '' === g.path && dropAutoMarginWidths( g.prop, node.attributes?.margin, perWidth ) ) {
+		if ( '' === g.path && dropAutoMarginWidths( g.prop, node.attributes?.margin, perWidth, declared ) ) {
 			gaps[ g.key ] = { gap: 'used-value', detail: `${ g.prop } is held as auto by the setting Fill wrote from the draft's declared auto: the draft's computed pixels are the free space its box had, not a value to write` };
 			continue;
 		}

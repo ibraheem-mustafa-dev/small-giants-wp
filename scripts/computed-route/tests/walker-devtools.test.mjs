@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { resolveFinder, hoverStyles } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
-import { openDevtools, settleAnimations, waitForMotion, triggerArmed, armedEntrances, scrollArmedIntoView, forcedHover, declaredValues, cascadeWinner } from '../../parity/lib/devtools.mjs';
+import { openDevtools, settleAnimations, waitForMotion, triggerArmed, armedEntrances, scrollArmedIntoView, forcedHover, declaredValues, cascadeWinner, WALK_DECLARED } from '../../parity/lib/devtools.mjs';
 
 const { chromium } = await import( 'playwright' );
 const RESOLVE = resolveFinder.toString();
@@ -253,5 +253,14 @@ test( 'MUST FAIL TO DRIFT: the Nth armed element scrolled is the Nth listed, pas
 		assert.equal( await centredClass( page ), d.cls.split( ' ' )[ 0 ], `armed #${ d.index } scrolls the element listed at that index` );
 	}
 	assert.equal( await scrollArmedIntoView( page, listed.length ), false, 'an index past the list scrolls nothing' );
+	await page.close();
+} );
+
+test( 'MUST FAIL before the fix: the walk\'s read of a group pinned to the foot of a drawer says `auto`, where its computed margin is the free space in pixels', async () => {
+	const page = await pageWith( '<style>.d { display: flex; flex-direction: column; height: 400px } .g { margin: auto 20px 0; height: 50px }</style><div class="d"><p style="margin:0;height:100px">a</p><div class="g">b</div></div>' );
+	const cdp = await openDevtools( page );
+	assert.equal( await page.evaluate( () => getComputedStyle( document.querySelector( '.g' ) ).marginTop ), '250px' );
+	const read = await declaredValues( cdp, '.g', RESOLVE, WALK_DECLARED );
+	assert.deepEqual( [ read[ 'margin-top' ], read[ 'margin-left' ], read.height ], [ 'auto', '20px', '50px' ] );
 	await page.close();
 } );

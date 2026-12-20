@@ -1,0 +1,4 @@
+[
+	{"file": "lib/auto-collect.mjs", "find": "el.closest( 'a[href]' ) || underLink( el )", "replace": "el.closest( 'a[href]' )", "why": "a card its block link covers reads as plain words"},
+	{"file": "lib/auto-collect.mjs", "find": "b.width > 0 && b.left <= r.left + 3 && b.top <= r.top + 3 && b.right >= r.right - 3 && b.bottom >= r.bottom - 3", "replace": "b.width > 0", "why": "a small link in a card's corner links the whole card"}
+]

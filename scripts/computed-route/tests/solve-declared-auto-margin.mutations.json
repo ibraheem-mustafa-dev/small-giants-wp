@@ -1,20 +1,20 @@
 [
 	{
 		"file": "lib/solve-rows.mjs",
-		"find": "'auto' === String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() )",
-		"replace": "'auto' !== String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() )",
+		"find": "'auto' === String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() ||",
+		"replace": "'auto' !== String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() ||",
 		"why": "a side set to a length would be held, and an auto side written over"
 	},
 	{
 		"file": "lib/solve-rows.mjs",
-		"find": "'auto' === String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() )",
-		"replace": "Object.values( margin || {} ).some( ( t ) => 'auto' === String( t?.[ side ] ?? '' ).trim() ) )",
+		"find": "'auto' === String( margin?.[ TIER_AT[ w ] ]?.[ side ] ?? '' ).trim() ||",
+		"replace": "Object.values( margin || {} ).some( ( t ) => 'auto' === String( t?.[ side ] ?? '' ).trim() ) ||",
 		"why": "one tier's auto would hold every width, a centred block's other widths included"
 	},
 	{
 		"file": "lib/solve-rows.mjs",
-		"find": "const side = MARGIN_SIDE[ prop ];\n\treturn side",
-		"replace": "const side = MARGIN_SIDE[ prop ] ?? 'top';\n\treturn side",
+		"find": "const side = MARGIN_SIDE[ prop ];\n\tconst from",
+		"replace": "const side = MARGIN_SIDE[ prop ] ?? 'top';\n\tconst from",
 		"why": "a property that is no margin would be judged as the top margin"
 	},
 	{
@@ -28,5 +28,29 @@
 		"find": "held.forEach( ( w ) => delete perWidth[ w ] );",
 		"replace": "",
 		"why": "the held widths would still be written over the auto"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "|| ( 'auto' === String( declared?.[ w ] ?? '' ).trim() && 'auto' === shown( w ) ) )",
+		"replace": ")",
+		"why": "a width left unset under a wider auto is written in pixels"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "( 'auto' === String( declared?.[ w ] ?? '' ).trim() && 'auto' === shown( w ) )",
+		"replace": "'auto' === shown( w )",
+		"why": "a centred block's phone width, where the draft declares a length, is held too"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": "&& x >= Number( w ) )",
+		"replace": ")",
+		"why": "a narrower tier's auto answers for a wider width"
+	},
+	{
+		"file": "lib/solve-rows.mjs",
+		"find": ".find( ( v ) => '' !== v );",
+		"replace": ".find( ( v ) => 'auto' === v );",
+		"why": "a length between the width and the auto is passed over"
 	}
 ]

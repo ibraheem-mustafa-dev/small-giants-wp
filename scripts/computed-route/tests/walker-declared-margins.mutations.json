@@ -1,0 +1,8 @@
+[
+	{
+		"file": "../parity/lib/devtools.mjs",
+		"find": "[ ...DECLARED_PROPS, 'margin-top', 'margin-right', 'margin-bottom', 'margin-left' ]",
+		"replace": "[ ...DECLARED_PROPS ]",
+		"why": "a declared `auto` margin is read as the pixels of free space only"
+	}
+]
