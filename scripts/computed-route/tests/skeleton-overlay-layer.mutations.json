@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/skeleton-overlay-layer.mjs",
-		"find": "const above = why ? null : kids.slice( 0, at ).find( ( k ) => ! candidates.includes( k ) && ! coversWordless( m, k, host ) && drawsBox( m, k ) );",
+		"find": "const above = why ? null : kids.slice( 0, at ).find( ( k ) => ! candidates.includes( k ) && ! coversWordless( m, k, host ) && drawsBox( m, k ) && ! ( faint && ! ws( k.allText ?? k.words ) ) );",
 		"replace": "const above = null;",
 		"why": "a layer drawn over the content becomes an overlay beneath it"
 	},
@@ -67,7 +67,7 @@
 	},
 	{
 		"file": "lib/skeleton-paint-conservation.mjs",
-		"find": "'overlay' === rec.kind ? rec.slot === node?.draftOverlay?.slot && !! node.draftSlots?.[ rec.slot ] && ( node.draftOverlay.layers || [] ).some( ( f ) => rec.layer === f?.tpl ) :",
+		"find": "'overlay' === rec.kind ? 'string' === typeof rec.slot && rec.slot === node?.draftOverlay?.slot && ( rec.base ? !! node.draftOverlay.base && undefined !== node.draftRef : !! node.draftSlots?.[ rec.slot ] ) && ( node.draftOverlay.layers || [] ).some( ( f ) => rec.layer === f?.tpl ) :",
 		"replace": "'overlay' === rec.kind ? !! node :",
 		"why": "an overlay record is taken as delivered by a host that never lists the layer"
 	},
@@ -85,14 +85,104 @@
 	},
 	{
 		"file": "lib/fill-skeleton.mjs",
-		"find": "( Array.isArray( node.draftOverlay?.layers ) ? node.draftOverlay.layers.slice( 0, -1 ) : [] ).forEach(",
+		"find": "( Array.isArray( node.draftOverlay?.layers ) ? node.draftOverlay.layers.slice( 0, node.draftOverlay.base ? undefined : -1 ) : [] ).forEach(",
 		"replace": "( [] ).forEach(",
 		"why": "the lower layers are never read, so the stack holds the top layer only"
 	},
 	{
 		"file": "lib/skeleton-overlay-layer.mjs",
-		"find": "const above = why ? null : kids.slice( 0, at ).find( ( k ) => ! candidates.includes( k ) && ! coversWordless( m, k, host ) && drawsBox( m, k ) );",
+		"find": "const above = why ? null : kids.slice( 0, at ).find( ( k ) => ! candidates.includes( k ) && ! coversWordless( m, k, host ) && drawsBox( m, k ) && ! ( faint && ! ws( k.allText ?? k.words ) ) );",
 		"replace": "const above = why ? null : kids.slice( 0, at ).find( ( k ) => ws( k.allText ?? k.words ) );",
 		"why": "a layer drawn over a ring that stays a block becomes an overlay the ring is then drawn above"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "&& drawsBox( m, k ) && ! ( faint && ! ws( k.allText ?? k.words ) ) );",
+		"replace": "&& drawsBox( m, k ) );",
+		"why": "a faint glow drawn over a ring no longer is the overlay"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "&& drawsBox( m, k ) && ! ( faint && ! ws( k.allText ?? k.words ) ) );",
+		"replace": "&& drawsBox( m, k ) && ! faint );",
+		"why": "a faint layer also passes a decoration holding words, which is content"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": ") <= ( R.reorderAlphaMax ?? 0 ) &&",
+		"replace": ") <= 1 &&",
+		"why": "every layer passes a decoration drawn before it, a strong scrim included"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "return colourWord || /#[0-9a-f]{3,8}/i.test( rest ) ? 1 : top;",
+		"replace": "return top;",
+		"why": "a hex, named or variable colour counts as transparent"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "const a = parts.length > 3 ? parts[ 3 ] : '1';",
+		"replace": "const a = parts.length > 3 ? parts[ 3 ] : '0';",
+		"why": "a colour with no stated alpha counts as transparent"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "return hits.length ? { slot: hits[ 0 ].slot, setting: hits[ 0 ].name, property: 'background-image', base: true } : null;",
+		"replace": "return null;",
+		"why": "a host with no overlay setting never takes a layer into its own gradient"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "if ( 'gradient' !== kind ) {",
+		"replace": "if ( false ) {",
+		"why": "a flat colour layer is stacked into the host's gradient and replaces nothing it should"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "c && ! c.state && paintedProps( c ).includes( 'background-image' ) && roles.gradient === roleOf( name ) )",
+		"replace": "c && paintedProps( c ).includes( 'background-image' ) && roles.gradient === roleOf( name ) )",
+		"why": "a hover gradient of the host is taken for its resting gradient"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": ".map( ( [ name, c ] ) => ( { name, slot: [ c.slot, ...( c.slots || [] ) ].find( ( s ) => baseSlots.includes( s ) ) } ) )",
+		"replace": ".map( ( [ name, c ] ) => ( { name, slot: c.slot } ) )",
+		"why": "a gradient setting of another part of the host is taken for the host's own"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "const s = own ?? ( blends.has( 'normal' )",
+		"replace": "const s = null ?? ( blends.has( 'normal' )",
+		"why": "the host's own overlay is never preferred over its background gradient"
+	},
+	{
+		"file": "lib/skeleton-overlay-layer.mjs",
+		"find": "blends.has( 'normal' ) && 1 === blends.size ? baseSetting(",
+		"replace": "true ? baseSetting(",
+		"why": "a blended layer is stacked into the host's gradient, which has no blend mode to hold it"
+	},
+	{
+		"file": "lib/fill-overlay-stack.mjs",
+		"find": "const ids = o.base ? [ partId, ...o.layers.map( ( f, i ) => layerId( i ) ) ] :",
+		"replace": "const ids = o.base ? [ ...o.layers.map( ( f, i ) => layerId( i ) ), partId ] :",
+		"why": "the host's own gradient is drawn above the layers in the stack"
+	},
+	{
+		"file": "lib/fill-skeleton.mjs",
+		"find": "node.draftOverlay.layers.slice( 0, node.draftOverlay.base ? undefined : -1 )",
+		"replace": "node.draftOverlay.layers.slice( 0, -1 )",
+		"why": "the last layer of a stack in the host's own gradient is never read"
+	},
+	{
+		"file": "lib/skeleton-write-slots.mjs",
+		"find": "if ( ! r.overlay.base ) {",
+		"replace": "if ( true ) {",
+		"why": "the layer takes the host's own slot as its draft element, so the host's own reads are lost"
+	},
+	{
+		"file": "lib/skeleton-paint-conservation.mjs",
+		"find": "( rec.base ? !! node.draftOverlay.base && undefined !== node.draftRef :",
+		"replace": "( rec.base ? true :",
+		"why": "a base record is verified against a host whose stack is not in its own gradient"
 	}
 ]

@@ -2366,9 +2366,9 @@ export function makeRules( { m, facts, surface = {}, hooks, motion = new Set(), 
 	// `o`: { node, slot, setting, property, others, widthVaries } (lib/skeleton-overlay-layer.mjs::overlayOf).
 	const overlayVerdict = ( e, o ) => v( 'overlayLayer', {
 		action: 'unwrap',
-		overlay: { node: o.node, slot: o.slot, setting: o.setting, property: o.property },
-		reason: `${ R.overlayLayer.reason }: it covers its host's whole box and is read at the host's overlay "${ o.slot }" (${ o.setting })${ o.widthVaries ? '; the stack differs by width, so the widths the one-value setting cannot hold are written by Fill\'s width ladder as scoped custom CSS on the host\'s overlay' : '' }`,
-		conserve: [ { kind: 'overlay', node: o.node, slot: o.slot, setting: o.setting, settings: [ o.setting, ...o.others ], layer: e.key, looks: [ 'background' ] } ],
+		overlay: { node: o.node, slot: o.slot, setting: o.setting, property: o.property, ...( o.base ? { base: true } : {} ) },
+		reason: `${ R.overlayLayer.reason }: it covers its host's whole box and is ${ o.base ? `stacked above the host's own background gradient (${ o.setting })` : `read at the host's overlay "${ o.slot }" (${ o.setting })` }${ o.widthVaries ? '; the stack differs by width, so the widths the one-value setting cannot hold are written by Fill\'s width ladder as scoped custom CSS on the host\'s overlay' : '' }`,
+		conserve: [ { kind: 'overlay', node: o.node, slot: o.slot, setting: o.setting, settings: [ o.setting, ...o.others ], layer: e.key, looks: [ 'background' ], ...( o.base ? { base: true } : {} ) } ],
 	} );
 
 	// The verdict for one element, or null. An unwrap whose look no reader takes, or that holds space only its parent can carry

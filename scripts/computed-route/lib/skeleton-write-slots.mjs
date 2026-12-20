@@ -164,10 +164,13 @@ export function makeSlotRows( ctx ) {
 		// draftOverlay in drawing order, and the last one drawn (the top of the stack) is the overlay slot's draft element.
 		if ( r.overlay ) {
 			if ( host?.e?.key === r.overlay.node ) {
-				const o = host.node.draftOverlay ?? { slot: r.overlay.slot, setting: r.overlay.setting, property: r.overlay.property, layers: [] };
+				const o = host.node.draftOverlay ?? { slot: r.overlay.slot, setting: r.overlay.setting, property: r.overlay.property, ...( r.overlay.base ? { base: true } : {} ), layers: [] };
 				host.node.draftOverlay = { ...o, layers: [ ...o.layers, finder( e ) ] };
-				host.node.draftSlots = { ...host.node.draftSlots, [ r.overlay.slot ]: finder( e ) };
-				host.row.slots = { ...host.row.slots, [ r.overlay.slot ]: finder( e ) };
+				// A layer of the host's own gradient (`base`) is read as a layer only: the host's own element stays the slot's.
+				if ( ! r.overlay.base ) {
+					host.node.draftSlots = { ...host.node.draftSlots, [ r.overlay.slot ]: finder( e ) };
+					host.row.slots = { ...host.row.slots, [ r.overlay.slot ]: finder( e ) };
+				}
 			}
 			return;
 		}
@@ -216,7 +219,7 @@ export function makeSlotRows( ctx ) {
 			}
 		}
 		const o = overlays.get( host.e.key );
-		return o.layers?.includes( e.key ) ? { node: host.e.key, slot: o.slot, setting: o.setting, property: o.property, others: o.others, widthVaries: o.widthVaries } : null;
+		return o.layers?.includes( e.key ) ? { node: host.e.key, slot: o.slot, setting: o.setting, property: o.property, base: !! o.base, others: o.others, widthVaries: o.widthVaries } : null;
 	}
 	// An element a rule unwraps that is a direct child of the block's own draft element and holds the block's children: the
 	// block does not draw it, so Fill reads it as evidence of the content band's width (draftBandWrappers,

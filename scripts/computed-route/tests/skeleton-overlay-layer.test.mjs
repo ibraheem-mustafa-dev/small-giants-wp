@@ -9,7 +9,7 @@
 // Mutation list: tests/skeleton-overlay-layer.mutations.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layerRefusal, overlayOf, overlaySetting, paintAt } from '../lib/skeleton-overlay-layer.mjs';
+import { baseSetting, layerRefusal, maxAlpha, overlayOf, overlaySetting, paintAt } from '../lib/skeleton-overlay-layer.mjs';
 import { stackOverlayLayers, stackOf } from '../lib/fill-overlay-stack.mjs';
 import { skeletonNodes, skeletonProblems, OVERLAY_LAYER_SLOT } from '../lib/fill-skeleton.mjs';
 import { checkRecords, RECORD_KINDS } from '../lib/skeleton-paint-conservation.mjs';
@@ -99,6 +99,17 @@ test( 'a layer with a non-zero inset, a radius, content or a place above the con
 	const ringFirst = runPage( [ { style: 'position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(216, 202, 80, 0.55)', box: Object.fromEntries( Object.entries( HOST ).map( ( [ w, b ] ) => [ w, { x: b.w - 250, y: b.y - 110, w: 340, h: 340 } ] ) ), radius: '50%' }, { paint: { 1440: GRAD } } ] );
 	assert.equal( ringFirst.rowOf( ringFirst.layers[ 0 ] ).rule, 'decorativeShape' );
 	assert.equal( ringFirst.rowOf( ringFirst.layers[ 1 ] ).rule, 'decorationLayer', 'a layer drawn over a decoration that stays a block' );
+	// A faint glow (every stop at most reorderAlphaMax opaque) still is the overlay when a wordless ring is drawn before it: the
+	// swap of the two orders cannot show. A glow just above the limit, or a decoration holding words, keeps the layer a block.
+	const RING = { style: 'position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(216, 202, 80, 0.55)', box: Object.fromEntries( Object.entries( HOST ).map( ( [ w, b ] ) => [ w, { x: b.w - 250, y: b.y - 110, w: 340, h: 340 } ] ) ), radius: '50%' };
+	const glow = ( a ) => `radial-gradient(80% 50% at 100% 0%, rgba(255, 255, 255, ${ a }), rgba(255, 255, 255, 0) 60%)`;
+	const faintGlow = runPage( [ RING, { paint: { 1440: glow( 0.16 ) } } ] );
+	assert.equal( faintGlow.rowOf( faintGlow.layers[ 1 ] ).rule, 'overlayLayer', 'a faint glow drawn over a ring is the overlay' );
+	assert.equal( faintGlow.rowOf( faintGlow.layers[ 0 ] ).rule, 'decorativeShape', 'the ring stays a block' );
+	const strongGlow = runPage( [ RING, { paint: { 1440: glow( 0.25 ) } } ] );
+	assert.equal( strongGlow.rowOf( strongGlow.layers[ 1 ] ).rule, 'decorationLayer', 'a glow above the limit keeps its order, so stays a block' );
+	const wordedFirst = runPage( [ { style: 'position:absolute;left:10px;top:10px;width:120px;height:30px', box: Object.fromEntries( Object.entries( HOST ).map( ( [ w, b ] ) => [ w, { x: 10, y: b.y + 10, w: 120, h: 30 } ] ) ), words: 'Sale', colour: 'rgb(200, 0, 0)' }, { paint: { 1440: glow( 0.16 ) } } ] );
+	assert.notEqual( wordedFirst.rowOf( wordedFirst.layers[ 1 ] ).rule, 'overlayLayer', 'a faint glow drawn over words is not beneath them' );
 	const ringAfter = runPage( [ { paint: { 1440: GRAD } }, { style: 'position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(216, 202, 80, 0.55)', box: Object.fromEntries( Object.entries( HOST ).map( ( [ w, b ] ) => [ w, { x: b.w - 250, y: b.y - 110, w: 340, h: 340 } ] ) ), radius: '50%' } ] );
 	assert.equal( ringAfter.rowOf( ringAfter.layers[ 0 ] ).rule, 'overlayLayer', 'a decoration drawn after the layer stays above it in the clone too' );
 	const worded = runPage( [ { words: 'Sale' } ] );
@@ -106,11 +117,30 @@ test( 'a layer with a non-zero inset, a radius, content or a place above the con
 	assert.equal( worded.host.draftOverlay, undefined );
 } );
 
-test( 'a host with no calibrated overlay setting keeps its layers as decorative images', () => {
-	const { host, layers, rowOf } = runPage( [ { paint: { 1440: GRAD } }, { paint: { 1440: SCRIM } } ], { cal: noOverlay } );
+test( 'a host with no calibrated overlay setting and no background gradient setting keeps its layers as decorative images', () => {
+	const { host, layers, rowOf } = runPage( [ { paint: { 1440: GRAD } }, { paint: { 1440: SCRIM } } ], { cal: () => ( {} ) } );
 	layers.forEach( ( e ) => assert.equal( rowOf( e ).rule, 'decorationLayer' ) );
 	assert.equal( host.draftOverlay, undefined );
 	assert.equal( host.draftSlots?.[ SLOT ], undefined );
+} );
+
+test( 'a host with no overlay setting takes gradient layers into its own background gradient, above the host\'s own', () => {
+	const { host, layers, rowOf } = runPage( [ { paint: { 1440: GRAD } }, { paint: { 1440: SCRIM } } ], { cal: noOverlay } );
+	layers.forEach( ( e ) => assert.equal( rowOf( e ).rule, 'overlayLayer' ) );
+	assert.equal( host.draftOverlay.base, true );
+	assert.equal( host.draftOverlay.slot, '' );
+	assert.equal( host.draftOverlay.setting, 'backgroundColourGradient' );
+	assert.equal( host.draftOverlay.layers.length, 2 );
+	assert.equal( host.draftSlots?.[ '' ], undefined, 'the host\'s own element stays the slot\'s, no layer takes it' );
+	// A flat colour layer would replace the host's own colour; a blend mode needs an overlay element: both stay blocks.
+	const flat = runPage( [ { colour: 'rgb(20, 20, 20)', style: 'position:absolute;inset:0;background:rgb(20,20,20)' } ], { cal: noOverlay } );
+	assert.equal( flat.rowOf( flat.layers[ 0 ] ).rule, 'decorationLayer' );
+	const blended = runPage( [ { style: `position:absolute;inset:0;mix-blend-mode:multiply;background:${ GRAD }` } ], { cal: noOverlay } );
+	assert.equal( blended.rowOf( blended.layers[ 0 ] ).rule, 'decorationLayer' );
+	// The overlay setting is preferred where the host has both.
+	const both = runPage( [ { paint: { 1440: GRAD } } ] );
+	assert.equal( both.host.draftOverlay.base, undefined );
+	assert.equal( both.host.draftOverlay.slot, SLOT );
 } );
 
 test( 'a single flat-colour layer is the overlay\'s colour, not its gradient; a colour beside a gradient is no one setting', () => {
@@ -124,6 +154,19 @@ test( 'a single flat-colour layer is the overlay\'s colour, not its gradient; a 
 } );
 
 test( 'the pure parts: a layer\'s paint, its refusals and the host\'s overlay setting by role', () => {
+	const roleOfBase = ( a ) => ( { drawerBgGradient: 'colour-gradient', chromeRowBgGradient: 'colour-gradient', aaBgGradientHover: 'colour-gradient', drawerBg: 'color' } )[ a ] ?? null;
+	const own = { slot: '', slots: [ '' ], property: 'background-image', state: null };
+	const baseCal = { drawerBgGradient: own, chromeRowBgGradient: { ...own, slot: '.chrome', slots: [ '.chrome' ] }, aaBgGradientHover: { ...own, state: 'hover' } };
+	assert.deepEqual( baseSetting( { settings: baseCal, kind: 'gradient', baseSlots: [ '' ], roleOf: roleOfBase, roles: { gradient: 'colour-gradient' } } ), { slot: '', setting: 'drawerBgGradient', property: 'background-image', base: true } );
+	assert.equal( baseSetting( { settings: baseCal, kind: 'colour', baseSlots: [ '' ], roleOf: roleOfBase, roles: { gradient: 'colour-gradient' } } ), null, 'a flat colour is never stacked' );
+	assert.equal( baseSetting( { settings: { chromeRowBgGradient: baseCal.chromeRowBgGradient }, kind: 'gradient', baseSlots: [ '' ], roleOf: roleOfBase, roles: { gradient: 'colour-gradient' } } ), null, 'a gradient of another part is not the host\'s own' );
+	assert.equal( maxAlpha( 'radial-gradient(80% 50% at 100% 0%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%)' ), 0.16 );
+	assert.equal( maxAlpha( 'linear-gradient(165deg, rgba(1, 2, 3, 0.1) 0%, rgb(1, 2, 3) 100%)' ), 1, 'a colour with no alpha is opaque' );
+	assert.equal( maxAlpha( 'linear-gradient(rgb(1 2 3 / 25%), rgb(1 2 3 / 0.5))' ), 0.5, 'the slash form and a percentage' );
+	assert.equal( maxAlpha( 'linear-gradient(#fff, rgba(0, 0, 0, 0.1))' ), 1, 'a hex colour is opaque' );
+	assert.equal( maxAlpha( 'linear-gradient(red, rgba(0, 0, 0, 0.1))' ), 1, 'a named colour is opaque' );
+	assert.equal( maxAlpha( 'linear-gradient(var(--x), rgba(0, 0, 0, 0.1))' ), 1, 'a variable is opaque' );
+	assert.equal( maxAlpha( 'none' ), 0 );
 	assert.equal( paintAt( { 'background-image': GRAD } ), 'gradient' );
 	assert.equal( paintAt( { 'background-image': 'url("a.jpg")' } ), null, 'a picture is no overlay' );
 	assert.equal( paintAt( { 'background-color': 'rgba(0, 0, 0, 0)' } ), null );
@@ -169,6 +212,33 @@ test( 'Fill reads the layers as one stack at the overlay slot, the top layer fir
 	assert.equal( stackOf( [ GRAD, 'none', SCRIM ] ), `${ SCRIM }, ${ GRAD }` );
 } );
 
+test( 'Fill stacks layers above the host\'s own gradient when the stack is its own background (base)', () => {
+	const node = { name: 'sgs/nav-drawer', draftRef: { tpl: 'H' }, draftOverlay: { slot: '', setting: 'drawerBgGradient', property: 'background-image', base: true, layers: [ { tpl: 'A' }, { tpl: 'B' } ] } };
+	const nodes = skeletonNodes( [ node ] );
+	const l0 = `0:${ OVERLAY_LAYER_SLOT }0`;
+	const l1 = `0:${ OVERLAY_LAYER_SLOT }1`;
+	assert.ok( [ l0, l1 ].every( ( id, i ) => nodes[ 0 ].targets.some( ( t ) => t.id === id && [ 'A', 'B' ][ i ] === t.finder.tpl ) ), 'every layer is read as a target of its own' );
+	const BASE = 'linear-gradient(165deg, rgb(14, 139, 184) 0%, rgb(7, 94, 128) 100%)';
+	const reads = {
+		widths: { 375: { '0:': { styles: { 'background-image': BASE } }, [ l0 ]: { styles: { 'background-image': GRAD } }, [ l1 ]: { styles: { 'background-image': SCRIM } } } },
+		declared: { 375: { '0:': { background: BASE } } },
+		sweep: { '0:': { 'background-image': [ { width: 400, value: BASE } ] }, [ l0 ]: { 'background-image': [ { width: 400, value: GRAD } ] }, [ l1 ]: { 'background-image': [ { width: 400, value: SCRIM } ] } },
+	};
+	assert.equal( stackOverlayLayers( reads, nodes ).length, 1 );
+	assert.equal( reads.widths[ 375 ][ '0:' ].styles[ 'background-image' ], `${ SCRIM }, ${ GRAD }, ${ BASE }`, 'the layer drawn last first, the host\'s own gradient last' );
+	assert.equal( reads.sweep[ '0:' ][ 'background-image' ][ 0 ].value, `${ SCRIM }, ${ GRAD }, ${ BASE }` );
+	assert.equal( reads.declared[ 375 ][ '0:' ].background, undefined );
+	assert.equal( reads.widths[ 375 ][ l0 ], undefined );
+	assert.ok( ! nodes[ 0 ].targets.some( ( t ) => t.id === l0 || t.id === l1 ) );
+	// A host whose own element paints no gradient gets the layers alone.
+	const bare = { widths: { 375: { '0:': { styles: { 'background-image': 'none' } }, [ l0 ]: { styles: { 'background-image': GRAD } }, [ l1 ]: { styles: { 'background-image': SCRIM } } } } };
+	stackOverlayLayers( bare, skeletonNodes( [ node ] ) );
+	assert.equal( bare.widths[ 375 ][ '0:' ].styles[ 'background-image' ], `${ SCRIM }, ${ GRAD }` );
+	// The node check: a base stack names the host's own slot and needs its draftRef.
+	assert.equal( skeletonProblems( [ node ] ).filter( ( p ) => /draftOverlay/.test( p ) ).length, 0 );
+	assert.equal( skeletonProblems( [ { ...node, draftOverlay: { ...node.draftOverlay, slot: SLOT } } ] ).filter( ( p ) => /draftOverlay/.test( p ) ).length, 1 );
+} );
+
 test( 'the overlay record is verified against the host\'s draftOverlay, and refused without it', () => {
 	assert.ok( RECORD_KINDS.overlay?.delivers );
 	const rec = { kind: 'overlay', node: 'H', slot: SLOT, setting: 'backgroundOverlayGradient', settings: [ 'backgroundOverlayGradient' ], layer: 'A', looks: [ 'background' ] };
@@ -176,4 +246,9 @@ test( 'the overlay record is verified against the host\'s draftOverlay, and refu
 	assert.deepEqual( checkRecords( [ rec ], { looks: [ 'background' ], nodes: new Map( [ [ 'H', host ] ] ) } ).delivered, [ 'background' ] );
 	assert.equal( checkRecords( [ { ...rec, layer: 'Z' } ], { looks: [ 'background' ], nodes: new Map( [ [ 'H', host ] ] ) } ).bad.length, 1, 'a layer the overlay does not list' );
 	assert.equal( checkRecords( [ rec ], { looks: [ 'background' ], nodes: new Map( [ [ 'H', { draftSlots: host.draftSlots } ] ] ) } ).bad.length, 1, 'a host with no overlay' );
+	// A layer of the host's own gradient (`base`) is verified against the host's own draft element, no slot element.
+	const baseRec = { ...rec, slot: '', setting: 'drawerBgGradient', base: true };
+	const baseHost = { draftRef: { tpl: 'H' }, draftOverlay: { slot: '', base: true, layers: [ { tpl: 'A' } ] } };
+	assert.deepEqual( checkRecords( [ baseRec ], { looks: [ 'background' ], nodes: new Map( [ [ 'H', baseHost ] ] ) } ).delivered, [ 'background' ] );
+	assert.equal( checkRecords( [ baseRec ], { looks: [ 'background' ], nodes: new Map( [ [ 'H', { ...baseHost, draftOverlay: { ...baseHost.draftOverlay, base: false } } ] ] ) } ).bad.length, 1, 'a host whose stack is not in its own gradient' );
 } );

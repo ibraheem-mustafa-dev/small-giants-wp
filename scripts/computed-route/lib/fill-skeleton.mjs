@@ -169,8 +169,9 @@ export function skeletonNodes( tree ) {
 			// (lib/fill-band.mjs), at a slot name no setting is calibrated at.
 			( Array.isArray( node.draftBandWrappers ) ? node.draftBandWrappers : [] ).forEach( ( finder, i ) => rec.targets.push( { id: `${ index }:${ BAND_WRAPPER_SLOT }${ i }`, index, slot: `${ BAND_WRAPPER_SLOT }${ i }`, finder, scoped: true, state: null } ) );
 			// The lower layers of the block's overlay stack (`draftOverlay.layers` but the last, which is the overlay slot's own
-			// draft element): read at a slot name no setting is calibrated at, then stacked (lib/fill-overlay-stack.mjs).
-			( Array.isArray( node.draftOverlay?.layers ) ? node.draftOverlay.layers.slice( 0, -1 ) : [] ).forEach( ( finder, i ) => rec.targets.push( { id: `${ index }:${ OVERLAY_LAYER_SLOT }${ i }`, index, slot: `${ OVERLAY_LAYER_SLOT }${ i }`, finder, scoped: true, state: null } ) );
+			// draft element; every layer when the stack sits in the host's own gradient, `draftOverlay.base`): read at a slot
+			// name no setting is calibrated at, then stacked (lib/fill-overlay-stack.mjs).
+			( Array.isArray( node.draftOverlay?.layers ) ? node.draftOverlay.layers.slice( 0, node.draftOverlay.base ? undefined : -1 ) : [] ).forEach( ( finder, i ) => rec.targets.push( { id: `${ index }:${ OVERLAY_LAYER_SLOT }${ i }`, index, slot: `${ OVERLAY_LAYER_SLOT }${ i }`, finder, scoped: true, state: null } ) );
 			// The link that sizes the block (`draftLinkRoot`): an element round the node's own, named by an exact tpl finder (one
 			// element page-wide, never scoped into the root, lib/fill-read.mjs::jobsFor), then read as the root for its looks
 			// (lib/fill-link-root.mjs).
@@ -368,8 +369,9 @@ export function skeletonProblems( tree ) {
 			problems.push( `${ label } draftAbsorbed must be a list of draftSlots paths` );
 		}
 		// `draftOverlay`: the layers the block took in as its overlay (lib/skeleton-overlay-layer.mjs), in drawing order, the
-		// last of them the draft element of the overlay's slot.
-		if ( undefined !== node.draftOverlay && ( ! node.draftOverlay?.slot || ! node.draftOverlay.setting || ! Array.isArray( node.draftOverlay.layers ) || ! node.draftOverlay.layers.length || JSON.stringify( node.draftOverlay.layers.at( -1 ) ) !== JSON.stringify( node.draftSlots?.[ node.draftOverlay.slot ] ) ) ) {
+		// last of them the draft element of the overlay's slot; a stack in the host's own gradient (`base`) names the host's own
+		// slot ('') and its draftRef stands for it.
+		if ( undefined !== node.draftOverlay && ( 'string' !== typeof node.draftOverlay?.slot || ! node.draftOverlay.setting || ! Array.isArray( node.draftOverlay.layers ) || ! node.draftOverlay.layers.length || ( node.draftOverlay.base ? '' !== node.draftOverlay.slot || undefined === node.draftRef : ! node.draftOverlay.slot || JSON.stringify( node.draftOverlay.layers.at( -1 ) ) !== JSON.stringify( node.draftSlots?.[ node.draftOverlay.slot ] ) ) ) ) {
 			problems.push( `${ label } draftOverlay must name its slot and setting and list its layers, the last the slot's draft element` );
 		}
 		// `draftPieceParts`: the draft elements a template piece's block takes over as its located parts ({ "<shop part id>": [ tpl

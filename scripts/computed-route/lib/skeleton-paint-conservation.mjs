@@ -356,7 +356,9 @@ export const INHERITED_LOOKS = [ 'text-centre' ];
 //                 draftSlots names a finder at `slot`; at the root (`slot` LINK_ROOT_SLOT), when its draftLinkRoot reads every one of `looks`.
 //   overlay       the block at `node` took the element in as its overlay (lib/skeleton-overlay-layer.mjs): the element is one of
 //                 the layers of that node's `draftOverlay` at `slot`, whose `setting` carries `looks` (with `settings`, the
-//                 overlay's others). Verified when that node is in the skeleton and its draftOverlay at `slot` lists `layer`.
+//                 overlay's others). Verified when that node is in the skeleton and its draftOverlay at `slot` lists `layer`. With
+//                 `base` the setting is the host's own background gradient: the layer is stacked above the host's own
+//                 gradient, read at the host's own element, so no draft element of its own stands at `slot`.
 //   format        the text block at `node` holds the element's words in its rich text inside the format `format` (`s`, a
 //                 strikethrough), which draws `looks` (lib/skeleton-write-content.mjs::makeContent). Verified when that node is in
 //                 the skeleton and a text attribute holds `<format>`.
@@ -377,7 +379,8 @@ export const RECORD_KINDS = {
 	'host-band': { needs: [ 'node', 'looks' ], delivers: true },
 	absorbed: { needs: [ 'node', 'slot', 'settings', 'looks' ], delivers: true },
 	'link-slot': { needs: [ 'node', 'slot', 'looks' ], delivers: true },
-	overlay: { needs: [ 'node', 'slot', 'setting', 'layer', 'looks' ], delivers: true },
+	// `slot` is not a needed field: the host's own slot is '' (a stack in the host's own gradient), which the check below requires to be a string.
+	overlay: { needs: [ 'node', 'setting', 'layer', 'looks' ], delivers: true },
 	format: { needs: [ 'node', 'format', 'looks' ], delivers: true },
 	'no-part': { needs: [ 'block', 'looks', 'checked' ], delivers: false },
 	'not-calibrated': { needs: [ 'block' ], delivers: false },
@@ -483,7 +486,7 @@ export function checkRecords( records, { looks, nodes, below = false, calibratio
 			out.bad.push( bandWhy );
 			continue;
 		}
-		const ok = 'setting' === rec.kind ? !! node && ( undefined !== node.attributes?.[ rec.setting ] || undefined !== node.decided?.[ rec.setting ] ) : 'link-slot' === rec.kind && LINK_ROOT_SLOT === rec.slot ? ( node?.draftLinkRoot?.looks || [] ).length > 0 && named.every( ( l ) => node.draftLinkRoot.looks.includes( l ) ) : 'absorbed' === rec.kind || 'link-slot' === rec.kind ? !! node?.draftSlots?.[ rec.slot ] : 'overlay' === rec.kind ? rec.slot === node?.draftOverlay?.slot && !! node.draftSlots?.[ rec.slot ] && ( node.draftOverlay.layers || [] ).some( ( f ) => rec.layer === f?.tpl ) : 'format' === rec.kind ? !! node && Object.values( node.attributes || {} ).some( ( v ) => 'string' === typeof v && v.includes( `<${ rec.format }>` ) ) : 'inherited' === rec.kind ? below && named.every( ( l ) => INHERITED_LOOKS.includes( l ) ) : 'host-band' === rec.kind ? !! node && named.every( ( l ) => BAND_LOOKS.includes( l ) ) : !! node && named.every( ( l ) => 'layout' === l );
+		const ok = 'setting' === rec.kind ? !! node && ( undefined !== node.attributes?.[ rec.setting ] || undefined !== node.decided?.[ rec.setting ] ) : 'link-slot' === rec.kind && LINK_ROOT_SLOT === rec.slot ? ( node?.draftLinkRoot?.looks || [] ).length > 0 && named.every( ( l ) => node.draftLinkRoot.looks.includes( l ) ) : 'absorbed' === rec.kind || 'link-slot' === rec.kind ? !! node?.draftSlots?.[ rec.slot ] : 'overlay' === rec.kind ? 'string' === typeof rec.slot && rec.slot === node?.draftOverlay?.slot && ( rec.base ? !! node.draftOverlay.base && undefined !== node.draftRef : !! node.draftSlots?.[ rec.slot ] ) && ( node.draftOverlay.layers || [] ).some( ( f ) => rec.layer === f?.tpl ) : 'format' === rec.kind ? !! node && Object.values( node.attributes || {} ).some( ( v ) => 'string' === typeof v && v.includes( `<${ rec.format }>` ) ) : 'inherited' === rec.kind ? below && named.every( ( l ) => INHERITED_LOOKS.includes( l ) ) : 'host-band' === rec.kind ? !! node && named.every( ( l ) => BAND_LOOKS.includes( l ) ) : !! node && named.every( ( l ) => 'layout' === l );
 		ok ? out.delivered.push( ...named ) : out.bad.push( `${ rec.kind } ${ rec.node ?? '' } ${ rec.setting ?? '' } cannot be verified` );
 	}
 	return out;

@@ -447,6 +447,10 @@
 			"coverSlots": [ ".sgs-bg-overlay" ],
 			"coverSlotsReason": "the calibrated slots that cover their block's whole box: the shared background renderer (plugins/sgs-blocks/includes/media/render-background.php, includes/media/background-css.php::sgs_bg_overlay_css) prints the overlay as a direct child of the block's root, placed at inset 0, painted by `.uid > .sgs-bg-overlay`",
 			"roles": { "gradient": "colour-gradient", "colour": "color" },
+			"baseSlots": [ "" ],
+			"baseSlotsReason": "the slot of the host block's own draft element: where the block has no overlay setting, a gradient layer covering the host is stacked above the host's own background gradient, in the colour-gradient setting that paints the host's own element at this slot (Bean, 2026-12-20: the finished drawer carries its glow as part of the panel's own background, not as a block of its own)",
+			"reorderAlphaMax": 0.2,
+			"reorderAlphaMaxReason": "a layer whose every colour stop is at most this opaque is still the host's overlay when a wordless decoration that stays a block (a ring) is drawn before it in the draft: the clone draws that decoration above the overlay, and the two orders differ at a pixel by at most the layer's alpha times the colour distance, so a faint glow cannot show the swap and a strong scrim still keeps the layer a block",
 			"layerProps": [ "position", "inset", "top", "right", "bottom", "left", "width", "height", "background", "background-image", "background-color", "opacity", "z-index", "mix-blend-mode", "pointer-events" ],
 			"reason": "a bare layer that paints only a gradient or a fill and covers its host block's whole box, above the host's background and below its content, is the host's own overlay when the host block has one: its look is absorbed by its parent, never made a block of its own (Bean, 2026-11-21); several such layers stack into the one setting with the layer drawn last on top"
 		},
