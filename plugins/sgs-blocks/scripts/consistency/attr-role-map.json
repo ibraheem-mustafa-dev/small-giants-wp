@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15534,
+    "row_count": 15535,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -8375,6 +8375,7 @@
     "sgs/mega-panel::drawerTileBg": "color",
     "sgs/mega-panel::drawerTileBorderColour": "color",
     "sgs/mega-panel::drawerTileBorderColourHover": "color",
+    "sgs/mega-panel::groupBg": "color",
     "sgs/mega-panel::groupBgHover": "color",
     "sgs/mega-panel::groupBorderColour": "color",
     "sgs/mega-panel::groupBorderColourGradient": "colour-gradient",

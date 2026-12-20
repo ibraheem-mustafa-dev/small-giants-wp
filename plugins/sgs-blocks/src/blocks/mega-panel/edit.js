@@ -239,6 +239,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		groupBorderColourGradient,
 		groupBorderColourHover,
 		groupBorderColourGradientHover,
+		groupBg,
 		groupBgHover,
 		iconColour,
 		iconColourGradient,
@@ -484,6 +485,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		'--sgs-mm-group-pad-bottom':
 			boxAtTier( groupPadding )?.bottom || undefined,
 		'--sgs-mm-group-pad-left': boxAtTier( groupPadding )?.left || undefined,
+		'--sgs-mm-group-bg': colourVar( groupBg ) || undefined,
 		'--sgs-mm-group-transition-duration':
 			'' !== ( groupTransitionDuration ?? '' ) &&
 			! isNaN( Number( groupTransitionDuration ) )
@@ -718,17 +720,28 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						],
 					},
 					{
-						// Painted on the group tile's hover and focus-within state in
-						// every panel style (render.php); empty paints nothing.
-						key: 'groupBackgroundHover',
+						// Painted on the group tile at rest, and on its hover and
+						// focus-within state, in every panel style (render.php);
+						// empty paints nothing.
+						key: 'groupBackground',
 						label: __( 'Group background', 'sgs-blocks' ),
 						states: [
+							{
+								key: 'normal',
+								label: __( 'Normal', 'sgs-blocks' ),
+								value: groupBg,
+								onChange: ( val ) =>
+									setAttributes( { groupBg: val ?? '' } ),
+								linked: true,
+							},
 							{
 								key: 'hover',
 								label: __( 'Hover', 'sgs-blocks' ),
 								value: groupBgHover,
 								onChange: ( val ) =>
-									setAttributes( { groupBgHover: val ?? '' } ),
+									setAttributes( {
+										groupBgHover: val ?? '',
+									} ),
 								linked: true,
 							},
 						],

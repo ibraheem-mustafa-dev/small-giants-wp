@@ -23808,17 +23808,6 @@
     },
     {
       "slug": "sgs/mega-panel",
-      "attr": "groupBgHover",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "group",
-        "css_state": "hover"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
       "attr": "groupBorderColour",
       "fields": {
         "css_property": "border-color",
@@ -51509,6 +51498,27 @@
         "role": "color",
         "css_layer": "CONTENT",
         "css_element": "drawerTiles",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "groupBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "group"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "groupBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "group",
         "css_state": "hover"
       }
     },

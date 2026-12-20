@@ -405,10 +405,12 @@
 					"layer": "CONTENT",
 					"order": 4,
 					"clusters": [
+						"fill",
 						"layout",
 						"motion"
 					],
 					"attrMap": {
+						"css:background-color": "groupBg",
 						"css:border-color": "groupBorderColour",
 						"css:border-color-gradient": "groupBorderColourGradient",
 						"css:padding": "groupPadding",
@@ -588,6 +590,11 @@
 					"left": "24px"
 				}
 			}
+		},
+		"groupBg": {
+			"type": "string",
+			"default": "",
+			"description": "Background colour of a group tile at rest, in every panel style. Empty keeps the panel style's own fill."
 		},
 		"groupBgHover": {
 			"type": "string",

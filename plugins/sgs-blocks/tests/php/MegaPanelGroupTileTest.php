@@ -105,4 +105,13 @@ final class MegaPanelGroupTileTest extends TestCase {
 			'the hover fill must precede the reduced-motion block'
 		);
 	}
+
+	public function test_group_resting_background_is_empty_by_default_and_the_hover_fill_comes_after_it(): void {
+		$json = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/mega-panel/block.json' ), true );
+		$this->assertSame( '', $json['attributes']['groupBg']['default'] );
+		$this->assertSame( 'groupBg', $json['supports']['sgs']['elements']['group']['attrMap']['css:background-color'] );
+		$php = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/mega-panel/render.php' );
+		$this->assertStringContainsString( "\$css .= \$group_tile_override_sel . '{' . \$group_bg_decl . ';}';", $php );
+		$this->assertLessThan( strpos( $php, "\$attributes['groupBgHover']" ), strpos( $php, "\$attributes['groupBg']" ) );
+	}
 }

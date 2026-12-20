@@ -154,6 +154,19 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 		}
 	}
 
+	private const ONE_CURVE    = 'var(--wp--custom--button-presets--primary--hover-easing,ease)';
+	private const COLOUR_CURVE = 'var(--wp--custom--button-presets--primary--hover-easing-colour,' . self::ONE_CURVE . ')';
+
+	/**
+	 * A css() result with the button's colour and shadow curves read as the one curve each falls back to, so it can be
+	 * compared with what the same settings printed before a preset could hold a curve of its own for them.
+	 *
+	 * @param string $css CSS text from css().
+	 */
+	private function on_one_curve( string $css ): string {
+		return (string) preg_replace( '/var\(--wp--custom--button-presets--primary--hover-easing-(?:colour|shadow),(' . preg_quote( self::ONE_CURVE, '/' ) . ')\)/', '$1', $css );
+	}
+
 	private const MAIN_WIDE = '.sgs-x .wc-block-components-sidebar-layout.is-large > .wc-block-components-main';
 
 	/**
@@ -237,7 +250,7 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 	}
 
 	public function test_settings_that_are_unset_or_saved_on_a_mirror_print_what_they_printed_before_the_main_column_rule(): void {
-		// md5 of the output for each attribute set (cart, checkout) with the touch-hover contract (FR-38A-17: a .sgs-pressed twin on every hover rule). Removing the touch twins gives the output of main at b61afd542, captured before the main column rule existed.
+		// md5 of the output for each attribute set (cart, checkout) with the touch-hover contract (FR-38A-17: a .sgs-pressed twin on every hover rule). Compared with the button's colour and shadow curves read as its one curve (on_one_curve()). Removing the touch twins gives the output of main at b61afd542, captured before the main column rule existed.
 		$pins = array(
 			'unset'                => array( array(), '1d139af717e159939786d26a1ce5750f', '489d2ea24e661257a0c2ce32bf25604b' ),
 			'a sidebar width only' => array(
@@ -257,7 +270,8 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 				'checkout' => $pin[2],
 			) as $block => $md5 ) {
 				$css = $this->css( $pin[0], $block );
-				$this->assertSame( $md5, md5( $css ), "{$label}, {$block}: prints exactly what it did" );
+				$this->assertStringContainsString( self::COLOUR_CURVE, $css, "{$label}, {$block}: the button eases its colours on the preset's own curve, its one curve where the site sets none" );
+				$this->assertSame( $md5, md5( $this->on_one_curve( $css ) ), "{$label}, {$block}: prints exactly what it did" );
 				$this->assertStringNotContainsString( 'components-main', $css, "{$label}, {$block}: no main column rule without a gap" );
 			}
 		}
@@ -282,7 +296,7 @@ final class CommerceLookSummaryLayoutTest extends TestCase {
 		foreach ( $saved as $block => $pin ) {
 			$css = $this->css( $pin[0], $block );
 			$this->assertStringContainsString( self::MAIN_WIDE . '{flex:1 1 0%;min-width:0;}', $css, "Mama's {$block}: main column rule added" );
-			$this->assertSame( $pin[1], md5( $this->without_main_rule( $css ) ), "Mama's {$block}: every other rule prints exactly what it did" );
+			$this->assertSame( $pin[1], md5( $this->without_main_rule( $this->on_one_curve( $css ) ) ), "Mama's {$block}: every other rule prints exactly what it did" );
 		}
 	}
 
