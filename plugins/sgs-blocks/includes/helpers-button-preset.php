@@ -129,11 +129,14 @@ if ( ! function_exists( 'sgs_button_preset_css' ) ) {
 			return sgs_button_preset_kit_rules( $selector, $preset, $resting, $colours )
 				. '@media (prefers-reduced-motion: reduce){' . $selector . '{transition:none;}' . sgs_hover_state_rules( $selector, 'transform:none;scale:none;rotate:none;' ) . '}';
 		}
-		$time  ='var(' . $v . 'hover-transition,0.25s) var(' . $v . 'hover-easing,ease)';
-		$parts = array( 'background-color', 'color', 'border-color', 'box-shadow', 'transform', 'scale', 'rotate' );
+		// The colours and the shadow take their own curve where the preset sets one, else the curve the button moves on.
+		$time  = ' var(' . $v . 'hover-transition,0.25s) ';
+		$ease  = 'var(' . $v . 'hover-easing,ease)';
+		$curve = array( 'box-shadow' => 'var(' . $v . 'hover-easing-shadow,' . $ease . ')' )
+			+ array_fill_keys( array( 'background-color', 'color', 'border-color' ), 'var(' . $v . 'hover-easing-colour,' . $ease . ')' );
 		$trans = array();
-		foreach ( $parts as $part ) {
-			$trans[] = $part . ' ' . $time;
+		foreach ( array( 'background-color', 'color', 'border-color', 'box-shadow', 'transform', 'scale', 'rotate' ) as $part ) {
+			$trans[] = $part . $time . ( $curve[ $part ] ?? $ease );
 		}
 		$hover = implode( ',', array_map( static fn( string $one ): string => trim( $one ) . ':hover', explode( ',', $selector ) ) );
 		$css   = '';

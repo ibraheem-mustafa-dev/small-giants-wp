@@ -214,13 +214,13 @@ final class ButtonKitCssTest extends TestCase {
 		// Length and md5 of what each call prints: what it printed before the outline argument existed (origin/main's
 		// helper), plus the hover-on-touch contract's `.sgs-pressed` touch half before each guarded hover member (Spec 38A
 		// FR-38A-17; the colour hover, unguarded before, now carries the guard too), plus the pressed look where the preset holds one
-		// (primary here; secondary holds none and prints as before).
+		// (primary here; secondary holds none), and the colours' and the shadow's own curves (`hover-easing-colour`, `hover-easing-shadow`).
 		$pinned = array(
-			array( array( '.x', 'primary' ), 2717, 'e72646a771a22252975f9643e2d177c5' ),
-			array( array( '.x', 'secondary' ), 2473, '2b960b6acfc8fc61734e58705ba538be' ),
-			array( array( '.x', 'primary', false ), 2113, 'b3f31d32ff85b2c8abfed28d3f61e8e9' ),
-			array( array( '.x', 'primary', true, false ), 2286, 'd137b9f3bf0dafddc4033af31272ed73' ),
-			array( array( '.x,.y', 'secondary' ), 2611, 'ab7ef7c7d2781c94ebc91364550a7b31' ),
+			array( array( '.x', 'primary' ), 2973, '35b9e1fdac2dbf4cb028500766e43f5b' ),
+			array( array( '.x', 'secondary' ), 2737, 'e24c770c9fd1feb50a8a8812a508bcf3' ),
+			array( array( '.x', 'primary', false ), 2369, '4c5210ddcd7ae32877e3cdafd7744a13' ),
+			array( array( '.x', 'primary', true, false ), 2542, '5a7a500d338b92ffa2bfdaf6a34ae879' ),
+			array( array( '.x,.y', 'secondary' ), 2875, 'ee464d56faaff0000ae4c7e505015dfc' ),
 			array( array( '.x', 'outline' ), 0, md5( '' ) ),
 			array( array( '.x', 'nope' ), 0, md5( '' ) ),
 		);

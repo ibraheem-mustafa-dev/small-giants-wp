@@ -53,7 +53,10 @@ final class ButtonPresetCssTest extends TestCase {
 	private function assertFullPreset( string $css, string $selector, string $vars ): void {
 		$this->assertStringContainsString( $selector . ':hover{', $css, "{$selector} has a hover rule" );
 		$this->assertStringContainsString( 'transform:var(' . $vars . 'hover-lift,translateY(-3px))', $css, 'hover lift token with the 3px fallback' );
-		$this->assertStringContainsString( 'transition:background-color var(' . $vars . 'hover-transition,0.25s) var(' . $vars . 'hover-easing,ease)', $css, 'hover timing with the 0.25s fallback' );
+		$time = ' var(' . $vars . 'hover-transition,0.25s) var(' . $vars;
+		$this->assertStringContainsString( 'transition:background-color' . $time . 'hover-easing-colour,var(' . $vars . 'hover-easing,ease)),', $css, 'the colours take the preset\'s colour curve, else its one curve, with the 0.25s fallback' );
+		$this->assertStringContainsString( 'box-shadow' . $time . 'hover-easing-shadow,var(' . $vars . 'hover-easing,ease)),', $css, 'the shadow takes its own curve' );
+		$this->assertStringContainsString( 'transform' . $time . 'hover-easing,ease),', $css, 'the move keeps the preset\'s curve' );
 	}
 
 	public function test_sign_in_and_create_account_take_their_own_full_preset(): void {
