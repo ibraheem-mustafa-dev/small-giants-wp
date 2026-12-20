@@ -36,6 +36,8 @@ export const READER_EMAIL = 'reader@example.com';
 //   { action: 'shown' }            every shown line of words: [ "tag|words" ], to tell the next view's new lines from
 //   { action: 'kind' }             which form shows: 'signin' | 'lost' | 'lost-reset' | 'register' | null (one beside another: not 'register')
 //   { action: 'tab' }              clicks the one closed tab; null, or why not
+//   { action: 'switched', kind }   how long the form the last `tab` opened took to come in: the milliseconds of the longest movement of its own or of a
+//                                  box round it, 0 for an instant swap
 //   { action: 'lost' }             clicks the sign-in form's other control; null, or why not
 //   { action: 'submit', kind, values }  fills that form's fields in order with `values` (the last repeats) and submits it; null, or why not
 //   { action: 'controls', before } how many new controls show; { action: 'press', before, index } clicks one
@@ -91,8 +93,23 @@ export function signedOutInPage( { action, tokens, kind = null, values = [], bef
 		if ( 1 !== closed.length ) {
 			return `the page shows ${ closed.length } closed tabs`;
 		}
+		// What moves after the click: gathered for a few frames, as a movement may start late or be over before the page settles.
+		const moving = new Set();
+		window.__sgsTabSwitch = moving;
+		const until = performance.now() + 400;
+		const look = () => {
+			document.getAnimations().forEach( ( a ) => ! resting.has( a ) && moving.add( a ) );
+			performance.now() < until && requestAnimationFrame( look );
+		};
+		const resting = new Set( document.getAnimations() );
 		closed[ 0 ].click();
+		look();
 		return null;
+	}
+	if ( 'switched' === action ) {
+		const form = formOf( kind );
+		const times = [ ...( window.__sgsTabSwitch || [] ) ].filter( ( a ) => a.effect?.target?.contains( form ) && ! a.effect.pseudoElement ).map( ( a ) => a.effect.getComputedTiming().endTime );
+		return form ? Math.round( Math.max( 0, ...times.filter( Number.isFinite ) ) ) : null;
 	}
 	if ( 'lost' === action ) {
 		const form = formOf( 'signin' );
@@ -195,8 +212,8 @@ export async function walkSignedOut( { ask, settle, read, notes, width } ) {
 		return null;
 	};
 	const seen = async () => ask( { action: 'shown' } );
-	const visit = async ( view, kind, before, back = null ) => {
-		const said = { view, ...await ask( { action: 'read', kind, before, back } ) };
+	const visit = async ( view, kind, before, back = null, extra = {} ) => {
+		const said = { view, ...await ask( { action: 'read', kind, before, back } ), ...extra };
 		await read( said );
 		return said;
 	};
@@ -208,7 +225,7 @@ export async function walkSignedOut( { ask, settle, read, notes, width } ) {
 		await read( { ...beside, view: 'register', pins: {} } );
 	} else if ( ! await ask( { action: 'tab' } ) ) {
 		await settle();
-		'register' === await ask( { action: 'kind' } ) && await visit( 'register', 'register', before );
+		'register' === await ask( { action: 'kind' } ) && await visit( 'register', 'register', before, null, { switchMs: await ask( { action: 'switched', kind: 'register' } ) } );
 		await ask( { action: 'tab' } );
 		await settle();
 		if ( 'signin' !== await ask( { action: 'kind' } ) ) {

@@ -21,5 +21,6 @@
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": ".replace( /\\ufe0f/g, '' )", "replace": "", "why": "a glyph with a picture mark after it is not told"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "! sent.controls.includes( back ) && ", "replace": "", "why": "a way out beside the way back to sign in takes its place"},
 	{"file": "lib/part-look-signed-out-modes.mjs", "find": "others[ 0 ] === sent.controls.at( -1 )", "replace": "true", "why": "the link is written with the look of another control"},
-	{"file": "lib/part-look-signed-out-modes.mjs", "find": "( c ) => c !== sent.opener && c !== back", "replace": "( c ) => c !== back", "why": "the draft's own stand-in for the email is a link of the site"}
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "( c ) => c !== sent.opener && c !== back", "replace": "( c ) => c !== back", "why": "the draft's own stand-in for the email is a link of the site"},
+	{"file": "lib/part-look-signed-out-modes.mjs", "find": "write( 'authTabSwitchDuration', switchMs,", "replace": "switchMs && write( 'authTabSwitchDuration', switchMs,", "why": "an instant switch is not written, so the theme speed animates it"}
 ]

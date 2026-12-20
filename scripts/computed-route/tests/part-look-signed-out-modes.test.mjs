@@ -76,6 +76,13 @@ test( 'a draft read at one narrow width only still answers', () => {
 } );
 
 const person = ( token, label, x, y, placeholder = null ) => ( { token, label, placeholder, x, y, w: 200 } );
+test( 'the create-account tab\'s switch: an instant one is written as 0, a timed one as its time, and a form with no tab writes nothing', () => {
+	const at = ( said ) => run( { register: { 1440: { fields: [], ...said } } }, [ ...ROWS, { attr_name: 'authTabSwitchDuration' } ] ).set;
+	assert.equal( at( { switchMs: 0 } ).authTabSwitchDuration, 0 );
+	assert.equal( at( { switchMs: 240 } ).authTabSwitchDuration, 240 );
+	assert.equal( 'authTabSwitchDuration' in at( {} ), false );
+} );
+
 const JOIN_ROWS = [ ...ROWS, ...[ 'registerFirstNameLabel', 'registerLastNameLabel', 'registerNameRow' ].map( ( attr_name ) => ( { attr_name } ) ) ];
 const join = ( at ) => run( { register: Object.fromEntries( Object.entries( at ).map( ( [ w, fields ] ) => [ w, { fields } ] ) ) }, JOIN_ROWS, [ ...KEYS, 'registerPasswordLabel', 'registerPasswordPlaceholder' ] );
 test( 'the create-account form gives its labels, the words inside its password field and the names that share a row per width', () => {

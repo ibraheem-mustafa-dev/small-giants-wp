@@ -185,6 +185,13 @@ $line = 'div{outline:1px solid var(--wp--preset--color--border);}';
 ok( false !== strpos( $pair( '1px' ), '.sgs-account:not([data-auth-layout="tabs"]) .sgs-account__wc > #customer_login.u-columns.col2-set > ' . $line ), 'a 1px gap in a framed pair is drawn as a 1px line' );
 ok( false === strpos( $pair( '24px' ) . $pair( '0px' ) . $pair( '1px', '0px' ) . sgs_account_cells_css( array( 'authPairGap' => array( 'desktop' => '1px' ) ), $root ), 'box-shadow' ), 'a 24px gap, no gap or an unframed pair draws no line' );
 
+// 4c) The sign-in tabs' switch speed: a number, zero included, times the panels; unset keeps style.css's theme speed.
+$switch = static function ( $v ) use ( $root ) { return sgs_account_cells_css( array( 'authTabSwitchDuration' => $v ), $root ); };
+foreach ( array( 0, 120, 3000 ) as $ms ) {
+	ok( has_decl( $switch( $ms ), $root . '.sgs-account .sgs-account__auth-panel', 'transition-duration:' . $ms . 'ms;' ), 'a switch speed of ' . $ms . ' prints ' . $ms . 'ms' );
+}
+ok( '' === $switch( null ) . $switch( '' ) . $switch( 'fast' ), 'an unset or unusable switch speed prints nothing, so the theme speed stays' );
+
 // 5) Bad values print nothing.
 ok( '' === sgs_account_cells_css( array( 'menuItemMinHeight' => array( 'desktop' => 'url(x)' ) ), $root ), 'a non-length is refused' );
 ok( '' === sgs_account_cells_css( array( 'ordersRowTextDecoration' => 'blink' ), $root ), 'an unknown text-decoration is refused' );

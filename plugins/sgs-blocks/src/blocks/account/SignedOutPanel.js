@@ -8,7 +8,7 @@
  * so an untouched block keeps its uid class.
  */
 import { __ } from '@wordpress/i18n';
-import { PanelBody, ToggleControl } from '@wordpress/components';
+import { PanelBody, RangeControl, ToggleControl } from '@wordpress/components';
 import {
 	BOX_UNITS,
 	LinkPopoverField,
@@ -448,6 +448,23 @@ export function AuthTabsPanel( { attributes, setAttributes } ) {
 						base: 'authTabShadow',
 						colour: 'authTabShadowColour',
 					} }
+				/>
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( 'Switch speed (milliseconds)', 'sgs-blocks' ) }
+					help={ __(
+						'How long the change between the two forms takes. 0 swaps at once. Reset to follow the theme speed.',
+						'sgs-blocks'
+					) }
+					value={ attributes.authTabSwitchDuration }
+					min={ 0 }
+					max={ 3000 }
+					step={ 10 }
+					onChange={ ( value ) =>
+						setAttributes( { authTabSwitchDuration: value } )
+					}
+					allowReset
 				/>
 			</PanelBody>
 			<PanelBody

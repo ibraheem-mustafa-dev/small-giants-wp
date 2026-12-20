@@ -19,5 +19,9 @@
 	{"file": "lib/part-look-signed-out.mjs", "find": "kinds.find( ( k ) => 'register' !== k ) ?? kinds[ 0 ] ?? null", "replace": "kinds[ 0 ] ?? null", "why": "a create-account form drawn first hides which step the page is on"},
 	{"file": "lib/part-look-signed-out.mjs", "find": "view: 'register', pins: {} }", "replace": "view: 'register' }", "why": "a form beside the sign-in form has its looks read again, without their hover"},
 	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 'signin' !== await ask( { action: 'kind' } ) ) {\n\t\t\treturn stop( 'the closed", "replace": "if ( false ) {\n\t\t\treturn stop( 'the closed", "why": "a tab that does not lead back goes unsaid"},
-	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 1 !== closed.length ) {", "replace": "if ( true ) {", "why": "the create-account tab is never opened"}
+	{"file": "lib/part-look-signed-out.mjs", "find": "if ( 1 !== closed.length ) {", "replace": "if ( true ) {", "why": "the create-account tab is never opened"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "a.effect?.target?.contains( form )", "replace": "a.effect?.target", "why": "a movement beside the form is timed as its switch"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "times.filter( Number.isFinite )", "replace": "times", "why": "a movement that never ends is timed as the switch"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "a.effect.getComputedTiming().endTime", "replace": "0", "why": "a fading switch is read as an instant one"},
+	{"file": "lib/part-look-signed-out.mjs", "find": "getComputedTiming().endTime", "replace": "getComputedTiming().duration", "why": "a switch's delay is not counted"}
 ]

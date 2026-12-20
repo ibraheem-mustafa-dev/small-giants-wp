@@ -56,6 +56,7 @@ if ( ! function_exists( 'sgs_account_cell_rows' ) ) {
 		array( 'authPairGap', 'len', '@r .sgs-account__wc > #customer_login.u-columns.col2-set', array( 'gap' ), '' ),
 		array( 'authPairCellMaxWidth', 'len', '@r .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'max-width' ), '' ),
 		array( 'authPairCellPadding', 'box', '@r .sgs-account__wc > #customer_login.u-columns.col2-set > div', array( 'padding' ), '' ),
+		array( 'authTabSwitchDuration', 'ms', '@r .sgs-account__auth-panel', array( 'transition-duration' ), '' ),
 		array( 'authPanelHeadingMargin', 'box', '@r #customer_login h2', array( 'margin' ), '' ),
 		array( 'authFormRowGap', 'len', '@r #customer_login form', array( 'row-gap' ), '' ),
 		array( 'loginFormRowGap', 'len', '@r #customer_login form.woocommerce-form-login', array( 'row-gap' ), '' ),
@@ -159,6 +160,10 @@ if ( ! function_exists( 'sgs_account_cell_css' ) ) {
 		}
 		if ( 'sel' === $kind ) {
 			return in_array( $value, array( 'none', 'underline' ), true ) ? $selector . '{' . $props[0] . ':' . $value . ';}' : '';
+		}
+		if ( 'ms' === $kind ) {
+			$ms = sgs_flat_duration_ms( $value, -1 );
+			return $ms >= 0 ? $selector . '{' . $props[0] . ':' . $ms . 'ms;}' : '';
 		}
 		if ( ! is_array( $value ) ) {
 			return '';

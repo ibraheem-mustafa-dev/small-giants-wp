@@ -399,6 +399,19 @@
 					},
 					"_note": "The Sign in / Create account tab list (authLayout tabs): the space between the tabs and below them."
 				},
+				"auth-panel": {
+					"selector": ".sgs-account__auth-panel",
+					"motion": false,
+					"label": "Sign in and create account switch",
+					"order": 17.5,
+					"clusters": [
+						"motion"
+					],
+					"attrMap": {
+						"css:transition-duration": "authTabSwitchDuration"
+					},
+					"_note": "The form each sign-in tab opens (authLayout tabs). authTabSwitchDuration times the fade and height change between the two; empty keeps the theme's medium speed, 0 swaps at once."
+				},
 				"auth-tab": {
 					"selector": ".sgs-account__auth-tab",
 					"motion": false,
@@ -2175,6 +2188,10 @@
 		"authLayout": {
 			"type": "string",
 			"default": "side-by-side"
+		},
+		"authTabSwitchDuration": {
+			"type": "number",
+			"description": "Milliseconds (0 to 3000) the sign-in tabs take to change from one form to the other. 0 swaps at once. Empty keeps the theme's medium speed."
 		},
 		"showOrderTracking": {
 			"type": "boolean",

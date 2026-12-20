@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 15522,
+    "row_count": 15523,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -900,6 +900,7 @@
     "sgs/account::authTabShadow": "visual",
     "sgs/account::authTabShadowColour": "color",
     "sgs/account::authTabSignInLabel": "text-content",
+    "sgs/account::authTabSwitchDuration": "motion",
     "sgs/account::authTabsSpaceBelow": "styling",
     "sgs/account::cardBackgroundColour": "color",
     "sgs/account::cardBackgroundColourGradient": "colour-gradient",

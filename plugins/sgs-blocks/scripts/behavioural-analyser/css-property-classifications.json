@@ -40599,6 +40599,14 @@
     },
     {
       "slug": "sgs/account",
+      "attr": "authTabSwitchDuration",
+      "fields": {
+        "css_property": "transition-duration",
+        "css_element": "auth-panel"
+      }
+    },
+    {
+      "slug": "sgs/account",
       "attr": "authTabsSpaceBelow",
       "fields": {
         "css_property": "margin-bottom",

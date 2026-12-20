@@ -32,6 +32,9 @@ export function signedOutModes( { block = 'sgs/account', words = {}, rows = [], 
 	const from = ( view, what, value ) => `the draft's ${ view } view ${ what } ${ JSON.stringify( value ) }`;
 	const { request, sent, reset, error, done } = at;
 	registerForm( { words, said: say( 'register' ), write, from } );
+	// Only a form behind a tab has a switch; 0 is the draft's instant swap, which the block's theme speed would animate.
+	const switchMs = say( 'register' )?.switchMs;
+	write( 'authTabSwitchDuration', switchMs, switchMs ? `the draft's create-account form takes ${ switchMs } ms to come in when its tab is pressed` : 'the draft\'s create-account form shows at once when its tab is pressed' );
 	// A draft that draws none but the new-password form's error, inside the form, says where every error goes.
 	const forms = words.errors?.length ? words.errors : ( request && error?.message && error.messageInForm ? [ { fields: [], lines: [] } ] : [] );
 	formErrorModes( { forms, write: ( setting, value, evidence ) => write( setting, value, forms === words.errors ? evidence : 'the one form error the draft draws stands inside its form' ), gap } );

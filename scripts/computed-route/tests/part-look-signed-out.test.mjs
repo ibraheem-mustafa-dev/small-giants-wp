@@ -106,6 +106,21 @@ test( 'MUST FAIL: a create-account form behind a tab is opened, read and left ag
 	assert.match( trapped.notes.join(), /does not lead back to the sign-in form/ );
 } );
 
+const TABS = ( on ) => `<div role="tablist"><button type="button" role="tab" aria-selected="${ 'signin' === on }" data-go="signin">Enter</button><button type="button" role="tab" aria-selected="${ 'join' === on }" data-go="join">Join</button></div>`;
+const FADE = '@keyframes in{from{opacity:0}}';
+test( 'MUST FAIL: the time the create-account form takes to come in is read at its tab: none, its own, its box\'s, and never another element\'s', async () => {
+	const ms = async ( joinView, join = '' ) => ( await walk( { tabs: TABS, joinView, join } ) ).said.register?.switchMs;
+	assert.equal( await ms( JOIN ), 0, 'an instant swap' );
+	assert.equal( await ms( JOIN.replace( '<form', `<style>${ FADE }</style><form style="animation:in 240ms"` ) ), 240, 'the form\'s own fade' );
+	assert.equal( await ms( `<style>${ FADE }</style><div style="animation:in 180ms 60ms both">${ JOIN }</div>` ), 240, 'the fade of a box round it, its delay counted' );
+	assert.equal( await ms( `<style>${ FADE }</style><p style="animation:in 900ms">Beside</p><div style="animation:in 1s infinite">${ JOIN }</div>` ), 0, 'a movement beside the form, and one that never ends, are no switch' );
+} );
+
+test( 'a create-account form beside the sign-in form has no switch to time', async () => {
+	const { said } = await walk( { join: JOIN } );
+	assert.equal( said.register?.switchMs, undefined );
+} );
+
 test( 'a back control drawn before the heading is told apart from one drawn under the form', async () => {
 	const { said } = await walk( { backFirst: true } );
 	assert.equal( said.lost.backAbove, true );
