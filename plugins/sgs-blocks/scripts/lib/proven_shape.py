@@ -6,6 +6,7 @@ really rendered each box in both forms, one box and one box per device: that ans
 
   'device'  a per-device value printed a rule in a width media query, where the same setting's single value printed none
   'one'     the setting painted boxes, and no per-device value printed such a rule
+            (a rule the setting only switches on, a header's float animation, shows nothing of the form its value takes)
   absent    the record has nothing of this setting to judge by; the button kit's declared shape, then the text's answer, stands
 
 A rule on a part the offline render does not draw (WooCommerce's own sign-in form) keeps no test value in the record. Its media
@@ -45,7 +46,7 @@ def shapes_of(record: dict) -> dict:
         tiered = [e for e in entries if any(WIDTH_MEDIA.match(str(t)) for t in e.get('tiers') or [])]
         if any(e.get('values') and all(is_device(v) for v in e['values']) for e in tiered):
             out[setting] = 'device'
-        elif any(is_box(v) for v in values):
+        elif any(is_box(v) for e in entries if 'switched-on' != e.get('kind') for v in e.get('values') or []):
             out[setting] = 'one'
         elif not values and len({t for e in tiered for t in e['tiers'] if WIDTH_MEDIA.match(str(t))}) > 1:
             out[setting] = 'device'

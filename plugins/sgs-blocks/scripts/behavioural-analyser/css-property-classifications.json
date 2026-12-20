@@ -20855,6 +20855,16 @@
     },
     {
       "slug": "sgs/icon",
+      "attr": "backgroundColourCurrent",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "shape",
+        "css_state": "current"
+      }
+    },
+    {
+      "slug": "sgs/icon",
       "attr": "backgroundColourGradient",
       "fields": {
         "css_property": "background-image",
@@ -21065,18 +21075,9 @@
     },
     {
       "slug": "sgs/icon",
-      "attr": "signedInDotRingColour",
+      "attr": "signedInDotShadow",
       "fields": {
-        "css_property": "border-color",
-        "role": "color",
-        "css_element": "signedInDot"
-      }
-    },
-    {
-      "slug": "sgs/icon",
-      "attr": "signedInDotRingWidth",
-      "fields": {
-        "css_property": "border-width",
+        "css_property": "box-shadow",
         "css_element": "signedInDot"
       }
     },
@@ -23793,6 +23794,27 @@
         "css_property": "padding",
         "css_layer": "GRID",
         "css_element": "drawer"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "drawerTileBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "drawerTiles"
+      }
+    },
+    {
+      "slug": "sgs/mega-panel",
+      "attr": "groupBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_layer": "CONTENT",
+        "css_element": "group",
+        "css_state": "hover"
       }
     },
     {
@@ -50196,7 +50218,15 @@
       "slug": "sgs/icon",
       "attr": "signedInDotRight",
       "fields": {
-        "css_property": "margin",
+        "css_property": "right",
+        "css_element": "signedInDot"
+      }
+    },
+    {
+      "slug": "sgs/icon",
+      "attr": "signedInDotShadowColour",
+      "fields": {
+        "css_property": "box-shadow-color",
         "css_element": "signedInDot"
       }
     },
@@ -51459,16 +51489,6 @@
         "css_property": "box-shadow-color",
         "css_layer": "GRID",
         "css_element": "drawer"
-      }
-    },
-    {
-      "slug": "sgs/mega-panel",
-      "attr": "drawerTileBg",
-      "fields": {
-        "css_property": "background-color",
-        "role": "color",
-        "css_layer": "CONTENT",
-        "css_element": "drawerTiles"
       }
     },
     {

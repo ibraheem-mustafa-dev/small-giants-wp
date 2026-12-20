@@ -1020,7 +1020,7 @@
         "animation": false
       },
       "qualifies": {
-        "paintDeclarations": 13,
+        "paintDeclarations": 14,
         "replacedCoreSupports": [
           "anchor",
           "border",

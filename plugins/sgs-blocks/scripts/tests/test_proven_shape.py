@@ -29,6 +29,8 @@ def entry(setting, values, tiers=()):
     ([entry('a', [], [TABLET]), entry('a', [], [PHONE]), entry('a', [])], {'a': 'device'}),
     ([entry('a', [], [PHONE]), entry('a', [])], {}),
     ([entry('a', [BOX], [TABLET]), entry('a', [BOX], [PHONE])], {'a': 'one'}),
+    # a rule the setting only switches on (a header's float animation) shows nothing of the form its value takes
+    ([{**entry('a', [BOX, TIERED]), 'kind': 'switched-on'}], {}),
     ([], {}),
 ])
 def test_shapes_of(entries, want):
