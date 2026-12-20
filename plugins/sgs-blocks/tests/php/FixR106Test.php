@@ -13,6 +13,7 @@ declare( strict_types=1 );
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/BlockHarnessRenderTrait.php';
+require_once __DIR__ . '/stubs/shared-wp-stubs.php';
 
 final class FixR106Test extends TestCase {
 	use BlockHarnessRenderTrait;
@@ -105,6 +106,7 @@ final class FixR106Test extends TestCase {
 
 	/** The product card's own tile is unchanged: a div, hidden from assistive tech. */
 	public function test_the_product_card_tile_keeps_its_markup(): void {
+		require_once dirname( __DIR__, 2 ) . '/includes/helpers-inline-formats.php';
 		require_once dirname( __DIR__, 2 ) . '/includes/product-card-no-photo.php';
 		$this->assertStringStartsWith( '<div class="product-card__no-image" aria-hidden="true">', sgs_product_card_no_photo_markup( array( 'noImageLabel' => 'No photo' ) ) );
 	}
