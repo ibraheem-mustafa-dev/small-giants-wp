@@ -9,6 +9,8 @@ import { colourValue } from './apply-probe-items.mjs';
 import { settle } from './apply-chrome-records.mjs';
 import { ownPanel, shadowParts } from './apply-chrome-aside.mjs';
 import { HIDE_ATTR } from './fill-width-gate.mjs';
+import { recordsFor, stateLook } from './apply-records.mjs';
+import { hoverDeclarations } from './apply-hover-span.mjs';
 
 const AT = '375';
 const copyOf = ( key ) => Number( /#(\d+)$/.exec( key )?.[ 1 ] ?? -1 );
@@ -81,7 +83,7 @@ function sizeRows( group, e, what ) {
 }
 
 // The settings the draft's drawer panel copy paints: [ [ setting, value, what ] ].
-export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
+export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records = null } ) {
 	const { byKey, below } = tree;
 	const inside = below( panelCopy );
 	const out = [];
@@ -141,6 +143,14 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	const link = card && below( card ).find( ( e ) => 'a' === e.tag && String( e.words ?? '' ).trim() && ground( e )?.colour );
 	link && add( 'drawerCardLinkBg', hex( ground( link ).colour ), `${ link.key } ground` );
 	link && add( 'drawerCardLinkColour', hex( inkOf( link, byKey ) ), `${ link.key } words` );
+	// The link's hover look (on a touch screen the pressed look): the ground its hover record moves to and the colour its `style-hover`
+	// sets, each written only where it differs from the resting one.
+	const hovers = link && records ? recordsFor( records, link.key ).filter( ( rec ) => 'hover' === rec.trigger?.type ) : [];
+	const hoverGround = hovers.map( ( rec ) => stateLook( rec )?.looks.find( ( l ) => /^background(?:-color)?$/.test( l.property ) )?.to ).find( Boolean );
+	const hoverInk = hovers.map( ( rec ) => stateLook( rec )?.looks.find( ( l ) => 'color' === l.property )?.to ?? hoverDeclarations( rec ).color ).find( Boolean );
+	const restInk = hex( link && inkOf( link, byKey ) );
+	hoverGround && hex( hoverGround ) !== hex( ground( link ).colour ) && add( 'drawerCardLinkBgHover', hex( hoverGround ), `${ link.key } hover ground` );
+	hoverInk && hex( hoverInk ) !== restInk && add( 'drawerCardLinkColourHover', hex( hoverInk ), `${ link.key } hover words` );
 	// The card's picture box where the draft fixes its height (a frame `height: 170px` holding the picture): the drawer copy's fill photo
 	// has no definite height to fill unless told, so it draws blank.
 	const frame = card && below( card ).find( ( e ) => null != px( declared( e.attrs?.style, 'height' ) ) && below( e ).some( ( c ) => MEDIA.test( c.tag ) ) );
@@ -168,12 +178,14 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 	};
 	const [ tablet, mobile ] = group ? [ boxAt( group, '768' ) ?? boxAt( group, AT ), boxAt( group, AT ) ] : [];
 	tablet && mobile && add( 'groupPadding', { tablet, mobile }, `${ group.key } padding`, 'deep' );
-	// A logo tile of the panel's gallery: its border colour.
-	const gallery = own( 'sgs/gallery' );
+	// A tile of the panel's repeated grid (a gallery's or a card grid's item): its ground and its border colour.
+	const gallery = own( 'sgs/gallery' ) ?? own( 'sgs/card-grid' );
 	const tileNode = gallery && nodes.slice( gallery.index + 1, gallery.last + 1 ).find( ( n ) => null != n.lo );
 	const tile = at( tileNode )?.[ 0 ];
 	const border = tile && ( declared( tile.attrs?.style, 'border-color' ) ?? COLOUR.exec( declared( tile.attrs?.style, 'border' ) ?? '' )?.[ 1 ] );
 	border && add( 'drawerTileBorderColour', hex( border ), `${ tile.key } border` );
+	const tileGround = tile && ( ground( tile )?.colour ?? COLOUR.exec( declared( tile.attrs?.style, 'background' ) ?? '' )?.[ 1 ] );
+	tileGround && add( 'drawerTileBg', hex( tileGround ), `${ tile.key } ground` );
 	return out;
 }
 
@@ -249,7 +261,7 @@ export function drawerLookRule( ctx ) {
 	if ( ! panelCopy ) {
 		return [ { status: 'no-setting', prop: 'drawer look', why: `${ ctx.target.tpl } the draft's drawer holds no panel copy ${ order } of Root/${ panel.lo }` } ];
 	}
-	return drawerLook( { panelCopy, tree, nodes, panel, snapshot: ctx.snapshot } ).map( ( [ attr, value, what, merge ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key } paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value, ...( merge ? { merge } : {} ) } ] } ) );
+	return drawerLook( { panelCopy, tree, nodes, panel, snapshot: ctx.snapshot, records: ctx.recordsIndex } ).map( ( [ attr, value, what, merge ] ) => settle( { prop: attr, why: `${ ctx.target.tpl } the draft's drawer panel ${ panelCopy.key } paints ${ attr } ${ JSON.stringify( value ) } (${ what })`, saved: ctx.saved, writes: [ { attr, value, ...( merge ? { merge } : {} ) } ] } ) );
 }
 
 // A desktop text block of a mega panel the draft's drawer copy of that panel draws no counterpart for: the clone's drawer shows the

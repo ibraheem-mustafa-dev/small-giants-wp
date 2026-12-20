@@ -12,5 +12,12 @@
 	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "'a' === e.tag && String( e.words ?? '' ).trim() && ground( e )?.colour )", "replace": "'a' === e.tag && String( e.words ?? '' ).trim() )", "why": "a link with no ground of its own is given the card link colours"},
 	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "held && held.every( ( [ , h ] ) => null != px( typeof h === 'number' ? `${ h }px` : h ) ) && add( 'drawerCardMediaHeight'", "replace": "held && add( 'drawerCardMediaHeight'", "why": "a picture frame with no height at a drawer width is written"},
 	{"file": "lib/apply-family-chrome.mjs", "find": "...drawerGridRule( ctx ), ", "replace": "", "why": "the chrome family never decides the grid rule"},
-	{"file": "lib/apply-family-chrome.mjs", "find": "...drawerButtonRule( ctx ), ", "replace": "", "why": "the chrome family never decides the button rule"}
+	{"file": "lib/apply-family-chrome.mjs", "find": "...drawerButtonRule( ctx ), ", "replace": "", "why": "the chrome family never decides the button rule"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "const gallery = own( 'sgs/gallery' ) ?? own( 'sgs/card-grid' );", "replace": "const gallery = own( 'sgs/gallery' );", "why": "a card grid's item is not read for its ground"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "tileGround && add( 'drawerTileBg', hex( tileGround ), `${ tile.key } ground` );", "replace": "", "why": "the drawer tile's ground is not written"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "?? COLOUR.exec( declared( tile.attrs?.style, 'background' ) ?? '' )?.[ 1 ] );", "replace": " );", "why": "a ground declared only in the style attribute is not read"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "hoverGround && hex( hoverGround ) !== hex( ground( link ).colour ) &&", "replace": "hoverGround &&", "why": "a hover ground equal to the resting one is written"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "hoverInk && hex( hoverInk ) !== restInk &&", "replace": "hoverInk &&", "why": "hover words equal to the resting ones are written"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "?? hoverDeclarations( rec ).color ).find( Boolean );", "replace": ").find( Boolean );", "why": "the colour a style-hover text sets is not read"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "/^background(?:-color)?$/.test( l.property )", "replace": "'background-color' === l.property", "why": "the shorthand background of a hover record is not read"}
 ]

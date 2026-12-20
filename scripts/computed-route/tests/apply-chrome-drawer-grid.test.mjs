@@ -22,9 +22,9 @@ const RESOLVED = { 'font-size': '15.5px', 'padding-top': '0px', 'padding-right':
 const el = ( key, parentKey, tag, o = {} ) => ( { key, parentKey, tag, words: o.words ?? '', attrs: { style: o.style ?? '' }, membership: [], resolved: { 375: { ...RESOLVED, ...( o.r ?? {} ) }, 768: { ...RESOLVED, ...( o.r ?? {} ) } }, ...( o.box ? { box: o.box } : {} ) } );
 const box = ( x, y, w, h ) => ( { x, y, w, h } );
 // n tiles of `w` x `h`, `per` to a row, `gap` apart, at the drawer's two widths.
-const tiles = ( tpl, parent, tag, n, per, gap, w, h ) => Array.from( { length: n }, ( _, i ) => {
+const tiles = ( tpl, parent, tag, n, per, gap, w, h, r = {} ) => Array.from( { length: n }, ( _, i ) => {
 	const at = { x: 34 + ( i % per ) * ( w + gap ), y: 400 + Math.floor( i / per ) * ( h + gap ) };
-	return el( `Root/${ tpl }#${ i }`, parent, tag, { box: { 375: box( at.x, at.y, w, h ), 768: box( at.x, at.y, w, h ) } } );
+	return el( `Root/${ tpl }#${ i }`, parent, tag, { r, box: { 375: box( at.x, at.y, w, h ), 768: box( at.x, at.y, w, h ) } } );
 } );
 const GOLD = { 'background-color': 'rgb(231, 215, 104)', 'padding-top': '11px', 'padding-right': '18px', 'padding-bottom': '11px', 'padding-left': '18px', 'border-top-left-radius': '999px', 'border-top-right-radius': '999px', 'border-bottom-right-radius': '999px', 'border-bottom-left-radius': '999px' };
 const inventory = [
@@ -36,7 +36,7 @@ const inventory = [
 	el( 'Root/134#2', 'Root/108#0', 'div' ),
 	el( 'Root/167#0', 'Root/134#2', 'div', { r: { 'background-color': 'rgb(216, 202, 80)' } } ),
 	el( 'Root/169#0', 'Root/167#0', 'div' ),
-	...tiles( 171, 'Root/169#0', 'a', 9, 3, 8, 97, 64 ),
+	...tiles( 171, 'Root/169#0', 'a', 9, 3, 8, 97, 64, { 'background-color': 'rgb(255, 255, 255)' } ),
 	el( 'Root/173#0', 'Root/167#0', 'div', { r: { 'background-color': 'rgb(10, 126, 168)' }, style: 'color: rgb(255, 255, 255);' } ),
 	el( 'Root/177#0', 'Root/173#0', 'a', { words: 'View All Brands', style: 'display: inline-flex; gap: 10px; color: rgb(44, 62, 80);', r: GOLD } ),
 	el( 'Root/134#1', 'Root/108#0', 'div' ),
@@ -45,7 +45,7 @@ const inventory = [
 	// The floating panel's own link button: the words the drawer's link carries.
 	el( 'Root/85#7', 'Root/85#0', 'a', { words: 'View All Brands' } ),
 ];
-const ctx = ( block, name, o = {} ) => ( { block, target: { tpl: o.tpl ?? 'Root/85#0' }, skeleton, surface: { name: `mega-${ name }` }, clientData: { inventory: o.inventory ?? inventory }, saved: o.saved ?? {}, snapshot: null } );
+const ctx = ( block, name, o = {} ) => ( { block, target: { tpl: o.tpl ?? 'Root/85#0' }, skeleton: o.skeleton ?? skeleton, surface: { name: `mega-${ name }` }, clientData: { inventory: o.inventory ?? inventory }, saved: o.saved ?? {}, snapshot: null, ...( o.records ? { recordsIndex: recordIndex( o.records, 'D' ) } : {} ) } );
 const BAR = { columns: { desktop: 4 }, gap: { desktop: '10px' }, mediaItems: Array.from( { length: 10 }, () => ( {} ) ) };
 const writes = ( rule, c ) => Object.fromEntries( rule( c ).filter( ( i ) => 'op' === i.status ).map( ( i ) => [ i.writes[ 0 ].attr, i.writes[ 0 ].value ] ) );
 
@@ -118,4 +118,31 @@ test( 'MUST FAIL: the chrome family decides the grid and button rules with the d
 	const decide = ( c ) => chrome.decide( { ...c, draft: {}, live: {}, aux: {}, recordsIndex: recordIndex( [], 'D' ), target: { ...c.target, key: 'k', ref: 'k', owns: [] }, all: { blocks: {} } } ).filter( ( i ) => 'op' === i.status ).map( ( i ) => i.writes[ 0 ].attr );
 	assert.ok( decide( ctx( 'sgs/gallery', 'brands', { saved: BAR } ) ).includes( 'visibleItems' ) );
 	assert.ok( decide( ctx( 'sgs/button', 'brands', { tpl: 'Root/85#7', saved: BUTTON } ) ).includes( 'iconGap' ) );
+} );
+
+// The drawer link's hover record as the handoff writes it: the ground moves to white, the words' colour sits in the `style-hover` text.
+const hoverOf = ( to, text ) => ( { id: 'TR-038', mechanism: 'css-transition', status: 'active', element: { dc: 'D', template_tpl_id: '177', description: 'a {{ item.ownCta }}' }, source: { code: `transition:background .25s | style-hover="transform:translateY(-2px);background:${ to };color:${ text }"` }, trigger: { type: 'hover', detail: ':hover rule (style-hover)' }, properties: [ { property: 'transform', from: null, to: 'translateY(-2px)' }, { property: 'background', from: '#E7D768', to: to } ] } );
+
+test( 'MUST FAIL: the panel carries the drawer link\'s hover ground and, where it differs, hover words, as the card link hover colours', () => {
+	const both = writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { records: [ hoverOf( '#FFFFFF', '#075E80' ) ] } ) );
+	assert.equal( both.drawerCardLinkBgHover, '#FFFFFF' );
+	assert.equal( both.drawerCardLinkColourHover, '#075E80' );
+	const same = writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { records: [ hoverOf( '#FFFFFF', '#2C3E50' ) ] } ) );
+	assert.equal( same.drawerCardLinkBgHover, '#FFFFFF' );
+	assert.equal( same.drawerCardLinkColourHover, undefined, 'words that keep their resting colour on hover write none' );
+	const none = writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands' ) );
+	assert.equal( none.drawerCardLinkBgHover, undefined, 'no hover record, no hover colour' );
+	const flat = writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { records: [ hoverOf( '#E7D768', '#2C3E50' ) ] } ) );
+	assert.equal( flat.drawerCardLinkBgHover, undefined, 'a hover ground equal to the resting one writes none' );
+	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'about', { records: [ hoverOf( '#FFFFFF', '#075E80' ) ] } ) ).drawerCardLinkBgHover, undefined, 'a card that is itself the link has no link inside' );
+} );
+
+test( 'MUST FAIL: the panel carries the ground of the drawer copy\'s repeated tile as drawerTileBg, a card grid\'s item as well as a gallery\'s', () => {
+	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands' ) ).drawerTileBg, '#FFFFFF' );
+	const cards = [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '108', c: [ panel( 'about', [] ), panel( 'sectors', [] ), panel( 'brands', [ { b: 'sgs/card-grid', t: '169', c: [ { t: '171' } ] }, { b: 'sgs/mega-aside', t: '173' } ] ) ] } ] ) } ];
+	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { skeleton: cards } ) ).drawerTileBg, '#FFFFFF', 'the item of a card grid' );
+	const bare = inventory.map( ( e ) => ( /^Root\/171#/.test( e.key ) ? { ...e, resolved: { 375: RESOLVED, 768: RESOLVED } } : e ) );
+	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { inventory: bare } ) ).drawerTileBg, undefined, 'a tile with no ground of its own writes none' );
+	const styled = inventory.map( ( e ) => ( /^Root\/171#/.test( e.key ) ? { ...e, resolved: { 375: RESOLVED, 768: RESOLVED }, attrs: { style: 'display: block; background: rgb(250, 250, 248);' } } : e ) );
+	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { inventory: styled } ) ).drawerTileBg, '#FAFAF8', 'a ground the draft declares in the style attribute' );
 } );
