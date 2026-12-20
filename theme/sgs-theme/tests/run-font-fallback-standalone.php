@@ -63,6 +63,19 @@ namespace SGS\Theme {
 	);
 
 	$check( null !== font_fallback_for_family( $family( 'file:./assets/fonts/ok/ok.woff2' ) ), 'a family with complete metrics gets a fallback rule' );
+	// The browser asks the fallback face only for the characters in its range, so an arrow the web font lacks comes from the next font of the stack.
+	preg_match( '/unicode-range:([^;}]+)/', (string) ( font_fallback_for_family( $family( 'file:./assets/fonts/ok/ok.woff2' ) )['css'] ?? '' ), $range );
+	$holds = static function ( int $code ) use ( $range ): bool {
+		foreach ( explode( ',', $range[1] ?? 'U+0-10FFFF' ) as $part ) {
+			$ends = array_map( 'hexdec', explode( '-', str_replace( 'U+', '', trim( $part ) ) ) );
+			if ( $code >= $ends[0] && $code <= ( $ends[1] ?? $ends[0] ) ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	$check( $holds( 0x61 ) && $holds( 0xA3 ) && $holds( 0xE9 ) && $holds( 0x2019 ) && $holds( 0x2014 ) && $holds( 0x20AC ), 'the fallback holds the place of letters, accents, punctuation and currency' );
+	$check( ! $holds( 0x2192 ) && ! $holds( 0x2713 ) && ! $holds( 0x2605 ), 'the fallback never draws an arrow, a tick or a star' );
 	$zero = null;
 	try {
 		$zero = font_fallback_for_family( $family( 'file:./assets/fonts/zero/zero.woff2' ) );

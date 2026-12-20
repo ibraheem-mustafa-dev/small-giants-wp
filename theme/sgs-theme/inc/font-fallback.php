@@ -8,7 +8,8 @@
  * plugins/sgs-blocks/scripts/compute-font-fallback-metrics.py) this prints an `@font-face` rule
  * named "<Family> Fallback" over a local system font with `size-adjust` and the ascent, descent
  * and line-gap overrides, and appends that name to the family's stack right after the web font.
- * The fallback therefore occupies the same box as the web font. Families whose files are not in
+ * The fallback therefore occupies the same box as the web font. It stands in for letters, digits, punctuation and currency only
+ * (FONT_FALLBACK_RANGE): a symbol the web font lacks, such as an arrow, comes from the next font of the stack. Families whose files are not in
  * the metrics file (for example fonts downloaded into uploads) are left untouched.
  *
  * Preloads: the heading font file the h1 paints with, and the body font file, resolved from the
@@ -20,6 +21,9 @@
 namespace SGS\Theme;
 
 defined( 'ABSPATH' ) || exit;
+
+/** The characters a fallback face may draw: Latin letters and accents, digits, general punctuation and currency signs. */
+const FONT_FALLBACK_RANGE = 'U+0-24F,U+2C6-2DD,U+1E00-1EFF,U+2000-206F,U+20A0-20CF';
 
 /**
  * Metrics file contents.
@@ -152,14 +156,15 @@ function font_fallback_for_family( array $family ): ?array {
 	$name   = $primary . ' Fallback';
 	$weight = isset( $found['face']['fontWeight'] ) ? (string) preg_replace( '/[^0-9 ]/', '', (string) $found['face']['fontWeight'] ) : '';
 	$css    = sprintf(
-		'@font-face{font-family:"%1$s";src:local("%2$s");%3$sascent-override:%4$s%%;descent-override:%5$s%%;line-gap-override:%6$s%%;size-adjust:%7$s%%;}',
+		'@font-face{font-family:"%1$s";src:local("%2$s");%3$sascent-override:%4$s%%;descent-override:%5$s%%;line-gap-override:%6$s%%;size-adjust:%7$s%%;unicode-range:%8$s;}',
 		$name,
 		$base['local'],
 		'' !== $weight ? 'font-weight:' . $weight . ';' : '',
 		round( (float) $web['ascender'] / $upm / $scale * 100, 2 ),
 		round( abs( (float) $web['descender'] ) / $upm / $scale * 100, 2 ),
 		round( (float) $web['lineGap'] / $upm / $scale * 100, 2 ),
-		round( $scale * 100, 2 )
+		round( $scale * 100, 2 ),
+		FONT_FALLBACK_RANGE
 	);
 	return array(
 		'primary' => $primary,
