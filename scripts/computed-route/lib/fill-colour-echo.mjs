@@ -5,6 +5,7 @@
 // element only has from the browser's default, so the setting takes the declared one. Where the element declares its own colour and
 // a reached part declares another, or the reached parts declare different ones, nothing is replaced and a conflict row names both.
 import { defaultPaint, notPainted } from './fill-prop.mjs';
+import { paintedProps } from './css-families.mjs';
 import { LOOSE } from './slot-key.mjs';
 import { belowBreakpointReads } from './fill-width-gate.mjs';
 
@@ -19,7 +20,7 @@ export const opaque = ( v ) => /^rgba?\(/i.test( String( v ?? '' ).trim() ) && !
 export function reachedSlots( cal, slot ) {
 	const reached = new Set();
 	for ( const s of Object.values( cal?.settings ?? {} ) ) {
-		if ( 'color' === s?.property && ! s.state && ( s.slots || [ s.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) ) ) {
+		if ( paintedProps( s ).includes( 'color' ) && ! s.state && ( s.slots || [ s.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) ) ) {
 			( s.reaches || [] ).forEach( ( r ) => reached.add( LOOSE( r ) ) );
 		}
 	}
@@ -28,7 +29,7 @@ export function reachedSlots( cal, slot ) {
 }
 
 // Whether a setting of the block paints `prop` on the slot at rest: such a part is that setting's to write, not a follower.
-const paintedHere = ( cal, slot, prop ) => Object.values( cal?.settings ?? {} ).some( ( s ) => ! s?.state && ( s?.property === prop || s?.properties?.includes( prop ) ) && ( s.slots || [ s.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) ) );
+const paintedHere = ( cal, slot, prop ) => Object.values( cal?.settings ?? {} ).some( ( s ) => ! s?.state && paintedProps( s ).includes( prop ) && ( s.slots || [ s.slot ] ).some( ( p ) => 'string' === typeof p && LOOSE( p ) === LOOSE( slot ) ) );
 
 // The parts that draw their own colour from the element's colour: each other target of the node whose slot the colour setting
 // reaches, for each colour property where the draft declares an opaque value, the block's own default paints the element's default

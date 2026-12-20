@@ -178,7 +178,7 @@ const padCal = { settings: { padding: { slot: '.sgs-container__inner', property:
 	1440: { 'padding-top': '16px', 'padding-right': '24px', 'padding-bottom': '16px', 'padding-left': '24px' } } } };
 const labelCal = { settings: { padding: { slot: '', property: 'padding' } }, elements: { '': padCal.elements[ '.sgs-container__inner' ] } };
 const pillPaint = ( top, bottom ) => ( { 'border-top-width': top, 'border-right-width': '2px', 'border-bottom-width': bottom, 'border-left-width': '2px' } );
-const pillCal = { settings: { pillBorderWidth: { slot: '', property: 'border-width' } }, elements: { '': { 375: pillPaint( '1px', '1px' ), 1440: pillPaint( '3px', '3px' ) } } };
+const pillCal = { settings: { pillBorderWidth: { slot: '', property: 'border-width', sides: [ 'flat', 'device' ] } }, elements: { '': { 375: pillPaint( '1px', '1px' ), 1440: pillPaint( '3px', '3px' ) } } };
 
 test( 'MUST FAIL TO SEED: one side into an empty longhand box is written alone (CR6)', () => {
 	const r = resolve( { block: 'sgs/container', slot: '.sgs-container__inner', prop: 'padding-top', perWidth: { 375: '0px', 1440: '0px' } }, { db, snapshot, calibration: padCal } );
@@ -192,7 +192,7 @@ test( 'MUST FAIL TO SEED: a label padding box (a longhand box since P2-b) is wri
 
 test( 'not over-narrowed: a border width keeps the other sides at their default paint', () => {
 	const r = resolve( { block: 'sgs/cart', slot: '', prop: 'border-top-width', perWidth: { 375: '0px', 1440: '0px' } }, { db, snapshot, calibration: pillCal } );
-	assert.deepEqual( r.writes[ 0 ].value, { top: '0px', right: '2px', bottom: '3px', left: '2px' } );
+	assert.deepEqual( r.writes[ 0 ].value, { mobile: { top: '0px', right: '2px', bottom: '1px', left: '2px' }, desktop: { top: '0px', right: '2px', bottom: '3px', left: '2px' } } );
 } );
 
 test( 'a box that already holds sides is merged, never re-seeded', () => {

@@ -15,7 +15,7 @@ import { openDb } from '../lib/db.mjs';
 const db = openDb();
 const snapshot = { palette: [], spacing: [], fontSizes: [] };
 const BORDER = { top: '5px', right: '0px', bottom: '0px', left: '0px' };
-const cal = () => ( { elements: { '': {} }, settings: { borderWidth: { slot: '', property: 'border-width' }, fontSize: { slot: '', property: 'font-size' } } } );
+const cal = () => ( { elements: { '': {} }, settings: { borderWidth: { slot: '', property: 'border-width', sides: [ 'flat', 'device' ] }, fontSize: { slot: '', property: 'font-size' } } } );
 const tree = () => [ { name: 'sgs/site-footer', attributes: { className: 'cr-ref-f-0', borderWidth: structuredClone( BORDER ) } } ];
 const rows = [ { kind: 'style', key: 'border-top-width', draft: '0px', live: '5px', ref: 'cr-ref-f-0', path: '' } ];
 const runAt = ( width ) => ( { state: 'opening', width, pairs: { foot: { draft: { styles: { 'border-top-width': '0px' } }, diffs: rows.map( ( r ) => ( { ...r } ) ) } } } );
@@ -31,10 +31,10 @@ test( 'MUST FAIL: a decided border is not written over; with nothing decided the
 	const free = tree();
 	const w = writeRound( report(), free, opts );
 	assert.deepEqual( w.writes.map( ( x ) => x.attr ), [ 'borderWidth' ], 'negative control: undecided, Solve writes it' );
-	assert.equal( free[ 0 ].attributes.borderWidth.top, '0px' );
+	assert.equal( free[ 0 ].attributes.borderWidth.desktop.top, '0px' );
 	const other = tree();
 	writeRound( report(), other, { ...opts, owned: { 'cr-ref-f-9': { borderWidth: structuredClone( BORDER ) } } } );
-	assert.equal( other[ 0 ].attributes.borderWidth.top, '0px', 'another block\'s decided setting does not hold this one' );
+	assert.equal( other[ 0 ].attributes.borderWidth.desktop.top, '0px', 'another block\'s decided setting does not hold this one' );
 } );
 
 test( 'MUST FAIL: the origin map carries each node\'s decided settings, and Solve reads them by ref', () => {
