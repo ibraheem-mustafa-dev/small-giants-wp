@@ -56,6 +56,10 @@ test( 'a property that does not inherit, or a write not at rest, passes nothing 
 	assert.deepEqual( pins( { ...w, writes: [ { ...w.writes[ 0 ], state: 'hover' } ] } ), [] );
 	assert.deepEqual( pins( { ...w, writes: [ { ...w.writes[ 0 ], how: 'residual-css' } ] } ), [] );
 	assert.deepEqual( pins( { ...w, writes: [ { ...w.writes[ 0 ], supersededBy: 7 } ] } ), [], 'a write another replaced (the words inside the link took its place) passes nothing on' );
+	const first = { ...w.writes[ 0 ], widths: [ 375 ], after: 'one' };
+	const later = { ...first, slot: 'later', after: 'other' };
+	assert.deepEqual( pins( { ...w, writes: [ first, later ] } ), [], 'a later write of the same setting for the same width replaces this one' );
+	assert.notDeepEqual( pins( { ...w, writes: [ first, { ...later, widths: [ 9999 ] } ] } ), [], 'a later write for another width leaves it standing' );
 } );
 
 test( 'a write on the block root passes nothing on (the root\'s own judging already covers its parts)', () => {

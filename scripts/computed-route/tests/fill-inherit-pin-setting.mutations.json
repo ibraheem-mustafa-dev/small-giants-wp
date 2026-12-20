@@ -37,8 +37,20 @@
  },
  {
   "file": "lib/fill-inherit-pin.mjs",
-  "find": " || undefined !== w.supersededBy ) {",
-  "replace": " ) {",
+  "find": " || undefined !== w.supersededBy",
+  "replace": "",
   "why": "a write a later one replaced would pass its value on (Indus's link-text names took a rule beside the link's own setting)"
+ },
+ {
+  "file": "lib/fill-inherit-pin.mjs",
+  "find": "|| replaced( w, i ) ) {",
+  "replace": ") {",
+  "why": "a write that a later write of the same setting replaced would pass its value on (Indus's link names took a rule beside the link's own setting)"
+ },
+ {
+  "file": "lib/fill-inherit-pin.mjs",
+  "find": "( w.widths || [] ).includes( x ) ) && JSON",
+  "replace": "true ) && JSON",
+  "why": "a later write for another width would count as replacing this one"
  }
 ]
