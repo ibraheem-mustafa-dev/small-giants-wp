@@ -16,5 +16,17 @@
 		"find": "! entry?.variantOnly || ( variants || [] ).includes( entry.variantOnly )",
 		"replace": "true",
 		"why": "the held check passes every node, drawn in the variant or not"
+	},
+	{
+		"file": "lib/setting-record.mjs",
+		"find": " || elementContext( block, row?.css_element )",
+		"replace": "",
+		"why": "a setting of the mega panel's drawer copy is a candidate for the open panel, so a shadow ties and is written by neither, and a zero padding lands on the copy"
+	},
+	{
+		"file": "lib/resolve.mjs",
+		"find": "return renderContexts[ slug ]?.[ element ] ?? null;",
+		"replace": "return renderContexts[ slug ] ? 'drawer' : null;",
+		"why": "every setting of a block with such a copy is limited to the copy, the panel's own included"
 	}
 ]

@@ -134,3 +134,36 @@ def test_every_buy_box_box_printed_per_device_without_a_family_is_declared_one()
     assert "thumbBorderWidth" not in declared
     # The basket's gift block prints its margin per device too, so the flip to per-device keeps its family.
     assert ("sgs/gift-order", "margin") in SGS._collect_boxfamily_overrides(PLUGIN / "src" / "blocks")
+
+
+GUARDED = """
+$box = is_array( $attributes['tilePadding'] ?? null ) ? $attributes['tilePadding'] : array();
+$specs[] = array( 'value' => $box, 'css' => 'padding', 'box' => true );
+"""
+
+
+def test_a_setting_read_behind_a_type_guard_counts_as_the_setting(tmp_path):
+    (tmp_path / "r.php").write_text(GUARDED, encoding="utf-8")
+    assert shape.tier_object_attrs_from_php(tmp_path / "r.php") == {"tilePadding"}
+
+
+def test_negative_control_a_guard_that_returns_another_setting_or_prints_no_per_device_value_names_none(tmp_path):
+    (tmp_path / "other.php").write_text(GUARDED.replace("? $attributes['tilePadding']", "? $attributes['cardPadding']"), encoding="utf-8")
+    (tmp_path / "unprinted.php").write_text(GUARDED.replace("'value' => $box", "'raw' => $box"), encoding="utf-8")
+    assert shape.tier_object_attrs_from_php(tmp_path / "other.php") == set()
+    assert shape.tier_object_attrs_from_php(tmp_path / "unprinted.php") == set()
+
+
+def test_a_default_held_per_device_makes_a_box_per_device():
+    spec = {"type": "object", "default": {"desktop": {"top": "24px"}}}
+    assert shape.classify_object_attr_shape("tilePadding", "object", spec, {"tilePadding": spec}, set(), set()) == "tier_object"
+    flat = {"type": "object", "default": {"top": "24px"}}
+    assert shape.classify_object_attr_shape("tilePadding", "object", flat, {"tilePadding": flat}, set(), set()) == "box_only"
+    assert shape.classify_object_attr_shape("tilePadding", "object", {"type": "object"}, {"tilePadding": {}}, set(), set()) == "box_only"
+
+
+def test_the_real_mega_menu_boxes_are_per_device():
+    found = SGS._render_tier_attrs_for_block(PLUGIN / "src" / "blocks" / "mega-panel" / "render.php")
+    assert {"panelPadding", "groupPadding", "brandsEyebrowPadding"} <= found
+    # Negative controls: the drawer copy's frame and the border width are one box for every device.
+    assert not {"drawerShellPadding", "borderWidth"} & found

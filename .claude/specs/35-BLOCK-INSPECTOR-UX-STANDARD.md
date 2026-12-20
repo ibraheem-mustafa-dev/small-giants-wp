@@ -206,6 +206,10 @@ A discriminator of "behaviour → Settings; appearance → Styles" sorts by what
                                       //   of THE PLACEMENT RULE (block-root controls
                                       //   resolve by property-family, not to a catch-all panel).
     "layer": "OUTER",                 // OPTIONAL — OUTER | GRID | CONTENT | GRID_AREA (wrapper layer)
+    "onlyIn": "drawer",               // OPTIONAL — the render context this part exists in, when the
+                                      //   same post is drawn again inside another surface (a mega
+                                      //   panel's copy in the mobile drawer). The cloning route never
+                                      //   writes such a part's settings on the block itself.
     "attrMap": {                      // OPTIONAL — explicit STYLE overrides, always tried first
       "css:font-size": "headlineFontSize",
       "css:padding":   "native:spacing.padding"

@@ -3,15 +3,17 @@
 // Mama's navigation links hover to a pink pill (`style-hover="background:#F9D5D3"` on plain links) and the route wrote it into
 // `featuredBgHover`, a setting of the item an author marks featured, because the record placed it on every link.
 // Rows and records are the framework database's and a checked-in real record (tests/fixtures/records), never hand-typed shapes.
-import test from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../lib/db.mjs';
-import { recordRows, compounds, readRecordFixture } from '../lib/setting-record.mjs';
+import { recordRows, compounds, readRecordFixture, loadRecord } from '../lib/setting-record.mjs';
 import { variantOnlyOf, variantHeld, rowHoldsVariant } from '../lib/setting-variant.mjs';
 import { coversSlot } from '../lib/resolve-layer.mjs';
-import { resolve } from '../lib/resolve.mjs';
+import { resolve, elementContext } from '../lib/resolve.mjs';
 import { resolveProperty } from '../lib/fill-prop.mjs';
 import { parseColour } from '../lib/normalise.mjs';
 
@@ -90,4 +92,34 @@ const hoverWrites = ( node ) => resolveProperty( { node, block: 'sgs/nav-bar-men
 test( 'MUST FAIL: through Fill, a node drawn in the featured variant takes featuredBgHover and a plain node takes itemBgHover', () => {
 	assert.deepEqual( hoverWrites( { attributes: {}, drawnVariants: [ 'featured' ] } ).writes?.map( ( w ) => w.attr ), [ 'featuredBgHover' ] );
 	assert.deepEqual( hoverWrites( { attributes: {} } ).writes?.map( ( w ) => w.attr ), [ 'itemBgHover' ] );
+} );
+
+// A mega panel's post is drawn twice: as the open menu and, inside the mobile drawer, as a copy with a look of its own. The manifest
+// marks the copy's parts `onlyIn: drawer`; real case: an open menu's shadow, corners and ground were written by no setting (a tie
+// between the panel's own and the copy's), and its zero padding landed on the copy's, so the panel kept the block's default frame.
+// The look is cut down to the panel's root, which is the one part these settings share.
+const panelLook = { elements: { '': { 375: { _tag: 'div' }, 768: { _tag: 'div' }, 1440: { _tag: 'div' } } }, pathClasses: { '': [ 'sgs-mega-panel', 'wp-block-sgs-mega-panel' ] } };
+const lookDir = fs.mkdtempSync( path.join( os.tmpdir(), 'setting-variant-' ) );
+fs.mkdirSync( path.join( lookDir, 'a-client' ) );
+fs.writeFileSync( path.join( lookDir, 'a-client', 'mega-panel.json' ), JSON.stringify( panelLook ) );
+after( () => fs.rmSync( lookDir, { recursive: true, force: true } ) );
+const panelRecord = () => loadRecord( 'sgs/mega-panel', 'a-client', { db, dir: lookDir, build: false } );
+const onPanel = ( prop, value, input = {} ) => resolve( { block: 'sgs/mega-panel', slot: '', prop, perWidth: { 375: value, 768: value, 1440: value }, ...input }, { db, snapshot, calibration: panelRecord() } );
+
+test( 'MUST FAIL: every setting of a part the manifest limits to the drawer copy is limited to it', () => {
+	const copy = db.prepare( "SELECT attr_name, css_element FROM block_attributes WHERE block_slug = 'sgs/mega-panel' AND css_element LIKE 'drawer%'" ).all();
+	assert.ok( copy.length >= 50, `the panel has its drawer settings (${ copy.length })` );
+	assert.deepEqual( copy.filter( ( r ) => 'drawer' !== elementContext( 'sgs/mega-panel', r.css_element ) ).map( ( r ) => r.attr_name ), [] );
+	const settings = panelRecord().settings;
+	[ 'drawerShellShadow', 'drawerShellRadius', 'drawerShellPadding', 'drawerBg' ].forEach( ( a ) => assert.equal( settings[ a ]?.variantOnly, 'drawer', a ) );
+	[ 'shadow', 'borderRadius', 'panelPadding', 'panelBg' ].forEach( ( a ) => assert.ok( settings[ a ] && ! settings[ a ].variantOnly, a ) );
+	assert.equal( elementContext( 'sgs/mega-panel', 'panel' ), null );
+	assert.equal( elementContext( 'sgs/mega-panel', null ), null );
+} );
+
+test( 'MUST FAIL: an open menu\'s own ground, corners and padding land on the panel\'s settings, never on the drawer copy\'s', () => {
+	for ( const [ prop, value, attr ] of [ [ 'background-color', 'rgb(255, 255, 255)', 'panelBg' ], [ 'border-top-left-radius', '12px', 'borderRadius' ], [ 'padding-top', '0px', 'panelPadding' ] ] ) {
+		const r = onPanel( prop, value );
+		assert.deepEqual( [ ...new Set( r.writes?.map( ( w ) => w.attr ) ) ], [ attr ], `${ prop }: ${ JSON.stringify( r ) }` );
+	}
 } );

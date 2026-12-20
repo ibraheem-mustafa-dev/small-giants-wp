@@ -31,7 +31,7 @@ import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { openDb, attrRow } from './db.mjs';
 import { longhands } from './calibrate.mjs';
-import { LOOSE, splitProperty, blockElements, blockWrapperElements } from './resolve.mjs';
+import { LOOSE, splitProperty, blockElements, blockWrapperElements, elementContext } from './resolve.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 import { bandSetting } from './fill-band.mjs';
 import { variantOnlyOf } from './setting-variant.mjs';
@@ -598,6 +598,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 	const reached = new Set( main.flatMap( ( r ) => reachedAtOf( r.tiers ) ) );
 	const effects = [ ...new Set( rows.filter( ( r ) => ! main.includes( r ) ).flatMap( ( r ) => pathsOf( r ).flatMap( ( p ) => r.props.map( ( q ) => `${ p }|${ q }` ) ) ) ) ];
 	const prop = main[ 0 ].props.find( ( p ) => long( [ p ] ).some( ( q ) => primaryProps.includes( q ) ) ) || main[ 0 ].props[ 0 ];
+	const only = variantOnlyOf( main, row?.css_element, compounds ) || elementContext( block, row?.css_element );
 	const entry = {
 		slot: slots[ 0 ],
 		slots,
@@ -614,7 +615,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		...( sidesOf( main ).length ? { sides: sidesOf( main ) } : {} ),
 		...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),
 		...( keywordLeavesOf( main, row?.css_property ) ? { leaves: 'keyword' } : {} ),
-		...( variantOnlyOf( main, row?.css_element, compounds ) ? { variantOnly: row.css_element } : {} ),
+		...( only ? { variantOnly: only } : {} ),
 		...( gatedByOf( name, main, gates, compounds ).length ? { gatedBy: gatedByOf( name, main, gates, compounds ) } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),
 		...enumReadsOf( facts ),

@@ -1822,6 +1822,7 @@ Every stage of a cloning run appends what it did with each draft look to one fil
 - `GAPS`: gap reasons (`no-setting`, `ambiguous`, `shape`, `uncalibrated`).
 - `blockSchema(slug)` → the block's `block.json` attributes.
 - `blockElements(slug)` → `{ "<element>": "<selector>" }` from the block's `block.json` manifest (`supports.sgs.elements`); the setting record hovers or focuses a state marker's element through it (`lib/calibrate-instances.mjs::stateTarget`).
+- `elementContext(slug, element)` → the render context the manifest limits an element to (`supports.sgs.elements.<element>.onlyIn`), or null.
 - `blockWrapperElements(slug)` → the set of element keys the manifest marks `isWrapper` (the block root itself); `stateTarget` targets the root for them, and a named selector that matches nothing in an instance leaves the state untested.
 - `splitProperty(prop)` → `{ short, side }` (a walker longhand as the database shorthand and box side).
 - `tiersOf(perWidth, prop)` → `{ tiers, confirm }` (375 mobile, 768 tablet, 1440 desktop; Spec 48 FR-48-74). 1920 is never a source: `confirm` is `{ at1440, at1920 }` when the 1920 reading differs from 1440, else null.
@@ -3597,7 +3598,7 @@ Findings: `.claude/reports/2026-10-06-session-c2/CANVAS-SETTABLE-CONFIRMATION.md
 
 ### `lib/setting-variant.mjs`
 - `rowHoldsVariant( comps, part, element )`: whether one record row's selector carries `--<element>` on an element compound above its part (`.x__item--featured .x__link`), the modifier not sitting on the part's own element.
-- `variantOnlyOf( rows, element, compoundsOf )`: the variant (the setting's `css_element`) a setting is limited to, or null; `setting-record.mjs::settingEntry` stamps it as the entry's `variantOnly`. `current` is a state, never a variant.
+- `variantOnlyOf( rows, element, compoundsOf )`: the variant (the setting's `css_element`) a setting is limited to, or null; `setting-record.mjs::settingEntry` stamps it as the entry's `variantOnly`. `current` is a state, never a variant. A setting whose part the manifest limits to one render context (`onlyIn`, `resolve.mjs::elementContext`: the mega panel's `drawer*` settings, which paint its copy inside the mobile drawer) is stamped with that context, so it is never weighed for the open panel; `lib/apply-chrome-drawer-look.mjs` writes it.
 - `variantHeld( entry, variants )`: whether a node drawn in `variants` (`node.drawnVariants`, `featured`) may take the entry; `lib/resolve.mjs::resolve` applies it when it ties a setting to an element.
 
 ### `lib/resolve-layer.mjs`

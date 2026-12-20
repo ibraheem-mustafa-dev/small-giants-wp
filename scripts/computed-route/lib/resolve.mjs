@@ -138,6 +138,24 @@ export function blockWrapperElements( slug ) {
 	return wrapperIndex[ slug ] || new Set();
 }
 
+let renderContexts = null;
+// The render context a block's manifest limits an element to (`onlyIn`), or null: the same post drawn a second time inside another
+// surface has parts and a root look of its own there (a mega panel's copy in the mobile drawer), and their settings paint nothing
+// on the block itself.
+export function elementContext( slug, element ) {
+	if ( ! renderContexts ) {
+		renderContexts = {};
+		for ( const dir of fs.readdirSync( BLOCKS_DIR ) ) {
+			const f = path.join( BLOCKS_DIR, dir, 'block.json' );
+			if ( fs.existsSync( f ) ) {
+				const j = JSON.parse( fs.readFileSync( f, 'utf8' ) );
+				renderContexts[ j.name ] = Object.fromEntries( Object.entries( j.supports?.sgs?.elements || {} ).filter( ( [ , e ] ) => 'string' === typeof e?.onlyIn && e.onlyIn ).map( ( [ k, e ] ) => [ k, e.onlyIn ] ) );
+			}
+		}
+	}
+	return renderContexts[ slug ]?.[ element ] ?? null;
+}
+
 // A path with its :nth-of-type steps dropped (lib/slot-key.mjs): an enclosing block's calibration fixture repeats the child at other
 // positions, so paths from two different trees compare without their indices (the same rule `resolve`'s own `loose`
 // applies under anyIndex). An element is looked up in a record with keyOfSlot, which takes the path's own element first.

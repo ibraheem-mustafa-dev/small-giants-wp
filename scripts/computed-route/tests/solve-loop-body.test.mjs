@@ -34,7 +34,7 @@ test( 'MUST FAIL WITHOUT THE LOAD: three tiles of one loop body get one parent s
 	assert.ok( loopBody, note );
 	const { r, panel, children } = round( [ 1, 2, 3 ], loopBody );
 	assert.deepEqual( [ ...new Set( r.writes.map( ( w ) => `${ w.ref }|${ w.attr }` ) ) ], [ 'cr-ref-panel-0|groupPadding' ], 'one setting on the parent' );
-	assert.deepEqual( panel.groupPadding, { top: '26px' } );
+	assert.deepEqual( panel.groupPadding, { desktop: { top: '26px' } } );
 	assert.ok( children.every( ( c ) => 1 === Object.keys( c ).length ), 'no tile carries a write' );
 	assert.deepEqual( r.gaps, {} );
 } );

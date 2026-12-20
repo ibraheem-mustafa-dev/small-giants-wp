@@ -91,6 +91,7 @@
 					"_note": "The optional `.sgs-mega-aside` grid column, when a sgs/mega-aside child is present (asideSeparator's border-left divider is a compound value — colour+width+style — so it is documented here rather than mapped to a single css: key). accentBackgroundImageGradient is a gradient sibling for accentBackgroundImage — that base attribute feeds only a COLOUR STOP inside the spotlight glow's radial-gradient (via the derived --sgs-mm-soft-image 10% tint), which a gradient cannot be meaningfully passed through the same way a flat colour can, so when set this BYPASSES that derivation entirely and replaces the WHOLE background-image on the same `[data-spotlight]::before` selector with the raw gradient. Default empty string: the slug+color-mix() behaviour applies when unset."
 				},
 				"drawer": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer ground",
 					"layer": "GRID",
@@ -111,6 +112,7 @@
 					"_note": "The panel root and its content row when this panel renders inside the mobile drawer (sgs_mega_render_context() = 'drawer'). GRID layer: the row arranges the groups and the aside, and drawerAsideOrder places the aside first or last in it. Empty drawerBg paints transparent."
 				},
 				"drawerLinks": {
+					"onlyIn": "drawer",
 					"selector": ".sgs-mega-group > .wp-block-sgs-container",
 					"motion": false,
 					"label": "Drawer link rows",
@@ -143,6 +145,7 @@
 					"_note": "Each direct-child sgs/container of `.sgs-mega-group`, in the drawer only."
 				},
 				"drawerLinkText": {
+					"onlyIn": "drawer",
 					"selector": ".sgs-mega-group > .wp-block-sgs-container > .sgs-container__inner > .wp-block-sgs-container",
 					"motion": false,
 					"label": "Drawer link text group",
@@ -167,6 +170,7 @@
 					"_note": "The heading and description group inside a drawer link row (the row's number is its sibling and does not move). In the drawer only."
 				},
 				"drawerLinkNumber": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer link number",
 					"layer": "CONTENT",
@@ -182,6 +186,7 @@
 					"_note": "The row's direct-child sgs/text, in the drawer only. Typography (the drawerLinkNum family: size, weight, style, font, case, line height, letter spacing) resolves through sgs_typography_css_rule( $attributes, 'drawerLinkNum', ... ) under the prefix declared above, not a per-property attrMap entry."
 				},
 				"drawerLinkLabel": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer link label",
 					"layer": "CONTENT",
@@ -197,6 +202,7 @@
 					"_note": "The sgs/heading inside a link row, in the drawer only. Typography is the drawerLinkLabel family, printed by sgs_typography_css_rule( $attributes, 'drawerLinkLabel', ... )."
 				},
 				"drawerLinkDesc": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer link description",
 					"layer": "CONTENT",
@@ -212,6 +218,7 @@
 					"_note": "The sgs/text inside a link row's nested container, in the drawer only. Typography is the drawerLinkDesc family, printed by sgs_typography_css_rule( $attributes, 'drawerLinkDesc', ... )."
 				},
 				"drawerCard": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer aside card",
 					"layer": "CONTENT",
@@ -254,6 +261,7 @@
 					"_note": "The aside as a compact horizontal card in the drawer (drawerCardCompact). drawerCardSpacing is margin-bottom when drawerAsideOrder is 'first', margin-top otherwise."
 				},
 				"drawerCardThumb": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer card thumbnail",
 					"layer": "CONTENT",
@@ -267,6 +275,7 @@
 					"_note": "The aside's first slot (media frame), square, in the compact card."
 				},
 				"drawerCardTag": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer card tag",
 					"layer": "CONTENT",
@@ -284,6 +293,7 @@
 					"_note": "The aside's second slot (tag label), in every card layout. Typography is the drawerCardTag family, printed by sgs_typography_css_rule( $attributes, 'drawerCardTag', ... )."
 				},
 				"drawerCardTitle": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer card title",
 					"layer": "CONTENT",
@@ -296,6 +306,7 @@
 					"_note": "The aside's third slot, in the compact and stacked cards. Typography is the drawerCardTitle family, printed by sgs_typography_css_rule( $attributes, 'drawerCardTitle', ... )."
 				},
 				"drawerCardDesc": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer card description",
 					"layer": "CONTENT",
@@ -309,6 +320,7 @@
 					"_note": "The aside's fourth slot (the text under the title) in the drawer, in the stacked and default card layouts (the compact card hides it)."
 				},
 				"drawerCardLink": {
+					"onlyIn": "drawer",
 					"motion": false,
 					"label": "Drawer card link",
 					"layer": "CONTENT",
@@ -336,6 +348,7 @@
 					"_note": "The aside's fifth slot (link button) in the drawer: typography (the drawerCardLink family, printed by sgs_typography_css_rule( $attributes, 'drawerCardLink', ... )) in the compact card; colours in every card layout."
 				},
 				"drawerTiles": {
+					"onlyIn": "drawer",
 					"selector": ".sgs-gallery__item",
 					"motion": false,
 					"label": "Drawer gallery tiles",

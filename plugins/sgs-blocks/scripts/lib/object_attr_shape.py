@@ -46,6 +46,8 @@ For an object-typed attribute, in order:
      `class-sgs-container-wrapper.php`)? -> 'tier_object' (shape 2).
      Evidence wins over a box-shaped NAME (a box-named attr CAN still be
      genuinely tiered — e.g. `sgs/container.gridItemPadding`).
+     A declared default held per device (`{"desktop": {...}}`) is the same
+     proof (`has_tiered_default`).
   c. Box-shaped by NAME (Spec 35's CLOSED, NAMED set — padding / margin /
      borderWidth / borderRadius and Capitalised-suffix variants), no
      evidence? -> 'box_only' (shape 3).
@@ -75,6 +77,7 @@ UK English in all output.
 from __future__ import annotations
 
 import functools
+import itertools
 import os
 import re
 import sqlite3
@@ -325,7 +328,13 @@ def tier_object_attrs_from_php(path: Path) -> set:
         r"\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\$attributes\[\s*['\"]([A-Za-z0-9_]+)['\"]\s*\]"
         r"\s*(?:\?\?[^;]*)?;"
     )
-    for m in var_assign_re.finditer(text):
+    # The same local variable behind a type guard, which still holds the attribute unchanged
+    # (`$x = is_array( $attributes['panelPadding'] ?? null ) ? $attributes['panelPadding'] : array();`).
+    guarded_assign_re = re.compile(
+        r"\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*is_array\(\s*\$attributes\[\s*['\"]([A-Za-z0-9_]+)['\"]\s*\]\s*(?:\?\?\s*null\s*)?\)"
+        r"\s*\?\s*\$attributes\[\s*['\"]\2['\"]\s*\]\s*:[^;]*;"
+    )
+    for m in itertools.chain(var_assign_re.finditer(text), guarded_assign_re.finditer(text)):
         var_name, attr_name = m.group(1), m.group(2)
         if re.search(r"'value'\s*=>\s*\$" + re.escape(var_name) + r"\b", text):
             found.add(attr_name)
@@ -712,6 +721,13 @@ _TIER_KEY_NAMES = frozenset({"desktop", "tablet", "mobile"})
 _BOX_SIDE_KEY_NAMES = frozenset({"top", "right", "bottom", "left"})
 
 
+def has_tiered_default(attr_def) -> bool:
+    """True when the attribute's own declared default is held per device (`{"desktop": {...}}`): every block starts from that
+    value, so the setting is a tier object whatever shape its name suggests and wherever its PHP reads it."""
+    default = attr_def.get("default") if isinstance(attr_def, dict) else None
+    return isinstance(default, dict) and bool(set(default) & _TIER_KEY_NAMES)
+
+
 def is_record_object_attr(attr_def) -> bool:
     """True when an object-typed attr's OWN declaration proves it is a
     fixed-shape RECORD (a small config struct with named, non-tier,
@@ -809,7 +825,7 @@ def classify_object_attr_shape(
     if has_declared_tier_sibling(attr_name, attrs):
         return "flat_sibling"
 
-    has_evidence = attr_name in render_tier_attrs or attr_name in wrapper_tier_attrs
+    has_evidence = attr_name in render_tier_attrs or attr_name in wrapper_tier_attrs or has_tiered_default(attr_def)
     is_box_by_name = is_box_family_base_name(attr_name)
 
     if has_evidence:

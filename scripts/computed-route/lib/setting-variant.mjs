@@ -4,7 +4,9 @@
 // (`featured`), so the setting is variant-only when every selector that paints it carries `--<css_element>` on a compound above
 // the part, on an element other than the part's own (`sgs-post-grid__card--card` is a block style variant of the card, not an
 // item the author singles out). `current` is a condition the route reads as a state (lib/fill-current-item.mjs,
-// lib/fill-current-attr.mjs), never a variant a node is drawn in.
+// lib/fill-current-attr.mjs), never a variant a node is drawn in. A setting whose part the block's manifest limits to one render
+// context (`onlyIn`: a mega panel's copy inside the mobile drawer; resolve.mjs::elementContext) is variant-only in the same way:
+// the context's own rule writes it (lib/apply-chrome-drawer-look.mjs), and the block itself is never drawn in it.
 
 const CONDITION_ELEMENTS = new Set( [ 'current' ] );
 const FUNCTIONAL = /:(?:not|is|where|has)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g;
