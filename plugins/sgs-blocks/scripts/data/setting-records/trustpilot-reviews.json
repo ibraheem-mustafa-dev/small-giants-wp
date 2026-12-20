@@ -158,6 +158,76 @@
     "border-radius"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     },
+     "tablet": {
+      "topLeft": "21px",
+      "topRight": "23px",
+      "bottomRight": "25px",
+      "bottomLeft": "27px"
+     },
+     "mobile": {
+      "topLeft": "3px",
+      "topRight": "5px",
+      "bottomRight": "7px",
+      "bottomLeft": "9px"
+     }
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderRadius",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     },
+     "tablet": {
+      "topLeft": "21px",
+      "topRight": "23px",
+      "bottomRight": "25px",
+      "bottomLeft": "27px"
+     },
+     "mobile": {
+      "topLeft": "3px",
+      "topRight": "5px",
+      "bottomRight": "7px",
+      "bottomLeft": "9px"
+     }
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderRadius",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
    "tiers": [],
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
    "kind": "value",
@@ -167,6 +237,106 @@
      "topRight": "13px",
      "bottomRight": "17px",
      "bottomLeft": "19px"
+    },
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     },
+     "tablet": {
+      "topLeft": "21px",
+      "topRight": "23px",
+      "bottomRight": "25px",
+      "bottomLeft": "27px"
+     },
+     "mobile": {
+      "topLeft": "3px",
+      "topRight": "5px",
+      "bottomRight": "7px",
+      "bottomLeft": "9px"
+     }
+    },
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     }
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderRadius",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     },
+     "tablet": {
+      "topLeft": "21px",
+      "topRight": "23px",
+      "bottomRight": "25px",
+      "bottomLeft": "27px"
+     },
+     "mobile": {
+      "topLeft": "3px",
+      "topRight": "5px",
+      "bottomRight": "7px",
+      "bottomLeft": "9px"
+     }
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderRadius",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-radius"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     },
+     "tablet": {
+      "topLeft": "21px",
+      "topRight": "23px",
+      "bottomRight": "25px",
+      "bottomLeft": "27px"
+     },
+     "mobile": {
+      "topLeft": "3px",
+      "topRight": "5px",
+      "bottomRight": "7px",
+      "bottomLeft": "9px"
+     }
     }
    ]
   },
@@ -187,6 +357,74 @@
      "topRight": "13px",
      "bottomRight": "17px",
      "bottomLeft": "19px"
+    },
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     },
+     "tablet": {
+      "topLeft": "21px",
+      "topRight": "23px",
+      "bottomRight": "25px",
+      "bottomLeft": "27px"
+     },
+     "mobile": {
+      "topLeft": "3px",
+      "topRight": "5px",
+      "bottomRight": "7px",
+      "bottomLeft": "9px"
+     }
+    },
+    {
+     "desktop": {
+      "topLeft": "11px",
+      "topRight": "13px",
+      "bottomRight": "17px",
+      "bottomLeft": "19px"
+     }
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderStyle",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderStyle",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
     }
    ]
   },
@@ -202,7 +440,12 @@
    "kind": "value",
    "values": [
     "dashed",
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -216,7 +459,54 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
    "kind": "switched-on",
    "values": [
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderStyle",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
+   ]
+  },
+  {
+   "setting": "arrowBorderStyle",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -232,7 +522,12 @@
    "unproved": "part-not-rendered",
    "values": [
     "dashed",
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -247,7 +542,12 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -355,6 +655,14 @@
       "right": "5px",
       "bottom": "7px",
       "left": "9px"
+     }
+    },
+    {
+     "desktop": {
+      "top": "11px",
+      "right": "13px",
+      "bottom": "17px",
+      "left": "19px"
      }
     }
    ]
@@ -468,6 +776,14 @@
       "bottom": "7px",
       "left": "9px"
      }
+    },
+    {
+     "desktop": {
+      "top": "11px",
+      "right": "13px",
+      "bottom": "17px",
+      "left": "19px"
+     }
     }
    ]
   },
@@ -579,6 +895,14 @@
       "right": "5px",
       "bottom": "7px",
       "left": "9px"
+     }
+    },
+    {
+     "desktop": {
+      "top": "11px",
+      "right": "13px",
+      "bottom": "17px",
+      "left": "19px"
      }
     }
    ]
@@ -692,11 +1016,98 @@
     "border-color"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorder",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorder",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
    "tiers": [],
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorder",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorder",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -711,7 +1122,54 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-pressed",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:not(.sgs-b-t).sgs-pressed",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-pressed",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:not(.sgs-b-t).sgs-pressed",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -726,7 +1184,52 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:not(.sgs-b-t):focus-visible",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:not(.sgs-b-t):focus-visible",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -740,7 +1243,52 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:focus-visible",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:not(.sgs-b-t):hover",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__arrow",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:not(.sgs-b-t):hover",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -754,7 +1302,54 @@
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__arrow:hover",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause:not(.sgs-b-t):focus-visible",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause:not(.sgs-b-t):focus-visible",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -769,7 +1364,54 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause:not(.sgs-b-t):hover",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "arrowColourBorderHover",
+   "part": "sgs-trustpilot-reviews__pause",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__pause:not(.sgs-b-t):hover",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -784,7 +1426,12 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -1676,11 +2323,56 @@
     "border-color"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColour",
+   "part": "ROOT",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColour",
+   "part": "ROOT",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
    "tiers": [],
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -1694,7 +2386,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1708,7 +2405,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1722,7 +2424,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1736,7 +2443,54 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourGradient",
+   "part": "ROOT::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourGradient",
+   "part": "ROOT::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1751,7 +2505,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "value",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1765,7 +2524,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1779,7 +2543,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1793,7 +2562,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1807,7 +2581,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1821,7 +2600,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1835,7 +2619,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1849,7 +2638,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1863,7 +2657,52 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews::before",
    "kind": "switched-on",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHover",
+   "part": "ROOT",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:not(.sgs-b-t):focus-visible",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHover",
+   "part": "ROOT",
+   "props": [
+    "border-color"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:not(.sgs-b-t):focus-visible",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -1877,7 +2716,52 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:focus-visible",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHover",
+   "part": "ROOT",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:not(.sgs-b-t):hover",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHover",
+   "part": "ROOT",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:not(.sgs-b-t):hover",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -1891,7 +2775,54 @@
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:hover",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHover",
+   "part": "sgs-pressed",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:not(.sgs-b-t).sgs-pressed",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHover",
+   "part": "sgs-pressed",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:not(.sgs-b-t).sgs-pressed",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -1906,7 +2837,54 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHoverGradient",
+   "part": "ROOT::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:focus-visible::before",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHoverGradient",
+   "part": "ROOT::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "focus",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:focus-visible::before",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1921,7 +2899,54 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:focus-visible::before",
    "kind": "value",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHoverGradient",
+   "part": "ROOT::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:hover::before",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHoverGradient",
+   "part": "ROOT::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:hover::before",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1936,7 +2961,12 @@
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews:hover::before",
    "kind": "value",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1951,7 +2981,56 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHoverGradient",
+   "part": "sgs-pressed::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews.sgs-pressed::before",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
+   ]
+  },
+  {
+   "setting": "borderColourHoverGradient",
+   "part": "sgs-pressed::before",
+   "props": [
+    "background-color",
+    "background-image"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews.sgs-pressed::before",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -1967,7 +3046,12 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)"
+    "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+    {
+     "desktop": "linear-gradient(90deg, #13579b 0%, #9b1357 100%)",
+     "tablet": "linear-gradient(90deg, #13579b 0%, #579b13 100%)",
+     "mobile": "linear-gradient(90deg, #13579b 0%, #57139b 100%)"
+    }
    ]
   },
   {
@@ -2052,6 +3136,12 @@
    "kind": "value",
    "values": [
     {
+     "topLeft": "11px",
+     "topRight": "13px",
+     "bottomRight": "17px",
+     "bottomLeft": "19px"
+    },
+    {
      "desktop": {
       "topLeft": "11px",
       "topRight": "13px",
@@ -2078,6 +3168,46 @@
       "bottomRight": "17px",
       "bottomLeft": "19px"
      }
+    }
+   ]
+  },
+  {
+   "setting": "borderStyle",
+   "part": "ROOT",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
+   ]
+  },
+  {
+   "setting": "borderStyle",
+   "part": "ROOT",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
     }
    ]
   },
@@ -2093,7 +3223,12 @@
    "kind": "value",
    "values": [
     "dashed",
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -2107,7 +3242,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews",
    "kind": "switched-on",
    "values": [
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -2216,6 +3356,14 @@
       "bottom": "7px",
       "left": "9px"
      }
+    },
+    {
+     "desktop": {
+      "top": "11px",
+      "right": "13px",
+      "bottom": "17px",
+      "left": "19px"
+     }
     }
    ]
   },
@@ -2324,6 +3472,14 @@
       "right": "5px",
       "bottom": "7px",
       "left": "9px"
+     }
+    },
+    {
+     "desktop": {
+      "top": "11px",
+      "right": "13px",
+      "bottom": "17px",
+      "left": "19px"
      }
     }
    ]
@@ -2961,11 +4117,98 @@
     "border-color"
    ],
    "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderColour",
+   "part": "sgs-trustpilot-reviews__dot",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderColour",
+   "part": "sgs-trustpilot-reviews__dot",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
    "tiers": [],
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderColourHover",
+   "part": "sgs-pressed",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot:not(.sgs-trustpilot-reviews__dot.is-active).sgs-pressed",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderColourHover",
+   "part": "sgs-pressed",
+   "props": [
+    "border-color"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot:not(.sgs-trustpilot-reviews__dot.is-active).sgs-pressed",
+   "kind": "value",
+   "unproved": "part-not-rendered",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -2980,7 +4223,52 @@
    "kind": "value",
    "unproved": "part-not-rendered",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderColourHover",
+   "part": "sgs-trustpilot-reviews__dot",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot:not(.sgs-trustpilot-reviews__dot.is-active):hover",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderColourHover",
+   "part": "sgs-trustpilot-reviews__dot",
+   "props": [
+    "border-color"
+   ],
+   "state": "hover",
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot:not(.sgs-trustpilot-reviews__dot.is-active):hover",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
    ]
   },
   {
@@ -2994,7 +4282,52 @@
    "selector": ":where(:root:not(.sgs-touch-input)) .sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot:not(.sgs-trustpilot-reviews__dot.is-active):hover",
    "kind": "value",
    "values": [
-    "#13579b"
+    "#13579b",
+    {
+     "desktop": "#13579b",
+     "tablet": "#9b1357",
+     "mobile": "#579b13"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderStyle",
+   "part": "sgs-trustpilot-reviews__dot",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
+   ]
+  },
+  {
+   "setting": "dotBorderStyle",
+   "part": "sgs-trustpilot-reviews__dot",
+   "props": [
+    "border-style"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
+   "kind": "value",
+   "values": [
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -3006,10 +4339,15 @@
    "state": null,
    "tiers": [],
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
-   "kind": "switched-on",
+   "kind": "value",
    "values": [
     "dashed",
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -3023,7 +4361,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
    "kind": "switched-on",
    "values": [
-    "none"
+    "none",
+    {
+     "desktop": "dashed",
+     "tablet": "dotted",
+     "mobile": "double"
+    }
    ]
   },
   {
@@ -3132,6 +4475,14 @@
       "bottom": "7px",
       "left": "9px"
      }
+    },
+    {
+     "desktop": {
+      "top": "11px",
+      "right": "13px",
+      "bottom": "17px",
+      "left": "19px"
+     }
     }
    ]
   },
@@ -3240,6 +4591,14 @@
       "right": "5px",
       "bottom": "7px",
       "left": "9px"
+     }
+    },
+    {
+     "desktop": {
+      "top": "11px",
+      "right": "13px",
+      "bottom": "17px",
+      "left": "19px"
      }
     }
    ]
@@ -3468,6 +4827,12 @@
    "selector": ".sgs-trustpilot-reviews.wp-block-sgs-trustpilot-reviews .sgs-trustpilot-reviews__dot",
    "kind": "value",
    "values": [
+    {
+     "topLeft": "11px",
+     "topRight": "13px",
+     "bottomRight": "17px",
+     "bottomLeft": "19px"
+    },
     {
      "desktop": "37px",
      "tablet": "23px",
@@ -6056,7 +7421,51 @@
     "border-radius"
    ],
    null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowBorderRadius",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-radius"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "arrowBorderRadius",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-radius"
+   ],
+   null,
    []
+  ],
+  [
+   "arrowBorderRadius",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-radius"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowBorderRadius",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-radius"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "arrowBorderRadius",
@@ -6074,6 +7483,28 @@
     "border-style"
    ],
    null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowBorderStyle",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-style"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "arrowBorderStyle",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-style"
+   ],
+   null,
    []
   ],
   [
@@ -6084,6 +7515,28 @@
    ],
    null,
    []
+  ],
+  [
+   "arrowBorderStyle",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-style"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowBorderStyle",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-style"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "arrowBorderStyle",
@@ -6297,7 +7750,51 @@
     "border-color"
    ],
    null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorder",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorder",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-color"
+   ],
+   null,
    []
+  ],
+  [
+   "arrowColourBorder",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorder",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "arrowColourBorder",
@@ -6315,7 +7812,51 @@
     "border-color"
    ],
    null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-pressed",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-pressed",
+   [
+    "border-color"
+   ],
+   null,
    []
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-color"
+   ],
+   "focus",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-color"
+   ],
+   "focus",
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "arrowColourBorderHover",
@@ -6333,6 +7874,28 @@
     "border-color"
    ],
    "hover",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-color"
+   ],
+   "hover",
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__arrow",
+   [
+    "border-color"
+   ],
+   "hover",
    []
   ],
   [
@@ -6342,7 +7905,51 @@
     "border-color"
    ],
    "focus",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-color"
+   ],
+   "focus",
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-color"
+   ],
+   "focus",
    []
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-color"
+   ],
+   "hover",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "arrowColourBorderHover",
+   "sgs-trustpilot-reviews__pause",
+   [
+    "border-color"
+   ],
+   "hover",
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "arrowColourBorderHover",
@@ -6879,6 +8486,28 @@
     "border-color"
    ],
    null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColour",
+   "ROOT",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "borderColour",
+   "ROOT",
+   [
+    "border-color"
+   ],
+   null,
    []
   ],
   [
@@ -6916,6 +8545,30 @@
    ],
    null,
    []
+  ],
+  [
+   "borderColourGradient",
+   "ROOT::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColourGradient",
+   "ROOT::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "borderColourGradient",
@@ -7006,6 +8659,28 @@
     "border-color"
    ],
    "focus",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColourHover",
+   "ROOT",
+   [
+    "border-color"
+   ],
+   "focus",
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "borderColourHover",
+   "ROOT",
+   [
+    "border-color"
+   ],
+   "focus",
    []
   ],
   [
@@ -7015,7 +8690,51 @@
     "border-color"
    ],
    "hover",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColourHover",
+   "ROOT",
+   [
+    "border-color"
+   ],
+   "hover",
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "borderColourHover",
+   "ROOT",
+   [
+    "border-color"
+   ],
+   "hover",
    []
+  ],
+  [
+   "borderColourHover",
+   "sgs-pressed",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColourHover",
+   "sgs-pressed",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "borderColourHover",
@@ -7052,7 +8771,55 @@
     "background-image"
    ],
    "focus",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColourHoverGradient",
+   "ROOT::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   "focus",
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "borderColourHoverGradient",
+   "ROOT::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   "focus",
    []
+  ],
+  [
+   "borderColourHoverGradient",
+   "ROOT::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   "hover",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColourHoverGradient",
+   "ROOT::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   "hover",
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "borderColourHoverGradient",
@@ -7072,6 +8839,30 @@
    ],
    null,
    []
+  ],
+  [
+   "borderColourHoverGradient",
+   "sgs-pressed::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderColourHoverGradient",
+   "sgs-pressed::before",
+   [
+    "background-color",
+    "background-image"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "borderColourHoverGradient",
@@ -7113,6 +8904,28 @@
    ],
    null,
    []
+  ],
+  [
+   "borderStyle",
+   "ROOT",
+   [
+    "border-style"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "borderStyle",
+   "ROOT",
+   [
+    "border-style"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "borderStyle",
@@ -7592,7 +9405,51 @@
     "border-color"
    ],
    null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotBorderColour",
+   "sgs-trustpilot-reviews__dot",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "dotBorderColour",
+   "sgs-trustpilot-reviews__dot",
+   [
+    "border-color"
+   ],
+   null,
    []
+  ],
+  [
+   "dotBorderColourHover",
+   "sgs-pressed",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotBorderColourHover",
+   "sgs-pressed",
+   [
+    "border-color"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "dotBorderColourHover",
@@ -7610,7 +9467,51 @@
     "border-color"
    ],
    "hover",
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotBorderColourHover",
+   "sgs-trustpilot-reviews__dot",
+   [
+    "border-color"
+   ],
+   "hover",
+   [
+    "@media(max-width:767.98px)"
+   ]
+  ],
+  [
+   "dotBorderColourHover",
+   "sgs-trustpilot-reviews__dot",
+   [
+    "border-color"
+   ],
+   "hover",
    []
+  ],
+  [
+   "dotBorderStyle",
+   "sgs-trustpilot-reviews__dot",
+   [
+    "border-style"
+   ],
+   null,
+   [
+    "@media(max-width:1023.98px)"
+   ]
+  ],
+  [
+   "dotBorderStyle",
+   "sgs-trustpilot-reviews__dot",
+   [
+    "border-style"
+   ],
+   null,
+   [
+    "@media(max-width:767.98px)"
+   ]
   ],
   [
    "dotBorderStyle",
@@ -9320,1622 +11221,1880 @@
  ],
  "proofCache": [
   {
-   "fp": "5c9d2021b6fb3c1b",
+   "fp": "9ed7994cff5da0a0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e5bd9856a013708d",
+   "fp": "5ca95b8ee66e44d6",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f0a5f3f676d2ca7e",
+   "fp": "789243f14364db95",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c4a02d11484bdc12",
+   "fp": "e5775e89ea63ef24",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d8e31f4ddafb8673",
+   "fp": "fe5668a59e8cdcbe",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "dbaa92ae3397c58b",
+   "fp": "0231637fda146ffc",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "22209afee489edb9",
+   "fp": "cc6393253f1636a6",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "bba15953b9f01c21",
+   "fp": "5b02137f2deae729",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "f6c39e65898a84f2",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "c9a35f181e6867fc",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "ae25c8f6fafb3a54",
+   "fp": "103fb6a5d9f1ac0b",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "0a90902b0c8cacda",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "eaf0d6d2228dbdcf",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0852ddb245ce5fa3",
+   "fp": "1f7445cbbc5462d0",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "d2f22b0d3cda6a86",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "e1e1528743c2f322",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "127c35f95b88d6c9",
+   "fp": "b5c0489fd6090ce9",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "4c0677bf5c1733f9",
+   "fp": "5bafbaaf0034df99",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "82623519a9d9f4f2",
+   "fp": "937070ad1dad60b4",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "93a4f840057c7e4c",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "04c0808e480eb40a",
    "v": "removed"
   },
   {
-   "fp": "b87a16a246bf24ca",
+   "fp": "ca714303f1aff50a",
    "v": "removed"
   },
   {
-   "fp": "a7de4ec8d528cb95",
+   "fp": "626efc027cb1f213",
    "v": "removed"
   },
   {
-   "fp": "92b1cd8446b6e7d4",
+   "fp": "847e46b8a8a2feaf",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f5a342c84bb53348",
+   "fp": "0864f4dd8e3f8e5f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9263c9916e4cf0c8",
+   "fp": "4364f1107d7190f4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "fffabd5f1119d95c",
+   "fp": "815ff7566b83eb32",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "e77673c9d2f92ce6",
+   "fp": "d63c9060b8a3fd61",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "cf7de547ac7aec28",
+   "fp": "883479d98c49e826",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "185a9885352a49f5",
+   "fp": "ceaaba4333c9241d",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "dad70accf8b2ad64",
+   "fp": "2ab67302bc00acf4",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "0221d96efefd3ccd",
+   "fp": "a50380739f3d49b9",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "f2f6952553445443",
+   "fp": "a5a3fec756276df5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "1ddf6c1eef31974e",
+   "fp": "a46361ba5d5fc756",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "f9e7330c4ea1af88",
+   "fp": "891b1272616c0e20",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "b7244cdaf8a13587",
+   "fp": "f80c95fa9d1280c5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "adc289886600fa67",
+   "fp": "8c4ac947ece38135",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c9bb5fe554e09837",
+   "fp": "7b12e5c834f72869",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "93bdd579e6dad396",
+   "fp": "554390db2f8a3ae3",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "33bbe569cae86fc6",
+   "fp": "54e44ebfe4ce9288",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3dbc3be19c03172d",
-   "v": "blind",
-   "kind": "value",
-   "cause": "part-not-rendered"
-  },
-  {
-   "fp": "cee69aebfe635e2f",
-   "v": "blind",
-   "kind": "value",
-   "cause": "part-not-rendered"
-  },
-  {
-   "fp": "d23feee45166d8c7",
+   "fp": "b92e4acbe7cb6c99",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f3fefda1173fc903",
+   "fp": "aa801a6745870089",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "00860ce4d1463efc",
+   "fp": "55789fa687ccffcc",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "0c41e0b27e60b89c",
+   "fp": "88ce008576b2669f",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "9d76b8fdb4f2d53a",
+   "fp": "ceeafd3f7710bdd1",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "655c6e7368fa512f",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "3bc6bb101928ba97",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "37061316123833fa",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "42402e8df5cbe30b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f0f5a31888c87012",
-   "v": "blind",
-   "kind": "value",
-   "cause": "part-not-rendered"
-  },
-  {
-   "fp": "acbbc1861aaef4df",
-   "v": "blind",
-   "kind": "value",
-   "cause": "part-not-rendered"
-  },
-  {
-   "fp": "7d7a80cd453d9e06",
+   "fp": "6a73c93a7d4fe296",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f4135af6afa94725",
+   "fp": "fc0e61831dd05066",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "98595faba28286af",
+   "fp": "0c6e9c4b3f30f4ef",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "ebbbb0b16504e6e6",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "7ba615864443834d",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "31c591af9b4d56d6",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "b943d2b443251aa3",
+   "fp": "941d666e49b4f830",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "34e1a06ec8a584af",
+   "fp": "91ac675efae141ba",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "d0c074677e91d0fe",
+   "fp": "50b9ebff6e177912",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "e812f1391c24fc85",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "ffa417ded4956e8d",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "aa5eb2eb27d5eb72",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "4da42c2e45326761",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "35b563a3ace15981",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "2a27fd552b0bcbe2",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "6dc9d816777a630a",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "deba5679d491ad31",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "10d3cff8713c999e",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "f92e7060a3c2b166",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "34567d96c4555634",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d095e3b9571fcf20",
+   "fp": "59912603dcf1b94a",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "9d692426cf09b18c",
+   "fp": "f656c155075c3a7b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "620642d5688de9bb",
+   "fp": "1503768c7eee8dbe",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b1aa34cfd2e233d1",
+   "fp": "c578c51668fd1b7d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "45e561d014e86142",
+   "fp": "e008d248f0ddb9c6",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "598cacc9ae520ac2",
+   "fp": "8427b6749bc49cb0",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "987e888e2accb7bb",
+   "fp": "440a13eeaa6401ef",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "fdc33b8cb37c069d",
+   "fp": "d61e0b901df476fc",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "7d4134b4376092f9",
+   "fp": "25ac66152816622d",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "18c1ca01c184da33",
+   "fp": "5d572d5c73c2f35d",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "c9d9684fb855bc0b",
+   "fp": "e2d048ffb5da5364",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "01bb16bd2160ada8",
+   "fp": "9e4f81d5ab0259f7",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "363f0051f989141e",
+   "fp": "c34afba6ce81b2b5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "3597f74ce1fa9e5b",
+   "fp": "658894c716d86624",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "3380befc13729353",
+   "fp": "01891ce0ded8ef28",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "3b18393f9723f63d",
+   "fp": "f42e8d9372162245",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "a9eabc4f8a50e143",
+   "fp": "1a4d8f32036da036",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "a0f9909070898d51",
+   "fp": "136087d331a69f5f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6e0c707ebd8c3dda",
+   "fp": "08f5ad7e03867eae",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "199d2e1917f0d4fd",
+   "fp": "0fc42943bdf42881",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "ce4c97bcd694a4d2",
+   "fp": "54c83650622f024d",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "83de07af7acaa5fa",
+   "fp": "174e108f4c459f1b",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "d89895e13fc05ea9",
+   "fp": "b3e3636b43936f21",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b5ce28e230f1edff",
+   "fp": "371b5d2e9abb539e",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "84e2d658faf6942f",
+   "fp": "fc8e759c950ec491",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "d8de7d96cfb459e9",
+   "fp": "f32303cd971c442f",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "2fbfd7eb5eb7cb4e",
+   "fp": "b4114de049b858b3",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "dc740e1f11d3cdd4",
+   "fp": "0d063bb7b38bdedd",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "071b1a753d170b40",
+   "fp": "b39e08331ce22bfc",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d8a2d4d7cd2b2fdc",
+   "fp": "fe69483462fbbfaa",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "2618874a2464373d",
+   "fp": "4ee36b913c8efabf",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "603e2102ec12711e",
+   "fp": "85abbe6c16f3d486",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "8efdb44b7142afb7",
+   "fp": "d41443040b48daf0",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "5c8b3a240f233e4c",
+   "fp": "3f73f273d30f43cc",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "f76b5480333ea664",
+   "fp": "a9efae8b9712490f",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "743a2d2d95635c79",
+   "fp": "d177ebae02ad38cd",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "4b187e2eaa7743cf",
+   "fp": "b5d95ad5391a6081",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "f49af731ffaf24d6",
+   "fp": "c3839fe0805b94fb",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "2e73440c5f86318e",
+   "fp": "55c24c6624d74b4e",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "e849bf9508eb8ac5",
+   "fp": "6644c1826d742457",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6952776e700c2608",
+   "fp": "c7d969b1c0614c5a",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "50f233f26e03e8b8",
+   "fp": "edc0e9b3d6f7aed1",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4726472b617fc031",
+   "fp": "27d5f1a2bc67aa82",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "d094a7a656207d6c",
+   "fp": "a52e91c392febbb3",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "ec238db1bebe9f49",
+   "fp": "8d87f22a6b5ddcec",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "20da22d9d48fc1ef",
+   "fp": "8ac46d76f72513e4",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "bfb8d9868a983595",
+   "fp": "252598ca5971d3ba",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "13483f703ffc2602",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "e1761e6ce74cd249",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "1e064dc42bba2f9b",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "a14c1703065fa4a8",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "fb628d6098a46157",
+   "fp": "ee3bf32bbec4e4c0",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "330046b32a015d6b",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "573be2f2892d9023",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "cccf0f7ddca065ec",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "30ca3f5af06cc3da",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "9d3640344f6b4a0a",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "d166180ecec1d826",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "a354a7cebf678b26",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "1e1c43d334d7fb91",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "31ff7af0b5656303",
+   "fp": "02904655177e77de",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "d6d309bfa389141b",
+   "fp": "47e19012cf9c397c",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "51dc9f804a546878",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "b5b972e25e64cd76",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "42214045bf9fcdec",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "76dc055737b3e8ce",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "7596f8e807d36b54",
+   "fp": "59c5c546e8f18b09",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "6ebc8abc683c1e11",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "49d69ca0e7f8c73c",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "2ef87ec70461699b",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "3e3564b412104c02",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "aac1d0ad656d5ad2",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "b76fe3cb8b2b5cd0",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "a4986e0d6e6122a8",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "32003461ed6872c8",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "249cd39fee8e731a",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "98529bda7c93da13",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "c0348552e6645533",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "2c03a6feba95b892",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "bdb96c426852a6d5",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "376334bfc580beed",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "af8b3391ad2ede2c",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "834b034a06c237d1",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "de954eb64a40d04a",
+   "fp": "2bcb0c23b7e96809",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "3c435874a07a6ae8",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "3d1ec4eeb908e6da",
    "v": "removed"
   },
   {
-   "fp": "f90a23e487324601",
+   "fp": "06cbbcea97cb63f4",
    "v": "removed"
   },
   {
-   "fp": "86e45dd6b32beedd",
+   "fp": "a4473d4b55b11e85",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9a7baa6ccab9f143",
+   "fp": "b6dd55623fe77d58",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a4ec150654dfe146",
+   "fp": "8d3f704c1d06c9e4",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "aa39f6a0cdfb56aa",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "32ca462eb454969d",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "92ac1e42fcb30b76",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "8ac2d95c6c4e0c88",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "4905955464eaa6bc",
+   "fp": "a36cceca2e0c176b",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "92acceea6f6aec86",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "8143d5bd4c16ec11",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "0838984dc50b1caf",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "e21869ef662f851a",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "5954201bb6131099",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "f18c64f11592777c",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "0fc6e2b20fa9936f",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "b51330048b9a8940",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "0b34244b7b24e1ef",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "707abf73acdcd3e0",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "df5b0a6e5dcec490",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "13302e0eda0d8efc",
+   "fp": "6af41908007040e8",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "26da09828b2cc670",
+   "fp": "8df9710800798292",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "a2687f6af47c62a2",
+   "fp": "bb4f8c5ce20f5590",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "70432014c468391f",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "e0059425da13d174",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "74e647ae8c00455a",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "247a696d24011978",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "6f677bd9bb365bea",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "95a30aca1f39182e",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "c83e63daad467d35",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "82d84cfd085d1ac0",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "539b17efdce238af",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "8f4a4c3078ed32f4",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "822ffa5a7e12291b",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "8e41148a664525cc",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "3b9e978af8dc3feb",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "6e61fa42d5c317f3",
+   "fp": "fbdd03d8f8204fa9",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "709433d5ee9a4e16",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "8ee4e1f57eff5454",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "d82ef0766e81f630",
-   "v": "removed"
-  },
-  {
-   "fp": "692144b8c4e5dcf8",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "6e2d6d08bd9774de",
-   "v": "removed"
-  },
-  {
-   "fp": "7ef5a6c74d395789",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "216006da2843792b",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "ef3b1902a40f954c",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "083089e927ada0f3",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "8363775986f70c7a",
-   "v": "removed"
-  },
-  {
-   "fp": "9cee59c585841af2",
-   "v": "removed"
-  },
-  {
-   "fp": "656662b0f606ec15",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "6aabd87a5dd7aacb",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "2a516b6a5e1a368b",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "38f52d2aefdc63ca",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "015da5b88c3f1c89",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "1d27e52e7d8066a5",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "db71c4155b9b72b0",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "d9de0ab2ae048565",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "81b47cea62fa4ec5",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "c3b4db982d0e80ac",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "3166b1e2c5bd903f",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "df890c7d1b895150",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "c8fa4d7bcecebb6a",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "47669cb7aba1540a",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "82367290768b2798",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "9ae7a0d2f4005e87",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "8b14a205fd3771dd",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "9c85da7ca73d3f7b",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "6a10c7db283d74e3",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "d60e83888fe02923",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "a0e9b67c313cf792",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "aaae13b4c5c2b6d7",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "fb6bc6e86c8574fb",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "89c81705c1061946",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "649878ca27472dca",
+   "fp": "d8497fe953199353",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "19d627c01fd9a1a2",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "6cf19db4265cd92c",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "9394079f66d215a8",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "623cb37514e54794",
-   "v": "removed"
-  },
-  {
-   "fp": "b97d114d2b33482e",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "f8448dd918ff78ed",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "f827cbc872dc494a",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "be387a7d6659dd2f",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "0532e26540728a1f",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "9cd2c66831fd3580",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "df98a9f0061d914d",
-   "v": "removed"
-  },
-  {
-   "fp": "c37a6ea71fda1a66",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "9249e2b7eff79d13",
+   "fp": "891432423ebaf229",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "b66b5076654efc59",
+   "fp": "0ab05ba93b98f151",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "2fa03ca374751b31",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "b28dbffda3f8b8be",
+   "v": "removed"
+  },
+  {
+   "fp": "49367492b15413b5",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "0591e7284dcc0dc2",
+   "v": "removed"
+  },
+  {
+   "fp": "80d5f97c3df6ff7b",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "449014cb3d84bda0",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "c732b1225e641bdc",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "6641141aef6324d4",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "2a2b6fd61dc33c14",
+   "v": "removed"
+  },
+  {
+   "fp": "cc916d89797b3763",
+   "v": "removed"
+  },
+  {
+   "fp": "f99a3058477a14b7",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "9f50a2b51add674d",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "76c787815f8b3c83",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "ab3d06f7c932ca67",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "6c2f9736619875e8",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "9e4a7af66c6b5806",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "e4723e7f0fc47db8",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "ca67d64765c6895b",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "27b292036055c05c",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "f760e5eb20c38f12",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "b315950b2a6d5fc1",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "e2d3903c018d5e65",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "238d366e95457069",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "371ff8cceb493c13",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "e4b65ea924c47738",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "4a372f906b426186",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "a50d81a775cbcbb8",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "c2fd628a3aee49b3",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "1eff91000441b437",
+   "fp": "6a1d8fe2822d9279",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "0f8eb0dc8d48ec78",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "5f80ad83a016ee81",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "fac436ad36223cb3",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "900afa906366c0a9",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "c0e397ebc608bb53",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "6d8ddc40cbc284b1",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "d97d4c887e4f54fc",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "ea2737dc15c8cf05",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "5c0955f5fdbded8f",
+   "fp": "a4e0df96aedaad17",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "e7302c6312db7a33",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "b0967f5dcf3b08e1",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c18bde8ad3911882",
+   "fp": "6e1bfc837d0b1ba5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "512f7a1e879474b0",
+   "fp": "e8f8e3fc07077ea4",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "b27b18b24d0cd445",
+   "fp": "fe0b239cd2d507ee",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6410feeaa98fa0bd",
+   "fp": "24bc6904b5f1c760",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "4fb87c91736c17d5",
+   "fp": "832363b21e42488f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "1bb8f91b84995201",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "ec0b6edd5ec6ac6e",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "835c8657cee71c40",
+   "fp": "c13019785ed42deb",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7a6f75e9e250f4ae",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "2801110a347f7ecc",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "2409b8ab9b97c350",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "2990897c6142fe81",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "9617d8528d859546",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "507713ab721e1029",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "22f0543c086a3ba1",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "c600220199618d27",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "5a6e22c1a32b0fca",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "dafe6e966edbfcb2",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "9d7abc0ecde68676",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "49affe3307a8892a",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "8daf145f2242c84c",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "68e4798c4c6df526",
-   "v": "proved",
-   "kind": "value"
-  },
-  {
-   "fp": "a008d15493ed0c9a",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "a29eb33db065ccff",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "def213e7cb9883e7",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "e0c9b17b9c72dedb",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "872f651b06941e41",
-   "v": "proved",
-   "kind": "switched-on"
-  },
-  {
-   "fp": "47b2739869135bce",
+   "fp": "5cc0fe9dbe5dcb27",
    "v": "removed"
   },
   {
-   "fp": "3db5160476adeecc",
-   "v": "removed"
-  },
-  {
-   "fp": "76dec3427fbae6fb",
+   "fp": "a6434dca25587bdc",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0ae0353f347cd599",
+   "fp": "92a2fc0fa38878a0",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "6f8286b1cf1dd709",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "8bc71eaad5bea2e3",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "0ea6844d8dbefa21",
+   "fp": "b64bb0c5b2f828fd",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "f0c00b81eedfe795",
+   "fp": "a16b0bde40920a50",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c9e4cf938fb4b1be",
+   "fp": "02150a77b113043c",
+   "v": "removed"
+  },
+  {
+   "fp": "823b7521e0a07e80",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "6bafcd2e1e9584a0",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "cc56105358eddb92",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "9acabb692a8d8623",
+   "v": "blind",
+   "kind": "value",
+   "cause": "part-not-rendered"
+  },
+  {
+   "fp": "b83927e7d783a801",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "18cebdfd07a87b7f",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "958a2bac61ed7566",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "44b731c6acddbb70",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "6a2e5cd1b51bf66e",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "eb2b6e5dbf4e48f9",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "87cffdffa489d492",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "5a244f7ac87d9cac",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "0751954d694a225a",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "9b91989a73283063",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "ba058ae9b20ba21e",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "020691e4b697c82a",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "540c6f2edc5e0981",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "015e1455a3fa8588",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "11e9d43243dd5348",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "76b0bbb94dcace65",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "bb4ccff64aa6d560",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "804b08e99121b13c",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "04048c73bfacac9d",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "dea8428ff92a7089",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "0b845a27c13949fb",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "c153353f918e1109",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "cb1402517c946642",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "525b607e8165448e",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "daca99b9765b8fe9",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "271eab66e8786963",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "c6754e494edb6eaa",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "8485c19cf2a951fe",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "c579794e48d63dd3",
+   "v": "removed"
+  },
+  {
+   "fp": "51ad5efe05aaa194",
+   "v": "removed"
+  },
+  {
+   "fp": "30fe6a293c1998d4",
+   "v": "proved",
+   "kind": "switched-on"
+  },
+  {
+   "fp": "9ac063a1f46a5652",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "26f2d32cd952be43",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "272de739d5aca6fd",
+   "v": "proved",
+   "kind": "value"
+  },
+  {
+   "fp": "4e2e478b141c675e",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "1da8c2d4f880c6cd",
+   "fp": "d22824b4ca2d6c05",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "36e8aba138d58efd",
+   "fp": "befa9f8fd0e2bcc1",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "9bade2edf32c45ec",
+   "fp": "90fd2abbed31fd99",
    "v": "removed"
   },
   {
-   "fp": "1704269a8deb15d0",
+   "fp": "b0ad318a4948c614",
    "v": "removed"
   },
   {
-   "fp": "6c7c197fc6b4d37b",
+   "fp": "eeedc7b022810212",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "9b4b6d29f7b3e83e",
+   "fp": "2fb5387978a1d188",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "42192c25ef17767b",
+   "fp": "c9580167d3a171c8",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "dd95c28637ebb6b4",
+   "fp": "c267211f552fcd35",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "daefb65d0ad8bed0",
+   "fp": "ad1949ee3efee354",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7b0894ee842a4140",
+   "fp": "d0de3d638722b7ae",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d58105e40c89b25a",
+   "fp": "095678cab4692fa9",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "dad0c5d0d9da94de",
+   "fp": "8e752cef791a54d0",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f6b8c0f543cb37b7",
+   "fp": "a4034f72807674f2",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "5a4222297dfe87c9",
+   "fp": "dc4a708a93bab43d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "312a02ecebcb7fc1",
+   "fp": "e8b15f1457f912f7",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e5ed6e687f483cc5",
+   "fp": "b25ec102513698d3",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "685aababc2b1e224",
+   "fp": "d0f290f9fb549e57",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "158101e406a1c6ff",
+   "fp": "e459b395f9a185fb",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a53f4e54c2d86d9c",
+   "fp": "21bf252f27e57f69",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6ecd048d10b93245",
+   "fp": "a5d9fe89b97133f9",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "097110c44b20fe0c",
+   "fp": "dec10a3fa7365864",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8b0be8a69d9a213b",
+   "fp": "eabd9e67f8a87fd1",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "934660956b8b8acd",
+   "fp": "ffcf297eaf67fd3d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "9c71a335f7cf963f",
+   "fp": "f79821c601d014d6",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0f5d557f59f4b156",
+   "fp": "571727f805618d01",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "dee9adac2849b88c",
+   "fp": "010f5bf05da4d605",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "77ba9c179f6da1a9",
+   "fp": "a06d276984915f64",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3c23a6b7c9430b5e",
+   "fp": "62f6c52e891509e6",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7713384908c74b1e",
+   "fp": "4fa59c044ac059e5",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c69d78297fdaa6b5",
+   "fp": "e33436624e63f1a2",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1ae3c3e862a71fc5",
+   "fp": "0208fec8f372f46b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "2992014c6d183bbb",
+   "fp": "6e4a934d398590e2",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b3fada22c164fbd4",
+   "fp": "0b47925690504339",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6d8ab900cb8cbf87",
+   "fp": "6951e20cab317a51",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "d8efd13ba3980117",
+   "fp": "0d14942e030bfccd",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0dedcb6f91205b3c",
+   "fp": "1f1e93dcb198ef50",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e64f42f5612840a1",
+   "fp": "efbe2a15c68e8b19",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "970f81f5c95ddffb",
+   "fp": "0c541e5a4da4e64f",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "282d5f42457e8cad",
+   "fp": "30a3e6d85608c61c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "9fd3924ba4e3495a",
+   "fp": "d1445c4b89cf753e",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "7b21b7212fd18549",
+   "fp": "114b2537f9aedf23",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6620c856441b2ffd",
+   "fp": "e131241b01cafad8",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a69b856ae56fa306",
+   "fp": "ee161ff85b41cf69",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0c054865693f1ddf",
+   "fp": "d45ed03ce5f23527",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "cd0f275fba01996d",
+   "fp": "d01b80fc1f200758",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "288359fef76c8fc4",
+   "fp": "5cac2a58b899694b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "24f682ab319655bd",
+   "fp": "6cb39174881a725b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "5422f4819c072dfc",
+   "fp": "7482b75705834e99",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "961c351d28306200",
+   "fp": "bd183b46df39cf0c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "fdb60fb70da87688",
+   "fp": "ff2a8503a27fa2c5",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "5f4611544cf7119f",
+   "fp": "d2e61f47e4f75675",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "defc400cb3c210e5",
+   "fp": "badba9f815387d8b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "76a93ccd4736048e",
+   "fp": "43a3ef2786491251",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6b7b72d244490965",
+   "fp": "afc545f9f49d0c61",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "bea50b7854a59b2c",
+   "fp": "7efccfcd28ab6fc8",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "1f2ccf83c2cc72a1",
+   "fp": "7e741d14200b6c00",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "1db22006aae581b6",
+   "fp": "5483cead57dd5347",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "054d7eb8bf0691c6",
+   "fp": "db306c993f0cb195",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a9e455d46aa70425",
+   "fp": "9352cef7e32e2e65",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1ee78225f7f7340d",
+   "fp": "71df1dd0591e39d9",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "dea6b9d78a5adb31",
+   "fp": "6de282312428d52b",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "69a0ebebc3dbc132",
+   "fp": "0d875067d04c53f8",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "6a850dd15e484905",
+   "fp": "71cd95f61b0a287b",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "fc1cc1e77ec69af1",
+   "fp": "318cdfec832f5692",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6036419628bad18a",
+   "fp": "503aeed4efd67ceb",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4dfdddd1573df769",
+   "fp": "7dc5d44755e9f7e3",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b14b959da5fafc63",
+   "fp": "5619062f804e04c5",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "5f6898bd34016d7d",
+   "fp": "7340ea5dfa30a57d",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "5c8ff8a30dde2c90",
+   "fp": "edb2bee42f3b2650",
    "v": "removed"
   },
   {
-   "fp": "e8cfbc80d387ca6b",
+   "fp": "74ca639fea128e14",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "913a123dd466ec38",
+   "fp": "b97045b48d58a870",
    "v": "removed"
   },
   {
-   "fp": "4468a6cec565af78",
+   "fp": "f38800011e5cccdc",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "361f4294a2ece5c8",
+   "fp": "3c128d464237b243",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7f487d09d1256155",
+   "fp": "d7e5ec76f9afc383",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b4b398be2f0f03fc",
+   "fp": "791fe247e03603dc",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "1002a82ecfdb0bcb",
+   "fp": "205ed6a02792e16f",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "ef1667c84eca539a",
+   "fp": "7697a0f52d1b95d4",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "2c500ceafde04678",
+   "fp": "acc54d7dff028491",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "68ac754722767aaf",
+   "fp": "568a77f787e850fe",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0cce233b463d6f65",
+   "fp": "4d53bf6a150db746",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b245bb09f1ab72a8",
+   "fp": "976f181104d2f8ef",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "5d6edc5c6163fb46",
+   "fp": "b98d2a64ebc5b6ab",
    "v": "removed"
   },
   {
-   "fp": "4bfabc14e21dd003",
+   "fp": "c0e0da93b260f70b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6b019bea53d7ebb4",
+   "fp": "1b3c7b33c3778591",
    "v": "removed"
   },
   {
-   "fp": "7a1f2287d6a9d189",
+   "fp": "1d06b5d610b80bc1",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "2fd7cce02fd063b1",
+   "fp": "76ec7ec745aeddb1",
    "v": "removed"
   },
   {
-   "fp": "c6758fd68637e454",
+   "fp": "7739ac18d10b0581",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "01570355552990b0",
+   "fp": "b61cb14a73d033eb",
    "v": "removed"
   },
   {
-   "fp": "71cdc314edba2f5c",
+   "fp": "c44dcc55b25df1b9",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "a3143451a5bbd07e",
+   "fp": "346d681e31335bb8",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "0cd09a69404d110f",
+   "fp": "20ebea30d2732314",
    "v": "removed"
   },
   {
-   "fp": "b670d4c807af2429",
+   "fp": "c921e3b62293c493",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "b9c7da61319e36a2",
+   "fp": "c38a0d4faadadbb4",
    "v": "removed"
   },
   {
-   "fp": "0410c5a2f1e1f7f8",
+   "fp": "360c61de139785ca",
    "v": "blind",
    "kind": "value",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "584e32d4d2227153",
+   "fp": "c44f357cf9ea1bf9",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "ee6a51c64b7d379e",
+   "fp": "c74042b607d75245",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "679095e86d0d94eb",
+   "fp": "29aead3f5228ba3b",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "9f690fbec159259b",
+   "fp": "4b05e9aec058023b",
    "v": "proved",
    "kind": "switched-on",
    "to": [
@@ -10943,12 +13102,12 @@
    ]
   },
   {
-   "fp": "9357bddf960ab8a2",
+   "fp": "d863992f98605a14",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "1bfa7efa617d1145",
+   "fp": "23445c7f924484a6",
    "v": "blind",
    "kind": "value",
    "cause": "rule-needs-absent-markup",
@@ -10957,102 +13116,102 @@
    ]
   },
   {
-   "fp": "78f7f50c5e759244",
+   "fp": "342232c392f4ac14",
    "v": "blind",
    "kind": "value",
    "cause": "part-printed-elsewhere"
   },
   {
-   "fp": "14c0564c9f4e2771",
+   "fp": "a67273b6f1484579",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "b0bab8f2b191908c",
+   "fp": "f7222847313e0428",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8ed6b72ab9087c3a",
+   "fp": "2b1d8319964e1bd7",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "39acce5ef27e4c61",
+   "fp": "b076a75be4bee44f",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "c660508c83f2df66",
+   "fp": "c35fbf9759cbc1f9",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "bc7dceb504a522f3",
+   "fp": "7470b59d7f37efc4",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "6bddf0444cf7ccf0",
+   "fp": "145d42a3a51345a0",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "2bc758111e02d0b7",
+   "fp": "3b2ee90cd09ad7b2",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "58126a177ae4f9f7",
+   "fp": "137468507a0d7d1f",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7086596022169e43",
+   "fp": "cd2c553beca6528f",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "7473064ee841ef67",
+   "fp": "e5d843d95fb68d1d",
    "v": "removed"
   },
   {
-   "fp": "e13b692ddcbda7ab",
+   "fp": "e76c66f4b1370069",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "36d46fd317b995f8",
+   "fp": "529a58938fd331ee",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4bb227b8d68d3745",
+   "fp": "2e79fcb755e8ea9c",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "3e1cb67f93e2c6b0",
+   "fp": "5549ad2ee8d19766",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "0873ee90b753753b",
+   "fp": "5953b75fe8bc6aa3",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "8ad9d320a76f0576",
+   "fp": "3dc1c3d38663cda3",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "84e2d086f474ca66",
+   "fp": "32c4c8eb69b65202",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f5c7aeff2d8ad855",
+   "fp": "f2930b3febb3a400",
    "v": "refiled",
    "kind": "value",
    "to": [
@@ -11060,7 +13219,7 @@
    ]
   },
   {
-   "fp": "2db4297f734d0407",
+   "fp": "1efca5e81313872e",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -11113,6 +13272,7 @@
    "sgsConditionDays",
    "sgsConditionLoggedIn",
    "sgsConditionReferrer",
+   "sgsConditionTermHasPosts",
    "sgsConditionUrlParam"
   ],
   "unvalued": [
@@ -11154,15 +13314,18 @@
  },
  "stamp": {
   "version": 2,
-  "check": "55c96bb496c43b5d",
+  "check": "90265ba495fdc658",
   "inputs": {
-   "includes/account/helpers-account-render-css.php": "703bbb983585294d",
+   "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
+   "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
+   "includes/account/helpers-account-header.php": "176beba97a422b35",
+   "includes/account/helpers-account-render-css.php": "c7574de3474c1d0d",
    "includes/account/helpers-account-signed-out.php": "3f3ef7c0ec818f80",
    "includes/child-sizing.php": "c2b1106e5cfd6170",
    "includes/choice-flow-term-details.php": "996ded889b0e0d2d",
    "includes/class-card-grid-template.php": "5d8e13453a51384d",
    "includes/class-configurator-meta.php": "aa73c17b1680d211",
-   "includes/class-custom-css-scoper.php": "e9d31ab2badc852b",
+   "includes/class-custom-css-scoper.php": "fb234bd671cb9c7b",
    "includes/class-product-field-variations.php": "97b175d93c3c85c5",
    "includes/class-product-manifest.php": "99e771eac60671c1",
    "includes/class-sgs-breakpoints.php": "b3c1a56b8613ef5a",
@@ -11180,7 +13343,7 @@
    "includes/class-sgs-toast.php": "5689e0bdb6523c87",
    "includes/class-turnstile.php": "0e8098400173a2e1",
    "includes/conditional-field.php": "0acd117346adc18e",
-   "includes/conditional-visibility.php": "cf20c5409ee3bcf7",
+   "includes/conditional-visibility.php": "dd489ba0f519d75c",
    "includes/container-scroll-row-css.php": "d1bfcfa233fc6bb1",
    "includes/custom-css-save.php": "9bc33ef70d94a702",
    "includes/custom-css.php": "69f23130986ee617",
@@ -11208,9 +13371,10 @@
    "includes/helpers-brand-glyphs.php": "e9f728a3a2d126f1",
    "includes/helpers-brand-logo.php": "b02a52f78ec8fcf5",
    "includes/helpers-button-focus.php": "0d3222551cb945de",
+   "includes/helpers-button-inner-kses.php": "6529a7214b03915c",
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
-   "includes/helpers-button-preset.php": "8599bd3b690b7b6e",
+   "includes/helpers-button-preset.php": "3a22089e296e6291",
    "includes/helpers-button-press.php": "cadd75d0b7a7f696",
    "includes/helpers-button-style.php": "c63ccf1d7b9f0d18",
    "includes/helpers-carousel-arrows.php": "9ae3be00e3494c95",
@@ -11249,7 +13413,7 @@
    "includes/helpers-instance-scope-hash.php": "9ce0b0d1e59e1be4",
    "includes/helpers-item-effects.php": "a850d6048ff3ca32",
    "includes/helpers-link-source.php": "478bfd0ef23ebf39",
-   "includes/helpers-link-underline.php": "cdd2668030b575f7",
+   "includes/helpers-link-underline.php": "acf1b52202b0f0a3",
    "includes/helpers-link.php": "ad01409302ba5de7",
    "includes/helpers-list-markers.php": "0699ca6db948293b",
    "includes/helpers-measured-diagram.php": "1b67529bb5b41d61",
@@ -11298,6 +13462,7 @@
    "includes/hover-effects/block-link.php": "0c092d11e6a90a50",
    "includes/hover-effects/link-overlay.php": "2de93c5c5715b61a",
    "includes/lottie-render.php": "27f05a8b577bb7e8",
+   "includes/lucide-icons.php": "d14ea5bbe7383448",
    "includes/media/atoms/box-shape.php": "f70e63e6e198df7f",
    "includes/media/atoms/caption.php": "b73754eb095aa7b8",
    "includes/media/atoms/empty-state.php": "6b836f1d78b31132",
@@ -11392,7 +13557,7 @@
    "shipped:src/blocks/trustpilot-reviews/style.css": "22b7febe15d7e69c",
    "reach:assets/css/accordion-filter.css": "43fc4a9f2be47641",
    "reach:assets/css/device-toggle.css": "6146ae8aa29fbb09",
-   "reach:assets/css/extensions.css": "984f64c9008691e1",
+   "reach:assets/css/extensions.css": "d4d6846845ff6ea4",
    "reach:assets/css/fx-cursor-field.css": "b8c29209db389c9a",
    "reach:assets/css/fx-curtain.css": "3274fba24f3c5c26",
    "reach:assets/css/fx-generative-background.css": "07016baa0ae42cd1",
@@ -11401,7 +13566,7 @@
    "reach:assets/css/fx-horizontal-panel.css": "80983f80b2580a94",
    "reach:assets/css/fx-lottie.css": "00b2b1229032381b",
    "reach:assets/css/fx-magnet.css": "472061ca055d180a",
-   "reach:assets/css/fx-marquee.css": "eaf879cbf745e018",
+   "reach:assets/css/fx-marquee.css": "d6bc1e7339455f6c",
    "reach:assets/css/fx-morph.css": "088075caa67a68df",
    "reach:assets/css/fx-motion-path.css": "9ea2d7646046dec9",
    "reach:assets/css/fx-parallax.css": "70d87ed98ddd3586",
@@ -11434,7 +13599,7 @@
    "fixture-entry": "d7ed69e67d9780a4",
    "fixture-shared": "61d9f70d4bb7e36a"
   },
-  "outputs": "166d663b234ab9db",
+  "outputs": "81ce5ea6daf18ac8",
   "theme": "487259929e9cc3ed",
   "classes": [
    "has-global-padding",
@@ -11457,8 +13622,10 @@
    "sgs-container-04d215c7",
    "sgs-container-04fce1ad",
    "sgs-container-058c08d3",
+   "sgs-container-0675a762",
    "sgs-container-07185037",
    "sgs-container-079932e6",
+   "sgs-container-096cd174",
    "sgs-container-0b1b6b54",
    "sgs-container-0b228805",
    "sgs-container-0bba671e",
@@ -11487,9 +13654,12 @@
    "sgs-container-1d38df56",
    "sgs-container-1e425b0d",
    "sgs-container-1e4828bc",
+   "sgs-container-1e9f924d",
    "sgs-container-1eb2bc63",
    "sgs-container-1f4f2be2",
    "sgs-container-2010a101",
+   "sgs-container-2072e38a",
+   "sgs-container-21a54b91",
    "sgs-container-21efa466",
    "sgs-container-227bcd61",
    "sgs-container-22db0e4b",
@@ -11503,11 +13673,14 @@
    "sgs-container-283caade",
    "sgs-container-286ab90f",
    "sgs-container-2914fa9b",
+   "sgs-container-29b0cce3",
    "sgs-container-2a93597b",
+   "sgs-container-2ac0769a",
    "sgs-container-2b0d79f2",
    "sgs-container-2b5162ee",
    "sgs-container-2b79f04c",
    "sgs-container-2b83cc5a",
+   "sgs-container-2bd7eeae",
    "sgs-container-2c977d5f",
    "sgs-container-2f9ddd41",
    "sgs-container-2fb419ff",
@@ -11532,13 +13705,17 @@
    "sgs-container-44a48be1",
    "sgs-container-456e648f",
    "sgs-container-4892ef1e",
+   "sgs-container-492781ab",
    "sgs-container-49435b84",
    "sgs-container-4a2e0952",
    "sgs-container-4b47fa44",
    "sgs-container-4c24d0bf",
+   "sgs-container-4d606b2c",
    "sgs-container-4dc09d13",
    "sgs-container-4f10bbfb",
    "sgs-container-500a5e32",
+   "sgs-container-502e4542",
+   "sgs-container-511a7521",
    "sgs-container-5213ebc9",
    "sgs-container-52b62298",
    "sgs-container-53474308",
@@ -11590,6 +13767,7 @@
    "sgs-container-7fe71a48",
    "sgs-container-8089e7b3",
    "sgs-container-816b1f01",
+   "sgs-container-8474c5e1",
    "sgs-container-857c7e6d",
    "sgs-container-85a2501c",
    "sgs-container-867557f7",
@@ -11604,6 +13782,7 @@
    "sgs-container-8c28c0b0",
    "sgs-container-8c71b2f6",
    "sgs-container-8c900995",
+   "sgs-container-8ce7fec7",
    "sgs-container-8d098283",
    "sgs-container-8f5c4341",
    "sgs-container-90863181",
@@ -11637,6 +13816,7 @@
    "sgs-container-9ff8de7c",
    "sgs-container-a05ff663",
    "sgs-container-a1d60279",
+   "sgs-container-a3c023d7",
    "sgs-container-a4490ca9",
    "sgs-container-a50de657",
    "sgs-container-a562bae1",
@@ -11648,6 +13828,7 @@
    "sgs-container-aafa96cc",
    "sgs-container-ab5613d3",
    "sgs-container-ab9a9cc3",
+   "sgs-container-adab5ac6",
    "sgs-container-affcc753",
    "sgs-container-b1b45c6b",
    "sgs-container-b2d0b8c0",
@@ -11663,6 +13844,7 @@
    "sgs-container-bc79b1c4",
    "sgs-container-bcc743d1",
    "sgs-container-c005d04e",
+   "sgs-container-c013465f",
    "sgs-container-c014818d",
    "sgs-container-c03d0c8a",
    "sgs-container-c3fd928c",
@@ -11677,6 +13859,7 @@
    "sgs-container-c93e47ab",
    "sgs-container-ca6895e6",
    "sgs-container-cac4993d",
+   "sgs-container-cac6e332",
    "sgs-container-cc3573d3",
    "sgs-container-cd1666cb",
    "sgs-container-cd3c9959",
@@ -11709,6 +13892,7 @@
    "sgs-container-e3ae33ce",
    "sgs-container-e3d1bb18",
    "sgs-container-e3ef6d14",
+   "sgs-container-e41bb642",
    "sgs-container-e58e58ff",
    "sgs-container-e5b4600c",
    "sgs-container-e694a174",
@@ -11723,6 +13907,7 @@
    "sgs-container-eda850a3",
    "sgs-container-ede83a03",
    "sgs-container-ee7ad30d",
+   "sgs-container-eed0ddf9",
    "sgs-container-f1902e7c",
    "sgs-container-f2263a92",
    "sgs-container-f26f9b5a",
@@ -11745,6 +13930,7 @@
    "sgs-container-fd0137bc",
    "sgs-container-fd30dfdd",
    "sgs-container-fe1ba47f",
+   "sgs-container-fe27fac2",
    "sgs-container__inner",
    "sgs-focus--duotone",
    "sgs-focus-rests",
@@ -11773,8 +13959,10 @@
    "sgs-trustpilot-reviews-04d215c7",
    "sgs-trustpilot-reviews-04fce1ad",
    "sgs-trustpilot-reviews-058c08d3",
+   "sgs-trustpilot-reviews-0675a762",
    "sgs-trustpilot-reviews-07185037",
    "sgs-trustpilot-reviews-079932e6",
+   "sgs-trustpilot-reviews-096cd174",
    "sgs-trustpilot-reviews-0b1b6b54",
    "sgs-trustpilot-reviews-0b228805",
    "sgs-trustpilot-reviews-0bba671e",
@@ -11803,9 +13991,12 @@
    "sgs-trustpilot-reviews-1d38df56",
    "sgs-trustpilot-reviews-1e425b0d",
    "sgs-trustpilot-reviews-1e4828bc",
+   "sgs-trustpilot-reviews-1e9f924d",
    "sgs-trustpilot-reviews-1eb2bc63",
    "sgs-trustpilot-reviews-1f4f2be2",
    "sgs-trustpilot-reviews-2010a101",
+   "sgs-trustpilot-reviews-2072e38a",
+   "sgs-trustpilot-reviews-21a54b91",
    "sgs-trustpilot-reviews-21efa466",
    "sgs-trustpilot-reviews-227bcd61",
    "sgs-trustpilot-reviews-22db0e4b",
@@ -11819,11 +14010,14 @@
    "sgs-trustpilot-reviews-283caade",
    "sgs-trustpilot-reviews-286ab90f",
    "sgs-trustpilot-reviews-2914fa9b",
+   "sgs-trustpilot-reviews-29b0cce3",
    "sgs-trustpilot-reviews-2a93597b",
+   "sgs-trustpilot-reviews-2ac0769a",
    "sgs-trustpilot-reviews-2b0d79f2",
    "sgs-trustpilot-reviews-2b5162ee",
    "sgs-trustpilot-reviews-2b79f04c",
    "sgs-trustpilot-reviews-2b83cc5a",
+   "sgs-trustpilot-reviews-2bd7eeae",
    "sgs-trustpilot-reviews-2c977d5f",
    "sgs-trustpilot-reviews-2f9ddd41",
    "sgs-trustpilot-reviews-2fb419ff",
@@ -11848,13 +14042,17 @@
    "sgs-trustpilot-reviews-44a48be1",
    "sgs-trustpilot-reviews-456e648f",
    "sgs-trustpilot-reviews-4892ef1e",
+   "sgs-trustpilot-reviews-492781ab",
    "sgs-trustpilot-reviews-49435b84",
    "sgs-trustpilot-reviews-4a2e0952",
    "sgs-trustpilot-reviews-4b47fa44",
    "sgs-trustpilot-reviews-4c24d0bf",
+   "sgs-trustpilot-reviews-4d606b2c",
    "sgs-trustpilot-reviews-4dc09d13",
    "sgs-trustpilot-reviews-4f10bbfb",
    "sgs-trustpilot-reviews-500a5e32",
+   "sgs-trustpilot-reviews-502e4542",
+   "sgs-trustpilot-reviews-511a7521",
    "sgs-trustpilot-reviews-5213ebc9",
    "sgs-trustpilot-reviews-52b62298",
    "sgs-trustpilot-reviews-53474308",
@@ -11906,6 +14104,7 @@
    "sgs-trustpilot-reviews-7fe71a48",
    "sgs-trustpilot-reviews-8089e7b3",
    "sgs-trustpilot-reviews-816b1f01",
+   "sgs-trustpilot-reviews-8474c5e1",
    "sgs-trustpilot-reviews-857c7e6d",
    "sgs-trustpilot-reviews-85a2501c",
    "sgs-trustpilot-reviews-867557f7",
@@ -11920,6 +14119,7 @@
    "sgs-trustpilot-reviews-8c28c0b0",
    "sgs-trustpilot-reviews-8c71b2f6",
    "sgs-trustpilot-reviews-8c900995",
+   "sgs-trustpilot-reviews-8ce7fec7",
    "sgs-trustpilot-reviews-8d098283",
    "sgs-trustpilot-reviews-8f5c4341",
    "sgs-trustpilot-reviews-90863181",
@@ -11953,6 +14153,7 @@
    "sgs-trustpilot-reviews-9ff8de7c",
    "sgs-trustpilot-reviews-a05ff663",
    "sgs-trustpilot-reviews-a1d60279",
+   "sgs-trustpilot-reviews-a3c023d7",
    "sgs-trustpilot-reviews-a4490ca9",
    "sgs-trustpilot-reviews-a50de657",
    "sgs-trustpilot-reviews-a562bae1",
@@ -11964,6 +14165,7 @@
    "sgs-trustpilot-reviews-aafa96cc",
    "sgs-trustpilot-reviews-ab5613d3",
    "sgs-trustpilot-reviews-ab9a9cc3",
+   "sgs-trustpilot-reviews-adab5ac6",
    "sgs-trustpilot-reviews-affcc753",
    "sgs-trustpilot-reviews-b1b45c6b",
    "sgs-trustpilot-reviews-b2d0b8c0",
@@ -11979,6 +14181,7 @@
    "sgs-trustpilot-reviews-bc79b1c4",
    "sgs-trustpilot-reviews-bcc743d1",
    "sgs-trustpilot-reviews-c005d04e",
+   "sgs-trustpilot-reviews-c013465f",
    "sgs-trustpilot-reviews-c014818d",
    "sgs-trustpilot-reviews-c03d0c8a",
    "sgs-trustpilot-reviews-c3fd928c",
@@ -11993,6 +14196,7 @@
    "sgs-trustpilot-reviews-c93e47ab",
    "sgs-trustpilot-reviews-ca6895e6",
    "sgs-trustpilot-reviews-cac4993d",
+   "sgs-trustpilot-reviews-cac6e332",
    "sgs-trustpilot-reviews-cc3573d3",
    "sgs-trustpilot-reviews-cd1666cb",
    "sgs-trustpilot-reviews-cd3c9959",
@@ -12025,6 +14229,7 @@
    "sgs-trustpilot-reviews-e3ae33ce",
    "sgs-trustpilot-reviews-e3d1bb18",
    "sgs-trustpilot-reviews-e3ef6d14",
+   "sgs-trustpilot-reviews-e41bb642",
    "sgs-trustpilot-reviews-e58e58ff",
    "sgs-trustpilot-reviews-e5b4600c",
    "sgs-trustpilot-reviews-e694a174",
@@ -12039,6 +14244,7 @@
    "sgs-trustpilot-reviews-eda850a3",
    "sgs-trustpilot-reviews-ede83a03",
    "sgs-trustpilot-reviews-ee7ad30d",
+   "sgs-trustpilot-reviews-eed0ddf9",
    "sgs-trustpilot-reviews-f1902e7c",
    "sgs-trustpilot-reviews-f2263a92",
    "sgs-trustpilot-reviews-f26f9b5a",
@@ -12061,6 +14267,7 @@
    "sgs-trustpilot-reviews-fd0137bc",
    "sgs-trustpilot-reviews-fd30dfdd",
    "sgs-trustpilot-reviews-fe1ba47f",
+   "sgs-trustpilot-reviews-fe27fac2",
    "sgs-trustpilot-reviews__aggregate",
    "sgs-trustpilot-reviews__arrow",
    "sgs-trustpilot-reviews__arrow--next",
@@ -12090,6 +14297,8 @@
    "sgs-trustpilot-reviews__verified-icon",
    "sgs-trustpilot-reviews__verified-text",
    "sgs-trustpilot-reviews__viewport",
+   "sgs-with-register-tab",
+   "sgs-with-sign-in-tab",
    "wp-block-sgs-trustpilot-reviews"
   ],
   "tags": [
