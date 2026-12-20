@@ -283,12 +283,6 @@
 	},
 	{
 		"file": "lib/part-derive.mjs",
-		"find": "if ( ! holder || kids.includes( holder ) || ( holder !== own && holderOf( m, [ holder, own ] ) !== own ) ) {",
-		"replace": "if ( ! holder || ( holder !== own && holderOf( m, [ holder, own ] ) !== own ) ) {",
-		"why": "a read part is its own holder"
-	},
-	{
-		"file": "lib/part-derive.mjs",
 		"find": "add( slot, { tpl: own }, 'holder', rootOwn );",
 		"replace": "add( slot, { tpl: own }, 'holder' );",
 		"why": "the holder read at the own element writes the root properties twice"
@@ -364,5 +358,17 @@
 		"find": "return !! m.byKey[ key ] && below( key );",
 		"replace": "return false;",
 		"why": "an element holding an svg is taken for a character glyph"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "( copy ? String( t.slot ).startsWith( `${ p }${ STEP }` ) : LOOSE( t.slot ).startsWith( `${ LOOSE( p ) }${ STEP }` ) )",
+		"replace": "LOOSE( t.slot ).startsWith( `${ LOOSE( p ) }${ STEP }` )",
+		"why": "a holder inside one copy of a repeated item holds every copy's children, so it widens to the repeated block's own element and takes the grid's box"
+	},
+	{
+		"file": "lib/part-derive.mjs",
+		"find": "! n.targets.some( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) && t.finder.tpl === holder ) && add( slot, { tpl: holder }, 'holder' );",
+		"replace": "add( slot, { tpl: holder }, 'holder' );",
+		"why": "a holder read at an element another part of the node is already read at writes that box twice"
 	}
 ]

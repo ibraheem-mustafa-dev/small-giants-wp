@@ -169,7 +169,10 @@ export function holderSlots( cal, targets ) {
 	const read = ( targets || [] ).filter( ( t ) => '' !== ( t.slot ?? '' ) && ! t.state && 'tpl' === finderKind( t.finder ) );
 	const out = [];
 	for ( const p of slotsOf( cal ) ) {
-		const kids = read.filter( ( t ) => LOOSE( t.slot ).startsWith( `${ LOOSE( p ) }${ STEP }` ) && steps( t.slot ).length === steps( p ).length + 1 ).map( ( t ) => t.finder.tpl );
+		// A holder inside one numbered copy of a repeated item (`.x__item:nth-of-type(1) > .x__body`) holds that copy's children only:
+		// the other copies' children would widen it to the element holding every copy, the repeated block's own element.
+		const copy = /:nth-of-type\(\d+\)/.test( p );
+		const kids = read.filter( ( t ) => ( copy ? String( t.slot ).startsWith( `${ p }${ STEP }` ) : LOOSE( t.slot ).startsWith( `${ LOOSE( p ) }${ STEP }` ) ) && steps( t.slot ).length === steps( p ).length + 1 ).map( ( t ) => t.finder.tpl );
 		kids.length > 1 && out.push( { slot: p, kids } );
 	}
 	return out;
@@ -305,7 +308,8 @@ export function deriveSlotTargets( { nodes, calFor, m = null, isBlock = () => fa
 				continue;
 			}
 			if ( holder !== own ) {
-				add( slot, { tpl: holder }, 'holder' );
+				// An element another part of the node is already read at is that part's: a second part read there would write its box twice.
+				! n.targets.some( ( t ) => '' !== ( t.slot ?? '' ) && 'tpl' === finderKind( t.finder ) && t.finder.tpl === holder ) && add( slot, { tpl: holder }, 'holder' );
 				continue;
 			}
 			const rootOwn = rootProps( cal );

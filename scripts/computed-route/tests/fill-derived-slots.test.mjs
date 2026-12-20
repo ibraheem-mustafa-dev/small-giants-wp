@@ -193,6 +193,33 @@ test( 'MUST FAIL before holder slots: the part that lays out the read tiles is r
 	assert.deepEqual( deriveSlotTargets( { nodes: lone, calFor: () => TILES, m: inner } ).derived, [] );
 } );
 
+// A card grid as its setting record calibrates it: the root (the grid), numbered items, and inside each item a holder (`.o`) of a title and a subtitle.
+const CARDS = {
+	settings: { gridBg: set( '', 'background-color' ), cardPad: set( '.i:nth-of-type(1)', 'padding' ), overlayPad: set( '.i:nth-of-type(1) > .o', 'padding' ), title: set( '.i:nth-of-type(1) > .o > .t', 'font-size' ), sub: set( '.i:nth-of-type(1) > .o > .s', 'font-size' ) },
+	elements: { '': {}, '.i:nth-of-type(1)': {}, '.i:nth-of-type(1) > .o': {}, '.i:nth-of-type(1) > .o > .t': {}, '.i:nth-of-type(1) > .o > .s': {} },
+};
+// Three drawn cards: each an element holding a title and a subtitle directly (no element between them and the card).
+const cardsNode = ( cards ) => [ node( 0, 'sgs/cards', { tpl: 'Root/20#0' }, [], cards.flatMap( ( c, i ) => [
+	tile( 0, `.i:nth-of-type(${ i + 1 })`, c.card ), tile( 0, `.i:nth-of-type(${ i + 1 }) > .o > .t`, c.title ), tile( 0, `.i:nth-of-type(${ i + 1 }) > .o > .s`, c.sub ) ] ) ) ];
+const CARD_KEYS = [ { card: 'Root/21#0', title: 'Root/22#0', sub: 'Root/23#0' }, { card: 'Root/21#1', title: 'Root/22#1', sub: 'Root/23#1' }, { card: 'Root/21#2', title: 'Root/22#2', sub: 'Root/23#2' } ];
+const GRID = inv( [ [ 'Root/19#0', null ], [ 'Root/20#0', 'Root/19#0' ], ...CARD_KEYS.flatMap( ( c ) => [ [ c.card, 'Root/20#0' ], [ c.title, c.card ], [ c.sub, c.card ] ] ) ] );
+
+test( 'MUST FAIL: a holder inside one numbered copy of a repeated item holds that copy\'s children, never the element holding every copy (the grid\'s own box)', () => {
+	assert.deepEqual( holderSlots( CARDS, cardsNode( CARD_KEYS )[ 0 ].targets ), [ { slot: '.i:nth-of-type(1) > .o', kids: [ 'Root/22#0', 'Root/23#0' ] } ], 'the first copy\'s title and subtitle, not all three copies\'' );
+	const nodes = cardsNode( CARD_KEYS );
+	const { derived } = deriveSlotTargets( { nodes, calFor: () => CARDS, m: GRID } );
+	assert.deepEqual( derived.filter( ( d ) => 'holder' === d.kind ), [], 'the card is read as the item, so the holder inside it adds no second read of the same box' );
+	assert.equal( nodes[ 0 ].targets[ 0 ].drop, undefined, 'the grid root keeps its background and every property: nothing is moved to the holder' );
+} );
+
+test( 'a holder inside a repeated item whose copy\'s children sit in an element of their own is read at that element', () => {
+	const wrapped = inv( [ [ 'Root/19#0', null ], [ 'Root/20#0', 'Root/19#0' ], [ 'Root/21#0', 'Root/20#0' ], [ 'Root/24#0', 'Root/21#0' ], [ 'Root/22#0', 'Root/24#0' ], [ 'Root/23#0', 'Root/24#0' ], [ 'Root/21#1', 'Root/20#0' ], [ 'Root/24#1', 'Root/21#1' ], [ 'Root/22#1', 'Root/24#1' ], [ 'Root/23#1', 'Root/24#1' ] ] );
+	const nodes = cardsNode( CARD_KEYS.slice( 0, 2 ) );
+	const { derived } = deriveSlotTargets( { nodes, calFor: () => CARDS, m: wrapped } );
+	assert.deepEqual( derived.map( ( d ) => [ d.slot, d.kind ] ), [ [ '.i:nth-of-type(1) > .o', 'holder' ] ] );
+	assert.deepEqual( nodes[ 0 ].targets.find( ( x ) => '.i:nth-of-type(1) > .o' === x.slot ).finder, { tpl: 'Root/24#0' }, 'the wrapper of the first copy' );
+} );
+
 test( 'negative controls: no holder outside the node\'s element, for a slot a finder reads, the look\'s root box, a stated or loose read, or with no inventory', () => {
 	const outside = inv( [ [ 'Root/10#0', null ], [ 'Root/11#0', 'Root/10#0' ], [ 'Root/13#0', 'Root/10#0' ], [ 'Root/13#1', 'Root/10#0' ] ] );
 	assert.deepEqual( deriveSlotTargets( { nodes: tilesNode( [ 'Root/13#0', 'Root/13#1' ] ), calFor: () => TILES, m: outside } ).derived, [], 'tiles drawn outside the node' );
