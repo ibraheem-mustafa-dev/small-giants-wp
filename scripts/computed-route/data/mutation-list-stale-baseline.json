@@ -99,11 +99,6 @@
 	"tests/fixtures/identity-pairing/mutations.json": [
 		"return skeletonPairs( nodes, flat.map( ( n ) => refOf( n ) ) ).pairs;"
 	],
-	"tests/fixtures/intake-inventory-helper/mutations.json": [
-		"\t\tif ( tracksNew( p, a, node ) ) {",
-		"reads.has( n.right.name );\n\t} );\n\treturn hit;",
-		" && reads.has( n.right.name );"
-	],
 	"tests/fixtures/intake-pagemap/structure-mutations.json": [
 		"return { label: 1 === opens.length ? attrOf( opens[ 0 ], 'aria-label' ) || innerText( d.text, opens[ 0 ] ) : `Mega menu ${ i + 1 }`, node: g };"
 	],

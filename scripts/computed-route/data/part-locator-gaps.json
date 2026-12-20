@@ -278,9 +278,11 @@
 	},
 	"added": {
 		"account sgs/account": {
+			"auth-panel": "the sign-in panel's one setting (authTabSwitchDuration) times the change between the two forms, which no computed style of the draft's form holds; empty keeps the theme's medium speed",
 			"headerLostSentIcon": "the picture above the link-sent heading is located among the group's viewParts (headerLostSentIcon, read on the link-sent view), which this list does not count"
 		},
 		"accountIn sgs/account": {
+			"auth-panel": "the sign-in panel is drawn on a signed-out view only, and its one setting times the change between the two forms",
 			"headerLostSentIcon": "the picture above the link-sent heading is drawn on a signed-out view, where the account group locates it (viewParts, headerLostSentIcon): no signed-in view has one"
 		},
 		"filtersearch sgs/filter-search": {
