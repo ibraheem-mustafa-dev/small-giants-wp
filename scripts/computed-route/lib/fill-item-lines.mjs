@@ -51,12 +51,17 @@ export function lineSetting( db, block ) {
 
 const clear = ( v ) => ! v || /^(transparent|rgba\(0, 0, 0, 0\))$/.test( String( v ).trim() );
 
-// The line an element draws on one side: { w (px), style, hex }, or null.
-function edgeOf( styles, side ) {
-	const w = parseFloat( styles?.[ `border-${ side }-width` ] );
+// The line an element draws on one side: { w (px), drawn (px), style, hex }, or null. A browser rounds a border width down to whole
+// device pixels (a declared 1.5px computes to 1px), so `w` is the px length the draft's code declares where it states one, and
+// `drawn` the computed width.
+function edgeOf( read, side ) {
+	const styles = read?.styles;
+	const drawn = parseFloat( styles?.[ `border-${ side }-width` ] );
+	const written = /^([\d.]+)px$/.exec( String( read?.declared?.[ `border-${ side }-width` ] ?? '' ).trim() )?.[ 1 ];
+	const w = drawn > 0 && undefined !== written ? parseFloat( written ) : drawn;
 	const style = String( styles?.[ `border-${ side }-style` ] ?? '' ).trim();
 	const c = parseColour( styles?.[ `border-${ side }-color` ] );
-	return w > 0 && style && ! NONE_STYLES.includes( style ) && c && ! clear( styles[ `border-${ side }-color` ] ) ? { w, style, hex: toHex( c ) } : null;
+	return w > 0 && style && ! NONE_STYLES.includes( style ) && c && ! clear( styles[ `border-${ side }-color` ] ) ? { w, drawn, style, hex: toHex( c ) } : null;
 }
 
 // The slots of the reads that are an item (the part's class under `:nth-of-type(k)`): { <copy number>: slot }. An item no draft
@@ -83,7 +88,7 @@ function itemEdges( reads, slot ) {
 	const own = reads[ slot ];
 	const found = {};
 	for ( const side of SIDES ) {
-		let line = edgeOf( own.styles, side );
+		let line = edgeOf( own, side );
 		if ( ! line && own.rect ) {
 			const edge = 'top' === side ? own.rect.y : own.rect.y + own.rect.h;
 			for ( const [ s, r ] of Object.entries( reads ) ) {
@@ -91,7 +96,7 @@ function itemEdges( reads, slot ) {
 					continue;
 				}
 				const at = 'top' === side ? r.rect.y : r.rect.y + r.rect.h;
-				if ( r.rect.w >= own.rect.w - PX_TOL && Math.abs( at - edge ) <= PX_TOL && ( line = edgeOf( r.styles, side ) ) ) {
+				if ( r.rect.w >= own.rect.w - PX_TOL && Math.abs( at - edge ) <= PX_TOL && ( line = edgeOf( r, side ) ) ) {
 					break;
 				}
 			}
@@ -160,7 +165,8 @@ function patternAt( items, rows = null ) {
 	return { why: `the lines sit on ${ top.filter( Boolean ).length } tops and ${ bottom.filter( Boolean ).length } bottoms of ${ items.length } items, a pattern no outer-lines choice draws` };
 }
 
-// db; block; attributes: the node's settings; readsAt: { <width>: { <slot>: the read } } at 1440, 768 and 375; rows: rowEdges()'s list.
+// db; block; attributes: the node's settings; readsAt: { <width>: { <slot>: the read, with `declared` the longhands the draft's code
+// states on it } } at 1440, 768 and 375; rows: rowEdges()'s list.
 export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, rows = null } ) {
 	const out = { writes: [], notes: [], unmapped: [] };
 	const set = lineSetting( db, block );
@@ -235,7 +241,7 @@ export function lineHeld( { node, slot, property, stated } ) {
 			return false;
 		}
 		if ( 'width' === kind ) {
-			return Math.abs( parseFloat( v ) - line.w ) <= PX_TOL;
+			return [ line.w, line.drawn ].some( ( own ) => Math.abs( parseFloat( v ) - own ) <= PX_TOL );
 		}
 		if ( 'style' === kind ) {
 			return String( v ).trim() === line.style;

@@ -163,3 +163,16 @@ test( 'MUST FAIL: an item no draft element is paired to is stood for by the row 
 	assert.deepEqual( itemSlots( { ...reads, [ ITEM( 1 ) ]: item( { bottom: LINE } ) }, 'sgs-icon-list__item' ), { 1: ITEM( 1 ) }, 'an item that is read stands for itself' );
 } );
 
+test( 'MUST FAIL: a line\'s width is the length the draft\'s code declares, not the whole pixel the browser rounds it down to', () => {
+	const reads = list( Array( 3 ).fill( { bottom: LINE } ) );
+	const declared = ( v ) => widths( Object.fromEntries( Object.entries( reads ).map( ( [ k, r ] ) => [ k, { ...r, declared: { 'border-bottom-width': v } } ] ) ) );
+	const r = run( declared( '1.5px' ) );
+	assert.deepEqual( val( r ).row.width, { desktop: '1.5px' } );
+	assert.deepEqual( val( run( declared( 'thin' ) ) ).row.width, { desktop: '1px' }, 'a declared width that is no px length leaves the drawn one' );
+	assert.deepEqual( val( run( declared( undefined ) ) ).row.width, { desktop: '1px' } );
+	const node = {};
+	LINES.set( node, run( declared( '1.75px' ) ).line );
+	for ( const v of [ '1px', '1.75px' ] ) {
+		assert.ok( lineHeld( { node, slot: LINK( 1 ), property: 'border-bottom-width', stated: { 1440: v } } ), `a border row stating ${ v } is the line as written` );
+	}
+} );

@@ -281,7 +281,7 @@ function fillContent( st, rec, ref, cal ) {
 	// The lines the draft draws on each item's edge, written to the block's Separators setting (lib/fill-item-lines.mjs); what the
 	// node now draws is kept so the residual pass settles the draft's border rows on the item as written.
 	if ( st.db ) {
-		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, rows: rowEdges( { inventory: st.inventory, finders: Object.values( rec.node?.draftSlots || {} ).map( ( f ) => f?.tpl ).filter( Boolean ) } ), readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ] ) ) } );
+		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, rows: rowEdges( { inventory: st.inventory, finders: Object.values( rec.node?.draftSlots || {} ).map( ( f ) => f?.tpl ).filter( Boolean ) } ), readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] && { ...st.reads.widths[ w ][ t.id ], declared: st.reads.declared?.[ w ]?.[ t.id ] } ] ) ) ] ) ) } );
 		take( lines );
 		lines.line && LINES.set( node, lines.line );
 	}

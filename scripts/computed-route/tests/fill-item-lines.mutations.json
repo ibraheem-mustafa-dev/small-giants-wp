@@ -109,7 +109,7 @@
  },
  {
   "file": "lib/fill-item-lines.mjs",
-  "find": "return Math.abs( parseFloat( v ) - line.w ) <= PX_TOL;",
+  "find": "return [ line.w, line.drawn ].some( ( own ) => Math.abs( parseFloat( v ) - own ) <= PX_TOL );",
   "replace": "return true;",
   "why": "another width is taken as the line"
  },
@@ -148,5 +148,17 @@
   "find": "return Object.keys( out ).length ? out : stand;",
   "replace": "return out;",
   "why": "a list whose items no draft element is paired to would have no item lines read"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "drawn > 0 && undefined !== written ? parseFloat( written ) : drawn",
+  "replace": "drawn",
+  "why": "the rounded computed width is written instead of the declared one"
+ },
+ {
+  "file": "lib/fill-item-lines.mjs",
+  "find": "[ line.w, line.drawn ].some(",
+  "replace": "[ line.w ].some(",
+  "why": "a border row stating the rounded width is not the line as written"
  }
 ]
