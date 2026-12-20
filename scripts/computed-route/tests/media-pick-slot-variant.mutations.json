@@ -1,0 +1,5 @@
+[
+ {"file": "lib/media/slots.mjs", "find": "if ( fits.length > 1 && 1 === meant.length ) {", "replace": "if ( false ) {", "why": "a block with a picture setting and a variant would still be refused"},
+ {"file": "lib/media/slots.mjs", "find": "const meant = fits.filter( ( s ) => s.alt && s.decorative );", "replace": "const meant = fits.filter( ( s ) => s.alt || s.source );", "why": "a setting with no meaning would be taken for the block's own picture"},
+ {"file": "lib/media/slots.mjs", "find": "if ( fits.length > 1 && 1 === meant.length ) {", "replace": "if ( fits.length > 1 && meant.length ) {", "why": "two settings that both carry the meaning would be chosen between"}
+]

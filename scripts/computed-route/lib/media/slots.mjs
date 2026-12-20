@@ -52,6 +52,12 @@ export function pickSlot( slots, group, kinds ) {
 		if ( 1 === fits.length ) {
 			return { slot: fits[ 0 ], reason: null };
 		}
+		// Of several settings that take the media, the one that carries the picture's meaning (its Alt and Decorative settings) is the
+		// block's own picture; the others are its variants (a logo's dark version, which has a Source and nothing else).
+		const meant = fits.filter( ( s ) => s.alt && s.decorative );
+		if ( fits.length > 1 && 1 === meant.length ) {
+			return { slot: meant[ 0 ], reason: null };
+		}
 		if ( fits.length > 1 ) {
 			return { slot: null, reason: `the block has ${ fits.length } ${ context } media settings (${ fits.map( ( s ) => s.source ).join( ', ' ) }) and Fill cannot choose between them` };
 		}
