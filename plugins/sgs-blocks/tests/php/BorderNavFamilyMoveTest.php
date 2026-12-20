@@ -442,6 +442,43 @@ final class BorderNavFamilyMoveTest extends TestCase {
 	}
 
 	/**
+	 * The open row's circle (nav-drawer-menu): its fill and ring colour print on their own, with no resting fill, border or size
+	 * set, so a setting-record run (one setting at a time) sees them paint; with the resting circle set they print after it.
+	 */
+	public function test_caret_box_open_look_prints_without_the_resting_circle(): void {
+		$dir = dirname( __DIR__, 2 ) . '/includes/';
+		foreach ( array( 'helpers-responsive.php', 'helpers-border-style.php', 'helpers-hover-state.php', 'helpers-motion-easing.php', 'nav-drawer-menu-caret-box-css.php' ) as $file ) {
+			require_once $dir . $file;
+		}
+		$open = '.u .sgs-nav-drawer-menu__accordion[open] > .sgs-nav-drawer-menu__accordion-summary .sgs-nav-drawer-menu__caret{';
+		$css  = sgs_nav_drawer_menu_caret_box_css(
+			array(
+				'caretBoxBgOpen'           => '#E7D768',
+				'caretBoxBorderColourOpen' => '#D8CA50',
+			),
+			'.u'
+		);
+		$this->assertStringContainsString( $open . 'background-color:#E7D768;border-color:#D8CA50;}', $css );
+		$this->assertStringNotContainsString( '.u .sgs-nav-drawer-menu__caret{', $css, 'no resting circle is drawn for an open look alone' );
+
+		$css = sgs_nav_drawer_menu_caret_box_css(
+			array(
+				'caretBoxBorderWidth'      => array(
+					'top'    => '2px',
+					'right'  => '2px',
+					'bottom' => '2px',
+					'left'   => '2px',
+				),
+				'caretBoxBorderStyle'      => 'solid',
+				'caretBoxBorderColour'     => '#ffffff',
+				'caretBoxBorderColourOpen' => '#D8CA50',
+			),
+			'.u'
+		);
+		$this->assertGreaterThan( strpos( $css, '.u .sgs-nav-drawer-menu__caret{' ), strpos( $css, $open . 'border-color:#D8CA50;}' ), 'the open rule follows the resting circle' );
+	}
+
+	/**
 	 * Every border-radius the CSS prints, as one corner map per declaration, in print order.
 	 *
 	 * @param string $css CSS text.

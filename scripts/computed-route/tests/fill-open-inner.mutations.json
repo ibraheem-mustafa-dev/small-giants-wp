@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "changed.length * 2 <= n",
+		"replace": "true",
+		"why": "a change that reaches every copy reads as one row that opened"
+	},
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "! ( k in resting ) || ! same( resting[ k ], v )",
+		"replace": "true",
+		"why": "the keys the surface opens with count as keys that open an item"
+	},
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "r.parent === opener.id && OPENABLE",
+		"replace": "OPENABLE",
+		"why": "an accordion of another surface opens inside this one"
+	},
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "OPENABLE.includes( r.kind )",
+		"replace": "true",
+		"why": "a child record of a kind that does not open is entered"
+	},
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "if ( prior && ! same( prior.declared, changed ) ) {",
+		"replace": "if ( false ) {",
+		"why": "two states that open rows with different looks write the first look without saying so"
+	},
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "\t\t\tawait restoreDraftState( page, SLOT );\n\t\t\tawait settleAnimations( page, { floor: 200, cap: 3000 } );\n\t\t\tfor ( const [ key, v ] of inState ) {",
+		"replace": "\t\t\tfor ( const [ key, v ] of inState ) {",
+		"why": "the resting look of the opened row is read while the row is still open"
+	},
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "const reached = await setDraftState( page, { component: way.component, keys: way.keys } ).catch( () => 0 );",
+		"replace": "const reached = 1;",
+		"why": "a state the draft cannot set is read as if it were set"
+	},
+	{
+		"file": "lib/fill-open-inner.mjs",
+		"find": "s && ( byBase.get( s.base )",
+		"replace": "s && false && ( byBase.get( s.base )",
+		"why": "no template copy is read for a row that opens"
+	}
+]

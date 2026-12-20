@@ -28,6 +28,7 @@ import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
 import { readDraft } from './lib/fill-read.mjs';
 import { markedProps } from './lib/fill-odd-row.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
+import { innerOpens } from './lib/fill-open-inner.mjs';
 import { widthStateKeys } from './lib/state-reach.mjs';
 import { openerRefusals } from './lib/fill-opener-refusals.mjs';
 import { widthsNotOffered } from './lib/opener-offered.mjs';
@@ -273,6 +274,8 @@ export async function fillSurface( o ) {
 		const widthKeys = widthStateKeys( intakeData?.breakpoints );
 		intakeData && ! intakeData.breakpoints?.length && log( 'note: intake.json holds no breakpoints, so no state key bounds a width (re-run intake if the draft has breakpoints)' );
 		const opener = stateOpener( { entry, skeleton: skeletonRecord, record: handoffRecord, facts, rootComponent: intakeParts.rootComponent, widthKeys } );
+		// The items of the open surface that open on their own (a drawer's accordion rows) are read in their open state too (lib/fill-open-inner.mjs).
+		opener && ( opener.inner = innerOpens( { opener, records: handoffRecords, facts, widthKeys, rootComponent: intakeParts.rootComponent } ) );
 		// A page surface or a state-driven surface is read at its route; a state-page draft opens it by state (lib/state-route.mjs).
 		const readUrl = readUrlOf( { url, opener, record: skeletonRecord, routing: intakeData?.routing } );
 		opener && log( opener.state ? `state opener: ${ describeWays( opener ) } on ${ opener.component }${ opener.route && '*' !== opener.route ? ` at ${ opener.route }` : '' }${ opener.dropped.length ? ` (not offered: ${ opener.dropped.map( ( d ) => d.key ).join( ', ' ) })` : '' }` : `state opener refused: ${ opener.refused.map( ( r ) => r.reason ).join( '; ' ) }` );

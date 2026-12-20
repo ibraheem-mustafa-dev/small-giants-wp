@@ -15,6 +15,7 @@ import { readExtras, missingExtras, unreadDeclared } from './fill-declared.mjs';
 import { alternateJobs, mergeAlternates } from './fill-read-alternates.mjs';
 import { readStates } from './fill-state-read.mjs';
 import { readLogicStates } from './fill-logic-state.mjs';
+import { readInnerOpen } from './fill-open-inner.mjs';
 import { readCurrentItems } from './fill-current-item.mjs';
 import { currentAttrJobs, readCurrentAttr } from './fill-current-attr.mjs';
 import { settleOddRows } from './fill-odd-row.mjs';
@@ -276,7 +277,8 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 //                         (the state vocabulary, lib/db.mjs::statesVocabulary) is given; with `logicRows` (the state map's
 //                         `scIf` rows) it also holds the looks behind each set-state sc-if (lib/fill-logic-state.mjs::readLogicStates)
 //                         in the same shape, and `logicGaps`; with `currentGroups` (lib/fill-current-item.mjs::currentItemGroups) it holds
-//                         the current-item looks of a repeated list too.
+//                         the current-item looks of a repeated list too; with `opener.inner` (lib/fill-open-inner.mjs::innerOpens) it holds the
+//                         `open` look of a repeated item that opens inside the open surface (a drawer's accordion row).
 //   opener                { widths: { [width]: openState's verdict }, controls: { [width]: the controls the page at rest shows before the
 //                         state is set, lib/opener-offered.mjs::controlsInPage } } when `opener` (lib/fill-open.mjs::stateOpener) is given: the draft
 //                         is read with its state open, at the widths where the state's surface renders; a width it does not render at
@@ -386,6 +388,14 @@ export async function readDraft( { url, nodes, open = null, headless = true, swe
 							( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
 						}
 						result.states[ width ].logicGaps = logic.gaps;
+					}
+					// A row of a list that opens inside the open surface (a drawer's accordion row, lib/fill-open-inner.mjs): the open look.
+					if ( opener?.inner?.length ) {
+						const inner = await readInnerOpen( { page, cdp, jobs, inner: opener.inner, resolveSrc: RESOLVE, log } );
+						for ( const [ id, looks ] of Object.entries( inner.looks ) ) {
+							( result.states[ width ].looks[ id ] ??= [] ).push( ...looks );
+						}
+						result.states[ width ].logicGaps = [ ...( result.states[ width ].logicGaps || [] ), ...inner.gaps ];
 					}
 					// A list item the draft's logic marks current (lib/fill-current-item.mjs): its look against a non-current copy.
 					if ( currentGroups.length ) {

@@ -17,6 +17,7 @@
  * ShadowControl family) is drawn at rest and swaps to the hover shape and colour
  * while the row is hovered, tapped or keyboard-focused: a glow ring is a hover
  * shape with a 0 0 0 spread. Turn timing is motion (Spec 38A) and is not set here.
+ * The open row's fill and ring colour paint with or without the resting box (the open circle is round on its own).
  * Nothing set: nothing emitted.
  *
  * @package SGS\Blocks
@@ -83,8 +84,15 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_css' ) ) {
 		}
 		$box_sel    = implode( ',', $boxes );
 		$shadow_css = sgs_nav_drawer_menu_caret_box_shadow_css( $attributes, $uid_sel, $on_all );
+		// The open row's fill and ring colour paint on their own: they do not wait for a resting fill, border or size.
+		$open_decls  = $fill_open['normal'];
+		$open_border = sgs_colour_value( (string) ( $attributes['caretBoxBorderColourOpen'] ?? '' ) );
+		if ( '' !== $open_border ) {
+			$open_decls[] = 'border-color:' . $open_border;
+		}
+		$open_css = $open_decls ? $open . '{' . implode( ';', $open_decls ) . ';}' : '';
 		if ( ! $has_size && ! $fill['normal'] && ! $border['base'] ) {
-			return $glyph_css . $shadow_css;
+			return $glyph_css . ( $open_css ? $open . '{border-radius:50%;}' . $open_css : '' ) . $shadow_css;
 		}
 
 		$decls = array_merge(
@@ -134,15 +142,7 @@ if ( ! function_exists( 'sgs_nav_drawer_menu_caret_box_css' ) ) {
 			$css .= $trail . ' svg{width:1em;height:1em;}';
 		}
 
-		$open_decls  = $fill_open['normal'];
-		$open_border = sgs_colour_value( (string) ( $attributes['caretBoxBorderColourOpen'] ?? '' ) );
-		if ( '' !== $open_border && $border['base'] ) {
-			$open_decls[] = 'border-color:' . $open_border;
-		}
-		if ( $open_decls ) {
-			$css .= $open . '{' . implode( ';', $open_decls ) . ';}';
-		}
-		return $css . $glyph_css . $shadow_css;
+		return $css . $open_css . $glyph_css . $shadow_css;
 	}
 }
 
