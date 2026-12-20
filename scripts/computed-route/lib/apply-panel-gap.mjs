@@ -18,20 +18,20 @@ const round = ( n ) => Math.round( n * 100 ) / 100;
 // { px, surfaces, width } when every panel the header opens sits the same distance below it, { conflict } when they differ,
 // null when the header opens none or a box is missing. `rootOf( slug )`: the inventory's root element ({ box }) or null.
 export function panelGapOf( { records = [], skeletons = {}, rootOf } ) {
-	const slugOf = ( id ) => Object.keys( skeletons ).find( ( k ) => skeletons[ k ]?.id === id );
+	// One handoff record can be several skeletons (a header's one menu record drawn as one surface per panel): every one is measured.
+	const slugsOf = ( id ) => Object.keys( skeletons ).filter( ( k ) => skeletons[ k ]?.id === id );
 	const header = records.find( ( r ) => 'header' === r.kind && records.some( ( x ) => headerOpens( x, records ) && x.parent === r.id ) );
-	const headerRoot = header ? rootOf( slugOf( header.id ) ) : null;
+	const headerRoot = header ? rootOf( slugsOf( header.id )[ 0 ] ) : null;
 	const panels = records.filter( ( r ) => header && headerOpens( r, records ) && r.parent === header.id );
 	if ( ! headerRoot?.box ) {
 		return null;
 	}
 	const width = Math.max( ...Object.keys( headerRoot.box ).map( Number ) );
 	const bottom = headerRoot.box[ width ].y + headerRoot.box[ width ].h;
-	const gaps = panels.map( ( r ) => {
-		const slug = slugOf( r.id );
+	const gaps = panels.flatMap( ( r ) => ( slugsOf( r.id ).length ? slugsOf( r.id ) : [ undefined ] ).map( ( slug ) => {
 		const box = rootOf( slug )?.box?.[ width ];
 		return { slug, gap: box ? round( box.y - bottom ) : null };
-	} );
+	} ) );
 	if ( gaps.some( ( g ) => null === g.gap ) ) {
 		return null;
 	}

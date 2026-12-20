@@ -71,3 +71,11 @@ test( 'controls: a child\'s margin, another property, a state, a part, or a surf
 	assert.equal( settled( [ mt( 'n0', { slot: '.x' } ) ] ).unmapped.length, 1, 'a part' );
 	assert.equal( settled( [ mt( 'n0' ) ], false ).unmapped.length, 1, 'not opened by the header' );
 } );
+
+test( 'MUST FAIL: one handoff record drawn as several panel surfaces is measured at every surface, so a panel that sits elsewhere is a conflict, not hidden behind the first', () => {
+	const multi = { header: { id: 'h' }, about: { id: 'a' }, brands: { id: 'a' }, help: { id: 'a' } };
+	const only = records.filter( ( r ) => 'b' !== r.id );
+	assert.deepEqual( panelGapOf( { records: only, skeletons: multi, rootOf: roots( { about: 133, brands: 133, help: 133 } ) } ), { px: -1, surfaces: [ 'about', 'brands', 'help' ], width: 1440 } );
+	assert.deepEqual( panelGapOf( { records: only, skeletons: multi, rootOf: roots( { about: 133, brands: 133, help: 150 } ) } ), { conflict: [ { slug: 'about', gap: -1 }, { slug: 'brands', gap: -1 }, { slug: 'help', gap: 16 } ] } );
+	assert.equal( panelGapOf( { records: only, skeletons: multi, rootOf: roots( { about: 133, brands: 133 } ) } ), null, 'a surface of the record with no saved inventory' );
+} );

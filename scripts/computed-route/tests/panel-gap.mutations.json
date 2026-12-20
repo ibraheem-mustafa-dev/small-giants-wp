@@ -11,5 +11,6 @@
 	{"file": "lib/fill-panel-gap.mjs", "find": "const hit = opened && PROP === row.property && ! row.state && '' === ( row.slot ?? '' ) ?", "replace": "const hit = opened && PROP === row.property && '' === ( row.slot ?? '' ) ?", "why": "a state's margin is settled as the gap"},
 	{"file": "lib/fill-panel-gap.mjs", "find": "const hit = opened && PROP === row.property && ! row.state && '' === ( row.slot ?? '' ) ?", "replace": "const hit = opened && PROP === row.property && ! row.state ?", "why": "a part's margin is settled as the gap"},
 	{"file": "lib/fill-panel-gap.mjs", "find": "const hit = opened && PROP === row.property &&", "replace": "const hit = PROP === row.property &&", "why": "a surface the header does not open loses its margin"},
-	{"file": "lib/fill-panel-gap.mjs", "find": "if ( ! hit || ! ( null === hit.rec.parent || undefined === hit.rec.parent ) ) {", "replace": "if ( ! hit ) {", "why": "a child's margin is settled as the gap"}
+	{"file": "lib/fill-panel-gap.mjs", "find": "if ( ! hit || ! ( null === hit.rec.parent || undefined === hit.rec.parent ) ) {", "replace": "if ( ! hit ) {", "why": "a child's margin is settled as the gap"},
+	{"file": "lib/apply-panel-gap.mjs", "find": "const gaps = panels.flatMap( ( r ) => ( slugsOf( r.id ).length ? slugsOf( r.id ) : [ undefined ] ).map(", "replace": "const gaps = panels.flatMap( ( r ) => ( slugsOf( r.id ).length ? slugsOf( r.id ).slice( 0, 1 ) : [ undefined ] ).map(", "why": "only the first surface of a record is measured, so a panel of the same record that sits elsewhere is hidden"}
 ]
