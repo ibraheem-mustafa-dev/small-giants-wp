@@ -3695,7 +3695,7 @@ FR-48-57: the words of a multi-step form's own buttons. The draft's Next and Bac
 - `lineSetting(db, block)` → `{ attr, edges, part }`, the block's Separators setting (`edges`: whether it offers the outer-lines choice; `part`: the item part whose pseudo-element draws the line), or null.
 - `itemSlots(reads, part)` → `{ <copy number>: slot }`, the reads that are an item (the part's class under `:nth-of-type(k)`).
 - `itemLineDecisions({ db, block, attributes, readsAt })` → `{ writes, notes, unmapped, decided?, line? }`; `readsAt` is `{ 1440, 768, 375 }` each a `{ slot: read }` map. `LINES` keeps `line` (the side, part and per-tier line the node now draws) per node.
-- `lineHeld({ node, slot, property, stated })` → `{ attr }` when the node's line setting draws the border row at that item slot with the stated values, else null.
+- `lineHeld({ node, slot, property, stated })` → `{ attr }` when the node's line setting draws the border row at that slot with the stated values, else null. The slot is an item, or an element that fills its width on that edge: a round arrow button in a row keeps its own border.
 
 ### `lib/fill-icon.mjs`
 - `ICON_SETTINGS` → the settings `iconDecisions` can write: `iconSource`, `brandName`, `iconName`, `iconSvg`, `iconFill`, `iconPosition`.
