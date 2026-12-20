@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../lib/db.mjs';
-import { backdropLook, scrimWrites, drawerScrimBlocks } from '../lib/fill-scrim.mjs';
+import { backdropLook, backdropCoversHeader, scrimWrites, drawerScrimBlocks } from '../lib/fill-scrim.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const facts = JSON.parse( fs.readFileSync( path.join( HERE, 'fixtures', 'scrim', 'mamas-header.facts.json' ), 'utf8' ) );
@@ -110,4 +110,63 @@ test( 'MUST FAIL: a surface of kind backdrop gives the scrim as a backdrop part 
 	assert.equal( backdropLook( f ).blur, '2px' );
 	const r = run( f );
 	assert.ok( r.writes.some( ( w ) => 'scrimBlur' === w.attr ), 'the blur reaches the drawer' );
+} );
+
+// The drawer's option to dim the header too (scrimCoversHeader, off by default): switched on only when the draft's own backdrop paints above
+// the draft's header. The facts get a header element beside the backdrop; the framework DB of the day may not declare the setting yet, so
+// the test's own `declares` adds it.
+const withHeader = ( header, backdropZ = '90' ) => {
+	const f = JSON.parse( JSON.stringify( facts ) );
+	f.elements[ 'SiteHeader/55' ].template.style.static.push( [ 'z-index', backdropZ ] );
+	f.elements[ 'SiteHeader/13' ] = { template: { tag: 'header', style: { static: header } } };
+	return f;
+};
+const declaresCovers = ( b, a ) => 'scrimCoversHeader' === a || declares( b, a );
+const covered = ( f ) => {
+	const flat = tree();
+	scrimWrites( { nodes: flat.map( ( n, index ) => ( { index, name: n.name } ) ), flat, refOf: ( n ) => n.name, facts: f, scrimBlocks, defaultOf, declares: declaresCovers } );
+	return flat.map( ( n ) => n.attributes.scrimCoversHeader );
+};
+
+test( 'MUST FAIL: a backdrop that paints above an unpositioned header (Mama\'s: z 90 over a header with no z-index) switches the option on for each scrim block that declares it', () => {
+	const f = withHeader( [] );
+	assert.equal( backdropCoversHeader( f ), true );
+	assert.deepEqual( covered( f ), [ true, true, undefined ], 'the container takes none' );
+} );
+
+test( 'MUST FAIL: a header positioned above the backdrop (Indus: sticky z 200 over a backdrop at z 150) leaves the option off', () => {
+	const f = withHeader( [ [ 'position', 'sticky' ], [ 'z-index', '200' ] ], '150' );
+	assert.equal( backdropCoversHeader( f ), false );
+	assert.deepEqual( covered( f ), [ undefined, undefined, undefined ] );
+	assert.equal( backdropCoversHeader( withHeader( [ [ 'position', 'sticky' ], [ 'z-index', '90' ] ] ) ), false, 'an equal z-index is not above' );
+	assert.equal( backdropCoversHeader( withHeader( [ [ 'position', 'sticky' ], [ 'z-index', '10' ] ] ) ), true, 'a lower z-index is covered' );
+} );
+
+test( 'negative control: no header element, an unpositioned backdrop or one with no z-index never claims to cover a header', () => {
+	assert.equal( backdropCoversHeader( facts ), false, 'a draft with no header element' );
+	const f = withHeader( [] );
+	f.elements[ 'SiteHeader/55' ].template.style.static = f.elements[ 'SiteHeader/55' ].template.style.static.filter( ( [ p ] ) => 'z-index' !== p );
+	assert.equal( backdropCoversHeader( f ), false, 'no z-index' );
+	const g = withHeader( [] );
+	g.elements[ 'SiteHeader/55' ].template.style.static = g.elements[ 'SiteHeader/55' ].template.style.static.map( ( [ p, v ] ) => ( 'position' === p ? [ p, 'static' ] : [ p, v ] ) );
+	assert.equal( backdropCoversHeader( g ), false, 'an unpositioned backdrop ignores its z-index' );
+	assert.deepEqual( covered( withHeader( [] ) ).slice( 0, 1 ), [ true ] );
+	const flat = tree();
+	scrimWrites( { nodes: flat.map( ( n, index ) => ( { index, name: n.name } ) ), flat, refOf: ( n ) => n.name, facts: withHeader( [] ), scrimBlocks, defaultOf, declares } );
+	assert.equal( flat[ 0 ].attributes.scrimCoversHeader, undefined, 'a block that does not declare the option is not written it' );
+} );
+
+test( 'MUST FAIL: a draft with two headers is covered only when the backdrop is above both; a z-index that is not a number never covers', () => {
+	const f = withHeader( [] );
+	f.elements[ 'SiteHeader/14' ] = { template: { tag: 'header', style: { static: [ [ 'position', 'fixed' ], [ 'z-index', '200' ] ] } } };
+	assert.equal( backdropCoversHeader( f ), false );
+	const g = withHeader( [] );
+	g.elements[ 'SiteHeader/55' ].template.style.static = g.elements[ 'SiteHeader/55' ].template.style.static.map( ( [ p, v ] ) => ( 'z-index' === p ? [ p, 'auto' ] : [ p, v ] ) );
+	assert.equal( backdropCoversHeader( g ), false );
+} );
+
+test( 'negative control: an option the tree already holds is kept', () => {
+	const flat = [ { name: 'sgs/nav-drawer', attributes: { scrimCoversHeader: false } } ];
+	scrimWrites( { nodes: [ { index: 0, name: 'sgs/nav-drawer' } ], flat, refOf: ( n ) => n.name, facts: withHeader( [] ), scrimBlocks, defaultOf, declares: declaresCovers } );
+	assert.equal( flat[ 0 ].attributes.scrimCoversHeader, false );
 } );

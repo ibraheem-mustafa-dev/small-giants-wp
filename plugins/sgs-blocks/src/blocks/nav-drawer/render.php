@@ -554,12 +554,18 @@ $css          .= sgs_nav_drawer_motion_origin_css( $root_sel, $anchor_attr_raw, 
 // null time or an empty easing (no panel layer, or a token duration) leaves the
 // scrim helper's own default.
 $sgs_nd_scrim_fade = sgs_flat_duration_ms( $attributes['scrimFadeDuration'] ?? 0, 0 );
+// The dimming sits one step above the header when scrimCoversHeader is on and the drawer is modal: a modal dialog is in the browser's top layer,
+// so the panel stays above the dimming whatever its z-index. A non-modal panel sits in the header's own stacking order and would be dimmed
+// with it, so the option does nothing there and the dimming stays behind the header.
+$sgs_nd_scrim_z    = ! empty( $attributes['scrimCoversHeader'] ) && 'modal' === $modality
+	? 'calc(var(--sgs-header-z, 100) + 1)'
+	: 'min(89, max(1, calc(var(--sgs-header-z, 100) - 2)))';
 $css              .= sgs_scrim_render(
 	$attributes,
 	$uid,
 	array(
 		'open'     => '.' . $uid . '[open]',
-		'z_index'  => 'min(89, max(1, calc(var(--sgs-header-z, 100) - 2)))',
+		'z_index'  => $sgs_nd_scrim_z,
 		'data'     => array( 'sgs-nav-scrim' => $drawer_ref ),
 		'enter_ms' => $sgs_nd_scrim_fade > 0 ? $sgs_nd_scrim_fade : $sgs_nd_motion['enter_ms'],
 		'exit_ms'  => $sgs_nd_scrim_fade > 0 ? $sgs_nd_scrim_fade : $sgs_nd_motion['exit_ms'],

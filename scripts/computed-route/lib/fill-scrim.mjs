@@ -66,6 +66,25 @@ export function backdropLook( facts ) {
 	return { colour: hex ? hex.slice( 0, 7 ) : null, opacity: hex && Number.isFinite( own ) ? num( alpha * own ) : null, blur, fade: fades ? ms( css[ 'transition-duration' ] ) : null };
 }
 
+// Whether the draft's backdrop paints above its header: the backdrop is a positioned element with a whole-number z-index and the header
+// element of the same component is not positioned above it (a header with no z-index stacks at 0, one that is positioned and states a
+// z-index at that number). false where the draft has no backdrop, no header or a backdrop that states no z-index; the dimming then stays
+// behind the header, as the framework's drawers draw it.
+export function backdropCoversHeader( facts ) {
+	const part = backdropPart( facts );
+	const els = facts?.elements || {};
+	const key = part?.roots?.[ 0 ];
+	if ( ! key || ! els[ key ]?.template ) {
+		return false;
+	}
+	const z = ( key2 ) => ( ( v ) => ( /^-?\d+$/.test( String( v ?? '' ).trim() ) ? Number( v ) : null ) )( declaredOf( els[ key2 ].template )[ 'z-index' ] );
+	const positioned = ( key2 ) => 'static' !== ( declaredOf( els[ key2 ].template ).position ?? 'static' );
+	const above = z( key );
+	const dc = key.slice( 0, key.lastIndexOf( '/' ) );
+	const headers = Object.keys( els ).filter( ( k ) => k.startsWith( `${ dc }/` ) && 'header' === els[ k ].template?.tag );
+	return null !== above && positioned( key ) && headers.length > 0 && headers.every( ( k ) => above > ( positioned( k ) ? z( k ) ?? 0 : 0 ) );
+}
+
 // nodes: Fill's records ({ index, name }); flat: the tree's nodes by index; refOf( node ): its ref; facts: the fact record;
 // scrimBlocks: the blocks whose scrim sits behind a drawer or the basket panel (drawerScrimBlocks); defaultOf( block, attr ): the
 // setting's default, parsed; declares( block, attr ): whether the block has that setting (a block without it is never written it).
@@ -83,9 +102,15 @@ export function scrimWrites( { nodes, flat, refOf, facts, scrimBlocks, defaultOf
 		scrimBlur: look.blur ? { desktop: look.blur } : null,
 		scrimFadeDuration: look.fade,
 	};
+	const covers = backdropCoversHeader( facts );
 	for ( const rec of targets ) {
 		const node = flat[ rec.index ];
 		const ref = refOf( node );
+		// The dimming covers the header too: the drawer's option for it (off by default) is switched on.
+		if ( covers && declares( rec.name, 'scrimCoversHeader' ) && undefined === node.attributes?.scrimCoversHeader ) {
+			const { before, after } = setAttr( node, { attr: 'scrimCoversHeader', value: true } );
+			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'scrimCoversHeader', attr: 'scrimCoversHeader', before, after, widths: [], how: 'scrim', note: 'the draft\'s backdrop paints above its header (its z-index is higher than the header\'s)' } );
+		}
 		for ( const [ attr, value ] of Object.entries( values ) ) {
 			if ( null === value || ! declares( rec.name, attr ) || json( value ) === json( defaultOf( rec.name, attr ) ) || undefined !== node.attributes?.[ attr ] ) {
 				continue;

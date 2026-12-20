@@ -1217,6 +1217,29 @@ export default function Edit( { attributes, setAttributes, clientId, name } ) {
 								__next40pxDefaultSize
 							/>
 						</ToolsPanelItem>
+						{ /* Off keeps the header above the dimming (render.php::$sgs_nd_scrim_z). */ }
+						<ToolsPanelItem
+							label={ __( 'Dim the header too', 'sgs-blocks' ) }
+							hasValue={ () => !! attributes.scrimCoversHeader }
+							onDeselect={ () =>
+								setAttributes( { scrimCoversHeader: false } )
+							}
+						>
+							<ToggleControl
+								label={ __( 'Dim the header too', 'sgs-blocks' ) }
+								help={ __(
+									'Puts the dimmed layer over the site header as well as the page. The drawer stays above it and keeps its own close button. Applies to a modal drawer only.',
+									'sgs-blocks'
+								) }
+								checked={ !! attributes.scrimCoversHeader }
+								onChange={ ( value ) =>
+									setAttributes( {
+										scrimCoversHeader: !! value,
+									} )
+								}
+								__nextHasNoMarginBottom
+							/>
+						</ToolsPanelItem>
 					</ToolsPanel>
 
 					{ /* Layout */ }

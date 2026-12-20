@@ -34,5 +34,41 @@
 		"find": "?? ( 'backdrop' === surface.kind ? surface : null ) );",
 		"replace": "?? null );",
 		"why": "a backdrop drawn as a surface of its own gives the drawer no scrim"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "above > ( positioned( k ) ? z( k ) ?? 0 : 0 )",
+		"replace": "above >= ( positioned( k ) ? z( k ) ?? 0 : 0 )",
+		"why": "an equal z-index counts as covering the header"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "positioned( k ) ? z( k ) ?? 0 : 0",
+		"replace": "0",
+		"why": "a positioned header's z-index is ignored, so Indus's sticky header counts as covered"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "null !== above && positioned( key ) && headers.length > 0",
+		"replace": "true",
+		"why": "a backdrop with no z-index, an unpositioned one or a draft with no header claims to cover the header"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "headers.length > 0 && headers.every(",
+		"replace": "headers.some(",
+		"why": "one covered header among several settles it"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "&& declares( rec.name, 'scrimCoversHeader' )",
+		"replace": "",
+		"why": "a block that does not declare the option is written it"
+	},
+	{
+		"file": "lib/fill-scrim.mjs",
+		"find": "undefined === node.attributes?.scrimCoversHeader",
+		"replace": "true",
+		"why": "a value already set is overwritten"
 	}
 ]

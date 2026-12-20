@@ -1036,6 +1036,22 @@
 			"type": "object",
 			"default": {}
 		},
+		"scrimCoversHeader": {
+			"type": "boolean",
+			"default": false,
+			"description": "Dim the header as well as the page when a modal drawer is open. Off keeps the header at full brightness above the dimmed page. Does nothing for a non-modal drawer.",
+			"sgs": {
+				"meaning": {
+					"what": "Puts the dimmed layer above the site header instead of behind it, so the header is dimmed with the page.",
+					"trigger": "the modal drawer being open",
+					"parameters": {
+						"value": {
+							"unit": "on or off"
+						}
+					}
+				}
+			}
+		},
 		"scrimFadeDuration": {
 			"type": "number",
 			"default": 0,
