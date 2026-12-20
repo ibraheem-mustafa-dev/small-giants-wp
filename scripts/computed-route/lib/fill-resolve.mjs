@@ -8,6 +8,7 @@ import { blockSchema, LOOSE } from './resolve.mjs';
 import { setAttr, refOf } from './tree.mjs';
 import { knownPaths, OWNED, VETOED } from './fill-prop.mjs';
 import { hidingValues, presenceDecisions, textDecisions, linkDecisions } from './fill-presence.mjs';
+import { partPresenceDecisions } from './fill-appearing.mjs';
 import { linkAttrDecisions, blockSupportsAnchor } from './fill-link-attrs.mjs';
 import { mediaDecisions, mediaAt, captionOf, factImage, pictureSlotOf, pictureSettles, withSizing, pictureRects } from './fill-media.mjs';
 import { loadLaterWrites } from './media/load-later.mjs';
@@ -246,6 +247,8 @@ function fillContent( st, rec, ref, cal ) {
 	}
 	// A setting the node owns (a loop card's variant, lib/fill-item-template.mjs) counts as held: presence evidence never changes it.
 	take( presenceDecisions( { calibration: cal, schema: blockSchema( rec.name ), attributes: { ...owned, ...( node.attributes || {} ) }, evidence } ) );
+	// A part that prints only under a boolean setting, drawn by the draft, switches that setting on (lib/fill-appearing.mjs::partPresenceDecisions).
+	take( partPresenceDecisions( { calibration: cal, schema: blockSchema( rec.name ), attributes: { ...owned, ...( node.attributes || {} ) }, evidence } ) );
 	// A value of a mode setting that hides a part the draft draws is never chosen for a look (a card's display picking the variant that drops its stars).
 	const hiding = hidingValues( { calibration: cal, evidence, glyphs: glyphsHeld( { targets: rec.targets, readAt: ( t, w ) => st.reads.widths[ w ]?.[ t.id ], others: st.nodes.filter( ( r ) => r !== rec ).map( ( r ) => r.targets.find( ( t ) => '' === t.slot ) ).filter( Boolean ) } ) } );
 	Object.keys( hiding ).length && VETOED.set( node, hiding );

@@ -1,0 +1,62 @@
+[
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "await restoreDraftState( page, SLOT );",
+		"replace": "",
+		"why": "the draft stays in the state it was entered in, so the next state is judged against it"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "! known.has( e.key ) )",
+		"replace": "true )",
+		"why": "every element of the page counts as one that appears, the resting ones included"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "added.has( e.parent ) || out.found.push(",
+		"replace": "out.found.push(",
+		"why": "the children of an element that appears are paired as parts of their own"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "1 === same.length && 1 === fits.length",
+		"replace": "fits.length",
+		"why": "two elements or two parts of one tag are paired by guessing the first"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "f.inside.includes( key ) || f.parent === key",
+		"replace": "true",
+		"why": "an element that appears outside the node's own draft element is paired to the node"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "! Object.keys( rec.node.draftSlots || {} ).some( ( s ) => LOOSE( s ) === LOOSE( path ) )",
+		"replace": "true",
+		"why": "a part the node already holds a draft element for is read a second time from the appearing one"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "! def.default;",
+		"replace": "true;",
+		"why": "a part printed by default counts as one the draft switches on"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "[].concat( def?.type || [] ).includes( 'boolean' ) &&",
+		"replace": "",
+		"why": "a part printed under a text setting (a link address) counts as a switched part"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "! w.bounds.length && ",
+		"replace": "",
+		"why": "a layout of the page (a width bound) is entered as a state of the visitor"
+	},
+	{
+		"file": "lib/fill-appearing.mjs",
+		"find": "undefined === attributes[ part.setting ]",
+		"replace": "true",
+		"why": "a skeleton's own value of the show setting is overwritten without a word"
+	}
+]

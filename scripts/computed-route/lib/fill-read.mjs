@@ -27,7 +27,7 @@ import { openState } from './fill-open.mjs';
 import { controlsInPage } from './opener-offered.mjs';
 import { fireScrollReveals } from './scroll-reveals.mjs';
 import { showBranches } from './fill-data-branches.mjs';
-import { setDraftState, snapshotDraftState, restoreDraftState, draftStateChanged } from './intake-state.mjs';
+import { setDraftState, reachDraftState, snapshotDraftState, restoreDraftState, draftStateChanged } from './intake-state.mjs';
 import { viewportAt } from './length-expression.mjs';
 
 const RESOLVE = resolveFinder.toString();
@@ -139,15 +139,15 @@ export async function readRevealed( { page, cdp = null, jobs, props, pseudo = nu
 	const out = { widths: {}, declared: {}, unreached: [] };
 	const groups = new Map();
 	for ( const j of jobs.filter( ( x ) => x.reveal ) ) {
-		const id = JSON.stringify( [ j.reveal.component, j.reveal.keys ] );
+		const id = JSON.stringify( [ j.reveal.component, j.reveal.keys ?? null, j.reveal.calls ?? null ] );
 		( groups.get( id ) ?? groups.set( id, { reveal: j.reveal, jobs: [] } ).get( id ) ).jobs.push( j );
 	}
 	for ( const g of groups.values() ) {
 		await snapshotDraftState( page, REVEAL_SLOT );
 		try {
-			const reached = await setDraftState( page, g.reveal ).catch( () => 0 );
+			const reached = await ( g.reveal.calls ? reachDraftState( page, { component: g.reveal.component, calls: g.reveal.calls, keep: g.reveal.keep ?? [] } ) : setDraftState( page, g.reveal ) ).catch( () => 0 );
 			if ( ! reached ) {
-				out.unreached.push( { ids: g.jobs.map( ( j ) => j.id ), reason: `the keys ${ Object.keys( g.reveal.keys ).join( ', ' ) } cannot be set: ${ g.reveal.component } is not mounted or its setState refused them` } );
+				out.unreached.push( { ids: g.jobs.map( ( j ) => j.id ), reason: g.reveal.calls ? `the setState calls cannot be run: ${ g.reveal.component } is not mounted or a call threw` : `the keys ${ Object.keys( g.reveal.keys ).join( ', ' ) } cannot be set: ${ g.reveal.component } is not mounted or its setState refused them` } );
 				continue;
 			}
 			await settleAnimations( page, { floor: 120, cap: 3000 } );
@@ -261,6 +261,23 @@ async function openPage( browser, devices, { url, open, opener = null, width, or
 	// The data branches the surface's inventory read show for this read too (lib/fill-data-branches.mjs).
 	await showBranches( page, branches ) && await settleAnimations( page, { floor: 300 } );
 	return { ctx, page, h, opened, controls };
+}
+
+// Runs `use( page )` on the draft at rest at one width, then closes the page: the reads that decide which targets the surface has
+// (lib/fill-appearing.mjs) before the full read. Same page set-up as every read (the draft's open step, its scroll reveals, its branches).
+export async function withDraftPage( { url, open = null, width = 1440, external = false, mirror = {}, branches = [], headless = true }, use ) {
+	const { chromium, devices } = await loadChromium();
+	const browser = await chromium.launch( { headless, args: [ '--hide-scrollbars' ] } );
+	try {
+		const { ctx, page } = await openPage( browser, devices, { url, open, width, origin: new URL( url ).origin, external, mirror, aborted: new Set(), branches } );
+		try {
+			return await use( page );
+		} finally {
+			await ctx.close();
+		}
+	} finally {
+		await browser.close();
+	}
 }
 
 // What every read of the draft returns:

@@ -29,6 +29,7 @@ import { readDraft } from './lib/fill-read.mjs';
 import { markedProps } from './lib/fill-odd-row.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
 import { innerOpens } from './lib/fill-open-inner.mjs';
+import { discoverAppearing } from './lib/fill-appearing.mjs';
 import { widthStateKeys } from './lib/state-reach.mjs';
 import { openerRefusals } from './lib/fill-opener-refusals.mjs';
 import { widthsNotOffered } from './lib/opener-offered.mjs';
@@ -294,6 +295,9 @@ export async function fillSurface( o ) {
 		const knownBlock = db?.prepare( 'SELECT 1 AS found FROM blocks WHERE slug = ?' );
 		const derivedSlots = deriveTargets( { nodes, calFor, m: inventory ? inventoryModel( inventory ) : null, isBlock: ( slug ) => !! knownBlock?.get( slug ), shop: { record: shopRecord, facts, rootComponent: intakeParts.rootComponent, db } } );
 		derivedSlots.derived.length && log( `derived ${ derivedSlots.derived.length } part slot(s) no finder named: ${ derivedSlots.derived.map( ( d ) => `${ d.block } #${ d.index } ${ d.slot } (${ d.kind })` ).join( '; ' ) }` );
+		// A part the draft draws only in a state of its own surface (the signed-in dot on the account icon) is entered and read there (lib/fill-appearing.mjs).
+		const appearing = await discoverAppearing( { nodes, calFor, schemaOf: blockSchema, record: handoffRecord, facts, widthKeys, rootComponent: intakeParts.rootComponent, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } );
+		appearing.notes.forEach( ( n ) => log( n ) );
 		const reads = await readDraft( { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } );
 		// FR-48-69: a state declaration the draft never paints (intake.json `draftDefects`) is built from the code value, as a code look.
 		maskHiddenVariants( reads, nodes, facts, intakeParts.rootComponent );
@@ -364,6 +368,7 @@ export async function fillSurface( o ) {
 		const states = fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot, open: result.unmapped } );
 		result.writes.push( ...states.writes );
 		result.notes.push( ...heldVariants );
+		result.notes.push( ...appearing.notes );
 		result.notes.push( ...defectLooks.listed.map( ( d ) => `draft defect ${ d.draftId } (${ d.state } ${ d.prop }, ${ d.declared }): the draft never paints it; built from the code value ${ JSON.stringify( d.built ) } by width; listed for Bean (intake.json draftDefects, FR-48-69)` ), ...defectLooks.gaps.map( ( g ) => `draft defect ${ g.draftId } (${ g.state } ${ g.prop }${ g.width ? ` at ${ g.width }px` : '' }): not built: ${ g.reason }` ) );
 		// FR-48-69: the client's draft-defects list, rebuilt from intake (when intake has run) with the value each defect was built as.
 		if ( fs.existsSync( path.join( repo, 'sites', o.client, 'build', 'intake', 'intake.json' ) ) ) {
