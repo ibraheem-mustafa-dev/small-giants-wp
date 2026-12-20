@@ -906,16 +906,17 @@ function requiredStatesFor( elements, attrName ) {
 	for ( const el of Object.values( elements ) ) {
 		if ( ! el || typeof el !== 'object' || ! el.attrMap ) continue;
 		if ( Object.values( el.attrMap ).includes( attrName ) ) {
-			// Only a state that paints a colour asks the colour row for one more
-			// state: sgs/heading's `shrunk` state maps css:font-size alone, so it
-			// adds nothing to a colour row. A state with no attrMap still counts.
+			// Only a state that paints what the row paints (text, fill or border) asks
+			// it for one more state: sgs/heading's `shrunk` state maps css:font-size
+			// alone, and sgs/icon's `current` state only the background, so neither
+			// adds a state to the icon colour's row. A state with no attrMap still counts.
+			const mechanismOf = ( key ) => MECHANISM_BY_CSS_PROPERTY[ key.replace( /^css:/, '' ) ];
+			const own = new Set( Object.keys( el.attrMap ).filter( ( key ) => el.attrMap[ key ] === attrName ).map( mechanismOf ) );
 			const declared = el.states && typeof el.states === 'object' ? Object.values( el.states ) : [];
 			const colourStates = declared.filter( ( state ) => {
 				const map = state && typeof state === 'object' ? state.attrMap : null;
 				if ( ! map || typeof map !== 'object' ) return true;
-				return Object.keys( map ).some( ( key ) =>
-					Object.prototype.hasOwnProperty.call( MECHANISM_BY_CSS_PROPERTY, key.replace( /^css:/, '' ) )
-				);
+				return Object.keys( map ).some( ( key ) => mechanismOf( key ) && own.has( mechanismOf( key ) ) );
 			} );
 			return Math.max( 2, 1 + colourStates.length );
 		}

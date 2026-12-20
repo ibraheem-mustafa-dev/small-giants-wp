@@ -62,7 +62,8 @@
 								"object-fit",
 								"focal-point",
 								"sizing",
-								"shape"
+								"shape",
+								"empty-state"
 							]
 						}
 					},
@@ -240,7 +241,8 @@
 								"object-fit",
 								"focal-point",
 								"sizing",
-								"shape"
+								"shape",
+								"empty-state"
 							]
 						}
 					},
@@ -390,7 +392,8 @@
 								"meaning",
 								"object-fit",
 								"shape",
-								"filter"
+								"filter",
+								"empty-state"
 							]
 						}
 					},

@@ -2,7 +2,7 @@
  "_comment": "Wiring-fingerprint ratchet baseline (check-wiring-fingerprint.py). Each entry is <block>::<attr>::<link>. --check fails only for a blocking gap not listed here; regenerate with --update-baseline after fixing gaps, or add named gaps with --accept. Advisory links (L3-state, L6-token) are never listed.",
  "counts": {
   "L3": 317,
-  "L5": 21,
+  "L5": 22,
   "C1": 5,
   "L2": 4,
   "L7": 2,
@@ -279,6 +279,7 @@
   "sgs/site-header::headerTransparent::L3",
   "sgs/site-header::headerTransparentDirection::L3",
   "sgs/site-header::scrolledTrigger::L3",
+  "sgs/site-header::shadowScrolledDuration::L5",
   "sgs/site-header::zIndex::L3",
   "sgs/star-rating::emptyColour::L5",
   "sgs/star-rating::starColour::L5",
