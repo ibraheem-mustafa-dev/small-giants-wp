@@ -12,11 +12,11 @@ import { HIDE_ATTR } from './fill-width-gate.mjs';
 
 const AT = '375';
 const copyOf = ( key ) => Number( /#(\d+)$/.exec( key )?.[ 1 ] ?? -1 );
-const declared = ( style, prop ) => new RegExp( `(?:^|;)\\s*${ prop }:\\s*([^;]+)`, 'i' ).exec( style ?? '' )?.[ 1 ]?.trim() ?? null;
+export const declared = ( style, prop ) => new RegExp( `(?:^|;)\\s*${ prop }:\\s*([^;]+)`, 'i' ).exec( style ?? '' )?.[ 1 ]?.trim() ?? null;
 const COLOUR = /((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})/i;
 
 // The draft inventory as one tree: each element once (the first inventory that holds its key), with its children.
-function treeOf( inventory ) {
+export function treeOf( inventory ) {
 	const byKey = new Map();
 	for ( const e of inventory ) {
 		byKey.has( e.key ) || byKey.set( e.key, e );
@@ -30,7 +30,7 @@ function treeOf( inventory ) {
 }
 
 // The colour an element's words take: its own declared colour, else the nearest ancestor's (the draft styles inline).
-function inkOf( e, byKey ) {
+export function inkOf( e, byKey ) {
 	for ( let x = e; x; x = byKey.get( x.parentKey ) ) {
 		const c = declared( x.attrs?.style, 'color' );
 		if ( c ) {
@@ -39,13 +39,13 @@ function inkOf( e, byKey ) {
 	}
 	return null;
 }
-const ground = ( e ) => {
+export const ground = ( e ) => {
 	const r = e.resolved?.[ AT ] ?? {};
 	const image = r[ 'background-image' ] && 'none' !== r[ 'background-image' ] ? r[ 'background-image' ] : null;
 	const colour = r[ 'background-color' ] && ! /^(?:transparent|rgba\(0, 0, 0, 0\))$/.test( r[ 'background-color' ] ) ? r[ 'background-color' ] : null;
 	return image || colour ? { image, colour } : null;
 };
-const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ) ) ? parseFloat( v ) : null );
+export const px = ( v ) => ( /^-?\d*\.?\d+px$/.test( String( v ?? '' ) ) ? parseFloat( v ) : null );
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const MEDIA = /^(?:img|picture|video|image-slot)$/;
 const wordless = ( e, below ) => ! [ e, ...below( e ) ].some( ( x ) => String( x.words ?? '' ).trim() );
@@ -136,6 +136,16 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot } ) {
 		const last = worded( below( card ) ).filter( ( e ) => ! linked( e ) ).at( -1 );
 		last && add( 'drawerCardDescColour', hex( inkOf( last, byKey ) ), `${ last.key } description` );
 	}
+	// The card's link drawn as a filled button (its own ground, the words on it): the drawer paints that link's ground and words in its
+	// own colours; the button's shape (padding, corners) is the button's own tiers (lib/apply-chrome-drawer-grid.mjs::drawerButtonRule).
+	const link = card && below( card ).find( ( e ) => 'a' === e.tag && String( e.words ?? '' ).trim() && ground( e )?.colour );
+	link && add( 'drawerCardLinkBg', hex( ground( link ).colour ), `${ link.key } ground` );
+	link && add( 'drawerCardLinkColour', hex( inkOf( link, byKey ) ), `${ link.key } words` );
+	// The card's picture box where the draft fixes its height (a frame `height: 170px` holding the picture): the drawer copy's fill photo
+	// has no definite height to fill unless told, so it draws blank.
+	const frame = card && below( card ).find( ( e ) => null != px( declared( e.attrs?.style, 'height' ) ) && below( e ).some( ( c ) => MEDIA.test( c.tag ) ) );
+	const held = frame && [ [ 'tablet', '768' ], [ 'mobile', AT ] ].map( ( [ tier, w ] ) => [ tier, frame.box?.[ w ]?.h ?? frame.resolved?.[ w ]?.height ] );
+	held && held.every( ( [ , h ] ) => null != px( typeof h === 'number' ? `${ h }px` : h ) ) && add( 'drawerCardMediaHeight', Object.fromEntries( held.map( ( [ tier, h ] ) => [ tier, typeof h === 'number' ? `${ Math.round( h * 100 ) / 100 }px` : h ] ) ), `${ frame.key } picture frame height`, 'deep' );
 	// The feature card's place: the draft drawing it before the panel's first link group lifts it above the groups (the drawer
 	// copy keeps the panel post's own order unless told).
 	const firstAt = ( block ) => inside.indexOf( at( own( block ) )?.[ 0 ] );
@@ -213,7 +223,7 @@ function drawerBodyRule( ctx ) {
 
 // The drawer skeleton's node for the panel a mega surface owns, and the draft's drawer copy of it: { nodes, panel, tree, order,
 // panelCopy (null when the draft's drawer holds none) }, or null when the surface owns no drawer panel.
-function ownCopy( ctx ) {
+export function ownCopy( ctx ) {
 	const nodes = ctx.skeleton?.find( ( s ) => s.nodes.some( ( n ) => 'sgs/nav-drawer' === n.b ) )?.nodes;
 	const panel = nodes && ownPanel( nodes, ctx.surface );
 	if ( ! panel ) {

@@ -1,0 +1,16 @@
+[
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "const columns = boxes.filter( ( b ) => Math.abs( b.y - boxes[ 0 ].y ) < 1 ).length;", "replace": "const columns = boxes.length;", "why": "every copy is taken to share one row"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "'sgs/gallery' === ctx.block && held > kids.length &&", "replace": "'sgs/gallery' === ctx.block &&", "why": "a gallery drawing every tile is told to show fewer"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "( 'sgs/container' === ctx.block && 'grid' !== ctx.saved?.layout )", "replace": "false", "why": "a stacked container is given grid columns"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "if ( boxes.some( ( b ) => ! b || ! ( b.w > 0 ) ) ) {", "replace": "if ( false ) {", "why": "a copy with no box at a drawer width is laid out from nothing"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "differs( padding, desktop( saved.padding ) ?? {} ) &&", "replace": "true &&", "why": "a button drawn like the desktop one is written the same padding again"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "{ desktop: flatWidth, ...width }", "replace": "width", "why": "a flat border width is replaced by the drawer tiers, losing the desktop width"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "String( e.words ?? '' ).trim().replace( /\\s+/g, ' ' ).toLowerCase() === words );", "replace": "true );", "why": "the button is matched to any link of the copy, not the one with its words"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "null != gap && null != gapHeld && gap !== gapHeld &&", "replace": "null != gap && null != gapHeld &&", "why": "an icon gap equal to the desktop one is written again"},
+	{"file": "lib/apply-chrome-drawer-grid.mjs", "find": "tieredWidth ? { attr: 'borderWidth', value: width, merge: 'deep', what: 'border widths' }", "replace": "tieredWidth ? { attr: 'borderWidth', value: width, what: 'border widths' }", "why": "a tiered width is replaced instead of gaining the drawer tiers"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "link && add( 'drawerCardLinkBg', hex( ground( link ).colour ), `${ link.key } ground` );", "replace": "", "why": "the link's ground is not written"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "'a' === e.tag && String( e.words ?? '' ).trim() && ground( e )?.colour )", "replace": "'a' === e.tag && String( e.words ?? '' ).trim() )", "why": "a link with no ground of its own is given the card link colours"},
+	{"file": "lib/apply-chrome-drawer-look.mjs", "find": "held && held.every( ( [ , h ] ) => null != px( typeof h === 'number' ? `${ h }px` : h ) ) && add( 'drawerCardMediaHeight'", "replace": "held && add( 'drawerCardMediaHeight'", "why": "a picture frame with no height at a drawer width is written"},
+	{"file": "lib/apply-family-chrome.mjs", "find": "...drawerGridRule( ctx ), ", "replace": "", "why": "the chrome family never decides the grid rule"},
+	{"file": "lib/apply-family-chrome.mjs", "find": "...drawerButtonRule( ctx ), ", "replace": "", "why": "the chrome family never decides the button rule"}
+]
