@@ -131,10 +131,7 @@ export default function IconDotPanel( { attributes, setAttributes } ) {
 					}
 				>
 					<ResponsiveControl
-						label={ __(
-							'Distance from the right',
-							'sgs-blocks'
-						) }
+						label={ __( 'Distance from the right', 'sgs-blocks' ) }
 					>
 						{ ( tier ) => (
 							<SgsLengthControl
