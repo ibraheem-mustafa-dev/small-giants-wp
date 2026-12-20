@@ -57,7 +57,7 @@ export function currentSelectors( g ) {
 }
 
 // The bar a current item reveals, in the shape lib/fill-current-indicator.mjs reads: an absolutely positioned childless element at the
-// item's bottom edge (within 8px of it: a border cannot hold the gap, the block draws it at the label's foot), a few px high, in a plain
+// item's bottom edge (within 8px of it; `bottom` is that gap), a few px high, in a plain
 // colour at least 12px wide (a dot or a short dash is not an underline). Returns null for any other element. selector: the current copy of the item;
 // mark: the revealed element's template key.
 export const indicatorOfBar = ( [ itemSel, markN ] ) => {
@@ -73,7 +73,7 @@ export const indicatorOfBar = ( [ itemSel, markN ] ) => {
 	if ( 'absolute' !== b.position || bar.children.length || ! plain || px( b.height ) < 1 || px( b.height ) > 8 || px( b.width ) < 12 || px( b.bottom ) < 0 || px( b.bottom ) > 8 ) {
 		return null;
 	}
-	return { height: px( b.height ), colour, left: px( b.left ), right: px( b.right ), padLeft: px( i.paddingLeft ), padRight: px( i.paddingRight ) };
+	return { height: px( b.height ), colour, left: px( b.left ), right: px( b.right ), bottom: px( b.bottom ), padLeft: px( i.paddingLeft ), padRight: px( i.paddingRight ) };
 };
 
 // Reads the current-item looks at the page's current width: { looks: { [jobId]: [look] }, gaps: [{ ids, reason }] }. groups:

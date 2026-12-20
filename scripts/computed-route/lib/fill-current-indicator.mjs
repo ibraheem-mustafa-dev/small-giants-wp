@@ -1,14 +1,16 @@
 // The underline a draft reveals under the current item of a list (Spec 48 FR-48-81, G131). A draft draws the current page's mark as an
 // element the item's `current` condition shows: an absolutely positioned bar at the item's bottom edge, `height` high, in one colour.
-// lib/fill-current-item.mjs::readCurrentItems reads it as `{ height, colour, left, right, padLeft, padRight }`. A block with a resting bottom
+// lib/fill-current-item.mjs::readCurrentItems reads it as `{ height, colour, left, right, bottom, padLeft, padRight }`. A block with a resting bottom
 // border and a current-state border colour on its items paints the same mark: the item rests with a transparent bottom border of that
 // width, and the current item's border takes the bar's colour. This writes those settings (the resting width, style and colour, then the
 // current colour, and the hover colour held at the resting one) through lib/fill-prop.mjs::resolveProperty, and the scope setting (`label`) where the bar spans the item's text and not its
-// whole box. Returns { writes, unmapped }; a block with no such setting leaves the mark unmapped.
+// whole box. A label's line is the block's own ::after at the link's bottom edge, which no setting lifts: the draft's gap below the bar
+// is written as a scoped rule on it. Returns { writes, unmapped }; a block with no such setting leaves the mark unmapped.
 import { setAttr } from './tree.mjs';
 import { resolveProperty } from './fill-prop.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { hoverChanges } from './fill-hover-cover.mjs';
+import { scopedCssPuts } from './fill-width-gate.mjs';
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const near = ( a, b ) => Math.abs( a - b ) <= 1;
@@ -88,6 +90,14 @@ export function currentIndicatorWrites( { node, ref, rec, target, cal, db, snaps
 	if ( label && ! taken.has( scope ) ) {
 		const { before, after } = setAttr( node, { attr: scope, value: 'label' } );
 		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop: 'border-bottom-color', state: undefined, attr: scope, before, after, widths: [], how: 'fill-current-indicator' } );
+	}
+	// Every link of the list, whichever item is the current one: the last step of the slot, without its position.
+	const part = target.slot.split( /\s*>\s*/ ).at( -1 ).replace( /:nth-of-type\(\d+\)/g, '' );
+	if ( label && planned.length && ind.bottom >= 1 ) {
+		for ( const x of scopedCssPuts( node, { css: `& ${ part }::after { bottom: ${ ind.bottom }px; }`, index: rec.index, why: 'current item line', label: 'Gap under the current item\'s line' } ) ) {
+			const { before, after } = setAttr( node, x );
+			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop: `(scoped css) ${ x.prop }`, attr: x.attr, before, after, widths: [], how: 'fill-current-indicator' } );
+		}
 	}
 	return out;
 }

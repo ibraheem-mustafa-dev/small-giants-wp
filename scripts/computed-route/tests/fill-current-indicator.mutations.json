@@ -70,5 +70,17 @@
 		"find": "hoverChanges( reads, target.id ).has( 'border-bottom-color' ) ? [] :",
 		"replace": "",
 		"why": "the held hover colour is written over a hover that paints the item's own border"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "if ( label && planned.length && ind.bottom >= 1 ) {",
+		"replace": "if ( false ) {",
+		"why": "the bar's gap above the edge is lost"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "if ( label && planned.length && ind.bottom >= 1 ) {",
+		"replace": "if ( ind.bottom >= 1 ) {",
+		"why": "a border across the item takes a rule for a line it does not draw"
 	}
 ]
