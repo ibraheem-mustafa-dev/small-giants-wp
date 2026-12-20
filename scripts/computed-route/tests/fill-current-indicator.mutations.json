@@ -58,5 +58,17 @@
 		"find": "styles?.[ 'border-bottom-width' ] ) > 0 ) ) {",
 		"replace": "styles?.[ 'border-bottom-width' ] ) > 1e9 ) ) {",
 		"why": "an item with its own resting bottom border has it replaced by the bar's"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "...( hoverChanges( reads, target.id ).has( 'border-bottom-color' ) ? [] : [ [ 'border-bottom-color', 'hover', TRANSPARENT ] ] ),",
+		"replace": "",
+		"why": "hovering an item draws the block's default accent line the draft's hover never draws"
+	},
+	{
+		"file": "lib/fill-current-indicator.mjs",
+		"find": "hoverChanges( reads, target.id ).has( 'border-bottom-color' ) ? [] :",
+		"replace": "",
+		"why": "the held hover colour is written over a hover that paints the item's own border"
 	}
 ]

@@ -3,11 +3,12 @@
 // lib/fill-current-item.mjs::readCurrentItems reads it as `{ height, colour, left, right, padLeft, padRight }`. A block with a resting bottom
 // border and a current-state border colour on its items paints the same mark: the item rests with a transparent bottom border of that
 // width, and the current item's border takes the bar's colour. This writes those settings (the resting width, style and colour, then the
-// current colour) through lib/fill-prop.mjs::resolveProperty, and the scope setting (`label`) where the bar spans the item's text and not its
+// current colour, and the hover colour held at the resting one) through lib/fill-prop.mjs::resolveProperty, and the scope setting (`label`) where the bar spans the item's text and not its
 // whole box. Returns { writes, unmapped }; a block with no such setting leaves the mark unmapped.
 import { setAttr } from './tree.mjs';
 import { resolveProperty } from './fill-prop.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
+import { hoverChanges } from './fill-hover-cover.mjs';
 
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 const near = ( a, b ) => Math.abs( a - b ) <= 1;
@@ -56,6 +57,10 @@ export function currentIndicatorWrites( { node, ref, rec, target, cal, db, snaps
 		[ 'border-bottom-style', null, 'solid' ],
 		[ 'border-bottom-color', null, TRANSPARENT ],
 		[ 'border-bottom-color', 'current', ind.colour ],
+		// The block's hover border colour defaults to its accent, so once the item rests with a border, hovering any item would draw
+		// a line the draft's hover never draws: it is held at the resting colour (a hover that equals it prints nothing, and leaves
+		// the current item's own bar in place) unless the draft's hover paints the border itself.
+		...( hoverChanges( reads, target.id ).has( 'border-bottom-color' ) ? [] : [ [ 'border-bottom-color', 'hover', TRANSPARENT ] ] ),
 	];
 	const planned = [];
 	for ( const [ prop, state, value ] of rows ) {

@@ -18,13 +18,14 @@ const cal = ( { withWidth = true } = {} ) => ( { elements: { '': {}, '.sgs-nav-b
 	itemBorderStyle: setting( 'border-style', { forms: [] } ),
 	itemBorderColour: setting( 'border-color' ),
 	itemBorderColourCurrent: setting( 'border-color', { state: 'current' } ),
+	itemBorderColourHover: setting( 'border-color', { state: 'hover' } ),
 } } );
 const bar = ( extra = {} ) => ( { height: 2, colour: 'rgb(216, 202, 80)', left: 16, right: 16, padLeft: 16, padRight: 16, ...extra } );
-export const run = ( { indicator = bar(), withWidth = true, restingBorder = '0px', block = 'sgs/nav-bar-menu' } = {} ) => {
+export const run = ( { indicator = bar(), withWidth = true, restingBorder = '0px', block = 'sgs/nav-bar-menu', hover = [] } = {} ) => {
 	const tree = [ { name: block, attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
 	const reads = {
 		widths: Object.fromEntries( W.map( ( w ) => [ w, { link: { tag: 'a', styles: { 'border-bottom-width': restingBorder, 'border-bottom-color': 'rgb(30, 42, 60)' } } } ] ) ),
-		states: Object.fromEntries( W.map( ( w ) => [ w, { looks: {}, indicators: indicator ? { link: indicator } : {} } ] ) ),
+		states: Object.fromEntries( W.map( ( w ) => [ w, { looks: hover.length ? { link: hover } : {}, indicators: indicator ? { link: indicator } : {} } ] ) ),
 	};
 	const out = fillStates( { tree, nodes: [ { index: 0, name: block, targets: [ { id: 'link', slot: LINK } ] } ], reads, calFor: () => cal( { withWidth } ), db, snapshot } );
 	return { ...out, attrs: tree[ 0 ].attributes };
@@ -108,4 +109,17 @@ test( 'MUST FAIL: a bar as wide as the label is a gap, written as nothing, on a 
 	const r = run( { block: 'sgs/button' } );
 	nothingWritten( r );
 	assert.ok( r.unmapped.some( ( u ) => /has no setting that scopes a border to the label/.test( u.reason ) ) );
+} );
+
+test( 'MUST FAIL: the hover border colour is held at the resting transparent colour, so hovering an item draws no line the draft\'s hover never draws', () => {
+	const r = run();
+	assert.equal( r.attrs.itemBorderColourHover?.desktop ?? r.attrs.itemBorderColourHover, 'transparent' );
+	assert.ok( r.writes.some( ( w ) => 'fill-current-indicator' === w.how && 'itemBorderColourHover' === w.attr && 'hover' === w.state ) );
+} );
+
+test( 'negative control: a hover that paints the item\'s own bottom border keeps the draft\'s colour, not the held transparent one', () => {
+	const gold = 'rgb(216, 202, 80)';
+	const r = run( { hover: [ { states: [ 'hover' ], declared: { 'border-bottom-color': gold }, rendered: { 'border-bottom-color': gold } } ] } );
+	assert.ok( ! r.writes.some( ( w ) => 'fill-current-indicator' === w.how && 'itemBorderColourHover' === w.attr ) );
+	assert.notEqual( r.attrs.itemBorderColourHover?.desktop ?? r.attrs.itemBorderColourHover, 'transparent' );
 } );
