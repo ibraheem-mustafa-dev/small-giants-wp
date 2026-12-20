@@ -22,14 +22,16 @@ final class ButtonPresetCssTest extends TestCase {
 	/**
 	 * Run a PHP snippet with the plugin's helpers loaded and return what it prints.
 	 *
-	 * @param string $code Snippet body (after the includes).
+	 * @param string $code    Snippet body (after the includes).
+	 * @param array  $presets The site's buttonPresets.
 	 */
-	private function run_php( string $code ): string {
+	private function run_php( string $code, array $presets = array() ): string {
 		$root   = dirname( __DIR__, 2 ) . '/';
 		$script = tempnam( sys_get_temp_dir(), 'sgsbp' );
 		file_put_contents(
 			$script,
-			"<?php\ndefine( 'ABSPATH', " . var_export( $root, true ) . " );\ndefine( 'SGS_BLOCKS_PATH', ABSPATH );\n"
+			"<?php\nfunction wp_get_global_settings( \$path = array() ) { \$all = array( 'custom' => array( 'buttonPresets' => " . var_export( $presets, true ) . " ) ); foreach ( (array) \$path as \$key ) { \$all = \$all[ \$key ] ?? array(); } return \$all; }\n"
+			. "define( 'ABSPATH', " . var_export( $root, true ) . " );\ndefine( 'SGS_BLOCKS_PATH', ABSPATH );\n"
 			. "require ABSPATH . 'scripts/qa/lib/wp-stubs.php';\nrequire ABSPATH . 'includes/render-helpers.php';\n"
 			. "require ABSPATH . 'includes/account/helpers-account-look-css.php';\n"
 			. "require ABSPATH . 'includes/woocommerce/commerce-look/writer.php';\n" . $code
@@ -44,8 +46,8 @@ final class ButtonPresetCssTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $attrs Account block attributes.
 	 */
-	private function account( array $attrs ): string {
-		return $this->run_php( 'echo sgs_account_login_look_css( json_decode( ' . var_export( json_encode( $attrs ), true ) . ', true ), ".x" );' );
+	private function account( array $attrs, array $presets = array() ): string {
+		return $this->run_php( 'echo sgs_account_login_look_css( json_decode( ' . var_export( json_encode( $attrs ), true ) . ', true ), ".x" );', $presets );
 	}
 
 	private function assertFullPreset( string $css, string $selector, string $vars ): void {
@@ -75,6 +77,23 @@ final class ButtonPresetCssTest extends TestCase {
 		);
 		$this->assertFullPreset( $css, self::REG, self::FIRST );
 		$this->assertFullPreset( $css, '.x .sgs-account__wc form.woocommerce-EditAccountForm button[type="submit"]', self::FIRST );
+	}
+
+	public function test_the_account_buttons_press_where_the_sites_preset_holds_a_pressed_look(): void {
+		$presses = array( 'primary' => array( 'active-transform' => 'translate(3px,3px)', 'active-shadow' => '0 0 0 #000' ) );
+		$attrs   = array( 'loginButtonStyle' => 'primary', 'registerButtonStyle' => 'secondary', 'loginButtonShadowHover' => '7px 7px 0 0', 'loginButtonShadowColourHover' => '#333' );
+		$css     = $this->account( $attrs, $presses );
+		// `:active` twice weighs more than the button's own hover shadow, which prints later on the same selector.
+		$this->assertStringContainsString( self::LOGIN . ':active:active{transform:var(' . self::FIRST . 'active-transform);box-shadow:var(' . self::FIRST . 'active-shadow);', $css, 'MUST FAIL: the sign-in button presses' );
+		$this->assertStringContainsString( '@media(prefers-reduced-motion:reduce){' . self::LOGIN . ':active:active{transform:none;}}', $css, 'MUST FAIL: no movement under reduced motion' );
+		$this->assertStringNotContainsString( self::REG . ':active', $css, 'a preset with no pressed look prints none' );
+		$this->assertStringNotContainsString( ':active', $this->account( $attrs ), 'a site whose presets hold no pressed look prints none' );
+	}
+
+	public function test_every_selector_of_a_list_presses(): void {
+		$css = $this->run_php( 'echo sgs_button_preset_css( ".a, .b", "primary" );', array( 'primary' => array( 'active-shadow' => 'none' ) ) );
+		$this->assertStringContainsString( '.a:active:active{box-shadow:', $css, 'MUST FAIL' );
+		$this->assertStringContainsString( '.b:active:active{box-shadow:', $css, 'MUST FAIL' );
 	}
 
 	public function test_nothing_prints_without_a_preset(): void {

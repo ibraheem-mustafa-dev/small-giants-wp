@@ -27,6 +27,11 @@
  * underline stays. The line sits on the content box, so a link padded out to a 44px
  * touch target (business-info's) draws it under its text, not under the padding.
  *
+ * Links in page text also carry the theme-wide sliding line of `assets/css/extensions.css`, whose resting rule takes any
+ * underline off at a higher specificity than a block's own rule. That rule reads two custom properties every mode here sets on the link:
+ * `--sgs-link-line` (the line this setting wants, at rest for 'always', on hover and focus for 'hover') and
+ * `--sgs-link-slide` (the sliding line's height: 0, so a link with its own underline setting never shows two lines).
+ *
  * Canvas twin: `src/utils/link-underline.js::linkUnderlinePreviewCss`.
  *
  * @package SGS\Blocks
@@ -76,8 +81,11 @@ if ( ! function_exists( 'sgs_link_underline_css' ) ) {
 		$hsuf       = '' === $hover_host ? '' : ' a';
 		// Forced-colours mode paints links in the system colour only: the line comes back at rest.
 		$forced = '@media (forced-colors: active){' . $link . '{text-decoration:underline;}}';
+		// What the page-wide sliding line reads (assets/css/extensions.css).
+		$page = $link . '{--sgs-link-slide:0;' . ( 'always' === $mode ? '--sgs-link-line:underline;' : '' ) . '}'
+			. ( 'hover' === $mode ? sgs_hover_state_rules( $hs, '--sgs-link-line:underline', $hf, $hsuf ) : '' );
 		if ( 'none' === $mode ) {
-			return $link . '{text-decoration:none;}' . $forced;
+			return $page . $link . '{text-decoration:none;}' . $forced;
 		}
 
 		$thickness    = sgs_css_length_value( (string) ( $attributes[ sgs_typography_attr( $prefix, 'LinkUnderlineThickness' ) ] ?? '' ) );
@@ -87,7 +95,7 @@ if ( ! function_exists( 'sgs_link_underline_css' ) ) {
 
 		if ( 'always' === $mode || 'hover' === $mode ) {
 			// Longhands only: the `text-decoration` shorthand would reset the colour and thickness beside it.
-			$css = $link . '{text-decoration-line:' . ( 'always' === $mode ? 'underline' : 'none' ) . ';'
+			$css = $page . $link . '{text-decoration-line:' . ( 'always' === $mode ? 'underline' : 'none' ) . ';'
 				. ( '' !== $thickness ? 'text-decoration-thickness:' . $thickness . ';' : '' )
 				. ( '' !== $colour ? 'text-decoration-color:' . $colour . ';' : '' )
 				. ( '' !== $offset ? 'text-underline-offset:' . $offset . ';' : '' ) . '}';
@@ -108,7 +116,7 @@ if ( ! function_exists( 'sgs_link_underline_css' ) ) {
 
 		$line = $link . $paint;
 		// With a paint target the link itself only drops its text underline; the line is drawn on the target.
-		$css  = '' === $paint ? '' : $link . '{text-decoration:none;}';
+		$css  = $page . ( '' === $paint ? '' : $link . '{text-decoration:none;}' );
 		$css .= $line . '{' . ( '' === $paint ? 'text-decoration:none;' : '' ) . 'background-image:linear-gradient(' . $ink . ',' . $ink . ');'
 			. 'background-repeat:no-repeat;background-origin:content-box;background-position:0 100%;background-size:0 ' . $size . ';'
 			. 'transition:background-size var(--wp--custom--link-sweep--duration, 0.25s) var(--wp--custom--easing--ease-out, ease-out);}';

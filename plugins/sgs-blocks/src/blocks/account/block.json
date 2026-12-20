@@ -157,6 +157,8 @@
 					"showWhen": [],
 					"showWhenNote": "The sign-in form always prints its submit button.",
 					"part": "loginButton",
+					"presetOmits": [ "padding", "font-size", "min-height" ],
+					"presetOmitsNote": "The style chosen for this button prints through sgs_button_preset_css, which leaves these three to the button's own settings.",
 					"label": "Sign in button (and the other form buttons with the all-forms scope)"
 				},
 				{
@@ -164,6 +166,8 @@
 					"showWhen": [],
 					"showWhenNote": "Prints only where WooCommerce registration is on: a site setting the editor cannot read, so it is offered.",
 					"part": "registerButton",
+					"presetOmits": [ "padding", "font-size", "min-height" ],
+					"presetOmitsNote": "The style chosen for this button prints through sgs_button_preset_css, which leaves these three to the button's own settings.",
 					"label": "Create account button (account form)"
 				}
 			],

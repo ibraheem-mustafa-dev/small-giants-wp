@@ -46,6 +46,8 @@ export const BOX_VALUE_SHAPES = [ 'sides', 'corners', 'device_sides', 'device_co
 export const validRowType = ( type ) =>
 	'string' === type || 'object' === type || ( Array.isArray( type ) && 2 === type.length && type.includes( 'string' ) && type.includes( 'object' ) );
 
+// The look roles of a button preset (`settings.custom.buttonPresets.<variant>`) a button may leave to its own settings.
+const PRESET_ROLES = [ 'padding', 'font-size', 'min-height' ];
 const PREFIX_RE = /^[a-z][A-Za-z0-9]*$/;
 const PART_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 // A part is the database's `css_element`: kebab-case, or lowerCamelCase where the block names its element so (sgs/account's `loginButton`).
@@ -215,6 +217,11 @@ export function declaredButtons( block, registry ) {
 			if ( only && entry?.prefix !== only ) {
 				problems.push( `${ at } names the "${ group }" group, which is only for a button with prefix "${ only }" (${ JSON.stringify( entry?.prefix ) })` );
 			}
+		}
+		// `presetOmits` (optional) names the preset roles the block's own render leaves out on this button, so the clone keeps the
+		// button's own value for them (scripts/computed-route/lib/fill-preset.mjs::matchPreset).
+		if ( undefined !== entry?.presetOmits && ( ! Array.isArray( entry.presetOmits ) || ! entry.presetOmits.length || entry.presetOmits.some( ( k ) => ! PRESET_ROLES.includes( k ) ) ) ) {
+			problems.push( `${ at } needs "presetOmits" as a list of preset roles (${ PRESET_ROLES.join( ', ' ) })` );
 		}
 		checkShowWhen( entry, at, block?.attributes, problems );
 		checkArrowRow( entry, at, groups, block?.attributes, problems );

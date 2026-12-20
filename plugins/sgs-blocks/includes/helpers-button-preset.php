@@ -1,6 +1,6 @@
 <?php
 /**
- * One button preset as scoped CSS: the resting look, the hover colours, the hover lift and the timing.
+ * One button preset as scoped CSS: the resting look, the hover colours, the hover lift, the pressed look and the timing.
  *
  * WooCommerce's buttons are plain `<button>` and `.wp-element-button` elements, not `sgs/button`, so
  * `Sgs_Button_Hover_Parts` and the button stylesheet never reach them. Every place that paints a WooCommerce button from
@@ -161,6 +161,12 @@ if ( ! function_exists( 'sgs_button_preset_css' ) ) {
 		$lift = 'transform:var(' . $v . 'hover-lift,translateY(-3px));scale:var(' . $v . 'hover-scale,none);rotate:var(' . $v . 'hover-rotate,none);';
 		$css .= function_exists( 'sgs_hover_guarded_rule' ) ? sgs_hover_guarded_rule( $hover, $lift ) : $hover . '{' . $lift . '}';
 		$css .= '@media (prefers-reduced-motion: reduce){' . $selector . '{transition:none;}' . $hover . '{transform:none;scale:none;rotate:none;}}';
+		// The pressed look, where the site's preset (else its `default` preset) sets one; nothing otherwise. `:active` is doubled so the press
+		// beats the hover rules printed here and the caller's own hover shadow, which prints later on the same selector.
+		require_once __DIR__ . '/helpers-button-press.php';
+		foreach ( explode( ',', $selector ) as $one ) {
+			$css .= sgs_button_press_rule_for( trim( $one ) . ':active', $preset, '', true );
+		}
 		return $css;
 	}
 }

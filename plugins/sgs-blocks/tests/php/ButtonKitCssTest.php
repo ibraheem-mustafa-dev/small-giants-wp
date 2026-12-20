@@ -213,12 +213,13 @@ final class ButtonKitCssTest extends TestCase {
 	public function test_the_preset_helper_output_is_unchanged_for_its_existing_callers(): void {
 		// Length and md5 of what each call prints: what it printed before the outline argument existed (origin/main's
 		// helper), plus the hover-on-touch contract's `.sgs-pressed` touch half before each guarded hover member (Spec 38A
-		// FR-38A-17; the colour hover, unguarded before, now carries the guard too).
+		// FR-38A-17; the colour hover, unguarded before, now carries the guard too), plus the pressed look where the preset holds one
+		// (primary here; secondary holds none and prints as before).
 		$pinned = array(
-			array( array( '.x', 'primary' ), 2411, 'c5f3722b3704a5e4ceb56c34e3a6ff2a' ),
+			array( array( '.x', 'primary' ), 2717, 'e72646a771a22252975f9643e2d177c5' ),
 			array( array( '.x', 'secondary' ), 2473, '2b960b6acfc8fc61734e58705ba538be' ),
-			array( array( '.x', 'primary', false ), 1807, '84d83c0bc1f12be8f7d63b5009ca1c11' ),
-			array( array( '.x', 'primary', true, false ), 1980, '6b23849fee2576fcfde36232f16687cb' ),
+			array( array( '.x', 'primary', false ), 2113, 'b3f31d32ff85b2c8abfed28d3f61e8e9' ),
+			array( array( '.x', 'primary', true, false ), 2286, 'd137b9f3bf0dafddc4033af31272ed73' ),
 			array( array( '.x,.y', 'secondary' ), 2611, 'ab7ef7c7d2781c94ebc91364550a7b31' ),
 			array( array( '.x', 'outline' ), 0, md5( '' ) ),
 			array( array( '.x', 'nope' ), 0, md5( '' ) ),

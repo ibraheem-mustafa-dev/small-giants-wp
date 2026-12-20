@@ -59,8 +59,16 @@ export function linkUnderlinePreviewCss(
 	const link = `${ selector } a`;
 	// Forced-colours mode paints links in the system colour only: the line comes back at rest.
 	const forced = `@media (forced-colors: active){${ link }{text-decoration:underline;}}`;
+	// What the page-wide sliding line reads (assets/css/extensions.css).
+	const page =
+		`${ link }{--sgs-link-slide:0;${
+			'always' === mode ? '--sgs-link-line:underline;' : ''
+		}}` +
+		( 'hover' === mode
+			? `${ link }:hover,${ link }:focus-visible{--sgs-link-line:underline;}`
+			: '' );
 	if ( 'none' === mode ) {
-		return `${ link }{text-decoration:none;}${ forced }`;
+		return `${ page }${ link }{text-decoration:none;}${ forced }`;
 	}
 	const size = thickness ? bareLength( thickness ) : '';
 	const gap = offset ? bareLength( offset ) : '';
@@ -68,6 +76,7 @@ export function linkUnderlinePreviewCss(
 	const inkHover = colourVar( colourHover ) || '';
 	if ( 'always' === mode || 'hover' === mode ) {
 		const rest =
+			page +
 			`${ link }{text-decoration-line:${
 				'always' === mode ? 'underline' : 'none'
 			};` +
@@ -96,6 +105,7 @@ export function linkUnderlinePreviewCss(
 	const sweep = size || 'var(--wp--custom--link-sweep--thickness, 1px)';
 	const line = ink || 'currentColor';
 	return (
+		page +
 		`${ link }{text-decoration:none;background-image:linear-gradient(${ line },${ line });background-repeat:no-repeat;background-origin:content-box;` +
 		`background-position:0 100%;background-size:0 ${ sweep };transition:background-size var(--wp--custom--link-sweep--duration, 0.25s) var(--wp--custom--easing--ease-out, ease-out);}` +
 		`${ link }:dir(rtl){background-position:100% 100%;}` +

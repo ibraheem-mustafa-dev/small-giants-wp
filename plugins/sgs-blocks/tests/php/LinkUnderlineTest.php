@@ -118,4 +118,19 @@ final class LinkUnderlineTest extends TestCase {
 
 		$this->assertMatchesRegularExpression( '/\.wp-block-sgs-quote__attribution a\{text-decoration-line:none;text-decoration-color:#FFFAF0;\}/', $out['css'] );
 	}
+
+	public function test_every_mode_tells_the_page_wide_sliding_line_to_stand_down(): void {
+		foreach ( array( 'none', 'always', 'hover', 'sweep' ) as $mode ) {
+			$this->assertMatchesRegularExpression( '/ a\{--sgs-link-slide:0;/', $this->text( array( 'linkUnderline' => $mode ) )['css'], $mode );
+		}
+		$this->assertStringNotContainsString( '--sgs-link-', $this->text( array( 'linkUnderlineThickness' => '2px' ) )['css'], 'unset: the theme keeps its own line' );
+		$this->assertMatchesRegularExpression( '/ a\{--sgs-link-slide:0;--sgs-link-line:underline;\}/', $this->text( array( 'linkUnderline' => 'always' ) )['css'], 'at rest' );
+		$hover = $this->text( array( 'linkUnderline' => 'hover' ) )['css'];
+		$this->assertMatchesRegularExpression( '/ a\{--sgs-link-slide:0;\}/', $hover );
+		$this->assertMatchesRegularExpression( '/ a:hover\{--sgs-link-line:underline;?\}/', $hover );
+		$this->assertMatchesRegularExpression( '/ a:focus-visible\{--sgs-link-line:underline;?\}/', $hover );
+		foreach ( array( 'none', 'sweep' ) as $mode ) {
+			$this->assertStringNotContainsString( '--sgs-link-line', $this->text( array( 'linkUnderline' => $mode ) )['css'], $mode );
+		}
+	}
 }

@@ -74,6 +74,13 @@
 		text-decoration: none;
 	}
 
+	/* A block's link underline setting (includes/helpers-link-underline.php) puts
+	 * its own line back on a text link, and takes the sliding one away below. */
+	.entry-content p a:not([class*="sgs-"]),
+	.entry-content li a:not(.wp-block-button__link):not([class*="sgs-"]) {
+		text-decoration-line: var(--sgs-link-line, none);
+	}
+
 	.wp-block-navigation-item__content::after,
 	.sgs-text-link::after,
 	.entry-content p a:not([class*="sgs-"])::after,
@@ -81,7 +88,7 @@
 		content: '';
 		position: absolute;
 		width: 100%;
-		height: 1px;
+		height: var(--sgs-link-slide, 1px);
 		bottom: 0;
 		left: 0;
 		background-color: currentColor;

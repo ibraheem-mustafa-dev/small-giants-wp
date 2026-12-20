@@ -54,7 +54,10 @@ describe( 'linkUnderlinePreviewCss', () => {
 
 	it( 'restores the underline in forced-colours mode for none and hover, and the sweep uses the easing token', () => {
 		const forced = `@media (forced-colors: active){${ SEL } a{text-decoration:underline;}}`;
-		expect( linkUnderlinePreviewCss( SEL, { mode: 'none' } ) ).toBe( `${ SEL } a{text-decoration:none;}${ forced }` );
+		expect( linkUnderlinePreviewCss( SEL, { mode: 'none' } ) ).toBe( `${ SEL } a{--sgs-link-slide:0;}${ SEL } a{text-decoration:none;}${ forced }` );
+		expect( linkUnderlinePreviewCss( SEL, { mode: 'always' } ) ).toContain( `${ SEL } a{--sgs-link-slide:0;--sgs-link-line:underline;}` );
+		expect( linkUnderlinePreviewCss( SEL, { mode: 'hover' } ) ).toContain( `${ SEL } a{--sgs-link-slide:0;}${ SEL } a:hover,${ SEL } a:focus-visible{--sgs-link-line:underline;}` );
+		expect( linkUnderlinePreviewCss( SEL, { mode: 'sweep' } ) ).toContain( `${ SEL } a{--sgs-link-slide:0;}` );
 		expect( linkUnderlinePreviewCss( SEL, { mode: 'hover' } ) ).toContain( `@media (forced-colors: active){${ SEL } a{text-decoration-line:underline;}}` );
 		const sweep = linkUnderlinePreviewCss( SEL, { mode: 'sweep' } );
 		expect( sweep ).toContain( 'var(--wp--custom--easing--ease-out, ease-out);}' );

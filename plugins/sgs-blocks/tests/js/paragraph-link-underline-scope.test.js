@@ -14,3 +14,10 @@ test( 'every paragraph link selector excludes SGS-classed links', () => {
 	expect( selectors.length ).toBeGreaterThanOrEqual( 3 );
 	selectors.forEach( ( selector ) => expect( selector ).toContain( ':not([class*="sgs-"])' ) );
 } );
+
+test( 'a block\'s own underline setting puts its line back on a text link and takes the sliding one away', () => {
+	const reset = /\.entry-content p a:not\(\[class\*="sgs-"\]\),\s*\.entry-content li a[^{]*\{\s*text-decoration-line: var\(--sgs-link-line, none\);/;
+	expect( css ).toMatch( reset );
+	const slide = css.match( /\.entry-content p a:not\(\[class\*="sgs-"\]\)::after,[^{]*\{([^}]*)\}/ );
+	expect( slide[ 1 ] ).toContain( 'height: var(--sgs-link-slide, 1px);' );
+} );
