@@ -129,6 +129,17 @@ export function laysOutPart( { readSlot, home, prop = null, targets = [], readAt
 	} );
 }
 
+// The slots a property placing children is asked of, the parts that hold the read element's own children first (laysOutPart: the
+// draft's <nav> lays out the links the block draws inside its bar). Without that order the first part calibration lists with a
+// setting for the property takes the value: the menu's 2px gap landed on the bars of its burger icon.
+export function childHoldersFirst( slots, { readSlot, prop, targets = [], readAt = () => null, parentOf = null } ) {
+	if ( ! CHILD_LAYOUT.includes( prop ) || slots.length < 2 ) {
+		return slots;
+	}
+	const holds = slots.map( ( slot ) => laysOutPart( { readSlot, home: LOOSE( slot ), prop, targets, readAt, parentOf } ) );
+	return [ ...slots.filter( ( _, i ) => holds[ i ] ), ...slots.filter( ( _, i ) => ! holds[ i ] ) ];
+}
+
 // The properties that switch a box's layout mode: the mode of the element read is that element's own, so a block's root or
 // wrapper setting for one is written only from the root's own element or one calibration measured the setting painting.
 const LAYOUT_MODE = [ 'display' ];
@@ -224,7 +235,10 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	const here = at( readSlot );
 	const part = at( home );
 	const shown = WIDTHS.filter( ( w ) => rendered( cal, readSlot, w ) && rendered( cal, home, w ) );
-	const unstyled = ( w ) => String( here[ w ] ).trim() === initialOf( prop ) && ! [ readSlot, home ].some( ( s ) => calibratedContext( cal, s, w )?.own?.includes( prop ) );
+	// A gap's initial `normal` is kept as 0px in the default paint (lib/fill-prop.mjs::defaultPaint): a menu and its burger icon that
+	// both set no gap are two unstyled boxes too.
+	const isInitial = ( v ) => v === initialOf( prop ) || ( /gap$/.test( prop ) && '0px' === v );
+	const unstyled = ( w ) => isInitial( String( here[ w ] ).trim() ) && ! [ readSlot, home ].some( ( s ) => calibratedContext( cal, s, w )?.own?.includes( prop ) );
 	// No shown width (every() of none) is unstyled at every width, so it pairs nothing.
 	if ( shown.every( ( w ) => undefined !== here[ w ] && here[ w ] === part[ w ] ) && ! shown.every( unstyled ) ) {
 		return null;

@@ -84,3 +84,19 @@ test( 'negative control: one named link stays unpaired when a child is another t
 	assert.match( oneAsk( { parentOf: pairing.draftParents( { elements: fiveLinks().elements.map( ( { tag, ...e } ) => e ) } ) } ) ?? '', /^unpaired-part/, 'no tag, no evidence the children are alike' );
 	assert.match( oneAsk( { attr: 'flexWrap', prop: 'justify-content', value: 'space-between' } ) ?? '', /^unpaired-part/, 'a distributing property is still never the part\'s' );
 } );
+
+test( 'MUST FAIL: a gap read on the nav is asked of the bar that holds its links before the burger icon, whatever order calibration lists them in', () => {
+	const ctx = { readSlot: '', prop: 'column-gap', targets: navTargets, readAt: ( id, w ) => ( 1440 === w ? navReads()[ id ] : null ), parentOf: pairing.draftParents?.( navInventory ) };
+	assert.deepEqual( pairing.childHoldersFirst?.( [ ICON, BURGER, BAR ], ctx ), [ BAR, ICON, BURGER ] );
+	assert.deepEqual( pairing.childHoldersFirst?.( [ ICON, BURGER, BAR ], { ...ctx, prop: 'width' } ), [ ICON, BURGER, BAR ], 'a box property keeps its order' );
+	assert.deepEqual( pairing.childHoldersFirst?.( [ ICON, BURGER, BAR ], { ...ctx, parentOf: null } ), [ ICON, BURGER, BAR ], 'nothing shown to hold the links keeps the order' );
+} );
+
+test( 'MUST FAIL: a menu and its burger icon that both set no gap are two unstyled boxes, not one', () => {
+	const shown = ( gap, extra = {} ) => Object.fromEntries( [ 375, 768, 1440 ].map( ( w ) => [ w, { 'column-gap': gap, display: 'flex', _parentDisplay: 'flex', ...extra } ] ) );
+	const gapCal = ( here, part ) => ( { settings: { burgerBarGap: { slot: ICON, slots: [ ICON ], property: 'gap' }, burgerIconWidth: { slot: ICON, slots: [ ICON ], property: 'width' }, gap: { slot: BAR, slots: [ BAR ], property: 'gap' } }, elements: { '': here, [ BAR ]: shown( '8px' ), [ ICON ]: part } } );
+	const gapAsk = ( here, part ) => navAsk( { attr: 'burgerBarGap', cal: gapCal( here, part ) } );
+	assert.match( gapAsk( shown( 'normal' ), shown( 'normal' ) ) ?? '', /^unpaired-part/ );
+	assert.equal( gapAsk( shown( '6px' ), shown( '6px' ) ), null, 'the same set gap on both is the same box' );
+	assert.equal( gapAsk( shown( '0px', { '_own:column-gap': true } ), shown( '0px' ) ), null, 'a 0 the block\'s stylesheet sets is evidence' );
+} );

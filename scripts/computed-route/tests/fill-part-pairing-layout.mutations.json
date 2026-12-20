@@ -52,5 +52,23 @@
 		"find": "const DISTRIBUTION = [ 'justify-content', 'align-content' ];",
 		"replace": "const DISTRIBUTION = [ 'align-content' ];",
 		"why": "justify-content is not a distributing property"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "return [ ...slots.filter( ( _, i ) => holds[ i ] ), ...slots.filter( ( _, i ) => ! holds[ i ] ) ];",
+		"replace": "return slots;",
+		"why": "the burger icon is asked before the bar that holds the links"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "if ( ! CHILD_LAYOUT.includes( prop ) || slots.length < 2 ) {",
+		"replace": "if ( slots.length < 2 ) {",
+		"why": "a box property is reordered by who holds the children"
+	},
+	{
+		"file": "lib/fill-part-pairing.mjs",
+		"find": "|| ( /gap$/.test( prop ) && '0px' === v )",
+		"replace": "",
+		"why": "two unset gaps pair two different boxes"
 	}
 ]

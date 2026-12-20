@@ -10,7 +10,7 @@ import { sameAlignment } from './css-equivalence/keywords.mjs';
 import { extraProps, usedValueDrafts, USED_VALUE } from './fill-declared.mjs';
 import { FLUID_WIDTHS } from './fill-values.mjs';
 import { INHERITED, resolveProperty, notPainted, undeclaredInitial, defaultPaint, gapPaintsNothing, cloneGapPaints, cloneGapBaseline, flexOnlyPaintsNothing, calibratedContext } from './fill-prop.mjs';
-import { draftParents, rootPartFor, unpairedPart, statesInitialOnly } from './fill-part-pairing.mjs';
+import { childHoldersFirst, draftParents, rootPartFor, unpairedPart, statesInitialOnly } from './fill-part-pairing.mjs';
 import { gateFor, carriedFor, partSwitchFor } from './fill-fixture.mjs';
 import { fillEquivalent } from './fill-equivalents.mjs';
 import { gapAsChildMargin } from './fill-gap-margin.mjs';
@@ -488,7 +488,10 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			}
 		}
 		const fluid = fluidSamples( st, target, layer, prop );
-		const alternates = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );
+		// The draft elements this one's parts are judged by (lib/fill-part-pairing.mjs): the node's targets, their reads and the draft's parents.
+		const pairing = { targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null };
+		const asked = layer ? [] : textPartFirst( cal, prop, alternateSlots( cal, prop, draft, rec.targets.map( ( t ) => t.slot ), target.slot ), target.slot, st.flat[ rec.index ].attributes, rec.targets.map( ( t ) => t.slot ) );
+		const alternates = childHoldersFirst( asked, { ...pairing, readSlot: target.slot, prop } );
 		// The draft's value of a property on another of the node's elements, read at its calibrated slot (a per-device mode is
 		// checked against all of them, lib/resolve.mjs::resolveDiscovered `drawnAt`); a painted layer is judged alone.
 		const drawnAt = layer ? null : ( at, p, w ) => {
@@ -551,7 +554,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 				draft = Object.fromEntries( Object.entries( draft ).filter( ( [ w ] ) => ! g.widths.includes( Number( w ) ) ) );
 			}
 			// A setting of a part is written only from the element paired to that part (lib/fill-part-pairing.mjs).
-			const unpaired = target.paired ? [] : res.writes.map( ( w ) => ( { w, why: unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), targets: rec.targets, readAt: ( id, x ) => st.reads.widths?.[ x ]?.[ id ], parentOf: st.inventory ? ( st.parentOf ??= draftParents( st.inventory ) ) : null } ) } ) ).filter( ( x ) => x.why );
+			const unpaired = target.paired ? [] : res.writes.map( ( w ) => ( { w, why: unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } ) ).filter( ( x ) => x.why );
 			if ( unpaired.length ) {
 				unpaired.forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why, refusedAttrs: [ x.w.attr ] } ) );
 				res.writes = res.writes.filter( ( w ) => ! unpaired.some( ( x ) => x.w === w ) );
