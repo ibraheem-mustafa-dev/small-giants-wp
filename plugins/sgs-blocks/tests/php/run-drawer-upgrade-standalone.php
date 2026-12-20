@@ -224,16 +224,10 @@ $css = sgs_mega_panel_drawer_shell_css(
 );
 ok( false !== strpos( $css, $panel . '{border-radius:22px;padding-top:14px;}' ), 'mega shell: radius and padding on the drawer copy' );
 ok( false !== strpos( $css, $row . '{border-radius:14px;}' ) && false !== strpos( $css, ':has(:focus-visible){background-color:#123456}' ), 'mega rows: radius, and the hover fill also on keyboard focus' );
-ok( '' === sgs_mega_panel_drawer_card_box_decls( array() ), 'mega card box: unset emits nothing' );
-ok(
-	'border-radius:16px;padding:14px;' === sgs_mega_panel_drawer_card_box_decls(
-		array(
-			'drawerCardRadius'  => '16px',
-			'drawerCardPadding' => '14px',
-		)
-	),
-	'mega card box: radius and padding outside compact mode'
-);
+$border = sgs_mega_panel_drawer_card_border( array(), $aside, false );
+ok( array() === array_filter( $border ), 'mega card: no radius set emits nothing' );
+$border = sgs_mega_panel_drawer_card_border( array( 'drawerCardRadius' => '16px' ), $aside, false );
+ok( false !== strpos( implode( ';', $border['radius'] ), 'radius' ) && false !== strpos( implode( ';', $border['radius'] ), '16px' ) && array() === $border['colour'], 'mega card: the radius alone, with no border colour, outside compact mode' );
 $css = sgs_mega_panel_drawer_stacked_css( array( 'drawerCardRadius' => '16px' ), $aside, '' );
 ok( false !== strpos( $css, $aside . ' > :nth-child(2):not(.sgs-block-link-overlay)' ), 'stacked-overlay: the tag sits over the image corner' );
 ok( false !== strpos( $css, ' .sgs-button{display:inline-flex;' ) && false !== strpos( $css, 'width:40px;height:40px;' ) && false !== strpos( $css, '.sgs-button__label{position:absolute;width:1px;' ), 'stacked-overlay: the link is a 40px circle whose label stays for screen readers' );
