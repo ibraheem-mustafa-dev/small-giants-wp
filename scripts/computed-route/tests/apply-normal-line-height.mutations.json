@@ -58,5 +58,23 @@
 		"find": "drafts: col( dReal, 'field', prop ), lives: col( lReal, 'field', prop )",
 		"replace": "drafts: col( d.fields, 'field', prop ), lives: col( l.fields, 'field', prop )",
 		"why": "the honeypot input speaks for the draft's and the live page's field looks"
+	},
+	{
+		"file": "lib/fill-normal-keywords.mjs",
+		"find": "probe.textContent = `Hg${ own }`;",
+		"replace": "probe.textContent = 'Hg';",
+		"why": "the line box at normal is measured without the element's own words"
+	},
+	{
+		"file": "lib/fill-normal-keywords.mjs",
+		"find": ".filter( ( n ) => 3 === n.nodeType )",
+		"replace": "",
+		"why": "a fallback glyph in a child element is counted in the parent's line box"
+	},
+	{
+		"file": "lib/fill-read-collect.mjs",
+		"find": "\t\t\tprobe.textContent = `Hg${ own }`;",
+		"replace": "\t\t\tprobe.textContent = 'Hg';",
+		"why": "Fill's draft read measures the line box without the element's own words"
 	}
 ]

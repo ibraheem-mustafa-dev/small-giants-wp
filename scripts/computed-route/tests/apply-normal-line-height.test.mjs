@@ -115,3 +115,30 @@ test( 'MUST FAIL: the honeypot input is no field of the draft or the live page: 
 	const items = form.decide( { ...ctx, draft: at( { probes: { fields: fields( 'rgb(255, 0, 0)' ), steps: 1, focus: null, consent: null } } ), live: at( { probes: { fields: fields( 'rgb(0, 0, 255)' ), steps: 1, focus: null, consent: null } } ) } );
 	assert.deepEqual( items.filter( ( i ) => /field-input/.test( i.prop ) || /different values/.test( i.why ?? '' ) ), [] );
 } );
+
+test( 'MUST FAIL: the line box at normal is measured with the element\'s own words, so a glyph drawn from a fallback font counts', () => {
+	// The fake probe is as tall as its words: 15px in the element's font, 17px where an arrow comes from a taller fallback font.
+	const probe = { style: { cssText: '', setProperty() {} }, textContent: '', getBoundingClientRect() {
+		return { height: /↗/.test( this.textContent ) ? 17 : 15 };
+	}, remove() {} };
+	globalThis.document = { createElement: () => probe, body: { appendChild() {} } };
+	globalThis.getComputedStyle = ( el ) => ( { lineHeight: el.lh, getPropertyValue: () => '13px' } );
+	const words = ( text ) => ( { lh: 'normal', childNodes: [ { nodeType: 3, textContent: text }, { nodeType: 1, textContent: ' ↗ in a child' } ] } );
+	try {
+		assert.equal( normalLineBox( words( '8 reviews on Trustpilot ↗' ) ), 17 );
+		// Negative control: words the font draws itself, and a fallback glyph only in a child element (it is read with its own font).
+		assert.equal( normalLineBox( words( '8 reviews on Trustpilot' ) ), 15 );
+	} finally {
+		delete globalThis.document;
+		delete globalThis.getComputedStyle;
+	}
+} );
+
+test( 'MUST FAIL: Fill\'s draft read measures the line box at normal with the same sample as normalLineBox', async () => {
+	const fs = await import( 'node:fs' );
+	const sample = ( src ) => src.match( /probe\.textContent = [^;]+;/g ) || [];
+	const shared = sample( normalLineBox.toString() );
+	const read = sample( fs.readFileSync( new URL( '../lib/fill-read-collect.mjs', import.meta.url ), 'utf8' ) );
+	assert.equal( shared.length, 1 );
+	assert.ok( read.includes( shared[ 0 ] ), `fill-read-collect.mjs samples ${ read.join( ' | ' ) }, normalLineBox ${ shared[ 0 ] }` );
+} );

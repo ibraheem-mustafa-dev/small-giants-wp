@@ -14,7 +14,7 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 export const NORMAL_KEYWORD_PROPS = [ 'letter-spacing', 'line-height' ];
 
 // In page (it holds everything it uses, so a page.evaluate can carry its source): where the element's line-height computes to
-// normal, the px height of one line box of its font at normal, else null. Fill's draft read (lib/fill-read-collect.mjs) and the
+// normal, the px height of one line box of its font at normal holding its own words, else null. Fill's draft read (lib/fill-read-collect.mjs) and the
 // applier's probes (lib/apply-probes.mjs) both read it, so the two stages write the same value for the same `normal`.
 export function normalLineBox( el ) {
 	const cs = getComputedStyle( el );
@@ -26,7 +26,10 @@ export function normalLineBox( el ) {
 	for ( const p of [ 'font-family', 'font-size', 'font-weight', 'font-style', 'font-stretch', 'font-variant', 'font-feature-settings', 'font-variation-settings', 'font-optical-sizing' ] ) {
 		probe.style.setProperty( p, cs.getPropertyValue( p ) );
 	}
-	probe.textContent = 'Hg';
+	// The element's own words join the sample: a glyph its font lacks (an arrow drawn from a fallback font) can make the line box taller
+	// than the font's own, and the draft's line is as tall as its words make it.
+	const own = ( el.childNodes ? [ ...el.childNodes ] : [] ).filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( '' ).replace( /\s+/g, ' ' ).trim();
+	probe.textContent = `Hg${ own }`;
 	document.body.appendChild( probe );
 	const lh = probe.getBoundingClientRect().height;
 	probe.remove();

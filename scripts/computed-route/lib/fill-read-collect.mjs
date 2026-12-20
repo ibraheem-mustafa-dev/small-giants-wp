@@ -186,7 +186,9 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			for ( const p of [ 'font-family', 'font-size', 'font-weight', 'font-style', 'font-stretch', 'font-variant', 'font-feature-settings', 'font-variation-settings', 'font-optical-sizing' ] ) {
 				probe.style.setProperty( p, lineCs.getPropertyValue( p ) );
 			}
-			probe.textContent = 'Hg';
+			// The same sample as lib/fill-normal-keywords.mjs::normalLineBox: the element's own words, whose fallback glyphs can make the line taller.
+			const own = [ ...el.childNodes ].filter( ( n ) => 3 === n.nodeType ).map( ( n ) => n.textContent ).join( '' ).replace( /\s+/g, ' ' ).trim();
+			probe.textContent = `Hg${ own }`;
 			document.body.appendChild( probe );
 			const lh = probe.getBoundingClientRect().height;
 			probe.remove();
