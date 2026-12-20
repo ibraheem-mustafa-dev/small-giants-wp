@@ -44,7 +44,7 @@ export function layerTargets( { repo, client, surface, pairs, saved, decisions }
 		const before = siblings.slice( 0, at ).reverse().map( real ).find( Boolean );
 		const next = siblings.slice( at + 1 ).map( real ).find( Boolean );
 		const anchor = before ? { match: before.ref, position: 'after' } : ( next ? { match: next.ref, position: 'before' } : { match: parent.ref, position: 'first-child' } );
-		targets.push( { ...base, layer: { anchor, parentRef: parent.ref, parentBlock: saved[ parent.ref ].block, sides: declaredSides( e.attrs?.style ), anchorTo: ( decisions?.rules?.decorationLayer?.sectionAnchorBlocks || [] ).includes( saved[ parent.ref ].block ) ? 'section' : null } } );
+		targets.push( { ...base, layer: { anchor, parentRef: parent.ref, parentBlock: saved[ parent.ref ].block, sides: declaredSides( e.attrs?.style ), anchorTo: [ ...( decisions?.rules?.decorationLayer?.sectionAnchorBlocks || [] ), ...( decisions?.rules?.decorationLayer?.panelAnchorBlocks || [] ) ].includes( saved[ parent.ref ].block ) ? 'section' : null } } );
 	}
 	return { targets, notes: [] };
 }

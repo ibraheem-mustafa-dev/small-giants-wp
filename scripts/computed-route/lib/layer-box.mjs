@@ -21,8 +21,16 @@ const rules = () => ( decisions ??= JSON.parse( fs.readFileSync( DECISIONS_FILE,
 // The z-index setting's value for a draft z-index: `auto` (or anything not a whole number) is 0, a whole number is itself.
 export const zValue = ( raw ) => ( /^-?\d+$/.test( String( raw ?? '' ).trim() ) ? Number( raw ) : 0 );
 
-// The anchorTo a layer inside `parentBlock` takes ('section' for a block that lifts section layers), else null.
-export const anchorFor = ( parentBlock ) => ( ( rules().decorationLayer?.sectionAnchorBlocks || [] ).includes( parentBlock ) ? 'section' : null );
+// The anchorTo a layer inside `parentBlock` takes ('section' for a block that lifts section layers), else null. A block in
+// `panelAnchorBlocks` (the nav drawer) lifts a layer to its panel, so only a layer the draft draws directly in the block's own
+// element (`onOwnElement`) is anchored there; one drawn inside the block's content keeps the content as its frame.
+export const anchorFor = ( parentBlock, onOwnElement = false ) => {
+	const r = rules().decorationLayer || {};
+	return ( r.sectionAnchorBlocks || [] ).includes( parentBlock ) || ( onOwnElement && ( r.panelAnchorBlocks || [] ).includes( parentBlock ) ) ? 'section' : null;
+};
+
+// Whether the draft element `layerTpl` is a direct child of the element `ownTpl` (inventory elements: { key, parentKey }).
+export const drawnInElement = ( elements, layerTpl, ownTpl ) => !! ownTpl && ( elements || [] ).find( ( e ) => e.key === layerTpl )?.parentKey === ownTpl;
 
 // The size an axis takes when both its sides are placed: '100%' when flush, else calc() of the two measured offsets; null otherwise.
 export function stretchedSize( placed, [ a, b ], offsetA, offsetB ) {

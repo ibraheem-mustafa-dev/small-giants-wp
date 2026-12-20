@@ -1,0 +1,38 @@
+[
+ {
+  "file": "lib/layer-box.mjs",
+  "find": "|| ( onOwnElement && ( r.panelAnchorBlocks || [] ).includes( parentBlock ) )",
+  "replace": "|| ( r.panelAnchorBlocks || [] ).includes( parentBlock )",
+  "why": "a drawer anchors a layer drawn anywhere in it"
+ },
+ {
+  "file": "lib/layer-box.mjs",
+  "find": "|| ( onOwnElement && ( r.panelAnchorBlocks || [] ).includes( parentBlock ) )",
+  "replace": "",
+  "why": "the drawer's layer is never anchored to its panel"
+ },
+ {
+  "file": "lib/layer-box.mjs",
+  "find": "?.parentKey === ownTpl;",
+  "replace": "?.parentKey !== undefined;",
+  "why": "any element in the inventory counts as drawn in the panel"
+ },
+ {
+  "file": "lib/layer-box.mjs",
+  "find": "!! ownTpl && ( elements",
+  "replace": "( elements",
+  "why": "a node with no element of its own counts"
+ },
+ {
+  "file": "lib/fill-layer-box.mjs",
+  "find": "drawnInElement( st.inventory?.elements, target.finder?.tpl, ownTpl )",
+  "replace": "true",
+  "why": "the layer's place in the draft is not checked"
+ },
+ {
+  "file": "data/skeleton-decisions.json",
+  "find": "\"panelAnchorBlocks\": [ \"sgs/nav-drawer\" ],",
+  "replace": "\"panelAnchorBlocks\": [],",
+  "why": "the drawer is not named"
+ }
+]

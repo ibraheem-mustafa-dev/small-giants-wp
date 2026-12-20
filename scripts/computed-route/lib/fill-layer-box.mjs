@@ -1,7 +1,7 @@
 // Fill's reading of a decorative layer's own box (sgs/decorative-image): its stacking, its anchor, a size drawn by both sides, a size declared as a percentage and a width the draft never declares (shrink to fit).
 // The values come from lib/layer-box.mjs, the code the applier's layers family shares. Returns the properties it wrote, which
 // the resolver loop then skips. `apply` is lib/fill-resolve-element.mjs::apply.
-import { LAYER_BLOCK, anchorFor, declaredSizes, directWrite, shrinkSizes, sidesOfDeclared, stretchedSize } from './layer-box.mjs';
+import { LAYER_BLOCK, anchorFor, drawnInElement, declaredSizes, directWrite, shrinkSizes, sidesOfDeclared, stretchedSize } from './layer-box.mjs';
 
 
 export function fillLayerBox( { st, rec, ref, target, snaps, apply } ) {
@@ -18,7 +18,8 @@ export function fillLayerBox( { st, rec, ref, target, snaps, apply } ) {
 		}
 	};
 	const parent = null === rec.parent ? null : st.nodes[ rec.parent ];
-	const anchor = parent ? anchorFor( parent.name ) : null;
+	const ownTpl = parent?.targets?.find( ( t ) => '' === ( t.slot ?? '' ) && t.finder?.tpl )?.finder.tpl;
+	const anchor = parent ? anchorFor( parent.name, drawnInElement( st.inventory?.elements, target.finder?.tpl, ownTpl ) ) : null;
 	anchor && apply( st, rec, ref, target, 'position', { status: 'written', slot: '', writes: [ { attr: 'anchorTo', value: anchor } ], how: 'single', answers: [] }, '' );
 	write( 'z-index', directWrite( st.db, 'z-index', Object.fromEntries( widths.map( ( w ) => [ w, snaps[ w ].styles?.[ 'z-index' ] ?? declared( w )[ 'z-index' ] ?? 'auto' ] ) ) ) );
 	for ( const [ prop, axis ] of [ [ 'width', [ 'left', 'right' ] ], [ 'height', [ 'top', 'bottom' ] ] ] ) {
