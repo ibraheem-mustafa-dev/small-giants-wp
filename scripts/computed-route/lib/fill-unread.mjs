@@ -41,8 +41,9 @@ export const settingPaths = ( s ) => ( s?.slots?.length ? s.slots : [ s?.slot ??
 // draft's one element is the block's root and its content band where the look holds the two as one box (`cal.contentBand`,
 // lib/fill-same-box.mjs::calSameBox, the test lib/fill-same-box.mjs::layoutHome writes the band's layout by), so a root that was
 // read is the band read too; the band's children are elements of their own.
+// owned: the visibility settings another writer decides (lib/fill-hover-cover.mjs::ownedSwitches), which have no presence reading by design.
 // Returns [ { kind, slot, settings: [ attr ], reason } ].
-export function unreadOf( { db, block, cal, attributes = {}, slots = [], written = new Set() } ) {
+export function unreadOf( { db, block, cal, attributes = {}, slots = [], written = new Set(), owned = new Set() } ) {
 	const out = [];
 	const decided = ( a ) => Object.prototype.hasOwnProperty.call( attributes, a ) || written.has( a );
 	const reached = pathReader( cal, slots );
@@ -66,7 +67,7 @@ export function unreadOf( { db, block, cal, attributes = {}, slots = [], written
 	const replacing = new Set( cal?.replacesBlock || [] );
 	for ( const row of content.presence ) {
 		const attr = row.attr_name;
-		if ( decided( attr ) || replacing.has( attr ) ) {
+		if ( decided( attr ) || replacing.has( attr ) || ( owned.has( attr ) && ! cal?.presence?.[ attr ] ) ) {
 			continue;
 		}
 		const p = cal?.presence?.[ attr ];

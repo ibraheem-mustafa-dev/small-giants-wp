@@ -19,6 +19,9 @@
 // changes by script is never written still. A switch is written only where the block's own hover settings place its part on the
 // target (the calibrated slot of any hover setting with the switch's prefix), and only where the draft's hover was read.
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setAttr } from './tree.mjs';
 import { LOOSE } from './resolve.mjs';
 import { longhands } from './calibrate-props.mjs';
@@ -116,6 +119,28 @@ export function hoverSwitches( db, block ) {
 		}
 	}
 	return out;
+}
+
+const MODES_FILE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'part-look-modes.json' );
+
+// The visibility settings of a block that a writer other than the presence reading decides, so "no presence reading" is no gap in
+// them: a switch that shows or hides no element but changes how a part paints on hover or inside its box has nothing for a presence
+// reading to see, and the draft's value is read by the writer that owns it, which reports its own gaps (a skip or a kept row).
+//   hover switch  `<prefix>HoverStill` and `<prefix>ShadowLiftOnHover` with hover settings to place them
+//                 (hoverSwitches, written by hoverCover);
+//   mode rule     a setting a rule of data/part-look-modes.json decides from the part the draft draws (lib/fill-part-look-modes.mjs);
+//   lift forcing  a boolean `<prefix>HoverLift` beside a `<prefix>HoverLiftDistance` setting: the draft's lift or stillness is
+//                 written through the distance (lib/fill-builtin-button.mjs::hoverLiftWrite) and the forcing switch stays off by design.
+// db: lib/db.mjs::openDb; modes: the parsed data/part-look-modes.json (read from disk when not given). Returns a Set of attribute names.
+export function ownedSwitches( db, block, modes = null ) {
+	const owned = new Set( hoverSwitches( db, block ).filter( ( sw ) => sw.owners.length ).map( ( sw ) => sw.attr ) );
+	const data = modes || JSON.parse( fs.readFileSync( MODES_FILE, 'utf8' ) );
+	( data.blocks?.[ block ]?.rules || [] ).forEach( ( rule ) => rule.setting && owned.add( rule.setting ) );
+	const names = new Set( db.prepare( 'SELECT attr_name FROM block_attributes WHERE block_slug = ?' ).all( block ).map( ( r ) => r.attr_name ) );
+	for ( const row of db.prepare( "SELECT attr_name FROM block_attributes WHERE block_slug = ? AND attr_type = 'boolean' AND attr_name LIKE '%HoverLift'" ).all( block ) ) {
+		names.has( `${ row.attr_name }Distance` ) && owned.add( row.attr_name );
+	}
+	return owned;
 }
 
 // The pure translation a hover transform makes at one width: { x, y } in px, null when it is no translation or cannot be read.

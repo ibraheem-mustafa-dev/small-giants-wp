@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/fill-unread.mjs",
+		"find": "( owned.has( attr ) && ! cal?.presence?.[ attr ] )",
+		"replace": "false",
+		"why": "an owned switch is listed again as having no presence reading"
+	},
+	{
+		"file": "lib/fill-unread.mjs",
+		"find": "( owned.has( attr ) && ! cal?.presence?.[ attr ] )",
+		"replace": "owned.has( attr )",
+		"why": "an owned switch with a reading is no longer judged against its elements"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "hoverSwitches( db, block ).filter( ( sw ) => sw.owners.length )",
+		"replace": "[]",
+		"why": "hover switches are no longer owned"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "( data.blocks?.[ block ]?.rules || [] ).forEach( ( rule ) => rule.setting && owned.add( rule.setting ) );",
+		"replace": "",
+		"why": "mode-rule settings are no longer owned"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "names.has( `${ row.attr_name }Distance` ) && owned.add( row.attr_name );",
+		"replace": "owned.add( row.attr_name );",
+		"why": "a lift switch with no distance setting is owned"
+	},
+	{
+		"file": "lib/fill-hover-cover.mjs",
+		"find": "names.has( `${ row.attr_name }Distance` ) && owned.add( row.attr_name );",
+		"replace": "",
+		"why": "lift-forcing switches are no longer owned"
+	},
+	{
+		"file": "lib/fill-resolve.mjs",
+		"find": "written: judged, owned: ownedSwitches( st.db, rec.name ) }",
+		"replace": "written: judged }",
+		"why": "Fill no longer tells unreadOf which switches another writer owns"
+	}
+]
