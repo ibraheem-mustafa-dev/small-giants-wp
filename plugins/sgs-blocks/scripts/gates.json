@@ -3072,6 +3072,26 @@
     "order": 312
   },
   {
+    "id": "check-box-shape-labels",
+    "cmd": "python scripts/check-box-shape-labels.py --check",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 5000,
+    "order": 312,
+    "tier_reason": "Every build: the framework database says one value or one per device for each box setting, and the cloning route writes by it; this holds each label to what the block rendered (the setting records), so a wrong guess from the source text fails here and not as a lost phone value on a clone."
+  },
+  {
+    "id": "check-box-shape-labels-self-test",
+    "cmd": "python scripts/check-box-shape-labels.py --self-test",
+    "tier": "fast",
+    "added_D": null,
+    "added_commit": null,
+    "budget_ms": 5000,
+    "order": 312,
+    "tier_reason": "Proves check-box-shape-labels can fail, both ways round."
+  },
+  {
     "id": "post-binding-standalone",
     "cmd": "php tests/php/run-post-binding-standalone.php",
     "tier": "fast",

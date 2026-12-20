@@ -66,6 +66,12 @@ FLOORED = re.compile(r'^min-(height|width)$')
 FLOORED_ATTR = re.compile(r'^triggerDetachSize$')
 TEXT_SHADOW_SHAPE = '2px 3px 4px'
 SHADOW_SHAPE = '0px 4px 12px 0px'
+# One text value per device, by the property's name (the first that fits): a border's gradient, colour and style.
+TEXT_TIERS = {
+    'gradient': tuple(f'linear-gradient(90deg, #13579b 0%, {c} 100%)' for c in ('#9b1357', '#579b13', '#57139b')),
+    'border-style': ('dashed', 'dotted', 'double'),
+    'border-color': ('#13579b', '#9b1357', '#579b13'),
+}
 SHADOW_SHAPES = {'box-shadow-color': SHADOW_SHAPE, 'text-shadow-color': TEXT_SHADOW_SHAPE}
 # Free-text settings that take a CSS keyword (no enum in block.json): the first value that differs is used.
 KEYWORDS = {
@@ -714,6 +720,12 @@ def values_for(row: dict, d: dict, schema: dict, current: dict):
         for label, v in (('box', flat), ('box-tiers', {t: {s: f'{BOX[t][i]}px' for i, s in enumerate(SIDES)} for t in TIERS})):
             if label not in have:
                 extra.append({'label': label, 'attrs': {row['attr']: v}})
+    # A setting labelled per device whose own values are all plain text (a border's colour, style or gradient, saved as one text or
+    # one per device) is tried per device too, or nothing proves the label.
+    if row['shape'] == 'tier_object' and 'object' in types(d) and not any(isinstance(m['attrs'].get(row['attr']), dict) for m in got):
+        per = next((v for p, v in TEXT_TIERS.items() if p in (row['vprop'] or '')), None)
+        if per:
+            extra.append({'label': 'text-tiers', 'attrs': {**got[0]['attrs'], row['attr']: dict(zip(TIERS, per))}})
     for m in got:
         v = m['attrs'].get(row['attr'])
         if isinstance(v, dict) and set(v) <= set(TIERS) and v and all(not isinstance(x, (dict, list)) for x in v.values()):
@@ -880,20 +892,19 @@ def _object_values(row, d, schema, held, set_, with_unit, length_in):
 
     if prop == 'border-radius':
         tier_default = isinstance(d.get('default'), dict) and 'desktop' in d['default']
-        if tiered or tier_default:
-            out = [{'label': 'corners-tiers', 'attrs': set_({t: corners_of(t) for t in TIERS})}]
-            if not row['box_family']:
-                out.append({'label': 'tiers-radius', 'attrs': set_({t: f'{n}px' for t, n in TIER_PX.items()})})
-            return out
-        return [{'label': 'corners', 'attrs': set_(corners_of('desktop'))}]
+        # Both shapes are tried whatever the setting is labelled: the label is read from the source text, and only the render can
+        # prove or refute it.
+        out = [{'label': 'corners-tiers', 'attrs': set_({t: corners_of(t) for t in TIERS})}, {'label': 'corners', 'attrs': set_(corners_of('desktop'))}]
+        if (tiered or tier_default) and not row['box_family']:
+            out.append({'label': 'tiers-radius', 'attrs': set_({t: f'{n}px' for t, n in TIER_PX.items()})})
+        return out
     if tiered and re.search(r'\{x, y\}', desc):
         return [{'label': 'tiers-xy', 'attrs': set_({'desktop': {'x': 37, 'y': 41}, 'tablet': {'x': 23, 'y': 29}, 'mobile': {'x': 7, 'y': 11}})}]
     if tiered and re.search(r'\{desktop:\{width,\s*height\}', desc):
         return [{'label': 'tiers-size', 'attrs': set_({t: {'width': f'{n}px', 'height': f'{n}px'} for t, n in SIZE_BOX_PX.items()})}]
-    if tiered and box:
-        return [{'label': 'box-tiers', 'attrs': set_({t: box_of(t) for t in TIERS})}]
     if box:
-        return [{'label': 'box', 'attrs': set_(box_of('desktop'))}]
+        # Both shapes, as for the corners above.
+        return [{'label': 'box-tiers', 'attrs': set_({t: box_of(t) for t in TIERS})}, {'label': 'box', 'attrs': set_(box_of('desktop'))}]
     if tiered:
         if prop.startswith('grid-template-') and re.search(r'(Width|Height|Size|Basis)$', name):
             # a setting named for a length that the render folds into a track list (container minColumnWidth sits inside

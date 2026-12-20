@@ -116,6 +116,7 @@ from object_attr_shape import (  # noqa: E402
     has_declared_tier_sibling,
     tier_object_attrs_from_php as _tier_object_attrs_from_php,
 )
+from proven_shape import corrected as _proven_tier_attrs  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -1237,6 +1238,8 @@ def _index_sgs_block_files(
         _render_tier_attrs = (
             _render_tier_attrs_for_block(block_dir / "render.php") if has_render else set()
         ) | _context_tier_attrs.get(slug, set())
+        # What the block's own render proved about each box wins over what its PHP text suggests.
+        _render_tier_attrs = _proven_tier_attrs(_render_tier_attrs, slug)
         has_view = any(
             (block_dir / fn).exists()
             for fn in ("view.js", "view.ts", "view.jsx", "view.tsx")

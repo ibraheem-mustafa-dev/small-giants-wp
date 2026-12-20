@@ -337,8 +337,8 @@ function selfTest() {
 		} )()
 	);
 
-	// 4b. A box the block stores in another shape than the panel writes is refused, named, with the way out. The database labels
-	// every box box_only, so the registry's value_shape is the comparison.
+	// 4b. A box the block stores in another shape than the panel writes is refused, named, with the way out. The registry's
+	// value_shape is the comparison.
 	const boxOwn = ( name, def ) => {
 		const b = JSON.parse( fixText );
 		b.attributes[ name ] = def;
@@ -375,12 +375,13 @@ function selfTest() {
 		} )()
 	);
 	ck(
-		'box shape: every box row of the registry names its shape, and no other row does',
-		rows.filter( ( r ) => 'box_only' === r.tier_shape ).every( ( r ) => [ 'sides', 'device_sides', 'device_corners' ].includes( r.value_shape ) ) && rows.filter( ( r ) => r.value_shape ).every( ( r ) => 'box_only' === r.tier_shape )
+		'box shape: every object row of the registry is a per-device value or names its box shape, never both',
+		rows.filter( ( r ) => 'object' === r.type ).every( ( r ) => ( 'tier_object' === r.tier_shape ) !== [ 'sides', 'device_sides', 'device_corners' ].includes( r.value_shape ) )
 	);
 	ck(
-		'box shape: the registry check refuses a box_only row with no value_shape',
-		throws( () => loadRegistryFrom( { defaultGroups: [ 'g' ], groups: { g: [ { base: 'Padding', type: 'object', role: 'layout', tier_shape: 'box_only' } ] } } ) ).includes( 'value_shape' )
+		'box shape: the registry check refuses an object row with no shape, and a box_only label beside a value_shape',
+		throws( () => loadRegistryFrom( { defaultGroups: [ 'g' ], groups: { g: [ { base: 'Padding', type: 'object', role: 'layout' } ] } } ) ).includes( 'value_shape' ) &&
+			throws( () => loadRegistryFrom( { defaultGroups: [ 'g' ], groups: { g: [ { base: 'Padding', type: 'object', role: 'layout', tier_shape: 'box_only', value_shape: 'device_sides' } ] } } ) ).includes( 'proven_shape' )
 	);
 
 	// 5. Idempotence: a second run changes nothing, in the block.json and in the override file.

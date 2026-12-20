@@ -90,14 +90,17 @@ export function validateRegistry( registry ) {
 			if ( row.tier_shape && 'object' !== row.type ) {
 				problems.push( `base "${ row.base }": tier_shape on a non-object` );
 			}
-			if ( 'box_only' === row.tier_shape && ! BOX_VALUE_SHAPES.includes( row.value_shape ) ) {
-				problems.push( `base "${ row.base }": a box_only row needs a value_shape of ${ BOX_VALUE_SHAPES.join( ', ' ) } (the database labels a flat and a per-device box alike)` );
+			if ( 'box_only' === row.tier_shape ) {
+				problems.push( `base "${ row.base }": a box names its value_shape (${ BOX_VALUE_SHAPES.join( ', ' ) }) and no tier_shape: the block's render proves the label (scripts/lib/proven_shape.py), and a row here would override it` );
+			}
+			if ( 'object' === row.type && ! row.tier_shape && ! BOX_VALUE_SHAPES.includes( row.value_shape ) ) {
+				problems.push( `base "${ row.base }": an object row needs tier_shape tier_object, or a value_shape of ${ BOX_VALUE_SHAPES.join( ', ' ) }` );
 			}
 			if ( undefined !== row.values && ( ! Array.isArray( row.values ) || ! row.values.length || row.values.some( ( v ) => 'string' !== typeof v || ! v ) ) ) {
 				problems.push( `base "${ row.base }": values must be a non-empty list of strings` );
 			}
-			if ( row.value_shape && 'box_only' !== row.tier_shape ) {
-				problems.push( `base "${ row.base }": value_shape on a row that is not box_only` );
+			if ( row.value_shape && row.tier_shape ) {
+				problems.push( `base "${ row.base }": value_shape on a row that is not a box` );
 			}
 			if ( undefined !== row.part && ( 'string' !== typeof row.part || ! PART_NAME_RE.test( row.part ) ) ) {
 				problems.push( `base "${ row.base }": part must be a kebab-case or lowerCamelCase element name (${ JSON.stringify( row.part ) })` );
@@ -313,7 +316,7 @@ export function generatedAttributes( block, registry, ownDefs, report ) {
 						continue;
 					}
 					if ( row.value_shape ) {
-						// The database labels a flat box and a per-device one alike (box_only), so the shape is compared here.
+						// The stored shape is compared with what the panel and the PHP use.
 						const have = ownBoxShape( own[ name ] );
 						if ( 'unknown' !== have && have !== row.value_shape ) {
 							clashes.push( `${ block.name }: attribute "${ name }" stores a ${ have } box but the button kit's panel and PHP use ${ row.value_shape }; reshape it with a row in scripts/data/builtin-button-renames.json (kind flat-box-to-desktop-object)` );

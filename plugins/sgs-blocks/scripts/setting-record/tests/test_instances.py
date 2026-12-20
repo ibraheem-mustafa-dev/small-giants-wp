@@ -124,10 +124,32 @@ def test_box_family_gets_four_sides_per_tier():
     bj = block({'cardPadding': {'type': 'object', 'default': {}}}, {'boxFamilies': {'cardPadding': ['cardPadding']},
                'elements': {'card': {'attrMap': {'css:padding': 'cardPadding'}}}})
     plan = I.plan_block(bj, plugin=PLUGIN, shapes={'cardPadding': 'tier_object'})
-    [inst] = [i for i in setting_instances(plan, 'cardPadding') if '-desktop-only' not in i['key']]
+    [inst] = [i for i in setting_instances(plan, 'cardPadding') if i['key'].endswith('-box-tiers-v0')]
     v = inst['attrs']['cardPadding']
     assert set(v) == {'desktop', 'tablet', 'mobile'} and all(set(v[t]) == {'top', 'right', 'bottom', 'left'} for t in v)
     assert len({json.dumps(v[t], sort_keys=True) for t in v}) == 3
+
+
+def test_a_box_is_tried_in_both_forms_whatever_its_label():
+    bj = block({'cardPadding': {'type': 'object', 'default': {}}, 'cardRadius': {'type': 'object', 'default': {}}},
+               {'boxFamilies': {'cardPadding': ['cardPadding'], 'cardRadius': ['cardRadius']},
+                'elements': {'card': {'attrMap': {'css:padding': 'cardPadding', 'css:border-radius': 'cardRadius'}}}})
+    tiers = {'desktop', 'tablet', 'mobile'}
+    for shape in ('box_only', 'tier_object'):
+        plan = I.plan_block(bj, plugin=PLUGIN, shapes={'cardPadding': shape, 'cardRadius': shape})
+        for attr in ('cardPadding', 'cardRadius'):
+            values = [i['attrs'][attr] for i in setting_instances(plan, attr)]
+            assert any(set(v) == tiers for v in values) and any(not set(v) & tiers for v in values), (shape, attr, values)
+
+
+def test_a_per_device_border_colour_is_tried_per_device():
+    bj = block({'cardBorderColour': {'type': ['string', 'object'], 'default': ''}},
+               {'elements': {'card': {'attrMap': {'css:border-color': 'cardBorderColour'}}}})
+    per = lambda shape: [i for i in setting_instances(I.plan_block(bj, plugin=PLUGIN, shapes={'cardBorderColour': shape}), 'cardBorderColour')
+                         if isinstance(i['attrs']['cardBorderColour'], dict)]
+    [inst] = [i for i in per('tier_object') if i['key'].endswith('-text-tiers-v0')]
+    assert len(set(inst['attrs']['cardBorderColour'].values())) == 3
+    assert not per(None)
 
 
 # ---------------------------------------------------------------- enums and booleans
