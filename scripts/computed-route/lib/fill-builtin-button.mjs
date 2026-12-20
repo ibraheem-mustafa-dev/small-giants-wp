@@ -167,7 +167,7 @@ export function declaredButtons( block ) {
 			const file = path.join( BLOCKS_DIR, dir, 'block.json' );
 			if ( fs.existsSync( file ) ) {
 				const json = JSON.parse( fs.readFileSync( file, 'utf8' ) );
-				declaredIndex[ json.name ] = ( json.supports?.sgs?.builtinButtons || [] ).map( ( b ) => ( { prefix: b.prefix, part: b.part, label: b.label ?? null, follows: b.follows ?? null } ) );
+				declaredIndex[ json.name ] = ( json.supports?.sgs?.builtinButtons || [] ).map( ( b ) => ( { prefix: b.prefix, part: b.part, label: b.label ?? null, follows: b.follows ?? null, ...( b.presetOmits ? { presetOmits: b.presetOmits } : {} ) } ) );
 			}
 		}
 	}
@@ -223,7 +223,7 @@ function hoverWrite( { row, instance, snapshot, names, log } ) {
 export function applyBuiltinButtons( { block, build, rows, names, db, reads, presets, snapshot, buttons = declaredButtons( block ), schemaOf } ) {
 	const out = { notes: [], buttons: [] };
 	const choices = buttons.length ? ( presetChoices( db, presets || {}, schemaOf )[ block ] || [] ) : [];
-	for ( const { prefix, part } of buttons ) {
+	for ( const { prefix, part, presetOmits: omits = [] } of buttons ) {
 		const label = `${ block } ${ prefix } (${ part })`;
 		const instances = reads[ part ] || {};
 		if ( ! WIDTHS.some( ( w ) => ( instances[ w ] || [] ).length ) ) {
@@ -267,9 +267,9 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 		} else if ( ! pr.hovered ) {
 			out.notes.push( `${ label }: the draft's hovered look was not read at every width, so no preset is matched` );
 		} else {
-			matched = matchPreset( { presets: held, reads: pr, id, snapshot } );
+			matched = matchPreset( { presets: held, reads: pr, id, snapshot, omits } );
 			if ( ! matched ) {
-				entry.misses = presetMisses( { presets: held, reads: pr, id, snapshot } );
+				entry.misses = presetMisses( { presets: held, reads: pr, id, snapshot, omits } );
 				out.notes.push( `${ label }: no site preset equals the draft's button, so its own look is written (${ Object.entries( entry.misses ).map( ( [ v, l ] ) => `${ v }: ${ l[ 0 ] }` ).join( '; ' ) })` );
 			}
 		}
@@ -286,23 +286,23 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 			entry.preset = matched.variant;
 			entry.dropped = [ ...gone ];
 			out.notes.push( `${ label }: its resting and hover looks equal the ${ matched.variant } preset, so ${ choice.attr } is ${ matched.variant } and ${ gone.size } look write${ 1 === gone.size ? '' : 's' } the preset gives are not written` );
-			continue;
 		}
 		// No preset: a resting background part-look left unwritten because the draft draws none, at every width and on every copy.
-		const clear = WIDTHS.flatMap( ( w ) => instances[ w ] || [] ).every( ( i ) => 'transparent' === primitive( 'background-color', i.styles, {}, true ) );
+		const clear = ! matched && WIDTHS.flatMap( ( w ) => instances[ w ] || [] ).every( ( i ) => 'transparent' === primitive( 'background-color', i.styles, {}, true ) );
 		for ( const row of clear ? rows.filter( ( r ) => r.css_element === part && ! r.css_state && 'background-color' === r.css_property ) : [] ) {
 			const draft = Object.fromEntries( WIDTHS.filter( ( w ) => instances[ w ]?.length ).map( ( w ) => [ w, 'transparent' ] ) );
 			build.writes.push( { attr: row.attr_name, value: 'transparent', part, property: 'background-color', draft, defaultNotRead: true } );
 			build.settings[ row.attr_name ] = { status: 'written', reason: null, part, code: 'clear' };
 		}
-		// The hovered colours go to the part's hover rows (the rest of the resting look is part-look's own write).
+		// The hovered colours and shadow go to the part's hover rows (the rest of the resting look is part-look's own write). A matched preset
+		// gives the colours; the shadow is no part of the match, so the button holds its own, hovered as at rest.
 		const first = ( instances[ 1440 ] || [] )[ 0 ];
 		if ( ! first?.hover ) {
 			out.notes.push( `${ label }: the draft's hovered look was not read at 1440, so no hover colour is written` );
 			continue;
 		}
 		const log = [];
-		for ( const row of rows.filter( ( r ) => r.css_element === part && 'hover' === r.css_state && HOVER_ROWS.includes( r.css_property ) ) ) {
+		for ( const row of rows.filter( ( r ) => r.css_element === part && 'hover' === r.css_state && ( matched ? [ 'box-shadow' ] : HOVER_ROWS ).includes( r.css_property ) ) ) {
 			const got = hoverWrite( { row, instance: first, snapshot, names, log } );
 			if ( got.write ) {
 				build.writes.push( got.write, ...( got.extra || [] ) );

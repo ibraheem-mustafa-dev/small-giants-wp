@@ -1,0 +1,10 @@
+[
+	{"file": "lib/part-look-entrance.mjs", "find": "1 === looks.size && own.length === ways.length", "replace": "looks.size", "why": "a part that stays still in the draft comes in with the others"},
+	{"file": "lib/part-look-entrance.mjs", "find": "w && ! elsewhere.has( w.key )", "replace": "w", "why": "an element another block stands for brings its entrance in twice"},
+	{"file": "lib/part-look-entrance.mjs", "find": "at = elements?.[ at ]?.parent ?? null;", "replace": "at = null;", "why": "the entrance of the element round a part is missed"},
+	{"file": "lib/part-look-entrance.mjs", "find": "{ ...r, trigger: { ...r.trigger, type: 'mount' } }, ctx", "replace": "{ ...r, status: 'active', trigger: { ...r.trigger, type: 'mount' } }, ctx", "why": "an animation the draft never plays is written"},
+	{"file": "lib/part-look-entrance.mjs", "find": "[ 'mount', 'route', 'load', 'state' ]", "replace": "[ 'mount', 'route', 'load' ]", "why": "a view the code opens comes in with no entrance"},
+	{"file": "lib/part-look-entrance.mjs", "find": "rootComponent ? key.replace", "replace": "false ? key.replace", "why": "the root element's parts find no record"},
+	{"file": "lib/part-look-entrance.mjs", "find": " || doc.elements[ target ]?.entrance", "replace": "", "why": "an entrance the part holds is replaced"},
+	{"file": "lib/part-look-entrance.mjs", "find": "1 !== recs.length || ", "replace": "", "why": "the first of two copies takes an entrance read from either"}
+]

@@ -16,13 +16,15 @@ body{margin:0;font:16px sans-serif;color:#111}
 button{border:0;background:#ffd;color:#111}
 .pill{border:2px solid #111;transition:transform .2s,background .2s}
 .pill:hover{background:#fc0;transform:translate(-2px,-2px);box-shadow:5px 5px 0 #111}
+.pill:active{transform:translate(3px,3px);box-shadow:0 0 0 #111}
+.lift:hover{transform:translate(0,-4px)}.lift:active{transform:none}
 .tab:not(.on):hover{transform:translate(-2px,-2px)}
 .tab.on{transform:translate(-1px,-1px)}
 .row:hover .words{color:#b00020}
 .odd:nth-child(2):hover{color:#b00020}.odd:hover{color:#00b020}
 .line{text-decoration:underline}.line:hover{text-decoration:none;border-color:#b00020}
 @media (min-width:100px){.deep:is(.deep,.x):hover{opacity:.5}}
-</style></head><body><button class="pill">View</button><button class="tab">A</button><button class="tab on">B</button><div class="row"><p class="words">W</p></div><div><i class="odd">1</i><i class="odd">2</i></div><a class="line" href="#">L</a><p class="still">S</p><p class="deep">D</p></body></html>`;
+</style></head><body><button class="pill">View</button><button class="tab">A</button><button class="tab on">B</button><div class="row"><p class="words">W</p></div><div><i class="odd">1</i><i class="odd">2</i></div><a class="line" href="#">L</a><p class="still">S</p><p class="deep">D</p><button class="lift">U</button></body></html>`;
 const BASE = Object.fromEntries( READ_PROPS.map( ( p ) => [ p, '' ] ) );
 let browser;
 let found;
@@ -40,7 +42,7 @@ before( async () => {
 		return { key: path.join( '>' ), tag: el.tagName.toLowerCase(), text: el.textContent, box: {}, styles: Object.fromEntries( props.map( ( p ) => [ p, s.getPropertyValue( p ) ] ) ) };
 	} ), [ selector, [ ...Object.keys( BASE ), 'transform', 'opacity', 'border-top-color', 'border-top-width', 'border-top-style' ].filter( ( p ) => ! p.includes( ':' ) ) ] );
 	found = {};
-	for ( const [ part, selector ] of Object.entries( { pill: '.pill', tab: '.tab:not(.on)', tabOpen: '.tab.on', words: '.words', odd: '.odd', line: '.line', still: '.still', deep: '.deep' } ) ) {
+	for ( const [ part, selector ] of Object.entries( { pill: '.pill', tab: '.tab:not(.on)', tabOpen: '.tab.on', words: '.words', odd: '.odd', line: '.line', still: '.still', deep: '.deep', lift: '.lift' } ) ) {
 		found[ part ] = await at( selector );
 	}
 	await readHover( { page, found, parts: [ 'words' ], rows: VOCAB } );
@@ -131,6 +133,63 @@ test( 'a part that wears another\'s settings with the same hover keeps it throug
 	assert.deepEqual( got.looks.filter( ( l ) => 'hover' === l.state ).map( ( l ) => [ l.selector, l.property ] ), [ [ '.pill', 'transform' ], [ '.reset', 'transform' ] ] );
 } );
 
+test( 'MUST FAIL: a part that wears all of another\'s hover takes the draft\'s transition, unless that other\'s preset paints it', () => {
+	const all = ( part ) => new Set( 'pill' === part ? [ 'background-color', 'box-shadow', 'transform' ] : [] );
+	const over = { block: 'sgs/account', read, held: all, reads: { ...reads( 'pill' ), reset: reads( 'pill' ).pill }, selectors: { pill: '.pill' }, beyond: { reset: { hover: '.reset', like: 'pill' } } };
+	const at = ( got ) => got.looks.filter( ( l ) => 'active' !== l.state ).map( ( l ) => `${ l.selector } ${ l.property } ${ l.state }` );
+	assert.deepEqual( at( hoverLooks( over ) ), [ '.pill transition rest', '.reset transition rest' ] );
+	assert.deepEqual( at( hoverLooks( { ...over, timed: ( part ) => 'pill' === part } ) ), [], 'a preset reaches both' );
+} );
+
 test( 'a pure move is written as one, anything else as the browser states it', () => {
 	assert.deepEqual( [ 'none', 'matrix(1, 0, 0, 1, -2, 0)', 'matrix(1.02, 0, 0, 1.02, 0, 0)', 'matrix(1, 0, 0, 1, 0, 0)' ].map( transformText ), [ 'none', 'translate(-2px, 0px)', 'matrix(1.02, 0, 0, 1.02, 0, 0)', 'none' ] );
+} );
+
+test( 'MUST FAIL: a part whose hover its own setting holds still takes the draft\'s transition, unless the block paints that too', () => {
+	const timing = ( over ) => run( [ 'pill' ], over ).looks.filter( ( l ) => 'transition' === l.property ).map( ( l ) => [ l.state, l.draft[ 1440 ] ] );
+	const all = { held: () => new Set( [ 'background-color', 'box-shadow', 'transform' ] ) };
+	assert.deepEqual( said( run( [ 'pill' ], all ) ), {} );
+	assert.deepEqual( timing( all ), [ [ 'rest', 'transform 0.2s, background 0.2s' ] ] );
+	assert.deepEqual( timing( { ...all, timed: () => true } ), [], 'a button preset or a transition setting' );
+	assert.deepEqual( timing( { held: () => new Set( [ 'color' ] ) } ).length, 1, 'beside the looks it writes' );
+	const shared = Object.fromEntries( Object.entries( reads( 'pill' ).pill ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { ...i, named: 'Root/9#0' } ) ) ] ) );
+	const held = ( part ) => new Set( 'button' === part ? [ 'background-color', 'box-shadow', 'transform' ] : [] );
+	assert.deepEqual( hoverLooks( { block: 'sgs/account', read, held, presses: () => true, selectors: { button: '.button', words: '.label' }, reads: { button: shared, words: shared } } ).looks.map( ( l ) => `${ l.part } ${ l.property }` ), [ 'button transition' ], 'on the button, not on its words' );
+} );
+
+const pressed = ( got ) => Object.fromEntries( got.looks.filter( ( l ) => 'active' === l.state ).map( ( l ) => [ `${ l.part } ${ l.property }`, l.draft[ 1440 ] ] ) );
+
+test( 'MUST FAIL: a part the draft presses down is written pressed, and only what the press changes', () => {
+	const got = pressed( run( [ 'pill' ] ) );
+	assert.deepEqual( Object.keys( got ).sort(), [ 'pill box-shadow', 'pill transform' ] );
+	assert.equal( got[ 'pill transform' ], 'translate(3px, 3px)' );
+	assert.equal( got[ 'pill box-shadow' ].x, 0 );
+} );
+
+test( 'a press that puts back what the hover had moved is written, and a part with no press has none', () => {
+	assert.deepEqual( pressed( run( [ 'lift' ] ) ), { 'lift transform': 'none' } );
+	assert.deepEqual( pressed( run( [ 'tab', 'line' ] ) ), {} );
+} );
+
+test( 'a part whose block paints the preset press itself keeps it, with its hover still written', () => {
+	const got = run( [ 'pill' ], { presses: ( part ) => 'pill' === part } );
+	assert.deepEqual( pressed( got ), {} );
+	assert.equal( said( got )[ 'pill transform' ], 'translate(-2px, -2px)' );
+} );
+
+test( 'MUST FAIL: a part that wears a pressing button\'s settings with the same press keeps it through them; another press is its own', () => {
+	const selectors = { pill: '.pill', lift: '.lift' };
+	const over = ( reset, like = 'pill' ) => ( { block: 'sgs/account', read, selectors, reads: { ...reads( 'pill' ), reset }, presses: ( part ) => 'pill' === part, beyond: { reset: { hover: '.reset', like } } } );
+	assert.deepEqual( pressed( hoverLooks( over( reads( 'pill' ).pill ) ) ), {} );
+	assert.deepEqual( Object.keys( pressed( hoverLooks( over( reads( 'lift' ).lift ) ) ) ), [ 'reset transform', 'reset box-shadow' ], 'a draft that presses it another way' );
+	assert.deepEqual( Object.keys( pressed( hoverLooks( { ...over( reads( 'pill' ).pill ), presses: () => false } ) ) ).sort(), [ 'pill box-shadow', 'pill transform', 'reset box-shadow', 'reset transform' ], 'a button whose preset does not press gives it nothing' );
+} );
+
+test( 'MUST FAIL: a part the draft does not press holds its hovered look under the press of a button it wears or narrows', () => {
+	const over = ( beyond, selector = '.reset' ) => ( { block: 'sgs/account', read, selectors: { pill: '.pill', reset: selector }, reads: { ...reads( 'pill' ), reset: reads( 'tab' ).tab }, presses: ( part ) => 'pill' === part, beyond } );
+	const worn = pressed( hoverLooks( over( { reset: { hover: '.reset', like: 'pill' } } ) ) );
+	assert.deepEqual( Object.keys( worn ).sort(), [ 'reset box-shadow', 'reset transform' ] );
+	assert.equal( worn[ 'reset transform' ], 'translate(-2px, -2px)' );
+	assert.deepEqual( Object.keys( pressed( hoverLooks( over( {}, '.pill.reset' ) ) ) ).sort(), [ 'reset box-shadow', 'reset transform' ], 'a narrower selector' );
+	assert.deepEqual( pressed( hoverLooks( over( {} ) ) ), {}, 'a part the press does not reach' );
 } );

@@ -7,7 +7,7 @@
 // scrollbar's width is one value for the whole site (the theme leaves it `auto`), so a draft scroller asking another width
 // is a named UNMAPPED row.
 // Returns { notes, unmapped } and writes into `sink` (lib/fill-state-tokens.mjs::createPatch).
-import { parseColour, deltaE, snapColour, toHex, COLOUR_DE } from './normalise.mjs';
+import { parseColour, deltaE, slugColourOf, snapColour, toHex, COLOUR_DE } from './normalise.mjs';
 import { createPatch, conflictRow } from './fill-state-tokens.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it).
@@ -33,10 +33,10 @@ export function isDark( ground ) {
 	return 0.2126 * lin( c.r ) + 0.7152 * lin( c.g ) + 0.0722 * lin( c.b ) < 0.4;
 }
 
-// A token value as a colour: `var(--wp--preset--color--<slug>)` through the palette, else the literal.
+// A token value as a colour: `var(--wp--preset--color--<slug>)` through the palette and the colour roles, else the literal.
 function tokenColour( value, snapshot ) {
 	const slug = /^var\(--wp--preset--color--([a-z0-9-]+)\)$/.exec( String( value ?? '' ).trim() )?.[ 1 ];
-	return slug ? snapshot.palette.find( ( t ) => t.slug === slug )?.colour ?? null : parseColour( value );
+	return slug ? slugColourOf( snapshot, slug ) : parseColour( value );
 }
 
 const same = ( a, b ) => !! a && !! b && deltaE( a, b ) <= COLOUR_DE && Math.abs( a.a - b.a ) <= 0.02;

@@ -87,6 +87,23 @@ test( 'MUST FAIL: a draft button that equals a site preset, resting and hovered,
 	assert.match( out.notes.join( '\n' ), /equal the ink preset, so flowOpenerStyle is ink/ );
 } );
 
+test( 'MUST FAIL: a matched button keeps its own hover shadow in its setting, and no hover colour the preset gives', () => {
+	const rows = [ ...rowsOf(), { ...rowsOf()[ 0 ], attr_name: 'flowOpenerShadowHover', role: 'styling', css_property: 'box-shadow', css_state: 'hover' } ];
+	const reads = readsOf( styles(), hovered( { 'box-shadow': 'rgb(58, 42, 34) 7px 7px 0px 0px' } ) );
+	const { attrs, value, out } = run( { presets: { ink: INK }, rows, reads, names: new Set( [ ...NAMES, 'flowOpenerShadowHover', 'flowOpenerShadowColourHover' ] ) } );
+	assert.equal( value( 'flowOpenerStyle' ), 'ink' );
+	assert.match( String( value( 'flowOpenerShadowHover' ) ), /7px 7px/ );
+	assert.deepEqual( out.buttons[ 0 ].hover, [ 'flowOpenerShadowHover' ] );
+	assert.ok( ! attrs.includes( 'flowOpenerColourBackgroundHover' ) );
+} );
+
+test( 'MUST FAIL: a button with no fill that matches a see-through preset takes its background from the preset', () => {
+	const clear = { ...INK, background: 'transparent', 'hover-background': 'transparent' };
+	const { attrs, value } = run( { presets: { clear }, reads: readsOf( styles( { 'background-color': 'rgba(0, 0, 0, 0)' } ), hovered( { 'background-color': 'rgba(0, 0, 0, 0)' } ) ) } );
+	assert.equal( value( 'flowOpenerStyle' ), 'clear' );
+	assert.ok( ! attrs.includes( 'flowOpenerColourBackground' ) );
+} );
+
 test( 'Eye Care: the dark solid opener matches neither the primary preset (52px high, 28px sides, a 3px lift) nor the outline one; its own colours are written', () => {
 	const { out, attrs, value, build } = run();
 	assert.ok( ! attrs.includes( 'flowOpenerStyle' ), 'no preset is written' );

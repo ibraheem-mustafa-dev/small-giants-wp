@@ -1,7 +1,7 @@
 [
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "matched = matchPreset( { presets: held, reads: pr, id, snapshot } );",
+		"find": "matched = matchPreset( { presets: held, reads: pr, id, snapshot, omits } );",
 		"replace": "matched = null;",
 		"why": "no preset is ever matched"
 	},
@@ -49,7 +49,7 @@
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "entry.misses = presetMisses( { presets: held, reads: pr, id, snapshot } );",
+		"find": "entry.misses = presetMisses( { presets: held, reads: pr, id, snapshot, omits } );",
 		"replace": "entry.misses = {};",
 		"why": "a refusal does not say why"
 	},
@@ -235,8 +235,8 @@
 	},
 	{
 		"file": "lib/fill-builtin-button.mjs",
-		"find": "label: b.label ?? null, follows: b.follows ?? null } ) );",
-		"replace": "label: b.label ?? null } ) );",
+		"find": "label: b.label ?? null, follows: b.follows ?? null, ...( b.presetOmits",
+		"replace": "label: b.label ?? null, ...( b.presetOmits",
 		"why": "the block's follows declaration is never read"
 	},
 	{
@@ -280,5 +280,23 @@
 		"find": "instances[ w ] || [] ).every( ( i ) => 'transparent'",
 		"replace": "instances[ w ] || [] ).some( ( i ) => 'transparent'",
 		"why": "a button filled at one width is written clear at all"
+	},
+	{
+		"file": "lib/fill-builtin-button.mjs",
+		"find": "( matched ? [ 'box-shadow' ] : HOVER_ROWS )",
+		"replace": "( matched ? [] : HOVER_ROWS )",
+		"why": "a matched button's own hover shadow is not written"
+	},
+	{
+		"file": "lib/fill-builtin-button.mjs",
+		"find": "( matched ? [ 'box-shadow' ] : HOVER_ROWS )",
+		"replace": "HOVER_ROWS",
+		"why": "a matched button writes the hover colours its preset gives"
+	},
+	{
+		"file": "lib/fill-builtin-button.mjs",
+		"find": "const clear = ! matched && ",
+		"replace": "const clear = ",
+		"why": "a matched button with no fill writes its background over the preset's"
 	}
 ]

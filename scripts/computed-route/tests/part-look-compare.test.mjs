@@ -8,7 +8,7 @@ import { compareSettings, effective, faultsOf, sameSetting } from '../lib/part-l
 import { assertMayWrite, blockAttrsIn, customCssOf, readSavedBlock } from '../lib/part-look-run.mjs';
 import { pagesOf } from '../part-look.mjs';
 
-const SITE = { palette: [ { slug: 'mm-cocoa', colour: { r: 58, g: 42, b: 34, a: 1 } } ], fontFamilies: [ { slug: 'heading', family: 'young serif' } ] };
+const SITE = { roles: { border: 'mm-cocoa' }, palette: [ { slug: 'mm-cocoa', colour: { r: 58, g: 42, b: 34, a: 1 } } ], fontFamilies: [ { slug: 'heading', family: 'young serif' } ] };
 const write = ( attr, value, part = 'p', extra = {} ) => ( { attr, value, part, property: 'color', ...extra } );
 const cmp = ( writes, saved, settings = {}, lookAttrs = null ) => compareSettings( { writes, settings, saved, lookAttrs: lookAttrs || [ ...new Set( [ ...writes.map( ( w ) => w.attr ), ...Object.keys( saved ) ] ) ], site: SITE } );
 
@@ -17,6 +17,11 @@ test( 'a saved value equal to the route\'s is equal, whatever form each takes: s
 	const c = cmp( [ write( 'aColour', 'mm-cocoa' ), write( 'aPad', { desktop: box } ), write( 'bPad', box ) ], { aColour: '#3A2A22', aPad: box, bPad: { desktop: box, tablet: box } } );
 	assert.equal( c.counts.equal, 3 );
 	assert.equal( c.counts.differs, 0 );
+} );
+
+test( 'MUST FAIL: a colour role equals the shade it points at', () => {
+	assert.equal( sameSetting( 'border', '#3A2A22', SITE ), true );
+	assert.equal( sameSetting( 'border', '#ffffff', SITE ), false );
 } );
 
 test( 'a different saved value is differs, with both values', () => {

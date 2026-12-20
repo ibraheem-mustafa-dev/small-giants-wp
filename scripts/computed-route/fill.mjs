@@ -103,7 +103,8 @@ import { holdItemVariants } from './lib/fill-item-template.mjs';
 import { listGapWrites, HOW as PASS_LIST_GAP } from './lib/fill-list-gap.mjs';
 import { stripCardWrites, stripRule, HOW as PASS_STRIP_CARD } from './lib/fill-strip-card.mjs';
 import { filterBandWrites, HOW as PASS_FILTER_BAND } from './lib/fill-filter-band.mjs';
-import { lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
+import { partEntranceWrites } from './lib/part-look-entrance.mjs';
+import { answersOf, lostMessage, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
@@ -503,7 +504,8 @@ export async function fillSurface( o ) {
 		// overlay, a saving badge, the button's words; the header's basket drawer; the account page and its signed-in views), and the
 		// looks of a block with no calibration file (the shop's filter chips and sort select), from part-look's own offline read of the
 		// draft, opened from the draft's own facts (lib/fill-part-look-modes.mjs).
-		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ] ), out: path.join( outDir, 'part-look' ), log } );
+		const fillAnswers = answersOf( { writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ) ], calOf: calFor } );
+		const partModes = await partLookModeWrites( { client: o.client, repo, entry, surfaceKey: o.surface, nodes, flat, refOf, db, pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr } ) ), out: path.join( outDir, 'part-look' ), log } );
 		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows, ${ partModes.kept.length } kept` );
 		result.writes.push( ...partModes.writes );
 		result.unmapped.push( ...partModes.unmapped );
@@ -541,6 +543,12 @@ export async function fillSurface( o ) {
 		const motion = motionWrites( { nodes, flat, refOf, records: intakeParts.records, rootComponent: intakeParts.rootComponent, sampled, loops, mdb: motionDb( db ), db, schema: loadMotionSchema(), rawSnapshot, template: templateOf( facts ), draftCss: draftCssOf( o.draftDir, o.draftIndex ), reads, calFor, fillWrites: result.writes, cssEffects: customCssEffectIds( intakeData ), revealImages: revealPictures.images, media: { map: readMediaMap( path.join( buildDir, 'media-map.json' ) ), site, origin: reads.origin }, inventory } );
 		result.writes.push( ...motion.writes );
 		result.unmapped.push( ...motion.unmapped );
+		// The entrances of the draft elements a block's own inner parts stand for (the account page's header, forms and tab content), on the block's
+		// motion parts (lib/part-look-entrance.mjs).
+		const partEntrance = partEntranceWrites( { entrances: partModes.entrances, records: intakeParts.records, template: templateOf( facts ), rootComponent: intakeParts.rootComponent, rawSnapshot, draftCss: draftCssOf( o.draftDir, o.draftIndex ), nodes, flat, refOf, mdb: motionDb( db ), schema: loadMotionSchema() } );
+		result.writes.push( ...partEntrance.writes );
+		result.unmapped.push( ...partEntrance.unmapped );
+		result.notes.push( ...partEntrance.notes );
 		// A draft element carrying a scroll-reveal mark takes the token entrance where no record gave it one (lib/fill-reveal-marks.mjs).
 		const revealed = revealMarkWrites( { nodes, flat, refOf, inventory, mdb: motionDb( db ), schema: loadMotionSchema() } );
 		result.writes.push( ...revealed.writes );

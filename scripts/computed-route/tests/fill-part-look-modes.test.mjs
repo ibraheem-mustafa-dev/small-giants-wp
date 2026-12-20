@@ -34,12 +34,12 @@ test( 'MUST FAIL: the part-look surfaces a Fill surface reads: its own template\
 	assert.deepEqual( wanted( [ rec( 0, 'sgs/cart', { itemTemplate: true } ), rec( 1, 'sgs/account', { itemTemplate: true } ) ], 'single-product' ), [], 'not even as a loop card' );
 } );
 
-test( 'MUST FAIL: the rules\' values are written on every node of the block; looks, presets and other blocks\' gaps are not', () => {
+test( 'MUST FAIL: the rules\' values and a built-in button\'s preset are written on every node of the block; looks Fill reads itself and other blocks\' gaps are not', () => {
 	const nodes = [ ...PRODUCT(), rec( 2, 'sgs/product-card' ) ];
 	const flat = flatOf( nodes );
 	const out = modeWrites( { results: RESULTS(), wanted: wanted( nodes, 'single-product' ), nodes, flat, refOf: refOf( flat ), attrExists: () => true } );
 	assert.deepEqual( out.writes.map( ( w ) => `${ w.node } ${ w.attr }=${ JSON.stringify( w.after ) } ${ w.how }` ), [
-		'cr-ref-0 addToCartLabel="Add to basket" part-look-mode',
+		'cr-ref-0 addToCartLabel="Add to basket" part-look-mode', 'cr-ref-0 addToCartStyle="secondary" part-look-mode',
 		'cr-ref-1 showWishlist=true part-look-mode', 'cr-ref-1 showBrandOverlay=false part-look-mode', 'cr-ref-1 showSavingBadge=true part-look-mode',
 	], 'the single card (cr-ref-2) is no loop card, so the shop rules read on this page are not its' );
 	assert.equal( flat[ 1 ].attributes.showSavingBadge, true );
@@ -102,10 +102,10 @@ test( 'MUST FAIL: part-look reads the Fill surface\'s own draft entry, and a ref
 	assert.deepEqual( asked.surfaces, [ 'product', 'product-related' ] );
 	assert.deepEqual( asked.entries, { product: entry }, 'the related cards are read on this page\'s own draft (entryOf product), not the shop page' );
 	assert.deepEqual( [ asked.repo, asked.client, asked.out, asked.shots ], [ 'R', 'x', 'O', false ] );
-	assert.equal( ok.out.writes.length, 4 );
+	assert.equal( ok.out.writes.length, 5 );
 	assert.ok( ok.out.notes.includes( 'part-look product: a note' ) );
 	const refused = await run( { surfaces: RESULTS(), refusals: [ 'product-related: the draft\'s wrapper was not located at any width' ], failures: [], notes: [] } );
-	assert.deepEqual( refused.out.writes.map( ( w ) => w.attr ), [ 'addToCartLabel' ], 'the refused surface\'s rules are not written' );
+	assert.deepEqual( refused.out.writes.map( ( w ) => w.attr ), [ 'addToCartLabel', 'addToCartStyle' ], 'the refused surface\'s rules are not written' );
 	assert.match( refused.out.notes[ 0 ], /^part-look refused product-related: / );
 	const thrown = await run( null, { run: async () => {
 		throw new Error( 'no browser' );

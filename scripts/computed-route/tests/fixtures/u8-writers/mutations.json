@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-scrollbar.mjs",
-		"find": "return slug ? snapshot.palette.find( ( t ) => t.slug === slug )?.colour ?? null : parseColour( value );",
+		"find": "return slug ? slugColourOf( snapshot, slug ) : parseColour( value );",
 		"replace": "return parseColour( value );",
 		"why": "a palette variable token is not resolved to its colour"
 	},

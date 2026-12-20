@@ -16,6 +16,7 @@ import { READ_WIDTHS } from './fill-read.mjs';
 import { transformChannels } from './motion-channels.mjs';
 import { MOTION_STATE_PROPS } from './fill-state-motion.mjs';
 import { blockSchema } from './resolve.mjs';
+import { slugColourOf } from './normalise.mjs';
 import { declaredAttr } from './fill-behaviour.mjs';
 import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 
@@ -105,13 +106,14 @@ export function presetBlocks( db, variants, schemaOf = blockSchema ) {
 	return Object.fromEntries( Object.entries( all ).filter( ( [ , x ] ) => x.variants.length === variants.length ).map( ( [ b, x ] ) => [ b, x.attr ] ) );
 }
 
-// A preset value as a plain CSS value: a `var(--wp--preset--color--<slug>)` is the palette colour.
+// A preset value as a plain CSS value: a `var(--wp--preset--color--<slug>)` is the colour the site paints for that slug, a palette shade
+// or a colour role pointing at one (lib/normalise.mjs::slugColourOf).
 export function plain( value, snapshot ) {
 	const m = /^var\(--wp--preset--color--([\w-]+)\)$/.exec( String( value ).trim() );
 	if ( ! m ) {
 		return String( value ).trim();
 	}
-	const c = snapshot?.palette?.find( ( t ) => t.slug === m[ 1 ] )?.colour;
+	const c = slugColourOf( snapshot, m[ 1 ] );
 	return c ? `rgba(${ c.r }, ${ c.g }, ${ c.b }, ${ c.a })` : null;
 }
 
@@ -139,45 +141,61 @@ export function equal( key, preset, value, fontPx ) {
 	return 'agree' === compareDR( { text: 'color', background: 'background-color', border: 'border-top-color', 'border-radius': 'border-top-left-radius', 'border-width': 'border-top-width' }[ prop ] || prop, preset, value, fontPx ).dr;
 }
 
-// The preset variant a target matches at every read width, or null. presets: settings.custom.buttonPresets.
-export function matchPreset( { presets, reads, id, snapshot } ) {
+// Whether one preset key agrees with the draft's drawn value: equal, or a minimum height the drawn button already reaches (a draft
+// that states `height: 60px` and no minimum is the same button under a 48px minimum). Such a minimum paints nothing on the button, so it
+// is agreed but not given: the button's own height stays written. `height` is the drawn height, undefined when the read returned none.
+const agrees = ( key, want, got, fontPx, height ) => equal( key, want, got, fontPx ) || ( 'min-height' === key && PX.test( want ) && PX.test( String( height ) ) && parseFloat( height ) >= parseFloat( want ) );
+const PX = /^\d+(\.\d+)?px$/;
+
+// The preset variant a target matches at every read width, or null. presets: settings.custom.buttonPresets. `omits`: the preset keys
+// the block does not print on this button (block.json builtinButtons `presetOmits`): they neither decide the match nor are given by it.
+// `props` are the properties the preset gives the button.
+export function matchPreset( { presets, reads, id, snapshot, omits = [] } ) {
 	for ( const [ variant, preset ] of Object.entries( presets || {} ) ) {
-		const keys = PRESET_KEYS.filter( ( [ k ] ) => undefined !== preset[ k ] );
+		const keys = PRESET_KEYS.filter( ( [ k ] ) => undefined !== preset[ k ] && ! omits.includes( k ) );
+		const floors = new Set();
 		if ( ! keys.length ) {
 			continue;
 		}
 		const ok = READ_WIDTHS.every( ( width ) => {
-			const fontPx = parseFloat( reads.widths?.[ width ]?.[ id ]?.styles?.[ 'font-size' ] ) || 16;
+			const styles = reads.widths?.[ width ]?.[ id ]?.styles;
+			const fontPx = parseFloat( styles?.[ 'font-size' ] ) || 16;
 			return keys.every( ( [ key, props, state ] ) => {
 				const want = plain( preset[ key ], snapshot );
 				const got = drawn( { reads, width, id, key, props, state } );
-				return null !== want && undefined !== got && equal( key, want, got, fontPx );
+				const ok = null !== want && undefined !== got && agrees( key, want, got, fontPx, styles.height );
+				ok && ! equal( key, want, got, fontPx ) && floors.add( key );
+				return ok;
 			} );
 		} );
 		if ( ok ) {
-			const props = [ ...new Set( keys.flatMap( ( [ , props ] ) => props ) ) ];
+			const props = [ ...new Set( keys.filter( ( [ key ] ) => ! floors.has( key ) ).flatMap( ( [ , list ] ) => list ) ) ];
 			return { variant, props, hoverProps: props, hover: keys.some( ( [ , , s ] ) => s ) };
 		}
 	}
 	return null;
 }
 
+// Whether a preset paints a pressed look: its own `active-*` values, else the site's `default` preset's (includes/helpers-button-press.php).
+export const presetPresses = ( presets, variant ) => [ variant, 'default' ].some( ( v ) => Object.keys( presets?.[ v ] || {} ).some( ( k ) => k.startsWith( 'active-' ) ) );
+
 // Why each variant of `presets` does not match a target: { variant: [ "<key>: the preset holds X, the draft Y at <width>px" ] },
 // one line per key that differs at the first width where any does (a value the read did not return is "not read"). A variant
 // with no keys is left out. For a report: matchPreset decides, this only says what it measured.
-export function presetMisses( { presets, reads, id, snapshot } ) {
+export function presetMisses( { presets, reads, id, snapshot, omits = [] } ) {
 	const out = {};
 	for ( const [ variant, preset ] of Object.entries( presets || {} ) ) {
-		const keys = PRESET_KEYS.filter( ( [ key ] ) => undefined !== preset[ key ] );
+		const keys = PRESET_KEYS.filter( ( [ key ] ) => undefined !== preset[ key ] && ! omits.includes( key ) );
 		for ( const width of READ_WIDTHS ) {
-			const fontPx = parseFloat( reads.widths?.[ width ]?.[ id ]?.styles?.[ 'font-size' ] ) || 16;
+			const styles = reads.widths?.[ width ]?.[ id ]?.styles;
+			const fontPx = parseFloat( styles?.[ 'font-size' ] ) || 16;
 			const lines = keys.flatMap( ( [ key, props, state ] ) => {
 				const want = plain( preset[ key ], snapshot );
 				const got = drawn( { reads, width, id, key, props, state } );
 				if ( null === want || undefined === got ) {
 					return [ `${ key }: ${ null === want ? 'the preset colour is not in the palette' : 'not read' } at ${ width }px` ];
 				}
-				return equal( key, want, got, fontPx ) ? [] : [ `${ key }: the preset holds ${ want }, the draft ${ got } at ${ width }px` ];
+				return agrees( key, want, got, fontPx, styles?.height ) ? [] : [ `${ key }: the preset holds ${ want }, the draft ${ got } at ${ width }px` ];
 			} );
 			if ( lines.length ) {
 				out[ variant ] = lines;

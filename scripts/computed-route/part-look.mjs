@@ -35,6 +35,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb, statesVocabulary } from './lib/db.mjs';
 import { markupOf, withOwnPaint } from './lib/part-own-paint.mjs';
+import { presetPresses } from './lib/fill-preset.mjs';
 import { buildLook, cssLooksOf, lookRowsOf, noSettingFor, tableSelector } from './lib/fill-part-look.mjs';
 import { BOX_LOOK, sheetOf } from './lib/fill-part-css.mjs';
 import { partLayouts } from './lib/fill-part-layout.mjs';
@@ -53,6 +54,7 @@ import { reportMarkdown, totalsOf } from './lib/part-look-report.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { applyBuiltinButtons, declaredButtons, joinModesAndButtons } from './lib/fill-builtin-button.mjs';
 import { hoverPartsOf } from './lib/part-look-hover.mjs';
+import { entranceHomes } from './lib/part-look-entrance.mjs';
 import { heldHover, hoverLooks } from './lib/part-look-hover-css.mjs';
 import { GIFT_STEP_PART, INSTALMENTS_PART, OPENER_PART, flowControls, giftStepControls, instalmentsControls, openerShopParts, orderWrite } from './lib/part-look-controls.mjs';
 import { blockElementsOf, liveSelectorsFor, readLiveSurface, seedOf, shootLiveSurface, verifySurface } from './lib/part-look-verify.mjs';
@@ -74,6 +76,7 @@ import { chooseEmptied, chooseOpenings, documentedOpenings, handoffRecords, pins
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const SURFACES = [ 'cart', 'checkout', 'cart-gift', 'checkout-gift', 'my-account', 'sign-in', 'header', 'product', 'product-related', 'shop', 'shop-chips', 'shop-sort', 'shop-count', 'shop-filter', 'shop-filter-search', 'my-account-in', 'confirmation' ];
 const readJson = ( file ) => JSON.parse( fs.readFileSync( file, 'utf8' ) );
+const PART_ENTRANCES = readJson( path.join( HERE, 'data', 'part-entrances.json' ) );
 const SELECTOR_TABLE = path.join( REPO, 'plugins', 'sgs-blocks', 'includes', 'woocommerce', 'commerce-look', 'selectors.json' );
 
 // The draft element an instance is, by its instance key with the page's own component as Root, as the inventory names it, for the clone
@@ -448,6 +451,8 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const hovers = hoverLooks( {
 			block: loc.block, reads, selectors: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], sheet: sheetOf( loc.block ),
 			boxed: ( part ) => blockRowsOf.some( ( r ) => part === r.css_element && ! r.css_state && BOX_LOOK.test( r.css_property ?? '' ) ),
+			presses: ( part ) => builtinResult.buttons.some( ( b ) => b.part === part && b.preset && presetPresses( buttonPresets, b.preset ) ),
+			timed: ( part ) => builtinResult.buttons.some( ( b ) => b.part === part && b.preset ) || blockRowsOf.some( ( r ) => part === r.css_element && /(^|,)transition/.test( r.css_property ?? '' ) && build.writes.some( ( w ) => w.attr === r.attr_name ) ),
 			held: ( part ) => heldHover( { part, rows: blockRowsOf, writes: build.writes, buttons: builtinResult.buttons } ),
 			read: ( part, instances ) => noSettingFor( { block: loc.block, part, partRows: [], instances, selector: null } ),
 		} );
@@ -464,7 +469,7 @@ export async function runPartLook( { client, repo = REPO, entries = {}, nodePart
 		const result = {
 			surface, owner: loc.entryOf || surface, block: loc.block, settingsStats, template: loc.template ?? null, postId: loc.template && site ? templateIdOf( site, loc.template ) : ( entry.target?.postId ?? null ), draftFile: noDraft ? `none (${ noDraft })` : mainFile, alsoRead: also, pages,
 			rowsPaired: { tableRows: { present: tableParts.length, paired: tableParts.filter( located ).length }, parts: { withSettings: partNames.length, paired: partNames.filter( located ).length } },
-			liveSelectors: live.selectors, build, cssLooks: [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
+			liveSelectors: live.selectors, build, cssLooks: [ ...cssLooksOf( { block: loc.block, build, live: live.selectors, beyond: liveMap?.beyondSettings?.[ loc.block ], reads } ), ...hovers.looks ], partLayout, ...( derivedParts ? { derived: derivedParts } : {} ), ...( signedTabs ? { tabs: signedTabs } : {} ), ...( PART_ENTRANCES[ loc.block ] ? { entranceHomes: entranceHomes( { reads, holds: PART_ENTRANCES[ loc.block ] } ) } : {} ), located: Object.fromEntries( Object.entries( reads ).map( ( [ part, byWidth ] ) => [ part, Object.fromEntries( Object.entries( byWidth ).map( ( [ w, l ] ) => [ w, l.map( ( i ) => ( { text: i.text, tag: i.tag, box: i.box, ...( draftElementOf( i, spec.rootName ) ) } ) ) ] ) ) ] ) ),
 		};
 		// The post's blocks of the type: of several (a header's basket button per device), each takes the settings of the parts it
 		// draws (lib/part-look-instances.mjs).

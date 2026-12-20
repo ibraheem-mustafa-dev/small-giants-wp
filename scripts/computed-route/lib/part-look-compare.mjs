@@ -2,7 +2,7 @@
 // a block is classed as equal, differs (both values shown), hand-set only (the site holds a value the route would not write,
 // with the reason) or route only. Pure: the saved attributes, the route's build (lib/fill-part-look.mjs::buildLook) and the
 // site's palette go in.
-import { parseColour } from './normalise.mjs';
+import { parseColour, slugColourOf } from './normalise.mjs';
 import { samePrimitive, tableAttrs } from './fill-part-look.mjs';
 
 const TIERS = [ 'desktop', 'tablet', 'mobile' ];
@@ -20,7 +20,7 @@ function resolveLeaf( v, site ) {
 	if ( 'string' !== typeof v ) {
 		return v;
 	}
-	const colour = site?.palette?.find( ( t ) => t.slug === v )?.colour;
+	const colour = slugColourOf( site, v );
 	if ( colour ) {
 		return `rgb(${ colour.r }, ${ colour.g }, ${ colour.b })`;
 	}

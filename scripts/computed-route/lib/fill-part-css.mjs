@@ -31,9 +31,10 @@ import { WIDTHS, answer } from './fill-regap.mjs';
 export const PASS = 'part-css';
 // The sizes a part beyond the settings may state (lib/part-look-beyond.mjs `sized`, `fills`).
 const SIZED = new Set( [ 'width', 'min-width', 'max-width', 'height', 'min-height', 'transform', 'display', 'justify-content', 'align-items' ] );
-// The looks a part's hover may state (lib/part-look-hover-css.mjs), and the resting transition that goes with them.
+// The looks a part's hover or press may state (lib/part-look-hover-css.mjs), and the resting transition that goes with them.
 const HOVERED = new Set( [ 'background-color', 'color', 'border-color', 'box-shadow', 'text-decoration', 'transform', 'opacity' ] );
-const mayWrite = ( look ) => ( 'hover' === look.state ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
+const POINTED = new Set( [ 'hover', 'active' ] );
+const mayWrite = ( look ) => ( POINTED.has( look.state ) ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.direct && 'transition' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
 export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'order', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
@@ -247,19 +248,27 @@ export function rulesText( rules ) {
 	return best[ rules.length ].texts.filter( Boolean ).join( ' ' );
 }
 
+// One rule per look a state gives several parts (`still`: the parts it holds still, whose narrower selector comes after those that move).
+const alikeRules = ( rows, state ) => {
+	const alike = new Map();
+	for ( const { sel, props, still } of [ ...rows ].sort( ( a, b ) => a.still - b.still ) ) {
+		const values = props.map( ( d ) => [ d.property, d.values ] ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) );
+		const key = JSON.stringify( [ still, values ] );
+		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), `${ single( sel ) }:${ state }` ], props: alike.get( key )?.props ?? props } );
+	}
+	return [ ...alike.values() ].map( ( { sels, props } ) => groupText( [ { sel: sels.join( ', & ' ), props } ] ) );
+};
+
 // The hover rules of a block: parts with one hover look between them share a rule, inside a query that leaves out a touch screen, where a tap
 // would hold the hover. The rules that hold a part still come after those that move one, whose wider selector may name it too. A look that differs by width is a rule of its own with its width queries.
 export function hoverText( hovers ) {
-	const alike = new Map();
-	for ( const { sel, props, still } of [ ...hovers ].sort( ( a, b ) => a.still - b.still ) ) {
-		const values = props.map( ( d ) => [ d.property, d.values ] ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) );
-		const key = JSON.stringify( [ still, values ] );
-		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), `${ single( sel ) }:hover` ], props: alike.get( key )?.props ?? props } );
-	}
-	const rules = [ ...alike.values() ].map( ( { sels, props } ) => groupText( [ { sel: sels.join( ', & ' ), props } ] ) );
+	const rules = alikeRules( hovers, 'hover' );
 	const plain = rules.filter( ( r ) => ! r.includes( '@media' ) );
 	return [ ...( plain.length ? [ `@media (hover: hover) { ${ plain.join( ' ' ) } }` ] : [] ), ...rules.filter( ( r ) => r.includes( '@media' ) ) ].join( ' ' );
 }
+
+// The pressed rules of a block, for a finger as for a pointer. They are written after the hover rules: a pressed control is pointed at too, and the press wins.
+export const pressText = ( presses ) => alikeRules( presses, 'active' ).join( ' ' );
 
 // The size of a text as the server sends it.
 export const sentBytes = ( text ) => gzipSync( text ).length;
@@ -295,6 +304,7 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 		const decls = new Map();
 		const narrower = new Map();
 		const hovers = new Map();
+		const presses = new Map();
 		const rows = [];
 		const icons = [];
 		for ( const look of list ) {
@@ -319,12 +329,14 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			const sel = mayWrite( look ) && ! look.conflicts?.length ? partSelector( { db, block, part: look.part, named: look.selector } ) : null;
 			const cls = sel ? /\.([\w-]+)$/.exec( sel )?.[ 1 ] ?? null : null;
 			const values = Object.fromEntries( Object.entries( look.draft || {} ).map( ( [ w, v ] ) => [ w, cssValue( look.property, v ) ] ).filter( ( [ , v ] ) => null !== v ) );
-			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property } ${ 'hover' === look.state ? 'hover' : '' }` );
+			const keys = [ sel, ...( look.at || [] ) ].map( ( k ) => `${ look.beyond ? sel : '' } ${ k } ${ look.property } ${ POINTED.has( look.state ) ? look.state : '' }` );
 			if ( ! sel || ! Object.keys( values ).length || keys.some( ( k ) => taken.has( k ) ) ) {
 				continue;
 			}
-			// A part beside another (`like`) has settings of its own for some looks; every other part beyond the settings has none that reach it.
-			const held = look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? new Set() : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
+			// A part beside another (`like`) has settings of its own for some looks; every other part beyond the settings is reached only by those of a
+			// part read from the same draft element that the block draws as the same live element (an order's card and its row).
+			const twins = look.beyond && ! look.direct ? ( look.shares || [] ).filter( ( p ) => partSelector( { db, block, part: p, named: list.find( ( l ) => l.part === p && ! l.beyond )?.selector ?? null } ) === sel ) : [];
+			const held = look.like ? placedBy( db, block, [ look.part ] ) : look.beyond ? placedBy( db, block, twins ) : new Set( [ ...( cls ? placedOn( db, block, cls ) : [] ), ...placedBy( db, block, [ look.part, ...( look.shares || [] ) ] ) ] );
 			if ( ( COVERS[ look.property ] || [ look.property ] ).some( ( p ) => held.has( p ) ) ) {
 				continue;
 			}
@@ -344,20 +356,20 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 				out.notes.push( `${ refOf( node ) } ${ block }: the ${ look.property } of ${ look.part } (${ sel }) is not written, because it cannot be stated as safe CSS` );
 				continue;
 			}
-			const into = 'hover' === look.state ? hovers : look.beyond ? narrower : decls;
+			const into = 'hover' === look.state ? hovers : 'active' === look.state ? presses : look.beyond ? narrower : decls;
 			const key = look.still ? `${ sel } still` : sel;
 			const at = into.get( key ) ?? { sel, props: [], still: !! look.still };
 			at.props.push( { property: look.property, values: written } );
 			// A plain text link's room above and below its words (a tap area) takes space on the page only where the link is a box: a button, which has a
 			// ground of its own, is one already.
-			if ( 'padding' === look.property && 'hover' !== look.state && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! stated( sheet( block ), cls ?? ' ' ).display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
+			if ( 'padding' === look.property && ! POINTED.has( look.state ) && ! held.has( 'background-color' ) && ! list.some( ( l ) => l.part === look.part && 'background-color' === l.property ) && ! stated( sheet( block ), cls ?? ' ' ).display && 'a' === tagOf( sel, markup( block ) ) && Object.values( written ).some( ( v ) => /^[^0\s]/.test( v ) ) ) {
 				at.props.push( { property: 'display', values: { [ WIDTHS.at( -1 ) ]: 'inline-block' } } );
 			}
 			into.set( key, at );
 			rows.push( { look, sel } );
 		}
 		const placing = layouts.filter( ( l ) => l.block === block ).flatMap( ( l ) => l.rules ).map( ( r ) => ( { sel: r.sel, props: layoutProps( r ) } ) ).filter( ( r ) => r.props.length );
-		if ( ! decls.size && ! narrower.size && ! hovers.size && ! icons.length && ! placing.length ) {
+		if ( ! decls.size && ! narrower.size && ! hovers.size && ! presses.size && ! icons.length && ! placing.length ) {
 			continue;
 		}
 		const ordered = [];
@@ -368,13 +380,13 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: props.map( ( d ) => d.property ), css: text } );
 			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), range: [ 0, Infinity ], css: text, how: PASS, control: what ? [ `${ what } on ${ block } ${ sel }` ] : props.map( ( d ) => `a ${ d.property } setting on ${ block } ${ sel }` ) } );
 		}
-		for ( const hover of hovers.values() ) {
-			const { sel, props } = hover;
-			const text = hoverText( [ hover ] );
-			out.rules.push( { node: refOf( node ), block, part: sel, state: 'hover', declarations: props.map( ( d ) => d.property ), css: text } );
-			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), state: 'hover', range: [ 0, Infinity ], css: text, how: PASS, control: props.map( ( d ) => `a hover ${ d.property } setting on ${ block } ${ sel }` ) } );
+		for ( const [ state, rule ] of [ ...[ ...hovers.values() ].map( ( r ) => [ 'hover', r ] ), ...[ ...presses.values() ].map( ( r ) => [ 'active', r ] ) ] ) {
+			const { sel, props } = rule;
+			const text = 'hover' === state ? hoverText( [ rule ] ) : pressText( [ rule ] );
+			out.rules.push( { node: refOf( node ), block, part: sel, state, declarations: props.map( ( d ) => d.property ), css: text } );
+			out.gaps.push( { node: refOf( node ), block, slot: sel, properties: props.map( ( d ) => d.property ), state, range: [ 0, Infinity ], css: text, how: PASS, control: props.map( ( d ) => `a ${ 'hover' === state ? 'hover' : 'pressed' } ${ d.property } setting on ${ block } ${ sel }` ) } );
 		}
-		const css = [ rulesText( ordered ), hoverText( [ ...hovers.values() ] ) ].filter( Boolean );
+		const css = [ rulesText( ordered ), hoverText( [ ...hovers.values() ] ), pressText( [ ...presses.values() ] ) ].filter( Boolean );
 		for ( const { sel, rule, what = null } of icons ) {
 			css.push( rule );
 			out.rules.push( { node: refOf( node ), block, part: sel, declarations: [ 'icon-mark' ], css: rule } );
@@ -396,7 +408,7 @@ export function partCssWrites( { looks, layouts = [], nodes, flat, refOf, reads,
 			out.writes.push( { node: refOf( node ), index: rec.index, block, slot: '', prop: `(part css) ${ x.prop }`, attr: x.attr, before, after, widths: WIDTHS, how: PASS } );
 		}
 		out.bytes += bytes;
-		const partCount = new Set( [ ...decls.values(), ...narrower.values(), ...hovers.values() ].map( ( r ) => r.sel ) ).size + icons.length;
+		const partCount = new Set( [ ...decls.values(), ...narrower.values(), ...hovers.values(), ...presses.values() ].map( ( r ) => r.sel ) ).size + icons.length;
 		const done = ( u ) => u.block === block && rows.some( ( r ) => r.look.part === u.slot && r.look.property === u.property && String( u.reason ).startsWith( `part-look ${ r.look.surface }: a look ` ) );
 		out.unmapped.filter( done ).forEach( ( u ) => out.answered.push( { ...answer( u, WIDTHS ), settledDetail: `lib/fill-part-css.mjs wrote it as Custom CSS on ${ rows.find( ( r ) => r.look.part === u.slot ).sel } (was: ${ u.reason })` } ) );
 		out.unmapped = out.unmapped.filter( ( u ) => ! done( u ) );

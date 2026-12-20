@@ -1,14 +1,14 @@
 [
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": " && pathReader( cal, slots )( settingPaths( cal.settings[ w.companionOf ?? w.attr ] ) );",
-		"replace": ";",
+		"find": "!! entry && pathReader( cal, slots )( settingPaths( entry ) ) &&",
+		"replace": "!! entry &&",
 		"why": "a calibrated setting on a node Fill never read is left to Fill's own pairing and dropped"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "settingPaths( cal.settings[ w.companionOf ?? w.attr ] )",
-		"replace": "settingPaths( cal.settings[ w.attr ] )",
+		"find": "cal.settings[ w.companionOf ?? w.attr ];",
+		"replace": "cal.settings[ w.attr ];",
 		"why": "a companion of a read setting is taken from Fill's own pairing"
 	},
 	{
@@ -25,9 +25,9 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": ".forEach( ( w ) => keep( w, rec, 'preset' ) )",
-		"replace": ".forEach( () => {} )",
-		"why": "a built-in button preset ends in silence"
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption );",
+		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );",
+		"why": "a built-in button's preset ends in silence"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "if ( 'main-reader' !== k.reason || written.has( `${ k.node } ${ k.of }` )",
+		"find": "if ( written.has( `${ k.node } ${ k.of }` )",
 		"replace": "if ( true || written.has( `${ k.node } ${ k.of }` )",
 		"why": "a value neither reader kept passes"
 	},
@@ -76,5 +76,17 @@
 		"find": "const p = r.property ?? r.prop;",
 		"replace": "const p = r.property;",
 		"why": "a held row answers for nothing, so a value the ledger holds stops Fill"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "&& ( readComputed( entry ) || answered( w ) )",
+		"replace": "",
+		"why": "a setting of a property Fill never reads is left to it and lost"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "( readComputed( entry ) || answered( w ) )",
+		"replace": "readComputed( entry )",
+		"why": "a declared position Fill answered is written a second time"
 	}
 ]

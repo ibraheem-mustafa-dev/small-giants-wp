@@ -5,7 +5,7 @@
 // tests/fill-part-look-unread.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lostMessage, modeWrites, pairedByFill, unansweredByFill } from '../lib/fill-part-look-modes.mjs';
+import { answersOf, lostMessage, modeWrites, pairedByFill, unansweredByFill } from '../lib/fill-part-look-modes.mjs';
 import { fillReport } from '../lib/fill-report.mjs';
 
 const look = ( attr, value, part, property, extra = {} ) => ( { attr, value, part, property, draft: { 1440: value }, defaultNotRead: true, ...extra } );
@@ -32,6 +32,16 @@ test( 'MUST FAIL: pairedByFill is true only for a calibrated setting whose eleme
 	assert.equal( pairedByFill( 'woocommerce/cart', CAL, { attr: 'titleFontSize' }, [ '.title' ] ), false, 'a WooCommerce host is never Fill\'s' );
 } );
 
+// The header basket's badge position (Mama's desktop pill): Fill's computed read has no `position`, so the setting was left to a reader that said nothing.
+test( 'MUST FAIL: a setting of a property Fill reads only where the draft declares it is Fill\'s only where it answered', () => {
+	const cal = { settings: { badgePosition: { slot: '.badge', property: 'position' }, badgeSize: { slot: '.badge', property: 'width' }, badgeAny: { slot: '.badge' } } };
+	const is = ( attr, rows ) => pairedByFill( 'sgs/cart', cal, { attr }, [ '.badge' ], () => answersOf( { writes: [], rows, calOf: () => cal } )( { node: 'n1', block: 'sgs/cart', setting: attr, of: attr } ) );
+	assert.equal( is( 'badgePosition', [] ), false, 'the draft declares no position: part-look\'s' );
+	assert.equal( is( 'badgePosition', [ { node: 'n1', slot: '.badge', property: 'position' } ] ), true, 'declared, and answered by Fill' );
+	assert.equal( is( 'badgePosition', [ { node: 'n2', slot: '.badge', property: 'position' } ] ), false, 'answered on another basket' );
+	assert.deepEqual( [ is( 'badgeSize', [] ), is( 'badgeAny', [] ) ], [ true, true ], 'a property Fill reads, and a setting with none named' );
+} );
+
 test( 'MUST FAIL: each node\'s value goes to the reader that read it there, and the value Fill keeps is a row', () => {
 	const writes = [ look( 'mainBorderColour', 'mm-cocoa', 'main-photo-frame', 'border-color' ), look( 'titleFontSize', { desktop: 20 }, 'title', 'font-size' ) ];
 	const { out, flat } = run( { writes, recs: [ 0, 1 ], readSlots: { 0: [ '', '.title' ] } } );
@@ -41,12 +51,12 @@ test( 'MUST FAIL: each node\'s value goes to the reader that read it there, and 
 	assert.deepEqual( out.lost, [] );
 } );
 
-test( 'MUST FAIL: an equal held value and a built-in button preset are kept rows; a length held as its number is equal, a different one is a conflict', () => {
-	const writes = [ look( 'titleFontSizeTablet', '16px', 'title', 'font-size' ), look( 'ctaStyle', 'secondary', 'cta', '(preset)', { preset: true } ), look( 'titleColour', 'mm-cocoa', 'title', 'color' ) ];
+test( 'MUST FAIL: an equal held value is a kept row and a built-in button\'s preset is written; a length held as its number is equal, a different one is a conflict', () => {
+	const writes = [ look( 'titleFontSizeTablet', '16px', 'title', 'font-size' ), look( 'ctaStyle', 'secondary', 'cta', '(preset)', { preset: true, mode: true } ), look( 'titleColour', 'mm-cocoa', 'title', 'color' ) ];
 	const { out } = run( { writes, attrs: { 0: { titleFontSizeTablet: 16, titleColour: 'mm-yellow' } }, attrType: ( b, a ) => ( 'titleFontSizeTablet' === a ? 'number' : 'string' ) } );
-	assert.deepEqual( keptOf( out ), [ 'cr-ref-0 ctaStyle preset holds null', 'cr-ref-0 titleFontSizeTablet equal holds 16' ] );
+	assert.deepEqual( keptOf( out ), [ 'cr-ref-0 titleFontSizeTablet equal holds 16' ] );
 	assert.deepEqual( out.unmapped.map( ( u ) => u.reason.split( ':' )[ 0 ] + u.property ), [ 'conflictcolor' ] );
-	assert.deepEqual( [ out.writes, out.lost ], [ [], [] ] );
+	assert.deepEqual( [ out.writes.map( ( x ) => `${ x.attr }=${ x.after }` ), out.lost ], [ [ 'ctaStyle=secondary' ], [] ] );
 } );
 
 test( 'MUST FAIL: a value that ends in no write and no row is lost, and the run says which', () => {
@@ -76,5 +86,5 @@ test( 'MUST FAIL: the report lists the kept and lost values', () => {
 	const r = { client: 'x', surface: 's', draft: 'd', nodes: 1, targets: 1, writes: [], unmapped: [], handover: [], notes: [], fluid: [], steps: [], held: [], spacing: [], entrances: [], snaps: [], partLook: { kept: [ { reason: 'equal' }, { reason: 'main-reader' } ], lost: [ { setting: 'a' } ] } };
 	const { json, markdown } = fillReport( r );
 	assert.deepEqual( json.partLook, r.partLook );
-	assert.match( markdown, /kept by another reader .* \| 2 \(main-reader 1, equal 1, preset 0, other-instance 0, rule 0\); lost 1 \|/ );
+	assert.match( markdown, /kept by another reader .* \| 2 \(main-reader 1, equal 1, other-instance 0, rule 0\); lost 1 \|/ );
 } );

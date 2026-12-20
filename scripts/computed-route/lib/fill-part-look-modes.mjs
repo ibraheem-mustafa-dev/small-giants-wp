@@ -31,6 +31,7 @@ import { instancePlan } from './part-look-instances.mjs';
 import { pathReader, settingPaths } from './fill-unread.mjs';
 import { longhandsOf, paintedProps } from './css-families.mjs';
 import { LOOSE } from './resolve.mjs';
+import { PROPS } from './fill-read.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const json = ( v ) => JSON.stringify( v ?? null );
@@ -51,7 +52,19 @@ export const fillReadsSetting = ( cal, w ) => !! cal && !! cal.settings?.[ w.com
 // part of (the buy box's photo frame), part-look is the setting's only reader. A WooCommerce host block (the Cart, the Checkout, the
 // shop's filter and sorting blocks) is never read by Fill's own pairing: the draft has no element of its own for the block or its
 // parts (the skeleton stands the block in for a region, `draftStandsFor`).
-export const pairedByFill = ( block, cal, w, slots = [] ) => ! /^woocommerce\//.test( block ) && fillReadsSetting( cal, w ) && pathReader( cal, slots )( settingPaths( cal.settings[ w.companionOf ?? w.attr ] ) );
+// A setting that paints only properties Fill's computed read leaves out (`position`) is read by Fill where the draft declares one of them and
+// nowhere else: `answered( w )` says whether it was (a write or a row of that setting on the node, `answersOf`).
+export const pairedByFill = ( block, cal, w, slots = [], answered = () => false ) => {
+	const entry = /^woocommerce\//.test( block ) || ! fillReadsSetting( cal, w ) ? null : cal.settings[ w.companionOf ?? w.attr ];
+	return !! entry && pathReader( cal, slots )( settingPaths( entry ) ) && ( readComputed( entry ) || answered( w ) );
+};
+let computed = null;
+const withLonghands = ( p ) => [ p, ...longhandsOf( p ) ];
+const readComputed = ( entry ) => {
+	const props = paintedProps( entry );
+	computed ??= new Set( PROPS );
+	return ! props.length || props.some( ( p ) => withLonghands( p ).some( ( q ) => computed.has( q ) ) );
+};
 
 // The settings the mode rules of a block decide (data/part-look-modes.json): only their gaps are this writer's rows.
 export const ruleSettingsOf = ( modes, block ) => new Set( ( modes?.blocks?.[ block ]?.rules || [] ).map( ( r ) => r.setting ) );
@@ -141,13 +154,13 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 			out.kept.push( { surface, node: refOf( node ), block, setting: w.attr, of: w.companionOf ?? w.attr, part: w.part ?? '', property: w.property ?? '(mode)', value: json( w.value ), holds: json( rest.length ? whole?.[ rest.join( '.' ) ] : whole ), reason } );
 			ended.add( w );
 		};
-		// The rules' values and the look values. A look Fill's own pairing read on a node stays that pairing's there, and a built-in
-		// button preset is lib/fill-preset.mjs's.
-		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );
+		// The rules' values, the look values and the preset a built-in button takes. A look Fill's own pairing read on a node stays that
+		// pairing's there. lib/fill-preset.mjs matches only a node that is itself a button, so the preset of a button inside a block is written here:
+		// the looks it gives are written by no one.
+		const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption );
 		// A setting a mode rule writes holds the rule's value: the rule measured what the setting does (the space between two parts), where the
 		// look is one element's own style (a heading's margin of 0).
 		const ruled = new Set( decided.filter( ( w ) => w.mode ).map( ( w ) => w.attr ) );
-		recs.forEach( ( rec ) => ( r.build.writes || [] ).filter( ( w ) => w.preset && ! w.siteOption ).forEach( ( w ) => keep( w, rec, 'preset' ) ) );
 		const group = recs.length > 1 ? instanceOf( surface, block ) : null;
 		const plan = group ? instancePlan( { blocks: recs.map( ( rec ) => flat[ rec.index ].attributes || {} ), spec: group.spec, owners: group.owners, writes: decided, rows: group.rows } ) : null;
 		! cross && recs.length && out.unmapped.push( ...gapRows( { surface, block, build: r.build, ref: refOf( flat[ recs[ 0 ].index ] ) } ) );
@@ -216,14 +229,20 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 }
 
 // Why a value part-look read is written by nobody here (modeWrites `kept`): Fill's own pairing read the part on that node, the node
-// already holds the same value, the value belongs to a built-in button's preset, another node of the block draws the part, or a mode rule
-// writes the setting.
-export const KEPT_REASONS = [ 'main-reader', 'equal', 'preset', 'other-instance', 'rule' ];
+// already holds the same value, another node of the block draws the part, or a mode rule writes the setting.
+export const KEPT_REASONS = [ 'main-reader', 'equal', 'other-instance', 'rule' ];
 
 // The kept `main-reader` rows Fill's own pairing left no record of: no write of the setting on the node, and no row on an element the
 // setting paints naming one of its properties. rows: every unwritten record of the run ({ node, slot, property or prop }); calOf( block ): its
 // calibration. Such a value was read twice and kept by neither reader.
-export function unansweredByFill( { kept, writes, rows, calOf } ) {
+export function unansweredByFill( { kept, ...of } ) {
+	const answers = answersOf( of );
+	return kept.filter( ( k ) => 'main-reader' === k.reason && ! answers( k ) );
+}
+
+// Whether Fill's own pairing left a write or a row of a setting on a node: `answers( { node, block, setting, of } )`. `of` is the setting a
+// companion belongs to, else its own. writes, rows, calOf: as unansweredByFill takes them.
+export function answersOf( { writes, rows, calOf } ) {
 	const written = new Set( writes.map( ( w ) => `${ w.node } ${ w.attr }` ) );
 	const byNode = new Map();
 	for ( const r of rows ) {
@@ -232,19 +251,19 @@ export function unansweredByFill( { kept, writes, rows, calOf } ) {
 			byNode.get( node ).push( r );
 		}
 	}
-	return kept.filter( ( k ) => {
-		if ( 'main-reader' !== k.reason || written.has( `${ k.node } ${ k.of }` ) || written.has( `${ k.node } ${ k.setting }` ) ) {
-			return false;
+	return ( k ) => {
+		if ( written.has( `${ k.node } ${ k.of }` ) || written.has( `${ k.node } ${ k.setting }` ) ) {
+			return true;
 		}
 		const entry = calOf( k.block )?.settings?.[ k.of ];
 		const paths = [ ...settingPaths( entry ), ...( entry?.reaches || [] ) ].map( LOOSE );
-		const props = new Set( paintedProps( entry ).flatMap( ( p ) => [ p, ...longhandsOf( p ) ] ) );
+		const props = new Set( paintedProps( entry ).flatMap( withLonghands ) );
 		// A row names its property as `property`, a held one (the divergence ledger's, a default state's) as `prop`.
-		return ! ( byNode.get( k.node ) || [] ).some( ( r ) => {
+		return ( byNode.get( k.node ) || [] ).some( ( r ) => {
 			const p = r.property ?? r.prop;
-			return !! p && paths.includes( LOOSE( r.slot ) ) && [ p, ...longhandsOf( p ) ].some( ( q ) => props.has( q ) );
+			return !! p && paths.includes( LOOSE( r.slot ) ) && withLonghands( p ).some( ( q ) => props.has( q ) );
 		} );
-	} );
+	};
 }
 
 // The message that stops Fill for values part-look read and no one kept (modeWrites `lost`, unansweredByFill), or null.
@@ -298,7 +317,7 @@ export const settingDeclared = ( db ) => ( block, attr ) => !! db.prepare( 'SELE
 // surface is written.
 export async function partLookModeWrites( o ) {
 	const wanted = partLookSurfacesFor( { locators: o.locators ?? readLocators(), template: o.entry?.target?.template ?? null, nodes: o.nodes, surfaceKey: o.surfaceKey ?? null } );
-	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], layouts: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
+	const empty = { writes: [], unmapped: [], notes: [], siteOptions: [], kept: [], lost: [], placed: {}, cssLooks: [], layouts: [], entrances: [], signedIn: null, signedOut: null, surfaces: wanted.map( ( w ) => w.surface ) };
 	if ( ! wanted.length || o.entry?.noDraft ) {
 		return empty;
 	}
@@ -324,11 +343,14 @@ export async function partLookModeWrites( o ) {
 	const cssLooks = ok.filter( ( w ) => ! w.cross ).flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.cssLooks || [] ).map( ( l ) => ( { surface: w.surface, ...l } ) ) );
 	// The arrangements a block's own parts take from the draft (lib/fill-part-layout.mjs), for the same writer.
 	const layouts = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.partLayout?.rules?.length ).map( ( w ) => ( { surface: w.surface, block: report.surfaces[ w.surface ].block, rules: report.surfaces[ w.surface ].partLayout.rules } ) );
+	// The draft elements a block's motion parts were read from (lib/part-look-entrance.mjs), for the entrances Fill's motion step writes.
+	const holds = readData( 'part-entrances.json' );
+	const entrances = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.entranceHomes ).map( ( w ) => ( { surface: w.surface, block: w.block, holds: holds[ w.block ], homes: report.surfaces[ w.surface ].entranceHomes } ) );
 	const layoutNotes = ok.flatMap( ( w ) => ( report.surfaces?.[ w.surface ]?.partLayout?.notes || [] ).map( ( n ) => `part-look ${ w.surface }: ${ n }` ) );
 	const signedKey = Object.keys( report.surfaces || {} ).find( ( s ) => locators.surfaces[ s ]?.signedIn );
 	const signedIn = report.surfaces?.[ signedKey ]?.located ?? null;
 	const signedOut = report.surfaces?.[ locators.surfaces[ signedKey ]?.entryOf ]?.located ?? null;
-	return { ...got, placed, cssLooks, layouts, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
+	return { ...got, placed, cssLooks, layouts, entrances, signedIn, signedOut, siteOptions: got.siteOptions, notes: [ ...refused.map( ( f ) => `part-look refused ${ f }` ), ...( report.notes || [] ).map( ( n ) => `part-look ${ n }` ), ...layoutNotes, ...got.notes ], surfaces: empty.surfaces };
 }
 
 // The notes of a Fill run that say part-look's draft read failed (a surface's settings decided from no read, or none written): a run says so on

@@ -5,7 +5,7 @@
 	{"file": "lib/part-look-hover.mjs", "find": "r.cssRules && walk( r.cssRules );", "replace": "", "why": "a hover rule inside a query is missed"},
 	{"file": "lib/part-look-hover-css.mjs", "find": "( entryOf( part ).like === other || within( at( part ), at( other ) ) )", "replace": "within( at( part ), at( other ) )", "why": "the current tab moves with the tabs beside it"},
 	{"file": "lib/part-look-hover-css.mjs", "find": "&& /^([.:[]|$)/.test( a.slice( b.length ) )", "replace": "", "why": "a class that starts alike is taken for the part"},
-	{"file": "lib/part-look-hover-css.mjs", "find": "( 'border-color' !== p || lined( i ) )", "replace": "true", "why": "the colour of a line nobody sees is written"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "i.hovered.changed.includes( p ) && ( 'border-color' !== p || lined( i ) )", "replace": "i.hovered.changed.includes( p )", "why": "the colour of a line nobody sees is written"},
 	{"file": "lib/part-look-hover-css.mjs", "find": "...( cls ? sheetHovers( sheet, cls ) : [] )", "replace": "", "why": "the block's own hover shows on a part the draft leaves still"},
 	{"file": "lib/part-look-hover-css.mjs", "find": "HOVER_LOOKS.filter( ( p ) => ! taken.has( p ) &&", "replace": "HOVER_LOOKS.filter( ( p ) =>", "why": "a look a setting holds is written over it"},
 	{"file": "lib/part-look-hover-css.mjs", "find": "( buttons.some( ( b ) => b.part === part && b.preset ) ? PRESET_HOVERS : [] )", "replace": "[]", "why": "a preset's hover is written over it"},
@@ -16,5 +16,35 @@
 	{"file": "lib/part-look-hover-css.mjs", "find": "MOVES[ p.trim() ] ?? p.trim()", "replace": "p.trim()", "why": "a pill moved by its setting moves twice"},
 	{"file": "lib/part-look-hover-css.mjs", "find": " || drawnBy( part, other )", "replace": "", "why": "a button's wrapper and words light up instead of the button"},
 	{"file": "lib/part-look-hover-css.mjs", "find": "named( other ) && lastOf( at( part ) ) !== lastOf( at( other ) )", "replace": "true", "why": "the hover is left to a part no rule can name"},
-	{"file": "lib/part-look-hover-css.mjs", "find": "from.every( ( e ) => sharing( other ).at.includes( e ) )", "replace": "true", "why": "shop cards stop lifting because one card's words share its element"}
+	{"file": "lib/part-look-hover-css.mjs", "find": "from.every( ( e ) => sharing( other ).at.includes( e ) )", "replace": "true", "why": "shop cards stop lifting because one card's words share its element"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "down.length && ! presses( part )", "replace": "false && ! presses( part )", "why": "a button the draft presses down stays up"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "down.length && ! presses( part )", "replace": "down.length", "why": "a preset's press is written twice"},
+	{"file": "lib/part-look-hover.mjs", "find": " || ( stated.has( p ) && down[ p ] !== pointed[ p ] )", "replace": "", "why": "a press that puts a lifted button back is lost"},
+	{"file": "lib/part-look-hover.mjs", "find": "stated.has( p ) && down", "replace": "down", "why": "the press is written with looks it does not state"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "const eased = agreed.length || ", "replace": "const eased = agreed.length && ", "why": "a button whose hover colours are settings changes at once"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "eased && ! timed( part )", "replace": "eased", "why": "a preset's transition is written over it"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "mine.has( p ) && all.some", "replace": "all.some", "why": "a button's words take its transition too"},
+	{
+		"file": "lib/part-look-hover-css.mjs",
+		"find": "! ( like && presses( like ) && JSON.stringify( press( like ) ) === JSON.stringify( values ) ) && values.forEach(",
+		"replace": "values.forEach(",
+		"why": "a part that wears a pressing button's settings has its press written again"
+	},
+	{
+		"file": "lib/part-look-hover-css.mjs",
+		"find": " && JSON.stringify( press( like ) ) === JSON.stringify( values ) ) &&",
+		"replace": " ) &&",
+		"why": "a part pressed another way than the button it wears loses its press"
+	},
+	{
+		"file": "lib/part-look-hover-css.mjs",
+		"find": "like && presses( like ) && JSON",
+		"replace": "like && JSON",
+		"why": "a button whose preset does not press is taken to press"
+	},
+	{"file": "lib/part-look-hover-css.mjs", "find": "agreed.length || wears ||", "replace": "agreed.length ||", "why": "a part that wears another's hover changes at once"},
+	{"file": "lib/part-look-hover-css.mjs", "find": " && ! timed( entryOf( part ).like );", "replace": ";", "why": "a preset's own transition is written over"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "down.length && presser.set(", "replace": "false && presser.set(", "why": "a button the draft does not press is pressed by the one it wears"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "! presser.get( part )?.has( p )", "replace": "! presser.has( part )", "why": "a part pressed another way keeps the rest of the worn press"},
+	{"file": "lib/part-look-hover-css.mjs", "find": "( i ) => i.hovered.styles, unpressed", "replace": "( i ) => i.styles, unpressed", "why": "a held button drops back to its resting look"}
 ]

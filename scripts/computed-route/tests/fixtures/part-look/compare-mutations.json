@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/part-look-compare.mjs",
-		"find": "const colour = site?.palette?.find( ( t ) => t.slug === v )?.colour;",
+		"find": "const colour = slugColourOf( site, v );",
 		"replace": "const colour = undefined;",
 		"why": "a palette slug is not resolved to its colour"
 	},

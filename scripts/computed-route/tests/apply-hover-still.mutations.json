@@ -1,0 +1,3 @@
+[
+	{"file": "lib/apply-family-statemotion.mjs", "find": "if ( target.shared ) {", "replace": "if ( false ) {", "why": "the hover of a button inside a card moves the whole card"}
+]

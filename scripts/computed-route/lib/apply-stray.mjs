@@ -9,7 +9,7 @@ import { recogniseBehaviour } from './motion-behaviours.mjs';
 import { MOTION_LOOKS } from './apply-hover.mjs';
 import { carriesHook, recordsFor } from './apply-records.mjs';
 import { idOfTpl } from './apply-owned.mjs';
-import { parseColour, toHex } from './normalise.mjs';
+import { parseColour, slugColourOf, toHex } from './normalise.mjs';
 
 const names = new WeakMap();
 
@@ -113,7 +113,7 @@ export function strayRemovals( { doc, part, wanted, recs, records, foreign, temp
 //     is never touched here.
 const PART_NAMED = /^(?:number|drawer|caption|header|icon)[A-Z]/;
 const colourOf = ( value, snapshot ) => {
-	const held = snapshot?.palette?.find( ( t ) => t.slug === value )?.colour ?? parseColour( value );
+	const held = slugColourOf( snapshot, value ) ?? parseColour( value );
 	return held ? toHex( held ) : null;
 };
 

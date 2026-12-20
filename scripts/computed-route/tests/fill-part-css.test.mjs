@@ -172,6 +172,14 @@ test( 'MUST FAIL: the order page\'s totals box is written on its own selector, a
 	assert.match( r.css, /& \.sgs-account__od-box:not\(\.sgs-account__od-box--text\) \{ font-size: 14px; color: #5E584F; \}/i );
 } );
 
+test( 'MUST FAIL: a part beyond the settings leaves a look to the setting of a part drawn as the same live element, so that setting\'s hover still shows', () => {
+	const pad = { topLeft: 0, top: 20, right: 22, bottom: 20, left: 22 };
+	const card = ( property, value, over = {} ) => look( 'card', property, value, { beyond: true, selector: '.sgs-account__box', shares: [ 'box' ], ...over } );
+	assert.equal( run( [ card( 'padding', pad ) ] ).css, '', 'the box setting paints that very element' );
+	assert.match( run( [ card( 'color', '#222222' ) ] ).css, /color: #222222/, 'a look no setting of the box holds' );
+	assert.match( run( [ card( 'padding', pad, { selector: '.sgs-account__card' } ) ] ).css, /padding/, 'one draft element, two live elements' );
+} );
+
 test( 'MUST FAIL: a part beyond the settings is written after the parts the settings reach, and no class is named twice', () => {
 	const r = run( [ look( 'pill', 'color', '#111111', { beyond: true, selector: '.x.is-on.is-on > a' } ), look( 'line', 'color', '#222222', { selector: '.x.is-link > a' } ) ] );
 	assert.equal( r.account.attributes.sgsCustomCss, '& .x.is-link > a { color: #222222; } & .x.is-on > a { color: #111111; }' );
@@ -262,6 +270,14 @@ test( 'MUST FAIL: hover looks share a rule where they are the same, for a pointe
 	] );
 	assert.equal( r.account.attributes.sgsCustomCss, '@media (hover: hover) { & .sgs-account__save:hover, & .sgs-account__again:hover { transform: translate(-3px, -3px); background-color: #ffffff; } & .sgs-account__link:hover { transform: none; } & .sgs-account__tab:hover { transform: none; } }' );
 	assert.equal( r.gaps.find( ( g ) => 'hover' === g.state ).control[ 0 ], 'a hover transform setting on sgs/account .sgs-account__save' );
+} );
+
+test( 'MUST FAIL: a pressed look comes after the hover it overrides, outside the query that leaves out a touch screen', () => {
+	const press = ( part, property, value ) => hover( part, property, value, { state: 'active' } );
+	const r = run( [ press( 'save', 'transform', 'translate(3px, 3px)' ), hover( 'save', 'transform', 'translate(-3px, -3px)' ), press( 'again', 'transform', 'translate(3px, 3px)' ), press( 'again', 'padding', 4 ) ] );
+	assert.equal( r.account.attributes.sgsCustomCss, '@media (hover: hover) { & .sgs-account__save:hover { transform: translate(-3px, -3px); } } & .sgs-account__save:active, & .sgs-account__again:active { transform: translate(3px, 3px); }' );
+	assert.equal( r.gaps.find( ( g ) => 'active' === g.state ).control[ 0 ], 'a pressed transform setting on sgs/account .sgs-account__save' );
+	assert.equal( run( [ press( 'save', 'transform', 'none' ) ] ).account.attributes.sgsCustomCss, '& .sgs-account__save:active { transform: none; }' );
 } );
 
 test( 'a hover that differs by width has its own rule with the widths, and a look a hover cannot state is left out', () => {

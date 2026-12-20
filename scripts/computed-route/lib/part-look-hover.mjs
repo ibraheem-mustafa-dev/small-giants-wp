@@ -7,7 +7,8 @@
 // preset matcher treats as unread. No pointer is put anywhere.
 // Every located instance also gains `hovered`, { changed, styles, transition }: the HOVER_LOOKS its own hover changes, its styles with those values
 // over them and its resting transition, so a hover look no setting holds is written too (lib/part-look-hover-css.mjs). An instance whose look
-// changes only through an element round it gains none: that hover is not the part's own.
+// changes only through an element round it gains none: that hover is not the part's own. One whose draft states a pressed look (`:active`) also
+// gains `pressed`, in the same form: what the press changes from rest, and what it puts back that the hover had changed.
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { declaredValues, openDevtools } from '../../parity/lib/devtools.mjs';
 import { HOVER_PROPS } from './fill-builtin-button.mjs';
@@ -73,7 +74,9 @@ const restOf = ( [ selector, props ] ) => {
 };
 
 // A look the state reader read under the hover state alone, on the element itself (a pseudo-element's or a combined state's is not an instance's hover).
-const isHover = ( look ) => ! look.pseudo && 1 === look.states.length && 'hover' === look.states[ 0 ];
+const isState = ( state ) => ( look ) => ! look.pseudo && 1 === look.states.length && state === look.states[ 0 ];
+const isHover = isState( 'hover' );
+const isPress = isState( 'active' );
 
 // Gives every located instance in `found` ({ part: [ instance ] }, changed in place) its own hover (`hovered`), and those of `parts` the whole
 // hovered look (`hover`), read by the main state reader on `page` against `rows` (the state vocabulary: lib/db.mjs::statesVocabulary(db).rows).
@@ -115,6 +118,12 @@ export async function readHover( { page, found, parts = [], rows, log = () => {}
 			const rendered = Object.assign( {}, ...( read.looks[ job.id ] || [] ).filter( isHover ).map( ( l ) => l.rendered || {} ) );
 			if ( 'round' !== job.reach ) {
 				const moved = Object.keys( CHANGES ).filter( ( p ) => undefined !== rendered[ p ] && rendered[ p ] !== resting[ p ] );
+				const pointed = { ...resting, ...rendered };
+				const presses = ( read.looks[ job.id ] || [] ).filter( isPress );
+				const down = Object.assign( {}, ...presses.map( ( l ) => l.rendered || {} ) );
+				const stated = new Set( presses.flatMap( ( l ) => Object.keys( l.declared || {} ) ) );
+				const pushed = Object.keys( CHANGES ).filter( ( p ) => undefined !== down[ p ] && ( down[ p ] !== resting[ p ] || ( stated.has( p ) && down[ p ] !== pointed[ p ] ) ) );
+				pushed.length && ( job.instance.pressed = { changed: pushed.map( ( p ) => CHANGES[ p ] ), styles: { ...job.instance.styles, ...Object.fromEntries( pushed.map( ( p ) => [ p, down[ p ] ] ) ) } } );
 				job.instance.hovered = { changed: moved.map( ( p ) => CHANGES[ p ] ), styles: { ...job.instance.styles, ...Object.fromEntries( moved.map( ( p ) => [ p, rendered[ p ] ] ) ) }, transition: /[1-9]/.test( String( resting.transition ).replace( /cubic-bezier\([^)]*\)/g, '' ) ) ? resting.transition : null };
 			}
 			if ( job.whole ) {

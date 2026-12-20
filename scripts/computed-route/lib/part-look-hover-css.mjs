@@ -1,10 +1,14 @@
 // The hover looks of a surface's parts that no setting of its block holds, as rows in lib/fill-part-look.mjs::cssLooksOf's shape with `state`
 // 'hover', for lib/fill-part-css.mjs. The draft read gives every located instance its own hover (lib/part-look-hover.mjs: `hovered`); a hover-state
 // setting or a button preset that holds a look keeps it. A row is written for:
-//   - each look a part's own hover changes and nothing on the block holds, with the resting transition the draft gives the part;
+//   - each look a part's own hover changes and nothing on the block holds;
+//   - the resting transition the draft gives a part whose hover this writes, a setting of its own holds or it wears from another part (`like`),
+//     unless the block paints the part's transition itself (`timed`: a button preset, or a transition setting) or that other part's preset does;
 //   - the resting look of a part whose live selector narrows such a part's, or that is beside it (`like`), and that the draft leaves still: the
 //     wider rule would paint it too (the current tab beside the tabs that lift);
-//   - the resting look of a part the draft leaves still and the block's own stylesheet hovers.
+//   - the resting look of a part the draft leaves still and the block's own stylesheet hovers;
+//   - each look the draft's press (`:active`, `pressed`) changes, with `state` 'active', where the block does not paint its button preset's press itself;
+//   - the hovered look of a part the draft does not press, with `state` 'active', where the press of a part it narrows or wears (`like`) would reach it.
 // Parts read from one draft element (a button, its wrapper and its words; a row and its cells) share its one hover: what a setting of any of them holds
 // is held for all, a part whose live selector is inside another's leaves the hover to that outer one, and a part with no box settings leaves it to the
 // one that has them (the button, not its wrapper), each only where the other was read from every element the part was.
@@ -56,8 +60,9 @@ const within = ( sel, wider ) => {
 
 // `reads` { part: { width: [ instance ] } }, `selectors` each part's live selector (null: the CSS writer finds it), `beyond` the block's
 // `beyondSettings`, `held( part )` the hover looks its settings hold, `boxed( part )` whether its settings draw a box, `sheet` its stylesheet's rules, and `read( part, instances )` a part's looks as no
-// setting held any of them.
-export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = () => new Set(), boxed = () => false, sheet = [], read } ) {
+// setting held any of them. `presses( part )`: whether the block paints the part's pressed look itself (a button preset's active-* tokens).
+// `timed( part )`: whether it paints the part's transition itself.
+export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = () => new Set(), boxed = () => false, presses = () => false, timed = () => false, sheet = [], read } ) {
 	const out = [];
 	const notes = [];
 	const entryOf = ( part ) => ( 'string' === typeof beyond[ part ] ? { selector: beyond[ part ] } : beyond[ part ] ?? {} );
@@ -69,6 +74,7 @@ export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = 
 		return !! its && JSON.stringify( its ) === JSON.stringify( draft );
 	};
 	const put = ( part, property, draft, more = {} ) => out.push( { block, part, selector: at( part ), property, draft, state: 'hover', beyond: true, direct: true, ...more } );
+	const pushed = ( part ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( reads[ part ]?.[ w ] || [] ).filter( ( i ) => i.pressed ) ] ) );
 	const shown = ( part, keep ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, ( reads[ part ]?.[ w ] || [] ).filter( ( i ) => i.hovered && keep( i ) ) ] ) );
 	// The value of each named look per width, from the instances `styles` gives; null where the instances differ.
 	const valuesOf = ( part, instances, styles, properties ) => {
@@ -86,6 +92,7 @@ export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = 
 	};
 	const lined = ( i ) => parseFloat( i.styles[ 'border-top-width' ] ) > 0 && ! /^(none|hidden)$/.test( i.styles[ 'border-top-style' ] );
 	const moves = new Map();
+	const presser = new Map();
 	const sharing = sharedParts( reads );
 	const outer = ( part, other ) => !! at( part ) && !! at( other ) && /^\s*[\s>]/.test( at( part ).slice( at( other ).length ) ) && at( part ).startsWith( at( other ) );
 	const named = ( part ) => !! at( part ) && ! at( part ).includes( ',' );
@@ -98,18 +105,30 @@ export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = 
 		if ( same.some( ( other ) => outer( part, other ) || drawnBy( part, other ) ) ) {
 			continue;
 		}
+		const pushing = pushed( part );
+		const down = Object.values( pushing ).flat();
+		down.length && presser.set( part, new Set( down.flatMap( ( i ) => i.pressed.changed ) ) );
+		if ( down.length && ! presses( part ) ) {
+			const looks = HOVER_LOOKS.filter( ( p ) => down.some( ( i ) => i.pressed.changed.includes( p ) && ( 'border-color' !== p || lined( i ) ) ) );
+			const press = ( name ) => valuesOf( name, pushed( name ), ( i ) => i.pressed.styles, looks );
+			// A part that wears the settings of a button whose preset presses it (`like`) presses through them where the draft presses both the same.
+			const { like } = entryOf( part );
+			const values = press( part );
+			! ( like && presses( like ) && JSON.stringify( press( like ) ) === JSON.stringify( values ) ) && values.forEach( ( [ property, draft ] ) => ( draft ? put( part, property, draft, { state: 'active' } ) : notes.push( `${ part }: its copies differ in ${ property } when pressed, so that press is not written` ) ) );
+		}
 		const taken = new Set( [ part, ...shares ].flatMap( ( p ) => [ ...held( p ) ] ) );
 		const changed = HOVER_LOOKS.filter( ( p ) => ! taken.has( p ) && all.some( ( i ) => i.hovered.changed.includes( p ) && ( 'border-color' !== p || lined( i ) ) ) );
-		if ( ! changed.length ) {
-			continue;
-		}
-		const values = valuesOf( part, hovering, ( i ) => i.hovered.styles, changed );
+		const values = changed.length ? valuesOf( part, hovering, ( i ) => i.hovered.styles, changed ) : [];
 		values.filter( ( [ , v ] ) => ! v ).forEach( ( [ p ] ) => notes.push( `${ part }: its copies differ in ${ p } under the pointer, so that hover is not written` ) );
 		const agreed = values.filter( ( [ property, v ] ) => v && ! worn( part, property, v ) );
+		// A hover worn from another part (`like`) changes through that part's settings, whose transition reaches this part only where a preset paints it.
+		const wears = values.some( ( [ property, v ] ) => v && worn( part, property, v ) ) && ! timed( entryOf( part ).like );
 		agreed.forEach( ( [ property, draft ] ) => put( part, property, draft ) );
-		moves.set( part, new Set( agreed.map( ( [ p ] ) => p ) ) );
+		agreed.length && moves.set( part, new Set( agreed.map( ( [ p ] ) => p ) ) );
+		const mine = held( part );
+		const eased = agreed.length || wears || HOVER_LOOKS.some( ( p ) => mine.has( p ) && all.some( ( i ) => i.hovered.changed.includes( p ) ) );
 		const timing = [ ...new Set( all.map( ( i ) => i.hovered.transition ) ) ];
-		agreed.length && 1 === timing.length && timing[ 0 ] && put( part, 'transition', { [ WIDEST ]: timing[ 0 ] }, { state: 'rest' } );
+		eased && ! timed( part ) && 1 === timing.length && timing[ 0 ] && put( part, 'transition', { [ WIDEST ]: timing[ 0 ] }, { state: 'rest' } );
 	}
 	for ( const part of Object.keys( reads ) ) {
 		const resting = shown( part, () => true );
@@ -117,10 +136,13 @@ export function hoverLooks( { block, reads, selectors = {}, beyond = {}, held = 
 			continue;
 		}
 		const cls = /\.([\w-]+)(?:\[[^\]]*\])*$/.exec( at( part ) )?.[ 1 ];
-		const wider = [ ...moves ].filter( ( [ other ] ) => other !== part && ( entryOf( part ).like === other || within( at( part ), at( other ) ) ) ).flatMap( ( [ , props ] ) => [ ...props ] );
+		const reaching = ( map ) => [ ...new Set( [ ...map ].filter( ( [ other ] ) => other !== part && ( entryOf( part ).like === other || within( at( part ), at( other ) ) ) ).flatMap( ( [ , props ] ) => [ ...props ] ) ) ];
+		const wider = reaching( moves );
 		const changes = new Set( Object.values( resting ).flat().flatMap( ( i ) => i.hovered.changed ) );
 		const still = [ ...new Set( [ ...wider, ...( cls ? sheetHovers( sheet, cls ) : [] ) ] ) ].filter( ( p ) => ! changes.has( p ) && ! held( part ).has( p ) );
 		still.length && valuesOf( part, resting, ( i ) => i.styles, still ).filter( ( [ , v ] ) => v ).forEach( ( [ property, draft ] ) => put( part, property, draft, { still: true } ) );
+		const unpressed = reaching( presser ).filter( ( p ) => ! presser.get( part )?.has( p ) );
+		unpressed.length && valuesOf( part, resting, ( i ) => i.hovered.styles, unpressed ).filter( ( [ , v ] ) => v ).forEach( ( [ property, draft ] ) => put( part, property, draft, { state: 'active' } ) );
 	}
 	return { looks: out, notes };
 }

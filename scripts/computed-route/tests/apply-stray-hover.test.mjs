@@ -18,11 +18,11 @@ const surface = { pairs: [ card, heading ] };
 const index = recordIndex( [ cardRec ], 'D' );
 const navy = 'rgb(44, 62, 80)';
 const read = ( color ) => ( { 1440: { styles: { color } }, 768: { styles: { color } }, 375: { styles: { color } } } );
-const snapshot = { palette: [ { slug: 'text-dark', colour: parseColour( navy ) } ] };
+const snapshot = { palette: [ { slug: 'text-dark', colour: parseColour( navy ) } ], roles: { heading: 'text-dark' } };
 const run = ( target, saved, block, live = read( navy ) ) => strayHovers( { target, block, saved, surface, recordsIndex: index, db, draft: read( navy ), live, snapshot } );
 
-test( 'a text hover colour equal to the element resting colour (a slug or a hex) is removed', () => {
-	for ( const stored of [ 'text-dark', '#2C3E50' ] ) {
+test( 'a text hover colour equal to the element resting colour (a slug, a colour role or a hex) is removed', () => {
+	for ( const stored of [ 'text-dark', 'heading', '#2C3E50' ] ) {
 		const [ item ] = run( heading, { textColourHover: stored }, 'sgs/heading' );
 		assert.equal( item.status, 'op' );
 		assert.deepEqual( item.writes, [ { attr: 'textColourHover', unset: true } ] );

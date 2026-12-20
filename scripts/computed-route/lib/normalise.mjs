@@ -224,11 +224,22 @@ export function loadSnapshot( file ) {
 	const s = JSON.parse( fs.readFileSync( path.resolve( file ), 'utf8' ) ).settings || {};
 	const len = ( list, key ) => ( list || [] ).map( ( t ) => ( { slug: t.slug, px: toPx( t[ key ] ) } ) ).filter( ( t ) => null !== t.px );
 	return {
+		roles: s.custom?.colourRoles || {},
 		palette: ( s.color?.palette || [] ).map( ( t ) => ( { slug: t.slug, colour: parseColour( t.color ) } ) ).filter( ( t ) => t.colour ),
 		spacing: len( s.spacing?.spacingSizes, 'size' ),
 		fontSizes: len( s.typography?.fontSizes, 'size' ),
 		fontFamilies: ( s.typography?.fontFamilies || [] ).map( ( t ) => ( { slug: t.slug, family: primaryFamily( t.fontFamily ) } ) ).filter( ( t ) => t.family ),
 	};
+}
+
+// The colour a palette slug or a colour role paints ({ r, g, b, a }), or null. A cloned site's palette holds only its draft's shades, and the framework's
+// role slugs (`primary`, `border`) point at them through `settings.custom.colourRoles`, a shade slug or a hex
+// (theme/sgs-theme/inc/colour-roles.php prints them, over a palette entry of the same name).
+export function slugColourOf( snapshot, slug ) {
+	const shade = ( name ) => snapshot?.palette?.find( ( t ) => t.slug === name )?.colour ?? null;
+	const role = snapshot?.roles?.[ slug ];
+	const pointed = 'string' !== typeof role || role === slug ? null : role.startsWith( '#' ) ? parseColour( role ) : shade( role );
+	return pointed ?? shade( slug );
 }
 
 // The first family of a font stack, unquoted and lower-cased ("\"Playfair Display\", serif" is "playfair display").

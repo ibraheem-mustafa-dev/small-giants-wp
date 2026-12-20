@@ -1,0 +1,68 @@
+[
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "slugColourOf( snapshot, m[ 1 ] )",
+		"replace": "snapshot?.palette?.find( ( t ) => t.slug === m[ 1 ] )?.colour",
+		"why": "a colour role is not followed to its shade"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "parseFloat( height ) >= parseFloat( want )",
+		"replace": "true",
+		"why": "a button shorter than the minimum matches"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "ok && ! equal( key, want, got, fontPx ) && floors.add( key );",
+		"replace": "",
+		"why": "a reached minimum counts as given by the preset"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "undefined !== preset[ k ] && ! omits.includes( k ) );",
+		"replace": "undefined !== preset[ k ] );",
+		"why": "a key the block leaves out still decides the match"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "undefined !== preset[ key ] && ! omits.includes( key ) );",
+		"replace": "undefined !== preset[ key ] );",
+		"why": "a key the block leaves out is still reported as a miss"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "return agrees( key, want, got, fontPx, styles?.height ) ? [] :",
+		"replace": "return equal( key, want, got, fontPx ) ? [] :",
+		"why": "a reached minimum is reported as a miss"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "[ variant, 'default' ].some( ( v ) => Object.keys(",
+		"replace": "[ variant ].some( ( v ) => Object.keys(",
+		"why": "the site's default press is not read"
+	},
+	{
+		"file": "lib/fill-preset.mjs",
+		"find": "k.startsWith( 'active-' )",
+		"replace": "k.startsWith( '' )",
+		"why": "any preset presses"
+	},
+	{
+		"file": "lib/normalise.mjs",
+		"find": "return pointed ?? shade( slug );",
+		"replace": "return shade( slug ) ?? pointed;",
+		"why": "a palette entry wins over the role of the same name"
+	},
+	{
+		"file": "lib/normalise.mjs",
+		"find": "role.startsWith( '#' ) ? parseColour( role ) : shade( role )",
+		"replace": "shade( role )",
+		"why": "a role that holds a hex paints nothing"
+	},
+	{
+		"file": "lib/fill-builtin-button.mjs",
+		"find": "...( b.presetOmits ? { presetOmits: b.presetOmits } : {} )",
+		"replace": "",
+		"why": "the block's own list is not read"
+	}
+]

@@ -1,0 +1,9 @@
+{
+	"_comment": "Per block: the motion parts (block.json supports.sgs.elements) that can come in on their own, and the located parts (part-locators.json) each holds. Read by lib/part-look-entrance.mjs.",
+	"sgs/account": {
+		"headerBlock": [ "headerTitle", "headerAccountTitle", "headerEyebrow", "sentTitle" ],
+		"authGrid": [ "authForm" ],
+		"lostForm": [ "resetForm" ],
+		"tabContent": [ "ordersRows", "addressCard", "detailsFormBox", "orderDetailTitle", "ordersEmptyTitle" ]
+	}
+}

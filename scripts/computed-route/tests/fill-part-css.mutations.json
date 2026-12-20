@@ -25,7 +25,7 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "look.beyond ? new Set() :",
+		"find": "look.beyond ? placedBy( db, block, twins ) :",
 		"replace": "",
 		"why": "a part beyond its settings is taken as held"
 	},
@@ -157,8 +157,8 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "if ( ! decls.size && ! narrower.size && ! hovers.size && ! icons.length && ! placing.length ) {",
-		"replace": "if ( ! decls.size && ! narrower.size && ! hovers.size && ! placing.length ) {",
+		"find": "! presses.size && ! icons.length &&",
+		"replace": "! presses.size &&",
 		"why": "a part with a drawing and no other look is skipped"
 	},
 	{
@@ -211,8 +211,8 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "'hover' === look.state ? hovers : look.beyond ? narrower : decls",
-		"replace": "'hover' === look.state ? hovers : decls",
+		"find": "look.beyond ? narrower : decls",
+		"replace": "decls",
 		"why": "a narrower part is written before the part the settings reach, which then wins"
 	},
 	{
@@ -235,7 +235,7 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "${ 'hover' === look.state ? 'hover' : '' }",
+		"find": "${ POINTED.has( look.state ) ? look.state : '' }",
 		"replace": "",
 		"why": "a resting look stands in for the hover of the same property"
 	},
@@ -294,5 +294,9 @@
 		"find": "unlessHidden( single( sel ), props )",
 		"replace": "single( sel )",
 		"why": "the rule as written displays a part the block has put away"
-	}
+	},
+	{"file": "lib/fill-part-css.mjs", "find": "hoverText( [ ...hovers.values() ] ), pressText( [ ...presses.values() ] ) ]", "replace": "pressText( [ ...presses.values() ] ), hoverText( [ ...hovers.values() ] ) ]", "why": "the hover wins over the press"},
+	{"file": "lib/fill-part-css.mjs", "find": "! presses.size && ", "replace": "", "why": "a part with a press alone is not written"},
+	{"file": "lib/fill-part-css.mjs", "find": "look.beyond ? placedBy( db, block, twins ) :", "replace": "look.beyond ? new Set() :", "why": "a resting look written over the setting hides that setting's hover"},
+	{"file": "lib/fill-part-css.mjs", "find": "?.selector ?? null } ) === sel ) : [];", "replace": "?.selector ?? null } ) ) : [];", "why": "a part drawn as another live element loses its look"}
 ]

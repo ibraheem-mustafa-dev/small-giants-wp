@@ -54,8 +54,13 @@ export function stillHover( { block, saved, draft, live, db } ) {
 	return [ { status: 'op', prop: 'hover motion', state: 'hover', why: `the draft does not move on hover; the live ${ block } moves ${ JSON.stringify( have ) }`, writes: [ { attr: 'builtInHoverLift', value: false } ], checks: [ { width: 1440, state: 'hover', prop: 'transform', motion: true, want: STILL } ] } ];
 }
 
+// A shared target is a part of the block, never its root (lib/apply-state-verify.mjs::stateRow), and the root's hover layer moves the whole block:
+// the part look writes the part's own hover.
 export function hoverMotion( { target, block, saved, draft, live, recordsIndex, db, rawSnapshot } ) {
 	const records = recordsFor( recordsIndex, target.tpl ).filter( ( r ) => 'hover' === r.trigger?.type );
+	if ( target.shared ) {
+		return records.some( holdsMotion ) ? [ { status: 'no-setting', prop: 'hover motion', state: 'hover', why: `no-setting: ${ target.tpl } is a part of ${ block }, not its root, and the root's hover layer would move the whole block` } ] : [];
+	}
 	if ( ! records.some( holdsMotion ) ) {
 		return stillHover( { block, saved, draft, live, db } );
 	}

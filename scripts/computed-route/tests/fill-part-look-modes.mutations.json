@@ -19,9 +19,9 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );",
-		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption );",
-		"why": "a built-in button preset is written as a mode rule"
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption );",
+		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );",
+		"why": "a built-in button's preset is written by no one, and the looks it gives are dropped"
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
@@ -97,8 +97,8 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption );",
-		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.preset && ! w.siteOption && w.mode );",
+		"find": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption );",
+		"replace": "const decided = ( r.build.writes || [] ).filter( ( w ) => ! w.siteOption && w.mode );",
 		"why": "the looks of a block no Fill pairing reads are dropped (the shop chips and sort keep WooCommerce's look)"
 	},
 	{
