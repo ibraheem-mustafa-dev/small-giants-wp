@@ -390,6 +390,12 @@
 	height: 100%;
 }
 
+/* The empty-picture tile keeps a floor only where nothing sizes its frame (assets/css/media-base.css::.sgs-media-empty). A tile
+   with a height or a ratio of its own sizes it, so a floor taller than the tile would push its label off centre. */
+:is( .sgs-gallery--tile, .sgs-gallery--fixed-aspect:not( .sgs-gallery--masonry ) ) .sgs-gallery__img-wrap .sgs-media-empty {
+	min-height: 0;
+}
+
 /* ==========================================================================
    Caption
    ========================================================================== */
