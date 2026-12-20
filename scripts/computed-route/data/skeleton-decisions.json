@@ -1232,6 +1232,16 @@
 			"clients": [ "mamas-munches-redesign", "indus-foods" ],
 			"reason": "an arrow in a circle at the end of a menu row is the menu block's own trailing icon for that item (itemTrailingIcons), drawn after the label; a row that ends in words (a badge) draws none"
 		},
+		"badgeTones": {
+			"id": "badgeTones",
+			"block": "sgs/nav-drawer-menu",
+			"setting": "itemBadgeTones",
+			"letters": [ "a", "b" ],
+			"tones": { "a": { "background": "badgeColourA", "colour": "badgeTextColourA" }, "b": { "background": "badgeColourB", "colour": "badgeTextColourB" } },
+			"scope": "a row inside the navigation of a drawer (a link, or a button alone in its wrapper) whose last shown child holds words and paints a background, when the chips of the menu's rows paint more than one background; the row's label names the menu item",
+			"clients": [ "mamas-munches-redesign" ],
+			"reason": "the first chip look of a drawer menu is the block-level chip colour; each other look is a tone of the block (itemBadgeTones names the items that take it, the tone's own settings hold its colours), so two chips in two colours stay two colours"
+		},
 		"drawerIconRun": {
 			"id": "drawerIconRun",
 			"block": "sgs/social-icons",

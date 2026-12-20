@@ -4,6 +4,7 @@
 // for the element's block (a logo block's Source, a menu block's `ref`).
 // The factory takes the writer's shared context (`ctx`).
 import { trailingIcons } from './skeleton-trailing-icons.mjs';
+import { itemTones } from './skeleton-item-tones.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
 import { NO_PAINT_SQL } from './db.mjs';
@@ -715,6 +716,13 @@ export function makeContent( ctx ) {
 			Object.keys( trail.icons ).length && Object.assign( out.attrs, { [ T.setting ]: trail.icons } ) && ( out.said[ T.setting ] = `the draft's rows end in an arrow; menu-map.json: their item identifiers` );
 			trail.rowEnd && attrExists( block, T.position?.setting ) && Object.assign( out.attrs, { [ T.position.setting ]: T.position.value } ) && ( out.said[ T.position.setting ] = 'the draft\'s label takes the row\'s free space, so its arrow sits at the row\'s end' );
 			out.missing.push( ...trail.missing );
+		}
+		// A menu whose rows end in chips of different looks (rules.badgeTones): the first look is the block's own, each other look a tone of it, set per item.
+		const B = ctx.R?.badgeTones;
+		if ( null !== group && B && block === B.block && attrExists( block, B.setting ) && surfaceKind ) {
+			const tone = itemTones( { nav: e, rule: B, known: carried.items?.( surfaceKind, group, ownMenus ) || {}, m } );
+			Object.keys( tone.tones ).length && Object.assign( out.attrs, { [ B.setting ]: tone.tones } ) && ( out.said[ B.setting ] = 'the draft\'s menu rows end in chips of more than one look; menu-map.json: their item identifiers' );
+			out.missing.push( ...tone.missing );
 		}
 		// A header control that opens a mega panel is a menu bar bound to the second header menu its page-map item sits in
 		// (rules.megaOpenerMenu), and the far side's links of a split header menu a bar bound to the header menu

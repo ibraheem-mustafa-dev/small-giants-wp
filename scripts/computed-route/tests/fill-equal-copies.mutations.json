@@ -1,0 +1,7 @@
+[
+ {"file":"lib/fill-equal-copies.mjs","find":"'calibrated-default' !== row.baseline ||","replace":"","why":"a row settled equal against the parent or the theme would be asked again"},
+ {"file":"lib/fill-equal-copies.mjs","find":"! COLOUR.test( row.property ?? '' ) ||","replace":"","why":"a size or a font row would be asked again as a colour"},
+ {"file":"lib/fill-equal-copies.mjs","find":"owner.from !== row.slot &&","replace":"","why":"the copy that wrote the setting would conflict with itself"},
+ {"file":"lib/fill-equal-copies.mjs","find":"! tones.some( ( a ) => json( node.attributes?.[ a ] ) === json( w.value ) )","replace":"true","why":"a copy a tone setting holds would be called a conflict"},
+ {"file":"lib/fill-equal-copies.mjs","find":"out.dropped.push( row );","replace":"","why":"the row would stay both settled equal and conflicting"}
+]

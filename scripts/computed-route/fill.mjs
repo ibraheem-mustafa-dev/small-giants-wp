@@ -48,6 +48,8 @@ import { residualCssWrites, PAGE_CAP_BYTES, PASS as PASS_RESIDUAL } from './lib/
 import { partCssWrites, PASS as PASS_PART_CSS } from './lib/fill-part-css.mjs';
 import { signedInWidthWrites, HOW as PASS_SIGNED_IN } from './lib/fill-signed-in-width.mjs';
 import { hostHoldsWrites } from './lib/fill-host-holds.mjs';
+import { itemToneWrites } from './lib/fill-item-tones.mjs';
+import { equalCopyConflicts } from './lib/fill-equal-copies.mjs';
 import { panelGapSettled } from './lib/fill-panel-gap.mjs';
 import { headerOpens } from './lib/header-opens.mjs';
 import { stepRungWrites } from './lib/fill-step-rungs.mjs';
@@ -489,6 +491,14 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...listed.unmapped );
 		result.handover.push( ...listed.handover );
 		result.notes.push( ...listed.notes );
+		// The tone colours of a menu's row chips: the settings of each tone propose set on items (lib/fill-item-tones.mjs).
+		const tones = itemToneWrites( { nodes, flat, refOf, inventory, reads, snapshot } );
+		result.writes.push( ...tones.writes );
+		result.notes.push( ...tones.notes );
+		// A colour settled equal beside a setting another copy of the part wrote with another value is a conflict (lib/fill-equal-copies.mjs).
+		const equalCopies = equalCopyConflicts( { settled: result.settled, nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot } );
+		result.settled = result.settled.filter( ( r ) => ! equalCopies.dropped.includes( r ) );
+		result.unmapped.push( ...equalCopies.unmapped );
 		// An item's own text colour propose gave (a link painted its own colour) is written as the site's palette token or hex (lib/fill-item-colours.mjs).
 		const itemColours = itemTextColourWrites( { nodes, flat, refOf, db, snapshot } );
 		result.writes.push( ...itemColours.writes );

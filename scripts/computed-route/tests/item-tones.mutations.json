@@ -1,0 +1,9 @@
+[
+ {"file":"lib/skeleton-item-tones.mjs","find":"looks.slice( 1 ).forEach","replace":"looks.forEach","why":"the first chip look would be given a tone instead of being the block's own"},
+ {"file":"lib/skeleton-item-tones.mjs","find":"&& ! clear( bg )","replace":"","why":"a row with words and no background would count as a chip"},
+ {"file":"lib/skeleton-item-tones.mjs","find":"ALNUM.test( String( m.words( chip ) ?? '' ) ) && ","replace":"","why":"an empty painted box (an arrow's circle) would count as a chip"},
+ {"file":"lib/skeleton-item-tones.mjs","find":"rule.letters[ i ] && ( out[ look ] = rule.letters[ i ] )","replace":"( out[ look ] = rule.letters[ i ] )","why":"a look beyond the block's letters would get the letter undefined"},
+ {"file":"lib/fill-item-tones.mjs","find":"! Object.keys( node?.attributes?.[ rule.setting ] ?? {} ).length","replace":"false","why":"a node with no tone map would still get tone colours"},
+ {"file":"lib/fill-item-tones.mjs","find":"rec.name !== rule.block ||","replace":"","why":"another block would get tone colours"},
+ {"file":"lib/fill-item-tones.mjs","find":"( text ? { [ names.colour ]: tokenOf( text, snapshot ) } : {} )","replace":"{}","why":"the tone's text colour would never be written"}
+]
