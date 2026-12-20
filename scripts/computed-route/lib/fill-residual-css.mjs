@@ -148,10 +148,15 @@ export const zeroShadow = ( v ) => String( v ).split( /,(?![^(]*\))/ ).every( ( 
 	return lengths.length >= 2 && lengths.every( ( l ) => /^-?0(\.0+)?(px|em|rem)?$/.test( l ) );
 } );
 
+// The path the record measures a part at: the slot itself, or, for a slot that is one bare class, the one measured path that ends in it.
+const measuredPath = ( cal, slot ) => {
+	const ends = Object.keys( cal?.elements || {} ).filter( ( k ) => k.endsWith( ` > ${ slot }` ) );
+	return undefined === cal?.elements?.[ slot ] && '' !== slot && ! /[\s>]/.test( slot ) && 1 === ends.length ? ends[ 0 ] : slot;
+};
+
 // Whether a margin row states a zero length at every width it reads where the block's own paint of that margin side on the part is
 // `auto`: the block places the part by that auto margin (a drawer's close button at the end of its chrome strip), and a rule's
-// `margin-left: 0px` would cancel it and leave the part at the start. `values`: { width: stated value }. A slot that is one bare
-// class names the one calibrated element whose path ends in it. A part only: a block's root is centred by its width cap and its
+// `margin-left: 0px` would cancel it and leave the part at the start. `values`: { width: stated value }. A part only: a block's root is centred by its width cap and its
 // auto margins together (lib/fill-capped-place.mjs), and a zero margin there is the draft's own value.
 const MARGIN_SIDE = /^margin-(left|right|top|bottom|inline-start|inline-end|block-start|block-end)$/;
 const ZERO_LENGTH = /^-?0+(\.0+)?(px|em|rem|%)?$/;
@@ -160,8 +165,7 @@ export function autoMarginPlaced( { cal, slot, prop, values } ) {
 	if ( ! MARGIN_SIDE.test( prop ) || ! entries.length || '' === String( slot ?? '' ) ) {
 		return false;
 	}
-	const ends = Object.keys( cal?.elements || {} ).filter( ( k ) => k.endsWith( ` > ${ slot }` ) );
-	const at = undefined === cal?.elements?.[ slot ] && ! /[\s>]/.test( slot ) && 1 === ends.length ? ends[ 0 ] : slot;
+	const at = measuredPath( cal, slot );
 	return entries.every( ( [ w, v ] ) => ZERO_LENGTH.test( String( v ).trim() ) && 'auto' === String( paintAt( cal, at, prop, Number( w ) )?.value ?? '' ).trim() );
 }
 
@@ -231,8 +235,22 @@ function capContainer( { rec, reads, target, w } ) {
 	return own && outer ? { own, container: drawn( outer ) } : null;
 }
 
-// The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db }.
-export function classifyRow( row, { calFor, db } ) {
+// Whether a computed value is what the property computes to where nothing sets it: its initial value, `0px` for an initial length
+// of 0, a line's width of `0px` (a border, outline or column rule whose style is `none` computes to no width, whatever its initial
+// `medium` says) and an `auto` minimum's `0px` on a box out of flow (`position`, when read; a flex item's 0px is a stated one).
+const LINE_WIDTH = /^(border-.+|outline|column-rule)-width$/;
+export function isUnsetValue( canon, value, position = null ) {
+	const initial = initialOf( canon );
+	if ( null === initial ) {
+		return false;
+	}
+	const zero = ZERO_LENGTH.test( String( value ).trim() );
+	return sameCanonical( canon, value, initial, { position } ) || ( zero && ( ZERO_LENGTH.test( initial ) || LINE_WIDTH.test( canon ) ) );
+}
+
+// The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db, positionAt(width)?
+// (the draft element's position there) }.
+export function classifyRow( row, { calFor, db, positionAt = () => null } ) {
 	const reason = String( row.reason ?? '' );
 	const prop = String( row.property ?? '' );
 	if ( ! isCssProperty( prop ) ) {
@@ -299,10 +317,9 @@ export function classifyRow( row, { calFor, db } ) {
 	if ( 'box-shadow' === canon && values.length && values.every( ( [ w, v ] ) => zeroShadow( v ) && unpainted( w ) ) ) {
 		return { cls: 'unneeded', cause: 'a shadow whose offsets, blur and spread are all 0 paints nothing, and the block paints no shadow there' };
 	}
-	const initial = initialOf( canon );
 	// An inherited property takes its parent's value, not its initial one, so an unmeasured paint proves nothing there.
-	if ( null !== initial && ! isInherited( canon ) && values.length && values.every( ( [ w, v ] ) => sameCanonical( canon, v, initial ) && undefined === paintAt( cal, slot, canon, Number( w ) )?.value ) ) {
-		return { cls: 'unneeded', cause: `the initial value ${ initial }, where calibration measured no other paint` };
+	if ( ! isInherited( canon ) && values.length && values.every( ( [ w, v ] ) => isUnsetValue( canon, v, positionAt( w ) ) && undefined === paintAt( cal, measuredPath( cal, slot ), canon, Number( w ) )?.value ) ) {
+		return { cls: 'unneeded', cause: `what ${ canon } computes to where nothing sets it, where calibration measured no other paint` };
 	}
 	return { cls: 'residual', cause: 'all five equivalence layers failed and no setting of the block paints it on this part' };
 }
@@ -617,7 +634,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// the block's merged look holds parts only some nodes print (a layer's own picture), and a part this node never prints
 		// is no same-box home for the row (lib/fill-same-box.mjs::calSameBox).
 		const at = rowTarget( { nodes, flat, refOf }, row );
-		const { cls, cause } = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db } );
+		const { cls, cause } = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null } );
 		out.classes[ cls ]++;
 		const key = `${ cls }: ${ cause.split( ':' )[ 0 ] }`;
 		out.causes[ key ] = ( out.causes[ key ] || 0 ) + 1;

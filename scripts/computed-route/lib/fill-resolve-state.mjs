@@ -9,7 +9,7 @@ import { INHERITED, CARRIED, FLEX_ONLY, TIER_WIDTHS, defaultPaint, gapPaintsNoth
 import { candidates } from './db.mjs';
 import { paintedProps } from './css-families.mjs';
 import { calSameBox } from './fill-same-box.mjs';
-import { contentPartHomes } from './fill-part-pairing.mjs';
+import { contentPartHomes, filledPartHomes } from './fill-part-pairing.mjs';
 import { pageBaseline } from './fill-page.mjs';
 import { spacingOwnership, carriedGaps } from './fill-spacing.mjs';
 import { unstyledBaseline } from './fill-fixture.mjs';
@@ -118,6 +118,11 @@ export function alternateSlots( cal, prop, draft = {}, apart = null, own = '' ) 
 	const content = apart && own ? contentPartHomes( { cal, own, prop, targets: apart.map( ( slot ) => ( { slot } ) ) } ) : [];
 	if ( content.length ) {
 		return content;
+	}
+	// The size of an element the block draws filling a box a setting sizes (filledPartHomes) is asked of that box.
+	const filled = apart && own ? filledPartHomes( { cal, own, prop, targets: apart.map( ( slot ) => ( { slot } ) ) } ) : [];
+	if ( filled.length ) {
+		return filled;
 	}
 	const carried = CARRIED.includes( prop );
 	if ( ! carried && ! ( apart && ( BOX_PAINT.test( prop ) || BOX_SIZE.test( prop ) ) ) ) {

@@ -11,6 +11,7 @@ import { LOOSE } from './resolve.mjs';
 import { defaultPaint, calibratedContext, INHERITED } from './fill-prop.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { sameCanonical } from './css-equivalence/values.mjs';
+import { paintAt } from './css-equivalence/effect.mjs';
 import { reachedBy, paintedProps, initialOf, longhandsOf } from './css-families.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
@@ -180,6 +181,36 @@ export function contentPartHomes( { cal, own, prop, targets = [] } ) {
 	return inner.map( ( p ) => raw.find( ( r ) => LOOSE( r ) === p && r.startsWith( `${ own } > ` ) ) ?? raw.find( ( r ) => LOOSE( r ) === p ) ?? p );
 }
 
+// The size of an element the block draws filling a box of its own: the svg at 100% of its icon box, the initials at 100% of the avatar.
+// The setting sizes the box and the element follows it, so the draft's one element (the icon alone) is the box too. Returns the slot of
+// the nearest box above `own` whose size on that axis a setting paints, every step up to it measured at 100% of the one above, or []
+// when a setting paints the element itself, when the draft has an element of its own on the way, or when a step does not fill its box.
+// Written on the element alone (a rule on the svg), the box keeps its own size round it: an 18px icon in a 24px box made the basket
+// button 4px wider than the draft's. `targets`: the node's targets (each { slot }).
+export function filledPartHomes( { cal, own, prop, targets = [] } ) {
+	const part = LOOSE( own ?? '' );
+	if ( '' === part || part.includes( '::' ) || ! /^(width|height)$/.test( prop ?? '' ) ) {
+		return [];
+	}
+	const slotsOf = ( s ) => ( s.slots?.length ? s.slots : [ s.slot ] ).filter( ( p ) => 'string' === typeof p );
+	const sized = Object.values( cal?.settings || {} ).filter( ( s ) => ! s.state && paintedProps( s ).includes( prop ) ).flatMap( slotsOf );
+	const painted = ( p ) => sized.some( ( x ) => LOOSE( x ) === LOOSE( p ) );
+	const fills = ( p ) => {
+		const at = WIDTHS.map( ( w ) => paintAt( cal, p, prop, w )?.value ).filter( ( v ) => undefined !== v );
+		return at.length > 0 && at.every( ( v ) => '100%' === String( v ).trim() );
+	};
+	for ( let at = String( own ); ! painted( at ) && fills( at ) && at.includes( ' > ' ); ) {
+		at = at.slice( 0, at.lastIndexOf( ' > ' ) );
+		if ( targets.some( ( t ) => LOOSE( t.slot ?? '' ) === LOOSE( at ) ) ) {
+			return [];
+		}
+		if ( painted( at ) ) {
+			return [ at ];
+		}
+	}
+	return [];
+}
+
 // Why a write of `attr` read from the element at `readSlot` does not belong to the part the setting paints, or null when
 // it does. prop: the property written; value: the written text (named in the reason); targets and readAt: the node's
 // targets and their reads, for a property that places children (laysOutPart). A setting on the root or wrapper (no part)
@@ -200,6 +231,10 @@ export function unpairedPart( { db, block, cal, attr, readSlot, prop, value, tar
 	}
 	// The draft's one element is the item and its content part at once (a card whose padding the block paints on the part inside it).
 	if ( contentPartHomes( { cal, own: readSlot, prop, targets } ).some( ( h ) => LOOSE( h ) === home ) ) {
+		return null;
+	}
+	// The draft's element is the box the setting sizes: the block draws it filling that box.
+	if ( filledPartHomes( { cal, own: readSlot, prop, targets } ).some( ( h ) => ( cal?.settings?.[ attr ]?.slots ?? [ cal?.settings?.[ attr ]?.slot ] ).some( ( s ) => LOOSE( s ?? '' ) === LOOSE( h ) ) ) ) {
 		return null;
 	}
 	// Calibration measured the setting itself painting the read element, a part below the root (its own slot; a part setting

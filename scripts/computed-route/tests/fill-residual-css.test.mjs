@@ -4,7 +4,7 @@
 // holds, what paints nothing and what is not a style never reaches it. Contacts no site (tools/run-tests.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { residualCssWrites, classifyRow, tokenised, zeroShadow, PAGE_CAP_BYTES } from '../lib/fill-residual-css.mjs';
+import { residualCssWrites, classifyRow, isUnsetValue, tokenised, zeroShadow, PAGE_CAP_BYTES } from '../lib/fill-residual-css.mjs';
 import { resolve } from '../lib/resolve.mjs';
 import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
@@ -113,6 +113,26 @@ test( 'MUST FAIL WITHOUT THE NODE VIEW: a row is judged against its own node\'s 
 	const out = run( w, [ r0 ], { calFor: nodeView } );
 	assert.equal( out.classes.residual, 1 );
 	assert.match( css( w ) ?? '', /padding-left: 8px/ );
+} );
+
+// Eye Care's signed-in dot (trial c3): a part printed only under its own switch has no measured paint, and the draft's unset zeros
+// (no border, no padding, no margin, no minimum) were each written as a rule.
+test( 'MUST FAIL: a zero that is what the property computes to where nothing sets it is no rule on a part with no measured paint', () => {
+	const unmeasured = '.f__dot';
+	const cls = ( property, value, o = {} ) => classifyRow( { ...row( { property, value } ), slot: unmeasured }, { calFor, db, ...o } ).cls;
+	for ( const p of [ 'border-top-width', 'border-left-width', 'outline-width', 'padding-top', 'margin-left' ] ) {
+		assert.equal( cls( p, '0px' ), 'unneeded', `${ p }: 0px is the unset value` );
+		assert.equal( cls( p, '3px' ), 'residual', `${ p }: a length the draft sets is a rule` );
+	}
+	assert.equal( cls( 'min-height', '0px', { positionAt: () => 'absolute' } ), 'unneeded', 'an auto minimum computes to 0px out of flow' );
+	assert.equal( cls( 'min-height', '0px', { positionAt: () => 'static' } ), 'residual', 'a flex item reads 0px only where the draft states it' );
+	assert.equal( cls( 'border-radius', '50%' ), 'residual' );
+	assert.equal( isUnsetValue( 'transform', 'none' ), true );
+	assert.equal( isUnsetValue( 'opacity', '0' ), false, 'a zero that is not the initial value is a stated one' );
+	const painted = classifyRow( row( { property: 'padding-top', value: '0px' } ), { calFor: () => ( { ...cal, elements: { ...paint, '.f__input': perW( { 'padding-top': '16px' } ) } } ), db } );
+	assert.equal( painted.cls, 'residual', 'the block paints 16px there, so the draft\'s 0px is a rule' );
+	const under = { ...cal, elements: { '': paint[ '' ], '.f__box > .f__input': perW( { 'padding-top': '16px' } ) } };
+	assert.equal( classifyRow( row( { property: 'padding-top', value: '0px' } ), { calFor: () => under, db } ).cls, 'residual', 'the same paint, measured under the part\'s full path' );
 } );
 
 test( 'negative control: held, inert-zero, initial-value, timing and non-style rows never reach the writer', () => {
