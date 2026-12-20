@@ -183,7 +183,8 @@ export function drawerLook( { panelCopy, tree, nodes, panel, snapshot, records =
 	const tileNode = gallery && nodes.slice( gallery.index + 1, gallery.last + 1 ).find( ( n ) => null != n.lo );
 	const tile = at( tileNode )?.[ 0 ];
 	const border = tile && ( declared( tile.attrs?.style, 'border-color' ) ?? COLOUR.exec( declared( tile.attrs?.style, 'border' ) ?? '' )?.[ 1 ] );
-	border && add( 'drawerTileBorderColour', hex( border ), `${ tile.key } border` );
+	// The border setting paints a gallery's tiles only (includes/mega-panel-drawer-extras-css.php).
+	border && 'sgs/gallery' === gallery.b && add( 'drawerTileBorderColour', hex( border ), `${ tile.key } border` );
 	const tileGround = tile && ( ground( tile )?.colour ?? COLOUR.exec( declared( tile.attrs?.style, 'background' ) ?? '' )?.[ 1 ] );
 	tileGround && add( 'drawerTileBg', hex( tileGround ), `${ tile.key } ground` );
 	return out;

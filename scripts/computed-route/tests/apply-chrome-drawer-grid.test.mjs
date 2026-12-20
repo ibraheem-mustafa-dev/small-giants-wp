@@ -141,6 +141,9 @@ test( 'MUST FAIL: the panel carries the ground of the drawer copy\'s repeated ti
 	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands' ) ).drawerTileBg, '#FFFFFF' );
 	const cards = [ { id: 'drawer', nodes: flatten( [ { b: 'sgs/nav-drawer', t: '108', c: [ panel( 'about', [] ), panel( 'sectors', [] ), panel( 'brands', [ { b: 'sgs/card-grid', t: '169', c: [ { t: '171' } ] }, { b: 'sgs/mega-aside', t: '173' } ] ) ] } ] ) } ];
 	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { skeleton: cards } ) ).drawerTileBg, '#FFFFFF', 'the item of a card grid' );
+	const bordered = inventory.map( ( e ) => ( /^Root\/171#/.test( e.key ) ? { ...e, attrs: { style: 'display: block; border: 1px solid rgb(1, 2, 3);' } } : e ) );
+	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { inventory: bordered } ) ).drawerTileBorderColour, '#010203', 'a gallery\'s tile border' );
+	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { inventory: bordered, skeleton: cards } ) ).drawerTileBorderColour, undefined, 'the border setting paints a gallery\'s tiles only' );
 	const bare = inventory.map( ( e ) => ( /^Root\/171#/.test( e.key ) ? { ...e, resolved: { 375: RESOLVED, 768: RESOLVED } } : e ) );
 	assert.equal( writes( drawerLookRule, ctx( 'sgs/mega-panel', 'brands', { inventory: bare } ) ).drawerTileBg, undefined, 'a tile with no ground of its own writes none' );
 	const styled = inventory.map( ( e ) => ( /^Root\/171#/.test( e.key ) ? { ...e, resolved: { 375: RESOLVED, 768: RESOLVED }, attrs: { style: 'display: block; background: rgb(250, 250, 248);' } } : e ) );
