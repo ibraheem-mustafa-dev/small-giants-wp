@@ -1219,10 +1219,15 @@ if ( '' !== $css ) {
 	printf( '<style>%s</style>', wp_strip_all_tags( $css ) );
 }
 
+// Floating layers (sgs/decorative-image) whose `anchorTo` is 'section' are lifted out of the body and printed as direct children
+// of the dialog, before the top row and the body, so their edges are measured from the whole panel (the dialog is fixed, so it is
+// their containing block) and they draw behind both, as a layer drawn in the panel itself does (includes/section-anchored-layers.php).
+list( $content, $sgs_nd_layers_html ) = \SGS\Blocks\sgs_lift_section_anchored_layers( (string) $content );
+
 printf(
 	'<dialog %1$s>%2$s%3$s<div class="sgs-nav-drawer__body">%4$s</div></dialog>',
 	$wrapper_attributes,
-	$sgs_nd_bg['preload'] . $sgs_nd_bg['html'] . $sgs_nd_overlay_html,
+	$sgs_nd_bg['preload'] . $sgs_nd_bg['html'] . $sgs_nd_overlay_html . $sgs_nd_layers_html,
 	$close_html,
 	$content
 );
