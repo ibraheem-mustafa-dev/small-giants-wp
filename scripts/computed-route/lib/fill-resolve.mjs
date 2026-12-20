@@ -17,7 +17,7 @@ import { ownPartMedia } from './media/own-part.mjs';
 import { mapDecisions } from './fill-map.mjs';
 import { iconDecisions } from './fill-icon.mjs';
 import { listMarkerDecisions } from './fill-list-marker.mjs';
-import { itemLineDecisions, LINES } from './fill-item-lines.mjs';
+import { itemLineDecisions, LINES, rowEdges } from './fill-item-lines.mjs';
 import { handoverEntry } from './fill-handover.mjs';
 import { unreadOf } from './fill-unread.mjs';
 import { fillBand } from './fill-band.mjs';
@@ -278,7 +278,7 @@ function fillContent( st, rec, ref, cal ) {
 	// The lines the draft draws on each item's edge, written to the block's Separators setting (lib/fill-item-lines.mjs); what the
 	// node now draws is kept so the residual pass settles the draft's border rows on the item as written.
 	if ( st.db ) {
-		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ] ) ) } );
+		const lines = itemLineDecisions( { db: st.db, block: rec.name, attributes: node.attributes || {}, rows: rowEdges( { inventory: st.inventory, finders: Object.values( rec.node?.draftSlots || {} ).map( ( f ) => f?.tpl ).filter( Boolean ) } ), readsAt: Object.fromEntries( CONTENT_WIDTHS.map( ( w ) => [ w, Object.fromEntries( rec.targets.map( ( t ) => [ t.slot, st.reads.widths[ w ]?.[ t.id ] ] ) ) ] ) ) } );
 		take( lines );
 		lines.line && LINES.set( node, lines.line );
 	}

@@ -21,6 +21,7 @@ import { exactPaint } from './css-equivalence/tolerance.mjs';
 import { fillLayerBox } from './fill-layer-box.mjs';
 import { tokenWrites } from './fill-token-ref.mjs';
 import { inheritsHome, wordsReach } from './fill-text-home.mjs';
+import { lineHeld } from './fill-item-lines.mjs';
 import { normalKeywords, inlineBoxLineHeight } from './fill-normal-keywords.mjs';
 import { gutterBaseline, sectionPadBaseline } from './fill-gutter.mjs';
 import { sweepResult } from './fill-underline-sweep.mjs';
@@ -339,6 +340,13 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null ) {
 			}
 		}
 		if ( ! Object.keys( draft ).length ) {
+			continue;
+		}
+		// A border on a repeated item's edge that the node's Separators setting draws as the draft's line is settled as written there
+		// (lib/fill-item-lines.mjs), so the item's own border setting never draws a second one.
+		const lineDrawn = ! layer ? lineHeld( { node: st.flat[ rec.index ], slot: target.slot, property: prop, stated: draft } ) : null;
+		if ( lineDrawn ) {
+			settled( st, rec, ref, { slot, property: prop, value: valueText( draft ), widths: Object.keys( draft ).map( Number ), reason: 'held-by-setting', detail: `${ lineDrawn.attr } draws the draft's item line (the Separators setting)` } );
 			continue;
 		}
 		// Spacing ownership (step 3): the parent's gap and the children's margins follow the rendered gaps.

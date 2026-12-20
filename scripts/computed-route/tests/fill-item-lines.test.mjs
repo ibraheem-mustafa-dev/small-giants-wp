@@ -5,7 +5,7 @@
 // needs no reseed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { itemLineDecisions, lineSetting, lineHeld, itemSlots, LINES } from '../lib/fill-item-lines.mjs';
+import { itemLineDecisions, lineSetting, lineHeld, itemSlots, rowEdges, LINES } from '../lib/fill-item-lines.mjs';
 
 const row = ( setting, part, props ) => ( { setting, part, props: JSON.stringify( props ), state: '', tiers: '[]', kind: 'value', unproved: null, accepted: null, selector: '', setting_values: '[]', symbolic: null } );
 const RECORD = [
@@ -136,3 +136,30 @@ test( 'negative control: a block without the setting, one without the outer-line
 	assert.deepEqual( run( widths( list( Array( 3 ).fill( { bottom: LINE } ) ) ), { separators: held } ).writes, [] );
 	assert.deepEqual( itemSlots( { [ ITEM( 1 ) ]: item(), [ ITEM( 2 ) ]: { missing: true }, '.other:nth-of-type(1)': item() }, 'sgs-icon-list__item' ), { 1: ITEM( 1 ) } );
 } );
+
+// Fill reads one row of each look, so the row that alone lacks a line (the last) is never read: the skeleton's inventory lists every row.
+const el = ( key, parentKey, bottom, tag = 'a' ) => ( { key, parentKey, tag, resolved: { 375: { 'border-bottom-width': bottom ? '1px' : '0px', 'border-bottom-style': bottom ? 'dashed' : 'none', 'border-bottom-color': 'rgb(230, 212, 180)', 'border-top-width': '0px', 'border-top-style': 'none', 'border-top-color': 'rgb(0, 0, 0)' } } } );
+const ROWS = ( bottoms ) => ( { elements: [ el( 'nav', null, false, 'nav' ), ...bottoms.map( ( b, i ) => el( `row${ i }`, 'nav', b ) ), el( 'x', 'row0', false, 'span' ) ] } );
+
+test( 'MUST FAIL: the inventory lists the rows of the list the node\'s slots name, each with the lines it draws', () => {
+	assert.deepEqual( rowEdges( { inventory: ROWS( [ true, true, false ] ), finders: [ 'row1' ] } ), [ { top: false, bottom: true }, { top: false, bottom: true }, { top: false, bottom: false } ] );
+	assert.equal( rowEdges( { inventory: ROWS( [ true, true ] ), finders: [ 'row1' ] } ), null, 'two rows are no list' );
+	assert.equal( rowEdges( { inventory: ROWS( [ true, true, true ] ), finders: [ 'gone' ] } ), null );
+} );
+
+test( 'MUST FAIL: rows read all draw a line under them and the inventory shows the last row draws none: between, not after-each', () => {
+	const reads = widths( list( Array( 3 ).fill( { bottom: LINE } ) ) );
+	const rows = rowEdges( { inventory: ROWS( [ true, true, true, true, false ] ), finders: [ 'row0' ] } );
+	const r = itemLineDecisions( { db: withDb(), block: 'sgs/icon-list', attributes: {}, readsAt: reads, rows } );
+	assert.deepEqual( val( r ), { row: { style: 'solid', width: { desktop: '1px' }, colour: '#FFFFFF14' } }, 'between writes no edges' );
+	assert.equal( itemLineDecisions( { db: withDb(), block: 'sgs/icon-list', attributes: {}, readsAt: reads, rows: rowEdges( { inventory: ROWS( [ true, true, true, true, true ] ), finders: [ 'row0' ] } ) } ).writes[ 0 ].value.edges, 'after-each', 'a last row with a line leaves after-each' );
+	assert.equal( run( reads ).writes[ 0 ].value.edges, 'after-each', 'no inventory: the rows read decide' );
+} );
+
+test( 'MUST FAIL: an item no draft element is paired to is stood for by the row link read inside it', () => {
+	const reads = Object.fromEntries( [ 1, 2, 3 ].map( ( k ) => [ `${ ITEM( k ) } > .sgs-icon-list__item-link`, item( { bottom: LINE, y: k * 49 } ) ] ) );
+	assert.deepEqual( Object.keys( itemSlots( reads, 'sgs-icon-list__item' ) ), [ '1', '2', '3' ] );
+	assert.equal( val( run( widths( reads ) ) ).edges, 'after-each' );
+	assert.deepEqual( itemSlots( { ...reads, [ ITEM( 1 ) ]: item( { bottom: LINE } ) }, 'sgs-icon-list__item' ), { 1: ITEM( 1 ) }, 'an item that is read stands for itself' );
+} );
+

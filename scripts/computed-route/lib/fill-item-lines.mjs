@@ -9,6 +9,9 @@
 //   - every item that draws a line draws the same (width within PX_TOL, style, colour), and the sides they draw fix the choice:
 //     a line under every item is `after-each`, one above every item `before-each`; a line under every item but the last (or above
 //     every item but the first) of a list stacked in one column is `between`. Anything else is a note, nothing written;
+//   - Fill reads one row of each look, so the skeleton's inventory (`rowEdges`) lists every row's lines: where the rows read all draw a
+//     line under them and the inventory shows the last row draws none, the choice is `between`, not `after-each` (and likewise above);
+//     an item no draft element is paired to is stood for by the one row link read directly inside it (`itemSlots`);
 //   - widths 375, 768 and 1440 are the mobile, tablet and desktop tiers; a tier equal to the one it falls back to is not written.
 // `itemLineDecisions` returns { writes, notes, decided, line } like the other content writers; `line` is what the node now draws
 // (`LINES` keeps it per node) so Fill's residual pass settles the draft's border rows on the item as written (`lineHeld`).
@@ -56,15 +59,22 @@ function edgeOf( styles, side ) {
 	return w > 0 && style && ! NONE_STYLES.includes( style ) && c && ! clear( styles[ `border-${ side }-color` ] ) ? { w, style, hex: toHex( c ) } : null;
 }
 
-// The slots of the reads that are an item (the part's class under `:nth-of-type(k)`): { <copy number>: slot }.
+// The slots of the reads that are an item (the part's class under `:nth-of-type(k)`): { <copy number>: slot }. An item no draft
+// element is paired to (a list element around the draft's row links, which the draft does not have) is stood for by the one element
+// read directly inside it, the row link that carries the line.
 export function itemSlots( reads, part ) {
-	const re = new RegExp( `(?:^|[\\s>])\\.${ part.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }:nth-of-type\\((\\d+)\\)$` );
+	const esc = part.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+	const re = new RegExp( `(?:^|[\\s>])\\.${ esc }:nth-of-type\\((\\d+)\\)$` );
+	const inner = new RegExp( `(?:^|[\\s>])\\.${ esc }:nth-of-type\\((\\d+)\\) > [^>]+$` );
 	const out = {};
+	const stand = {};
 	for ( const slot of Object.keys( reads ) ) {
 		const k = re.exec( slot )?.[ 1 ];
 		k && reads[ slot ] && ! reads[ slot ].missing && ( out[ Number( k ) ] = slot );
+		const n = inner.exec( slot )?.[ 1 ];
+		n && reads[ slot ] && ! reads[ slot ].missing && reads[ slot ].rect && ( stand[ Number( n ) ] ??= slot );
 	}
-	return out;
+	return Object.keys( out ).length ? out : stand;
 }
 
 // What an item draws on each side at one width: { top, bottom } (each a line or null). Its own element first; a nested element
@@ -93,8 +103,34 @@ function itemEdges( reads, slot ) {
 
 const same = ( a, b ) => Math.abs( a.w - b.w ) <= PX_TOL && a.style === b.style && a.hex === b.hex;
 
-// The choice one width's items make: { edges, side, line } or { why }.
-function patternAt( items ) {
+// The lines the draft's rows draw on their edges, read from the skeleton's inventory (every row of the list, not only the rows Fill
+// reads): [ { top, bottom } ] in document order for the largest group of three or more sibling rows among the elements the node's
+// slots name (a row's own border, else the one nested element that fills it), or null. Fill reads one row of each look, so the row
+// that alone lacks a line (the last of a list that draws lines between its rows) is seen here.
+export function rowEdges( { inventory, finders = [] } ) {
+	const els = inventory?.elements ?? [];
+	const byKey = new Map( els.map( ( e ) => [ e.key, e ] ) );
+	const drawn = ( e, side ) => {
+		const r = e.resolved?.[ 375 ];
+		const style = String( r?.[ `border-${ side }-style` ] ?? '' ).trim();
+		return parseFloat( r?.[ `border-${ side }-width` ] ) > 0 && style && ! NONE_STYLES.includes( style ) && ! clear( r?.[ `border-${ side }-color` ] );
+	};
+	let best = null;
+	for ( const f of finders ) {
+		for ( let e = byKey.get( f ); e && ! best; e = byKey.get( e.parentKey ) ) {
+			const group = els.filter( ( x ) => x.parentKey === e.parentKey && x.tag === e.tag && ! /^(svg|path)$/.test( x.tag ) );
+			group.length >= 3 && ( best = group );
+		}
+		if ( best ) {
+			break;
+		}
+	}
+	return best ? best.map( ( e ) => ( { top: drawn( e, 'top' ), bottom: drawn( e, 'bottom' ) } ) ) : null;
+}
+
+// The choice one width's items make: { edges, side, line } or { why }. rows: rowEdges()'s list, whose last (first) row's missing
+// line makes a line under (above) every other row `between`.
+function patternAt( items, rows = null ) {
 	const lines = items.flatMap( ( i ) => SIDES.map( ( s ) => i.edges[ s ] ).filter( Boolean ) );
 	if ( ! lines.length ) {
 		return { none: true };
@@ -107,11 +143,13 @@ function patternAt( items ) {
 	const all = ( a ) => a.every( Boolean );
 	const none = ( a ) => ! a.some( Boolean );
 	const stacked = items.every( ( i ) => Math.abs( i.x - items[ 0 ].x ) <= PX_TOL );
+	const lastBare = !! rows && rows.length > 1 && stacked && rows.slice( 0, -1 ).every( ( r ) => r.bottom ) && ! rows.at( -1 ).bottom && ! rows.some( ( r ) => r.top );
+	const firstBare = !! rows && rows.length > 1 && stacked && rows.slice( 1 ).every( ( r ) => r.top ) && ! rows[ 0 ].top && ! rows.some( ( r ) => r.bottom );
 	if ( all( bottom ) && none( top ) ) {
-		return { edges: 'after-each', side: 'bottom', line: lines[ 0 ] };
+		return { edges: lastBare ? 'between' : 'after-each', side: 'bottom', line: lines[ 0 ] };
 	}
 	if ( all( top ) && none( bottom ) ) {
-		return { edges: 'before-each', side: 'top', line: lines[ 0 ] };
+		return { edges: firstBare ? 'between' : 'before-each', side: 'top', line: lines[ 0 ] };
 	}
 	if ( items.length > 1 && stacked && none( top ) && all( bottom.slice( 0, -1 ) ) && ! bottom.at( -1 ) ) {
 		return { edges: 'between', side: 'bottom', line: lines[ 0 ] };
@@ -122,8 +160,8 @@ function patternAt( items ) {
 	return { why: `the lines sit on ${ top.filter( Boolean ).length } tops and ${ bottom.filter( Boolean ).length } bottoms of ${ items.length } items, a pattern no outer-lines choice draws` };
 }
 
-// db; block; attributes: the node's settings; readsAt: { <width>: { <slot>: the read } } at 1440, 768 and 375.
-export function itemLineDecisions( { db, block, attributes = {}, readsAt = {} } ) {
+// db; block; attributes: the node's settings; readsAt: { <width>: { <slot>: the read } } at 1440, 768 and 375; rows: rowEdges()'s list.
+export function itemLineDecisions( { db, block, attributes = {}, readsAt = {}, rows = null } ) {
 	const out = { writes: [], notes: [], unmapped: [] };
 	const set = lineSetting( db, block );
 	if ( ! set ) {
@@ -135,7 +173,7 @@ export function itemLineDecisions( { db, block, attributes = {}, readsAt = {} } 
 		const slots = itemSlots( reads, set.part );
 		const items = Object.entries( slots ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).map( ( [ , slot ] ) => ( { x: reads[ slot ].rect?.x ?? 0, edges: itemEdges( reads, slot ) } ) );
 		if ( items.length ) {
-			perWidth[ tier ] = patternAt( items );
+			perWidth[ tier ] = patternAt( items, rows );
 		}
 	}
 	const drawn = Object.entries( perWidth ).filter( ( [ , p ] ) => ! p.none );
